@@ -24,18 +24,18 @@ All entries: phase Backlog (draft, owner approval pending). AC rows, planted fai
 | CAP-0012 | [privacy/provider/consent/spend] proposal review, musician: measure | musician | proposal review | privacy-provider-consent-spend | eng | 1 | - |
 | CAP-0013 | [privacy/provider/consent/spend] proposal review, musician: present | musician | proposal review | privacy-provider-consent-spend | eng | 1 | MG-1061, MG-1059 |
 | CAP-0014 | [privacy/provider/consent/spend] provider keys and connection, musician: guard | musician | provider keys and connection | privacy-provider-consent-spend | eng | 3 | MG-062, MG-1076, MG-872, MG-598, MG-871 |
-| CAP-0015 | [privacy/provider/consent/spend] provider keys and connection, musician: interact | musician | provider keys and connection | privacy-provider-consent-spend | joint | 4 | MG-590, MG-488, MG-485 |
+| CAP-0015 | [privacy/provider/consent/spend] provider keys and connection, musician: interact | musician | provider keys and connection | privacy-provider-consent-spend | joint | 5 | MG-590, MG-488, MG-485 |
 | CAP-0016 | [privacy/provider/consent/spend] provider keys and connection, musician: persist | musician | provider keys and connection | privacy-provider-consent-spend | eng | 1 | MG-590, MG-488, MG-485 |
 | CAP-0017 | [privacy/provider/consent/spend] provider keys and connection, musician: present | musician | provider keys and connection | privacy-provider-consent-spend | eng | 3 | MG-586, MG-171, MG-990 |
 | CAP-0018 | [privacy/provider/consent/spend] provider request (send preview, payload, egress), musician: create | musician | provider request (send preview, payload, egress) | privacy-provider-consent-spend | eng | 1 | MG-1080, MG-487, MG-453, MG-216, MG-388 |
-| CAP-0019 | [privacy/provider/consent/spend] provider request (send preview, payload, egress), musician: interact | musician | provider request (send preview, payload, egress) | privacy-provider-consent-spend | eng | 1 | MG-1080, MG-487, MG-453, MG-216, MG-388 |
+| CAP-0019 | [privacy/provider/consent/spend] provider request (send preview, payload, egress), musician: interact | musician | provider request (send preview, payload, egress) | privacy-provider-consent-spend | joint | 3 | MG-1080, MG-487, MG-453, MG-216, MG-388 |
 | CAP-0020 | [privacy/provider/consent/spend] provider request (send preview, payload, egress), musician: present | musician | provider request (send preview, payload, egress) | privacy-provider-consent-spend | eng | 2 | MG-1080, MG-487, MG-453, MG-216, MG-388 |
 | CAP-0021 | [privacy/provider/consent/spend] role orchestration, musician: present | musician | role orchestration | privacy-provider-consent-spend | eng | 2 | MG-341, MG-468 |
 | CAP-0022 | [privacy/provider/consent/spend] song workspace, musician: create | musician | song workspace | privacy-provider-consent-spend | eng | 1 | MG-490 |
 | CAP-0023 | [privacy/provider/consent/spend] song workspace, musician: guard | musician | song workspace | privacy-provider-consent-spend | eng | 1 | MG-346, MG-330, MG-341 |
 | CAP-0024 | [privacy/provider/consent/spend] song workspace, musician: persist | musician | song workspace | privacy-provider-consent-spend | eng | 1 | - |
 | CAP-0025 | [privacy/provider/consent/spend] song workspace, musician: present | musician | song workspace | privacy-provider-consent-spend | eng | 2 | MG-341, MG-595 |
-| CAP-0026 | [privacy/provider/consent/spend] spend ledger, musician: create | musician | spend ledger | privacy-provider-consent-spend | research | 1 | MG-463, MG-1128, MG-1134, MG-468, MG-509 |
+| CAP-0026 | [privacy/provider/consent/spend] spend ledger, musician: create | musician | spend ledger | privacy-provider-consent-spend | research | 2 | MG-463, MG-1128, MG-1134, MG-468, MG-509 |
 | CAP-0027 | [privacy/provider/consent/spend] spend ledger, musician: interact | musician | spend ledger | privacy-provider-consent-spend | research | 1 | MG-463, MG-1128, MG-1134, MG-468, MG-509 |
 | CAP-0028 | [privacy/provider/consent/spend] spend ledger, musician: present | musician | spend ledger | privacy-provider-consent-spend | research | 1 | MG-463, MG-1128, MG-1134, MG-468, MG-509 |
 | CAP-0029 | [privacy/provider/consent/spend] studio window, musician: guard | musician | studio window | privacy-provider-consent-spend | eng | 1 | MG-550, MG-404 |
@@ -53,19 +53,19 @@ All entries: phase Backlog (draft, owner approval pending). AC rows, planted fai
 | CAP-0041 | [privacy/provider/consent/spend] performance bench, operator: guard | operator | performance bench | privacy-provider-consent-spend | eng | 1 | MG-551, MG-316 |
 | CAP-0042 | [privacy/provider/consent/spend] privacy verification report (operator), operator: measure | operator | privacy verification report (operator) | privacy-provider-consent-spend | research | 1 | - |
 | CAP-0043 | [privacy/provider/consent/spend] provider keys and connection, operator: create | operator | provider keys and connection | privacy-provider-consent-spend | research | 4 | MG-255 |
-| CAP-0044 | [privacy/provider/consent/spend] provider keys and connection, operator: persist | operator | provider keys and connection | privacy-provider-consent-spend | research | 1 | MG-255 |
+| CAP-0044 | [privacy/provider/consent/spend] provider keys and connection, operator: persist | operator | provider keys and connection | privacy-provider-consent-spend | research | 4 | MG-255 |
 | CAP-0045 | [privacy/provider/consent/spend] provider request (send preview, payload, egress), operator: create | operator | provider request (send preview, payload, egress) | privacy-provider-consent-spend | joint | 2 | MG-490, MG-1179, MG-487 |
 | CAP-0046 | [privacy/provider/consent/spend] provider request (send preview, payload, egress), operator: persist | operator | provider request (send preview, payload, egress) | privacy-provider-consent-spend | research | 4 | MG-490, MG-1179, MG-487 |
 | CAP-0047 | [privacy/provider/consent/spend] song workspace, operator: create | operator | song workspace | privacy-provider-consent-spend | research | 1 | - |
 | CAP-0048 | [privacy/provider/consent/spend] spend ledger, operator: create | operator | spend ledger | privacy-provider-consent-spend | research | 1 | MG-677 |
 | CAP-0049 | [privacy/provider/consent/spend] spend ledger, operator: guard | operator | spend ledger | privacy-provider-consent-spend | research | 2 | - |
 | CAP-0050 | [privacy/provider/consent/spend] spend ledger, operator: interact | operator | spend ledger | privacy-provider-consent-spend | research | 4 | - |
-| CAP-0051 | [privacy/provider/consent/spend] spend ledger, operator: persist | operator | spend ledger | privacy-provider-consent-spend | research | 5 | - |
+| CAP-0051 | [privacy/provider/consent/spend] spend ledger, operator: persist | operator | spend ledger | privacy-provider-consent-spend | research | 8 | - |
 | CAP-0052 | [privacy/provider/consent/spend] spend ledger, operator: present | operator | spend ledger | privacy-provider-consent-spend | joint | 5 | MG-677 |
 | CAP-0053 | [privacy/provider/consent/spend] user documentation, operator: guard | operator | user documentation | privacy-provider-consent-spend | eng | 1 | MG-637, MG-342, MG-609 |
 | CAP-0054 | [privacy/provider/consent/spend] evaluation: metric catalog and calibration, researcher: guard | researcher | evaluation: metric catalog and calibration | privacy-provider-consent-spend | research | 1 | MG-402, MG-1076, MG-012, MG-818, MG-203 |
-| CAP-0055 | [privacy/provider/consent/spend] experiment runner (mg_evidence), researcher: create | researcher | experiment runner (mg_evidence) | privacy-provider-consent-spend | research | 1 | MG-287, MG-646, MG-434, MG-295, MG-440 |
-| CAP-0056 | [privacy/provider/consent/spend] provider keys and connection, researcher: create | researcher | provider keys and connection | privacy-provider-consent-spend | research | 1 | - |
+| CAP-0055 | [privacy/provider/consent/spend] experiment runner (mg_evidence), researcher: create | researcher | experiment runner (mg_evidence) | privacy-provider-consent-spend | research | 3 | MG-287, MG-646, MG-434, MG-295, MG-440 |
+| CAP-0056 | [privacy/provider/consent/spend] provider keys and connection, researcher: create | researcher | provider keys and connection | privacy-provider-consent-spend | research | 2 | - |
 | CAP-0057 | [privacy/provider/consent/spend] provider request (send preview, payload, egress), researcher: persist | researcher | provider request (send preview, payload, egress) | privacy-provider-consent-spend | research | 1 | - |
 | CAP-0058 | [privacy/provider/consent/spend] provider request (send preview, payload, egress), researcher: present | researcher | provider request (send preview, payload, egress) | privacy-provider-consent-spend | eng | 1 | - |
 | CAP-0059 | [privacy/provider/consent/spend] MGL plan and diagnostics, system: create | system | MGL plan and diagnostics | privacy-provider-consent-spend | research | 2 | - |
@@ -74,9 +74,9 @@ All entries: phase Backlog (draft, owner approval pending). AC rows, planted fai
 | CAP-0062 | [privacy/provider/consent/spend] brief adherence report, system: measure | system | brief adherence report | privacy-provider-consent-spend | research | 1 | MG-488, MG-660, MG-1080 |
 | CAP-0063 | [privacy/provider/consent/spend] critique report, system: persist | system | critique report | privacy-provider-consent-spend | eng | 1 | - |
 | CAP-0064 | [privacy/provider/consent/spend] experiment runner (mg_evidence), system: guard | system | experiment runner (mg_evidence) | privacy-provider-consent-spend | research | 1 | - |
-| CAP-0065 | [privacy/provider/consent/spend] experiment runner (mg_evidence), system: interact | system | experiment runner (mg_evidence) | privacy-provider-consent-spend | research | 1 | MG-462, MG-1155, MG-1128 |
+| CAP-0065 | [privacy/provider/consent/spend] experiment runner (mg_evidence), system: interact | system | experiment runner (mg_evidence) | privacy-provider-consent-spend | research | 2 | MG-462, MG-1155, MG-1128 |
 | CAP-0066 | [privacy/provider/consent/spend] experiment runner (mg_evidence), system: measure | system | experiment runner (mg_evidence) | privacy-provider-consent-spend | research | 1 | MG-462, MG-1155, MG-1128 |
-| CAP-0067 | [privacy/provider/consent/spend] experiment runner (mg_evidence), system: persist | system | experiment runner (mg_evidence) | privacy-provider-consent-spend | research | 3 | MG-1079 |
+| CAP-0067 | [privacy/provider/consent/spend] experiment runner (mg_evidence), system: persist | system | experiment runner (mg_evidence) | privacy-provider-consent-spend | research | 6 | MG-1079 |
 | CAP-0068 | [privacy/provider/consent/spend] experiment runner (mg_evidence), system: present | system | experiment runner (mg_evidence) | privacy-provider-consent-spend | research | 2 | MG-1109, MG-589, MG-956 |
 | CAP-0069 | [privacy/provider/consent/spend] lab tool (studio lab), system: guard | system | lab tool (studio lab) | privacy-provider-consent-spend | research | 1 | - |
 | CAP-0070 | [privacy/provider/consent/spend] performance bench, system: interact | system | performance bench | privacy-provider-consent-spend | research | 1 | MG-484, MG-590 |
@@ -89,8 +89,8 @@ All entries: phase Backlog (draft, owner approval pending). AC rows, planted fai
 | CAP-0077 | [privacy/provider/consent/spend] provider request (send preview, payload, egress), system: create | system | provider request (send preview, payload, egress) | privacy-provider-consent-spend | research | 2 | - |
 | CAP-0078 | [privacy/provider/consent/spend] provider request (send preview, payload, egress), system: guard | system | provider request (send preview, payload, egress) | privacy-provider-consent-spend | joint | 6 | MG-139, MG-660, MG-341 |
 | CAP-0079 | [privacy/provider/consent/spend] provider request (send preview, payload, egress), system: interact | system | provider request (send preview, payload, egress) | privacy-provider-consent-spend | joint | 3 | - |
-| CAP-0080 | [privacy/provider/consent/spend] provider request (send preview, payload, egress), system: measure | system | provider request (send preview, payload, egress) | privacy-provider-consent-spend | research | 2 | MG-139, MG-660, MG-341 |
-| CAP-0081 | [privacy/provider/consent/spend] provider request (send preview, payload, egress), system: persist | system | provider request (send preview, payload, egress) | privacy-provider-consent-spend | joint | 9 | - |
+| CAP-0080 | [privacy/provider/consent/spend] provider request (send preview, payload, egress), system: measure | system | provider request (send preview, payload, egress) | privacy-provider-consent-spend | research | 3 | MG-139, MG-660, MG-341 |
+| CAP-0081 | [privacy/provider/consent/spend] provider request (send preview, payload, egress), system: persist | system | provider request (send preview, payload, egress) | privacy-provider-consent-spend | joint | 5 | - |
 | CAP-0082 | [privacy/provider/consent/spend] provider request (send preview, payload, egress), system: present | system | provider request (send preview, payload, egress) | privacy-provider-consent-spend | research | 1 | MG-139, MG-660, MG-341 |
 | CAP-0083 | [privacy/provider/consent/spend] role orchestration, system: create | system | role orchestration | privacy-provider-consent-spend | research | 1 | MG-106 |
 | CAP-0084 | [privacy/provider/consent/spend] role orchestration, system: guard | system | role orchestration | privacy-provider-consent-spend | research | 1 | - |
@@ -114,21 +114,21 @@ All entries: phase Backlog (draft, owner approval pending). AC rows, planted fai
 | CAP-0102 | DAW round trip, musician: create | musician | DAW round trip | product | research | 3 | MG-1038, MG-665, MG-1158, MG-129, MG-498 |
 | CAP-0103 | MGL expression controls, musician: create | musician | MGL expression controls | product | research | 1 | MG-881, MG-396, MG-665, MG-806, MG-735 |
 | CAP-0104 | MGL migration, musician: persist | musician | MGL migration | product | joint | 1 | MG-835, MG-548, MG-386, MG-379 |
-| CAP-0105 | MGL plan and diagnostics, musician: create (part 1 of 2) | musician | MGL plan and diagnostics | product | joint | 6 | MG-361, MG-265 |
-| CAP-0106 | MGL plan and diagnostics, musician: create (part 2 of 2) | musician | MGL plan and diagnostics | product | research | 5 | MG-361, MG-265 |
+| CAP-0105 | MGL plan and diagnostics, musician: create (part 1 of 2) | musician | MGL plan and diagnostics | product | joint | 5 | MG-361, MG-265 |
+| CAP-0106 | MGL plan and diagnostics, musician: create (part 2 of 2) | musician | MGL plan and diagnostics | product | research | 6 | MG-361, MG-265 |
 | CAP-0107 | MGL plan and diagnostics, musician: guard | musician | MGL plan and diagnostics | product | joint | 7 | MG-162, MG-811, MG-286, MG-148 |
 | CAP-0108 | MGL plan and diagnostics, musician: interact | musician | MGL plan and diagnostics | product | joint | 3 | MG-361, MG-265 |
-| CAP-0109 | MGL plan and diagnostics, musician: measure | musician | MGL plan and diagnostics | product | joint | 5 | MG-211, MG-559, MG-027, MG-084, MG-716 |
-| CAP-0110 | MGL plan and diagnostics, musician: persist | musician | MGL plan and diagnostics | product | joint | 6 | MG-503, MG-039, MG-042, MG-227, MG-080 |
+| CAP-0109 | MGL plan and diagnostics, musician: measure | musician | MGL plan and diagnostics | product | joint | 7 | MG-211, MG-559, MG-027, MG-084, MG-716 |
+| CAP-0110 | MGL plan and diagnostics, musician: persist | musician | MGL plan and diagnostics | product | joint | 5 | MG-503, MG-039, MG-042, MG-227, MG-080 |
 | CAP-0111 | MGL plan and diagnostics, musician: present (part 1 of 2) | musician | MGL plan and diagnostics | product | joint | 7 | MG-253, MG-394, MG-224, MG-735, MG-249 |
 | CAP-0112 | MGL plan and diagnostics, musician: present (part 2 of 2) | musician | MGL plan and diagnostics | product | joint | 8 | MG-1054, MG-799, MG-806, MG-513, MG-328 |
-| CAP-0113 | album, musician: create | musician | album | product | joint | 6 | MG-695, MG-768, MG-049, MG-703, MG-792 |
+| CAP-0113 | album, musician: create | musician | album | product | joint | 8 | MG-695, MG-768, MG-049, MG-703, MG-792 |
 | CAP-0114 | album, musician: guard | musician | album | product | research | 1 | MG-695, MG-768, MG-049, MG-703, MG-792 |
 | CAP-0115 | album, musician: interact | musician | album | product | joint | 4 | MG-759, MG-756, MG-785, MG-807, MG-760 |
-| CAP-0116 | album, musician: measure | musician | album | product | eng | 3 | MG-063, MG-106, MG-712, MG-759, MG-768 |
-| CAP-0117 | album, musician: present (part 1 of 2) | musician | album | product | joint | 14 | MG-987, MG-1061, MG-1059, MG-365, MG-673 |
+| CAP-0116 | album, musician: measure | musician | album | product | joint | 5 | MG-063, MG-106, MG-712, MG-759, MG-768 |
+| CAP-0117 | album, musician: present (part 1 of 2) | musician | album | product | joint | 7 | MG-987, MG-1061, MG-1059, MG-365, MG-673 |
 | CAP-0118 | album, musician: present (part 2 of 2) | musician | album | product | eng | 4 | MG-759, MG-756, MG-785, MG-807, MG-760 |
-| CAP-0119 | audio render and preview, musician: create | musician | audio render and preview | product | joint | 8 | MG-537, MG-353, MG-347 |
+| CAP-0119 | audio render and preview, musician: create | musician | audio render and preview | product | joint | 5 | MG-537, MG-353, MG-347 |
 | CAP-0120 | audio render and preview, musician: interact (part 1 of 2) | musician | audio render and preview | product | joint | 5 | MG-537, MG-353, MG-347 |
 | CAP-0121 | audio render and preview, musician: interact (part 2 of 2) | musician | audio render and preview | product | joint | 6 | MG-269, MG-526 |
 | CAP-0122 | audio render and preview, musician: measure | musician | audio render and preview | product | joint | 4 | MG-526, MG-099, MG-429, MG-296, MG-502 |
@@ -140,17 +140,17 @@ All entries: phase Backlog (draft, owner approval pending). AC rows, planted fai
 | CAP-0128 | brief adherence report, musician: interact | musician | brief adherence report | product | eng | 1 | MG-817, MG-674, MG-084, MG-064, MG-885 |
 | CAP-0129 | brief adherence report, musician: persist | musician | brief adherence report | product | research | 1 | MG-817, MG-674, MG-084, MG-064, MG-885 |
 | CAP-0130 | brief adherence report, musician: present | musician | brief adherence report | product | joint | 8 | MG-211, MG-559, MG-027, MG-084, MG-716 |
-| CAP-0131 | build, gate and release, musician: create | musician | build, gate and release | product | research | 2 | - |
+| CAP-0131 | build, gate and release, musician: create | musician | build, gate and release | product | research | 3 | - |
 | CAP-0132 | build, gate and release, musician: measure | musician | build, gate and release | product | research | 1 | MG-1149, MG-509, MG-234, MG-159, MG-815 |
 | CAP-0133 | candidate chooser, musician: create | musician | candidate chooser | product | joint | 8 | MG-367, MG-496, MG-1101, MG-599 |
 | CAP-0134 | candidate chooser, musician: guard | musician | candidate chooser | product | eng | 1 | MG-506, MG-1090, MG-1069 |
 | CAP-0135 | candidate chooser, musician: interact | musician | candidate chooser | product | eng | 4 | MG-440, MG-500, MG-114, MG-1073, MG-093 |
 | CAP-0136 | candidate chooser, musician: persist | musician | candidate chooser | product | eng | 5 | MG-503, MG-039, MG-042, MG-227, MG-080 |
-| CAP-0137 | candidate chooser, musician: present | musician | candidate chooser | product | eng | 9 | MG-088, MG-474, MG-646, MG-746, MG-274 |
+| CAP-0137 | candidate chooser, musician: present | musician | candidate chooser | product | eng | 5 | MG-088, MG-474, MG-646, MG-746, MG-274 |
 | CAP-0138 | critique report, musician: create | musician | critique report | product | joint | 2 | MG-723, MG-725, MG-742, MG-444, MG-216 |
 | CAP-0139 | critique report, musician: interact | musician | critique report | product | eng | 2 | MG-723, MG-457, MG-744, MG-067, MG-219 |
 | CAP-0140 | critique report, musician: measure | musician | critique report | product | eng | 1 | MG-070, MG-203, MG-761, MG-1134, MG-260 |
-| CAP-0141 | critique report, musician: present | musician | critique report | product | joint | 10 | MG-723, MG-725, MG-742, MG-444, MG-216 |
+| CAP-0141 | critique report, musician: present | musician | critique report | product | eng | 5 | MG-723, MG-725, MG-742, MG-444, MG-216 |
 | CAP-0142 | evaluation: form and tension, musician: create | musician | evaluation: form and tension | product | research | 3 | MG-047, MG-064, MG-213, MG-263, MG-733 |
 | CAP-0143 | evaluation: form and tension, musician: interact | musician | evaluation: form and tension | product | research | 1 | MG-746, MG-266, MG-152, MG-396, MG-716 |
 | CAP-0144 | evaluation: form and tension, musician: measure | musician | evaluation: form and tension | product | eng | 1 | MG-889, MG-798, MG-255, MG-307, MG-267 |
@@ -159,44 +159,44 @@ All entries: phase Backlog (draft, owner approval pending). AC rows, planted fai
 | CAP-0147 | evaluation: harmony, musician: interact | musician | evaluation: harmony | product | joint | 2 | MG-1054, MG-260, MG-188, MG-111, MG-439 |
 | CAP-0148 | evaluation: harmony, musician: measure | musician | evaluation: harmony | product | eng | 1 | MG-1054, MG-260, MG-188, MG-111, MG-439 |
 | CAP-0149 | evaluation: harmony, musician: present | musician | evaluation: harmony | product | eng | 5 | MG-620, MG-742, MG-208, MG-437, MG-260 |
-| CAP-0150 | evaluation: melody and motif, musician: create | musician | evaluation: melody and motif | product | joint | 3 | MG-499, MG-210, MG-028, MG-076 |
+| CAP-0150 | evaluation: melody and motif, musician: create | musician | evaluation: melody and motif | product | joint | 8 | MG-499, MG-210, MG-028, MG-076 |
 | CAP-0151 | evaluation: melody and motif, musician: interact | musician | evaluation: melody and motif | product | research | 5 | MG-030, MG-498, MG-1062, MG-630, MG-1057 |
 | CAP-0152 | evaluation: melody and motif, musician: measure | musician | evaluation: melody and motif | product | eng | 1 | MG-213, MG-818, MG-028, MG-307, MG-037 |
-| CAP-0153 | evaluation: melody and motif, musician: persist | musician | evaluation: melody and motif | product | research | 1 | MG-272, MG-324, MG-092, MG-205 |
+| CAP-0153 | evaluation: melody and motif, musician: persist | musician | evaluation: melody and motif | product | research | 3 | MG-272, MG-324, MG-092, MG-205 |
 | CAP-0154 | evaluation: melody and motif, musician: present | musician | evaluation: melody and motif | product | eng | 7 | MG-646, MG-733, MG-073, MG-049, MG-440 |
-| CAP-0155 | evaluation: metric catalog and calibration, musician: create | musician | evaluation: metric catalog and calibration | product | eng | 1 | MG-646, MG-287, MG-462, MG-666, MG-634 |
+| CAP-0155 | evaluation: metric catalog and calibration, musician: create | musician | evaluation: metric catalog and calibration | product | joint | 4 | MG-646, MG-287, MG-462, MG-666, MG-634 |
 | CAP-0156 | evaluation: metric catalog and calibration, musician: guard | musician | evaluation: metric catalog and calibration | product | research | 1 | MG-213, MG-818, MG-028, MG-307, MG-037 |
 | CAP-0157 | evaluation: metric catalog and calibration, musician: interact | musician | evaluation: metric catalog and calibration | product | eng | 2 | MG-213, MG-818, MG-028, MG-307, MG-037 |
-| CAP-0158 | evaluation: metric catalog and calibration, musician: measure | musician | evaluation: metric catalog and calibration | product | research | 2 | MG-1063 |
-| CAP-0159 | evaluation: metric catalog and calibration, musician: present (part 1 of 2) | musician | evaluation: metric catalog and calibration | product | eng | 11 | MG-646, MG-287, MG-462, MG-666, MG-634 |
-| CAP-0160 | evaluation: metric catalog and calibration, musician: present (part 2 of 2) | musician | evaluation: metric catalog and calibration | product | eng | 8 | MG-272, MG-1061, MG-017, MG-753 |
-| CAP-0161 | evaluation: rhythm, musician: create | musician | evaluation: rhythm | product | joint | 2 | MG-220, MG-217, MG-834, MG-830, MG-815 |
+| CAP-0158 | evaluation: metric catalog and calibration, musician: measure | musician | evaluation: metric catalog and calibration | product | research | 3 | MG-1063 |
+| CAP-0159 | evaluation: metric catalog and calibration, musician: present (part 1 of 2) | musician | evaluation: metric catalog and calibration | product | eng | 6 | MG-646, MG-287, MG-462, MG-666, MG-634 |
+| CAP-0160 | evaluation: metric catalog and calibration, musician: present (part 2 of 2) | musician | evaluation: metric catalog and calibration | product | eng | 5 | MG-272, MG-1061, MG-017, MG-753 |
+| CAP-0161 | evaluation: rhythm, musician: create | musician | evaluation: rhythm | product | joint | 3 | MG-220, MG-217, MG-834, MG-830, MG-815 |
 | CAP-0162 | evaluation: rhythm, musician: interact | musician | evaluation: rhythm | product | joint | 4 | MG-785, MG-746, MG-190 |
-| CAP-0163 | evaluation: rhythm, musician: measure | musician | evaluation: rhythm | product | eng | 3 | MG-876, MG-629, MG-426, MG-233 |
+| CAP-0163 | evaluation: rhythm, musician: measure | musician | evaluation: rhythm | product | joint | 6 | MG-876, MG-629, MG-426, MG-233 |
 | CAP-0164 | evaluation: rhythm, musician: persist | musician | evaluation: rhythm | product | eng | 1 | MG-876, MG-629, MG-426, MG-233 |
 | CAP-0165 | evaluation: rhythm, musician: present | musician | evaluation: rhythm | product | eng | 1 | MG-080 |
 | CAP-0166 | evaluation: voice leading, musician: present | musician | evaluation: voice leading | product | eng | 1 | MG-753, MG-1049, MG-661, MG-480, MG-261 |
 | CAP-0167 | evidence checks (mg_evidence), musician: guard | musician | evidence checks (mg_evidence) | product | research | 1 | - |
-| CAP-0168 | experiment runner (mg_evidence), musician: create | musician | experiment runner (mg_evidence) | product | research | 1 | MG-523, MG-098, MG-294, MG-128, MG-295 |
+| CAP-0168 | experiment runner (mg_evidence), musician: create | musician | experiment runner (mg_evidence) | product | research | 2 | MG-523, MG-098, MG-294, MG-128, MG-295 |
 | CAP-0169 | experiment runner (mg_evidence), musician: measure | musician | experiment runner (mg_evidence) | product | eng | 3 | MG-756, MG-905, MG-714, MG-721, MG-455 |
-| CAP-0170 | experiment runner (mg_evidence), musician: persist | musician | experiment runner (mg_evidence) | product | eng | 1 | MG-523, MG-098, MG-294, MG-128, MG-295 |
+| CAP-0170 | experiment runner (mg_evidence), musician: persist | musician | experiment runner (mg_evidence) | product | joint | 2 | MG-523, MG-098, MG-294, MG-128, MG-295 |
 | CAP-0171 | experiment runner (mg_evidence), musician: present | musician | experiment runner (mg_evidence) | product | joint | 4 | MG-733, MG-774, MG-599, MG-1136, MG-258 |
-| CAP-0172 | exported MIDI or package, musician: create (part 1 of 2) | musician | exported MIDI or package | product | joint | 7 | MG-766 |
-| CAP-0173 | exported MIDI or package, musician: create (part 2 of 2) | musician | exported MIDI or package | product | joint | 7 | MG-648, MG-620, MG-103, MG-1041, MG-351 |
+| CAP-0172 | exported MIDI or package, musician: create (part 1 of 2) | musician | exported MIDI or package | product | joint | 5 | MG-766 |
+| CAP-0173 | exported MIDI or package, musician: create (part 2 of 2) | musician | exported MIDI or package | product | joint | 8 | MG-648, MG-620, MG-103, MG-1041, MG-351 |
 | CAP-0174 | exported MIDI or package, musician: guard | musician | exported MIDI or package | product | joint | 3 | MG-637, MG-691, MG-648 |
 | CAP-0175 | exported MIDI or package, musician: interact | musician | exported MIDI or package | product | joint | 5 | MG-766 |
 | CAP-0176 | exported MIDI or package, musician: measure | musician | exported MIDI or package | product | eng | 3 | MG-102, MG-101, MG-670 |
 | CAP-0177 | exported MIDI or package, musician: persist | musician | exported MIDI or package | product | joint | 7 | MG-766 |
 | CAP-0178 | exported MIDI or package, musician: present (part 1 of 2) | musician | exported MIDI or package | product | joint | 7 | MG-637, MG-691, MG-648 |
 | CAP-0179 | exported MIDI or package, musician: present (part 2 of 2) | musician | exported MIDI or package | product | joint | 4 | MG-447, MG-014, MG-637 |
-| CAP-0180 | generation engines, musician: create (part 1 of 2) | musician | generation engines | product | joint | 7 | MG-634, MG-033, MG-283 |
+| CAP-0180 | generation engines, musician: create (part 1 of 2) | musician | generation engines | product | joint | 8 | MG-634, MG-033, MG-283 |
 | CAP-0181 | generation engines, musician: create (part 2 of 2) | musician | generation engines | product | joint | 4 | MG-819, MG-1111, MG-648, MG-716, MG-003 |
-| CAP-0182 | generation engines, musician: guard | musician | generation engines | product | eng | 1 | MG-785, MG-746, MG-190 |
-| CAP-0183 | generation engines, musician: present | musician | generation engines | product | joint | 11 | MG-819, MG-1111, MG-648, MG-716, MG-003 |
-| CAP-0184 | lab tool (studio lab), musician: create | musician | lab tool (studio lab) | product | research | 2 | MG-506, MG-687, MG-093, MG-1045, MG-089 |
+| CAP-0182 | generation engines, musician: guard | musician | generation engines | product | joint | 2 | MG-785, MG-746, MG-190 |
+| CAP-0183 | generation engines, musician: present | musician | generation engines | product | joint | 6 | MG-819, MG-1111, MG-648, MG-716, MG-003 |
+| CAP-0184 | lab tool (studio lab), musician: create | musician | lab tool (studio lab) | product | research | 3 | MG-506, MG-687, MG-093, MG-1045, MG-089 |
 | CAP-0185 | lab tool (studio lab), musician: interact | musician | lab tool (studio lab) | product | joint | 3 | MG-506, MG-687, MG-093, MG-1045, MG-089 |
 | CAP-0186 | lab tool (studio lab), musician: persist | musician | lab tool (studio lab) | product | research | 2 | MG-506, MG-687, MG-093, MG-1045, MG-089 |
-| CAP-0187 | lab tool (studio lab), musician: present | musician | lab tool (studio lab) | product | joint | 10 | MG-440, MG-500, MG-114, MG-1073, MG-093 |
+| CAP-0187 | lab tool (studio lab), musician: present | musician | lab tool (studio lab) | product | joint | 5 | MG-440, MG-500, MG-114, MG-1073, MG-093 |
 | CAP-0188 | originality screen, musician: measure | musician | originality screen | product | eng | 2 | MG-1128, MG-792, MG-307, MG-522, MG-114 |
 | CAP-0189 | originality screen, musician: present | musician | originality screen | product | eng | 6 | MG-1128, MG-792, MG-307, MG-522, MG-114 |
 | CAP-0190 | performance bench, musician: create | musician | performance bench | product | research | 1 | MG-031, MG-084, MG-029 |
@@ -205,9 +205,9 @@ All entries: phase Backlog (draft, owner approval pending). AC rows, planted fai
 | CAP-0193 | piano roll, musician: create (part 2 of 3) | musician | piano roll | product | joint | 8 | MG-408 |
 | CAP-0194 | piano roll, musician: create (part 3 of 3) | musician | piano roll | product | joint | 6 | - |
 | CAP-0195 | piano roll, musician: guard | musician | piano roll | product | eng | 7 | MG-412 |
-| CAP-0196 | piano roll, musician: interact (part 1 of 4) | musician | piano roll | product | eng | 10 | MG-420, MG-1160, MG-431, MG-083 |
-| CAP-0197 | piano roll, musician: interact (part 2 of 4) | musician | piano roll | product | eng | 12 | MG-1076, MG-536, MG-411, MG-413 |
-| CAP-0198 | piano roll, musician: interact (part 3 of 4) | musician | piano roll | product | eng | 9 | MG-423 |
+| CAP-0196 | piano roll, musician: interact (part 1 of 4) | musician | piano roll | product | eng | 5 | MG-420, MG-1160, MG-431, MG-083 |
+| CAP-0197 | piano roll, musician: interact (part 2 of 4) | musician | piano roll | product | eng | 6 | MG-1076, MG-536, MG-411, MG-413 |
+| CAP-0198 | piano roll, musician: interact (part 3 of 4) | musician | piano roll | product | eng | 5 | MG-423 |
 | CAP-0199 | piano roll, musician: interact (part 4 of 4) | musician | piano roll | product | joint | 8 | MG-534, MG-527 |
 | CAP-0200 | piano roll, musician: measure | musician | piano roll | product | joint | 3 | MG-158, MG-1054, MG-665, MG-013, MG-101 |
 | CAP-0201 | piano roll, musician: persist (part 1 of 4) | musician | piano roll | product | eng | 7 | MG-756, MG-905, MG-714, MG-721, MG-455 |
@@ -218,7 +218,7 @@ All entries: phase Backlog (draft, owner approval pending). AC rows, planted fai
 | CAP-0206 | piano roll, musician: present (part 2 of 2) | musician | piano roll | product | eng | 7 | MG-532, MG-533, MG-436 |
 | CAP-0207 | proposal review, musician: create | musician | proposal review | product | eng | 1 | MG-402, MG-1102, MG-471 |
 | CAP-0208 | proposal review, musician: guard | musician | proposal review | product | eng | 5 | MG-444, MG-1059, MG-452, MG-471 |
-| CAP-0209 | proposal review, musician: interact | musician | proposal review | product | joint | 8 | MG-444, MG-1059, MG-452, MG-471 |
+| CAP-0209 | proposal review, musician: interact | musician | proposal review | product | joint | 5 | MG-444, MG-1059, MG-452, MG-471 |
 | CAP-0210 | proposal review, musician: measure | musician | proposal review | product | eng | 1 | MG-367, MG-496, MG-1101, MG-599 |
 | CAP-0211 | proposal review, musician: persist | musician | proposal review | product | eng | 2 | MG-785, MG-746, MG-190 |
 | CAP-0212 | proposal review, musician: present (part 1 of 2) | musician | proposal review | product | joint | 5 | MG-785, MG-746, MG-190 |
@@ -229,34 +229,34 @@ All entries: phase Backlog (draft, owner approval pending). AC rows, planted fai
 | CAP-0217 | role orchestration, musician: persist | musician | role orchestration | product | research | 1 | MG-477, MG-388, MG-654, MG-441, MG-480 |
 | CAP-0218 | role orchestration, musician: present (part 1 of 2) | musician | role orchestration | product | joint | 5 | MG-477, MG-388, MG-654, MG-441, MG-480 |
 | CAP-0219 | role orchestration, musician: present (part 2 of 2) | musician | role orchestration | product | joint | 4 | MG-646 |
-| CAP-0220 | song import, musician: create | musician | song import | product | joint | 5 | MG-1107, MG-1102, MG-617, MG-876, MG-879 |
+| CAP-0220 | song import, musician: create | musician | song import | product | joint | 8 | MG-1107, MG-1102, MG-617, MG-876, MG-879 |
 | CAP-0221 | song import, musician: interact | musician | song import | product | research | 1 | MG-333, MG-248, MG-014, MG-1037 |
 | CAP-0222 | song import, musician: present | musician | song import | product | eng | 8 | MG-1107, MG-1102, MG-617, MG-876, MG-879 |
-| CAP-0223 | song workspace, musician: create (part 1 of 2) | musician | song workspace | product | joint | 5 | MG-256, MG-795, MG-390 |
-| CAP-0224 | song workspace, musician: create (part 2 of 2) | musician | song workspace | product | joint | 5 | MG-348, MG-049, MG-266, MG-825 |
+| CAP-0223 | song workspace, musician: create (part 1 of 2) | musician | song workspace | product | joint | 7 | MG-256, MG-795, MG-390 |
+| CAP-0224 | song workspace, musician: create (part 2 of 2) | musician | song workspace | product | joint | 6 | MG-348, MG-049, MG-266, MG-825 |
 | CAP-0225 | song workspace, musician: guard | musician | song workspace | product | joint | 6 | MG-507, MG-691, MG-105, MG-1090, MG-648 |
-| CAP-0226 | song workspace, musician: interact | musician | song workspace | product | eng | 4 | MG-036, MG-365, MG-744 |
+| CAP-0226 | song workspace, musician: interact | musician | song workspace | product | joint | 5 | MG-036, MG-365, MG-744 |
 | CAP-0227 | song workspace, musician: measure | musician | song workspace | product | eng | 4 | MG-507, MG-691, MG-105, MG-1090, MG-648 |
 | CAP-0228 | song workspace, musician: persist (part 1 of 2) | musician | song workspace | product | joint | 7 | MG-256, MG-795, MG-390 |
-| CAP-0229 | song workspace, musician: persist (part 2 of 2) | musician | song workspace | product | joint | 11 | MG-199, MG-340, MG-1145, MG-097, MG-280 |
-| CAP-0230 | song workspace, musician: present (part 1 of 2) | musician | song workspace | product | joint | 9 | MG-102, MG-219, MG-326, MG-518, MG-191 |
-| CAP-0231 | song workspace, musician: present (part 2 of 2) | musician | song workspace | product | joint | 10 | MG-346, MG-330, MG-341 |
-| CAP-0232 | studio song CLI, musician: create | musician | studio song CLI | product | research | 4 | MG-890, MG-654, MG-035, MG-228, MG-209 |
+| CAP-0229 | song workspace, musician: persist (part 2 of 2) | musician | song workspace | product | joint | 6 | MG-199, MG-340, MG-1145, MG-097, MG-280 |
+| CAP-0230 | song workspace, musician: present (part 1 of 2) | musician | song workspace | product | joint | 5 | MG-102, MG-219, MG-326, MG-518, MG-191 |
+| CAP-0231 | song workspace, musician: present (part 2 of 2) | musician | song workspace | product | joint | 5 | MG-346, MG-330, MG-341 |
+| CAP-0232 | studio song CLI, musician: create | musician | studio song CLI | product | research | 5 | MG-890, MG-654, MG-035, MG-228, MG-209 |
 | CAP-0233 | studio song CLI, musician: guard | musician | studio song CLI | product | eng | 1 | MG-047, MG-064, MG-213, MG-263, MG-733 |
 | CAP-0234 | studio song CLI, musician: measure | musician | studio song CLI | product | eng | 5 | MG-047, MG-064, MG-213, MG-263, MG-733 |
-| CAP-0235 | studio song CLI, musician: present (part 1 of 2) | musician | studio song CLI | product | joint | 10 | MG-661, MG-613, MG-268, MG-154, MG-262 |
+| CAP-0235 | studio song CLI, musician: present (part 1 of 2) | musician | studio song CLI | product | joint | 5 | MG-661, MG-613, MG-268, MG-154, MG-262 |
 | CAP-0236 | studio song CLI, musician: present (part 2 of 2) | musician | studio song CLI | product | eng | 5 | MG-807, MG-259, MG-190, MG-382, MG-568 |
-| CAP-0237 | studio window, musician: create (part 1 of 2) | musician | studio window | product | joint | 5 | MG-213, MG-818, MG-028, MG-307, MG-037 |
-| CAP-0238 | studio window, musician: create (part 2 of 2) | musician | studio window | product | eng | 5 | MG-503, MG-039, MG-042, MG-227, MG-080 |
-| CAP-0239 | studio window, musician: guard | musician | studio window | product | eng | 3 | MG-595 |
-| CAP-0240 | studio window, musician: interact (part 1 of 3) | musician | studio window | product | eng | 8 | MG-595 |
-| CAP-0241 | studio window, musician: interact (part 2 of 3) | musician | studio window | product | eng | 11 | MG-1168, MG-424, MG-350, MG-548 |
+| CAP-0237 | studio window, musician: create (part 1 of 2) | musician | studio window | product | joint | 8 | MG-213, MG-818, MG-028, MG-307, MG-037 |
+| CAP-0238 | studio window, musician: create (part 2 of 2) | musician | studio window | product | joint | 8 | MG-503, MG-039, MG-042, MG-227, MG-080 |
+| CAP-0239 | studio window, musician: guard | musician | studio window | product | joint | 4 | MG-595 |
+| CAP-0240 | studio window, musician: interact (part 1 of 3) | musician | studio window | product | eng | 5 | MG-595 |
+| CAP-0241 | studio window, musician: interact (part 2 of 3) | musician | studio window | product | eng | 6 | MG-1168, MG-424, MG-350, MG-548 |
 | CAP-0242 | studio window, musician: interact (part 3 of 3) | musician | studio window | product | joint | 6 | MG-322, MG-470, MG-540 |
-| CAP-0243 | studio window, musician: measure | musician | studio window | product | eng | 5 | MG-371, MG-531, MG-596, MG-552, MG-110 |
-| CAP-0244 | studio window, musician: persist (part 1 of 3) | musician | studio window | product | eng | 12 | MG-036, MG-365, MG-744 |
-| CAP-0245 | studio window, musician: persist (part 2 of 3) | musician | studio window | product | eng | 10 | MG-465, MG-537, MG-302, MG-437, MG-354 |
+| CAP-0243 | studio window, musician: measure | musician | studio window | product | joint | 7 | MG-371, MG-531, MG-596, MG-552, MG-110 |
+| CAP-0244 | studio window, musician: persist (part 1 of 3) | musician | studio window | product | joint | 7 | MG-036, MG-365, MG-744 |
+| CAP-0245 | studio window, musician: persist (part 2 of 3) | musician | studio window | product | eng | 5 | MG-465, MG-537, MG-302, MG-437, MG-354 |
 | CAP-0246 | studio window, musician: persist (part 3 of 3) | musician | studio window | product | eng | 5 | MG-322, MG-470, MG-540 |
-| CAP-0247 | studio window, musician: present (part 1 of 4) | musician | studio window | product | joint | 18 | MG-595 |
+| CAP-0247 | studio window, musician: present (part 1 of 4) | musician | studio window | product | joint | 7 | MG-595 |
 | CAP-0248 | studio window, musician: present (part 2 of 4) | musician | studio window | product | joint | 7 | MG-369, MG-291, MG-079, MG-017, MG-503 |
 | CAP-0249 | studio window, musician: present (part 3 of 4) | musician | studio window | product | eng | 8 | MG-513, MG-550, MG-284 |
 | CAP-0250 | studio window, musician: present (part 4 of 4) | musician | studio window | product | eng | 8 | MG-537, MG-371, MG-534, MG-465 |
@@ -270,7 +270,7 @@ All entries: phase Backlog (draft, owner approval pending). AC rows, planted fai
 | CAP-0258 | MCP and role tools, operator: present | operator | MCP and role tools | product | eng | 4 | MG-331 |
 | CAP-0259 | MGL plan and diagnostics, operator: create | operator | MGL plan and diagnostics | product | joint | 3 | - |
 | CAP-0260 | MGL plan and diagnostics, operator: guard | operator | MGL plan and diagnostics | product | eng | 3 | MG-545, MG-548 |
-| CAP-0261 | MGL plan and diagnostics, operator: interact | operator | MGL plan and diagnostics | product | joint | 3 | MG-831, MG-889, MG-874, MG-725, MG-735 |
+| CAP-0261 | MGL plan and diagnostics, operator: interact | operator | MGL plan and diagnostics | product | joint | 4 | MG-831, MG-889, MG-874, MG-725, MG-735 |
 | CAP-0262 | MGL plan and diagnostics, operator: measure | operator | MGL plan and diagnostics | product | eng | 2 | MG-831, MG-889, MG-874, MG-725, MG-735 |
 | CAP-0263 | MGL plan and diagnostics, operator: persist | operator | MGL plan and diagnostics | product | research | 3 | MG-831, MG-889, MG-874, MG-725, MG-735 |
 | CAP-0264 | MGL plan and diagnostics, operator: present | operator | MGL plan and diagnostics | product | eng | 4 | MG-201, MG-881 |
@@ -279,11 +279,11 @@ All entries: phase Backlog (draft, owner approval pending). AC rows, planted fai
 | CAP-0267 | audio render and preview, operator: guard | operator | audio render and preview | product | eng | 2 | - |
 | CAP-0268 | brief adherence report, operator: create | operator | brief adherence report | product | research | 1 | - |
 | CAP-0269 | brief adherence report, operator: guard | operator | brief adherence report | product | research | 1 | - |
-| CAP-0270 | build, gate and release, operator: create | operator | build, gate and release | product | joint | 7 | - |
+| CAP-0270 | build, gate and release, operator: create | operator | build, gate and release | product | joint | 8 | - |
 | CAP-0271 | build, gate and release, operator: guard | operator | build, gate and release | product | joint | 6 | MG-1097, MG-1113, MG-429, MG-1052, MG-096 |
 | CAP-0272 | build, gate and release, operator: interact | operator | build, gate and release | product | joint | 4 | MG-1097, MG-1113, MG-429, MG-1052, MG-096 |
 | CAP-0273 | build, gate and release, operator: measure | operator | build, gate and release | product | eng | 2 | MG-1012, MG-772, MG-180, MG-752, MG-322 |
-| CAP-0274 | build, gate and release, operator: persist | operator | build, gate and release | product | research | 4 | MG-1097, MG-1113, MG-429, MG-1052, MG-096 |
+| CAP-0274 | build, gate and release, operator: persist | operator | build, gate and release | product | research | 5 | MG-1097, MG-1113, MG-429, MG-1052, MG-096 |
 | CAP-0275 | build, gate and release, operator: present | operator | build, gate and release | product | joint | 2 | MG-123 |
 | CAP-0276 | candidate chooser, operator: create | operator | candidate chooser | product | research | 1 | - |
 | CAP-0277 | candidate chooser, operator: guard | operator | candidate chooser | product | research | 1 | - |
@@ -295,26 +295,26 @@ All entries: phase Backlog (draft, owner approval pending). AC rows, planted fai
 | CAP-0283 | evaluation: metric catalog and calibration, operator: persist | operator | evaluation: metric catalog and calibration | product | eng | 1 | MG-1155, MG-798, MG-124 |
 | CAP-0284 | evaluation: metric catalog and calibration, operator: present | operator | evaluation: metric catalog and calibration | product | joint | 2 | MG-1155, MG-798, MG-124 |
 | CAP-0285 | evidence checks (mg_evidence), operator: create | operator | evidence checks (mg_evidence) | product | research | 2 | MG-199, MG-340, MG-791 |
-| CAP-0286 | evidence checks (mg_evidence), operator: guard | operator | evidence checks (mg_evidence) | product | research | 1 | MG-199, MG-340, MG-791 |
+| CAP-0286 | evidence checks (mg_evidence), operator: guard | operator | evidence checks (mg_evidence) | product | research | 3 | MG-199, MG-340, MG-791 |
 | CAP-0287 | evidence checks (mg_evidence), operator: measure | operator | evidence checks (mg_evidence) | product | research | 2 | MG-737, MG-888, MG-534, MG-1147, MG-1134 |
 | CAP-0288 | evidence checks (mg_evidence), operator: persist | operator | evidence checks (mg_evidence) | product | research | 1 | MG-1155, MG-588, MG-341, MG-698, MG-103 |
 | CAP-0289 | evidence checks (mg_evidence), operator: present | operator | evidence checks (mg_evidence) | product | eng | 1 | MG-1141 |
 | CAP-0290 | experiment runner (mg_evidence), operator: create | operator | experiment runner (mg_evidence) | product | research | 5 | - |
-| CAP-0291 | experiment runner (mg_evidence), operator: guard (part 1 of 2) | operator | experiment runner (mg_evidence) | product | joint | 5 | MG-199, MG-340, MG-791 |
+| CAP-0291 | experiment runner (mg_evidence), operator: guard (part 1 of 2) | operator | experiment runner (mg_evidence) | product | joint | 7 | MG-199, MG-340, MG-791 |
 | CAP-0292 | experiment runner (mg_evidence), operator: guard (part 2 of 2) | operator | experiment runner (mg_evidence) | product | joint | 5 | MG-737, MG-888, MG-534, MG-1147, MG-1134 |
 | CAP-0293 | experiment runner (mg_evidence), operator: interact | operator | experiment runner (mg_evidence) | product | joint | 6 | MG-1012, MG-772, MG-180, MG-752, MG-322 |
 | CAP-0294 | experiment runner (mg_evidence), operator: measure | operator | experiment runner (mg_evidence) | product | joint | 4 | MG-199, MG-340, MG-791 |
-| CAP-0295 | experiment runner (mg_evidence), operator: persist (part 1 of 3) | operator | experiment runner (mg_evidence) | product | joint | 8 | MG-494, MG-1134, MG-782 |
+| CAP-0295 | experiment runner (mg_evidence), operator: persist (part 1 of 3) | operator | experiment runner (mg_evidence) | product | research | 5 | MG-494, MG-1134, MG-782 |
 | CAP-0296 | experiment runner (mg_evidence), operator: persist (part 2 of 3) | operator | experiment runner (mg_evidence) | product | joint | 8 | MG-1155, MG-588, MG-341, MG-698, MG-103 |
-| CAP-0297 | experiment runner (mg_evidence), operator: persist (part 3 of 3) | operator | experiment runner (mg_evidence) | product | joint | 6 | MG-549 |
+| CAP-0297 | experiment runner (mg_evidence), operator: persist (part 3 of 3) | operator | experiment runner (mg_evidence) | product | joint | 7 | MG-549 |
 | CAP-0298 | experiment runner (mg_evidence), operator: present | operator | experiment runner (mg_evidence) | product | joint | 5 | MG-1141 |
-| CAP-0299 | exported MIDI or package, operator: create | operator | exported MIDI or package | product | joint | 3 | MG-498 |
+| CAP-0299 | exported MIDI or package, operator: create | operator | exported MIDI or package | product | joint | 4 | MG-498 |
 | CAP-0300 | exported MIDI or package, operator: guard | operator | exported MIDI or package | product | eng | 1 | MG-498 |
 | CAP-0301 | exported MIDI or package, operator: measure | operator | exported MIDI or package | product | eng | 3 | MG-498 |
 | CAP-0302 | generation engines, operator: persist | operator | generation engines | product | research | 1 | - |
 | CAP-0303 | lab tool (studio lab), operator: create | operator | lab tool (studio lab) | product | joint | 2 | MG-288, MG-1129 |
 | CAP-0304 | lab tool (studio lab), operator: guard | operator | lab tool (studio lab) | product | research | 3 | MG-698 |
-| CAP-0305 | lab tool (studio lab), operator: persist | operator | lab tool (studio lab) | product | joint | 7 | MG-698 |
+| CAP-0305 | lab tool (studio lab), operator: persist | operator | lab tool (studio lab) | product | joint | 8 | MG-698 |
 | CAP-0306 | lab tool (studio lab), operator: present | operator | lab tool (studio lab) | product | joint | 2 | MG-035 |
 | CAP-0307 | ledger tool (mg_ledger), operator: create | operator | ledger tool (mg_ledger) | product | research | 1 | - |
 | CAP-0308 | ledger tool (mg_ledger), operator: guard | operator | ledger tool (mg_ledger) | product | joint | 2 | - |
@@ -347,26 +347,26 @@ All entries: phase Backlog (draft, owner approval pending). AC rows, planted fai
 | CAP-0335 | studio song CLI, operator: interact | operator | studio song CLI | product | eng | 3 | MG-618, MG-878, MG-835, MG-657 |
 | CAP-0336 | studio song CLI, operator: measure | operator | studio song CLI | product | eng | 3 | MG-618, MG-878, MG-835, MG-657 |
 | CAP-0337 | studio song CLI, operator: persist | operator | studio song CLI | product | research | 2 | MG-567 |
-| CAP-0338 | studio song CLI, operator: present | operator | studio song CLI | product | eng | 9 | MG-041, MG-684, MG-259 |
+| CAP-0338 | studio song CLI, operator: present | operator | studio song CLI | product | eng | 5 | MG-041, MG-684, MG-259 |
 | CAP-0339 | studio window, operator: measure | operator | studio window | product | eng | 1 | MG-215, MG-176, MG-770, MG-753, MG-578 |
 | CAP-0340 | user documentation, operator: create | operator | user documentation | product | joint | 6 | MG-1076, MG-332, MG-662, MG-336 |
 | CAP-0341 | user documentation, operator: guard | operator | user documentation | product | joint | 5 | MG-1076, MG-332, MG-662, MG-336 |
 | CAP-0342 | user documentation, operator: interact | operator | user documentation | product | research | 1 | MG-637, MG-342, MG-609 |
 | CAP-0343 | user documentation, operator: measure | operator | user documentation | product | eng | 2 | MG-1076, MG-332, MG-662, MG-336 |
-| CAP-0344 | user documentation, operator: persist (part 1 of 2) | operator | user documentation | product | research | 9 | MG-008, MG-609, MG-309, MG-459, MG-466 |
+| CAP-0344 | user documentation, operator: persist (part 1 of 2) | operator | user documentation | product | research | 5 | MG-008, MG-609, MG-309, MG-459, MG-466 |
 | CAP-0345 | user documentation, operator: persist (part 2 of 2) | operator | user documentation | product | research | 4 | - |
 | CAP-0346 | user documentation, operator: present | operator | user documentation | product | joint | 5 | MG-831, MG-889, MG-874, MG-725, MG-735 |
 | CAP-0347 | A/B player, researcher: guard | researcher | A/B player | product | eng | 1 | MG-287, MG-646, MG-434, MG-295, MG-440 |
 | CAP-0348 | DAW round trip, researcher: present | researcher | DAW round trip | product | research | 1 | - |
-| CAP-0349 | MGL plan and diagnostics, researcher: create | researcher | MGL plan and diagnostics | product | joint | 4 | MG-739, MG-1023, MG-290, MG-701 |
-| CAP-0350 | MGL plan and diagnostics, researcher: guard | researcher | MGL plan and diagnostics | product | research | 2 | - |
-| CAP-0351 | MGL plan and diagnostics, researcher: measure | researcher | MGL plan and diagnostics | product | joint | 2 | MG-739, MG-1023, MG-290, MG-701 |
+| CAP-0349 | MGL plan and diagnostics, researcher: create | researcher | MGL plan and diagnostics | product | joint | 5 | MG-739, MG-1023, MG-290, MG-701 |
+| CAP-0350 | MGL plan and diagnostics, researcher: guard | researcher | MGL plan and diagnostics | product | research | 6 | - |
+| CAP-0351 | MGL plan and diagnostics, researcher: measure | researcher | MGL plan and diagnostics | product | joint | 4 | MG-739, MG-1023, MG-290, MG-701 |
 | CAP-0352 | MGL plan and diagnostics, researcher: present | researcher | MGL plan and diagnostics | product | research | 1 | - |
 | CAP-0353 | album, researcher: create | researcher | album | product | research | 1 | MG-1136, MG-1101 |
 | CAP-0354 | album, researcher: measure | researcher | album | product | eng | 1 | MG-1136, MG-1101 |
 | CAP-0355 | brief adherence report, researcher: guard | researcher | brief adherence report | product | research | 1 | - |
 | CAP-0356 | brief adherence report, researcher: present | researcher | brief adherence report | product | joint | 2 | - |
-| CAP-0357 | evaluation: form and tension, researcher: guard | researcher | evaluation: form and tension | product | research | 1 | - |
+| CAP-0357 | evaluation: form and tension, researcher: guard | researcher | evaluation: form and tension | product | research | 2 | - |
 | CAP-0358 | evaluation: melody and motif, researcher: create | researcher | evaluation: melody and motif | product | research | 1 | - |
 | CAP-0359 | evaluation: melody and motif, researcher: measure | researcher | evaluation: melody and motif | product | research | 1 | - |
 | CAP-0360 | evaluation: melody and motif, researcher: present | researcher | evaluation: melody and motif | product | research | 1 | - |
@@ -382,12 +382,12 @@ All entries: phase Backlog (draft, owner approval pending). AC rows, planted fai
 | CAP-0370 | experiment runner (mg_evidence), researcher: interact | researcher | experiment runner (mg_evidence) | product | joint | 3 | - |
 | CAP-0371 | experiment runner (mg_evidence), researcher: measure | researcher | experiment runner (mg_evidence) | product | joint | 4 | MG-287, MG-646, MG-434, MG-295, MG-440 |
 | CAP-0372 | experiment runner (mg_evidence), researcher: persist | researcher | experiment runner (mg_evidence) | product | joint | 7 | MG-642, MG-496, MG-768, MG-270 |
-| CAP-0373 | experiment runner (mg_evidence), researcher: present (part 1 of 2) | researcher | experiment runner (mg_evidence) | product | joint | 8 | MG-1088, MG-221, MG-555, MG-666, MG-758 |
+| CAP-0373 | experiment runner (mg_evidence), researcher: present (part 1 of 2) | researcher | experiment runner (mg_evidence) | product | joint | 5 | MG-1088, MG-221, MG-555, MG-666, MG-758 |
 | CAP-0374 | experiment runner (mg_evidence), researcher: present (part 2 of 2) | researcher | experiment runner (mg_evidence) | product | joint | 4 | MG-714, MG-811, MG-286, MG-1134, MG-265 |
-| CAP-0375 | exported MIDI or package, researcher: create | researcher | exported MIDI or package | product | research | 2 | - |
+| CAP-0375 | exported MIDI or package, researcher: create | researcher | exported MIDI or package | product | research | 3 | - |
 | CAP-0376 | generation engines, researcher: guard | researcher | generation engines | product | eng | 1 | MG-383, MG-042, MG-211, MG-088, MG-449 |
 | CAP-0377 | generation engines, researcher: present | researcher | generation engines | product | eng | 1 | MG-383, MG-042, MG-211, MG-088, MG-449 |
-| CAP-0378 | lab tool (studio lab), researcher: create | researcher | lab tool (studio lab) | product | joint | 8 | - |
+| CAP-0378 | lab tool (studio lab), researcher: create | researcher | lab tool (studio lab) | product | joint | 5 | - |
 | CAP-0379 | lab tool (studio lab), researcher: guard | researcher | lab tool (studio lab) | product | joint | 2 | MG-232, MG-215, MG-815, MG-919 |
 | CAP-0380 | lab tool (studio lab), researcher: measure | researcher | lab tool (studio lab) | product | joint | 4 | - |
 | CAP-0381 | lab tool (studio lab), researcher: persist | researcher | lab tool (studio lab) | product | joint | 2 | - |
@@ -406,7 +406,7 @@ All entries: phase Backlog (draft, owner approval pending). AC rows, planted fai
 | CAP-0394 | studio song CLI, researcher: interact | researcher | studio song CLI | product | research | 1 | - |
 | CAP-0395 | studio song CLI, researcher: measure | researcher | studio song CLI | product | eng | 2 | MG-774 |
 | CAP-0396 | studio song CLI, researcher: persist | researcher | studio song CLI | product | joint | 2 | - |
-| CAP-0397 | studio song CLI, researcher: present | researcher | studio song CLI | product | research | 1 | - |
+| CAP-0397 | studio song CLI, researcher: present | researcher | studio song CLI | product | research | 3 | - |
 | CAP-0398 | studio window, researcher: create | researcher | studio window | product | research | 1 | - |
 | CAP-0399 | user documentation, researcher: create | researcher | user documentation | product | research | 1 | MG-787 |
 | CAP-0400 | user documentation, researcher: present | researcher | user documentation | product | research | 1 | MG-787 |
@@ -419,21 +419,21 @@ All entries: phase Backlog (draft, owner approval pending). AC rows, planted fai
 | CAP-0407 | MGL migration, system: present | system | MGL migration | product | eng | 1 | MG-646, MG-733, MG-615, MG-1108 |
 | CAP-0408 | MGL plan and diagnostics, system: create (part 1 of 2) | system | MGL plan and diagnostics | product | research | 7 | MG-807 |
 | CAP-0409 | MGL plan and diagnostics, system: create (part 2 of 2) | system | MGL plan and diagnostics | product | joint | 6 | - |
-| CAP-0410 | MGL plan and diagnostics, system: guard (part 1 of 2) | system | MGL plan and diagnostics | product | research | 8 | MG-157 |
+| CAP-0410 | MGL plan and diagnostics, system: guard (part 1 of 2) | system | MGL plan and diagnostics | product | research | 6 | MG-157 |
 | CAP-0411 | MGL plan and diagnostics, system: guard (part 2 of 2) | system | MGL plan and diagnostics | product | joint | 8 | - |
 | CAP-0412 | MGL plan and diagnostics, system: interact | system | MGL plan and diagnostics | product | research | 5 | - |
 | CAP-0413 | MGL plan and diagnostics, system: measure | system | MGL plan and diagnostics | product | research | 4 | MG-735 |
 | CAP-0414 | MGL plan and diagnostics, system: persist | system | MGL plan and diagnostics | product | research | 6 | MG-211, MG-813, MG-664, MG-286, MG-439 |
-| CAP-0415 | MGL plan and diagnostics, system: present | system | MGL plan and diagnostics | product | research | 6 | MG-173 |
+| CAP-0415 | MGL plan and diagnostics, system: present | system | MGL plan and diagnostics | product | research | 8 | MG-173 |
 | CAP-0416 | album, system: create | system | album | product | research | 1 | - |
 | CAP-0417 | album, system: guard | system | album | product | research | 1 | MG-630, MG-1111 |
 | CAP-0418 | album, system: measure | system | album | product | research | 2 | - |
 | CAP-0419 | album, system: persist | system | album | product | research | 1 | - |
-| CAP-0420 | album, system: present | system | album | product | joint | 7 | MG-630, MG-1111 |
+| CAP-0420 | album, system: present | system | album | product | joint | 5 | MG-630, MG-1111 |
 | CAP-0421 | audio render and preview, system: create | system | audio render and preview | product | eng | 4 | - |
 | CAP-0422 | audio render and preview, system: guard | system | audio render and preview | product | eng | 2 | - |
 | CAP-0423 | audio render and preview, system: interact | system | audio render and preview | product | research | 1 | MG-788, MG-1107 |
-| CAP-0424 | audio render and preview, system: measure | system | audio render and preview | product | joint | 4 | - |
+| CAP-0424 | audio render and preview, system: measure | system | audio render and preview | product | joint | 5 | - |
 | CAP-0425 | audio render and preview, system: persist | system | audio render and preview | product | eng | 1 | - |
 | CAP-0426 | audio render and preview, system: present | system | audio render and preview | product | eng | 3 | - |
 | CAP-0427 | auto refine loop, system: guard | system | auto refine loop | product | eng | 1 | MG-1105, MG-028 |
@@ -441,20 +441,20 @@ All entries: phase Backlog (draft, owner approval pending). AC rows, planted fai
 | CAP-0429 | brief adherence report, system: guard | system | brief adherence report | product | research | 1 | - |
 | CAP-0430 | brief adherence report, system: measure | system | brief adherence report | product | eng | 1 | MG-783, MG-1062, MG-668 |
 | CAP-0431 | brief adherence report, system: present | system | brief adherence report | product | research | 2 | MG-783, MG-1062, MG-668 |
-| CAP-0432 | build, gate and release, system: create | system | build, gate and release | product | research | 1 | MG-1107, MG-648 |
+| CAP-0432 | build, gate and release, system: create | system | build, gate and release | product | research | 2 | MG-1107, MG-648 |
 | CAP-0433 | build, gate and release, system: guard | system | build, gate and release | product | research | 4 | MG-1107, MG-648 |
 | CAP-0434 | build, gate and release, system: persist | system | build, gate and release | product | research | 4 | MG-1107, MG-648 |
 | CAP-0435 | candidate chooser, system: create | system | candidate chooser | product | eng | 1 | MG-780, MG-362, MG-527, MG-391 |
 | CAP-0436 | candidate chooser, system: guard | system | candidate chooser | product | eng | 1 | MG-339, MG-673 |
 | CAP-0437 | candidate chooser, system: interact | system | candidate chooser | product | eng | 1 | MG-661, MG-553 |
-| CAP-0438 | candidate chooser, system: persist | system | candidate chooser | product | joint | 2 | MG-339, MG-673 |
+| CAP-0438 | candidate chooser, system: persist | system | candidate chooser | product | joint | 3 | MG-339, MG-673 |
 | CAP-0439 | candidate chooser, system: present | system | candidate chooser | product | research | 1 | MG-339, MG-673 |
-| CAP-0440 | critique report, system: create | system | critique report | product | research | 6 | MG-735 |
+| CAP-0440 | critique report, system: create | system | critique report | product | research | 7 | MG-735 |
 | CAP-0441 | critique report, system: guard (part 1 of 2) | system | critique report | product | joint | 5 | MG-775, MG-816, MG-381, MG-340, MG-697 |
 | CAP-0442 | critique report, system: guard (part 2 of 2) | system | critique report | product | research | 4 | MG-655 |
 | CAP-0443 | critique report, system: interact | system | critique report | product | eng | 1 | MG-219 |
-| CAP-0444 | critique report, system: measure | system | critique report | product | research | 4 | MG-036, MG-607 |
-| CAP-0445 | critique report, system: persist | system | critique report | product | joint | 6 | MG-621, MG-453, MG-803 |
+| CAP-0444 | critique report, system: measure | system | critique report | product | research | 5 | MG-036, MG-607 |
+| CAP-0445 | critique report, system: persist | system | critique report | product | joint | 8 | MG-621, MG-453, MG-803 |
 | CAP-0446 | critique report, system: present | system | critique report | product | joint | 7 | MG-742, MG-272, MG-247, MG-374 |
 | CAP-0447 | evaluation: form and tension, system: create | system | evaluation: form and tension | product | research | 4 | MG-1105, MG-028 |
 | CAP-0448 | evaluation: form and tension, system: guard | system | evaluation: form and tension | product | research | 3 | MG-807 |
@@ -466,14 +466,14 @@ All entries: phase Backlog (draft, owner approval pending). AC rows, planted fai
 | CAP-0454 | evaluation: harmony, system: guard | system | evaluation: harmony | product | joint | 2 | MG-623, MG-621 |
 | CAP-0455 | evaluation: harmony, system: interact | system | evaluation: harmony | product | research | 1 | MG-623, MG-621 |
 | CAP-0456 | evaluation: harmony, system: measure (part 1 of 2) | system | evaluation: harmony | product | joint | 6 | MG-623, MG-621 |
-| CAP-0457 | evaluation: harmony, system: measure (part 2 of 2) | system | evaluation: harmony | product | joint | 4 | MG-621, MG-666, MG-646 |
-| CAP-0458 | evaluation: harmony, system: persist | system | evaluation: harmony | product | research | 2 | MG-1106, MG-621, MG-189, MG-079 |
+| CAP-0457 | evaluation: harmony, system: measure (part 2 of 2) | system | evaluation: harmony | product | joint | 5 | MG-621, MG-666, MG-646 |
+| CAP-0458 | evaluation: harmony, system: persist | system | evaluation: harmony | product | research | 4 | MG-1106, MG-621, MG-189, MG-079 |
 | CAP-0459 | evaluation: harmony, system: present | system | evaluation: harmony | product | joint | 7 | MG-646, MG-733, MG-615, MG-1108 |
 | CAP-0460 | evaluation: melody and motif, system: create | system | evaluation: melody and motif | product | research | 2 | MG-623, MG-621 |
 | CAP-0461 | evaluation: melody and motif, system: guard | system | evaluation: melody and motif | product | eng | 1 | MG-623, MG-615, MG-266, MG-703 |
 | CAP-0462 | evaluation: melody and motif, system: interact | system | evaluation: melody and motif | product | research | 2 | MG-036, MG-607 |
 | CAP-0463 | evaluation: melody and motif, system: measure | system | evaluation: melody and motif | product | joint | 4 | MG-680, MG-703, MG-1070, MG-049, MG-615 |
-| CAP-0464 | evaluation: melody and motif, system: present | system | evaluation: melody and motif | product | joint | 6 | MG-621, MG-666, MG-646 |
+| CAP-0464 | evaluation: melody and motif, system: present | system | evaluation: melody and motif | product | joint | 7 | MG-621, MG-666, MG-646 |
 | CAP-0465 | evaluation: melody and motif (unlabeled hook), system: measure | system | evaluation: melody and motif (unlabeled hook) | product | research | 1 | MG-623, MG-615, MG-266, MG-703 |
 | CAP-0466 | evaluation: metric catalog and calibration, system: create | system | evaluation: metric catalog and calibration | product | joint | 7 | - |
 | CAP-0467 | evaluation: metric catalog and calibration, system: guard (part 1 of 2) | system | evaluation: metric catalog and calibration | product | joint | 5 | MG-886 |
@@ -489,25 +489,25 @@ All entries: phase Backlog (draft, owner approval pending). AC rows, planted fai
 | CAP-0477 | evaluation: rhythm, system: create | system | evaluation: rhythm | product | joint | 8 | MG-264, MG-635, MG-1063, MG-207 |
 | CAP-0478 | evaluation: rhythm, system: guard | system | evaluation: rhythm | product | eng | 3 | MG-064, MG-885, MG-753, MG-756, MG-203 |
 | CAP-0479 | evaluation: rhythm, system: interact | system | evaluation: rhythm | product | eng | 1 | MG-646, MG-287, MG-250, MG-1063 |
-| CAP-0480 | evaluation: rhythm, system: measure | system | evaluation: rhythm | product | joint | 4 | MG-064, MG-885, MG-753, MG-756, MG-203 |
+| CAP-0480 | evaluation: rhythm, system: measure | system | evaluation: rhythm | product | joint | 5 | MG-064, MG-885, MG-753, MG-756, MG-203 |
 | CAP-0481 | evaluation: rhythm, system: present | system | evaluation: rhythm | product | eng | 4 | MG-646, MG-287, MG-250, MG-1063 |
 | CAP-0482 | evaluation: voice leading, system: interact | system | evaluation: voice leading | product | eng | 1 | MG-646, MG-733, MG-615, MG-1108 |
 | CAP-0483 | evaluation: voice leading, system: measure | system | evaluation: voice leading | product | eng | 3 | MG-617, MG-668 |
 | CAP-0484 | evidence checks (mg_evidence), system: create | system | evidence checks (mg_evidence) | product | research | 3 | MG-775, MG-816, MG-381, MG-340, MG-697 |
 | CAP-0485 | evidence checks (mg_evidence), system: guard | system | evidence checks (mg_evidence) | product | research | 1 | MG-1079 |
-| CAP-0486 | evidence checks (mg_evidence), system: interact | system | evidence checks (mg_evidence) | product | research | 1 | MG-806, MG-625 |
+| CAP-0486 | evidence checks (mg_evidence), system: interact | system | evidence checks (mg_evidence) | product | research | 2 | MG-806, MG-625 |
 | CAP-0487 | evidence checks (mg_evidence), system: persist | system | evidence checks (mg_evidence) | product | joint | 6 | MG-749 |
 | CAP-0488 | experiment runner (mg_evidence), system: create | system | experiment runner (mg_evidence) | product | research | 1 | MG-611, MG-782 |
 | CAP-0489 | experiment runner (mg_evidence), system: guard (part 1 of 2) | system | experiment runner (mg_evidence) | product | research | 6 | MG-611, MG-782 |
 | CAP-0490 | experiment runner (mg_evidence), system: guard (part 2 of 2) | system | experiment runner (mg_evidence) | product | joint | 6 | MG-739, MG-1098, MG-367, MG-053 |
-| CAP-0491 | experiment runner (mg_evidence), system: interact | system | experiment runner (mg_evidence) | product | research | 6 | MG-611, MG-782 |
+| CAP-0491 | experiment runner (mg_evidence), system: interact | system | experiment runner (mg_evidence) | product | research | 7 | MG-611, MG-782 |
 | CAP-0492 | experiment runner (mg_evidence), system: measure | system | experiment runner (mg_evidence) | product | joint | 5 | MG-611, MG-782 |
-| CAP-0493 | experiment runner (mg_evidence), system: persist (part 1 of 3) | system | experiment runner (mg_evidence) | product | joint | 7 | MG-806, MG-625 |
+| CAP-0493 | experiment runner (mg_evidence), system: persist (part 1 of 3) | system | experiment runner (mg_evidence) | product | joint | 8 | MG-806, MG-625 |
 | CAP-0494 | experiment runner (mg_evidence), system: persist (part 2 of 3) | system | experiment runner (mg_evidence) | product | joint | 7 | MG-931, MG-944, MG-633 |
 | CAP-0495 | experiment runner (mg_evidence), system: persist (part 3 of 3) | system | experiment runner (mg_evidence) | product | research | 5 | MG-1079 |
 | CAP-0496 | experiment runner (mg_evidence), system: present | system | experiment runner (mg_evidence) | product | joint | 8 | MG-705, MG-679, MG-1158, MG-287, MG-1047 |
 | CAP-0497 | exported MIDI or package, system: create | system | exported MIDI or package | product | eng | 3 | MG-245, MG-526, MG-516, MG-1041 |
-| CAP-0498 | exported MIDI or package, system: guard | system | exported MIDI or package | product | joint | 4 | MG-245, MG-526, MG-516, MG-1041 |
+| CAP-0498 | exported MIDI or package, system: guard | system | exported MIDI or package | product | joint | 6 | MG-245, MG-526, MG-516, MG-1041 |
 | CAP-0499 | exported MIDI or package, system: interact | system | exported MIDI or package | product | joint | 2 | - |
 | CAP-0500 | exported MIDI or package, system: measure | system | exported MIDI or package | product | joint | 2 | MG-245, MG-526, MG-516, MG-1041 |
 | CAP-0501 | exported MIDI or package, system: persist (part 1 of 2) | system | exported MIDI or package | product | joint | 5 | MG-1039, MG-245 |
@@ -522,22 +522,22 @@ All entries: phase Backlog (draft, owner approval pending). AC rows, planted fai
 | CAP-0510 | lab tool (studio lab), system: create | system | lab tool (studio lab) | product | research | 5 | MG-023, MG-453, MG-082, MG-1066 |
 | CAP-0511 | lab tool (studio lab), system: guard (part 1 of 2) | system | lab tool (studio lab) | product | joint | 5 | MG-023, MG-453, MG-082, MG-1066 |
 | CAP-0512 | lab tool (studio lab), system: guard (part 2 of 2) | system | lab tool (studio lab) | product | joint | 4 | MG-150, MG-091, MG-1054, MG-287 |
-| CAP-0513 | lab tool (studio lab), system: measure | system | lab tool (studio lab) | product | joint | 5 | - |
+| CAP-0513 | lab tool (studio lab), system: measure | system | lab tool (studio lab) | product | joint | 6 | - |
 | CAP-0514 | lab tool (studio lab), system: persist (part 1 of 2) | system | lab tool (studio lab) | product | research | 5 | MG-085, MG-414, MG-356, MG-1059, MG-214 |
 | CAP-0515 | lab tool (studio lab), system: persist (part 2 of 2) | system | lab tool (studio lab) | product | research | 5 | - |
-| CAP-0516 | lab tool (studio lab), system: present | system | lab tool (studio lab) | product | joint | 4 | MG-661 |
+| CAP-0516 | lab tool (studio lab), system: present | system | lab tool (studio lab) | product | joint | 5 | MG-661 |
 | CAP-0517 | ledger tool (mg_ledger), system: create | system | ledger tool (mg_ledger) | product | research | 1 | - |
-| CAP-0518 | ledger tool (mg_ledger), system: guard | system | ledger tool (mg_ledger) | product | research | 1 | MG-157 |
+| CAP-0518 | ledger tool (mg_ledger), system: guard | system | ledger tool (mg_ledger) | product | research | 2 | MG-157 |
 | CAP-0519 | ledger tool (mg_ledger), system: persist | system | ledger tool (mg_ledger) | product | research | 1 | MG-1061, MG-787 |
 | CAP-0520 | ledger tool (mg_ledger), system: present | system | ledger tool (mg_ledger) | product | research | 1 | - |
-| CAP-0521 | originality screen, system: guard | system | originality screen | product | research | 2 | MG-792, MG-687, MG-703, MG-028, MG-493 |
-| CAP-0522 | originality screen, system: measure | system | originality screen | product | research | 3 | MG-792, MG-687, MG-703, MG-028, MG-493 |
+| CAP-0521 | originality screen, system: guard | system | originality screen | product | research | 6 | MG-792, MG-687, MG-703, MG-028, MG-493 |
+| CAP-0522 | originality screen, system: measure | system | originality screen | product | research | 4 | MG-792, MG-687, MG-703, MG-028, MG-493 |
 | CAP-0523 | originality screen, system: persist | system | originality screen | product | research | 1 | MG-792, MG-687, MG-703, MG-028, MG-493 |
 | CAP-0524 | originality screen, system: present | system | originality screen | product | joint | 2 | MG-045, MG-537, MG-792, MG-1110, MG-687 |
 | CAP-0525 | performance bench, system: create | system | performance bench | product | research | 1 | MG-266, MG-589, MG-052 |
-| CAP-0526 | performance bench, system: guard | system | performance bench | product | joint | 2 | MG-886 |
+| CAP-0526 | performance bench, system: guard | system | performance bench | product | joint | 3 | MG-886 |
 | CAP-0527 | performance bench, system: interact | system | performance bench | product | research | 1 | MG-886 |
-| CAP-0528 | performance bench, system: measure | system | performance bench | product | research | 1 | - |
+| CAP-0528 | performance bench, system: measure | system | performance bench | product | research | 2 | - |
 | CAP-0529 | piano roll, system: guard | system | piano roll | product | joint | 3 | MG-379, MG-845, MG-635 |
 | CAP-0530 | piano roll, system: persist | system | piano roll | product | joint | 5 | - |
 | CAP-0531 | piano roll, system: present | system | piano roll | product | joint | 2 | MG-173 |
@@ -545,19 +545,19 @@ All entries: phase Backlog (draft, owner approval pending). AC rows, planted fai
 | CAP-0533 | proposal review, system: measure | system | proposal review | product | eng | 1 | MG-310, MG-688 |
 | CAP-0534 | proposal review, system: persist | system | proposal review | product | research | 2 | MG-617 |
 | CAP-0535 | proposal review, system: present | system | proposal review | product | joint | 2 | MG-310, MG-688 |
-| CAP-0536 | role orchestration, system: create | system | role orchestration | product | research | 2 | MG-375, MG-1055, MG-747 |
+| CAP-0536 | role orchestration, system: create | system | role orchestration | product | research | 4 | MG-375, MG-1055, MG-747 |
 | CAP-0537 | role orchestration, system: guard | system | role orchestration | product | research | 8 | MG-375, MG-1055, MG-747 |
 | CAP-0538 | role orchestration, system: interact | system | role orchestration | product | joint | 4 | MG-375, MG-1055, MG-747 |
 | CAP-0539 | role orchestration, system: persist | system | role orchestration | product | joint | 8 | MG-779, MG-889, MG-894, MG-895, MG-890 |
 | CAP-0540 | role orchestration, system: present | system | role orchestration | product | joint | 3 | MG-779, MG-889, MG-894, MG-895, MG-890 |
-| CAP-0541 | song import, system: persist | system | song import | product | research | 1 | MG-014, MG-876, MG-1039, MG-665, MG-1038 |
+| CAP-0541 | song import, system: persist | system | song import | product | research | 2 | MG-014, MG-876, MG-1039, MG-665, MG-1038 |
 | CAP-0542 | song workspace, system: create | system | song workspace | product | joint | 6 | MG-661, MG-553 |
 | CAP-0543 | song workspace, system: guard (part 1 of 2) | system | song workspace | product | joint | 8 | MG-775, MG-816, MG-381, MG-340, MG-697 |
-| CAP-0544 | song workspace, system: guard (part 2 of 2) | system | song workspace | product | joint | 9 | MG-277, MG-567, MG-194, MG-878 |
+| CAP-0544 | song workspace, system: guard (part 2 of 2) | system | song workspace | product | joint | 5 | MG-277, MG-567, MG-194, MG-878 |
 | CAP-0545 | song workspace, system: interact | system | song workspace | product | joint | 8 | MG-775, MG-816, MG-381, MG-340, MG-697 |
 | CAP-0546 | song workspace, system: measure | system | song workspace | product | joint | 5 | MG-817, MG-064, MG-082, MG-042, MG-234 |
-| CAP-0547 | song workspace, system: persist (part 1 of 2) | system | song workspace | product | eng | 9 | MG-655 |
-| CAP-0548 | song workspace, system: persist (part 2 of 2) | system | song workspace | product | joint | 7 | MG-654 |
+| CAP-0547 | song workspace, system: persist (part 1 of 2) | system | song workspace | product | eng | 5 | MG-655 |
+| CAP-0548 | song workspace, system: persist (part 2 of 2) | system | song workspace | product | joint | 8 | MG-654 |
 | CAP-0549 | song workspace, system: present | system | song workspace | product | joint | 5 | MG-817, MG-064, MG-082, MG-042, MG-234 |
 | CAP-0550 | studio song CLI, system: create | system | studio song CLI | product | research | 1 | MG-1129, MG-401, MG-498 |
 | CAP-0551 | studio song CLI, system: guard | system | studio song CLI | product | joint | 3 | - |
@@ -591,6 +591,56 @@ All entries: phase Backlog (draft, owner approval pending). AC rows, planted fai
 | CAP-0579 | RS-023 residual: src/orchestration/role_tools.cpp:3 still says "MG-375 measured a benefit"; Round 8 chore n | musician | - | product | eng | 1 | MG-375 |
 | CAP-0580 | RS-024 residual: docs/lab/engineering/runs/o-test.sh:88-91 prints result.json committed but counts PASS on  | musician | - | product | eng | 1 | - |
 | CAP-0581 | CC-007 Planner prompt: tempo, key and metre only as the person set them | musician | - | privacy-provider-consent-spend | research | 1 | - |
+| CAP-0582 | DAW round trip, musician: interact | musician | DAW round trip | product | research | 1 | - |
+| CAP-0583 | MCP and role tools, musician: create | musician | MCP and role tools | product | research | 1 | - |
+| CAP-0584 | album, musician: create | musician | album | product | research | 2 | - |
+| CAP-0585 | build, gate and release, musician: guard | musician | build, gate and release | product | research | 1 | - |
+| CAP-0586 | candidate chooser, musician: create | musician | candidate chooser | product | research | 1 | - |
+| CAP-0587 | evaluation: melody and motif, musician: guard | musician | evaluation: melody and motif | product | research | 1 | - |
+| CAP-0588 | evaluation: metric catalog and calibration, musician: present | musician | evaluation: metric catalog and calibration | product | research | 1 | - |
+| CAP-0589 | evaluation: voice leading, musician: create | musician | evaluation: voice leading | product | research | 1 | - |
+| CAP-0590 | generation engines, musician: interact | musician | generation engines | product | research | 1 | - |
+| CAP-0591 | generation engines, musician: measure | musician | generation engines | product | research | 1 | - |
+| CAP-0592 | generation engines, musician: present | musician | generation engines | product | research | 1 | - |
+| CAP-0593 | song import, musician: create | musician | song import | product | research | 1 | - |
+| CAP-0594 | studio window, operator: create | operator | studio window | product | research | 4 | - |
+| CAP-0595 | studio window, operator: guard | operator | studio window | product | research | 1 | - |
+| CAP-0596 | [privacy/provider/consent/spend] provider request (send preview, payload, egress), system: persist (continued 2 of 2, 8-row ceiling) | system | provider request (send preview, payload, egress) | privacy-provider-consent-spend | joint | 4 | MG-106 |
+| CAP-0597 | MGL plan and diagnostics, musician: create (part 1 of 2) (continued 2 of 2, 8-row ceiling) | musician | MGL plan and diagnostics | product | research | 4 | - |
+| CAP-0598 | MGL plan and diagnostics, musician: persist (continued 2 of 2, 8-row ceiling) | musician | MGL plan and diagnostics | product | research | 4 | - |
+| CAP-0599 | album, musician: present (part 1 of 2) (continued 2 of 2, 8-row ceiling) | musician | album | product | eng | 7 | - |
+| CAP-0600 | audio render and preview, musician: create (continued 2 of 2, 8-row ceiling) | musician | audio render and preview | product | joint | 4 | MG-294, MG-596, MG-1140, MG-097, MG-526 |
+| CAP-0601 | candidate chooser, musician: present (continued 2 of 2, 8-row ceiling) | musician | candidate chooser | product | eng | 4 | MG-240, MG-113, MG-1059, MG-497, MG-368 |
+| CAP-0602 | critique report, musician: present (continued 2 of 2, 8-row ceiling) | musician | critique report | product | joint | 5 | MG-682, MG-763, MG-725, MG-261, MG-747 |
+| CAP-0603 | evaluation: metric catalog and calibration, musician: present (part 1 of 2) (continued 2 of 2, 8-row ceiling) | musician | evaluation: metric catalog and calibration | product | eng | 5 | MG-272, MG-1061, MG-017, MG-753 |
+| CAP-0604 | evaluation: metric catalog and calibration, musician: present (part 2 of 2) (continued 2 of 2, 8-row ceiling) | musician | evaluation: metric catalog and calibration | product | joint | 4 | MG-1104, MG-189, MG-646, MG-807, MG-203 |
+| CAP-0605 | exported MIDI or package, musician: create (part 1 of 2) (continued 2 of 2, 8-row ceiling) | musician | exported MIDI or package | product | joint | 5 | MG-1157, MG-648, MG-346 |
+| CAP-0606 | generation engines, musician: present (continued 2 of 2, 8-row ceiling) | musician | generation engines | product | eng | 5 | MG-154, MG-439, MG-845 |
+| CAP-0607 | lab tool (studio lab), musician: present (continued 2 of 2, 8-row ceiling) | musician | lab tool (studio lab) | product | eng | 5 | - |
+| CAP-0608 | piano roll, musician: interact (part 1 of 4) (continued 2 of 2, 8-row ceiling) | musician | piano roll | product | eng | 5 | MG-412 |
+| CAP-0609 | piano roll, musician: interact (part 2 of 4) (continued 2 of 2, 8-row ceiling) | musician | piano roll | product | eng | 6 | MG-272, MG-1055, MG-428 |
+| CAP-0610 | piano roll, musician: interact (part 3 of 4) (continued 2 of 2, 8-row ceiling) | musician | piano roll | product | eng | 4 | - |
+| CAP-0611 | proposal review, musician: interact (continued 2 of 2, 8-row ceiling) | musician | proposal review | product | joint | 5 | MG-1059, MG-655, MG-687, MG-773, MG-453 |
+| CAP-0612 | song workspace, musician: persist (part 2 of 2) (continued 2 of 2, 8-row ceiling) | musician | song workspace | product | eng | 5 | MG-1076, MG-507, MG-341 |
+| CAP-0613 | song workspace, musician: present (part 1 of 2) (continued 2 of 2, 8-row ceiling) | musician | song workspace | product | eng | 4 | MG-354, MG-910, MG-503, MG-216, MG-1157 |
+| CAP-0614 | song workspace, musician: present (part 2 of 2) (continued 2 of 2, 8-row ceiling) | musician | song workspace | product | eng | 5 | MG-1076, MG-507, MG-341 |
+| CAP-0615 | studio song CLI, musician: present (part 1 of 2) (continued 2 of 2, 8-row ceiling) | musician | studio song CLI | product | eng | 5 | - |
+| CAP-0616 | studio window, musician: interact (part 1 of 3) (continued 2 of 2, 8-row ceiling) | musician | studio window | product | joint | 4 | MG-1168, MG-424, MG-350, MG-548 |
+| CAP-0617 | studio window, musician: interact (part 2 of 3) (continued 2 of 2, 8-row ceiling) | musician | studio window | product | joint | 6 | MG-322, MG-470, MG-540 |
+| CAP-0618 | studio window, musician: persist (part 1 of 3) (continued 2 of 2, 8-row ceiling) | musician | studio window | product | eng | 6 | - |
+| CAP-0619 | studio window, musician: persist (part 2 of 3) (continued 2 of 2, 8-row ceiling) | musician | studio window | product | eng | 5 | MG-608, MG-404, MG-597, MG-1059, MG-394 |
+| CAP-0620 | studio window, musician: present (part 1 of 4) (continued 2 of 3, 8-row ceiling) | musician | studio window | product | research | 7 | - |
+| CAP-0621 | studio window, musician: present (part 1 of 4) (continued 3 of 3, 8-row ceiling) | musician | studio window | product | eng | 5 | - |
+| CAP-0622 | experiment runner (mg_evidence), operator: persist (part 1 of 3) (continued 2 of 2, 8-row ceiling) | operator | experiment runner (mg_evidence) | product | joint | 4 | MG-216, MG-611, MG-1154, MG-588, MG-790 |
+| CAP-0623 | studio song CLI, operator: present (continued 2 of 2, 8-row ceiling) | operator | studio song CLI | product | eng | 4 | MG-215, MG-176, MG-770, MG-753, MG-578 |
+| CAP-0624 | user documentation, operator: persist (part 1 of 2) (continued 2 of 2, 8-row ceiling) | operator | user documentation | product | eng | 4 | - |
+| CAP-0625 | experiment runner (mg_evidence), researcher: present (part 1 of 2) (continued 2 of 2, 8-row ceiling) | researcher | experiment runner (mg_evidence) | product | research | 4 | - |
+| CAP-0626 | lab tool (studio lab), researcher: create (continued 2 of 2, 8-row ceiling) | researcher | lab tool (studio lab) | product | joint | 5 | MG-454, MG-472 |
+| CAP-0627 | MGL plan and diagnostics, system: guard (part 1 of 2) (continued 2 of 2, 8-row ceiling) | system | MGL plan and diagnostics | product | research | 6 | - |
+| CAP-0628 | album, system: present (continued 2 of 2, 8-row ceiling) | system | album | product | joint | 4 | - |
+| CAP-0629 | lab tool (studio lab), system: create (continued 2 of 2, 8-row ceiling) | system | lab tool (studio lab) | product | research | 4 | - |
+| CAP-0630 | song workspace, system: guard (part 2 of 2) (continued 2 of 2, 8-row ceiling) | system | song workspace | product | joint | 4 | MG-655, MG-795 |
+| CAP-0631 | song workspace, system: persist (part 1 of 2) (continued 2 of 2, 8-row ceiling) | system | song workspace | product | eng | 4 | MG-661, MG-553 |
 ## Rule-8 entries (R8): changes to passed MG ids need a new id
 
 Codex 11.7.134 rule: an ask already covered by the passed MG gets no id (r8-decisions.tsv gives the file:line); a genuine extension that shares actor, action family, product artifact, preconditions and risk class with a CAP rides in that CAP as its own AC row; the rest get one id per passed MG and risk class, up to 8 AC rows. Unversioned historical observations are not extensions. Engineering b:id units on passed ids inside an owner-decided PG group are traced to that group.
@@ -691,7 +741,7 @@ Codex 11.7.134 rule: an ask already covered by the passed MG gets no id (r8-deci
 | R8-092 | MG-194 | Transactional edit tools | extends MG-194 Transactional edit tools | engineering-only | 1 | CX007-0062 |
 | R8-093 | MG-196 | MCP permissions | extends MG-196 MCP permissions | engineering-only | 1 | codex-wave-009:237 |
 | R8-094 | MG-198 | MCP host configuration | [privacy/provider/consent/spend] extends MG-198 MCP host configuration | engineering-only | 1 | CX016-0156 |
-| R8-095 | MG-198 | MCP host configuration | extends MG-198 MCP host configuration | engineering-only | 1 | codex-wave-009:107 |
+| R8-095 | MG-198 | MCP host configuration | extends MG-198 MCP host configuration | shared | 3 | codex-wave-009:107, NA-0448, NA-0507 |
 | R8-096 | MG-201 | MCP end-to-end | extends MG-201 MCP end-to-end | engineering-only | 2 | P-E-0143, codex-wave-009:106 |
 | R8-097 | MG-205 | Melody specialist | extends MG-205 Melody specialist | engineering-only | 1 | CX008-0085 |
 | R8-098 | MG-207 | Rhythm specialist | extends MG-207 Rhythm specialist | engineering-only | 1 | CX008-0178 |
@@ -730,14 +780,14 @@ Codex 11.7.134 rule: an ask already covered by the passed MG gets no id (r8-deci
 | R8-131 | MG-258 | Pitch statistics | extends MG-258 Pitch statistics | engineering-only | 4 | CX008-0095, CX013-0023, CX015-0013, CX015-0393 |
 | R8-132 | MG-259 | Interval descriptors | extends MG-259 Interval descriptors | engineering-only | 4 | CX007-0040; CX008-0030, CX008-0033, CX008-0147, CX013-0007 |
 | R8-133 | MG-260 | Harmonic descriptors | extends MG-260 Harmonic descriptors | engineering-only | 1 | CX008-0121 |
-| R8-134 | MG-261 | Voice-leading descriptors | extends MG-261 Voice-leading descriptors | engineering-only | 5 | CX008-0062, CX013-0071, CX013-0314, CX015-0198, CX015-0252 |
+| R8-134 | MG-261 | Voice-leading descriptors | extends MG-261 Voice-leading descriptors | shared | 7 | CX008-0062, CX013-0071, CX013-0314, CX015-0198, CX015-0252, NA-0923 ... |
 | R8-135 | MG-262 | Tonal tension descriptors | extends MG-262 Tonal tension descriptors | engineering-only | 3 | CX008-0158, CX013-0012, CX013-0058 |
 | R8-136 | MG-263 | Rhythmic descriptors | extends MG-263 Rhythmic descriptors | engineering-only | 2 | CX008-0006; CX008-0018; CX008-0044, CX013-0038 |
-| R8-137 | MG-264 | Cross-track groove descriptors | extends MG-264 Cross-track groove descriptors | shared | 3 | CX008-0167, CX015-0219, R-IDEA-41672 |
+| R8-137 | MG-264 | Cross-track groove descriptors | extends MG-264 Cross-track groove descriptors | shared | 4 | CX008-0167, CX015-0219, R-IDEA-41672, NA-0939 |
 | R8-138 | MG-266 | Form and recurrence metrics | extends MG-266 Form and recurrence metrics (part 1 of 2) | engineering-only | 5 | CX013-0010, CX013-0014, CX013-0279, CX013-0301, CX014-0193 |
 | R8-139 | MG-266 | Form and recurrence metrics | extends MG-266 Form and recurrence metrics (part 2 of 2) | shared | 4 | CX015-0183, R-IDEA-30378, R-IDEA-41607, R-IDEA-41609 |
 | R8-140 | MG-267 | Development metrics | extends MG-267 Development metrics | engineering-only | 3 | CX007-0043, CX012-0189, E-IDEA-0032 |
-| R8-141 | MG-269 | Audio preview descriptors | extends MG-269 Audio preview descriptors | engineering-only | 1 | codex-wave-009:287 |
+| R8-141 | MG-269 | Audio preview descriptors | extends MG-269 Audio preview descriptors | shared | 6 | codex-wave-009:287, NA-0723, NA-0912, NA-0913, NA-0914, NA-0915 |
 | R8-142 | MG-270 | Originality and diversity | extends MG-270 Originality and diversity | engineering-only | 1 | CX008-0180 |
 | R8-143 | MG-272 | Metric localization | extends MG-272 Metric localization | engineering-only | 6 | CX008-0063, CX013-0005, CX013-0048, CX014-0006, CX014-0108, RR12-0009 |
 | R8-144 | MG-273 | Metric calibration | extends MG-273 Metric calibration | engineering-only | 2 | CX008-0040, CX016-0338 |
@@ -746,10 +796,10 @@ Codex 11.7.134 rule: an ask already covered by the passed MG gets no id (r8-deci
 | R8-147 | MG-287 | Metric validity study | extends MG-287 Metric validity study | engineering-only | 3 | CX013-0016, CX013-0017, CX013-0031 |
 | R8-148 | MG-288 | Musical regression library | extends MG-288 Musical regression library | engineering-only | 1 | CX016-0096 |
 | R8-149 | MG-292 | Provider studio UX | extends MG-292 Provider studio UX | engineering-only | 1 | CX008-0099 |
-| R8-150 | MG-293 | Composer workbench | extends MG-293 Composer workbench | engineering-only | 2 | CX014-0107, RR28-0003 |
+| R8-150 | MG-293 | Composer workbench | extends MG-293 Composer workbench | shared | 4 | CX014-0107, RR28-0003, NA-0026, NA-0598 |
 | R8-151 | MG-294 | Instrument preview | extends MG-294 Instrument preview | engineering-only | 2 | CX014-0023, CX016-0047 |
 | R8-152 | MG-295 | MIDI production enhancements | extends MG-295 MIDI production enhancements | research-only | 1 | R-IDEA-41638 |
-| R8-153 | MG-296 | VisualCore/projectM interchange | extends MG-296 VisualCore/projectM interchange | engineering-only | 1 | CX015-0277 |
+| R8-153 | MG-296 | VisualCore/projectM interchange | extends MG-296 VisualCore/projectM interchange | shared | 2 | CX015-0277, NA-0589 |
 | R8-154 | MG-302 | Baseline UX inventory | extends MG-302 Baseline UX inventory | engineering-only | 2 | CX015-0276, CX015-0280; CX015-0281 |
 | R8-155 | MG-303 | Task analysis | extends MG-303 Task analysis | engineering-only | 1 | CX008-0181 |
 | R8-156 | MG-307 | Music co-creation research | extends MG-307 Music co-creation research | engineering-only | 1 | CX015-0249 |
@@ -758,7 +808,7 @@ Codex 11.7.134 rule: an ask already covered by the passed MG gets no id (r8-deci
 | R8-159 | MG-311 | Wireframes | extends MG-311 Wireframes | engineering-only | 2 | CX014-0149, CX014-0150 |
 | R8-160 | MG-312 | Design system | extends MG-312 Design system | engineering-only | 1 | CX013-0098 |
 | R8-161 | MG-313 | Error and trust language | extends MG-313 Error and trust language | engineering-only | 2 | codex-wave-009:184, codex-wave-009:185 |
-| R8-162 | MG-322 | Workspace service API | extends MG-322 Workspace service API | engineering-only | 3 | CX015-0044, CX017-0007, P-E-0205 |
+| R8-162 | MG-322 | Workspace service API | extends MG-322 Workspace service API | shared | 7 | CX015-0044, CX017-0007, P-E-0205, NA-0489, NA-0490, NA-0548 ... |
 | R8-163 | MG-323 | SQLite adapter | extends MG-323 SQLite adapter | engineering-only | 1 | codex-wave-009:244 |
 | R8-164 | MG-324 | Single writer queue | extends MG-324 Single writer queue | engineering-only | 1 | CX013-0123 |
 | R8-165 | MG-325 | Per-project locking | extends MG-325 Per-project locking | engineering-only | 1 | CX013-0122 |
@@ -813,9 +863,9 @@ Codex 11.7.134 rule: an ask already covered by the passed MG gets no id (r8-deci
 | R8-214 | MG-398 | Context inspector | extends MG-398 Context inspector | engineering-only | 2 | CX007-0183, CX008-0109 |
 | R8-215 | MG-400 | Progress and notifications | extends MG-400 Progress and notifications | engineering-only | 1 | CX008-0234 |
 | R8-216 | MG-402 | Responsive layout | extends MG-402 Responsive layout | engineering-only | 2 | CX014-0119, CX014-0147 |
-| R8-217 | MG-403 | Theme tokens | extends MG-403 Theme tokens | engineering-only | 2 | CX013-0086, RR05-0007 |
+| R8-217 | MG-403 | Theme tokens | extends MG-403 Theme tokens | shared | 4 | CX013-0086, RR05-0007, NA-0835, NA-0836 |
 | R8-218 | MG-404 | Session view restore | extends MG-404 Session view restore | engineering-only | 1 | codex-wave-009:125 |
-| R8-219 | MG-406 | Shell integration | extends MG-406 Shell integration | engineering-only | 2 | CX014-0129, codex-wave-009:457 |
+| R8-219 | MG-406 | Shell integration | extends MG-406 Shell integration | shared | 3 | CX014-0129, codex-wave-009:457, NA-0622 |
 | R8-220 | MG-409 | Track layer model | extends MG-409 Track layer model | engineering-only | 1 | codex-wave-009:131 |
 | R8-221 | MG-418 | Zoom and pan | extends MG-418 Zoom and pan | engineering-only | 1 | codex-wave-009:271 |
 | R8-222 | MG-421 | Move and resize | extends MG-421 Move and resize | engineering-only | 1 | codex-wave-009:141 |
@@ -879,11 +929,11 @@ Codex 11.7.134 rule: an ask already covered by the passed MG gets no id (r8-deci
 | R8-280 | MG-516 | Track mixer | extends MG-516 Track mixer | engineering-only | 1 | CX014-0020 |
 | R8-281 | MG-521 | MIDI input | extends MG-521 MIDI input | engineering-only | 3 | RR16-0002, RR17-0008, RR20-0002 |
 | R8-282 | MG-527 | Keyboard action map | extends MG-527 Keyboard action map | engineering-only | 2 | CX014-0042, codex-wave-009:193 |
-| R8-283 | MG-528 | Focus traversal | extends MG-528 Focus traversal | engineering-only | 1 | CX015-0271 |
-| R8-284 | MG-533 | Contrast validation | extends MG-533 Contrast validation | engineering-only | 3 | RR17-0007, codex-wave-009:175; codex-wave-009:176; codex-wave-009:403, lead:lead GUI-1 |
+| R8-283 | MG-528 | Focus traversal | extends MG-528 Focus traversal | shared | 3 | CX015-0271, NA-0459, NA-0518 |
+| R8-284 | MG-533 | Contrast validation | extends MG-533 Contrast validation | shared | 5 | RR17-0007, codex-wave-009:175; codex-wave-009:176; codex-wave-009:403, lead:lead GUI-1, NA-0824, NA-0825 |
 | R8-285 | MG-534 | DPI scaling | extends MG-534 DPI scaling | engineering-only | 2 | CX015-0109, codex-wave-009:116; codex-wave-009:405 |
 | R8-286 | MG-538 | Shortcut help | extends MG-538 Shortcut help | engineering-only | 1 | CX015-0113 |
-| R8-287 | MG-540 | Manual accessibility review | extends MG-540 Manual accessibility review | engineering-only | 1 | RR04-0019 |
+| R8-287 | MG-540 | Manual accessibility review | extends MG-540 Manual accessibility review | shared | 2 | RR04-0019, NA-0594 |
 | R8-288 | MG-542 | Performance baseline | extends MG-542 Performance baseline | engineering-only | 1 | codex-wave-009:439 |
 | R8-289 | MG-545 | Interaction latency | [privacy/provider/consent/spend] extends MG-545 Interaction latency | engineering-only | 1 | codex-wave-009:228 |
 | R8-290 | MG-545 | Interaction latency | extends MG-545 Interaction latency | engineering-only | 2 | CX014-0070, codex-wave-009:229; codex-wave-009:230 |
@@ -907,33 +957,33 @@ Codex 11.7.134 rule: an ask already covered by the passed MG gets no id (r8-deci
 | R8-308 | MG-590 | Connection status and fallback | extends MG-590 Connection status and fallback | engineering-only | 1 | codex-wave-010:176 |
 | R8-309 | MG-594 | Contextual AI actions | extends MG-594 Contextual AI actions | shared | 2 | R-IDEA-30714, RR07-0005 |
 | R8-310 | MG-595 | AI activity view | [privacy/provider/consent/spend] extends MG-595 AI activity view | engineering-only | 1 | R-B-0040 |
-| R8-311 | MG-596 | Main window layout redesign | extends MG-596 Main window layout redesign | engineering-only | 1 | RR07-0009; RR07-0010 |
-| R8-312 | MG-599 | Panel help and empty states | extends MG-599 Panel help and empty states | engineering-only | 2 | CX015-0105, RR07-0011 |
+| R8-311 | MG-596 | Main window layout redesign | extends MG-596 Main window layout redesign | shared | 5 | RR07-0009; RR07-0010, NA-0461, NA-0520, NA-0826, NA-0833 |
+| R8-312 | MG-599 | Panel help and empty states | extends MG-599 Panel help and empty states | shared | 5 | CX015-0105, RR07-0011, NA-0827, NA-0828, NA-0834 |
 | R8-313 | MG-607 | Real provider connect check | extends MG-607 Real provider connect check | research-only | 1 | R-IDEA-31333 |
-| R8-314 | MG-608 | Round 4 accessibility gate | extends MG-608 Round 4 accessibility gate | engineering-only | 1 | P-E-0003 |
+| R8-314 | MG-608 | Round 4 accessibility gate | extends MG-608 Round 4 accessibility gate | shared | 7 | P-E-0003, NA-0483, NA-0485, NA-0498, NA-0542, NA-0544 ... |
 | R8-315 | MG-611 | Role tool sets and tool-use prompting | extends MG-611 Role tool sets and tool-use prompting | shared | 2 | CX015-0088, R-IDEA-7766 |
 | R8-316 | MG-615 | Theme recurrence for MGL songs | extends MG-615 Theme recurrence for MGL songs | shared | 5 | CX012-0002, CX013-0013, CX013-0049, R-IDEA-21204:child, RR11-0016 |
 | R8-317 | MG-617 | Whole-melody metrics | extends MG-617 Whole-melody metrics | shared | 3 | CX015-0264, CX016-0123; CX016-0331, R-IDEA-7334 |
 | R8-318 | MG-619 | MGL plan lint | extends MG-619 MGL plan lint | shared | 3 | CX007-0129, P-E-0062, R-IDEA-7414:res1 |
-| R8-319 | MG-620 | Harmony-aware themes | extends MG-620 Harmony-aware themes | engineering-only | 3 | CX007-0132, P-E-0145; RR19-0005, codex-wave-010:215 |
+| R8-319 | MG-620 | Harmony-aware themes | extends MG-620 Harmony-aware themes | shared | 4 | CX007-0132, P-E-0145; RR19-0005, codex-wave-010:215, NA-0625 |
 | R8-320 | MG-622 | Anti-gaming guards | extends MG-622 Anti-gaming guards | shared | 3 | CX008-0023, R-IDEA-30739, R-IDEA-7544:res1 |
-| R8-321 | MG-623 | Song-level metrics | extends MG-623 Song-level metrics | engineering-only | 4 | CX016-0051, R-B-0014, codex-wave-009:103, codex-wave-010:216 |
+| R8-321 | MG-623 | Song-level metrics | extends MG-623 Song-level metrics | shared | 5 | CX016-0051, R-B-0014, codex-wave-009:103, codex-wave-010:216, NA-0934 |
 | R8-322 | MG-624 | Refused plan retention | extends MG-624 Refused plan retention | shared | 3 | CX007-0009; CX007-0202; CX008-0210, R-IDEA-7426:res1, R-IDEA-7872 |
 | R8-323 | MG-625 | Prompt kit in the product | [privacy/provider/consent/spend] extends MG-625 Prompt kit in the product | engineering-only | 1 | codex-wave-010:221 |
-| R8-324 | MG-625 | Prompt kit in the product | extends MG-625 Prompt kit in the product (part 1 of 2) | research-only | 5 | R-IDEA-22054:child, R-IDEA-31335, R-IDEA-31344, R-IDEA-44116, R-IDEA-44220 |
+| R8-324 | MG-625 | Prompt kit in the product | extends MG-625 Prompt kit in the product (part 1 of 2) | research-only | 6 | R-IDEA-22054:child, R-IDEA-31335, R-IDEA-31344, R-IDEA-44116, R-IDEA-44220, NA-0691 |
 | R8-325 | MG-625 | Prompt kit in the product | extends MG-625 Prompt kit in the product (part 2 of 2) | shared | 4 | R-IDEA-6603, R-IDEA-6609, codex-wave-009:20, codex-wave-010:205 |
-| R8-326 | MG-629 | Album layer | extends MG-629 Album layer | shared | 3 | CX008-0140, R-IDEA-31328, R-IDEA-31331 |
-| R8-327 | MG-631 | Two-order LLM judge | extends MG-631 Two-order LLM judge | engineering-only | 1 | CX016-0079 |
+| R8-326 | MG-629 | Album layer | extends MG-629 Album layer | shared | 4 | CX008-0140, R-IDEA-31328, R-IDEA-31331, NA-0054 |
+| R8-327 | MG-631 | Two-order LLM judge | extends MG-631 Two-order LLM judge | shared | 2 | CX016-0079, NA-0695 |
 | R8-328 | MG-632 | Owner preference loop | extends MG-632 Owner preference loop | shared | 3 | CX008-0189, CX015-0354, R-IDEA-42233 |
-| R8-329 | MG-633 | Provider batch campaigns | extends MG-633 Provider batch campaigns | research-only | 2 | R-IDEA-31332, R-IDEA-31340 |
+| R8-329 | MG-633 | Provider batch campaigns | extends MG-633 Provider batch campaigns | research-only | 4 | R-IDEA-31332, R-IDEA-31340, NA-0050, NA-0052 |
 | R8-330 | MG-634 | Prompt aliases and analysis profiles | extends MG-634 Prompt aliases and analysis profiles | shared | 5 | P-E-0203, R-IDEA-41028, R-IDEA-41701, R-IDEA-7326, R-IDEA-7860 |
 | R8-331 | MG-635 | Genre presets | extends MG-635 Genre presets | research-only | 2 | R-IDEA-7471:res2, R-IDEA-7517:res2 |
-| R8-332 | MG-636 | Engine robustness per section | extends MG-636 Engine robustness per section | research-only | 4 | R-IDEA-30941, R-IDEA-6474:res1, R-IDEA-6475:res1, R-IDEA-7800 |
+| R8-332 | MG-636 | Engine robustness per section | extends MG-636 Engine robustness per section | research-only | 5 | R-IDEA-30941, R-IDEA-6474:res1, R-IDEA-6475:res1, R-IDEA-7800, NA-0685 |
 | R8-333 | MG-637 | Plan directive realization | extends MG-637 Plan directive realization | shared | 5 | CX007-0185, CX007-0186, R-IDEA-30404, R-IDEA-30903, R-IDEA-7330:res1 |
 | R8-334 | MG-638 | Whole-mix register planner | extends MG-638 Whole-mix register planner | shared | 2 | R-IDEA-12001, codex-wave-009:15 |
 | R8-335 | MG-640 | Song and album guide | extends MG-640 Song and album guide | engineering-only | 1 | CX015-0316 |
 | R8-336 | MG-645 | Build provenance in manifests and per-revision engine version | extends MG-645 Build provenance in manifests and per-revision engine version | research-only | 7 | R-IDEA-41011, R-IDEA-41016, R-IDEA-4149, R-IDEA-41689:res1, R-IDEA-42030, R-IDEA-7781 ... |
-| R8-337 | MG-646 | Per-metric validity record (MetricCard data) | extends MG-646 Per-metric validity record (MetricCard data) | shared | 3 | R-IDEA-30536, R-IDEA-7136:res1, RR10-0047 |
+| R8-337 | MG-646 | Per-metric validity record (MetricCard data) | extends MG-646 Per-metric validity record (MetricCard data) | shared | 4 | R-IDEA-30536, R-IDEA-7136:res1, RR10-0047, NA-0896 |
 | R8-338 | MG-647 | Objective-conflict diagnostic, Chebyshev ranking and unknown policy | extends MG-647 Objective-conflict diagnostic, Chebyshev ranking and unknown policy (part 1 of 2) | shared | 6 | CX005-0006, CX007-0100, R-IDEA-23407, R-IDEA-23500, R-IDEA-30327, R-IDEA-30805 |
 | R8-339 | MG-647 | Objective-conflict diagnostic, Chebyshev ranking and unknown policy | extends MG-647 Objective-conflict diagnostic, Chebyshev ranking and unknown policy (part 2 of 2) | research-only | 6 | R-IDEA-30917, R-IDEA-31025, R-IDEA-40220, R-IDEA-41319, R-IDEA-7027, R-IDEA-7772 |
 | R8-340 | MG-648 | Package export fidelity report | extends MG-648 Package export fidelity report (part 1 of 2) | shared | 5 | CX007-0240, CX013-0335/b1, R-IDEA-11724; R-IDEA-22501:child, R-IDEA-20712:child; R-IDEA-22336:child, R-IDEA-22500:child |
@@ -944,10 +994,10 @@ Codex 11.7.134 rule: an ask already covered by the passed MG gets no id (r8-deci
 | R8-345 | MG-654 | CLI and MCP promote and merge | extends MG-654 CLI and MCP promote and merge | shared | 7 | CX013-0089, R-IDEA-31917, R-IDEA-32014, R-IDEA-7433:copy2; R-IDEA-11603:res1; R-IDEA-20702:child, R-IDEA-7503, RR05-0009 ... |
 | R8-346 | MG-655 | Note-level section locks and declared scope | extends MG-655 Note-level section locks and declared scope | research-only | 5 | R-IDEA-22007:child; R-IDEA-22330:child; R-IDEA-22717, R-IDEA-32011, R-IDEA-40809, R-IDEA-41636, R-IDEA-7367 |
 | R8-347 | MG-657 | Pinned model id in audit and run records | [privacy/provider/consent/spend] extends MG-657 Pinned model id in audit and run records | research-only | 1 | R-IDEA-7768 |
-| R8-348 | MG-657 | Pinned model id in audit and run records | extends MG-657 Pinned model id in audit and run records | research-only | 7 | R-IDEA-30341, R-IDEA-30552, R-IDEA-30915, R-IDEA-31028, R-IDEA-40214, R-IDEA-40912 ... |
+| R8-348 | MG-657 | Pinned model id in audit and run records | extends MG-657 Pinned model id in audit and run records | research-only | 8 | R-IDEA-30341, R-IDEA-30552, R-IDEA-30915, R-IDEA-31028, R-IDEA-40214, R-IDEA-40912 ... |
 | R8-349 | MG-658 | Test hardening: Round 5 requirements without a direct test | extends MG-658 Test hardening: Round 5 requirements without a direct test | engineering-only | 1 | CX015-0031 |
 | R8-350 | MG-660 | Tool-result redaction and loopback-bind check | [privacy/provider/consent/spend] extends MG-660 Tool-result redaction and loopback-bind check | research-only | 4 | R-IDEA-22507, R-IDEA-23202, R-IDEA-30324, R-IDEA-32010 |
-| R8-351 | MG-660 | Tool-result redaction and loopback-bind check | extends MG-660 Tool-result redaction and loopback-bind check | research-only | 6 | R-IDEA-23200, R-IDEA-30547, R-IDEA-30724, R-IDEA-40917, R-IDEA-7339, R-IDEA-7700 |
+| R8-351 | MG-660 | Tool-result redaction and loopback-bind check | extends MG-660 Tool-result redaction and loopback-bind check | research-only | 7 | R-IDEA-23200, R-IDEA-30547, R-IDEA-30724, R-IDEA-40917, R-IDEA-7339, R-IDEA-7700 ... |
 | R8-352 | MG-661 | Human-referenced bands and style-band diagnosis | extends MG-661 Human-referenced bands and style-band diagnosis | shared | 4 | CX002-0015, R-IDEA-13134, R-IDEA-41659, R-IDEA-7471:res1 |
 | R8-353 | MG-663 | Citation integrity check in the release | extends MG-663 Citation integrity check in the release | research-only | 2 | R-IDEA-42100, R-IDEA-7003 |
 | R8-354 | MG-664 | Recorded-plan corpus loader and source census | extends MG-664 Recorded-plan corpus loader and source census | research-only | 2 | R-IDEA-4006, R-IDEA-40250 |
@@ -955,7 +1005,7 @@ Codex 11.7.134 rule: an ask already covered by the passed MG gets no id (r8-deci
 | R8-356 | MG-666 | Preregistered experiment runner | extends MG-666 Preregistered experiment runner | shared | 7 | R-IDEA-30335, R-IDEA-32001, R-IDEA-32185, R-IDEA-32186, R-IDEA-4009, R-IDEA-7724 ... |
 | R8-357 | MG-667 | Registry-wide metric report engine and seed variance | [privacy/provider/consent/spend] extends MG-667 Registry-wide metric report engine and seed variance | research-only | 1 | R-IDEA-7754 |
 | R8-358 | MG-667 | Registry-wide metric report engine and seed variance | extends MG-667 Registry-wide metric report engine and seed variance | shared | 8 | R-IDEA-22736, R-IDEA-30563, R-IDEA-30800, R-IDEA-31904, R-IDEA-40204, R-IDEA-4126 ... |
-| R8-359 | MG-668 | Adherence instrument in the studio CLI and MCP | extends MG-668 Adherence instrument in the studio CLI and MCP | shared | 6 | CX007-0007, R-IDEA-30768, R-IDEA-30769, R-IDEA-30835, R-IDEA-30936, RR12-0023 |
+| R8-359 | MG-668 | Adherence instrument in the studio CLI and MCP | extends MG-668 Adherence instrument in the studio CLI and MCP | shared | 7 | CX007-0007, R-IDEA-30768, R-IDEA-30769, R-IDEA-30835, R-IDEA-30936, RR12-0023 ... |
 | R8-360 | MG-669 | Originality screen as a product command | extends MG-669 Originality screen as a product command (part 1 of 2) | shared | 6 | , P-E-0172; RR19-0022, R-IDEA-22303:child, R-IDEA-22537:child, R-IDEA-30580, R-IDEA-30932 |
 | R8-361 | MG-669 | Originality screen as a product command | extends MG-669 Originality screen as a product command (part 2 of 2) | research-only | 5 | R-IDEA-31907, R-IDEA-41324, R-IDEA-41354:res1, R-IDEA-41354:res2, R-IDEA-7336 |
 | R8-362 | MG-670 | Plan replay and reproduce for MGL songs | extends MG-670 Plan replay and reproduce for MGL songs | shared | 7 | CX002-0020, CX007-0219, CX008-0127, R-IDEA-22806, R-IDEA-31210, R-IDEA-40208 ... |
@@ -965,9 +1015,9 @@ Codex 11.7.134 rule: an ask already covered by the passed MG gets no id (r8-deci
 | R8-366 | MG-673 | TENSION and CADENCE realisation | extends MG-673 TENSION and CADENCE realisation (part 1 of 2) | shared | 6 | CX012-0216, R-IDEA-11217, R-IDEA-11709, R-IDEA-30515, R-IDEA-31671, R-IDEA-31912 |
 | R8-367 | MG-673 | TENSION and CADENCE realisation | extends MG-673 TENSION and CADENCE realisation (part 2 of 2) | research-only | 5 | R-IDEA-41005, R-IDEA-41610, R-IDEA-41612, R-IDEA-42218, R-IDEA-7472 |
 | R8-368 | MG-674 | Brief-constraint re-check gate | [privacy/provider/consent/spend] extends MG-674 Brief-constraint re-check gate | shared | 2 | P-E-0159; RR19-0010, R-IDEA-40205 |
-| R8-369 | MG-674 | Brief-constraint re-check gate | extends MG-674 Brief-constraint re-check gate (part 1 of 2) | research-only | 6 | R-IDEA-11708, R-IDEA-30500, R-IDEA-30534, R-IDEA-30700, R-IDEA-30713, R-IDEA-40820 |
+| R8-369 | MG-674 | Brief-constraint re-check gate | extends MG-674 Brief-constraint re-check gate (part 1 of 2) | research-only | 8 | R-IDEA-11708, R-IDEA-30500, R-IDEA-30534, R-IDEA-30700, R-IDEA-30713, R-IDEA-40820 ... |
 | R8-370 | MG-674 | Brief-constraint re-check gate | extends MG-674 Brief-constraint re-check gate (part 2 of 2) | research-only | 5 | R-IDEA-4140, R-IDEA-7404:res1, R-IDEA-7496:res1, R-IDEA-7751, R-IDEA-7751:copy2 |
-| R8-371 | MG-675 | Planted-transform suite | extends MG-675 Planted-transform suite | research-only | 3 | R-IDEA-32005, R-IDEA-32236, R-IDEA-40206 |
+| R8-371 | MG-675 | Planted-transform suite | extends MG-675 Planted-transform suite | research-only | 4 | R-IDEA-32005, R-IDEA-32236, R-IDEA-40206, NA-0740 |
 | R8-372 | MG-676 | Archive data-only renders and cross-version fixture | extends MG-676 Archive data-only renders and cross-version fixture | research-only | 5 | R-IDEA-13121, R-IDEA-30722, R-IDEA-31687, R-IDEA-31916, R-IDEA-7439:res1 |
 | R8-373 | MG-677 | Audit telemetry fields and audit export | [privacy/provider/consent/spend] extends MG-677 Audit telemetry fields and audit export | research-only | 2 | R-IDEA-30323, R-IDEA-7531:res1 |
 | R8-374 | MG-677 | Audit telemetry fields and audit export | extends MG-677 Audit telemetry fields and audit export | research-only | 7 | R-IDEA-13126, R-IDEA-30381, R-IDEA-30551, R-IDEA-30729, R-IDEA-32009, R-IDEA-7366 ... |
@@ -984,7 +1034,7 @@ Codex 11.7.134 rule: an ask already covered by the passed MG gets no id (r8-deci
 | R8-385 | MG-685 | Provider, consent and budget commands (offline default, mock and replay) | extends MG-685 Provider, consent and budget commands (offline default, mock and replay) | research-only | 1 | R-IDEA-40612 |
 | R8-386 | MG-686 | Plan edit and MGL apply commands | extends MG-686 Plan edit and MGL apply commands | research-only | 2 | R-IDEA-32030, R-IDEA-40511 |
 | R8-387 | MG-687 | All-voices fingerprints and inner-voice motif search | extends MG-687 All-voices fingerprints and inner-voice motif search | engineering-only | 4 | CX007-0133, CX007-0148, CX007-0207, CX012-0004 |
-| R8-388 | MG-688 | Role task and proposal commands | extends MG-688 Role task and proposal commands | shared | 3 | CX007-0258, CX015-0140, R-IDEA-41037 |
+| R8-388 | MG-688 | Role task and proposal commands | extends MG-688 Role task and proposal commands | shared | 4 | CX007-0258, CX015-0140, R-IDEA-41037, NA-0652 |
 | R8-389 | MG-689 | Edit-op and lock commands | extends MG-689 Edit-op and lock commands | shared | 2 | CX015-0056, R-IDEA-30801 |
 | R8-390 | MG-690 | Branch, promote, merge, restore and history commands | extends MG-690 Branch, promote, merge, restore and history commands | research-only | 1 | R-IDEA-40510 |
 | R8-391 | MG-691 | Album, export, analyze and metrics commands on workspace revisions | extends MG-691 Album, export, analyze and metrics commands on workspace revisions | research-only | 2 | R-IDEA-7020, R-IDEA-7377 |
@@ -996,18 +1046,18 @@ Codex 11.7.134 rule: an ask already covered by the passed MG gets no id (r8-deci
 | R8-397 | MG-698 | Property-based schema fuzzing with an independent oracle | extends MG-698 Property-based schema fuzzing with an independent oracle | engineering-only | 1 | CX015-0085 |
 | R8-398 | MG-699 | Propose-only enforcement probes | extends MG-699 Propose-only enforcement probes | research-only | 1 | R-IDEA-40232 |
 | R8-399 | MG-701 | Frozen critique statement generator for checker validation | extends MG-701 Frozen critique statement generator for checker validation | engineering-only | 1 | CX015-0148 |
-| R8-400 | MG-702 | Album arc check command and order-profile catalogue | extends MG-702 Album arc check command and order-profile catalogue | shared | 4 | CX007-0012, CX016-0003, R-IDEA-41038, R-IDEA-6605 |
+| R8-400 | MG-702 | Album arc check command and order-profile catalogue | extends MG-702 Album arc check command and order-profile catalogue | shared | 5 | CX007-0012, CX016-0003, R-IDEA-41038, R-IDEA-6605, NA-0653 |
 | R8-401 | MG-703 | Album motif map with chance baseline | extends MG-703 Album motif map with chance baseline | shared | 4 | CX014-0171, CX014-0246, R-IDEA-40230, R-IDEA-41044 |
 | R8-402 | MG-704 | Tool-call budget and loop-limit probes | extends MG-704 Tool-call budget and loop-limit probes | research-only | 3 | R-IDEA-42354:res1, R-IDEA-42355:res1, R-IDEA-42374:res1 |
 | R8-403 | MG-705 | Power and MDE calculator in the one stats package | extends MG-705 Power and MDE calculator in the one stats package | research-only | 2 | R-IDEA-31939, R-IDEA-32016 |
 | R8-404 | MG-706 | Automatic preregistration-deviation report | extends MG-706 Automatic preregistration-deviation report | research-only | 2 | R-IDEA-30208, R-IDEA-42722:res1 |
 | R8-405 | MG-707 | Metamorphic relation library | extends MG-707 Metamorphic relation library | research-only | 2 | R-IDEA-31941, R-IDEA-32017 |
-| R8-406 | MG-708 | Equivalence testing (TOST) and null-result wording guard | extends MG-708 Equivalence testing (TOST) and null-result wording guard | research-only | 1 | R-IDEA-40234 |
-| R8-407 | MG-710 | Effect sizes with cluster bootstrap, BCa and Newcombe intervals | extends MG-710 Effect sizes with cluster bootstrap, BCa and Newcombe intervals | research-only | 2 | R-IDEA-31940, R-IDEA-7869 |
+| R8-406 | MG-708 | Equivalence testing (TOST) and null-result wording guard | extends MG-708 Equivalence testing (TOST) and null-result wording guard | research-only | 2 | R-IDEA-40234, NA-0388 |
+| R8-407 | MG-710 | Effect sizes with cluster bootstrap, BCa and Newcombe intervals | extends MG-710 Effect sizes with cluster bootstrap, BCa and Newcombe intervals | research-only | 3 | R-IDEA-31940, R-IDEA-7869, NA-0681 |
 | R8-408 | MG-711 | Property-based harness with seeded generation and shrinking | extends MG-711 Property-based harness with seeded generation and shrinking | research-only | 1 | R-IDEA-40236 |
 | R8-409 | MG-713 | Deterministic brief paraphrase templates | extends MG-713 Deterministic brief paraphrase templates | research-only | 2 | R-IDEA-30824, R-IDEA-31942 |
 | R8-410 | MG-715 | Engine, analyzer and export metamorphic suite | extends MG-715 Engine, analyzer and export metamorphic suite | engineering-only | 1 | E-IDEA-0010 |
-| R8-411 | MG-716 | Brief-perturbation robustness harness on the plan path | extends MG-716 Brief-perturbation robustness harness on the plan path | shared | 4 | CX011-0050, CX016-0117, R-IDEA-30555, R-IDEA-7449 |
+| R8-411 | MG-716 | Brief-perturbation robustness harness on the plan path | extends MG-716 Brief-perturbation robustness harness on the plan path | shared | 5 | CX011-0050, CX016-0117, R-IDEA-30555, R-IDEA-7449, NA-0572 |
 | R8-412 | MG-717 | Graded construct planting classes in the one planted-fixture generator (level set frozen by hash) | extends MG-717 Graded construct planting classes in the one planted-fixture generator (level set frozen by hash) | research-only | 1 | R-IDEA-32018 |
 | R8-413 | MG-719 | Headless performance benchmark suite for engines, analysis and the song pipeline | extends MG-719 Headless performance benchmark suite for engines, analysis and the song pipeline | research-only | 1 | R-IDEA-31944 |
 | R8-414 | MG-720 | Lab command surface for library-only capabilities | extends MG-720 Lab command surface for library-only capabilities | engineering-only | 1 | CX015-0370 |
@@ -1017,17 +1067,17 @@ Codex 11.7.134 rule: an ask already covered by the passed MG gets no id (r8-deci
 | R8-418 | MG-729 | Operator wrapper: convenience entry point for recorded runs | [privacy/provider/consent/spend] extends MG-729 Operator wrapper: convenience entry point for recorded runs | engineering-only | 1 | CX015-0227 |
 | R8-419 | MG-729 | Operator wrapper: convenience entry point for recorded runs | extends MG-729 Operator wrapper: convenience entry point for recorded runs | research-only | 1 | R-IDEA-31956 |
 | R8-420 | MG-732 | CLI-GUI service-seam parity map, golden tests and repeat identity | extends MG-732 CLI-GUI service-seam parity map, golden tests and repeat identity | research-only | 1 | R-IDEA-31931 |
-| R8-421 | MG-733 | Metric documentation cards | extends MG-733 Metric documentation cards | shared | 4 | CX013-0015, R-IDEA-40238, R-IDEA-7550:res1, R-IDEA-7554:res1 |
-| R8-422 | MG-735 | Diagnostic code registry and diagnostic-quality census | extends MG-735 Diagnostic code registry and diagnostic-quality census | engineering-only | 1 | RR11-0036 |
+| R8-421 | MG-733 | Metric documentation cards | extends MG-733 Metric documentation cards | shared | 6 | CX013-0015, R-IDEA-40238, R-IDEA-7550:res1, R-IDEA-7554:res1, NA-0918, NA-0941 |
+| R8-422 | MG-735 | Diagnostic code registry and diagnostic-quality census | extends MG-735 Diagnostic code registry and diagnostic-quality census | shared | 3 | RR11-0036, NA-0874, NA-0876 |
 | R8-423 | MG-736 | Single key-estimate module with shipped and notes-only modes | extends MG-736 Single key-estimate module with shipped and notes-only modes | shared | 3 | CX012-0023, R-IDEA-30711, RR13-0006 |
-| R8-424 | MG-737 | Operator transcript as hash-chained evidence | extends MG-737 Operator transcript as hash-chained evidence | engineering-only | 2 | CX015-0225, CX015-0226 |
+| R8-424 | MG-737 | Operator transcript as hash-chained evidence | extends MG-737 Operator transcript as hash-chained evidence | shared | 3 | CX015-0225, CX015-0226, NA-0861 |
 | R8-425 | MG-739 | LLM-plan diagnostic taxonomy from stored Round 5 attempts | extends MG-739 LLM-plan diagnostic taxonomy from stored Round 5 attempts | engineering-only | 1 | CX015-0207 |
 | R8-426 | MG-740 | Deterministic agent-free operator replay | extends MG-740 Deterministic agent-free operator replay | shared | 2 | CX007-0034, R-IDEA-40817 |
-| R8-427 | MG-742 | Located voice-leading checkers | extends MG-742 Located voice-leading checkers | shared | 3 | CX013-0068, CX013-0070, R-IDEA-40933 |
+| R8-427 | MG-742 | Located voice-leading checkers | extends MG-742 Located voice-leading checkers | shared | 4 | CX013-0068, CX013-0070, R-IDEA-40933, NA-0706 |
 | R8-428 | MG-743 | Near-duplicate representations in the shared detector library | extends MG-743 Near-duplicate representations in the shared detector library | shared | 5 | CX008-0024/b1, CX008-0035/b1, R-IDEA-30741, R-IDEA-41012, codex-wave-010:203 |
 | R8-429 | MG-744 | Prompt key-parser fix merge (pre-freeze parser input) | extends MG-744 Prompt key-parser fix merge (pre-freeze parser input) | shared | 3 | CX016-0006, R-IDEA-32002, R-IDEA-4172 |
-| R8-430 | MG-745 | Semantic merge check | extends MG-745 Semantic merge check | research-only | 2 | R-IDEA-7432:res1, R-IDEA-7499:res1 |
-| R8-431 | MG-746 | Album near-duplicate guard with intended-reuse exemption | extends MG-746 Album near-duplicate guard with intended-reuse exemption | research-only | 3 | R-IDEA-12033, R-IDEA-41683, R-IDEA-42239 |
+| R8-430 | MG-745 | Semantic merge check | extends MG-745 Semantic merge check | research-only | 3 | R-IDEA-7432:res1, R-IDEA-7499:res1, NA-0567 |
+| R8-431 | MG-746 | Album near-duplicate guard with intended-reuse exemption | extends MG-746 Album near-duplicate guard with intended-reuse exemption | research-only | 4 | R-IDEA-12033, R-IDEA-41683, R-IDEA-42239, NA-0626 |
 | R8-432 | MG-747 | Critique-check studio command, MCP tool and commentary guard | extends MG-747 Critique-check studio command, MCP tool and commentary guard | shared | 4 | CX007-0015, R-IDEA-4137, R-IDEA-41624, R-IDEA-41632 |
 | R8-433 | MG-748 | Counterfactual planted-fault critique harness | extends MG-748 Counterfactual planted-fault critique harness | shared | 4 | CX008-0126, R-IDEA-41618, R-IDEA-41660, R-IDEA-41670 |
 | R8-434 | MG-749 | Explanation consistency across seeds and repeats | extends MG-749 Explanation consistency across seeds and repeats | engineering-only | 1 | CX007-0017 |
@@ -1040,7 +1090,7 @@ Codex 11.7.134 rule: an ask already covered by the passed MG gets no id (r8-deci
 | R8-441 | MG-760 | Boundary-aware melody engine | extends MG-760 Boundary-aware melody engine | research-only | 3 | R-IDEA-32254:res1, R-IDEA-4118, R-IDEA-7412:res1 |
 | R8-442 | MG-761 | Stop rules and anytime-quality curve | [privacy/provider/consent/spend] extends MG-761 Stop rules and anytime-quality curve | research-only | 3 | R-IDEA-30343, R-IDEA-40821, R-IDEA-41024 |
 | R8-443 | MG-762 | Decision log and promotion guard | extends MG-762 Decision log and promotion guard | shared | 3 | R-IDEA-31935, R-IDEA-7486:res1, RR21-0006 |
-| R8-444 | MG-763 | Fault locator and failure taxonomy | extends MG-763 Fault locator and failure taxonomy | research-only | 3 | R-IDEA-30312, R-IDEA-40823, R-IDEA-7758 |
+| R8-444 | MG-763 | Fault locator and failure taxonomy | extends MG-763 Fault locator and failure taxonomy | research-only | 4 | R-IDEA-30312, R-IDEA-40823, R-IDEA-7758, NA-0719 |
 | R8-445 | MG-764 | Diversity-preserving candidate selection | extends MG-764 Diversity-preserving candidate selection | shared | 4 | CX007-0020, R-IDEA-30533, R-IDEA-40924, R-IDEA-7548:res1 |
 | R8-446 | MG-766 | Boundary-aware transition engine | extends MG-766 Boundary-aware transition engine | research-only | 1 | R-IDEA-30707 |
 | R8-447 | MG-767 | Studio CLI for autonomous runs | extends MG-767 Studio CLI for autonomous runs | research-only | 1 | R-IDEA-7373:res2 |
@@ -1051,7 +1101,7 @@ Codex 11.7.134 rule: an ask already covered by the passed MG gets no id (r8-deci
 | R8-452 | MG-832 | Provider cancel and timeouts: one cancel stops one request, paid answers are kept | extends MG-832 Provider cancel and timeouts: one cancel stops one request, paid answers are kept | shared | 3 | CX008-0118, R-IDEA-7539:res1, codex-wave-009:239 |
 | R8-453 | MG-833 | Spend safety: limits, cost panel and request journal on every AI path | extends MG-833 Spend safety: limits, cost panel and request journal on every AI path | research-only | 1 | R-IDEA-30952 |
 | R8-454 | MG-834 | Drafts and provenance: promote merges, approvals name their author, compose rounds run | [privacy/provider/consent/spend] extends MG-834 Drafts and provenance: promote merges, approvals name their author, compose rounds run | research-only | 1 | R-IDEA-41356:res1 |
-| R8-455 | MG-834 | Drafts and provenance: promote merges, approvals name their author, compose rounds run | extends MG-834 Drafts and provenance: promote merges, approvals name their author, compose rounds run | research-only | 3 | R-IDEA-7398:res2, R-IDEA-7479:res2, R-IDEA-7563:res1 |
+| R8-455 | MG-834 | Drafts and provenance: promote merges, approvals name their author, compose rounds run | extends MG-834 Drafts and provenance: promote merges, approvals name their author, compose rounds run | research-only | 5 | R-IDEA-7398:res2, R-IDEA-7479:res2, R-IDEA-7563:res1, NA-0040, NA-0631 |
 | R8-456 | MG-836 | mg_repo_check skeleton, portable helper layer and the first three checks | extends MG-836 mg_repo_check skeleton, portable helper layer and the first three checks | research-only | 1 | R-IDEA-31968 |
 | R8-457 | MG-837 | mg_ledger library, validate and the byte-for-byte differential harness | extends MG-837 mg_ledger library, validate and the byte-for-byte differential harness | research-only | 1 | R-IDEA-6003 |
 | R8-458 | MG-838 | mg_ledger record, set, extend, wording and lint | extends MG-838 mg_ledger record, set, extend, wording and lint | research-only | 2 | R-IDEA-31326, R-IDEA-6001 |
@@ -1094,10 +1144,37 @@ Codex 11.7.134 rule: an ask already covered by the passed MG gets no id (r8-deci
 | R8-495 | MG-976 | Convert the in-process entry tests e02, e06, e17, e29, e59 and e43 to fixture-fed CTest tests | extends MG-976 Convert the in-process entry tests e02, e06, e17, e29, e59 and e43 to fixture-fed CTest tests | research-only | 1 | R-IDEA-7164 |
 | R8-496 | MG-985 | mg_core builds warning-clean with GCC and Clang (generators, analysis, evolution, composer) and cross-platform note identity | extends MG-985 mg_core builds warning-clean with GCC and Clang (generators, analysis, evolution, composer) and cross-platform note identity | research-only | 1 | R-IDEA-31217 |
 | R8-497 | MG-989 | Credential store and transcript cipher on Linux, replacing DPAPI there | [privacy/provider/consent/spend] extends MG-989 Credential store and transcript cipher on Linux, replacing DPAPI there | engineering-only | 2 | CX015-0172, RR13-0010 |
-| R8-498 | MG-992 | Portable tests: core, cli, research, governance, repo_check and ledger tests | extends MG-992 Portable tests: core, cli, research, governance, repo_check and ledger tests | research-only | 1 | R-IDEA-13015 |
+| R8-498 | MG-992 | Portable tests: core, cli, research, governance, repo_check and ledger tests | extends MG-992 Portable tests: core, cli, research, governance, repo_check and ledger tests | research-only | 3 | R-IDEA-13015, NA-0446, NA-0505 |
 | R8-499 | MG-1000 | F01-a MG-769 pass record check and owner authority matrix | extends MG-1000 F01-a MG-769 pass record check and owner authority matrix | research-only | 5 | R-IDEA-6041, R-IDEA-6042, R-IDEA-6043, R-IDEA-6088, R-IDEA-6089 |
 | R8-500 | MG-1005 | F05-a `mg_repo_check test-census` from the ctest json-v1 reader | extends MG-1005 F05-a `mg_repo_check test-census` from the ctest json-v1 reader | research-only | 5 | R-IDEA-6044, R-IDEA-6052, R-IDEA-6053, R-IDEA-6058, R-IDEA-6060 |
-| R8-501 | MG-1110 | FB-076 Brief overlap-audit tool (`mg_evidence`, counts only) | extends MG-1110 FB-076 Brief overlap-audit tool (`mg_evidence`, counts only) | shared | 2 | CX012-0050, R-IDEA-11653 |
+| R8-501 | MG-1110 | FB-076 Brief overlap-audit tool (`mg_evidence`, counts only) | extends MG-1110 FB-076 Brief overlap-audit tool (`mg_evidence`, counts only) | shared | 5 | CX012-0050, R-IDEA-11653, NA-0147, NA-0420, NA-0431 |
+| R8-502 | MG-1218 | CLI checkpoint and resume | extends MG-1218 CLI checkpoint and resume | research-only | 1 | NA-0342 |
+| R8-503 | MG-990 | Sandbox, project lock, MIDI devices and the FluidSynth and projectM loaders on Linux | extends MG-990 Sandbox, project lock, MIDI devices and the FluidSynth and projectM loaders on Linux | research-only | 4 | NA-0445, NA-0488, NA-0504, NA-0547 |
+| R8-504 | MG-986 | Platform seam for process, environment and error mode, and src/evolution/campaign.cpp on it | extends MG-986 Platform seam for process, environment and error mode, and src/evolution/campaign.cpp on it | research-only | 6 | NA-0447, NA-0474, NA-0482, NA-0506, NA-0533, NA-0541 |
+| R8-505 | MG-983 | Linux configure, build and test presets (GCC and Clang, Ninja, Qt 6 for Linux) | extends MG-983 Linux configure, build and test presets (GCC and Clang, Ninja, Qt 6 for Linux) | research-only | 2 | NA-0449, NA-0508 |
+| R8-506 | MG-989 | Credential store and transcript cipher on Linux, replacing DPAPI there | extends MG-989 Credential store and transcript cipher on Linux, replacing DPAPI there | research-only | 8 | NA-0450, NA-0475, NA-0499, NA-0502, NA-0509, NA-0534 ... |
+| R8-507 | MG-993 | Linux CI job on dev fixtures, the no-registered-inputs guard, Linux build docs and the Track B runbook | extends MG-993 Linux CI job on dev fixtures, the no-registered-inputs guard, Linux build docs and the Track B runbook | research-only | 4 | NA-0451, NA-0496, NA-0510, NA-0555 |
+| R8-508 | MG-337 | Durability policy | extends MG-337 Durability policy | research-only | 2 | NA-0460, NA-0519 |
+| R8-509 | MG-564 | Corruption recovery | extends MG-564 Corruption recovery | research-only | 2 | NA-0473, NA-0532 |
+| R8-510 | MG-352 | Migration safety | extends MG-352 Migration safety | research-only | 2 | NA-0476, NA-0535 |
+| R8-511 | MG-344 | Checkpoint compaction | extends MG-344 Checkpoint compaction | research-only | 2 | NA-0477, NA-0536 |
+| R8-512 | MG-991 | Studio hosts, CLI entry points and the studio window (offscreen) on Linux | extends MG-991 Studio hosts, CLI entry points and the studio window (offscreen) on Linux | research-only | 2 | NA-0481, NA-0540 |
+| R8-513 | MG-573 | User quickstart | extends MG-573 User quickstart | research-only | 1 | NA-0599 |
+| R8-514 | MG-541 | Accessibility gate | extends MG-541 Accessibility gate | research-only | 3 | NA-0601, NA-0603, NA-0610 |
+| R8-515 | MG-370 | Pause and resume | [privacy/provider/consent/spend] extends MG-370 Pause and resume | research-only | 1 | NA-0604 |
+| R8-516 | MG-598 | Command palette | extends MG-598 Command palette | research-only | 1 | NA-0609 |
+| R8-517 | MG-694 | Studio action audit: IA catalogue, legacy commands and experiment instruments | extends MG-694 Studio action audit: IA catalogue, legacy commands and experiment instruments | research-only | 1 | NA-0623 |
+| R8-518 | MG-108 | Composition wizard | extends MG-108 Composition wizard | research-only | 1 | NA-0633 |
+| R8-519 | MG-374 | Critique revision loop | extends MG-374 Critique revision loop | research-only | 1 | NA-0659 |
+| R8-520 | MG-628 | Songwriter guide in role prompts | extends MG-628 Songwriter guide in role prompts | research-only | 1 | NA-0696 |
+| R8-521 | MG-892 | `op plan` and `op run` take --clock (MG-740 finding) | extends MG-892 `op plan` and `op run` take --clock (MG-740 finding) | research-only | 1 | NA-0716 |
+| R8-522 | MG-282 | Campaign improvements | extends MG-282 Campaign improvements | research-only | 1 | NA-0734 |
+| R8-523 | MG-621 | Chord-aware melody engines | extends MG-621 Chord-aware melody engines | research-only | 1 | NA-0792 |
+| R8-524 | MG-276 | Evaluation visualization | extends MG-276 Evaluation visualization | research-only | 1 | NA-0829 |
+| R8-525 | MG-117 | Model manager | [privacy/provider/consent/spend] extends MG-117 Model manager | research-only | 1 | NA-0832 |
+| R8-526 | MG-905 | `studio stats validate`, coverage simulation and the re-binding of every MG-714 and MG-721 method id | extends MG-905 `studio stats validate`, coverage simulation and the re-binding of every MG-714 and MG-721 method id | research-only | 1 | NA-0844 |
+| R8-527 | MG-959 | `mg_evidence op new-experiment/freeze` and the reproducibility lint | extends MG-959 `mg_evidence op new-experiment/freeze` and the reproducibility lint | research-only | 1 | NA-0862 |
+| R8-528 | MG-883 | Unique workspace event ids for repeated runs with a pinned seed and clock | extends MG-883 Unique workspace event ids for repeated runs with a pinned seed and clock | research-only | 1 | NA-0864 |
 ## Research C features deduplicated against the capability features
 
 | research cap | title | units | CAP ids |

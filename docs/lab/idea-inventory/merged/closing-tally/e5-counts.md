@@ -1,6 +1,6 @@
 # E5 trace, engineering and Codex half: counts (engineering review lane, 2026-12-12)
 
-Static work. No ledger edits and no ids allocated: every CAP and R8 id is a DRAFT for the owner (steer.md 11.7.128). Inputs: review/discovery 9cf49acea closing-tally (eng-crosswalk-keyed, eng-research-keyed, eng-joint-capabilities, eng-e3-destinations, rule8-ids at 596f96d92), main a83bbcbd9 ledger (no PG allocations on main yet), research/paper ba06b4e05 (c-features-A..F; e5-trace.tsv with the 680 "passed: needs a rule-8 id" units), Codex samples reader-receipts/codex-closing-capability-sample-001.tsv and codex-rule8-sample-010.tsv.
+Static work. No ledger edits and no ids allocated: every CAP and R8 id is a DRAFT for the owner (steer.md 11.7.128). Inputs: review/discovery fcd861ea4 closing-tally (eng-crosswalk-keyed, eng-research-keyed, eng-joint-capabilities, eng-e3-destinations, rule8-ids at 596f96d92), main a83bbcbd9 ledger (no PG allocations on main yet), research/paper 3cc09d4d1 (c-features-A..F; e5-trace.tsv with the 680 "passed: needs a rule-8 id" units), Codex samples reader-receipts/codex-closing-capability-sample-001.tsv and codex-rule8-sample-010.tsv.
 
 ## Files
 
@@ -20,13 +20,14 @@ One capability = one actor + one product artifact + one action family, in one ri
 |---|---|---|---|---|---|
 | old (eng-merge-counts.md, rule8-ids.md) | 355 | 223 | 491 | 337 | 177 (forecast) |
 | first pass (aa178cc2f, raw artifacts) | 1,184 | 770 | 1,869 | 1,256 | 1,032 |
-| **second pass (this)** | **539** | **385** | **743** | **562** | **501** |
+| second pass, before the e1-gap fold (fcd861ea4) | 539 | 385 | 743 | 562 | 501 |
+| **after the e1-gap fold (this)** | **539** | **385** | **743** | **612** | **528** |
 
 New-work = groups of the asks that rule8-ids.tsv puts in total (a), no existing MG (engineering-side 312, research-side 377).
 
 ### Why new-work stays above 250-350
 
-The floor at 8 AC rows is 1,680 / 8 = 210. Codex's range implies about 5-7 rows per feature; here the average is 3.0. Unsplit groups by size: 1:220, 2:86, 3:54, 4:40, 5:26, 6:19, 7:14, 8:8. The extra groups come from three real splits, not from artifact names:
+The floor at 8 AC rows is 1,680 / 8 = 210. Codex's range implies about 5-7 rows per feature; here the average is 3.0. Unsplit groups by size: 1:200, 2:85, 3:59, 4:41, 5:26, 6:23, 7:14, 8:15, 9+:4. The extra groups come from three real splits, not from artifact names:
 
 - **actor**: system, operator, musician and researcher asks on the same artifact are separate features (rule).
 - **action family**: six families; a single "show" ask and a single "refuse" ask on one artifact stay apart.
@@ -34,21 +35,21 @@ The floor at 8 AC rows is 1,680 / 8 = 210. Codex's range implies about 5-7 rows 
 
 | product artifact | new asks | features | actors | families | privacy-class features |
 |---|---|---|---|---|---|
-| experiment runner (mg_evidence) | 149 | 41 | 4 | 6 | 12 |
-| song workspace | 133 | 31 | 4 | 6 | 7 |
-| MGL plan and diagnostics | 125 | 29 | 4 | 6 | 3 |
-| evaluation: metric catalog and calibration | 100 | 28 | 4 | 6 | 1 |
-| studio window | 107 | 26 | 4 | 6 | 5 |
+| experiment runner (mg_evidence) | 164 | 41 | 4 | 6 | 12 |
+| song workspace | 138 | 31 | 4 | 6 | 7 |
+| MGL plan and diagnostics | 148 | 29 | 4 | 6 | 3 |
+| evaluation: metric catalog and calibration | 105 | 28 | 4 | 6 | 1 |
+| studio window | 120 | 26 | 4 | 6 | 5 |
 | piano roll | 111 | 21 | 3 | 6 | 2 |
-| lab tool (studio lab) | 78 | 21 | 4 | 6 | 1 |
-| studio song CLI | 61 | 21 | 4 | 6 | 1 |
-| exported MIDI or package | 73 | 20 | 4 | 6 | 1 |
-| role orchestration | 48 | 19 | 4 | 6 | 4 |
-| performance bench | 29 | 18 | 4 | 6 | 4 |
+| lab tool (studio lab) | 88 | 21 | 4 | 6 | 1 |
+| studio song CLI | 64 | 21 | 4 | 6 | 1 |
+| exported MIDI or package | 81 | 20 | 4 | 6 | 1 |
+| role orchestration | 50 | 19 | 4 | 6 | 4 |
+| performance bench | 31 | 18 | 4 | 6 | 4 |
 | user documentation | 36 | 17 | 4 | 6 | 1 |
-| proposal review | 37 | 15 | 3 | 6 | 3 |
-| audio render and preview | 50 | 15 | 3 | 6 | 1 |
-| album | 35 | 14 | 4 | 6 | 0 |
+| proposal review | 39 | 15 | 3 | 6 | 3 |
+| audio render and preview | 52 | 15 | 3 | 6 | 1 |
+| album | 41 | 14 | 4 | 6 | 0 |
 
 Reaching about 300 would need coarser action families (for example read: present+measure; check: guard; change: create+interact+persist), which this pass measured at about 470, or merging the system actor into the operator; both conflict with sampled challenges (salvage versus show, rebase versus dedup) and with the actor rule, so they are left to the owner.
 
@@ -107,6 +108,13 @@ Reaching about 300 would need coarser action families (for example read: present
 
 Narrow, partial and scope-mismatch rows carry the sharpened acceptance and planted failure in their AC rows (realise with zero provider contacts; zero dry-run sends; operator payload report, not the send-preview screen; tempo takes effect and dry/real parity). export_report.json compare lands in PG-05 and the researcher false-refusal row in pending MG-775, where the same notes apply. Research C-feature fixture challenges are research's to sharpen; their units are regrouped here by the same rule.
 
+## e1-gap fold (research/paper 3cc09d4d1, e1-gap/new-asks-classified.tsv, 942 asks)
+
+- b:new 167: 97 join the CAP of their research C feature (the CAP whose product artifact and action family fit the ask); of the 70 marked "new-cap: open", 52 join an existing CAP with the same actor, product artifact, action family and risk class, and 18 form 14 new CAPs. Rows are in capability-regroup.tsv (unit NA-nnnn).
+- b:id on passed MGs 173: covered 44, separate 127 (into existing R8 ids of the same passed MG and risk class while they have room, otherwise 27 new R8 ids), unversioned 2, bundled 0 (no actor, artifact or preconditions are keyed for these asks, so none can be shown to share them). Same lexical triage disclosure as below. Rows in r8-decisions.tsv.
+- The other classes (b:id on pending or blocked MGs, a, r, record, not-a-feature, and the 581 duplicates) need no new id; they are research's e5 half.
+- 36 CAPs exceeded 8 AC rows after bundling and the fold and were split into continued parts.
+
 ## E5 trace counts (e5-trace-eng.tsv, 3591 units)
 
 | trace | units | distinct targets |
@@ -114,7 +122,7 @@ Narrow, partial and scope-mismatch rows carry the sharpened acceptance and plant
 | traced to an existing MG | 1494 | 552 |
 | traced to PG-allocated (PG and DRAFT groups; none allocated on main yet) | 327 | 84 |
 | rule-8 draft (R8) | 639 | 350 |
-| C-draft (CAP; includes rule-8 asks bundled into a CAP) | 1077 | 368 |
+| C-draft (CAP; includes rule-8 asks bundled into a CAP) | 1077 | 400 |
 | research RP | 54 | 14 |
 | untraced | 0 | - |
 | remaining c | 0 | - |
@@ -127,20 +135,20 @@ record/r units that map to main features: 0. The 1,545 engineering/Codex r units
 
 | draft | ids | notes |
 |---|---|---|
-| CAP | **581** | 562 new-work groups + 18 c-residual groups (RS-001..RS-024) + 1 research C feature outside the joint asks (CC-007). Source eng 179, research 226, joint 176 |
-| R8 | **501** | engineering-only 270, research-only 150, shared 81 |
+| CAP | **631** | 562 new-work groups + 14 new CAPs from the e1-gap fold + 36 parts from re-applying the 8-row ceiling after bundling and the fold + 18 c-residual groups (RS-001..RS-024) + 1 research C feature outside the joint asks (CC-007). Source eng 187, research 247, joint 197 |
+| R8 | **528** | engineering-only 251, research-only 177, shared 100 |
 
 ### Rule-8 pass (Codex 11.7.133-134), r8-decisions.tsv
 
-1453 rule-8 items: 743 engineering/Codex asks and units (their share of the 761 joint asks in rule8-ids.tsv total b, 5 lead-added asks, 6 b:id rows and the lead's run-all ask) and 710 research items (research's 680 passed b:id units and research asks in total b).
+1626 rule-8 items: 743 engineering/Codex asks and units (their share of the 761 joint asks in rule8-ids.tsv total b, 5 lead-added asks, 6 b:id rows and the lead's run-all ask) and 883 research items (research's 680 passed b:id units and research asks in total b, plus the 173 e1-gap b:id asks on passed MGs).
 
 | decision | items | engineering | research |
 |---|---|---|---|
-| covered by the passed MG (no id; file:line in r8-decisions.tsv) | 221 | 0 | 221 |
+| covered by the passed MG (no id; file:line in r8-decisions.tsv) | 265 | 0 | 265 |
 | bundled into a CAP as its own AC row (shares actor, action family, product artifact, preconditions, risk class) | 186 | 174 | 12 |
-| separate R8 id | 1030 | 569 | 461 |
-| unversioned evidence: not an extension (no id until versioned) | 16 | 0 | 16 |
+| separate R8 id | 1157 | 569 | 588 |
+| unversioned evidence: not an extension (no id until versioned) | 18 | 0 | 18 |
 
-The 1030 separate items form **501 R8 ids**: one per passed MG and risk class, up to 8 AC rows. The start screen asks are split by starting state (Codex 11.7.139-140, codex-regroup-017.tsv:13,18): RR04-0001 (first song from a clean install) and P-E-0138 (reopen a workspace missing from recents, by path) are separate R8 entries and separate groups in capability-regroup.tsv, and both aliases are kept.
+The 1157 separate items form **528 R8 ids**: one per passed MG and risk class, up to 8 AC rows. The start screen asks are split by starting state (Codex 11.7.139-140, codex-regroup-017.tsv:13,18): RR04-0001 (first song from a clean install) and P-E-0138 (reopen a workspace missing from recents, by path) are separate R8 entries and separate groups in capability-regroup.tsv, and both aliases are kept.
 
 How "covered" was decided: the 10 Codex sample rows use Codex's verdicts (MG-184, 219, 634, 753 covered; 902 and 471 kept; 647, 673, 678 and 660 kept as narrower or conditional). Research asks whose source is a current user guide describe shipped behaviour and are covered, as for MG-184 and MG-219. The rest were triaged lexically against the passed spec.md, scope and acceptance: covered only when at least 80% of the ask's content words are there, a threshold that gives no false cover on the Codex sample (MG-753 0.86 is the only sample row above it). Engineering asks keep the readers' crosswalk verdicts: all are partial on their passed MGs, so none is covered. Lexical covers and the observation rule are triage, not a full reading of every spec; Codex can sample them.
