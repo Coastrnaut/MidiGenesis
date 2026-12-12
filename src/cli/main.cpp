@@ -1,5 +1,6 @@
 // midigenesis command line (MG-121). Uses the same mg_core as the studio; never links Qt or opens the network.
 // Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation, 6 generation/export failure.
+#include <cctype>
 #include <cstdio>
 #include <filesystem>
 #include <iostream>
@@ -21,6 +22,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/evolution/campaign.h"
+#include "midigenesis/export/ab_loudness.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/production_midi.h"
 #include "midigenesis/generators/genre_profiles.h"
@@ -59,7 +61,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "strategy", "out", "project", "title"}, {"strict"}}},
         {"validate", {{}, {}}},
         {"analyze", {{"weights"}, {"all"}}},
-        {"render", {{"out"}, {}}},
+        {"render", {{"out", "ab", "out-b"}, {"match-loudness"}}},
         {"export", {{"dir", "name"}, {"no-audio", "replace"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
         {"midi-export", {{"dir", "name", "articulations", "lanes"}, {"exclude-muted"}}},
@@ -91,6 +93,7 @@ int usage() {
                  "  midigenesis validate FILE.mid\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all]   (--all: every catalogue metric, not only the 39 baseline ones)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
+                 "  midigenesis render A.mgproj --ab B.mgproj --out A.wav --out-b B.wav [--match-loudness]   (two versions to compare; matching turns the louder one down)\n"
                  "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace]\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]\n"
@@ -340,8 +343,55 @@ int cmdAnalyze(const Args& a) {
     return 0;
 }
 
+// MG-1387: true when both names mean the same file, also when neither exists yet (letter case is ignored).
+bool sameFile(const std::string& x, const std::string& y) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    if (fs::equivalent(pathFromUtf8(x), pathFromUtf8(y), ec)) return true;
+    const auto key = [](const std::string& p) {
+        std::error_code e;
+        std::string s = pathToUtf8(fs::weakly_canonical(fs::absolute(pathFromUtf8(p), e), e));
+        std::transform(s.begin(), s.end(), s.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+        return s;
+    };
+    return key(x) == key(y);
+}
+
+// MG-1387: "-18.21", "none" without a value; a value that rounds to zero has no sign.
+std::string twoDecimals(const std::optional<double>& v) {
+    if (!v) return "none";
+    char buf[48];
+    std::snprintf(buf, sizeof buf, "%.2f", std::abs(*v) < 0.005 ? 0.0 : *v);
+    return buf;
+}
+
+// MG-1387: render A --ab B --out A.wav --out-b B.wav [--match-loudness].
+int cmdRenderAb(const Args& a) {
+    if (!a.has("ab") || !a.has("out-b")) return fail(2, "--ab FILE, --out-b FILE.wav and --match-loudness belong together with --out FILE.wav");
+    const std::string inA = a.positional[0], inB = a.get("ab"), outA = a.get("out"), outB = a.get("out-b");
+    if (sameFile(outA, outB)) return fail(2, "--out and --out-b name the same file");
+    for (const auto& out : {outA, outB})
+        for (const auto& in : {inA, inB})
+            if (sameFile(out, in)) return fail(2, "an output names an input file: " + out);
+    auto first = loadAny(inA);
+    if (!first) return fail(4, "side A: " + first.error().message);
+    auto second = loadAny(inB);
+    if (!second) return fail(4, "side B: " + second.error().message);
+    auto r = exporter::renderAbPair(first.value(), second.value(), outA, outB, a.has("match-loudness"));
+    if (!r) return fail(6, "[" + r.error().code + "] " + r.error().message);
+    const auto line = [](const std::string& path, const char* side, const exporter::AbLoudnessSide& s) {
+        std::cout << "wrote " << path << " side=" << side << " lufs_before=" << twoDecimals(s.lufsBefore) << " gain_db=" << twoDecimals(s.gainDb)
+                  << " lufs_after=" << twoDecimals(s.lufsAfter) << "\n";
+    };
+    line(outA, "A", r.value().a);
+    line(outB, "B", r.value().b);
+    std::cout << "loudness_match=" << (r.value().matched ? "on" : "off") << " difference_lu=" << twoDecimals(r.value().differenceLu) << "\n";
+    return 0;
+}
+
 int cmdRender(const Args& a) {
     if (a.positional.size() != 1 || !a.has("out")) return usage();
+    if (a.has("ab") || a.has("out-b") || a.has("match-loudness")) return cmdRenderAb(a);
     auto c = loadAny(a.positional[0]);
     if (!c) return fail(4, c.error().message);
     auto r = exporter::renderWav(c.value(), a.get("out"));

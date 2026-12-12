@@ -117,6 +117,15 @@ add_test(NAME cli.midi_export.exclude_muted_song_file COMMAND ${CMAKE_COMMAND} "
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_exclude_muted.cmake")
 set_tests_properties(cli.midi_export.exclude_muted_song_file PROPERTIES TIMEOUT 120
     PASS_REGULAR_EXPRESSION "midi_export_exclude_muted: OK")
+# MG-1387: two versions rendered for an A/B comparison, loudness matched or not.
+mg_test_program(mg_core_tests render_ab_loudness_check core_standalone/render_ab_loudness_check.cpp)
+target_link_libraries(render_ab_loudness_check PRIVATE mg_core)
+mg_apply_flags(render_ab_loudness_check)
+add_test(NAME cli.render.ab_loudness_match COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DTESTS=$<TARGET_FILE:mg_core_tests>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/render_ab_loudness"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/render_ab_loudness.cmake")
+set_tests_properties(cli.render.ab_loudness_match PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "render_ab_loudness: OK")
 # C++ oracles since MG-861 (R6-286): mg_oracle_smf (independent SMF reader and production oracle, its built-in reader
 # self-test) and the CMake negative-control driver that tampers copies of the reference export (tests/oracles/fileformat).
 add_test(NAME oracle.production_midi COMMAND mg_oracle_smf
