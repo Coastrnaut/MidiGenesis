@@ -12,6 +12,7 @@
 
 #include "midigenesis/analysis/localization.h"
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/orchestration/role_tool_session.h"
 #include "specialists/specialist_util.h"
 
 namespace mg::orch {
