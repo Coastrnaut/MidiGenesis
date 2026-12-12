@@ -1593,12 +1593,20 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     auto req = doc_->composeRequest();  // recorded so `midigenesis reproduce` can verify studio exports
     exporter::BundleOptions opt = bo;
     if (opt.failAfterFile.empty()) opt.failAfterFile = std::exchange(nextExportFail_, std::string());
+    // MG-1041 amendment 001 (FR-013): an old bundle left aside by an interrupted replace goes back before the question.
+    QString putBack;
+    {
+        const auto earlier = exporter::recoverInterruptedBundle(parentDir.toStdString(), name.toStdString());
+        if (!earlier) { showExportFailure(earlier.error(), parentDir, name); return earlier.error(); }
+        if (earlier.value().restored) putBack = tr("An earlier export was interrupted; the previous bundle was put back.");
+    }
     // MG-1041 (FR-004): an existing bundle is replaced only after the person agrees (default Cancel); Cancel writes
     // nothing. A caller that already passes replace (bo.replace) has made that choice.
     if (!opt.replace) {
         const QString safe = QString::fromStdString(exporter::safeFileName(name.toStdString()));
         if (QFileInfo::exists(QDir(parentDir).filePath(safe))) {
             QMessageBox box(QMessageBox::Question, tr("Replace bundle"),
+                            (putBack.isEmpty() ? QString() : putBack + QLatin1Char(' ')) +
                             tr("A bundle named %1 already exists in %2. Replace it? The old bundle is removed only after the new one is complete.")
                                 .arg(safe, QDir::toNativeSeparators(parentDir)),
                             QMessageBox::NoButton, this);
@@ -1632,7 +1640,11 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     const QString drops = r.value().dropReport.items.empty()
                               ? QString()
                               : tr("; %n export difference(s) listed in export_report.json", nullptr, static_cast<int>(r.value().dropReport.items.size()));
-    statusBar()->showMessage(tr("Exported to %1%2%3%4").arg(dir, req ? tr(" (compose request recorded for reproduction)") : tr(" (no compose request: not reproducible)"), fidelity, drops));
+    // MG-1041 amendment 001: an earlier interrupted export, or an older copy that was kept (empty for a normal export).
+    QString leftovers = putBack.isEmpty() ? QString() : QStringLiteral("; ") + putBack;
+    for (const auto& n : r.value().notes) leftovers += QStringLiteral("; ") + QString::fromStdString(n);
+    statusBar()->showMessage(tr("Exported to %1%2%3%4").arg(dir, req ? tr(" (compose request recorded for reproduction)") : tr(" (no compose request: not reproducible)"), fidelity, drops) +
+                             leftovers);
     return okStatus();
 }
 

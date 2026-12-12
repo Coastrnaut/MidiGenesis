@@ -25,7 +25,8 @@ constexpr std::array kEntries{
     Entry{"bundle.no_parent", RecoveryFocus::Command}, Entry{"bundle.unsafe_name", RecoveryFocus::Command},
     Entry{"bundle.exists", RecoveryFocus::Command},    Entry{"bundle.io", RecoveryFocus::Command},
     Entry{"bundle.swap", RecoveryFocus::Command},      Entry{"bundle.cancelled", RecoveryFocus::Command},
-    Entry{"bundle.injected", RecoveryFocus::Command},
+    Entry{"bundle.injected", RecoveryFocus::Command},  Entry{"bundle.interrupted", RecoveryFocus::Command},
+    Entry{"bundle.busy", RecoveryFocus::Command},
     // quick-start wizard refusals
     Entry{"composer.brief.empty", RecoveryFocus::BriefField}, Entry{"composer.brief.limit", RecoveryFocus::BriefField},
     Entry{"composer.brief.artist_reference", RecoveryFocus::BriefField}, Entry{"composer.quickstart.title", RecoveryFocus::BriefField},
@@ -107,6 +108,11 @@ RecoveryMessage recoveryMessage(std::string_view code, const RecoveryFacts& f) {
         set("The song title does not give a safe folder name.", "Change the title and export again.");
     else if (code == "bundle.swap")
         set("The new export could not be moved into place; any previous export was kept.", "Close programs using that folder, then export again.");
+    else if (code == "bundle.interrupted")
+        set("An earlier export was interrupted and left copies only you can choose between, so nothing was changed.",
+            "In the chosen folder, rename the copy you want to keep to the song's name, then export again.");
+    else if (code == "bundle.busy")
+        set("Another export is still replacing a bundle in that folder, so nothing was changed.", "Wait for it to finish, then export again.");
     else if (code == "bundle.cancelled")
         set("The export was cancelled, so nothing was written and the existing folder was not changed.", "Choose another folder, or export again and confirm replacing it.");
     else {

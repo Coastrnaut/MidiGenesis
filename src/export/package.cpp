@@ -21,6 +21,8 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
 
+#include "bundle_recovery.h"
+
 namespace mg::platform::detail {
 unsigned long currentProcessId();  // the platform seam of MG-1025 (platform_windows.cpp / platform_posix.cpp)
 }
@@ -840,31 +842,29 @@ std::string helperToken() {
                   static_cast<unsigned long long>(std::chrono::steady_clock::now().time_since_epoch().count()), counter.fetch_add(1) + 1);
     return token;
 }
-
-// MG-1041 (FR-005): a ".." segment between separators or at either end of the requested name.
-bool hasDotDotSegment(const std::string& name) {
-    std::size_t start = 0;
-    while (true) {
-        const std::size_t sep = name.find_first_of("/\\", start);
-        if (name.substr(start, sep == std::string::npos ? std::string::npos : sep - start) == "..") return true;
-        if (sep == std::string::npos) return false;
-        start = sep + 1;
-    }
-}
 }  // namespace
 
 Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeRequest* request, const std::string& parentDir, const std::string& name, const BundleOptions& opt) {
     using R = Result<BundleResult>;
-    if (hasDotDotSegment(name)) return R::fail("bundle.unsafe_name", "the bundle name '" + name + "' has a '..' segment (refused, nothing written)");
-    std::string safe = safeFileName(name);
-    fs::path parent = pathFromUtf8(parentDir);
+    const auto target = detail::bundleTarget(parentDir, name);
+    if (!target) return target.error();
+    const std::string& safe = target.value().safe;
+    const fs::path& parent = target.value().parent;
+    const fs::path& finalDir = target.value().folder;
     std::error_code ec;
-    if (!fs::is_directory(parent, ec)) return R::fail("bundle.no_parent", "parent directory does not exist");
-    fs::path finalDir = parent / pathFromUtf8(safe);
-    if (finalDir.parent_path() != parent || finalDir.filename() != pathFromUtf8(safe))
-        return R::fail("bundle.unsafe_name", "the bundle name '" + name + "' does not give a folder directly inside the parent");
+    // MG-1041 amendment 001 (FR-009): an old bundle left aside by an interrupted replace goes back first.
+    std::vector<std::string> recoveryNotes;
+    {
+        const auto earlier = recoverInterruptedBundle(parentDir, name, opt.swapWaitMs);
+        if (!earlier) return earlier.error();
+        if (!earlier.value().note.empty()) recoveryNotes.push_back(earlier.value().note);
+    }
+    auto withNotes = [&recoveryNotes](std::string message) {
+        for (const auto& n : recoveryNotes) message += "; " + n;
+        return message;
+    };
     const bool hadOld = fs::exists(finalDir, ec);
-    if (hadOld && !opt.replace) return R::fail("bundle.exists", "a bundle named '" + safe + "' already exists (pass replace to replace it)");
+    if (hadOld && !opt.replace) return R::fail("bundle.exists", withNotes("a bundle named '" + safe + "' already exists (pass replace to replace it)"));
     if (hadOld && !fs::is_directory(finalDir, ec)) return R::fail("bundle.exists", "'" + safe + "' exists and is not a bundle folder (never replaced)");
     const std::string token = helperToken();
     fs::path staging = parent / pathFromUtf8(safe + ".partial-" + token);
@@ -1011,26 +1011,39 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
 #undef MG_TRY
     // MG-1041 (FR-002, FR-003): the target is checked again (it may have appeared meanwhile); the previous bundle moves
     // to a folder of this call only after the new one is complete and is removed only after the new one is in place.
+    // Amendment 001 (FR-011): all of it under one lock, so no other export takes the gap between the moves for a stop.
+    platform::NamedProcessLock swapLock(detail::swapLockName(parent));
+    if (!detail::acquireWithin(swapLock, opt.swapWaitMs)) { cleanup(); return detail::busyError(target.value()); }
+    {
+        const auto earlier = detail::putBackPreviousBundle(target.value());  // another export may have stopped meanwhile
+        if (!earlier) { cleanup(); return earlier.error(); }
+        if (!earlier.value().note.empty()) recoveryNotes.push_back(earlier.value().note);
+    }
+    auto swapStep = [&opt](const char* step) { if (opt.onSwapStep) opt.onSwapStep(step); };
     const bool oldNow = fs::exists(finalDir, ec);
     if (oldNow && (!opt.replace || !fs::is_directory(finalDir, ec))) {
         cleanup();
-        return R::fail("bundle.exists", "'" + safe + "' appeared during export (never replaced)");
+        return R::fail("bundle.exists", withNotes("'" + safe + "' appeared during export (never replaced)"));
     }
     fs::path old = parent / pathFromUtf8(safe + ".previous-" + token);
+    swapStep("before_moves");
     if (oldNow) { fs::rename(finalDir, old, ec); if (ec) { cleanup(); return R::fail("bundle.swap", "cannot move existing bundle aside; it was not changed"); } }
+    swapStep("between_moves");
     if (opt.failAfterSwap) ec = std::make_error_code(std::errc::io_error);
     else fs::rename(staging, finalDir, ec);
     if (ec) {
         bool restored = true;
-        if (oldNow) { std::error_code e3; fs::rename(old, finalDir, e3); restored = !e3; }
+        if (oldNow) { std::error_code e3; fs::rename(old, finalDir, e3); restored = !e3 || (fs::exists(finalDir, e3) && !fs::exists(old, e3)); }  // or an exporter outside the lock did it
         cleanup();
         return R::fail("bundle.swap", oldNow ? (restored ? "cannot move new bundle into place; previous bundle restored"
                                                          : "cannot move new bundle into place; previous bundle NOT restored, it is in " + pathToUtf8(old))
                                              : "cannot move new bundle into place");
     }
+    swapStep("after_moves");
     if (oldNow) fs::remove_all(old, ec);
+    if (std::string kept = detail::keptCopiesNote(target.value()); !kept.empty()) recoveryNotes.push_back(std::move(kept));
     written.push_back("manifest.json");
-    return BundleResult{pathToUtf8(finalDir), written, sha256Hex(manText), musicXml ? musicXml->unsupported : std::vector<std::string>{}, midiReport.describe(), std::move(dropReport)};
+    return BundleResult{pathToUtf8(finalDir), written, sha256Hex(manText), musicXml ? musicXml->unsupported : std::vector<std::string>{}, midiReport.describe(), std::move(dropReport), std::move(recoveryNotes)};
 }
 
 }  // namespace mg::exporter

@@ -163,6 +163,7 @@ Result<Json> cmdExport(Invocation& inv) {
     const std::optional<exporter::AiProvenanceMark> aiMark = aiRequested ? ws::aiProvenanceMark(inv.service, snap.value()) : std::nullopt;
     const std::string manifestName = std::string(kSongStem) + "." + format + ".manifest.json";
     std::vector<Json> files;
+    Json bundleNotes = Json::array();  // MG-1041 amendment 001: BundleResult::notes of a package
     bool written = !inv.dryRun;
 
     if (format == "mid" || format == "musicxml" || format == "mgproj") {
@@ -205,6 +206,7 @@ Result<Json> cmdExport(Invocation& inv) {
             opt.replace = inv.params["overwrite"].asBool();
             auto b = exporter::exportBundle(score, nullptr, pathToUtf8(dir.value()), folder, opt);
             if (!b.ok()) return Result<Json>::fail("studio.export.package", "[" + b.error().code + "] " + b.error().message);
+            for (const auto& n : b->notes) bundleNotes.push(n);
             for (const auto& rel : b->files) {
                 auto bytes = readText(pathToUtf8(dir.value() / pathFromUtf8(folder) / pathFromUtf8(rel)), kMaxReadBackBytes);
                 if (!bytes.ok()) return Result<Json>::fail("studio.io.output", "cannot read back the written bundle file " + rel);
@@ -259,6 +261,7 @@ Result<Json> cmdExport(Invocation& inv) {
     j["engine_version"] = std::string(ws::kEngineVersion);
     j["written"] = written;
     if (aiRequested) j["ai_provenance"] = manifest["ai_provenance"];
+    if (bundleNotes.size() > 0) j["notes"] = bundleNotes;  // MG-1041 amendment 001: only after an interrupted export
     return j;
 }
 

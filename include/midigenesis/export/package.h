@@ -1,5 +1,6 @@
 #pragma once
 // Rendering and production export (MG-097, MG-098, MG-100..MG-104, MG-106). Pure C++20.
+#include <functional>
 #include <iosfwd>
 #include <map>
 #include <memory>
@@ -99,6 +100,11 @@ struct BundleOptions { bool renderAudio = true; bool includeVariations = true; b
                        // bundle.no_parent, bundle.io (staging or write failed; this call's staging removed), bundle.swap.
                        bool replace = false;
                        bool failAfterSwap = false;  // test hook: simulate a failure after the old bundle moved aside
+                       // Amendment 001: how long to wait while another export replaces a bundle in the same parent folder.
+                       // Code bundle.busy when it is still not finished.
+                       int swapWaitMs = 30000;
+                       // Test hook, called at "before_moves", "between_moves" and "after_moves" of the replace.
+                       std::function<void(const char*)> onSwapStep;
                        analysis::WeightProfile weights;
                        const SynthBackend* audioBackend = nullptr;  // MG-294: nullptr = original oscillator
                        // MG-669: opt-in near-literal screen report originality_screen.json (the GUI export sets it); the
@@ -115,11 +121,22 @@ struct BundleOptions { bool renderAudio = true; bool includeVariations = true; b
 // silent; the per-track files carry the same notes). Callers show or log both.
 struct BundleResult { std::string directory; std::vector<std::string> files; std::string manifestSha256; std::vector<std::string> musicXmlUnsupported;
                       std::vector<std::string> midiRewritten;
-                      ExportDropReport dropReport; };  // MG-648: also written to export_report.json in the bundle
+                      ExportDropReport dropReport;  // MG-648: also written to export_report.json in the bundle
+                      // MG-1041 amendment 001: sentences about an earlier interrupted export (old bundle put back, older
+                      // copy kept). Empty for a normal export; callers show them.
+                      std::vector<std::string> notes; };
 // MG-648: merges the score items, the MIDI rewrites and key approximations of each written MIDI file (target name, report)
 // and the structure check of the score (when `score` is given) into one sorted report.
 ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::vector<std::pair<std::string, midi::SmfExportReport>>& midiFiles);
 Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeRequest* request, const std::string& parentDir, const std::string& name, const BundleOptions& opt);
+// MG-1041 amendment 001: a replace that was stopped between its two folder moves leaves no bundle `name` in parentDir and
+// the old one in "<name>.previous-<token>". Puts that old bundle back, unchanged, and says so in `note`. Does nothing when
+// the bundle exists or no such folder is there. exportBundle calls it first; a caller that asks before replacing calls it
+// before it looks for an existing bundle.
+// Codes: bundle.interrupted (several such folders, or an incomplete one: nothing changed, all named), bundle.busy (another
+// export is replacing a bundle there), bundle.unsafe_name, bundle.no_parent, bundle.io, bundle.swap.
+struct BundleRecovery { bool restored = false; std::string note; };
+Result<BundleRecovery> recoverInterruptedBundle(const std::string& parentDir, const std::string& name, int waitMs = 30000);
 // MG-830 (R6-254): the export report of one written MIDI file as every MIDI export path shows it (contracts in
 // specs/830-.../contracts/export-report.md). Lines: "midi_rewritten: <SmfExportReport::describe() line>" per rewrite,
 // "midi_key_approximated: <the bundle's export_report.json detail>" per key approximation, then

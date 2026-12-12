@@ -1,5 +1,5 @@
 // Qt-free recovery catalogue check (MG-1077 FR-001, FR-005, US3):
-// - every knownRecoveryCodes() entry (7 brief codes of the Compose page, 5 production, 7 bundle including
+// - every knownRecoveryCodes() entry (7 brief codes of the Compose page, 5 production, 9 bundle including
 //   bundle.injected with the bundle.io sentences, 5 wizard codes) has a cause and an action, each one sentence ending
 //   in ".", at most 160 characters, without '/' or '\' and without a code-like token (letters.letters);
 // - brief codes focus the brief field, export codes the command;
@@ -33,7 +33,7 @@ bool startsWith(const std::string& s, const char* p) { return s.rfind(p, 0) == 0
 
 MG_TEST_MAIN(shell_recovery_check) {
     const auto& codes = knownRecoveryCodes();
-    CHECK(codes.size() == 24);
+    CHECK(codes.size() == 26);
     std::set<std::string> unique;
     int brief = 0, exportCodes = 0, wizard = 0;
     for (auto c : codes) {
@@ -53,7 +53,7 @@ MG_TEST_MAIN(shell_recovery_check) {
         exportCodes += isExport;
         wizard += startsWith(code, "composer.");
     }
-    CHECK(brief == 7 && exportCodes == 12 && wizard == 5);
+    CHECK(brief == 7 && exportCodes == 14 && wizard == 5);
     CHECK(recoveryText(recoveryMessage("bundle.injected")) == recoveryText(recoveryMessage("bundle.io")));
     CHECK(recoveryText(recoveryMessage("bundle.io")) == recoveryText(recoveryMessage("production.io")));
     // generic fallback
