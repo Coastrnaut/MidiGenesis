@@ -69,7 +69,7 @@ test. Research does not edit these paths. Suggested placement in brackets.
 
 ## LD-08: one engineering doc reads a movable history record (RP-330) [with the history move]
 
-- Record: `docs/lab/research-review-audit/t4-refusal-code-check.md`, read by 1 file under `docs/lab/engineering/`
+- Record: `docs/lab/research-review-audit/t4-refusal-code-check.md`, read by `docs/lab/engineering/backlog.md`
   ([history-move-list.tsv](history-move-list.tsv), verdict "blocked: engineering doc readers").
 - Change: re-point that reader in the same change that moves the record to
   `docs/lab/history/research-review-audit/t4-refusal-code-check.md`.
