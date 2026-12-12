@@ -1,113 +1,81 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: All-voice rhythm-invariant screen mode
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-1241-1245-screen` (group) | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1241-mg-1241-all-voice-rhythm-invariant-screen-mode/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add a screen mode (`top` default, `all_voice`) to the one MG-669 report builder. In `all_voice` mode the builder asks
+the shared MG-743 library (`representation(..., SimVoices::All)` over MG-687 voice lines) for the `interval` and
+`contour` sets of the candidate and of each reference, and reports one entry per source and representation with the
+reference-in-candidate containment and a hit flag. The studio command gains `--mode`; reference files are kept as
+full songs so all their voices are screened.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, CMake presets); no new language.
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core only (analysis: `originality_screen`, `similarity_representations`, `motif_search`;
+`transform_suite` in tests). No Qt in the core or the CLI route.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: None; the screen reads files and writes nothing.
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest. New core check program `screen_modes_check` (runner mg_core_tests) with case `all_voice`
+registered as `core.screen_all_voice`; CLI script `tests/cli/studio/screen/screen_modes.cmake` with case `all_voice`
+registered as `cli.screen_all_voice`. Existing `core.r6_screen`, `cli.r6_studio_screen` (golden regenerated for the
+added `mode` field), `mcp.r6_screen` and `cli.r6_studio_export_originality` keep passing.
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS through CI (no platform code).
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library + CLI.
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: a song of 64 bars and 16 voice lines per track screens against 64 sources in well under one
+second (exact set operations over sorted vectors).
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: offline, deterministic, byte-identical reruns, Qt-free core.
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: at most 64 sources (MG-669 limit), unchanged.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native toolchains: C++20/CMake only. PASS.
+- II Offline deterministic core: pure functions over the score, no network, no randomness. PASS.
+- III Modular engines: the report builder stays in mg_core analysis and reuses the shared detector library; no new
+  n-gram code (MG-743 rule). PASS.
+- IV MIDI correctness: reads scores through the existing importers only. PASS.
+- V Test-first evidence: planted pass and fail cases per acceptance row (top mode clear, all_voice hit, unrelated
+  clear). PASS.
+- Qt-free core and `python -I` constraints: no Python added. PASS.
 
-[Gates determined based on constitution file]
+Re-check after design: PASS (no violations; Complexity Tracking empty).
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1241-mg-1241-all-voice-rhythm-invariant-screen-mode/
+├── plan.md  research.md  data-model.md  quickstart.md
+├── contracts/screen-all-voice.md
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/analysis/originality_screen.h   # ScreenMode, ScreenOptions, ScreenSource::score
+src/analysis/originality_screen.cpp                 # mode, representation entries, outcome rule
+src/cli/studio/studio_screen.cpp                    # --mode, keep reference songs
+tests/core_standalone/screen_modes_check.cpp        # core.screen_all_voice (MG-675 plantings)
+tests/screen_modes.cmake                            # registration (included from tests/CMakeLists.txt)
+tests/cli/studio/screen/screen_modes.cmake          # cli.screen_all_voice
+tests/fixtures/r6_screen/golden_screen.json         # regenerated: adds "mode": "top"
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: extend the existing screen files; the new test program and CLI script are shared by the
+MG-1241..1245 group, one case per feature.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
