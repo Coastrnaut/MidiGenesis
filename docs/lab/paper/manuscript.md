@@ -873,8 +873,8 @@ arm) the compiler noted constructs it validates but does not generate, namely en
 genre field, so each LLM plan is compared with two pinned-build proxies on the same prompt and seed: P-text (`generate
 --prompt TEXT`) and P-hint (the same plus the tempo hint, and the genre as a preset where it is one). The LLM arms
 received the prompt text plus the tempo and genre hints. Key is scored from the declared key, tempo from the first
-tempo within ±1 BPM of the hint, and metre where a fraction is written (2 prompts). Intention-to-treat (ITT) counts a
-failed cell as not adherent; per-protocol (PP) uses realised cells only.
+tempo within ±1 BPM of the hint, and metre where a fraction is written (2 prompts). Results are given by intention to
+treat (ITT, all cells) and per protocol (PP, realised cells only), as defined in `experiments.md` Section 2, rule 6.
 
 **Table 9.** X8 stated attributes, seed 2026 (seed 7 in technical report Section 6.8).
 
@@ -1751,7 +1751,8 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    link count is therefore not a measure of support. Proposed links with no review for the reason they sit under
    (7 at the last regeneration) are not counted. The literature audit read every counted link at its cited source and
    checked all 535 contrary entries (58 of them have no copy in the archive); it did not read the other archive PDFs in
-   full, so unread works may hold contrary evidence. One entry, a thesis of which only the abstract could be read, was left out
+   full, so unread works may hold contrary evidence. `search-design.md` lists, per claim, the main relevant works that
+   were found but not read, and whether reading them could narrow the claim. One entry, a thesis of which only the abstract could be read, was left out
    afterwards (owner, 2026-12-12), so the register now holds 534.
 16. **Metric validity** (REV-12 audit, `research-review-audit/rev12-metric-validity.md:437` at 3a90162ba: construct
    sensitivity untested for about 116 of 124 metrics). Only 8 of the 124 metrics in the current registry (110 in the unpinned

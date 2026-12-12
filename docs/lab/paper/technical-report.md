@@ -180,7 +180,9 @@ self-consistency with an equal number of responses. So reported multi-agent gain
 budgets. One reason for roles is that explicit staged workflows make failures attributable to a stage or role. Support
 for it is partial. People traced errors to a step in chained or part-by-part tools (Wu, Terry and Cai 2022; Louie et
 al. 2020). But automated attribution found the decisive step in 14.2% of failure logs (Zhang et al. 2025). So we
-conceded this reason. MidiGenesis has 20 role profiles, but only 9 run in its AI song flow. We did not test roles
+conceded this reason. Our own records show failures by cause, not by role: 334 failed tool-loop cells were coded, and a
+second coder agreed on the cause in 22 of 22 codable sample cells and on the causing step in 16 of 22
+(`rules/RP-242-tool-grounding.md`, rule 16). MidiGenesis has 20 role profiles, but only 9 run in its AI song flow. We did not test roles
 against a single agent (manuscript Section 10.1). We claim role partitioning only as an organisational device.
 
 ### 1.3 Edits, transactions, safety and co-creation
@@ -2876,7 +2878,7 @@ Existing logs may supply exploratory, non-preregistered data for provider arms.
 | RQ17 full-song structure | **Partial**: section-plan compile offline; LLM plans need provider; sealed holdout `docs/protocol/prompts/holdout.json` is reserved for the owner-run round-2 evaluation (`compare_tool final-evaluation --confirm-sealed-run`) and must not be reused without owner decision, so the paper needs its own new holdout | `mgl compile`, `analyze`, `real_validation fullsong --variant offline` |
 | RQ18 album structure | **Blocked in product** (no album layer); offline only as lab-script checks on authored plans; shared-bible LLM arm needs provider | `docs/lab/ep-pilot/build.py` style checks over `mgl compile` + `analyze` |
 | RQ19 originality risk | **Offline** with synthetic positive/negative controls (transposed/tempo-changed copies, unrelated pieces) and approved original references | MG-085 screening and MG-270 fingerprints are in core; exposure via `analyze` / `metric_tool` needs checking (no dedicated CLI verb found) |
-| RQ20 reproducibility | **Offline** | clean pinned build; `generate`/`mgl compile` twice -> hash compare; `export` + `reproduce`; `ctest -R "cli.reproduce|cli.mgl_corpus_reproduce"` |
+| RQ20 reproducibility | **Offline** | clean pinned build; `generate`/`mgl compile` twice -> hash compare; `export` + `reproduce`; the two CTest tests `cli.reproduce` and `cli.mgl_corpus_reproduce` |
 
 Summary (20 RQs): offline 12 (RQ02, 06, 07, 08, 09, 10, 12, 13, 14, 16, 20, and RQ19 once its screening entry point
 is confirmed); partial 5 (RQ01, 03, 05, 15, 17: offline arms only); provider-only 2 (RQ04, RQ11); blocked 1 (RQ18,

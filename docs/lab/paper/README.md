@@ -65,7 +65,7 @@ only. None is deleted. Several are cited by sha256, so any byte change breaks a 
 |---|---|
 | [../round6/experiments-r6.md](../round6/experiments-r6.md) | The experiment registration of 42 entries. Each entry is frozen by its sha256. |
 | [deviations.md](deviations.md) | The disclosure log (file 6). Append-only. |
-| [v2/deviation-log.md](v2/deviation-log.md) | The registered deviation log of the experiments. Append-only. |
+| [v2/deviation-log.md](v2/deviation-log.md) | The registered deviation log of the experiments. Append-only. It takes notes about a registered entry or a grading rule. The numbered disclosure items go in `deviations.md`; an item that also concerns an entry is copied here. |
 | [v2/decision-rules.md](v2/decision-rules.md) | Grading rules fixed before any result. Cited by sha256. |
 | [v2/rp031-protocol.md](v2/rp031-protocol.md) | RP-031 protocol, stage 1 of the paid supplement. Cited by sha256. |
 | [v2/paid-supplement-draft.md](v2/paid-supplement-draft.md) | Paid supplement protocol. Cited by sha256. |
@@ -162,7 +162,7 @@ pre-build.
 | `placeholders.md` | Every placeholder (486 tokens): schema source, field and producing entry or feature. |
 | `redteam-brief.md` | Blind red team (four lenses) on the filled sections. |
 | `factcheck-brief.md` | Two independent fact checks of every number and branch against the pack. |
-| `deviation-log.md` | Empty log for departures from the rules (D-1). |
+| `deviation-log.md` | Log for departures from the rules (D-1). It was empty when this guide was written. It now holds dated notes and deviation entries, so it is not empty; its first table, for departures applied when grading, has no rows. |
 | `limitations-prerun.md` | Limitations known before the runs of record (design, named entries, run-dependent placeholders), for section 7.3 at fill time. |
 | `equivalence-checklist.md` | Per-entry acceptance for the Round 7 experiment-code migration before the freeze: allowed inputs (no-peek), required matches, methods to port, pinned behaviours. |
 | `rp031-protocol.md` | RP-031 exploratory paid pilot protocol (draft; frozen by a deviation-log row after MG-769 and the route items). |
