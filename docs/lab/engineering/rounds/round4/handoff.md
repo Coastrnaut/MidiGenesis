@@ -6,7 +6,7 @@ and owner-action lists below are checked against the live ledger by `mg_repo_che
 `governance.handoff`, rules H10..H12): a Round 4 record that is not passed but missing here fails the check, and items
 that pass after this was written are reported as information. Current numbers always come from the ledger and the
 generated reports ([final reconciliation](../../release/final-reconciliation.md),
-[release readiness](../../release/release-readiness.md)), not from this page.
+[release readiness](../../../../../tests/resources/generated/engineering/release/release-readiness.md)), not from this page.
 
 ## Status
 
@@ -35,8 +35,8 @@ generated reports ([final reconciliation](../../release/final-reconciliation.md)
   palette over every inventory command, panel help and empty states, the Review hub, one Settings window, and simple
   and professional levels.
 - Learning (MG-603..MG-605): a first-run guided tour, the AI-first user guide and a generated panel reference
-  ([panel reference](panel-reference.md)).
-- Validation (MG-606, MG-608): scripted Round 4 journeys ([scripted journeys](scripted-journeys.md)) and the Round 4
+  ([panel reference](../../../../../tests/resources/generated/engineering/rounds/round4/panel-reference.md)).
+- Validation (MG-606, MG-608): scripted Round 4 journeys ([scripted journeys](../../../../../tests/resources/generated/engineering/rounds/round4/scripted-journeys.md)) and the Round 4
   accessibility gate ([accessibility gate](accessibility-gate.md)); owner Narrator, high-contrast and Axe.Windows checks
   stay pending.
 - Defect fixes found by the end-of-round checks (2026-12-03): the AI song flow shares its provider calls fairly between
@@ -50,7 +50,7 @@ generated reports ([final reconciliation](../../release/final-reconciliation.md)
 - Role tool sets (MG-611, owner amendment 2026-12-02): the 20 role profiles are grouped by kind and each provider role
   gets an admissible set of at most 20 strict tools (generation roles propose-form generation tools, analysis roles
   evaluation tools, every role a draft check); tool-capable providers run role tasks through the durable tool loop with
-  tools on by default and a switch in the Roles panel ([role tool sets](role-toolsets.md)).
+  tools on by default and a switch in the Roles panel ([role tool sets](../../../../../tests/resources/generated/engineering/rounds/round4/role-toolsets.md)).
 
 ## Resume
 

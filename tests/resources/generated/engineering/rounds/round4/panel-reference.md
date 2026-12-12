@@ -5,7 +5,7 @@ do not edit by hand. CTest `docs.panel_reference` fails when an entry is missing
 One entry for every page, window area, panel (dock or dock tab) and window of the studio: what it does, when
 you need it, where it lives on the Studio tab pages and in the Panels tab, and its keys. "Today" is the state
 the catalogue records; "Moved by" names the Round 4 feature that places it. Design:
-[information-architecture.md](ux/information-architecture.md).
+[information-architecture.md](../../../../../../docs/lab/engineering/rounds/round4/ux/information-architecture.md).
 
 ## Studio pages
 

@@ -1,7 +1,7 @@
 # MG-302 Baseline UX review: workflows, duplicate controls and known gaps
 
 Baseline: the studio as it stands on main after Round 2. Inventory data, generated from the live window:
-[inventory.md](inventory.md) and [inventory.json](inventory.json). Research: [mg-302 note](../research/mg-302-baseline-ux-inventory.md).
+[inventory.md](../../../../../../tests/resources/generated/engineering/rounds/round3/ux/inventory.md) and [inventory.json](inventory.json). Research: [mg-302 note](../research/mg-302-baseline-ux-inventory.md).
 Every backticked identifier below is an inventory id. CTest `ux.inventory_drift` fails if any of them stops
 resolving. This is an automated structural review by the engineering agent. It is not user research, no
 participant saw the UI, and no claim about usability is made.
@@ -84,7 +84,7 @@ are not committed. Regenerate with `cmake -DMODE=screenshots -DTOOL=<mg_studio_t
 
 ## Known gaps
 
-Gaps G1..G5 are computed automatically into [inventory.md](inventory.md#computed-gaps), so the counts stay current.
+Gaps G1..G5 are computed automatically into [inventory.md](../../../../../../tests/resources/generated/engineering/rounds/round3/ux/inventory.md#computed-gaps), so the counts stay current.
 
 - **G1 Hidden docks are unreachable once closed.** 12 of 14 docks have no menu action, including `dock:dockModels`, `dock:dockProviderStudio`, `dock:dockComposerSession`, `dock:dockMgl`, `dock:dockGenerators` and `dock:dockLibrary`. Only `action:actionInstrumentPreview` and `action:actionComposerWorkbench` can reopen a dock. Every dock is closable. *Resolved by MG-527:* View > Panels reopens the other 12 (for example `action:actionShowLibrary`).
 - **G2 Mnemonic conflicts.** `menu:Tools` and `menu:Transport` both use Alt+T. Inside `dock:dockGenerators`, the local Alt+E export shortcut shadows the Alt+E mnemonic of `menu:Edit` while that panel has focus. The View menu actions have no mnemonics. *Resolved by MG-527:* Transport now uses Alt+N, the export shortcut is now `shortcut:dock:dockGenerators/Alt+X`, and every View command has an access key ([keyboard.md](keyboard.md)).

@@ -1,7 +1,7 @@
 # Studio CLI experiment cookbook
 
 One worked recipe per Round 6 experiment family. Read the [studio guide](../../../cli/README.md#start-here) first; each
-command's full contract is in the [command catalog](command-catalog.md).
+command's full contract is in the [command catalog](../../../../tests/resources/generated/reference/cli/command-catalog.md).
 
 How to use a recipe:
 
