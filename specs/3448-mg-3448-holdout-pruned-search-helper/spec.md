@@ -16,6 +16,20 @@ every search. That failed in two ways: a search without the exclusion reaches ho
 `:(exclude,icase)*holdout*`, used from a subfolder, can return nothing at all, which reads as "no match". The owner
 ruled on 2026-12-12 (RP-711, option A) that the lead adds one tested helper.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous defaults (reversible lead decisions; nobody was asked).
+
+- Q: Is every folder whose name contains "holdout" left out? → A: Only below `out`, where run data lives. Elsewhere the
+  three exact names count, because spec folders such as `specs/974-mg-974-convert-corpus-mgl-holdout` hold public text.
+- Q: Does the helper search tracked files only? → A: No, all files on disk below the start folder; run logs under `out`
+  are a main reason to search. Top-level build output, `out` and agent worktrees need to be named as the start folder.
+- Q: Are patterns (regular expressions) supported? → A: No, plain text only (owner 2026-12-10: no regex knowledge needed).
+- Q: Is "no match" an error exit? → A: No. Exit 0 with the number of files searched; only "nothing searched" is exit 2.
+- Q: Are left-out paths named in the output? → A: No, only counted, so the output itself discloses nothing.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Search without ever touching a holdout path (Priority: P1) [AC-1, AC-2]
@@ -72,8 +86,8 @@ be confused with "nothing was searched".
 
 - **FR-001**: One command MUST search the repository by text or by file name, from the root or a given start folder.
 - **FR-002**: The helper MUST decide about each folder by its own name before listing it, and MUST NOT list or enter a
-  folder named `holdout`, `r6-holdout` or `MidiGenesis-holdout-backup`, or ending in `-holdout` or `_holdout`,
-  whatever the letter case.
+  folder named `holdout`, `r6-holdout` or `MidiGenesis-holdout-backup`, whatever the letter case. Below the top-level
+  folder `out` this covers every folder whose name contains `holdout`.
 - **FR-003**: The helper MUST NOT open or list a file whose name without its extension is `holdout`.
 - **FR-004**: The exclusion MUST be built in: no option switches it off and no pattern has to be typed.
 - **FR-005**: A start folder at or below an excluded folder, outside the repository, or given with a name that is not
