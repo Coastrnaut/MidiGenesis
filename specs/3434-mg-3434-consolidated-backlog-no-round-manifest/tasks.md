@@ -68,3 +68,4 @@ same change so the status checks stay green.
 - [X] T022 Compare the plan again before the write and never restore over another run's bytes (FR-012) in tools/ledger/backlog.cpp; case in tests/ledger_cpp/planning/backlog.cmake (written, not run)
 - [X] T023 Run the validator in the `amend-acceptance` dry run too (FR-014) in tools/ledger/backlog.cpp (no separate failing case: the validator reads neither acceptance nor notes, so no amendment row can plant a new violation)
 - [X] T024 Report a backlog first_id that does not follow the last declared block (FR-013) in tools/ledger/validate.cpp; cases in tests/ledger_cpp/planning/backlog.cmake (written, not run)
+- [X] T025 Cover every id up to the last one in the ledger (research, 2026-12-12): the block declares MG-1287..MG-3458 (2,172 ids), the same list that was cut from the Round 8 manifest; `mg_ledger validate` fails when the count misses a record, so no last id is typed in anywhere

@@ -121,7 +121,7 @@ after the generated pages are rewritten.
 - **FR-006**: The Round 4, 5 and 6 manifests MUST stay byte-unchanged.
 - **FR-007**: The readme-status check (`governance.r6_readme_status`) MUST, when the ledger has a backlog block,
   exclude the backlog records from the last round's count and require the Status section to contain the exact text
-  "<count> backlog" (for example "2148 backlog"); without a backlog block it behaves as before. The README status
+  "<count> backlog" (for example "2172 backlog"); without a backlog block it behaves as before. The README status
   paragraph MUST contain "287 Round 8" and "<count> backlog".
 - **FR-008**: The generated owner review, evidence page and backlog page MUST be regenerated from the changed ledger
   so `governance.owner_review` and the other staleness checks pass.
@@ -157,8 +157,8 @@ after the generated pages are rewritten.
 
 ## Assumptions
 
-- Round 8 ends at MG-1286 (owner decision via the PM; AC-2 names MG-1000..MG-1286). MG-1287..MG-3434 are backlog
-  ids (2,148 when MG-3434 was allocated; the count rises with every allocation).
+- Round 8 ends at MG-1286 (owner decision via the PM; AC-2 names MG-1000..MG-1286). MG-1287 up to the last id in the ledger are backlog
+  ids; the count is read from the ledger and rises with every allocation (MG-3458, 2,172 ids, on 2026-12-12).
 - The backlog block is a new top-level ledger key; tools that ignore unknown keys are unaffected.
 - The batch commands of the ledger batch chore share this branch and follow the same rule.
 - The ledger records MG-1287 onwards keep their content; only the round8 block, the new backlog block and the Round 8
