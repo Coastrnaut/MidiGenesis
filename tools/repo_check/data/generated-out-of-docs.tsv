@@ -24,6 +24,7 @@ docs/lab/reference/catalog/strategies.md	tests/resources/generated/reference/cat
 docs/lab/reference/cli/command-catalog.md	tests/resources/generated/reference/cli/command-catalog.md	moved
 docs/lab/reference/cli/parity-report.md	tests/resources/generated/reference/cli/parity-report.md	moved
 docs/lab/reference/cli/studio-action-audit.md	tests/resources/generated/reference/cli/studio-action-audit.md	moved
+docs/lab/reference/cli/studio-action-audit.json	tests/resources/generated/reference/cli/studio-action-audit.json	moved
 docs/lab/reference/metrics/metric-catalog.md	tests/resources/generated/reference/metrics/metric-catalog.md	moved
 docs/lab/reference/mgl/coverage-matrix.md	tests/resources/generated/reference/mgl/coverage-matrix.md	moved
 docs/lab/reference/mgl/model-reference.md	tests/resources/generated/reference/mgl/model-reference.md	moved

@@ -10,7 +10,7 @@ The catalog holds <!--count:strategies-->292 strategies; each is a distinct, ver
 roles, parameter ranges, provenance and a fixture hash. `midigenesis catalog` lists them as `id`, `category`, version
 and name, `midigenesis catalog ID` describes one and runs it on the catalog fixture, and `midigenesis strategies`
 searches them by text, category, role and seed policy. The full table is in the
-[strategy catalog](../lab/reference/catalog/strategies.md). The families are melody and phrase, harmony and voice
+[strategy catalog](../../tests/resources/generated/reference/catalog/strategies.md). The families are melody and phrase, harmony and voice
 leading, counterpoint and canon, rhythm, drums and groove, bass, accompaniment and arpeggio, mathematical and
 generative (sequences, Markov chains, cellular automata, L-systems), minimalism, spectral and texture, and form,
 energy, orchestration and expression.
@@ -127,7 +127,7 @@ track in one section, MGL compile and `midigenesis generate` try the role's fall
 (MGL warning `mgl.compile.engine_fallback`, a `fallback:` line from `generate`); if none succeeds the section stays
 silent, also announced. To keep the engine you chose, lengthen the section, widen the track's register, or choose
 another engine. The limits are measured in one context, so harmony-dependent engines can still fail above them. The
-full table is in [engine limits](../lab/reference/catalog/engine-limits.md).
+full table is in [engine limits](../../tests/resources/generated/reference/catalog/engine-limits.md).
 
 ## Optional language models (off by default)
 

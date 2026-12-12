@@ -2,7 +2,7 @@
 // studio action audit. Joins the IA catalogue's actions and dialogs, the legacy `midigenesis` and `midigenesis_ws`
 // commands (their `--help` usage lines), the MCP tools (the committed interop tool fixture) and every command named in
 // backticks by a frozen Round 6 experiment entry with the one hand-edited coverage map, and writes the audit as
-// docs/lab/reference/cli/studio-action-audit.json and .md. Contract:
+// tests/resources/generated/reference/cli/studio-action-audit.json and .md. Contract:
 // specs/694-mg-694-studio-action-audit-ia-catalogue-legacy-commands/contracts/audit.md.
 //   mg_repo_check studio-action-audit [--root DIR] --inputs DIR [--write | --rows] [--self-test]
 // --inputs holds studio-catalog.json (`midigenesis_ws studio --help --json`), midigenesis-help.txt and
@@ -24,7 +24,7 @@ const char* kIa = "resources/ux/ia-catalogue.json";
 const char* kMcp = "tests/fixtures/mcp/interop/tools.catalog.txt";
 const char* kExperiments = "docs/lab/round6/experiments-r6.md";
 const char* kMap = "tests/cli/studio/audit/coverage-map.json";
-const char* kOutJson = "docs/lab/reference/cli/studio-action-audit.json";
+const char* kOutJson = "tests/resources/generated/reference/cli/studio-action-audit.json";
 const char* kOutMd = "tests/resources/generated/reference/cli/studio-action-audit.md";
 const char* kSchema = "mg.studio.action_audit/1";
 const char* kMapSchema = "mg.studio.action_audit.map/1";

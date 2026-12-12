@@ -6,7 +6,7 @@
 #
 # Files written in place (all from the built programs; offline, no provider):
 #   tests/resources/generated/reference/cli/command-catalog.md               mg_core_tests r6_studio_catalog_check docs ... --write
-#   docs/lab/reference/cli/studio-action-audit.json, .md     tests/cli/studio/audit/studio_action_audit.cmake MODE=write
+#   tests/resources/generated/reference/cli/studio-action-audit.json, .md     tests/cli/studio/audit/studio_action_audit.cmake MODE=write
 #   scripts/experiments/studio.py (generated api block)      studio.py client-api write --bin <dir of midigenesis_ws>
 #   docs/lab/reference/cli/parity-map.json, parity-report.md mg_core_tests r6_cli_parity_check map <root> --write
 #   tests/resources/generated/engineering/rounds/round6/evidence-release/cli.md   mg_core_tests r6_studio_catalog_check cli_reference ... --write (MG-964)

@@ -24,7 +24,7 @@ tests/resources/generated/engineering/rounds/round6/evidence-release/cli.md	gene
 tests/resources/generated/reference/cli/command-catalog.md	generated	cmake/regen_generated.cmake
 docs/lab/reference/cli/parity-map.json	generated	cmake/regen_generated.cmake
 tests/resources/generated/reference/cli/parity-report.md	generated	cmake/regen_generated.cmake
-docs/lab/reference/cli/studio-action-audit.json	generated	cmake/regen_generated.cmake
+tests/resources/generated/reference/cli/studio-action-audit.json	generated	cmake/regen_generated.cmake
 tests/resources/generated/reference/cli/studio-action-audit.md	generated	cmake/regen_generated.cmake
 examples/	docs	example generation briefs
 include/	source	

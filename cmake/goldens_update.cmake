@@ -263,7 +263,7 @@ ${out}${err}")
             endif()
         endforeach()
         foreach(_f tests/resources/generated/reference/cli/command-catalog.md tests/resources/generated/engineering/rounds/round6/evidence-release/cli.md
-                   docs/lab/reference/cli/studio-action-audit.json
+                   tests/resources/generated/reference/cli/studio-action-audit.json
                    tests/resources/generated/reference/cli/studio-action-audit.md scripts/experiments/studio.py)
             file(APPEND "${_gu_written}" "${_f}
 ")

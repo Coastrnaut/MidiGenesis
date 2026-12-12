@@ -28,7 +28,7 @@ const std::string kDefaultClasses = "mcp,regression,journeys,catalogs,pins";
 // C7 (2026-12-06): the studio catalogs, regenerated together from the built programs so one update covers every page
 // and the Python client's generated api block (they all follow the studio registration table).
 const std::vector<std::string> kStudioCatalogs = {"tests/resources/generated/reference/cli/command-catalog.md",
-                                                  "docs/lab/reference/cli/studio-action-audit.json",
+                                                  "tests/resources/generated/reference/cli/studio-action-audit.json",
                                                   "tests/resources/generated/reference/cli/studio-action-audit.md",
                                                   "scripts/experiments/studio.py"};
 const std::string kInterop = "tests/fixtures/mcp/interop";
