@@ -382,7 +382,7 @@ only validated against a harmony's last two chords. In the pinned build the writ
 of the 53 lexer keywords. So there was no single written grammar of the accepted language. A validator checks
 semantics, and the compiler takes a seed. A decompiler turns a project back into MGL. Material the plan cannot carry
 is written as explicit notes, and the decompiler reports it. Same-pitch overlapping notes are dropped with a counted
-warning (manuscript Section 5.5). The repository has 78 MGL-named tests.
+warning (manuscript Section 5.5). The repository registers 78 MGL-named tests (not re-run here).
 
 The layer exists to give the generator explicit, checkable targets and to expose malformed model output to a
 validator (Lu et al. 2023; Yuan et al. 2024). The comparisons with direct LLM note writing are three preprints, and
@@ -478,7 +478,7 @@ that names an older base revision is refused (`ws.service.stale`). A commit that
 `change.commit` supplies a whole replacement score. No operation names a track or note by reference. Section locks
 guarded only section metadata at commit. So a whole-score edit to a locked section's notes passed. X4 did not test
 section locks. The workspace also has a request journal, periodic checkpoints, startup recovery and archives meant to
-be portable (transfer tested on one machine; Section 3.4). These are covered by at least 18 tests in the repository (13
+be portable (transfer tested on one machine; Section 3.4). These are covered by at least 18 tests registered in the repository (13
 recovery, archive and crash tests and 5 journal and checkpoint tests), but not by experiments in this paper. The design reasons come, by analogy, from transaction, recovery and
 groupware work, where these mechanisms are standard. Commit-time validation detects proposals invalidated by
 intervening commits, but only at the granularity of what is checked (Kung and Robinson 1981; Berenson et al. 1995).
@@ -2067,7 +2067,7 @@ paper:
 - **Spend and resend bounds** (agents, systems). By construction the layer bounds the request count and declared
   output; the money bound is an estimate, and resend below the application layer is untested (manuscript Section 3.4).
 - **Editability and export losses** (HCI). "Editable" became "standard-format"; no export was opened in a DAW or
-  notation editor, and MusicXML export losses are listed (manuscript Section 3.8).
+  notation editor for this study, and MusicXML export losses are listed (manuscript Section 3.8).
 - **Disclosure through tools** (ethics). Tool-using role tasks sent note content (manuscript Section 3.4; Section 3.3
   of this report).
 - **Memorised melodies, cultural scope, AI involvement, effects on musicians** (ethics). Model-written motifs reach
@@ -2684,7 +2684,7 @@ Status words as defined above. File:line points at the entry function or the gua
 | C01 | MGL validate and deterministic compile with seed | `src/mgl/semantic.cpp:403` `validateSemantics`; `src/mgl/compiler.cpp:154` `compile` | **observed**, tested | `mgl validate` on `ep-pilot/01_ignition.mgl`: ok, 0 warnings; two compiles at seed 1 gave byte-identical MIDI (sha256 `670d1f01…`). Tests `cli.mgl_compile_deterministic_midi`, `cli.mgl_compile_deterministic_project`, `test_mgl_compiler` |
 | C01 | Direct LLM note output (comparison arm) | `src/orchestration/full_song_workflow.cpp:287` (8-bar windows, `mg.role.result/1` notes) | observed in logs (MG-375) | The only existing "direct notes" path; LLM writes notes per window, not MGL |
 | C01/C03 | Real-model benchmark arms (direct MGL, MGL + tools) | `src/evolution/comparative_benchmark.cpp:501` `generateRealArm` | observed in logs (MG-286), tested with mocks (`test_comparative_real_arms`) | Exploratory subset only |
-| C02 | Hierarchical plan (sections, arrangement, themes, patches) | `src/mgl/arrangement.cpp`, `src/mgl/timeline.cpp`, `src/mgl/patch.cpp:95` | implemented, tested (78 `mgl`-named CTests) | 16 constructs are "recorded" only (e.g. ENERGY..TO, VARIATION, DEVELOPMENT, VOICING, CADENCE goals) and do not change notes |
+| C02 | Hierarchical plan (sections, arrangement, themes, patches) | `src/mgl/arrangement.cpp`, `src/mgl/timeline.cpp`, `src/mgl/patch.cpp:95` | implemented, tested (78 registered `mgl`-named CTests) | 16 constructs are "recorded" only (e.g. ENERGY..TO, VARIATION, DEVELOPMENT, VOICING, CADENCE goals) and do not change notes |
 | C03 | Procedural engines | `src/generators/` (42 files) | **observed** (292 strategies) | Lab sweep: 5 of 7 lead engines ignore the chord under each note (docs/lab/params) |
 | C04 | 20 role profiles; coordinator | `src/orchestration/role.cpp:92..` ; `src/orchestration/coordinator.cpp:29-36` | implemented, tested | The coordinator's runnable list has 9 roles; melody, bass, rhythm, percussion, orchestrator, counterpoint, expression, form and genre specialists never run in the AI song flow |
 | C05 | Curated per-role tools (<=20, read/analyze/propose) and tool loop | `src/orchestration/role_tools.cpp`; `src/ai/toolloop.cpp:27` `runToolLoop`; `src/mcp/tool_registry.cpp:263` | **observed** in logs, tested (`core.role_tools`, `core.role_tool_loop_resume`, `test_mcp_role_tools`) | Tool use depends on settings: Claude effort low made 0 tool calls; effort medium made 520 |

@@ -186,7 +186,7 @@ the author's R1 manuscript and code, not the version of record, so the numbers w
 matched comparison with any of these systems was run. Technical report Section 1 gives the full comparison, per-system notes and the
 full comparison table (technical report Table T1). Production practice is a different setting: producers who use AI tools mostly keep a structure built in a
 digital audio workstation (DAW) and value tools that save time (Deruty et al. 2022; McClellan and Morreale 2025). MidiGenesis runs outside any DAW;
-its MIDI and MusicXML exports are the only bridge, and none was opened in a DAW (Section 3.8).
+its MIDI and MusicXML exports are the only bridge, and none was opened in a DAW for this study (Section 3.8).
 
 **Named prior art.** Each part of the MidiGenesis design has a close precedent among the sixteen systems compared
 (Table 1; technical report Section 1). In M6(GPT)3, an LLM writes a JSON song template that a genetic algorithm,
@@ -285,7 +285,7 @@ touch each stage.
    |
    +--> Decompile to MGL, then compile again ............  X5, X8: roundtrip (Sections 5.5, 5.8)
    |
-   +--> Export: MIDI, MusicXML, bundle (`reproduce`)       No export opened in a DAW (Section 3.8)
+   +--> Export: MIDI, MusicXML, bundle (`reproduce`)       No DAW check in this study (Section 3.8)
    |
    +--> Metrics and Pareto ranking (diagnostics)           X6: metric behaviour; X7: ranking
                                                                (Sections 5.6, 5.7)
@@ -315,7 +315,7 @@ engine precondition can still fail at compile after validation (one X8 cell, pro
 compiler takes a seed; each track-section cell has its own random substream keyed by the two names, so edits to other
 cells should not change its stream (untested), while renaming a track or section changes its notes. A decompiler turns
 a project back into MGL, dropping same-pitch overlapping notes with a
-counted warning. The repository has 78 MGL-named tests. The layer exists to give the generator checkable targets and
+counted warning. The repository registers 78 MGL-named tests (not re-run here). The layer exists to give the generator checkable targets and
 to expose malformed model output to a validator (Lu et al. 2023; Yuan et al. 2024); but see Tam et al. (2024), where
 strict output formats lowered LLM accuracy on reasoning tasks. Whether LLM-written MGL is better than LLM-written
 notes is not tested (technical report Section 3.1).
@@ -361,7 +361,7 @@ always act as the person, so a script or an agent with shell access can unlock a
 the pin). An edit supplies a whole replacement score; no operation names a track or note by reference.
 Section locks guarded only section metadata, so a whole-score edit to a locked section's notes passed; X4 did not
 test section locks. A request journal, checkpoints, startup recovery and portable archives (archive transfer tested on one machine only; technical report Section 3.4) are covered by at
-least 18 repository tests (13 recovery, archive and crash tests and 5 journal and checkpoint tests), not by experiments here. The mechanisms are standard in transaction work, where commit-time
+least 18 registered repository tests (13 recovery, archive and crash tests and 5 journal and checkpoint tests), not by experiments here. The mechanisms are standard in transaction work, where commit-time
 validation detects invalidated proposals only at the granularity checked (Kung and Robinson 1981; Berenson et al.
 1995; technical report Section 3.4); but see Pillai et al. (2014), who found crash vulnerabilities in the update protocols of widely
 used applications, so atomic commit holds only where the storage stack behaves as assumed.
@@ -375,7 +375,7 @@ by four different rules, and the command-line `campaign` evolves on the composit
 fixed weighted sum with a weight profile chosen by the genre preset; the profiles were written by hand, encode the
 developers' preferences and are not fitted to listeners. The analyzer reads only the first lead track, and
 theme recurrence is unknown (not measured) for MGL songs, because their themes are not tagged as motifs. Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al.
-2025), so we treat every metric as a diagnostic, not a quality measure. The pitch measures assume twelve-tone equal
+2025), so we treat every metric as a diagnostic, not a quality measure. Read against a genre or corpus band, a metric estimates how typical a piece is of that band, not its novelty, surprise or value. The pitch measures assume twelve-tone equal
 temperament, major or minor functional tonality, chord labels and a regular metre. Except the audio descriptors of
 the built-in preview render, metrics read notated values (ticks, MIDI note numbers, velocities), not sound. No metric
 is declared invariant to a change of instrument, and metrics that take the melody from the lead track read track
@@ -388,7 +388,7 @@ writes only the first tempo and one key, drops duplicate pitches and gives every
 duration; MIDI export rewrites same-pitch overlaps without a count. MIDI export also drops plan fields. A standard MIDI file has no event type for them, and our writer does not store them in text or sequencer-specific meta events or a sidecar file: the
 chord map, motif records and note motif tags, planned section energy and tension, and planned-tension metadata are not
 written, so re-import leaves them empty or at defaults (energy and tension 0.5), and track roles are guessed from the
-General MIDI (GM) program and channel. No export was opened in a DAW or notation editor.
+General MIDI (GM) program and channel. No export was opened in a DAW or notation editor for this study. Separately, an automated import of 41 MIDI files into REAPER 7.86 on 2026-12-01 agreed with an independent reader (MG-104); it is an import check only: no person listened, and no use inside a DAW was tested.
 Exported MIDI carries no provenance, AI-involvement or licence marking and MusicXML names only the software,
 although both formats have standard places for such marks (MIDI copyright and text meta-events; MusicXML identification
 fields); whether a mark would survive import into a DAW is untested;
@@ -1632,6 +1632,18 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    (rulings §64). The two lanes competed for the same host, network and provider, so timing, provider errors and
    retries in either lane may reflect that load. Each O row logs the other lane's line, so the overlap is known per
    row, but its effect is not measured. This is a disclosed limit, not a deviation.
+24. **Checks that need a person or a device were not observed.** These are: a person using Narrator, and contrast themes
+   during playback (MG-540, MG-315); other screen-reader checks (MG-308, MG-477, MG-481, MG-525, MG-590); a real power
+   cut (MG-351; the fault tests only kill processes, MG-561, MG-562); editing over Remote Desktop during playback
+   (MG-429, MG-549); notes on a real MIDI output device (MG-523); transfer to another machine and account (MG-567) and a
+   first start on a clean machine (MG-579); and whether people recognise the icons (MG-403). Automated tests in these
+   areas are not passes for these checks.
+25. **User and listening questions are unmeasured.** No person was observed using the product. We do not know task times,
+   discovery, learning or differences between novices and experts; whether an overview, zoom or several views at once
+   help; or how people understand ownership and changes made by a model. No listener was asked whether candidates sound
+   varied, whether variants are preferred to revision, whether album order or a returning hook is noticed, or whether
+   production texture and arrangement contrast are heard. Step counts are predictions from a model (MG-303). Opening any
+   of these questions needs the owner's decision.
 
 ### 8.3 RC1 limitations
 
@@ -1938,6 +1950,7 @@ nested in it, and endpoints would be measured on realised notes by an independen
 | CS-9 MIDI interoperability | Do exports read back identically through independent parsers and named applications, and which events are lost? | Candidate; 0 USD |
 | CS-10 Workspace integrity | Under crashes, stale revisions and concurrent edits, does the workspace refuse what it should, accept legal edits and recover every committed revision? | Candidate; 0 USD |
 | CS-11 Basic vs contextual regeneration | With identical locks and the same generator, does contextual regeneration do the requested edit better than basic lock-and-replace? | Family F1 (0 USD), exploratory, endpoint chosen after A5; paid arm D held until A5 and added last, by fixed rules |
+| CS-12 Tool use on full songs | With the same model, briefs, budget and seeds, do full songs made with the product's MCP tools meet more independently checked constraints than plan-only songs? | Proposed as the study's primary (owner's steer of 2026-12-10); not decided and not registered |
 
 **Rejected designs.** The register rejects pooling RC1 with the new study or using RC1 effects as confirmatory evidence;
 choosing questions by RC1 p values or by attractive songs; reusing RC1 tuning or holdout prompts as evaluation briefs;
