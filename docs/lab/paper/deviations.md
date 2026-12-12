@@ -355,3 +355,6 @@ Every post hoc analysis is labelled exploratory, reads the saved run outputs, an
 
 71. **2026-12-12, E44: correction to item 49.** Item 49 says 491 recorded calls. The run recorded 481 (attempts.jsonl, the recorded index and the manifest agree). 491 is the sequence number of the last call, which also counts ten check and analysis lines. The outcome is unchanged (research §187).
    - *Approval.* Research rulings §187 (research/paper); lead record, append-only.
+
+72. **2026-12-12, adjustment of secondary results.** experiments-r6.md says Holm within the entry, while the frozen multiplicity registry says Benjamini-Hochberg. The analyses and the paper follow the registry. Found on 2026-12-12 by research's statistics check (stats-check.md, rulings §190). No primary result is affected.
+   - *Approval.* Research rulings §190 (research/paper); lead record, append-only.
