@@ -1599,7 +1599,7 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    works per reason (240 links, bounds 120-300), but only the two-work minimum was enforced. Review and red-team
    rounds added links, so the 392 come from 313 distinct works; capped at three per reason they would be 239. The
    link count is therefore not a measure of support. Proposed links with no review for the reason they sit under
-   (10 at the last regeneration) are not counted. The literature audit read every counted link at its cited source and
+   (7 at the last regeneration) are not counted. The literature audit read every counted link at its cited source and
    checked all 535 contrary entries (58 of them have no copy in the archive); it did not read the other archive PDFs in
    full, so unread works may hold contrary evidence.
 16. **Metric validity** (REV-12 audit, `research-review-audit/rev12-metric-validity.md:437` at 3a90162ba: construct

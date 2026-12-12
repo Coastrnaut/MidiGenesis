@@ -5,7 +5,7 @@
 - Reasons with >=2 verified links: 80; blocked: 0
 - Links proposed: 501; verified and counted: 392 (target 240; bounds 120-300)
 - Unique works cited by counted links: 313
-- Links without any review: 10
+- Links without any review: 7
 - Indirect counted links: 196
 - Duplicate study within a reason (counted twice): 0
 

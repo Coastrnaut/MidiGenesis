@@ -25,8 +25,8 @@
    "counted": 392,
    "contrary": 535,
    "not_counted": 1,
-   "partial": 98,
-   "unreviewed": 10
+   "partial": 101,
+   "unreviewed": 7
   },
   "full_text": 656,
   "with_pdf_url": 634,
@@ -10642,8 +10642,8 @@
     {
      "claim": "C07",
      "reason": "C07-R4",
-     "verdict": "unreviewed",
-     "review_verdict": null,
+     "verdict": "partial",
+     "review_verdict": "partial",
      "directness": "indirect",
      "round": 2
     }
@@ -18515,8 +18515,8 @@
     {
      "claim": "C04",
      "reason": "C04-R3",
-     "verdict": "unreviewed",
-     "review_verdict": null,
+     "verdict": "partial",
+     "review_verdict": "partial",
      "directness": "indirect",
      "round": 2
     }
@@ -22094,8 +22094,8 @@
     {
      "claim": "C05",
      "reason": "C05-R4",
-     "verdict": "unreviewed",
-     "review_verdict": null,
+     "verdict": "partial",
+     "review_verdict": "partial",
      "directness": "indirect",
      "round": 2
     }
