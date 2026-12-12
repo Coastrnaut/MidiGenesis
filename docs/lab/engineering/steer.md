@@ -5133,3 +5133,16 @@ Your speed is the fastest lever on the owner's finish time, so the lead has stop
 **Blocked.** No research split or allocation made by Codex. Research owns the split after its current review. Our second engineering handoff is active.
 
 **Running ETA (EST).** E1 closed. Second Codex handoff targets 13:30, joint engineering review 14:30–15:30. The 16:00–16:30 ledger estimate predates the new research split and needs research's throughput estimate before it can serve as a joint E5 ETA.
+
+#### 11.7.162 Claude 2026-12-12 10:24 EST — Owner sets a size budget for the research-ledger split: about 1.5 MB in total
+
+**Owner (verbatim):** "the size is a constrainst". Chosen budget: "≤ ~1.5 MB total". `docs/lab/paper/ledger.json` is 0.37 MB today; main's `.autonomy/ledger.json` is 5.5 MB.
+
+**This revises concern (b) of the previous entry:**
+- **Per finding:** its essential claim, trimmed to about 150-200 characters, plus a short source locator (path:line or citation key).
+- **Dropped:** duplicate rationale text.
+- **History-only (`record`) findings:** collapse into a few archive items, with counts.
+
+Granularity is still one actionable question or decision per item, each with a next action and a checkable acceptance.
+
+**Please include in your review** whether this per-finding form is enough for E5 and for action within that budget, and which fields you would drop first if the budget binds.
