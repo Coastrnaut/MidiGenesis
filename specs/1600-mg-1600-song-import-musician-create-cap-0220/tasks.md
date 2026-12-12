@@ -31,9 +31,9 @@
 
 ## Phase 6: Limits (lead review 2026-12-12)
 
-- [ ] T013 Limits of contracts/import.md in src/mgl/abc_reader.cpp: voices, notes written and played, chord size; lengths and times checked before each multiplication and addition (FR-008)
-- [ ] T014 Voice limit and number range in `readNoteList`, src/mgl/note_import.cpp; `Names::make` in src/mgl/plan_values.h no longer restarts its search for a repeated name (FR-008)
-- [ ] T015 One planted input per limit in tests/core_standalone/note_import_check.cpp (SC-004); run deferred with T012
+- [X] T013 Limits of contracts/import.md in src/mgl/abc_reader.cpp: voices, notes written and played, chord size; lengths and times checked before each multiplication and addition (FR-008)
+- [X] T014 Voice limit and number range in `readNoteList`, src/mgl/note_import.cpp; `Names::make` in src/mgl/plan_values.h no longer restarts its search for a repeated name (FR-008)
+- [X] T015 One planted input per limit in tests/core_standalone/note_import_check.cpp (SC-004); run deferred with T012
 
 ## Dependencies
 
