@@ -3427,7 +3427,7 @@
    "status": "done",
    "evidence": [],
    "blockers": [],
-   "spec": "specs/rp-173-r5-traceability",
+   "spec": "blob:4ce3607436e7@f91f77541",
    "findings_table": [
     "docs/lab/paper/findings/RP-173-addenda.tsv"
    ],
@@ -3457,7 +3457,7 @@
    "status": "done",
    "evidence": [],
    "blockers": [],
-   "spec": "specs/rp-175-r6-power-recheck",
+   "spec": "blob:09082ad8e928@f91f77541",
    "findings_table": [
     "docs/lab/paper/findings/RP-175.tsv",
     "docs/lab/paper/findings/RP-175-addenda.tsv"
@@ -3930,7 +3930,7 @@
     "docs/lab/paper/findings/RP-201.tsv",
     "docs/lab/paper/findings/RP-201-addenda.tsv"
    ],
-   "findings_rows": 3
+   "findings_rows": 4
   },
   {
    "id": "RP-202",
@@ -4071,7 +4071,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-209-addenda.tsv"
    ],
-   "findings_rows": 1
+   "findings_rows": 2
   },
   {
    "id": "RP-210",
@@ -4109,7 +4109,7 @@
     "docs/lab/paper/findings/RP-211.tsv",
     "docs/lab/paper/findings/RP-211-addenda.tsv"
    ],
-   "findings_rows": 4
+   "findings_rows": 6
   },
   {
    "id": "RP-212",
@@ -4145,7 +4145,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-213-addenda.tsv"
    ],
-   "findings_rows": 2
+   "findings_rows": 3
   },
   {
    "id": "RP-214",
@@ -4181,7 +4181,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-215-addenda.tsv"
    ],
-   "findings_rows": 2
+   "findings_rows": 3
   },
   {
    "id": "RP-216",
@@ -4351,12 +4351,12 @@
     "predecessors: RP-189 (which tools stay)"
    ],
    "spec": "specs/rp-225-research-python-readability",
-   "description": "Make research-owned, non-frozen Python under docs/lab (108 files, ~30.9k lines today) readable with basic programming: plain names, comments, short functions, no clever one-liners; small changes only. Excluded: frozen tools, tools/ledger/repath.cpp registration paths, and tools the Round 8 all-C++ plan ports (owner 12-07; known now: docs/lab/paper/exp/stats.py (stats oracle, R8F33/23B), the independent theory reference (R8F34/R8-08), docs/lab/round6/tools and tools/blocks (plan generator, B28), docs/lab/engineering/owner-tools/daw/ableton/MidiGenesisCheck/__init__.py (moved by the plan); the full list is taken from the plan's per-script census before the first edit). Owner basis O-18:11 (§0). Origin/state: new; cites done RP-181 (stale script lines). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "description": "Make research-owned, non-frozen Python under docs/lab (108 files, ~30.9k lines today) readable with basic programming: plain names, comments, short functions, no clever one-liners; small changes only. Excluded: frozen tools, tools/ledger/repath.cpp registration paths, and tools the cycle 8 all-C++ plan ports (owner 12-07; known now: docs/lab/paper/exp/stats.py (stats oracle, R-8f33/23B), the independent theory reference (R-8f34/c8-08), blob:68550db6fae2@f91f77541 and tools/blocks (plan generator, B28), docs/lab/engineering/owner-tools/daw/ableton/MidiGenesisCheck/__init__.py (moved by the plan); the full list is taken from the plan's per-script census before the first edit). Owner basis O-18:11 (§0). Origin/state: new; cites done RP-181 (stale script lines). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
    "findings_table": [
     "docs/lab/paper/findings/RP-225.tsv",
     "docs/lab/paper/findings/RP-225-addenda.tsv"
    ],
-   "findings_rows": 3
+   "findings_rows": 4
   },
   {
    "id": "RP-226",
@@ -4542,7 +4542,7 @@
     "predecessors: RP-233; RP-234; eng: B26, B27 (no MG home yet)"
    ],
    "spec": "specs/rp-237-remove-rounds-5-one",
-   "description": "Move frozen research records whose hashes and registration paths allow it under one labelled history folder with a README stating what each is and why it is kept; records that cannot move stay and are listed. Owner basis, verbatim: O-18:14 \"its needs to remove all mentions of rounds and things from tests and source code and documentation. we dont work in rounds anymore, its just current engineering work and the feature backlog, that is a big part of the refactor and simplification\" (2026-12-10 18:14 EST, PM relay) and O-18:15 \"All live files; frozen kept (Rec.)\" (18:15 EST); for this row they supersede steer §4's \"no folder renames\". Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
+   "description": "Move frozen research records whose hashes and registration paths allow it under one labelled history folder with a README stating what each is and why it is kept; records that cannot move stay and are listed. Owner basis, verbatim: O-18:14 \"its needs to remove all mentions of cycles and things from tests and source code and documentation. we dont work in cycles anymore, its just current engineering work and the feature backlog, that is a big part of the refactor and simplification\" (2026-12-10 18:14 EST, PM relay) and O-18:15 \"All live files; frozen kept (Rec.)\" (18:15 EST); for this row they supersede steer §4's \"no folder renames\". Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
    "findings_table": [
     "docs/lab/paper/findings/RP-237.tsv"
    ],
@@ -4688,7 +4688,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-246.tsv"
    ],
-   "findings_rows": 143
+   "findings_rows": 144
   },
   {
    "id": "RP-247",
@@ -4704,7 +4704,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-247.tsv"
    ],
-   "findings_rows": 312
+   "findings_rows": 313
   },
   {
    "id": "RP-248",
@@ -4720,7 +4720,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-248.tsv"
    ],
-   "findings_rows": 81
+   "findings_rows": 86
   },
   {
    "id": "RP-249",
@@ -4736,7 +4736,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-249.tsv"
    ],
-   "findings_rows": 327
+   "findings_rows": 361
   },
   {
    "id": "RP-250",
@@ -4752,7 +4752,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-250.tsv"
    ],
-   "findings_rows": 583
+   "findings_rows": 599
   },
   {
    "id": "RP-251",
@@ -4784,7 +4784,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-252.tsv"
    ],
-   "findings_rows": 1651
+   "findings_rows": 1702
   },
   {
    "id": "RP-253",
@@ -4804,7 +4804,7 @@
   },
   {
    "id": "RP-254",
-   "title": "Information-only findings: round plans and tools",
+   "title": "Information-only findings: cycle plans and tools",
    "kind": "research",
    "priority": "P3",
    "acceptance": "Every row of the findings table has a rationale and a reopen_if; the named analysis is done or an owner ruling is recorded; every row ends closed (information only, kept), proposed (new MG ask to engineering, with evidence) or reopened",
@@ -4812,11 +4812,11 @@
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-254-info-round-plans",
-   "description": "Research question: Do the information-only rows from the round 6-8 plans and tools still match what was built and recorded? Scope: c-none (information only) rows whose source is docs/lab/round6..8 and the engineering round folders. Further analysis: re-read each row against the run evidence and the cited code or record; confirm it as closed, or propose an MG ask with evidence. Findings table: research/paper:docs/lab/paper/findings/RP-254.tsv (255 c-none rows: 236 research, 19 engineering/Codex). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-254. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
+   "description": "Research question: Do the information-only rows from the cycle 6-8 plans and tools still match what was built and recorded? Scope: c-none (information only) rows whose source is docs/lab/cycle 6..8 and the engineering cycle folders. Further analysis: re-read each row against the run evidence and the cited code or record; confirm it as closed, or propose an MG ask with evidence. Findings table: research/paper:docs/lab/paper/findings/RP-254.tsv (255 c-none rows: 236 research, 19 engineering/Codex). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-254. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
    "findings_table": [
     "docs/lab/paper/findings/RP-254.tsv"
    ],
-   "findings_rows": 293
+   "findings_rows": 302
   },
   {
    "id": "RP-255",
@@ -4844,11 +4844,11 @@
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-256-info-engineering",
-   "description": "Research question: Do the information-only engineering and Codex rows (engineering research register, eng-support, round folders, CLI docs) still match delivered code and records? Scope: c-none (information only) rows whose source is docs/lab/engineering, docs/lab/eng-support and docs/cli. Further analysis: re-read each row against the run evidence and the cited code or record; confirm it as closed, or propose an MG ask with evidence. Findings table: research/paper:docs/lab/paper/findings/RP-256.tsv (103 c-none rows: 0 research, 103 engineering/Codex). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-256. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
+   "description": "Research question: Do the information-only engineering and Codex rows (engineering research register, eng-support, cycle folders, CLI docs) still match delivered code and records? Scope: c-none (information only) rows whose source is docs/lab/engineering, docs/lab/eng-support and docs/cli. Further analysis: re-read each row against the run evidence and the cited code or record; confirm it as closed, or propose an MG ask with evidence. Findings table: research/paper:docs/lab/paper/findings/RP-256.tsv (103 c-none rows: 0 research, 103 engineering/Codex). Drafted 2026-12-11 under rp-findings-design.md v1 (owner ruling ~18:10 EST relayed by the PM: research and information-only findings go into the research ledger for further analysis), from merged/c-subtypes.tsv (research) and claude-c-subtypes-001.tsv on review/discovery (engineering and Codex). Each source row's crosswalk becomes r:RP-256. Bound 2026-12-11 under the owner's ruling (~18:10 EST via the PM): \"research and information only findings needs to go into the research ledger for further anaylsis\"; design docs/lab/idea-inventory/rp-findings-design.md (PM accepted; findings tables stay on research/paper and review/discovery).",
    "findings_table": [
     "docs/lab/paper/findings/RP-256.tsv"
    ],
-   "findings_rows": 159
+   "findings_rows": 205
   },
   {
    "id": "RP-257",
@@ -4864,7 +4864,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-257.tsv"
    ],
-   "findings_rows": 746
+   "findings_rows": 758
   },
   {
    "id": "RP-258",
@@ -4880,7 +4880,7 @@
    "findings_table": [
     "docs/lab/paper/findings/RP-258.tsv"
    ],
-   "findings_rows": 191
+   "findings_rows": 193
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main f30c9b8d (previous value 5367ddd1 did not match docs/research.md, which names c1506e00; changes since c1506e00 are listed in baseline.md).",
