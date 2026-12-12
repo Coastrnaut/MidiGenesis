@@ -3685,6 +3685,19 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.r8_ledger_batch",
+      "invariant": "governance.r8_ledger_batch (batch ledger edits chore): mg_ledger allocate --from-tsv writes a ledger, plan and append manifest byte-identical to the same rows given to single allocate --apply calls; mg_ledger note --from-tsv writes the ledger that repeated set ID <same state> --note calls write; amend-acceptance refuses passed, gate-recorded and unknown ids and changes only acceptance and notes; any bad row writes nothing",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance",
+        "label:ledger_cpp"
+      ],
+      "mutation_group": "planted cases in tests/ledger_cpp/planning/batch.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.r8_ledger_four_digit",
       "invariant": "Four-digit MG ids end to end (lead chore 2026-12-09; CTest governance.r8_ledger_four_digit). Planted positive and negative cases on COPIES of this checkout's ledger and plan (MG_LEDGER_PATH, MG_PLAN_PATH; the repository ledger and pages are never written): the Round 8 append path (write/check manifest, dry run with...",
       "consumers": [

@@ -183,8 +183,7 @@ set_tests_properties(governance.r8_mgid_unit PROPERTIES PASS_REGULAR_EXPRESSION 
     TIMEOUT 120 LABELS "governance;ledger_cpp")
 # MG-1001 (R8F01-AC01/AC05/AC06, research QA items 1-3): ledger roundtrip, stale writes, status accounting and later-id
 # ordering, each on copies under the build tree (the repository ledger is never written); CR-19 adds ledger_backlog
-# (mg_ledger backlog and allocate, r8/backlog.cmake); chore ledger-batch-amend adds ledger_batch (allocate
-# --from-tsv and amend-acceptance, planning/batch.cmake)
+# (mg_ledger backlog and allocate, r8/backlog.cmake; ledger_batch: batch.cmake, the batch ledger edits chore)
 foreach(_r8 "ledger_roundtrip;roundtrip_old" "ledger_stale;stale" "status_accounting;status_accounting"
         "later_id_ordering;later_id" "ledger_backlog;backlog" "ledger_batch;batch")
     list(GET _r8 0 _r8_test)
