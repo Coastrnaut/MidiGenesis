@@ -1,0 +1,58 @@
+# Tasks: One consolidated backlog (allocate stops writing round manifests)
+
+**Input**: spec.md, plan.md, data-model.md, contracts/allocate.md, research.md, quickstart.md
+**Tests**: required by the spec (FR-009, SC-001..SC-004).
+
+## Phase 1: Setup
+
+- [ ] T001 Add `kRound8Last = 1286` (Round 8 closed, owner decision 2026-12-12) in tools/ledger/mgid.h
+
+## Phase 2: Foundational
+
+- [ ] T002 Make the declared total = max over round blocks of (baseline_count + new_count) plus `backlog.count` (integer) in tools/ledger/ledger.cpp `declaredTotal`
+- [ ] T003 Report a malformed `backlog` block (first_id not a canonical id, count not an integer >= 0, plan not a string) in tools/ledger/validate.cpp
+- [ ] T004 Cap the Round 8 range at `kRound8Last` in `roundCfg(8)` in tools/ledger/commands.cpp so `extend --round 8` stops at MG-1286
+
+## Phase 3: User Story 1 - allocate leaves the round records alone (P1)
+
+**Independent test**: allocate on copies; the Round 4, 5, 6 and 8 manifests keep their SHA-256.
+
+- [ ] T005 [US1] Single allocate: build the record with the plan record builder, raise or create `backlog` {first_id, count, plan, note}, write no manifest and no round block, refuse a malformed block, reject `--manifest` (exit 2) in tools/ledger/backlog.cpp
+- [ ] T006 [US1] Batch allocate (`--from-tsv`): same rules, `count` raised by the row count, `--manifest` rejected in tools/ledger/backlog.cpp
+- [ ] T007 [US1] Update the help text in tools/ledger/backlog.h and tools/ledger/main.cpp
+- [ ] T008 [US1] Single-allocate cases: round manifests 4/5/6/8 unchanged, backlog count +1, block created when absent, `--manifest` exit 2, malformed block refused in tests/ledger_cpp/planning/backlog.cmake
+- [ ] T009 [US1] Batch cases: manifests unchanged, backlog count +5, byte-identical to singles in tests/ledger_cpp/planning/batch.cmake
+- [ ] T010 [US1] Update tests/ledger_cpp/four_digit.cmake and any other ledger_cpp driver that expected allocate to write the manifest or round8 block
+
+## Phase 4: User Story 2 - the Round 8 manifest names only Round 8 ids (P1)
+
+**Independent test**: the manifest holds MG-1000..MG-1286; `extend --round 8 --check-manifest` and `validate` pass.
+
+- [ ] T011 [US2] Cut docs/lab/engineering/rounds/round8/ledger-append.json to its first 287 records (new_count 287, cumulative_count 1280), byte-equal records
+- [ ] T012 [US2] In .autonomy/ledger.json set `round8.new_count` 287 with the restated scope_note and add the `backlog` block {first_id MG-1287, count 2148, plan, note}
+- [ ] T013 [US2] Run `mg_ledger validate` and `mg_ledger extend --round 8 --check-manifest` on the repository; both pass
+
+## Phase 5: User Story 3 - status pages count Round 8 and the backlog apart (P2)
+
+- [ ] T014 [US3] readme-status: exclude `backlog.count` from the last round and require "<count> backlog" in tools/repo_check/checks/claims_docs.cpp (planted RS5 case for a missing backlog phrase)
+- [ ] T015 [US3] README.md status: "287 Round 8" and "2148 backlog"
+- [ ] T016 [US3] Regenerate docs/lab/engineering/reports/feature-evidence.md, docs/lab/engineering/rounds/round2/owner-review.md and docs/lab/engineering/backlog/backlog.md with mg_ledger
+
+## Phase 6: Polish
+
+- [ ] T017 Build mg_ledger and mg_repo_check; run ledger_cpp, `^(governance|docs)\.`, governance.ledger_batch, governance.r6_readme_status, governance.owner_review
+- [ ] T018 Check that rounds 4-6 manifests are byte-unchanged against main (`git diff main -- docs/lab/engineering/rounds/round4 docs/lab/engineering/rounds/round5 docs/lab/engineering/rounds/round6`)
+
+## Dependencies
+
+T001 → T004; T002/T003 → T005/T006 → T008/T009/T010; T011/T012 → T013 → T016; T014 → T015. US1 and US2 can proceed in
+parallel after Phase 2; US3 after US2.
+
+## Parallel examples
+
+T002, T003 and T004 touch different files ([P] in spirit); T008 and T009 are separate drivers.
+
+## Implementation strategy
+
+MVP is US1 + US2 together (the manifest cut is only meaningful once allocate stops writing it). US3 follows in the
+same change so the status checks stay green.
