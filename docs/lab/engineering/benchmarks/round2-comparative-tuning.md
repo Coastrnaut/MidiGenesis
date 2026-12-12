@@ -17,6 +17,10 @@ tool `tests/tools/compare_tool.cpp`. Statistics: MG-285 `mg::stats` (Wilcoxon si
 12 preregistered primary cells; matched-pairs rank-biserial r; percentile bootstrap, 10 000 resamples, seed
 20261130).
 
+**What `accepted` means in the data file.** In a cell, `accepted` counts the refinement proposals the search kept. It is
+not a number of accepted songs, and arms without refinement have 0. Inside `turns` (cells of model arms), `accepted` is a
+yes/no value: this plan answer passed its checks.
+
 ## Arms
 
 | Arm | Status | Implementation in this run |
