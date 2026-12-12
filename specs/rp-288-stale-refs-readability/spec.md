@@ -19,9 +19,10 @@ Autonomous lane: each answer is the recommended default, recorded as a reversibl
 - Q: Which research scripts may be edited now, given RP-225's blockers for b56, b95 and b104? → A: Only scripts that
   are eligible in the RP-225 census, need no binary or network, and whose before and after outputs can be compared on
   their own committed inputs; any blocked by a running study stay listed with the blocker.
-- Q: Where do RP-708's song folders live, given `out/` is not tracked? → A: The proposal reads the tracked record
-  `b23-song-keeping-check.md` and the layout rule; it lists folders and readers from tracked files only and opens no
-  path containing "holdout".
+- Q: Where do RP-708's song folders live, given `out/` is not tracked? → A: In the private results repository
+  (`C:/GIT/MidiGenesis-out/rc1/offline`). The proposal starts from the tracked record `b23-song-keeping-check.md`,
+  takes read-only folder listings and `.mid` counts there (no file content opened, no path containing "holdout"
+  listed), and counts readers in the tracked files of both repositories.
 - Q: Is `citations.py` (RP-325 finding) edited here? → A: Only if it is under a research path and not on the C++ port
   list; otherwise it becomes an engineering ask.
 
