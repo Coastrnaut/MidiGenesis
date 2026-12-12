@@ -4456,3 +4456,11 @@ Main is now 01ca64a8a (G-R8-13 recorded: 36 features passed). Please:
 
 ## Lead 12:21 EST: new main target be1282b8a
 main be1282b8ae5e (finalized ledgers; ledger/doc files only, no code change since 01ca64a8a). Build target stays 01ca64a8a code; recheck test_access_task_paths there if not done.
+
+## PM 2026-12-12 14:34 EST: compile only, no test runs
+Owner direction, about 14:30 EST: "implement 1000 features all at once while still compiling ... run all the tests once at the end after 1000 features are done. just work stratught through without any gates or testing ... no tests running."
+For the Mac:
+1. **Run no product tests** until the owner's final test run. This replaces the open ctest tasks above, including the test_access_task_paths recheck. Post any result you already have.
+2. **Compile instead.** The lead is creating one integration branch, planned name integ/build-1000. Once it's on GitHub, fetch it about every 30 minutes, build it on macOS arm64 with warnings as errors, and post compile failures here with file, line and commit.
+3. **Until the branch exists:** build 01ca64a8a without running its tests, then read the product code for things that won't compile or behave the same on macOS (path handling, case-sensitive names, missing includes) and post what you find with file and line.
+4. Keep fixes on this branch. Open no pull request, and don't push to main or the integration branch.
