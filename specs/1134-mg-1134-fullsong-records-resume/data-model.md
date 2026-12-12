@@ -121,6 +121,7 @@ Header and 14 tab-separated columns exactly as in MG-1153 data-model.md "Usage r
 | priority_tier, batch_tier | `priority` / `batch` when that is the service tier, else `none` |
 | fees | `none` |
 
+A request that a stopped process left outstanding gets its row when the next run starts in the same folder.
 Without reported usage every column from `input` on is `-`. Without a reported service tier the three tier columns are
 `-`, which MG-1153 refuses as partial usage.
 
