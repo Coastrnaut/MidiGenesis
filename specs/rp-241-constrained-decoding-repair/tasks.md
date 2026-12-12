@@ -55,4 +55,4 @@ MVP is US1 (the outcomes file). US2 and US3 follow in the same session.
 
 ## Phase 7: Convergence
 
-- [ ] T010 Replace the placeholder "Last commit" line with the sha of the last outcomes/rules commit and add the per-child converge report in specs/rp-241-constrained-decoding-repair/status.md per FR-007, FR-013 (partial)
+- [X] T010 Replace the placeholder "Last commit" line with the sha of the last outcomes/rules commit and add the per-child converge report in specs/rp-241-constrained-decoding-repair/status.md per FR-007, FR-013 (partial)

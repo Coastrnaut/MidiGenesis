@@ -52,6 +52,19 @@ resampling or random search at equal cost. None shows the opposite either.
 
 0 critical, 3 low: hard rules held as constraints, the push note in T009, the converge step writes FR-013's report.
 
+## Converge report (per child, against its acceptance line)
+
+- RP-336, "provider schema-subset fit checked; a constrained arm on the local model reports prevented failures and cost
+  per accepted plan": fit checked by a static read, not by the product check (ask A1 pins it). Prevented failures are
+  bounded from records, not from a run. The arm was not run. Cost per accepted plan is known for X8 only. **Partly met.**
+- RP-337, "matched-budget arms report regressions per cycle and accepted outcomes for six feedback arms": only offline
+  arms exist (E29 repair vs resample, uninformative; E50 information levels). **Open**, waiting on owner Q1.
+- RP-338, "X7 redesigned; E11 reported; guided vs random tested with significance": E11 reported (census 0). The
+  redesign is written as rule 15 but no study uses it yet. The significance test waits on ask A2. **Partly met.**
+- RP-339, "each result cited with its denominator and locator in the paper's MGL section": 2 of 3 cited; the
+  diagnostic census needs one sentence (row 38). **Partly met.**
+
 ## Last commit
 
-See `git log -1` on research/rp-241 (filled at converge).
+Outcomes and rules last changed in e2168039f (status) and 9dbc069c4 (rules) on research/rp-241, local only (not
+pushed, coordinator rule 12-12). This status edit is the commit after ebf4b8ba3.
