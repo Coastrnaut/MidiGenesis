@@ -4586,6 +4586,14 @@ their tests. Each line names the feature, the file and what is needed; the lane'
   (`tests/generators/CMakeLists.txt`). Decision to review: two built-in recipe descriptions (pop_first_sketch,
   trap_first_sketch) gained one sentence naming their tempo range, at version 1 (no recorded hash; song and manifest
   unchanged).
+- **MG-1462 (critique staleness, register collision), orchestration, analysis and MGL lanes:** nothing in this lane.
+  Stale marks for the next section's critique after a cadence edit and for the review coverage summary after any edit
+  are in `src/orchestration/durable_critique.cpp`; the register-collision finding is in `src/mgl/register_plan.cpp` and
+  `src/analysis`. Tests `backlog.cap_0141.ac02/ac03/ac05_*`. Not started here.
+- **MG-1535 (accompaniment follows the played tempo and harmony), GUI, shell and edit lanes:** nothing in this lane.
+  "Add bass and drums" runs through `src/gui/develop_idea_panel.cpp` (`shell::ensureAccompanimentTracks`,
+  `edit::proposeRegeneration`); the played tempo and harmony come from the imported part. Test
+  `backlog.cap_0180.ac01_accompaniment_follows_played_tempo`. Not started here.
 
 ### 2026-12-12 17:58 EST, Windows lead: new commit to compile, and one measure for album links
 
