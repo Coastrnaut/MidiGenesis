@@ -53,7 +53,7 @@ An option, off by default: Release objects of `src/` and `tools/` are shared bet
 
 Why it is safe: this server compares the fully preprocessed text of a file. A folder path that is really in the code
 (`__FILE__`, `assert`, a path definition) is part of that text, so such a file is compiled again in each folder. Only
-`source_location` and `__builtin_FILE` stay hidden; targets that use them are left out, and the test
+`source_location` and `__builtin_FILE` stay hidden (Qt property bindings use the first); targets that use them are left out, and the test
 `build.shared_cache` fails if product code starts to use them.
 
 Measured with sccache 0.20.1 only. Before using another version, repeat these three checks on a private server: an
@@ -64,7 +64,8 @@ To switch it on in a build folder, best just before it merges the integration br
 
 1. Configure: `cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=ON`
 2. Build through `cmake/build_token.cmake` as usual. It starts the second server if it is not running, outside the
-   build, so stopping a build does not stop the server. There is no separate start command.
+   build, so stopping a build does not stop the server. There is no separate start command. If the server cannot be
+   started, the wrapper says so and builds nothing.
 
 The folder's product objects are compiled or fetched once more, because their compile command changed. The option stays
 in that folder until it is configured with `=OFF`.

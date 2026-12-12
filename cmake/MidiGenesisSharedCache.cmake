@@ -11,17 +11,21 @@
 # afterwards, so sccache cannot see it and would hand out another folder's path (measured 2026-12-12). A target that
 # uses one is not shared; a header that uses one stops all sharing. CTest build.shared_cache also fails on them, so an
 # edit made after the last configure is caught. __FILE__, assert and path definitions need no check: they are expanded.
+# Qt's qproperty.h uses source_location inside its property bindings, so the words that create a binding count too.
 #
 # Nothing here starts or runs sccache.
 
 include("${CMAKE_CURRENT_LIST_DIR}/shared_cache_settings.cmake")
 option(MIDIGENESIS_SCCACHE_SHARED "Share Release objects of src/ and tools/ between build folders (needs MIDIGENESIS_SCCACHE)" OFF)
 
-# The first file that uses a word the preprocessor leaves unexpanded, or empty.
+set(MG_SHARED_CACHE_WORDS source_location __builtin_FILE setBinding makePropertyBinding makeBinding "QProperty<")
+
+# The first file that uses one of those words, or empty.
 function(mg_shared_cache_unsafe_file out)
     set(${out} "" PARENT_SCOPE)
+    list(JOIN MG_SHARED_CACHE_WORDS "|" any_word)
     foreach(path IN LISTS ARGN)
-        file(STRINGS "${path}" hit REGEX "source_location|__builtin_FILE" LIMIT_COUNT 1)
+        file(STRINGS "${path}" hit REGEX "${any_word}" LIMIT_COUNT 1)
         if(hit)
             set(${out} "${path}" PARENT_SCOPE)
             return()
@@ -62,7 +66,7 @@ function(_mg_share_product_objects main)
          "${PROJECT_SOURCE_DIR}/tools/*.h" "${PROJECT_SOURCE_DIR}/plugins/*.h" "${PROJECT_BINARY_DIR}/src/generated/*.h")
     mg_shared_cache_unsafe_file(unsafe ${headers})
     if(unsafe)
-        message(STATUS "MidiGenesis: shared compiler cache off: ${unsafe} uses source_location or __builtin_FILE")
+        message(STATUS "MidiGenesis: shared compiler cache off: ${unsafe} uses one of: ${MG_SHARED_CACHE_WORDS}")
         return()
     endif()
 
@@ -82,7 +86,7 @@ function(_mg_share_product_objects main)
             _mg_shared_cache_sources(${target} sources)
             mg_shared_cache_unsafe_file(unsafe ${sources})
             if(unsafe)
-                message(STATUS "MidiGenesis: ${target} is not shared: ${unsafe} uses source_location or __builtin_FILE")
+                message(STATUS "MidiGenesis: ${target} is not shared: ${unsafe} uses one of: ${MG_SHARED_CACHE_WORDS}")
             else()
                 set_target_properties(${target} PROPERTIES C_COMPILER_LAUNCHER "${launcher}"
                                                            CXX_COMPILER_LAUNCHER "${launcher}")
