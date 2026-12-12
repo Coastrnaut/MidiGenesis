@@ -73,3 +73,12 @@ Current verdicts were taken from merged/ideas.tsv after the result-0*.tsv overri
 ## 9/45 is not a population estimate
 
 9/45 is a figure from the calibration v2 result (audit-calib-v2/result.md): the raw block agreement between reader R1 and the prior verdicts. The 45 blocks were a purposive calibration packet, not a random sample of the inventory. So 9/45, and the other calibration rates, describe those 45 blocks only. They do not estimate how many inventory rows are mis-mapped. The same applies to this receipt: the Part B rates describe only the rows reviewed here. The eng/Codex pilot rate in particular must not be extrapolated to the 214 remaining rows. Those rows need their own direct review.
+
+**v1.1 (2026-12-11).** receipt-v1.1.tsv supersedes receipt-v1.tsv.
+- **Reasons:** every row now has its own reason (947 distinct of 947), and 31 cut-off source fields are repaired.
+- **Re-read changes:** two rows lost their child b.
+  - R-IDEA-22436: the cited checks only confirm the paper text.
+  - R-IDEA-22526: the detail sits outside the cited lines.
+  - Both are now r:RP-252, recorded in the `changed` column.
+- **Child b count:** 56 in v1.1 plus 6 in v1b, 62 in all.
+- **rebuttal_hint fields:** these suggest a check on the paper's argument, not a product behaviour, so they produce no child (R-IDEA-20601, 20903, 21519).
