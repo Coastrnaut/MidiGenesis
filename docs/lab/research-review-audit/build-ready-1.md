@@ -176,3 +176,95 @@ not implement them again. The tables in `build-ready-1.tsv` give the same verdic
 - Safe part to build first: the read-only wave check with planted cases (a path still read by a test, a protected path, a
   row without approval, 51 rows). It deletes nothing.
 - Must not change: frozen and registered files, hold-list rows, sealed folders. Order: last. Size: large.
+
+## MG-1160 Section duplicate, move and delete with one undo — not cleanup; owner decision
+
+- Duplicate and move exist (`SectionOp` in `include/midigenesis/arrange/section_edit.h`, `src/arrange/section_edit.cpp`,
+  `src/gui/section_edit_panel.*`). Delete does not. `plan.md` is still the empty template and there is no `tasks.md`.
+- To build: a `Delete` operation, its button and refusals, and one undo step for the whole edit. Delete must remove the
+  tempo and meter marks inside the bars, but `TimeMap` (`include/midigenesis/core/time.h`) has only set functions, so a
+  remove function is needed in core.
+- The spec is wrong in three places: it says the command line and MCP use an existing section-edit command (only the window
+  does; `studio_edit.cpp` only locks sections); it calls delete the "fourth" operation (Split exists, so it is the fifth);
+  and the added asks want meter to travel with a moved section while FR-011 keeps the refusal.
+- Decision: move meter and tempo with a section, or keep refusing? Recommended: keep the refusal (`section_edit.cpp:388`)
+  and leave the command-line and MCP route out; make both separate items.
+- Must not change: results of today's four operations, locks (lines 402 to 405), stable ids of notes that only shift.
+- Edge cases: last remaining section, note crossing either edge, locked note inside, theme reused in another section,
+  pickup bar, undo then redo gives the same bytes. Tests: `section_edit_check.cpp`, `test_section_edit_panel.cpp`, new
+  `workspace.section_ops_undo`. Related: MG-2803 (insert bars). Size: medium, large with the extra routes.
+
+## MG-1180 Protected catalog, retired-spec resolver, tag policy — parked; owner decision
+
+- 18 tasks, none done; none of its files exist (`tools/ledger/spec_archive.*`, `tools/ledger/data/`). The ledger note parks
+  it until after the next release candidate and after MG-1086.
+- Conflict: the owner since allowed old spec folders to be removed after the experiment closeout, and those removals need
+  a way to look up a removed folder. `tools/ledger/spec_history.cpp` (MG-1003, built) already reads old spec files from Git.
+- Decision: build the catalog and resolver now and leave the tag part parked? Recommended: yes; it deletes nothing.
+- Must not change: `repath.cpp` (read its path list only), ledger format, existing `spec-history` output.
+- Edge cases: renamed and changed file fails closed; commit reachable only from a deleted branch is reported; shallow
+  clone is "not verified"; catalog rows may only be appended. Order: after MG-1003, before any removal. Size: medium to
+  large.
+
+## MG-1186 Plain names for top-level test files — already built on main
+
+- 13 of 13 tasks. No `tests/*.cmake` file carries a round or r6 name (checked); old and new paths are in
+  `docs/lab/history-words/engineering-path-map.tsv`.
+- Test names themselves still contain such words on purpose; that is MG-1165. Builder work: none; gate and record after
+  MG-1033. Size: none.
+
+## MG-1187 Plain names for test fixture folders — ready
+
+- 15 tasks, none done. `git mv` under `tests/fixtures/`: the eight `r7/*` folders; `r8/mg1074` to `professional_surface`;
+  `round5/mg620` to `repair_variants`; `round5/pre-repair` to `pre_repair`; the `r6_*` folders and `r6_campaign_guard.json`
+  without the prefix (`r6_export` becomes `export_bundle`); `round5_journeys` to `journeys`. All target names are free.
+- `tests/fixtures/r6/` stays: it is a registered path.
+- Repoint in the same commit: `tests/fixtures/pins-manifest.json`, `.gitattributes` (line-ending rules for four of the
+  folders must move too, or checked-out bytes change), `tests/core/`, `tests/cli/`, `tests/qt/` and `tests/journeys/`
+  build files, `cmake/goldens_update.cmake`, `tests/governance/repo_structure/test_paths.cmake`, the path map.
+- Must not change: any file byte. Old paths written inside moved files stay as they are.
+- Edge cases: `r6_style_bands` and `round5/mg620` have readers that build the path from parts, so search the bare name;
+  `r7/corpus` contains stand-in folders named like the sealed set, so move whole folders and do not list or open them.
+- Acceptance: every blob hash is equal before and after; no old path left outside the map; all fixture readers pass.
+- Order: after `integ/build-1000` and `feat/mg-1112-1122-docs-moves`. Clash: MG-1188, MG-2143 (`.gitattributes`, path map,
+  pins). Size: medium.
+
+## MG-1188 Plain names for test sub-folders — ready (two tasks left)
+
+- The move to `tests/governance/repo_structure/` is on main, but later merges put 57 new files into
+  `tests/governance/r8/`: `extended_tier.cmake`, `serial_locks_b.cmake`, `test_audit.cmake` and `test_audit/`. Tasks T018 and
+  T019 on `integ/build-1000` (commit 46f2b95e8) describe the rest.
+- Change: `git mv` those files; repoint `tests/governance/CMakeLists.txt` (near lines 981 and 987),
+  `tests/repo_check/batches/r8-mg1163.cmake:9`, `tests/governance/dispositions.json`, `.gitattributes:200`; add path-map
+  rows; lower the allowed-name count.
+- Must stay: `README.md` and the three files whose hashes are registered by path (`mg965_reconciliation.tsv`,
+  `recorded_history.cmake`, `resources_digests.cmake`).
+- Conflict: acceptance says no `tests/r5` to `tests/r8` folder is left. `tests/r6`, `tests/r7` and `tests/r8` exist on main, and
+  parts of `tests/r6` are registered paths. Recommended: limit this item to the 57 files and give the rest its own item.
+- Edge case: `test_audit` rows hold file and line numbers, so regenerate the audit after the move.
+- Order: before MG-1187. Clash: MG-1187, and any item adding tests. Size: small.
+
+## MG-1516 Storage cleanup reports space and keeps marked items — not cleanup; partly built
+
+- A product feature; its title names the experiment runner, but the text is about the studio's storage window.
+- Built: `src/gui/storage_dialog.cpp:233` reports how much was freed. Missing: the space now available, and any "keep for
+  reuse" mark. No such mark exists in the code; the nearest is the candidate favourite
+  (`candidate_annotations.h`, `favorite`).
+- Decision: does "marked for reuse" mean favourite? Recommended: yes.
+- Then: add a "favourite" reason beside the others in `evaluate()` of `src/workspace/storage_budget.cpp`, its text in
+  `storage_dialog.cpp`, and the free space after removal (`fs::space`, as in `src/cli_ws/studio_host.cpp:97`).
+- Must not change: existing keep reasons, the rule that removal needs a press, stored file format. The workspace module
+  must not include an orchestration header; read the annotation event by its kind.
+- Edge cases: favourite later cleared (removable again), damaged annotation (keep), free space unknown (say so).
+- Tests: `workspace_storage_budget_check.cpp`, `test_studio_storage.cpp`. Size: small to medium.
+
+## MG-1614 Mark duplicate takes, offer another seed — ready; not cleanup; half built
+
+- Built with MG-1073: `src/gui/variant_generation_panel.cpp:65-69` shows "duplicate of variant N". Missing: the action.
+- Change: an action on a duplicate row that starts one new variant with a seed not used in this job, then compares again.
+  Files: `variant_generation_panel.*`, `tests/gui/test_variant_generation_panel.cpp`.
+- Must not change: existing variants, their seeds, the duplicate rule (`distinctAs` in `variant_jobs.cpp`).
+- Edge cases: an engine that ignores the seed can never differ, so say that instead of retrying; stop after a fixed number
+  of tries; a provider engine costs money, so use the normal consent and budget path; disabled when read-only or busy.
+- "Take" also means a recorded MIDI take in this code (`take_review_dialog`); this item means generated variants.
+- Order: after MG-1072 and MG-1073. Size: small to medium.

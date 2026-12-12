@@ -13,3 +13,10 @@ MG-1085	blocked (research approval of rows; reproduction)	large	tools/evidence/k
 MG-1087	already built on main	none	tests/governance/retirement.json	MG-1021; MG-1036; MG-1086
 MG-1099	built; ticks missing	small (docs)	specs/1099-*/tasks.md	integ/build-1000
 MG-1125	blocked; owner decision	large	tools/repo_check; tests/fixtures/r8_waves; docs	MG-1100; MG-1112; MG-1113; closeout
+MG-1160	owner decision; not cleanup	medium	src/arrange/section_edit.cpp; include/midigenesis/arrange/section_edit.h; include/midigenesis/core/time.h; src/gui/section_edit_panel.*	MG-1061; MG-1066
+MG-1180	parked; owner decision	medium to large	tools/ledger/spec_archive.* (new); tools/ledger/data (new)	MG-1003; MG-1086
+MG-1186	already built on main	none	tests/*.cmake	MG-1033
+MG-1187	ready	medium	tests/fixtures; tests/fixtures/pins-manifest.json; .gitattributes; engineering-path-map.tsv	integ/build-1000; feat/mg-1112-1122-docs-moves; MG-1188
+MG-1188	ready (two tasks left)	small	tests/governance/r8; tests/governance/CMakeLists.txt; tests/governance/dispositions.json; .gitattributes; engineering-path-map.tsv	integ/build-1000
+MG-1516	owner decision; partly built; not cleanup	small to medium	src/workspace/storage_budget.cpp; src/gui/storage_dialog.cpp	none
+MG-1614	ready; half built; not cleanup	small to medium	src/gui/variant_generation_panel.*	MG-1072; MG-1073
