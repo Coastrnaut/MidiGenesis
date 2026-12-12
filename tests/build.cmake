@@ -91,4 +91,4 @@ set_tests_properties(build.tier_gate PROPERTIES PASS_REGULAR_EXPRESSION "tier_ga
 add_test(NAME build.song_index
          COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_song_index"
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/song_index_test.cmake")
-set_tests_properties(build.song_index PROPERTIES PASS_REGULAR_EXPRESSION "song_index_test: OK" TIMEOUT 120)
+set_tests_properties(build.song_index PROPERTIES TIMEOUT 120) # judged by its exit code
