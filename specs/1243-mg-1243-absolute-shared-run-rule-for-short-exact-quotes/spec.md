@@ -1,131 +1,113 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Absolute shared-run rule for short exact quotes
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1241-1245-screen` (group branch; feature MG-1243)
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1243 (ledger scope): "A short exact quote from a long reference is flagged by an absolute shared-run rule,
+not only by the share of the reference's n-grams." Source group PG-19 (product, reference screen); source key
+R-IDEA-22537. Nearest features: MG-669 (screen), MG-743 (representations).
+
+## Context
+
+The MG-669 screen flags a match when the share of the reference line's n-grams found in the song reaches the threshold
+(0.35 by default). For a long reference that share stays small even when the song copies two whole bars of it note for
+note: two bars of a 64-bar line are about 3% of its n-grams. This feature adds an absolute rule: the longest run of
+consecutive notes that the song and a reference line share exactly is measured, and a run at least as long as the
+rule's length is flagged on its own, whatever share of the reference it is. The rule finds shared material only; it is
+not a judgement of overlap risk or merit.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Two exact bars of a long reference are flagged (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+An experiment runner screens a song that copies two bars of a 64-bar reference exactly (at another pitch level) inside
+its own material. The report flags the match by the run rule and gives the run's length.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: first acceptance row; today such a quote is clear.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: `core.screen_shared_run` on a synthetic 64-bar reference.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a synthetic 64-bar reference line and a song that holds its bars 9-10 (all notes of the two bars, same
+   rhythm, transposed) between unrelated material, **When** the screen runs, **Then** the share-only overlap of that
+   match is below the threshold (the planted failure: the share-only rule leaves it clear), the match carries
+   `shared_run` with its length in notes and beats (8 beats for two 4/4 bars), `run_hit` is true, and the outcome is
+   `hit`.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - A shorter shared run is not flagged (Priority: P1)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `core.screen_shared_run`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a song that shares only one beat of notes with the reference, **When** the screen runs, **Then** no match
+   has `run_hit` true and the outcome is `clear` (the planted failure "flag any shared n-gram" would flag it).
+2. **Given** a song sharing a run one note or one beat shorter than the rule's length, **When** the screen runs,
+   **Then** `run_hit` is false for it.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - The rule is visible in every report and on the command line (Priority: P2)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `cli.screen_shared_run`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** any screen, **When** the report is built, **Then** it contains `run_rule` with the minimum notes, the
+   minimum beats, what "exact" means and the rule version, and every match carries `shared_run` and `run_hit`.
+2. **Given** `studio screen` on a fixture song quoting two bars of a long fixture reference, **When** it runs twice,
+   **Then** the outputs are byte-identical and the outcome is `hit` through `run_hit` while the overlap stays below
+   0.35.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A song line or reference line with fewer than two notes has no step and no run (`shared_run.notes` is 0).
+- Ticks are compared on a 480-per-quarter grid, so songs stored at another resolution compare correctly; a tick that
+  does not land on that grid is rounded to the nearest grid tick.
+- The run rule uses the same lines as the MG-669 screen (the top line of each pitched track); drums are never screened.
+- A match row exists when its overlap is above 0 or its run reaches the rule; a run that hits with overlap 0 (a quote
+  shorter than one n-gram but long in time) still produces a row.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: For every pair of a song line and a reference line the screen MUST measure the longest run of consecutive
+  notes shared exactly: each step between two neighbouring notes must have the same pitch interval, the same
+  inter-onset time and the same two note lengths, at any pitch level and any start time.
+- **FR-002**: The run length MUST be reported in notes and in beats (quarter notes from the first note's onset to the
+  last note's end, measured on the reference line, rounded to 6 decimals).
+- **FR-003**: A run MUST be flagged (`run_hit`) when it has at least 6 notes and lasts at least 8 beats (two bars of
+  4/4); both values are reported in `run_rule`.
+- **FR-004**: The outcome MUST be `hit` when any match's overlap reaches the threshold or any match's `run_hit` is true.
+- **FR-005**: Every report MUST include `run_rule` (min_notes, min_beats, exact-match definition, version `mg-1243/1`);
+  every match MUST include `shared_run` {notes, beats} and `run_hit`.
+- **FR-006**: The existing overlap, threshold and hit fields MUST keep their MG-669 meaning and values.
+- **FR-007**: Offline, read-only, deterministic, Qt-free; no new input is needed.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Shared run**: the longest exact run between one song line and one reference line (notes, beats).
+- **Run rule**: minimum notes, minimum beats, definition, version.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The two-bar quote of the 64-bar reference has overlap < 0.35, a shared run of at least 8 notes and 8
+  beats, and outcome `hit`.
+- **SC-002**: A one-beat overlap gives outcome `clear` with no `run_hit`.
+- **SC-003**: Reruns are byte-identical.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Minimums 6 notes and 8 beats (two 4/4 bars) are a reversible lead decision; they are reported in every report so a
+  reader can apply another rule, and E04 may calibrate them later.
+- "Exact" is transposition-invariant, like the MG-669 screen; a quote at the original pitch is a special case.
+- All fixtures are synthetic or project-owned.
