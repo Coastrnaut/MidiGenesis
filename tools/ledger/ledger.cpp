@@ -478,6 +478,9 @@ std::optional<long long> declaredTotal(const Value& d, const std::vector<Amendme
             ids.insert(pyHashKey(id ? *id : Value{}));
         }
     }
+    // MG-3434: the consolidated backlog's records follow the last round block's records
+    if (const Value* bl = d.find("backlog"); bl && bl->isObject())
+        if (const Value* c = bl->find("count"); c && isIntLike(*c)) total += toLL(*c);
     if (n == 4) {
         if (ids.count("SMG-611")) total += 1;
     } else if (n == 6) {

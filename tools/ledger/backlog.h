@@ -18,23 +18,25 @@
 //       dry run (the default): prints the next free MG id(s) after every ledger record and plan heading, skipping the
 //       reserved MG-994..MG-999. Nothing is written.
 //   mg_ledger [--root DIR] allocate --apply --name T --slug S --deps LIST --scope T --acceptance T --note T
-//                                   [--phase T] [--manifest P]
+//                                   [--phase T]
 //       appends one plan entry for the next free id to docs/lab/engineering/backlog/plan.md (created on first use; read
 //       by the plan parser and `mg_ledger bind` after the earlier plans; an MG_PLAN_PATH plan instead), its pending
-//       ledger record (the note kept in its notes) and the
-//       regenerated append manifest; refused, with nothing written, when the result adds a validator violation.
+//       ledger record (the note kept in its notes) and raises the ledger's "backlog" block count (MG-3434: one
+//       consolidated backlog; created at the first id when absent). No round block and no round manifest is written;
+//       --manifest is a usage error. Refused, with nothing written, when the backlog block is malformed or the result
+//       adds a validator violation.
 //       Without --apply the same arguments print the plan entry that would be written.
-//   mg_ledger [--root DIR] allocate --from-tsv FILE [--apply] [--manifest P]
+//   mg_ledger [--root DIR] allocate --from-tsv FILE [--apply]
 //       chore ledger-batch-amend: many entries with one ledger load and one write. FILE has one tab-separated row per
 //       entry: key, name, slug, deps, scope, acceptance, note[, phase] (phase defaults to Backlog; blank lines and
-//       lines starting with '#' are skipped). The ids, plan entries, records and manifest are the ones the rows given
+//       lines starting with '#' are skipped). The ids, plan entries, records and backlog count are the ones the rows given
 //       in order to single `allocate --apply` calls would give (deps may name an id allocated by an earlier row).
 //       Prints "key<TAB>id" per row. All or nothing: any bad row refuses the batch with nothing written. Without
 //       --apply it is a dry run that prints the ids.
 //   mg_ledger [--root DIR] amend-acceptance --from-tsv FILE [--apply]
 //       chore ledger-batch-amend: FILE rows are mg_id, mode (add|replace), ac_text, note. add appends " | ac_text" to
 //       the record's acceptance, replace sets it; the note is appended to the record's notes. Only those two fields of
-//       the ledger record change (never the state, the plan entry or the manifest). Refused, with nothing written, for
+//       the ledger record change (never the state or the plan entry). Refused, with nothing written, for
 //       an unknown id, a passed id or a gate-recorded id (evidence or source_revision set; cycle-time rule 8), a bad
 //       mode or text, or a new validator violation. One ledger load and one write. Without --apply a dry run.
 //   mg_ledger [--root DIR] note --from-tsv FILE [--apply]

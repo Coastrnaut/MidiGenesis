@@ -26,6 +26,10 @@ namespace {
 
 const std::string kEmDash = "\xE2\x80\x94";  // U+2014, the plan heading separator
 const char* const kBacklogPlanRel = "docs/lab/engineering/backlog/plan.md";
+const char* const kBacklogNote =
+    "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from "
+    "first_id on are backlog records allocated by `mg_ledger allocate`; they are not round records and no round "
+    "manifest lists them.";
 const char* const kBacklogPlanHeader =
     "# Backlog plan entries\n\n"
     "Plan entries of the features allocated with `mg_ledger allocate --apply`, one per id, in id order. The ledger "
@@ -601,19 +605,86 @@ int refuseRows(const char* cmd, const std::vector<std::string>& errs) {
     return 1;
 }
 
-// `allocate --from-tsv FILE [--apply] [--manifest P]` (chore ledger-batch-amend): the rows of FILE (key, name, slug,
-// deps, scope, acceptance, note[, phase]) get the ids, plan entries, records and manifest that the same rows given one
-// by one to `allocate --apply` would give, with one ledger load and one write. All or nothing.
-int allocateBatch(const Paths& P, const fs::path& tsv, bool apply, const std::optional<std::string>& manifestOpt) {
+// MG-3434 (one consolidated backlog): the problem with the ledger's backlog block, "" when it is absent or well formed.
+std::string backlogBlockProblem(const Value& doc) {
+    const Value* bl = doc.find("backlog");
+    if (!bl) return {};
+    const Value* fi = bl->isObject() ? bl->find("first_id") : nullptr;
+    const Value* c = bl->isObject() ? bl->find("count") : nullptr;
+    if (!bl->isObject() || !fi || !fi->isString() || !mgid::isCanonical(fi->text) || !c ||
+        c->kind != Value::Kind::Int || c->text.rfind("-", 0) == 0)
+        return "the ledger's backlog block is malformed (first_id must be an MG id, count an integer >= 0)";
+    return {};
+}
+
+// MG-3434: writes the plan text, appends one pending record per (id, note) built from its plan entry, raises the
+// backlog block's count (creating the block at the first id) and saves the ledger. No round block and no round
+// manifest is touched. On any refusal the plan is restored and nothing else is written. Returns the exit code.
+int writeBacklogEntries(const Paths& P, const LoadedLedger& L, const fs::path& planFile, bool planExisted,
+                        const std::string& planBytes, const std::string& newPlan,
+                        const std::vector<std::pair<std::string, std::string>>& idNotes, std::string& countOut) {
+    std::error_code fec;
+    const std::vector<std::string> before = validateLedger(L.doc, P);
+    auto restore = [&]() {
+        if (planExisted) writeFileBytes(planFile, planBytes);
+        else fs::remove(planFile, fec);
+    };
+    auto refuse = [&](const std::vector<std::string>& why) {
+        restore();
+        return refuseRows("allocate", why);
+    };
+    if (!writeFileBytes(planFile, newPlan)) return refuse({"cannot write " + relShown(P, planFile)});
+    try {
+        std::map<std::string, const PlanFeature*> byId;
+        const std::vector<PlanFeature> plan = parseSpec(P);
+        for (const auto& e : plan) byId.emplace(e.id, &e);
+        Value doc = L.doc;
+        Value& feats = *doc.find("features");
+        for (const auto& [id, note] : idNotes) {
+            auto it = byId.find(id);
+            if (it == byId.end() || !it->second->hasPredecessors)
+                return refuse({"the plan entry for " + id + " did not parse"});
+            Value rec = buildPlanRecord(*it->second);
+            rec.set("updated_utc", Value::str(nowIso()));
+            Value notes;
+            notes.kind = Value::Kind::Array;
+            notes.arr.push_back(Value::str(note));
+            rec.set("notes", std::move(notes));
+            feats.arr.push_back(std::move(rec));
+        }
+        if (!doc.find("backlog")) {
+            Value b;
+            b.kind = Value::Kind::Object;
+            b.set("first_id", Value::str(idNotes.front().first));
+            b.set("count", Value::integer(0));
+            b.set("plan", Value::str(kBacklogPlanRel));
+            b.set("note", Value::str(kBacklogNote));
+            doc.set("backlog", std::move(b));
+        }
+        Value* b = doc.find("backlog");
+        const long long count = std::stoll(b->find("count")->text) + static_cast<long long>(idNotes.size());
+        b->set("count", Value::integer(count));
+        countOut = std::to_string(count);
+        if (auto added = addedViolations(before, validateLedger(doc, P)); !added.empty()) return refuse(added);
+        saveLedger(P.ledger, doc, L.crlf, nowIso());
+        return 0;
+    } catch (...) {
+        restore();
+        throw;
+    }
+}
+
+// `allocate --from-tsv FILE [--apply]` (chore ledger-batch-amend): the rows of FILE (key, name, slug, deps, scope,
+// acceptance, note[, phase]) get the ids, plan entries and records that the same rows given one by one to
+// `allocate --apply` would give, with one ledger load and one write. All or nothing.
+int allocateBatch(const Paths& P, const fs::path& tsv, bool apply) {
     const auto rows = readTsv(tsv);
     if (!rows) return usageError("allocate", "cannot read " + pathToUtf8(tsv));
     if (rows->empty()) return usageError("allocate", pathToUtf8(tsv) + " has no rows");
     LoadedLedger L = loadLedger(P.ledger);
     const Value& feats = featuresOf(L.doc);
     std::vector<std::string> errs;
-    const Value* blk = L.doc.find("round8");
-    if (!blk || !blk->isObject())
-        errs.push_back("the ledger has no four-digit append declaration (round8); allocate needs it");
+    if (std::string why = backlogBlockProblem(L.doc); !why.empty()) errs.push_back(why);
     const fs::path planFile = allocatePlanFile(P);
     std::error_code fec;
     const bool planExisted = fs::is_regular_file(planFile, fec);
@@ -662,61 +733,16 @@ int allocateBatch(const Paths& P, const fs::path& tsv, bool apply, const std::op
         return 0;
     }
 
-    // ---- apply: plan, records and manifest once; restored on any refusal
-    const std::vector<std::string> before = validateLedger(L.doc, P);
-    const auto cfg0 = extendRoundCfg(8, P);
-    if (!cfg0) throw PythonError("no four-digit append configuration");
-    const fs::path manPath = manifestOpt ? pathFromUtf8(*manifestOpt) : P.root / pathFromUtf8(cfg0->manifest);
-    const auto manBytes = readFileBytes(manPath);
-    auto restore = [&]() {
-        if (planExisted) writeFileBytes(planFile, *planBytes);
-        else fs::remove(planFile, fec);
-        if (manBytes) writeFileBytes(manPath, *manBytes);
-    };
-    auto refuse = [&](const std::vector<std::string>& why) {
-        restore();
-        return refuseRows("allocate", why);
-    };
-    if (!writeFileBytes(planFile, plan)) return refuse({"cannot write " + relShown(P, planFile)});
-    try {
-        const auto cfg = extendRoundCfg(8, P);
-        std::vector<Value> prior;
-        for (const Value& f : feats.arr)
-            if (auto n = mgid::number(str(f.find("id"))); n && *n < mgid::kFourDigitFirst) prior.push_back(*f.find("id"));
-        auto [records, rerrs] = extendRoundRecords(parseSpec(P), prior, *cfg, P);
-        if (!rerrs.empty()) return refuse(rerrs);
-        if (records.size() < done.size()) return refuse({"the new plan entries did not parse as four-digit entries"});
-        Value doc = L.doc;
-        Value& fs_ = *doc.find("features");
-        const size_t base = records.size() - done.size();
-        for (size_t i = 0; i < done.size(); ++i) {
-            Value rec = records[base + i];
-            if (str(rec.find("id")) != done[i].id)
-                return refuse({"the plan entry for " + done[i].id + " did not parse in its place among the four-digit entries"});
-            rec.set("updated_utc", Value::str(nowIso()));
-            Value notes;
-            notes.kind = Value::Kind::Array;
-            notes.arr.push_back(Value::str(done[i].note));
-            rec.set("notes", std::move(notes));
-            fs_.arr.push_back(std::move(rec));
-        }
-        Value* b = doc.find("round8");
-        b->set("new_count", Value::integer(static_cast<long long>(records.size())));
-        b->set("scope_note", Value::str(cfg->scopeNote));
-        const std::string manText = dumpIndent2(extendBuildManifest(records, *cfg)) + "\n";
-        if (!writeFileBytes(manPath, manText)) return refuse({"cannot write " + relShown(P, manPath)});
-        if (auto added = addedViolations(before, validateLedger(doc, P)); !added.empty()) return refuse(added);
-        saveLedger(P.ledger, doc, L.crlf, nowIso());
-        out("allocated " + std::to_string(done.size()) + " entries " + span + ": plan entries in " +
-            relShown(P, planFile) + ", pending records in " + relShown(P, P.ledger) + "; append manifest updated (" +
-            std::to_string(records.size()) + " four-digit records)");
-        out("next: mg_ledger validate; mg_ledger evidence; mg_ledger owner-review --write; mg_ledger backlog --write");
-        std::fflush(stdout);
-        return 0;
-    } catch (...) {
-        restore();
-        throw;
-    }
+    // ---- apply: plan and records once; restored on any refusal
+    std::vector<std::pair<std::string, std::string>> idNotes;
+    for (const auto& d : done) idNotes.emplace_back(d.id, d.note);
+    std::string count;
+    if (int rc = writeBacklogEntries(P, L, planFile, planExisted, *planBytes, plan, idNotes, count); rc != 0) return rc;
+    out("allocated " + std::to_string(done.size()) + " entries " + span + ": plan entries in " + relShown(P, planFile) +
+        ", pending records in " + relShown(P, P.ledger) + "; backlog count " + count);
+    out("next: mg_ledger validate; mg_ledger evidence; mg_ledger owner-review --write; mg_ledger backlog --write");
+    std::fflush(stdout);
+    return 0;
 }
 
 }  // namespace
@@ -825,16 +851,14 @@ int cmdAllocate(const Paths& P, const std::vector<std::string>& rest) {
     std::string why;
     auto a = parseArgs(rest,
                        {"--count", "--name", "--slug", "--deps", "--scope", "--acceptance", "--note", "--phase",
-                        "--manifest", "--from-tsv"},
+                        "--from-tsv"},
                        {"--apply", "--dry-run"}, why);
-    if (!a) return usageError("allocate", why);
+    if (!a) return usageError("allocate", why);  // MG-3434: --manifest is gone (allocate writes no round manifest)
     if (a->opts.count("--from-tsv")) {  // chore ledger-batch-amend: many entries, one load and one write
         for (const char* k : {"--count", "--name", "--slug", "--deps", "--scope", "--acceptance", "--note", "--phase"})
             if (a->opts.count(k)) return usageError("allocate", std::string("--from-tsv excludes ") + k);
         if (a->flags.count("--dry-run")) return usageError("allocate", "--from-tsv is a dry run without --apply");
-        return allocateBatch(P, pathFromUtf8(a->opts.at("--from-tsv")), a->flags.count("--apply") > 0,
-                             a->opts.count("--manifest") ? std::optional<std::string>(a->opts.at("--manifest"))
-                                                         : std::nullopt);
+        return allocateBatch(P, pathFromUtf8(a->opts.at("--from-tsv")), a->flags.count("--apply") > 0);
     }
     auto opt = [&](const char* k) -> std::optional<std::string> {
         auto it = a->opts.find(k);
@@ -877,8 +901,7 @@ int cmdAllocate(const Paths& P, const std::vector<std::string>& rest) {
                        : "next free ids: " + id + ".." + mgid::format(first + count - 1) + " (" +
                              std::to_string(count) + ")");
         out("dry run: nothing written; `mg_ledger allocate --apply --name T --slug S --deps LIST --scope T "
-            "--acceptance T --note T` appends the plan entry, the pending ledger record and the append manifest "
-            "for " + id);
+            "--acceptance T --note T` appends the plan entry and the pending ledger record for " + id);
         std::fflush(stdout);
         return 0;
     }
@@ -891,17 +914,13 @@ int cmdAllocate(const Paths& P, const std::vector<std::string>& rest) {
                opt("--phase").value_or("Backlog"), apply ? opt("--note") : std::nullopt};
     const EntryOut ent = checkEntry(id, in, have, errs);
     const std::string& slug = ent.slug;
-    const Value* blk = L.doc.find("round8");
-    if (!blk || !blk->isObject())
-        errs.push_back("the ledger has no four-digit append declaration (round8); allocate needs it");
+    if (std::string why = backlogBlockProblem(L.doc); !why.empty()) errs.push_back(why);
     if (!errs.empty()) {
         for (const auto& e : errs) out("REFUSED " + e);
         out("allocate refused (" + std::to_string(errs.size()) + " problem(s)); nothing written");
         return 1;
     }
 
-    const auto cfg0 = extendRoundCfg(8, P);
-    if (!cfg0) throw PythonError("no four-digit append configuration");
     const fs::path activeDefault = P.root / "docs" / "lab" / "engineering" / "autocreator.md";
     // the backlog plan (read by parseSpec and bind after the four-digit plan); an MG_PLAN_PATH plan is written in place
     const fs::path planFile = P.spec.lexically_normal() == activeDefault.lexically_normal()
@@ -917,74 +936,23 @@ int cmdAllocate(const Paths& P, const std::vector<std::string>& rest) {
     if (!apply) {
         out("dry run: " + id + " would be appended to " + relShown(P, planFile) + " as:");
         out(entry);
-        out("dry run: nothing written; add --apply (and --note) to append the plan entry, the pending ledger record and "
-            "the append manifest");
+        out("dry run: nothing written; add --apply (and --note) to append the plan entry and the pending ledger record");
         std::fflush(stdout);
         return 0;
     }
 
-    // ---- apply: plan entry, record, manifest; restored on any refusal
-    const std::vector<std::string> before = validateLedger(L.doc, P);
-    const std::string add = appendText(*planBytes, entry, crlf);
-    const fs::path manPath = opt("--manifest") ? pathFromUtf8(*opt("--manifest")) : P.root / pathFromUtf8(cfg0->manifest);
-    const auto manBytes = readFileBytes(manPath);
-    auto restore = [&]() {
-        if (planExisted) writeFileBytes(planFile, *planBytes);
-        else fs::remove(planFile, fec);
-        if (manBytes) writeFileBytes(manPath, *manBytes);
-    };
-    auto refuse = [&](const std::vector<std::string>& why) {
-        restore();
-        for (const auto& e : why) out("REFUSED " + e);
-        out("allocate refused (" + std::to_string(why.size()) + " problem(s)); nothing written");
-        std::fflush(stdout);
-        return 1;
-    };
-    if (!writeFileBytes(planFile, *planBytes + add)) return refuse({"cannot write " + relShown(P, planFile)});
-    try {
-        const std::vector<PlanFeature> plan = parseSpec(P);
-        const auto cfg = extendRoundCfg(8, P);
-        std::vector<Value> prior;
-        for (const Value& f : feats.arr)
-            if (auto n = mgid::number(str(f.find("id"))); n && *n < mgid::kFourDigitFirst) prior.push_back(*f.find("id"));
-        auto [records, rerrs] = extendRoundRecords(plan, prior, *cfg, P);
-        if (!rerrs.empty()) return refuse(rerrs);
-        if (records.empty() || str(records.back().find("id")) != id)
-            return refuse({"the plan entry for " + id + " did not parse as the last four-digit entry"});
-        Value rec = records.back();
-        const std::string now = nowIso();
-        rec.set("updated_utc", Value::str(now));
-        Value notes;
-        notes.kind = Value::Kind::Array;
-        notes.arr.push_back(Value::str(trimmed(*opt("--note"))));
-        rec.set("notes", std::move(notes));
-        Value doc = L.doc;
-        doc.find("features")->arr.push_back(std::move(rec));
-        Value* b = doc.find("round8");
-        b->set("new_count", Value::integer(static_cast<long long>(records.size())));
-        b->set("scope_note", Value::str(cfg->scopeNote));
-        const std::string manText = dumpIndent2(extendBuildManifest(records, *cfg)) + "\n";
-        if (!writeFileBytes(manPath, manText)) return refuse({"cannot write " + relShown(P, manPath)});
-        std::multiset<std::string> old(before.begin(), before.end());
-        std::vector<std::string> added;
-        for (const auto& e : validateLedger(doc, P)) {
-            auto it = old.find(e);
-            if (it != old.end()) old.erase(it);
-            else added.push_back("validator: " + e);
-        }
-        if (!added.empty()) return refuse(added);
-        saveLedger(P.ledger, doc, L.crlf, now);
-        out("allocated " + id + " (" + slug + "): plan entry in " + relShown(P, planFile) + ", pending record in " +
-            relShown(P, P.ledger) + "; append manifest updated (" + std::to_string(records.size()) +
-            " four-digit records)");
-        out("next: mg_ledger validate; mg_ledger evidence; mg_ledger owner-review --write; mg_ledger backlog --write; "
-            "mg_ledger bind " + id);
-        std::fflush(stdout);
-        return 0;
-    } catch (...) {
-        restore();
-        throw;
-    }
+    // ---- apply: plan entry and record (MG-3434: no round block, no round manifest); restored on any refusal
+    std::string blCount;
+    if (int rc = writeBacklogEntries(P, L, planFile, planExisted, *planBytes, *planBytes + appendText(*planBytes, entry, crlf),
+                                     {{id, trimmed(*opt("--note"))}}, blCount);
+        rc != 0)
+        return rc;
+    out("allocated " + id + " (" + slug + "): plan entry in " + relShown(P, planFile) + ", pending record in " +
+        relShown(P, P.ledger) + "; backlog count " + blCount);
+    out("next: mg_ledger validate; mg_ledger evidence; mg_ledger owner-review --write; mg_ledger backlog --write; "
+        "mg_ledger bind " + id);
+    std::fflush(stdout);
+    return 0;
 }
 
 }  // namespace mgledger

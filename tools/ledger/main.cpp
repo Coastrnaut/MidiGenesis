@@ -79,8 +79,8 @@ int usage(const std::string& why) {
                          "       mg_ledger [--root DIR] backlog [--state S | --write | --check] [--out FILE]\n"
                          "       mg_ledger [--root DIR] backlog --recordable [--open-labels LIST] [--json]\n"
                          "       mg_ledger [--root DIR] allocate [--count N] [--apply --name T --slug S --deps LIST"
-                         " --scope T --acceptance T --note T [--phase T] [--manifest P]]\n"
-                         "       mg_ledger [--root DIR] allocate --from-tsv FILE [--apply] [--manifest P]\n"
+                         " --scope T --acceptance T --note T [--phase T]]\n"
+                         "       mg_ledger [--root DIR] allocate --from-tsv FILE [--apply]\n"
                          "       mg_ledger [--root DIR] amend-acceptance --from-tsv FILE [--apply]\n"
                          "       mg_ledger [--root DIR] note --from-tsv FILE [--apply]\n", why.c_str());
     return 2;

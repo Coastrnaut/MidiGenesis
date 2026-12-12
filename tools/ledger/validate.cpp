@@ -417,6 +417,15 @@ std::vector<std::string> Validator::run() {
     head_ = head;
     if (rc_ == 0) prefetch();
     body();
+    if (const Value* bl = d_.find("backlog")) {  // MG-3434: the consolidated backlog block
+        const Value* fi = bl->isObject() ? bl->find("first_id") : nullptr;
+        const Value* c = bl->isObject() ? bl->find("count") : nullptr;
+        const Value* pl = bl->isObject() ? bl->find("plan") : nullptr;
+        if (!bl->isObject()) err("backlog block is not an object");
+        else if (!fi || !fi->isString() || !mgid::isCanonical(fi->text)) err("backlog first_id is not an MG id");
+        else if (!c || c->kind != Value::Kind::Int || c->text.rfind("-", 0) == 0) err("backlog count is not an integer >= 0");
+        else if (!pl || !pl->isString()) err("backlog plan is not a string");
+    }
     if (d_.isObject() && d_.find("path_repins")) {  // chore C39: recorded repaths are well formed, never registration
         const std::vector<std::string> reg = rc_ == 0 ? registrationPaths(root_, "HEAD") : kRegistrationFixed;
         for (const auto& e : repinProblems(d_, reg)) err(e);

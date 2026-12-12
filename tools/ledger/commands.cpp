@@ -886,7 +886,7 @@ std::optional<RoundCfg> roundCfg(long long r, const Paths& P) {
             const auto n = mgid::number(f.id);
             if (!n) continue;
             if (*n < mgid::kFourDigitFirst) ++baseline;
-            else last = std::max(last, *n);
+            else if (*n <= mgid::kFourDigitPlanLast) last = std::max(last, *n);  // MG-3434: later ids are backlog
         }
         const long long count = last - mgid::kFourDigitFirst + 1;
         return RoundCfg{8, mgid::kFourDigitFirst, last, baseline,

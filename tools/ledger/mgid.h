@@ -21,6 +21,7 @@ inline constexpr long long kMaxId = 9999;           // four digits at most
 inline constexpr long long kFourDigitFirst = 1000;  // the first id with four digits (Round 8 starts here)
 inline constexpr long long kReservedFirst = 994;    // Round 7 reservation (round7-plan.md section 4, risk R9)
 inline constexpr long long kReservedLast = 999;
+inline constexpr long long kFourDigitPlanLast = 1286;  // MG-3434: the four-digit append range ends here; later ids are backlog
 
 inline bool asciiDigit(char32_t c) { return c >= U'0' && c <= U'9'; }
 
