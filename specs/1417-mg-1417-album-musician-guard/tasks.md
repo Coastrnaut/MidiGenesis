@@ -30,7 +30,7 @@ compiled, not run; test tasks end at "compiles", and T013 is the run in the owne
 - [ ] T005 [US1] Implement counts in `src/composer/album_metrics.cpp`: `declared` = searchable declared motifs with hits (`findMotif`) in 2 or more songs; `undeclared` = undeclared keys in 2 or more songs; `pairs` from those keys (each unordered pair once, earlier song first, album order); `figures` first 8 by songs descending then intervals ascending (FR-004, FR-005)
 - [ ] T006 [US1] Implement status, refusals and `notMeasured` in `src/composer/album_metrics.cpp`: `ws.album.metrics` when `scores.size() != a.tracks.size()`, `ws.album.bible` when a motif does not resolve, `not_applicable` with a reason when fewer than 2 songs have a version (FR-006, FR-010)
 - [ ] T007 [US1] Implement `albumLinksToJson()` in `src/composer/album_metrics.cpp` with the contract key order (`status`, `reason`, `figure_notes`, `declared`, `undeclared`, `pairs`, `figures`, `not_measured`, `note`)
-- [ ] T008 [P] [US1] Write `tests/album/checks/album_links_check.cpp`: constructed albums for quickstart scenarios 1-6 (shared figure at two transpositions, the same figure declared, no shared figure, six repeated notes, one produced song, the planted declared-only measurement that must read 0 and be rejected); prints `album_links_check: OK`
+- [ ] T008 [P] [US1] Write `tests/album/checks/album_links_check.cpp`: constructed albums for quickstart scenarios 1-6 (shared figure at two transpositions, the same figure declared, no shared figure, six repeated notes, one produced song, the planted declared-only measurement that must read 0 and be rejected); an album with more than 8 shared undeclared figures whose `undeclared` count exceeds the 8 listed (SC-005); two calls on the same album give identical JSON bytes (FR-009); prints `album_links_check: OK`
 - [ ] T009 [US1] Register `album_links_check` (mg_core_tests, linked to mg_core, `mg_apply_flags`) and CTest `core.album_links_undeclared` (PASS_REGULAR_EXPRESSION `album_links_check: OK`, TIMEOUT 300) in `tests/composer.cmake`; build the core and full trees: compiles (written, not run)
 
 ## Phase 4: User Story 2 - Count beside the verdict, verdict unchanged (P2)
@@ -39,7 +39,7 @@ compiled, not run; test tasks end at "compiles", and T013 is the run in the owne
 
 **Independent Test**: scenario 7 of quickstart.md (written, not run).
 
-- [ ] T010 [US2] Add to `tests/album/checks/album_links_check.cpp` the comparison of `albumChecksToJson(checkAlbumConstraints(...))` bytes before and after `albumLinks()` on album 1, and confirm by reading the diff that `checkAlbumConstraints`, `measureAlbum`, `albumCheckReport` and `checkItems` are not changed (FR-007): compiles
+- [ ] T010 [US2] Add to `tests/album/checks/album_links_check.cpp` the comparison of `albumChecksToJson(checkAlbumConstraints(...))` bytes before and after `albumLinks()` on every constructed album (SC-004), and confirm by reading the diff that `checkAlbumConstraints`, `measureAlbum`, `albumCheckReport` and `checkItems` are not changed (FR-007): compiles
 
 ## Phase 5: Requests and polish
 
