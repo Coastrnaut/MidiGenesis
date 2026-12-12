@@ -37,3 +37,9 @@ T001 -> T002, T003 -> US1 (T004-T006) -> US2 (T007) -> US3 (T008) -> T009. T002 
 ## Implementation strategy
 
 MVP: US1 (pinned read with the same hash); US2 adds the guard; US3 confirms cite-only readers.
+
+## Second reader fix (2026-12-12)
+
+- `mg_evidence reproduce label` accepts track documents v1 and v2, and the JSON schema describes both, because old
+  documents stay valid. New planted cases of evidence.reproduce_labels: `track-v2` and `track-unknown-schema` (refused,
+  exit 7). Written, not run.

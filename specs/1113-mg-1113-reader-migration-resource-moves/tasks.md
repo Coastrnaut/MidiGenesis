@@ -63,3 +63,7 @@ MVP: T003 plus the first W1 sub-wave through its gate; then the remaining W1 sub
   above plus one found on the merged tree) with contents, readers, action and where each fact goes. 7 pages are merged into
   2 existing pages, 3 are retired, 75 stay with a reason. This is FR-003 treatment by owner aim (fewer pages), not a
   resource move, so there is no wave table and T006 stays open for the 37 non-document files and the open rows.
+
+- Second reader fix (2026-12-12): in `waves/W1.tsv` the 474 feature-map files and excluded.json are `resource` rows again
+  (their bytes never changed); `living` stays for the sources, header.json and source-register.md. The rows of S883.json
+  and source-register.md have new hashes: base from 7895997f7 (the merge base with integ/build-1000), new from this branch.

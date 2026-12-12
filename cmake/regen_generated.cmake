@@ -8,7 +8,7 @@
 #   tests/resources/generated/reference/cli/command-catalog.md               mg_core_tests r6_studio_catalog_check docs ... --write
 #   tests/resources/generated/reference/cli/studio-action-audit.json, .md     tests/cli/studio/audit/studio_action_audit.cmake MODE=write
 #   scripts/experiments/studio.py (generated api block)      studio.py client-api write --bin <dir of midigenesis_ws>
-#   docs/lab/reference/cli/parity-map.json, parity-report.md mg_core_tests r6_cli_parity_check map <root> --write
+#   docs/lab/reference/cli/parity-map.json, tests/resources/generated/reference/cli/parity-report.md mg_core_tests r6_cli_parity_check map <root> --write
 #   docs/lab/engineering/rounds/round6/evidence-release/cli.md   mg_core_tests r6_studio_catalog_check cli_reference ... --write (MG-964)
 # The first three are the `catalogs` class of cmake/goldens_update.cmake, run here without its clean-tree refusal so a
 # partial run can simply be repeated. tests/fixtures/pins-manifest.json is NOT regenerated here: a new pin needs its

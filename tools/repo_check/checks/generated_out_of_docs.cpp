@@ -9,6 +9,8 @@
 //   mg_repo_check generated-out-of-docs [--root DIR] [--table TSV]
 // Table (default tools/repo_check/data/generated-out-of-docs.tsv): `old_path<TAB>new_path<TAB>status`, status
 // `moved`, `untracked` (new path `-`, written on demand outside the tree) or `residual:<reason>` (stays under docs/).
+// A row `old_path<TAB>file<TAB>recorded:<reason>` lets that one file name the old path, because a committed result or
+// constant holds the old name; the row is a defect when the file no longer names it or the old path did not move.
 // A folder row ends with '/'. Lines starting with '#' are comments. Reads only; starts no process.
 // Exit 0 no defects, 1 defects, 2 input error.
 #include <algorithm>
@@ -72,9 +74,10 @@ std::optional<std::vector<Row>> readTable(const fs::path& p, std::string* error)
                 start = i + 1;
             }
         if (cells.size() != 3 || cells[0].empty() || cells[1].empty() ||
-            !(cells[2] == "moved" || cells[2] == "untracked" || startsWith(cells[2], "residual:")) ||
+            !(cells[2] == "moved" || cells[2] == "untracked" || startsWith(cells[2], "residual:") || startsWith(cells[2], "recorded:")) ||
+            (startsWith(cells[2], "recorded:") && (cells[2].size() == 9 || cells[1] == "-")) ||
             (cells[2] == "moved" && cells[1] == "-") || (startsWith(cells[2], "residual:") && cells[2].size() == 9)) {
-            *error = utf8(p) + ":" + std::to_string(n) + ": bad row (old_path, new_path, moved|untracked|residual:<reason>)";
+            *error = utf8(p) + ":" + std::to_string(n) + ": bad row (old_path, new_path, moved|untracked|residual:<reason>|recorded:<reason>)";
             return std::nullopt;
         }
         rows.push_back({n, cells[0], cells[1], cells[2]});
@@ -120,7 +123,7 @@ int run(const Context& ctx) {
     // 2. moved rows: old path gone, new path present, no reader of the old path
     std::vector<const Row*> moved;
     for (const auto& r : *rows) {
-        if (startsWith(r.status, "residual:")) continue;
+        if (startsWith(r.status, "residual:") || startsWith(r.status, "recorded:")) continue;
         moved.push_back(&r);
         for (const auto& f : files)
             if (covered(r, f)) {
@@ -137,6 +140,20 @@ int run(const Context& ctx) {
             if (!found) rep.defect(r.newPath, 0, "new path of " + r.oldPath + " is missing");
         }
     }
+    // a file that keeps a recorded old name still has to name it, and the old path must be a moved one
+    for (const auto& r : *rows) {
+        if (!startsWith(r.status, "recorded:")) continue;
+        bool isMoved = false;
+        for (const Row* m : moved) isMoved = isMoved || m->oldPath == r.oldPath;
+        const auto text = present.count(r.newPath) ? readText(ctx.root / pathFromUtf8(r.newPath)) : std::nullopt;
+        if (!isMoved || !text || text->find(r.oldPath) == std::string::npos)
+            rep.defect(tableName, r.line, "recorded row no longer needed: " + r.newPath + " does not name a moved " + r.oldPath);
+    }
+    const auto recordedName = [&](const std::string& file, const std::string& oldPath) {
+        for (const auto& r : *rows)
+            if (startsWith(r.status, "recorded:") && r.newPath == file && r.oldPath == oldPath) return true;
+        return false;
+    };
     for (const auto& f : files) {
         bool searched = kSearchFiles.count(f) > 0;
         for (const auto& root : kSearchRoots) searched = searched || startsWith(f, root);
@@ -152,7 +169,7 @@ int run(const Context& ctx) {
         if (!text) continue;
         for (const Row* r : moved) {
             const std::size_t at = text->find(r->oldPath);
-            if (at == std::string::npos) continue;
+            if (at == std::string::npos || recordedName(f, r->oldPath)) continue;
             const int line = 1 + static_cast<int>(std::count(text->begin(), text->begin() + static_cast<std::ptrdiff_t>(at), '\n'));
             rep.defect(f, line, "names the moved generated path " + r->oldPath + " (now " + r->newPath + ")");
         }
@@ -228,6 +245,21 @@ void selfTest(Cases& c, const Context&) {
         c.expect("old-path-reader-fails", o.exit == kExitDefects &&
                                               o.contains("DEFECT tests/a/check.cmake:2 names the moved generated path docs/old/cards/"));
         c.expect("docs-mentions-not-readers", !o.contains("docs/notes.md"));
+    }
+    {
+        TempTree t("gen_out_recorded");
+        plantClean(t);
+        const std::string table =
+            "docs/old/page.md\ttests/resources/generated/page.md\tmoved\n"
+            "docs/old/page.md\ttools/x/reader.cpp\trecorded:the committed result holds the old name\n";
+        t.write(kDefaultTable, table + "docs/views/ledger.md\t-\tresidual:amendment-b-pending\n");
+        t.write("tools/x/reader.cpp", "const char* kName = \"docs/old/page.md\";\n");
+        c.expect("recorded-name-passes", runOn(t).exit == kExitOk);
+        t.write("tools/x/other.cpp", "const char* kName = \"docs/old/page.md\";\n");
+        c.expect("recorded-row-covers-one-file", runOn(t).contains("DEFECT tools/x/other.cpp:1 names the moved generated path"));
+        t.remove("tools/x/other.cpp");
+        t.write("tools/x/reader.cpp", "int x;\n");
+        c.expect("stale-recorded-row-fails", runOn(t).contains("recorded row no longer needed: tools/x/reader.cpp"));
     }
     {
         TempTree t("gen_out_bad_table");
