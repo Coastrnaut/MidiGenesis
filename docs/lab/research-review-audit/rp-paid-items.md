@@ -7,8 +7,8 @@ Research, 2026-12-12 EST. Everything here describes exploratory runs. "Out" is t
 |---|---|---|
 | RP-339 | done when patches PP01 and PP02 are applied | passed |
 | RP-193 | results done; a read by a second person is owed | in_progress until that read, then passed |
-| RP-411 | in work | - |
-| RP-031 | in work | - |
+| RP-411 | open: own recount not finished, no patch written | stays pending |
+| RP-031 | main result done; trace table and second read open | stays in_progress |
 
 ## 1. RP-339: MGL diagnostics and failed cells
 
@@ -160,3 +160,31 @@ Per brief ("0" is a failed cell, "0.000" a song that met no scored attribute):
 
 **Evidence line for the ledger:** "R-1 to R-6 reported descriptively: adherence medians and ranges (rp-paid-items.md section 2.2), 105 of 105 checks
 with source, protocol sha256 unchanged, 88.765016 USD billed and 88.974656 booked; patches PP03 to PP05. Non-writer read owed."
+
+## 3. RP-411: MIDI-lane plan stops and study T2 (open)
+
+Work stopped before the recount ran to its end. `rp_midi_lane.py` stopped with an error on a result file that has no `final` part (a song whose plan
+failed); it has given no number yet. The values below are copied from earlier reports and were **not** checked again here.
+
+| Value | Denominator and build | Source |
+|---|---|---|
+| 99 songs, 32 plans stopped at the 8,192-token limit, 5 plans refused | 136 attempts, batches M0 to M4, frozen build, effort high | agents-1210b/b6-plan-token-failures.md section 1 |
+| 26 of the 32 stops on five briefs | 35 attempts on these briefs; the other 15 briefs 6 of 101 | same, section 2 |
+| T2 ran 24 of 96 planned rows, 6 of 24 blocks | unfrozen build 8555d5e46, "not evidence" | agents-1210b/t2-result/t2-analysis.md; rulings §55, §56 |
+| T2, role tokens 400 minus 1500, share of failed tool loops: 0.451, 90% bootstrap 0.320 to 0.582 | 5 blocks | same, Table T2-T2 |
+| T2, 4 minus 8 turns, loop-limit hits per song: 1.083, 0.500 to 1.833 | 6 blocks | same |
+| T2 verdicts: neither tokens nor turns met its registered rule | mean share of failed loops at 1500 was 0.484 against at most 0.30; 11 songs against 12; approvals -0.083, -1.000 to 0.833 | same, Table T2-T3; rulings §55 |
+
+Any paper text must carry the verdict row beside the two effects. **Left to do:** repair and run the script, find the denominator of the T1 figure +0.317,
+write the patches for manuscript 6.4 (Slot K is empty there) and the technical report.
+
+## 4. RP-031: what is left
+
+| Part | State | Source |
+|---|---|---|
+| Registered analysis, tables T1 to T7, manuscript Slot G | done, checked by a second count | rulings §198 to §200; rp031-report-v2.md section 6 |
+| Supplement blocks | done in section 2 above | - |
+| Trace table, one row per filled number (tasks T007, T008, T013) | open in the version read here: the adherence cells have no rows yet | rp-031/fill-record.md section 4 |
+| Second read of the adherence numbers (T010) | open: the sheet is empty. The review of §187 came before the adherence values | rp-031/fill-record.md section 5; rulings §187 |
+
+**Evidence line for the ledger:** "Registered analysis filled and recounted (rulings §200, f3971dde4); trace rows for the adherence cells and a second read owed."
