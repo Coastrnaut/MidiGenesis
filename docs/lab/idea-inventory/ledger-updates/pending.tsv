@@ -17,3 +17,7 @@ RP-338	pending	partly met; waits on ask A2 (offline critic-guided vs random sear
 RP-339	pending	partly met; one paper citation (wording in outcomes row 38)	same	research/rp-241 a50fca0da
 RP-331	blocked	matched run not done; needs eng asks A (single agent, same role partition/tools/limits, mock-tested) and B (0 USD uncoordinated arm), then owner Q1 (paid cap) or Q2 (LM Studio time)	specs/rp-239*/status.md; docs/lab/paper/findings/RP-239-outcomes.tsv	research/rp-239 40f73fb5e
 RP-332	pending	agent proposed pass from code reading; research lead keeps pending: acceptance needs a reported gatekeeping rate per role and a fixed-vs-adaptive allocator comparison, neither measured	same	research/rp-239 40f73fb5e
+RP-372	pending	acceptance not met; E04 screen compares each planted song with its own source (scripts/experiments/e04/analysis.py:83), all 670 planted copies score 1.0, so no miss rate exists	specs/rp-245*/status.md; docs/lab/paper/findings/RP-245-outcomes.tsv	research/rp-245 67182aad5
+RP-373	pending	acceptance not met; owner questions in the packet	same	research/rp-245 67182aad5
+RP-374	pending	acceptance not met; owner questions in the packet	same	research/rp-245 67182aad5
+RP-375	pending	only the band part met	same	research/rp-245 67182aad5
