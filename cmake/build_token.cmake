@@ -243,11 +243,16 @@ elseif(NOT JOB_RUNNER STREQUAL "OFF")
             list(APPEND _roots "${_mainroot}")
         endif()
         foreach(_root IN LISTS _roots)
-            foreach(_tree windows-msvc-ninja/Release windows-msvc/Release)
-                if(_runner STREQUAL "" AND EXISTS "${_root}/build/${_tree}/mg_job_run.exe")
-                    set(_runner "${_root}/build/${_tree}/mg_job_run.exe")
-                endif()
-            endforeach()
+            if(_runner STREQUAL "")
+                # The newest of the checkout's two builds: on 2026-12-12 the main checkout's Ninja copy was six days
+                # old and lacked the compiler cache server start and the private desktop (chores C23, C26).
+                foreach(_tree windows-msvc-ninja/Release windows-msvc/Release)
+                    set(_built "${_root}/build/${_tree}/mg_job_run.exe")
+                    if(EXISTS "${_built}" AND (_runner STREQUAL "" OR "${_built}" IS_NEWER_THAN "${_runner}"))
+                        set(_runner "${_built}")
+                    endif()
+                endforeach()
+            endif()
         endforeach()
     endif()
     if(NOT _runner STREQUAL "" AND EXISTS "${_runner}")
@@ -264,6 +269,24 @@ elseif(NOT JOB_RUNNER STREQUAL "OFF")
         # mg_job_run, set JOB_RUNNER / MG_JOB_RUNNER, or pass -DJOB_RUNNER=OFF to run unwrapped on purpose.
         message(FATAL_ERROR "build_token: no mg_job_run found; refusing to run without it (see chore C17). "
                             "Build target mg_job_run, set JOB_RUNNER or MG_JOB_RUNNER, or pass -DJOB_RUNNER=OFF.")
+    endif()
+endif()
+
+# Shared compiler cache (cmake/MidiGenesisSharedCache.cmake): its server must run outside every job, or stopping one
+# build would end it for all. mg_job_run already starts a missing sccache server outside its job, for the cache folder
+# and port in its environment. So it runs once here with the second server's settings and a command that does nothing.
+# Only where the folder exists, which a configure with MIDIGENESIS_SCCACHE_SHARED=ON creates. Test runs compile nothing.
+cmake_path(GET TOKEN_DIR PARENT_PATH _shared_main)   # <main>/.claude/worktrees
+cmake_path(GET _shared_main PARENT_PATH _shared_main)
+cmake_path(GET _shared_main PARENT_PATH _shared_main)
+if("${_crc}" STREQUAL "0" AND NOT POOL STREQUAL "test" AND EXISTS "${_shared_main}/.sccache-shared")
+    include("${CMAKE_CURRENT_LIST_DIR}/shared_cache_settings.cmake")
+    mg_shared_cache_environment("${_shared_main}" _shared_environment)
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E env --unset=SCCACHE_BASEDIRS --unset=SCCACHE_CONF
+                            ${_shared_environment} "${_copy}" "${CMAKE_COMMAND}" -E true
+                    RESULT_VARIABLE _shared_rc)
+    if(NOT _shared_rc EQUAL 0)
+        message(STATUS "build_token: could not start the shared compiler cache server (${_shared_rc})")
     endif()
 endif()
 

@@ -10,13 +10,6 @@ add_test(NAME build.sccache_optin
                  "-DREAL_CACHE=${CMAKE_BINARY_DIR}/CMakeCache.txt"
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/sccache_optin_test.cmake")
 set_tests_properties(build.sccache_optin PROPERTIES PASS_REGULAR_EXPRESSION "sccache_optin: OK")
-# Shared compiler cache between build slots: only product targets without built-in folder paths may share. Configures a
-# small planted project with Ninja; skipped when ninja is not installed.
-add_test(NAME build.shared_cache
-         COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_shared_cache" "-DCXX=${CMAKE_CXX_COMPILER}"
-                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/shared_cache_test.cmake")
-set_tests_properties(build.shared_cache PROPERTIES PASS_REGULAR_EXPRESSION "shared_cache: OK"
-                     SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 300)
 add_test(NAME build.autogen_guard
          COMMAND ${CMAKE_COMMAND} "-DFIXTURES=${MG_FIXTURE_DIR}/autogen_guard"
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/autogen_guard_test.cmake")
@@ -93,3 +86,10 @@ add_test(NAME build.tier_gate
                  "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/tier_gate_test.cmake")
 set_tests_properties(build.tiers PROPERTIES PASS_REGULAR_EXPRESSION "tiers_test: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)
 set_tests_properties(build.tier_gate PROPERTIES PASS_REGULAR_EXPRESSION "tier_gate: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)
+# Shared compiler cache between build folders: which product targets may share, and no product file uses a word that
+# hides its folder from sccache. Configures small planted projects with Ninja; skipped when ninja is not installed.
+add_test(NAME build.shared_cache
+         COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_shared_cache" "-DCXX=${CMAKE_CXX_COMPILER}"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/shared_cache_test.cmake")
+set_tests_properties(build.shared_cache PROPERTIES PASS_REGULAR_EXPRESSION "shared_cache: OK"
+                     SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 300)
