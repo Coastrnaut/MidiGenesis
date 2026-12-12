@@ -819,8 +819,8 @@ class api:
         return client.call("auto faults", *words, **given(locals()))
 
     @staticmethod
-    def auto_log(client, *words, census_runs: str = None, run: int = None, trace: bool = None, trace_budget: int = None,
-                 **host) -> Result:
+    def auto_log(client, *words, album_run: int = None, census_runs: str = None, run: int = None, trace: bool = None,
+                 trace_budget: int = None, **host) -> Result:
         return client.call("auto log", *words, **given(locals()))
 
     @staticmethod

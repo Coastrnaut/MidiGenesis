@@ -14660,6 +14660,23 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "album": {
+      "description": "MG-1111: the album revision the run stored (the brief's album, each track naming its track branch); album commands read it as the head",
+      "properties": {
+        "number": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "revision": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "number"
+      ],
+      "type": "object"
+    },
     "branch": {
       "type": "string"
     },
@@ -14701,6 +14718,7 @@ Output schema (`result`):
       "type": "array"
     },
     "log_run": {
+      "description": "decision-log index inside the album session, not a run number",
       "minimum": 0,
       "type": "integer"
     },
@@ -14726,6 +14744,11 @@ Output schema (`result`):
         "type": "object"
       },
       "type": "array"
+    },
+    "run": {
+      "description": "MG-1137: album run number, the N of auto-album/run-N (`auto log --album-run N`)",
+      "minimum": 1,
+      "type": "integer"
     },
     "schema": {
       "enum": [
@@ -14758,6 +14781,7 @@ Output schema (`result`):
     "repairs",
     "branch",
     "final_revision",
+    "run",
     "log_run",
     "evaluations",
     "provider_requests",
@@ -14876,7 +14900,7 @@ Output schema (`result`):
 
 ## studio auto log
 
-decision records of autonomous run N with the hash-chain check (--trace: the E29 trace, anytime AUC and stop rule)
+decision records of autonomous run N (--album-run N: album run N) with the hash-chain check (--trace: the E29 trace, anytime AUC and stop rule)
 
 - Side effect: read
 - Needs: consent no, budget no, base revision optional, persistent project yes
@@ -14887,13 +14911,20 @@ Examples:
 
 - `studio auto log --project {project} --run 1 --json` -> exit 5: an unknown run number is refused
 - `studio auto log --project {project} --run 1 --trace --json` -> exit 5: the trace of an unknown run number is refused
+- `studio auto log --project {project} --album-run 1 --json` -> exit 5: an unknown album run number is refused (album runs are on auto-album/run-N)
+- `studio auto log --project {project} --run 1 --album-run 1 --json` -> exit 2: --run and --album-run together are refused
 
 Parameter schema:
 
 ```json
 {
   "additionalProperties": false,
+  "description": "give exactly one of run and album_run (else exit 2 studio.usage.run)",
   "properties": {
+    "album_run": {
+      "description": "MG-1137: album run number (branch auto-album/run-N, the run of `auto album`); not with run or the trace options",
+      "type": "integer"
+    },
     "census_runs": {
       "description": "comma-separated other runs of the same brief for the seed-sensitivity census; needs --trace",
       "maxLength": 512,
@@ -14915,9 +14946,6 @@ Parameter schema:
       "type": "integer"
     }
   },
-  "required": [
-    "run"
-  ],
   "type": "object"
 }
 ```
@@ -14927,6 +14955,10 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "album_run": {
+      "description": "MG-1137: true when --album-run selected the run (absent for song runs)",
+      "type": "boolean"
+    },
     "census": {
       "description": "with --census-runs: runs with their by_construction or contrast label against this run, distinct_shares, seed_sensitive",
       "type": "object"
