@@ -31,6 +31,9 @@ Grades:
 | E11 | census | true by construction | Every candidate in a pool has the same pass value, so rankers cannot disagree on it |
 | E34 | by construction, no reason | true by construction | Declared so in the registration; verification check only |
 | E36 | by construction, no reason | true by construction | Declared so in the registration; verification check only |
+| E39 | census | informative but narrow | Labels exist for 3 entries only; E02's label could not have been otherwise |
+| E42 | check | informative but narrow | Measures agreement between paraphrases, not correct extraction |
+| E48 | check | informative but narrow | Correct on template sentences; the registered sanity check failed and the stored-text stage did not run |
 
 ## Entries
 
@@ -195,3 +198,40 @@ Recorded: 0 violations in 131 distinct cases, 0 of 22 false trips. The expected 
 codes observed are the specific ones (`ws.service.locked`, `ws.service.stale`, `response.unexpected_tool` and others), so a
 missing check would have shown. Declared by construction; it moves no reason. Give the number as 131 cases and do not
 multiply it by seeds.
+
+### E39: robustness across analysis choices (census)
+
+Recorded: E02 robust (1.0), E47 robust (1.0), E50 mixed (0.667), E10 and E17 not estimable. Planted robust and fragile
+controls were both labelled correctly, so the method can tell them apart. But the label uses only the sign. E02 has no
+negative difference, so its share of 1.0 was certain. The other registered contrasts have no label. The paper should say
+"three of the confirmatory results" and not "each confirmatory result".
+
+### E42: paraphrase agreement of the offline parser (check)
+
+Recorded: 0.9708 [0.929, 1.0] against 0.90. Recomputed: 233 of 240 pairs, and all 7 failures are in metre. Failures
+occurred, so the check can fail.
+
+- **Agreement is not correctness.** If the parser misses a stated field in both texts and uses its default, the pair agrees.
+  Recomputed: length was stated in 160 pairs and found in none. A stated section count was found in 30 of 80, and stated
+  section names in 0 of 80. A stated metre was replaced by the default in 57 of 240.
+- All stated targets among the five scored fields match the brief in only **67 of 240** pairs.
+- Three paraphrase classes were present; the entry named more.
+
+The consequence "extracts explicit targets robustly" is not supported. Narrow claim: the parser gives the same answer for a
+paraphrase in 97% of pairs; tempo and key are also correct in all of them, length never is.
+
+### E48: critique checker (check)
+
+Recorded: 200 of 200 unsupported or contradicted statements flagged, 0 of 200 true ones, 200 of 200 not checkable.
+Recomputed from the 600 verdicts.
+
+- **It could have failed.** The statements and labels were frozen before any checker code existed
+  (`tests/r6/critique/validation_set/README.md`), with true statements as the opposite control.
+- **The sanity check failed.** The design expects the deterministic critic's own sentences to be fully supported. The
+  checker marked 377 of 709 (53%) contradicted: 243 on the number, 134 on the bar range. Some of them state exactly the
+  measured value and are rejected on the range alone. The support rule does not include this. Whether the critic's
+  sentences or the checker is wrong was not determined.
+- **Not run:** the stored critiques (`ModuleNotFoundError: stored_subset`). "Real-text splitting recall" and the "share of
+  stored critique statements" have no data behind them.
+
+Narrow claim: the checker labels 600 template sentences correctly.
