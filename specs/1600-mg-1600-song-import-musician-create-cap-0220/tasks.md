@@ -29,6 +29,12 @@
 - [X] T011 Command reference docs/lab/reference/mgl/README.md (the `mgl` commands are described there, not in docs/cli/README.md)
 - [ ] T012 Run the two tests and the decompiler and registry tests (run deferred to the final test run)
 
+## Phase 6: Limits (lead review 2026-12-12)
+
+- [ ] T013 Limits of contracts/import.md in src/mgl/abc_reader.cpp: voices, notes written and played, chord size; lengths and times checked before each multiplication and addition (FR-008)
+- [ ] T014 Voice limit and number range in `readNoteList`, src/mgl/note_import.cpp; `Names::make` in src/mgl/plan_values.h no longer restarts its search for a repeated name (FR-008)
+- [ ] T015 One planted input per limit in tests/core_standalone/note_import_check.cpp (SC-004); run deferred with T012
+
 ## Dependencies
 
-T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007 -> T008 -> T009 -> T010 -> T011 -> T012. MVP: T001..T004, T009.
+T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007 -> T008 -> T009 -> T010 -> T011 -> T013 -> T014 -> T015 -> T012. MVP: T001..T004, T009.

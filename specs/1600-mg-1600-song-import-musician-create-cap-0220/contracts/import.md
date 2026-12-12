@@ -37,6 +37,22 @@ only at the start, at the end of the tune and at a repeat or double bar.
 Defaults: tempo 120 quarter notes per minute, velocity 90, no role, program or channel stated (the compiler assigns them
 as for any track without them). The plan has one section `ALL`; a short first bar becomes the plan's `PICKUP`.
 
+## Limits
+
+Input is at most 1 MiB, the limit of an MGL document. Above any limit the import is refused, in the ABC reader with
+`mgl.import.abc`, in the list reader with `mgl.import.notes`.
+
+| Limit | Value | Counted |
+|---|---|---|
+| Voices | 64 | every `V:` name, or every entry of `voices` |
+| Notes as written (ABC) | 100,000 | each note of a chord, each rest and each bar line, all voices together |
+| Notes as played (ABC) | 100,000 | each note of a chord and each rest after repeats are written out, all voices together |
+| Notes in one chord (ABC) | 128 | |
+| Length of a note, rest or voice (ABC) | 1,000,000 whole notes | |
+| Whole numbers (list) | -2147483648 to 2147483647 | `ppq`, `tick`, `dur`, `pitch` and the optional numbers |
+
+A note list of 1 MiB cannot hold 100,000 notes, so that limit needs no check of its own there.
+
 ## Codes
 
 | Code | Meaning |

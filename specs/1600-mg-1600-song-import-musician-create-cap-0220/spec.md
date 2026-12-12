@@ -69,6 +69,8 @@ A person has a note list in the product's published format (`mg.theory.notes/1`)
 - ABC notation this importer cannot read (a second tune in the file, voice overlays, free metre) is refused by name; it
   is never half imported.
 - A file larger than the MGL document limit is refused before it is read in full.
+- A small file can describe a huge song (many voices, large chords, repeated music, very long notes). It is refused at a
+  stated limit before the memory or time is used.
 - The song ends with a full bar; notes may not cross the end of the song.
 
 ## Requirements *(mandatory)*
@@ -87,6 +89,9 @@ A person has a note list in the product's published format (`mg.theory.notes/1`)
   import writes nothing.
 - **FR-007**: Importing the same input twice MUST give identical bytes. Existing commands and their output stay the same.
 
+- **FR-008**: The importer MUST refuse input above the limits of contracts/import.md (voices, notes, chord size, length)
+  with an import code that names the limit. Each limit is checked before the memory is taken or the sum is computed.
+
 ### Key Entities
 
 - **Import result**: the plan, the compiled song, the messages.
@@ -96,6 +101,8 @@ A person has a note list in the product's published format (`mg.theory.notes/1`)
 - **SC-001**: Every note of the test tunes and lists arrives with the expected start, length and pitch: 100%.
 - **SC-002**: Each of the planted invalid inputs is refused with the expected code and no output file.
 - **SC-003**: Changing one note in the written plan and compiling it changes only that note.
+
+- **SC-004**: One planted input above each limit is refused with a text that names the limit.
 
 ## Assumptions
 
