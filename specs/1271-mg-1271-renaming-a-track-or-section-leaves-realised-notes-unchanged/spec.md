@@ -1,131 +1,75 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Renaming a track or section leaves realised notes unchanged
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1226-1239-workspace`
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-1271. Renaming a track or section leaves the realised notes unchanged. AC-1: rename
+track lead to melody: canonical MIDI bytes identical (dev plan, fixed seed) (fail: name-keyed substreams, today).
+AC-2: a real edit of one cell changes only that cell (fail: global reseed)."
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Rename without new music (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person renames the track `LEAD` to `MELODY` (or the section `B` to `CHORUS`) in an MGL plan and compiles again with
+the same seed. Today every note of that track (or section) changes, because each cell's random draws are keyed by the
+names. With position-keyed cells the notes stay exactly the same; only the names change.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: a rename silently rewriting the music is the planted failure.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: compile a dev plan with a fixed seed, rename one track and one section, compile again, compare
+the canonical MIDI.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a dev plan compiled with seed 7 and position-keyed cells, **When** the track `LEAD` is renamed `MELODY`,
+   **Then** the canonical MIDI bytes are identical.
+2. **Given** the same plan, **When** the section `B` is renamed `CHORUS` everywhere it appears, **Then** the canonical
+   MIDI bytes are identical.
+3. **Given** the same plan compiled with name-keyed cells (today's default), **When** the track is renamed, **Then**
+   the notes differ (this documents the old behaviour the option fixes).
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - A real edit changes only its own cell (Priority: P1)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Why this priority**: a global reseed would make every small edit rewrite the whole song.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the plan, **When** one cell's engine parameter (one track in one section) changes, **Then** only that
+   track's notes inside that section differ; every other track and section is identical.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A section used several times keeps sharing one key across its uses (as today with the name).
+- Reordering tracks or sections is a real change; the keys follow the new positions.
+- The canonical MIDI excludes names: track name and marker meta events are normalised before comparing.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
-
-*Example of marking unclear requirements:*
-
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **FR-001**: The compiler MUST offer a cell seed key mode: `name` (default, today's keys; every existing output stays
+  byte-identical) and `position` (keys from the track's declaration index and the index of the section's first
+  declaration).
+- **FR-002**: With `position`, renaming a track or a section MUST leave every realised note (start, duration, pitch,
+  velocity, channel, program) unchanged for the same plan and seed.
+- **FR-003**: With either mode, a change to one cell's settings MUST change only that cell's notes.
+- **FR-004**: Every per-cell random step (engine, variation, tension, tension shape) MUST use the same key mode.
+- **FR-005**: The canonical MIDI used for comparison is the standard MIDI file of the compiled song with track names
+  and section markers replaced by fixed placeholders.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: Track and section renames give identical canonical MIDI bytes with `position` (name-keyed draws fail).
+- **SC-002**: A one-cell edit changes notes in exactly 1 track-section cell (a global reseed fails).
+- **SC-003**: The default mode leaves the existing compiled fixtures byte-identical (no fixture hash changes).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Making `position` the default would change historical fixture hashes; that needs an explicit version decision, so
+  this feature adds the mode and leaves the default (recorded as a follow-up for the lead).
