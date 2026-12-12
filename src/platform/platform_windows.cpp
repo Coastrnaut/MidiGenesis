@@ -436,6 +436,25 @@ int appendFileDurably(const std::filesystem::path& path, std::string_view bytes,
     return 0;
 }
 
+int flushFileDurably(const std::filesystem::path& path, std::string& sys) {
+    const auto lastError = [&sys]() { sys = std::system_category().message(static_cast<int>(GetLastError())); };
+    HANDLE h = CreateFileW(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE) {
+        lastError();
+        return 3;
+    }
+    if (!FlushFileBuffers(h)) {
+        lastError();
+        CloseHandle(h);
+        return 3;
+    }
+    if (!CloseHandle(h)) {
+        lastError();
+        return 3;
+    }
+    return 0;
+}
+
 int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
     if (!MoveFileExW(tmp.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
         sys = std::system_category().message(static_cast<int>(GetLastError()));

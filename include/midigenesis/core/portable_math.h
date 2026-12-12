@@ -31,6 +31,12 @@ inline constexpr double kLogMaxRelError = 2.3e-16;
 double sin(double x);
 double cos(double x);
 double log(double x);
+// MG-1246: base-2 logarithm, exact (an integer) for powers of two via frexp, otherwise log(x) * (1 / ln 2), so it is
+// deterministic everywhere (error within about 2 ulp); special values as log.
+double log2(double x);
+// MG-1246: square root. IEEE 754 requires sqrt to be correctly rounded, so std::sqrt is already identical on every
+// conforming platform; this wrapper exists so generator code has one portable math entry point.
+double sqrt(double x);
 
 // Standard normal sample from two uniforms by Box-Muller: sqrt(-2 log u1) cos(2 pi u2), u1 in (0, 1].
 double boxMuller(double u1, double u2);

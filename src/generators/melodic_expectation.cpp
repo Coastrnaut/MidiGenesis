@@ -1,5 +1,6 @@
 // MG-225 melodic expectation (see melodic_expectation.h). Original implementation.
 #include "midigenesis/generators/melodic_expectation.h"
+#include "midigenesis/core/portable_math.h"  // MG-1246
 
 #include <algorithm>
 #include <cmath>
@@ -129,7 +130,7 @@ R generate(const StrategyInput& in, RandomStream& rng, Variant& var) {
         std::vector<double> w;
         for (int c : ok) {
             double s = st.score(c) / var.temperature + var.bias(st, c);
-            if (slots[i].strong && hasPc(chord, c)) s += std::log(1.5);
+            if (slots[i].strong && hasPc(chord, c)) s += pmath::log(1.5);
             w.push_back(s);
         }
         double mx = *std::max_element(w.begin(), w.end());

@@ -456,6 +456,11 @@
       "why": "RP-180 #7 X1 census: input and SMF bytes of the paper's X1 compile/generate runs (regression.x1_census); a change is a new hashes_v(N+1).tsv with a reason (paper determinism pin)"
     },
     {
+      "glob": "tests/fixtures/x8_census/contour_wave_v*.tsv",
+      "class": "determinism",
+      "why": "MG-1246 X8 census: SMF bytes of the contour_wave lead (regression.x8_contour_wave_census); a change is a new contour_wave_v(N+1).tsv with a reason"
+    },
+    {
       "glob": "tests/fixtures/mgl/corpus/corpus.json",
       "class": "determinism",
       "why": "MGL corpus midi_sha256/text pins; a changed pin keeps previous_midi_sha256 and a reason (paper determinism pin)"
@@ -6433,6 +6438,23 @@
         "fe9d9051702afa9ef55fa28506197a2b89045ec3b357a99b54116cc02b6be1db"
       ],
       "why": "RP-180 #7 X1 census: input and SMF bytes of the paper's X1 compile/generate runs (regression.x1_census); a change is a new hashes_v(N+1).tsv with a reason (paper determinism pin)"
+    },
+    {
+      "path": "tests/fixtures/x8_census/contour_wave_v1.tsv",
+      "class": "determinism",
+      "count": 9,
+      "values": [
+        "115dd5b182c6b341089cb363ce2442b147fbb18d2b34a50f0a8a9d3fd1b6ad13",
+        "1c3e6e4ef7c6fca4941f5b7477f3df8536e7f296722b89bc88f1f81de45cc0a1",
+        "22ca62bafba85af1ad83118441b11bbdcff4a76651cb178ca1907ea6ecece36c",
+        "2c163fb67bb3c4db0d1fcd1b3879396c8ead181832faa18d80faac3036120844",
+        "723403bdb477c78b16a4c852aacd7ea3a75df8394c5b68d75a85e1105d31ad50",
+        "8b9e6bd39bc1b3e14adb939be4e09b79807551119530b8e81d00df239e359140",
+        "e23dbca3191ec906049987f6fa8d7e8167fe84523763f57a84bb123114e1d485",
+        "e4359c2ef3f5d8da62424b65981c8939dadc65291eef2cd651f633c6eaf00869",
+        "fa403071f691afb0f4539b34f730d7ab193b07d8b60a9baf4586b609a7b9c565"
+      ],
+      "why": "MG-1246 X8 census: SMF bytes of the contour_wave lead (regression.x8_contour_wave_census); a change is a new contour_wave_v(N+1).tsv with a reason"
     },
     {
       "path": "tests/governance/gate_waiver_test.cmake",
