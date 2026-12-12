@@ -862,8 +862,22 @@ private:
             auto at = atPosition(opp + "/at");
             if (!at) return false;
             op.at = *at;
+        } else if (isKind(TokenKind::Identifier) && cur().text == "PRESSURE") {  // MG-1393: not a reserved word
+            bump();
+            op.op = "pressure";
+            if (!isKind(TokenKind::Integer)) {
+                auto p = pitch();
+                if (!p) return false;
+                op.pitch = *p;
+            }
+            auto v = integer("a pressure value 0..127");
+            if (!v) return false;
+            op.value = *v;
+            auto at = atPosition(opp + "/at");
+            if (!at) return false;
+            op.at = *at;
         } else {
-            return expected("a patch operation (CLEAR, NOTE, VELOCITY, ARTICULATION, CC or BEND)");
+            return expected("a patch operation (CLEAR, NOTE, VELOCITY, ARTICULATION, CC, BEND or PRESSURE)");
         }
         ps.ops.push_back(std::move(op));
         return true;

@@ -258,21 +258,22 @@ op    = "CLEAR" [ NOTES | CONTROLS | ALL ]
       | "VELOCITY" Integer
       | "ARTICULATION" art
       | "CC" Integer "=" Integer "AT" position
-      | "BEND" Integer "AT" position ;
+      | "BEND" Integer "AT" position
+      | "PRESSURE" [ pitch ] Integer "AT" position ;
 art   = NORMAL | STACCATO | LEGATO | ACCENT | TENUTO | MARCATO ;
 ```
 
 A patch writes exact events into a bar region of a track after generation; locked material is never changed.
 `CLEAR` alone clears everything in the region (`ALL`). `VELOCITY` (1..127) and `ARTICULATION` without `NOTE` apply to
 every note of the region. `CC n = v` writes controller n (0..127) with value v (0..127); `BEND` writes a pitch bend
--8192..8191. A patch needs at least one operation.
+-8192..8191. `PRESSURE` writes channel pressure, or with a pitch the poly pressure of that key (0..127). A patch needs at least one operation.
 
 ```mgl
 MGL 1
 TEMPO 100
 SECTION A 4 BARS
 TRACK LEAD { ROLE LEAD; PROGRAM 73 }
-PATCH TRACK LEAD BARS 1..2 { CLEAR NOTES; NOTE C5 AT BAR 1 LENGTH 1/4 VELOCITY 96 ARTICULATION ACCENT; NOTE E5 AT BAR 1 BEAT 2 LENGTH 1/8t3:2; CC 64 = 127 AT BAR 2; BEND -512 AT BAR 2 BEAT 3 }
+PATCH TRACK LEAD BARS 1..2 { CLEAR NOTES; NOTE C5 AT BAR 1 LENGTH 1/4 VELOCITY 96 ARTICULATION ACCENT; NOTE E5 AT BAR 1 BEAT 2 LENGTH 1/8t3:2; CC 64 = 127 AT BAR 2; BEND -512 AT BAR 2 BEAT 3; PRESSURE 80 AT BAR 2 BEAT 4; PRESSURE E5 60 AT BAR 2 BEAT 4 }
 PATCH TRACK LEAD BAR 1 { VELOCITY 80; ARTICULATION LEGATO }
 PATCH TRACK LEAD BAR 3 { CLEAR }
 ```

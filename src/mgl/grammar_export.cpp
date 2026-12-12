@@ -191,15 +191,15 @@ std::vector<GrammarProduction> buildProductions() {
          {"PATCH TRACK LEAD BARS 1..2 { CLEAR NOTES; NOTE C5 AT BAR 1 LENGTH 1/4 }", "PATCH TRACK LEAD BAR 3 { CLEAR }"},
          "Exact events in a whole-bar region after generation; also a statement of document. At least one operation."});
     add({"patch_op", "item",
-         R"("CLEAR" , [ clear_target ] | "NOTE" , pitch , "AT" , position , "LENGTH" , duration , [ "VELOCITY" , Integer ] , [ "ARTICULATION" , articulation ] | "VELOCITY" , Integer | "ARTICULATION" , articulation | "CC" , Integer , "=" , Integer , "AT" , position | "BEND" , Integer , "AT" , position)",
+         R"("CLEAR" , [ clear_target ] | "NOTE" , pitch , "AT" , position , "LENGTH" , duration , [ "VELOCITY" , Integer ] , [ "ARTICULATION" , articulation ] | "VELOCITY" , Integer | "ARTICULATION" , articulation | "CC" , Integer , "=" , Integer , "AT" , position | "BEND" , Integer , "AT" , position | 'PRESSURE' , [ pitch ] , Integer , "AT" , position)",
          "PatchOp", {"mgl.parse.expected", "mgl.parse.bad_enum", "mgl.parse.bad_pitch", "mgl.parse.bad_duration"},
          {"mgl.patch.argument", "mgl.patch.outside_region", "mgl.patch.boundary_note", "mgl.sem.range"},
          {{"CLEAR", kRepeatable}, {"NOTE", kRepeatable}, {"VELOCITY", kRepeatable}, {"ARTICULATION", kRepeatable}, {"CC", kRepeatable},
           {"BEND", kRepeatable}},
          "MGL 1\nPATCH TRACK LEAD BARS 1..2 { %s }\n",
          {"CLEAR CONTROLS", "NOTE E5 AT BAR 1 BEAT 2 LENGTH 1/8t3:2 VELOCITY 96 ARTICULATION ACCENT", "VELOCITY 80",
-          "ARTICULATION LEGATO", "CC 64 = 127 AT BAR 2", "BEND -512 AT BAR 2 BEAT 3"},
-         "VELOCITY 1..127; CC n = v with 0..127; BEND -8192..8191."});
+          "ARTICULATION LEGATO", "CC 64 = 127 AT BAR 2", "BEND -512 AT BAR 2 BEAT 3", "PRESSURE 80 AT BAR 2", "PRESSURE E4 60 AT BAR 2 BEAT 3"},
+         "VELOCITY 1..127; CC n = v with 0..127; BEND -8192..8191; PRESSURE 0..127 for the channel, or for one key."});
     add({"clear_target", "value", R"('NOTES' | 'CONTROLS' | 'ALL')", "", {"mgl.parse.bad_enum"}, {}, {}, "MGL 1\nPATCH TRACK L BAR 1 { CLEAR %s }\n",
          {"NOTES", "all"}, "Default ALL."});
     add({"articulation", "value", R"('NORMAL' | 'STACCATO' | 'LEGATO' | 'ACCENT' | 'TENUTO' | 'MARCATO')", "", {"mgl.parse.bad_enum"}, {}, {},

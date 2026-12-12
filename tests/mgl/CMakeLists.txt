@@ -116,6 +116,12 @@ target_link_libraries(note_import_check PRIVATE mg_core)
 mg_apply_flags(note_import_check)
 add_test(NAME backlog.cap_0220.ac01_abc_json_import_via_mgl COMMAND mg_core_tests note_import_check)
 set_tests_properties(backlog.cap_0220.ac01_abc_json_import_via_mgl PROPERTIES PASS_REGULAR_EXPRESSION "note_import_check: OK")
+# MG-1393: channel pressure, poly pressure and an MPE part of a plan in the written MIDI file, and their report.
+mg_test_program(mg_core_tests mgl_pressure_check core_standalone/mgl_pressure_check.cpp)
+target_link_libraries(mgl_pressure_check PRIVATE mg_core)
+mg_apply_flags(mgl_pressure_check)
+add_test(NAME backlog.cap_0103.ac01_express_pressure_mpe_mgl COMMAND mg_core_tests mgl_pressure_check)
+set_tests_properties(backlog.cap_0103.ac01_express_pressure_mpe_mgl PROPERTIES PASS_REGULAR_EXPRESSION "mgl_pressure_check: OK")
 # C++ bundle oracle since MG-861 (R6-286).
 add_test(NAME oracle.cli_bundle COMMAND mg_oracle_bundle "${MG_CLI_OUT}/Composition_cli")
 set_tests_properties(oracle.cli_bundle PROPERTIES FIXTURES_REQUIRED cli_bundle)

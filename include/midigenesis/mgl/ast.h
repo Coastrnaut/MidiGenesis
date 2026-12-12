@@ -219,7 +219,7 @@ struct TrackStmt {
 // clear: target? (notes|controls|all, default all); note: pitch, at, length, velocity?, articulation?;
 // velocity: velocity; articulation: articulation; cc: controller, value, at; bend: value, at.
 struct PatchOp {
-    std::string op;  // clear | note | velocity | articulation | cc | bend
+    std::string op;  // clear | note | velocity | articulation | cc | bend | pressure (MG-1393; with pitch: that key only)
     std::optional<std::string> target;
     std::optional<std::string> pitch;
     std::optional<BeatPosition> at;

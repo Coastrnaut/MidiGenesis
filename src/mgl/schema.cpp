@@ -102,7 +102,7 @@ Json buildSchema() {
                             {"variation", number}, {"params", refObj("params")}, {"sections", arrayOf(refObj("identifier"), true)},
                             {"channel", refObj("int32")}, {"program", refObj("int32")}},
                            {"name"});
-    defs["patchOp"] = closed({{"op", enumOf({"clear", "note", "velocity", "articulation", "cc", "bend"})},
+    defs["patchOp"] = closed({{"op", enumOf({"clear", "note", "velocity", "articulation", "cc", "bend", "pressure"})},
                               {"target", enumOf({"notes", "controls", "all"})}, {"pitch", refObj("pitch")}, {"at", refObj("position")},
                               {"length", refObj("duration")}, {"velocity", refObj("int32")},
                               {"articulation", enumOf({"normal", "staccato", "legato", "accent", "tenuto", "marcato"})},

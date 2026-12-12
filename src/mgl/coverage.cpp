@@ -112,12 +112,12 @@ std::vector<ConstructInfo> build() {
     v.push_back(c("override.mute", K::Field, "/tracks/*/overrides/*/mute", "IN INTRO { MUTE }", "Silences the track in that section.", R::Compiled, "MG-154"));
     // ---- patches ----
     v.push_back(c("patch.region", K::Statement, "/patches/*/track", "PATCH TRACK LEAD BARS 2..3 { ... }", "Exact edits of a composition track inside bars a..b; all-or-nothing; locked material refused.", R::Compiled, "MG-155"));
-    v.push_back(c("patch.pitch", K::Field, "/patches/*/ops/*/pitch", "NOTE C#5 ...", "Pitch of an exact note.", R::Compiled, "MG-155"));
-    v.push_back(c("patch.at", K::Field, "/patches/*/ops/*/at", "NOTE C5 AT BAR 2 BEAT 3/2", "Position of a note, controller or bend event.", R::Compiled, "MG-155"));
+    v.push_back(c("patch.pitch", K::Field, "/patches/*/ops/*/pitch", "NOTE C#5 ...", "Pitch of an exact note, or the key of a PRESSURE event.", R::Compiled, "MG-155"));
+    v.push_back(c("patch.at", K::Field, "/patches/*/ops/*/at", "NOTE C5 AT BAR 2 BEAT 3/2", "Position of a note, controller, bend or pressure event.", R::Compiled, "MG-155"));
     v.push_back(c("patch.length", K::Field, "/patches/*/ops/*/length", "NOTE C5 AT BAR 2 LENGTH 1/8", "Exact duration of a note.", R::Compiled, "MG-155"));
     v.push_back(c("patch.velocity_arg", K::Field, "/patches/*/ops/*/velocity", "NOTE C5 AT BAR 2 LENGTH 1/8 VELOCITY 96", "Velocity 1..127 of a note, or the new velocity of a VELOCITY operation.", R::Compiled, "MG-155"));
     v.push_back(c("patch.controller", K::Field, "/patches/*/ops/*/controller", "CC 64 = 127 AT BAR 3", "Controller number 0..127 of a CC event.", R::Compiled, "MG-155"));
-    v.push_back(c("patch.value", K::Field, "/patches/*/ops/*/value", "BEND -200 AT BAR 3", "Controller value 0..127, or pitch bend -8192..8191.", R::Compiled, "MG-155"));
+    v.push_back(c("patch.value", K::Field, "/patches/*/ops/*/value", "BEND -200 AT BAR 3", "Controller or pressure value 0..127, or pitch bend -8192..8191.", R::Compiled, "MG-155"));
     // ---- notations ----
     v.push_back(c("notation.duration", K::Notation, "duration", "1/4", "Fraction of a whole note; terms 1..65536, reduced denominator a power of two.", R::Compiled, "MG-147"));
     v.push_back(c("notation.dots", K::Notation, "duration=dots", "1/4.", "Each dot adds half of the previous value (at most two).", R::Compiled, "MG-147"));
@@ -166,9 +166,10 @@ std::vector<ConstructInfo> build() {
             {"velocity", "Sets the velocity of every unlocked note in the region."},
             {"articulation", "Sets the articulation of every unlocked note in the region."},
             {"cc", "Adds one controller event."},
-            {"bend", "Adds one pitch-bend event."}});
+            {"bend", "Adds one pitch-bend event."},
+            {"pressure", "Adds one channel pressure event, or with a pitch one poly pressure event for that key (MG-1393)."}});
     values("clear_target", "/patches/*/ops/*/target", "CLEAR ", R::Compiled, "MG-155",
-           {{"notes", "CLEAR removes notes only."}, {"controls", "CLEAR removes controller and bend events only."}, {"all", "CLEAR removes notes and controls (text CLEAR without a target)."}});
+           {{"notes", "CLEAR removes notes only."}, {"controls", "CLEAR removes controller, bend and pressure events only."}, {"all", "CLEAR removes notes and controls (text CLEAR without a target)."}});
     values("articulation", "/patches/*/ops/*/articulation", "ARTICULATION ", R::Compiled, "MG-155",
            {{"normal", "Default articulation."},
             {"staccato", "Detached, shortened note."},

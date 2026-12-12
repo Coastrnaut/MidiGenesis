@@ -284,6 +284,8 @@ private:
                 s = "CC " + std::to_string(*o.controller) + " = " + std::to_string(*o.value) + " AT " + position(*o.at);
             } else if (o.op == "bend" && hasVal && hasAt && argCount == 2) {
                 s = "BEND " + std::to_string(*o.value) + " AT " + position(*o.at);
+            } else if (o.op == "pressure" && hasVal && hasAt && argCount == 2 + int(hasPitch)) {
+                s = "PRESSURE " + (hasPitch ? *o.pitch + " " : std::string()) + std::to_string(*o.value) + " AT " + position(*o.at);
             } else {
                 refuse(op, "patch operation '" + o.op + "' with arguments that do not match the operation");
                 continue;

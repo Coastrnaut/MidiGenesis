@@ -40,7 +40,7 @@ const Kind kKinds[] = {
     {"mgl.decompile.unrepresentable", Severity::Warning, "value(s) MGL cannot represent exactly were dropped", "see the MGL limits (tempo, duration terms, names)"},
     {"mgl.decompile.sections", Severity::Warning, "overlapping or empty section(s); the plan uses one section ALL", "make sections contiguous to keep them"},
     {"mgl.decompile.chord", Severity::Warning, "chord(s) could not be placed as per-bar harmony; the harmony was dropped", "chords must split bars equally, use MGL chord symbols and cover every bar of a section"},
-    {"mgl.decompile.pressure", Severity::Warning, "channel or polyphonic pressure event(s) are not expressible in MGL and were dropped", "convert pressure to a CC if it matters"},
+    {"mgl.decompile.pressure", Severity::Warning, "channel or polyphonic pressure event(s) are not carried by the plan and were dropped", "convert pressure to a CC if it matters"},
     {"mgl.decompile.program_change", Severity::Warning, "program change(s) other than the track program at tick 0 were dropped", "split the track per program"},
     // MG-665: overlapping notes are kept in overflow lane tracks; the message lists the lanes (built in the report loop).
     {"mgl.decompile.overlap", Severity::Note, "same-pitch overlapping note(s) were moved to overflow lane track(s)",

@@ -23,7 +23,7 @@ constexpr std::array<const char*, 8> kDevelopments = {
 const std::vector<const char*> kVoicings = {"close", "open", "drop2", "drop3", "spread"};      // MG-152
 const std::vector<const char*> kCadences = {"authentic", "half", "plagal", "deceptive"};       // MG-152
 const std::vector<const char*> kTransformOps = {"transpose", "invert", "retrograde", "augment", "diminish", "fragment"};  // MG-153
-const std::vector<const char*> kPatchOps = {"clear", "note", "velocity", "articulation", "cc", "bend"};                 // MG-155
+const std::vector<const char*> kPatchOps = {"clear", "note", "velocity", "articulation", "cc", "bend", "pressure"};     // MG-155, MG-1393
 const std::vector<const char*> kClearTargets = {"notes", "controls", "all"};                                            // MG-155
 const std::vector<const char*> kArticulations = {"normal", "staccato", "legato", "accent", "tenuto", "marcato"};        // MG-155
 
