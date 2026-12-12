@@ -47,3 +47,7 @@ parallel once T004 is done.
 ## Implementation strategy
 
 US1 first (the table is the deliverable Codex reads), then US2, then the batch.
+
+## Phase 7: Convergence
+
+- [ ] T013 Name the commits 6ffe60140 and 130dbf97c in quickstart step 1, since origin/main has moved, per SC-001 (partial)
