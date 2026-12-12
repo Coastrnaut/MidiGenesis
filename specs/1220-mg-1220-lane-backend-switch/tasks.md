@@ -31,7 +31,7 @@ attempt-2 specification. No test starts `mg_real_run` or a real CLI.
 ## Phase 6: Polish
 
 - [X] T009 Build mg_evidence (token, -j 8) and run `ctest -R "^evidence\.lane_switch$"`
-- [ ] T010 Test-audit rows and governance/docs run at the group end
+- [x] T010 Test-audit rows and governance/docs run at the group end
 
 ## Dependencies
 

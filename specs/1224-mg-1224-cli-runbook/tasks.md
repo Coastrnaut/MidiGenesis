@@ -27,7 +27,7 @@ runbook describes them in prose only. Follow-up when they land: add their comman
 ## Phase 5: Polish
 
 - [X] T007 Run `ctest -R "^docs\.cli_runbook"` through the test token
-- [ ] T008 Test-audit rows and governance/docs run at the group end
+- [x] T008 Test-audit rows and governance/docs run at the group end
 
 ## Dependencies
 

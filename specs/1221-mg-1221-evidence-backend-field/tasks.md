@@ -36,7 +36,7 @@
 ## Phase 6: Polish
 
 - [x] T012 Build (agent-ninja-release via the build token) and run `ctest -R "^evidence\.cli_backend_fields$"`
-- [ ] T013 Add test-audit rows for the new tests (tests/test-audit.tsv, BLESS) and run `^(governance|docs)\.`
+- [x] T013 Add test-audit rows for the new tests (tests/test-audit.tsv, BLESS) and run `^(governance|docs)\.`
 
 ## Dependencies
 

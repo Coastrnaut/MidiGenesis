@@ -29,7 +29,7 @@
 
 - [X] T008 Register tests/repo_check/batches/cli-auth.cmake: `governance.cli_auth_selftest` (`--self-test`, pass "cli-auth self-test: OK") and `governance.cli_auth` (pass "cli-auth: OK"), label governance
 - [X] T009 Build mg_repo_check (build token, -j 8) and run `ctest -R "^governance\.cli_auth"`
-- [ ] T010 Test-audit rows and governance/docs run at the group end
+- [x] T010 Test-audit rows and governance/docs run at the group end
 
 ## Dependencies
 
