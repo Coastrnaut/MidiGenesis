@@ -48,7 +48,7 @@ descriptive. "Preregistered" means only "fixed in the internal plan before the r
 | **RC1 registered entries (offline)** | 42 entries of REG; 40 to run, E43 and E63 registered not_run (section 5) | Outcome fields empty until filled from verified result files |
 | **RC1 paid lines (exploratory)** | RP-031 stage 1, paid supplement stage 2, RC1 exploratory supplement (section 6) | Exploratory; never joins the 17-primary family or moves a claim |
 | **Not evidence** | MIDI-lane batches, including the leftover research share and the 100 USD reserve on an unfrozen build (deviation item 37; section 6.6) | Not reported as evidence; spend shown apart |
-| **Prior-protocol computational** | MG-286 offline benchmark; MG-287 validity study | Pointer only: [technical-report.md](technical-report.md) section 6.9 and [baseline.md](baseline.md) section 4.2 |
+| **Prior-protocol computational** | MG-286 offline benchmark; MG-287 validity study | Pointer only: [technical-report.md](technical-report.md) section 6.9 and `baseline.md` (git history) section 4.2 |
 | **Exploratory provider logs** | MG-286 real arms, MG-375, MG-607, P1a | Pointer only: technical-report.md section 6.11 and baseline.md section 4.3; never a test of a claim |
 | **Exploratory lab** | P0 EP pilot, parameter sweep, song trials, MCP trial | Exploratory; the planner in P0 was this research session (Claude Code), not an in-app provider |
 | **Excluded** | Owner listening and ratings, human-study tooling | Out of scope (no human-participant evidence) |
@@ -799,7 +799,7 @@ Rules for this file:
 
 These are not X or RC1 runs. None is a matched comparison, and none is a test of a claim.
 - P1a (four "Lantern Hours" briefs; Qwen 3.8-27b before EP-25, Claude Opus 5.5 after it), MG-286 real arms, MG-375
-  and MG-607: [technical-report.md](technical-report.md) section 6.11 (Table T10), [baseline.md](baseline.md) section
+  and MG-607: [technical-report.md](technical-report.md) section 6.11 (Table T10), `baseline.md` (git history) section
   4.3 and [../p1/RESULTS.md](../p1/RESULTS.md) on main.
 - MG-286 offline benchmark and MG-287 validity study (prior negative results): technical-report.md section 6.9 and
   baseline.md section 4.2.
