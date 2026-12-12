@@ -40,15 +40,16 @@ requirement-quality item met; it does not mean the implementation is done.
 ## Non-Functional and Privacy
 
 - [x] CHK016 - Are no-real-send and mock-only test requirements stated? [Privacy, Spec §FR-008]
-- [x] CHK017 - Is it stated that the scope is not stored in songs or workspaces (no new persisted data)? [Privacy, Spec §Assumptions]
+- [x] CHK017 - Is it stated where the mode is stored (provider settings, resume record) and that songs do not hold it? [Privacy, Spec §Assumptions]
 - [x] CHK018 - Is the enforcement point required to be below the user interface (no UI-only hide)? [Security, Spec §FR-007]
 
 ## Dependencies and Assumptions
 
-- [x] CHK019 - Is the assumption that only `song.notes` returns note events documented and justified? [Assumption, Spec §Assumptions, research.md R1]
+- [x] CHK019 - Is it defined which tools are allowed, and what happens to a tool that nobody has checked? [Assumption, Spec §FR-021, §Assumptions]
 - [x] CHK020 - Are the studio controls, and the routes without the mode, stated explicitly? [Scope, Spec §FR-015..FR-020, §Assumptions]
 
 ## Notes
 
 - Evaluated 2026-12-12 against spec.md, plan.md and contracts/content-scope.md: 20/20 met after adding FR-010 and
   moving FR-009 into order.
+- Evaluated again 2026-12-12 after the connect work and the third review (CHK017, CHK019 and CHK020 reworded): 20/20 met.
