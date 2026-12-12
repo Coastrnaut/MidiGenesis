@@ -278,6 +278,28 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.gate_core_step_dropped_list",
+      "invariant": "MG-1201: the dropped list of the narrowed gate core test step matches the gate's core filter and every listed test runs in test-release; the explicit keeps cli.version, cli.r6_version_json and cli.reproduce stay in the core step (amendment 001)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.gate_core_step_dropped_list_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.gate_core_step_dropped_list_selftest",
+      "invariant": "MG-1201: dropped-list check (planted self-test cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.gate_core_step_dropped_list_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.gate_evidence",
       "invariant": "Gate evidence driver (MG-858, R6-283; replaces the process-starting parts of scripts/gate_evidence_check.py, MG-570). Run as `cmake -P`; mg_repo_check itself starts no process. cmake -DMG_RC_EXE=<mg_repo_check> -DROOT=<repo> -DMODE=manifests [-DARGC=n -DARG0=..] -P cmake/GateEvidence.cmake",
       "consumers": [

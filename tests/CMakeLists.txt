@@ -44,6 +44,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/qt/CMakeLists.txt")
 include("${CMAKE_CURRENT_SOURCE_DIR}/policy/CMakeLists.txt")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/governance/CMakeLists.txt")
+# MG-1201: the narrowed gate core test step and its dropped list.
+include("${CMAKE_CURRENT_SOURCE_DIR}/governance/gate_core_step/gate_core_step.cmake")
 
 # MG-836 (R6-260): repository checks of mg_repo_check (helpers, batch parity, one list per batch under batches/).
 include("${CMAKE_CURRENT_SOURCE_DIR}/repo_check/CMakeLists.txt")
