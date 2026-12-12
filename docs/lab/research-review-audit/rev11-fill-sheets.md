@@ -1,5 +1,10 @@
 # REV-11 fill sheets (prepared before the results; every value field empty)
 
+2026-12-12 (XC-14, record-independent part): the 42 offline sheets are filled from the verified offline files; see the
+"Filled (XC-14 ...)" block at the end of each sheet and section 7 (sources, checks not yet done, counts, Holm values,
+values that differ from earlier text). The paid sheets (section 4, section 6.5) await the lead's closing records. The
+pre-results text above each block is kept as written.
+
 2026-12-10: Holm forms corrected per rulings §60 (U-1). Each entry sentence and field uses its family Holm value
 `{pfam}` with its family `{fam}` and `{mfam}` from `scripts/experiments/multiplicity_registry.json`; the m = 17 value
 `{p17}` is kept only for the round-level count (DR RL-1). Step 1.7 now runs two separate checks. Field names follow
@@ -184,6 +189,17 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E01 compares build configurations made
   with one toolchain on one machine. Arm 3 (/fp:fast) does not cover portable_math, which is compiled precise in every
   configuration (V2:48). The identity rate is a count with no inference."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: complete (self-check: interval rule not
+  applicable to check/census weights, §173); RJ f8bf2dcb02550 outcome `support`. Primary: SMF identity rate release vs
+  core-release 1.0, 150 identical of 150 items, 0 mismatches (RJ primary.estimate, .identical, .n_units). Effective n:
+  150 items, coverage 450 observed, 0 exclusions (RJ coverage, exclusions). Arm 1 repeat identity: 1.0, 150 of 150 (RJ
+  secondary.repeat_identity). Arm 3 (fp-fast-probe) identity, descriptive: 0.44, 66 of 150 (RJ
+  secondary.fp_fast_identity). Deviation ids: V2:48; new: none in the run's deviations.md; §173 tool note. Class
+  K-INF.
+- **Filled sentence:** "E01 (MG-772; check): complete (self-check: interval rule not applicable to check/census
+  weights, §173). Primary (SMF identity, release vs core-release): 1.0 (0 mismatches over 150 items); repeat identity
+  1.0. Deviations: V2:48. Limitations: K-INF; one toolchain, one machine (REV10 A); /fp result excludes portable_math
+  (V2:48)." The pre-run disclosure sentence above stands as written.
 
 
 ### E02 (MG-783) contrast, C02-R1
@@ -210,6 +226,27 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   "E02's form adherence is scored by a segmentation script written in this project, on briefs written in this project;
   there is no outside form annotation. Strata S1 and S2 use the regenerated recorded plans, a new sample (deviation 23).
   The off-target key check uses the product key estimate, which reads C major on empty or flat input (FB-068)."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: complete, self-check pass; RJ
+  d4d0cc18dafe85f0 outcome `support`. Primary (S3): HL shift 0.5 [0.25, 0.5] (percentile bootstrap), mean difference
+  0.4167, raw p 6.103515625e-05 (exact Wilcoxon) (RJ primary.estimate, .interval, .mean_difference, .p_raw). Effective
+  n: 24 briefs (RJ primary.n_units); zero differences 10, dropped by the Wilcoxon (RJ primary.zeros; RJ does not split
+  both-zero pairs from other ties); plans excluded for hash 0 (RJ secondary.excluded). MDE at the achieved n: d
+  0.546875 (RJ primary.mde; registered 0.55 family, 0.83 for m = 17). Holm `{pfam}` 6.103515625e-05 (C02-R1, m = 1);
+  `{p17}` 0.000793457 (7.4). Manipulation check: flat plans declare 1 section (RJ
+  secondary.checks.flat_declared_sections). Item 42 field: S1, S2 status not_estimable; reason "recorded MG-286
+  sources absent"; coverage table RJ coverage[1], coverage[2] (14 sources, none present). Deviation ids: DEV 23;
+  V2:34, V2:58; new: item 42; the run's deviations.md holds three method notes (segmentation file path, `studio
+  snapshot` for realisation, `studio metrics`).
+- **Filled sentence:** "E02 (MG-783; contrast, C02-R1): complete. Primary (notes-only form adherence, full minus
+  flat): 0.5 [0.25, 0.5], raw p 6.1e-05 (exploratory, unadjusted), Holm-adjusted p 6.1e-05 (family C02-R1, m = 1,
+  exploratory), effective n 24 of 24 briefs (10 zero differences dropped by the test; 0 plans excluded for hash). MDE
+  at the achieved n: d 0.55. Deviations: DEV 23; V2:34, V2:58; item 42. Limitations: K-SHR, K-EXP; segmentation and
+  briefs written in the project (REV10 B)."
+- **Disclosure sentence (6.2 replaces the regenerated-corpus clause):** "E02's form adherence is scored by a
+  segmentation script written in this project, on briefs written in this project; there is no outside form annotation.
+  E02 ran as frozen, without the regenerated corpus (deviation 42); its recorded-corpus part, strata S1 and S2, was
+  not_estimable (recorded MG-286 sources absent; coverage in result.json). The off-target key check uses the product
+  key estimate, which reads C major on empty or flat input (FB-068)."
 
 
 ### E03 (MG-784) contrast, C16-R1
@@ -233,6 +270,21 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   [EVAL] Unknown: a bias shared by setter and analyzer would not show in rho. Sentence: "E03 measures each parameter
   with the product's own analyzers, so a shared bias between setting and measuring would not show. Dead zones are
   counted and reported beside each rho."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: complete, self-check pass; RJ
+  4f333cf11a0262d0 outcome `null`, reason "dead zones remain: swing 60" (RJ reason). Median rho per parameter: density
+  0.9969, energy 0.9963, swing 1.0, velocity 0.9963, TENSION 0.9930 (RJ primary.by_param.<p>.median_rho). Entry raw p
+  0.000573277 (largest of 5; RJ primary.p_raw). Effective n 24 per parameter (RJ primary.by_param.<p>.n); swing: rho
+  undefined for main-11 and main-12, dead zones 60 (share 0.083); other parameters 0 dead zones (RJ
+  by_param.swing.undefined_rho, .dead_zones). MDE at the achieved n: d 0.7275 (RJ primary.mde). Holm `{pfam}`
+  0.000573277 (C16-R1, m = 1); `{p17}` 0.00630605 (7.4). First attempt: folder E03, wrong_build, nothing executed;
+  folder of record E03-r2 (7.5). Deviation ids: V2:38; DEV 2, 13 (background); new: none beyond the refused first
+  attempt (L43).
+- **Filled sentence:** "E03 (MG-784; contrast, C16-R1): complete; the registered dead-zone condition is not met
+  (swing: 60 dead zones). Primary (median per-song rho, five parameters): density 0.997, energy 0.996, swing 1.0,
+  velocity 0.996, TENSION 0.993; entry raw p 0.00057 (largest of five; exploratory, unadjusted), Holm-adjusted p
+  0.00057 (family C16-R1, m = 1, exploratory), effective n 24 per parameter (swing rho undefined on 2 songs). MDE at
+  the achieved n: d 0.73. Deviations: V2:38. Limitations: product measures itself (REV10 B); TENSION seeds and ENERGY
+  condition as disclosed (REV11 E03, MAT:20)." The pre-run disclosure sentence above stands as written.
 
 
 ### E04 (MG-770) contrast, C15-R2
@@ -256,6 +308,29 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   "E04's positives come from the project's own planting library. One registered positive was checked by a product test
   before the run (deviation 28). Two plantings are refusals; recall over all 672 is reported beside the primary. One
   negative source is the regenerated corpus."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: complete, self-check pass; RJ
+  18f0dcdb180cf17f outcome `support`. Primary: mean per-song recall 1.0 [1.0, 1.0] (cluster bootstrap); raw p 0.0,
+  written as a limit value because all 24 per-song recalls equal 1.0 (RJ primary.estimate, .interval, .p_raw, .note).
+  Effective n: 24 songs, 670 positives (RJ primary.n, .cases); refusals excluded 2 (main-13 and main-14 ornament L4,
+  studio.validation.transform.no_source; RJ secondary.refused_plantings, exclusions); over 672: 0.99702 [0.98958, 1.0]
+  (RJ secondary.recall_refusals_as_misses). MDE at the achieved n: 0.0 recall units (RJ primary.mde; rule d 0.52 x
+  per-song SD, SD 0). Holm `{pfam}` 0.0 (C15-R2, m = 1); `{p17}` 0 (7.4). Related pairs set apart: main-02/main-03,
+  main-13/main-15 (RJ secondary.related_by_construction). Item 42 field: negative source c (regenerated LLM) status
+  not_estimable; reason "MG-286 evidence absent from this checkout"; coverage RJ secondary.false_positive.<detector>.c
+  for motif, development and screen. Threshold-adjacent (X12): none; 0.0 is a limit value (7.4). First attempt: folder
+  E04, wrong_build; folder of record E04-r2 (7.5). Deviation ids: DEV 23, 26 (D2), 28; V2:12, V2:28, V2:55; new: item
+  42.
+- **Filled sentence:** "E04 (MG-770; contrast, C15-R2): complete. Primary (motif-finder recall at the shipped
+  threshold): 1.0 [1.0, 1.0], raw p 0.0 (limit value, all per-song recalls 1.0; exploratory, unadjusted),
+  Holm-adjusted p 0.0 (family C15-R2, m = 1, exploratory), effective n 24 songs, 670 of 672 positives (2 refusals
+  excluded; over 672: 0.997). MDE at the achieved n: 0.0 (no per-song variance). Deviations: DEV 23, 26 (D2), 28;
+  V2:12, V2:28, V2:55; item 42. Limitations: K-SHR, K-EXP (one exposed positive, DEV 28), K-TRC; labels from the
+  project's planting library (REV10 C)."
+- **Disclosure sentence (6.2 replaces the last clause):** "E04's positives come from the project's own planting
+  library. One registered positive was checked by a product test before the run (deviation 28). Two plantings are
+  refusals; recall over all 672 is reported beside the primary. E04 ran as frozen, without the regenerated corpus
+  (deviation 42); its regenerated-LLM negative source was not_estimable (MG-286 evidence absent; coverage in
+  result.json)."
 
 
 ### E05 (MG-771) contrast, C05-R2
@@ -273,6 +348,16 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   caveats of register section 1.1 apply as well): caveat codes SCOPE, EVAL. Direction call: No. Reason: all 3 caveats
   are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E05 covers only the 12 seeded error
   classes. It ran on the cross-drive harness fix e8e9bd6cf."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: complete, self-check pass; RJ
+  61441394992f6e9d outcome `support`. Primary: false-pass rate 0.0, 0 of 600 invalid items, Wilson [4.3e-19, 0.00636];
+  raw p 4.3068839852573004e-14 (exact binomial against 0.05) (RJ primary.estimate, .k, .n, .interval, .p_raw).
+  Effective n 600 of 600, 0 exclusions. MDE at the achieved n: 0.021465 (rate; RJ primary.mde). Holm `{pfam}`
+  4.30688e-14 (C05-R2, m = 1); `{p17}` 6.46033e-13 (7.4). Deviation ids: none entry-specific; new: none.
+- **Filled sentence:** "E05 (MG-771; contrast, C05-R2): complete. Primary (false-pass rate on invalid items): 0.0
+  [0.0, 0.0064], raw p 4.3e-14 (exploratory, unadjusted), Holm-adjusted p 4.3e-14 (family C05-R2, m = 1, exploratory),
+  effective n 600 of 600. MDE at the achieved n: 0.021. Deviations: none. Limitations: 12 seeded error classes only
+  (REV10 C); run on the cross-drive harness fix e8e9bd6cf (MAT:22)." The pre-run disclosure sentence above stands as
+  written.
 
 
 ### E06 (MG-775) contrast, C07-R3
@@ -294,6 +379,17 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E06 scores the lock and scope
   decision, not the notes that result; no independent reader checked locked notes. The runner was about 2.5x slower than
   before, with identical run folders in the serial comparison."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: complete, self-check pass; RJ
+  75b535a55acf5d55 outcome `support`. Primary: false-refusal rate 0.0, 0 of 300, Wilson [8.7e-19, 0.01264]; raw p
+  1.873927703884808e-14 (exact binomial against 0.10) (RJ primary.estimate, .k, .n, .interval, .p_raw). Effective n
+  300 of 300 pairs, 150 per principal (cli, mcp; RJ primary.per_principal). Runner wall time 23 min 16 s (operator.log
+  03:17:50-03:41:06). MDE at the achieved n: 0.039734 (RJ primary.mde). Holm `{pfam}` 1.87393e-14 (C07-R3, m = 1);
+  `{p17}` 2.99828e-13 (7.4). Quiet window intact: yes (7.5). Deviation ids: none entry-specific; new: none.
+- **Filled sentence:** "E06 (MG-775; contrast, C07-R3): complete. Primary (false-refusal rate, adjacent proposals,
+  locks on): 0.0 [0.0, 0.013], raw p 1.9e-14 (exploratory, unadjusted), Holm-adjusted p 1.9e-14 (family C07-R3, m = 1,
+  exploratory), effective n 300 of 300 pairs. MDE at the achieved n: 0.040. Deviations: none. Limitations: K-RUN
+  (runner about 2.5x slower, X4); scores the decision, not the resulting notes (REV10 D)." The pre-run disclosure
+  sentence above stands as written.
 
 
 ### E07 (MG-774) check, no family
@@ -313,6 +409,20 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   note round trips through SMF. Known losses are same-key overlaps resolved on export and velocity clamping; each
   mismatch is listed with its cause. MusicXML is not measured. The independent reader is separate project code, not a
   third-party reader."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: complete (self-check: interval rule not
+  applicable to check/census weights, §173); RJ aba1807f0df829a9 outcome `support`. Primary: fraction of notes
+  re-imported exactly from SMF 1.0, 68,580 of 68,580 notes over 50 items (RJ primary.estimate, .exact, .notes,
+  .n_units). Effective n: census of 50 items, 0 exclusions; tempo and metre identical 50 of 50 (RJ
+  secondary.tempo_metre). Item 42 field: secondary on recorded plans status not_estimable; reason "recorded sources
+  absent from this checkout (14); no cell is synthesised"; coverage RJ secondary.recorded.missing_sources (14).
+  MusicXML F1: not_measured (RJ secondary.musicxml_f1, pre-freeze RP-169 U1); decompile path not_estimable (RJ
+  secondary.paths.decompile). Deviation ids: DEV 14 (background), 23, 26 (D3); new: item 42; §173 tool note.
+- **Filled sentence:** "E07 (MG-774; check): complete (self-check: interval rule not applicable to check/census
+  weights, §173). Primary (notes re-imported exactly, SMF): 1.0 (68,580 of 68,580 notes, 50 items). Deviations: DEV
+  14, 23, 26 (D3); item 42. Limitations: K-INF, K-NR (MusicXML F1 dropped), K-TRC; SMF format loss as in REV12 section
+  3. E07 ran as frozen, without the regenerated corpus (deviation 42); its recorded-corpus part, the secondary on
+  recorded plans, was not_estimable (recorded sources absent; coverage in result.json)." The pre-run disclosure
+  sentence above stands as written.
 
 
 ### E08 (MG-773) contrast, C09-R1
@@ -334,6 +444,16 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   caveats of register section 1.1 apply as well): caveat codes SCOPE. Direction call: No. Reason: all 1 caveats are
   rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E08 kills processes; it has no power-cut
   arm."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: complete, self-check pass; RJ
+  951d8eaa38735ab8 outcome `support`. Primary: 0 accepted-revision losses over 1,000 kills; loss rate 0.0, Wilson
+  [2.2e-19, 0.003827]; raw p 4.317124741065786e-05 (exact binomial against 0.01); rule-of-three bound 0.003 (RJ
+  primary.loss_count, .n, .interval, .p_raw, .rule_of_three). Effective n 1,000 of 1,000. MDE at the achieved n:
+  0.006909 (RJ primary.mde). Holm `{pfam}` 4.31712e-05 (C09-R1, m = 1); `{p17}` 0.000604397 (7.4). First attempt:
+  folder E08, wrong_build; folder of record E08-r2 (7.5). Deviation ids: none entry-specific; new: none.
+- **Filled sentence:** "E08 (MG-773; contrast, C09-R1): complete. Primary (accepted-revision losses): 0 over 1,000 of
+  1,000 kills; loss rate 0.0 [0.0, 0.0038] against 0.01, raw p 4.3e-05 (exploratory, unadjusted), Holm-adjusted p
+  4.3e-05 (family C09-R1, m = 1, exploratory); rule-of-three bound 0.003. Deviations: none. Limitations: support needs
+  zero losses; no power-cut arm (REV10 D)." The pre-run disclosure sentence above stands as written.
 
 
 ### E09 (MG-780) check, no family
@@ -352,6 +472,13 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   accent_alignment; it is not the weight-profile composite used in E10 and E59. Three of its four metrics were found
   gameable in earlier studies, and on constructed input a repeated note scores higher than a varied melody. The ICC says
   how much of C_F's variance lies between briefs; it says nothing about what C_F measures."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: complete, self-check pass; RJ
+  ab4f9dbbccdc314e outcome `support`. Primary: composite ICC(1) 0.99576 [0.98865, 0.99895] (cluster bootstrap; RJ
+  primary.estimate, .interval). Effective n: 24 briefs x 20 seeds (RJ primary.n_briefs, .n_seeds), 0 exclusions.
+  Deviation ids: none; new: none.
+- **Filled sentence:** "E09 (MG-780; check): complete. Primary (composite ICC(1)): 0.996 [0.989, 0.999], effective n
+  24 briefs. Deviations: none. Limitations: K-INF; product metrics, no arms (REV10 F); confidence is not reliability
+  (REV12 gap 7)." The pre-run disclosure sentence above stands as written.
 
 
 ### E10 (MG-781) contrast, C13-R3
@@ -385,6 +512,20 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   with every seed whose adherence verdict rests on a key verdict with `defined = false` (empty or flat input) or on a
   modal target removed from both arms shows the same sign. If that check is not computed, report the primary with no
   direction reading.
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: complete, self-check pass; RJ
+  33671abc9de1500c outcome `null`, reason "the unguarded exploit share is not distinguished from the random-search
+  share". Primary: HL shift 0.0 [0.0, 0.0]; raw p 0.125 (exact Wilcoxon, one-sided) (RJ primary.estimate, .interval,
+  .p_raw). Effective n 24 songs; non-zero differences 3, zero 21 (RJ primary.nonzero, .zeros). Guard check computed:
+  no (RJ holds no KEY-sensitivity field); agrees: not applicable. MDE at the achieved n: d 1.5556, scaled to the 3
+  non-zero differences (RJ primary.mde, .mde_note). Holm `{pfam}` 0.125 (C13-R3, m = 1); `{p17}` 1 (7.4). Secondaries:
+  guarded vs random raw p 0.125; guarded vs unguarded McNemar raw p 1.0 (RJ secondaries). Deviation ids: none; new:
+  none.
+- **Filled sentence:** "E10 (MG-781; contrast, C13-R3): complete. Primary (exploit share minus random-search share):
+  0.0 [0.0, 0.0], raw p 0.125 (exploratory, unadjusted), Holm-adjusted p 0.125 (family C13-R3, m = 1, exploratory), 3
+  non-zero differences of 24 songs. Not distinguished at the stated MDE (d 1.56 at 3 non-zero differences).
+  Deviations: none. Limitations: K-SHR (steps of 1/3); adherence scored by product code (REV10 B). Guard check
+  computed: no; agrees: not applicable; no direction reading." The pre-run disclosure sentence above stands as
+  written.
 
 
 ### E11 (MG-782) census, no family
@@ -1199,3 +1340,165 @@ with each other.
 - Template: "Step {W | Linux Track A | macOS A-ind} ({label as in deviation item 40 | 38 | 39}): {status}. {counts by
   label} over {n} entries; not reproduced: {list with reasons}. Same team; {not independent | independent host, not
   an independent group}."
+
+## 7. Fill record (XC-14, 2026-12-12; the record-independent part)
+
+Filled by research on 2026-12-12, after the owner's early end of the experiments (rulings §174). The offline entries had
+all ended before it. Each sheet above now carries a "Filled (XC-14 ...)" block and a filled sentence. The paid lines
+wait for the lead's closing records (7.6).
+
+Sources, read-only: `C:/GIT/MidiGenesis-out/rc1/offline/` (per folder of record: `summary.json`, `E-NN/result.json`,
+`E-NN/attempts.jsonl`), `operator.log` (sha256 4ef12ac097bb5aea...) and `operator-binary.log` (sha256
+48fbdcf6dd35bbcb...). "RJ" below means the folder's `E-NN/result.json` (E39: `E39-r3/result.json`), cited by the
+first 16 hex digits of its sha256 and the field name. Nothing under a holdout path was opened, listed, searched or
+hashed; every listing excluded such names. No binary, build, token, provider or paid call was used.
+
+### 7.1 What was checked here, and what was not
+
+- Each RJ was hashed here (table 7.2). Every value in the sheets comes from RJ, `summary.json` or `operator.log`, with
+  the field named.
+- Not done here: the byte check of each folder against its manifest and the MidiGenesis-out custody copy (section 1.3
+  checks 1 and 2; XC-10), and the FZ-06 per-call check (1.3 check 3; XC-09/XC-10). The bundle manifests hold a
+  normalised copy (run paths and start times replaced, for example "run started <utc>"), so their per-file hashes
+  cannot stand in for that check. Every "verified" value below therefore means "read from the hashed file"; each sheet
+  stays open to XC-10's result.
+- Holm: family values `{pfam}` were recomputed by hand from `scripts/experiments/multiplicity_registry.json` (sha256
+  99c3e76da23144a4...; m = 1 for every family except C13-R1, m = 2 with E43 and E59). Step 1.7 check a (against the
+  R6-242 family table) and step 1.7(3) (the frozen-binary Holm call) wait for XC-12. The m = 17 values in 7.4 are the
+  hand recompute of step 1.7 check b only.
+
+### 7.2 Folders of record
+
+| Entry | Folder of record | RJ sha256 | summary.json sha256 (16) | attempts lines | operator line (EST, rc, run outcome) | load column of the operator line |
+|---|---|---|---|---|---|---|
+| E01 | E01-r2 | f8bf2dcb0255038ea4add0960d4bce1ea0eefd1594c4ac19a31b41cd6e130ec9 | 056f2ec1a45d6ed6 | 2869 | 12-10 13:21:14-13:27:03, rc 0, selfcheck_failed (§173) | var-a start; agents 6 |
+| E02 | E02-r2 | d4d0cc18dafe85f0c32309722b87bbdef2912727e1c9e130b848c1997b778021 | 201ceca443e76a91 | 2306 | 12-10 11:37:42-11:43:59, rc 0, complete | var-a start; agents 6 |
+| E03 | E03-r2 | 4f333cf11a0262d07e2173df0026d66e694933916f05d2a495f81fcfc9317bdf | 5cf87f85c8bd7b93 | 10764 | 12-10 09:13:31-09:43:01, rc 0, complete | var-a start; agents 6 |
+| E04 | E04-r2 | 18f0dcdb180cf17f988375860ab5e9210b7fc93ce35b1cc73ab0c8f0e6bf13f8 | 7cb9c3b778be1457 | 3756 | 12-11 09:22:10-09:31:55, rc 0, complete | var-a start; agents 6 |
+| E05 | E05-r2 | 61441394992f6e9dd413e17c8ca39fa2c6d17b14767fb5c8d557c79adb3fbc92 | 1f78c63be0e766c0 | 1513 | 12-10 12:35:00-12:37:46, rc 0, complete | var-a start; agents 6 |
+| E06 | E06-r2 | 75b535a55acf5d55451b271c2a1b94ed2bff73ad7b739442ddeecac0094b40b6 | 67fe3ae9df100315 | 15481 | 12-12 03:17:50-03:41:06, rc 0, complete | quiet window (qw-offline5.sh) |
+| E07 | E07-r2 | aba1807f0df829a937a8cad18d1cb7055356fdafde74feba778938b0c3ec6b9e | fe81ce8b6ba25401 | 163 | 12-10 13:35:26-13:36:09, rc 0, selfcheck_failed (§173) | var-a start; agents 6 |
+| E08 | E08-r2 | 951d8eaa38735ab80eb502143ccc90c6ad9078dfe2d10fc13bf6303a1476018f | db0f4e10dcdbec89 | 13117 | 12-10 08:51:35-09:13:31, rc 0, complete | var-a start; agents 6 |
+| E09 | E09-r2 | ab4f9dbbccdc314ea3e62ac564e1165c7c3cf712d4d7ebbbe2720ee5c56eefcc | 7b28efe7efc0c5d6 | 512 | 12-10 13:32:43-13:35:26, rc 0, complete | var-a start; agents 6 |
+| E10 | E10-r2 | 33671abc9de1500cc18bb29024da868858cd5eebb5e7bcd1241efa4483285588 | e10017ffa796531a | 306 | 12-10 12:41:09-12:42:10, rc 0, complete | var-a start; agents 6 |
+| E11 | E11-r2 | 28c842d98b03c7a0e51627be98eff0ba38e102f6a21346b0ba20cedfd6f0989a | c0c0f41d16dfaf99 | 253 | 12-10 13:40:42-13:41:53, rc 0, selfcheck_failed (§173) | var-a start; agents 6 |
+| E13 | E13-r2 | c9aa16df770caf3133c8accffd3931e03fd770e2a7987e8e218b385ba1578cff | a91e4c3f6b6a36ec | 13 | 12-10 13:21:12-13:21:14, rc 0, complete | var-a start; agents 6 |
+| E14 | E14-r2 | b31bd475f895c990e700ed11580563d435a93b1838302c2e99f2dfb33a8d9acf | 026a7e04f307b0c1 | 14 | 12-10 13:29:13-13:29:15, rc 0, complete | var-a start; agents 6 |
+| E15 | E15-r4 (none of record; not_run) | none (no result.json) | a452caf2dc144da9 | 3132 | 12-12 00:36:52-03:17:48, rc 3, selfcheck_failed | quiet window, overlapped by engineering 00:46-02:40 (§171) |
+| E17 | E17-r2 | 54fdf5625dcc43c88587e4e20959030907d65f106dfbc4ba603d0379429e4f09 | ee05cf764a4c87d8 | 1590 | 12-10 11:30:22-11:37:14, rc 0, complete | var-a start; agents 6 |
+| E26 | none (not_run, §98) | none | none | none | 12-11 09:21:56 "E26 RECORDED not_run" | none |
+| E29 | E29-r2 | 011070981f8192ccd795f4f8c2921de7a4557c8a42ab60577937584eefd0a203 | 8247f9971c882f55 | 19341 | 12-12 03:41:07-04:13:21, rc 0, complete | quiet window (qw-offline5.sh) |
+| E31 | E31-r2 | 1de460edaf724a84c0ca2c9047d64e4397c3fea953dba6908e8adfdd36c5885c | 862bba0cf7c05ba5 | 3323 | 12-10 09:43:02-09:52:57, rc 0, complete | var-a start; agents 6 |
+| E32 | E32-r2 | 48cd079c3f76a7b103a0f52af06e490d3059be02dc3b953286b828702fad3308 | 46b75fbe3b19db32 | 2222 | 12-10 01:00:27-01:07:50, rc 0, run_failed | var-a start; agents 6 |
+| E34 | E34-r2 | fbe9ecd8ff1a5674c1b3db8173e0b8761abf08641d46c868daf74da25268463d | bb00f24901111536 | 15 | 12-10 13:32:36-13:32:39, rc 0, selfcheck_failed (§173) | var-a start; agents 6 |
+| E35 | E35-r2 | c100dc4e74c828a1455cde531ec1446713fde29f242bcbaee23c01e7c838c61f | 8a081425ec5cf67b | 79 | 12-10 13:41:54-13:41:57, rc 0, complete | var-a start; agents 6 |
+| E36 | E36-r2 | a657f59e1c0ff07f94ee6cb06bdc10af0413cd643c36e2144cb45994a1618caf | 4c5e024d442305af | 21 | 12-10 13:32:25-13:32:32, rc 0, selfcheck_failed (§173) | var-a start; agents 6 |
+| E39 | E39-r3 | 7a340354e20857c6170ec03023d662bec426eb674987a9fee54c009b875c30e7 | none (single-entry run) | 10 | 12-12 04:56:08-04:56:12, rc 0, outcome support | after the quiet window; staged records |
+| E41 | E41-r2 | bc006166b2b1f7578fdd95fae4c6ab9283f5269fb71845c5adca4f063a5eeaa1 | 67bec15596135194 | 832 | 12-12 04:13:23-04:14:32, rc 0, selfcheck_failed (§173) | quiet window (qw-offline5.sh) |
+| E42 | E42-r2 | 045361f122ddbdc5345b72e459a29ff9a2a64ea617766143407776fc25895494 | a30d0dfc7bb34143 | 303 | 12-10 11:37:15-11:37:42, rc 0, complete | var-a start; agents 6 |
+| E43 | none (not_run, holdout_sealed) | none | none | none | no operator line | none |
+| E44 | E44-r2 | 765a83c4e16321f9a85b3632a4ee1440f6ed7ad5d7b67bfc4f7f61176067d416 | 4367571528fed9b4 | 493 | 12-10 11:44:00-12:03:33, rc 0, run_failed | var-a start; agents 6 |
+| E46 | E46-r2 | f565fd60c3244463d05348fa2156522c7c57e3619a9f755b0c0a85b1be06af2a | 1e6240a428f0ee16 | 14 | 12-12 04:14:34-04:54:53, rc 0, complete | quiet window (qw-offline5.sh) |
+| E47 | E47-r2 | d0b212c547337dee7508e16badaa52ca3f2644c0638a6aab270a7ffce0ab5760 | d75bcadb5686918a | 72 | 12-10 13:31:28-13:32:24, rc 0, complete | var-a start; agents 6 |
+| E48 | E48-r2 | cad3f5d3d5b46705a44195b3e0326711ee222813220afa9cdc29b471ebf9b6c7 | 2f64fda9158bf73e | 759 | 12-10 12:37:47-12:41:04, rc 0, selfcheck_failed (§173) | var-a start; agents 6 |
+| E49 | E49-r2 | 2c84a74a8265192d6c88e380bffc500382c4bd4bda5e84a4feef76d2f42f268d | 26c31447f8a259a3 | 377 | 12-12 04:54:55-04:55:49, rc 0, selfcheck_failed (§173) | quiet window (qw-offline5.sh) |
+| E50 | E50-r2 | 80fcf3c559eaf3dccb0ae54bfe8df8a1613db594829a792385e10c6bc8adedc5 | 6e8de42108ce65d6 | 7776 | 12-10 12:22:32-12:34:59, rc 0, complete | var-a start; agents 6 |
+| E51 | E51-r2 | 11c76f3a2759d7dabea3a484ae655419283b51ed55f9bc5f294193d995d2b417 | 045fdf698f5014f3 | 5087 | 12-10 12:11:52-12:22:32, rc 3, complete (no bundle written) | var-a start; agents 6 |
+| E52 | E52-r2 | 94e056d3e4c435277cc9387513cf16badeac9cb07af0d4ae95a0ce59c24bd320 | 143c9b5ea29befed | 19598 | 12-10 09:52:58-11:29:54, rc 0, run_failed | var-a start; agents 6 |
+| E56 | E56-r2 | 33b6fbf4a13e2ca7ac94b0dad14e416c9e9ea84e1c07e9eb0315d18c72e468e6 | 398bb66fe1f3f161 | 11 | 12-10 13:32:40-13:32:42, rc 0, complete | var-a start; agents 6 |
+| E57 | E57-r2 | 40bf048733f90bc6b5d944de97ecf5ee761321983772f8d716df747e8d94a4f6 | af0d80e796864b83 | 12 | 12-10 12:41:05-12:41:08, rc 0, complete | var-a start; agents 6 |
+| E58 | E58-r2 | 10d66f7701aa68e2a3a77e75ac49f56eff5b96966fc45fbdc530f32f626ed8a4 | 162be9168abe18b6 | 11 | 12-10 13:32:32-13:32:35, rc 0, complete | var-a start; agents 6 |
+| E59 | E59-r2 | 31b0218d15445c26a16f167ab56215780cca5cd0b032338932ebe14ad22ec57b | 2e340ced1e30643c | 493 | 12-10 13:30:04-13:31:28, rc 0, complete | var-a start; agents 6 |
+| E60 | E60-r2 | b06b736adadfe913777f60baf8131ba5568f1d3075bc0118d17259f1d8689799 | e5c31d91da5dc6a2 | 580 | 12-10 13:29:16-13:30:04, rc 0, selfcheck_failed (§173) | var-a start; agents 6 |
+| E63 | none (not_run, holdout_sealed) | none | none | none | no operator line | none |
+| E64 | E64-r2 | 3d1f30a512d063523a2f5c6fdc6e9beab4a9306647d6e65ec4c2175473686fd9 | abc5f6cef897c9d2 | 710 | 12-10 13:27:03-13:29:13, rc 0, selfcheck_failed (§173) | var-a start; agents 6 |
+| E65 | E65-r2 | f189a448b9bf3513f503f8d47b8b8da0c57352f0be47fd75a372201d7f868714 | 20526b7505884eb4 | 2751 | 12-10 13:36:09-13:40:42, rc 0, selfcheck_failed (§173) | var-a start; agents 6 |
+
+"var-a start; agents 6" stands for the operator line's "concurrent paid line: room.log:21:29:37 var-a start" and its
+agents-active count of 6, as logged; the same text stands on every line from 12-09 21:37 to 12-11 09:31.
+
+### 7.3 Status counts (42 entries)
+
+| Status | Count | Entries |
+|---|---|---|
+| complete, self-check pass | 23 | support: E02, E04, E05, E06, E08, E09, E39 (single-entry run, no summary.json), E42, E47, E50; null: E03, E10, E17; contrary: E59; not_estimable: E13, E14, E29, E31, E35, E46, E56, E57, E58 |
+| complete, self-check "interval rule not applicable to check/census weights" (§173) | 11 | support: E01, E07, E11, E34, E36, E48, E60, E65; contrary: E41, E49, E64 |
+| complete, rc 3, no bundle written | 1 | E51 (not_estimable) |
+| not_run, attempted | 4 | E15 (end-of-run zip64 bundle failure, §172, item 65); E32 (analysis_error); E44 (analysis_error, analysis step at the 900 s bound, item 49); E52 (method_not_validated: fewer than 12 clusters) |
+| not_run, never started | 3 | E26 (§98, item 54); E43 and E63 (holdout_sealed) |
+
+By outcome: support 18, null 3, contrary 4, not_estimable 10, not_run 7 (total 42). Section 1.1a: planned 42;
+attempted 39 (all but E26, E43, E63); skipped 3; result file written 38 (all attempted but E15; E32, E44 and E52 wrote
+a not_run result); attempted and not run 4 (E15, E32, E44, E52); valid pending the XC-10 checks.
+
+### 7.4 Holm values (hand recompute; step 1.7 a and step 1.7(3) wait for XC-12)
+
+| Primary | raw p (RJ field) | family, m | `{pfam}` | `{p17}` (m = 17 count only, step 1.7 b by hand) |
+|---|---|---|---|---|
+| E02 | 6.103515625e-05 (primary.p_raw) | C02-R1, 1 | 6.103515625e-05 | 0.000793457 |
+| E03 | 0.000573277473449707 (primary.p_raw, largest of 5) | C16-R1, 1 | 0.000573277 | 0.00630605 |
+| E04 | 0.0 (primary.p_raw; "limit p used") | C15-R2, 1 | 0.0 | 0 |
+| E05 | 4.3068839852573004e-14 | C05-R2, 1 | 4.30688e-14 | 6.46033e-13 |
+| E06 | 1.873927703884808e-14 | C07-R3, 1 | 1.87393e-14 | 2.99828e-13 |
+| E08 | 4.317124741065786e-05 | C09-R1, 1 | 4.31712e-05 | 0.000604397 |
+| E10 | 0.125 | C13-R3, 1 | 0.125 | 1 |
+| E17 | 1.0 | C17-R3, 1 | 1 | 1 |
+| E29 | not_estimable, p = 1 | C06-R1, 1 | 1 | 1 |
+| E31 | not_estimable, p = 1 | C18-R2, 1 | 1 | 1 |
+| E32 | not_run, p = 1 | C18-R4, 1 | 1 | 1 |
+| E43 | not_run, p = 1 | C13-R1, 2 | 1 | 1 |
+| E47 | 0.00013905763626098633 | C04-R3, 1 | 0.000139058 | 0.00166869 |
+| E50 | 0.04162065205950783 | C05-R3, 1 | 0.0416207 | 0.416207 |
+| E52 | not_run, p = 1 | C01-R4, 1 | 1 | 1 |
+| E59 | 1.0 (primary.p_raw, largest of 3) | C13-R1, 2 | 1 | 1 |
+| E63 | not_run, p = 1 | C01-R3, 1 | 1 | 1 |
+
+Threshold-adjacent values (X12): E50's raw p 0.0416 is the only family value between 0.01 and 0.10; its full-precision
+value is the one shown. E04's 0.0 is the limit value written by the analysis (all 24 per-song recalls 1.0, no
+variance), not a computed tail.
+
+### 7.5 Fields of section 6.1, common to the entries that ran
+
+- root_head: every "pre:" line in operator.log names run-root HEAD 3b30d4a9b24cd65b24980afd7a4dd8822cbb1bed (E39-r3:
+  the staged root `C:/GIT/MidiGenesis-tmp/e39-root` at the same HEAD).
+- record hashes logged before each entry: "record disk 053d6c96851470c1..." (CRLF) and "folded 43dd397e4e4069cd..."
+  (LF), status_lines 0, ignored_lines 0, on every "pre:" line.
+- per-invocation binary hash lines (operator-binary.log): 51 lines, all `binary_sha256=07c1b19096ea26f5...` equal to
+  `expected=` with `manifest=cddd8b152` (all equal: yes). me2.sh's own sha256 is not written in either log: field open.
+- refused first attempts (L43), from each folder's summary.json: E03 (067fc1974cf347f2), E04 (b30cab5ddb34de82), E08
+  (78dfd00f00befe90), E15 (da09d68edbf6e6fb), E17 (47c599332dccd5f9), E31 (7a96b035b9da29b9), E32 (dc06129208848c51)
+  and E52 (7f67eb792331cef3), each run_failed, not_run, wrong_build, nothing executed (operator.log 21:10:49
+  correction); E15-r2 (6f2ca6934102bec8) dirty_tree. E15-r3 and E15-r4 then failed at the end-of-run bundle step
+  (§172). E39-r2 was stopped by the lead before its E31 sub-run (operator.log 15:06:46; §95) and is not a record.
+- quiet window (E06, E29, E41, E46, E49): intact. Before each, the driver logged 0 cl/ninja/ctest processes and a free
+  gate.lock (operator.log 03:17:50, 03:41:07, 04:13:22, 04:14:34, 04:54:55), and the window ended at 04:55:49. Only
+  E15-r4, which has no result, overlapped engineering load (§171).
+- FZ-06 (1.3 check 3): not done here (7.1).
+- concurrent paid line and agent count: column "load" of 7.2, as logged.
+
+### 7.6 Paid evidence lines: awaiting closing record
+
+RP-031 stage 1 (section 4), the paid supplement stage 2 (section 4) and the RC1 exploratory supplement R-1 to R-6
+(section 6.5): awaiting closing record. Their fields are filled only from the lead's closing records (stop line per
+lane, run inventory, spend total) after research checks them against the lane logs (rulings §174(5)).
+
+### 7.7 Values that differ from an earlier text (reported, not corrected here)
+
+1. E65: RJ secondary.deviation reads "56 non-default presets in this build (E65 states 23)"; primary.n_cells is 1,344
+   (56 x 24), not the registered 23 x 24 = 552 (REV11 row E65).
+2. E49: the primary's n is 40,010 cases over arms 1-3 (RJ primary.n_units), not the 80,000 (4 x 20,000) of the REV11
+   row; §173 gives the same 40,010.
+3. E17: the defined-only secondary keeps 12 songs (RJ defined_only.n_units; 12 dropped), against "10 songs" with a
+   defined boundary in the development dry run (V2:24 (2)).
+4. E39: 5 primaries reached the sign census (E02, E47 and E50 labelled; E10 and E17 not_estimable, sign zero), not
+   the "8 of 17 representable" planned in REV11 row E39; RJ not_covered lists the binomial and AUC primaries as not
+   representable.
+5. E03: outcome null (RJ reason "dead zones remain: swing 60") although its raw p is 0.000573; the null follows the
+   registered dead-zone condition, not the test.
+6. E10 and E59: neither RJ holds the interpretation-guard check (no KEY or common-weight-set sensitivity field), so
+   both rows carry no direction reading (section 1.6). E59's recorded outcome is contrary; that name goes to TR 7.2
+   only.
+7. Operator log 03:17:48 records E15 "timeout under the frozen runner, quiet machine"; §172 replaced that reason
+   (item 65). The REV11 L43 row says E15 "ran as E15-r3"; it did not end with a result.
+8. E51: operator line rc 3 with run outcome complete; the folder has no bundle-manifest.json or bundle.zip (the zip64
+   class named in §172(3)).

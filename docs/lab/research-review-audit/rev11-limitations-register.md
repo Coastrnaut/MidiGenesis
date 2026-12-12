@@ -1,5 +1,9 @@
 # REV-11 limitations register (prepared before the results; outcome columns empty)
 
+2026-12-12 (XC-14, record-independent part): the outcome columns of the master register are filled from the verified
+offline result files; sources, counts and differences are in the section "Closeout fill (XC-14, 2026-12-12)" at the
+end and in rev11-fill-sheets.md section 7. The paid evidence lines await the lead's closing records.
+
 Review item REV-11 (docs/lab/research-review.md:442): "Report E02/E29/E31/E39/E43 and all other prespecified
 limitations with actual outcome and effective sample size."
 
@@ -56,16 +60,16 @@ pre-run rules, before any output was seen. The three right-hand columns are empt
 
 | Entry | Run id | Weight / family | Kinds | Registered n | Planned effective n (rule) | Deviation items | Actual outcome | Actual effective n | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| E01 | MG-772 | check / none | K-INF | All engine fixtures + 24 songs x 3 seeds (census), 3 configurations | Same census; arm 3 covers mg_core except portable_math | V2:48 | | | |
-| E02 | MG-783 | contrast / C02-R1 | K-SHR, K-COR, K-EXP | 24 briefs (S3), paired full vs flat | 24 pairs for HL shift; Wilcoxon uses the non-zero pairs only (both-zero pairs dropped) | DEV 23; V2:34, V2:58 | | | |
-| E03 | MG-784 | contrast / C16-R1 | | 24 songs per parameter, 5 parameters | 24 per parameter; entry p is the largest of 5 | V2:38; DEV 2, 13 (background) | | | |
-| E04 | MG-770 | contrast / C15-R2 | K-SHR, K-EXP, K-COR, K-TRC | 24 songs, 672 positives | 24 songs, 670 positives (2 refusals excluded); sensitivity over 672 | DEV 23, 26 (D2), 28; V2:12, V2:28, V2:55 | | | |
-| E05 | MG-771 | contrast / C05-R2 | | 900 items; primary 600 invalid | 600 | none entry-specific | | | |
-| E06 | MG-775 | contrast / C07-R3 | K-RUN | 300 pairs (150 per principal) | 300 | none entry-specific | | | |
-| E07 | MG-774 | check / none | K-INF, K-NR, K-COR, K-TRC | Engine fixtures + R6-004 songs; secondary adds accepted recorded plans | Census; secondary on regenerated plans | DEV 14 (background), 23, 26 (D3) | | | |
-| E08 | MG-773 | contrast / C09-R1 | | 1,000 kills | 1,000 | none entry-specific | | | |
-| E09 | MG-780 | check / none | K-INF | 24 briefs x 20 seeds | 24 briefs | none entry-specific | | | |
-| E10 | MG-781 | contrast / C13-R3 | K-SHR | 24 songs | Non-zero differences only (shares move in steps of 1/3) | none entry-specific | | | |
+| E01 | MG-772 | check / none | K-INF | All engine fixtures + 24 songs x 3 seeds (census), 3 configurations | Same census; arm 3 covers mg_core except portable_math | V2:48 | complete (§173); support (RJ f8bf2dcb) | 150 of 150 items; 0 exclusions | identity 1.0; repeat 150/150; fp-fast 66/150 (descriptive) |
+| E02 | MG-783 | contrast / C02-R1 | K-SHR, K-COR, K-EXP | 24 briefs (S3), paired full vs flat | 24 pairs for HL shift; Wilcoxon uses the non-zero pairs only (both-zero pairs dropped) | DEV 23; V2:34, V2:58 | complete; support (RJ d4d0cc18) | 24 briefs; 10 zero differences; 0 plans excluded | HL 0.5 [0.25, 0.5], p 6.1e-05; MDE d 0.55; S1, S2 not_estimable (item 42) |
+| E03 | MG-784 | contrast / C16-R1 | | 24 songs per parameter, 5 parameters | 24 per parameter; entry p is the largest of 5 | V2:38; DEV 2, 13 (background) | complete; null, dead zones (RJ 4f333cf1) | 24 per parameter; swing: 2 undefined rho, 60 dead zones | entry p 0.00057; MDE d 0.73; first attempt wrong_build |
+| E04 | MG-770 | contrast / C15-R2 | K-SHR, K-EXP, K-COR, K-TRC | 24 songs, 672 positives | 24 songs, 670 positives (2 refusals excluded); sensitivity over 672 | DEV 23, 26 (D2), 28; V2:12, V2:28, V2:55 | complete; support (RJ 18f0dcdb) | 24 songs; 670 of 672 (2 refusals) | recall 1.0, p 0.0 (limit); over 672: 0.997; source c not_estimable (item 42) |
+| E05 | MG-771 | contrast / C05-R2 | | 900 items; primary 600 invalid | 600 | none entry-specific | complete; support (RJ 61441394) | 600 of 600 | rate 0.0 [0, 0.0064], p 4.3e-14; MDE 0.021 |
+| E06 | MG-775 | contrast / C07-R3 | K-RUN | 300 pairs (150 per principal) | 300 | none entry-specific | complete; support (RJ 75b535a5) | 300 of 300 (150 per principal) | rate 0.0 [0, 0.013], p 1.9e-14; MDE 0.040; quiet window intact |
+| E07 | MG-774 | check / none | K-INF, K-NR, K-COR, K-TRC | Engine fixtures + R6-004 songs; secondary adds accepted recorded plans | Census; secondary on regenerated plans | DEV 14 (background), 23, 26 (D3) | complete (§173); support (RJ aba1807f) | 50 items, 68,580 notes | exact 1.0; recorded-plan secondary not_estimable (item 42) |
+| E08 | MG-773 | contrast / C09-R1 | | 1,000 kills | 1,000 | none entry-specific | complete; support (RJ 951d8eaa) | 1,000 of 1,000 | 0 losses, p 4.3e-05, rule of three 0.003; MDE 0.0069 |
+| E09 | MG-780 | check / none | K-INF | 24 briefs x 20 seeds | 24 briefs | none entry-specific | complete; support (RJ ab4f9dbb) | 24 briefs x 20 seeds | ICC 0.996 [0.989, 0.999] |
+| E10 | MG-781 | contrast / C13-R3 | K-SHR | 24 songs | Non-zero differences only (shares move in steps of 1/3) | none entry-specific | complete; null (RJ 33671abc) | 24 songs; 3 non-zero | HL 0.0, p 0.125; MDE d 1.56; guard not computed, no direction reading |
 | E11 | MG-782 | census / none | K-INF, K-SHR | 48 pools of 32 | 48 pools; discordant count 0 by construction | V2:50 | | | |
 | E13 | MG-778 | census / none | K-INF, K-COR, K-EXP, K-TRC, K-SHR | All recorded calls per source | Regenerated corpus; claude-tools arm seed 7 only | DEV 23, 25, 26 (D5); V2:58 | | | |
 | E14 | MG-777 | check / none | K-INF | 21 cells | 21 (10 repeats each are a determinism check, not trials) | V2:22 | | | |
