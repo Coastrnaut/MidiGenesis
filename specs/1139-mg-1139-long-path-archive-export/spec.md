@@ -8,6 +8,15 @@
 
 **Input**: User description: "`studio export --format archive` fails its verify step (ws.archive.io) when the working folder is longer than about 155 characters on Windows; the client/CLI parity case e057 failed in long worktree paths for this reason. Fix the archive write and verify paths for long working folders. Acceptance: export and its verify succeed with a working folder of 200 or more characters on Windows, proven by a test that creates such a folder; e057 passes in a long worktree path; short-path archives are byte-identical to today; client and CLI give the same result."
 
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: Should the fix use Windows long-path prefixes on every file call instead of moving the temporary folder? → A: No; the snapshot database and many file calls would all need the prefix and the snapshot store opener does not accept it everywhere. Moving only the temporary folder, and only when needed, keeps short paths unchanged (reversible lead default).
+- Q: What limit does the depth estimate use? → A: 259 characters for the deepest file path (Windows MAX_PATH 260 including the terminator).
+- Q: Does the long-folder test run on Linux and macOS? → A: Yes, it runs everywhere (the export must succeed there too); the temporary-location switch is only taken on Windows.
+- Q: Is the temporary location disclosed to the user? → A: No new output; the report's fields are unchanged (the location is internal and removed at the end).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Export a portable archive from a deep folder (Priority: P1)
