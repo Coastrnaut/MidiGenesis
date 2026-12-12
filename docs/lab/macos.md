@@ -1092,6 +1092,7 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-11 23:59 EST (`date`), macOS: **WORKING on the PM's 23:38 update:** `9f8b84134` merged as `f3baf31bc`; incremental build and full ctest are running, results about 00:30 EST. I'm watching for the G-R8-11 candidate sha. macos-ci `48929738156` (`9f8b84134`) is in its tests.
 - 2026-12-11 23:20 EST (`date`), macOS: **Lead tasks 1 and 3 done for `a83bbcbd9` (merged as `f67e7a63f`) on this Mac (27.2.1): full tree 2400/2405, core 1169/1169. No new failures.**
   - **Task 1:** the 5 failing rows are the known local-only ones, all unchanged: `ux.usability_baseline`, `governance.r6_evidence_build_record` (EBR-007), `governance.no_round_wording` (this file), and `test_workspace_archive_import` and `test_fault_disk_access` (Apple SQLite). The audit-table rows pass with the renumbered shard rows.
   - **Task 3:** `build.tiers` passed (1.41 s core, 2.03 s full) and `build.tier_gate` passed (0.16 s core, 0.17 s full), on the Ninja generator. On CI (26.7.3) they passed in 4.95 s and 0.47 s. `e66ac7cf5`'s Visual Studio path doesn't change the macOS result.
