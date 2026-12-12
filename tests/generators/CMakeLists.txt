@@ -137,6 +137,14 @@ target_link_libraries(recipes_check PRIVATE mg_core)
 mg_apply_flags(recipes_check)
 add_test(NAME core.recipes COMMAND mg_core_tests recipes_check)
 set_tests_properties(core.recipes PROPERTIES PASS_REGULAR_EXPRESSION "recipes_check: OK" TIMEOUT 300)
+
+# MG-1444: recipe descriptions state where they differ from the base preset; copied preset text and descriptions naming
+# no difference are caught by the catalogue check. Written and compiled; run in the owner's final test run.
+mg_test_program(mg_core_tests recipe_description_check core_standalone/recipe_description_check.cpp)
+target_link_libraries(recipe_description_check PRIVATE mg_core)
+mg_apply_flags(recipe_description_check)
+add_test(NAME core.recipes.differs_from_preset_stated COMMAND mg_core_tests recipe_description_check)
+set_tests_properties(core.recipes.differs_from_preset_stated PROPERTIES PASS_REGULAR_EXPRESSION "recipe_description_check: OK" TIMEOUT 300)
 # MG-1069 (Round 8 F19-b): recipe lifecycle rules (promotion, refusals, staleness, demotion, pairs, retirement).
 mg_test_program(mg_core_tests recipe_lifecycle_check core_standalone/recipe_lifecycle_check.cpp)
 target_link_libraries(recipe_lifecycle_check PRIVATE mg_core)
