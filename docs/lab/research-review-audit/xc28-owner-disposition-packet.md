@@ -30,8 +30,12 @@ registered method) and E26 (never started).
 Its recorded result is support with perfect recall. The analysis compares each planted copy with its whole source song,
 so it scores 1.0 whatever the motif finder does (found in RP-372; fix is MG-3442).
 
+This also affects the overall threshold set before the runs: at least six claim reasons newly backed. The count is
+exactly six with E04 and five without it. So the threshold is met only by counting a result that shows nothing.
+
 - **A (recommended):** leave the frozen record alone, print "carries no evidence" beside it everywhere, and claim no
-  recall or false-positive rate from it.
+  recall or false-positive rate from it. Report the count as six, say in the same place that it is five without E04,
+  and do not present the threshold as met in the abstract or conclusion (ruling §178).
 - **B:** also rerun it after the fix, as a separate later study.
 
 ### 3. The sealed held-out set
@@ -80,6 +84,6 @@ puts all three before sign-off. Sign-off in turn releases the second half of the
 ## Sources
 
 Counts: [xc08-10-checks.md](xc08-10-checks.md), [rev11-limitations-register.md](rev11-limitations-register.md).
-Rulings §174-§177: [rulings-2026-12-10.md](rulings-2026-12-10.md). Ledger citation: `paper/experiments.md`, Track C1
+Rulings §174-§178: [rulings-2026-12-10.md](rulings-2026-12-10.md). Ledger citation: `paper/experiments.md`, Track C1
 part 2.1; origin/main's ledger was searched again on 2026-12-12 and still does not name run 20261209T200610Z. Open
 items: `paper/reviews.md` section 6.
