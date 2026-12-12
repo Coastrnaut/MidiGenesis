@@ -20,7 +20,7 @@ namespace fs = std::filesystem;
 
 constexpr std::size_t kWavHeaderBytes = 44;  // audio::encodeWav16
 constexpr double kCloseEnoughLu = 0.05;
-constexpr int kRounds = 3;  // a gain moves quiet blocks over the standard's gates, so one step may miss a little
+constexpr int kMaxGainSteps = 3;  // a gain moves quiet blocks over the standard's gates, so one step may miss a little
 
 audio::Buffer turnedDown(const audio::Buffer& in, double gainDb) {
     audio::Buffer out = in;
@@ -29,37 +29,107 @@ audio::Buffer turnedDown(const audio::Buffer& in, double gainDb) {
     return out;
 }
 
+constexpr const char* kFreshEnding = ".new-part";
+constexpr const char* kPreviousEnding = ".old-part";
+
 // The finished file waits beside its target; `previous` holds the file that was there before.
 struct Staged {
+    std::string name;  // the target as the caller wrote it
     fs::path target, fresh, previous;
     bool hadPrevious = false, placed = false;
 };
 
 Staged staged(const std::string& path) {
     Staged s;
+    s.name = path;
     s.target = pathFromUtf8(path);
-    s.fresh = pathFromUtf8(path + ".new-part");
-    s.previous = pathFromUtf8(path + ".old-part");
+    s.fresh = pathFromUtf8(path + kFreshEnding);
+    s.previous = pathFromUtf8(path + kPreviousEnding);
     return s;
 }
 
-bool place(Staged& s) {
+// What lies at `p` itself; a link is not followed.
+fs::file_type kindOf(const fs::path& p) {
     std::error_code ec;
-    if (fs::exists(s.target, ec)) {
-        fs::rename(s.target, s.previous, ec);
-        if (ec) return false;
-        s.hadPrevious = true;
-    }
-    fs::rename(s.fresh, s.target, ec);
-    s.placed = !ec;
-    return s.placed;
+    return fs::symlink_status(p, ec).type();
+}
+bool isFree(const fs::path& p) { return kindOf(p) == fs::file_type::not_found; }
+
+bool sameExistingFile(const fs::path& x, const fs::path& y) {
+    std::error_code ec;
+    const bool same = fs::equivalent(x, y, ec);
+    return !ec && same;
 }
 
-void undo(const Staged& s) {
+bool hasWorkingEnding(std::string name) {
+    for (char& c : name)
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    return name.ends_with(kFreshEnding) || name.ends_with(kPreviousEnding);
+}
+
+Status checkTarget(const Staged& s) {
+    if (hasWorkingEnding(s.name))
+        return Status::fail("audio.ab_target", s.name + " ends like a working file of this command; choose another name");
+    const auto kind = kindOf(s.target);
+    if (kind != fs::file_type::not_found && kind != fs::file_type::regular)
+        return Status::fail("audio.ab_target", s.name + " exists and is no ordinary file; choose another name");
+    for (const char* ending : {kPreviousEnding, kFreshEnding})
+        if (!isFree(pathFromUtf8(s.name + ending)))
+            return Status::fail("audio.ab_leftover", s.name + ending + " exists already, perhaps from a run that was interrupted; it may be the "
+                                                                      "only copy of an earlier file. Move or rename it first");
+    return okStatus();
+}
+
+// Both targets are usable and are two files. Two new names can mean one file (letter case, a link in a folder name), so
+// an empty working file is written for A and looked up under B's name; both are gone again before anything is rendered.
+Status checkPair(const Staged& a, const Staged& b) {
+    const auto oneFile = [&] { return Status::fail("audio.ab_same_file", a.name + " and " + b.name + " name the same file"); };
+    if (sameExistingFile(a.target, b.target)) return oneFile();
+    if (auto st = checkTarget(a); !st) return st;
+    if (auto st = checkTarget(b); !st) return st;
     std::error_code ec;
-    if (s.placed) fs::remove(s.target, ec);
-    if (s.hadPrevious) fs::rename(s.previous, s.target, ec);
+    if (auto st = midi::writeFileAtomic(pathToUtf8(a.fresh), {}); !st) return st;
+    const bool same = sameExistingFile(a.fresh, b.fresh);
+    Status second = okStatus();
+    if (!same) second = midi::writeFileAtomic(pathToUtf8(b.fresh), {});
+    fs::remove(a.fresh, ec);
+    if (same) return oneFile();
+    fs::remove(b.fresh, ec);
+    return second;
+}
+
+// Puts the finished file in place. The target is looked at again: rendering takes time.
+Status place(Staged& s) {
+    std::error_code ec;
+    const auto kind = kindOf(s.target);
+    if (kind == fs::file_type::regular) {
+        if (!isFree(s.previous)) return Status::fail("audio.ab_leftover", s.name + kPreviousEnding + " exists already");
+        fs::rename(s.target, s.previous, ec);
+        if (ec) return Status::fail("io.rename", "cannot replace " + s.name);
+        s.hadPrevious = true;
+    } else if (kind != fs::file_type::not_found) {
+        return Status::fail("audio.ab_target", s.name + " exists and is no ordinary file");
+    }
+    fs::rename(s.fresh, s.target, ec);
+    if (ec) return Status::fail("io.rename", "cannot write " + s.name);
+    s.placed = true;
+    return okStatus();
+}
+
+// Takes the new file away and puts the earlier one back. Returns a sentence for everything that could not be undone.
+std::string undo(const Staged& s) {
+    std::error_code ec;
+    std::string left;
+    if (s.hadPrevious) {
+        fs::rename(s.previous, s.target, ec);  // replaces the new file
+        if (ec) left += "; the earlier file of " + s.name + " could not be put back and is now " + s.name + kPreviousEnding;
+    } else if (s.placed && kindOf(s.target) == fs::file_type::regular) {
+        fs::remove(s.target, ec);
+        if (!isFree(s.target)) left += "; the new file " + s.name + " could not be taken away";
+    }
     fs::remove(s.fresh, ec);
+    if (!isFree(s.fresh)) left += "; a working file is left at " + s.name + kFreshEnding;
+    return left;
 }
 }  // namespace
 
@@ -92,7 +162,7 @@ Result<AbLoudness> matchAbLoudness(audio::Buffer& a, audio::Buffer& b, bool matc
     const double target = aLouder ? *out.b.lufsBefore : *out.a.lufsBefore;
     const audio::Buffer& original = aLouder ? a : b;
     audio::Buffer adjusted = original;
-    for (int round = 0; round < kRounds && out.differenceLu && *out.differenceLu > kCloseEnoughLu; ++round) {
+    for (int step = 0; step < kMaxGainSteps && out.differenceLu && *out.differenceLu > kCloseEnoughLu; ++step) {
         loud.gainDb = std::min(0.0, loud.gainDb - (*loud.lufsAfter - target));
         adjusted = turnedDown(original, loud.gainDb);
         loud.lufsAfter = loudnessAsWritten(adjusted);
@@ -106,7 +176,11 @@ Result<AbLoudness> matchAbLoudness(audio::Buffer& a, audio::Buffer& b, bool matc
     return out;
 }
 
-Result<AbLoudness> renderAbPair(const Composition& a, const Composition& b, const std::string& pathA, const std::string& pathB, bool match) {
+Result<AbLoudness> renderAbPair(const Composition& a, const Composition& b, const std::string& pathA, const std::string& pathB, bool match,
+                                const std::function<void()>& beforeSecond) {
+    using R = Result<AbLoudness>;
+    Staged first = staged(pathA), second = staged(pathB);
+    if (auto st = checkPair(first, second); !st) return st.error();
     auto bufferA = audio::render(a);
     if (!bufferA) return bufferA.error();
     auto bufferB = audio::render(b);
@@ -114,19 +188,25 @@ Result<AbLoudness> renderAbPair(const Composition& a, const Composition& b, cons
     auto pair = matchAbLoudness(bufferA.value(), bufferB.value(), match);
     if (!pair) return pair.error();
 
-    Staged first = staged(pathA), second = staged(pathB);
-    Status written = midi::writeFileAtomic(pathToUtf8(first.fresh), audio::encodeWav16(bufferA.value()));
-    if (written) written = midi::writeFileAtomic(pathToUtf8(second.fresh), audio::encodeWav16(bufferB.value()));
-    if (written && (!place(first) || !place(second)))
-        written = Status::fail("io.write", "cannot write " + (first.placed ? pathB : pathA) + "; neither file was changed");
-    if (!written) {
-        undo(second);
-        undo(first);
-        return written.error();
+    Status done = midi::writeFileAtomic(pathToUtf8(first.fresh), audio::encodeWav16(bufferA.value()));
+    if (done) done = midi::writeFileAtomic(pathToUtf8(second.fresh), audio::encodeWav16(bufferB.value()));
+    if (done) done = place(first);
+    if (done && beforeSecond) beforeSecond();
+    if (done && sameExistingFile(first.target, second.target))
+        done = Status::fail("audio.ab_same_file", pathA + " and " + pathB + " name the same file");
+    if (done) done = place(second);
+    if (!done) {
+        std::string left = undo(second);
+        left += undo(first);
+        return R::fail(done.error().code, done.error().message + (left.empty() ? "; nothing was changed" : left));
     }
-    std::error_code ec;
-    fs::remove(first.previous, ec);
-    fs::remove(second.previous, ec);
+    for (const Staged* s : {&first, &second}) {
+        if (!s->hadPrevious) continue;
+        std::error_code ec;
+        fs::remove(s->previous, ec);
+        if (!isFree(s->previous))
+            pair.value().notes.push_back("the earlier file of " + s->name + " could not be deleted and is kept as " + s->name + kPreviousEnding);
+    }
     return pair;
 }
 

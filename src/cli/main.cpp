@@ -381,7 +381,7 @@ int cmdRenderAb(const Args& a) {
     auto second = loadAny(inB);
     if (!second) return fail(4, "side B: " + second.error().message);
     auto r = exporter::renderAbPair(first.value(), second.value(), outA, outB, a.has("match-loudness"));
-    if (!r) return fail(6, "[" + r.error().code + "] " + r.error().message);
+    if (!r) return fail(r.error().code == "audio.ab_same_file" ? 2 : 6, "[" + r.error().code + "] " + r.error().message);
     const auto line = [](const std::string& path, const char* side, const exporter::AbLoudnessSide& s) {
         std::cout << "wrote " << path << " side=" << side << " lufs_before=" << twoDecimals(s.lufsBefore) << " gain_db=" << twoDecimals(s.gainDb)
                   << " lufs_after=" << twoDecimals(s.lufsAfter) << "\n";
@@ -389,6 +389,7 @@ int cmdRenderAb(const Args& a) {
     line(outA, "A", r.value().a);
     line(outB, "B", r.value().b);
     std::cout << "loudness_match=" << (r.value().matched ? "on" : "off") << " difference_lu=" << twoDecimals(r.value().differenceLu) << "\n";
+    for (const auto& n : r.value().notes) std::cerr << "note: " << n << "\n";
     return 0;
 }
 

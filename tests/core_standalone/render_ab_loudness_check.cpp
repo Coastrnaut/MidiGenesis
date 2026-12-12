@@ -11,6 +11,7 @@
 #include <fstream>
 #include <iterator>
 #include <string>
+#include <system_error>
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/export/ab_loudness.h"
@@ -143,6 +144,73 @@ MG_TEST_MAIN(render_ab_loudness_check) {
     const std::string before = readAll(temp.path() / "a.wav");
     CHECK(!renderAbPair(loudSong, quietSong, at("a.wav"), at("missing/folder/b.wav"), false).ok());
     CHECK(readAll(temp.path() / "a.wav") == before && filesIn(temp.path()) == 4);
+
+    // One file under two names: refused before rendering (an empty song would otherwise be refused as not measurable).
+    CHECK(CODE(renderAbPair(empty, empty, at("new.wav"), at("new.wav"), true), "audio.ab_same_file"));
+    CHECK(CODE(renderAbPair(empty, empty, at("new.wav"), at("./new.wav"), true), "audio.ab_same_file"));
+    CHECK(CODE(renderAbPair(empty, empty, at("a.wav"), at("./a.wav"), true), "audio.ab_same_file"));
+    CHECK(readAll(temp.path() / "a.wav") == before && filesIn(temp.path()) == 4);
+    // Names that differ in letter case only, also outside ASCII: one file or two, as the file system says.
+    const std::string upper = at("\xC3\x84.wav"), lower = at("\xC3\xA4.wav");
+    const auto letterCase = renderAbPair(quietSong, loudSong, upper, lower, false);
+    if (letterCase.ok()) CHECK(readAll(mg::pathFromUtf8(upper)) != readAll(mg::pathFromUtf8(lower)));
+    else CHECK(CODE(letterCase, "audio.ab_same_file") && filesIn(temp.path()) == 4);
+    std::error_code ec;
+    fs::remove(mg::pathFromUtf8(upper), ec);
+    fs::remove(mg::pathFromUtf8(lower), ec);
+    // A second name of the same file, and a link. Where the system allows neither, there is nothing to check.
+    fs::create_hard_link(temp.path() / "a.wav", temp.path() / "hard.wav", ec);
+    if (!ec) {
+        CHECK(CODE(renderAbPair(quietSong, loudSong, at("a.wav"), at("hard.wav"), false), "audio.ab_same_file"));
+        fs::remove(temp.path() / "hard.wav", ec);
+    }
+    fs::create_symlink(temp.path() / "plain-a.wav", temp.path() / "link.wav", ec);
+    if (!ec) {
+        CHECK(CODE(renderAbPair(quietSong, loudSong, at("plain-a.wav"), at("link.wav"), false), "audio.ab_same_file"));
+        CHECK(CODE(renderAbPair(quietSong, loudSong, at("a.wav"), at("link.wav"), false), "audio.ab_target"));
+        fs::remove(temp.path() / "link.wav", ec);
+    }
+    CHECK(readAll(temp.path() / "a.wav") == before && filesIn(temp.path()) == 4);
+
+    // A folder is never moved away, and a taken working name is never overwritten.
+    const std::string earlierB = readAll(temp.path() / "b.wav");
+    fs::create_directory(temp.path() / "folder");
+    std::ofstream(temp.path() / "folder" / "keep.txt") << "keep";
+    CHECK(CODE(renderAbPair(quietSong, loudSong, at("folder"), at("b.wav"), false), "audio.ab_target"));
+    CHECK(CODE(renderAbPair(quietSong, loudSong, at("a.wav"), at("folder"), false), "audio.ab_target"));
+    CHECK(readAll(temp.path() / "folder" / "keep.txt") == "keep" && filesIn(temp.path()) == 5);
+    CHECK(CODE(renderAbPair(quietSong, loudSong, at("x.wav"), at("x.wav.OLD-part"), false), "audio.ab_target"));
+    for (const char* taken : {"b.wav.old-part", "b.wav.new-part"}) {
+        std::ofstream(temp.path() / taken) << "only copy";
+        const auto refused = renderAbPair(quietSong, loudSong, at("a.wav"), at("b.wav"), false);
+        CHECK(CODE(refused, "audio.ab_leftover") && refused.error().message.find(taken) != std::string::npos);
+        CHECK(readAll(temp.path() / taken) == "only copy");
+        fs::remove(temp.path() / taken);
+    }
+    CHECK(readAll(temp.path() / "a.wav") == before && readAll(temp.path() / "b.wav") == earlierB && filesIn(temp.path()) == 5);
+
+    // The second file cannot be put in place after the first one is: the first earlier file comes back.
+    const auto blockSecond = [&] { fs::create_directory(temp.path() / "late.wav"); };
+    const auto late = renderAbPair(loudSong, quietSong, at("a.wav"), at("late.wav"), false, blockSecond);
+    CHECK(CODE(late, "audio.ab_target") && late.error().message.find("nothing was changed") != std::string::npos);
+    CHECK(readAll(temp.path() / "a.wav") == before);
+    const auto lateNew = renderAbPair(loudSong, quietSong, at("first.wav"), at("second.wav"), false,
+                                      [&] { fs::create_directory(temp.path() / "second.wav"); });
+    CHECK(!lateNew.ok() && !fs::exists(temp.path() / "first.wav"));  // no earlier file: the new one is taken away
+    fs::remove(temp.path() / "late.wav");
+    fs::remove(temp.path() / "second.wav");
+    CHECK(filesIn(temp.path()) == 5);
+
+    // It cannot come back either (a folder took its place): the message says where the earlier file is, and it is there.
+    const auto stuck = renderAbPair(loudSong, quietSong, at("a.wav"), at("late.wav"), false, [&] {
+        fs::remove(temp.path() / "a.wav");
+        fs::create_directory(temp.path() / "a.wav");
+        std::ofstream(temp.path() / "a.wav" / "other.txt") << "other";
+        fs::create_directory(temp.path() / "late.wav");
+    });
+    CHECK(!stuck.ok() && stuck.error().message.find("is now " + at("a.wav.old-part")) != std::string::npos);
+    CHECK(stuck.error().message.find("nothing was changed") == std::string::npos);
+    CHECK(readAll(temp.path() / "a.wav.old-part") == before);
     std::printf("render_ab_loudness_check: OK\n");
     return 0;
 }
