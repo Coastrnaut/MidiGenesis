@@ -52,7 +52,7 @@ bibliography, registers, ledger: 7.89 MB), and the registered experiment folder 
 | paper (top level) | 5 / 0.00 | 8 / 0.64 | 24 / 7.89 |
 | other research-review-audit subfolders | 63 / 1.06 | 0 | 40 / 0.24 |
 | design/orchestration, paper/argument-nodes, agents | 0 | 43 / 0.18 | 1 / 0.00 |
-| round7 | 6 / 0.04 | 0 | 4 / 0.04 |
+| `round7/` | 6 / 0.04 | 0 | 4 / 0.04 |
 
 ## Batches for main
 
@@ -65,7 +65,7 @@ bibliography, registers, ledger: 7.89 MB), and the registered experiment folder 
 2. **Batch 2, research-review-audit/agents-1210b** (two batches of about 140): 275 files, 5.72 MB; 35 are read by
    code and stay.
 3. **Batch 3, paper/archive**: 101 files, 3.70 MB.
-4. **Batch 4, eng-support, round7 notes, steer13/14, lanes and the rp-NNN folders**: about 100 files, 2.3 MB.
+4. **Batch 4, `eng-support/`, `round7/`, `steer13/`, `steer14/`, lanes and the rp-NNN folders**: about 100 files, 2.3 MB.
 5. **Merge waves (trim)** after these batches. RP-223 runs them, one target per wave.
 
 ## Merge groups (63 files into 14 targets)
