@@ -146,6 +146,5 @@
 ["c398|c416","Query a no-result row with its later run; say whether evidence is an artifact, an aggregate or an editorial check."],
 ["c402","DAW handoff seen on only four examples; investigate with explicit counts (MG-1103)."],
 ["c404|c446","Synthetic pass counts do not attest answer content; counters existing is not a downstream note effect."],
-["c413","Tie recommended settings to measured capability, not a blanket ban on five genres or 'more turns sound better'."]]},
-{"id":"P-027","act":"archive","t":"Crosswalk pointer rows with no content","f":[["c470|c492"]]}
+["c413","Tie recommended settings to measured capability, not a blanket ban on five genres or 'more turns sound better'."]]}
 ]

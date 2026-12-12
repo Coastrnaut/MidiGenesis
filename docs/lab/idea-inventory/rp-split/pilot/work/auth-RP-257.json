@@ -21,6 +21,5 @@
 ["w27:3","Historical audit of paper claims vs code at a fixed pin; gaps and ideas are explicitly not commitments."],
 ["w27:9","Cited outcome is a historical trial with n=4; its feature and run specs are already ledgered (MG-719, 802, 701, 723, 741, 747, 672, 748, 749, 803, 804)."],
 ["w27:14","Research power-analysis script and its record of applied RP-175 fixes."],
-["w27:17|w27:18","Historical proposal validator and proposal header, themes and planned id order; research tooling only."]]},
-{"id":"P-046","act":"archive","t":"Second readings of screening tables already held under P-029/P-030","f":[["e1:4-49|w26:45-48|w26:50-51|w27:60-64|w27:66-102|w28:30|w28:41-57"]]}
+["w27:17|w27:18","Historical proposal validator and proposal header, themes and planned id order; research tooling only."]]}
 ]
