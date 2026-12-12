@@ -139,13 +139,13 @@ Rules come from [songwriter-guide.md](songwriter-guide.md), the song trials ([so
 
 | file | stage | provider | output |
 |---|---|---|---|
-| [01-album-bible.md](prompt-kit/01-album-bible.md) | album bible | Claude (Qwen 2nd opinion) | JSON `mg.lab.album_bible/1` |
-| [02-tracklist-arc.md](prompt-kit/02-tracklist-arc.md) | track list and arc | Claude + offline re-order | JSON `mg.lab.track_list/1` |
-| [03-s0-song-spec.md](prompt-kit/03-s0-song-spec.md) | S0 song spec | Claude (Qwen variants) | JSON `mg.lab.song_spec/1` |
-| [04-s1-mgl-plan.md](prompt-kit/04-s1-mgl-plan.md) | S1 MGL plan | Claude (Qwen variants) | MGL 1 text |
-| [05-s2-hook-themes.md](prompt-kit/05-s2-hook-themes.md) | S2 hook and themes | Claude 2 + Qwen 2 | JSON `mg.lab.themes/1` -> THEME lines |
-| [06-s5-critique-diff.md](prompt-kit/06-s5-critique-diff.md) | S5 critique | Qwen first, Claude final (tools) | JSON `mg.lab.mgl_diff/1` |
-| [07-pairwise-judge.md](prompt-kit/07-pairwise-judge.md) | S7 judge | Qwen both orders, Claude tie-break | JSON `mg.lab.judge/1` |
+| `docs/lab/prompt-kit/01-album-bible.md` (research/paper, 4dfaf356b) | album bible | Claude (Qwen 2nd opinion) | JSON `mg.lab.album_bible/1` |
+| `docs/lab/prompt-kit/02-tracklist-arc.md` (research/paper, 4dfaf356b) | track list and arc | Claude + offline re-order | JSON `mg.lab.track_list/1` |
+| `docs/lab/prompt-kit/03-s0-song-spec.md` (research/paper, 4dfaf356b) | S0 song spec | Claude (Qwen variants) | JSON `mg.lab.song_spec/1` |
+| `docs/lab/prompt-kit/04-s1-mgl-plan.md` (research/paper, 4dfaf356b) | S1 MGL plan | Claude (Qwen variants) | MGL 1 text |
+| `docs/lab/prompt-kit/05-s2-hook-themes.md` (research/paper, 4dfaf356b) | S2 hook and themes | Claude 2 + Qwen 2 | JSON `mg.lab.themes/1` -> THEME lines |
+| `docs/lab/prompt-kit/06-s5-critique-diff.md` (research/paper, 4dfaf356b) | S5 critique | Qwen first, Claude final (tools) | JSON `mg.lab.mgl_diff/1` |
+| `docs/lab/prompt-kit/07-pairwise-judge.md` (research/paper, 4dfaf356b) | S7 judge | Qwen both orders, Claude tie-break | JSON `mg.lab.judge/1` |
 | [test-protocol.md](#merged-from-docslabprompt-kittest-protocolmd-rp-223-wave-1-2026-12-10) | P1/P2 protocol | | |
 
 #### Conventions used in every file
