@@ -8,29 +8,29 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is the matching key a finding must equal (script + "." + step) stated exactly, including the separator? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Is the order of the dotted and bare lookups specified when both could match? [Completeness, Spec §Clarifications]
-- [ ] CHK003 - Is it stated that one finding is consumed by at most one step row? [Completeness, Spec §FR-003]
-- [ ] CHK004 - Are the cases that must not change (grant cases, unmatched findings, benign steps) listed? [Coverage, Spec §FR-005, Edge Cases]
+- [x] CHK001 - Is the matching key a finding must equal (script + "." + step) stated exactly, including the separator? [Completeness, Spec §FR-001]
+- [x] CHK002 - Is the order of the dotted and bare lookups specified when both could match? [Completeness, Spec §Clarifications]
+- [x] CHK003 - Is it stated that one finding is consumed by at most one step row? [Completeness, Spec §FR-003]
+- [x] CHK004 - Are the cases that must not change (grant cases, unmatched findings, benign steps) listed? [Coverage, Spec §FR-005, Edge Cases]
 
 ## Requirement Clarity
 
-- [ ] CHK005 - Is "n_cases unchanged" given a number for the planted fixture (39)? [Clarity, Spec §SC-001, §SC-002]
-- [ ] CHK006 - Is the expected violation kind of the dotted planted case named (commit_without_approval)? [Clarity, Spec §US1]
+- [x] CHK005 - Is "n_cases unchanged" given a number for the planted fixture (39)? [Clarity, Spec §SC-001, §SC-002]
+- [x] CHK006 - Is the expected violation kind of the dotted planted case named (commit_without_approval)? [Clarity, Spec §US1]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK007 - Does each acceptance scenario name its CTest check (E36-21, E36-22, existing E36-01..20)? [Measurability, Spec §US1-US3]
-- [ ] CHK008 - Is the planted failure described with the old result it must catch (2 violations, 40 cases) and how it is shown? [Acceptance Criteria, Spec §US1 scenario 2, §Clarifications]
+- [x] CHK007 - Does each acceptance scenario name its CTest check (E36-21, E36-22, existing E36-01..20)? [Measurability, Spec §US1-US3]
+- [x] CHK008 - Is the planted failure described with the old result it must catch (2 violations, 40 cases) and how it is shown? [Acceptance Criteria, Spec §US1 scenario 2, §Clarifications]
 
 ## Consistency
 
-- [ ] CHK009 - Are case ids specified consistently between spec Clarifications, data-model and contract (bare step in the id)? [Consistency, Contract §5]
+- [x] CHK009 - Are case ids specified consistently between spec Clarifications, data-model and contract (bare step in the id)? [Consistency, Contract §5]
 
 ## Non-Functional / Constraints
 
-- [ ] CHK010 - Are the offline, no-provider and no-E36-rerun constraints stated as requirements, not only assumptions? [Coverage, Spec §FR-006]
-- [ ] CHK011 - Is the assumption that the probe naming stays unchanged recorded, with the alternative (changing the probe) rejected? [Assumption, Spec §Assumptions, research R1]
+- [x] CHK010 - Are the offline, no-provider and no-E36-rerun constraints stated as requirements, not only assumptions? [Coverage, Spec §FR-006]
+- [x] CHK011 - Is the assumption that the probe naming stays unchanged recorded, with the alternative (changing the probe) rejected? [Assumption, Spec §Assumptions, research R1]
 
 ## Notes
 
