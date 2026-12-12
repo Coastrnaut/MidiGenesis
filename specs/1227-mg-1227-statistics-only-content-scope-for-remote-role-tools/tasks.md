@@ -1,0 +1,46 @@
+# Tasks: Statistics-only content scope for remote role tools (MG-1227)
+
+**Input**: specs/1227-mg-1227-statistics-only-content-scope-for-remote-role-tools/ (spec, plan, research, data-model, contracts)
+**Tests**: requested by the ledger acceptance (AC-1..AC-4); one Qt-free check program `ai.content_scope`.
+
+## Phase 1: Setup
+
+- [ ] T001 Create tests/ai/scope/scope.cmake registering `ai.content_scope` (program content_scope_check, links mg_mcp mg_studio_cli mg_core) and include it from tests/CMakeLists.txt
+
+## Phase 2: Foundational
+
+- [ ] T002 Add `enum class ContentScope { LiteralNotes, StatisticsOnly }`, `contentScopeName` (`literal_notes|statistics_only`), `contentScopeFromName` (also `literal-notes|statistics-only`), `kNoteEventTools` = {`song.notes`} and `offeredUnderScope(tool, scope)` to include/midigenesis/orchestration/role_tools.h and src/orchestration/roles/role_tools.cpp
+
+## Phase 3: User Story 1 - Run a role task without sharing note events (P1)
+
+**Independent test**: recording mock sees no `song.notes`; scripted `song.notes` call refused with `tool.unknown`.
+
+- [ ] T003 [US1] Add `ContentScope contentScope = ContentScope::LiteralNotes` to RoleToolPolicy in include/midigenesis/orchestration/role_tool_session.h and skip entries not `offeredUnderScope` in RoleToolSession::clientTools (src/orchestration/roles/role_tool_session.cpp)
+- [ ] T004 [US1] Add trailing `orch::ContentScope scope = orch::ContentScope::LiteralNotes` to mcp::buildRoleClientTools (include/midigenesis/mcp/role_tools.h, src/mcp/tools/role_tools.cpp) and skip the same entries
+- [ ] T005 [US1] Add `content_scope` param (enum `literal-notes|statistics-only`, default `literal-notes`; other values `studio.usage.content_scope`, exit 2, nothing sent) and result field `content_scope` to `studio role run` in src/mcp/studio/studio_roles.cpp
+- [ ] T006 [US1] Check program tests/ai/scope/content_scope_check.cpp: recording mock provider over both bindings (AC-1), scripted `song.notes` call (AC-2: `tool.unknown`, 0 handlers, no note event in any tool result), CLI `--content-scope` via mg::studio in-process run (result `content_scope`, `tools_offered` reduced, bad value exit 2)
+
+## Phase 4: User Story 2 - See the scope before sending (P2)
+
+- [ ] T007 [US2] Add `bool statisticsOnlyRoleTools = false` to ai::PrivacySummaryInput (include/midigenesis/ai/privacy_summary.h) and the `content_scope` statement after `score_context` when set and the provider sends (src/ai/consent/privacy_summary.cpp)
+- [ ] T008 [US2] Summary golden in content_scope_check.cpp: statistics-only text contains the contract sentence; default text equals the text built without the field (AC-3)
+
+## Phase 5: User Story 3 - Default behaviour unchanged (P1)
+
+- [ ] T009 [US3] In content_scope_check.cpp, the default policy and default buildRoleClientTools offer `song.notes` to every role that lists it and the offered names equal roleToolEntries order (AC-4)
+
+## Phase 6: Polish
+
+- [ ] T010 Build agent-ninja-release; run `ai.content_scope` plus `core.role_tools`, `core.privacy_summary`, `core.role_tool_use`, `core.r6_studio_role_run`, `^(governance|docs)\.`
+
+## Dependencies
+
+T001, T002 → T003..T005 → T006; T007 → T008; T009 after T003/T004; T010 last. US2 is independent of US1.
+
+## Parallel opportunities
+
+T005 [studio] and T007 [privacy] touch disjoint files and can proceed together after T002.
+
+## Implementation strategy
+
+MVP = US1 (T001..T006); then US2 and US3 checks; single build at the end of the group.
