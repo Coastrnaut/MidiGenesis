@@ -94,3 +94,33 @@ tools improve music or diagnosis; RQ05 stays blocked for want of a paid run.
 Design in study-design.md. Decision: three offered arms (no tools; injected facts; interactive tools), wrong-fact cells
 planted in both fact-giving arms, analysis by offered arm with the tool-call share beside it, no spend until the owner
 sets a cap.
+
+## D6. RP-342 trace labelling (0 USD, recorded runs only, 2026-12-12)
+
+Code book: trace-codebook.md (committed before any label). Labels for all units:
+`docs/lab/paper/findings/RP-242-trace-labels.tsv` (334 failed tools cells in 26 distinct folders; off main). Hand
+labels for the sample: trace-labels-b.tsv (committed before the rule-based labels ran).
+
+| Arm | Limit | C1 explore-only | C2 check-fix | C4 check-once | C5 bad input | C6 cut-off | C7 other | Uncodable |
+|---|---|---|---|---|---|---|---|---|
+| claude-tools | 2 | 46 | 14 | 136 | 0 | 0 | 0 | 24 (b5-ab, no saved answers) |
+| claude-tools | 6 | 0 | 57 | 0 | 3 | 1 | 1 (cost stop) | 6 (P3-33-e2, answers not in its folder) |
+| claude-tools | 12 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
+| local-llm-tools (Qwen) | 6 | 0 | 15 | 0 | 0 | 30 | 0 | 0 |
+
+(The 6 C2 cells of P3-33, whose run ended at a host reboot with no result file, ran at limit 6 by protocol; they are
+counted in the limit-6 row.)
+
+- Limit 2: the model spent its first request on `mgl_engines` (C1 and most C4 cells) and had no request left to answer
+  after its one check. The limit decides the failure.
+- Limit 6: every codable loop-limit failure is C2. The model checked 3-4 changing drafts and never stopped. Tool
+  results are not saved, so "the checker kept reporting errors" is an inference from the changing drafts.
+- Qwen: two thirds of the failures are output cut-offs (C6), not tool-loop stops.
+- Check against causes: 303 of 303 cells with a cause from C1-C6 agree with the recorded error code; 0 disagree.
+  C7 (1) and uncodable (30) are not checked.
+- Labeller agreement on the 24-cell sample: stage, cause and causing step all 24/24 (Cohen's kappa for cause 1.0).
+  **Not independent**: one agent wrote the code book and both label sets, so this checks the code book's consistency
+  only. RP-342's two-labeller acceptance is not met.
+- Causing step: named for every codable cell. Code book gap: when the only check is on the last allowed request
+  (limit 2), there is no later request, so the check's own request is named (noted in the file).
+- Replay from the causing step is not run here (that needs a product binary; a lead or engineering task).
