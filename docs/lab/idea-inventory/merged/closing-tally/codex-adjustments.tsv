@@ -1,0 +1,8 @@
+source	item	action	detail
+11.7.150	R-IDEA-8052	drop_route	Keep only the analysis-error route (serialization error with source-line diagnostic); remove the MG-1096 provider-latency routing at capability-regroup.tsv:2067-2070 and :3061; no latency amendment
+11.7.150	MG-1096 timing leads	split	MG-1096's journey blocks networking, so it cannot discriminate provider latency; split the 3 timing leads into (1) queue/setup instrumentation, (2) outcome stratification, (3) whole-song vs per-turn/first-token timing
+11.7.150	PCPS-0001	return_to_eng	not pcps (memory performance); engineering reviewer owns it
+11.7.150	PCPS-0002	return_to_eng	not pcps (planner statedness); engineering reviewer owns it
+11.7.150	PCPS-0251	partial	overlaps PCPS-0253 (named-instrument errors); wire-schema assertions cannot prove the musical outcome
+11.7.150	PCPS-0253	partial	overlaps PCPS-0251; same residual
+11.7.150	PCPS-0252	partial	syntax-vs-semantic accuracy tradeoff; wire-schema assertions cannot prove the musical outcome
