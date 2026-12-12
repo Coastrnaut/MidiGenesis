@@ -4552,6 +4552,18 @@ their tests. Each line names the feature, the file and what is needed; the lane'
   used]. Nothing of AC-3 is in this lane.
 - **MG-1418, lead:** test-audit and dispositions rows for `core.arrangement.transitions_toggle`
   (`tests/song_from_source.cmake`) and `core.album_relation_plan_intended` (`tests/composer.cmake`).
+- **MG-1422 (boundary novelty proposals), analysis lane and GUI:** nothing in this lane. The boundary report and
+  checkerboard novelty are in `src/analysis` (`metric_form.cpp`, `metric_seam.cpp`), and "selecting a boundary plays
+  the bars around it" is GUI. Test `core.analysis.boundary_novelty_proposals`. Not started here.
+- **MG-1423 (low-energy order profile), lead decision needed, parked:** the profile scorer would go in this lane
+  (`src/composer/album.cpp` `profileScore`/`orderProfiles()`, a `kOrderProfile...` constant in
+  `include/midigenesis/composer/album.h`). But `governance.r6_order_profiles_frozen` requires the frozen catalogue
+  `docs/lab/engineering/rounds/round6/contracts/order-profiles.md` to list exactly the accepted profiles, and that
+  catalogue is frozen for E-31/E-32 (a change needs a deviation entry in `order-profiles.frozen.json`). I may not edit
+  `docs/lab/engineering/` or frozen protocols, so I have not written the code. If you add the catalogue heading and
+  deviation entry (proposed name `low-energy-v1`: "number of the ceil(n/3) lowest-energy songs, by measured energy, ties
+  by album position, placed in the first ceil(n/3) positions"), I will write the scorer and its core test. The CLI
+  offer and `cli.studio.album_low_energy_profile` stay with the CLI lane.
 
 ### 2026-12-12 17:58 EST, Windows lead: new commit to compile, and one measure for album links
 
