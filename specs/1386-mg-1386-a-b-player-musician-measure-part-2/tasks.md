@@ -5,29 +5,29 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `include/midigenesis/timeline/time_axis.h` with the places in time of `data-model.md` (960 per second, floor of the exact time)
+- [x] T001 Add `include/midigenesis/timeline/time_axis.h` with the places in time of `data-model.md` (960 per second, floor of the exact time)
 
 ## Phase 2: Foundational
 
-- [ ] T002 Places in both directions and the time copies of the read model and the notes in `src/timeline/time_axis.cpp` and `src/timeline/hierarchy.cpp` (FR-003, FR-008)
+- [x] T002 Places in both directions and the time copies of the read model and the notes in `src/timeline/time_axis.cpp` and `src/timeline/hierarchy.cpp` (FR-003, FR-008)
 
 ## Phase 3: User Story 1 - Switch the axis (P1)
 
 **Goal**: both songs on the chosen axis. **Independent test**: `beatAndTimeViews`.
 
-- [ ] T003 [US1] Draw, fit, zoom and scroll on the time copy in `src/gui/timeline_view.cpp` when the axis is time (FR-002, FR-003, FR-007)
-- [ ] T004 [US1] Add the "Axis" list to `src/gui/timeline_compare_panel.cpp`, apply it to both views and the marks, and name it in the text (FR-001, FR-002, FR-006)
+- [x] T003 [US1] Draw, fit, zoom and scroll on the time copy in `src/gui/timeline_view.cpp` when the axis is time (FR-002, FR-003, FR-007)
+- [x] T004 [US1] Add the "Axis" list to `src/gui/timeline_compare_panel.cpp`, apply it to both views and the marks, and name it in the text (FR-001, FR-002, FR-006)
 
 ## Phase 4: User Story 2 - Keep working (P2)
 
 **Goal**: the same musical results on both axes. **Independent test**: choose a bar in the time view.
 
-- [ ] T005 [US2] Translate chosen places, the chosen range and the play position in `src/gui/timeline_view.cpp` (FR-005)
-- [ ] T006 [US2] Keep both views at the same place in the time view in `src/gui/timeline_compare_panel.cpp` (FR-004)
+- [x] T005 [US2] Translate chosen places, the chosen range and the play position in `src/gui/timeline_view.cpp` (FR-005)
+- [x] T006 [US2] Keep both views at the same place in the time view in `src/gui/timeline_compare_panel.cpp` (FR-004)
 
 ## Phase 5: Checks
 
-- [ ] T007 Write `beatAndTimeViews` in `tests/gui/test_timeline_compare_panel.cpp`: places of a bar, of a second, tempo change, switch back, chosen bar
+- [x] T007 Write `beatAndTimeViews` in `tests/gui/test_timeline_compare_panel.cpp`: places of a bar, of a second, tempo change, switch back, chosen bar
 - [ ] T008 Register `gui.timeline_compare.beat_and_time_views` in `tests/qt/CMakeLists.txt`, add its row to `tests/test-audit.tsv` and the new control to `docs/lab/engineering/rounds/round3/ux/capability-map.md`
 - [ ] T009 Compile the touched targets in Release without a warning
 - [ ] T010 Run the new test, the panel's and the timeline view's tests (SC-001..SC-003); run deferred to the final test run
