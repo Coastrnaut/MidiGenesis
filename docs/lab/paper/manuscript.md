@@ -1127,7 +1127,7 @@ MDE is the minimum detectable effect at the achieved n. Labels: exploratory asso
 | E31 (C18-R2) | Album links with a shared bible | not estimable: the build lacks the registered link detector (`studio album links`); `studio album motif-map` reports declared motifs per track, which is a different measure | 24 album briefs | none (p = 1 by rule) | 1 / 1 | not estimable | 1de460ed |
 | E32 (C18-R4) | Album near-duplicate guard; see the three lines below | none of record | - | none (p = 1 by rule) | 1 / 1 | not run (`analysis_error`) | 48cd079c |
 | E43 (C13-R1) | - | - | - | none (p = 1 by rule) | 1 / 1 | not run (`holdout_sealed`) | - |
-| E47 (C04-R3) | Planted faults located by the critic, minus a random locator. It named the planted place in 213 of 283 pairs (75%), but also in 163 (58%) before the fault was planted; register collisions gained none. Deterministic checker, not a model; 2 of 288 pairs seen before (item 31) | 0.102 [0.067, 0.144] | 24 songs x 12 pairs; 0.062 | 0.00014 | 0.00014 / 0.0017 | met | d0b212c5 |
+| E47 (C04-R3) | Planted faults located by the critic, minus a random locator. It named the planted place in 213 of 283 pairs (75%), but also in 163 (58%) before the fault was planted; register collisions gained none. Five of the 288 planned pairs were skipped because the song had no place where that fault could be planted. Deterministic checker, not a model; 2 of 288 pairs seen before (item 31) | 0.102 [0.067, 0.144] | 24 songs x 12 pairs; 0.062 | 0.00014 | 0.00014 / 0.0017 | met | d0b212c5 |
 | E50 (C05-R3) | One-turn repair (no error left) with a hint, minus location only. Mechanical repairer on a mock, not a model | 0.036 [0.0, 0.084], mean over 83 codes (the run's own interval, [0.0, 0.107], is for the mean over items, 0.047) | 83 error codes (1,308 items per arm); d 0.51 | 0.0416 (0.04162065; close to 0.05); exact sign test 0.125, not the registered test | 0.0416 / 0.416 | met, **and the registered falsifier is met too**: the interval includes 0. 3 of 83 codes changed; E39 labels the sign mixed | 80fcf3c5 |
 | E52 (C01-R4) | Key estimate accuracy on clear passages | none: 10 clusters, at least 12 needed | - | none (p = 1 by rule) | 1 / 1 | not run (`method_not_validated`) | 94e056d3 |
 | E59 (C13-R1) | Does the weight-profile composite rank the songs above trivial patterns, after MIDI re-import? 4 metrics not estimable after import, so items can be scored on different weights. The 72 controls are 24 lengths at 3 seeds but were resampled as if independent, so the random-notes interval may be off | ranking score (AUC): chord pattern 0.0 [0, 0]; arpeggio 0.0 [0, 0]; random notes 0.869 [0.740, 0.975] | 24 songs, 72 controls per generator; 0.9 as written | 1.0 (largest of 3) | 1 / 1 | **not met**: chord and arpeggio patterns scored above all 24 songs | 31b0218d |
@@ -1409,9 +1409,53 @@ billed USD beside it.
   with O (rulings §99). Slot K reports per lane only intended, attempted, completed
   and missing songs with reasons, and cost; songs not sent after a lane's key refusal are "not run (funds)".
 
-**[SLOT K, empty, waiting for XC-13: one row per study: intended, attempted, completed and missing units with reasons, cost, and the
-primary estimate with its interval where the protocol has one. Filled only from verified result files.]** Cut role
-answers were not counted in these studies (Section 8.2, item 19; rulings §186).
+**Slot K. Post-RC1 studies.** All rows are exploratory. None is part of RC1, and no row is pooled with RC1 or with another row.
+Sources per number: `research-review-audit/slot-k-notes.md`.
+
+How to read the table:
+
+- A *unit* is one model cell (one plan) or one song.
+- *Attempted* means that the unit was started at least once.
+- *Completed* means that the unit ended with a recorded outcome. A refused or cut-off plan is an outcome, so it counts as
+  completed. The table says how many songs were made where the unit is a song.
+- *Cost* is billed USD from the wire logs. The amount in brackets is booked, not billed.
+- *Not computed in this version* means that the protocol sets an estimate, but no stored result of it was found. We
+  did not compute it while filling this table.
+
+| Study | Intended | Attempted | Completed | Missing, with reason | Billed USD (booked, not billed) | Primary estimate |
+|---|---|---|---|---|---|---|
+| T1, 6 tool iterations against direct | 120 cells, 60 pairs | 120 | 120 | none | 27.88 (0) | Accepted plans, tools minus direct: +0.317 over 60 pairs (54 against 35 accepted). 90% interval 0.207 to 0.420 by method 8, and 0.203 to 0.423 by method 10. Verdict by its fixed rules: "limit 6 still binding" (5 cells at the limit, at most 3 allowed). The cost rule also failed: 2.07 times the cost per accepted plan, at most 2 allowed |
+| T1b, 6 against 12 tool iterations, lines L1-L6 | 180 cells: 60 medium-effort pairs, 30 high-effort pairs | 180 | 180 | none | 74.56 (0) | Accepted plans, 12 minus 6, medium pairs: not computed in this version |
+| T1b add-on, seeds 41-46 | 6 seeds at both limits | 82 cells (seeds 41 and 42) | 81 cells; only seed 41 has both limits (60 cells) | Seed 42: 1 cell cut off and 8 not sent at limit 6, stopped by its spending cap; limit 12 never started. Seeds 43-46 not run: the line had ended at that cap | 27.88 (0) | None of its own; not part of T1b's primary |
+| T2, role answer length and tool turns | 96 songs in 24 blocks | 24 songs in 6 blocks | 24: 23 songs, 1 plan cut off at the output limit | 72 songs (blocks 7-24). The launch covered blocks 1-6 only; the recorded reason is the owner's early end (item 66) | 19.33 (4.20) | Role-loop failure rate, 400 minus 1,500 tokens: 0.451, 90% interval 0.320 to 0.582 (5 blocks). Limit hits per song, 4 minus 8 turns: 1.083, 0.500 to 1.833 (6 blocks). Approved proposals per song, 8 minus 4 turns: -0.083, -1.000 to 0.833 (6 blocks). By its fixed rules neither the tokens nor the turns setting was shown positive |
+| RR, lines RR-1 to RR-5 | 540: 120, 60, 30, 300 and 30 | 540 | 540; in RR-3 and RR-5, 55 songs and 5 refused plans | none | 87.18 (0): 27.21, 5.52, 17.06, 20.71 and 16.69 | RR-1, accepted plans, tools minus direct, 60 pairs: not computed in this version, so no replication verdict is given. RR-2 to RR-5 are extra samples with no primary; they are not scored yet |
+| RR add-on lines, RR-6B to RR-9C | RR-6B 60 cells; three more lines | 42 | 42 | RR-6B: 18 cells not run, stopped by its spending cap. RR-7C, RR-8D and RR-9C not run (funds) | 4.04 (0) | None; descriptive only |
+| P3, more RR seeds | Seeds 33-38; 240 cells for seeds 33-36 | 240 | 240 | Seeds 37 and 38 not run (funds) | 57.30 (0.44) | Same estimate as RR-1, apart from it: not computed in this version |
+| Protocol O, with the O-min arm | 40 O and 40 O-min songs; arm F is 40 earlier attempts (batch M3) | 80 | 80: O 33 songs, O-min 32; 15 plans cut off at the output limit (7 and 8) | none of the 80; the production batches planned after them were not run | 48.68 (0); arm F added no new cost | Completed songs, O minus F, 40 pairs: not computed in this version. The O against O-min pilot estimate is not computed either |
+| P2, more O and O-min pairs | 150 songs, 75 pairs | 150 | 150: O 44 songs, O-min 49; 57 plans cut off at the output limit (31 and 26) | none | 76.15 (0) | O against O-min within P2: not computed in this version |
+| plan16k, plan limit of 16,000 tokens | 20 songs | 20 | 20: 19 songs, 1 refused plan | none; one dry run was refused before any send | 13.60 (0) | None |
+| P1-a, production, output limit 8,192 | Rows 1-73 of 300 | 73 | 73: 48 songs, 25 plans cut off at the output limit | none | 58.44 (0) | None |
+| P1-b, production, output limit 16,384 | Rows 74-300 of 300 | 116 | 116 songs | 111 songs (rows 190-300) not run (funds) | 140.13 (0.12) | None |
+| P5, cost pilot | 6 songs and 1 API probe | 6 songs | 6 songs | The probe: no built program could run it | 3.80 (0) | None |
+| H1, the later 400 USD study | not registered | 0 | 0 | Never started: held by the owner on 2026-12-11, then the early end (item 66) | 0 (0) | None |
+
+*Notes on the table.*
+
+- **Not computed.** For T1b, RR-1 and protocol O, the analysis plans were written without reading the results. No stored
+  output of these analyses was found. Doing them now is a separate, recorded step. The song counts per arm above are counts
+  only. They are not an estimate of a difference between arms.
+- **Second attempts.** T2 had 22 songs refused for credit before any token. Each was run again as attempt 2. P3 had 2 cells
+  run twice and P1-b had 1 row run twice (host restart or credit refusal). Each unit counts once, and the cost
+  includes every attempt.
+- **P1 is two segments.** The output limit changed at row 74, and the briefs differ too. So there is no shared rate, and
+  the table does not show an effect of the limit.
+- **P3 ran in seven parts** on two keys, because of the host restart and a credit refusal.
+- **The T2 sample is small.** It has 6 of 24 blocks. The number of blocks was set at launch, before any T2 result.
+- **Same-looking costs.** T1 and the T1b add-on both cost 27.88 USD. They are different runs (27.879192 and 27.879344).
+- **Sum of the rows, as an inventory only:** 638.97 USD billed and 4.76 USD booked, not billed. The frozen-build
+  production batches M0 to M4 are not studies and are not in the table. They cost 76.22 USD; batch M3 is arm F.
+
+Role answers that were lost because they hit the token limit were not traced in these studies (Section 8.2, item 19; rulings §186).
 
 **Owner listening (limited evidence).** The project owner may listen blind in one session of at most 60 minutes
 (protocol O amendments O4 and O8; gated on the packet tool, Section 8.3 item 9): 20 frozen-against-optimised pairs of fixed 45 s excerpts, then a 10-excerpt garbage
