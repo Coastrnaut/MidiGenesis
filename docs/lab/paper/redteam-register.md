@@ -93,7 +93,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (88 items): a 3, b 23, c 62, d 2 (combined 2); no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (17): a 0, b 4, c 14, d 0 (combined 1); no answer_type 0
-- wording_log entries: 98
+- wording_log entries: 99
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -136,7 +136,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (53 items): a 0, b 20, c 29, d 4; no answer_type 0
 - Review-response answers (26 items): a 0, b 9, c 17, d 0; no answer_type 0
 - Claim-level CL- items (3): a 0, b 1, c 2, d 0; no answer_type 0
-- wording_log entries: 141
+- wording_log entries: 143
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -347,7 +347,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (56 items): a 0, b 22, c 30, d 4; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (3): a 0, b 2, c 1, d 0; no answer_type 0
-- wording_log entries: 115
+- wording_log entries: 116
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -382,7 +382,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (51 items): a 2, b 23, c 26, d 0; no answer_type 0
 - Review-response answers (18 items): a 0, b 8, c 10, d 0; no answer_type 0
 - Claim-level CL- items (3): a 0, b 2, c 1, d 0; no answer_type 0
-- wording_log entries: 152
+- wording_log entries: 153
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -530,7 +530,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (48 items): a 2, b 24, c 22, d 0; no answer_type 0
 - Review-response answers (8 items): a 0, b 3, c 5, d 0; no answer_type 0
 - Claim-level CL- items (0): a 0, b 0, c 0, d 0; no answer_type 0
-- wording_log entries: 91
+- wording_log entries: 92
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -559,7 +559,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (59 items): a 5, b 20, c 32, d 2; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (3): a 1, b 2, c 0, d 0; no answer_type 0
-- wording_log entries: 104
+- wording_log entries: 106
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -568,7 +568,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C15-R1 | Explicitly Conditioned Melody Generation: A Case Study with Interdependent RNNs (arxiv:1907.05208) | - | - | review-round2-C15-C16-C18-C19.json, review-round3-C15.json, review-round5-C15.json, review-round6-C15.json |
 | reason | C15-R1 | An Idiom of Melodic-Harmonic Divorce: Sub-Circle Motion in Popular Music (doi:10.30535/mto.28.2.6) | - | reviewed: accepted as contrary (independent-review-round3-C15, 2026-12-03; "plai | review-round3-C15.json |
 | reason | C15-R1 | Chord-Conditioned Melody Harmonization With Controllable Harmonicity (doi:10.1109/icassp49357.2023.10096398) | - | reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate; strength | review-round4-C15.json, review-round5-C15.json |
-| reason | C15-R1 | A Survey on Deep Learning for Symbolic Music Generation: Representations, Algorithms, Eval (doi:10.1145/3597493) | - | reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate; locator  | review-round4-C15.json, review-round5-C15.json |
+| reason | C15-R1 | A Comprehensive Survey on Deep Music Generation: Multi-level Representations, Algorithms,  (arxiv:2011.06801) | - | reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate; locator  | review-round4-C15.json, review-round5-C15.json |
 | reason | C15-R1 | Generating Piano Music with Transformers: A Comparative Study of Scale, Data, and Metrics (arxiv:2511.07268) | - | reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate partly; l | review-round4-C15.json, review-round5-C15.json |
 | reason | C15-R1 | Missing Melodies: AI Music Generation and its "Nearly" Complete Omission of the Global Sou (doi:10.1609/aies.v9i3.43269) | - | - | none |
 | reason | C15-R1 | Imposing Higher-Level Structure in Polyphonic Music Generation using Convolutional Restric (arxiv:1612.04742) | - | - | none |
@@ -664,7 +664,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (57 items): a 1, b 20, c 36, d 0; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (7): a 0, b 5, c 2, d 0; no answer_type 0
-- wording_log entries: 99
+- wording_log entries: 100
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -695,7 +695,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (56 items): a 4, b 20, c 32, d 0; no answer_type 0
 - Review-response answers (60 items): a 0, b 10, c 50, d 0; no answer_type 0
 - Claim-level CL- items (4): a 0, b 2, c 2, d 0; no answer_type 0
-- wording_log entries: 109
+- wording_log entries: 110
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|

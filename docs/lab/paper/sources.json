@@ -52,11 +52,11 @@
   "venue_type": {
    "conference": 286,
    "other": 61,
-   "preprint": 232,
-   "journal": 109,
+   "preprint": 233,
+   "journal": 108,
    "book/chapter": 6
   },
-  "preprint_share": 0.334,
+  "preprint_share": 0.336,
   "round": {
    "1": 205,
    "2": 489
@@ -1634,6 +1634,51 @@
      "verdict": "contrary",
      "review_verdict": null,
      "directness": "direct",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
+   "work_key": "arxiv:2011.06801",
+   "bibkey": null,
+   "authors": "Shulei Ji; Jing Luo; Xinyu Yang",
+   "title": "A Comprehensive Survey on Deep Music Generation: Multi-level Representations, Algorithms, Evaluations, and Future Directions",
+   "year": 2020,
+   "venue": "arXiv preprint",
+   "venue_type": "preprint",
+   "version": "read as arXiv 2011.06801v1",
+   "doi": "",
+   "arxiv": "2011.06801",
+   "openalex": "",
+   "landing_url": "https://arxiv.org/abs/2011.06801",
+   "pdf_url": "https://arxiv.org/pdf/2011.06801v1",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "arxiv-2011.06801.pdf",
+   "cache_root": "docs/lab/pdf",
+   "cache_sha256": "bd53bf430ab30923dad1c8983d64ef8e9297fbb8ef66af33e7dfabf5d4f48767",
+   "cache_sha256_all": [
+    "bd53bf430ab30923dad1c8983d64ef8e9297fbb8ef66af33e7dfabf5d4f48767"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
+   "expected_sha256": "bd53bf430ab30923dad1c8983d64ef8e9297fbb8ef66af33e7dfabf5d4f48767",
+   "arxiv_version_check": null,
+   "source_urls": [
+    "https://arxiv.org/pdf/2011.06801"
+   ],
+   "used_in": [
+    {
+     "claim": "C15",
+     "reason": "C15-R1",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
      "round": 2
     }
    ],
@@ -6619,7 +6664,7 @@
      "reason": "C03-R3",
      "verdict": "contrary",
      "review_verdict": null,
-     "directness": "mixed",
+     "directness": "indirect",
      "round": 2
     }
    ],
@@ -10243,7 +10288,7 @@
   {
    "work_key": "arxiv:2603.26983",
    "bibkey": null,
-   "authors": "Vera Schmitt; Niklas Kruse; Premtim Sahitaj; Julius Schoening",
+   "authors": "Vera Schmitt; Niklas Kruse; Premtim Sahitaj; Julius Schöning",
    "title": "Transparency as Architecture: Structural Compliance Gaps in EU AI Act Article 50 II",
    "year": 2026,
    "venue": "LREC 2026 workshop paper (DOI 10.63317/5hwpjzkvb4wf; read as arXiv v1)",
@@ -21352,51 +21397,6 @@
    "compared_system": false
   },
   {
-   "work_key": "doi:10.1145/3597493",
-   "bibkey": null,
-   "authors": "Shulei Ji; Xinyu Yang; Jing Luo",
-   "title": "A Survey on Deep Learning for Symbolic Music Generation: Representations, Algorithms, Evaluations, and Challenges",
-   "year": 2023,
-   "venue": "ACM Computing Surveys 56(1)",
-   "venue_type": "journal",
-   "version": "arXiv preprint (earlier title, same authors)",
-   "doi": "10.1145/3597493",
-   "arxiv": "2011.06801",
-   "openalex": "W4377140494",
-   "landing_url": "https://doi.org/10.1145/3597493",
-   "pdf_url": "https://arxiv.org/pdf/2011.06801",
-   "pdf_url_method": "arxiv",
-   "pdf_url_none_reason": "",
-   "license": null,
-   "oa_status": "bronze",
-   "access": "full_text",
-   "cache_file": "arxiv-2011.06801.pdf",
-   "cache_root": "docs/lab/pdf",
-   "cache_sha256": "bd53bf430ab30923dad1c8983d64ef8e9297fbb8ef66af33e7dfabf5d4f48767",
-   "cache_sha256_all": [
-    "bd53bf430ab30923dad1c8983d64ef8e9297fbb8ef66af33e7dfabf5d4f48767"
-   ],
-   "sha_match": true,
-   "cache_status": "hash-verified",
-   "expected_sha256": "bd53bf430ab30923dad1c8983d64ef8e9297fbb8ef66af33e7dfabf5d4f48767",
-   "arxiv_version_check": null,
-   "source_urls": [
-    "https://arxiv.org/pdf/2011.06801"
-   ],
-   "used_in": [
-    {
-     "claim": "C15",
-     "reason": "C15-R1",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "indirect",
-     "round": 2
-    }
-   ],
-   "round": 2,
-   "compared_system": false
-  },
-  {
    "work_key": "doi:10.1145/3605764.3623985",
    "bibkey": "Greshake2023not",
    "authors": "Kai Greshake; Sahar Abdelnabi; Shailesh Mishra; Christoph Endres; Thorsten Holz; Mario Fritz",
@@ -27422,7 +27422,7 @@
      "reason": "C15-R1",
      "verdict": "contrary",
      "review_verdict": null,
-     "directness": "indirect (analytic, example-based)",
+     "directness": "indirect",
      "round": 2
     }
    ],
@@ -27800,7 +27800,7 @@
   {
    "work_key": "doi:10.33621/jdsr.v3i1.54",
    "bibkey": null,
-   "authors": "Paul Grassl; Hanna Schraffenberger; Frederik Zuiderveen Borgesius; Moniek Buijzen",
+   "authors": "Paul Graßl; Hanna Schraffenberger; Frederik Zuiderveen Borgesius; Moniek Buijzen",
    "title": "Dark and Bright Patterns in Cookie Consent Requests",
    "year": 2021,
    "venue": "Journal of Digital Social Research 3(1), pp. 1-38",

@@ -1138,7 +1138,7 @@
     "items": 17
    },
    "unanswered": [],
-   "wording_log": 98,
+   "wording_log": 99,
    "unknown_shapes": []
   },
   {
@@ -1548,7 +1548,7 @@
     "items": 3
    },
    "unanswered": [],
-   "wording_log": 141,
+   "wording_log": 143,
    "unknown_shapes": []
   },
   {
@@ -3306,7 +3306,7 @@
     "items": 3
    },
    "unanswered": [],
-   "wording_log": 115,
+   "wording_log": 116,
    "unknown_shapes": []
   },
   {
@@ -3625,7 +3625,7 @@
     "items": 3
    },
    "unanswered": [],
-   "wording_log": 152,
+   "wording_log": 153,
    "unknown_shapes": []
   },
   {
@@ -4820,7 +4820,7 @@
     "items": 0
    },
    "unanswered": [],
-   "wording_log": 91,
+   "wording_log": 92,
    "unknown_shapes": []
   },
   {
@@ -4884,8 +4884,8 @@
     {
      "level": "reason",
      "scope": "C15-R1",
-     "work_key": "doi:10.1145/3597493",
-     "title": "A Survey on Deep Learning for Symbolic Music Generation: Representations, Algorithms, Eval",
+     "work_key": "arxiv:2011.06801",
+     "title": "A Comprehensive Survey on Deep Music Generation: Multi-level Representations, Algorithms, ",
      "stance": null,
      "review_status": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate; locator fixed (Sec 7.1, p. 78 for the objective-vs-subjective sentence); weighted as narrative assertion",
      "reviewed_by": [
@@ -5074,7 +5074,7 @@
     "items": 3
    },
    "unanswered": [],
-   "wording_log": 104,
+   "wording_log": 106,
    "unknown_shapes": []
   },
   {
@@ -5973,7 +5973,7 @@
     "items": 7
    },
    "unanswered": [],
-   "wording_log": 99,
+   "wording_log": 100,
    "unknown_shapes": []
   },
   {
@@ -6302,7 +6302,7 @@
     "items": 4
    },
    "unanswered": [],
-   "wording_log": 109,
+   "wording_log": 110,
    "unknown_shapes": []
   },
   {

@@ -1851,7 +1851,7 @@
     {
      "work_key": "doi:10.33621/jdsr.v3i1.54",
      "title": "Dark and Bright Patterns in Cookie Consent Requests",
-     "authors": "Paul Grassl; Hanna Schraffenberger; Frederik Zuiderveen Borgesius; Moniek Buijzen",
+     "authors": "Paul Graßl; Hanna Schraffenberger; Frederik Zuiderveen Borgesius; Moniek Buijzen",
      "year": 2021,
      "venue": "Journal of Digital Social Research 3(1), pp. 1-38",
      "doi": "10.33621/jdsr.v3i1.54",
@@ -2324,7 +2324,8 @@
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; The contrary entry 2609.18526 (checked accurate) found LM Studio's default configuration logged prompt plaintext; the local Qwen arm is outside MidiGenesis's retention control. No new number or source enters the reason text.): reasons[C10-R4] revised_text was: 'it does not limit provider-side retention,'; now: 'it does not limit provider-side retention or a local model server's own prompt logs,'",
   "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C10-R2].contrary[7] doi:10.1007/s00146-025-02601-6 authors: was '(missing)'; reasons[C10-R2].contrary[7] doi:10.1007/s00146-025-02601-6 year: was '(missing)'; reasons[C10-R2].contrary[7] doi:10.1007/s00146-025-02601-6 title: was \"Musicians' ethical concerns about AI: an interview study (Herington, Borasi, Guerrero, Miller, Koerner, Han, Borys, Roberts; AI & Society 41:1075-1088, online 2025)\"",
   "2026-12-12 RP-764 link recheck (research-review-audit/counts-check.md; unit is parameters, 15,392 of 44,102, Sec 4.1, not GPTs): reasons[C10-R1].links[work_key=doi:10.56553/popets-2026-0015].entailment was: 'Shows that in the GPT ecosystem about 35% of GPTs declare Action parameters that enable sharing sensitive or identifying data with third-party operators; this supports only the clause that networked LLM apps route user data to operators, and no traffic is observed.'",
-  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2310.07298 openalex: was ''; arxiv:2503.18813 openalex: was None; arxiv:2503.18813 openalex: was ''; arxiv:2510.27275 openalex: was None; doi:10.1007/s00146-025-02601-6 openalex: was None; doi:10.1007/978-3-642-55415-5_38 source_url: was None; doi:10.1007/978-3-642-55415-5_38 source_url: was None; arxiv:2310.07298 source_url: was None; doi:10.1145/3613904.3642385 source_url: was None; doi:10.1145/3605764.3623985 source_url: was None; arxiv:2503.18813 source_url: was None; arxiv:2407.11438 source_url: was None; doi:10.1145/3613904.3642385 source_url: was None"
+  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2310.07298 openalex: was ''; arxiv:2503.18813 openalex: was None; arxiv:2503.18813 openalex: was ''; arxiv:2510.27275 openalex: was None; doi:10.1007/s00146-025-02601-6 openalex: was None; doi:10.1007/978-3-642-55415-5_38 source_url: was None; doi:10.1007/978-3-642-55415-5_38 source_url: was None; arxiv:2310.07298 source_url: was None; doi:10.1145/3613904.3642385 source_url: was None; doi:10.1145/3605764.3623985 source_url: was None; arxiv:2503.18813 source_url: was None; arxiv:2407.11438 source_url: was None; doi:10.1145/3613904.3642385 source_url: was None",
+  "2026-12-12 C10-R4 contrary doi:10.33621/jdsr.v3i1.54 authors (page 1 of the read copy): was 'Paul Grassl'"
  ],
  "redteam_response": {
   "source": "lit/redteam-C10.json (RP-147), claim level",

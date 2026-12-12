@@ -1636,7 +1636,7 @@
      "entailment": "mixed: constraint enforcement without an engine (contrary to engine-specific checkability) and fallible checking of sections on generated notes (contrary to 'reliably').",
      "bearing": "Mixed: supports the concession that checks and enforcement work without engines; opposes 'reliably' for sections and chords.",
      "limitations": "Trained model on industry data; structure metrics are relative comparisons; numbers not used.",
-     "directness": "mixed",
+     "directness": "indirect",
      "music_domain": true,
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "revision": 3,
@@ -2679,7 +2679,8 @@
   "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md): argument-nodes/C03.md was: 'seed evidence: trained models only;'; now: 'R4 is design rationale with no direct link; its seed evidence comes from trained models only;'",
   "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C03-R2] doi:10.24963/ijcai.2025/1116 directness was: 'indirect'; now: 'direct'",
   "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C03-R3].contrary[3] arxiv:2307.03544 venue: was 'ISMIR 2023 (per arXiv comment); read as arXiv 2307.03544v2'; reasons[C03-R3].contrary[6] arxiv:2409.03055 venue: was 'ISMIR 2024 (per arXiv comment); read as arXiv 2409.03055v2'",
-  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): doi:10.1609/aies.v9i3.43269 openalex: was None; doi:10.52202/085713-5653 title: was 'Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference (Yuan et al., NeurIPS 2025)'; doi:10.52202/085713-5653 version: was None; doi:10.5281/zenodo.849479 openalex: was ''; doi:10.5334/tismir.13 openalex: was None; doi:10.5334/tismir.256 openalex: was None; doi:10.1613/jair.3908 source_url: was None; doi:10.1109/taffc.2017.2737984 source_url: was None; arxiv:2208.14345 source_url: was None; doi:10.1109/taffc.2017.2737984 source_url: was None; doi:10.1609/aaai.v32i1.11694 source_url: was None; arxiv:2103.03098 source_url: was None; arxiv:2002.06305 source_url: was None"
+  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): doi:10.1609/aies.v9i3.43269 openalex: was None; doi:10.52202/085713-5653 title: was 'Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference (Yuan et al., NeurIPS 2025)'; doi:10.52202/085713-5653 version: was None; doi:10.5281/zenodo.849479 openalex: was ''; doi:10.5334/tismir.13 openalex: was None; doi:10.5334/tismir.256 openalex: was None; doi:10.1613/jair.3908 source_url: was None; doi:10.1109/taffc.2017.2737984 source_url: was None; arxiv:2208.14345 source_url: was None; doi:10.1109/taffc.2017.2737984 source_url: was None; doi:10.1609/aaai.v32i1.11694 source_url: was None; arxiv:2103.03098 source_url: was None; arxiv:2002.06305 source_url: was None",
+  "2026-12-12 directness vocabulary (direct, indirect): reasons[C03-R3] contrary arxiv:2409.03055 directness was: 'mixed'; directness_note kept"
  ],
  "claim_contrary": [
   {
