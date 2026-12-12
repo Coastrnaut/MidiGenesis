@@ -17,6 +17,7 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/content_hash.h"
+#include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "ws_cli.h"
@@ -442,12 +443,13 @@ private slots:
         QCOMPARE(QString::fromStdString(mixed.json()["error"]["code"].asString()), QStringLiteral("ws.service.lock_change_content"));
         QCOMPARE(versions(), before);
 
-        // With the flag: the pure unlock is stored and its author records the override.
+        // With the flag: the pure unlock is stored and its author records the override of this process's real driver
+        // (MG-1226: a test run has no terminal on standard input, so a script, or an agent session under an agent marker).
         const Out allowed = runCli({"command", u8(dir), "--request", "-", "--allow-lock-override"}, request(unlockedScore, "lock_change"));
         QVERIFY2(allowed.code == 0, allowed.out.c_str());
         const mg::Json hist = runCli({"history", u8(dir), "--json"}).json();
         QCOMPARE(hist["revisions"].size(), before + 1);
-        QCOMPARE(QString::fromStdString(hist["revisions"].asArray()[0]["author"].asString()), QStringLiteral("user:lock-override"));
+        QCOMPARE(QString::fromStdString(hist["revisions"].asArray()[0]["author"].asString()), QString::fromLatin1(lockOverrideAuthor(detectedCliDriver())));
     }
 
     void commandRequestBounds() {

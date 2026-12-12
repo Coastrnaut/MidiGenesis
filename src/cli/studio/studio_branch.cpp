@@ -15,6 +15,7 @@
 
 #include "studio_core.h"
 
+#include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/document_bridge.h"
@@ -125,10 +126,10 @@ Result<Json> cmdBranchCreate(Invocation& inv) {
     const std::string kindText = inv.params["kind"].isString() ? inv.params["kind"].asString() : std::string("draft");
     const BranchKind kind = kindText == "alternative" ? BranchKind::Alternative : BranchKind::Draft;
     const std::string from = inv.params["from"].isString() ? inv.params["from"].asString() : inv.branch();
-    auto created = inv.service.createBranch(name, kind, from, Actor::cli(inv.allowLockOverride));
+    auto created = inv.service.createBranch(name, kind, from, Actor::cli(inv.allowLockOverride, ws::detectedCliDriver()));
     if (!created.ok() && (created.error().code == "ws.service.branch" || created.error().code == "ws.service.revision") &&
         from.rfind("rev_", 0) != 0 && inv.service.findVersionName(from).ok())
-        created = inv.service.createBranchFromVersion(name, kind, from, Actor::cli(inv.allowLockOverride));  // a named version
+        created = inv.service.createBranchFromVersion(name, kind, from, Actor::cli(inv.allowLockOverride, ws::detectedCliDriver()));  // a named version
     if (!created.ok()) return Result<Json>(created.error());
     return branchJson(created.value());
 }

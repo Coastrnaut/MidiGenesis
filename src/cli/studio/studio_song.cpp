@@ -21,6 +21,7 @@
 #include "studio_core.h"
 #include "studio_provider.h"
 
+#include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/analysis/brief_adherence.h"
 #include "midigenesis/composer/ai_song_flow.h"
 #include "midigenesis/composer/brief.h"
@@ -332,7 +333,7 @@ R cmdSongCreate(Invocation& inv) {
             return fail("studio.song.exists", "the flow of this brief already exists on draft branch " + draft +
                                                   "; add --resume to continue it (nothing was changed)");
     } else {
-        auto created = svc.createBranch(draft, ws::BranchKind::Draft, target, ws::Actor::cli(inv.allowLockOverride));
+        auto created = svc.createBranch(draft, ws::BranchKind::Draft, target, ws::Actor::cli(inv.allowLockOverride, ws::detectedCliDriver()));
         if (!created.ok()) return R(created.error());
     }
     Json rec = record.value_or(Json::object());

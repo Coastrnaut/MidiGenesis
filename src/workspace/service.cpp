@@ -139,6 +139,28 @@ std::string_view actorKindName(ActorKind k) {
     return "user";
 }
 
+std::string_view cliDriverName(CliDriver d) {
+    switch (d) {
+        case CliDriver::Person: return "person";
+        case CliDriver::Script: return "script";
+        case CliDriver::AgentSession: return "agent_session";
+    }
+    return "script";
+}
+
+const char* lockOverrideAuthor(CliDriver d) {
+    switch (d) {
+        case CliDriver::Person: return kLockOverrideAuthor;
+        case CliDriver::Script: return kLockOverrideScriptAuthor;
+        case CliDriver::AgentSession: return kLockOverrideAgentSessionAuthor;
+    }
+    return kLockOverrideScriptAuthor;
+}
+
+bool isLockOverrideAuthor(std::string_view author) {
+    return author == kLockOverrideAuthor || author == kLockOverrideScriptAuthor || author == kLockOverrideAgentSessionAuthor;
+}
+
 // ---------------- MG-379 durable undo/redo stacks ----------------
 // Each version's commit record carries "history": the undo and redo stack tops after it (references to the versions
 // that pushed those nodes) and the node it pushed itself ({"value","next","depth"}). Nodes are immutable and shared, so
@@ -554,7 +576,7 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
         if (req.kind != ChangeKind::LockChange && !isRestoreKind(req.kind))
             return R::fail("ws.service.locked", "lock changes need kind lock_change");
         // RP-179 C07-R3: a non-interactive command line clears a lock only with the explicit override flag; its use is
-        // recorded as the version's author (kLockOverrideAuthor).
+        // recorded as the version's author (MG-1226: lockOverrideAuthor of the caller's real driver).
         std::vector<std::string> cleared;
         for (const auto& k : before)
             if (!after.count(k) && k.rfind("trackid:", 0) != 0 && k.rfind("trackname:", 0) != 0) cleared.push_back(k);
@@ -737,7 +759,7 @@ Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const Ch
     if (p->encoded.plan) r.planHash = p->encoded.plan->hash;
     r.constraintHash = p->encoded.constraints.hash;
     r.lockHash = p->encoded.locks.hash;
-    const std::string author = p->lockOverride ? std::string(kLockOverrideAuthor) : caller.label();
+    const std::string author = p->lockOverride ? std::string(lockOverrideAuthor(caller.driver)) : caller.label();  // MG-1226
     r.author = author;
     r.reason = request.reason;
     r.scope = request.scope;
@@ -1037,7 +1059,7 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
     m.scope = r.scope;
     m.createdAt = r.createdAt;
     m.resultHash = r.envelopeHash;
-    if (r.author == "user" || r.author == kLockOverrideAuthor) m.authorType = ActorKind::User;
+    if (r.author == "user" || isLockOverrideAuthor(r.author)) m.authorType = ActorKind::User;  // MG-1226: all three override authors
     else if (r.author == "system") m.authorType = ActorKind::System;
     else if (r.author.rfind("agent:", 0) == 0 && r.author.size() > 6) {
         m.authorType = ActorKind::Agent;

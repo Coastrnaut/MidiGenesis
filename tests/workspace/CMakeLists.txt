@@ -52,6 +52,14 @@ mg_apply_flags(workspace_service_core_check)
 add_test(NAME core.workspace_service_standalone COMMAND mg_core_tests workspace_service_core_check)
 set_tests_properties(core.workspace_service_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_service_check: OK")
 
+# MG-1226: Qt-free check that a command-line lock clear records its real driver (person, script, agent session) and that a
+# commit clearing a lock and editing the unlocked material is accepted only from a caller permitted to unlock.
+mg_test_program(mg_core_tests workspace_lock_override_actor_check core_standalone/workspace_lock_override_actor_check.cpp)
+target_link_libraries(workspace_lock_override_actor_check PRIVATE mg_core)
+mg_apply_flags(workspace_lock_override_actor_check)
+add_test(NAME core.workspace_lock_override_actor COMMAND mg_core_tests workspace_lock_override_actor_check)
+set_tests_properties(core.workspace_lock_override_actor PROPERTIES PASS_REGULAR_EXPRESSION "workspace_lock_override_actor_check: OK")
+
 # MG-202 FR-006 (Round 5 fix): a locked section protects the notes, controller events and chords in its bar range on
 # every track at commit (lock invariant, workspace service, cli/gui/mcp command contract, agent patches), every preset.
 mg_test_program(mg_core_tests section_lock_notes_check core_standalone/section_lock_notes_check.cpp)

@@ -35,7 +35,18 @@ inline constexpr std::size_t kMaxMergeParents = 7;  // plus the first parent = 8
 enum class ActorKind { User, Agent, System };
 // RP-179 C07-R3: author recorded for a version in which a person acting through a non-interactive command line cleared
 // a lock with the explicit override flag (--allow-lock-override). Read back as a person (RevisionMetadata::authorType User).
-inline constexpr const char* kLockOverrideAuthor = "user:lock-override";
+// MG-1226 (owner PG-02 "Record the real actor"): the override author names who really drove the command line.
+inline constexpr const char* kLockOverrideAuthor = "user:lock-override";               // a person at a terminal
+inline constexpr const char* kLockOverrideScriptAuthor = "script:lock-override";       // no terminal, no agent marker
+inline constexpr const char* kLockOverrideAgentSessionAuthor = "agent-session:lock-override";  // an agent's shell
+
+// MG-1226: who drives a command-line caller (cli_driver.h classifies it; never read from a request payload).
+enum class CliDriver { Person, Script, AgentSession };
+std::string_view cliDriverName(CliDriver d);  // person | script | agent_session
+// The override author written for a version that cleared a lock with --allow-lock-override.
+const char* lockOverrideAuthor(CliDriver d);
+// True for each of the three override authors (old records hold kLockOverrideAuthor).
+bool isLockOverrideAuthor(std::string_view author);
 
 struct Actor {
     ActorKind kind = ActorKind::User;
@@ -43,14 +54,18 @@ struct Actor {
     // RP-179 C07-R3: a person acting through a non-interactive command line (midigenesis_ws, the studio command family).
     // Such a caller may not clear a lock (track, chord, note, section or region) unless lockOverride is set (the command
     // was given --allow-lock-override); without it the change is refused with ws.service.lock_override_required and
-    // nothing is stored. A version that clears a lock with the override is recorded with the author kLockOverrideAuthor.
+    // nothing is stored. A version that clears a lock with the override is recorded with lockOverrideAuthor(driver).
     bool nonInteractive = false;
     bool lockOverride = false;
+    // MG-1226: the real driver of a command-line caller; the library default is Script (never the person).
+    CliDriver driver = CliDriver::Script;
     std::string label() const;  // "user" | "agent:<role>" | "system"
     static Actor user() { return {ActorKind::User, {}}; }
     static Actor agent(std::string role) { return {ActorKind::Agent, std::move(role)}; }
     static Actor system() { return {ActorKind::System, {}}; }
-    static Actor cli(bool allowLockOverride = false) { return {ActorKind::User, {}, true, allowLockOverride}; }
+    static Actor cli(bool allowLockOverride = false, CliDriver driver = CliDriver::Script) {
+        return {ActorKind::User, {}, true, allowLockOverride, driver};
+    }
 };
 
 enum class ChangeKind { ManualEdit, LockChange, MglCompile, Undo, Redo, Restore, AgentPatch, Merge, Approval, Constraints };
