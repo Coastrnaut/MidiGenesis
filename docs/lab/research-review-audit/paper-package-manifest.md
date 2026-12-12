@@ -36,6 +36,9 @@ registration files and the byte-exact records in section 2.3, and this manifest 
 
 ## 2. File list (109 files in)
 
+**2026-12-12:** rows 33, 36, 38 and 40 name files that were removed; their text is in the files the rows name. The totals below are the
+original count and are not recomputed.
+
 Totals: 109 files, about 11.6 MB (36 S, 40 M, 32 L, 1 XL). 45 files have at least one hit: 956 abs-path lines,
 456 private-name lines, 7 handle lines. 79 files get rule R (rewrite on copy). 30 get rule B (byte-exact); 25 of
 those carry a sidecar note.
@@ -80,14 +83,14 @@ package.
 | 30 | `docs/lab/paper/bibliography.bib` | Bibliography | MIT | L | 0 | 0 | 0 | R: rewrite |
 | 31 | `docs/lab/paper/protocol.md` | Literature method (into target 7) | MIT | S | 0 | 0 | 0 | R: rewrite |
 | 32 | `docs/lab/paper/search-design.md` | Search design (into target 7) | MIT | S | 0 | 0 | 0 | R: rewrite |
-| 33 | `docs/lab/paper/researchquestions.md` | Registered research questions (into target 9) | MIT | M | 0 | 0 | 0 | R: rewrite |
+| 33 | `docs/lab/paper/researchquestions.md` | Removed 2026-12-12; its text is in `docs/lab/paper/candidate-studies.md`, section "Merged from docs/lab/paper/researchquestions.md" | - | - | - | - | - | not packaged |
 | 34 | `docs/lab/paper/scope.md` | Scope (into target 2, section 1) | MIT | S | 0 | 0 | 0 | R: rewrite |
 | 35 | `docs/lab/paper/novelty-matrix.md` | Related-work matrix (into targets 2, 3) | MIT | M | 0 | 0 | 0 | R: rewrite |
-| 36 | `docs/lab/paper/baseline.md` | System at the pin (into target 3) | MIT | M | 1 | 0 | 0 | R: rewrite |
+| 36 | `docs/lab/paper/baseline.md` | Removed 2026-12-12; its text is in `docs/lab/paper/technical-report.md`, section "Merged from docs/lab/paper/baseline.md" | - | - | - | - | - | not packaged |
 | 37 | `docs/lab/paper/adversarial-review.md` | Review record (into target 8) | MIT | M | 0 | 0 | 0 | R: rewrite |
-| 38 | `docs/lab/paper/final-audit.md` | Review record (into target 8) | MIT | M | 0 | 0 | 0 | R: rewrite |
+| 38 | `docs/lab/paper/final-audit.md` | Removed 2026-12-12; its text is in `docs/lab/paper/reviews.md`, section "Merged from docs/lab/paper/final-audit.md" | - | - | - | - | - | not packaged |
 | 39 | `docs/lab/paper/validation-report.md` | Review record, generated view (into target 8) | MIT | S | 0 | 0 | 0 | R: rewrite |
-| 40 | `docs/lab/paper/manuscript-node-audit.md` | Review record (into target 8) | MIT | M | 0 | 0 | 0 | R: rewrite |
+| 40 | `docs/lab/paper/manuscript-node-audit.md` | Removed 2026-12-12; its text is in `docs/lab/paper/reviews.md`, section "Merged from docs/lab/paper/manuscript-node-audit.md" | - | - | - | - | - | not packaged |
 | 41 | `docs/lab/paper/archive/reread-audit/manifest.json` | Reread-audit pin and per-link PDF hash checks | MIT | L | 373 | 0 | 0 | B: byte-exact + sidecar |
 | 42 | `docs/lab/paper/archive/reread-audit/reread-summary.md` | Reread-audit summary (into target 8) | MIT | M | 0 | 0 | 0 | R: rewrite |
 | 43 | `docs/lab/research-review.md` | Advisory review and REV register (into target 8) | MIT | L | 7 | 16 | 4 | R: rewrite |
@@ -250,7 +253,7 @@ package and **505 are left out**. Five more package files come from outside that
 |---|---:|---|
 | `paper/evidence/literature/` other than `C01..C20.json` (review rounds, red-team, screening, search logs, README, WORKER-BRIEF) | 236 | working records; verified links already sit in `C##.json` and `assertionoutline.md`; counts go to `sources.md` |
 | `paper/evidence/literature/candidates/` | 101 | unscreened scout candidates; never evidence |
-| `paper/archive/review-wave1/`, `review-wave2/` | 58 | raw review records; outcomes are in `final-audit.md`, `adversarial-review.md` and the red-team register. `citation-health.json` names cached PDF files |
+| `paper/archive/review-wave1/`, `review-wave2/` | 58 | raw review records; outcomes are in `final-audit.md`, `adversarial-review.md` and the red-team register. `citation-health.json` names cached PDF files. Most of these files were removed on 2026-12-12; git history has them |
 | `paper/archive/reread-audit/` briefs, README and `fixes-C01..C20.md` | 23 | worker briefs and applied fix lists; results are in `reread-summary.md` and the byte-exact records |
 | `paper/exp/*.py`, `exp/briefs.json` | 15 | X1-X8 scripts and inputs; history stays citable by SHA, and `artifact-manifest.json` keeps their hashes; Python leaves in Round 8 |
 | `paper/tools/*.py` | 7 | source-register and download tools; they read key files at run time and name the private archive |
