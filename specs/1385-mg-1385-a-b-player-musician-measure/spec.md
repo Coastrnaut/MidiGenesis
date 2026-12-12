@@ -9,6 +9,19 @@
 **Input**: MG-1385: for two alternatives, the compare metrics panel shows a per-section trajectory of each chosen metric,
 and any metric that cannot be measured for a section is shown as unmeasured with its reason, never as zero.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: How are the sections of two versions matched? → A: By name, first bar and length; a section that only one has is shown
+  for both (Edge Cases).
+- Q: Which measurements are shown before a choice? → A: The same up to three most changed ones for which the panel already
+  lists findings (FR-004).
+- Q: How many can be shown at once? → A: Eight; the panel says how many were left out (Edge Cases).
+- Q: Is the drawing required? → A: The text table is the main form; a small drawing follows the focused measurement (FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Follow a measurement through the song (Priority: P1)
