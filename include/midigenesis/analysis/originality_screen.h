@@ -54,6 +54,11 @@ std::optional<ScreenMode> screenModeFromName(std::string_view name);
 
 struct ScreenOptions {
     ScreenMode mode = ScreenMode::Top;
+    // MG-1242: optional background corpus (same label and provenance rules as sources, at most 64 pieces). With it,
+    // every match also carries weighted_overlap, n-gram weight 1 + ln((N + 1) / (df + 1)); without it the report's
+    // weighting block says status absent. Contract:
+    // specs/1242-mg-1242-commonness-weighted-overlap-in-the-screen-report/contracts/screen-weighting.md.
+    std::vector<ScreenSource> background;
 };
 
 // The lines the screen compares: the top line of every pitched track, in track order (tracks without notes skipped).

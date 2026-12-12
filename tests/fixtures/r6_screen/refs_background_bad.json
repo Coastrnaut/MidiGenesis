@@ -1,0 +1,9 @@
+{
+ "schema": "midigenesis.screen_references/1",
+ "sources": [
+  {"label": "self", "provenance": "original", "file": "song.mgl"}
+ ],
+ "background": [
+  {"label": "scale-a", "provenance": "scraped", "file": "bg_scale_a.mgl"}
+ ]
+}

@@ -37,8 +37,42 @@ Result<double> thresholdOf(const Json& p) {
 
 struct Loaded {
     std::vector<analysis::ScreenSource> sources;
+    std::vector<analysis::ScreenSource> background;  // MG-1242
     Json identity;  // the manifest {file, sha256}
 };
+
+// One list of manifest entries {label, provenance, file} (sources, or the MG-1242 background), files relative to `base`.
+Result<std::vector<analysis::ScreenSource>> loadEntries(const Json& list, const std::filesystem::path& base, const std::string& kind) {
+    namespace fs = std::filesystem;
+    using R = Result<std::vector<analysis::ScreenSource>>;
+    std::vector<analysis::ScreenSource> out;
+    for (const auto& e : list.asArray()) {
+        if (!e.isObject() || !e["label"].isString() || !e["provenance"].isString() || !e["file"].isString())
+            return R::fail("studio.parse.references", "every " + kind + " needs string fields label, provenance and file");
+        for (const auto& [k, v] : e.asObject())
+            if (k != "label" && k != "provenance" && k != "file") return R::fail("studio.parse.references", "unknown " + kind + " field '" + k + "'");
+        analysis::ScreenSource s;
+        s.label = e["label"].asString();
+        s.provenance = e["provenance"].asString();
+        fs::path file = pathFromUtf8(e["file"].asString());
+        if (file.is_relative()) file = base / file;
+        const std::string filePath = pathToUtf8(file);
+        const auto fmt = ws::legacyFormatForPath(filePath);
+        if (!fmt) return R::fail("studio.usage.input_format", kind + " '" + s.label + "': the file must be .mgl, .json, .mid, .midi or .mgproj");
+        std::error_code ec;
+        if (!fs::is_regular_file(file, ec))
+            return R::fail("studio.io.reference", kind + " '" + s.label + "': cannot read " + pathToUtf8(file.filename()));
+        auto read = ws::readLegacy(filePath, *fmt, 1);  // an MGL plan is realised with seed 1
+        if (!read.ok()) return R::fail("studio.parse.reference", kind + " '" + s.label + "': [" + read.error().code + "] " + read.error().message);
+        s.identity = Json::object();
+        s.identity["file"] = read->fileName;
+        s.identity["sha256"] = read->sourceSha256;
+        s.lines = analysis::screenLinesOf(read->envelope.score);
+        s.score = read->envelope.score;  // MG-1241: the all_voice mode screens every voice of the reference
+        out.push_back(std::move(s));
+    }
+    return out;
+}
 
 Result<Loaded> loadManifest(const std::string& path) {
     namespace fs = std::filesystem;
@@ -52,7 +86,7 @@ Result<Loaded> loadManifest(const std::string& path) {
         return Result<Loaded>::fail("studio.parse.references", std::string("the references file must be an object with schema ") +
                                                                    analysis::kScreenReferencesSchema);
     for (const auto& [k, v] : m.asObject())
-        if (k != "schema" && k != "sources") return Result<Loaded>::fail("studio.parse.references", "unknown field '" + k + "' in the references file");
+        if (k != "schema" && k != "sources" && k != "background") return Result<Loaded>::fail("studio.parse.references", "unknown field '" + k + "' in the references file");
     if (!m["sources"].isArray() || m["sources"].size() == 0 || m["sources"].size() > analysis::kMaxScreenSources)
         return Result<Loaded>::fail("studio.usage.references", "the references file must list 1 to " + std::to_string(analysis::kMaxScreenSources) + " sources");
 
@@ -62,30 +96,17 @@ Result<Loaded> loadManifest(const std::string& path) {
     out.identity["file"] = pathToUtf8(manifestPath.filename());
     out.identity["sha256"] = sha256Hex(t.value());
     const fs::path base = manifestPath.parent_path();
-    for (const auto& e : m["sources"].asArray()) {
-        if (!e.isObject() || !e["label"].isString() || !e["provenance"].isString() || !e["file"].isString())
-            return Result<Loaded>::fail("studio.parse.references", "every source needs string fields label, provenance and file");
-        for (const auto& [k, v] : e.asObject())
-            if (k != "label" && k != "provenance" && k != "file") return Result<Loaded>::fail("studio.parse.references", "unknown source field '" + k + "'");
-        analysis::ScreenSource s;
-        s.label = e["label"].asString();
-        s.provenance = e["provenance"].asString();
-        fs::path file = pathFromUtf8(e["file"].asString());
-        if (file.is_relative()) file = base / file;
-        const std::string filePath = pathToUtf8(file);
-        const auto fmt = ws::legacyFormatForPath(filePath);
-        if (!fmt) return Result<Loaded>::fail("studio.usage.input_format", "source '" + s.label + "': the file must be .mgl, .json, .mid, .midi or .mgproj");
-        std::error_code ec;
-        if (!fs::is_regular_file(file, ec))
-            return Result<Loaded>::fail("studio.io.reference", "source '" + s.label + "': cannot read " + pathToUtf8(file.filename()));
-        auto read = ws::readLegacy(filePath, *fmt, 1);  // an MGL plan is realised with seed 1
-        if (!read.ok()) return Result<Loaded>::fail("studio.parse.reference", "source '" + s.label + "': [" + read.error().code + "] " + read.error().message);
-        s.identity = Json::object();
-        s.identity["file"] = read->fileName;
-        s.identity["sha256"] = read->sourceSha256;
-        s.lines = analysis::screenLinesOf(read->envelope.score);
-        s.score = read->envelope.score;  // MG-1241: the all_voice mode screens every voice of the reference
-        out.sources.push_back(std::move(s));
+    auto sources = loadEntries(m["sources"], base, "source");
+    if (!sources.ok()) return Result<Loaded>(sources.error());
+    out.sources = std::move(sources).take();
+    if (m.contains("background")) {  // MG-1242: optional background corpus for the commonness-weighted overlap
+        if (!m["background"].isArray()) return Result<Loaded>::fail("studio.parse.references", "background must be an array");
+        if (m["background"].size() > analysis::kMaxScreenSources)
+            return Result<Loaded>::fail("studio.usage.references", "the references file may list at most " + std::to_string(analysis::kMaxScreenSources) +
+                                                                        " background pieces");
+        auto bg = loadEntries(m["background"], base, "background");
+        if (!bg.ok()) return Result<Loaded>(bg.error());
+        out.background = std::move(bg).take();
     }
     return out;
 }
@@ -104,6 +125,7 @@ Result<Json> cmdScreen(Invocation& inv) {
     }
     auto loaded = loadManifest(refs.asString());
     if (!loaded.ok()) return Result<Json>(loaded.error());
+    options.background = loaded->background;
 
     auto snap = inv.service.snapshot(inv.branch());
     if (!snap.ok()) return Result<Json>(snap.error());
@@ -127,13 +149,14 @@ CatalogInfo screenCatalog() {
     c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "required": ["references"], "properties": {
         "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch whose head is screened (--project)"},
         "references": {"type": "string", "minLength": 1, "maxLength": 4096,
-                       "description": "references manifest (midigenesis.screen_references/1): sources [{label, provenance, file}]"},
+                       "description": "references manifest (midigenesis.screen_references/1): sources [{label, provenance, file}], optional background [{label, provenance, file}]"},
         "threshold": {"type": "string", "minLength": 1, "maxLength": 16, "pattern": "^[0-9.]+$",
                       "description": "hit threshold in (0, 1]; default 0.35 (uncalibrated until E04)"},
         "mode": {"type": "string", "minLength": 1, "maxLength": 16,
                  "description": "top (default: the top-line screen) or all_voice (also interval and contour over every voice line)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "kind", "statement", "disclaimer", "detector", "threshold",
-        "outcome", "max_overlap", "song_lines", "sources", "matches", "inputs", "mode"], "properties": {
+        "outcome", "max_overlap", "song_lines", "sources", "matches", "inputs", "mode", "weighting"], "properties": {
+        "weighting": {"type": "object", "description": "status (weighted | absent), rule, pieces, background, or reason when absent"},
         "mode": {"type": "string", "enum": ["top", "all_voice"]},
         "representations": {"type": "array", "items": {"type": "object", "description": "all_voice: source, representation, rhythm, transposition, n, version, voices, known, reference_size, shared, containment, hit"}},
         "representation_hits": {"type": "array", "items": {"type": "string"}},
@@ -147,7 +170,7 @@ CatalogInfo screenCatalog() {
         "max_overlap": {"type": "number"},
         "song_lines": {"type": "array", "items": {"type": "object"}},
         "sources": {"type": "array", "items": {"type": "object", "description": "label, provenance, file, sha256, lines"}},
-        "matches": {"type": "array", "items": {"type": "object", "description": "source, provenance, reference_track, track, overlap, hit"}},
+        "matches": {"type": "array", "items": {"type": "object", "description": "source, provenance, reference_track, track, overlap, hit, weighted_overlap (with a background)"}},
         "inputs": {"type": "object", "description": "references: {file, sha256}"}}})js");
     c.outcomes = {"hit", "clear"};
     c.sideEffect = "read";  // reads the song and the reference files; writes nothing

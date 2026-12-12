@@ -1,0 +1,12 @@
+{
+ "schema": "midigenesis.screen_references/1",
+ "sources": [
+  {"label": "self", "provenance": "original", "file": "song.mgl"},
+  {"label": "transposed", "provenance": "approved:r6-screen-fixture", "file": "transposed.mgl"},
+  {"label": "unrelated", "provenance": "original", "file": "unrelated.mgl"}
+ ],
+ "background": [
+  {"label": "scale-a", "provenance": "original", "file": "bg_scale_a.mgl"},
+  {"label": "scale-b", "provenance": "original", "file": "bg_scale_b.mgl"}
+ ]
+}

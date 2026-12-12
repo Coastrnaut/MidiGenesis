@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <map>
 #include <set>
 #include <tuple>
@@ -108,6 +109,34 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
         if (!labels.insert(s.label).second) return Result<Json>::fail("screen.label", "duplicate source label '" + s.label + "'");
     }
 
+    // MG-1242: background corpus checks (labels unique within the background) and document frequencies.
+    if (options.background.size() > kMaxScreenSources)
+        return Result<Json>::fail("screen.background", "at most " + std::to_string(kMaxScreenSources) + " background pieces");
+    std::set<std::string> bgLabels;
+    std::map<std::uint64_t, int> docFreq;
+    for (const auto& b : options.background) {
+        if (b.label.empty() || b.label.size() > kMaxScreenLabelBytes)
+            return Result<Json>::fail("screen.label", "a background label must have 1 to " + std::to_string(kMaxScreenLabelBytes) + " bytes");
+        if (!bgLabels.insert(b.label).second) return Result<Json>::fail("screen.label", "duplicate background label '" + b.label + "'");
+        ReferenceCorpus probe;
+        if (auto st = probe.add("probe", b.provenance, {}); !st.ok())
+            return Result<Json>::fail("screen.provenance", "background '" + b.label + "': " + st.error().message);
+        std::set<std::uint64_t> grams;
+        for (const auto& l : b.lines)
+            for (auto g : fingerprint(l.melody, kScreenNgram).grams) grams.insert(g);
+        for (auto g : grams) ++docFreq[g];
+    }
+    const bool weighted = !options.background.empty();
+    const double pieces = static_cast<double>(options.background.size());
+    auto weightOf = [&](std::uint64_t g) {
+        auto it = docFreq.find(g);
+        const double df = it == docFreq.end() ? 0.0 : static_cast<double>(it->second);
+        return 1.0 + std::log((pieces + 1.0) / (df + 1.0));
+    };
+    std::map<std::string, std::vector<std::uint64_t>> candidateGrams;  // first line of each track name
+    for (const auto& l : screenLinesOf(candidate))
+        if (!candidateGrams.count(l.track)) candidateGrams[l.track] = fingerprint(l.melody, kScreenNgram).grams;
+
     // Engine corpus: one entry per source line, keyed "<source index>/<line index>"; the corpus applies the shipped
     // provenance rule (original or approved:...) and keeps fingerprints only, so the table below keeps the labels.
     ReferenceCorpus corpus;
@@ -161,7 +190,7 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
     }
     r["sources"] = std::move(src);
 
-    struct Row { double overlap; std::string source, refTrack, track; std::string provenance; };
+    struct Row { double overlap; std::string source, refTrack, track; std::string provenance; double weighted = 0.0; };
     std::vector<Row> rows;
     double maxOverlap = 0.0;
     for (const auto& m : rep.matches) {
@@ -169,7 +198,19 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
         if (it == keyOf.end()) continue;
         const auto& s = sources[it->second.first];
         const double ov = round6(m.overlap);
-        rows.push_back({ov, s.label, s.lines[it->second.second].track, m.track, s.provenance});
+        Row row{ov, s.label, s.lines[it->second.second].track, m.track, s.provenance};
+        if (weighted) {  // MG-1242: summed weights of the shared n-grams over those of the reference line
+            const auto refGrams = fingerprint(s.lines[it->second.second].melody, kScreenNgram).grams;
+            const auto& cand = candidateGrams[m.track];
+            double shared = 0.0, total = 0.0;
+            for (auto g : refGrams) {
+                const double w = weightOf(g);
+                total += w;
+                if (std::binary_search(cand.begin(), cand.end(), g)) shared += w;
+            }
+            row.weighted = total > 0.0 ? round6(shared / total) : 0.0;
+        }
+        rows.push_back(std::move(row));
         maxOverlap = std::max(maxOverlap, ov);
     }
     std::sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) {
@@ -185,10 +226,33 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
         m["track"] = row.track;
         m["overlap"] = row.overlap;
         m["hit"] = row.overlap >= threshold;
+        if (weighted) m["weighted_overlap"] = row.weighted;
         matches.push(std::move(m));
     }
     r["matches"] = std::move(matches);
     r["max_overlap"] = maxOverlap;
+    Json weighting = Json::object();  // MG-1242
+    if (weighted) {
+        weighting["status"] = "weighted";
+        weighting["rule"] =
+            "weight = 1 + ln((N + 1) / (df + 1)), N = background pieces, df = pieces whose screened lines contain the n-gram; "
+            "weighted_overlap = sum of weights of shared n-grams / sum of weights of the reference line's n-grams";
+        weighting["pieces"] = static_cast<std::int64_t>(options.background.size());
+        Json bg = Json::array();
+        for (const auto& b : options.background) {
+            Json e = Json::object();
+            e["label"] = b.label;
+            e["provenance"] = b.provenance;
+            if (b.identity.isObject())
+                for (const auto& [k, v] : b.identity.asObject()) e[k] = v;
+            bg.push(std::move(e));
+        }
+        weighting["background"] = std::move(bg);
+    } else {
+        weighting["status"] = "absent";
+        weighting["reason"] = "no background corpus declared";
+    }
+    r["weighting"] = std::move(weighting);
     bool hit = maxOverlap >= threshold;  // rounded, as each match.hit
 
     if (options.mode == ScreenMode::AllVoice) {

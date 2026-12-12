@@ -3,7 +3,7 @@
 mg_test_program(mg_core_tests screen_modes_check core_standalone/screen_modes_check.cpp)
 target_link_libraries(screen_modes_check PRIVATE mg_core)
 mg_apply_flags(screen_modes_check)
-foreach(_case all_voice)
+foreach(_case all_voice weighted)
     add_test(NAME core.screen_${_case} COMMAND mg_core_tests screen_modes_check ${_case})
     set_tests_properties(core.screen_${_case} PROPERTIES PASS_REGULAR_EXPRESSION "screen_modes_check ${_case}: OK" TIMEOUT 300)
 endforeach()

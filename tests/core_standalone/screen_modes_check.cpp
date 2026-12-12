@@ -4,6 +4,11 @@
 //               clear in top mode (the planted failure) and a hit in all_voice mode; an MG-675 re_rhythm level-4 copy
 //               hits in the rhythm-invariant contour representation, which the report names; an unrelated reference
 //               is clear in every representation; reports are byte-identical on rerun.
+//   weighted  - MG-1242: with a declared synthetic background corpus of scale runs, a song quoting only the scale run
+//               of a reference gets weighted_overlap < overlap (planted failure: weights all 1 gives equality) and a
+//               song quoting only its distinctive phrase gets weighted_overlap > overlap (planted failure: inverted
+//               weights); without a corpus no match carries a weighted value and the report says why; the outcome and
+//               match order do not change; bad background provenance and duplicate labels are refused.
 // Usage: screen_modes_check <case>.
 #include "mg_test_main.h"
 
@@ -199,6 +204,97 @@ int caseAllVoice() {
     return 0;
 }
 
+
+// A line of equal eighth notes from a start pitch and interval steps.
+std::vector<Note> lineOf(int start, const std::vector<int>& steps, Tick at = 0) {
+    std::vector<Note> out;
+    int p = start;
+    StableId id = 1;
+    out.push_back(makeNote(id++, at, 240, p));
+    for (int s : steps) {
+        p += s;
+        at += 240;
+        out.push_back(makeNote(id++, at, 240, p));
+    }
+    return out;
+}
+
+const std::vector<int> kScaleSteps = {2, 2, 1, 2, 2, 2, 1, 2, 2, 1, 2, 2, 2};       // a major scale run
+const std::vector<int> kPhraseSteps = {5, -3, 8, -7, 4, -1, 6, -9, 3, 2, -5, 7, -4};  // a distinctive phrase
+
+double matchValue(const Json& report, const std::string& source, const char* field) {
+    for (const auto& m : report["matches"].asArray())
+        if (m["source"].asString() == source) return m[field].asDouble(-1.0);
+    return -1.0;
+}
+
+std::string matchKeys(const Json& report) {
+    std::string out = report["outcome"].asString();
+    for (const auto& m : report["matches"].asArray())
+        out += "|" + m["source"].asString() + "/" + m["track"].asString() + "/" + m["overlap"].dump();
+    return out;
+}
+
+int caseWeighted() {
+    // Reference: the scale run, then (a fifth higher) the distinctive phrase, one line of 28 notes.
+    std::vector<int> refSteps = kScaleSteps;
+    refSteps.push_back(7);
+    refSteps.insert(refSteps.end(), kPhraseSteps.begin(), kPhraseSteps.end());
+    const Composition reference = oneTrack("REF", lineOf(60, refSteps));
+    // Background: three pieces with the scale run in other keys, each followed by its own material (never the phrase).
+    std::vector<analysis::ScreenSource> background;
+    const std::vector<std::vector<int>> tails = {{-1, -1, -2, 3}, {0, 4, -4, 0}, {-2, 5, -3, 1}};
+    for (int i = 0; i < 3; ++i) {
+        std::vector<int> steps = kScaleSteps;
+        steps.insert(steps.end(), tails[static_cast<std::size_t>(i)].begin(), tails[static_cast<std::size_t>(i)].end());
+        background.push_back(sourceOf("bg-" + std::to_string(i + 1), oneTrack("BG", lineOf(55 + 2 * i, steps))));
+    }
+    const Composition scaleQuote = oneTrack("A", lineOf(65, kScaleSteps));
+    const Composition phraseQuote = oneTrack("B", lineOf(50, kPhraseSteps));
+    const std::vector<analysis::ScreenSource> refs = {sourceOf("reference", reference)};
+    analysis::ScreenOptions withCorpus;
+    withCorpus.background = background;
+
+    // AC-1: the commonplace scale run weighs less.
+    auto a = analysis::originalityScreenJson(scaleQuote, refs, analysis::kScreenDefaultThreshold, false, withCorpus);
+    CHECK(a.ok());
+    CHECK(a.value()["weighting"]["status"].asString() == "weighted" && a.value()["weighting"]["pieces"].asInt() == 3);
+    CHECK(a.value()["weighting"]["background"].size() == 3 && !a.value()["weighting"]["rule"].asString().empty());
+    const double ua = matchValue(a.value(), "reference", "overlap"), wa = matchValue(a.value(), "reference", "weighted_overlap");
+    CHECK(ua > 0.0 && wa >= 0.0);
+    CHECK(wa < ua);  // equal under the planted failure "weights all 1"
+    // AC-2: the distinctive phrase weighs more.
+    auto b = analysis::originalityScreenJson(phraseQuote, refs, analysis::kScreenDefaultThreshold, false, withCorpus);
+    CHECK(b.ok());
+    const double ub = matchValue(b.value(), "reference", "overlap"), wb = matchValue(b.value(), "reference", "weighted_overlap");
+    CHECK(ub > 0.0 && wb > ub);  // below under the planted failure "weights inverted"
+
+    // AC-3: no corpus, no weighted value, and the reason is stated.
+    for (const Composition* song : {&scaleQuote, &phraseQuote}) {
+        auto plain = analysis::originalityScreenJson(*song, refs, analysis::kScreenDefaultThreshold, false, analysis::ScreenOptions{});
+        CHECK(plain.ok());
+        CHECK(plain.value()["weighting"]["status"].asString() == "absent");
+        CHECK(plain.value()["weighting"]["reason"].asString() == "no background corpus declared");
+        CHECK(!plain.value()["matches"].asArray().empty());
+        for (const auto& m : plain.value()["matches"].asArray()) CHECK(!m.contains("weighted_overlap"));
+        auto weighted = analysis::originalityScreenJson(*song, refs, analysis::kScreenDefaultThreshold, false, withCorpus);
+        CHECK(weighted.ok() && matchKeys(weighted.value()) == matchKeys(plain.value()));  // outcome and order unchanged
+        CHECK(weighted.value().dump() ==
+              analysis::originalityScreenJson(*song, refs, analysis::kScreenDefaultThreshold, false, withCorpus).value().dump());
+    }
+
+    // Refusals: background provenance and duplicate background labels.
+    analysis::ScreenOptions bad = withCorpus;
+    bad.background[1].provenance = "scraped";
+    auto badProv = analysis::originalityScreenJson(scaleQuote, refs, analysis::kScreenDefaultThreshold, false, bad);
+    CHECK(!badProv.ok() && badProv.error().code == "screen.provenance");
+    bad = withCorpus;
+    bad.background[1].label = bad.background[0].label;
+    auto dup = analysis::originalityScreenJson(scaleQuote, refs, analysis::kScreenDefaultThreshold, false, bad);
+    CHECK(!dup.ok() && dup.error().code == "screen.label");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(screen_modes_check, int argc, char** argv) {
@@ -209,6 +305,7 @@ MG_TEST_MAIN_ARGS(screen_modes_check, int argc, char** argv) {
     const std::string which = argv[1];
     int rc = 2;
     if (which == "all_voice") rc = caseAllVoice();
+    else if (which == "weighted") rc = caseWeighted();
     else std::fprintf(stderr, "unknown case %s\n", which.c_str());
     if (rc == 0) std::printf("screen_modes_check %s: OK\n", which.c_str());
     return rc;
