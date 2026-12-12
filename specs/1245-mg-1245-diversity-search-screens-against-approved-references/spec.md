@@ -20,6 +20,20 @@ the approved reference set (the MG-669 screen's reference manifest: every entry 
 and either flagged in the result or, on request, excluded from it. With no references the search and its output are
 exactly as today.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run: each answer is a reversible lead decision (CLAUDE.md "work autonomously").
+
+- Q: What counts as "the project's approved reference set" for the command line? → A: The MG-669 reference manifest
+  given with `--references`; only its `sources` are used (a `background` list is ignored by the search, as it only
+  weights the screen report).
+- Q: Should the screen run on every evaluated candidate or only on the final set? → A: Only on the final set (the
+  result the caller receives); screening every evaluation would change the search's cost and is out of scope.
+- Q: Which threshold does the search use? → A: The screen default (0.35, uncalibrated) with the MG-1243 run rule;
+  no new option, so the search and `studio screen` agree on what a hit is.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Near-copies are flagged (Priority: P1)
