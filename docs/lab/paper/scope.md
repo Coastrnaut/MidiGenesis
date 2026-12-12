@@ -44,4 +44,5 @@ RQ01-RQ20 in [candidate-studies.md](candidate-studies.md#merged-from-docslabpape
 - needs provider (blocked without a cap);
 - blocked.
 
-Full text (with the undecided venue shortlist): this path on branch `research/paper` at 85a6ad01b.
+Before a venue is chosen, check ISMIR's policy on AI use. The undecided venue shortlist (RP-003) is in the full text: this
+path on branch `research/paper` at 85a6ad01b.
