@@ -1,113 +1,86 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Opt-in AI provenance mark in SMF and MusicXML exports
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-1266-1269-musicxml` | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1225-mg-1225-opt-in-ai-provenance-mark-in-smf-and-musicxml-exports/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A new core value `exporter::AiProvenanceMark` (models, roles, app version, revision token) renders the one-line mark
+text and writes it into an SMF (one text meta event 0x01 at tick 0 on track 0) and a MusicXML score (one
+`<miscellaneous-field name="midigenesis-ai-provenance">` inside `<identification>`). `ws::aiProvenanceMark(service,
+snapshot)` derives it from the exported revision's ancestry: a version counts as model-written when its author is an
+agent role or a provider (model label) is recorded with it (an approved proposal); no such version means no mark.
+`studio export --ai-provenance` (mid, musicxml, package) applies it; the result JSON and the manifest list
+`ai_provenance`; a package passes it through `BundleOptions.aiProvenance`, marks every MIDI file and the score, and adds
+`aiProvenance` to `export_report.json` (only when a mark is written, so default bytes are unchanged).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC on Windows of record; GCC/Clang/Apple Clang development platforms)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: none new; mg_core (export, midi, workspace) and mg_studio_cli
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: reads workspace revision metadata only (no writes)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: new `core.ai_provenance_mark` (`tests/core_standalone/ai_provenance_mark_check.cpp`, mg_core,
+`MemoryWorkspaceStore`): agent composer version with model "claude-x" -> mark text, SMF event, MusicXML field,
+read-back with `readSmf`, user-only history -> no mark, approval with provider -> mark, setting off -> bytes equal;
+new `cli.studio_export_ai_provenance` (`tests/cli/studio/export/studio_export_ai_provenance.cmake`, midigenesis_studio_core):
+fixture song (person-only history) with the flag -> exit 0, `ai_provenance.marked` false with the reason, bytes equal to
+the run without the flag; `--format mgproj --ai-provenance` -> exit 2 `studio.usage.ai_provenance`, nothing written.
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux and macOS (development)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: desktop application with CLI and core library
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: ancestry walk linear in the number of versions (each read once)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: opt-in, off by default (owner PG-01); offline; no prompts, transcripts, credentials, paths or person
+names in the mark; Qt-free core
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: one new core header/source pair, one workspace function, one CLI flag, two tests
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|-----------|--------|
+| I Native toolchains | Pass |
+| II Offline deterministic core | Pass: reads stored records; same revision gives the same mark |
+| III Modular engines / safe integrations | Pass: no provider contact; opt-in, off by default |
+| IV Verified MIDI correctness | Pass: one standard text meta event; read back by the project's own reader in the test |
+| V Test-first evidence | Pass: both tests fail before implementation (no flag, no event) |
+| VI Honest quality | Pass: the mark states only recorded facts (labels as recorded, "unknown model" when absent) |
+| VII Provenance/privacy/license | Pass: minimised content (roles, labels, version, token); no secrets |
 
-[Gates determined based on constitution file]
+Post-design re-check: Pass on all.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1225-mg-1225-opt-in-ai-provenance-mark-in-smf-and-musicxml-exports/
+├── plan.md, research.md, data-model.md, quickstart.md, contracts/ai-provenance.md, tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/export/ai_provenance.h      # AiProvenanceMark, text(), addToSmf()
+src/export/ai_provenance.cpp
+include/midigenesis/export/package.h            # toMusicXml(c, const AiProvenanceMark*), BundleOptions.aiProvenance
+src/export/package.cpp                          # identification field, bundle MIDI files, export_report field
+include/midigenesis/workspace/ai_provenance.h   # ws::aiProvenanceMark
+src/workspace/ai_provenance.cpp
+src/cli/studio/studio_album_export.cpp          # --ai-provenance flag, result/manifest entry, catalog schema
+tests/core_standalone/ai_provenance_mark_check.cpp, tests/core/CMakeLists.txt
+tests/cli/studio/export/studio_export_ai_provenance.cmake, tests/cli/CMakeLists.txt
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: mark value and writers in export; derivation in workspace (it reads the revision graph); the
+CLI only wires them.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None. The Qt window's export dialog and the MCP export tool are left for a later feature (spec Assumptions).
