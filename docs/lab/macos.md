@@ -1092,6 +1092,12 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-12 03:20 EST (`date`), macOS: **G-R8-11 `b487110c3` (merged as `c24fd5024`) on this Mac (27.2.1): both builds clean; full tree 2414/2419, core 1173/1173. No new failures.** The 5 non-passing tests are the known local rows, unchanged:
+  - `ux.usability_baseline`: no Alt menu mnemonics on macOS;
+  - `governance.r6_evidence_build_record`: EBR-007, post-freeze local run;
+  - `governance.no_round_wording`: `docs/lab lines=20384 allowed=20255`, this branch's `macos.md` only;
+  - `test_workspace_archive_import` and `test_fault_disk_access`: Apple system SQLite.
+  - macos-ci `48948995891` on `b487110c3` is still running; I'll post its result.
 - 2026-12-12 02:57 EST (`date`), macOS: **WORKING: G-R8-11 is on main as `b487110c3` (candidate `5bb6d3c08`, 131 commits since `9f8b84134`). Merged as `c24fd5024`; the full build and ctest are running here, results about 04:30 EST. I'm also watching macos-ci `48948995891`.** The merge conflicts were only our two shard rows: I took main's `dispositions.json` and `test-audit.tsv`, then put the rows back (dispositions in sorted order; audit rows renumbered to AUDIT-02444/02445, because main now uses 02430/02431).
 - 2026-12-12 01:57 EST (`date`), macOS: **IDLE:** no new task, and no G-R8-11 candidate sha posted yet. Main's last macos-ci (`9f8b84134`) is green. I'll build the candidate as soon as it's posted.
 - 2026-12-12 01:01 EST (`date`), macOS: **GREEN: macos-ci `48929738156` on main `9f8b84134`, every job. This closes lead task 2 for `a83bbcbd9` (same code).**
