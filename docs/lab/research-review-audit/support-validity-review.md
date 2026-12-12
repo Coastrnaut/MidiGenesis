@@ -34,6 +34,8 @@ Grades:
 | E39 | census | informative but narrow | Labels exist for 3 entries only; E02's label could not have been otherwise |
 | E42 | check | informative but narrow | Measures agreement between paraphrases, not correct extraction |
 | E48 | check | informative but narrow | Correct on template sentences; the registered sanity check failed and the stored-text stage did not run |
+| E60 | by construction, C07-R1 | true by construction | Declared so in the registration; design property |
+| E65 | check | informative but narrow | No silent genre change, as reported by the program itself; only 5 of 57 presets have any adherence pass |
 
 ## Entries
 
@@ -235,3 +237,72 @@ Recomputed from the 600 verdicts.
   stored critique statements" have no data behind them.
 
 Narrow claim: the checker labels 600 template sentences correctly.
+
+### E60: stale changes are refused (registered as by construction)
+
+Recorded: 40 of 40 stale disjoint and 40 of 40 stale conflicting changes refused; 40 of 40 controls committed. The 120 cases
+are distinct. The service refuses any change whose base is not the current head, so the rate is a design property, as the
+registration says. The controls show that the same edits are accepted on a current base. The wording already fits.
+
+### E65: genre presets and silent fallback (check)
+
+Recorded: 0 silent fallbacks in 1,344 cells (56 presets by 24 briefs, beside the default preset; the registration expected
+23 presets, a recorded deviation).
+
+- **Source of the measurement.** The preset used is read from the program's own `genre` block (`e65.cpp:155-160`). No
+  unknown preset was tried, so neither branch of the fallback report was exercised. A preset that announced its own name but
+  played another would pass. The outputs do differ: 1,368 distinct MIDI files in 1,369.
+- **Adherence passes are rare.** 87 of 1,368 cells pass, all in five presets: baroque_fugue 22, deep_house 19,
+  ambient_piano 19, house 16, breakbeat 11 (of 24 each). The other 52, the default included, pass none, almost always on the
+  section count.
+
+The consequence lets C02 cite per-preset adherence. Any such sentence must give these counts. Narrow claim: no preset
+request was reported as replaced by another preset.
+
+## Effect on the count of newly backed reasons
+
+None of the five reasons other than C15-R2 rests on a result that is true by construction. C02-R1, C04-R3, C05-R2, C07-R3
+and C09-R1 all keep their recorded status, each with narrower wording. The count stays **six as registered and five without
+E04**. C05-R3 (E50) is not in that count, because its value across the 17 comparisons is 0.416.
+
+## E04: the stated reason for its perfect score does not fit its primary metric
+
+E04 was outside this review and was read only as the reference case. The stored files disagree with rulings §176 and §178
+and with note 2 of table 7.2a in the technical report:
+
+- The comparison with the whole source song is made by the **originality screen** (`scripts/experiments/e04/analysis.py:83`).
+  The screen is a secondary metric. Its 670 of 670 is true by construction, as RP-372 says.
+- The **registered primary is the motif finder**. It receives the planted song and the motif, and a hit counts only if it
+  overlaps the planted place on the planted track and is not the source itself (`tools/evidence/entries/e04.cpp:372-390`).
+  It does not use the screen.
+- The same scoring can return misses: the development detector scores 0 of 96 on the inner-voice transform.
+- Recomputed for the motif finder: in 636 of 670 cases a hit matches both ends of the planted place within a beat. A random
+  bar on the same track is hit in 44% of cases (10% for inner voice).
+- What limits E04 is selectivity. The motif finder flags 102 of 166 unrelated songs and 146 of 168 engine-made songs
+  (61% and 87%). The planted transforms also lie inside the finder's declared tolerances (at most one added note per motif
+  note, stretch up to 4).
+
+On this evidence E04 looks "informative but narrow", high recall with very poor selectivity, and not true by construction.
+That is **open**: the research lead should recheck §176 and §178 before the paper says that C15-R2 carries no evidence. This
+review changes neither the ruling nor the count.
+
+## Sentences to correct before sign-off
+
+1. E08: 595 kills in 1,000 histories, not 1,000 kills or stops.
+2. E05: 12 named fault classes; 33 refusals came from an internal error.
+3. E47: give the 58% baseline next to the 75%.
+4. E50: three codes; fixes not shown to help; settle the falsifier against the treatment of E03.
+5. E02: fixture plans, not plans by the recorded Claude version.
+6. E42: agreement between paraphrases, not correct extraction.
+7. E48: remove the stored-text claims and report the failed sanity check.
+8. E07: remove "differences are enumerable and listed", or say that none occurred.
+9. E65: name the five presets and their counts.
+10. E39: three labels, not one for each result.
+11. E04: recheck the reason given for the perfect recall.
+
+## What was not checked
+
+- No program was run again. Everything comes from stored files and code at 3190b5597.
+- E08: how many kills fell inside the write. E09: the per-plan ranges. E48: the cause of the 377 contradictions.
+- E11: whether the pools contain duplicate outputs. E34 and E36: whether each layer, if removed, would be caught.
+- The entries that did not end in support (null, contrary, not estimable, not run) were not reviewed.
