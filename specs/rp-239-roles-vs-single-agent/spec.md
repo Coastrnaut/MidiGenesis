@@ -1,4 +1,11 @@
-# Feature Specification: RP-239 Role agents versus a budget-matched single agent
+# Feature Specification: RP-239 Role agents versus a budget-matched single agent (scope: RP-331 and RP-332)
+
+**Scope note (2026-12-12, research lead)**: RP-239 is superseded on main by its children. RP-331 (roles versus a
+budget-matched single agent, RQ04; 34 rows) asks for a registered matched run comparing role agents, a single agent
+with the same partition, tools and budget, and uncoordinated roles, measuring cross-part coordination. RP-332 (role
+gatekeeping and per-role budget allocation; 7 rows) asks for a gatekeeping rate per role profile and fixed shares
+compared with an adaptive allocator under one cap. One row (R-IDEA-31215, related-work wording) was dropped by the
+split as information only. This folder keeps its name; each FR names the child it serves.
 
 **Feature Branch**: `research/rp-239`
 
@@ -16,6 +23,7 @@
 - Q: Do duplicate rows each get their own outcome line, or one shared line? → A: Own line each (recommended), same outcome and question as their duplicate.
 - Q: Is a local Qwen arm (0 USD) research-runnable or an owner question? → A: Owner question (recommended): it needs product binaries and LM Studio time, which this brief forbids.
 - Q: How are rows answered that ask for a product arm the matched run cannot run without? → A: Proposed (recommended), with an offline acceptance test; the paid run itself stays an owner question.
+- Q: How is the split into RP-331 and RP-332 handled? → A: Keep this folder and the 42-line outcomes file; tag each line with its child id; the dropped row is closed as "dropped".
 - Q: How are Codex rows answered that only ask whether the finding is a product ask? → A: Research answers "no" with file:line evidence and closes them, unless the row also carries a run design, which goes to the owner question.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -86,24 +94,30 @@ the arms and limits named.
 
 ### Functional Requirements
 
-- **FR-001**: The outcomes file docs/lab/paper/findings/RP-239-outcomes.tsv MUST have the header `row_key outcome evidence note` (tab-separated) and one line per
+- **FR-001** (RP-331, RP-332): The outcomes file docs/lab/paper/findings/RP-239-outcomes.tsv MUST have the header `row_key outcome evidence note` (tab-separated) and one line per
   findings row, with the same row_key.
-- **FR-002**: Each outcome MUST be one of closed, proposed, reopened or owner.
-- **FR-003**: A closed row MUST name the file:line or recorded result that settles it.
-- **FR-004**: A proposed row MUST name a file:line, the change and an acceptance test.
-- **FR-005**: A reopened row MUST name the recorded result and the text or claim it contradicts.
-- **FR-006**: An owner row MUST give the exact owner question in its note; research never resolves it.
-- **FR-007**: The analysis MUST include the three parts the ledger entry names: a matched-budget comparison design on
+- **FR-002** (RP-331, RP-332): Each outcome MUST be one of closed, proposed, reopened or owner.
+- **FR-003** (RP-331, RP-332): A closed row MUST name the file:line or recorded result that settles it.
+- **FR-004** (RP-331, RP-332): A proposed row MUST name a file:line, the change and an acceptance test.
+- **FR-005** (RP-331, RP-332): A reopened row MUST name the recorded result and the text or claim it contradicts.
+- **FR-006** (RP-331, RP-332): An owner row MUST give the exact owner question in its note; research never resolves it.
+- **FR-007** (RP-331): The analysis MUST include the three parts the ledger entry names: a matched-budget comparison design on
   recorded or offline material, a check of the contrary literature, and the owner question for any paid arm.
-- **FR-008**: status.md MUST give the outcome counts, one line per proposed ask, the owner questions, the rules file
+- **FR-008** (RP-331, RP-332): status.md MUST give the outcome counts, one line per proposed ask, the owner questions, the rules file
   path with its rule count, and the last commit.
-- **FR-011**: The rows MUST be distilled into docs/lab/paper/rules/RP-239-roles-vs-single-agent.md: a title, one line
+- **FR-012** (RP-332): The analysis MUST report, per role profile, whether and how it can withhold proposals (by
+  judgement, by rule or by budget), and how the product splits the provider budget between roles, from the code; any
+  measured per-role rate needs a run and is stated as such.
+- **FR-013** (RP-331, RP-332): The note of every outcome line MUST start with the child id it serves (RP-331, RP-332, or
+  "dropped" for the row the split removed), and status.md MUST give a proposed ledger status for each child with its
+  reason against the child's acceptance line. Research does not edit ledger.json.
+- **FR-011** (RP-331, RP-332): The rows MUST be distilled into docs/lab/paper/rules/RP-239-roles-vs-single-agent.md: a title, one line
   on what it applies to, 5-25 numbered imperative rules each with `Why:` and `From:` (at most 3 row_keys or RP ids, or
   a count), a `Checklist items` section, a `Prompt guidance` section if any rule applies to prompts or briefs, no row
   tables, no copied source text over 15 words, under 8 KB.
-- **FR-009**: The work MUST NOT open or search the holdout paths, run builds, tests or product binaries, make paid or
+- **FR-009** (RP-331, RP-332): The work MUST NOT open or search the holdout paths, run builds, tests or product binaries, make paid or
   network calls, or edit anything outside specs/rp-239-roles-vs-single-agent/, the outcomes file and the rules file.
-- **FR-010**: Work MUST be committed after every Spec Kit step and after every 25 outcome rows or fewer.
+- **FR-010** (RP-331, RP-332): Work MUST be committed after every Spec Kit step and after every 25 outcome rows or fewer.
 
 ### Key Entities
 
@@ -123,6 +137,8 @@ the arms and limits named.
 - **SC-003**: status.md counts add up to 42.
 - **SC-004**: 0 files changed outside specs/rp-239-roles-vs-single-agent/, the outcomes file and the rules file in the
   record's commits.
+- **SC-006**: status.md gives one proposed status for RP-331 and one for RP-332, each checked against the acceptance
+  line.
 - **SC-005**: The rules file has 5-25 rules, each with Why: and From:, and is under 8 KB.
 
 ## Assumptions

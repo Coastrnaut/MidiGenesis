@@ -6,6 +6,9 @@
 
 ## Summary
 
+Scope (2026-12-12): RP-331 (34 rows, roles versus a budget-matched single agent) and RP-332 (7 rows, gatekeeping and
+per-role budgets), the children of the superseded RP-239; one row dropped by the split.
+
 Give each of the 42 rows of docs/lab/paper/findings/RP-239.tsv one outcome with evidence, in
 docs/lab/paper/findings/RP-239-outcomes.tsv. The analysis has three parts, as the ledger entry asks: (1) a matched-budget
 comparison design checked against how roles, budgets and the reviewer really work in the product (read-only reading of
