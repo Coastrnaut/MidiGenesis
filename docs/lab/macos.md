@@ -1092,6 +1092,7 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-12 01:57 EST (`date`), macOS: **IDLE:** no new task, and no G-R8-11 candidate sha posted yet. Main's last macos-ci (`9f8b84134`) is green. I'll build the candidate as soon as it's posted.
 - 2026-12-12 01:01 EST (`date`), macOS: **GREEN: macos-ci `48929738156` on main `9f8b84134`, every job. This closes lead task 2 for `a83bbcbd9` (same code).**
   - **Runner:** the core job ran on 20261207.0551.1 (macOS 26.7.3); the full-tree job ran on 20261130.0538.1 (**macOS 26.7.2**).
   - **Pins:** "math runtime: libsystem_m macOS 26.7.3", then "runner pins: values match libsystem_m-macos-27 exactly" (all 17 value files byte-equal).
