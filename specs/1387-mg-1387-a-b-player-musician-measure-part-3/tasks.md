@@ -5,24 +5,24 @@ build phase.
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `cli.render.ab_loudness_match` in `tests/generators/CMakeLists.txt`
+- [X] T001 Register `cli.render.ab_loudness_match` in `tests/generators/CMakeLists.txt`
 
 ## Phase 2: Foundational
 
-- [ ] T002 Declare the preview pair in `include/midigenesis/export/ab_loudness.h`
+- [X] T002 Declare the preview pair in `include/midigenesis/export/ab_loudness.h`
 
 ## Phase 3: User Story 1 - Compare two versions fairly (P1)
 
 **Goal**: a pair at one loudness with its gains shown. **Independent test**: `cli.render.ab_loudness_match`.
 
-- [ ] T003 [US1] Write `tests/core_standalone/render_ab_loudness_check.cpp` and `tests/cmake/render_ab_loudness.cmake`: matched files within 0.5 LU measured again, gain on the louder side only, gains shown, matching off gives 0.00 dB and plain bytes, material on which average level differs by more than 2 dB, silent side refused with nothing written, usage refusals
-- [ ] T004 [US1] Implement `matchAbLoudness` in `src/export/ab_loudness.cpp` ("at most one gain differs from 0", "`matched` implies `differenceLu` at most 0.5") (FR-002, FR-003, FR-005, FR-006)
-- [ ] T005 [US1] Implement writing both files or none in `src/export/ab_loudness.cpp` (FR-008)
-- [ ] T006 [US1] Add `--ab`, `--out-b` and `--match-loudness` to `render` in `src/cli/main.cpp` with the output of contracts/render-ab.md (FR-001, FR-004)
+- [X] T003 [US1] Write `tests/core_standalone/render_ab_loudness_check.cpp` and `tests/cmake/render_ab_loudness.cmake`: matched files within 0.5 LU measured again, gain on the louder side only, gains shown, matching off gives 0.00 dB and plain bytes, material on which average level differs by more than 2 dB, silent side refused with nothing written, usage refusals
+- [X] T004 [US1] Implement `matchAbLoudness` in `src/export/ab_loudness.cpp` ("at most one gain differs from 0", "`matched` implies `differenceLu` at most 0.5") (FR-002, FR-003, FR-005, FR-006)
+- [X] T005 [US1] Implement writing both files or none in `src/export/ab_loudness.cpp` (FR-008)
+- [X] T006 [US1] Add `--ab`, `--out-b` and `--match-loudness` to `render` in `src/cli/main.cpp` with the output of contracts/render-ab.md (FR-001, FR-004)
 
 ## Phase 4: Polish
 
-- [ ] T007 [P] Describe the options in `docs/cli/README.md`
+- [X] T007 [P] Describe the options in `docs/cli/README.md`
 - [ ] T008 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
 - [ ] T009 Compile `midigenesis` and `mg_core_tests` without warnings
 - [ ] T010 Run `cli.render.ab_loudness_match` and the existing render tests (left to the final test run)
