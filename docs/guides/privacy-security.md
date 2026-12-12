@@ -134,6 +134,8 @@ fields written, checked against the code.
 | `kWireResultOptionalFields` | `tool_names`, `window`, `failure_code`, `failure_kind`, `failure_message`, `http_status`, `failed_before_sending`, `role` | Wire log result line, only when they apply: tool names (no arguments), the window task label, for a failure its code, kind, a secret-redacted message of at most 400 characters and the HTTP status, and the request's role label (as on the dispatch line). |
 | `kWireNoticeFields` | `event`, `kind`, `text`, `utc` | Wire log, one `key_ring` line when the Round 6 key ring rolls over to the next key or stops, written before the first call on the next key. `text` holds key labels, the reason and amounts only, never key text. |
 
+## Files of the full-song developer command
+
 The developer tool's full-song command (`real_validation fullsong`) also writes these files into its output folder. They
 stay on your computer and hold no key:
 
