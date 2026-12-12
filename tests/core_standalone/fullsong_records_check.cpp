@@ -323,6 +323,12 @@ int checkFolder(const fs::path& dir) {
     CHECK(noSong.ok() && !fs::exists(dir / "no-song" / "song.mid") && read(dir / "no-song" / "sidecar.jsonl").empty());
     CHECK(rowsOf(read(dir / "no-song" / "answers.jsonl")).size() == 3);
 
+    // An answer that was cut off counts as a failed request and keeps its request id (FR-023).
+    RecordsInput cut = in;
+    cut.requests[0].success = false;
+    CHECK(writeFullsongRecords(dir / "cut", cut, "", "").ok());
+    CHECK(rowsOf(read(dir / "cut" / "answers.jsonl"))[0]["request_id"].asString() == "req-1");
+
     const Json outcomes = windowOutcomesJson(in.windows);
     CHECK(outcomes.size() == 3);
     CHECK(outcomes.asArray()[0]["status"].asString() == "complete" && outcomes.asArray()[0]["notes_added"].asInt() == 5);

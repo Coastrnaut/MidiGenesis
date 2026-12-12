@@ -10,6 +10,8 @@
 //   fullsong.fsc_usage_rows      usageRows      US7 one usage row per Claude request
 //   fullsong.fsc_pause           pause          US8 the pause file
 //   fullsong.fsc_summary         summary        US9 the batch summary, file checks and rebuild
+//   fullsong.fsc_write_failures  writeFailures  a planted write failure per file, before a send and after an answer
+//   fullsong.fsc_start_check     startCheck     cut-off checkpoint lines, the spend file against its budget journal
 #include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -103,6 +105,13 @@ QString missingField(const Json& have, const Json& want) {
         if (!have.contains(name) || typeName(have[name]) != type.asString()) return QString::fromStdString(name);
     return {};
 }
+// Plants one write failure for the time of a run and takes it back when the run did not reach it.
+struct PlantedFault {
+    PlantedFault(const QString& file, const char* event, platform::AppendFault fault) { mgrv::testing::plantRecordFault(file, event, fault); }
+    ~PlantedFault() { mgrv::testing::plantRecordFault({}, {}, platform::AppendFault::None); }
+    PlantedFault(const PlantedFault&) = delete;
+    PlantedFault& operator=(const PlantedFault&) = delete;
+};
 // Deletes the hook when a slot ends, also after a failed check.
 struct HookGuard {
     explicit HookGuard(std::function<void(int)> hook) { mgrv::testing::setMockSendHook(std::move(hook)); }
@@ -161,6 +170,7 @@ class TestFscRecords : public QObject {
                 "--mock-script", script, "--windows", windows, "--repairs", "1", "--critique", "0", "--song-cap-usd", cap, "--out", out,
                 "--work", out + "-work"};
     }
+    static QString spendOf(const QString& ledger) { return QFileInfo(ledger).absolutePath() + "/r6-share-research.jsonl"; }
     static QString songsRoot(const QString& out) { return out + "/experiments"; }  // the default of a mock run
     static QString midOf(const QString& out, const Json& result) { return songsRoot(out) + "/" + strOf(result["final"]["song_file"]); }
     void checkKeptSong(const QString& mid, const QString& songsFolder, const Json& result);
@@ -181,6 +191,8 @@ private slots:
     void usageRows();
     void pause();
     void summary();
+    void writeFailures();
+    void startCheck();
 };
 
 // The kept .mid exists with the recorded hash, one index row names it, and it imports with the song's note count.
@@ -419,7 +431,7 @@ void TestFscRecords::keptSong() {
     QCOMPARE(run(localMock(out, "plan_only", "window_ok", oneKey()) + QStringList{"--songs-root", blocked}), 3);
     const Json b = readJson(out + "/result.json");
     QVERIFY(!b["final"]["song_kept"].asBool());
-    QCOMPARE(strOf(b["generation"]["error"]), QString("real.song_not_kept"));
+    QCOMPARE(strOf(b["generation"]["error"]), QString("real.record_write"));
     QCOMPARE(readBytes(blocked), QByteArray("not a folder"));
 }
 
@@ -729,6 +741,164 @@ void TestFscRecords::summary() {
     QCOMPARE(run({"--cells", bad, "--out", unwritten}, "fullsong-summary"), 2);
     QCOMPARE(run({"--cells", fresh("no-list.tsv"), "--out", unwritten}, "fullsong-summary"), 2);
     QVERIFY(!QFileInfo::exists(unwritten));
+}
+
+// FR-019, FR-020, FR-023: a planted failure in each file. Every run has two windows, so 2 requests without a failure.
+void TestFscRecords::writeFailures() {
+    using Fault = platform::AppendFault;
+    auto args = [](const QString& ledger, const QString& out, const QString& cp) {
+        return ringMock(ledger, out, "window_ok", twoKeys(), "5") + QStringList{"--checkpoint", cp};
+    };
+    auto stopped = [](const QString& out) {
+        const Json r = readJson(out + "/result.json");
+        return r["stop_reason"].asString() == "real.record_write" && r["generation"]["error"].asString() == "real.record_write";
+    };
+    // Before the send: one of the three dispatch lines fails, nothing is sent. When the line is known not to have led to
+    // a send, the next run sends both requests; a cut-off checkpoint line may have been sent and is never sent again.
+    for (const QString file : {"checkpoint", "wire.jsonl", "r6-share-research.jsonl"})
+        for (const Fault fault : {Fault::Open, Fault::ShortWrite, Fault::Flush, Fault::DiskFull}) {
+            const QByteArray name = QString("%1, fault %2").arg(file).arg(static_cast<int>(fault)).toUtf8();
+            const QString ledger = ring(), out = fresh("before"), cp = fresh("checkpoint");
+            {
+                const PlantedFault planted(file, "dispatch", fault);
+                QVERIFY2(run(args(ledger, out, cp)) == 3, name.constData());
+            }
+            QVERIFY2(sends() == 0, name.constData());
+            QVERIFY2(stopped(out), name.constData());
+            QVERIFY2(!QFileInfo::exists(out + "/usage.tsv"), name.constData());
+            QVERIFY2(mgrv::testing::spendTotalMicrosOf(spendOf(ledger)) == 0, name.constData());
+            const int again = run(args(ledger, out, cp));
+            if (file == "checkpoint" && (fault == Fault::ShortWrite || fault == Fault::Flush)) {  // the line may be on disk
+                QVERIFY2(sends() <= 1, name.constData());
+            } else {
+                QVERIFY2(again == 0, name.constData());
+                QVERIFY2(sends() == 2, name.constData());
+            }
+        }
+    // After the first answer: the other files are still written and the second request is not sent.
+    const std::vector<std::pair<QString, const char*>> after = {
+        {"checkpoint", "answer"}, {"wire.jsonl", "result"}, {"r6-share-research.jsonl", "result"}, {"usage.tsv", ""}};
+    for (const auto& [file, event] : after) {
+        const QByteArray name = file.toUtf8();
+        const QString ledger = ring(), out = fresh("after"), cp = fresh("checkpoint"), spend = spendOf(ledger);
+        {
+            const PlantedFault planted(file, event, Fault::DiskFull);
+            QVERIFY2(run(args(ledger, out, cp)) == 3, name.constData());
+        }
+        QVERIFY2(sends() == 1, name.constData());
+        QVERIFY2(stopped(out), name.constData());
+        QCOMPARE(countEvents(cp, "answer"), file == "checkpoint" ? 0 : 1);
+        QCOMPARE(countEvents(out + "/wire.jsonl", "result"), file == "wire.jsonl" ? 0 : 1);
+        QCOMPARE(countEvents(spend, "result"), file == "r6-share-research.jsonl" ? 0 : 1);
+        QCOMPARE(QFileInfo::exists(out + "/usage.tsv"), file != "usage.tsv");
+        QCOMPARE(readLines(out + "/records/answers.jsonl").size(), std::size_t(1));
+        const QByteArray earlier = readBytes(out + "/result.json"), spendBytes = readBytes(spend);
+        const int again = run(args(ledger, out, cp));
+        if (file == "r6-share-research.jsonl") {  // the spend file holds the worst case, the journal the charge
+            QCOMPARE(again, 3);
+            QCOMPARE(sends(), std::int64_t(0));
+            QCOMPARE(readBytes(spend), spendBytes);
+            QCOMPARE(readBytes(out + "/result.json"), earlier);
+            continue;
+        }
+        QCOMPARE(sends(), std::int64_t(1));  // the second request only
+        QCOMPARE(readBytes(out + "/result-1.json"), earlier);
+        QCOMPARE(readJson(out + "/result.json")["generation"]["uncertain"].asInt(), std::int64_t(file == "checkpoint" ? 1 : 0));
+        const QList<QByteArray> rows = readBytes(out + "/usage.tsv").trimmed().split('\n');
+        QCOMPARE(rows.size(), 3);  // the header and one row per request; a lost row is filled from the request log
+        for (int i = 1; i < 3; ++i) {
+            QCOMPARE(rows[i].split('\t').at(4), QByteArray("100"));
+            QCOMPARE(rows[i].split('\t').at(8), QByteArray("20"));
+        }
+    }
+    // A new usage file cut off in its header is taken away; a cut-off row is followed by a complete one.
+    {
+        const QString ledger = ring(), out = fresh("short-row"), cp = fresh("checkpoint");
+        {
+            const PlantedFault planted("usage.tsv", "", Fault::ShortWrite);
+            QCOMPARE(run(args(ledger, out, cp)), 3);
+        }
+        QVERIFY(!QFileInfo::exists(out + "/usage.tsv"));
+        QCOMPARE(run(args(ledger, out, cp)), 0);
+        const QByteArray rows = readBytes(out + "/usage.tsv");
+        QCOMPARE(rows.trimmed().split('\n').size(), 3);
+        QVERIFY(writeBytes(out + "/usage.tsv", rows.left(rows.size() - 8)));
+        QCOMPARE(run(args(ledger, out, cp)), 0);
+        QCOMPARE(sends(), std::int64_t(0));
+        int whole = 0;
+        for (const QByteArray& row : readBytes(out + "/usage.tsv").split('\n')) whole += row.count('\t') == 13 && !row.startsWith("request_id") ? 1 : 0;
+        QCOMPARE(whole, 2);
+    }
+    // The kept song and result.json: every request was answered, the exit code says what is missing, and the next run
+    // writes the files from the saved answers.
+    for (const QString file : {".mid", "result.json"}) {
+        const QString ledger = ring(), out = fresh("files"), cp = fresh("checkpoint");
+        {
+            const PlantedFault planted(file, "", Fault::DiskFull);
+            QCOMPARE(run(args(ledger, out, cp)), 3);
+        }
+        QCOMPARE(sends(), std::int64_t(2));
+        if (file == ".mid") {
+            QVERIFY(stopped(out));
+            QVERIFY(!readJson(out + "/result.json")["final"]["song_kept"].asBool());
+        } else {
+            QVERIFY(!QFileInfo::exists(out + "/result.json"));
+        }
+        QCOMPARE(run(args(ledger, out, cp)), 0);
+        QCOMPARE(sends(), std::int64_t(0));
+        QVERIFY(readJson(out + "/result.json")["final"]["song_kept"].asBool());
+    }
+    QVERIFY(noTransport());
+}
+
+// FR-019 (cut-off checkpoint lines) and FR-021 (the spend file against its budget journal).
+void TestFscRecords::startCheck() {
+    // A process stopped with its first request outstanding, and the dispatch line cut off at several places. The request
+    // is never sent again; when its name cannot be read, no request is.
+    const QString cp = fresh("cut.jsonl");
+    QCOMPARE(runChild(localMock(fresh("cut"), "plan_only", "window_ok", twoKeys()) + QStringList{"--checkpoint", cp, "--kill-send", "1", "--kill-ms", "20"}), 99);
+    const QByteArray whole = readBytes(cp).trimmed();
+    const qsizetype start = whole.lastIndexOf('\n') + 1;
+    const QByteArray head = whole.left(start), line = whole.mid(start);
+    QVERIFY(line.startsWith("{\"event\":\"dispatch\",\"key\":\""));
+    const qsizetype name = line.indexOf("\"key\":\"") + 7;
+    const std::string otherKey = QString(key(1) + "#1").toStdString();
+    for (const qsizetype length : {qsizetype(1), qsizetype(10), name, name + 3, name + key(0).size(), line.size() - 1}) {
+        const QString file = fresh("cut-line.jsonl");
+        QVERIFY(writeBytes(file, head + line.left(length)));
+        run(localMock(fresh("cut-run"), "plan_only", "window_ok", twoKeys()) + QStringList{"--checkpoint", file});
+        QVERIFY2(sends() <= (length > name ? 1 : 0), qPrintable(QString::number(length)));
+        for (const auto& l : readLines(file))
+            if (l["event"].asString() == "dispatch") QCOMPARE(l["key"].asString(), otherKey);
+    }
+    // An earlier version wrote the next line right behind the cut-off one: both requests are uncertain.
+    const QString glued = fresh("glued.jsonl");
+    QVERIFY(writeBytes(glued, head + line.left(name + key(0).size()) + "{\"event\":\"dispatch\",\"key\":\"" + QByteArray::fromStdString(otherKey) + "\"}\n"));
+    run(localMock(fresh("glued-run"), "plan_only", "window_ok", twoKeys()) + QStringList{"--checkpoint", glued});
+    QCOMPARE(sends(), std::int64_t(0));
+
+    // The spend file and the journal of one run agree. With one more charge in the spend file the next run is refused
+    // before anything is built, and neither file changes.
+    const QString ledger = ring(), spend = spendOf(ledger);
+    QCOMPARE(run(ringMock(ledger, fresh("agree"), "window_ok", oneKey(), "5")), 0);
+    QCOMPARE(run(ringMock(ledger, fresh("agree"), "window_ok", oneKey(), "5")), 0);
+    const QByteArray spendBytes = readBytes(spend), journalBytes = readBytes(spend + ".journal");
+    QVERIFY(!journalBytes.isEmpty());
+    const QByteArray changed = spendBytes + "{\"event\":\"dispatch\",\"id\":\"planted\",\"worst_usd\":0.5}\n";
+    QVERIFY(writeBytes(spend, changed));
+    const QString refused = fresh("disagree");
+    QCOMPARE(run(ringMock(ledger, refused, "window_ok", oneKey(), "5")), 3);
+    QVERIFY(spyZero());
+    QVERIFY(!QFileInfo::exists(refused + "/result.json"));
+    QCOMPARE(readBytes(spend), changed);
+    QCOMPARE(readBytes(spend + ".journal"), journalBytes);
+    // The same when the result line is missing, so that the spend file still counts the worst case.
+    const QString behind = ring();
+    QCOMPARE(run(ringMock(behind, fresh("behind"), "window_ok", oneKey(), "5")), 0);
+    const QByteArray full = readBytes(spendOf(behind)).trimmed();
+    QVERIFY(writeBytes(spendOf(behind), full.left(full.lastIndexOf('\n') + 1)));
+    QCOMPARE(run(ringMock(behind, fresh("behind"), "window_ok", oneKey(), "5")), 3);
+    QVERIFY(spyZero());
 }
 
 // As MG_QTEST_GUILESS_MAIN, with the skip code of the operator's local slot (never counted as passed).

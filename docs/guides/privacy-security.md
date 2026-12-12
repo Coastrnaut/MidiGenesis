@@ -145,6 +145,8 @@ stay on your computer and hold no key:
 | `tool-results.jsonl` | One line per musical tool call: its arguments, at most the first 4096 bytes of its result, and the SHA-256 of the whole result |
 | `usage.tsv` | One line per request sent to Claude: the request id, the cost limit reserved before sending and the token counts reported afterwards; no text |
 
+In `records/`, `snapshot.jsonl` and `supersede.jsonl` are always empty on this route.
+
 These files contain musical text from the model, so treat the folder like the song itself. Only hashes and paths are
 meant to be shared.
 

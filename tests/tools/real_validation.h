@@ -14,6 +14,7 @@
 
 #include "midigenesis/ai/gen_census.h"
 #include "midigenesis/ai/toolloop.h"
+#include "midigenesis/core/platform.h"
 
 namespace mgrv {
 // Hard total Claude spend cap of every real run of this tool across the shared spend ledger, in USD. Owner approval
@@ -77,6 +78,9 @@ void setCensusBinaryPath(const QString& path);
 void setBuildTokenDir(std::optional<QString> dir);
 // MG-1134: called by the scripted mock adapter at each request, with its 1-based number, before the answer (empty = none).
 void setMockSendHook(std::function<void(int)> hook);
+// MG-1134: the next write to a file whose name contains `file`, of a line with this `event` ("" = any write), fails as
+// the fault of the durable append says. It fires once; AppendFault::None takes it back.
+void plantRecordFault(const QString& file, const std::string& event, mg::platform::AppendFault fault);
 // MG-1146: replaces the shared facts the GEN route checks tool constraints against (nullopt = the built-in facts).
 void setGenSharedFacts(std::optional<std::string> facts);
 // MG-1145: one tool loop over a scripted mock that always calls probe_tool (returning resultBytes bytes), behind the GEN

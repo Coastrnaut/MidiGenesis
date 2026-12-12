@@ -89,11 +89,16 @@ std::string resultIdOf(const Json& row) {
     return row["result_id"].isString() ? row["result_id"].asString() : "res-" + std::to_string(row["order"].asInt());
 }
 
-// The request that brought an answer: the latest request of the window with the same text hash.
+// The request that brought an answer: the latest request of the window with the same text hash. A successful one is
+// preferred; an answer that was cut off counts as failed and keeps its request too.
 const RequestRecord* requestOf(const std::vector<RequestRecord>& requests, const std::string& window, const std::string& textSha) {
-    for (auto it = requests.rbegin(); it != requests.rend(); ++it)
-        if (it->window == window && it->success && it->textSha256 == textSha) return &*it;
-    return nullptr;
+    const RequestRecord* failed = nullptr;
+    for (auto it = requests.rbegin(); it != requests.rend(); ++it) {
+        if (it->window != window || it->textSha256 != textSha) continue;
+        if (it->success) return &*it;
+        if (!failed) failed = &*it;
+    }
+    return failed;
 }
 
 }  // namespace
