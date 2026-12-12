@@ -461,7 +461,7 @@ int stepMg200() {
     CHECK(c["tool_contracts"].asInt() == static_cast<std::int64_t>(reg.size()));
     CHECK(c["aliases"].isArray() && c["aliases"].size() == 0);
     CHECK(c["target"]["met"].asBool() && c["strategies"]["generator_strategies"].asInt() >= mcp::kToolTarget);
-    CHECK(mgtest::readText(std::string(MG_DOCS_DIR) + "/mcp/tool-catalog.md").find("Tool contracts") != std::string::npos);
+    CHECK(mgtest::readText(std::string(MG_DOCS_DIR) + "/../tests/resources/generated/mcp/tool-catalog.md").find("Tool contracts") != std::string::npos);
     std::printf("MG-200 catalog: %lld tool contracts (%lld distinct operations), 0 aliases, %lld generator strategies (target %d)\n",
                 static_cast<long long>(c["tool_contracts"].asInt()), static_cast<long long>(c["distinct_operations"].asInt()),
                 static_cast<long long>(c["strategies"]["generator_strategies"].asInt()), mcp::kToolTarget);

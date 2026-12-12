@@ -2,7 +2,7 @@
 // Research source register reader (MG-850, R6-274): the C++ port of load_register() of the former scripts/source_register (removed by MG-869).
 // Header-only so the porting batch adds no entry to the shared helper list. Portable standard C++20.
 //
-// Layout below docs/lab/engineering/research/register/ (one file per entry):
+// Layout below tools/repo_check/data/research/register/ (one file per entry):
 //   header.json, excluded.json, sources/S001.json, feature-map/MG-137.json
 // loadRegister() returns the legacy single-file shape {<header keys>, sources: [...], feature_map: {...},
 // excluded: [...]} with sources and feature_map ordered by the first number in the relative path (then the path),

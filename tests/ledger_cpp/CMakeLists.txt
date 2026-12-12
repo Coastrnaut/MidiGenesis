@@ -94,7 +94,7 @@ set_tests_properties(governance.r6_ledger_cpp_validate_diff governance.r6_ledger
 add_test(NAME governance.owner_review COMMAND mg_ledger --root "${PROJECT_SOURCE_DIR}" owner-review --check)
 set_tests_properties(governance.owner_review PROPERTIES PASS_REGULAR_EXPRESSION "owner review up to date" TIMEOUT 120
     LABELS "governance;ledger_cpp")
-# CR-19 (living backlog): the generated page docs/lab/engineering/backlog/backlog.md matches the ledger
+# CR-19 (living backlog): the generated page tests/resources/generated/engineering/backlog/backlog.md matches the ledger
 add_test(NAME governance.backlog_view COMMAND mg_ledger --root "${PROJECT_SOURCE_DIR}" backlog --check)
 set_tests_properties(governance.backlog_view PROPERTIES PASS_REGULAR_EXPRESSION "backlog view up to date" TIMEOUT 120
     LABELS "governance;ledger_cpp")
@@ -146,11 +146,11 @@ set_tests_properties(governance.r6_ledger_cpp_bind_diff PROPERTIES PASS_REGULAR_
 
 # Lead chore 2026-12-06: a Spec Kit step that fails to start (Windows 0xC0000142 under load, shown as 127 by Git Bash)
 # is started again; a persistent failure ends bind with exit 3 and a message instead of the raw status.
-# Chore C9 (2026-12-06): the planted interpreter is a small C++ program built for this test only (it replaced a
+# Chore C9 (2026-12-06): the planted interpreter is a small C++ program built for the tests only (it replaced a
 # Windows batch file and its governance.r6_tooling_portable allowlist entry).
+add_executable(mg_start_failure_standin "${_mg_ledger_dir}/start_failure_standin.cpp")  # also used by ledger_crash_safety
+mg_apply_flags(mg_start_failure_standin)
 if(Python3_EXECUTABLE)
-    add_executable(mg_start_failure_standin "${_mg_ledger_dir}/start_failure_standin.cpp")
-    mg_apply_flags(mg_start_failure_standin)
     add_test(NAME governance.r6_ledger_cpp_bind_start_failure
         COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DPYTHON=${Python3_EXECUTABLE}"
                 "-DSTANDIN=$<TARGET_FILE:mg_start_failure_standin>"
@@ -183,17 +183,24 @@ set_tests_properties(governance.r8_mgid_unit PROPERTIES PASS_REGULAR_EXPRESSION 
     TIMEOUT 120 LABELS "governance;ledger_cpp")
 # MG-1001 (R8F01-AC01/AC05/AC06, research QA items 1-3): ledger roundtrip, stale writes, status accounting and later-id
 # ordering, each on copies under the build tree (the repository ledger is never written); CR-19 adds ledger_backlog
-# (mg_ledger backlog and allocate, r8/backlog.cmake)
-foreach(_r8 "ledger_roundtrip;roundtrip_old" "ledger_stale;stale" "status_accounting;status_accounting"
+# (mg_ledger backlog and allocate, planning/backlog.cmake)
+foreach(_lt "ledger_roundtrip;roundtrip_old" "ledger_stale;stale" "status_accounting;status_accounting"
         "later_id_ordering;later_id" "ledger_backlog;backlog")
-    list(GET _r8 0 _r8_test)
-    list(GET _r8 1 _r8_driver)
-    add_test(NAME governance.r8_${_r8_test}
+    list(GET _lt 0 _lt_test)
+    list(GET _lt 1 _lt_driver)
+    add_test(NAME governance.r8_${_lt_test}
         COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DREPO=${PROJECT_SOURCE_DIR}"
-                "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/r8_${_r8_test}" -P "${_mg_ledger_dir}/planning/${_r8_driver}.cmake")
-    set_tests_properties(governance.r8_${_r8_test} PROPERTIES
-        PASS_REGULAR_EXPRESSION "${_r8_driver}.cmake: all [0-9]+ cases ok" TIMEOUT 1800 LABELS "governance;ledger_cpp")
+                "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/r8_${_lt_test}" -P "${_mg_ledger_dir}/planning/${_lt_driver}.cmake")
+    set_tests_properties(governance.r8_${_lt_test} PROPERTIES
+        PASS_REGULAR_EXPRESSION "${_lt_driver}.cmake: all [0-9]+ cases ok" TIMEOUT 1800 LABELS "governance;ledger_cpp")
 endforeach()
+# Batch ledger edits chore (docs/lab/engineering/chores/ledger-batch-amend.md): allocate --from-tsv, amend-acceptance
+# and note --from-tsv on copies under the build tree
+add_test(NAME governance.ledger_batch
+    COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DREPO=${PROJECT_SOURCE_DIR}"
+            "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/ledger_batch" -P "${_mg_ledger_dir}/planning/batch.cmake")
+set_tests_properties(governance.ledger_batch PROPERTIES
+    PASS_REGULAR_EXPRESSION "batch.cmake: all [0-9]+ cases ok" TIMEOUT 1800 LABELS "governance;ledger_cpp")
 # MG-1003 (R8F02-AC01 citation, AC02 squash, AC03 shallow, AC05 missing): reachable spec history on disposable
 # repositories under the build tree (the shallow driver copies the live ledger and reads the live plan, never writes them)
 foreach(_sh citation squash shallow missing)
@@ -221,3 +228,10 @@ add_test(NAME governance.r8_ledger_four_digit
             -P "${_mg_ledger_dir}/four_digit.cmake")
 set_tests_properties(governance.r8_ledger_four_digit PROPERTIES PASS_REGULAR_EXPRESSION "four_digit.cmake: all [0-9]+ cases ok"
     TIMEOUT 1800 LABELS "governance;ledger_cpp" RESOURCE_LOCK mg_ledger_checkout_cases)
+# MG-3434 (second review): several writers at once, a failed save and planted crashes, on copies under the build tree
+add_test(NAME governance.ledger_crash_safety
+    COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DREPO=${PROJECT_SOURCE_DIR}"
+            "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/ledger_crash_safety"
+            "-DSTANDIN=$<TARGET_FILE:mg_start_failure_standin>" -P "${_mg_ledger_dir}/planning/crash.cmake")
+set_tests_properties(governance.ledger_crash_safety PROPERTIES
+    PASS_REGULAR_EXPRESSION "crash.cmake: all [0-9]+ cases ok" TIMEOUT 1800 LABELS "governance;ledger_cpp")

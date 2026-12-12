@@ -2,7 +2,8 @@
 # (a module attribute set or an internal analysis.py call in an entry test, by old line) is, once its entry test is
 # converted, either named in the entry's residual file tests/r6/eNN/residual_eNN.py (`# site <line>: <name>`) or marked
 # unneeded in the conversion's assertion map specs/*/evidence/test_eNN.assertion-map.md
-# (`site <line>: <name> unneeded: <reason>`). An entry counts as converted once its residual file or that assertion map
+# (`site <line>: <name> unneeded: <reason>`). MG-1083: once the residual file is ported, its sites are named in the C++
+# test tests/r6/eNN/test_eNN.cpp instead (`// site <line>: <name>`). An entry counts as converted once its residual file or that assertion map
 # exists; until then its sites are pending (counted, not failed). A site in neither place fails. Template:
 # tests/r6/r7/residual_template.py. Planted self-test first (a complete entry passes, a site in neither fails).
 #   cmake -DROOT=<repo> -DWORK=<scratch> -P tests/r6/runner/residual_python.cmake
@@ -53,15 +54,21 @@ function(residual_problems out_p out_c out_n root baseline)
             file(READ "${_res}" _t)
             string(APPEND _text "${_t}\n")
         endif()
+        # MG-1083: a residual file ported to C++ names its sites in the C++ test as `// site <line>: <name>`
+        set(_cpp "")
+        if(EXISTS "${root}/tests/r6/${_e}/test_${_e}.cpp")
+            file(READ "${root}/tests/r6/${_e}/test_${_e}.cpp" _cpp)
+        endif()
         foreach(_m IN LISTS _maps)
             file(READ "${_m}" _t)
             string(APPEND _text "${_t}\n")
         endforeach()
         foreach(_ln IN LISTS _lines)
-            if(_text MATCHES "# site ${_ln}:" OR _text MATCHES "site ${_ln}:[^\n]*unneeded:")
+            string(FIND "${_cpp}" "// site ${_ln}: " _in_cpp)
+            if(_text MATCHES "# site ${_ln}:" OR _text MATCHES "site ${_ln}:[^\n]*unneeded:" OR NOT _in_cpp EQUAL -1)
                 continue()
             endif()
-            list(APPEND _problems "${_e}: baseline site at line ${_ln} is neither in the residual file nor marked unneeded")
+            list(APPEND _problems "${_e}: baseline site at line ${_ln} is neither in the residual file or C++ test nor marked unneeded")
         endforeach()
     endforeach()
     set(${out_p} "${_problems}" PARENT_SCOPE)
@@ -82,6 +89,14 @@ file(WRITE "${_p}/specs/990-x/evidence/test_e90.assertion-map.md" "site 30: A (k
 residual_problems(_pr _c _n "${_p}" "${_p}/baseline.md")
 list(LENGTH _pr _npr)
 check("RS-002" "a planted site in neither place is not reported: ${_pr}" _npr EQUAL 1)
+file(WRITE "${_p}/tests/r6/e90/test_e90.cpp" "// site 30: A\n")
+residual_problems(_pr _c _n "${_p}" "${_p}/baseline.md")
+list(LENGTH _pr _npr)
+check("RS-005" "a planted site named in the C++ test reports problems: ${_pr}" _npr EQUAL 0)
+file(WRITE "${_p}/tests/r6/e90/test_e90.cpp" "// site 31: A\n")
+residual_problems(_pr _c _n "${_p}" "${_p}/baseline.md")
+list(LENGTH _pr _npr)
+check("RS-006" "a planted C++ test naming another site hides the missing one: ${_pr}" _npr EQUAL 1)
 file(REMOVE_RECURSE "${_p}")
 
 # ---- the repository

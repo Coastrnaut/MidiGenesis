@@ -69,9 +69,9 @@ endif()
 if("$ENV{SCCACHE_CACHE_SIZE}" STREQUAL "")
     set(ENV{SCCACHE_CACHE_SIZE} "60G")
 endif()
-# No SCCACHE_BASEDIRS on purpose: it makes slots share entries, but tests compile absolute paths in (/D path
-# definitions such as MG_FIXTURE_DIR and MG_ARTIFACT_DIR, and __FILE__), and sccache then hands one slot an object that
-# points at another slot's files (measured 2026-12-07). Sharing needs those tests to take their paths at run time first.
+# No SCCACHE_BASEDIRS on purpose: sccache then ignores the folder inside string literals too, and hands one slot an
+# object that reads another slot's files (measured 2026-12-07 and 2026-12-12). Product code is shared between build
+# folders in a safe way instead, through a second server: cmake/MidiGenesisSharedCache.cmake.
 
 # --- temporary folder beside the checkout (build engineer 2026-12-07; moved 2026-12-09) -------------------------------
 # Compilers (cl, link, MSBuild) and tests write their temporary files to TEMP/TMP. The owner excluded C:\GIT from

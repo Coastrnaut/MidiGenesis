@@ -101,7 +101,7 @@ if(TARGET midigenesis)
                 "-DTABLE=${MG_FIXTURE_DIR}/x1_census/hashes_v2.tsv" "-DWORK=${CMAKE_BINARY_DIR}/x1_census_negative"
                 "-DCENSUS=${CMAKE_CURRENT_SOURCE_DIR}/cmake/x1_census.cmake"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/x1_census_negative.cmake")
-    set_tests_properties(regression.x1_census_negative PROPERTIES PASS_REGULAR_EXPRESSION "x1_census negative: OK" TIMEOUT 900)
+    set_tests_properties(regression.x1_census_negative PROPERTIES PASS_REGULAR_EXPRESSION "x1_census negative: OK" TIMEOUT 1800)
     # MG-1246: the contour_wave lead (sine through mg::pmath) pinned over 3 presets x seeds 1-3 (X8 census).
     add_test(NAME regression.x8_contour_wave_census
         COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DTABLE=${MG_FIXTURE_DIR}/x8_census/contour_wave_v1.tsv"

@@ -36,6 +36,7 @@ PrivacySummary describeWhatIsSent(const PrivacySummaryInput& in) {
             "Sent: a musical summary of the song (tempo, meter, key, sections with bars, energy and chords, and per track its role, "
             "note count and pitch range) plus the instructions of the task.",
             true);
+        if (in.statisticsOnlyRoleTools) add("content_scope", kStatisticsOnlyStatement, false);  // MG-1227
         add("title", p.shareTitle ? "Sent: the song title (after redaction)." : "Not sent: the song title (\"title withheld\").", p.shareTitle);
         add("track_names", p.shareTrackNames ? "Sent: track names (after redaction)." : "Not sent: track names; tracks are named by role and number.",
             p.shareTrackNames);

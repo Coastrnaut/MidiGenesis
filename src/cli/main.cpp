@@ -562,7 +562,7 @@ int cmdCatalog(const Args& a) {
     const auto sens = gen::measureSeedSensitivity(reg, s.id, gen::catalogFixtureInput(s));
     std::cout << "seed_sensitive=" << (sens ? (*sens ? "true" : "false") : "unknown") << "\n";
     for (const auto& p : s.params) std::cout << "param=" << p.name << " min=" << p.min << " max=" << p.max << " default=" << p.def << "\n";
-    // MG-636: measured limits on the catalog fixture (docs/lab/reference/catalog/engine-limits.md describes the probe).
+    // MG-636: measured limits on the catalog fixture (tests/resources/generated/reference/catalog/engine-limits.md describes the probe).
     const auto lim = gen::measureEngineLimits(reg, s);
     std::cout << "min_section_bars=" << (lim.minBars > 0 ? std::to_string(lim.minBars) : "none")
               << "\nmin_register_span=" << (lim.minSpan > 0 ? std::to_string(lim.minSpan) : "none") << "\n";

@@ -366,7 +366,8 @@ def planted_files(analysis_text=None, overrides=None):
               "entries": {"E17": json.loads((EP.REPO / "scripts/experiments/frozen.json").read_text(
                   encoding="utf-8"))["entries"]["E17"]}, "claim_table_rules": {"path": freeze.RULES, "sha256": None}}
     files = {"scripts/experiments/validated_methods.json": None, "scripts/experiments/frozen.json": json.dumps(frozen),
-             "scripts/experiments/stats.py": None, "docs/lab/reference/catalog/strategies.md": None}
+             "scripts/experiments/stats.py": None, "docs/lab/reference/catalog/strategies.md":
+             (EP.REPO / "tests/resources/generated/reference/catalog/strategies.md").read_bytes()}
     for song, genre in DEV.items():
         files[f"tests/fixtures/r6/main/songs/{song}.mgl"] = (EP.REPO / f"tests/fixtures/mgl/genres/{genre}.mgl").read_bytes()
     if analysis_text is not None:

@@ -15,7 +15,7 @@ namespace {
 constexpr const char* kTermsFile = "tools/repo_check/data/removed-model-terms.txt";
 
 const std::vector<std::string> kIncludeDirs = {"src", "include", "plugins", "scripts", "tests", "cmake", ".github",
-                                               "docs/guides", "docs/licenses", "docs/lab/engineering/research",
+                                               "docs/guides", "docs/licenses", "docs/lab/engineering/research", "tools/repo_check/data/research",
                                                "docs/architecture", "examples"};
 const std::vector<std::string> kIncludeFiles = {"README.md", "CLAUDE.md", "CMakeLists.txt", "CMakePresets.json"};
 const std::set<std::string> kTextSuffixes = {".cpp", ".h", ".hpp", ".c", ".py", ".ps1", ".cmake", ".txt",
