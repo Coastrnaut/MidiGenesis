@@ -54,17 +54,17 @@ Autonomous run: each question resolved with the recommended default (reversible 
 
 ### User Story 1 - Every row has one outcome with evidence (Priority: P1)
 
-A reviewer opens `outcomes.tsv` and finds one line for each of the 43 findings rows, with the same row_key, one outcome
+A reviewer opens `docs/lab/paper/findings/RP-241-outcomes.tsv` (the outcomes file) and finds one line for each of the 43 findings rows, with the same row_key, one outcome
 and evidence that can be checked.
 
 **Why this priority**: this is the record's acceptance.
 
-**Independent Test**: Compare the row_key column of outcomes.tsv with the findings table: same 43 keys, no extra, no
+**Independent Test**: Compare the row_key column of the outcomes file with the findings table: same 43 keys, no extra, no
 missing; every outcome is one of the four values; every evidence cell is non-empty.
 
 **Acceptance Scenarios**:
 
-1. **Given** the findings table with 43 rows, **When** outcomes.tsv is written, **Then** it has 43 data lines with the
+1. **Given** the findings table with 43 rows, **When** the outcomes file is written, **Then** it has 43 data lines with the
    same row_keys in the same order.
 2. **Given** a row marked `proposed`, **When** a reviewer reads its evidence, **Then** it names a file:line, the change
    and an acceptance test.
@@ -77,11 +77,11 @@ commit.
 
 **Why this priority**: the lead routes asks to engineering and questions to the owner from this file.
 
-**Independent Test**: The counts in status.md equal the counts in outcomes.tsv.
+**Independent Test**: The counts in status.md equal the counts in the outcomes file.
 
 **Acceptance Scenarios**:
 
-1. **Given** outcomes.tsv, **When** status.md is written, **Then** its four counts add to 43 and match the file.
+1. **Given** the outcomes file, **When** status.md is written, **Then** its four counts add to 43 and match the file.
 
 ### User Story 3 - Answer to the research question (Priority: P3)
 
@@ -107,18 +107,23 @@ A paper writer reads a short answer to the research question, based on the recor
 
 ### Functional Requirements
 
-- **FR-001**: outcomes.tsv MUST have the header `row_key	outcome	evidence	note` and one line per findings row, in table
+- **FR-001**: The outcomes file `docs/lab/paper/findings/RP-241-outcomes.tsv` MUST have the header `row_key	outcome	evidence	note` and one line per findings row, in table
   order, with the same row_key.
 - **FR-002**: Each outcome MUST be one of `closed`, `proposed`, `reopened`, `owner`.
 - **FR-003**: Each `closed` row MUST cite the file:line, blob or recorded result that settles it.
 - **FR-004**: Each `proposed` row MUST name a file:line, the change and an acceptance test.
 - **FR-005**: Each `reopened` row MUST cite the recorded result that contradicts the current text or claim.
 - **FR-006**: Each `owner` row MUST give the exact owner question in the note; research never resolves it.
-- **FR-007**: status.md MUST give the four outcome counts, one line per proposed ask, the owner questions and the last
-  commit sha.
+- **FR-007**: status.md MUST give the four outcome counts, one line per proposed ask, the owner questions, the rules
+  file path and its rule count, and the last commit sha.
 - **FR-008**: The work MUST NOT open the holdout paths, steer.md, codex-wave or codex-exchange tables, docs/lab/owner or
   `.specify/feature.json`, and MUST NOT build, test, run product binaries or make paid or network calls.
-- **FR-009**: Only files under `specs/rp-241-constrained-decoding-repair/` are edited.
+- **FR-009**: Only files under `specs/rp-241-constrained-decoding-repair/`, the outcomes file and the rules file are
+  edited (brief v2, owner 2026-12-12).
+- **FR-011**: The rows MUST be distilled into the rules file `docs/lab/paper/rules/RP-241-constrained-decoding-repair.md`: a title, one line on what the rules
+  apply to, 5-25 numbered imperative rules each with `Why:` (one line) and `From:` (at most 3 row_keys or RP ids, or a
+  count), a `Checklist items` section and, if any rule applies to prompts, a `Prompt guidance` section; no row tables,
+  no quote over 15 words, under 8 KB.
 - **FR-010**: Work is committed after every skill and after every 25 rows or fewer, with no attribution lines.
 
 ### Key Entities
@@ -126,6 +131,7 @@ A paper writer reads a short answer to the research question, based on the recor
 - **Findings row**: row_key, reader, source path, lines, summary, subtype, rationale, reopen_if.
 - **Outcome line**: row_key, outcome, evidence, note.
 - **Proposed ask**: target file:line, change, acceptance test, rows it covers.
+- **Rule**: one imperative line, Why, From (source rows).
 - **Owner question**: the question, the rows it covers, the cost or decision it needs.
 
 ## Success Criteria *(mandatory)*
@@ -136,7 +142,8 @@ A paper writer reads a short answer to the research question, based on the recor
 - **SC-002**: 100% of outcome lines have a non-empty evidence cell.
 - **SC-003**: 100% of proposed rows name a file:line, a change and an acceptance test.
 - **SC-004**: 100% of owner rows carry an explicit question.
-- **SC-005**: status.md counts match outcomes.tsv exactly.
+- **SC-005**: status.md counts match the outcomes file exactly.
+- **SC-006**: The rules file has 5-25 rules, each with Why and From, and is under 8 KB.
 
 ## Assumptions
 
