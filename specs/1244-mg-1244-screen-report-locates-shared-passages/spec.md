@@ -1,131 +1,103 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Screen report locates shared passages
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1241-1245-screen` (group branch; feature MG-1244)
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1244 (ledger scope): "For each match the screen report locates the shared passage (bars or n-gram span)
+in the candidate and the reference." Source group PG-20 (product, reference screen); source key CX015-0538-residual.
+Nearest features: MG-669 (screen), MG-743, MG-746. Builds on MG-1243 (the longest exact shared run).
+
+## Context
+
+Today a screen match names only the tracks and an overlap share, so a reader must search both songs by hand to find
+what is shared. This feature adds to every match the place of the shared passage in the song and in the reference:
+the track, the first and last tick and the bars (1-based, first and last bar). The passage is the longest exact shared
+run that MG-1243 already measures. It is attributed per source, from that source's own notes, so two sources that
+score the same are never given each other's spans.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A quote is located in both songs (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+An experiment runner screens a song that quotes bars 9-10 of a reference at its own bars 17-18. The match says where:
+song bars 17-18 and reference bars 9-10.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: first acceptance row; today only a track-level overlap is reported.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: `core.screen_passage`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a synthetic reference and a song holding its bars 9-10 (transposed) at bars 17-18, **When** the screen
+   runs, **Then** the match carries `passage` with `song` {track, start_tick, end_tick, bars [17, 18]} and `reference`
+   {track, start_tick, end_tick, bars [9, 10]} (the planted failure "track-level overlap only" has no passage).
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Each source gets its own span (Priority: P1)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `core.screen_passage`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** two sources with equal overlap scores, the song quoting source A's bars 9-10 at its bars 5-6 and source
+   B's bars 25-26 at its bars 17-18, **When** the screen runs, **Then** A's match locates song bars [5, 6] and
+   reference bars [9, 10], and B's match song bars [17, 18] and reference bars [25, 26] (the planted failure "span
+   copied from the first source" gives B the span of A).
+2. **Given** the same two sources with their labels swapped, **When** the screen runs, **Then** each span follows the
+   notes, not the label order: the label now on B's notes gets bars [17, 18] / [25, 26].
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Located on the command line (Priority: P2)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `cli.screen_passage`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** `studio screen` on the MG-1243 quote fixture (bars 9-10 of the long reference at song bars 3-4), **When**
+   it runs twice, **Then** the outputs are byte-identical and the match's passage gives song bars [3, 4] and reference
+   bars [9, 10].
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A match with no exact shared run of at least two notes (an n-gram share without an exact step in common) carries
+  `passage` {located: false, reason: "no exact shared run"} instead of spans.
+- A passage that ends exactly on a bar line ends in the bar before it (the last bar is the bar of the last sounding
+  tick).
+- A reference given without a whole song (lines only) is placed on a 480-per-quarter 4/4 grid.
+- Ticks are reported in each song's own resolution; bars come from each song's own meter map.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: Every match MUST carry `passage` with `located` true and, for the song and the reference, the track, the
+  first tick (onset of the first note of the run) and the end tick (end of the last note), and `bars` [first, last]
+  (1-based).
+- **FR-002**: The passage MUST be the match's longest exact shared run (MG-1243), taken from the matched source's own
+  line, so each source's span comes from its own notes.
+- **FR-003**: A match without a run of at least two notes MUST carry `located` false and a reason.
+- **FR-004**: Existing fields keep their meaning and values; the outcome does not change.
+- **FR-005**: Offline, read-only, deterministic, Qt-free.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Passage**: located flag, song span, reference span (track, start tick, end tick, bars), or a reason.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The planted quote is located at song bars [17, 18] and reference bars [9, 10].
+- **SC-002**: With two equal-score sources, each match's spans are its own (bars [5, 6]/[9, 10] and [17, 18]/[25, 26])
+  in both label orders.
+- **SC-003**: Reruns are byte-identical.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- One passage per match (the longest exact run); several passages per match can follow later.
+- All fixtures are synthetic or project-owned.
