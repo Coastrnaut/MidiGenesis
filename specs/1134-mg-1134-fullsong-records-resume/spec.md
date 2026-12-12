@@ -455,6 +455,19 @@ file no longer has the recorded hash.
 - **FR-028**: The price of a model may hold only up to a prompt size (Claude Haiku 5.5: 100,000 tokens). A request whose
   upper estimate of the input is above that size MUST be refused before the send with `real.prompt_over_price_limit` and a
   message that gives both numbers.
+- **FR-029**: A record file counts as written only after it was closed without an error. This covers every file the tool
+  writes as a run or money record; a failure while closing is reported like any other failed write (FR-020).
+- **FR-030**: When an answer has arrived and the workspace budget cannot record its cost, the answer MUST be returned and
+  kept, and the request is never sent again by the program. The budget layer MUST remember the attempt id and the error code
+  and make both readable. The places that use the layer show them: the provider chain and its outcome report (the studio
+  shows a line in the status bar), `studio role run` (result field and warning), the campaign (the run stops) and the
+  tool's resume result. Before the next send the layer tries only the recording again; that is safe to repeat, because a
+  budget attempt that is already settled is never changed or charged twice. While it still fails, every send through this
+  layer MUST be refused before anything goes out, with `budget.persistent_unsettled` and a sentence that names the attempt
+  and the way out: make the song's workspace writable again and repeat the step, or start again.
+- **FR-031**: After a restart the layer no longer holds the attempt. The workspace still does, as sent and without a
+  result, so its worst case stays booked. The studio's recovery at opening marks it uncertain, still at its worst case;
+  the recovery contacts nobody and sends nothing again. A command that does not run that recovery counts the same amount.
 - **FR-022**: A paid fullsong run (Claude API, not mock, not a dry run) MUST be refused without `--checkpoint` (exit 2,
   nothing done), because only the checkpoint keeps a paid request from being sent twice.
 - **FR-023**: An answer cut off at the output limit MUST keep its request id in the records. An answered request whose
@@ -504,6 +517,9 @@ file no longer has the recorded hash.
 - **SC-013**: With each planted difference (a lost result line, a reservation without a dispatch line, a missing spend file,
   an older unnamed line) the start is refused with 0 sends and unchanged files; after the named command both files hold the
   higher amount, every earlier byte is still there, and the next start is accepted.
+- **SC-014**: With a planted failure of the workspace recording after an answer, the answer is returned unchanged, the next
+  send is refused with 0 sends and names the attempt, and the booked amount is the worst case. Once the recording works
+  again, the next send goes out and the first attempt holds its reported cost. A campaign stops after that answer.
 - **SC-011**: The summary lists 100% of the planned cells and finds the planted changed byte (US9).
 
 ## Assumptions

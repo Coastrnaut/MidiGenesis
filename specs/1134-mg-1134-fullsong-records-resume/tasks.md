@@ -113,9 +113,16 @@ unblock MG-1147 and MG-1149, then US7 (MG-1153), US8, US9 and qualification.
 
 ## Phase 16: second reader's findings on the money records (2026-12-12)
 
-- [ ] T040 In the budget journal: the request name on the reservation line, the added amount of a correction, the settlement written through to the disk; case `request_names` (FR-021, FR-024, FR-025)
-- [ ] T041 In `rv`: compare request by request, also with a missing spend file; `spend-total --reconcile-spend`; slot `reconcile` in `t` (FR-021, FR-024)
-- [ ] T042 In the stream reader, the two budget layers and `rv`: an error inside a started answer is charged and not sent again, reported usage comes first (FR-026); one planted test from the stream to the budget
-- [ ] T043 In the two answer readers: usage is reported only with both token counts (FR-027)
-- [ ] T044 In `rv`: the prompt size limit of a price (FR-028)
+- [x] T040 In the budget journal: the request name on the reservation line, the added amount of a correction, the settlement written through to the disk; case `request_names` (FR-021, FR-024, FR-025)
+- [x] T041 In `rv`: compare request by request, also with a missing spend file; `spend-total --reconcile-spend`; slot `reconcile` in `t` (FR-021, FR-024)
+- [x] T042 In the stream reader, the two budget layers and `rv`: an error inside a started answer is charged and not sent again, reported usage comes first (FR-026); one planted test from the stream to the budget
+- [x] T043 In the two answer readers: usage is reported only with both token counts (FR-027)
+- [x] T044 In `rv`: the prompt size limit of a price (FR-028)
 - [ ] T045 docs/guides/privacy-security.md names the command; rows for the new tests in tests/test-audit.tsv
+
+## Phase 17: an unrecorded cost is never silent (2026-12-12)
+
+- [ ] T046 In `core` and the snapshot store of the GEN replay: close each record file and check it afterwards (FR-029)
+- [ ] T047 In src/workspace/provider_budget.cpp: remember the unsettled attempt, try the recording again before the next send, refuse while it fails (FR-030)
+- [ ] T048 Show it: provider chain and outcome report, studio status bar, `studio role run`, campaign lane, resume result of `rv` (FR-030)
+- [ ] T049 Tests (written, not run): a port whose settlement fails, in tests/core_standalone/provider_budget_check.cpp and batch_campaign_check.cpp; the outcome report in tests/qt/test_provider_factory_outcome.cpp; a cut-off stream charged at its worst case in the workspace budget in tests/qt/test_streaming_claude.cpp (FR-026, FR-030, FR-031)

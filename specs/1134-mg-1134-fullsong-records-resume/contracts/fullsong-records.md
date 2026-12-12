@@ -16,6 +16,7 @@ The checkpoint file is byte-unchanged on every refusal.
 |---|---|
 | `real.record_write` | a record could not be written. Before a send: nothing was sent. After an answer: the other files were still tried and no further request was sent. The message names each file |
 | `budget.records_disagree` | at the start, the spend file and its budget journal differ, or the spend file is missing while the journal holds an amount; the message gives both sums, the differing requests and the command below; nothing is changed |
+| `budget.persistent_unsettled` | the workspace budget could not record the cost of an earlier answer; nothing was sent. The message names the attempt and the way out (FR-030) |
 | `budget.reconcile_no_match` | the request given to `--reconcile-spend` does not differ, or the files cannot be compared; nothing is changed |
 
 `real_validation spend-total --spend-file FILE --reconcile-spend REQUEST` books the higher of the two amounts of one request
@@ -89,6 +90,7 @@ well as the folder's own copy.
 | `fullsong.fsc_reconcile` | reconcile | FR-021, FR-024: each planted difference, the command, the next start |
 | `core.budget_journal_faults` | case `request_names` | FR-021, FR-024: the request name and the added amount in the journal |
 | `test_real_validation_budget`, `test_streaming_claude`, `test_claude_messages`, `test_stream`, `test_budget`, `core.provider_budget_standalone` | named in tasks.md Phase 16 | FR-026, FR-027, FR-028 |
+| `core.provider_budget_standalone`, `core.batch_campaign`, `test_streaming_claude`, `test_provider_factory_outcome` | named in tasks.md Phase 17 | FR-030, FR-031 |
 | `fullsong.fsc_qualify_mock` | qualify_mock | US4 mock, FR-008 |
 | `fullsong.fsc_qualify_local` | qualify_local | US4 local, FR-008 (skip 77 unless `MG1134_LOCAL_QUALIFY=1` and a loopback server answers) |
 
