@@ -23,10 +23,19 @@ foreach(v SOURCE WORK)
 endforeach()
 file(TO_CMAKE_PATH "${SOURCE}" SOURCE)
 file(TO_CMAKE_PATH "${WORK}" WORK)
+# MAKE_PROGRAM selects Ninja only when it is a ninja program: under a Visual Studio build CMAKE_MAKE_PROGRAM is
+# MSBuild.exe, and `-G Ninja` with MSBuild failed the probe, so every Visual Studio gate skipped this test.
+# Any other host uses CMake's default generator; planted ctest runs pass `-C Debug` (tests are configure-only, and a
+# multi-config generator lists them only for a named configuration; a single-config one ignores it).
 set(gen_args "")
 if(MAKE_PROGRAM AND EXISTS "${MAKE_PROGRAM}")
-    set(gen_args -G Ninja "-DCMAKE_MAKE_PROGRAM=${MAKE_PROGRAM}")
+    get_filename_component(_mp_name "${MAKE_PROGRAM}" NAME_WE)
+    string(TOLOWER "${_mp_name}" _mp_name)
+    if(_mp_name STREQUAL "ninja")
+        set(gen_args -G Ninja "-DCMAKE_MAKE_PROGRAM=${MAKE_PROGRAM}")
+    endif()
 endif()
+set(planted_cfg -C Debug)
 file(REMOVE_RECURSE "${WORK}")
 set(fails 0)
 # No compiler is needed (planted projects are LANGUAGES NONE, so -DCXX/-DGENERATOR are not used); a host where no
@@ -66,7 +75,7 @@ endmacro()
 
 # _tt_labels(<build dir> <out var>): "name=label1,label2;..." from ctest --show-only=json-v1
 function(_tt_labels bdir out_var)
-    execute_process(COMMAND "${CMAKE_CTEST_COMMAND}" --show-only=json-v1 WORKING_DIRECTORY "${bdir}"
+    execute_process(COMMAND "${CMAKE_CTEST_COMMAND}" ${planted_cfg} --show-only=json-v1 WORKING_DIRECTORY "${bdir}"
                     OUTPUT_VARIABLE j RESULT_VARIABLE rc)
     set(res "")
     string(JSON n LENGTH "${j}" tests)
@@ -123,7 +132,7 @@ else()
     else()
         message("tiers_test: clean labels ok (6 tests, unlisted and late tests in tier_gate, fast subset, existing label kept)")
     endif()
-    execute_process(COMMAND "${CMAKE_COMMAND}" "-DBUILD_DIR=${WORK}/clean/build" "-DOUT=${WORK}/clean/manifests"
+    execute_process(COMMAND "${CMAKE_COMMAND}" "-DBUILD_DIR=${WORK}/clean/build" -DCONFIG=Debug "-DOUT=${WORK}/clean/manifests"
                             -P "${SOURCE}/cmake/tier_manifest.cmake"
                     RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e)
     if(NOT rc EQUAL 0 OR NOT "${o}${e}" MATCHES "tiers: OK gate=6 fast=3 extended=0 release=0 all=6")
@@ -189,7 +198,7 @@ _tt_project(T7 "add_test(NAME cli.spend COMMAND \${CMAKE_COMMAND} -E echo real_v
 if(NOT tt_rc EQUAL 0)
     _tt_fail("T7: planted project did not configure: ${tt_out}")
 else()
-    execute_process(COMMAND "${CMAKE_COMMAND}" "-DBUILD_DIR=${WORK}/T7/build" "-DOUT=${WORK}/T7/manifests"
+    execute_process(COMMAND "${CMAKE_COMMAND}" "-DBUILD_DIR=${WORK}/T7/build" -DCONFIG=Debug "-DOUT=${WORK}/T7/manifests"
                             -P "${SOURCE}/cmake/tier_manifest.cmake"
                     RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e)
     if(rc EQUAL 0 OR NOT "${o}${e}" MATCHES "tiers: FAIL.*cli[.]spend.*real_validation")
@@ -211,7 +220,7 @@ foreach(_t8 "T8;mg_real_run.exe" "T9;mg_real_run")
     if(NOT tt_rc EQUAL 0)
         _tt_fail("${label}: planted project did not configure: ${tt_out}")
     else()
-        execute_process(COMMAND "${CMAKE_COMMAND}" "-DBUILD_DIR=${WORK}/${label}/build" "-DOUT=${WORK}/${label}/manifests"
+        execute_process(COMMAND "${CMAKE_COMMAND}" "-DBUILD_DIR=${WORK}/${label}/build" -DCONFIG=Debug "-DOUT=${WORK}/${label}/manifests"
                                 -P "${SOURCE}/cmake/tier_manifest.cmake"
                         RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e)
         if(rc EQUAL 0 OR NOT "${o}${e}" MATCHES "tiers: FAIL.*cli[.]paid.*paid program")

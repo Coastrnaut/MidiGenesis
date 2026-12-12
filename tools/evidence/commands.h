@@ -24,5 +24,6 @@ Command listeningCheckCommand();          // MG-1140 (listening_check.cpp)
 Command ne6Command();                     // MG-1150 (ne6/commands.cpp: NE6' pair driver)
 Command ne6OperatorScanCommand();         // MG-1151 (ne6_operator_scan.cpp)
 Command tokenBoundCommand();              // MG-1153 (token_bound.cpp)
+std::vector<Command> cliBackendCommands();  // MG-1221 (cli_backend.cpp: backend-fields)
 
 }  // namespace mgevidence

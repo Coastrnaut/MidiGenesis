@@ -3,6 +3,15 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "cli-backend-drivers",
+      "programs": [
+        "fields.cmake",
+        "switch.cmake",
+        "runbook.cmake"
+      ],
+      "reason": "MG-1220/MG-1221/MG-1224 CLI backend drivers (backend-fields cases, lane-switch announce and guard cases, runbook check and self-test). Each collects its failed cases and ends with message(FATAL_ERROR) (non-zero exit, no OK line) when any failed; the OK line is printed only after every case passed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "test-runners",
       "programs": [
         "mg_core_tests.exe",
@@ -490,6 +499,13 @@
         "serial_locks_b.cmake"
       ],
       "reason": "MG-1198: governance.r8_serial_locks_b counts its failures and ends with message(FATAL_ERROR) (non-zero exit, no OK line) when a converted test lacks its lock, none is registered or a planted listing is not judged as expected; the OK line, printed last, carries the checked and skipped counts, so the pattern only adds those values to the exit-code check."
+    },
+    {
+      "id": "mg1079-a3-budget-journal",
+      "programs": [
+        "mg_budget_journal_check.exe"
+      ],
+      "reason": "MG-1079 amendment 003 (one durable budget journal). mg_budget_journal_check runs ten cases, counts failed checks and returns 1 when any check failed; the pass line 'budget_journal_check: OK' is printed only when every case passed, after the 'sends 0' line."
     },
     {
       "id": "r8-s2-ne6-token-bound",

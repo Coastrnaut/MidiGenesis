@@ -11,6 +11,7 @@
 // (help_json, sufficiency); no network, no provider, 0 USD. Paths are never written into reports.
 #include "mg_test_main.h"
 
+#include <atomic>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -19,9 +20,11 @@
 #include <set>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/mcp/schema_validator.h"
 #include "studio_catalog.h"
 #include "studio_core.h"
@@ -811,53 +814,72 @@ int modeSufficiency(const std::string& ws, const std::string& core, const std::s
         if (p["name"].asString() == "{project}")
             for (const auto& a : p["setup"].asArray()) setup.push_back(a.asString());
 
+    // MG-1200 (FR-010..FR-012): two passes. The first walks the catalog in order and assigns every example and request
+    // its number and its exN/reqN folder or file (the numbering of the old one-pass loop); the second runs the jobs on 4
+    // workers, with every `keys` example on worker 0 in catalog order (they share the test key ring and its ledger);
+    // results are judged afterwards in catalog order, so the counts and EXPECT lines keep their order. A `{project}`
+    // project is created once from the catalog recipe into project-template and copied per example. Jobs whose
+    // arguments the platform runner can quote start through mg::platform::runCommand; the rest ("shell examples",
+    // arguments with % ^ & | < > ! ") keep the old _popen path.
+    enum class Kind { Example, Invalid, Ablation };
+    struct Job {
+        Kind kind = Kind::Example;
+        std::string exe;
+        std::vector<std::string> args;
+        bool needsProject = false, lane0 = false;
+        fs::path projectDir;
+        const Json* entry = nullptr;
+        int want = 0;
+        bool persistentHost = true;
+        std::string label;  // invalid-input EXPECT text
+        Proc result;
+    };
     int exRun = 0, exOk = 0, invRun = 0, invOk = 0, ablRun = 0, ablOk = 0, coreRun = 0, coreOk = 0, coreSkipped = 0, counter = 0;
-    auto runExample = [&](const std::string& exe, const Json& entry, const Json& ex, bool persistent, int& run, int& ok, int* skipped) {
+    std::vector<Job> jobs;
+    auto planExample = [&](const std::string& exe, const Json& entry, const Json& ex, bool persistent) {
         bool needsProject = false;
         for (const auto& a : ex["args"].asArray()) needsProject = needsProject || a.asString().find("{project}") != std::string::npos;
         if (needsProject && !persistent) {
-            if (skipped) ++*skipped;
+            ++coreSkipped;
             return;
         }
         const fs::path dir = work / ("ex" + std::to_string(++counter));
         fs::create_directories(dir / "out", ec);
         std::map<std::string, std::string> ph = {{"{song}", song}, {"{outdir}", (dir / "out").generic_string()},
                                                  {"{project}", (dir / "project").generic_string()}};
-        if (needsProject) {
-            std::vector<std::string> s;
-            for (const auto& a : setup) s.push_back(fill(a, ph));
-            const Proc sp = runProc(ws, s);
-            EXPECT(sp.exit == 0, "project setup from the catalog recipe");
-        }
-        std::vector<std::string> args;
-        for (const auto& a : ex["args"].asArray()) args.push_back(fill(a.asString(), ph));
-        const Proc p = runProc(exe, args);
-        ++run;
-        const int want = static_cast<int>(ex["exit"].asInt(-1));
-        bool good = p.exit == want && p.parsed;
-        std::string why;
-        if (good && want == 0) good = p.env["ok"].asBool() && validAgainst(entry["output_schema"], p.env["result"], &why);
-        if (good && want != 0) good = !p.env["ok"].asBool() && p.env["error"]["code"].isString();
-        if (good) ++ok;
-        EXPECT(good, entry["id"].asString() + " example on " + exe.substr(exe.find_last_of("/\\") + 1) + " exit " +
-                         std::to_string(p.exit) + " want " + std::to_string(want) + " " + why);
+        Job j;
+        j.exe = exe;
+        for (const auto& a : ex["args"].asArray()) j.args.push_back(fill(a.asString(), ph));
+        j.needsProject = needsProject;
+        j.projectDir = dir / "project";
+        j.entry = &entry;
+        j.want = static_cast<int>(ex["exit"].asInt(-1));
+        j.persistentHost = persistent;
+        j.lane0 = entry["id"].asString().rfind("keys", 0) == 0;
+        jobs.push_back(std::move(j));
     };
-    auto runRequest = [&](const std::string& id, const Json& params) {
+    auto planRequest = [&](Kind kind, const std::string& id, const Json& params, const std::string& label) {
         Json req = Json::object();
         req["schema"] = "mg.studio.cli/1";
         req["command"] = id;
         req["params"] = params;
         const fs::path f = work / ("req" + std::to_string(++counter) + ".json");
         writeFile(f, req.dump());
-        return runProc(ws, {"studio", "--request", f.generic_string(), "--input", song, "--json"});
+        Job j;
+        j.kind = kind;
+        j.exe = ws;
+        j.args = {"studio", "--request", f.generic_string(), "--input", song, "--json"};
+        j.label = label;
+        j.lane0 = id.rfind("keys", 0) == 0;
+        jobs.push_back(std::move(j));
     };
-
+    std::vector<const Json*> ablationEntries;
     for (const auto& e : cat["commands"].asArray()) {
         const std::string id = e["id"].asString();
         // Examples on the persistent host, then on the Qt-free host.
         for (const auto& ex : e["examples"].asArray()) {
-            runExample(ws, e, ex, true, exRun, exOk, nullptr);
-            runExample(core, e, ex, false, coreRun, coreOk, &coreSkipped);
+            planExample(ws, e, ex, true);
+            planExample(core, e, ex, false);
         }
         const Json& ps = e["params_schema"];
         if (!ps.isObject()) continue;
@@ -866,28 +888,106 @@ int modeSufficiency(const std::string& ws, const std::string& core, const std::s
         if (ps["required"].isArray() && ps["required"].size() > 0) {
             Json p = minimal;
             p.mutObject().erase(ps["required"].asArray()[0].asString());
-            const Proc r = runRequest(id, p);
-            ++invRun;
-            const bool good = r.exit == invalidExit && r.env["error"]["code"].asString() == invalidCode;
-            invOk += good ? 1 : 0;
-            EXPECT(good, id + " required parameter missing -> " + invalidCode);
+            planRequest(Kind::Invalid, id, p, id + " required parameter missing -> " + invalidCode);
         }
         // (b) one parameter of a wrong type.
         if (ps["properties"].isObject() && !ps["properties"].asObject().empty()) {
             const auto& first = *ps["properties"].asObject().begin();
             Json p = minimal;
             p[first.first] = wrongFor(first.second);
-            const Proc r = runRequest(id, p);
-            ++invRun;
-            const bool good = r.exit == invalidExit && r.env["error"]["code"].asString() == invalidCode;
-            invOk += good ? 1 : 0;
-            EXPECT(good, id + " wrong type for '" + first.first + "' -> " + invalidCode);
+            planRequest(Kind::Invalid, id, p, id + " wrong type for '" + first.first + "' -> " + invalidCode);
         }
         // Schema-only ablation (examples removed): minimal params from the schema alone; reported, not asserted.
         if (!e["needs"]["persistent_store"].asBool()) {
-            const Proc r = runRequest(id, minimal);
+            planRequest(Kind::Ablation, id, minimal, "");
+            ablationEntries.push_back(&e);
+        }
+    }
+
+    // {project}: created once from the catalog recipe, copied per example.
+    const fs::path tmpl = work / "project-template";
+    bool anyProject = false;
+    for (const auto& j : jobs) anyProject = anyProject || j.needsProject;
+    if (anyProject) {
+        std::vector<std::string> sargs;
+        for (const auto& a : setup) sargs.push_back(fill(a, {{"{project}", tmpl.generic_string()}}));
+        const Proc sp = runProc(ws, sargs);
+        EXPECT(sp.exit == 0, "project setup from the catalog recipe");
+    }
+
+    // Shell examples: any argument with a character the shell treats specially, or one the platform runner refuses.
+    auto needsShell = [](const Job& j) {
+        for (const auto& a : j.args)
+            if (a.find_first_of("%^&|<>!\"") != std::string::npos || !mg::platform::quoteArgument(a)) return true;
+        return !mg::platform::quoteArgument(j.exe);
+    };
+    std::vector<std::string> shellNames;
+    for (const auto& j : jobs)
+        if (needsShell(j)) shellNames.push_back(j.entry ? (*j.entry)["id"].asString() : j.args[2]);
+    auto runJob = [&](Job& j) {
+        if (j.needsProject) {
+            std::error_code e2;
+            fs::copy(tmpl, j.projectDir, fs::copy_options::recursive, e2);
+        }
+        if (needsShell(j)) {
+            j.result = runProc(j.exe, j.args);
+            return;
+        }
+        mg::platform::CommandOptions o;
+        o.captureStderr = false;
+        const auto r = mg::platform::runCommand(j.exe, j.args, o);
+        j.result.exit = r.exitCode;
+        j.result.out = r.out;
+        if (auto parsed = Json::parse(r.out); parsed.ok()) {
+            j.result.env = parsed.value();
+            j.result.parsed = true;
+        }
+    };
+    std::vector<std::size_t> lane0, rest;
+    for (std::size_t i = 0; i < jobs.size(); ++i) (jobs[i].lane0 ? lane0 : rest).push_back(i);
+    std::atomic<std::size_t> next{0};
+    auto worker = [&](bool first) {
+        if (first)
+            for (std::size_t i : lane0) runJob(jobs[i]);
+        for (std::size_t k; (k = next++) < rest.size();) runJob(jobs[rest[k]]);
+    };
+    {
+        std::vector<std::thread> pool;
+        for (int w = 0; w < 4; ++w) pool.emplace_back(worker, w == 0);
+        for (auto& t : pool) t.join();
+    }
+    std::printf("shell examples: %d", static_cast<int>(shellNames.size()));
+    for (const auto& n : shellNames) std::printf(" [%s]", n.c_str());
+    std::printf("\n");
+
+    // Judged in catalog order.
+    for (const auto& j : jobs) {
+        const Proc& p = j.result;
+        if (j.kind == Kind::Example) {
+            int& run = j.persistentHost ? exRun : coreRun;
+            int& ok = j.persistentHost ? exOk : coreOk;
+            ++run;
+            bool good = p.exit == j.want && p.parsed;
+            std::string why;
+            if (good && j.want == 0) good = p.env["ok"].asBool() && validAgainst((*j.entry)["output_schema"], p.env["result"], &why);
+            if (good && j.want != 0) good = !p.env["ok"].asBool() && p.env["error"]["code"].isString();
+            if (good) ++ok;
+            EXPECT(good, (*j.entry)["id"].asString() + " example on " + j.exe.substr(j.exe.find_last_of("/\\") + 1) + " exit " +
+                             std::to_string(p.exit) + " want " + std::to_string(j.want) + " " + why);
+        } else if (j.kind == Kind::Invalid) {
+            ++invRun;
+            const bool good = p.exit == invalidExit && p.env["error"]["code"].asString() == invalidCode;
+            invOk += good ? 1 : 0;
+            EXPECT(good, j.label);
+        }
+    }
+    {
+        std::size_t a = 0;
+        for (const auto& j : jobs) {
+            if (j.kind != Kind::Ablation) continue;
+            const Json& e = *ablationEntries[a++];
             ++ablRun;
-            if (r.exit == 0 && r.env["ok"].asBool() && validAgainst(e["output_schema"], r.env["result"])) ++ablOk;
+            if (j.result.exit == 0 && j.result.env["ok"].asBool() && validAgainst(e["output_schema"], j.result.env["result"])) ++ablOk;
         }
     }
     std::printf("examples (midigenesis_ws): %d/%d\n", exOk, exRun);

@@ -44,6 +44,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/qt/CMakeLists.txt")
 include("${CMAKE_CURRENT_SOURCE_DIR}/policy/CMakeLists.txt")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/governance/CMakeLists.txt")
+# MG-1201: the narrowed gate core test step and its dropped list.
+include("${CMAKE_CURRENT_SOURCE_DIR}/governance/gate_core_step/gate_core_step.cmake")
 
 # MG-836 (R6-260): repository checks of mg_repo_check (helpers, batch parity, one list per batch under batches/).
 include("${CMAKE_CURRENT_SOURCE_DIR}/repo_check/CMakeLists.txt")
@@ -264,6 +266,9 @@ if(_mg_all_tests)
 endif()
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/CMakeLists.txt")
+
+# MG-1204: shards 2..4 of the two heavy studio client checks (recorded by the client feature file).
+include("${CMAKE_CURRENT_SOURCE_DIR}/operator_shards.cmake")
 
 # MG-992 (Round 7 L4): Windows-only registry; keep last (it marks tests registered above).
 include("${CMAKE_CURRENT_SOURCE_DIR}/windows_only.cmake")

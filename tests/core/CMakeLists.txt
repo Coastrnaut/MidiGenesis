@@ -1385,6 +1385,15 @@ add_test(NAME core.platform_stop_recorded COMMAND mg_core_tests util_platform_pr
                  $<TARGET_FILE:mg_test_bounded_child> "${CMAKE_CURRENT_BINARY_DIR}/util_platform_process/stop")
 set_tests_properties(core.platform_process_start_time core.platform_stop_recorded PROPERTIES
                      PASS_REGULAR_EXPRESSION "platform_process_check: OK" TIMEOUT 300)
+# MG-1079 amendment 003: one durable budget journal (offline, 0 sends). Its own executable, because the race, crash and
+# lock cases start copies of it as child processes.
+add_executable(mg_budget_journal_check "${PROJECT_SOURCE_DIR}/tests/ai/budget/budget_journal_check.cpp")
+target_link_libraries(mg_budget_journal_check PRIVATE mg_core)
+mg_apply_flags(mg_budget_journal_check)
+add_test(NAME core.budget_journal_faults COMMAND mg_budget_journal_check --self $<TARGET_FILE:mg_budget_journal_check>
+                 --work "${CMAKE_CURRENT_BINARY_DIR}/budget_journal_faults")
+set_tests_properties(core.budget_journal_faults PROPERTIES PASS_REGULAR_EXPRESSION "budget_journal_check: OK"
+                     RUN_SERIAL TRUE TIMEOUT 900)
 # MG-1101: one final request without tools at the tool-loop limit (option off by default), scripted mocks only (Qt-free).
 mg_test_program(mg_core_tests final_turn_check core_standalone/final_turn_check.cpp)
 target_link_libraries(final_turn_check PRIVATE mg_core)

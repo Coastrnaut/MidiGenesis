@@ -91,6 +91,13 @@ Names used below:
   and environment overrides to that child shell as a `cd /d "<dir>" && set "N=V" &&` prefix (POSIX: `cd "<dir>" && env
   "N=V"`). This process's current directory and environment are never changed, which is what FR-017 protects; the
   4-thread test (FR-018) proves it.
+- Q: With runCommand keeping its shell pipe, how is FR-010's "no command shell" met? → A: Lead decision (reversible,
+  2026-12-11): it is not met in this feature. The catalog check starts quotable examples through runCommand (the
+  thread-safe seam) and the shell examples (`shell examples: N`, the JSON `--params` arguments) through the old _popen
+  path, but runCommand itself still starts the platform shell, so no shell start is saved. The time saved comes from
+  the 4-worker pool and the one project template (FR-011, FR-012). Starting children without the shell (CreateProcessW
+  with its own pipes, posix_spawn elsewhere) is left to a follow-up id, since it changes the process seam every caller
+  uses.
 
 ## User Scenarios & Testing *(mandatory)*
 

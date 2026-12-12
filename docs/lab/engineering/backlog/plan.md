@@ -239,3 +239,99 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-1200 — Slowest default-tier tests: journal kill-point family, kill census, catalog sufficiency
 
 **Dependency:** MG-1014, MG-1087, MG-1197. **Spec slug:** mg-1200-slowest-default-tier-tests-journal-census-catalog. **Scope:** Gate-time plan step 7, scoped by the build engineer review of mg1200-slowest10.md: rows #1/#3/#4/#10 (governance.r6_journal_kill_points 1-4 and r6_journal_atomic via a FIXTURES_SETUP/REQUIRED shared reference fixture, per-shard unique copy dirs, KPT-005 independent planting kept exactly, 8 shards with fallback to 4), #2 (cli.r6_studio_script_kill_census: import once and copy, 4 song shards; helper exe swap left out) and #5 (cli.r6_studio_catalog_sufficiency: runCommand and a 4-worker pool, _popen kept for cmd.exe-quoting examples). Rows #6-#9 deferred. Old test names kept or an old-to-new map shipped in the same commit. **Acceptance:** Per test: same case ids, seeds, point lists and assertions; a planted failure per case still fails; 8 shards green with --repeat until-fail:20 -j 24 while a build runs (else 4 shards); before/after time from two gates; old-to-new map and OD-R8-15 audit row per split.
+
+#### MG-1201 — Core test step narrowed to Qt-free-sensitive tests
+
+**Dependency:** MG-1200. **Spec slug:** mg-1201-core-test-step-narrow. **Scope:** Narrow the gate core-test step to tests whose result can differ on the Qt-free build (core., unit., regression., policy., perf.); duplicates keep running in test-release. **Acceptance:** A gate run lists the core-test inventory; only those prefixes run there, and each excluded test is present in test-release's inventory.
+
+#### MG-1202 — Gate on Ninja + sccache presets
+
+**Dependency:** MG-1200. **Spec slug:** mg-1202-gate-ninja-presets. **Scope:** Gate builds use the windows-msvc-ninja presets with sccache (GATE_PRESET_FAMILY, chore C38) after one VS gate passes with Ninja in place. **Acceptance:** A gate run with -DGATE_PRESET_FAMILY=windows-msvc-ninja passes all steps and its manifest names the preset family.
+
+#### MG-1203 — Gate time budget check
+
+**Dependency:** MG-1200. **Spec slug:** mg-1203-gate-time-budget. **Scope:** governance.gate_time_budget reads recorded manifests: median of the last 3 gates for default-tier test-release + core-test-release <= 20 min (total <= 25); one loaded run warns, three in a row fail; warns when the last extended-tier run is older than 24 h. **Acceptance:** Planted manifest sets: 3 under budget pass, 1 over warns, 3 over fail, stale extended-tier warns.
+
+#### MG-1204 — Serial tests off the gate serial chain
+
+**Dependency:** MG-1200. **Spec slug:** mg-1204-serial-tests-parallel. **Scope:** Move the three remaining RUN_SERIAL default-tier tests off the serial chain so a warm Windows gate takes 20-25 minutes. **Acceptance:** Per specs/1204-mg-1204-serial-tests-parallel (slot-3 branch feat/mg-1204-serial-parallel): the three tests run in parallel with summed shard counts equal to the unsharded run.
+
+#### MG-1205 — CLI fake executable and flag check
+
+**Dependency:** none. **Spec slug:** mg-1205-cli-fake-and-flags. **Scope:** A fake claude executable for tests plus a check of the installed claude --help for every flag the backend uses (-p, --output-format stream-json, --max-turns, --model, --mcp-config, --allowedTools). **Acceptance:** The fake replays recorded stream-json; the flag check fails when a used flag is missing from the help text.
+
+#### MG-1206 — CLI invoker
+
+**Dependency:** MG-1205. **Spec slug:** mg-1206-cli-invoker. **Scope:** Start claude -p as a bounded child process with explicit args, working folder, timeout and cancellation; never --bare. **Acceptance:** Against the fake: args recorded exactly, timeout kills the child and records timeout, cancel stops it, --bare never appears.
+
+#### MG-1207 — CLI stream-json parser
+
+**Dependency:** MG-1205. **Spec slug:** mg-1207-cli-stream-parser. **Scope:** Parse claude -p stream-json into the provider's message, tool-call, usage and stop events with a stop_reason equivalent. **Acceptance:** Recorded streams parse to the expected events; truncated or malformed streams give a typed parse failure.
+
+#### MG-1208 — CLI model provider
+
+**Dependency:** MG-1206, MG-1207. **Spec slug:** mg-1208-cli-model-provider. **Scope:** A single-turn CLI provider behind the provider factory for plain requests, with model selection and output limits. **Acceptance:** A plain request through the fake returns text, usage estimate and stop reason; the record names backend=cli.
+
+#### MG-1209 — CLI auth preflight
+
+**Dependency:** MG-1206. **Spec slug:** mg-1209-cli-auth-preflight. **Scope:** Before every CLI run refuse when ANTHROPIC_API_KEY or another API-key variable is set, log the auth mode, never read a credential file. **Acceptance:** With the variable set the run is refused before start; without it the log names the auth mode; no credential path is opened.
+
+#### MG-1210 — Tool bridge MCP server
+
+**Dependency:** MG-1205. **Spec slug:** mg-1210-bridge-mcp-server. **Scope:** A small per-loop MCP server that exposes the cell's tool set and forwards each call to mg_real_run over a local pipe. **Acceptance:** A fake client lists exactly the cell's tools and a call round-trips through the pipe with the same result as in-process.
+
+#### MG-1211 — Tool bridge host
+
+**Dependency:** MG-1210. **Spec slug:** mg-1211-bridge-host. **Scope:** The mg_real_run side of the bridge: serves forwarded tool calls with the same handlers, locks and limits as the API tool loop. **Acceptance:** Forwarded calls hit the same handlers; a locked track refuses as in-process; limits match.
+
+#### MG-1212 — CLI tool-loop runner
+
+**Dependency:** MG-1206, MG-1207, MG-1211. **Spec slug:** mg-1212-cli-tool-loop-runner. **Scope:** Run one tool loop as a single claude -p --max-turns N call with the bridge, mapping turns, tool calls and stop to the loop record. **Acceptance:** A recorded multi-turn fake session gives the same loop record fields as the API loop, with backend=cli.
+
+#### MG-1213 — CLI tool census
+
+**Dependency:** MG-1210. **Spec slug:** mg-1213-cli-tool-census. **Scope:** Record the tools offered and used per CLI cell and check they equal the API cell's tool set. **Acceptance:** Census of a fake run equals the expected set; an extra or missing tool fails the check.
+
+#### MG-1214 — API thinking blocks kept between turns
+
+**Dependency:** none. **Spec slug:** mg-1214-api-thinking-roundtrip. **Scope:** The shared tool loop keeps Opus thinking blocks (with signatures) in the turn history between tool turns. **Acceptance:** A recorded API exchange with thinking blocks is replayed with the blocks intact in the next request.
+
+#### MG-1215 — real_validation backend option
+
+**Dependency:** MG-1208. **Spec slug:** mg-1215-rv-backend-option. **Scope:** real_validation and mg_real_run take --backend api|cli per cell; the choice is logged and written in every cell record. **Acceptance:** Dry plans with each value name the backend in the record; no value means api.
+
+#### MG-1216 — real_validation CLI dry run
+
+**Dependency:** MG-1215, MG-1212. **Spec slug:** mg-1216-rv-cli-dry-run. **Scope:** A no-send CLI dry run that builds the full claude -p command, bridge config and cell record without starting the CLI. **Acceptance:** Dry run output lists command, tools and limits and starts no process.
+
+#### MG-1217 — CLI caps and ledger
+
+**Dependency:** MG-1215. **Spec slug:** mg-1217-rv-cli-caps-ledger. **Scope:** Per-cell caps and timeouts for CLI cells; CLI cost recorded as an estimate on the subscription, never charged to the key ring. **Acceptance:** A cell over its time cap stops and records the cap; the spend ledger shows no key-ring charge and the estimate is labelled.
+
+#### MG-1218 — CLI checkpoint and resume
+
+**Dependency:** MG-1215. **Spec slug:** mg-1218-rv-cli-checkpoint. **Scope:** Checkpoint and resume for CLI cells with no automatic resend of an uncertain request. **Acceptance:** A killed fake run resumes at the next cell; the uncertain cell is marked and not resent.
+
+#### MG-1219 — CLI MIDI and hash parity
+
+**Dependency:** MG-1215. **Spec slug:** mg-1219-rv-midi-parity. **Scope:** CLI cells write the same MIDI, index rows and sha256 records as API cells. **Acceptance:** A fake CLI cell's outputs pass the same index and hash checks as an API cell.
+
+#### MG-1220 — Announced backend switch
+
+**Dependency:** MG-1215. **Spec slug:** mg-1220-lane-backend-switch. **Scope:** After a spend refusal on a lane's last key, a lane may switch to CLI only when announced and recorded; the refused cell reruns as the same cell as attempt 2 with attempt 1 kept. **Acceptance:** Planted refusal: switch line logged, attempt 2 same cell with backend=cli, attempt 1 log kept; no switch without the flag.
+
+#### MG-1221 — Evidence backend field
+
+**Dependency:** none. **Spec slug:** mg-1221-evidence-backend-field. **Scope:** mg_evidence and the experiment records carry backend and the cannot-match list per cell. **Acceptance:** Records from both backends parse with the field; a missing field is refused.
+
+#### MG-1222 — Evidence backend check
+
+**Dependency:** MG-1221. **Spec slug:** mg-1222-evidence-backend-check. **Scope:** An evidence check that refuses pooling API and CLI cells unless the analysis names the split. **Acceptance:** Pooled planted sets fail; split sets pass.
+
+#### MG-1223 — Repo check for CLI auth
+
+**Dependency:** none. **Spec slug:** mg-1223-repo-check-cli-auth. **Scope:** A repo check that fails on --bare or API-key reads in CLI backend code. **Acceptance:** Planted --bare and key-read lines fail; clean tree passes.
+
+#### MG-1224 — CLI backend runbook
+
+**Dependency:** MG-1209. **Spec slug:** mg-1224-cli-runbook. **Scope:** A short runbook for running experiment cells on the CLI backend, with the preflight, switch and records. **Acceptance:** The runbook's commands match the help output of the built tools (docs check).

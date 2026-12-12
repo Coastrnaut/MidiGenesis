@@ -1,0 +1,6 @@
+cli.a
+core.x
+evidence.b
+unit.u
+cli.reproduce
+cli.version

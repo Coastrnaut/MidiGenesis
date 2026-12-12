@@ -167,6 +167,28 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.cli_auth",
+      "invariant": "MG-1223: Claude Code CLI backend code never passes --bare, reads or copies API-key variables or opens the CLI credential file (owner amendment 2026-12-11, Q6)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted cases in governance.cli_auth_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.cli_auth_selftest",
+      "invariant": "MG-1223: the cli-auth rules detect each planted violation and accept the allowed shapes",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "its own self-test cases",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.cmake_script_policy",
       "invariant": "cmake -P scripts call cmake_minimum_required(VERSION) before IN_LIST, if, function and macro",
       "consumers": [
@@ -276,6 +298,28 @@
       "mutation_group": "governance.evaluation_protocol_negative",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.gate_core_step_dropped_list",
+      "invariant": "MG-1201: the dropped list of the narrowed gate core test step matches the gate's core filter and every listed test runs in test-release; the explicit keeps cli.version and cli.reproduce stay in the core step (amendments 001, 002)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.gate_core_step_dropped_list_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.gate_core_step_dropped_list_selftest",
+      "invariant": "MG-1201: dropped-list check (planted self-test cases of the check)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.gate_core_step_dropped_list_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.gate_evidence",
