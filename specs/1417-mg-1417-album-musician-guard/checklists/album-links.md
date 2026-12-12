@@ -25,7 +25,7 @@
 ## Requirement Consistency
 
 - [x] CHK009 - Do the spec, data model and contract name the same fields (including the `note` text) with the same meaning? [Consistency, Data model, Contract]
-- [x] CHK010 - Is the figure length consistent with the duplication screen's interval representation, as the assumption claims? [Consistency, Assumptions]
+- [x] CHK010 - Is the figure definition consistent with the album link measure it is taken from (MG-1234: six notes, four steps of interval and timing class), as the amended assumption claims? [Consistency, Assumptions; reworded after the 2026-12-12 amendment, met: Assumptions and FR-002 both name MG-1234]
 - [x] CHK011 - Do User Story 2 and FR-007 agree that the outcome, palette, signature, order and autonomous album items stay byte-identical? [Consistency, Spec §US2, §FR-007]
 
 ## Acceptance Criteria Quality
