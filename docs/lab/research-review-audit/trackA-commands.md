@@ -32,7 +32,7 @@ Sources (read-only):
 Entry lists used below:
 - **ALL40** (W, A-L2, M-L2, A-L1, M-L1): E01 E02 E03 E04 E05 E06 E07 E08 E09 E10 E11 E13 E14 E15 E17 E26 E29 E31 E32
   E34 E35 E36 E39 E41 E42 E44 E46 E47 E48 E49 E50 E51 E52 E56 E57 E58 E59 E60 E64 E65.
-- **RUN39** (A-L3, M-L3): ALL40 less E26 (ruling G2, section 4).
+- **RUN38** (A-L3, M-L3): ALL40 less E26 (ruling G2, section 4) and less E15 (rev 3, section 4). Rev 2 had RUN39 with E15.
 - E43 and E63 are never in a loop. They are listed once per report as "not run in the record; nothing to reproduce".
 
 ## 0. Preamble: rules for every part
@@ -461,7 +461,7 @@ A2-12 {LBIN}/mg_evidence results check --root {RESROOT}
 The envelope sha256 (W-3) is not compared on Linux: float digits may differ within tolerance. Values are judged in
 A2-5 under section 7.1.
 
-## 4. A-L3: offline re-execution on Linux (RUN39)
+## 4. A-L3: offline re-execution on Linux (RUN38)
 
 ```
 A3-1  {LBIN}/mg_evidence run --entry Exx --dev-bin {LBIN} --root {SRC} --out {REPRO}/A-L3/E-NN
@@ -496,14 +496,27 @@ A3-5  {PY} {TS}/ta_files.py songs .../cmp/ref/songs .../cmp/new/songs --smf {SRC
   `notes()` pairs note-on and note-off first-in first-out per channel and pitch, and drops a note with no off.
   Control changes, program changes, pitch bend, sysex and other meta events are outside notes, tempo and metre; a
   difference in them alone is reported by `first_difference`, as a finding.
-- **Order.** RUN39 in matrix order. E06, E29, E41, E46 and E49 run last, in one quiet stretch with no other load.
+- **Order.** RUN38 in matrix order. E06, E29, E41, E46 and E49 run last, in one quiet stretch with no other load.
   E46 timing values are not compared.
 - **E41 and E49 timeouts.** There is no `--max-seconds` at 3190b5597. Each analysis bounds a call with its own
   `TIMEOUT` and turns a slow call into an exclusion and `not_estimable` (`e41/analysis.py:20`, `:51`). An exclusion
   for a timeout that the record does not have is a count difference: a mismatch, cause `unexplained`, reported with
   the call named as "host timeout". It is never rerun.
-- **E15.** It measures process endpoints, loopback included. Under N-L1 the expected endpoint set is loopback only.
-  Research writes that set into the part log before the leg (open item O4).
+- **E15 is not run in A-L3 or M-L3 (closes O4).** Two facts from the source at 3190b5597:
+  1. *The expected endpoint set is empty, not "loopback only".* E15 counts every TCP or UDP endpoint owned by the measured
+     CLI process, loopback included, plus canary text in undeclared output. The primary is that count, and one endpoint makes the
+     outcome `contrary` (`entries/e15.cpp`, violations). Rev 2 was wrong to expect loopback endpoints. The loopback interface being up
+     does not matter: an interface is not an endpoint of the process.
+  2. *Linux and macOS cannot measure it.* `mg_evidence_poll run` reads the endpoint tables on Windows only. Elsewhere it runs
+     the command unpolled and answers `not_supported` (`tools/evidence/poll/poll_main.cpp:217-225`). The runner does not copy that answer into
+     steps.json (`run_steps.cpp:315-319`), so the analysis sees units with no endpoint list and no sample count and would count
+     them as observed with 0 endpoints. A Linux run could therefore print `support` although nothing was observed. Such a result must
+     never be produced or quoted.
+
+  Label: "not reproduced (Windows-only measurement; the endpoint poller answers not_supported)". The record also holds no E15
+  result to compare with (section 1.1a). The project's own tests treat E15 the same way: `tests/windows_only.cmake`
+  disables `research.r6_e15_entry_1` to `_4` and `research.r7_equiv_e15` off Windows, so A1-0a lists them as disabled,
+  with that reason. This is not an A-L1 failure.
 - **Commands that cannot be used on Linux at 3190b5597.** `mg_evidence reproduce --build-dir ... --track B`,
   `run-all --bin-root` and `run --bin-root` check the build against evidence-build.json (compiler
   `MSVC 19.51.36260.0`), so a GCC build gets `wrong_build`. They are not used. Nothing is patched.
@@ -522,7 +535,7 @@ sections 0.6 and 0.7. Inputs: section 0.8 (tar, no clone, no key).
 |---|---|---|
 | M-L1 | A-L1 | A1-0a and A1-0b with `ctest --preset macos-appleclang-release`, its own expected-tests.txt; compared with the gate log and with A-L1 as in section 2 |
 | M-L2 | A-L2 | A2-1..A2-12 and P-1..P-12 with `{MBIN}` |
-| M-L3 | A-L3 | A3-1..A3-5 for RUN39 with `{MBIN}` (`python3 -I`), the same E26, E15, timeout and quiet-stretch rules |
+| M-L3 | A-L3 | A3-1..A3-5 for RUN38 with `{MBIN}` (`python3 -I`), the same E26, E15, E39, timeout and quiet-stretch rules |
 
 Comparisons on the Mac use the **cross-architecture table** (section 7.2), not 7.1. The record (Windows) stays the
 reference. Mac results are never pooled with Linux or with the record. The tool's `within_tolerance` is a first pass
@@ -657,7 +670,7 @@ Exact everywhere (section 1). No table. A changed ucrtbase does not change this.
 | reproduced | every compared value equal (`ta_json.py diff` with 0 differences and leaves_compared > 0; every file and song equal) |
 | reproduced within tolerance | Linux or Mac only: every difference is a `float_order` difference that research placed in a table row and found within it (or within 10x, with a note) |
 | failed (cause) | any mismatch with cause `unexplained`; or `input_drift` after its one allowed rerun |
-| not reproduced (reason) | `library_unspecified` (call named), platform patch needed, registered-only pipeline (E26 A-L3/M-L3), audio scope |
+| not reproduced (reason) | `library_unspecified` (call named), platform patch needed, registered-only pipeline (E26 A-L3/M-L3), Windows-only measurement (E15 A-L3/M-L3), audio scope |
 | not run in the record; nothing to reproduce | E43, E63 |
 | out of scope | E46 timing values, every wall time, audio.* |
 | W finding (nondeterminism) / W finding (record error) | Step W only: any difference at all. Never "within tolerance" |
@@ -683,7 +696,7 @@ Paid outputs use the same labels per step P-1..P-12. One report per part: `docs/
    Binary sha256 logged, not compared.
 3. Custody: H-1..H-4 and T-1..T-5 equal before and after every leg. Spend proof of 0.7 for every leg. Network and
    loopback logs (Linux), interface logs and sandbox profile (Mac).
-4. Coverage: one row per entry for ALL40 in W, A-L1, A-L2, M-L1, M-L2; RUN39 plus the E26 label in A-L3 and M-L3; E43
+4. Coverage: one row per entry for ALL40 in W, A-L1, A-L2, M-L1, M-L2; RUN38 plus the E15 and E26 labels in A-L3 and M-L3; E43
    and E63 as not run; every P step for RP-031 and R-1..R-6.
 5. Each difference: from the full diff, its table row, its class, exactly one cause; for `float_order` the
    higher-precision recomputation; for the 4 ULP and derived-statistics rows the `stats_calls` input.
@@ -701,7 +714,7 @@ data, never the holdout), show the result to research, and record the outcome he
 | O1 | B2 rule per entry: field names are confirmed from the source (section 1.1). Rev 2 left open whether each analysis.py returns the `entry analyze` result unchanged, and which entries end early | **closed by reading the source (2026-12-12)**, as rulings §185 allows: section 1.1a gives the rule per entry. No program was run, so the dev-fixture run of rev 2 is replaced, not done |
 | O2 | N-L1 runs as uid 0 inside the namespace (`--map-root-user`); a test that checks an unwritable folder may fail only for that reason | to confirm on a dev fixture before freeze: A1-0b once under N-L1. If a test fails only for uid 0, use `unshare --net --map-root-user -- sh -c 'ip link set lo up && exec unshare --user --map-user=<outer uid> --map-group=<outer gid> -- env -i ...'` (util-linux 2.39 or later) and log the form used |
 | O3 | Mac sandbox profile with localhost allowed | to confirm on a dev fixture before freeze: M-L1 once under the profile; the loopback probe passes |
-| O4 | E15 expected endpoint set under N-L1 and the Mac profile | to confirm on a dev fixture before freeze: E15's dev-fixture test under N-L1; research writes the set into this file |
+| O4 | E15 expected endpoint set under N-L1 and the Mac profile | **closed by reading the source (2026-12-12)**: the set is empty, and it can only be measured on Windows, so E15 is not run in A-L3 or M-L3 (section 4) |
 | O5 | P-2 timeout: no stored field at 3190b5597 | **closed in writing (2026-12-09)**: record line and check in section 10.1. The run-notes file name and sha256 are filled from the run notes |
 | O6 | P-9a rebuild of the diffs from P-8 outputs | to confirm on a dev fixture before freeze: the format of the stored diffs and cell files; then a pinned `ta_paid.py` subcommand is added, with its new sha256 in section 0.2 |
 | O7 | `{LIST}`: the named input folders and the record layout | **closed in writing (2026-12-09)**: line table and record layout in section 10.1. Values unknown before the runs are marked "filled from the run notes"; research checks the lead's list against the table before T-1 |
@@ -827,7 +840,7 @@ with the recomputed value. Nothing is rerun.
 | M7 | identity not provable as written; `evidence_source_commit` excluded | identity from `{MG}`/`{WS}`/mcp `--version --json` (sourceCommit, compiler, fpMode); `evidence_source_commit` kept and asserted | 0.5, 4 (A3-2, M7 note) |
 | M8 | A3 songs outside the compared folder; absent files skipped | songs copied from the folder the manifest names; missing on either side = failure; layout list before the leg; `fields_compared` > 0 | 0.9, 4 (A3-2, A3-5) |
 | M9 | E26 A3 premise wrong | E26 A3/M3 not run: "not reproduced (registered-only pipeline)"; A-L2 recompute and bundle verify kept | 4 (E26), 8 |
-| M10 | loopback down; Mac denies localhost; real HOME | `ip link set lo up` and loopback probe; Mac allows localhost only; fresh empty HOME per leg; E15 set pre-declared | 0.6, 4 (E15), O2-O4 |
+| M10 | loopback down; Mac denies localhost; real HOME | `ip link set lo up` and loopback probe; Mac allows localhost only; fresh empty HOME per leg; E15 set pre-declared (rev 3: empty, and E15 not run off Windows) | 0.6, 4 (E15), O2-O4 |
 | M11 | spend check blind on Linux/Mac; collides with paid streams | Linux/Mac: no key, network off, no wire log; Windows: spend-total exit 0 before and after; share file line check during concurrent streams | 0.7 |
 | M12 | fallbacks not pinned; wrong sum type; smf limits; Store alias | three pinned stdlib scripts with sha256; double sum in file order over result lines; smf at 3190b5597 with its limit stated; `py -3 -I` on Windows | 0.2, 0.3, 4 (song rule), 6 |
 | M13 | clone of the private repo needs a credential and brings holdout trees | tar of named folders with an inner sha256 index, made on Windows by the lead, holdout check 0 before packing; no clone on Linux or the Mac | 0.8 (T-1..T-5) |
@@ -838,7 +851,7 @@ with the recomputed value. Nothing is rerun.
 | m5 | ucrtbase rule against W exactness | W stays exact; a changed ucrtbase is logged only | 0.5 (I-W2), 7.3 |
 | m6 | "the analysis line" ambiguous | the last `kind: analysis` line whose args start `entry analyze` with exit 0 | 1.1 (W-2) |
 | m7 | `--max-seconds` does not exist | per-call `TIMEOUT` named; a timeout the record did not have is a mismatch, "host timeout", never rerun | 4 |
-| m8 | E43/E63 in loops; holdout_attributes.json | ALL40 and RUN39 written out; holdout_attributes.json never passed | header lists, 0.10, 6 (P-8) |
+| m8 | E43/E63 in loops; holdout_attributes.json | ALL40 and RUN39 (RUN38 from rev 3) written out; holdout_attributes.json never passed | header lists, 0.10, 6 (P-8) |
 | m9 | P-7 needs tuning.json; prompt on argv | tuning.json read from `{SRC}` (it is in 3190b5597); prompt passed by `call --prompt`, never logged | 6 (P-7), 0.3 |
 | m10 | `grep -c` under `set -e`; Windows key check proves little | `|| true` added; Windows check stated as environment only, spend proof covers the store | 0.6 |
 | m11 | A1-0 pass set across OSes | expected test list frozen per OS with `ctest -N` before the leg | 2 (A1-0a), 5 |
@@ -853,6 +866,8 @@ with the recomputed value. Nothing is rerun.
 
 ## 12. Change log
 
+- 2026-12-12, draft rev 3, item 2 (O4): E15's expected endpoint set is empty, and the frozen poller measures it only on
+  Windows. E15 therefore leaves A-L3 and M-L3 with its own label, and RUN39 becomes RUN38.
 - 2026-12-12, draft rev 3, item 1 (O1): section 1.1a added with the extraction rule per entry, the scratch root (W-1a, A2-1a),
   the staged root of E39 and the raw.json list. W-7 and A2-6 dropped, because E26 was never run. `ta_json.py` gained `analyze --stop`
   and `root`; `ta_files.py` gained `index`. New sha256 values in section 0.2. The new options were tested on made-up files only.
