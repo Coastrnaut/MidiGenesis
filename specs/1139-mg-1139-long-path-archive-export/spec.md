@@ -1,131 +1,99 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: MG-1139 Long-path archive export
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1136-1142-kit-daw`
 
-**Created**: [DATE]
+**Created**: 2026-12-11
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "`studio export --format archive` fails its verify step (ws.archive.io) when the working folder is longer than about 155 characters on Windows; the client/CLI parity case e057 failed in long worktree paths for this reason. Fix the archive write and verify paths for long working folders. Acceptance: export and its verify succeed with a working folder of 200 or more characters on Windows, proven by a test that creates such a folder; e057 passes in a long worktree path; short-path archives are byte-identical to today; client and CLI give the same result."
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Export a portable archive from a deep folder (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A musician (or an agent through the studio CLI or the client) exports a song workspace as a portable archive into a
+folder whose path is long (200 or more characters, common in nested project and worktree folders). The export
+completes, its built-in read-back check passes and the archive appears under the chosen name.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: today the export fails with an I/O error only because of where its temporary files are written;
+the user's own target path is valid.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: a test creates a folder of at least 200 characters, exports an archive (with renders) into it,
+and reads it back; the export reports success and the archive's manifest matches.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a target folder of 200 or more characters whose archive name keeps the full target path under the
+   platform limit, **When** the archive is exported, **Then** the export and its verify step succeed and the archive
+   exists under its name.
+2. **Given** the same export, **When** it finishes, **Then** no temporary folder or partial file remains, either beside
+   the archive or in the temporary location.
+3. **Given** the parity case e057 (`studio export --format archive`) run through the client and through the CLI in a
+   long working folder, **When** both run, **Then** both succeed with the same exit and the same normalised envelope.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Short paths behave exactly as before (Priority: P1)
 
-[Describe this user journey in plain language]
+Exports from ordinary (short) folders keep today's behaviour: the same temporary location beside the target, the same
+archive entries and bytes, the same refusals.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: archives already written and the existing tests must not change (acceptance: byte-identical).
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the existing archive tests pass unchanged; an export from a short folder uses the temporary folder
+beside the target as before.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a short target folder, **When** an archive is exported, **Then** the temporary folder is created beside the
+   target as today and the archive entries are the same as before.
+2. **Given** any refusal case (bad name, existing target, bad asset), **When** exported, **Then** the same error code
+   as today.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- The target path itself (folder plus archive name) is longer than the platform limit: the export is refused or fails
+  with the same diagnostic as today; this feature does not lift the user's own path limit.
+- The temporary location is also too long or not writable: the export falls back to today's behaviour (temporary
+  folder beside the target) and fails with today's diagnostic, never silently.
+- Non-Windows platforms have no 260-character limit: their behaviour is unchanged.
+- Assets with long names (up to 100 characters) are part of the depth estimate.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: On Windows, when the export's temporary working folder beside the target would make its deepest file path
+  reach the 260-character limit, the export MUST place that temporary folder in the user's temporary location instead.
+- **FR-002**: The decision MUST use the deepest path the export writes: the snapshot files, the read-back check's
+  extracted files (renders when requested, assets by their longest name).
+- **FR-003**: When the temporary folder beside the target stays within the limit, the export MUST behave exactly as
+  today (same location, same archive bytes apart from the values that are random or time-based today).
+- **FR-004**: The partial archive file and the final archive stay beside the target (the final rename never crosses
+  volumes); every temporary file is removed on success and on failure.
+- **FR-005**: An export that still cannot complete MUST fail with the same error code on the client and the CLI.
+- **FR-006**: A test MUST create a target folder of at least 200 characters on Windows and prove the export (with
+  renders and an asset) and its read-back succeed and leave no temporary files: `test_workspace_archive`
+  (`longFolderExport`). The parity suite `cli.r6_studio_client_cli_parity` (e057) MUST keep passing.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Temporary working folder**: the folder an export writes its snapshot and read-back files into before the archive is
+  named.
+- **Path budget**: the deepest file path the export writes, compared with the platform limit.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: An archive export into a 200-character folder succeeds in 100% of runs of the long-folder test.
+- **SC-002**: 0 existing archive tests change their expectations.
+- **SC-003**: 0 temporary files remain after a long-folder export.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The user's temporary location is short enough on supported Windows setups (typically about 40 characters); when it
+  is not, today's behaviour and diagnostic remain.
+- The snapshot written to the temporary location is the same data that today sits beside the target for the duration
+  of the export; it is removed when the export ends. No transcript is decrypted or written in plain text (unchanged).
