@@ -8,6 +8,15 @@
 
 **Input**: User description: "MG-3454: docs/lab/owner/owner-validation.md line 111 names the DAW compatibility page where it lives now; no other line of the file changes (research cleanup lane D, LD-03)."
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered by the agent with documented, reversible defaults.
+
+- Q: Does the change need a new recorded digest in the ledger, where MG-299 and MG-351 cite this guide? → A: No. Their recorded digest is the one of the day they passed and has differed from the file since the edits of 2026-12-04 and 2026-12-05; no check compares it. The ledger is not edited here; the fact is reported to the lead.
+- Q: Are the neighbouring lines re-wrapped? → A: No, one line changes only (FR-002).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The owner follows the DAW import steps (Priority: P1)
