@@ -174,6 +174,14 @@ code and no MG id.
   CLAUDE.md, steer.md, Codex wave or exchange tables, `docs/lab/owner/**`, tools, scripts, source or tests, and MUST NOT
   open, list or search any path containing "holdout".
 - **FR-015 (all)**: New text MUST be plain English that needs no pattern-matching knowledge to read.
+- **FR-016 (all)**: The work MUST be outcome-blind where it applies: it reads no experiment outcome and states no new
+  number, so the outcome-blind rule is not applicable beyond quoting already committed counts with their source. It
+  MUST cite only committed repository records by path and line, keep quotes under 15 words, add no listening or human
+  evidence, make no paid call, and label any quoted result number as exploratory where the source does.
+- **FR-017 (RP-723)**: The schema document MUST point to the existing spec-folder retirement rule (CLAUDE.md Spec Kit
+  section: retire only after X06 and an owner amendment, in signed waves, readers first) instead of restating a new one.
+- **FR-018 (all)**: status.md MUST name the evidence file for each FR and the branch commit that holds it (the last
+  commit, recorded in the final report).
 
 ### Key Entities
 
