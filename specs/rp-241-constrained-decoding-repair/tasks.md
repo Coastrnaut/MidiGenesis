@@ -34,15 +34,15 @@ Goal: 43 lines in O, same keys and order. Independent test: quickstart.md steps 
 Goal: counts, asks, owner questions, rules path and count, last commit. Independent test: quickstart.md step 6.
 
 - [X] T006 [US2] RP-336..339: write the rules file (5-25 rules with Why and From, Checklist items, Prompt guidance, under 8 KB) in docs/lab/paper/rules/RP-241-constrained-decoding-repair.md
-- [ ] T007 [US2] RP-336..339: write status.md with outcome counts, one line per proposed ask, owner questions, per-child verdict and proposed status, rules path and rule count in specs/rp-241-constrained-decoding-repair/status.md
+- [X] T007 [US2] RP-336..339: write status.md with outcome counts, one line per proposed ask, owner questions, per-child verdict and proposed status, rules path and rule count in specs/rp-241-constrained-decoding-repair/status.md
 
 ## Phase 5: User Story 3 - answer to the research question (P3)
 
-- [ ] T008 [US3] RP-336, RP-337, RP-338: add an "Answer" section citing one recorded result or file per arm (constrained decoding, validator repair, self-critique, random search) or "no recorded result" in specs/rp-241-constrained-decoding-repair/status.md
+- [X] T008 [US3] RP-336, RP-337, RP-338: add an "Answer" section citing one recorded result or file per arm (constrained decoding, validator repair, self-critique, random search) or "no recorded result" in specs/rp-241-constrained-decoding-repair/status.md
 
 ## Phase 6: Polish
 
-- [ ] T009 Run quickstart.md steps 5-6, fill the last-commit line, commit and push to research/rp-241 in specs/rp-241-constrained-decoding-repair/status.md
+- [X] T009 Run quickstart.md steps 5-6, fill the last-commit line, commit locally on research/rp-241 (no push: coordinator rule 12-12) in specs/rp-241-constrained-decoding-repair/status.md
 
 ## Dependencies
 
