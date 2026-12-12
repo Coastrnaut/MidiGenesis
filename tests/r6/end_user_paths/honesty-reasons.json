@@ -205,6 +205,8 @@
         "statsparity.cmake",
         "stress_fixture_write.cmake",
         "studio_action_audit.cmake",
+        "studio_album_links.cmake",
+        "studio_analyze_reports.cmake",
         "studio_baseline_smoke.cmake",
         "studio_engine_mode.cmake",
         "studio_export_ai_provenance.cmake",

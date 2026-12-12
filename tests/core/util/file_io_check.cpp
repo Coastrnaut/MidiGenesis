@@ -106,6 +106,13 @@ void faultsCase(const fs::path& dir) {
     st = pf::saveAtomic(target, "again", {});
     expect(st.ok() && readFile(target) == "again" && readFile(bak) == kOld, "no backup unless asked");
 
+    // MG-1282: only the folder flush fails: its own code, the new file is in place.
+    pf::SaveOptions folderFlush;
+    folderFlush.failAt = pf::SaveStep::FolderFlush;
+    st = pf::saveAtomic(target, "flushed", folderFlush);
+    expect(!st.ok() && st.error().code == "io.folder_flush", "folder flush has its own code");
+    expect(readFile(target) == "flushed" && leftovers(target).empty(), "folder flush: the new file is in place");
+
     const fs::path fresh = dir / "fresh.mid";
     std::error_code ec;
     fs::remove(fresh, ec);

@@ -415,14 +415,12 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
             return R::fail("ws.archive.io", "the archive could not be given its name; an existing archive was not changed (" + s.error().message + ")");
         }
     } else {
-        // Publish without replacing: a hard link fails when the name exists; where links are unsupported, rename after a
-        // fresh existence check.
-        fs::create_hard_link(partial, target, ec);
-        if (ec) {
-            if (fs::exists(target)) return R::fail("ws.archive.exists", "a file with that name appeared; nothing is overwritten");
-            ec.clear();
-            fs::rename(partial, target, ec);
-            if (ec) return R::fail("ws.archive.io", "the archive could not be given its name");
+        // MG-1282 (FR-015): one step that never replaces a file, also one that appeared since the check above.
+        if (auto s = platform::placeNewFile(partial, target, request.replaceOptions); !s.ok()) {
+            if (s.error().code == "io.exists") return R::fail("ws.archive.exists", "a file with that name appeared; nothing is overwritten");
+            if (s.error().code == "io.no_exclusive_rename")
+                return R::fail("ws.archive.io", "the archive was not saved: " + s.error().message + "; choose a folder on another disk");
+            return R::fail("ws.archive.io", "the archive could not be given its name (" + s.error().message + ")");
         }
     }
     ArchiveReport report;

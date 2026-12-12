@@ -1,4 +1,4 @@
-// MG-1248..MG-1252 literature family. Each metric follows one published measure, re-implemented here from its
+// MG-1248..MG-1253 literature family. Each metric follows one published measure, re-implemented here from its
 // description (original project code); the source of each is stated in its registry entry. Descriptors, not quality
 // scores. Qt-free, offline; reads the score only (never declared metadata such as analysis.swing).
 #include "metric_literature.h"
@@ -299,11 +299,53 @@ MetricValue swingRatio(const Composition& c, const MetricSpec& s) {
                               "median long:short ratio " + num(med) + " over " + std::to_string(n) + " eighth pairs");
 }
 
+// ---- MG-1253 exact section repeat share ----
+// What a section plays: the length of each of its bars and the pitched notes that start in it, relative to its start.
+struct SectionContent {
+    std::vector<Tick> barTicks;
+    std::set<std::array<Tick, 4>> notes;  // track index, start in section, duration, pitch
+    bool operator==(const SectionContent&) const = default;
+};
+SectionContent sectionContent(const Composition& c, const Section& s) {
+    SectionContent out;
+    for (int b = 0; b < s.bars; ++b) out.barTicks.push_back(c.timeMap.ticksPerBar(s.startBar + b));
+    const Tick from = c.timeMap.barToTick(s.startBar), to = c.timeMap.barToTick(s.startBar + s.bars);
+    for (std::size_t t = 0; t < c.tracks.size(); ++t) {
+        if (isDrum(c.tracks[t])) continue;
+        for (const auto& n : c.tracks[t].notes)
+            if (n.duration > 0 && n.start >= from && n.start < to)
+                out.notes.insert({static_cast<Tick>(t), n.start - from, n.duration, static_cast<Tick>(n.pitch)});
+    }
+    return out;
+}
+MetricValue sectionExactRepeatShare(const Composition& c, const MetricSpec& s) {
+    std::vector<Section> sections;
+    for (const auto& sec : c.sections)
+        if (sec.bars > 0) sections.push_back(sec);
+    if (sections.size() < 2) return detail::unknownValue(s, "fewer than two sections");
+    std::stable_sort(sections.begin(), sections.end(), [](const Section& a, const Section& b) { return a.startBar < b.startBar; });
+    std::size_t compared = 0, repeats = 0;
+    SectionContent previous = sectionContent(c, sections.front());
+    for (std::size_t i = 1; i < sections.size(); ++i) {
+        SectionContent current = sectionContent(c, sections[i]);
+        if (!previous.notes.empty() || !current.notes.empty()) {
+            ++compared;
+            if (previous == current) ++repeats;
+        }
+        previous = std::move(current);
+    }
+    if (compared == 0) return detail::unknownValue(s, "no section holds a pitched note");
+    const double r = static_cast<double>(repeats) / static_cast<double>(compared);
+    return detail::knownValue(s, r, r, detail::confidenceFor(compared, 6),
+                              std::to_string(repeats) + " of " + std::to_string(compared) + " section transitions play the previous section again");
+}
+
 const std::string kChoi = "Choi, Park, Heo, Jeon and Park 2021, Chord Conditioned Melody Generation With Transformer Based Decoders, IEEE Access, doi:10.1109/ACCESS.2021.3065831 (Sec. V-A-2, chord tone ratio by onset count); original implementation (MG-1248)";
 const std::string kMpb = "MPB corpus paper, TISMIR 2026, doi:10.5334/tismir.357 (Sec. 3.3, melodic anchoring); rule-based approximation of structural notes, original implementation (MG-1249)";
 const std::string kWu = "Wu and Yang 2020, The Jazz Transformer on the Front Line, arXiv:2008.01307 (Sec. 5.4, structureness indicator), with the segment fitness of Muller 2021 S029; bar pitch-class profiles replace the audio chroma, original implementation (MG-1250)";
 const std::string kSync = "SyncTrack 2026, arXiv:2603.01101 (Sec. 4, cross-track beat synchronisation and dispersion); original implementation on symbolic onsets (MG-1251)";
 const std::string kSwing = "Corcoran and Frieler / Nelias et al. 2022, Downbeat delays are a key component of swing in jazz, Communications Physics, doi:10.1038/s42005-022-00995-z (swing ratio as long:short eighth duration ratio); original implementation on symbolic onsets (MG-1252)";
+const std::string kDai = "Dai, Zhang and Dannenberg 2020, Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony in Popular Music, arXiv:2010.07518, Sec 4.1-4.2 (about 20% of sections exactly repeat the previous one; here on declared sections and all pitched tracks, range uncalibrated); original implementation (MG-1253)";
 
 }  // namespace
 
@@ -345,6 +387,11 @@ std::vector<MetricSpec> literatureSpecs() {
                 "beat = ticks per beat of bar 0; per track, sorted distinct onsets of notes of positive duration; an eighth pair is three consecutive onsets o0, o1, o2 with o0 within beat/12 of a beat tick B, 0.4 beat <= o1 - B <= 0.8 beat and o2 within beat/12 of B + beat; ratio = (o1 - o0) / (o2 - o1); raw = median ratio over all pairs (mean of the middle two when even); normalized = clamp((raw - 1) / 2, 0, 1); declared metadata (analysis.swing) is never read",
                 "long:short eighth ratio", "eighth pairs are played longer-shorter (more swing)", 0.0, 0.5, "eighth pairs", "min(1, pairs / 32)",
                 "fewer than 4 eighth pairs", "shared-input: groove.timing_deviation, expression.microtiming", kSwing),
+        litSpec("form.section_exact_repeat_share", MetricCategory::LongForm,
+                "sections in order of start bar; content = set of (track, start relative to the section start, duration, pitch) of non-drum notes of positive duration starting in the section; a transition (two consecutive sections) is compared when either section has content, and is a repeat when both have the same number of bars, the same length of every bar and the same non-empty content; raw = repeats / compared transitions",
+                "share of transitions", "more sections play the previous section again", 0.05, 0.4, "section transitions", "min(1, compared transitions / 6)",
+                "fewer than two sections, or no transition with a pitched note", "shared-input: form.repeated_block_coverage, form.section_contrast",
+                kDai),
     };
 }
 
@@ -357,6 +404,7 @@ std::vector<MetricValue> computeLiteratureMetrics(const Composition& c) {
     for (auto& v : structureness(c, {&specs[2], &specs[3], &specs[4]})) out.push_back(std::move(v));
     for (auto& v : beatSync(c, specs[5], specs[6])) out.push_back(std::move(v));
     out.push_back(swingRatio(c, specs[7]));
+    out.push_back(sectionExactRepeatShare(c, specs[8]));
     return out;
 }
 
