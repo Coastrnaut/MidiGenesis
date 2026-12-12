@@ -1,131 +1,107 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Band scope stated when whole-piece bands meet single-role targets
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1232-1272-lab` (spec folder `specs/1272-mg-1272-band-scope-stated-when-whole-piece-bands-meet-single-role-ta`)
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1272 (Round 8 backlog, source group PG-48, keys G-21, G-22, R-IDEA-43600, CX008-0042, CX008-0020;
+owner-started with Round 8, OD-R8-16). Scope: "When a whole-piece calibrated band is applied to a single-role target
+(bass, drums or lead), the lab and diagnose output state the band's scope and warn." AC-1: bass-only brief with
+calibrated:common_practice chord_tone_ratio prints scope=whole_piece and a warning [c02-style replay]. AC-2: drums-only
+brief with calibrated:electronic syncopation prints the same warning [c03-style; fail: warning for bass only]. AC-3:
+lead brief with calibrated:pop_rock pitch.range_semitones prints the same warning [c01-style; fail: warning only for
+named roles]. AC-4: a whole-song target prints scope=whole_piece and no warning [whole-song brief; fail: warning on every
+run]. Nearest passed: MG-273 (calibrated bands), MG-661, MG-627.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+MG-273's calibrated style bands are measured on whole pieces (all tracks together). The lab measures one track of one
+role. A bass line's chord-tone ratio or a drum track's syncopation is not the same quantity as the whole piece's, so a
+researcher comparing them must be told that the band's scope differs from the material's.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Scope stated and warned for single-role targets (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+Every lab target states its band scope: `whole_piece` for calibrated bands, `as_stated` for explicit bands. When a
+whole-piece band is applied to single-role material (any role: bass, drums, lead or other), the report prints a warning
+naming the target, the band's scope and the material's role.
 
-[Describe this user journey in plain language]
+**Why this priority**: AC-1..AC-3.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: CTest `catalog.lab_band_scope` replays the c02, c03 and c01 briefs and checks each report states
+`scope=whole_piece` for the calibrated targets and carries the warning with roles bass, drums and lead; its planted
+defect (a warning rule that only fires for bass) must be detected on c03 and c01.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the c02 brief (bass, calibrated:common_practice `harmony.chord_tone_ratio`), **When** it is replayed,
+   **Then** the report states `scope=whole_piece` for that target and warns that a whole-piece band was applied to
+   single-role (bass) material.
+2. **Given** the c03 brief (drums, calibrated:electronic `rhythm.syncopation`), **When** it is replayed, **Then** the
+   same warning names drums.
+3. **Given** the c01 brief (lead, calibrated:pop_rock `pitch.range_semitones`), **When** it is replayed, **Then** the
+   same warning names lead.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - No warning when scopes match (Priority: P1)
 
-[Describe this user journey in plain language]
+When a whole-piece band is applied to whole-song material, the scope is stated (`scope=whole_piece`) and no warning is
+given. Explicit bands (`as_stated`) never warn.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: AC-4; a warning on every run would be noise.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the same CTest checks the shared scope rule on a whole-song target (scope whole_piece, no
+warning) and the c04 replay (explicit bands, no warning); the planted defect "warn on every run" must be detected.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a whole-song target with a calibrated band, **When** the scope rule is applied, **Then** it states
+   `scope=whole_piece` and gives no warning.
+2. **Given** the c04 brief (explicit bands, lead), **When** it is replayed, **Then** its targets state
+   `scope=as_stated` and the report has no scope warning.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A brief with both calibrated and explicit targets: only the calibrated ones warn, one warning per target.
+- The warning never changes candidate values, ranks, success or promotion.
+- The lab measures one track of one role in every cycle today; the whole-song case is reached through the shared scope
+  rule, which whole-song measuring outputs use.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The lab MUST define one shared scope rule: a band's scope is `whole_piece` for calibrated origins and
+  `as_stated` for explicit ones; a warning is due exactly when the scope is `whole_piece` and the measured material is a
+  single role.
+- **FR-002**: The lab report JSON MUST carry `scope` on every target and a `scopeWarnings` list (one entry per warned
+  target: metric, origin, scope, role).
+- **FR-003**: The lab report Markdown MUST state each target's scope as `scope=<scope>` and print one line per warning:
+  `Warning: <metric> uses a whole-piece band (<origin>, scope=whole_piece) on single-role material (<role>); the band was
+  measured on whole pieces, not on one <role> track.`
+- **FR-004**: The rule MUST treat every role the same (bass, drums, lead and every other single role).
+- **FR-005**: Committed cycle reports MUST be regenerated in the same change and reproduce byte for byte.
+- **FR-006**: A check MUST verify AC-1..AC-4 and detect the planted defects "bass only" and "warn on every run".
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Band scope**: target metric, origin, scope (whole_piece or as_stated).
+- **Scope warning**: metric, origin, scope, material role.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The c01, c02 and c03 replays each carry the warning for each calibrated target (100%).
+- **SC-002**: The whole-song case and the explicit-band c04 replay carry 0 warnings.
+- **SC-003**: Both planted defects are detected in 100% of runs.
+- **SC-004**: All eight committed cycles reproduce byte for byte.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- "Diagnose output" in the scope is read as the lab's own report and the shared scope rule. The MCP evaluation tools
+  (`evaluate.metrics`, `evaluate.diagnose`) are not changed here: their output schemas are pinned in the MCP tool
+  catalog fixture and are in flight in another slot; adopting the shared rule there is follow-up work. Recorded as a
+  reversible agent decision.
+- "Whole-song brief" (AC-4) is the whole-song material case of the shared rule, since lab briefs always measure one
+  role's track.
