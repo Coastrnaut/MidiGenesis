@@ -507,11 +507,11 @@ add_executable(mg_kit_plant_bundle "${CMAKE_CURRENT_LIST_DIR}/kit/records/plant_
 target_link_libraries(mg_kit_plant_bundle PRIVATE mg_evidence_lib)
 mg_apply_flags(mg_kit_plant_bundle)
 foreach(_mg_rec bundle_parts sha256sums sealed_names)
-    add_test(NAME evidence.r8_kit_rec_${_mg_rec}
+    add_test(NAME evidence.kit_records_${_mg_rec}
              COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DPLANT=$<TARGET_FILE:mg_kit_plant_bundle>"
-                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_kit_rec_${_mg_rec}"
+                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit" "-DWORK=${CMAKE_BINARY_DIR}/evidence/kit_records_${_mg_rec}"
                      -DMODE=${_mg_rec} -P "${CMAKE_CURRENT_LIST_DIR}/kit/records.cmake")
-    set_tests_properties(evidence.r8_kit_rec_${_mg_rec} PROPERTIES LABELS evidence TIMEOUT 600)
+    set_tests_properties(evidence.kit_records_${_mg_rec} PROPERTIES LABELS evidence TIMEOUT 600)
 endforeach()
 
 # MG-1510: harmonise-compare on a planted eight-bar melody: several families of chord methods, and the refusal when only

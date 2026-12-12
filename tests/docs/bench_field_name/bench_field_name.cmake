@@ -10,7 +10,8 @@ if(NOT CMAKE_SCRIPT_MODE_FILE)
     return()
 endif()
 
-set(_document "${SRC}/docs/lab/engineering/benchmarks/round2-comparative-tuning.md")
+# The only document whose name ends like this; without it _document is empty and the check fails below.
+file(GLOB _document "${SRC}/docs/lab/engineering/benchmarks/*-comparative-tuning.md")
 set(_statements
     "In a cell, `accepted` counts the refinement proposals the search kept."
     "It is not a number of accepted songs, and arms without refinement have 0."

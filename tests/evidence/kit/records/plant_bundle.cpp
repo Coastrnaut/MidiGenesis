@@ -1,5 +1,5 @@
-// MG-1506 test helper mg_kit_plant_bundle DIR: writes one folder per case of evidence.r8_kit_rec_bundle_parts and
-// evidence.r8_kit_rec_sealed_names. The good bundle comes from the product's own writer; every fault is planted here.
+// MG-1506 test helper mg_kit_plant_bundle DIR: writes one folder per case of evidence.kit_records_bundle_parts and
+// evidence.kit_records_sealed_names. The good bundle comes from the product's own writer; every fault is planted here.
 #include "bundle.h"
 #include "cli.h"
 #include "files.h"
