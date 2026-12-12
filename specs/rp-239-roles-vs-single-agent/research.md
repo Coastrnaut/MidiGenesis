@@ -60,3 +60,12 @@ adherence, validator pass rate, cross-part measures with a shuffled-pairing base
 proposals kept per arm. Prediction from the literature: benefit at most on decomposable steps (per-track drafting), none
 on coupled ones (melody-harmony fit). Arm B and C need product options (the two proposed asks); the paid run is owner
 question Q1, a local Qwen copy is Q2.
+
+## R7 Child map (rp-split 2026-12-12)
+
+From the `findings` lists of RP-331 and RP-332 in main's ledger.json, by findings-table row number:
+- RP-331 (34 rows): 1-6, 9, 11-17, 20-29, 31, 33, 35-42 except the RP-332 rows (2 and 23 are the resource-vector group,
+  4 personas, 25/26/38/39 decomposable split, 37/41 single arranger, 42 equal turns, 36/40 Codex product-ask rows).
+- RP-332 (7 rows): 7, 18, 30 (gatekeeping); 8, 19, 32, 34 (per-role budgets).
+- Dropped (1 row): 10, R-IDEA-31215 (related-work wording, information only).
+The note of each outcome line starts with this child id.
