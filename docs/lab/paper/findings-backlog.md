@@ -819,7 +819,7 @@ Branch `research/paper`, source pinned at f30c9b8d. Paper docs only; no product 
     future work.
   - Update 2026-12-03 (later): the manuscript was then aligned to the 20 argument nodes
     ([argument-nodes/](argument-nodes/), audit [manuscript-node-audit.md](reviews.md#merged-from-docslabpapermanuscript-node-auditmd-rp-223-wave-2-2026-12-10): 52 locations, 16 ok,
-    20 narrowed, 16 concessions added). The combined thesis in [argument-map.md](argument-map.md) is a scoped draft
+    20 narrowed, 16 concessions added). The combined thesis in `docs/lab/paper/argument-map.md` (research/paper, 1a0b945d1) is a scoped draft
     until C13 closes: on the deterministic offline path the substrate can make explicit targets checkable, refuse stale
     or locked edits at the checked granularity, re-execute from a recorded plan and seed on one machine and build, and
     make cost and network boundaries explicit by design; no comparative, quality or listening claim.
@@ -837,8 +837,8 @@ Branch `research/paper`, source pinned at f30c9b8d. Paper docs only; no product 
 - **Scope:** no human participants, listening or ratings; no provider spend; no LM Studio use.
 
 #### 2. Literature (verified counts, regenerated register of 2026-12-03)
-Source files: [validation-report.md](validation-report.md), [claim-evidence-matrix.csv](claim-evidence-matrix.csv),
-[bibliography.bib](bibliography.bib), [counterarguments.md](counterarguments.md) and [novelty-matrix.md](novelty-matrix.md).
+Source files: [validation-report.md](validation-report.md), `docs/lab/paper/claim-evidence-matrix.csv` (research/paper, 1a0b945d1),
+[bibliography.bib](bibliography.bib), `docs/lab/paper/counterarguments.md` (research/paper, 1a0b945d1) and `docs/lab/paper/novelty-matrix.md` (research/paper, 1a0b945d1).
 - **Outline:** 20 claims × 4 reasons = 80 reasons.
 - **Verified links:** 366 of 460 proposed links counted, against a target of 240. A link counts only if its identity
   is checked, it was read in full text, its locator was read, its finding is accurate, it supports the reason, and an

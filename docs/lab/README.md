@@ -6,7 +6,7 @@ This folder is the project's research and engineering notebook: the research pap
 |---|---|
 | Read the research paper and its evidence | [paper/README.md](paper/README.md) (reader guide) |
 | See the strongest criticism of the paper | [research-review.md](research-review.md) (advisory review, 2026-12-07) |
-| See the preregistered Round 6 experiments | [round6/experiments-r6.md](round6/experiments-r6.md) (frozen; never edited after its freeze) and [paper/v2/](paper/v2/README.md) (grading rules, pre-run notes) |
+| See the preregistered Round 6 experiments | [round6/experiments-r6.md](round6/experiments-r6.md) (frozen; never edited after its freeze) and `docs/lab/paper/v2/README.md` (research/paper, 1a0b945d1) (grading rules, pre-run notes) |
 | See the next round's plans | [round7/](round7/study-draft.md) (proposals, not results) |
 | See how engineering is organised | [engineering/README.md](engineering/README.md) and the active plan [engineering/autocreator.md](engineering/autocreator.md) |
 | Find developer references | [reference/README.md](reference/README.md) |
@@ -21,7 +21,7 @@ Early lab notes at this level are dated records from Rounds 4 and 5. They are ke
 | [engineering-plan.md](engineering-plan.md) | historical: research proposals of 2026-12-02; the active plan is [engineering/autocreator.md](engineering/autocreator.md) |
 | [production-strategy.md](production-strategy.md), [ai-songwriting-agenda.md](ai-songwriting-agenda.md) | design: song and album strategy and research agenda (2026-12-02 to 12-05) |
 | [mcp-trial.md](mcp-trial.md), [engine-cookbook.md](engine-cookbook.md) | measured: one MCP-only trial and one offline engine sweep (2026-12-02) |
-| [literature-llm-composition.md](literature-llm-composition.md) | design: early literature note; the paper's literature records in [paper/evidence/literature/](paper/evidence/literature/README.md) supersede it |
+| [literature-llm-composition.md](literature-llm-composition.md) | design: early literature note; the paper's literature records in `docs/lab/paper/evidence/literature/README.md` (research/paper, 1a0b945d1) supersede it |
 | [pipeline-map.md](pipeline-map.md) | historical: map of the production tools at main `a52136ad` |
 | [songwriter-guide.md](songwriter-guide.md) | design: draft guide for an AI songwriter using MidiGenesis |
 
