@@ -86,3 +86,16 @@ add_test(NAME build.tier_gate
                  "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/tier_gate_test.cmake")
 set_tests_properties(build.tiers PROPERTIES PASS_REGULAR_EXPRESSION "tiers_test: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)
 set_tests_properties(build.tier_gate PROPERTIES PASS_REGULAR_EXPRESSION "tier_gate: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)
+# Shared compiler cache between build folders: which product targets may share, and no product file uses a word that
+# hides its folder from sccache. Configures small planted projects with Ninja; skipped when ninja is not installed.
+add_test(NAME build.shared_cache
+         COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_shared_cache" "-DCXX=${CMAKE_CXX_COMPILER}"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/shared_cache_test.cmake")
+set_tests_properties(build.shared_cache PROPERTIES PASS_REGULAR_EXPRESSION "shared_cache: OK"
+                     SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 300)
+# MG-3456: song index tool (cmake/song_index.cmake) on planted folders
+# (specs/3456-mg-3456-offline-song-indexes/contracts/song-index.md). Never reads the results repository.
+add_test(NAME build.song_index
+         COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_song_index"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/song_index_test.cmake")
+set_tests_properties(build.song_index PROPERTIES TIMEOUT 120) # judged by its exit code

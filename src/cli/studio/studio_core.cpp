@@ -206,7 +206,8 @@ int exitCodeFor(std::string_view codeView) {
                                                   // MG-654 merge / promote (mappings only, no new exit code)
                                                   "ws.merge.conflicts", "ws.merge.nothing", "ws.merge.locked", "ws.promote.hash",
                                                   "ws.promote.candidate", "ws.bridge.branch", "ws.bridge.noop",
-                                                  "ws.merge.semantic"};  // MG-745: held until --accept-semantic
+                                                  "ws.merge.semantic",  // MG-745: held until --accept-semantic
+                                                  "ws.archive.path_too_long"};  // MG-1282: refused before anything is written
     static const std::set<std::string> usageCodes = {"ws.cli.usage", "ws.service.branch", "ws.service.revision", "ws.service.limit",
                                                      "ws.service.name", "ws.service.text", "ws.merge.unknown", "ws.merge.scope",
                                                      "ws.bridge.token",
@@ -753,6 +754,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k == std::string("album-brief") ? "album_brief" : "scripts"] = p.get(k);
             if (row->name == "auto album" && p.has("guard")) params["guard"] = p.get("guard");  // chore C57
             if (row->name == "auto run" && p.has("novelty-guard")) params["novelty_guard"] = p.get("novelty-guard");  // MG-1256
+            if (row->name == "role run" && p.has("content-scope")) params["content_scope"] = p.get("content-scope");  // MG-1227
             if (row->name.rfind("auto ", 0) == 0)
                 for (const auto& [opt, key] : {std::pair<const char*, const char*>{"n", "n"}, {"run", "run"}, {"continue-run", "continue_run"}, {"passes", "passes"},
                                                                                          {"album-patience", "album_patience"},

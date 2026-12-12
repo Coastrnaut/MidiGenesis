@@ -4,7 +4,7 @@
 // direction, reason; duplicate; missing pair), the MG-287 tempo and velocity rows, the card field and the committed
 // generated table document. MG-1058: the planted R12 3.5 fixtures (A1, A1 x0.82 both roundings, A3, A4) check the
 // accent_alignment velocity cell and every invariant velocity_scale declaration against the formula; weight-profile
-// targets without weight are refused; the old (E41-frozen) and new table sha256 are printed. `--write <repo root>` regenerates docs/lab/engineering/rounds/round6/metric-relations.md.
+// targets without weight are refused; the old (E41-frozen) and new table sha256 are printed. `--write <repo root>` regenerates tests/resources/generated/engineering/rounds/round6/metric-relations.md.
 // Qt-free, offline.
 #include "mg_test_main.h"
 
@@ -34,7 +34,7 @@ void check(bool ok, const std::string& what) {
     }
 }
 
-const char* kDocPath = "docs/lab/engineering/rounds/round6/metric-relations.md";
+const char* kDocPath = "tests/resources/generated/engineering/rounds/round6/metric-relations.md";
 
 std::string readAll(const std::filesystem::path& p) {
     std::ifstream f(p, std::ios::binary);
@@ -52,7 +52,7 @@ bool hasMessage(const std::vector<std::string>& msgs, const std::string& needle)
     return false;
 }
 
-// MG-1058: the relation table sha256 frozen by the E41 entry (docs/lab/engineering/rounds/round6/metric-relations.md
+// MG-1058: the relation table sha256 frozen by the E41 entry (tests/resources/generated/engineering/rounds/round6/metric-relations.md
 // before MG-1058); printed beside the new hash for the lead's E41 deviation note.
 const char* kE41FrozenTableSha256 = "61adeeaae33647f3554ee9e200054e58fa53874692f8bea3d58be05e84b4fcb0";
 

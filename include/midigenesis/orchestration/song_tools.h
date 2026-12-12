@@ -52,7 +52,15 @@ struct SongToolTarget {
     std::string role;                  // author of proposed changes
     std::optional<Json> answerSchema;  // the role's answer schema for check_draft kind "answer"
     ProposalSink propose;              // null: song.propose_change refuses (not offered in that binding)
+    // MG-1227: StatisticsOnly refuses the note tools and checks drafts and proposals on songWithoutNotes(), so no answer
+    // depends on a note of the song.
+    ContentScope scope = ContentScope::LiteralNotes;
 };
+
+// MG-1227: the song with every note removed, for checks whose answer must not depend on the notes: tracks keep their
+// name, instrument and lock but have no notes or controller events; themes become one neutral placeholder each; phrase
+// transforms, motif contents and PATCH statements are gone. Sections, chords, tempo, meter and their locks stay.
+mgl::Project songWithoutNotes(const mgl::Project& song);
 
 // Runs one song tool on validated input (strict schema already enforced by the tool loop; handlers re-check ranges).
 ai::ToolOutcome runSongTool(std::string_view name, const Json& input, const SongToolTarget& target);

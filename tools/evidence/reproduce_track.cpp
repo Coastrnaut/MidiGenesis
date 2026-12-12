@@ -6,6 +6,7 @@
 #include "canonjson.h"
 #include "cli.h"
 #include "equiv_classes.h"
+#include "proc.h"
 #include "reproduce.h"
 
 #include <algorithm>
@@ -332,6 +333,26 @@ void compareSongs(Builder& b, const std::string& where, const fs::path& oldDir, 
 
 }  // namespace
 
+void checkReproductionRules(const fs::path& root, const fs::path& rulesFile) {
+    const std::string pin = std::string(kReproductionRulesCommit) + ":" + kReproductionRules;
+    const auto fail = [&](const std::string& m) {
+        return EvidenceError(kExitValidation, "evidence.validation.rules_pin", "reproduction rules pin " + pin + ": " + m);
+    };
+    std::string bytes;
+    if (!rulesFile.empty()) {
+        const auto b = readBytes(rulesFile);
+        if (!b) throw fail("cannot read --rules-file " + pathToUtf8(rulesFile));
+        bytes = *b;
+    } else {
+        const ProcResult r = runGit(root, {"show", pin});
+        if (r.rc != 0) throw fail("the commit is not in this repository; give its bytes with --rules-file FILE");
+        bytes = r.out;
+    }
+    const std::string actual = sha256(bytes);
+    if (actual != kReproductionRulesSha256)
+        throw fail("sha256 " + actual + ", want " + kReproductionRulesSha256);
+}
+
 mg::Json reproduceTrack(const fs::path& root, const fs::path& out, const mg::Json& report, const std::string& reportText,
                         const std::string& track, const fs::path& causesFile) {
     const auto causes = equivclass::readCausesFile(causesFile);
@@ -349,8 +370,8 @@ mg::Json reproduceTrack(const fs::path& root, const fs::path& out, const mg::Jso
     doc["track"] = Json(track);
     Json rules = Json::object();
     rules["path"] = Json(kReproductionRules);
-    const auto rulesSha = fileSha256(root / pathFromUtf8(kReproductionRules));
-    rules["sha256"] = rulesSha ? Json(*rulesSha) : Json();
+    rules["commit"] = Json(kReproductionRulesCommit);
+    rules["sha256"] = Json(kReproductionRulesSha256);  // checkReproductionRules ran before the entries
     doc["rules"] = rules;
     doc["report_sha256"] = Json(sha256(reportText));
     doc["report_outcome"] = report["outcome"];

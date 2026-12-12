@@ -191,6 +191,30 @@ void ProviderFactory::setOutcomeObserver(ChainOutcomeObserver o) {
     std::lock_guard lock(m_);
     outcomeObserver_ = std::move(o);
 }
+void ProviderFactory::setCallIdentityLog(std::shared_ptr<mg::ai::CallIdentityLog> log) {
+    std::lock_guard lock(m_);
+    identityLog_ = std::move(log);
+}
+
+namespace {
+// MG-1228: what each route puts on the wire. The local route sends temperature and top_p from its settings; the Claude
+// API route sends neither. No route knows its server's weights or runtime, so those fields say so.
+mg::ai::CallIdentityResolver identityResolverFor(const ProviderChainOptions& o, std::string configuredModel) {
+    const mg::ai::SamplerSettings sampler =
+        o.local ? mg::ai::compatibleSampler(o.local->temperature, o.local->topP) : mg::ai::claudeSampler();
+    const mg::ai::RuntimeIdentity runtime = o.local ? mg::ai::RuntimeIdentity{} : mg::ai::cloudRuntime();
+    const bool cli = o.claudeCli.has_value();
+    const int cliLimit = cli ? o.claudeCli->maxTokens : 0;
+    return [=](std::int64_t call, const ModelProvider& p, const mg::ai::StructuredRequest& req) {
+        auto r = mg::ai::resolveCallIdentity(call, p, req, sampler, runtime);
+        if (r.model.empty()) r.model = configuredModel;  // the adapters fall back to the configured model
+        if (cli)  // the CLI gets the smaller of the configured and the requested limit, or none
+            r.maxTokens = cliLimit <= 0 ? mg::ai::SamplerField::providerDefault()
+                                        : mg::ai::SamplerField::sent(req.maxTokens > 0 ? std::min(cliLimit, req.maxTokens) : cliLimit);
+        return r;
+    };
+}
+}  // namespace
 
 Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptions o) const {
     using namespace mg::ai;
@@ -231,10 +255,12 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
 
     AdapterBuilder builder;
     ChainOutcomeObserver outcomeObserver;  // MG-590
+    std::shared_ptr<CallIdentityLog> identityLog;  // MG-1228
     {
         std::lock_guard lock(m_);
         builder = builder_;
         outcomeObserver = outcomeObserver_;
+        identityLog = identityLog_;
     }
     // MG-487: the payload binding is checked by the adapter itself, immediately before transmission.
     if (o.payloadApproval) {
@@ -289,6 +315,10 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         chain->owned_.push_back(std::move(layer));
         inner.push_back(name);
     };
+    if (identityLog) {
+        chain->identityLog_ = identityLog;
+        push(std::make_unique<IdentityRecordingProvider>(*cur, *identityLog, identityResolverFor(o, chain->planModel_)), "call_identity");
+    }
     if (o.innerGuard) {
         auto g = o.innerGuard(*cur);
         if (!g) return fail("factory.adapter_null", "the inner guard returned no provider");

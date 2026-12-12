@@ -309,7 +309,7 @@ ConsentRequest consentRequestFor(const ProviderSettings& p) {
     ConsentRequest r;
     const bool claude = p.provider != ProviderChoice::LocalCompatible;
     const QString base = claude ? claudeBase(p) : p.localEndpoint.trimmed();
-    r.providerName = (claude ? QStringLiteral("claude@") : QStringLiteral("openai-compatible@")) + QUrl(base).authority();
+    r.providerName = (claude ? QStringLiteral("claude@") : QStringLiteral("openai-compatible@")) + hostAndPort(base);
     r.destination = origin(base);
     // MG-1196: a server on this computer may also get the whole plan from `studio critique s5a`; its text says so and a
     // grant given under the earlier text is asked for again. Claude and approved remote servers keep their text.

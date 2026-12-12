@@ -6,6 +6,7 @@
 #include <set>
 
 #include "midigenesis/generators/math.h"
+#include "midigenesis/core/portable_math.h"  // MG-1246
 
 namespace mg::gen {
 
@@ -394,8 +395,8 @@ Result<int> weightedIndex(const std::vector<double>& w, RandomStream& rng) {
 
 double sampleDistribution(const std::string& name, double a, double b, RandomStream& rng) {
     if (name == "gaussian") return rng.gaussian(a, b);
-    if (name == "exponential") return a > 0 ? -std::log(1.0 - rng.uniform()) / a : 0.0;
-    if (name == "triangular") { double u = rng.uniform(), c = 0.5; return u < c ? a + std::sqrt(u * c) * (b - a) : b - std::sqrt((1 - u) * (1 - c)) * (b - a); }
+    if (name == "exponential") return a > 0 ? -pmath::log(1.0 - rng.uniform()) / a : 0.0;
+    if (name == "triangular") { double u = rng.uniform(), c = 0.5; return u < c ? a + pmath::sqrt(u * c) * (b - a) : b - pmath::sqrt((1 - u) * (1 - c)) * (b - a); }
     if (name == "poisson") { double L = std::exp(-a), p = 1.0; int k = 0; do { ++k; p *= rng.uniform(); } while (p > L && k < 10000); return double(k - 1); }
     return rng.uniform(a, b);
 }

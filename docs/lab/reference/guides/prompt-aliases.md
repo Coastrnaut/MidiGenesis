@@ -75,7 +75,7 @@ The prompt compiler also reads a stated tempo (MG-064, widened 2026-12-03 after 
 
 `midigenesis analyze FILE` scores the composite with the project's recorded preset; every one of the 57 presets has a
 weight profile (`basis` authored, derived from a related authored profile, or neutral; see
-docs/lab/engineering/rounds/round5/research/prompt-aliases.md). A file without a recorded preset is scored with the default profile and the
+[Why these aliases and profiles](#why-these-aliases-and-profiles)). A file without a recorded preset is scored with the default profile and the
 output says so in `profileNote`; an unknown `--weights` name prints `compositeError`.
 
 ## Alias table
@@ -224,3 +224,74 @@ Origin `id` and `name` come from each preset's id and display name; `synonym` en
 | waltz | `folk_waltz` | synonym |
 
 Total: 138 aliases.
+
+## Why these aliases and profiles
+
+This section replaces the MG-634 research note. The feature came from the research lead's lab measurements and from
+source S313 (visible system status); no new outside source was needed.
+
+| Evidence | What it showed | Limits |
+|---|---|---|
+| docs/lab/ai-songwriting-agenda.md F1 | `generate --prompt` with "lofi hip hop", "boom bap beat" and "upbeat pop song with a catchy chorus" (seed 1) gave the same 7-track, 160-bar output; "boom bap" did not match the `boom_bap` preset; unmatched prompts fell back without saying so | single probe, seed 1 |
+| docs/lab/ai-songwriting-agenda.md F2 | `analyze` scored every piece with the `progressive_trance` profile; `--weights downtempo` printed no composite | single probe |
+| docs/lab/paper/handoff.md section 5 item 1 (branch research/paper) | 18 of 24 prose briefs naming a genre silently became progressive_trance; accept criterion: 0 silent fallbacks, the notice names the requested and the used preset | measured before MG-635 added pop, rock, lofi_hiphop, rnb and trap |
+| S313 | system status should be visible to the person | general HCI heuristic, not a measurement |
+
+Decisions:
+
+- One table is built from every preset id and display name plus the curated synonyms. The earliest phrase wins, then the
+  longer one, and every other matched genre is reported. The fallback stays `progressive_trance`, so prompts without a
+  genre keep their output, and it is always announced.
+- The announcement says that no genre word matched. It does not name the word the person meant, because the program cannot
+  tell which unknown word was a genre ("reggaeton" and "sea" look alike to it). The research criterion asked for the
+  requested preset to be named; when a genre has no preset there is nothing to name. This is a recorded deviation.
+- Three behaviour changes were intended. "rock" selects the MG-635 `rock` preset, while "progressive rock" and "prog rock"
+  still select `progressive_rock`. "waltz" selects `folk_waltz`; it used to set 3/4 on the default preset. Newly matched
+  words such as "hip hop", "blues", "country" and "house" follow their preset instead of the default.
+
+| Synonym(s) | Preset | Rationale |
+|---|---|---|
+| lofi, lo fi, lofi hip hop, chillhop | lofi_hiphop | F1 acceptance word; common spellings of the genre named by the preset |
+| hip hop, hiphop, boombap | boom_bap | the catalogue's general hip-hop preset; "lofi hip hop" still wins for lofi (earlier start) |
+| hard rock, rock n roll, rock and roll, alternative rock, indie rock, garage rock, blues rock | rock | rock sub-styles closest to the MG-635 rock preset; longer phrases keep "garage" and "blues" from selecting other presets |
+| prog rock | progressive_rock | abbreviation of the preset name |
+| rhythm and blues, r n b, neo soul, soul | rnb | names of the genre covered by the MG-635 R&B preset |
+| trance | progressive_trance | kept from the earlier table |
+| retrowave, outrun, synth wave | synthwave | kept / spelling variants |
+| dnb, drum n bass, jungle | drum_and_bass | common names of the style |
+| halftime, half time, dubstep | halftime_bass | the half-time bass preset is the catalogue's closest |
+| two step, 2 step, uk garage, garage | uk_two_step | names of the style |
+| 8 bit, chip tune | chiptune | names of the style |
+| chillout, chill out | downtempo | names of the style |
+| waltz | folk_waltz | the catalogue's general waltz ("jazz waltz" still selects jazz_waltz) |
+| bluegrass, celtic, irish, country | bluegrass_breakdown, celtic_jig, celtic_jig, country_shuffle | the single catalogue preset for that tradition |
+| bossa, blues | bossa_nova, jazz_blues | short names |
+| orchestral, film score, film music, soundtrack, solo piano | classical, cinematic, cinematic, cinematic, piano_solo | kept from the earlier table / variants |
+| hymn, fugue, baroque, sonata, renaissance | chorale, baroque_fugue, baroque_fugue, sonata_allegro, renaissance_polyphony | the catalogue preset for that form or period |
+| drone, meditation, generative | drone_meditation, drone_meditation, generative_ambient | short names |
+| twelve tone, 12 tone, serial, dodecaphonic, minimalist, minimalism, stochastic, fractal, l system, polymetric, spectral, avant garde | experimental presets | short names of the technique each experimental preset is built on |
+| funky | funk | adjective form |
+
+These words are left out because they fit several presets: "electronic", "edm", "folk", "latin", "chill", "prog" and
+"rap". They use the announced fallback.
+
+**Analysis profiles.** The 57 presets have 15 authored profiles, 36 derived and 6 neutral:
+
+- **Authored** (the 10 historical ones and the 5 from MG-635): `progressive_trance`, `techno`, `ambient`, `synthwave`,
+  `classical`, `cinematic`, `jazz`, `progressive_rock`, `piano_solo`, `experimental`, `pop`, `rock`, `lofi_hiphop`, `rnb`
+  and `trap`.
+- **Derived**: a preset copies the weights and point targets of a related authored profile. Three are chosen one by one:
+  `chiptune` from `synthwave`, `funk` from `rnb` and `boom_bap` from `lofi_hiphop`. The others follow their family:
+  electronic from `techno`, ambient from `ambient`, classical from `classical`, jazz from `jazz` and experimental from
+  `experimental`.
+- **Neutral**: the acoustic family has no related authored profile. Its presets (`folk_waltz`, `bluegrass_breakdown`,
+  `celtic_jig`, `slip_jig`, `singer_songwriter`, `country_shuffle`) use the common weights every authored profile starts from.
+
+The authored profiles already hold a family's emphasis: groove and repetition for club music, texture for ambient, voice
+leading for classical, swing and syncopation for jazz. The derived profiles therefore make no new musical claim. They
+are uncalibrated guards, not quality judgements, and every `analyze` output names their basis.
+`midigenesis analyze FILE --weights <preset>` prints the basis for one preset.
+
+Limits: there is no fuzzy matching, spelling correction or language model, so misspellings and other languages use the
+announced fallback. The table covers the catalogue's presets only. Derived and neutral weights are not calibrated per
+preset; that is a follow-up if research measures a need. No listening or human evaluation was performed.

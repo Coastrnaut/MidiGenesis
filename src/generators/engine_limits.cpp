@@ -54,7 +54,7 @@ std::vector<EngineLimits> measureCatalogLimits(const GeneratorRegistry& reg) {
 }
 
 const std::vector<std::string>& fallbackChain(TrackRole role) {
-    // Chosen from the measurement on docs/lab/reference/catalog/engine-limits.md: first a conventional engine of the role that works at
+    // Chosen from the measurement on tests/resources/generated/reference/catalog/engine-limits.md: first a conventional engine of the role that works at
     // one bar, then one that also works at one bar with a register of at most 2 semitones, so a narrow register cannot
     // defeat the whole chain. Roles without engines of their own borrow melodic or chordal ones. core.engine_robustness
     // enforces registration, the one-bar limit and the narrow-register last resort.

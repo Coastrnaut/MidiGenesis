@@ -59,7 +59,7 @@ Result<QString> validateEffort(const QString& effort) {
 
 ClaudeMessagesProvider::ClaudeMessagesProvider(ClaudeConfig cfg) : cfg_(std::move(cfg)) {}
 
-std::string ClaudeMessagesProvider::name() const { return "claude@" + QUrl(cfg_.baseUrl).authority().toStdString(); }
+std::string ClaudeMessagesProvider::name() const { return "claude@" + hostAndPort(cfg_.baseUrl).toStdString(); }
 
 mg::ai::ProviderCapabilities ClaudeMessagesProvider::capabilities() const {
     auto c = mg::ai::claudeCapabilities();

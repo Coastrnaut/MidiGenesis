@@ -265,11 +265,31 @@ void TestMcpMelody::varyRelation() {
     auto r0 = f.call("melody.vary", zero);
     QVERIFY2(!r0.isError, r0.text.c_str());
     QCOMPARE(text(rel(r0)), std::string("8 0 0 0 contour inside"));
-    // Fixture 2 (hand value): no input notes.
+    // An empty input line is refused by the input schema (notes needs at least one note): no relation is reported.
     auto r1 = f.call("melody.vary", with(base(s, 3), {{"notes", Json(JsonArray{})}}));
-    if (!r1.isError)
-        QCOMPARE(text(rel(r1)), "0 0 " + std::to_string(r1.structured["notes"].asArray().size()) + " 0 contour inside");
-    // Fixture 3: an ornamented variation, recomputed here independently from the two note lists.
+    QVERIFY2(r1.isError, "an empty input line must be refused; if the schema now accepts it, give its relation a hand value here");
+    QVERIFY2(r1.text.find("invalid arguments") != std::string::npos, r1.text.c_str());
+    QVERIFY(!r1.structured.contains("relation"));
+    // The hand values below come from pencil and paper, not from a run. The line has 8 quarter notes (480 ticks) at 0, 480,
+    // ... 3360 with pitches 62 63 64 65 66 62 63 64; the key is D natural minor (D E F G A Bb C), so 63 and 66 lie outside
+    // the scale. An amount of 1 always happens and an amount of 0 never does, so the seed does not change the counts.
+    auto only = [&](const char* amount) {
+        Json a = zero;
+        a[amount] = Json(1.0);
+        return f.call("melody.vary", a);
+    };
+    // Fixture 2 (hand value): syncopation 1. The first note stays; the other 7 start 120 ticks later (600, 1080, ...), so
+    // no output note starts at those 7 input onsets: 1 kept, 7 removed, 7 added. One shared onset has no direction to lose.
+    auto rs = only("syncopation");
+    QVERIFY2(!rs.isError, rs.text.c_str());
+    QCOMPARE(text(rel(rs)), std::string("1 0 7 7 contour inside"));
+    // Fixture 3 (hand value): ornament 1. At every input onset a 60-tick grace note replaces the 480-tick note (8 changed)
+    // and the main note follows 60 ticks later (8 added). The grace is one scale step up, and a pitch outside the scale
+    // stays: 64 63 65 67 66 64 63 65. The line goes up from 62 to 63 but the graces go down from 64 to 63: contour lost.
+    auto ro = only("ornament");
+    QVERIFY2(!ro.isError, ro.text.c_str());
+    QCOMPARE(text(rel(ro)), std::string("0 8 8 0 no-contour inside"));
+    // Extra check: a mixed ornamented variation, recounted here independently from the two note lists.
     auto r2 = f.call("melody.vary", with(base(s, 7), {{"notes", lineIn(s)}, {"ornament", Json(0.6)}, {"octave", Json(0.5)}}));
     QVERIFY2(!r2.isError, r2.text.c_str());
     std::map<std::int64_t, std::vector<std::pair<std::int64_t, std::int64_t>>> in, out;

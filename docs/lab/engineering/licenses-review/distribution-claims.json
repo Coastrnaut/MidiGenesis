@@ -62,7 +62,7 @@
       "decision": "Owner decision 2026-11-30: verify, then ship. Verified against the official list (S200); re-verify that living page at each release.",
       "dependencies": ["Microsoft Visual C++ Redistributable"],
       "notice_terms": ["Visual C++"],
-      "evidence": [".autonomy/evidence/MG-299/owner-decisions/od2-crt-provenance.log", "docs/lab/engineering/research/source-register.md", ".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"]
+      "evidence": [".autonomy/evidence/MG-299/owner-decisions/od2-crt-provenance.log", "tools/repo_check/data/research/source-register.md", ".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"]
     },
     {
       "id": "DC-07",
@@ -186,7 +186,7 @@
       "decided": "2026-11-30",
       "decision": "Owner decision 2026-11-30: name as a tested example.",
       "dependencies": ["LM Studio with a local Qwen model"],
-      "evidence": ["docs/lab/reference/guides/provider-operations.md", "docs/lab/reference/guides/api-mcp-setup.md", "docs/lab/engineering/research/source-register.md", ".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"]
+      "evidence": ["docs/lab/reference/guides/provider-operations.md", "docs/lab/reference/guides/api-mcp-setup.md", "tools/repo_check/data/research/source-register.md", ".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"]
     }
   ]
 }

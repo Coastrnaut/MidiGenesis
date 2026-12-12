@@ -30,6 +30,7 @@
 #include <map>
 #include <optional>
 #include <regex>
+#include <set>
 #include <string>
 #include <system_error>
 #include <vector>
@@ -586,6 +587,12 @@ private:
 };
 
 // ================================================================================================ tracks
+// MG-1115: the pinned reproduction rules (tools/evidence/reproduce_track.h), written here again on purpose: a changed pin
+// must change this oracle too. The sha256 is that of the committed bytes (a CRLF working copy hashes differently).
+const std::string kRulesPath = "docs/lab/paper/v2/reproduction-rules.md";
+const std::string kRulesCommit = "01c45bfe0c1d2ee1a04839363761638f4f4ab3c5";
+const std::string kRulesSha = "5291a33caf105082dac02b1cc24dc08fd134a3f3464ad32731d7a0bddb6e9a6a";
+
 struct TrackRun {
     EvidenceRun r;
     std::string rep;
@@ -631,12 +638,13 @@ JsonValue* at(JsonValue& doc, const std::vector<std::string>& path) {  // the pa
 
 class Tracks {
 public:
-    Tracks(Ck& ck, Tools& t, PipelineRoot& p) : ck_(ck), t_(t), p_(p) {}
+    Tracks(Ck& ck, Tools& t, PipelineRoot& p, fs::path source) : ck_(ck), t_(t), p_(p), source_(std::move(source)) {}
 
     TrackRun trackRun(const std::string& name, const std::string& track = "", const fs::path& causes = {}) {
         const fs::path out = p_.tmp() / name;
         std::vector<std::string> a = {"--build-dir", p_.binRoot().string(), "--out", out.string()};
         if (!track.empty()) a.insert(a.end(), {"--track", track});
+        if (!track.empty() && !rules_.empty()) a.insert(a.end(), {"--rules-file", rules_.string()});
         if (!causes.empty()) a.insert(a.end(), {"--causes", causes.string()});
         TrackRun tr;
         tr.r = t_.evidence("reproduce", a);
@@ -674,8 +682,52 @@ public:
         return doc;
     }
 
+    static bool rulesOk(const std::optional<JsonValue>& doc) {
+        return doc && txt(path2(*doc, "rules", "path")) == kRulesPath &&
+               txt(path2(*doc, "rules", "commit")) == kRulesCommit && txt(path2(*doc, "rules", "sha256")) == kRulesSha;
+    }
+
+    // MG-1115: refusals of the rules pin, then the git object route with a different working-tree rules file.
+    void rulesPin() {
+        const fs::path good = rules_, bad = p_.tmp() / "rules-changed.bin";
+        mgh::writeBytes(bad, mgh::readBytes(good) + "one more line\n");
+        const auto refused = [&](const TrackRun& t) {
+            return t.r.code() == 5 && contains(t.r.r.err, "reproduction rules pin " + kRulesCommit + ":" + kRulesPath) && !t.doc;
+        };
+        rules_ = bad;
+        const auto changed = trackRun("rules-changed", "B");
+        ck_.expect(refused(changed) && contains(changed.r.r.err, mgh::sha256Hex(mgh::readBytes(bad))), "RT-071",
+                   "changed rules bytes: exit " + std::to_string(changed.r.code()) + " " + tailOf(changed.r.r.err, 300));
+        rules_.clear();  // the planted root's own repository has no such commit; its working-tree file is never read
+        mgh::writeBytes(p_.root() / kRulesPath, mgh::readBytes(good));
+        const auto absent = trackRun("rules-absent", "B");
+        ck_.expect(refused(absent) && contains(absent.r.r.err, "--rules-file"), "RT-072",
+                   "absent commit: exit " + std::to_string(absent.r.code()) + " " + tailOf(absent.r.r.err, 300));
+        // the repository's object store added as an alternate: the object is found, the changed working-tree file is not read
+        std::string common = p_.git({"-C", source_.string(), "rev-parse", "--path-format=absolute", "--git-common-dir"}).out;
+        while (!common.empty() && (common.back() == '\n' || common.back() == '\r')) common.pop_back();
+        mgh::writeBytes(p_.root() / ".git" / "objects" / "info" / "alternates", common + "/objects\n");
+        mgh::writeBytes(p_.root() / kRulesPath, "other rules\n");
+        const auto object = trackRun("rules-object", "B");
+        ck_.expect(object.r.code() == 0 && rulesOk(object.doc), "RT-073",
+                   "git object: exit " + std::to_string(object.r.code()) + " " + tailOf(object.r.r.err, 300));
+        std::error_code ec;
+        fs::remove(p_.root() / ".git" / "objects" / "info" / "alternates", ec);
+        fs::remove(p_.root() / kRulesPath, ec);
+        rules_ = good;
+        const auto alone = t_.evidence("reproduce", {"--build-dir", p_.binRoot().string(), "--out",
+                                                     (p_.tmp() / "rules-alone").string(), "--rules-file", good.string()});
+        ck_.expect(alone.code() == 2, "RT-074", "--rules-file without --track: exit " + std::to_string(alone.code()));
+    }
+
     void main() {
         t_.committedRoot(ck_, "RT");
+        const auto pinned = p_.git({"-C", source_.string(), "show", kRulesCommit + ":" + kRulesPath});
+        if (!ck_.expect(pinned.exitCode == 0 && mgh::sha256Hex(pinned.out) == kRulesSha, "RT-070",
+                        "the pinned rules are not in the source repository: " + tailOf(pinned.err, 200)))
+            return;
+        rules_ = p_.tmp() / "rules-pinned.bin";
+        mgh::writeBytes(rules_, pinned.out);
         const fs::path resFile = p_.root() / kResults / "E-81" / "result.json";
         const fs::path manFile = p_.root() / kResults / "E-81" / "manifest.json";
         const std::string savedRes = hb::readText(resFile), savedMan = hb::readText(manFile);
@@ -689,7 +741,7 @@ public:
         for (const std::string tr : {"A", "B", "C"}) {
             const auto t = trackRun("clean-" + tr, tr);
             ck_.expect(t.r.code() == 0 && t.doc && txt(path2(*t.doc, "counts", "reproduced")) == "2" &&
-                           txt(t.doc->find("schema")) == "midigenesis.r7.reproduce_track.v1" &&
+                           txt(t.doc->find("schema")) == "midigenesis.r7.reproduce_track.v2" && rulesOk(t.doc) &&
                            txt(t.doc->find("track")) == tr,
                        rid(id), "clean Track " + tr + ": exit " + std::to_string(t.r.code()) + " " + tailOf(t.r.r.err, 300));
             ck_.expect(norm(t.rep) == norm(r0.rep) && norm(t.r.r.out) == norm(r0.r.r.out), rid(id + 1),
@@ -698,6 +750,7 @@ public:
                        "Track " + tr + ": report_sha256");
             id += 3;
         }
+        rulesPin();
         const JsonValue res = parseOr(savedRes);
         const std::vector<std::string> fpath = smallFloat(res).value_or(std::vector<std::string>{"primary", "estimate"});
         double base = 0.0;
@@ -811,6 +864,8 @@ private:
     Ck& ck_;
     Tools& t_;
     PipelineRoot& p_;
+    fs::path source_;
+    fs::path rules_;  // the pinned bytes given to every --track run
 };
 
 // ================================================================================================ release
@@ -830,11 +885,31 @@ void blankCitations(JsonValue& v) {
         for (auto& x : v.items) blankCitations(x);
     }
 }
+// MG-1247 declared C++-only differences: the manifest's and the check report's `licences` map, the licence defects
+// and the README "## Licence classes" section (evidence.py, the pinned old side, writes none of them).
 std::string cnorm(const std::string& data) {
     auto doc = parse(data);
     if (!doc) return data;
     blankCitations(*doc);
+    if (doc->kind == JsonValue::Kind::Object) {
+        doc->members.erase("licences");
+        auto d = doc->members.find("defects");
+        if (d != doc->members.end() && d->second.kind == JsonValue::Kind::Array) {
+            auto& it = d->second.items;
+            it.erase(std::remove_if(it.begin(), it.end(),
+                                    [](const JsonValue& x) { return txt(x.find("code")).rfind("licence_", 0) == 0; }),
+                     it.end());
+            if (it.empty() && txt(doc->find("outcome")) == "defects") doc->members["outcome"] = hb::jstring("verified");
+        }
+    }
     return pyCanon(*doc);
+}
+std::string withoutLicenceSection(const std::string& readme) {
+    const std::string head = "## Licence classes\n", next = "## Findings for the research lead";
+    const std::size_t a = readme.find(head);
+    if (a == std::string::npos) return readme;
+    const std::size_t b = readme.find(next, a);
+    return readme.substr(0, a) + (b == std::string::npos ? std::string() : readme.substr(b));
 }
 std::string outNorm(const std::string& out) {
     return cnorm(std::regex_replace(lf(out), kOut, "\"out\": \"OUT\""));
@@ -921,6 +996,7 @@ public:
                 bo = cnorm(bo);
                 bn = cnorm(bn);
             }
+            if (n == "README.md") bn = withoutLicenceSection(lf(bn)), bo = lf(bo);
             ck_.expect(bo == bn, "RL-014", "assemble --run: " + n + " differs");
         }
         ck_.expect(lo == ln, "RL-015", "assemble --run: output lists differ");
@@ -985,8 +1061,9 @@ public:
         both("out under the paper", 34,
              {"assemble", "--run", run.string(), "--out", (p_.root() / "docs/lab/paper/x").string()}, 2);
         both("missing run folder", 38, {"assemble", "--run", (p_.tmp() / "absent").string()}, 3);
-        // planted check cases on copies of the assembled release
-        const fs::path base = outs.at("python");
+        // planted check cases on copies of the assembled release (MG-1247: the mg_evidence one, which carries the
+        // licence map; evidence.py's check ignores the map, so the intact copy verifies on both)
+        const fs::path base = outs.at("evidence");
         const auto editM = [](const fs::path& f, const std::function<void(JsonValue&)>& c) { editJson(f, c, true); };
         const std::vector<std::pair<std::string, std::function<void(const fs::path&)>>> cases = {
             {"intact", [](const fs::path&) {}},
@@ -1046,6 +1123,83 @@ public:
         std::string mutated = data;
         if (const auto at1 = mutated.find("\"schema\""); at1 != std::string::npos) mutated.replace(at1, 8, "\"schemA\"");
         ck_.expect(data != mutated, "RL-082", "planted manifest byte not reported");
+        licences(run, base);
+    }
+
+    // MG-1247: licence classes, on mg_evidence only (C++-only behaviour). RL-083.. .
+    void licences(const fs::path& run, const fs::path& base) {
+        std::error_code ec;
+        // three kinds: a render and a model output planted in the out folder before assembly
+        const fs::path three = p_.tmp() / "three-evidence";
+        mgh::writeBytes(three / "renders" / "take.wav", "RIFF planted render\n");
+        mgh::writeBytes(three / "model-outputs" / "reply.json", "{\"planted\": true}\n");
+        const auto as = t_.tool(true, "release", {"assemble", "--run", run.string(), "--out", three.string()});
+        ck_.expect(as.code() == 0, "RL-083", "three kinds: assemble exit " + std::to_string(as.code()) + " " + tailOf(as.r.err, 300));
+        const JsonValue m3 = readManifest(three / "release-manifest.json");
+        const auto cls = [&](const std::string& f) { return txt(path2(m3, "licences", f)); };
+        ck_.expect(cls("renders/take.wav") == "soundfont_render" && cls("model-outputs/reply.json") == "model_output" &&
+                       cls("claim-table.md") == "code_mit",
+                   "RL-084", "three kinds: classes " + cls("renders/take.wav") + " " + cls("model-outputs/reply.json") +
+                                 " " + cls("claim-table.md"));
+        const auto c3 = t_.tool(true, "release", {"check", "--release", three.string(), "--bundle", (run / "bundle.zip").string()});
+        std::set<std::string> listed;
+        if (c3.hasDoc)
+            if (const auto* l = c3.doc.find("licences"))
+                for (const auto& [k, v] : l->members) listed.insert(txt(&v));
+        ck_.expect(c3.str("outcome") == "verified" && listed.size() == 3, "RL-085",
+                   "three kinds: check " + c3.str("outcome") + ", " + std::to_string(listed.size()) + " classes listed");
+        const std::string readme = lf(readOr(three / "README.md", ""));
+        ck_.expect(readme.find("## Licence classes\n") != std::string::npos &&
+                       readme.find("- `soundfont_render`: ") != std::string::npos,
+                   "RL-086", "README has no licence classes section");
+        // planted licence defects: each gives exactly its code and outcome defects (exit 0)
+        const auto editM = [](const fs::path& f, const std::function<void(JsonValue&)>& c) { editJson(f, c, true); };
+        const auto first = [](JsonValue& m) -> std::string {
+            const auto* o = m.find("outputs");
+            return o && !o->members.empty() ? o->members.begin()->first : std::string();
+        };
+        struct Case {
+            std::string name, code;
+            std::function<void(const fs::path&)> plant;
+        };
+        const std::vector<Case> cases = {
+            {"missing class", "licence_missing",
+             [&](const fs::path& d) { editM(d / "release-manifest.json", [&](JsonValue& m) { m.members["licences"].members.erase(first(m)); }); }},
+            {"unknown class", "licence_unknown",
+             [&](const fs::path& d) {
+                 editM(d / "release-manifest.json", [&](JsonValue& m) { m.members["licences"].members[first(m)] = hb::jstring("cc_by"); });
+             }},
+            {"extra entry", "licence_extra",
+             [&](const fs::path& d) {
+                 editM(d / "release-manifest.json", [](JsonValue& m) { m.members["licences"].members["gone.md"] = hb::jstring("code_mit"); });
+             }},
+            {"readme class", "licence_readme",
+             [](const fs::path& d) {
+                 std::string r = lf(hb::readText(d / "README.md"));
+                 const std::size_t a = r.find("- `model_output`: ");
+                 if (a != std::string::npos) r.erase(a, r.find('\n', a) - a + 1);
+                 mgh::writeBytes(d / "README.md", r);
+             }},
+            {"no map", "licence_missing",
+             [&](const fs::path& d) { editM(d / "release-manifest.json", [](JsonValue& m) { m.members.erase("licences"); }); }},
+        };
+        int id = 87;
+        for (const auto& c : cases) {
+            std::string dir = "lic-" + c.name;
+            std::replace(dir.begin(), dir.end(), ' ', '-');
+            const fs::path d = p_.tmp() / dir;
+            fs::copy(base, d, fs::copy_options::recursive, ec);
+            c.plant(d);
+            const auto r = t_.tool(true, "release", {"check", "--release", d.string(), "--bundle", (run / "bundle.zip").string()});
+            std::set<std::string> codes;
+            if (r.hasDoc)
+                if (const auto* ds = r.doc.find("defects"))
+                    for (const auto& x : ds->items) codes.insert(txt(x.find("code")));
+            ck_.expect(r.code() == 0 && r.str("outcome") == "defects" && codes == std::set<std::string>{c.code}, rid(id),
+                       "check " + c.name + ": exit " + std::to_string(r.code()) + " outcome " + r.str("outcome") +
+                           ", codes " + std::to_string(codes.size()) + (codes.empty() ? "" : " first " + *codes.begin()));
+            ++id;
+        }
     }
 
 private:
@@ -1100,7 +1254,7 @@ MG_TEST_MAIN_ARGS(r7_repro_harness, int argc, char** argv) {
             return ck.report();
         }
         if (mode == "reproduce") Reproduce(ck, t, p).main();
-        else if (mode == "tracks") Tracks(ck, t, p).main();
+        else if (mode == "tracks") Tracks(ck, t, p, bins.source).main();
         else Release(ck, t, p).main();
     } catch (const std::exception& e) {  // a crash is a failure, never an OK
         ck.expect(false, "RX-003", std::string("crash: ") + e.what());

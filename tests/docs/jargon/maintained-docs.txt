@@ -24,7 +24,7 @@ docs/guides/quickstart.md
 docs/guides/troubleshooting.md
 docs/licenses/THIRD_PARTY_NOTICES.md
 docs/mcp/README.md
-docs/mcp/tool-catalog.md
+tests/resources/generated/mcp/tool-catalog.md
 docs/mgl/README.md
 docs/mgl/grammar.md
 docs/mgl/grammar/versioning.md

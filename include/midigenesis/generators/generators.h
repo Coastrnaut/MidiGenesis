@@ -36,6 +36,10 @@ struct PhraseSpec {
     double restProbability = 0.1;
     int notesPerBeat = 2;        // grid density (1 = quarters, 2 = eighths)
     int spanDegrees = 0;         // MG-621: scale pitches the contour covers minus one, centred in the range (0 = all)
+    // MG-1263: density as a level 0..1 (0 = off, notesPerBeat decides). n = 1 + 3 level notes per beat on average: each
+    // beat gets floor(n) steps, and the fraction is spread evenly (beat j gets one more when floor((j+1) f) > floor(j f)),
+    // at most 4 per beat.
+    double densityLevel = 0.0;
 };
 Result<std::vector<Note>> generatePhrase(const PhraseSpec& spec, const Context& ctx, RandomStream& rng);
 double contourCorrelation(const std::vector<Note>& notes);  // Pearson correlation pitch vs time

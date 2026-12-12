@@ -32,7 +32,13 @@ struct PrivacySummaryInput {
     // LocalCompatible only: LM Studio's logSensitiveData as read by the caller's probe (local_server_log.h); the summary
     // then carries the "local_server_log" statement (LM Studio may keep its own prompt log, not covered by MidiGenesis).
     PromptLogSetting localServerLog = PromptLogSetting::Unknown;
+    // MG-1227: the role task's tools run under the statistics-only content scope; the summary then carries the
+    // "content_scope" statement (default false: no statement, the summary is unchanged).
+    bool statisticsOnlyRoleTools = false;
 };
+inline constexpr const char* kStatisticsOnlyStatement =
+    "Role tools share statistics only: note events (song.notes), the plan text (song.plan), motifs (song.motifs) and the full score are not "
+    "offered to the model.";
 
 struct PrivacyStatement {
     std::string id;    // stable: recipient, score_context, title, track_names, metadata, redaction, caps, raw_media, credential, local_critic (local server on this computer only), local_server_log, retention, transcripts

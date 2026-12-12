@@ -45,6 +45,7 @@ PrivacySummary describeWhatIsSent(const PrivacySummaryInput& in) {
             "Sent: a musical summary of the song (tempo, meter, key, sections with bars, energy and chords, and per track its role, "
             "note count and pitch range) plus the instructions of the task.",
             true);
+        if (in.statisticsOnlyRoleTools) add("content_scope", kStatisticsOnlyStatement, false);  // MG-1227
         // MG-1196: the command-line critic sends the plan itself, so the three "not sent" lines name that exception.
         const bool localServer = in.provider == ProviderKind::LocalCompatible && !in.remote;
         const std::string except = localServer ? " Exception: the plan sent by studio critique s5a (below)." : "";

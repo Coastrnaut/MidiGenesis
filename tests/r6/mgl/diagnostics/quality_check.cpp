@@ -19,7 +19,7 @@
 
 namespace {
 namespace fs = std::filesystem;
-constexpr const char* kPath = "docs/lab/engineering/rounds/round6/mgl-diagnostic-quality.md";
+constexpr const char* kPath = "tests/resources/generated/engineering/rounds/round6/mgl-diagnostic-quality.md";
 std::optional<std::string> readFile(const fs::path& p) {
     std::ifstream f(p, std::ios::binary);
     if (!f) return std::nullopt;
