@@ -15,6 +15,12 @@ new authorised attempt only when all three of these hold: the musician abandons 
 to A, and the provider sees no retry of A. A matching payload cannot tell these cases apart. A and B carry the same plan
 request, because both come from `planner.begin(base, ...)` at src/cli/studio/studio_song.cpp:424 with the same brief.
 
+**The spec already sets this rule (checked on origin/main a83bbcbd9, Codex 11.7.122 Next).** MG-696's spec calls the
+request after abandonment a new recorded request: with `--abandon-uncertain` "the flow continues with a new, recorded
+request" (specs/696-mg-696-headless-ai-song-flow-command/spec.md:103-105). FR-007 then requires consent and budget to be
+checked before any send, with at most one provider call per request and never a resend (same file, :135-136). So B is a
+new request that needs its own consent and budget check; the oracles below test that rule and add nothing to it.
+
 **Upstream-receipt mock (case-review-001 rows 2-3).** Each mock provider keeps its own append-only list of the requests
 it received. The list lives outside the workspace and outside the CLI's result JSON: one line per request body consumed,
 written before the reply is returned. Each line holds the mock instance, a per-instance sequence number and the request
