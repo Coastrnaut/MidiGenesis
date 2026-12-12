@@ -35,3 +35,5 @@ RP-310	done	method 10 (paired interval) matches 35 of 36 published limits with i
 RP-418	done	cautions applied to 45 comparisons; 20 have at least one unmet caution, each with wording	docs/lab/research-review-audit/stats-cautions.tsv; stats-check.md	research/paper
 RP-751	partial	methods table done for the 25 run entries; E59 AUC test not validated; content-refusal rule still owed	docs/lab/research-review-audit/stats-methods.tsv	research/paper
 RP-286	done	second referee pass: 22 objections answered, 37 patches applied; Kulitta still unread	docs/lab/research-review-audit/referee-2.md; referee-2-patches.tsv	research/paper
+RP-419	partial	all 35 entries traced; hashes match; outer driver scripts and release files not yet stored; 71 paid lines lack a per-call binary hash	docs/lab/research-review-audit/record-trace.md; record-trace.tsv	research/paper
+RP-300	partial	fill sheets match codes 42/42; six offline sentences to correct; paid sheets wait for the paid tables	docs/lab/research-review-audit/record-trace.md	research/paper
