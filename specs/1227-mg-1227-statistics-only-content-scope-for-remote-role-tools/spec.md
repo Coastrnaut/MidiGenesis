@@ -44,7 +44,7 @@ Resolved autonomously with reversible documented defaults (owner standing rule: 
 - Q: A patch names a theme or a harmony. Does the model get those names? → A: No. A person can type notes into a name.
   `song.summary` lists neutral handles instead (`theme_1`, `harmony_1`), and a patch uses them. The program puts the
   real names back before the change is checked and staged. Any other theme or harmony name is refused.
-- Q: And in `studio role run`? → A: In `studio role run` no: `song.propose` is withheld, and the role's instructions say so and ask
+- Q: And in `studio role run`? → A: No: `song.propose` is withheld, and the role's instructions say so and ask
   for a description of the change instead. An MGL-patch propose tool for the workspace would be a new tool; not added here.
 - Q: How is a `song.notes` call refused under statistics only? → A: The tool is not offered, so a call to it is a call
   to a tool that was not offered; the strict tool loop already refuses such a call (code `tool.unknown`): no handler of
@@ -52,8 +52,8 @@ Resolved autonomously with reversible documented defaults (owner standing rule: 
 - Q: Where can the person choose the scope? → A: On the role tool policy of a composer session (session binding), on
   the workspace binding used by the studio, and on the studio command `studio role run` with
   `--content-scope literal-notes|statistics-only` (default `literal-notes`). The result reports `content_scope`.
-- Q: Where does a person set it for the whole studio? → A: In the AI settings page, the Models panel and the Connect
-  Claude dialog, as one saved setting with the other provider settings. It is off unless the person turns it on. A
+- Q: Where does a person set it for the whole studio? → A: In the AI settings page or the Models panel, as one
+  saved setting with the other provider settings. It is off unless the person turns it on. A
   stored value the program does not know counts as "statistics only", the safer reading. (Connect work, 2026-12-12.)
 - Q: What must the person see before the first request? → A: The privacy sentence of the chosen mode, in the consent
   dialog and in the Connect Claude dialog, where they say yes. Consent for statistics only never allows notes: turning
