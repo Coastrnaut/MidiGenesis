@@ -167,7 +167,7 @@ detect all of its seeded defects. The ceilings below are lead-gate times: the pr
 - **E. baseline_negative.** Change: copy only ledger.json, `baseline/round1-records.json` and the 173 cited files
   (`baseline_check.evidence_items`) per case. Acceptance: all 12 cases still pass; 40 s or less.
 - **F. final_reconcile suites.**
-  - Change: build the Round 4/5 layout once in setUpClass. Reset per case with `git checkout -f && git clean -fdq`
+  - Change: build the MG-582..643 ledger layout once in setUpClass. Reset per case with `git checkout -f && git clean -fdq`
     instead of copytree. Call `final_reconcile.main()` in process for verify/write.
   - Acceptance: same assertions; final_reconcile_round3 70 s or less, round5 55 s or less, round4 45 s or less,
     final_reconcile_negative 40 s or less.
