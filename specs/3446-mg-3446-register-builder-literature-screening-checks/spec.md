@@ -11,11 +11,24 @@ AC-2 from .autonomy/ledger.json; extends the MG-3444 check."
 
 ## Background
 
-Research keeps its literature in 20 claim records (`docs/lab/paper/evidence/literature/C01.json` to `C20.json`). A
-research script builds registers from them, among them `docs/lab/paper/screening.csv` (1,208 rows) and
-`docs/lab/paper/claim-evidence-matrix.csv` (501 rows). The rules file RP-388 (on `research/paper`) says how to write the
+Research keeps its literature in 20 claim records (`docs/lab/paper/evidence/literature/C01.json` to `C20.json`). Beside
+each lies a screening file (`screening-C01.csv` and so on, 1,208 rows together). A research script builds registers from
+them, among them `docs/lab/paper/screening.csv` and `docs/lab/paper/claim-evidence-matrix.csv` (501 rows). The rules file RP-388 (on `research/paper`) says how to write the
 records from 2026-12-12 on. Many older rows break these conventions, and research has said they stay as they are until a
 dated clean-up. The check must therefore catch new breaks without failing on the old ones.
+
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous defaults (reversible lead decisions; nobody was asked).
+
+- Q: RP-388 says old rows only give warnings; how is an old row recognised? → A: By a recorded number of breaks per rule
+  and claim. A list of every old row would be about 550 lines, a date in each row does not exist.
+- Q: Are the built registers or their sources checked? → A: The sources, because built files are never edited by hand and
+  the script does not pass on a `supersedes` column today. The matrix is read only to compare `directness`.
+- Q: Does this feature change the research script? → A: No. It is research-owned, and no new Python is added.
+- Q: Are the red-team screening files checked? → A: No. They have other columns and are not part of `screening.csv`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -68,12 +81,14 @@ claim fails; a clean-up never fails.
 
 ### Functional Requirements
 
-- **FR-001**: The check MUST read the claim records, `screening.csv` and `claim-evidence-matrix.csv` and MUST change
+- **FR-001**: The check MUST read the claim records, the screening files `screening-C01.csv` to `screening-C20.csv` beside
+  them and `claim-evidence-matrix.csv` and MUST change
   none of them.
 - **FR-002** (`missing-field`): Every link of a reason MUST have `work_key`, `title`, `authors`, `year`, `venue`, `url`,
   `access`, `locator`, `finding`, `entailment`, `limitations` and `directness`; every contrary entry MUST have
   `work_key`, `title`, `locator` and `finding`; every screening row MUST have all its columns except `year`, with a
-  `stage` and a `decision` that are in use today.
+  `stage` of `title`, `abstract`, `title_abstract`, `full_text` or `not_screened` and a `decision` of `include`,
+  `exclude`, `contrary` or `defer`.
 - **FR-003** (`key-form`): A work key MUST NOT contain a space, a DOI key MUST be lower case, an arXiv key MUST NOT end in
   a version, and an arXiv DOI (`doi:10.48550/arxiv…`) MUST be written as an `arxiv:` key.
 - **FR-004** (`two-keys`): Two entries with the same title MUST have the same work key.
@@ -91,7 +106,7 @@ claim fails; a clean-up never fails.
   when more are found than recorded and MUST only give a note when fewer are found.
 - **FR-012**: A rule and claim without a recorded number MUST allow no break. `missing-field` MUST never have a recorded
   number.
-- **FR-013**: A failure MUST name the rule, the numbers found and known, and every row that breaks the rule in that claim.
+- **FR-013**: Breaks of `two-keys` MUST be counted once per title for all claims together, all others per claim. A failure MUST name the rule, the numbers found and known, and every row that breaks the rule in that claim.
 
 ### Key Entities
 
