@@ -37,13 +37,26 @@ std::string withoutListMark(const std::string& line) {
     return startsWith(text, "- ") || startsWith(text, "* ") ? trim(text.substr(2)) : text;
 }
 
-// What follows the word "source" when the line is a note: an optional colon and spaces, then "RP-". Empty for prose.
+bool isDigit(char c) { return c >= '0' && c <= '9'; }
+
+// True for "RP-331" and for the ways it gets misspelled: "RP331", "rp-331".
+bool startsLikeResearchId(std::string_view text) {
+    if (asciiLower(text.substr(0, 2)) != "rp") return false;
+    const std::size_t digit = text.size() > 2 && text[2] == '-' ? 3 : 2;
+    return startsWith(text, "RP-") || (digit < text.size() && isDigit(text[digit]));
+}
+
+// What follows the word "source" when the line is a note: an optional colon and spaces, then a research id, also a
+// misspelled one. A number without "RP" counts after a colon, or when nothing else follows. Empty for prose.
 std::string afterSourceWord(const std::string& text) {
     constexpr std::string_view kWord = "source";
     if (!startsWith(asciiLower(text), kWord)) return {};
     const std::string rest = text.substr(kWord.size());
-    const std::size_t id = rest.find_first_not_of(": \t");
-    return id != std::string::npos && startsWith(std::string_view(rest).substr(id), "RP-") ? rest : std::string();
+    const std::size_t start = rest.find_first_not_of(": \t");
+    if (start == std::string::npos) return {};
+    const std::string id = rest.substr(start);
+    const bool isNumber = isDigit(id[0]) && (startsWith(trim(rest), ":") || std::all_of(id.begin(), id.end(), isDigit));
+    return isNumber || startsLikeResearchId(id) ? rest : std::string();
 }
 
 struct Findings {
@@ -53,9 +66,16 @@ struct Findings {
 
 void checkIds(const std::string& note, const std::set<std::string>& ledgerIds, const std::string& file, int line,
               Findings& f) {
-    for (std::size_t at = note.find("RP-"); at != std::string::npos; at = note.find("RP-", at + 3)) {
-        if (at > 0 && isLetterOrDigit(note[at - 1])) continue;  // part of a longer word
-        const IdText id = readId(std::string_view(note).substr(at));
+    for (std::size_t at = 0; at < note.size(); ++at) {
+        if (at > 0 && isLetterOrDigit(note[at - 1])) continue;  // inside a word
+        const std::string_view rest = std::string_view(note).substr(at);
+        if (!startsLikeResearchId(rest)) continue;
+        if (!startsWith(rest, "RP-")) {
+            const std::string word(rest.substr(0, rest.find_first_of(" ,;:.()")));
+            f.failures.defect(file, line, "malformed research id \"" + word + "\"");
+            continue;
+        }
+        const IdText id = readId(rest);
         if (!id.wellFormed) f.failures.defect(file, line, "malformed research id \"" + id.text + "\"");
         else if (!ledgerIds.count(id.text)) f.failures.defect(file, line, id.text + " is not in the research ledger");
     }
@@ -87,8 +107,10 @@ void checkText(const std::string& text, const std::set<std::string>& ledgerIds, 
         if (!isFrom && source.empty()) continue;
         ++f.notes;
         if (isFrom && trim(note.substr(5)).empty()) f.failures.defect(file, number, "empty From note");
-        if (!isFrom && !startsWith(source, ": RP-"))
+        if (!isFrom && !startsWith(source, ": RP-")) {
             f.failures.defect(file, number, "malformed source note, expected \"source: RP-NNN\"");
+            if (source.find("RP-") == std::string::npos) continue;  // no id that could be looked up
+        }
         checkIds(note, ledgerIds, file, number, f);
     }
 }
@@ -155,7 +177,9 @@ void selfTestRules(Cases& cases, const Context&) {
                    "* Source: RP-372\n"
                    "`source: RP-NNN` is the form; not `source RP-12`.\n"
                    "```\nsource: RP-NNN\nFrom:\n```\n"
-                   "Source texts are kept. Sources RP-12 is prose.\n");
+                   "Source texts are kept. Sources RP-12 is prose.\n"
+                   "Source 2 of the table is prose, and so is \"source: the table\".\n"
+                   "Source: the table\n");
         tree.write(folder + "RP-372-no-notes.md", "# Conventions\n");
         expectOutput(cases, "rules/good", tree, args, kExitOk, {"research rules: OK, 2 rules files, 5 source notes"});
     }
@@ -167,6 +191,13 @@ void selfTestRules(Cases& cases, const Context&) {
     };
     const std::vector<Planted> planted = {
         {"no-colon", good, "# T\nsource RP-331\n", {good + ":2 malformed source note, expected \"source: RP-NNN\""}},
+        {"no-hyphen", good, "source: RP331\n", {good + ":1 malformed source note, expected \"source: RP-NNN\""}},
+        {"small-letters", good, "source rp-331\n", {good + ":1 malformed source note, expected \"source: RP-NNN\""}},
+        {"number-only", good, "source: 331 (16 rows)\n",
+         {good + ":1 malformed source note, expected \"source: RP-NNN\""}},
+        {"number-no-colon", good, "Source 331\n", {good + ":1 malformed source note, expected \"source: RP-NNN\""}},
+        {"from-misspelled", good, "From: RP331, rp-372 (2 rows)\n",
+         {good + ":1 malformed research id \"RP331\"", good + ":1 malformed research id \"rp-372\""}},
         {"source-unknown", good, "source: RP-99999\n", {good + ":1 RP-99999 is not in the research ledger"}},
         {"from-unknown", good, "From: RP-99999\n", {good + ":1 RP-99999 is not in the research ledger"}},
         {"id-short", good, "From: RP-12\n", {good + ":1 malformed research id \"RP-12\""}},

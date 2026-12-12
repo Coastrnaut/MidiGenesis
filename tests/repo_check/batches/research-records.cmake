@@ -7,7 +7,7 @@ mg_add_repo_check(NAME governance.research_ledger_schema CHECK research-records 
 # MG-3445: source notes and file names of the research rules files.
 mg_add_repo_check(NAME governance.research_rules_sources CHECK research-records ARGS --part rules
     PASS_REGULAR_EXPRESSION "research rules: OK, [0-9]+ rules files")
-# MG-3446: conventions of the literature and screening registers; known old breaks are counted in
+# MG-3446: conventions of the literature and screening registers; known old breaks are listed in
 # tests/repo_check/research_registers_known.tsv.
 mg_add_repo_check(NAME governance.research_registers CHECK research-records ARGS --part registers
     PASS_REGULAR_EXPRESSION "research registers: OK, [0-9]+ claim records")

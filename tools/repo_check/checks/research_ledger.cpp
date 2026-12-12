@@ -20,7 +20,7 @@ const std::set<std::string> kNamedFields = {
     "id",       "title",    "acceptance",  "status",         "evidence",       "kind",
     "priority", "parent",   "question",    "action",         "rev",            "findings",
     "spec",     "progress", "blockers",    "blockers_history", "baseline",     "description",
-    "findings_table", "findings_rows", "superseded_by", "note"};
+    "findings_table", "findings_rows", "superseded_by", "note", "outcome"};
 
 bool isText(const Json& value) { return value.isString() && !value.asString().empty(); }
 

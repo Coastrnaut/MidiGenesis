@@ -20,6 +20,7 @@ struct Proposal {
     Json oldText;          // `replace`
     Json newText;          // `with`
     bool hasOldText = false;
+    std::vector<std::string> unknownFields;
 };
 
 bool isText(const Json& value) { return value.isString() && !trim(value.asString()).empty(); }
@@ -30,11 +31,17 @@ std::string placeOf(const Json& entry) {
     return {};
 }
 
-// Finds the proposals at any depth: an entry with `replace`, or with `with` and a place.
+// The fields of a proposal. Another field is an error, because it may be a misspelled `replace`.
+const std::set<std::string> kProposalFields = {"field", "path", "id", "issue", "also", "replace", "with"};
+
+// Finds the proposals at any depth: every entry with `replace` or `with`.
 void collect(const Json& value, const std::string& position, std::vector<Proposal>& out) {
-    const std::string place = placeOf(value);
-    if (value.contains("replace") || (value.contains("with") && !place.empty()))
-        out.push_back({place, position, value["replace"], value["with"], value.contains("replace")});
+    if (value.contains("replace") || value.contains("with")) {
+        Proposal p{placeOf(value), position, value["replace"], value["with"], value.contains("replace"), {}};
+        for (const auto& [name, child] : value.asObject())
+            if (!kProposalFields.count(name)) p.unknownFields.push_back(name);
+        out.push_back(std::move(p));
+    }
     for (const auto& [name, child] : value.asObject()) collect(child, position.empty() ? name : position + "." + name, out);
     const JsonArray& list = value.asArray();
     for (std::size_t i = 0; i < list.size(); ++i) collect(list[i], position + "[" + std::to_string(i) + "]", out);
@@ -125,6 +132,7 @@ struct Session {
 std::vector<std::string> formProblems(const Proposal& p) {
     std::vector<std::string> problems;
     const bool newOk = isText(p.newText), oldOk = !p.hasOldText || isText(p.oldText);
+    for (const auto& field : p.unknownFields) problems.push_back("unknown field \"" + field + "\"");
     if (p.place.empty()) problems.push_back("no place (field or path)");
     if (!newOk) problems.push_back("new text is empty");
     if (!oldOk) problems.push_back("old text is empty");
@@ -197,6 +205,7 @@ int checkAllReviews(Session& session) {
         const std::string name = utf8(it->path().filename());
         if (name.rfind("review", 0) == 0 && pySuffix(name) == ".json") files.push_back(it->path());
     }
+    if (ec) return stop("cannot list " + session.literatureDir);
     if (files.empty()) return stop("no review files in " + session.literatureDir);
     std::sort(files.begin(), files.end());
 
@@ -207,6 +216,8 @@ int checkAllReviews(Session& session) {
         if (!checkReview(path, false, session, &error)) return stop(error);
         if (session.proposals > before) ++filesWithProposals;
     }
+    if (session.proposals == 0)
+        return stop("no proposal in " + std::to_string(files.size()) + " review files; nothing was checked");
     if (session.failures.count() > 0) return session.failures.finish();
     std::cout << "research proposals: OK, " << filesWithProposals << " of " << files.size() << " review files hold "
               << session.proposals << " proposals\n";
@@ -227,7 +238,7 @@ int runProposals(const Context& ctx) {
 void selfTestProposals(Cases& cases, const Context&) {
     const std::string dir = std::string(kLiteratureDir) + "/";
     const std::string record = dir + "C01.json", node = std::string(kNodeDir) + "/C01.md";
-    const std::string review = dir + "review-round1-C01.json";
+    const std::string review = dir + "review-C01.json";
     const std::vector<std::string> formArgs = {"--part", "proposals"};
     const std::vector<std::string> textArgs = {"--part", "proposals", "--proposal", review};
     TempTree tree("research_proposals");
@@ -262,7 +273,7 @@ void selfTestProposals(Cases& cases, const Context&) {
          "note: " + review + " wording: old text found 2 times in " + record},
         {"addition", R"J({"field": "gaps (append)", "with": "New"})J", kExitOk,
          "research proposals: OK, 0 old texts found, 1 additions without old text", ""},
-        {"no-proposal", R"({"issue": "with no place", "with": "New"})", kExitError,
+        {"no-proposal", R"({"issue": "no texts", "field": "gaps"})", kExitError,
          "research proposals: " + review + " holds no proposal", ""},
     };
     for (const auto& c : looked) {
@@ -281,6 +292,10 @@ void selfTestProposals(Cases& cases, const Context&) {
     };
     const std::vector<Form> forms = {
         {"no-place", R"({"replace": "a", "with": "b"})", {"issues[0]: no place (field or path)"}},
+        {"addition-no-place", R"({"with": "b"})", {"issues[0]: no place (field or path)"}},
+        {"replace-misspelled", R"({"field": "gaps", "repalce": "a", "with": "b"})", {"gaps: unknown field \"repalce\""}},
+        {"with-misspelled", R"({"field": "gaps", "replace": "a", "wiht": "b"})",
+         {"gaps: unknown field \"wiht\"", "gaps: new text is empty"}},
         {"new-empty", R"({"field": "gaps", "replace": "a", "with": ""})", {"gaps: new text is empty"}},
         {"new-missing", R"({"field": "gaps", "replace": "a"})", {"gaps: new text is empty"}},
         {"old-empty", R"({"field": "gaps", "replace": "", "with": "b"})", {"gaps: old text is empty"}},
@@ -290,7 +305,8 @@ void selfTestProposals(Cases& cases, const Context&) {
         {"node-missing", R"({"field": "argument-nodes/C07.md", "replace": "a", "with": "b"})",
          {"argument-nodes/C07.md: target file " + std::string(kNodeDir) + "/C07.md does not exist"}},
     };
-    tree.write(dir + "review-round2.json", R"({"verdict": "fine"})");
+    const std::string unnamed = dir + "review-second.json";  // no claim id in its name
+    tree.write(unnamed, R"({"verdict": "fine"})");
     for (const auto& c : forms) {
         tree.write(review, std::string("{\"issues\": [") + c.proposal + "]}");
         std::vector<std::string> lines;
@@ -302,7 +318,9 @@ void selfTestProposals(Cases& cases, const Context&) {
     expectOutput(cases, "proposals/form-good", tree, formArgs, kExitOk,
                  {"research proposals: OK, 1 of 2 review files hold 2 proposals"});
 
-    const std::string unnamed = dir + "review-round2.json";
+    tree.write(review, R"({"verdict": "fine"})");
+    expectOutput(cases, "proposals/form-nothing-checked", tree, formArgs, kExitError,
+                 {"research proposals: no proposal in 2 review files; nothing was checked"});
     tree.write(unnamed, R"([{"field": "gaps", "replace": "a", "with": "b"}])");
     expectOutput(cases, "proposals/form-no-claim", tree, formArgs, kExitDefects,
                  {"DEFECT " + unnamed + " gaps: no target file for this place"});

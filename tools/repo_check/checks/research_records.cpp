@@ -4,7 +4,7 @@
 // ledger     the shape of the research ledger: fields, ids, status words, parents [--ledger FILE]
 // rules      file names and source notes of the research rules files [--rules-dir FOLDER] [--ledger FILE]
 // registers  conventions of the claim records and screening files, against known old breaks
-//            [--literature-dir FOLDER] [--matrix FILE] [--known FILE] [--print-counts]
+//            [--literature-dir FOLDER] [--matrix FILE] [--known FILE] [--print-known]
 // proposals  wording proposals of the review files [--proposal REVIEW-FILE] [--literature-dir FOLDER]
 // Exit 0 passed, 1 findings, 2 an unknown part or option, or a file that cannot be read. No part changes a file.
 #include "research_records.h"
@@ -19,7 +19,7 @@ const std::vector<Part>& parts() {
     static const std::vector<Part> list = {
         {"ledger", {"--ledger"}, {}, runLedger, selfTestLedger},
         {"rules", {"--rules-dir", "--ledger"}, {}, runRules, selfTestRules},
-        {"registers", {"--literature-dir", "--matrix", "--known"}, {"--print-counts"}, runRegisters, selfTestRegisters},
+        {"registers", {"--literature-dir", "--matrix", "--known"}, {"--print-known"}, runRegisters, selfTestRegisters},
         {"proposals", {"--proposal", "--literature-dir"}, {}, runProposals, selfTestProposals},
     };
     return list;
