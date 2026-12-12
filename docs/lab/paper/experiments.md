@@ -297,7 +297,7 @@ number is in section 4.4. The metric registry and its tests cite "experiments.md
   cross-compiler or LLM-dependent outputs. No environment perturbation was tried. LLM results are recorded, not
   reproducible, and repetition on one machine is not replication, robustness or correctness. <!-- node: C20 -->
 - **Planned RC1 reproduction:** the order is Linux (Track A), then Windows (step W), then macOS (A-ind), as changed by the owner on
-  2026-12-12 (deviation item 70); see section 5.4. Only the macOS step uses an independent host. The Linux step began on 2026-12-12; none has been reviewed. The macOS step reruns RC1 offline entries, not X1
+  2026-12-12 (deviation item 70); see section 5.4. Only the macOS step uses an independent host. The Linux step began on 2026-12-12 and is not complete. The macOS step reruns RC1 offline entries, not X1
   or X8, on another build and CPU architecture, under tolerances, not byte identity, so it would not test this
   single-machine scope.
 
@@ -759,7 +759,7 @@ sections (research rulings of 2026-12-09 evening), and the hand-over record in
   cross-platform, same project team" (deviation item 39, `cb74b0013`). It is the first independent-host leg, not an
   independent group. It uses an unpatched `macos-appleclang-release` build and cross-architecture tolerances. If a
   platform patch is needed, its legs are reported as "not reproduced (platform patch needed)". Track B is retired, and
-  the earlier Windows A2 and A3 legs are dropped. The Linux step began on 2026-12-12; no step has been reviewed yet, so this file states no reproduction outcome.
+  the earlier Windows A2 and A3 legs are dropped. The Linux step began on 2026-12-12 and is not complete, so this file states no reproduction outcome.
   Plan: `docs/lab/research-review-audit/rev13-reproduction-plan.md` (REV-13). Commands:
   `docs/lab/research-review-audit/trackA-commands.md` (in preparation).
 

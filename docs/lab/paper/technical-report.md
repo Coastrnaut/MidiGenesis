@@ -2270,7 +2270,7 @@ macOS step is "A-ind (macOS arm64): independent host, cross-platform, same proje
 `cb74b0013`). It is the first independent-host leg, not an independent group. It uses an unpatched
 `macos-appleclang-release` build and cross-architecture tolerances. If a platform patch is needed, its legs are
 reported as "not reproduced (platform patch needed)". Track B is retired, and the earlier Windows A2 and A3 legs are
-dropped. The Linux step began on 2026-12-12; no step has been reviewed yet, so this report states no reproduction outcome. No leg recomputes or re-executes E26, which was not
+dropped. The Linux step began on 2026-12-12 and is not complete, so this report states no reproduction outcome. No leg recomputes or re-executes E26, which was not
 run (rulings §98; manuscript Section 10.2, item 6). A call that hits an analysis timeout the record did not hit counts
 as a mismatch and is not rerun. The frozen build stores no field for the 600 s request timeout. Plan:
 `docs/lab/research-review-audit/rev13-reproduction-plan.md` (REV-13). Commands:

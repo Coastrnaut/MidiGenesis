@@ -600,7 +600,7 @@ that the margin rule can only lower, arm C admitted on measured cost, and the mo
 (the RC1 exploratory supplement, reported apart and never pooled) and 37 (the MIDI-lane reallocation, not evidence) were
 appended on main on 2026-12-09. Items 38-40 fix the planned reproduction route and its first order (item 70 later put the Linux step first): step W, a same-host
 recomputation on Windows, then Linux Track A on the same host, then the macOS A-ind leg on a second host of the same
-team (reproducibility statement). The Linux step began on 2026-12-12, none has been reviewed, and none of these items reports an RC1 result. Item 41 allowed engineering merges into the main branch, from 2026-12-10 beside the paid runs (Table 11). Build and gate load beside offline
+team (reproducibility statement). The Linux step began on 2026-12-12 and is not complete, and none of these items reports an RC1 result. Item 41 allowed engineering merges into the main branch, from 2026-12-10 beside the paid runs (Table 11). Build and gate load beside offline
 entries is a limitation (Section 8.3, item 4). Evidence and reproduction use only the frozen commit, its binaries and
 the stored outputs. Item 42 runs the recorded-corpus entries as frozen, with no route to the regenerated corpus; their
 recorded-corpus parts are reported with a coverage table. Items 43-45, 47, 48, 50, 51 and 53
