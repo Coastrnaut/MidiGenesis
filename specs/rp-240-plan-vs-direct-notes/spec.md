@@ -21,6 +21,27 @@ flat versus hierarchical plans, and bounded edits versus whole rewrites. This re
 been recorded since (the runs of record under `C:/GIT/MidiGenesis-out/rc1`, the X8 analysis, the paper nodes) and
 ends each row with one outcome. It spends nothing, runs nothing and builds nothing.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run: each question resolved with the recommended default (reversible research decision).
+
+- Q: Does a local-model arm (Qwen on loopback, 0 USD) still need an owner ruling? → A: Yes. The ledger names "owner
+  ruling on any provider arm", so every LLM arm, paid or local, is an owner row; research only designs it.
+- Q: Does an E02 flat-plan ablation count as "flat versus hierarchical plans" for the reopen triggers? → A: Yes, for
+  the plan-structure rows: E02 holds the brief, seed and engines fixed and strips the section layer (full minus flat).
+  It does not count for direct-notes rows, because the flat arm is still a plan compiled by engines.
+- Q: When a row asks for something no released arm can do (a direct-notes arm), is it proposed or owner? → A: The
+  missing arm is a `proposed` ask only on rows that ask engineering for the capability (engineering and Codex research
+  asks); rows that ask for the comparison itself are `owner`, citing the ask as a precondition.
+- Q: Which comparisons involve people listening or correcting? → A: None are planned. There is no participant study
+  (owner rule); rows that need a human corrector or listener close with that rule as evidence, keeping the
+  machine-measurable part elsewhere.
+- Q: Where do the outputs go? → A: Brief v2 (owner 2026-12-12): outcomes in
+  `docs/lab/paper/findings/RP-240-outcomes.tsv` (stays off main), rules in
+  `docs/lab/paper/rules/RP-240-plan-vs-direct-notes.md` (goes to main), status in this folder.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every findings row ends with one outcome and evidence (Priority: P1)
@@ -97,7 +118,7 @@ file path and rule count, and the last commit.
 - **FR-002**: Every `proposed` line MUST name a file:line, the change and an acceptance test; the same ask is listed
   once in status.md.
 - **FR-003**: Every `owner` line MUST give one exact question; provider arms (paid or local model) are always owner
-  questions.
+  questions. Rows needing a human listener or corrector are closed under the no-participant-study rule.
 - **FR-004**: Every `reopened` line MUST cite the recorded result (path and figures) and the contradicted text
   (file:line).
 - **FR-005**: The matched comparison design MUST be written in `research.md`, matched on briefs, seeds, call budget,
