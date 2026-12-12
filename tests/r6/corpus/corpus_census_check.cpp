@@ -12,7 +12,7 @@
 // MG-1119 (F43-D5): the X8 Inputs table is read from tests/fixtures/r6_corpus_census/x8-results.md, a byte-unchanged
 // copy of f84b7340b:docs/lab/paper/exp/x8-results.md (sha256 kX8Sha256). The input checks (sha256 guard, CC-002, a
 // planted count and CC-002b: no input path under docs/lab/paper/) run before the local-sources skip decision.
-#include "midigenesis/core/project.h"
+#include "files.h"
 #include "mg_test_main.h"
 #include "r6_test_util.h"
 #include "report.h"
@@ -252,7 +252,7 @@ int body(const std::string& exe, const fs::path& repo, const fs::path& work) {
 int inputChecks(const fs::path& repo, const fs::path& work) {
     mgh::Report c("corpus census inputs");
     const std::string x8 = r6t::readFile(repo / kX8);
-    c.check(mg::sha256Hex(x8) == kX8Sha256, "CC-002a",
+    c.check(mgh::sha256Hex(x8) == kX8Sha256, "CC-002a",
             std::string(kX8) + " sha256 differs from the pinned copy of f84b7340b:docs/lab/paper/exp/x8-results.md");
     c.check(x8PlanCounts(repo / kX8) == kExpected, "CC-002", "X8 Inputs table plan counts");
     std::string planted = x8;
