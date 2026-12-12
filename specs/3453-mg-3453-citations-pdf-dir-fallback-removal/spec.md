@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-3453: the citation integrity check searches only docs/lab/pdf by default; the report is byte-identical except the searched-folder list (research cleanup lane D, LD-01)."
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered by the agent with documented, reversible defaults.
+
+- Q: Does the change need its own test? → A: Yes, one case in the existing cache group that the default is exactly one folder, `docs/lab/pdf`; it fails on the old code.
+- Q: Is the recorded release report re-generated? → A: No, it is a dated record of its run (FR-004).
+- Q: Which inputs are compared? → A: The test suite's planted paper and planted cache files in a temporary copy; no real cache is read.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One default place for cached papers (Priority: P1)
@@ -40,6 +50,7 @@ A maintainer runs the citation check without naming a cache folder. It looks in 
 - **FR-001**: With no cache folder named, the check MUST search `docs/lab/pdf` only.
 - **FR-002**: With `docs/lab/pdf` present, every byte of the reports MUST stay the same except the removed `docs/pdf` entry of the searched-folder list.
 - **FR-003**: With a cache folder named, every byte of the reports and the printed verdict MUST stay the same.
+- **FR-005**: A test MUST fail if a second default cache folder is added.
 - **FR-004**: The recorded release report under `docs/lab/engineering/` MUST NOT change (it is a dated record).
 
 ## Success Criteria *(mandatory)*
