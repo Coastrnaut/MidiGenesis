@@ -2,6 +2,11 @@
 
   ta_json.py record RESULT.json OUT        record result.json minus the runner's added keys (rule B2)
   ta_json.py analyze ANALYZE.json OUT      `.result.result` of an `entry analyze --json` envelope, same keys removed
+  ta_json.py analyze ANALYZE.json OUT --stop
+                                           the same for an entry that ended on a stage's `stop` object (E56, E58):
+                                           `.result.result.stop`; refused when the envelope has no such object
+  ta_json.py root STEPS.json NEWROOT       a SCRATCH copy of steps.json: set the top-level `root` to the absolute path
+                                           NEWROOT and print the old value; a file without `root` stays as it is
   ta_json.py strip FILE OUT --mode M --of-record true|false [--commit SHA]
                                            drop only the top-level `mode` and `of_record` after checking their values;
                                            with --commit, check `evidence_source_commit` (it stays in OUT)
@@ -11,6 +16,7 @@ OUT is canonical JSON: sorted keys, indent 1, UTF-8, LF. Exit 0 ok, 1 difference
 """
 import json
 import math
+import os
 import struct
 import sys
 
@@ -124,7 +130,25 @@ def main(argv):
         env = load(argv[1])
         if env.get("ok") is not True:
             sys.exit("error: the envelope is not ok")
-        save(without_runner_keys(env["result"]["result"]), argv[2])
+        result = env["result"]["result"]
+        if argv[3:] == ["--stop"]:
+            if not isinstance(result.get("stop"), dict):
+                sys.exit("error: the envelope holds no stop object")
+            result = result["stop"]
+        elif argv[3:]:
+            sys.exit("error: unknown option")
+        save(without_runner_keys(result), argv[2])
+        return 0
+    if len(argv) == 3 and argv[0] == "root":
+        steps = load(argv[1])
+        if not isinstance(steps.get("root"), str):
+            print("no top-level root; unchanged")
+            return 0
+        if not os.path.isabs(argv[2]):
+            sys.exit("error: NEWROOT is not an absolute path")
+        print(f"root: {steps['root']} -> {argv[2]}")
+        steps["root"] = argv[2]
+        save(steps, argv[1])
         return 0
     if len(argv) >= 7 and argv[0] == "strip" and argv[3] == "--mode" and argv[5] == "--of-record":
         doc, bad = load(argv[1]), []

@@ -13,12 +13,22 @@ Run with `python3 -I` (Linux, Mac) or `py -3 -I` (Windows).
         the arm C room rule (rp031-stage1-commands.md): rows brief,room_usd,decision,c_cost_usd in run order; before
         each brief the threshold is 2 x the largest C cost so far, or 5.00 before the first; start only if room >=
         threshold. decision is `start` or `not_started`; c_cost_usd is blank for a brief not started (P-12)
+  ta_paid.py diffs CELLS.csv ATTRIBUTES_DIR ARM OUT
+        the per-brief differences C - ARM (P-9a). CELLS.csv has the columns brief,arm,status, with status ok, failed,
+        uncertain or not_started, and one row per brief for arm C and for ARM. An ok cell is read from the five files
+        ATTRIBUTES_DIR/<arm>/<brief>/s1.json .. s5.json (`studio lab attributes --mode e63 --json`); its value is the
+        mean `share`, kept as an exact fraction so that equal values give an exact 0 and exact ties. An ok cell with
+        fewer than five files did not realise at every seed: it is listed and failed.
+        Writes OUT-itt.json (a failed, uncertain or not started cell counts 0) and OUT-pp.json (briefs where both
+        cells have a value), each {"diffs": [...]} in brief order, as `studio stats paired` reads its `data` file
 
 Exit 0 ok, 1 a failed check, 2 usage or input.
 """
 import csv
 import json
+import os
 import sys
+from fractions import Fraction
 
 MODEL, EFFORT = "claude-opus-5-5", "medium"
 
@@ -145,6 +155,48 @@ def room(path):
     return 1 if bad else 0
 
 
+def cell_value(folder, brief):
+    """The mean share over engine seeds 1-5, or None when the plan did not realise at all five."""
+    files = [os.path.join(folder, f"s{seed}.json") for seed in range(1, 6)]
+    found = [f for f in files if os.path.isfile(f)]
+    if len(found) < 5:
+        print(f"{folder}: {len(found)} of 5 seeds realised, so the cell is failed")
+        return None
+    shares = []
+    for f in files:
+        result = json.load(open(f, encoding="utf-8"))["result"]
+        if result["prompt_id"] != brief or result["rule"] != "e63" or result["share"] is None:
+            sys.exit(f"error: {f}: wrong brief, wrong rule or no scored attribute")
+        shares.append(Fraction(result["share"]).limit_denominator(4))  # met / scored, with at most 4 scored
+    return sum(shares) / 5
+
+
+def diffs(cells, attributes, arm, out):
+    values = {"C": {}, arm: {}}
+    with open(cells, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r["arm"] not in values:
+                continue
+            if r["status"] not in ("ok", "failed", "uncertain", "not_started") or r["brief"] in values[r["arm"]]:
+                sys.exit(f"error: bad status or repeated cell: {r}")
+            folder = os.path.join(attributes, r["arm"], r["brief"])
+            values[r["arm"]][r["brief"]] = cell_value(folder, r["brief"]) if r["status"] == "ok" else None
+    if set(values["C"]) != set(values[arm]):
+        sys.exit("error: the two arms do not have the same briefs")
+    itt, pp = [], []
+    for brief in sorted(values["C"]):
+        c, x = values["C"][brief], values[arm][brief]
+        itt.append(float((c or 0) - (x or 0)))
+        if c is not None and x is not None:
+            pp.append(float(c - x))
+        print(f"{brief}: C {c}, {arm} {x}, difference {itt[-1]!r}")
+    for name, d in (("itt", itt), ("pp", pp)):
+        with open(f"{out}-{name}.json", "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps({"diffs": d}) + "\n")
+        print(f"{name}: {len(d)} differences, {d.count(0.0)} zero")
+    return 0
+
+
 def main(argv):
     if len(argv) == 2 and argv[0] == "room":
         return room(argv[1])
@@ -154,6 +206,8 @@ def main(argv):
         return provenance(argv[1], argv[2])
     if len(argv) >= 3 and argv[0] == "share":
         return share(argv[1], argv[2], argv[3:])
+    if len(argv) == 5 and argv[0] == "diffs" and argv[3] != "C":
+        return diffs(*argv[1:])
     print(__doc__)
     return 2
 
