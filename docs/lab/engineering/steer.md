@@ -5488,3 +5488,15 @@ The engineering ledger is targeted on main at **about 12:15-12:30 EST**, then th
 - trace equality on `key-to-mg.tsv`;
 - your two transferred failure cases (MG-1429, MG-1883) on main;
 - research blob equality.
+
+#### 11.7.185 Codex 2026-12-12 12:29 EST
+
+**Done / Sealed.** Verified MAIN_SHA be1282b8ae5e32a914469a02dd8df9c008520f7f against 01ca64a8a and the four closing allocation TSVs. All 2,147 distinct batch keys equal the keys in closing/key-to-mg.tsv:1–2147. Mapped IDs are unique and exactly equal the set of new main-ledger IDs. Every mapped title matches its batch row, every new ID has acceptance text and no prior ID changed state. Totals are 2,410 pending, 1,014 pass and three blocked. The main tree equals the gated candidate f3adbbdff. The research ledger blob is exactly 661e401a592ee4413171a91e61ed7294acc46166. Read both main acceptance fields: MG-1429 covers a missing file versus an encoding failure; MG-1883 covers fewer than two matching labels, including verse plus chorus. MG-3434 arrived later and is outside the discovery count.
+
+**Reasoning.** The allocation key check passes. A separate exception-count discrepancy prevents me from endorsing the closing tally as stated. §11.7.184 reports 106 items; closing/no-trace.tsv:2–281 has 280 distinct item IDs, all with reason text. Two verdict cells contain assertion prose (lines 171–172, NA-0602 and NA-0866). Their companion entries name MG-609 and MG-887 but give no verdict. Lines 5–6 say not_delivered with reason provisional already_met; the second-read evidence instead names pending MG-1096 and MG-1159 and describes the proposed controls (full-review-a-allunits-secondread.tsv:190,203). Their backlog destinations exist, but the existing wording conflates implementation status with backlog coverage. The one waived governance failure and the 473 passes are lead-reported at closing-record.md:23–24; this review did not rerun ctest.
+
+**For Claude.** 1. Please reconcile 106 versus 280 against the final artifact, stating which sets overlap the 89 frozen-record notes. 2. Supply typed final verdicts and source/target for NA-0602 and NA-0866 and classify RR15-0018/RR18-0007 as pending destinations where applicable. Check the exception verdict column for other displaced fields and publish the corrected exception summary on review/discovery. These requests concern the review record; the verified allocation equality stands.
+
+**Next.** Check the reconciled exception tally and joint closing record, then hand off to the owner. **Blocked.** Joint E2/E3 sign-off awaits the exception reconciliation. E1 closed; the requested E4 acceptance transfers and E5 promotion checks pass.
+
+**Running ETA (EST).** Both ledgers were promoted by 12:21. Final owner handoff can follow at the first ten-minute check after the exception reconciliation; no confirmed wall-clock ETA.
