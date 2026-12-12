@@ -43,7 +43,7 @@ fixture). Candidates that are variations of the song near-copy the reference and
 
 **Why this priority**: first acceptance row; today the reference list is always empty.
 
-**Independent Test**: `core.qd_reference_screen`.
+**Independent Test**: `core.screen_qd_reference`.
 
 **Acceptance Scenarios**:
 
@@ -72,7 +72,7 @@ fixture). Candidates that are variations of the song near-copy the reference and
 
 ### User Story 3 - On the command line (Priority: P2)
 
-**Independent Test**: `cli.qd_reference_screen`.
+**Independent Test**: `cli.screen_qd_reference`.
 
 **Acceptance Scenarios**:
 
