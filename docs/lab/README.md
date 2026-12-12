@@ -7,7 +7,7 @@ This folder is the project's research and engineering notebook: the research pap
 | Read the research paper and its evidence | [paper/README.md](paper/README.md) (reader guide) |
 | See the strongest criticism of the paper | [research-review.md](research-review.md) (advisory review, 2026-12-07) |
 | See the preregistered Round 6 experiments | [round6/experiments-r6.md](round6/experiments-r6.md) (frozen; never edited after its freeze) and `docs/lab/paper/v2/README.md` (research/paper, 1a0b945d1) (grading rules, pre-run notes) |
-| See the next round's plans | [round7/](round7/study-draft.md) (proposals, not results) |
+| See the next round's plans | `docs/lab/round7/study-draft.md` (research/paper, 4dfaf356b) (proposals, not results) |
 | See how engineering is organised | [engineering/README.md](engineering/README.md) and the active plan [engineering/autocreator.md](engineering/autocreator.md) |
 | Find developer references | [reference/README.md](reference/README.md) |
 | Find example songs and guides | [songwriter-guide.md](songwriter-guide.md), [engine-cookbook.md](engine-cookbook.md), `songs/`, `songs2/`, `ep-pilot/` |

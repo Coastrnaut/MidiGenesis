@@ -85,8 +85,8 @@ with an opaque id such as `pp_1a2b3c4d5e6f7a8b`; it never contains a key, e-mail
 - **Offline-only roles:** the revision specialist, the reviewer and the coordinator never consult a model. Routing one
   of them to a provider is refused (`routing.role_offline_only`).
   The revision specialist's patches are deterministic seeded regenerations of the flagged bars with the track's own
-  engine, kept only when a re-measure shows the finding shrank; it does not edit notes directly (see
-  `docs/lab/design/orchestration/revision-specialist.md`).
+  engine, kept only when a re-measure shows the finding shrank; it does not edit notes directly (see the
+  [design record](https://github.com/Coastrnaut/MidiGenesis/blob/4dfaf356b78affcf3ca07da1acbfccd75ec0a216/docs/lab/design/orchestration/revision-specialist.md)).
 - **No substitution:** if the chosen profile is missing or unavailable, the task fails with the reason
   (`routing.profile_missing`, `routing.profile_unavailable`). Nothing is sent and no other provider, remote or offline,
   is used instead.
