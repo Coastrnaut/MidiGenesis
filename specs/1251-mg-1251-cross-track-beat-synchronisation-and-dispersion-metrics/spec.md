@@ -1,131 +1,111 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Cross-track beat synchronisation and dispersion metrics
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1248-1252-metrics` (group of MG-1248..MG-1252; spec folder
+`specs/1251-mg-1251-cross-track-beat-synchronisation-and-dispersion-metrics`)
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1251 (backlog group PG-27, source keys G-04 and CX015-0218; nearest MG-264). Scope: evaluate_metrics
+reports symbolic cross-track beat synchronisation and dispersion (CBS/CBD). Acceptance: AC-1 metrics_catalog lists
+the metric with its definition and the literature source [pass: catalog golden / fail: metric missing]; AC-2
+evaluate_metrics gives the expected value on a planted fixture [pass: two tracks on the same beats -> CBS 1 / fail:
+kick-bass alignment reused]. Literature: "SyncTrack: Rhythmic Stability and Synchronization in Multi-Track Music
+Generation", 2026, arXiv:2603.01101, Sec 4 (CBS and CBD definitions) and Table 5 (recorded in
+`docs/lab/engineering/rounds/round6/style-bands-sources.json`; real Slakh2100 tracks reach CBS 0.57).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are a person or agent reading the metric vector through `evaluate.metrics`, and a researcher comparing
+multi-track synchronisation with the published CBS/CBD.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - See how well the tracks agree on the beat (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+A person wants to know whether all tracks of the song articulate the same beats (synchronisation) and how far apart
+in time their beat onsets are when they do (dispersion), across every pair of tracks and not only kick and bass.
 
-[Describe this user journey in plain language]
+**Why this priority**: it is the feature (AC-2); the existing groove metrics look at the kick and bass pair only.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: a planted song with two non-drum, non-bass tracks (piano and strings) playing on exactly the
+same beats, and a variant where the second track is shifted by a small offset and drops half of its beats.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** two tracks with onsets on exactly the same beats, **When** `evaluate.metrics` measures the song,
+   **Then** `rhythm.cross_track_beat_sync` is known with value 1 and `rhythm.cross_track_beat_dispersion` is known
+   with value 0 (AC-2 pass).
+2. **Given** the same song, **When** `groove.kick_bass_alignment` is read, **Then** it is unknown (there is no kick or
+   bass track) while CBS is known (AC-2 planted failure: an implementation that reused kick-bass alignment would
+   report unknown and fail scenario 1).
+3. **Given** a variant where the second track plays only every other beat, **When** it is measured, **Then** CBS is
+   0.5 (half of the beats in the union are shared).
+4. **Given** a variant where the second track is shifted 30 ticks late at 480 ticks per beat on every beat, **When** it
+   is measured, **Then** CBS stays 1 (within the beat tolerance) and CBD is 15/480 = 0.03125 beats.
+5. **Given** a song with fewer than two tracks that have at least four beat onsets, **When** it is measured, **Then**
+   both metrics are unknown with the reason.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Find the metrics and their source in the catalog (Priority: P1)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Why this priority**: AC-1.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the registry, **When** the catalog golden is generated, **Then** it lists both ids with formula and a
+   source naming SyncTrack 2026 (arXiv:2603.01101 Sec 4) (AC-1 pass); the golden check fails when one is missing.
+2. **Given** `metrics.catalog`, **When** it lists every metric, **Then** each id appears once.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Beat onsets come from note onsets near a beat position (tolerance one eighth of a beat each side), replacing the
+  published per-track audio beat tracking; drum tracks take part (cross-track means every track).
+- A track with several onsets near one beat uses the closest one.
+- Tracks with fewer than four beat onsets are left out.
+- Beats are counted on the first meter's beat length from tick 0.
+- CBD averages over beats shared by at least two tracks; when no beat is shared, CBD is unknown and CBS is 0.
+- Tempo changes do not change the values (ticks, not seconds).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The registry MUST include `rhythm.cross_track_beat_sync` (CBS) and `rhythm.cross_track_beat_dispersion`
+  (CBD) in family `literature`, category Rhythm, kind descriptor, version 1.
+- **FR-002**: For every track (drums included) and every beat index b (beat tick = b x beat length), the track has a
+  beat onset at b when one of its notes with positive duration starts within one eighth of a beat of the beat tick;
+  its offset is that onset minus the beat tick (closest onset; ties: earlier).
+- **FR-003**: Tracks with at least four beat onsets take part. CBS = mean over all unordered pairs of taking-part
+  tracks of |shared beat indices| / |union of beat indices| (Jaccard).
+- **FR-004**: CBD = mean over beat indices present in at least two taking-part tracks of the population standard
+  deviation of those tracks' offsets, divided by the beat length (unit: beats); normalized = min(1, CBD / 0.125).
+- **FR-005**: confidence = min(1, union beat count over all tracks / 64).
+- **FR-006**: Both unknown, with reason, when fewer than two tracks take part; CBD also unknown when no beat index is
+  shared.
+- **FR-007**: The explanations MUST state the track count, pair count and shared beat count.
+- **FR-008**: Registry entries MUST carry formula, units, direction, advisory range (CBS 0.3-0.8, CBD 0.0-0.4),
+  scope, confidence, unknown conditions, overlap (`shared-input: groove.kick_bass_alignment,
+  groove.onset_collision_density`), fixture and a source naming SyncTrack 2026 arXiv:2603.01101 Sec 4 and stating
+  the symbolic adaptation (onsets near the beat grid instead of audio beat tracking).
+- **FR-009**: All metric surfaces pick the metrics up from the registry; validity cards and relation declarations
+  exist; existing metric values unchanged; Qt-free core, offline.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Beat onset**: (track, beat index, offset in ticks).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: Two tracks on the same beats give CBS exactly 1 and CBD exactly 0 while kick-bass alignment is unknown.
+- **SC-002**: The half-beats and 30-tick variants give CBS 0.5 and CBD 0.03125 beats.
+- **SC-003**: The catalog golden lists both metrics with definition and publication; removal fails the check.
+- **SC-004**: Existing metric values are unchanged on the reference fixtures.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Beat positions in symbolic data are known exactly, so the published beat tracking reduces to finding onsets near
+  the beat grid; the tolerance of one eighth of a beat is a documented default.
+- Shared group decisions as in MG-1248.
