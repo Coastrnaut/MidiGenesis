@@ -4,7 +4,7 @@
 // the planted cases below.
 //   mg_repo_check panel-reference [--root DIR] [--write] [--self-test] [--plant DIR]
 // The MG-584 catalogue resources/ux/ia-catalogue.json is the single source. Every item of kind
-// page, area, dock, tab, panel or dialog gets exactly one entry in docs/lab/engineering/rounds/round4/panel-reference.md
+// page, area, dock, tab, panel or dialog gets exactly one entry in tests/resources/generated/engineering/rounds/round4/panel-reference.md
 // with an explicit anchor "ref-" + the id lower-cased with every run of characters outside a-z and 0-9 replaced by "-".
 // Default: check the committed reference (compared byte for byte with a fresh render). --write renders it first
 // (refused while the catalogue has input defects). Defect classes: undocumented, extra, duplicate_anchor, field, stale,
@@ -25,7 +25,7 @@ namespace {
 using py::Value;
 
 constexpr const char* kCatalogue = "resources/ux/ia-catalogue.json";
-constexpr const char* kReference = "docs/lab/engineering/rounds/round4/panel-reference.md";
+constexpr const char* kReference = "tests/resources/generated/engineering/rounds/round4/panel-reference.md";
 
 const std::vector<std::string> kKinds = {"page", "area", "dock", "tab", "panel", "dialog"};
 const std::map<std::string, std::string> kKindWords = {{"page", "page"},

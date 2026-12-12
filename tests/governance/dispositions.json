@@ -92,7 +92,7 @@
     },
     {
       "test": "governance.backlog_view",
-      "invariant": "governance.backlog_view (CR-19, living backlog): the generated page docs/lab/engineering/backlog/backlog.md equals what mg_ledger backlog --write renders from the ledger's open features; stale after any ledger change until regenerated",
+      "invariant": "governance.backlog_view (CR-19, living backlog): the generated page tests/resources/generated/engineering/backlog/backlog.md equals what mg_ledger backlog --write renders from the ledger's open features; stale after any ledger change until regenerated",
       "consumers": [
         "gate",
         "ci",
@@ -1096,7 +1096,7 @@
     },
     {
       "test": "governance.r6_cli_reference_complete",
-      "invariant": "MG-754 (R6-244): the evidence pack's generated studio CLI reference (docs/lab/engineering/rounds/round6/evidence-release/cli.md). MG-964: `evidence.py cli-reference` was replaced by the catalog page target (MG-916, `mg_core_tests r6_studio_catalog_check cli_reference <cli.md> [--write]`); the two tests keep their na...",
+      "invariant": "MG-754 (R6-244): the evidence pack's generated studio CLI reference (tests/resources/generated/engineering/rounds/round6/evidence-release/cli.md). MG-964: `evidence.py cli-reference` was replaced by the catalog page target (MG-916, `mg_core_tests r6_studio_catalog_check cli_reference <cli.md> [--write]`); the two tests keep their na...",
       "consumers": [
         "gate",
         "ci",
@@ -1109,7 +1109,7 @@
     },
     {
       "test": "governance.r6_cli_reference_deterministic",
-      "invariant": "MG-754 (R6-244): the evidence pack's generated studio CLI reference (docs/lab/engineering/rounds/round6/evidence-release/cli.md). MG-964: `evidence.py cli-reference` was replaced by the catalog page target (MG-916, `mg_core_tests r6_studio_catalog_check cli_reference <cli.md> [--write]`); the two tests keep their na...",
+      "invariant": "MG-754 (R6-244): the evidence pack's generated studio CLI reference (tests/resources/generated/engineering/rounds/round6/evidence-release/cli.md). MG-964: `evidence.py cli-reference` was replaced by the catalog page target (MG-916, `mg_core_tests r6_studio_catalog_check cli_reference <cli.md> [--write]`); the two tests keep their na...",
       "consumers": [
         "gate",
         "ci",
@@ -3619,6 +3619,28 @@
         "ci"
       ],
       "mutation_group": "governance.r8_freeze_pass_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_generated_out_of_docs",
+      "invariant": "MG-1112 (R8F43, F43-A): no generated-marker page under docs/ except the named residuals; every moved generated path is gone from the tree and no source, test, tool, CMake, script or CI file names it",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_generated_out_of_docs_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_generated_out_of_docs_selftest",
+      "invariant": "MG-1112 (R8F43, F43-A): planted cases of generated-out-of-docs (marker page fails, prose is not a marker, old path present, new path missing, old-path reader, table input errors)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted cases in tools/repo_check/checks/generated_out_of_docs.cpp (self-test)",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },

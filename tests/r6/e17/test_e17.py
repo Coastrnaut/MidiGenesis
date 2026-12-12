@@ -101,9 +101,9 @@ class Sim:
         for s in SONGS:  # hand-built dev plans (never the pinned R6-004 text); `plans` plants extra lines
             (songs / f"{s}.mgl").write_text("MGL 1\n" + (plans or {}).get(s, ""), encoding="utf-8")
         if strategy_catalog:  # the generated strategy catalog (engine registry) the plan scan reads
-            cat_path = tmp / "docs/lab/reference/catalog/strategies.md"
+            cat_path = tmp / "tests/resources/generated/reference/catalog/strategies.md"
             cat_path.parent.mkdir(parents=True, exist_ok=True)
-            cat_path.write_bytes((REPO / "docs/lab/reference/catalog/strategies.md").read_bytes())
+            cat_path.write_bytes((REPO / "tests/resources/generated/reference/catalog/strategies.md").read_bytes())
 
     def check(self, *a):
         self.checks.append(a)

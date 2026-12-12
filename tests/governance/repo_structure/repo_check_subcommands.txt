@@ -6,6 +6,7 @@
 # MG-1184: round-wording added.
 # MG-1223: cli-auth added.
 # MG-1169: jargon added.
+# MG-1112: generated-out-of-docs added.
 accessibility-claims
 accessibility-review
 active-scope
@@ -37,6 +38,7 @@ fixture-manifest
 frame-budget
 freeze-pass
 gate-evidence
+generated-out-of-docs
 goldens
 guide-audit-facts
 guide-facts

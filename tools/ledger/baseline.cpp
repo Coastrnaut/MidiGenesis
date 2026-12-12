@@ -25,7 +25,7 @@ namespace {
 
 const char* const kDigestRel = ".autonomy/baseline/round1-records.json";
 const char* const kReconRel = ".autonomy/baseline/reconciliation.json";
-const char* const kReportRel = "docs/lab/engineering/rounds/round2/baseline.md";
+const char* const kReportRel = "tests/resources/generated/engineering/rounds/round2/baseline.md";
 
 std::vector<std::string> hist() {
     std::vector<std::string> h;

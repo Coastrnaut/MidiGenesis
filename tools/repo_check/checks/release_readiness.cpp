@@ -43,7 +43,7 @@ const char* const PERF_MANIFEST = "docs/lab/engineering/rounds/round3/performanc
 const char* const WORKFLOWS = ".github/workflows";
 const char* const PACKAGING = "docs/lab/engineering/licenses-review/packaging-review.md";
 const char* const OUT_JSON = "docs/lab/engineering/release/release-readiness.json";
-const char* const OUT_MD = "docs/lab/engineering/release/release-readiness.md";
+const char* const OUT_MD = "tests/resources/generated/engineering/release/release-readiness.md";
 const char* const RELEASE_REASON =
     "Owner decision OD-4 (2026-11-30, reaffirmed 2026-12-01): hold. No tag, no release and no "
     "publication without the owner's separate, explicit authorization. This tool cannot change it.";

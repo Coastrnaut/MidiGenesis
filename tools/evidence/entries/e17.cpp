@@ -44,7 +44,7 @@ namespace xs = mg::xstats;
 using mg::Json;
 
 constexpr const char* kNoMg766Check = "no transition-off mode and no transition_counts on this build";
-constexpr const char* kCatalog = "docs/lab/reference/catalog/strategies.md";
+constexpr const char* kCatalog = "tests/resources/generated/reference/catalog/strategies.md";
 constexpr const char* kVariantDir = "docs/lab/round6/e17-transition-variants";
 constexpr const char* kVariantSetSha256 = "aa7fac016fe0e09b1eac2cf5f9847139bfc8ceca3f81ba54dc7b604630db585c";
 constexpr const char* kHlMethod = "hodges_lehmann + percentile_bootstrap_ci (10000, seed 20261203)";

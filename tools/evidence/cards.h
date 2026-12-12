@@ -12,7 +12,7 @@ namespace mgevidence {
 inline constexpr const char* kValiditySchema = "mg.r6.validity/1";
 inline constexpr const char* kValidityIndexSchema = "mg.r6.validity_index/1";
 inline constexpr const char* kCardResultsSchema = "midigenesis.r6.metric_card_results.v1";
-inline constexpr const char* kMetricCardsDir = "docs/lab/engineering/rounds/round6/metric-cards";
+inline constexpr const char* kMetricCardsDir = "tests/resources/generated/engineering/rounds/round6/metric-cards";
 inline constexpr const char* kValiditySummaryFile = "docs/lab/engineering/rounds/round6/validity-summary.md";
 
 mg::Json validityFold(const fs::path& root, const fs::path& studio);

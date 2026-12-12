@@ -1043,7 +1043,7 @@ int cmdCheck(const fs::path& root, const std::vector<fs::path>& live) {
             errs.push_back("DRIFT file docs/lab/engineering/rounds/round3/ux/inventory.json differs from the regenerated inventory");
         const auto mtext = readUniversal(mpath);
         if (!mtext || *mtext != renderMd(inv))
-            errs.push_back("DRIFT file docs/lab/engineering/rounds/round3/ux/inventory.md differs from the regenerated rendering");
+            errs.push_back("DRIFT file tests/resources/generated/engineering/rounds/round3/ux/inventory.md differs from the regenerated rendering");
     }
     for (const auto& name : kReviewFiles) {
         const auto text = readUniversal(uxDir(root) / name);
@@ -1251,7 +1251,7 @@ const std::vector<DriftPlant>& driftPlants() {
          [](const fs::path& r) { editCommitted(r, [](PJ& inv) { inv.get("actions")->a[0].set("text", PJ::string("Neu")); }); }},
         {"check_removed_entry", "check", 1, "DRIFT added dock:dockB",
          [](const fs::path& r) { editCommitted(r, [](PJ& inv) { inv.get("docks")->a.pop_back(); }); }},
-        {"check_stale_md", "check", 1, "DRIFT file docs/lab/engineering/rounds/round3/ux/inventory.md differs from the regenerated rendering",
+        {"check_stale_md", "check", 1, "DRIFT file tests/resources/generated/engineering/rounds/round3/ux/inventory.md differs from the regenerated rendering",
          [](const fs::path& r) { writeLf(uxDir(r) / "inventory.md", "hand edited\n"); }},
         {"check_unreadable_json", "check", 1, "DRIFT cannot read docs/lab/engineering/rounds/round3/ux/inventory.json: Expecting value",
          [](const fs::path& r) { writeLf(uxDir(r) / "inventory.json", "not json\n"); }},

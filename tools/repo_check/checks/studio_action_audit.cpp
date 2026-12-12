@@ -25,7 +25,7 @@ const char* kMcp = "tests/fixtures/mcp/interop/tools.catalog.txt";
 const char* kExperiments = "docs/lab/round6/experiments-r6.md";
 const char* kMap = "tests/cli/studio/audit/coverage-map.json";
 const char* kOutJson = "docs/lab/reference/cli/studio-action-audit.json";
-const char* kOutMd = "docs/lab/reference/cli/studio-action-audit.md";
+const char* kOutMd = "tests/resources/generated/reference/cli/studio-action-audit.md";
 const char* kSchema = "mg.studio.action_audit/1";
 const char* kMapSchema = "mg.studio.action_audit.map/1";
 

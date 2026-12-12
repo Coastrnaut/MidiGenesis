@@ -32,6 +32,8 @@ using py::Value;
 using ll = long long;
 
 constexpr const char* kUxRel = "docs/lab/engineering/rounds/round3/ux";
+// MG-1112: the generated page lives under tests/resources/generated; its inputs stay in kUxRel.
+constexpr const char* kUxMdRel = "tests/resources/generated/engineering/rounds/round3/ux/usability-baseline.md";
 const std::string kLabel = "automated measurement - not user research";
 constexpr ll kPlanRunCeilingMs = 30000;
 constexpr ll kCheckTotalCeilingS = 120;
@@ -809,7 +811,7 @@ std::optional<Options> parse(const Context& ctx) {
     Options o;
     const fs::path ux = ctx.root / pathFromUtf8(kUxRel);
     o.json = utf8(ux / "usability-baseline.json");
-    o.md = utf8(ux / "usability-baseline.md");
+    o.md = utf8(ctx.root / pathFromUtf8(kUxMdRel));
     o.tasks = utf8(ux / "task-analysis.md");
     o.inventory = utf8(ux / "inventory.json");
     if (ctx.args.empty()) return std::nullopt;
@@ -1214,7 +1216,7 @@ void selfTest(Cases& c, const Context& ctx) {
     }
     {
         const auto committed = py::readText(ux / "usability-baseline.json");
-        const auto committedMd = py::readText(ux / "usability-baseline.md");
+        const auto committedMd = py::readText(ctx.root / pathFromUtf8(kUxMdRel));
         const auto cb = committed ? py::loads(*committed) : std::nullopt;
         bool ok = cb && committedMd;
         std::string why = ok ? "" : "docs/lab/engineering/rounds/round3/ux/usability-baseline.json is not committed yet";

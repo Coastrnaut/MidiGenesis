@@ -1,8 +1,8 @@
 # MG-684 (R6-062): the machine-readable studio command catalog. One Qt-free check program (mg_core_tests runner, links
 # mg_studio_cli) with five modes; included by tests/CMakeLists.txt, so CMAKE_CURRENT_SOURCE_DIR is tests/.
-# Regenerate docs/lab/reference/cli/command-catalog.md (with the other studio catalogs) after registering a studio
+# Regenerate tests/resources/generated/reference/cli/command-catalog.md (with the other studio catalogs) after registering a studio
 # command: cmake -DCLASS=catalogs "-DREASON=TEXT" -P cmake/goldens_update.cmake (C7); the page alone:
-#   mg_core_tests r6_studio_catalog_check docs docs/lab/reference/cli/command-catalog.md --write
+#   mg_core_tests r6_studio_catalog_check docs tests/resources/generated/reference/cli/command-catalog.md --write
 set(_mg_r6_cat_dir "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/catalog")
 mg_test_program(mg_core_tests r6_studio_catalog_check "${_mg_r6_cat_dir}/catalog_check.cpp")
 target_link_libraries(r6_studio_catalog_check PRIVATE mg_studio_cli mg_core)
@@ -16,10 +16,10 @@ set_tests_properties(core.r6_studio_catalog_schema PROPERTIES PASS_REGULAR_EXPRE
 
 # Generated page and experiment coverage (build-independent governance checks; excluded from the core-only presets).
 add_test(NAME governance.r6_studio_catalog_docs COMMAND mg_core_tests r6_studio_catalog_check docs
-         "${PROJECT_SOURCE_DIR}/docs/lab/reference/cli/command-catalog.md")
+         "${PROJECT_SOURCE_DIR}/tests/resources/generated/reference/cli/command-catalog.md")
 # MG-916: the evidence pack's CLI reference from the same catalog (written by the goldens catalogs class).
 add_test(NAME governance.r6_studio_cli_reference COMMAND mg_core_tests r6_studio_catalog_check cli_reference
-         "${PROJECT_SOURCE_DIR}/docs/lab/engineering/rounds/round6/evidence-release/cli.md")
+         "${PROJECT_SOURCE_DIR}/tests/resources/generated/engineering/rounds/round6/evidence-release/cli.md")
 set_tests_properties(governance.r6_studio_cli_reference PROPERTIES LABELS governance
                      PASS_REGULAR_EXPRESSION "r6_studio_catalog_check: OK cli_reference")
 add_test(NAME governance.r6_studio_catalog_covers_entries COMMAND mg_core_tests r6_studio_catalog_check covers
