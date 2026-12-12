@@ -219,10 +219,21 @@ Result<RankingResult> rankCandidates(const std::vector<RankCandidate>& candidate
         return a.id < b.id;
     });
     for (std::size_t i = 0; i < sorted.size(); ++i) sorted[i].rank = i;
-    // diversity archive
+    // diversity archive (MG-1231: every ranked candidate gets an archive decision; the keep rule is unchanged)
     for (const auto& c : sorted) {
-        if (r.archive.size() >= o.archiveSize) break;
-        if (c.unknownObjectives.size() == m) continue;
+        ArchiveDecision ad;
+        ad.index = c.index;
+        ad.id = c.id;
+        if (r.archive.size() >= o.archiveSize) {
+            ad.decision = "archive_full";
+            r.archiveDecisions.push_back(std::move(ad));
+            continue;
+        }
+        if (c.unknownObjectives.size() == m) {
+            ad.decision = "all_unknown";
+            r.archiveDecisions.push_back(std::move(ad));
+            continue;
+        }
         bool far = true;
         for (auto a : r.archive) {
             const auto& other = rc[a].objectiveValues;
@@ -231,9 +242,16 @@ Result<RankingResult> rankCandidates(const std::vector<RankCandidate>& candidate
             for (std::size_t k = 0; k < m; ++k)
                 if (c.objectiveValues[k] && other[k]) { const double d = *c.objectiveValues[k] - *other[k]; s += d * d; ++common; }
             const double dist = common ? std::sqrt(s / common) : 1.0;
-            if (dist < o.archiveMinDistance) { far = false; break; }
+            if (dist < o.archiveMinDistance) {
+                far = false;
+                ad.mergedInto = a;
+                ad.distance = dist;
+                break;
+            }
         }
         if (far) r.archive.push_back(c.index);
+        ad.decision = far ? "kept" : "merged";
+        r.archiveDecisions.push_back(std::move(ad));
     }
     r.ranked = std::move(sorted);
     return r;

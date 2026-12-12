@@ -383,6 +383,12 @@ target_link_libraries(r8_rank_weak_dominance_check PRIVATE mg_core)
 mg_apply_flags(r8_rank_weak_dominance_check)
 add_test(NAME core.r8_rank_weak_dominance COMMAND mg_core_tests r8_rank_weak_dominance_check)
 set_tests_properties(core.r8_rank_weak_dominance PROPERTIES PASS_REGULAR_EXPRESSION "r8_rank_weak_dominance_check: OK")
+# MG-1231: the ranking diversity archive on planted near-copies (merge reasons, per-class keep/drop rates).
+mg_test_program(mg_core_tests r8_archive_near_copies_check core_standalone/r8_archive_near_copies_check.cpp)
+target_link_libraries(r8_archive_near_copies_check PRIVATE mg_core)
+mg_apply_flags(r8_archive_near_copies_check)
+add_test(NAME core.r8_archive_near_copies COMMAND mg_core_tests r8_archive_near_copies_check)
+set_tests_properties(core.r8_archive_near_copies PROPERTIES PASS_REGULAR_EXPRESSION "r8_archive_near_copies_check: OK")
 # MG-653 (R6-015): Qt-free drum energy response (no dead zone on the energy grid, default fingerprints pinned, opt-in
 # velocity parameter; every preset incl. core-only).
 mg_test_program(mg_core_tests r6_energy_response_check core_standalone/r6_energy_response_check.cpp)

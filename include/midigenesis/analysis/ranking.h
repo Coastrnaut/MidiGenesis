@@ -106,10 +106,23 @@ struct ConflictDiagnostic {
     UnknownPolicy policy = UnknownPolicy::Incomparable;
 };
 
+// MG-1231: what the diversity archive did with one ranked candidate. kept: archived; merged: rejected because its RMS
+// objective distance to the archived candidate `mergedInto` is below archiveMinDistance (the first such one, `distance`);
+// archive_full: not looked at because the archive was full; all_unknown: every objective unknown. Explained (with musical
+// similarity and per-class rates) by explainArchiveMerges in diversity.h.
+struct ArchiveDecision {
+    std::size_t index = 0;  // input index
+    std::string id;
+    std::string decision;   // kept | merged | archive_full | all_unknown
+    std::optional<std::size_t> mergedInto;  // input index, merged only
+    double distance = 0.0;
+};
+
 struct RankingResult {
     std::vector<RankedCandidate> ranked;           // rank order
     std::vector<std::vector<std::size_t>> fronts;  // input indices per front, ascending
     std::vector<std::size_t> archive;              // input indices, rank order
+    std::vector<ArchiveDecision> archiveDecisions; // MG-1231: one per ranked candidate, rank order (not in rankingJson)
     UnknownPolicy policy = UnknownPolicy::Incomparable;
     std::string note;
     ConflictDiagnostic diagnostic;                 // MG-647
