@@ -16,7 +16,7 @@ core/portable_math so cross-platform census hashes stay identical. Nearest: MG-9
 
 Autonomous run (lead standing rule, CLAUDE.md "Work autonomously"): each question resolved with the recommended default.
 
-- Q: Which X8 contour_wave census inputs does the new census pin? → A: `midigenesis generate --preset P --form drop:4 --seed S --strategy lead=contour_wave` for 3 presets (progressive_trance, lofi_hiphop, ambient) x seeds 1-3 (9 outputs), hashes in `tests/fixtures/x8_census/contour_wave_v1.tsv`, written and checked like the X1 census.
+- Q: Which X8 contour_wave census inputs does the new census pin? → A: `midigenesis generate --preset P --seed S --strategy lead=contour_wave` for 3 presets (progressive_trance, synthwave, ambient) x seeds 1-3 (9 outputs), with the preset's default form, hashes in `tests/fixtures/x8_census/contour_wave_v1.tsv`, written and checked like the X1 census.
 - Q: If replacing a direct call moves a Windows hash, what happens? → A: The hash change is versioned (new table version with its reason, pins manifest regenerated in the same commit) and reported; frozen evidence and registration files are never rewritten. If a frozen record would move, that call is left out and listed as a follow-up instead.
 - Q: Which call forms does the governance check match? → A: `sin`, `cos`, `tan`, `log`, `log2`, `log10`, `sqrt` called as `std::name(`, `::name(` or bare `name(` (not preceded by a letter, digit, `_`, `.` or `pmath::`), outside comments; in `src/generators/**` and `src/orchestration/specialists/**` (.cpp and .h).
 - Q: Are `exp`/`pow` converted? → A: No; out of scope (acceptance names sin/cos/log/sqrt), listed in the spec and in the check's header as a follow-up.

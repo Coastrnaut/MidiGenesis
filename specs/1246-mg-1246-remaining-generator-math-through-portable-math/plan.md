@@ -1,113 +1,63 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Remaining generator math through portable_math
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-1246-1283-portability-export` | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Route every sin/cos/log/log2/sqrt call in `src/generators/**` and `src/orchestration/specialists/**` through
+`mg::pmath` (adding `pmath::log2` and `pmath::sqrt`), add the `mg_repo_check portable-math-calls` governance check with
+planted self-test cases, and add the X8 contour_wave census (`regression.x8_contour_wave_census`) beside the X1 census.
+Windows hashes are verified unchanged by the X1 census, the golden tests and the new census table written from the
+pre-change build.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC 2022 / GCC / Clang), CMake 3.25+
+**Primary Dependencies**: none new (mg_core only; Qt-free)
+**Storage**: committed TSV hash table `tests/fixtures/x8_census/contour_wave_v1.tsv`
+**Testing**: CTest: `core.portable_math` (extended), `governance.portable_math_calls(_selftest)`,
+`regression.x8_contour_wave_census`, `regression.x1_census`, golden tests
+**Target Platform**: Windows x64 (record), Linux and macOS CI
+**Project Type**: native desktop/CLI with Qt-free core
+**Performance Goals**: no measurable change (a handful of transcendental calls per note)
+**Constraints**: Windows outputs byte-identical (FR-005); mg_core Qt-free; no frozen record rewritten
+**Scale/Scope**: about 25 call sites in 11 source files
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- I Native toolchains: Windows record; CI on three platforms. PASS.
+- II Deterministic core: this feature strengthens it (bit-reproducible math). PASS.
+- IV Verified MIDI correctness: census and golden hashes guard outputs. PASS.
+- V Test-first: census table written from the pre-change build, check self-test planted before conversion. PASS.
+- VI No unsupported claims: exp/pow explicitly out of scope. PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/core/portable_math.h     # + log2, sqrt
+src/core/portable_math.cpp                   # + log2, sqrt
+src/generators/{melody,catalog,melodic_expectation,rhythm_arrangement,arrangement_templates}.cpp
+src/generators/engines/{math_engines,spectral_mappings,integer_sequences}.cpp
+src/generators/textures/groove_algorithms.cpp
+src/orchestration/specialists/{expression_specialist,specialist_stage}.cpp
+tools/repo_check/checks/portable_math_calls.cpp          # new check
+tests/repo_check/batches/r8-mg1246.cmake                 # check registration (batch file, globbed)
+tests/cmake/x8_contour_wave_census.cmake                 # census driver
+tests/fixtures/x8_census/contour_wave_v1.tsv             # census table
+tests/regression/CMakeLists.txt                          # census registration
+tests/core_standalone/portable_math_check.cpp            # log2/sqrt cases
+tests/test-audit.tsv, tests/governance/dispositions.json # audit rows for new tests (if required)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+**Structure Decision**: existing layout; one new check file and one new census driver.
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Phase sequencing
 
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+1. Write the X8 table from the unchanged build (baseline), then convert; the census must still pass.
+2. Add pmath::log2/sqrt with reference cases.
+3. Convert call sites file by file; run X1/X8/golden tests.
+4. Add the check and its self-test; register; audit rows.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
