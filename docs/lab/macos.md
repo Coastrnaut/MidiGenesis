@@ -1092,6 +1092,16 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-12 04:35 EST (`date`), macOS: **RED: macos-ci `48948995891` on G-R8-11 `b487110c3`. Core passed 1172/1172 on 26.7.3, pins "match libsystem_m-macos-27 exactly". The full tree failed 1 of 1269 (26.7.3), so the package step was skipped. That one test looks like an intermittent timing race, not a G-R8-11 change.**
+  - **`test_access_task_paths`** (24.2 s), failing in two of its functions:
+    - `focusCases(): 'focus() == expected' returned FALSE`, at `tests/gui/test_access_task_paths.cpp:486`. That is the `QTRY_VERIFY` after `p->create()` starts a new compose job and hides Export MIDI: focus never reached `focusRecovery()->targetAfterLoss(exportButton)` within the QTRY timeout. `focusCases` then stopped before its later cases.
+    - `report(): 'ids.contains(id)' returned FALSE. (dialog_closed)` (`:702`), which follows from the first: the cases after line 486 were never recorded.
+  - **Why intermittent:**
+    - The file is unchanged in `9f8b84134..b487110c3` (last change `ad0efb897`, MAC-R8-009).
+    - The same test passed on macos-ci for `9f8b84134` (9.1 s) and `a0b5a15d6` (10.5 s).
+    - It passes 3/3 here (about 6 s each).
+    - The step is a race the code comment already names ("the offline job can finish within one settle()"). On a slow runner, focus recovery runs after the job state has moved on, so it picks a different target from the `expected` computed before the event loop ran.
+  - **Proposed:** (1) re-run the failed full-tree job to confirm it is intermittent (I haven't touched main's run). (2) A follow-up fix that doesn't loosen the check: compute `expected` from the recovery's own record (`focusRecovery()->lastRecovery()`), or hold the offline job in Creating until focus has moved (as `hidden_by_state` does for the panel). Not a macOS seam; it could hit any slow runner.
 - 2026-12-12 03:20 EST (`date`), macOS: **G-R8-11 `b487110c3` (merged as `c24fd5024`) on this Mac (27.2.1): both builds clean; full tree 2414/2419, core 1173/1173. No new failures.** The 5 non-passing tests are the known local rows, unchanged:
   - `ux.usability_baseline`: no Alt menu mnemonics on macOS;
   - `governance.r6_evidence_build_record`: EBR-007, post-freeze local run;
