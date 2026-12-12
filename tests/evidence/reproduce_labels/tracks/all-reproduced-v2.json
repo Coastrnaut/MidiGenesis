@@ -1,0 +1,38 @@
+{
+  "entries": [
+    {
+      "causes": [],
+      "findings": [],
+      "id": "E01",
+      "label": "reproduced",
+      "mismatches": [],
+      "notes": [],
+      "out_of_scope": []
+    },
+    {
+      "causes": [],
+      "findings": [],
+      "id": "E02",
+      "label": "reproduced",
+      "mismatches": [],
+      "notes": [],
+      "out_of_scope": []
+    },
+    {
+      "causes": [],
+      "findings": [],
+      "id": "E03",
+      "label": "reproduced",
+      "mismatches": [],
+      "notes": [],
+      "out_of_scope": []
+    }
+  ],
+  "rules": {
+    "commit": "01c45bfe0c1d2ee1a04839363761638f4f4ab3c5",
+    "path": "docs/lab/paper/v2/reproduction-rules.md",
+    "sha256": "5291a33caf105082dac02b1cc24dc08fd134a3f3464ad32731d7a0bddb6e9a6a"
+  },
+  "schema": "midigenesis.r7.reproduce_track.v2",
+  "track": "B"
+}

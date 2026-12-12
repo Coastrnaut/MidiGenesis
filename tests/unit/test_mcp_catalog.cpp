@@ -116,11 +116,11 @@ private slots:
     }
 
     void documentIsCurrent() {
-        const std::string doc = readFile(std::string(MG_DOCS_DIR) + "/mcp/tool-catalog.md");
+        const std::string doc = readFile(std::string(MG_DOCS_DIR) + "/../tests/resources/generated/mcp/tool-catalog.md");
         const std::string gen = mcp::toolCatalogMarkdown(mcp::toolCatalog(mcp::builtinRegistry()));
         QVERIFY(!gen.empty());
         for (unsigned char ch : gen) QVERIFY(ch < 0x80);
-        QVERIFY2(doc == gen, "docs/mcp/tool-catalog.md is stale: regenerate with midigenesis_mcp --print-catalog");
+        QVERIFY2(doc == gen, "tests/resources/generated/mcp/tool-catalog.md is stale: regenerate with midigenesis_mcp --print-catalog");
     }
 };
 

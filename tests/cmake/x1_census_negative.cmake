@@ -65,7 +65,41 @@ foreach(want "MISMATCH output ${planted_out}:" "MISMATCH input ${planted_in}:" "
         math(EXPR FAILS "${FAILS} + 1")
     endif()
 endforeach()
+
+# MG-1118: a copy root holding only the census inputs (the three lab fixture folders and the briefs fixture, no
+# docs/lab/paper) must pass, so the census reads no working-tree paper file; a briefs copy with one changed byte must be
+# refused by the sha256 guard before any command runs.
+set(copy "${WORK}/copy-root")
+file(MAKE_DIRECTORY "${copy}/docs/lab" "${copy}/tests/fixtures/x1_census")
+foreach(dir ep-pilot songs songs2)
+    file(COPY "${ROOT}/docs/lab/${dir}" DESTINATION "${copy}/docs/lab")
+endforeach()
+file(COPY "${ROOT}/tests/fixtures/x1_census/briefs.json" DESTINATION "${copy}/tests/fixtures/x1_census")
+execute_process(COMMAND "${CMAKE_COMMAND}" "-DMG=${MG}" "-DROOT=${copy}" "-DTABLE=${TABLE}" "-DWORK=${WORK}/copy-run"
+        -P "${CENSUS}"
+    RESULT_VARIABLE crc OUTPUT_VARIABLE cout ERROR_VARIABLE cerr TIMEOUT 900)
+if(NOT crc EQUAL 0 OR NOT "${cout}${cerr}" MATCHES "x1_census: OK 132 outputs")
+    message("FAIL the census on a copy root without docs/lab/paper did not pass: ${cout}${cerr}")
+    math(EXPR FAILS "${FAILS} + 1")
+endif()
+file(READ "${copy}/tests/fixtures/x1_census/briefs.json" _b)
+string(REGEX REPLACE "^\\{" "[" _b "${_b}")
+file(WRITE "${copy}/tests/fixtures/x1_census/briefs.json" "${_b}")
+execute_process(COMMAND "${CMAKE_COMMAND}" "-DMG=${MG}" "-DROOT=${copy}" "-DTABLE=${TABLE}" "-DWORK=${WORK}/byte-run"
+        -P "${CENSUS}"
+    RESULT_VARIABLE brc OUTPUT_VARIABLE bout ERROR_VARIABLE berr TIMEOUT 900)
+if(brc EQUAL 0 OR NOT "${bout}${berr}" MATCHES "x1_census: briefs sha256 [0-9a-f]+ != pinned 3b1a61af")
+    message("FAIL a planted briefs byte was not refused by the sha256 guard: ${bout}${berr}")
+    math(EXPR FAILS "${FAILS} + 1")
+endif()
+if(EXISTS "${WORK}/byte-run")
+    file(GLOB _ran "${WORK}/byte-run/*")
+    if(_ran)
+        message("FAIL the census ran commands before refusing the planted briefs")
+        math(EXPR FAILS "${FAILS} + 1")
+    endif()
+endif()
 if(FAILS GREATER 0)
     message(FATAL_ERROR "x1_census negative: ${FAILS} failure(s)")
 endif()
-message("x1_census negative: OK (planted output change on ${planted_out}, input change on ${planted_in}, both reported)")
+message("x1_census negative: OK (planted output change on ${planted_out}, input change on ${planted_in}, both reported; copy root passes; planted briefs byte refused)")

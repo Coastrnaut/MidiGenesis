@@ -5,31 +5,31 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Note the base SHA; record drift verdict counts and rendered table sha256s on it to tests/r6/paper/drift/fixtures/base-results.json (`{ "base": <40-hex>, "drift": {...}, "tables": { <table id>: <sha256> } }`)
-- [ ] T002 Create tests/r6/paper/drift/fixtures/manuscript-no-appendix.md = base docs/lab/paper/manuscript.md cut before `## Appendix A.` (header line names the base SHA outside the cut text)
+- [ ] T001 Note the base SHA; record drift verdict counts and rendered table sha256s on it to tests/r6/paper/drift/fixtures/base-results.json (`{ "base": <40-hex>, "drift": {...}, "tables": { <table id>: <sha256> } }`) _[run deferred to the final test run]_
+- [ ] T002 Create tests/r6/paper/drift/fixtures/manuscript-no-appendix.md = base docs/lab/paper/manuscript.md cut before `## Appendix A.` (header line names the base SHA outside the cut text) _[not needed: the manuscript on main has no `## Appendix` heading, so the cut copy would equal the file]_
 
 ## Phase 2: Foundational
 
-- [ ] T003 Tests first: add `governance.r8_manuscript_markers` (clean and planted cases; planted fixture has one `<!-- r6:num x -->` under `## Appendix G.`) registered beside the other repo_check CTests; it fails before T008
+- [x] T003 Tests first: add `governance.r8_manuscript_markers` (clean and planted cases; planted fixture has one `<!-- r6:num x -->` under `## Appendix G.`) registered beside the other repo_check CTests; it fails before T008
 
 ## Phase 3: User Story 1 - Drift on the rewritten manuscript (P1)
 
-- [ ] T004 [US1] In tests/r6/paper/drift/drift.cpp accept an optional manuscript input (default the real file); run clean, planted and unmarked on the real file and on manuscript-no-appendix.md; keep DRF-026 and DRF-007
-- [ ] T005 [US1] Compare the per-case verdicts and caught/benign counts with base-results.json; run `governance.r6_drift_(clean|planted|unmarked)` -> pass
+- [ ] T004 [US1] In tests/r6/paper/drift/drift.cpp accept an optional manuscript input (default the real file); run clean, planted and unmarked on the real file and on manuscript-no-appendix.md; keep DRF-026 and DRF-007 _[not needed, see T002]_
+- [ ] T005 [US1] Compare the per-case verdicts and caught/benign counts with base-results.json; run `governance.r6_drift_(clean|planted|unmarked)` -> pass _[run deferred to the final test run]_
 
 ## Phase 4: User Story 2 - Tables output unchanged (P1)
 
-- [ ] T006 [US2] Run `governance.r6_tables_(render|deterministic|all_outcomes)` on both inputs; rendered sha256s equal base-results.json; `kManuscriptFile` in tools/evidence/tables.h unchanged
-- [ ] T007 [P] [US2] Run `evidence.r7_claims`, `evidence.r7_release`, `governance.r6_release_*` -> pass unchanged (SC-004)
+- [ ] T006 [US2] Run `governance.r6_tables_(render|deterministic|all_outcomes)` on both inputs; rendered sha256s equal base-results.json; `kManuscriptFile` in tools/evidence/tables.h unchanged _[run deferred to the final test run]_
+- [ ] T007 [P] [US2] Run `evidence.r7_claims`, `evidence.r7_release`, `governance.r6_release_*` -> pass unchanged (SC-004) _[run deferred to the final test run]_
 
 ## Phase 5: User Story 3 - No marker in a moved appendix (P2)
 
-- [ ] T008 [US3] Implement `mg_repo_check manuscript-markers` in tools/repo_check/checks/manuscript_markers.cpp (findings `{ file, line, kind, id, section }`; any finding under `## Appendix` fails); `governance.r8_manuscript_markers` -> pass clean, planted fails naming the id
+- [x] T008 [US3] Implement `mg_repo_check manuscript-markers` in tools/repo_check/checks/manuscript_markers.cpp (findings `{ file, line, kind, id, section }`; any finding under `## Appendix` fails); `governance.r8_manuscript_markers` -> pass clean, planted fails naming the id
 
 ## Phase 6: Polish
 
-- [ ] T009 When MG-1121's rewrite lands, rerun T005-T008 on the real rewritten file; add the topic-3 path by wording note
-- [ ] T010 Targeted tests: feature tests, `^(governance|docs)\.`, tests/r6/paper and tests/repo_check suites
+- [ ] T009 When MG-1121's rewrite lands, rerun T005-T008 on the real rewritten file; add the topic-3 path by wording note _[parked until MG-1121 lands]_
+- [ ] T010 Targeted tests: feature tests, `^(governance|docs)\.`, tests/r6/paper and tests/repo_check suites _[run deferred to the final test run]_
 
 ## Dependencies
 

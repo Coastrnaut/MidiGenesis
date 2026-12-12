@@ -7,7 +7,7 @@ prompt adherence. They are not judgements of taste or quality. The registry hold
 
 | Page | Contents |
 |---|---|
-| [metric-catalog.md](metric-catalog.md) | Every registered metric: formula, units, target range, scope, confidence, when it is unknown, overlap, source (generated; `core.metric_baseline` fails when stale) |
+| [metric-catalog.md](../../../../tests/resources/generated/reference/metrics/metric-catalog.md) | Every registered metric: formula, units, target range, scope, confidence, when it is unknown, overlap, source (generated; `core.metric_baseline` fails when stale) |
 | [metric-registry.json](../../../metrics/metric-registry.json), [metric-schema-v1.json](../../../metrics/metric-schema-v1.json) | Machine-readable registry and its schema |
 | [round2-families.md](../../engineering/metrics-studies/round2-families.md) | The metric families in detail, with style interpretation |
 | [baseline-audit.md](../../engineering/metrics-studies/baseline-audit.md) | Audit of the 39 baseline metrics (MG-257) |
@@ -37,5 +37,5 @@ $ midigenesis analyze samples/cool_jazz_sketch.mid --weights jazz
 By default `analyze` reports the 39 baseline metrics. `midigenesis analyze FILE --all` reports every metric of the
 registry instead (one entry per catalogue metric, same entry shape: value, unknown, confidence, explanation; keys in
 sorted order) and adds `metricCount`, the number of entries; the composite, song blocks and hard gate are the same as
-without `--all`. The metrics are documented in [metric-catalog.md](metric-catalog.md) and
+without `--all`. The metrics are documented in [metric-catalog.md](../../../../tests/resources/generated/reference/metrics/metric-catalog.md) and
 [round2-families.md](../../engineering/metrics-studies/round2-families.md).

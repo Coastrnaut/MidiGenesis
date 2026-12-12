@@ -587,6 +587,12 @@ private:
 };
 
 // ================================================================================================ tracks
+// MG-1115: the pinned reproduction rules (tools/evidence/reproduce_track.h), written here again on purpose: a changed pin
+// must change this oracle too. The sha256 is that of the committed bytes (a CRLF working copy hashes differently).
+const std::string kRulesPath = "docs/lab/paper/v2/reproduction-rules.md";
+const std::string kRulesCommit = "01c45bfe0c1d2ee1a04839363761638f4f4ab3c5";
+const std::string kRulesSha = "5291a33caf105082dac02b1cc24dc08fd134a3f3464ad32731d7a0bddb6e9a6a";
+
 struct TrackRun {
     EvidenceRun r;
     std::string rep;
@@ -632,12 +638,13 @@ JsonValue* at(JsonValue& doc, const std::vector<std::string>& path) {  // the pa
 
 class Tracks {
 public:
-    Tracks(Ck& ck, Tools& t, PipelineRoot& p) : ck_(ck), t_(t), p_(p) {}
+    Tracks(Ck& ck, Tools& t, PipelineRoot& p, fs::path source) : ck_(ck), t_(t), p_(p), source_(std::move(source)) {}
 
     TrackRun trackRun(const std::string& name, const std::string& track = "", const fs::path& causes = {}) {
         const fs::path out = p_.tmp() / name;
         std::vector<std::string> a = {"--build-dir", p_.binRoot().string(), "--out", out.string()};
         if (!track.empty()) a.insert(a.end(), {"--track", track});
+        if (!track.empty() && !rules_.empty()) a.insert(a.end(), {"--rules-file", rules_.string()});
         if (!causes.empty()) a.insert(a.end(), {"--causes", causes.string()});
         TrackRun tr;
         tr.r = t_.evidence("reproduce", a);
@@ -675,8 +682,52 @@ public:
         return doc;
     }
 
+    static bool rulesOk(const std::optional<JsonValue>& doc) {
+        return doc && txt(path2(*doc, "rules", "path")) == kRulesPath &&
+               txt(path2(*doc, "rules", "commit")) == kRulesCommit && txt(path2(*doc, "rules", "sha256")) == kRulesSha;
+    }
+
+    // MG-1115: refusals of the rules pin, then the git object route with a different working-tree rules file.
+    void rulesPin() {
+        const fs::path good = rules_, bad = p_.tmp() / "rules-changed.bin";
+        mgh::writeBytes(bad, mgh::readBytes(good) + "one more line\n");
+        const auto refused = [&](const TrackRun& t) {
+            return t.r.code() == 5 && contains(t.r.r.err, "reproduction rules pin " + kRulesCommit + ":" + kRulesPath) && !t.doc;
+        };
+        rules_ = bad;
+        const auto changed = trackRun("rules-changed", "B");
+        ck_.expect(refused(changed) && contains(changed.r.r.err, mgh::sha256Hex(mgh::readBytes(bad))), "RT-071",
+                   "changed rules bytes: exit " + std::to_string(changed.r.code()) + " " + tailOf(changed.r.r.err, 300));
+        rules_.clear();  // the planted root's own repository has no such commit; its working-tree file is never read
+        mgh::writeBytes(p_.root() / kRulesPath, mgh::readBytes(good));
+        const auto absent = trackRun("rules-absent", "B");
+        ck_.expect(refused(absent) && contains(absent.r.r.err, "--rules-file"), "RT-072",
+                   "absent commit: exit " + std::to_string(absent.r.code()) + " " + tailOf(absent.r.r.err, 300));
+        // the repository's object store added as an alternate: the object is found, the changed working-tree file is not read
+        std::string common = p_.git({"-C", source_.string(), "rev-parse", "--path-format=absolute", "--git-common-dir"}).out;
+        while (!common.empty() && (common.back() == '\n' || common.back() == '\r')) common.pop_back();
+        mgh::writeBytes(p_.root() / ".git" / "objects" / "info" / "alternates", common + "/objects\n");
+        mgh::writeBytes(p_.root() / kRulesPath, "other rules\n");
+        const auto object = trackRun("rules-object", "B");
+        ck_.expect(object.r.code() == 0 && rulesOk(object.doc), "RT-073",
+                   "git object: exit " + std::to_string(object.r.code()) + " " + tailOf(object.r.r.err, 300));
+        std::error_code ec;
+        fs::remove(p_.root() / ".git" / "objects" / "info" / "alternates", ec);
+        fs::remove(p_.root() / kRulesPath, ec);
+        rules_ = good;
+        const auto alone = t_.evidence("reproduce", {"--build-dir", p_.binRoot().string(), "--out",
+                                                     (p_.tmp() / "rules-alone").string(), "--rules-file", good.string()});
+        ck_.expect(alone.code() == 2, "RT-074", "--rules-file without --track: exit " + std::to_string(alone.code()));
+    }
+
     void main() {
         t_.committedRoot(ck_, "RT");
+        const auto pinned = p_.git({"-C", source_.string(), "show", kRulesCommit + ":" + kRulesPath});
+        if (!ck_.expect(pinned.exitCode == 0 && mgh::sha256Hex(pinned.out) == kRulesSha, "RT-070",
+                        "the pinned rules are not in the source repository: " + tailOf(pinned.err, 200)))
+            return;
+        rules_ = p_.tmp() / "rules-pinned.bin";
+        mgh::writeBytes(rules_, pinned.out);
         const fs::path resFile = p_.root() / kResults / "E-81" / "result.json";
         const fs::path manFile = p_.root() / kResults / "E-81" / "manifest.json";
         const std::string savedRes = hb::readText(resFile), savedMan = hb::readText(manFile);
@@ -690,7 +741,7 @@ public:
         for (const std::string tr : {"A", "B", "C"}) {
             const auto t = trackRun("clean-" + tr, tr);
             ck_.expect(t.r.code() == 0 && t.doc && txt(path2(*t.doc, "counts", "reproduced")) == "2" &&
-                           txt(t.doc->find("schema")) == "midigenesis.r7.reproduce_track.v1" &&
+                           txt(t.doc->find("schema")) == "midigenesis.r7.reproduce_track.v2" && rulesOk(t.doc) &&
                            txt(t.doc->find("track")) == tr,
                        rid(id), "clean Track " + tr + ": exit " + std::to_string(t.r.code()) + " " + tailOf(t.r.r.err, 300));
             ck_.expect(norm(t.rep) == norm(r0.rep) && norm(t.r.r.out) == norm(r0.r.r.out), rid(id + 1),
@@ -699,6 +750,7 @@ public:
                        "Track " + tr + ": report_sha256");
             id += 3;
         }
+        rulesPin();
         const JsonValue res = parseOr(savedRes);
         const std::vector<std::string> fpath = smallFloat(res).value_or(std::vector<std::string>{"primary", "estimate"});
         double base = 0.0;
@@ -812,6 +864,8 @@ private:
     Ck& ck_;
     Tools& t_;
     PipelineRoot& p_;
+    fs::path source_;
+    fs::path rules_;  // the pinned bytes given to every --track run
 };
 
 // ================================================================================================ release
@@ -1200,7 +1254,7 @@ MG_TEST_MAIN_ARGS(r7_repro_harness, int argc, char** argv) {
             return ck.report();
         }
         if (mode == "reproduce") Reproduce(ck, t, p).main();
-        else if (mode == "tracks") Tracks(ck, t, p).main();
+        else if (mode == "tracks") Tracks(ck, t, p, bins.source).main();
         else Release(ck, t, p).main();
     } catch (const std::exception& e) {  // a crash is a failure, never an OK
         ck.expect(false, "RX-003", std::string("crash: ") + e.what());

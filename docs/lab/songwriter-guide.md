@@ -8,7 +8,7 @@ proven quality gain. Metrics are guards, not goals.
 ## The loop
 
 1. **Brief → plan.** Write an MGL plan (see the grammar, [docs/mgl/grammar.md](../mgl/grammar.md), and the model notes in
-   [reference/mgl/model-reference.md](reference/mgl/model-reference.md)): KEY, TEMPO,
+   [reference/mgl/model-reference.md](../../tests/resources/generated/reference/mgl/model-reference.md)): KEY, TEMPO,
    METER, SECTIONs with TYPE and ENERGY, one HARMONY loop per section type, then TRACKs.
 2. **Compile** with a seed: `midigenesis mgl compile song.mgl --seed 1 --out song.mid --project song.mgproj`.
 3. **Check guards**: `midigenesis analyze song.mgproj`. Read `hardGatePassed` and `hardGateReasons`, the metric
@@ -151,7 +151,7 @@ Rules come from [songwriter-guide.md](songwriter-guide.md), the song trials ([so
 #### Conventions used in every file
 - Placeholders are `{{NAME}}`. Every prompt forbids artist imitation and copied music.
 - Qwen gets **facts in the prompt** (it made 0 tool calls in MG-607) and must fit its 8,192-token context.
-  Claude may use the role's curated tools ([role-toolsets.md](engineering/rounds/round4/role-toolsets.md)) but also gets the
+  Claude may use the role's curated tools ([role-toolsets.md](../../tests/resources/generated/engineering/rounds/round4/role-toolsets.md)) but also gets the
   facts, so tools confirm rather than discover.
 - Output is JSON or MGL only; the harness turns JSON into MGL. Every stage has offline guards, then at most 1
   repair turn (2 per theme in S2) whose message names the check, the location, the measured value and the

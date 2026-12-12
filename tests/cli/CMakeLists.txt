@@ -914,7 +914,7 @@ add_test(NAME cli.r6_campaign_guard_flag COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGE
 set_tests_properties(cli.r6_campaign_guard_flag PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_campaign_guard_flag: OK" TIMEOUT 600)
 
 # MG-694 (R6-206) studio action audit: governance.r6_studio_action_audit regenerates
-# docs/lab/reference/cli/studio-action-audit.json and .md from the IA catalogue, the programs' help output, the MCP tool
+# tests/resources/generated/reference/cli/studio-action-audit.json and .md from the IA catalogue, the programs' help output, the MCP tool
 # fixture, the frozen experiment entries and tests/cli/studio/audit/coverage-map.json and fails on a stale file, an
 # unmapped row or a hidden violation; docs.r6_studio_action_audit checks the committed audit's rows and counts.
 if(TARGET midigenesis AND TARGET midigenesis_ws AND TARGET mg_repo_check)

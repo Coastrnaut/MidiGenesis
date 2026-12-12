@@ -1,6 +1,6 @@
 // Built-in studio commands (MG-662, R6-061): info, snapshot, do. Later features add one studio_<name>.cpp each and
 // one row through their own add function called from addBuiltinCommands; every row fills its catalog record (MG-684:
-// row.catalog, see studio_core.h) and then regenerates docs/lab/reference/cli/command-catalog.md. Qt-free.
+// row.catalog, see studio_core.h) and then regenerates tests/resources/generated/reference/cli/command-catalog.md. Qt-free.
 // Where the commands live: each add*Commands function named in addBuiltinCommands is declared in studio_core.h with
 // its file (studio_<name>.cpp in this folder; the role and tool-safety families, which use the MCP tool registry, in
 // src/mcp/studio, rule cli-core-only). Workspace commands reached through `studio do` are a separate table

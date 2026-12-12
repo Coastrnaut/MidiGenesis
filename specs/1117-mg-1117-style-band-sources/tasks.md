@@ -5,29 +5,29 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 On the base commit run `mg_repo_check style-band-sources`; save stdout plus a final `exit=<code>` line to tests/repo_check/fixtures/style-band-sources/base-output.txt
-- [ ] T002 Copy docs/lab/paper/evidence/literature/C13.json, C15.json, C16.json byte-unchanged to tests/fixtures/style-bands/literature/; write pins.json (`schema mg.style_band_lit_pins.v1`, exactly 3 entries `{ name, commit: <base 40 hex>, path, sha256: <64 hex> }`, names unique); add `tests/fixtures/style-bands/literature/** -text` to .gitattributes (FR-009)
+- [x] T001 On the base commit run `mg_repo_check style-band-sources`; save stdout plus a final `exit=<code>` line to tests/repo_check/fixtures/style-band-sources/base-output.txt
+- [x] T002 Copy docs/lab/paper/evidence/literature/C13.json, C15.json, C16.json byte-unchanged to tests/fixtures/style-bands/literature/; write pins.json (`schema mg.style_band_lit_pins.v1`, exactly 3 entries `{ name, commit: <base 40 hex>, path, sha256: <64 hex> }`, names unique); add `tests/fixtures/style-bands/literature/** -text` to .gitattributes (FR-009)
 
 ## Phase 2: Foundational
 
-- [ ] T003 Tests first: add `governance.r8_style_band_pinned` in tests/repo_check/batches/mg-866-claims.cmake (temporary root copy without docs/lab/paper/evidence/literature/ gives base-output.txt; a planted mismatched copy exits 2 naming the file and pin commit); add the base-output compare to `governance.r6_style_band_sources`
+- [x] T003 Tests first: add `governance.r8_style_band_pinned` in tests/repo_check/batches/mg-866-claims.cmake (temporary root copy without docs/lab/paper/evidence/literature/ gives base-output.txt; a planted mismatched copy exits 2 naming the file and pin commit); add the base-output compare to `governance.r6_style_band_sources`
 
 ## Phase 3: User Story 1 - Same result (P1)
 
-- [ ] T004 [US1] In tools/repo_check/checks/style_band_sources.cpp change `loadLit` to read tests/fixtures/style-bands/literature/ and verify each sha256 against pins.json (mismatch or missing -> `InputError`, exit 2); update the header comment
-- [ ] T005 [US1] Run `governance.r6_style_band_sources` -> pass with output equal to base-output.txt
+- [x] T004 [US1] In tools/repo_check/checks/style_band_sources.cpp change `loadLit` to read tests/fixtures/style-bands/literature/ and verify each sha256 against pins.json (mismatch or missing -> `InputError`, exit 2); update the header comment
+- [ ] T005 [US1] Run `governance.r6_style_band_sources` -> pass with output equal to base-output.txt _[run deferred to the final test run]_
 
 ## Phase 4: User Story 2 - No working-tree read (P1)
 
-- [ ] T006 [US2] Run `governance.r8_style_band_pinned` -> pass
+- [ ] T006 [US2] Run `governance.r8_style_band_pinned` -> pass _[run deferred to the final test run]_
 
 ## Phase 5: User Story 3 - Self-test intact (P2)
 
-- [ ] T007 [US3] Confirm the self-test mutates the fixture-loaded copies and all 7 mutations are detected (no `SELF-TEST FAIL` line)
+- [ ] T007 [US3] Confirm the self-test mutates the fixture-loaded copies and all 7 mutations are detected (no `SELF-TEST FAIL` line) _[run deferred to the final test run]_
 
 ## Phase 6: Polish
 
-- [ ] T008 Targeted tests: feature tests, `^(governance|docs)\.`, tests/repo_check suite; tell research the C13/C15/C16 working files no longer have an engineering reader
+- [ ] T008 Targeted tests: feature tests, `^(governance|docs)\.`, tests/repo_check suite; tell research the C13/C15/C16 working files no longer have an engineering reader _[run deferred to the final test run]_
 
 ## Dependencies
 
