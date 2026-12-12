@@ -13,15 +13,20 @@ the ledger is not edited. This is a proposed grouping for the owner, with Codex 
   (DRAFT-669F, DRAFT-671F, AM-1155-DISPATCH, linked from PG-20 and PG-04). drafts-005 and drafts-006 do not exist on
   review/discovery or on main.
 - Lead requests of 2026-12-11: the E36 double count (PG-54) and the song_propose control (PG-55), both from controls-001.
+- Update 2 (review/discovery 1099eb0d2): `cluster-drafts/drafts-008.md` (wave 025: DRAFT-APV-CLI -> PG-56, DRAFT-APV-GUI
+  -> PG-57, the C22 b DRAFT-E15-EMIT -> PG-58) and the G-R8-10 shard2 long-path diagnosis (cand/g-r8-10-fix a9ca8b445:
+  PG-59 deep-path archive export, PG-60 same error on both sides).
 
 **Checked against:**
 - `.autonomy/ledger.json` at origin/records/g-r8-7 9cfb4d2f1 (1218 items), plus specs/;
 - the code on origin/main a0b5a15d6.
 
-The main-code check result is given per group:
-- verified: file:line read;
-- verified (name search): the code was searched for the metric or field name and it is absent;
-- unverified: the path was not traced.
+The main-code check result is given per group. Update 2 read every group's code path, so there is no unverified or
+name-search-only group left:
+- verified: the claim holds on main, with the file:line read;
+- not-applicable: the claim cannot apply, with the reason;
+- refuted: already done on main, with the file:line (none in this update; PG-02 was found covered in update 1 and stays
+  an owner question for its residual).
 
 ## 1. Grouping rule (Codex 11.7.97)
 
@@ -38,19 +43,25 @@ The main-code check result is given per group:
 
 ## 2. Summary
 
-55 groups:
+60 groups:
 
 | kind | groups | ids |
 |---|---|---|
 | owner design question | 3 | PG-01 provenance mark in exports; PG-02 CLI caller clearing locks; PG-49 role-scoped band data |
-| product (child b) | 46 | PG-03..PG-48 |
+| product (child b) | 51 | PG-03..PG-48, PG-56..PG-60 |
 | research-method note (RP-252) | 4 | PG-50..PG-53 |
 | test addition / analysis fix | 2 | PG-54 E36 double count; PG-55 song_propose control |
 
-**Main-code check:**
-- 38 groups verified, 7 of them by name search;
-- 13 unverified;
-- 4 not applicable (the research notes).
+**Main-code check (update 2):**
+
+| status | groups |
+|---|---|
+| verified (file:line) | 55: all owner, test and product groups except PG-39 |
+| not-applicable | 5: PG-39 (density is a whole notes-per-beat count 1..4 by design, catalog.cpp:183) and the 4 research notes (no product code) |
+| refuted | 0 |
+
+Update 2 moved the 13 unverified groups to 12 verified and 1 not-applicable (PG-39), and gave the 7 name-search groups
+(PG-25, 26, 27, 29, 40, 48, 49) a file:line read; all 7 still hold.
 
 **What changed when the claims were checked against main:**
 - **PG-02 is already covered on main.** RP-179 C07-R3 (afc556e49):
@@ -68,8 +79,18 @@ The main-code check result is given per group:
 - **PG-01: one source claim is outdated.** smf.cpp now writes a 0x01 text event, but only for an inexact key text
   (v3). There is still no provenance event.
 
-**Premise conflict for Codex.** CX016-0345 (PG-14) says a stale bass proposal commits silently. G-19/G-20 (PG-15) say
-the commit is refused whole-head. Until the commit path is traced, both groups stay unverified.
+- **PG-14/PG-15 premise conflict: resolved by reading the code.** Both claims hold, on different paths:
+  - A direct commit on a moved branch is refused whole-head (service.cpp:527-529). That is PG-15.
+  - A draft merge or promote can carry a stale harmonic context to main. MG-745's chord_fit_drop compares only parts
+    present in both versions (merge_conflicts.cpp:233-270), so a bass added on the draft is never compared. That is
+    PG-14 and PG-16.
+  - The MG-745 check was missed in update 1. It narrows PG-16: interference on an existing part is already flagged.
+- **Other update-2 findings:**
+  - PG-11: studio auto album has no arm option, so arm B vs C is made outside the product. It may be not-applicable if
+    the owner keeps arms in the E31 driver.
+  - PG-12: the service refuses provider details on every change kind except agent_patch and approval
+    (service.cpp:511-512), so an mgl_compile revision cannot hold a model label.
+  - PG-34: validate runs only generator-free preview stages (preview.cpp:2).
 
 **Source-key map** (every proposal row and b:new row, and the group it went to):
 
@@ -106,6 +127,10 @@ the commit is refused whole-head. Until the commit path is traced, both groups s
 | R-IDEA-22500 | PG-43, PG-44, PG-45 (three behaviours) |
 | R-IDEA-21204, R-IDEA-20707 | PG-46, PG-47 |
 | R-IDEA-43600 | PG-48 |
+| codex-wave-025:46 (DRAFT-APV-CLI) | PG-56 |
+| codex-wave-025:43, :50 (DRAFT-APV-GUI) | PG-57 |
+| codex-wave-025:53 (DRAFT-E15-EMIT, C22) | PG-58 |
+| G-R8-10 shard2 long-path diagnosis | PG-59, PG-60 |
 
 ## 3. Owner design questions
 
@@ -138,7 +163,7 @@ the commit is refused whole-head. Until the commit path is traced, both groups s
 - Sources: G-21; G-22; CX008-0042; CX008-0020
 - Label: style bands
 - Nearest: MG-273, MG-661 (pass); coverage: partial
-- Main check (verified (name search)): as PG-48
+- Main check (verified): as PG-48: no per-role band set exists (metric_registry.h:185-206 StyleBandSet has bands by style and metric only).
 - Notes and dissent: Needs calibration data per role (research/owner: which corpora); kept apart from PG-48 because it is a data decision, not a reporting rule.
 
 ## 4. Product groups (child b)
@@ -212,7 +237,7 @@ the commit is refused whole-head. Until the commit path is traced, both groups s
 - Sources: CX015-0513
 - Label: discovery lab
 - Nearest: MG-253, MG-255 (pass); MG-792 calibrates only the album detector; coverage: new
-- Main check (unverified): Lab shortlist code not read in this pass.
+- Main check (verified): src/generators/discovery_lab.cpp:399-411 skips a shortlist candidate when semanticDistance to a chosen one is < kNearDuplicateDistance 0.20 (include/midigenesis/generators/semantic_diversity.h:21); the distance is a shingle Jaccard (src/generators/semantic_diversity.cpp:78-88); no planted-class report exists.
 - Notes and dissent: Same source row as PG-07; kept apart because the action (lab shortlist) and artifact differ.
 
 | AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
@@ -250,7 +275,7 @@ the commit is refused whole-head. Until the commit path is traced, both groups s
 - Sources: P3-02; CX015-0531; codex-wave-010:236
 - Label: album
 - Nearest: MG-788 (E31); MG-1136..1138 fix only the E31 log and summary; coverage: partial
-- Main check (unverified): auto album arm code not read in this pass (reader: RC1 E31 on the frozen build had B equal to C).
+- Main check (verified): studio auto album has no arm option (src/cli/studio/studio_auto.cpp:6 usage; the arm enum at :700 belongs to auto run); the bible is read only by the album guard (src/composer/autonomous_album.cpp:237). A shared-bible-independent-songs arm exists in no product command, so arm B vs C is produced outside the product (E31 driver). Possible not-applicable if the owner keeps arms in the experiment driver.
 
 | AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
 |---|---|---|---|
@@ -262,7 +287,7 @@ the commit is refused whole-head. Until the commit path is traced, both groups s
 - Sources: P3-03; CX015-0537; codex-wave-010:242
 - Label: workspace history
 - Nearest: MG-471 (pass); MG-378 provider/model label on agent actors; coverage: partial
-- Main check (unverified): include/midigenesis/workspace/service.h:61-68 (MG-378) holds a provider/model label for agent actors; the compile-from-plan path was not traced.
+- Main check (verified): src/workspace/service.cpp:511-512 refuses provider details for any change kind other than agent_patch and approval; MglCompile commits (src/workspace/plan_bridge.cpp:99-105) carry none, so a compile from a model-written plan cannot hold the model label.
 
 | AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
 |---|---|---|---|
@@ -286,9 +311,9 @@ the commit is refused whole-head. Until the commit path is traced, both groups s
 
 - Sources: P3-04; CX016-0345
 - Label: workspace commit
-- Nearest: MG-816 (pass, E60 textual overlap only); MG-364 (pass); coverage: partial
-- Main check (unverified): Not traced; the counterexample (bass at rev 3 commits silently at rev 4) conflicts with the whole-head stale refusal that G-19/G-20 describe (MG-654/MG-1059), so which commit path admits it must be checked first.
-- Notes and dissent: Open premise conflict with PG-15 recorded for Codex.
+- Nearest: MG-816 (pass, E60 textual overlap only); MG-364 (pass); MG-745 semantic merge check (pass); coverage: partial
+- Main check (verified): Premise resolved: a direct commit on a moved branch is refused whole-head (src/workspace/service.cpp:527-529 ws.service.stale; CLI studio_core.cpp:1003-1006, studio_proposals.cpp:96). A stale-context proposal reaches main silently only through a draft merge or promote, where the MG-745 semantic check (src/workspace/merge_conflicts.cpp:233-270, run at merge_action.cpp:46) compares chord-tone share only for parts present by name in both versions, so a newly added bass written against old chords is not compared. Nearest adds MG-745.
+- Notes and dissent: Premise conflict with PG-15 resolved by reading the code: both hold, on different paths (direct commit refused whole-head; draft merge/promote admits the stale context unless MG-745 chord_fit_drop fires).
 
 | AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
 |---|---|---|---|
@@ -300,7 +325,7 @@ the commit is refused whole-head. Until the commit path is traced, both groups s
 - Sources: G-19; G-20; CX008-0253; CX014-0268; CX008-0097
 - Label: workspace commit
 - Nearest: MG-508, MG-655, MG-654, MG-1059, MG-745, MG-364; coverage: partial
-- Main check (unverified): Whole-head stale refusal on studio edit apply --base not traced in this pass; MG-364 read-set code exists (see PG-13).
+- Main check (verified): Whole-head refusal confirmed: src/workspace/service.cpp:527-529 refuses any change whose base token is not the branch head; no dependency-scoped option exists. MG-364 read sets (src/orchestration/dependency_invalidation.cpp:105-135) are not consulted there.
 - Notes and dissent: G-19 and G-20 ask the same behaviour (same action, artifact and acceptance); G-20 adds the semantic check as its own AC row.
 
 | AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
@@ -313,8 +338,8 @@ the commit is refused whole-head. Until the commit path is traced, both groups s
 
 - Sources: R-IDEA-20702
 - Label: drafts
-- Nearest: MG-654, MG-834 (pass); MG-364; coverage: new (b:new, child-b-older)
-- Main check (verified): MG-834 covers item-level survival or conflict; MG-364 read-set staleness has no caller outside its own files (dependency_invalidation.cpp, edit_sync.cpp), so the promote path does not use it.
+- Nearest: MG-654, MG-834 (pass); MG-364; MG-745 semantic merge check (pass); coverage: new (b:new, child-b-older)
+- Main check (verified): Narrowed: promote runs the MG-745 semantic check (src/workspace/merge_action.cpp:46; merge_conflicts.cpp:233-270): chord_fit_drop fires when a part present in both versions loses more than 0.10 chord-tone share, so interference on an existing bass is flagged (accept_semantic required). Residual: a part added on the draft (absent from main) is never compared (merge_conflicts.cpp:245-250 matches parts by name in both), and MG-364 staleness is not called.
 - Notes and dissent: Dissent (child-b-older): MG-834 covers item-level survival, not harmonic interference.
 
 | AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
@@ -430,7 +455,7 @@ the commit is refused whole-head. Until the commit path is traced, both groups s
 - Sources: G-02; CX015-0218
 - Label: analysis metrics
 - Nearest: none; coverage: new
-- Main check (verified (name search)): no registry metric with anchor in its name (src/analysis metric_*.cpp, analysis.cpp).
+- Main check (verified): harmonic family registers chord_tone_duration, accented_nct_resolution, change_rate, common_tone_retention, progression_entropy, cadence_coverage (src/analysis/metric_harmonic.cpp:100-120); built-in harmony.chord_tone_ratio (src/analysis/analysis.cpp:173); song.melody_chord_tone_time and song.melody_strong_beat_chord_tones (metric_relations_data.cpp:274-275); none is a structural-note anchoring index.
 - Notes and dissent: Gap reader: record-type source (README rule 11.7.90); the owner decides whether a literature metric gap is an ask.
 
 | AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
@@ -443,7 +468,7 @@ the commit is refused whole-head. Until the commit path is traced, both groups s
 - Sources: G-03; CX015-0218
 - Label: analysis metrics
 - Nearest: MG-266 (pass); coverage: partial
-- Main check (verified (name search)): MG-266 SSM and form.repeated_block_coverage exist; no structureness indicator.
+- Main check (verified): form family registers self_similarity_mean, repeated_block_coverage, section_contrast, motif_recurrence, boundary_novelty, phrase_length_entropy (src/analysis/metric_form.cpp:114-132); no scape-plot structureness indicator.
 - Notes and dissent: Gap reader: record-type source (README rule 11.7.90); the owner decides whether a literature metric gap is an ask.
 
 | AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
@@ -456,7 +481,7 @@ the commit is refused whole-head. Until the commit path is traced, both groups s
 - Sources: G-04; CX015-0218
 - Label: analysis metrics
 - Nearest: MG-264 (pass); coverage: partial
-- Main check (verified (name search)): only onset-based kick-bass alignment; no sync/dispersion metric.
+- Main check (verified): groove family registers kick_bass_alignment, complementary_coverage, accent_agreement, onset_collision_density, timing_deviation (src/analysis/metric_groove.cpp:52-68); no beat-synchronisation or dispersion metric.
 - Notes and dissent: Gap reader: record-type source (README rule 11.7.90); the owner decides whether a literature metric gap is an ask.
 
 | AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
@@ -482,7 +507,7 @@ the commit is refused whole-head. Until the commit path is traced, both groups s
 - Sources: G-06; CX015-0218
 - Label: analysis metrics
 - Nearest: MG-266 (pass); coverage: partial
-- Main check (verified (name search)): repeated block coverage and section contrast only.
+- Main check (verified): form family (src/analysis/metric_form.cpp:114-132) has repeated_block_coverage and section_contrast but no share of sections repeating the previous one.
 - Notes and dissent: Gap reader: record-type source (README rule 11.7.90); the owner decides whether a literature metric gap is an ask.
 
 | AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
@@ -509,7 +534,7 @@ the commit is refused whole-head. Until the commit path is traced, both groups s
 - Sources: G-08
 - Label: run records
 - Nearest: MG-739 (pass); coverage: partial
-- Main check (unverified): not traced
+- Main check (verified): In the full-song workflow the repair loop overwrites the issue list each turn (src/orchestration/full_song_workflow.cpp:385-416: issues cleared at :414 and refilled from the last check) and the report keeps only the repair_turns count (:230, :500).
 - Notes and dissent: Gap reader dissent as PG-24 (record-type source).
 
 | AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
@@ -521,7 +546,7 @@ the commit is refused whole-head. Until the commit path is traced, both groups s
 - Sources: G-09
 - Label: autonomy loop
 - Nearest: MG-764 (pass); development.novelty_ratio metric exists; coverage: partial
-- Main check (unverified): not traced
+- Main check (verified): The loop keeps candidates by betterLexicographic (src/orchestration/autonomy/autonomy_loop.cpp:311-314: satisfied hard constraints, then failed distance); no novelty term anywhere in src/orchestration/autonomy or studio_auto.cpp.
 - Notes and dissent: Gap reader dissent as PG-24 (record-type source).
 
 | AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
@@ -545,7 +570,7 @@ the commit is refused whole-head. Until the commit path is traced, both groups s
 - Sources: G-12
 - Label: MGL validation
 - Nearest: MG-831 (pass); coverage: partial
-- Main check (unverified): not traced
+- Main check (verified): mgl validate returns checkPlan (src/cli/studio/studio_mgl.cpp:253), which runs previewCompile (src/mgl/editor.cpp:331-341); the preview runs only generator-free compiler stages (src/mgl/preview.cpp:2), so engine failures (src/mgl/compiler.cpp:421 mgl.compile.engine_failed) appear only at compile.
 - Notes and dissent: Gap reader dissent as PG-24 (record-type source).
 
 | AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
@@ -558,7 +583,7 @@ the commit is refused whole-head. Until the commit path is traced, both groups s
 - Sources: G-15
 - Label: role tasks
 - Nearest: MG-655 (pass); coverage: partial
-- Main check (unverified): not traced
+- Main check (verified): Before work, parallel roles refuse only duplicate keys and plan-dependent tasks (src/orchestration/parallel_roles.cpp:183-193; TaskGraph::independent is graph reachability, task_dag.cpp:243-247); scope overlap is found only after the provider work returns (parallel_roles.cpp:264-282).
 - Notes and dissent: Gap reader dissent as PG-24 (record-type source).
 
 | AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
@@ -571,7 +596,7 @@ the commit is refused whole-head. Until the commit path is traced, both groups s
 - Sources: G-18
 - Label: spend
 - Nearest: MG-833 (pass); coverage: partial
-- Main check (unverified): not traced
+- Main check (verified): Spend accounting counts cap hits and sends refused before sending (include/midigenesis/ai/budget.h:177-196); no field links a billed request to the later workspace refusal of its proposal, and there is no studio budget show command.
 - Notes and dissent: Gap reader dissent as PG-24 (record-type source).
 
 | AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
@@ -583,7 +608,7 @@ the commit is refused whole-head. Until the commit path is traced, both groups s
 - Sources: G-23
 - Label: discovery lab
 - Nearest: MG-653 (pass); coverage: partial
-- Main check (unverified): not traced
+- Main check (verified): The lab stores one fingerprint per candidate (src/generators/discovery_lab.cpp:352, :480) and compares it only with its own re-run (:356); no comparison with the default-parameter fingerprint.
 - Notes and dissent: Gap reader dissent as PG-24 (record-type source).
 
 | AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
@@ -607,7 +632,7 @@ the commit is refused whole-head. Until the commit path is traced, both groups s
 - Sources: R-IDEA-22415
 - Label: generator parameters
 - Nearest: MG-653 (pass; warns instead of truncating); coverage: new (b:new, child-b-older)
-- Main check (unverified): not traced
+- Main check (not-applicable): density on the catalog strategies is a whole notes-per-beat count, range 1..4, fraction rounded down by design (src/generators/catalog.cpp:183, used as int at :248); 0.4 and 0.6 are below the range, so "outputs differ" is not a valid acceptance. MG-653 warns. Dissent kept: if another fractional density exists, reopen.
 
 | AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
 |---|---|---|---|
@@ -618,7 +643,7 @@ the commit is refused whole-head. Until the commit path is traced, both groups s
 - Sources: R-IDEA-43202
 - Label: analysis
 - Nearest: MG-082, MG-671 (pass); coverage: new (b:new, child-b-older)
-- Main check (verified (name search)): interval.longest_repeat (metric_interval.cpp) counts interval figures, not bars; no bar-copy metric in src/analysis.
+- Main check (verified): interval.longest_repeat (src/analysis/metric_interval.cpp:148) counts repeated interval figures, not bars; the form family (metric_form.cpp:114-132) has no bar-copy share or consecutive bar copies.
 
 | AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
 |---|---|---|---|
@@ -630,7 +655,7 @@ the commit is refused whole-head. Until the commit path is traced, both groups s
 - Sources: R-IDEA-44002
 - Label: discovery lab
 - Nearest: MG-255 (pass); coverage: new (b:new, child-b-older)
-- Main check (unverified): not traced
+- Main check (verified): The lab report prints bands on the normalized scale only (src/generators/discovery_lab.cpp:514-516); pitch.range_semitones is normalized as raw/60 (src/analysis/metric_pitch.cpp:95), and the raw value is not printed.
 
 | AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
 |---|---|---|---|
@@ -709,7 +734,7 @@ the commit is refused whole-head. Until the commit path is traced, both groups s
 - Sources: G-21; G-22; R-IDEA-43600; CX008-0042; CX008-0020
 - Label: style bands
 - Nearest: MG-273, MG-661, MG-627 (pass); coverage: partial
-- Main check (verified (name search)): no band scope field or role-scope warning in src (search for band_scope/role_scope/whole_piece: none).
+- Main check (verified): StyleBand holds style and metric only, no role or scope field (include/midigenesis/analysis/metric_registry.h:190-195); the lab applies "calibrated:<style>" bands (src/generators/discovery_lab.cpp:150) to a one-track role candidate (:509) with no scope warning.
 - Notes and dissent: Three source rows ask the same action and acceptance for different roles, so one group with one AC row per role (11.7.97).
 
 | AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
@@ -718,6 +743,73 @@ the commit is refused whole-head. Until the commit path is traced, both groups s
 | AC-2 | A drums-only brief with calibrated:electronic syncopation prints the same scope warning. | c03-style replay | warning for bass only |
 | AC-3 | A lead brief with calibrated:pop_rock pitch.range_semitones prints the same scope warning. | c01-style replay | warning only for named roles |
 | AC-4 | A whole-song target prints scope=whole_piece and no warning. | whole-song brief | warning on every run |
+
+### PG-56: `studio song create` accepts `--accept-plan-value <field>`, takes the plan value for the named field only, and records the decision and its source.
+
+- Sources: codex-wave-025:46; R-IDEA-1016; DRAFT-APV-CLI (cluster-drafts/drafts-008.md)
+- Label: song flow (CLI)
+- Nearest: MG-674 (pass; scope names the flag), MG-696 (pass); coverage: new (deferred CLI surface)
+- Main check (verified): include/midigenesis/orchestration/llm_song_plan.h:130-131 promises the CLI flag; src/cli/studio/studio_song.cpp:693-700 kCreateParams has additionalProperties false and no accept field; :586 calls adoptAndStart(view->attempt, reviewed, cfg, sessions, actor), the overload without acceptPlanValue (the accepting overload is src/orchestration/llm_song_plan.cpp:968-978). No accept-plan-value string in src/cli.
+- Notes and dissent: From drafts-008 unchanged; kept apart from PG-57 (different action and artifact, 11.7.97).
+
+| AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
+|---|---|---|---|
+| AC-1 | The flag takes the plan value for the named field only. | mock plan tempo differs from brief; --accept-plan-value tempo: plan tempo adopted, metre conflict keeps the brief value and is reported | flag parsed but ignored, or a flag accepting every conflicting field |
+| AC-2 | The decision and its source are recorded in the revision and run manifest. | manifest names field=tempo, source=accept_plan_value | decision with no source, or kept in memory only |
+| AC-3 | An unknown field is refused with the field named. | --accept-plan-value key exits 2 naming key | silent acceptance |
+
+### PG-57: In the studio AI song flow the musician can choose, per conflicting field, to keep the plan value instead of the brief value.
+
+- Sources: codex-wave-025:43; codex-wave-025:50; R-IDEA-5313; DRAFT-APV-GUI (cluster-drafts/drafts-008.md)
+- Label: song flow (GUI)
+- Nearest: MG-674 (pass); coverage: new
+- Main check (verified): src/gui/ai_song_flow.cpp:340 calls planner_->adoptAndStart(proposal_->attempt, draft, cfg, *sessions, TaskActor::user()), the overload without acceptPlanValue, so the brief value is always kept.
+- Notes and dissent: Duplicate source keys :43 and :50 kept (same idea R-IDEA-5313).
+
+| AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
+|---|---|---|---|
+| AC-1 | The conflict is shown with a per-field choice before approval. | offscreen Qt test: brief and plan tempo both visible | generic warning only |
+| AC-2 | Choosing the plan value adopts it for that field only. | adopted revision has plan tempo and brief metre | both fields or neither change |
+| AC-3 | With no choice the brief value is kept and the decision recorded. | adoption event records kept brief | silent switch to the plan value |
+
+### PG-58: Each mock-provider dispatch result emits payload_categories (derived from the serialised payload), declared_categories, transport_attempts and network_objects.
+
+- Sources: codex-wave-025:53; paper/v2/deviation-log.md:49 (E15, chore C22); DRAFT-E15-EMIT (cluster-drafts/drafts-008.md)
+- Label: experiment evidence (E15)
+- Nearest: MG-779 (pending, the run), MG-948, MG-292 (pass); coverage: new
+- Main check (verified): No file under src/ or include/ on origin/main names any of the four keys; the only reader is tools/evidence/entries/e15.cpp:78 (COUNTER_KEYS) and :555-558, which return unobservable:payload_categories / unobservable:declared_categories when the key is missing.
+- Notes and dissent: Owner chose "Fix it (A)" for C22 on 2026-12-07; check round8/* branches for an emitter before allocation (drafts-008).
+
+| AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
+|---|---|---|---|
+| AC-1 | Each mock dispatch result carries the four keys. | key-presence test on a fixture captured from real studio output; runner fails on absence | emitter or runner defaulting a missing key to 0 or [] |
+| AC-2 | payload_categories is derived from the payload the mock receives. | planted undeclared category reported as a mismatch; declared-but-absent category reported | payload_categories copied from declared_categories (true by construction) |
+| AC-3 | Offline units stay isolated from mock consent and budget. | offline unit after a mock unit: no consent record, transport_attempts 0 | shared consent state lets a later offline unit dispatch |
+
+### PG-59: `studio export --format archive` on a deep project path either works (Windows long paths) or refuses up front with one named code before writing anything.
+
+- Sources: G-R8-10 shard2 diagnosis (cand/g-r8-10-fix a9ca8b445)
+- Label: workspace archive
+- Nearest: MG-355, MG-624, MG-676 (archive, pass); coverage: new
+- Main check (verified): src/workspace/archive.cpp:245-246 puts the staging folder and the .partial file inside the project folder; :258-267 createBackup then nests a backup folder and database file under it (src/workspace/backup.cpp:297-306), so the deepest path is the project path plus about 60 characters; no long-path manifest (longPathAware) or \\?\ prefix is used for these paths (only durability.cpp:71 recognises the prefix); no up-front path-length check before :255.
+- Notes and dissent: Reproduction (lead): WORK up to 116 worked, 118 failed only on the client, 122/124 failed on both. Kept apart from PG-60: the two fail independently (11.7.97).
+
+| AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
+|---|---|---|---|
+| AC-1 | A planted project at WORK about 130 characters exports an archive byte-identical to the same project exported from a short path, or refuses with one named code. | planted deep project, Windows | export failing midway with an I/O code |
+| AC-2 | On refusal no staging folder, .partial file or archive is left behind. | same planted path, directory listing after the run | a leftover .mgarchive-staging-* or .partial-* entry |
+
+### PG-60: The same deep-path archive failure gives the same code and message class from the client and the CLI.
+
+- Sources: G-R8-10 shard2 diagnosis (cand/g-r8-10-fix a9ca8b445)
+- Label: workspace archive
+- Nearest: MG-355 (pass); MG-662 envelope codes; coverage: new
+- Main check (verified): Two error mappings meet on this path: the Qt SQLite store maps SQLITE_CANTOPEN (14) and SQLITE_PERM to ws.store.permission (src/workspace_qt/sqlite_store.cpp:80-83), while the archive layer maps file failures to ws.archive.io (src/workspace/archive.cpp:256, :279; archive_container.cpp:98). Which side reaches which mapping was not traced; the code-level divergence is verified, the reported codes come from the diagnosis.
+
+| AC | Behaviour | Pass fixture | Fail fixture (planted wrong behaviour) |
+|---|---|---|---|
+| AC-1 | The planted deep-path failure gives the same code from the client and the CLI. | planted deep project run through both | client ws.store.permission vs CLI ws.archive.io (today) |
+| AC-2 | The message names the path-length cause in both. | same run | permission wording for a path-length failure |
 
 ## 5. Research-method notes (RP-252)
 
