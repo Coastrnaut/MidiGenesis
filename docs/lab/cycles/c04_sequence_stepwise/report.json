@@ -16,6 +16,10 @@
    ],
    "params": {},
    "rank": 23,
+   "raw": [
+    null,
+    31.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -38,6 +42,10 @@
    ],
    "params": {},
    "rank": 25,
+   "raw": [
+    null,
+    31.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -60,6 +68,10 @@
    ],
    "params": {},
    "rank": 13,
+   "raw": [
+    null,
+    18.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -82,6 +94,10 @@
    ],
    "params": {},
    "rank": 15,
+   "raw": [
+    null,
+    18.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -104,6 +120,10 @@
    ],
    "params": {},
    "rank": 11,
+   "raw": [
+    null,
+    10.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -126,6 +146,10 @@
    ],
    "params": {},
    "rank": 12,
+   "raw": [
+    null,
+    10.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -148,6 +172,10 @@
    ],
    "params": {},
    "rank": 9,
+   "raw": [
+    null,
+    7.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -170,6 +198,10 @@
    ],
    "params": {},
    "rank": 10,
+   "raw": [
+    null,
+    7.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -192,6 +224,10 @@
    ],
    "params": {},
    "rank": 45,
+   "raw": [
+    null,
+    7.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -214,6 +250,10 @@
    ],
    "params": {},
    "rank": 47,
+   "raw": [
+    null,
+    7.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -236,6 +276,10 @@
    ],
    "params": {},
    "rank": 26,
+   "raw": [
+    null,
+    29.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -258,6 +302,10 @@
    ],
    "params": {},
    "rank": 27,
+   "raw": [
+    null,
+    29.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -280,6 +328,10 @@
    ],
    "params": {},
    "rank": 1,
+   "raw": [
+    null,
+    26.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -302,6 +354,10 @@
    ],
    "params": {},
    "rank": 3,
+   "raw": [
+    null,
+    24.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -324,6 +380,10 @@
    ],
    "params": {},
    "rank": 28,
+   "raw": [
+    null,
+    26.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -346,6 +406,10 @@
    ],
    "params": {},
    "rank": 29,
+   "raw": [
+    null,
+    31.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -368,6 +432,10 @@
    ],
    "params": {},
    "rank": 4,
+   "raw": [
+    null,
+    31.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -390,6 +458,10 @@
    ],
    "params": {},
    "rank": 5,
+   "raw": [
+    null,
+    31.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -412,6 +484,10 @@
    ],
    "params": {},
    "rank": 30,
+   "raw": [
+    null,
+    31.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -434,6 +510,10 @@
    ],
    "params": {},
    "rank": 31,
+   "raw": [
+    null,
+    31.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -456,6 +536,10 @@
    ],
    "params": {},
    "rank": 32,
+   "raw": [
+    null,
+    31.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -478,6 +562,10 @@
    ],
    "params": {},
    "rank": 33,
+   "raw": [
+    null,
+    29.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -500,6 +588,10 @@
    ],
    "params": {},
    "rank": 39,
+   "raw": [
+    null,
+    10.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -522,6 +614,10 @@
    ],
    "params": {},
    "rank": 41,
+   "raw": [
+    null,
+    10.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -544,6 +640,10 @@
    ],
    "params": {},
    "rank": 42,
+   "raw": [
+    null,
+    10.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -566,6 +666,10 @@
    ],
    "params": {},
    "rank": 43,
+   "raw": [
+    null,
+    10.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -588,6 +692,10 @@
    ],
    "params": {},
    "rank": 17,
+   "raw": [
+    null,
+    10.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -610,6 +718,10 @@
    ],
    "params": {},
    "rank": 18,
+   "raw": [
+    null,
+    10.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -632,6 +744,10 @@
    ],
    "params": {},
    "rank": 16,
+   "raw": [
+    null,
+    19.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -654,6 +770,10 @@
    ],
    "params": {},
    "rank": 14,
+   "raw": [
+    null,
+    19.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -676,6 +796,10 @@
    ],
    "params": {},
    "rank": 6,
+   "raw": [
+    null,
+    14.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -698,6 +822,10 @@
    ],
    "params": {},
    "rank": 7,
+   "raw": [
+    null,
+    14.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -720,6 +848,10 @@
    ],
    "params": {},
    "rank": 44,
+   "raw": [
+    null,
+    10.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -742,6 +874,10 @@
    ],
    "params": {},
    "rank": 40,
+   "raw": [
+    null,
+    10.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -764,6 +900,10 @@
    ],
    "params": {},
    "rank": 21,
+   "raw": [
+    null,
+    10.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -786,6 +926,10 @@
    ],
    "params": {},
    "rank": 22,
+   "raw": [
+    null,
+    10.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -808,6 +952,10 @@
    ],
    "params": {},
    "rank": 34,
+   "raw": [
+    null,
+    24.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -830,6 +978,10 @@
    ],
    "params": {},
    "rank": 35,
+   "raw": [
+    null,
+    24.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -852,6 +1004,10 @@
    ],
    "params": {},
    "rank": 8,
+   "raw": [
+    null,
+    12.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -874,6 +1030,10 @@
    ],
    "params": {},
    "rank": 2,
+   "raw": [
+    null,
+    12.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -896,6 +1056,10 @@
    ],
    "params": {},
    "rank": 36,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -918,6 +1082,10 @@
    ],
    "params": {},
    "rank": 37,
+   "raw": [
+    null,
+    17.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -940,6 +1108,10 @@
    ],
    "params": {},
    "rank": 48,
+   "raw": [
+    null,
+    7.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -962,6 +1134,10 @@
    ],
    "params": {},
    "rank": 46,
+   "raw": [
+    null,
+    7.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -984,6 +1160,10 @@
    ],
    "params": {},
    "rank": 19,
+   "raw": [
+    null,
+    14.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -1006,6 +1186,10 @@
    ],
    "params": {},
    "rank": 20,
+   "raw": [
+    null,
+    14.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -1028,6 +1212,10 @@
    ],
    "params": {},
    "rank": 38,
+   "raw": [
+    null,
+    31.0
+   ],
    "role": "lead",
    "seed": 1,
    "status": "valid",
@@ -1050,6 +1238,10 @@
    ],
    "params": {},
    "rank": 24,
+   "raw": [
+    null,
+    31.0
+   ],
    "role": "lead",
    "seed": 2,
    "status": "valid",
@@ -1066,6 +1258,7 @@
   "combinations": 48,
   "evaluated": 48,
   "invalid": 0,
+  "noEffect": 0,
   "notEvaluated": 0,
   "refused": 0,
   "strategies": 24,
@@ -1076,7 +1269,34 @@
  "hypothesis": "Some sequence mappings (for example slowly varying sequences) give a stepwise ratio of at least 0.6 with a range of at most about an octave and a half.",
  "question": "Can integer-sequence strategies produce a mostly stepwise lead line with a moderate range (explicit bands)?",
  "schema": "midigenesis.lab.report",
+ "scopeWarnings": [],
  "seed": 255,
+ "seedSensitivity": {
+  "catalan_contour": false,
+  "collatz_melody": false,
+  "fibonacci_degrees": false,
+  "fibonacci_word_rhythm": false,
+  "golomb_durations": false,
+  "is_beatty_hocket": true,
+  "is_golomb_staircase": true,
+  "is_prime_gap_rhythm": true,
+  "is_rudin_shapiro_walk": true,
+  "is_stern_brocot_polyrhythm": true,
+  "is_vdc_fill": true,
+  "kolakoski_rhythm": false,
+  "look_and_say_density": false,
+  "lucas_degrees": false,
+  "norgard_infinity_series": false,
+  "padovan_rhythm": false,
+  "pell_rhythm": false,
+  "prime_degrees": false,
+  "recaman_melody": false,
+  "rudin_shapiro_accents": false,
+  "stern_diatomic_melody": false,
+  "thue_morse_rhythm": false,
+  "tribonacci_degrees": false,
+  "van_der_corput_melody": false
+ },
  "shortlist": [
   "c04_sequence_stepwise-012",
   "c04_sequence_stepwise-039",
@@ -1091,6 +1311,7 @@
    "low": 0.6,
    "metric": "melody.stepwise_ratio",
    "origin": "explicit",
+   "scope": "as_stated",
    "weight": 1.0
   },
   {
@@ -1098,6 +1319,10 @@
    "low": 0.2,
    "metric": "pitch.range_semitones",
    "origin": "explicit",
+   "rawHigh": 36.0,
+   "rawLow": 12.0,
+   "scope": "as_stated",
+   "units": "semitones",
    "weight": 1.0
   }
  ],

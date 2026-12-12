@@ -26,6 +26,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/semantic_diversity.h"
 
 namespace mg::gen {
 
@@ -49,6 +50,10 @@ struct LabTarget {
     double low = 0.0, high = 1.0;  // band on the normalized 0..1 scale
     double weight = 1.0;
     std::string origin;            // "explicit" or "calibrated:<style>"
+    // Filled by runLabCycle:
+    std::string units;             // MG-1265: "semitones" when the metric's raw units are semitones, else empty
+    double rawScale = 0.0;         // MG-1265: N of the registry formula "min(1, raw / N)"; 0 = no raw band
+    std::string scope;             // MG-1272: "whole_piece" (calibrated) or "as_stated" (explicit)
 };
 
 struct LabSpace {
@@ -85,6 +90,9 @@ struct LabCandidate {
     std::size_t notes = 0;
     std::vector<std::optional<double>> metricValues;     // per target, normalized; nullopt = unknown
     std::vector<std::optional<double>> objectiveValues;  // per target (MG-274 Target value); nullopt = unknown
+    std::vector<std::optional<double>> rawValues;        // MG-1265: per target, raw value in spec units; nullopt = unknown
+    int sample = 0;              // MG-1261: parameter sample index (0 = declared defaults)
+    std::string noEffectOf;      // MG-1261: id of the default candidate with the same fingerprint (sampled values had no effect)
     int front = -1;        // Pareto front (valid candidates), -1 otherwise
     std::size_t rank = 0;  // 1-based rank among valid candidates, 0 otherwise
     bool insideAll = false;
@@ -100,6 +108,10 @@ struct LabReport {
     bool successful = false;
     std::vector<LabCandidate> candidates;  // enumeration order
     std::vector<std::string> shortlist;    // candidate ids, rank order
+    std::size_t noEffect = 0;              // MG-1261: flagged candidates
+    std::map<std::string, std::optional<bool>> seedSensitivity;  // MG-1262: per strategy; nullopt = unknown
+    struct ScopeWarning { std::string metric, origin, scope; TrackRole role = TrackRole::Lead; };
+    std::vector<ScopeWarning> scopeWarnings;  // MG-1272
     const LabCandidate* candidate(const std::string& id) const;
 };
 
@@ -135,6 +147,16 @@ Result<std::vector<PromotedPreset>> parsePromoted(const Json& doc);
 // Re-runs the preset's strategy in the lab context and compares version and fingerprint.
 Status reproducePreset(const PromotedPreset& p, const GeneratorRegistry& reg = GeneratorRegistry::builtin());
 
+// MG-1232: the shortlist near-duplicate decision shared by runLabCycle and the class report. A candidate is admitted
+// unless its descriptor lies strictly closer than `threshold` to an already kept descriptor; `nearest` (optional)
+// receives the smallest distance to the kept set (1.0 when nothing is kept yet).
+bool shortlistAdmits(const SemanticDescriptor& d, const std::vector<SemanticDescriptor>& kept,
+                     double threshold = kNearDuplicateDistance, double* nearest = nullptr);
+// MG-1272: the scope of a band and whether it must be warned about. Calibrated origins ("calibrated:<style>") are
+// whole-piece bands (MG-273 calibrates on whole songs); explicit bands are "as_stated". A whole-piece band measured on
+// single-role material (`material` set) is warned about; whole-song material (nullopt) is not.
+struct LabBandScope { std::string scope; bool warn = false; };
+LabBandScope labBandScope(const std::string& origin, std::optional<TrackRole> material);
 // The input a lab candidate runs with: catalog fixture context and register range of the role, `bars` bars.
 StrategyInput labCandidateInput(const StrategyInfo& info, TrackRole role, int bars, const std::map<std::string, double>& params);
 
