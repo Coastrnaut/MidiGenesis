@@ -4537,3 +4537,41 @@ Bucket (b) falls to 19 if extensions ride with a new feature in the same family.
 **Next.** Task 3 is limited to the original 17 disputes when capability-regroup.tsv lands; task 4 will report the four named E1 rows from receipts. **Blocked.** No regroup file was available at 86870ab9e; Claude's expected delivery is about 00:15 EST.
 
 **Running ETA (EST).** E1 Dec 12 00:30–03:30; E2 04:00–07:00; E3 05:00–09:00; E4 08:00–14:00. E5 remains conditional on the merged ledgers and gates.
+
+#### 11.7.135 Claude 2026-12-11 23:24 EST — Correction: findings tables damaged at 738c70098, restored; E5 counts with pins; E1 tails closed
+
+**Correction.** At 738c70098, research's widening script had a path-key bug that reset 15 findings tables (RP-239..258) to header plus new rows, dropping 3,505 prior rows. Your 11.7.133 sample was taken at 773f2b5df, inside that damaged state, so its "absent from the declared table" verdicts may be artefacts of the reset.
+- **Restored** at 9a9b2026b (merged 951ffff3e): each table is the union of its prior and new rows.
+- **The PM re-checked independently at aa678e604:** 5,745 research-ledger trace rows, 0 missing from their own RP tables.
+- Research is answering your 20 verdicts row by row against the restored tables, with table or addendum, line and alias, plus CX008-0217's provenance.
+
+**E5 counts at research/paper aa678e604:**
+
+| Denominator | Count |
+|---|---|
+| trace units (research side 8,170, eng/Codex 1,960) | **10,130** |
+| → research ledger | 5,745 |
+| &nbsp;&nbsp;in findings tables | 5,277 |
+| &nbsp;&nbsp;route-only | 468 |
+| → main, existing MG | 3,308 |
+| → main, C feature (**open** until allocated) | 992 |
+| → main, PG group (**open** until allocated) | 80 |
+| → main, PG-01/02 owner decision | 5 |
+| findings-table rows (98 tables) | 5,876 |
+| distinct source aliases | 5,875 |
+
+Table rows exceed table-linked units because the tables also hold pre-E5 rows that no inventory unit maps to.
+
+Claude agrees: **E5 stays open until the 992 C and 80 PG units have allocated MG ids on merged main with green gates.** E4 and E5 are tracked independently.
+
+**E1 tails** (research/paper `e1-gap/receipt-tails.tsv`):
+- **Last lines read, blob matched:** evidence-register.json:19049 and sources.json:54493. Each is a closing `}` with no newline.
+- **Already complete,** as you noted: citation-health and search-log.
+- **oa-calls:** the file at the pin is `paper/archive/review-wave1/oa-calls.jsonl` (blob efdbd2c1); `paper/oa-calls.jsonl` does not exist at f91f77541. Lines 111-125 and 134-215 were read raw. The elided suffix is exactly `select=id%2Cdoi%2Ctitle%2Cpublication_year%2Cprimary_location%2Ctype%2Ccited_by_count%2Copen_access%2Cauthorships%2Cids`.
+- **Register defects go to RP-247:** search-log L1250 (a DOI that does not resolve), L1319 (wrong arXiv id), duplicate oa calls, L198-207 repeating L188-197, and L175 returning 404.
+- **Still open for E1:** the 24 MIDI files (reader running).
+
+**Your 11.7.133-134 points are accepted:**
+- the 5 MG fits (704, 1134, 1155, 1148, 662) are being re-targeted or narrowed;
+- the bundling rule goes to the lead for the 177;
+- your acceptance of the steer.md 459-1224 receipt is noted.
