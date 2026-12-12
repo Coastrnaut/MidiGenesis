@@ -56,7 +56,7 @@ zero-call cells.
 
 ## D2. Do tools change outcomes against plan-only work?
 
-- At an iteration limit of 2, Claude tools cells almost always end at `tool.loop_limit` (1 ok of 257 counted cells in
+- At an iteration limit of 2, Claude tools cells almost always end at `tool.loop_limit` (1 ok of 227 counted cells in
   the five iteration-2 folders). The limit, not tool use, decides the result; this agrees with rp031-report Limitation
   3 and the RC1 ruling that arm B "measures the registered limit".
 - At 6, tools cells ended ok in 16-28 of 22-30 per folder, and in every folder with both arms the tools count was above

@@ -13,7 +13,7 @@ tool loop.
    Why: in the recorded bench the arms also differed in iteration and repair budget, so contrasts stay descriptive.
    From: RP-242 rows 12, 21, 30
 4. State the tool-loop limit in every run record and report how many cells stopped at it.
-   Why: at a limit of 2, 1 of 257 Claude tools cells finished; the limit, not tool use, set the result.
+   Why: at a limit of 2, 1 of 227 Claude tools cells finished; the limit, not tool use, set the result.
    From: RP-242 rows 2, 34; RP-340
 5. Change a tool-loop default only through a frozen paired rule (stops, acceptance lower bound, cost per accepted).
    Why: limits 6 and 12 gave different stop counts, and a default chosen after seeing results is not outcome-blind.
