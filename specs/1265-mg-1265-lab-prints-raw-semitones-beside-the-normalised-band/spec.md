@@ -1,131 +1,86 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Lab prints raw semitones beside the normalised band
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1232-1272-lab` (spec folder `specs/1265-mg-1265-lab-prints-raw-semitones-beside-the-normalised-band`)
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1265 (Round 8 backlog, source group PG-41, key R-IDEA-44002; owner-started with Round 8, OD-R8-16).
+Scope: "A lab cycle with a semitone range band prints raw semitones beside the normalised band and values." AC-1:
+c04-style report shows "18 semitones" beside 0.375 [pass: replayed c04 report / fail: normalised values only].
+Nearest passed: MG-255.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+A researcher reading a lab report sees `pitch.range_semitones` as 0.2000 .. 0.6000 and candidate values like 0.4333
+and cannot tell what span of the keyboard that is. Musicians think in semitones.
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Raw semitones beside normalised bands and values (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+For every target whose metric is measured in semitones, the report prints the raw semitone equivalent beside the
+normalised band (for example `0.2000 .. 0.6000 (12 .. 36 semitones)`) and beside every candidate value (for example
+`0.3000 (18 semitones)`).
 
-[Describe this user journey in plain language]
+**Why this priority**: AC-1, the whole feature.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: CTest `catalog.lab_raw_semitones` replays the c04 brief, checks that candidate
+`c04_sequence_stepwise-002` (collatz_melody, seed 1) records 18 raw semitones with normalised 0.3, that its Markdown row
+reads `0.3000 (18 semitones)`, and that the c04 band reads `(12 .. 36 semitones)`; its planted defect (a report with the
+raw values removed) must be detected.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the c04 brief, **When** the cycle is replayed, **Then** the target table row for `pitch.range_semitones`
+   reads `0.2000 .. 0.6000 (12 .. 36 semitones)`.
+2. **Given** the replayed c04 report shown with candidate -002 in a table, **When** the Markdown is rendered, **Then**
+   its range cell reads `0.3000 (18 semitones)`.
+3. **Given** a target whose metric is not in semitones (for example `melody.stepwise_ratio`), **When** the report is
+   rendered, **Then** only the normalised value is shown, unchanged.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A value clamped at 1.0 (raw above the scale): the raw value is still printed as measured (for example
+  `1.0000 (64 semitones)`); the band's raw end is the scale bound.
+- An unknown value prints `unknown` with no raw part.
+- A metric in semitones whose registry formula does not state a linear scale: values still show the measured raw
+  semitones; the band shows no raw part (it cannot be converted honestly).
+- Ranking, success, shortlist and promotion use the normalised values exactly as before.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: For each target whose metric's raw units are semitones, the lab MUST record the raw measured value of
+  every valid candidate beside the normalised value.
+- **FR-002**: The report JSON MUST carry, for such targets, the raw band (`rawLow`, `rawHigh`, `units`) when the
+  metric's registry formula gives a linear scale (`normalized = min(1, raw / N)`), and per candidate a `raw` array
+  aligned with `values` (null for non-semitone targets and unknowns) when the cycle has at least one semitone target.
+- **FR-003**: The Markdown target table MUST show the band as `<low> .. <high> (<rawLow> .. <rawHigh> semitones)` and
+  candidate tables MUST show `<value> (<raw> semitones)` for those targets; other targets are unchanged.
+- **FR-004**: Raw numbers MUST be printed with the shortest exact form (`18`, `9.6`), never rounded to a different
+  value.
+- **FR-005**: Committed cycle reports MUST be regenerated in the same change and reproduce byte for byte; promotions
+  still reproduce.
+- **FR-006**: A check MUST verify FR-001..FR-003 on the replayed c04 report and refuse a planted report without the raw
+  values.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Raw band**: target metric, raw low, raw high, units (semitones).
+- **Raw value**: candidate, target, raw semitones.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The replayed c04 report shows `18 semitones` beside candidate -002's normalised value (0.3000).
+- **SC-002**: 100% of semitone targets in the eight committed cycles show a raw band; 0 non-semitone targets do.
+- **SC-003**: The planted raw-free report is refused in 100% of runs.
+- **SC-004**: All eight committed cycles reproduce byte for byte.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The registry normalises `pitch.range_semitones` as `min(1, raw / 60)` (MG-257 registry formula), so 18 semitones is
+  0.3000. The AC text pairs 18 semitones with 0.375, which corresponds to a 48-semitone scale that the registry does not
+  use. The test checks the true pairing from the registry (18 semitones beside 0.3000); the AC's essential check (raw
+  semitones are printed beside the normalised value) is unchanged. Recorded as a reversible agent decision.
+- Only semitone units are converted (the feature's scope); other raw units are a possible later extension.
