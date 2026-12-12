@@ -108,6 +108,16 @@ _lg_run("${L_batch}" ${NOW} "MG_PLAN_PATH=${P_batch}" -- allocate --from-tsv "${
 _lg_check("--from-tsv with --name exit 2" "rc EQUAL 2")
 _lg_run("${L_batch}" ${NOW} "MG_PLAN_PATH=${P_batch}" -- allocate --from-tsv "${ROWS}" --apply --manifest "${M_batch}")
 _lg_check("--from-tsv with --manifest exit 2 (MG-3434)" "rc EQUAL 2")
+# a Windows-1252 file (its dash is the byte 0x96, which is not valid UTF-8) is refused by all three commands; the file is
+# checked in because a CMake script cannot write that single byte
+set(CP1252 "${CMAKE_CURRENT_LIST_DIR}/rows-windows-1252.tsv")
+file(READ "${CP1252}" _hex HEX)
+_lg_check("the planted file holds the byte 0x96 (premise)" "\"${_hex}\" MATCHES \"209620\"")
+foreach(_cmd allocate amend-acceptance note)
+    _lg_run("${L_batch}" ${NOW} "MG_PLAN_PATH=${P_batch}" -- ${_cmd} --from-tsv "${CP1252}" --apply)
+    _lg_check("${_cmd}: Windows-1252 file exit 2" "rc EQUAL 2")
+    _lg_has("${_cmd}: Windows-1252 file named" "line 2 is not valid UTF-8")
+endforeach()
 _set_hash(batch _b1)
 _lg_check("dry run, bad batch and usage error write nothing" "\"${_b1}\" STREQUAL \"${_b0}\"")
 file(READ "${L_batch}" _jb0)

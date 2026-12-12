@@ -28,6 +28,10 @@ whole ledger (about 6 MB), checks it twice and writes it again. Run one by one, 
   and no other file. Since MG-3434 (one consolidated backlog) allocate raises the ledger's `backlog` count and writes
   no round manifest; `--manifest` is a usage error. A row may name an id given to an earlier row as a
   dependency. The single command shares the same check and plan-text code and behaves as before.
+- **UTF-8 only.** A file with a line that is not valid UTF-8 (for example one saved as Windows-1252) is refused with
+  the line number, and nothing is written.
+- **Two runs at once.** Allocate reads the plan again just before it writes. If another run changed it, allocate
+  refuses and leaves that run's text alone.
 - **All or nothing.** Any bad row (wrong field count, bad slug, unknown dependency, unknown id, bad mode, empty note,
   or a new validator problem) refuses the whole batch, and nothing is written.
 - **Passed features stay closed.** `amend-acceptance` refuses a passed id and any id recorded on a gate (evidence or

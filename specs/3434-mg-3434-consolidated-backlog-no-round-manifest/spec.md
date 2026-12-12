@@ -129,6 +129,12 @@ after the generated pages are rewritten.
 - **FR-011**: The evidence page's rounds table MUST end the Round 8 row at MG-1286 and add no backlog row.
 - **FR-009**: A CTest case MUST fail if any round manifest (4, 5, 6 or 8) changes when allocate runs, single or batch:
   `governance.r8_ledger_backlog` (single) and `governance.ledger_batch` (batch).
+- **FR-012**: Allocate MUST read the plan again just before writing it; when another run changed it, allocate refuses
+  (exit 1) with nothing written and leaves that run's plan bytes in place.
+- **FR-013**: `mg_ledger validate` MUST report a backlog `first_id` that is not the first plan id after the records the
+  round blocks declare.
+- **FR-014**: The `--from-tsv` commands MUST refuse a file that is not valid UTF-8 (exit 2), naming the line, with
+  nothing written; the `amend-acceptance` dry run MUST run the same validator as `--apply`.
 
 ### Key Entities
 

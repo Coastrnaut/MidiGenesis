@@ -61,3 +61,10 @@ same change so the status checks stay green.
 ## Phase 7: Convergence
 
 - [X] T020 Add the case for a ledger without a backlog block (first allocation creates it with the new id and count 1) in tests/ledger_cpp/planning/backlog.cmake per US1/AC3 (partial) (written, not run)
+
+## Phase 8: Review findings (lead, 2026-12-12)
+
+- [X] T021 Refuse a batch file that is not valid UTF-8 (FR-014) in tools/ledger/backlog.cpp `readTsv`; cases in tests/ledger_cpp/planning/batch.cmake (written, not run)
+- [X] T022 Compare the plan again before the write and never restore over another run's bytes (FR-012) in tools/ledger/backlog.cpp; case in tests/ledger_cpp/planning/backlog.cmake (written, not run)
+- [X] T023 Run the validator in the `amend-acceptance` dry run too (FR-014) in tools/ledger/backlog.cpp (no separate failing case: the validator reads neither acceptance nor notes, so no amendment row can plant a new violation)
+- [X] T024 Report a backlog first_id that does not follow the last declared block (FR-013) in tools/ledger/validate.cpp; cases in tests/ledger_cpp/planning/backlog.cmake (written, not run)

@@ -14,6 +14,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <optional>
 #include <set>
@@ -276,10 +277,14 @@ std::vector<std::string> addedViolations(const std::vector<std::string>& before,
 }
 
 // Tab-separated rows of a batch file: blank lines and lines starting with '#' are skipped, a CR before the LF dropped.
-// Each row keeps its 1-based line number.
-std::optional<std::vector<std::pair<size_t, std::vector<std::string>>>> readTsv(const fs::path& p) {
+// Each row keeps its 1-based line number. Nothing is returned, with the reason in `why`, when the file cannot be read or
+// is not valid UTF-8 (a Windows-1252 dash would otherwise be stored damaged).
+std::optional<std::vector<std::pair<size_t, std::vector<std::string>>>> readTsv(const fs::path& p, std::string& why) {
     const auto bytes = readFileBytes(p);
-    if (!bytes) return std::nullopt;
+    if (!bytes) {
+        why = "cannot read " + pathToUtf8(p);
+        return std::nullopt;
+    }
     std::vector<std::pair<size_t, std::vector<std::string>>> rows;
     size_t b = 0, lineNo = 0;
     while (b < bytes->size()) {
@@ -288,6 +293,11 @@ std::optional<std::vector<std::pair<size_t, std::vector<std::string>>>> readTsv(
         std::string line = bytes->substr(b, e - b);
         b = e + 1;
         ++lineNo;
+        if (!decodeUtf8Strict(line)) {
+            why = pathToUtf8(p) + " line " + std::to_string(lineNo) +
+                  " is not valid UTF-8; save the file as UTF-8 and retry; nothing written";
+            return std::nullopt;
+        }
         if (!line.empty() && line.back() == '\r') line.pop_back();
         if (trimmed(line).empty() || line[0] == '#') continue;
         std::vector<std::string> f;
@@ -618,13 +628,21 @@ std::string backlogBlockProblem(const Value& doc) {
 
 // MG-3434: writes the plan text, appends one pending record per (id, note) built from its plan entry, raises the
 // backlog block's count (creating the block at the first id) and saves the ledger. No append declaration and no
-// append manifest is touched. On any refusal the plan is restored and nothing else is written. Returns the exit code.
+// append manifest is touched. The plan is read again just before the write: when another run changed it since this run
+// read it, the allocation is refused and that run's plan is left as it is. On any later refusal the plan is restored,
+// but only while it still holds what this run wrote. MG_PLAN_TEST_RACE_FROM (tests only) copies a file over the plan
+// first, standing in for that other run. Returns the exit code.
 int writeBacklogEntries(const Paths& P, const LoadedLedger& L, const fs::path& planFile, bool planExisted,
                         const std::string& planBytes, const std::string& newPlan,
                         const std::vector<std::pair<std::string, std::string>>& idNotes, std::string& countOut) {
     std::error_code fec;
     const std::vector<std::string> before = validateLedger(L.doc, P);
+    const std::string planShown = relShown(P, planFile);
     auto restore = [&]() {
+        if (const auto now = readFileBytes(planFile); now && *now != newPlan) {
+            std::fprintf(stderr, "mg_ledger allocate: %s was changed by another run; left as it is\n", planShown.c_str());
+            return;
+        }
         if (planExisted) writeFileBytes(planFile, planBytes);
         else fs::remove(planFile, fec);
     };
@@ -632,7 +650,19 @@ int writeBacklogEntries(const Paths& P, const LoadedLedger& L, const fs::path& p
         restore();
         return refuseRows("allocate", why);
     };
-    if (!writeFileBytes(planFile, newPlan)) return refuse({"cannot write " + relShown(P, planFile)});
+    if (const char* race = std::getenv("MG_PLAN_TEST_RACE_FROM"); race && *race) {  // NOLINT(concurrency-mt-unsafe)
+        const auto b = readFileBytes(pathFromUtf8(race));
+        if (!b || !writeFileBytes(planFile, *b)) throw PythonError("OSError: MG_PLAN_TEST_RACE_FROM copy failed");
+    }
+    const bool planThere = fs::exists(planFile, fec);
+    const auto planNow = planThere ? readFileBytes(planFile) : std::nullopt;
+    if (planThere != planExisted || (planExisted && (!planNow || *planNow != planBytes)))
+        return refuseRows("allocate", {"stale plan: " + planShown + " changed since this run read it; reload and retry"});
+    if (!writeFileBytes(planFile, newPlan)) {  // a partial write is this run's own: put the old bytes back
+        if (planExisted) writeFileBytes(planFile, planBytes);
+        else fs::remove(planFile, fec);
+        return refuseRows("allocate", {"cannot write " + planShown});
+    }
     try {
         std::map<std::string, const PlanFeature*> byId;
         const std::vector<PlanFeature> plan = parseSpec(P);
@@ -677,8 +707,9 @@ int writeBacklogEntries(const Paths& P, const LoadedLedger& L, const fs::path& p
 // acceptance, note[, phase]) get the ids, plan entries and records that the same rows given one by one to
 // `allocate --apply` would give, with one ledger load and one write. All or nothing.
 int allocateBatch(const Paths& P, const fs::path& tsv, bool apply) {
-    const auto rows = readTsv(tsv);
-    if (!rows) return usageError("allocate", "cannot read " + pathToUtf8(tsv));
+    std::string readWhy;
+    const auto rows = readTsv(tsv, readWhy);
+    if (!rows) return usageError("allocate", readWhy);
     if (rows->empty()) return usageError("allocate", pathToUtf8(tsv) + " has no rows");
     LoadedLedger L = loadLedger(P.ledger);
     const Value& feats = featuresOf(L.doc);
@@ -753,8 +784,8 @@ int cmdAmendAcceptance(const Paths& P, const std::vector<std::string>& rest) {
     if (!a) return usageError("amend-acceptance", why);
     if (!a->opts.count("--from-tsv")) return usageError("amend-acceptance", "the following arguments are required: --from-tsv");
     const bool apply = a->flags.count("--apply") > 0;
-    const auto rows = readTsv(pathFromUtf8(a->opts.at("--from-tsv")));
-    if (!rows) return usageError("amend-acceptance", "cannot read " + a->opts.at("--from-tsv"));
+    const auto rows = readTsv(pathFromUtf8(a->opts.at("--from-tsv")), why);
+    if (!rows) return usageError("amend-acceptance", why);
     if (rows->empty()) return usageError("amend-acceptance", a->opts.at("--from-tsv") + " has no rows");
     LoadedLedger L = loadLedger(P.ledger);
     Value doc = L.doc;
@@ -808,6 +839,9 @@ int cmdAmendAcceptance(const Paths& P, const std::vector<std::string>& rest) {
         shown.push_back(id + "\t" + mode);
     }
     if (!errs.empty()) return refuseRows("amend-acceptance", errs);
+    // the same validator for the dry run and --apply, so a dry run reports what --apply would refuse
+    if (auto added = addedViolations(validateLedger(L.doc, P), validateLedger(doc, P)); !added.empty())
+        return refuseRows("amend-acceptance", added);
     for (const auto& s : shown) out(s);
     if (!apply) {
         out("dry run: " + std::to_string(shown.size()) + " row(s) would amend " + relShown(P, P.ledger) +
@@ -815,8 +849,6 @@ int cmdAmendAcceptance(const Paths& P, const std::vector<std::string>& rest) {
         std::fflush(stdout);
         return 0;
     }
-    if (auto added = addedViolations(validateLedger(L.doc, P), validateLedger(doc, P)); !added.empty())
-        return refuseRows("amend-acceptance", added);
     saveLedger(P.ledger, doc, L.crlf, nowIso());
     out("amended " + std::to_string(shown.size()) + " row(s) in " + relShown(P, P.ledger) +
         " (acceptance and notes only)");
@@ -831,8 +863,8 @@ int cmdNote(const Paths& P, const std::vector<std::string>& rest) {
     auto a = parseArgs(rest, {"--from-tsv"}, {"--apply"}, why);
     if (!a) return usageError("note", why);
     if (!a->opts.count("--from-tsv")) return usageError("note", "the following arguments are required: --from-tsv");
-    const auto rows = readTsv(pathFromUtf8(a->opts.at("--from-tsv")));
-    if (!rows) return usageError("note", "cannot read " + a->opts.at("--from-tsv"));
+    const auto rows = readTsv(pathFromUtf8(a->opts.at("--from-tsv")), why);
+    if (!rows) return usageError("note", why);
     if (rows->empty()) return usageError("note", a->opts.at("--from-tsv") + " has no rows");
     std::vector<std::pair<std::string, std::string>> pairs;
     std::vector<std::string> errs;
