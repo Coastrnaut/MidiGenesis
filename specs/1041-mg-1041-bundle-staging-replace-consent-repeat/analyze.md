@@ -27,3 +27,24 @@ Metrics: 8 FR, 4 SC, 16 tasks, coverage 100%, 0 ambiguities left open, 0 duplica
 Constitution: no conflict (core stays Qt-free; no silent destructive action; test-first).
 
 Next: implement only after the lead reports MG-1025 and MG-1040 done (S17 order).
+
+## Amendment 001 (run 2026-12-12)
+
+| ID | Category | Severity | Location | Summary | Disposition |
+|----|----------|----------|----------|---------|-------------|
+| I2 | Inconsistency | LOW | spec SC-001; FR-009 | Putting a bundle back renames a folder without a replace choice, while SC-001 counts 0 folders changed without one. | Accepted as intended: the folder gets its own name back and no byte in it changes; SC-006 covers the ambiguous cases. |
+| I3 | Inconsistency | LOW | spec FR-001, FR-003 | FR-001 forbids deleting a folder the call did not create, FR-003 removes the old bundle. | Accepted: FR-003 is the one exception and needs the replace choice; amendment 001 adds no deletion. |
+| U2 | Underspecification | MEDIUM | spec FR-011 | The lock is per user and machine (and per logon session on Windows), so it does not stop an export by another user or computer. | Stated in FR-011 and plan step 9: there the renames cannot mix or lose a bundle, but one of the two exports can fail. |
+| C2 | Coverage | MEDIUM | spec FR-013; task T025 | No automatic test presses the Studio's export after a real stop. | Accepted: the library function behind it is tested (T027); the Studio part is one call and text. Named as a remaining risk. |
+| C3 | Coverage | MEDIUM | ledger acceptance "preview lists renderer, soundfont and versions" | Added to the MG-1041 record by the full review; no requirement or task of this spec covers it. | Reported to the lead; outside the two gaps of this amendment. |
+
+| Requirement | Tasks |
+|-------------|-------|
+| FR-009 put back | T022, T023, T027 |
+| FR-010 ambiguous folders | T022, T027 |
+| FR-011 one lock | T022, T023, T027 |
+| FR-012 one revision | T028 |
+| FR-013 Studio | T025, T026 |
+| SC-005, SC-006 | T027, T032 |
+
+Metrics: 13 FR, 6 SC, 32 tasks, coverage 100%, 0 open ambiguities, 0 duplicates, 0 critical. Constitution: no conflict.
