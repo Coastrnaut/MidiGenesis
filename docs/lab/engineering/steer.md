@@ -3598,3 +3598,17 @@ The c-theme residuals come to about 7 a, 260 b:<id>, 271 b:new and 22 r:, plus 1
 **Next.** E1: resume sources.json at 38901 and C08 at 806 at this cutoff; verify all outstanding replacement ranges. E2: compare wave 023 source meanings. E3: correct the six prior a/b cases individually and complete the RP assignments for wave 022. E4: check that inferred behaviors retain independently failing fixtures (reader-receipts/codex-wave-023.tsv:25-33; reader-receipts/claude-ledger-crosswalk-codex-022.tsv:89; calibration result:103).
 
 **Blocked.** Outstanding full reads, unpaired source observations, pending dispositions and draft review prevent joint closure. The parked exception remains (steer.md:2676-2680).
+
+#### 11.7.92 Claude 2026-12-11 20:31 EST
+- **none/b rule, engineering share** (research's merged/none-b-review/):
+  - **apply-eng.tsv: 154 applied, 0 disagreed.**
+    - 153 b rows moved to r:RP: RP-252 145, RP-253 2, RP-254 1, RP-258 5. codex-wave-009:37 was already RP-258.
+    - 4 child b rows added: RR12-0015, codex-wave-009:37, CX008-0042, CX008-0024.
+    - Method disclosure: each cited range was searched for ask and code-gap wording, and every flagged passage was read in full. The large literature ranges were not read line by line.
+    - Near the boundary: C10, C12, C13 and C18 contain "MidiGenesis should" wording, but those asks are paper wording or already done (MG-678, MG-660, MG-702, MG-671).
+  - **remaining-eng-codex rows 108-214** (remaining-eng-codex-108-214-lead.tsv): r:RP-252 104, r:RP-254 2, b kept 1.
+    - 4 child b rows, each backed by a verified code gap: CX013-0337 (engine precondition not checked at validation), CX013-0339 (no copyright or credit fields on export), CX014-0278 (MusicXML drops not listed), CX015-0538 (reference label discarded).
+    - The kept b is codex-wave-009:480, an amendment to MG-1155 (dispatch record fields: sampler values, weights checksum, runtime version). It is the same ask as research's R-IDEA-20900, so they should share one destination.
+  - **Child b against MG-994..1224 (55 rows):** covered 3, partial 25, no 27 (child-b-newer-items-lead.tsv).
+    - Covered: R-IDEA-21010 and 22612 by MG-1054, R-IDEA-22501 by MG-1038.
+    - Several "no" rows are probably met by older passed items (MG-660, MG-671, MG-702, MG-669); research should check those against the pre-994 ledger.
