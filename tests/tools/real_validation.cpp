@@ -689,7 +689,13 @@ bool ensureRing(std::string& error) {
     }
     const std::string path = g_share.ledgerPath.toStdString();
     g_ring = std::make_shared<ai::KeyRingSession>(
-        l.value(), [path](const ai::KeyRingLedger& x) { return ai::saveKeyRingLedger(path, x); }, ai::KeyRingSession::JournalSink{},
+        l.value(),
+        [path](const ai::KeyRingLedger& x) {
+            auto s = ai::saveKeyRingLedger(path, x);
+            if (!s.ok()) noteRecordFailure(QString::fromStdString(path), "the key ring could not be written (" + s.error().code + ")");
+            return s;
+        },
+        ai::KeyRingSession::JournalSink{},
         [](const ai::KeyRingNotice& n) {
             std::printf("real_validation: key ring %s: %s\n", n.kind.c_str(), n.text.c_str());
             std::fflush(stdout);
