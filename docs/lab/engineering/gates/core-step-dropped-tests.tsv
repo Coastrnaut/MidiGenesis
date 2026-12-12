@@ -252,6 +252,8 @@ cli.strategies_search	same test, same sources, runs in test-release	yes
 cli.studio_client_cli_parity.shard2	same test, same sources, runs in test-release	yes
 cli.studio_client_cli_parity.shard3	same test, same sources, runs in test-release	yes
 cli.studio_client_cli_parity.shard4	same test, same sources, runs in test-release	yes
+cli.studio_critique_facts	same test, same sources, runs in test-release	yes
+cli.studio_export_ai_provenance	same test, same sources, runs in test-release	yes
 cli.unknown_option	same test, same sources, runs in test-release	yes
 cli.usage_exit_code	same test, same sources, runs in test-release	yes
 cli.validate_generated	same test, same sources, runs in test-release	yes
