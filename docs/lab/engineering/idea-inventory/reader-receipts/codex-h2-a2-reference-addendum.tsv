@@ -1,0 +1,10 @@
+set	ordinal	unit_or_units	field	value	evidence
+class-a	561	codex-wave-009:236	entry_point	GUI document reopen invokes session recovery; inspecting this path alone does not prove the specific fault.	src/gui/document.cpp:960; src/workspace/startup_recovery.cpp:149
+class-a	571	codex-wave-009:250	entry_point	GUI document reopen invokes session recovery; inspecting this path alone does not prove the specific fault.	src/gui/document.cpp:960; src/workspace/startup_recovery.cpp:149
+class-a	784	CX014-0156	entry_point	GUI document reopen invokes session recovery; inspecting this path alone does not prove the specific fault.	src/gui/document.cpp:960; src/workspace/startup_recovery.cpp:149
+class-a	646	codex-wave-010:155	entry_point	mg_repo_check gate-evidence verify/manifests, selftest	tools/repo_check/checks/gate_evidence.cpp:950-967
+class-a	647	codex-wave-010:156	entry_point	mg_repo_check gate-evidence verify/manifests, selftest	tools/repo_check/checks/gate_evidence.cpp:950-967
+class-a	648	codex-wave-010:157	entry_point	mg_repo_check gate-evidence verify/manifests, selftest	tools/repo_check/checks/gate_evidence.cpp:950-967
+class-a	647	codex-wave-010:156	verdict/would_fail_on_plant	delivered/yes; all 27 planted cases must be detected, including specific fixture(s). Static check; no execution.	tools/repo_check/checks/gate_evidence.cpp:853-854,942-946,975-976
+class-a	648	codex-wave-010:157	verdict/would_fail_on_plant	delivered/yes; all 27 planted cases must be detected, including specific fixture(s). Static check; no execution.	tools/repo_check/checks/gate_evidence.cpp:866-867,942-946,975-976
+class-a	794	codex-wave-027:2	spec_ref	Recorded specification path absent at pin; target is pending. Ledger acceptance is documentary only.	.autonomy/ledger.json:81030@3063b96aa
