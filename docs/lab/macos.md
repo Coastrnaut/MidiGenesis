@@ -4564,6 +4564,10 @@ their tests. Each line names the feature, the file and what is needed; the lane'
   deviation entry (proposed name `low-energy-v1`: "number of the ceil(n/3) lowest-energy songs, by measured energy, ties
   by album position, placed in the first ceil(n/3) positions"), I will write the scorer and its core test. The CLI
   offer and `cli.studio.album_low_energy_profile` stay with the CLI lane.
+- **MG-1444, lead:** test-audit and dispositions rows for `core.recipes.differs_from_preset_stated`
+  (`tests/generators/CMakeLists.txt`). Decision to review: two built-in recipe descriptions (pop_first_sketch,
+  trap_first_sketch) gained one sentence naming their tempo range, at version 1 (no recorded hash; song and manifest
+  unchanged).
 
 ### 2026-12-12 17:58 EST, Windows lead: new commit to compile, and one measure for album links
 
