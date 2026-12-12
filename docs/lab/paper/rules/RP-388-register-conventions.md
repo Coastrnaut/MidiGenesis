@@ -112,3 +112,23 @@ A reviewer's proposed edit is applied only after two checks (RP-591 finding i225
 
 Example: a reviewer proposed "five of six listed pairs"; the source table had six differing pairs of seven, and the
 wrong count spread to eight places before it was caught.
+
+## 10. Two fields on every link record (RP-279)
+
+- `music_domain` is `true` or `false`, never empty and never text. `true` means the work studies music. Checked on
+  2026-12-12: all 501 link records have it. Of the 535 contrary entries 141 lack it; they are older entries, get it when
+  edited, and no count uses it.
+- `text_method` says how the text was read when the archived copy is not a PDF: `xml_text`, `markdown_text`,
+  `html_text` or `docx_text`. A record without the field was read from a PDF. The full re-read of 2026-12-04
+  recorded the method for each of its 373 links (`../archive/reread-audit/reread-C*.json`), but the claim records do
+  not carry it yet. The values to add, from that re-read:
+
+| Reason | Work | Archived copy | `text_method` |
+|---|---|---|---|
+| C03-R2 | doi:10.3389/fpsyg.2023.1158172 (Agres et al.) | .xml | `xml_text` |
+| C07-R1, C07-R2, C07-R4 | doi:10.1016/j.softx.2026.103158 | .md | `markdown_text` |
+| C10-R3 | doi:10.1109/proc.1975.9939 | .html | `html_text` |
+| C13-R4, C14-R4 | doi:10.1136/bmj.b2393 | .xml | `xml_text` |
+| C19-R4 | doi:10.31234/osf.io/wtd8n | .docx | `docx_text` |
+| C20-R1 | doi:10.1007/s10664-021-09961-9 | .xml | `xml_text` |
+| C20-R3 | doi:10.1073/pnas.2304862120 (not in that re-read; from the file type of its archived copy) | .xml | `xml_text` |

@@ -159,3 +159,36 @@ k* for later optimised-build songs (protocol §4): ____ (8 if turns positive, el
 | RT-10 working-note differences; field map accepted first | ____ | ____ |
 
 Overall: ____ (PASS only when RT-1..RT-10 all PASS).
+
+## Coverage, failures and cost direction (added 2026-12-12 EST, RP-417)
+
+The slots above were never filled. T1 is reported in `../t1-report.md` and T2 in
+`../agents-1210b/t2-result/t2-analysis.md`. This section adds only what RP-417 asks for, copied from those two records.
+Both studies remain exploratory and are not evidence.
+
+| Study | Planned | Observed | Denominator of each outcome | Units missing and why |
+|---|---|---|---|---|
+| T1 | 120 cells, 60 pairs | 120 cells, 60 complete pairs | accepted: 60 pairs; cost per accepted plan: 54 (tools) and 35 (direct) | none |
+| T2 | 96 songs, 24 blocks | 24 songs, 6 complete blocks | tokens effect: 5 blocks; turns effects: 6 blocks; songs finished: 23 of 24 | 72 songs of blocks 7-24 never started: the launch command covered blocks 1-6 (manuscript Section 8.3, item 26) |
+
+One T2 plan was refused, at (1500, 8). Its failure share is undefined, so the tokens effect has 5 blocks and not 6.
+
+**Failures by stage.** An attempt that failed is counted at the stage where it stopped, beside the cost.
+
+| Study and arm | Units | Stopped at the tool-loop limit | Invalid or cut tool input or answer | Invalid plan |
+|---|---|---|---|---|
+| T1 tools | 60 cells | 5 | 1 | 0 |
+| T1 direct | 60 cells | 0 | 0 | 25, after one repair |
+| T2 (400, 4) | 41 role loops | 7 | 33 | 0 |
+| T2 (400, 8) | 51 role loops | 10 | 37 | 0 |
+| T2 (1500, 4) | 36 role loops | 24 | 1 | 0 |
+| T2 (1500, 8) | 34 role loops | 8 | 3 | 1 plan refused (a song, not a role loop) |
+
+**Direction of the cost figures.** T1 billed 27.879192 USD (tools 21.232164, direct 6.647028). T2 billed 19.3299 USD in
+its 24 songs, with nothing booked but not billed. No spend is marked as missing in either record, so these are totals,
+not bounds. For later reports:
+
+- A known subtotal with some spend missing is a lower bound of the true cost, never an upper bound.
+- A worst-case booking is an upper bound of what that request cost.
+- Cost per accepted or approved unit is undefined when no unit was accepted. Write "undefined", not 0.
+- An approved proposal is not an applied edit. Count the two apart.

@@ -13,8 +13,12 @@ Inputs: [rev15-artifact-manifest.md](rev15-artifact-manifest.md) (licences and s
 
 ## 0. How this package relates to the 11-file target
 
-Most of the 11 target files do not exist yet (`technical-report.md`, `sources.md`, `reviews.md`,
-`candidate-studies.md`, `findings-backlog.md`). So the RC1 package is built from today's source files. Each row
+**Update 2026-12-12 (EST):** the five files that were missing when this plan was written (`technical-report.md`,
+`sources.md`, `reviews.md`, `candidate-studies.md`, `findings-backlog.md`) now exist in `docs/lab/paper/`, and every
+repository path in the table of section 2.1 still exists. The plan below was not redone: its line counts and its choice of 109 files
+are those of 2026-12-09, and the files have changed since. Recount before a package is built.
+
+When this was written, those five of the 11 target files did not exist. So the RC1 package is built from today's source files. Each row
 below names the target file its content goes into. Once the 11 files exist, the package shrinks to those 11 files, the
 registration files and the byte-exact records in section 2.3, and this manifest is redone.
 

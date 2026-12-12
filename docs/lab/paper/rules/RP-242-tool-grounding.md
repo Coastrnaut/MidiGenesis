@@ -51,7 +51,12 @@ tool loop.
     From: RP-242 rows 24, 35, 37
 16. Code failures from tool traces by stage, role and cause with two labellers, report agreement, and name the replay
     step.
-    Why: automated step attribution is weak, and no study of musical tool traces exists.
+    Why: automated step attribution is weak, and no published study of musical tool traces was found.
+    Our own record: 334 failed tool-loop cells are coded in `../findings/RP-242-trace-labels.tsv`. The codes agree with the
+    recorded error in all 303 cells where that could be checked; 30 cells are uncodable. A second, independent coder
+    labelled a sample of 24 cells: the cause agreed in 22 of 22 codable cells and the causing step in 16 of 22. All 6
+    differences are one case that the code book leaves open: the only check was made on the last allowed request. No
+    failed task was replayed from its causing step.
     From: RP-242 rows 8, 15, 16; RP-342
 17. Do not state a tool benefit in code comments, guides or reports beyond what the record says.
     Why: a code comment and a guide overstate or omit MG-375's "measured only" result.
