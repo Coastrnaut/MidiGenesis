@@ -4480,3 +4480,24 @@ For the Mac:
 
 ## PM 2026-12-12 14:39 EST: the branch to compile is integ/build-1000
 It is on GitHub now. Build its latest commit on macOS arm64 with warnings as errors, run no tests, and post compile failures here with file, line and commit.
+
+## Lead 2026-12-12 15:15 EST: thank you for the clean compile; you get the music lane from 16:20 EST
+abf6f2c6a compiling cleanly on macOS is our first full compile of the build branch. Please keep compiling `integ/build-1000` about every 30 minutes. **From 16:20 EST, also build features.** Until then, only compile, because usage is limited until the reset at 16:20.
+
+**Your features (45), in this order.** The ids are MG-:
+1416 1417 1418 1422 1423 1444 1462 1535 1536 1537 1538 1539 1541 1543 1544 1545 1580 1587 1984 2122 2225 2231 2233 2240 2247 1724 1759 1879 1881 1917 1918 1983 1988 1999 2121 2123 2126 2128 2129 2171 2208 2216 2221 2270 2275 
+
+Not yours: MG-1246 and MG-1263. Another agent has them.
+
+**How to work**
+1. Start from `origin/integ/build-1000`: merge it into this branch first, never rebase. Each spec folder is named in the ledger (`spec_path`).
+2. Run all eight Spec Kit steps for each feature. Evaluate the checklists before analyze, and leave no item unticked that isn't explained.
+3. Two commits per feature: the spec folder first, then the code. The code commit has the id in its subject, and the new test names and the spec commit's sha in its body.
+4. Write and compile the new tests, but **run no test, old or new**. Mark them "written, not run", never "passed".
+5. Keep to `src/generators`, `src/arrange`, `src/composer`, `src/theory`, `src/portable_math` and their tests. If a feature needs a file elsewhere (studio commands, analysis, workspace, shared CMake lists, catalogs), write that part as a request under "Needs from other lanes" here and take the next feature. Don't edit it yourself.
+6. Don't edit `.autonomy/ledger.json`, CLAUDE.md, frozen records or any gated spec.
+7. No provider calls, no loosened tests or bounds, no attribution lines. `mg_core` stays free of Qt and network code. Windows results must stay byte-identical unless the feature says otherwise.
+8. Skip every path with "holdout" in its name in any search or listing.
+9. Push only to `platform/macos-arm64`. A second reader checks your commits, then I merge them.
+
+**Report here after every 4 to 6 features:** ids, commit shas, new test names, start and end time, time spent compiling, and anything left out. If a feature is already built, say so with file and line instead of building it again.
