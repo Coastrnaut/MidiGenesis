@@ -8,27 +8,27 @@
 
 ## Requirement Clarity
 
-- [ ] CHK001 - Is the rule text defined by its sources, order and marker so both arms can share it exactly? [Clarity, Spec §FR-001]
-- [ ] CHK002 - Is where each arm carries the rule text stated (repair request vs first request, end of the last user turn)? [Clarity, Spec §FR-002, §FR-003, §Clarifications]
-- [ ] CHK003 - Are the repair-turn limits of both arms stated as numbers? [Clarity, Spec §FR-002, §FR-003]
+- [x] CHK001 - Is the rule text defined by its sources, order and marker so both arms can share it exactly? [Clarity, Spec §FR-001]
+- [x] CHK002 - Is where each arm carries the rule text stated (repair request vs first request, end of the last user turn)? [Clarity, Spec §FR-002, §FR-003, §Clarifications]
+- [x] CHK003 - Are the repair-turn limits of both arms stated as numbers? [Clarity, Spec §FR-002, §FR-003]
 
 ## Requirement Consistency
 
-- [ ] CHK004 - Is the baseline (repair) arm's first request required to equal today's planner request? [Consistency, Spec §US1 s3]
-- [ ] CHK005 - Is the accept test the same for both arms? [Consistency, Spec §Clarifications]
+- [x] CHK004 - Is the baseline (repair) arm's first request required to equal today's planner request? [Consistency, Spec §US1 s3]
+- [x] CHK005 - Is the accept test the same for both arms? [Consistency, Spec §Clarifications]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK006 - Is rule-text identity proven from the actual requests (read back), with a planted change that must be caught? [Measurability, Spec §US1 s1-s2, §SC-001]
-- [ ] CHK007 - Are the send counts of each arm on a failing first reply specified? [Measurability, Spec §US2 s2, §SC-002]
+- [x] CHK006 - Is rule-text identity proven from the actual requests (read back), with a planted change that must be caught? [Measurability, Spec §US1 s1-s2, §SC-001]
+- [x] CHK007 - Are the send counts of each arm on a failing first reply specified? [Measurability, Spec §US2 s2, §SC-002]
 
 ## Non-Functional
 
-- [ ] CHK008 - Is the non-mock refusal specified with its code and "0 sends", and is "no provider contact" a requirement? [Safety, Spec §FR-005, §FR-006]
+- [x] CHK008 - Is the non-mock refusal specified with its code and "0 sends", and is "no provider contact" a requirement? [Safety, Spec §FR-005, §FR-006]
 
 ## Scope
 
-- [ ] CHK009 - Is the boundary stated that wiring into a studio command and the E29 step list is a later, amended step? [Scope, Spec §Assumptions]
+- [x] CHK009 - Is the boundary stated that wiring into a studio command and the E29 step list is a later, amended step? [Scope, Spec §Assumptions]
 
 ## Notes
 
