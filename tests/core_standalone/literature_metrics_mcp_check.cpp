@@ -1,4 +1,4 @@
-// MG-1248..MG-1252 literature metrics over MCP: metrics.catalog lists every literature-family metric once with its
+// MG-1248..MG-1253 literature metrics over MCP: metrics.catalog lists every literature-family metric once with its
 // formula and source (the registry entry, the catalog golden is docs/metrics/metric-registry.json), and evaluate.metrics
 // with family `literature` returns exactly those ids in registry order, each value equal to computeSymbolicMetrics on
 // the opened score (no separate computation path). Planted failure: a missing id fails the listing check. Qt-free
@@ -21,7 +21,8 @@
 namespace {
 const std::vector<std::string> kIds = {"harmony.melody_onset_chord_tone_ratio", "harmony.melodic_anchoring_index", "form.structureness_short",
                                        "form.structureness_mid", "form.structureness_long", "rhythm.cross_track_beat_sync",
-                                       "rhythm.cross_track_beat_dispersion", "rhythm.measured_swing_ratio"};
+                                       "rhythm.cross_track_beat_dispersion", "rhythm.measured_swing_ratio",
+                                       "form.section_exact_repeat_share"};
 
 // The ids listed by metrics.catalog for family `literature`, each once; empty on a missing id.
 bool listsAll(const std::set<std::string>& listed, const std::vector<std::string>& want) {
@@ -50,6 +51,12 @@ MG_TEST_MAIN(literature_metrics_mcp_check) {
     // Planted failure: a catalog without one of the ids is refused by the same check.
     std::set<std::string> missing = listed;
     missing.erase("rhythm.measured_swing_ratio");
+    CHECK(!listsAll(missing, kIds));
+    // MG-1253: the section repeat metric names its publication in the catalog.
+    const an::MetricSpec* repeat = an::findMetricSpec("form.section_exact_repeat_share");
+    CHECK(repeat && repeat->source.find("arXiv:2010.07518") != std::string::npos);
+    missing = listed;
+    missing.erase("form.section_exact_repeat_share");
     CHECK(!listsAll(missing, kIds));
 
     const auto o = f.open("a.mgl");

@@ -862,8 +862,9 @@ void TestFscRecords::startCheck() {
     const QByteArray head = whole.left(start), line = whole.mid(start);
     QVERIFY(line.startsWith("{\"event\":\"dispatch\",\"key\":\""));
     const qsizetype name = line.indexOf("\"key\":\"") + 7;
-    const std::string otherKey = QString(key(1) + "#1").toStdString();
-    for (const qsizetype length : {qsizetype(1), qsizetype(10), name, name + 3, name + key(0).size(), line.size() - 1}) {
+    const QString sent = line.mid(name).startsWith(key(0).toUtf8()) ? key(0) : key(1);
+    const std::string otherKey = QString((sent == key(0) ? key(1) : key(0)) + "#1").toStdString();
+    for (const qsizetype length : {qsizetype(1), qsizetype(10), name, name + 3, name + sent.size(), line.size() - 1}) {
         const QString file = fresh("cut-line.jsonl");
         QVERIFY(writeBytes(file, head + line.left(length)));
         run(localMock(fresh("cut-run"), "plan_only", "window_ok", twoKeys()) + QStringList{"--checkpoint", file});
@@ -873,7 +874,7 @@ void TestFscRecords::startCheck() {
     }
     // An earlier version wrote the next line right behind the cut-off one: both requests are uncertain.
     const QString glued = fresh("glued.jsonl");
-    QVERIFY(writeBytes(glued, head + line.left(name + key(0).size()) + "{\"event\":\"dispatch\",\"key\":\"" + QByteArray::fromStdString(otherKey) + "\"}\n"));
+    QVERIFY(writeBytes(glued, head + line.left(name + sent.size()) + "{\"event\":\"dispatch\",\"key\":\"" + QByteArray::fromStdString(otherKey) + "\"}\n"));
     run(localMock(fresh("glued-run"), "plan_only", "window_ok", twoKeys()) + QStringList{"--checkpoint", glued});
     QCOMPARE(sends(), std::int64_t(0));
 

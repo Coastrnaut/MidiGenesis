@@ -321,9 +321,12 @@ public:
     // Also false when the lock cannot be created. Returns true at once when this object already holds it.
     bool acquire(bool wait);
     bool held() const;
+    // True when the last acquire returned false because the system could not create the lock, so no one holds it.
+    bool createFailed() const { return createFailed_; }
 
 private:
     struct Impl;
+    bool createFailed_ = false;
     std::string name_;
     std::unique_ptr<Impl> impl_;
 };
