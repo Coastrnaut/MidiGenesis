@@ -1,131 +1,93 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Proposals record the base revision of their context
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1226-1239-workspace`
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-1238. A proposal records the base revision of the context it read (chord track, key,
+form); at commit a context-stale proposal is flagged or refused with the changed bars named. AC-1: bass proposal based
+on rev 3, chords rewritten in rev 4: refused (or flagged) naming the changed bars. AC-2: bass proposal based on rev 3,
+rev 4 renamed another track only: no finding."
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A proposal knows what it read (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+An assistant proposes a new bass line for bars 9-16. The bass was written against the chords, key and form of the
+version it saw (its base revision). Meanwhile the person rewrote the chords under bars 9-16. Accepting the old bass
+line now would silently put it against chords it never saw. The proposal must carry the revision of the context it
+read, and acceptance must find that the context changed and name the bars.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: a silent commit of a bass line against changed chords is the planted failure.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: make a bass proposal on version 3, rewrite the chords of bars 9-16 in version 4, then evaluate
+and accept the proposal.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a bass proposal for bars 9-16 based on version 3, **When** version 4 rewrites the chords under bars 9-16
+   and the proposal is accepted, **Then** acceptance is refused with `ws.proposal.context_stale` and the message names
+   the changed chord bars (for example "chords bars 9-12"); nothing is stored.
+2. **Given** the same proposal, **When** its context is checked against version 4, **Then** the finding lists kind
+   `chords`, the 1-based bars that changed and the base and head revisions.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - An unrelated change is not a context change (Priority: P1)
 
-[Describe this user journey in plain language]
+**Why this priority**: flagging every head move (the planted failure) would make proposals useless after any edit.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: make the bass proposal on version 3; version 4 only renames another track; check the context.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a bass proposal based on version 3, **When** version 4 only renames the drum track, **Then** the context
+   check reports no finding.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A key change, a tempo or meter change, or a moved section boundary inside or before the proposal's bars is a
+  context change (kinds `key`, `meter`, `form`), named with the bars affected.
+- A renamed section (same boundaries) or a renamed track is not a context change.
+- A change to the proposal's own tracks inside its bars is a context change of kind `scope`.
+- A chord change entirely outside the proposal's bars is not a context change.
+- A proposal whose recorded base revision no longer exists, or whose recorded token does not match it, is refused
+  (`ws.proposal.base`).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: A scoped proposal MUST record its context: the base revision id and token it was prepared against, its
+  scope (tracks and bar range) and its read set (chords, key, meter and tempo, form, plus any other tracks it read).
+- **FR-002**: The context check MUST compare the base revision with the branch head and report each change inside the
+  read set as a finding with a kind (`chords`, `key`, `meter`, `form`, `scope`, `track`), the 1-based bars affected
+  and the tracks affected.
+- **FR-003**: Only changes that overlap the proposal's bars count for chords, scope and read tracks; key, meter/tempo
+  and form changes count when they take effect before the proposal's last bar.
+- **FR-004**: Track names and section labels are not part of the read set.
+- **FR-005**: Accepting a proposal whose context check has any finding MUST be refused with `ws.proposal.context_stale`
+  naming each finding's kind and bars; nothing is stored.
+- **FR-006**: When the head has not moved, the context check reports no finding.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Proposal context**: base revision id and token, scope, read set.
+- **Context finding**: kind, bars (1-based, ascending), tracks.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The chord rewrite of bars 9-12 under a bars 9-16 bass proposal yields exactly the chord bars 9-12 in the
+  finding and the refusal; a silent commit fails the check.
+- **SC-002**: A track rename yields 0 findings; flagging any head move fails the check.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The existing whole-head refusal (`ws.service.stale`) stays the default acceptance; this feature adds the context
+  record and check, and MG-1239 adds acceptance of a stale but disjoint proposal.
+- "Refused" is chosen over "flagged" for the commit path (both are allowed by the acceptance row; refusal is the
+  conservative choice).
