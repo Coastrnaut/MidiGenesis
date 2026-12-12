@@ -60,8 +60,9 @@ bytes (digest equal to the pre-move Git blob digest, hand-entered).
 
 ### User Story 2 - An installed MidiGenesis works with no checkout nearby (Priority: P1)
 
-A user installs MidiGenesis into a folder whose path has spaces and non-ASCII characters, opens a command prompt in an unrelated folder, and
-generates and exports a song offline. Nothing in the checkout or the Qt folder is on the path. (R8F07-AC05.)
+A user installs MidiGenesis into a folder whose path has spaces and non-ASCII characters, opens a command prompt in an
+unrelated folder, and generates and exports a song offline. Nothing in the checkout or the Qt folder is on the path.
+(R8F07-AC05.)
 
 **Why this priority**: resources are embedded or installed; an installed product must never reach back into the
 source tree.
