@@ -10,7 +10,7 @@ review reports and any number quoted in the paper from a run.
    From: RP-485 finding i44250.
 2. A done ledger item reads as done: no open progress text, counts that match the closing review, a full title.
    Why: done items with open text or placeholder titles were read as unfinished or as stating old claims.
-   From: RP-485 finding i41760; see `docs/lab/paper/ledger-schema.md` rules W1-W4.
+   From: RP-485 finding i41760; see `docs/lab/paper/rules/RP-723-ledger-schema.md` rules W1-W4.
 3. A count quoted from a raw run goes into a committed generated file before it is quoted. If the raw file is lost,
    label the count by how it can be checked (committed record, derived, from Git, or raw only and not re-checkable),
    as `docs/lab/research-review-audit/rev04-x8-disclosure.md` does. If a lost raw file returns, compare it with the
@@ -35,7 +35,7 @@ review reports and any number quoted in the paper from a run.
 8. New ledger items follow the ledger schema; the proposed close record (spec commit, closed-by file sha256, links to
    MG ids, a read-only check) waits for the owner's ruling on RP-723.
    Why: a self-declared done cannot be checked by a reader.
-   From: RP-485 finding i42854; `docs/lab/paper/ledger-schema.md` sections 7-9.
+   From: RP-485 finding i42854; `docs/lab/paper/rules/RP-723-ledger-schema.md` sections 7-9.
 9. At each merge of main into `research/paper`, the research lead checks for deviation entries after the last one
    carried into the manuscript and carries them.
    Why: a review left "check for deviation items after 35" open for the next merge of main.

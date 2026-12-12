@@ -19,22 +19,22 @@ description: "Tasks for RP-723 ledger hygiene (RP-723, RP-591, RP-388, RP-485, R
 
 **Goal**: a reader can check any ledger record against one document. **Independent test**: quickstart step 1.
 
-- [X] T003 [US1] Write current shape (top-level keys, item keys by shape, status words, finding triple and locator legend) in docs/lab/paper/ledger-schema.md (RP-723 i10516, RP-591)
-- [X] T004 [US1] Write the proposed next version (fixed status words, spec_commit, closed_by with file sha256, MG links, v1 kept) in docs/lab/paper/ledger-schema.md (RP-723 i10516, RP-485 i42854)
-- [X] T005 [US1] Write the read-only checks, each with a planted bad copy, and the `source: RP-NNN` note form in docs/lab/paper/ledger-schema.md (RP-723 i10517, i10518)
-- [X] T006 [US1] Write the open owner decision (count, home, profile) with options and recommendation, and the pointer to the spec-folder retirement rule, in docs/lab/paper/ledger-schema.md (RP-723 i43955, NA-0158, i13020)
-- [X] T007 [US1] Write the nine fixed research checklist items in docs/lab/paper/ledger-schema.md (RP-723 i10519)
-- [X] T008 [US1] Write the ledger-writing rules (done reads as done, full titles, acceptance that tests something) in docs/lab/paper/ledger-schema.md (RP-591 i22263, i22274, i22279; RP-485 i41760)
+- [X] T003 [US1] Write current shape (top-level keys, item keys by shape, status words, finding triple and locator legend) in docs/lab/paper/rules/RP-723-ledger-schema.md (RP-723 i10516, RP-591)
+- [X] T004 [US1] Write the proposed next version (fixed status words, spec_commit, closed_by with file sha256, MG links, v1 kept) in docs/lab/paper/rules/RP-723-ledger-schema.md (RP-723 i10516, RP-485 i42854)
+- [X] T005 [US1] Write the read-only checks, each with a planted bad copy, and the `source: RP-NNN` note form in docs/lab/paper/rules/RP-723-ledger-schema.md (RP-723 i10517, i10518)
+- [X] T006 [US1] Write the open owner decision (count, home, profile) with options and recommendation, and the pointer to the spec-folder retirement rule, in docs/lab/paper/rules/RP-723-ledger-schema.md (RP-723 i43955, NA-0158, i13020)
+- [X] T007 [US1] Write the nine fixed research checklist items in docs/lab/paper/rules/RP-723-ledger-schema.md (RP-723 i10519)
+- [X] T008 [US1] Write the ledger-writing rules (done reads as done, full titles, acceptance that tests something) in docs/lab/paper/rules/RP-723-ledger-schema.md (RP-591 i22263, i22274, i22279; RP-485 i41760)
 
 ## Phase 4: User Story 2, register and screening conventions (P2)
 
 **Goal**: one written convention per record finding. **Independent test**: each RP-388/RP-591/RP-385 record finding maps to a section.
 
-- [X] T009 [P] [US2] Write work keys (one key per work across claims) and duplicate contrary sources per scope in docs/lab/paper/register-conventions.md (RP-591 i22313, RP-388 i41802)
-- [X] T010 [P] [US2] Write review_status codes ("reviewed", "accepted-as-contrary", "awaiting-re-review", "unreviewed"; no truncation) and answer codes a-d with the two resolved cases in docs/lab/paper/register-conventions.md (RP-388 i7658, RP-591 i22341)
-- [X] T011 [US2] Write screening supersedes link, directness agreement and validation-report reasons in docs/lab/paper/register-conventions.md (RP-388 i41903, i41904, i42412, c96)
-- [X] T012 [US2] Write internal evidence for project experiments (X7) in docs/lab/paper/register-conventions.md (RP-385)
-- [X] T013 [US2] Write what the builder flags (dropped counted links, verdict_proposed) and the wording-proposal check in docs/lab/paper/register-conventions.md (RP-591 i22323, i22513, i22503)
+- [X] T009 [P] [US2] Write work keys (one key per work across claims) and duplicate contrary sources per scope in docs/lab/paper/rules/RP-388-register-conventions.md (RP-591 i22313, RP-388 i41802)
+- [X] T010 [P] [US2] Write review_status codes ("reviewed", "accepted-as-contrary", "awaiting-re-review", "unreviewed"; no truncation) and answer codes a-d with the two resolved cases in docs/lab/paper/rules/RP-388-register-conventions.md (RP-388 i7658, RP-591 i22341)
+- [X] T011 [US2] Write screening supersedes link, directness agreement and validation-report reasons in docs/lab/paper/rules/RP-388-register-conventions.md (RP-388 i41903, i41904, i42412, c96)
+- [X] T012 [US2] Write internal evidence for project experiments (X7) in docs/lab/paper/rules/RP-388-register-conventions.md (RP-385)
+- [X] T013 [US2] Write what the builder flags (dropped counted links, verdict_proposed) and the wording-proposal check in docs/lab/paper/rules/RP-388-register-conventions.md (RP-591 i22323, i22513, i22503)
 
 ## Phase 5: User Story 3, correction practice (P2)
 

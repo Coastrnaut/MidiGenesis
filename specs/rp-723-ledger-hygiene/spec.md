@@ -9,7 +9,7 @@
 **Input**: User description: "RP-723 research ledger hygiene. Scope: five research ledger items RP-723 (ledger schema,
 home, checks), RP-591 (evidence tooling and ledger hygiene), RP-388 (machine-checkable register and screening
 records), RP-485 (record integrity and correction practice), RP-385 (own experiments out of the literature register).
-Doc-only outputs: docs/lab/paper/ledger-schema.md, register and screening conventions, a correction-practice rule in
+Doc-only outputs: docs/lab/paper/rules/RP-723-ledger-schema.md, register and screening conventions, a correction-practice rule in
 docs/lab/paper/rules/, engineering asks for code checks, status.md with proposed statuses. No ledger.json edits."
 
 Owner direction 2026-12-12: cleanup and technical debt come first. This feature is research cleanup lane A.
@@ -138,7 +138,7 @@ code and no MG id.
 
 ### Functional Requirements
 
-- **FR-001 (RP-723, RP-591)**: A research ledger schema document MUST exist at `docs/lab/paper/ledger-schema.md`,
+- **FR-001 (RP-723, RP-591)**: A research ledger schema document MUST exist at `docs/lab/paper/rules/RP-723-ledger-schema.md`,
   describing every top-level key and every feature key now present, the allowed status words, the finding triple
   format and its locator legend, and the record shapes in use.
 - **FR-002 (RP-723)**: The schema document MUST describe the proposed next version (fixed status words, spec commit,
@@ -209,5 +209,5 @@ code and no MG id.
 - The owner has not ruled on RP-723 (decide card 5 "Owner ruled? No"); this lane keeps the ledger where it is.
 - Research may write plain documents in `docs/lab/paper/` and `docs/lab/paper/rules/`; the docs cap question is the
   owner's and the doc cut's, and this feature adds two files (schema and conventions) plus one rules file.
-- The register conventions go in one file, `docs/lab/paper/register-conventions.md`, beside the schema.
+- The register conventions go in one file, `docs/lab/paper/rules/RP-388-register-conventions.md`, beside the schema.
 - The paper tools are not edited (they sit under a tools folder on the do-not-edit list); tool changes are asks.

@@ -1,1 +1,2 @@
 item	status	claim_fix	evidence	source_branch
+# next ledger batch also applies text fixes L1-L8 from specs/rp-723-ledger-hygiene/status.md (titles RP-094..097, RP-105, RP-132, RP-135; RP-164 evidence note)
