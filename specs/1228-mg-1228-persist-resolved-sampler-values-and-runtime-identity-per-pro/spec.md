@@ -93,7 +93,8 @@ text, system text or credential; the spy counts 0 real sends (it is a mock); a f
 
 ### Edge Cases
 
-- The provider is offline or refuses before sending: no record is written for a call that never reaches a provider.
+- The route's adapter refuses after the record is written (offline, policy): the record stays; it states the values
+  the call would have carried, and the audit row (MG-490) says the call was refused. Records are never deleted.
 - A planted weights file that cannot be read: weights sha256 is `unavailable` with the read error as reason; the call
   still goes ahead (identity is recorded, not required).
 - A tool loop with several calls: one record per call, numbered in order.
@@ -108,7 +109,9 @@ text, system text or credential; the spy counts 0 real sends (it is a mock); a f
 - **FR-002**: The record MUST hold temperature, top_p, top_k, seed and max tokens, each `requested` with the value sent
   or `provider_default`; no field may be omitted or empty.
 - **FR-003**: The record MUST hold weights sha256, runtime name and runtime version, each `known` with a value (the
-  weights hash also naming its source `file` or `server`) or `unavailable` with a non-empty reason.
+  weights hash also naming its source `file` or `server`) or `unavailable` with a non-empty reason. A server-reported
+  weights hash is accepted only as 64 hexadecimal characters (stored lower case); anything else is `unavailable` with
+  the reason "server hash is not a SHA-256".
 - **FR-004**: Values MUST be taken from the request and settings at send time; reading a record MUST NOT consult the
   current settings.
 - **FR-005**: The record MUST NOT contain prompt, system or tool text, or any credential; it holds the call number,
