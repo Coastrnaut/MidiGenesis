@@ -8,14 +8,14 @@
 
 **Goal**: one place explains both values. **Independent Test**: `docs.bench_field_name`.
 
-- [ ] T001 [US1] Write `tests/docs/bench_field_name/bench_field_name.cmake`: it reads the benchmark document, joins wrapped lines and looks for each required statement; on planted copies without the cell statement, without the `turns` statement and with no document at all it must fail and name the document and the missing statement (FR-004).
-- [ ] T002 [US1] Add the statements of FR-001 and FR-002 to `docs/lab/engineering/benchmarks/round2-comparative-tuning.md`.
-- [ ] T003 [US1] Add the same explanation as comments at `TurnRecord::accepted` and `Cell::accepted` in `include/midigenesis/evolution/comparative_benchmark.h` (FR-003); change no name (FR-005).
+- [X] T001 [US1] Write `tests/docs/bench_field_name/bench_field_name.cmake`: it reads the benchmark document, joins wrapped lines and looks for each required statement; on planted copies without the cell statement, without the `turns` statement and with no document at all it must fail and name the document and the missing statement (FR-004).
+- [X] T002 [US1] Add the statements of FR-001 and FR-002 to `docs/lab/engineering/benchmarks/round2-comparative-tuning.md`.
+- [X] T003 [US1] Add the same explanation as comments at `TurnRecord::accepted` and `Cell::accepted` in `include/midigenesis/evolution/comparative_benchmark.h` (FR-003); change no name (FR-005).
 
 ## Phase 2: Registration and evidence
 
-- [ ] T004 Register `docs.bench_field_name` in `tests/repo_check/CMakeLists.txt` and add its row in `tests/test-audit.tsv` (the disposition table holds governance tests only).
-- [ ] T005 Run the test `docs.bench_field_name` (quickstart.md).
+- [X] T004 Register `docs.bench_field_name` in `tests/repo_check/CMakeLists.txt` and add its row in `tests/test-audit.tsv` (the disposition table holds governance tests only).
+- [ ] T005 Run the test `docs.bench_field_name` (quickstart.md). Run deferred to the final test run.
 
 ## Dependencies
 
