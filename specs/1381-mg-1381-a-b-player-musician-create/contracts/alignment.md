@@ -13,6 +13,6 @@ Core (`midigenesis/export/ab_audition.h`)
 Controller: `setAlignment(AbAlignment)` and `alignment()`. `load`, `stop`, `cancel`, `setStartBar` and `switchTo` never
 change the value. `setAlignment` sends the state-changed signal and touches no playback.
 
-Panel: list `abAuditionAlignment`, label "&Keep when switching", entries "Same bar and beat" and "Same elapsed time".
+Panel: list `abAuditionAlignment`, label "Keep when switching (&Z)", entries "Same bar and beat" and "Same elapsed time".
 
 Tests: `gui.ab_audition.alignment_mode_kept_on_return` (the acceptance test) and the slots for the three limits.

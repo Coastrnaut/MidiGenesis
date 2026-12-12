@@ -39,3 +39,8 @@ T001, T002, then T003 and T004, then T005 and T006; T007 at any time; T008..T010
 ## Implementation strategy
 
 T001..T004 already give the second rule (first usable result); T005..T007 make it a lasting, reachable choice.
+
+## Phase 6: Review corrections
+
+- [ ] T011 Change the access key of "Keep when switching" from Alt+K, which other panels of the window use, to Alt+Z, which none uses (FR-006)
+- [ ] T012 Compile the touched targets in Release without a warning
