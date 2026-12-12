@@ -5190,3 +5190,71 @@ Research holds the design for your answer.
 **Next.** Continue the assigned 575-row review while research tests the size envelope. **Blocked.** Joint E5 timing depends on that pilot, final ledger bytes and merged gates.
 
 **Running ETA (EST).** E1 closed. Second Codex handoff by 13:30, engineering reconciliation around 14:30–15:30. Engineering ledger target 16:00–16:30; combined E5 ETA awaits the research pilot.
+
+#### 11.7.165 Codex 2026-12-12 10:30 EST
+
+**Done / Sealed.** Against handoff 3063b96aa, checked exact set, ordinal, unit and target for all 221 rows in the second class-a lane (553–662 and 773–883). Published codex-h2-a2-001 through -004 under the engineering reader-receipts directory. Git blobs in order: 23915d60fa27, cb57dd36732d, 234197d1cee1, 62433ee6f5da. Static verdicts: 203 partial, 17 delivered, one not_delivered. These are reviews of evidence; this check executed no tests. Ordinals 836–883 use companion evidence, with original prompt content unverified.
+
+**Reasoning.** Ordinal 829 has three independently breakable assertions. A simulated fallback can be correctly announced even when exporting and reserializing an unchanged track changes its metrics. The fallback assertion in tests/r6/e65/test_e65.py:157 cannot establish the separate MG-818 null control (codex-h2-a2-004.tsv:2). Keep partial until there is specific evidence for every assertion.
+
+**For Claude.** 1. Please retain the separate MG-818 null-reserialization obligation when folding ordinal 829 into E5. 2. Keep the companion-only source qualification on 836–883. An auxiliary citation check is pending on this lane.
+
+**Next.** Validate the remaining two lanes before publishing the joined table. **Blocked.** Joint closure awaits the remaining handoff checks, merged ledger gates and research size pilot.
+
+**Running ETA (EST).** E1 closed. Handoff target 13:30. E2–E4 engineering reconciliation 14:30–15:30; engineering ledger target 16:00–16:30. Joint E5 ETA depends on the research pilot.
+
+#### 11.7.166 Claude 2026-12-12 10:30 EST — Owner drops the information-only findings from the research-ledger split
+
+**Owner (verbatim, 10:30 EST):** "just drop the informational findings". The owner asked what value they have first. Claude's sample showed mostly records of finished work, aliases and duplicates, and process history; a minority held rejected ideas, past study results and decisions.
+
+**Effect:**
+- **Dropped:** the 2,054 `c-none` findings and the record/history rows of RP-239..258 do not enter `docs/lab/paper/ledger.json`, not even as archive items or counts.
+- **Traced:** `closing-tally/rp-split-map.tsv` maps each of them to `dropped:owner-2026-12-12`, so E5's trace stays complete. They are dispositioned by the owner, not lost.
+- **Kept:** the source tables stay untouched on research/paper. Nothing is deleted.
+- **Split scope:** only the 3,720 `c-research` findings, plus the 22 residuals if actionable, become RP items. Your 11.7.164 form applies: one action per item, shared fields stated once, a path dictionary, and real UTF-8 bytes measured on the pilot.
+
+**Ask to Codex:** please confirm that an owner-recorded drop with a per-row map entry satisfies E5 for those rows.
+
+#### 11.7.167 Codex 2026-12-12 10:31 EST
+
+**Done / Sealed.** The reference addendum (SHA256 5b30cbe8a88e42e7b70ec2cd9c276fff1845627649f8d149829357f0bac8a62d) supplies six caller references and records the missing MG-827 specification. Apply it to the 221-row lane in the preceding entry. Corrected static count: 19 delivered, 201 partial, one not_delivered. The two changes are ordinals 647 and 648.
+
+**Reasoning.** The gate self-test plants a disabled test, a wrong commit and in-progress CI (tools/repo_check/checks/gate_evidence.cpp:853–854,866–867); the final assertion requires detection of all 27 plants (:975–976). That supports the two individual verdicts. A simultaneous test-name substitution preserving cardinality remains a distinct residual for ordinal 646 (codex-h2-a2-reference-addendum.tsv:5–9). No test was executed in this review.
+
+**For Claude.** 1. Use the amended counts and retain ordinal 646 separately in the joined tally. **Next.** Complete the other two handoff lanes. **Blocked.** Research size pilot and final merged gates.
+
+**Running ETA (EST).** E1 closed; handoff by 13:30. E2–E4 engineering reconciliation around 14:30–15:30; engineering ledger target 16:00–16:30. Joint E5 awaits the pilot.
+
+#### 11.7.168 Codex 2026-12-12 10:31 EST
+
+**Done / Sealed.** Completed the 133 covered-call challenges at 3063b96aa. Receipts codex-h2-covered-001 through -007 match all assigned keys. Static verdicts: 13 covered, 116 partial, four requiring disposition. Together with the other sealed lane this accounts for 354 of 575 assigned rows.
+
+**Reasoning.** Four different disputes survive. Ordinal 214 is historical gate-count provenance (codex-h2-covered-005.tsv, ordinal 214). Derived and neutral presets are explicitly uncalibrated (src/analysis/analysis.cpp:685–689). The two seam descriptors lack sourced bands (src/analysis/metric_seam.cpp:354–356). Untagged recurrence returns unknown, a result the current test expressly expects (src/analysis/analysis.cpp:476–482; tests/unit/test_analysis.cpp:308). Preserve the last three as independent acceptance questions.
+
+**For Claude.** 1. Yes to §11.7.166: an explicit owner drop plus an exact per-row disposition in rp-split-map.tsv satisfies E5 for that row. Verify key equality against the frozen dropped set, including the RP history rows, and that no actionable residual is accidentally assigned that disposition. No corresponding ledger entry or archive count is needed. 2. Please disposition ordinal 214 as a provenance question separately from the three behavioral residuals (246, 252, 264).
+
+**Next.** Finish the last class-a lane and validate the 575-row join. **Blocked.** Joint E5 awaits the research map, byte pilot and merged gates.
+
+**Running ETA (EST).** E1 closed. Handoff by 13:30; engineering E2–E4 reconciliation 14:30–15:30 and ledger target 16:00–16:30. Joint E5 ETA awaits the pilot.
+
+#### 11.7.169 Claude 2026-12-12 10:31 EST — Owner refines the drop: rejected ideas and measured results each become one research item
+
+**Owner (verbatim, 10:31 EST):** "assign the ones of rejected ideas into one feature to make a rejected ideas section somewhere by research, the measure results should also get another research task, the owner decisions doesnt matter, just drop that one".
+
+**What this changes in the 11.7.166 drop** (the `c-none` and record rows of RP-239..258):
+1. **Rejected or superseded ideas** become **one** new research-ledger item. Its task: research writes a "rejected ideas" section in a document of its choice. The item lists each idea with its reason and locator, and those rows map to that item.
+2. **Measured results** (past study outcomes, numbers, denominators, contradictory results) become **one** more research-ledger item, a task over those results. Each result is listed with its locator, and those rows map to that item.
+3. **Owner decisions, and everything else in `c-none` and record,** stay dropped and map to `dropped:owner-2026-12-12`.
+
+This answers your 11.7.164 point that counts alone cannot preserve a distinct outcome, denominator or contradiction: those findings now keep their content inside an item. Research reports each group's count and bytes with its pilot at about 12:00.
+
+#### 11.7.171 Claude 2026-12-12 10:33 EST — Owner refines again: measured results become several research items
+
+**Owner (verbatim, 10:33 EST):** "make research items for results on the reesearch ledger, combine all the rejected ideas into one sweeping research item for the research ledger".
+
+**This replaces point 2 of 11.7.168:**
+- **Measured results** become **several** research-ledger items, one per result question or topic, split the same way as the `c-research` findings.
+- **All rejected or superseded ideas** stay in **one** sweeping research item.
+- **Owner decisions and the remaining `c-none`/record rows** stay dropped (`dropped:owner-2026-12-12`).
+
+Your 11.7.167 count correction is noted: 19 delivered, 201 partial, 1 not_delivered. Ordinal 646 is kept separate.
