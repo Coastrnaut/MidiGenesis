@@ -78,16 +78,16 @@ Dependencies: T020, T021 -> T022 -> T023 -> T024..T029 -> T031 -> T032. T026 and
 
 ## Phase 10: Second reader's findings on amendment 001 (2026-12-12)
 
-- [ ] T034 [US1] Say "was put back and then replaced" after a replace, and name what is left when the replaced bundle cannot be fully removed (FR-009, FR-014), in `src/export/package.cpp` and `src/export/bundle_recovery.cpp`
-- [ ] T035 [US1] Keep the put-back sentence in every error of the export, in `src/export/package.cpp`
-- [ ] T036 [US1] Give `bundle.interrupted` both ways out and the folder names, and `bundle.cancelled` the renamed-back wording (FR-013), in `src/shell/recovery.cpp` and `src/gui/mainwindow.cpp`
-- [ ] T037 [US1] Limit the Studio's wait to 2 s, in `src/gui/mainwindow.cpp`
-- [ ] T038 [US1] Write the cases (written, not run): `export.bundle_safety`, `core.shell_recovery`, `test_recovery_messages`
+- [x] T034 [US1] Say "was put back and then replaced" after a replace, and name what is left when the replaced bundle cannot be fully removed (FR-009, FR-014), in `src/export/package.cpp` and `src/export/bundle_recovery.cpp`
+- [x] T035 [US1] Keep the put-back sentence in every error of the export, in `src/export/package.cpp`
+- [x] T036 [US1] Give `bundle.interrupted` both ways out and the folder names, and `bundle.cancelled` the renamed-back wording (FR-013), in `src/shell/recovery.cpp` and `src/gui/mainwindow.cpp`
+- [x] T037 [US1] Limit the Studio's wait to 2 s, in `src/gui/mainwindow.cpp`
+- [x] T038 [US1] Write the cases (written, not run): `export.bundle_safety`, `core.shell_recovery`, `test_recovery_messages`
 
 ## Phase 11: Amendment 002 - only a bundle may be replaced (US1)
 
-- [ ] T039 [US1] Hand-type the `replace_*` outcome lines and write their cases in `tests/export/bundle_safety/` (written, not run)
-- [ ] T040 [US1] Add `existingBundle` in `include/midigenesis/export/package.h` and `src/export/bundle_recovery.cpp`, and refuse anything else at both checks in `src/export/package.cpp` (FR-015)
-- [ ] T041 [US1] Use it for the hint in `src/cli/main.cpp` and the question in `src/gui/mainwindow.cpp`, with the wording in `src/shell/recovery.cpp`
-- [ ] T042 [US1] Plant a real bundle manifest in the Cancel case of `tests/gui/test_recovery_messages.cpp` and add the case of a folder that is not a bundle (written, not run)
+- [x] T039 [US1] Hand-type the `replace_*` outcome lines and write their cases in `tests/export/bundle_safety/` (written, not run)
+- [x] T040 [US1] Add `existingBundle` in `include/midigenesis/export/package.h` and `src/export/bundle_recovery.cpp`, and refuse anything else at both checks in `src/export/package.cpp` (FR-015)
+- [x] T041 [US1] Use it for the hint in `src/cli/main.cpp` and the question in `src/gui/mainwindow.cpp`, with the wording in `src/shell/recovery.cpp`
+- [x] T042 [US1] Plant a real bundle manifest in the Cancel case of `tests/gui/test_recovery_messages.cpp` and add the case of a folder that is not a bundle (written, not run)
 - [ ] T043 Compile the touched targets after merging the integration branch
