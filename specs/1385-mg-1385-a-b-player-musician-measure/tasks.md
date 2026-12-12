@@ -28,7 +28,7 @@
 
 ## Phase 5: Checks
 
-- [ ] T008 Register `gui.compare_metrics.section_trajectory_unmeasured` in `tests/qt/CMakeLists.txt`, add its row to `tests/test-audit.tsv` and the new controls to `docs/lab/engineering/rounds/round3/ux/capability-map.md`
+- [x] T008 Register `gui.compare_metrics.section_trajectory_unmeasured` in `tests/qt/CMakeLists.txt`, add its row to `tests/test-audit.tsv` and the new controls to `docs/lab/engineering/rounds/round3/ux/capability-map.md`
 - [ ] T009 Compile the touched targets in Release without a warning
 - [ ] T010 Run the new test and the panel's other tests (SC-001..SC-004); run deferred to the final test run
 

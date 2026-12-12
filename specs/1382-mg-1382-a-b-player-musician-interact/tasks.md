@@ -35,7 +35,7 @@
 
 ## Phase 6: Checks
 
-- [ ] T010 Register `gui.ab_audition.keyboard_accept` in `tests/qt/CMakeLists.txt` and add its row to `tests/test-audit.tsv`
+- [x] T010 Register `gui.ab_audition.keyboard_accept` in `tests/qt/CMakeLists.txt` and add its row to `tests/test-audit.tsv`
 - [ ] T011 Compile the touched targets in Release without a warning
 - [ ] T012 Run the new test, the A/B tests and the shortcut list test (SC-001..SC-004); run deferred to the final test run
 

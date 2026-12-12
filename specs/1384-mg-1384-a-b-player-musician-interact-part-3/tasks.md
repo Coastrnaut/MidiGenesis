@@ -29,7 +29,7 @@
 
 ## Phase 5: Checks
 
-- [ ] T009 Register both tests (`tests/ab_player.cmake`, `tests/qt/CMakeLists.txt`) and add their rows to `tests/test-audit.tsv`
+- [x] T009 Register both tests (`tests/ab_player.cmake`, `tests/qt/CMakeLists.txt`) and add their rows to `tests/test-audit.tsv`
 - [x] T010 Add the new controls to `docs/lab/engineering/rounds/round3/ux/keyboard.md` and `capability-map.md`
 - [ ] T011 Compile the touched targets in Release without a warning
 - [ ] T012 Run both tests and the A/B tests (SC-001..SC-004); run deferred to the final test run
