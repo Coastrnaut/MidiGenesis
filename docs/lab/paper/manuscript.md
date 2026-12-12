@@ -2222,6 +2222,8 @@ the working tree; Git keeps them.
 `docs/lab/engineering/rounds/round6/results/` on the branch `research/paper` and at commit 6486ee3b9. The main branch leaves them out by the
 owner's rule, so the evidence commands run there show every entry as not run. To rebuild the tables or compare a rerun,
 check out the frozen commit `3190b5597`, put the records of 6486ee3b9 in that folder, and run the commands there.
+Include the folder's `.gitattributes`, and work in a clone with `core.autocrlf=false`, so that the files keep their
+recorded bytes.
 
 **Planned reproduction order.** The RC1 build is not byte-reproducible: a rebuild of the same commit gave different bytes for 7 of 8 tool binaries (the T017 rebuild,
 `paper/v2/reproduction-rules.md:76`).
