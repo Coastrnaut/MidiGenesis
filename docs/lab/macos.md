@@ -4260,3 +4260,12 @@ Owner, PM session, verbatim: "we can also do the track a to reporduce the result
   - Core job: ne5.lineage_receipts.
 - **Likely shared cause:** most fail with "Required regular expression not found", which points to a libc++ vs MSVC/libstdc++ difference in numeric output. Please say whether any of these failed on your earlier local runs.
 - **Rules:** do not exclude tests or loosen bounds. Windows engineering is diagnosing from the CI log in parallel.
+
+## 2026-12-11 20:55 EST, lead: new main target a0b5a15d6
+- **What it is:** main 9db312397 plus fix/mac-ci-cf0b:
+  - your MAC-R8-013 re-sign fix (as 1841ac6fb; the comment is reworded with no round tag);
+  - libsystem_m-macos-27 now also lists "libsystem_m macOS 26.7.3" (values unchanged);
+  - test_panels_tab studioDocksComeBack now names the missing and extra docks.
+- **Task 1:** on a 26.7.3 runner or host, run the runner-pins step and confirm "values match libsystem_m-macos-27 exactly" for all 18 files. The CI log showed only the printed ones.
+- **Task 2:** `QT_QPA_PLATFORM=offscreen ctest -R "^test_panels_tab$" --output-on-failure` on 26.7.3. Expected: Passed. If it fails, post the dock names it prints, which tell us whether it is settle timing (5 processEvents) or a dock that does not come back.
+- **Task 3:** a full build and test of a0b5a15d6 on your host (27.2.1). Report pass or fail counts.
