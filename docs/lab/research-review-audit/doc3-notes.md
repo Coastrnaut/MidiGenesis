@@ -74,3 +74,22 @@ the note that says so, its key in the source register and its use in the paper.
   as arXiv v3. The manuscript says this for SeraEdit. Neither was compared with the version of record.
 - **Comparisons not done:** constrained decoding against repair (one patch row adds this as a limit), and earlier music
   languages against MGL.
+
+## RP-374: licence cells
+
+`sources.csv` has 344 empty licence cells of 693 works. [doc3-licences.tsv](doc3-licences.tsv) has one row for each:
+
+- **13 filled from records on disk.** Each row names the record. Three of them hold for the arXiv or deposit copy that was read, not
+  for the published version, and say so.
+- **330 "unknown (2026-12-12)" with a reason:** 195 have an OpenAlex record that gives no licence, 15 more have register data
+  with an access status but no licence, 98 have no lookup on disk, 22 lookups found no record.
+- **1 not applicable:** the project's own experiment X7, which is not literature.
+
+The cells in `sources.csv` itself are still empty. `build_sources.py` fills them only from the OpenAlex cache, so it must learn to
+read this table. An access status such as "green" is not a licence, so none was guessed from it.
+
+**Corpus fingerprints:** not recorded. The owner approved OpenEWLD and Mutopia with conditions, and timed the download for when the
+overlap audit needs them. The outcomes file of RP-245 records that nothing has been fetched.
+
+**GM percussion table:** not checked. The General MIDI 1 document is a member download that nobody has fetched. The "not
+document-verified" mark stays. It is an owner question in `findings/RP-245-outcomes.tsv`.
