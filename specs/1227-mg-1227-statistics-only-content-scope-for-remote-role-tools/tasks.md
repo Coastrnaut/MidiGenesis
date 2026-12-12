@@ -36,6 +36,8 @@
 - [X] T014 [US1] Draft check and propose tool on the song without its notes; `song.propose`, version reasons and revision tokens withheld; the role's instructions say what is missing (FR-012..FR-014, second review)
 - [X] T015 [US1] AC-5 probes in content_scope_check.cpp: theme, rhythm and transpose guesses, two songs that differ only in their notes, planted reason and hash, with literal-notes controls (written, not run)
 - [X] T016 [US1] Rows for `ai.content_scope`, `ai.call_identity`, `ai.grammar_decoding` and `ai.album_bible_arm` in tests/test-audit.tsv and docs/lab/engineering/gates/core-step-dropped-tests.tsv
+- [ ] T022 [US1] Allowed-tool list instead of a withheld list, handles for themes and harmonies, no complete plan as a proposal: src/orchestration/{song_tools,roles/role_tools,roles/role_tool_session}.cpp, src/mcp/tools/role_tools.cpp (FR-021..FR-023)
+- [ ] T023 [US1] Checks in content_scope_check.cpp: an unclassified tool is reported and refused in both bindings, a plan is refused, handles work and real names never appear (written and compiled, not run)
 - [ ] T013 [US2] Offer the scope in the studio and set the privacy sentence from it, in these steps:
 - [ ] T017 [US2] Saved setting (`providers/privacy/contentScope`), consent kept apart per mode, and the sentence in the consent dialog: src/qt/{providersettings,consent,ai_account}.cpp, include/midigenesis/workspace/consent_store.h (FR-015..FR-017)
 - [ ] T018 [US2] Check boxes in the AI settings page and the Models panel, the sentence in the Connect Claude dialog, and the refusal of context actions: src/gui/{ai_settings_page,panels,connect_claude_dialog,ai_connection,mainwindow}.cpp (FR-016, FR-019)

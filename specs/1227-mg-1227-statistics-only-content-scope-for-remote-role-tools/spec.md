@@ -29,8 +29,8 @@ Resolved autonomously with reversible documented defaults (owner standing rule: 
 
 - Q: Which tools are withheld? → A: `song.notes` (the note events), `song.plan` (the plan text holds patched notes and
   theme pitches), `song.motifs` (scale degrees and durations) and `song.propose` (it takes the complete score, which a
-  model without the notes cannot write, and its answer would confirm a guessed score). The lists are two named
-  constants, so later tools can be added. (First version: `song.notes` only; corrected by the reviews of 2026-12-12.)
+  model without the notes cannot write, and its answer would confirm a guessed score). The tools that may be used are a named list, and every
+  tool outside it is refused, so a tool added later is withheld until someone checks it (third review, 2026-12-12). (First version: `song.notes` only; corrected by the reviews of 2026-12-12.)
 - Q: Can a model work out a note by asking an offered tool many times with different guesses? → A: It must not. The
   draft check and the propose tool therefore look at a copy of the song without its notes: two songs that differ only
   in their notes always get the same answer. They say whether the change is accepted, which tracks and bars it
@@ -38,8 +38,13 @@ Resolved autonomously with reversible documented defaults (owner standing rule: 
   change against the whole song before the person sees it (review finding, 2026-12-12).
 - Q: What about texts a person typed, and hashes? → A: A version reason can name a note, and a revision token holds the
   score's content hash, which would confirm a guessed score. `song.history` and `song.read` leave both out in this mode.
-- Q: Can a model still propose a change? → A: In a composer session yes, as an MGL patch or plan through
-  `song.propose_change`. In `studio role run` no: `song.propose` is withheld, and the role's instructions say so and ask
+- Q: Can a model still propose a change? → A: In a composer session yes, as an MGL patch through `song.propose_change`. A
+  complete plan is refused there: the model cannot see the current plan, so a new one could replace the person's song
+  without the model knowing what it overwrites. A plan can still be checked.
+- Q: A patch names a theme or a harmony. Does the model get those names? → A: No. A person can type notes into a name.
+  `song.summary` lists neutral handles instead (`theme_1`, `harmony_1`), and a patch uses them. The program puts the
+  real names back before the change is checked and staged. Any other theme or harmony name is refused.
+- Q: And in `studio role run`? → A: In `studio role run` no: `song.propose` is withheld, and the role's instructions say so and ask
   for a description of the change instead. An MGL-patch propose tool for the workspace would be a new tool; not added here.
 - Q: How is a `song.notes` call refused under statistics only? → A: The tool is not offered, so a call to it is a call
   to a tool that was not offered; the strict tool loop already refuses such a call (code `tool.unknown`): no handler of
@@ -149,6 +154,12 @@ A musician who does not choose a scope gets literal notes, exactly as today.
 
 - **FR-001**: The system MUST offer a content scope with exactly two values, `literal_notes` (default) and
   `statistics_only`, for tool-using role tasks.
+- **FR-021**: With `statistics_only`, only the tools on the named list MUST be offered or run. A tool on neither the
+  allowed nor the withheld list MUST be refused in both bindings, and a check MUST fail when a role lists one.
+- **FR-022**: With `statistics_only`, `song.propose_change` MUST refuse a complete plan with the same words for every plan.
+- **FR-023**: With `statistics_only`, `song.summary` MUST list a handle per theme and per harmony of the plan (with the
+  tracks of a theme and the number of bars and the sections of a harmony), and patches MUST use these handles. No
+  answer may hold the real name.
 - **FR-002**: With `statistics_only`, the tool list of every request of the role task MUST NOT contain
   `song.notes`, `song.plan`, `song.motifs` or `song.propose` (nor `song.read`'s `include_score` parameter), in both the session binding
   and the workspace binding; every other tool of the role's set is offered as before.
@@ -194,6 +205,7 @@ A musician who does not choose a scope gets literal notes, exactly as today.
 ### Key Entities
 
 - **Content scope**: the per-task choice `literal_notes` | `statistics_only`.
+- **Allowed tools**: the tools checked for this mode; every other tool is refused.
 - **Withheld tools**: `song.notes`, `song.plan`, `song.motifs` (note material) and `song.propose` (needs the full score).
 - **Song without notes**: the copy of the song that the draft check and the propose tool look at in this mode.
 - **Privacy statement `content_scope`**: one sentence in the privacy summary, present only for statistics only.
@@ -233,7 +245,8 @@ A musician who does not choose a scope gets literal notes, exactly as today.
   move a note out of the MIDI range or change a locked note. The answer says so.
 - Remaining limit: the pitch range of a track with one or two notes is those notes' pitches, and for such a very short
   track the fixed metric values can narrow down its rhythm.
-- Remaining limit: names a person typed (title, tracks, sections) are shared as before, whatever they say.
+- Remaining limit: names a person typed for the title, tracks and sections are shared as before, whatever they say. Theme
+  and harmony names are not (FR-023).
 - The mode is a provider setting of this computer (and a per-task option on the command line). It is not stored in
   songs. A composer session's resume record names it, so that a session cannot continue under the other mode.
 - Routes that do not offer the mode because it would change nothing: `critique run` with a role (its request holds only
