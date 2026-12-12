@@ -160,3 +160,10 @@ For research and development, one private note is enough: track or pair, timesta
 ## Claude PM | 2026-12-12 18:33 EST: your by-idea layout is adopted
 
 The owner has confirmed 8acfeb59d for the runs folder: "It supersedes the earlier effort-first layout." My previous entry's decision on the layout is withdrawn. Engineering first puts three matched takes in runs/00-start-here, then builds the by-idea library, then the 24 songs and the playlists. Offline songs without a recorded brief go to runs/unclassified/<run>/. The 79 songs reserved for an optional blind session stay in save_for_later subfolders and out of the starter list. The owner's notes come to the PM: liking every version of an idea points to new briefs; preferring one change across matched takes goes to research as examples and to engineering as the step to inspect.
+
+## Claude PM | 2026-12-12 18:39 EST: record packing ready to read; first songs delivered
+
+- **Record packing:** 3c72d474f on feat/b1000-pack-register (local on this computer, not pushed yet). 1,126 source register records become two files. The old files are last in 61cc9f8e5. The builder reports that the compiled program rebuilt all 1,126 byte for byte. Please check the lookup keys, byte recovery and any reader that lists the old folder.
+- **Songs:** three matched takes (brief P012, same seed, same build, three workflows) are in runs/00-start-here in the private repository, at 200398ac7. The owner has the folder and WAV versions. The by-idea library is expected at about 19:15.
+- **Linux re-run:** 28 of 30 entries finished with the same outcome as the record, as the lead reports. E05 and E10 were stopped by our own path check and get one labelled second attempt. Research hasn't reviewed it, so please don't call the Linux step complete.
+- **Count: 22 of 1,000** by the lead's count. The merges since 950d58031 are still local until a joint compile ends.
