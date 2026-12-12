@@ -1,131 +1,79 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Same deep-path archive failure code from client and CLI
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1246-1283-portability-export` (group G-G)
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1283 (source group PG-60; G-R8-10 shard2 diagnosis, cand/g-r8-10-fix a9ca8b445). The same deep-path
+archive failure gives the same code and message class from the client and the CLI. Nearest: MG-355 (pass); MG-662
+envelope codes; MG-752 client/CLI parity; MG-1282 (up-front refusal, same group).
+
+## Background
+
+In gate G-R8-10 the same archive export from a deep folder failed in the studio client with `ws.store.permission`
+("the backup snapshot could not be written") and in the direct CLI with `ws.archive.io` ("an extracted file cannot be
+created"): both were the 260-character Windows path limit, reached at different steps because the two scratch paths
+differ in length. Neither message said "path too long".
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - One code and one plain cause, whichever way the export is started (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person or an AI agent exports an archive from a deep folder, through the studio client (the scripted client that
+drives the studio program) or the direct `midigenesis_ws studio export` command. Both report the same code,
+`ws.archive.path_too_long`, the same exit class, and a message that names the path-length cause.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: Agents and people decide what to do next from the code; a permission code sends them to check
+file rights instead of shortening the path.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: Plant one deep project (target folder and temporary folder past the limit) and run the archive
+export once through the client and once directly, at the same path depth; compare code, exit and message class.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a planted deep project, **When** the export runs through the client and through the CLI, **Then** both
+   give code `ws.archive.path_too_long` with the same exit code.
+2. **Given** the same runs, **When** the messages are read, **Then** both say the path would be too long (character
+   count and the 259-character limit) and neither uses permission or extraction wording.
+3. **Given** a path-length failure that still happens at a later step (a file system that refuses a long path the
+   up-front bound did not predict), **When** the backup snapshot or the read-back extraction fails and the failing path
+   is at or over the limit, **Then** the code is also `ws.archive.path_too_long`, not `ws.store.permission` or
+   `ws.archive.io`.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A real permission failure on a short path keeps its own code (`ws.store.permission`); only failures whose path is at
+  or over the limit are reclassified.
+- On Linux and macOS no path-length reclassification happens (no such limit).
+- The client adds no wording of its own: its envelope carries the program's code and message unchanged, so the parity
+  normalisation (MG-752) compares them directly.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: A path-length failure of the archive export MUST give `ws.archive.path_too_long` whether it is detected
+  up front (MG-1282) or at the snapshot or read-back step.
+- **FR-002**: The message MUST name the cause: the path length in characters, the 259-character limit and the folder.
+- **FR-003**: The client and the CLI MUST report the same code and exit class for the planted deep project, shown by a
+  test that runs both on the same planted project at the same depth.
+- **FR-004**: Failures whose path is under the limit MUST keep their current codes.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Planted deep project**: a test song workspace below a working folder long enough that the export's deepest path
+  reaches the limit, with a temporary folder equally deep.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: Client and CLI give 1 identical code and exit for the planted deep project (Windows).
+- **SC-002**: 2 of 2 messages name the path-length cause; 0 use permission or extraction wording.
+- **SC-003**: Existing short-path archive tests and the MG-752 client/CLI parity suite pass unchanged.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- "Client" is the studio client of MG-752 (scripts/experiments/studio.py driving `midigenesis_ws studio`), which passes
+  the program's envelope through; equal codes from the program therefore give equal codes from the client.
+- The parity check runs on Windows, where the limit exists; on other platforms the test reports a skip with a reason.
