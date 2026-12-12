@@ -9227,3 +9227,23 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3447 — Wording-proposal check
 
 **Dependency:** none. **Spec slug:** mg-3447-wording-proposal-check. **Scope:** research wording proposals check. **Acceptance:** AC-1: a check validates research wording proposals against their rules (as named in specs/rp-723-ledger-hygiene/status.md on research/paper). | AC-2: passes on current proposals; fails on a planted malformed proposal with a named reason.
+
+#### MG-3448 — Tested holdout-pruned repository search helper
+
+**Dependency:** none. **Spec slug:** mg-3448-holdout-pruned-search-helper. **Scope:** cmake or tools helper; tests. **Acceptance:** AC-1: one helper searches the repository (text or names) with every holdout path excluded by construction (out/r6-holdout, any folder named holdout, tests/fixtures/r6/holdout, the holdout prompt file), never by a pathspec that can silently match nothing. | AC-2: a test plants a matching line inside and outside a holdout-named folder and asserts the helper reports only the outside one and never opens the inside path; a test proves a search under a subfolder still returns its files (the ':(exclude,icase)*holdout*' empty-result trap).
+
+#### MG-3449 — Ask the person to confirm they may send imported or third-party tracks
+
+**Dependency:** none. **Spec slug:** mg-3449-send-rights-prompt. **Scope:** consent pipeline before provider send. **Acceptance:** AC-1: before imported or third-party material is sent to a provider, the person confirms they may send it; the confirmation is recorded with the request and is separate from send consent. | AC-2: refusing stops the send with no outbound connection; a mock-provider test fails if imported material is sent without the confirmation.
+
+#### MG-3450 — Flag personal details in the free-text brief before sending
+
+**Dependency:** none. **Spec slug:** mg-3450-brief-personal-data-flag. **Scope:** consent pipeline payload review. **Acceptance:** AC-1: before a send, the free-text brief is scanned for personal details (names, health, places) and each finding is shown with a sanitise suggestion; the person can edit, keep or cancel. | AC-2: offline test fixtures with planted personal details are flagged and a clean brief is not; no detail is logged unredacted.
+
+#### MG-3451 — Independent chord labeller for the chord-only study ask
+
+**Dependency:** none. **Spec slug:** mg-3451-independent-chord-labeller. **Scope:** analysis (Qt-free core), separate from the product chord analysis. **Acceptance:** AC-1: a chord labeller independent of the product's harmony analysis (separate code path and rules) labels chords from notes for the study's chord-only kind. | AC-2: hand fixtures with known labels pass; a test shows it shares no labelling code with the product analysis; agreement with the product analysis is reported, not assumed.
+
+#### MG-3452 — real_validation connect uses the key ring like bench and aisong
+
+**Dependency:** none. **Spec slug:** mg-3452-connect-uses-key-ring. **Scope:** real_validation connect. **Acceptance:** AC-1: real_validation connect without --preflight resolves the key through the key ring as bench and aisong do, instead of failing with keyfile.path_empty. | AC-2: a test with a mock key ring and no key file shows connect resolves the ring key; no key value is printed or logged; no network in the test.
