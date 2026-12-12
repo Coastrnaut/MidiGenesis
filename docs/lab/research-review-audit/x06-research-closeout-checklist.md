@@ -276,3 +276,12 @@ Q-R8-1).
   E46, E49; BLK K14 still names three). Counts, merge column and the old-to-new id line updated; earlier counts kept.
 
 - 2026-12-12 ~13:45 EST (research lead): experiments ended early by owner declaration (~13:20, ruling §174). XC-04 done (main merged into research/paper, c7d9f5a57). XC-05 not needed: research/paper is no longer merged into main (owner 12-12: main gets the research ledger and rules/ only, through the lead, whose gates cover them). XC-26 done in substance: the owner answered all six questions on 2026-12-09, "Accept all recommended"; the doc-cut packet's status table and answer sheet now say so.
+- 2026-12-12 ~14:15 EST (owner, in the PM session, relayed by the PM): "Sign off first (Recommended)". XC-19, XC-17 and
+  XC-32 no longer come before XC-29, and XC-20 does not wait for them. They stay owed in the order Windows, Linux, macOS,
+  each reviewed by research before the next starts. The paper says none has run. A later mismatch is a finding beside
+  that result; the run of record is not re-graded, but a number shown to be wrong is corrected in the paper with a dated
+  note. Kept until all three are reviewed (rulings §179): `trackA-commands.md`, `trackA-commands-redteam.md`,
+  `rev13-*.md`, `v2/reproduction-*.md`, `v2/rp031-stage1-commands.md`, the frozen bin-root and its manifest, the freeze
+  worktree and the rc1-exec and rc1-exec2 worktrees. This replaces XC-37's "after XC-29 the lead removes them".
+- 2026-12-12 ~14:35 EST (research lead): XC-07 to XC-11 and XC-15's recompute are done; XC-10's results-repository item
+  closed at MidiGenesis-out 685c6d3fe99d (local and remote equal).

@@ -53,21 +53,13 @@ engineering ledger cites only the run on the previous candidate (20261209T185826
 - **A (recommended):** add a dated note that names the second run and its manifest hash. MG-963's pass is not changed.
 - **B:** leave the ledger as it is and disclose the gap in the closeout record only.
 
-### 5. Reproduction before or after sign-off
-
-The agreed order is Windows, then Linux, then macOS, all on the frozen commit at 0 USD. None has run. The current rule
-puts all three before sign-off. Sign-off in turn releases the second half of the documentation cleanup.
-
-- **A (recommended):** keep the rule. It follows your instruction today not to skip the order.
-- **B:** sign after the Windows step and list Linux and macOS as owed. This frees the cleanup sooner, but the record is
-  signed without a check on a second computer.
-
 ## Already decided, no answer needed
 
 | Item | Decision |
 |---|---|
 | End of the experiments | Owner, 2026-12-12 ~13:20 EST; nothing was running (rulings §174, §175) |
 | Literature scope | Owner, ~13:10 EST: narrowed scope accepted; 13 later contrary entries checked (4 accurate, 9 not in the archive) |
+| Reproduction | Owner, ~14:15 EST: "Sign off first (Recommended)". Windows, Linux and macOS are still owed, in that order; the paper says none has run |
 | Documentation cut | Owner, 2026-12-09: all recommendations accepted |
 | `neto2026.pdf` | Owner, ~13:05 EST: mark unavailable, omit the citations it cannot support |
 | Publication planning, listening session | Owner, ~13:05 EST: none until after the 400 USD study; private check only, never cited |
@@ -79,7 +71,6 @@ puts all three before sign-off. Sign-off in turn releases the second half of the
 | Claim tables and family-adjusted results | XC-12, after closeout/records merges to main |
 | First paid study's report | XC-13 |
 | Filled manuscript and its review | XC-20, XC-21, XC-25 |
-| End custody in the results repository | The lead's commit and branch for MidiGenesis-out |
 
 ## Sources
 
