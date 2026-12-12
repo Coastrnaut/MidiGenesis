@@ -985,7 +985,7 @@ An offline result is used only after a per-run check that every recorded call na
 and program. This check stands in for a missing mutation test; it is not one. A p value or interval end that falls at a decision threshold is reported as such, with a higher-precision value
 beside it.
 
-Every results row of a paid line carries a suffix fixed before any count was read (rulings §70.3; here and below, "rulings §N" is section N of the research rulings file `docs/lab/research-review-audit/rulings-2026-12-10.md`, at 1dffba101 on branch `research/paper`, which holds §1-§179; §1-§99 are unchanged from 5c8c3bcf6. "T6" is the T6 closeout, research's final review step at which these slots are filled, not the technical report's Table T6. MDE is the minimum detectable effect. OD-R8-1 is a recorded owner decision): "includes offline fallback parts where roles were truncated (U = __, L = __)". U is the number of truncated role answers on the line, an upper bound (not every one ended in a fallback); L, given only where the route names the roles, is a lower bound on roles affected. Both are process counts, filled only after the runs end. The runs have ended, but U and L are not computed yet; they stay blank until Slot G is filled. No row gives a count of affected songs (Section 8.2, item 19).
+Every results row of a paid line carries a suffix fixed before any count was read (rulings §70.3; here and below, "rulings §N" is section N of the research rulings file `docs/lab/research-review-audit/rulings-2026-12-10.md`, at e83e73771 on branch `research/paper`, which holds §1-§184; §1-§99 are unchanged from 5c8c3bcf6. "T6" is the T6 closeout, research's final review step at which these slots are filled, not the technical report's Table T6. MDE is the minimum detectable effect. OD-R8-1 is a recorded owner decision): "includes offline fallback parts where roles were truncated (U = __, L = __)". U is the number of truncated role answers on the line, an upper bound (not every one ended in a fallback); L, given only where the route names the roles, is a lower bound on roles affected. Both are process counts, filled only after the runs end. The runs have ended, but U and L are not computed yet; they stay blank until Slot G is filled. No row gives a count of affected songs (Section 8.2, item 19).
 
 ### 6.2 Slots C-H
 
@@ -1752,8 +1752,11 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
     option) and T1b's once, and the key-switch matcher was widened mid-lane. Research diffed each change; none
     altered what was sent, the caps or the order.
 21. **Stale operator-log fields.** From 2026-12-09 21:37 the operator log's concurrency field repeats one start-time
-    value, and early entries name the paid line at their start only. Paid lines that overlapped each entry are taken
-    from the room and MIDI run logs instead. **[open: the per-entry overlap list is not written yet.]**
+    value, and early entries name the paid line at their start only. Which paid
+    lines ran beside an entry must be read from the room and MIDI run logs instead; no list per entry has been made.
+    *Inputs seen before:* `paper/experiments.md` Section 5.6 lists, for each of the 42 entries, which inputs an earlier
+    study or development had already seen; for 16 entries no earlier use is recorded, which does not show that there was
+    none.
 22. **Key switches and attempt-2 reruns.** The evidence lane rolled from key 1 to key 2 once. On T2, key 2 refused
     22 rows for credit before any token; by the owner's rule they were rerun as the same cells on the next key as
     attempt 2, which replaces the protocol's "not rerun" rule. A cell's outcome is its last attempt that reached the

@@ -802,6 +802,68 @@ the round-level m = 17, with p = 1 (rule 5 of section 2). They have no result of
 from them (rule 12). Their status is confirmed from the run list when the inventory is closed. No other field of their
 rows is filled.
 
+### 5.6 Inputs already seen before the run, per entry
+
+Written 2026-12-12, after the runs. For each of the 42 entries it lists which inputs had been seen in an earlier
+study or in development. Sources: `../research-review-audit/rc1-disclosure-register.md` (codes K-EXP and K-COR),
+`deviations.md` (item n), `v2/deviation-log.md` (V2:n) and the registrations in `../round6/experiments-r6.md`; MAT
+is the register's own citation of the readiness matrix. "None recorded" means that these sources name no earlier
+use. It does not show that there was none.
+
+- **The 24-song set and its 24 briefs** (R6-004) were written for these entries. Most entries share them, so their
+  results are not independent of each other.
+- **Recorded plans** come from earlier studies (MG-286, MG-375 and MG-642), were examined by X8, and were regenerated as the X38
+  corpus after the originals were lost. RC1 read none of them (item 42).
+- **The tuning briefs P001-P030** are used by the paid lines (RP-031 and the supplement, section 6). Earlier studies
+  (MG-286, X8 and X38) used the same 30 briefs, so the paid results are not on unseen briefs.
+- **Planted sets** are built from the 24-song set by project code. Only the uses in the table are recorded as seen
+  before.
+
+| Entry | Inputs | Seen before the run | Source, and whether RC1 read it |
+|---|---|---|---|
+| E01 | engine fixtures; 24-song set | none recorded | - |
+| E02 | 24 fixture plans of the 24-brief set; recorded plans (S1, S2) | Recorded plans: X8 had counted their parts; no ablation contrast had been computed. Findings on the entry were written before the run | not read (item 42); V2:34; registration |
+| E03 | 24-song set | none recorded | - |
+| E04 | planted copies in the 24-song set; model-written songs as one negative source | 1 of 672 planted copies was checked by a product test on every test run; the model-written songs are recorded plans | item 28; recorded songs not read (item 42) |
+| E05 | seeded faults in the 24-song set | none recorded | - |
+| E06 | edit pairs drawn from the 24-song set | none recorded | - |
+| E07 | engine fixtures; 24-song set; recorded plans | Recorded plans: read by X8, and the same export path by X5 | not read (item 42); registration |
+| E08 | scripted histories | none recorded | - |
+| E09 | 24-brief set | none recorded | - |
+| E10 | 24-song set | none recorded | - |
+| E11 | pools made from the 24-song set | none recorded | - |
+| E13 | recorded provider calls (X38 corpus) | The corpus and its census were known before the analysis | not read, not estimable (items 23, 42); MAT:29 |
+| E14 | scripted fault cells | none recorded | - |
+| E15 | 24-brief set | none recorded | - |
+| E17 | 24-song set | The seam metric contract changed after work on the boundary-aware engine had started | V2:30 |
+| E26 | the other entries' records | Never started | item 54 |
+| E29 | 24-brief set; recorded plans | Recorded plans; the wording of one guard was cited before the run | recorded plans not read (item 42); V2:26 |
+| E31 | 24 album briefs | The album loop ran 30 times on the registered brief clean-4; only exit codes were seen | item 30 |
+| E32 | planted copies in the 24-song set; album briefs | One registered song (main-01) was looked at by hand at the default threshold; the album loop ran on clean-4. The two song folds are those of E04 | items 27, 30; registration |
+| E34 | constructed planted cases | none recorded | - |
+| E35 | generated tool inputs | Its comparison baseline is an older set of seeded cases (MG-199) | registration |
+| E36 | scripted role cases | none recorded | - |
+| E39 | stored raw data of other RC1 entries | By design: it reads results that already existed (E02, E10, E17, E47, E50) | items 52, 54 |
+| E41 | 24-song set; generated cases | No input. One declared relation was known to be wrong before the run | register, E41 row |
+| E42 | paraphrases of the 24-brief set | none recorded | - |
+| E43 | not run, `holdout_sealed` | - | - |
+| E44 | 24-song set; recorded plans | Recorded plans: read by X8 | not read (item 42); not run of record |
+| E46 | size grid; 24-song set | none recorded | - |
+| E47 | planted faults in the 24-song set | 2 of 288 pairs were scored and printed by a product test; the logs were not read | item 31 |
+| E48 | 600 template statements; stored critiques (MG-642) | Stored critiques: regenerated items from an earlier study | stored part not run (items 23, 42) |
+| E49 | generated MGL; 24-song set; stored older MGL as seeds | Some registered fuzz seeds were used in development; no statistic kept | item 26 (D16) |
+| E50 | seeded errors in the 24-song set; errors mined from earlier recorded attempts | Mined errors come from earlier recorded attempts (2 codes marked as mined in the result file) | registration; E50-r2 `result.json` |
+| E51 | planted passages; 24-song set | The authors of the product checker had seen the reading decisions of the reference checker; exposed locations are reported apart | V2:15 |
+| E52 | planted passages | As E51, for the key finder | V2:15; not run of record |
+| E56 | recorded plans on the tuning briefs P001-P030 (X38 corpus) | All units: X8 had examined them, and the pooled counts were known | not read, not estimable (items 23, 42); MAT:52 |
+| E57 | as E56 | All units, as E56 | not read, not estimable (items 23, 42) |
+| E58 | as E56 | All units, as E56 | not read, not estimable (items 23, 42); MAT:52, :54 |
+| E59 | 24-song set; trivial controls; recorded plans | Recorded plans: from an earlier study | not read (item 42) |
+| E60 | planted edit cases | none recorded | - |
+| E63 | not run, `holdout_sealed` | - | - |
+| E64 | 24-song set; three perturbations | No input (its songs replace the one preset X6 used). Details of the perturbations were fixed before the run, after registration | V2:40; registration |
+| E65 | 24-brief set over the genre presets | none recorded | - |
+
 ---
 
 ## 6. RC1 paid work (not registered Round 6 entries)

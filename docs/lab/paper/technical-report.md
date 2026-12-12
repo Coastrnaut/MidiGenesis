@@ -1562,7 +1562,7 @@ E07, E11, E34, E36, E41, E48, E49, E60, E64, E65) carry the runner outcome "self
 an interval on plain counts; research ruled that their results stand (rulings §173).
 
 Full hashes, manifests, dates and paid-line detail are in `paper/experiments.md` Sections 5.3, 6.3 and 6.5. Rulings
-are in `research-review-audit/rulings-2026-12-10.md` at 1dffba101 (branch `research/paper`).
+are in `research-review-audit/rulings-2026-12-10.md` at e83e73771 (branch `research/paper`).
 
 ### 7.2 Historical grades under v2/decision-rules.md
 
