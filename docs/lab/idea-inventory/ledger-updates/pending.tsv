@@ -37,3 +37,42 @@ RP-751	partial	methods table done for the 25 run entries; E59 AUC test not valid
 RP-286	done	second referee pass: 22 objections answered, 37 patches applied; Kulitta still unread	docs/lab/research-review-audit/referee-2.md; referee-2-patches.tsv	research/paper
 RP-419	partial	all 35 entries traced; hashes match; outer driver scripts and release files not yet stored; 71 paid lines lack a per-call binary hash	docs/lab/research-review-audit/record-trace.md; record-trace.tsv	research/paper
 RP-300	partial	fill sheets match codes 42/42; six offline sentences to correct; paid sheets wait for the paid tables	docs/lab/research-review-audit/record-trace.md	research/paper
+RP-188	done		docs/lab/research-review-audit/agents-1210b/rp188-disposition-register.md: 17 of 17 and 15 of 15 rows closed, rp188-recheck.md: 32 supported, 0 contradicted	research/paper
+RP-191	done		docs/lab/research-review-audit/study400-floor-trigger-record.md line 99 records "owner-approved", 16 of 16 literals and 6 of 6 blobs match	research/paper
+RP-207	done		docs/lab/research-review-audit/lanes/exploratory-closeouts.md	research/paper
+RP-208	done	17 of 18 printed rows reproduced; the one difference is judged a slip in the printed value	docs/lab/research-review-audit/rp208-method10-table3-check.md §3.2: 17 of 18 rows agree and the one difference is a printed-value slip, MG-1129 passed	research/paper
+RP-209	done		origin/main docs/lab/engineering/backlog/coverage-index.tsv has 424 rows, checked by tests/governance/coverage_index.cmake	research/paper
+RP-226	done		docs/lab/research-review-audit/rp-226-scripts-readability.md and lane-d/experiments-readability.tsv, fixes are MG-1170	research/paper
+RP-262	done		docs/lab/paper/exp/briefs.json has sha256 3b1a61af, equal to artifact-manifest.json line 16, docs/lab/paper/experiments.md line 132: 24 briefs, seed 20261203, frozen before the first run	research/paper
+RP-263	done		docs/lab/paper/manuscript.md Section 6.2 tables and experiments.md Section 5 give a recorded outcome for each process entry, or say why none exists	research/paper
+RP-264	done		docs/lab/paper/manuscript.md Section 6.2 tables and experiments.md Section 5 give a recorded outcome for each measurement entry, E43 and E63 are not_run, holdout_sealed	research/paper
+RP-265	done		docs/lab/paper/manuscript.md Section 10.1 lists the arms that did not run and why	research/paper
+RP-268	done		docs/lab/paper/manuscript.md Sections 6.2 and 6.3 state exclusions, null results and run problems for each entry	research/paper
+RP-271	done	ScoreSpeak left out by owner decision (RP-757)	CSyMR is a context source in docs/lab/paper/evidence/literature/C05.json (lines 502-503), ScoreSpeak is left out by owner decision RP-757	research/paper
+RP-272	done		docs/lab/research-review-audit/lit-status-proposals.tsv, row RP-272: done, contrary sources carry findings	research/paper
+RP-273	done	the held-out part (E63) is not_run, holdout_sealed	docs/lab/paper/manuscript.md Section 5.8 (X8) and Section 6.2, the held-out part (E63) is not_run, holdout_sealed	research/paper
+RP-277	done		docs/lab/round6/power-recheck.md: table per entry, E63 margin check and the Holm worst case	research/paper
+RP-280	done		docs/lab/paper/archive/reread-audit/fixes-C01.md to fixes-C08.md name and settle the listed corrections	research/paper
+RP-281	partial	corrections C09-C16 settled; three author names of the C14 finding (Audet, Kokkolaras, Gelbart) were not found in the fix files	docs/lab/paper/archive/reread-audit/fixes-C09.md to fixes-C16.md, three names of the C14 finding (Audet, Kokkolaras, Gelbart) were not found there	research/paper
+RP-282	done		docs/lab/eng-support/opportunities.md lines 12-22: 60 re-read notes, 1 promoted, 22 merged, 37 rejected	research/paper
+RP-284	done		docs/lab/paper/manuscript.md: Ethical considerations, Statement on AI assistance, tonal limit in Section 8.2 item 9, planning frameworks in docs/lab/paper/technical-report.md Section 2	research/paper
+RP-287	done		.gitattributes on research/paper pins the lab songs, briefs.json and the plan to LF, CTest regression.x1_census reads the copies in tests/fixtures/x1_census	research/paper
+RP-288	partial	every stale reference is listed and classified; no record shows that the run instructions were re-pointed or that records stayed byte-identical	docs/lab/research-review-audit/lane-d/stale-refs.tsv lists every stale reference to a deleted script	research/paper
+RP-291	partial	commit ids are re-pointed; deleting the old id map is MG-3457 and has not run	docs/lab/research-review-audit/lane-d/commit-ids.md, deleting the old map is MG-3457	research/paper
+RP-292	partial	title, abstract and framing follow the steering; no record of a 4-6 claim core fixed before the results was found	docs/lab/paper/manuscript.md title, abstract and Section 9 (claims not made) describe an internal exploratory report	research/paper
+RP-302	done		docs/lab/research-review-audit/rp-189/inventory.tsv and merge-map.md list each one-off study with its place	research/paper
+RP-303	done		The terminology line and the reworded cells are in docs/lab/idea-inventory, fixed labels are unchanged	research/paper
+RP-309	done		docs/lab/research-review-audit/lanes/exploratory-closeouts.md section 2 has both builds, the patched binary hash and the build sha	research/paper
+RP-345	partial	effort arms R-2 and R-4 ran and are reported (descriptive); no separate probe on failing briefs and no registered second effort level	docs/lab/paper/manuscript.md lines 1030-1032 report the effort arms R-2 and R-4	research/paper
+RP-402	done		docs/lab/paper/findings/lit-outcomes-2026-12-12.tsv rows RP-402: 501 rows, 392 counted, 109 not, 196 direct, 196 indirect, all recomputed	research/paper
+RP-412	done		docs/lab/paper/manuscript.md lines 1119 and 1687: process kill only, one host, no power-cut claim	research/paper
+RP-446	done		docs/lab/paper/manuscript.md Section 5.1 (X1) and Section 6.2 (E01): same brief and seed give byte-identical MIDI in separate processes	research/paper
+RP-484	done		docs/lab/research-review-audit/rp-189/inventory.tsv has path, bytes, class, owner and reader counts, specs/rp-189-lab-inventory status says pass	research/paper
+RP-492	done		docs/lab/paper/rules/RP-492-claim-and-coverage-wording.md, the listed wording patches are in docs/lab/paper/manuscript.md (checked by text)	research/paper
+RP-659	done		docs/lab/paper/findings/lit-outcomes-2026-12-12.tsv rows RP-659: 108 of 536 against 6.90% of 536, and 8,886 of 9,043 bars, both with page	research/paper
+RP-666	done		docs/lab/paper/manuscript.md Section 5.8 and docs/lab/paper/technical-report.md Section 6.8 Table T9 count each construct, used and not realised, per arm	research/paper
+RP-676	done		docs/lab/paper/manuscript.md Section 6.2 (near line 1098) and Section 8.3 item 5: E31 could not be estimated and E32 was not run, with the reasons	research/paper
+RP-687	done		rulings §187: 481 recorded calls, not 491, docs/lab/research-review-audit/xc13-role-truncation.md counts the cut role answers	research/paper
+RP-690	partial	the paper limitations name each check as not observed; the release readiness documents were not checked	docs/lab/paper/manuscript.md Section 8.2 item 24 names each check with its MG id as not observed	research/paper
+RP-691	done		docs/lab/paper/manuscript.md Section 8.2 item 25 names the user and listening questions as unmeasured	research/paper
+RP-698	done		docs/lab/paper/rules/RP-492-claim-and-coverage-wording.md, patches P08 to P12 are in docs/lab/paper/manuscript.md and docs/lab/paper/technical-report.md (checked by text)	research/paper
