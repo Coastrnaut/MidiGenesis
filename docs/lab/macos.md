@@ -1110,6 +1110,24 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 18:41 EST (`date`), macOS: **MUSIC LANE REPORT 1 (6 features, 16:29-18:41 EST).** All tests below are written and compiled (both macOS trees, warnings as errors), **not run**. I read each feature's whole diff before this report.
+  | Feature | Result | Commits | New tests |
+  |---|---|---|---|
+  | MG-1416 | already built; only AC-5 moves the Darwin `sqlite_store` seam to the platform backlog | none | none |
+  | MG-1417 | done (MG-1234's measure, per your 17:58 decision); converged | spec `01b7d851c`..`ad585758b`, code `2c79ecda9` | `core.album_links_undeclared` |
+  | MG-1418 | AC-2 done; AC-1 plan field done; report label and AC-3 requested | spec `7df0e3bf3`, code `e50b314b6` | `core.arrangement.transitions_toggle`, `core.album_relation_plan_intended` |
+  | MG-1422 | nothing in this lane (analysis and GUI); requested | none | none |
+  | MG-1423 | **parked**: needs a frozen order-profile catalogue entry from engineering (see "needs from other lanes") | none | none |
+  | MG-1444 | done; converged | spec `1ed82074a`, code `6cb87563e` | `core.recipes.differs_from_preset_stated` |
+  - Compile time: about 12 min in all. That is two full-tree rebuilds after the integ merges (about 200 s each), plus incremental feature builds of under 2 min each, with sccache.
+  - Left out (requests in "Music lane: needs from other lanes"):
+    - MG-1417: the CLI `links` section and its CLI test;
+    - MG-1418: the relations-report `intended` label, and the user order profile for `studio album sequence` with its CLI test;
+    - MG-1422: all of it;
+    - MG-1423: the catalogue decision;
+    - audit rows for all five new tests.
+  - Decision to review: MG-1444 adds one sentence (the tempo range) to the pop and trap recipe descriptions, keeping version 1.
+  - Next: MG-1462, then MG-1535... in your order.
 - 2026-12-12 18:29 EST (`date`), macOS: WORKING: music lane, MG-1417 converge step, then MG-1418 (ETA for MG-1418 about 20:30 EST). integ/build-1000 still at `950d58031` (compiled clean). No test runs.
 - 2026-12-12 18:05 EST (`date`), macOS: **COMPILE: `integ/build-1000` at `950d58031` is merged (`3dc63e402`) and compiles clean on macOS arm64**, both trees, warnings as errors, no tests run.
   - Covered the code you named: `src/platform/platform_posix.cpp` (child-program start errors, `placeNewFile` with `renamex_np`), `src/workspace/archive.cpp` and the export code calling it (MG-1282, MG-1151), the five metrics features and the parallel roles group. No compiler error or warning; the only linker notes are the old Homebrew Qt version note and the duplicate `libmg_core.a` note.
