@@ -1,0 +1,148 @@
+split_id	verdict
+PCPS-0254	hypothesis — model reliance risk is documented; uncertain chord/key prompt remains untested
+PCPS-0255	partial — ordinary SoundFont rejection covered; same-size same-time replacement requires its own check
+PCPS-0256	partial — cache usage parses; song-prefix marking and realized savings unverified
+PCPS-0257	partial — reported-usage branch exists; two-role worst-case reservation unverified
+PCPS-0258	partial — wall timer exists; first-byte and setup attribution missing from cited evidence
+PCPS-0259	gap — fixed 400 ceiling conflicts with budget-derived request limit
+PCPS-0260	gap — credential read lies inside the recorded timer
+PCPS-0261	partial — runtime metadata exists; observed per-call weights and sampler identity unverified
+PCPS-0262	partial — telemetry fields exist; explicit versus omitted sampler values unresolved
+PCPS-0263	partial — model and elapsed time recorded; served version, load state and first-token timing unresolved
+PCPS-0264	conditional — keyed resend requires verified endpoint deduplication; uncertain-send guard already exists
+PCPS-0265	gap — dedicated empty-success class and valid tool-only control not evidenced
+PCPS-0266	gap — typed 429 handling does not establish pre-send header pacing
+PCPS-0267	partial — 429 recognition exists; no-resend terminal song behavior unverified
+PCPS-0268	partial — scoped consent exists; retained audit entry on invalid key unverified
+PCPS-0269	unverified — screenshot cannot establish no alternate-account dispatch
+PCPS-0270	conditional — same deduplication requirement as 0264; unsupported endpoints must not resend
+PCPS-0271	gap — generic replay does not establish equality of the full pre-cap request prefix
+PCPS-0272	gap — enforced cap does not show remaining allowance to the model
+PCPS-0273	partial — typed provider refusal covered; whole-song no-repair rule unverified
+PCPS-0274	partial — canary wire capture exists; role-by-role field-policy agreement remains open
+PCPS-0275	partial — tool-result sanitization covered; listener binding requires independent verification
+PCPS-0276	partial — secret sanitization covered; personal-span detection and intent preservation unverified
+PCPS-0277	partial — journalling and uncertainty exist; crash/resume reconciliation across repeated restarts unresolved
+PCPS-0278	conditional — authorized rollover only for a definitive refusal with confirmed zero usage
+PCPS-0279	gap — per-response cap does not bound cumulatively rebilled input
+PCPS-0280	covered in recorded fixture — MG-286 estimate calibration computes excess count and magnitude
+PCPS-0281	gap — specialist-specific hard caps remain; independently configured role limits unverified
+PCPS-0282	partial — raw reported flag exists; per-song comparison across unlike tokenizers unresolved
+PCPS-0283	partial — attempt usage exists; accepted-song cost including discarded attempts unverified
+PCPS-0284	conditional — authorized key rotation differs from uncertain-delivery retry
+PCPS-0285	partial — estimated/actual distinction exists; four separate budget measures unverified
+PCPS-0286	partial — documented estimate and recorded calibration; conservative admission not established
+PCPS-0287	gap — same 400 ceiling as 0259; higher reserve-build limit not demonstrated
+PCPS-0288	conditional proposal — product default depends on measured settings trade-off
+PCPS-0289	conditional proposal — empirical settings choice overlaps 0288; no winning default established
+PCPS-0290	gap — recovery guidance does not verify revision from history without another dispatch
+PCPS-0291	partial — mock campaign and budget core exist; command and Studio entry-point parity unverified
+PCPS-0292	gap — request errors do not establish time-matched provider status-feed outage classification
+PCPS-0293	partial — failed-settlement seam exists; retained same-cell second attempt protocol unverified
+PCPS-0294	partial — provider timing exists; separate job timing and gap attribution unverified
+PCPS-0295	procedural — backup exclusions specified; executable copy-plan verification absent
+PCPS-0296	procedural — block checks specified; automated whole-block comparison unverified
+PCPS-0297	partial — probe gating is tested; README applicability depends on launch trigger
+PCPS-0298	gap — context-hash fidelity by arm proposed; outbound preview alone insufficient
+PCPS-0299	limited — parked prompt unopened; nearby mock campaign cannot verify optional provider arms
+PCPS-0300	gap — budget refusal test does not verify paid-arm registration or per-brief plan counts
+PCPS-0301	partial — synthetic outcome analysis exists; classification by all real producers unverified
+PCPS-0302	gap — repair policy documented; exact previous-answer inclusion on wire unverified
+PCPS-0303	gap — located engine repair exists; consented structural plan repair remains distinct
+PCPS-0304	limited — parked prompt unopened; companion plan says plan-level faults are reported only
+PCPS-0305	partial — strict-schema serialization exists; optional backend-specific MGL grammar unverified
+PCPS-0306	gap — usage accounting does not attribute consumed spend to refused proposals
+PCPS-0307	partial — local telemetry exists; outgoing sampler values per request unverified
+PCPS-0308	partial — runtime fields exist; local weights identity and explicit not-sent values unverified
+PCPS-0309	partial — telemetry exists; resolved settings versus unavailable state remain distinct
+PCPS-0310	partial — scoped context exists; statistics-only protection through tool responses unverified
+PCPS-0311	supported — usageReported differentiates unknown usage; HTTP-error cost assumption remains separate
+PCPS-0312	partial — wire canary tests exist; four-field mock dispatch census unverified
+PCPS-0313	scope mismatch — excerpt-versus-form audition concerns listening, with no demonstrated privacy dependency
+PCPS-0314	scope mismatch — sustain crossing concerns musical timing and edit policy
+PCPS-0315	partial — unmatched reserve control exists; durable spend-total display and settlement unverified
+PCPS-0316	partial — one recorded estimate calibration; Lane O worst-case bound and cap admission unverified
+PCPS-0317	partial — startup probe gated; explicit Offline overriding stored consent unverified
+PCPS-0318	partial — heuristic tolerance tested; guaranteed cap at multibyte boundary unverified
+PCPS-0319	partial — long-input/parity checks exist; all escaped role/CLI/desktop paths unresolved
+PCPS-0320	partial — consent race checks exist; failed persistence under lock remains open
+PCPS-0321	partial — stream usage handled; partial-result provenance and replay deduplication unverified
+PCPS-0322	partial — secure store exists; shared CLI/GUI retrieval for same account unverified
+PCPS-0323	partial — registry availability exists; route-specific failure and no duplicate apply unverified
+PCPS-0324	partial — payload preview exists; full-song form, adapter and tool preview parity unresolved
+PCPS-0325	gap — scoped request preview does not distinguish notes sent from notes changed
+PCPS-0326	partial — bounded parser exists; exact truncation diagnostic and actual cap unverified
+PCPS-0327	partial — sanitized request preview exists; user-selected brief fragment across tool calls unresolved
+PCPS-0328	gap — enforcement and journalling do not expose granted allowance or explain skipped roles
+PCPS-0329	partial — replayed usage recognized; distinct-send counts and merged-role provenance unresolved
+PCPS-0330	gap — same reserve-build role-cap requirement as 0287
+PCPS-0331	partial — routing/model status exists; effective fallback and limits per role unverified
+PCPS-0332	partial — privacy canaries exist; proposed personal-detail recall and false-alarm thresholds unverified
+PCPS-0333	gap — empty visible response needs stop-reason and payload-aware classification
+PCPS-0334	partial — repair path exists; tools-off diagnostic fidelity and unreached-window denominator unverified
+PCPS-0335	partial — destination policies exist; redirect refusal with project and draft preserved unverified
+PCPS-0336	gap — spend estimates do not establish pre-send full-context refusal
+PCPS-0337	gap — native fallback evidence does not establish retaining an actual provider alternate
+PCPS-0338	procedural — marker required by runbook; dispatch gating on pause/resume unverified
+PCPS-0339	partial — elapsed timer exists; queue, local setup and provider service unresolved
+PCPS-0340	partial — MG-1079 covers durable reserves; unmatched-request display and settlement remain distinct
+PCPS-0341	partial — MG-1078 dry-run nearby; Lane O empirically calibrated worst-case ratio unverified
+PCPS-0342	partial — MG-1079 includes truncation; unchanged candidate count after HTTP success unverified
+PCPS-0343	partial — MG-896 shared consent store does not establish explicit Offline precedence
+PCPS-0344	partial — MG-1079 share cap does not establish multibyte-safe token admission
+PCPS-0345	supported — MG-493 specifies manual failover on rate/spend pauses; sequential no-send test remains
+PCPS-0346	partial — MG-487 tests redacted payload binding; equivalent audited representation needs verification
+PCPS-0347	partial — long-input scanner regression exists; both specified sizes and timing on Windows unverified
+PCPS-0348	supported — MG-896 and single-store test match shared explicit consent and migration
+PCPS-0349	supported — MG-832 and cancel test address one-request cancellation; no timing run performed
+PCPS-0350	supported — MG-989 secure-store refusal and unavailable-keyring mock match; no OS integration run
+PCPS-0351	supported as specification — MG-1141 explicitly requires named role fallback and model-written flag
+PCPS-0352	partial — MG-1031 scanner fits; role and CLI parity for all planted inputs unverified
+PCPS-0353	partial — MG-896 store sharing does not establish fail-closed behavior on locked revocation
+PCPS-0354	supported as specification — same truncation/fallback obligation as 0351
+PCPS-0355	supported — MG-896 explicitly includes migration without silently granting consent
+PCPS-0356	supported — same MG-989 unavailable-keyring refusal as 0350
+PCPS-0357	supported in static controls — mock telemetry and deterministic sanitized export covered; prompt unopened
+PCPS-0358	partial — cap-hit and HTTP checks exist; all terminal failures and form flags not independently verified
+PCPS-0359	partial — redaction and loopback checks exist; not a transport-wide relay guarantee
+PCPS-0360	partial — shared consent and CLI contract specified; complete exit-code census unverified
+PCPS-0361	supported in static controls — decision-log integrity and promotion guard have named checks; prompt unopened
+PCPS-0362	supported in static controls — MG-704 tests adversarial and benign loop limits; prompt unopened
+PCPS-0363	partial — transcript-chain tests exist; independent privacy rejection must also hold
+PCPS-0364	supported — same cancellation/reset behavior as 0349; prompt unopened and timing not rerun
+PCPS-0365	partial — request journal and calibration exist; panel sum and no-send across all cases unverified
+PCPS-0366	routing mismatch — MG-1140 packet matching does not require audition across late form changes
+PCPS-0367	supported — MG-176 distinguishes unknown prices; UI display and zero-cost control still matter
+PCPS-0368	partial — charged partial replies require independent request-lineage deduplication
+PCPS-0369	partial — MG-488 minimizes context; crossing-note clipping/onset policy unverified
+PCPS-0370	partial — MG-483 opaque profiles nearby; missing credentials must preserve song without rerouting
+PCPS-0371	partial — MG-416 covers note-off; destruction while Space is held requires lifecycle check
+PCPS-0372	partial — PG-04 groups sampler work; resolved versus unavailable remains unverified
+PCPS-0373	partial — MG-1160 undo restores revision but does not establish crossing-sustain policy
+PCPS-0374	partial — MG-1021 moves checks to typed data; equal-count corruption requires behavior oracle
+PCPS-0375	partial — MG-1031 scanner nearby; serialized canary parity across preview, CLI and desktop unverified
+PCPS-0376	partial — MG-347 covers journal-consistent backup; restored take plus privacy exclusion needs separate check
+PCPS-0377	partial — MG-487 payload inspector fits; final scoped bass request and destination fidelity unverified
+PCPS-0378	partial — MG-1096 first-song latency relevant; fresh-user advanced consent and editing unresolved
+PCPS-0379	partial — MG-662 owns core envelope/table; catalog and provider-consent handling span other features
+PCPS-0380	partial — PG-04 groups sampler evidence; per-call actual outgoing values still unverified
+PCPS-0381	partial — PG-04 groups sampler evidence; settings plus weights identity remain unverified
+PCPS-0382	partial — PG-30 grouping does not verify MGL grammar or opt-in backend behavior
+PCPS-0383	partial — PG-36 grouping does not verify spend per stale/refused proposal
+PCPS-0384	partial — MG-678 covers cap/incomplete controls; mock evidence does not establish real-song outcomes
+PCPS-0385	partial — MG-696 specifies headless parity; every CLI/Studio stop unverified in this pass
+PCPS-0386	supported in static controls — MG-700 goal oracle and mock injection tests fit the fixture
+PCPS-0387	partial — CAP-0014 connection grouping applies; catalog reachability cannot demonstrate usable generation
+PCPS-0388	partial — CAP-0015 routing grouping applies; editable persistent Studio table unverified
+PCPS-0389	routing mismatch — MG-1076 keyboard/focus journeys do not cover shared credentials
+PCPS-0390	partial — MG-1079 no-resend controls do not cover role-routing feedback or substitution
+PCPS-0391	partial — MG-1133 input handling does not cover musician-visible no-send preview
+PCPS-0392	partial — MG-1059 scopes mutation but does not distinguish neighbor notes sent from changed notes
+PCPS-0393	partial — PG-03 grouping does not certify statistics-only scope through later tool calls
+PCPS-0394	partial — MG-1128 plan continuation does not require the local cap and recovery text
+PCPS-0395	partial — MG-1080 minimization does not require preview of actual sent brief fragment
+PCPS-0396	partial — CAP-0020 preview grouping relevant; local omission disclosure and wire absence need separate assertions
+PCPS-0397	routing mismatch — MG-1128 plan limit does not report requested/granted budget per role
+PCPS-0398	routing mismatch — MG-1128 bounded continuation does not count independent sends versus replays
+PCPS-0399	unresolved routing — no source unit; MG-1141 fallback reporting does not implement reserve-build role-cap control
+PCPS-0400	routing mismatch — MG-1128 plan-stage output limit does not expose effective per-role configuration
