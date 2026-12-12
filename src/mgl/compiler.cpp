@@ -735,6 +735,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     }
     c.seed = options.seed;
     c.metadata["mgl.compiler"] = kCompilerId;
+    if (doc.genre) c.metadata["mgl.genre"] = *doc.genre;  // MG-1396: `analyze` compares it with the brief
     c.metadata["mgl.seed"] = std::to_string(options.seed);
     c.metadata["mgl.source_sha256"] = sha256Hex(dumpCanonical(doc));
 
@@ -850,6 +851,7 @@ RequestProjection toComposeRequest(const Document& doc, std::uint64_t seed) {
     gen::ComposeRequest& r = out.request;
     r.seed = seed;
     if (doc.title) r.title = *doc.title;
+    if (doc.genre) r.preset = *doc.genre;
     if (!doc.tempos.empty()) r.tempo = doc.tempos[0].bpm;
     for (std::size_t i = 1; i < doc.tempos.size(); ++i) lossy(idx("tempos", i), "tempo change");
     if (doc.key)

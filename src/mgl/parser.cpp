@@ -68,12 +68,13 @@ public:
             skipSemis();
             if (atEnd()) break;
             const Token& tok = cur();
-            if (tok.kind == TokenKind::Keyword && contains(kStatementKeywords, tok.text)) {
+            const bool genre = tok.kind == TokenKind::Identifier && tok.text == "GENRE";  // MG-1396: not a reserved word
+            if (genre || (tok.kind == TokenKind::Keyword && contains(kStatementKeywords, tok.text))) {
                 const int line = tok.loc.line;
                 if (!statement(doc)) syncStatement(line);
                 continue;
             }
-            std::string hint = "statements start with MGL, COMPOSITION, PPQ, PICKUP, TEMPO, KEY, METER, SECTION, HARMONY, THEME, PHRASE, TRACK or PATCH";
+            std::string hint = "statements start with MGL, COMPOSITION, GENRE, PPQ, PICKUP, TEMPO, KEY, METER, SECTION, HARMONY, THEME, PHRASE, TRACK or PATCH";
             if ((tok.kind == TokenKind::Identifier) && contains(kStatementKeywords, upper(tok.text)))
                 hint = "keywords are uppercase: write " + upper(tok.text);
             sink_.error("mgl.parse.unexpected_token", "unexpected " + describe(tok) + " at the start of a statement", {}, tok.loc, hint);
@@ -295,6 +296,14 @@ private:
             if (!isKind(TokenKind::String)) return expected("a quoted title");
             if (!dup) { doc.title = cur().text; doc.titleLoc = kw.loc; }
             bump();
+            return true;
+        }
+        if (k == "GENRE") {
+            const bool dup = duplicateStatement(kw);
+            if (!dup) mark("/genre", cur().loc);
+            auto v = word("a genre id (list them with `midigenesis presets`)");
+            if (!v) return false;
+            if (!dup) doc.genre = *v;
             return true;
         }
         if (k == "PPQ") {

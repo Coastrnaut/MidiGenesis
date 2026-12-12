@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <iostream>
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <variant>
 #include <map>
@@ -20,6 +21,7 @@
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/registry_report.h"
 #include "midigenesis/analysis/seam_metrics.h"
+#include "midigenesis/composer/brief.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/validate.h"
@@ -61,7 +63,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
     static const std::map<std::string, cli::OptionTable> t = {
         {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title"}, {"strict"}}},
         {"validate", {{}, {}}},
-        {"analyze", {{"weights"}, {"all"}}},
+        {"analyze", {{"weights", "brief"}, {"all"}}},
         {"render", {{"out"}, {}}},
         {"export", {{"dir", "name"}, {"no-audio", "replace"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
@@ -92,7 +94,7 @@ int usage() {
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
                  "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] --out FILE.mid [--project FILE.mgproj]\n"
                  "  midigenesis validate FILE.mid\n"
-                 "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all]   (--all: every catalogue metric, not only the 39 baseline ones)\n"
+                 "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
                  "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace]\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
@@ -293,6 +295,33 @@ int cmdValidate(const Args& a) {
     return hasErrors(diags) ? 5 : 0;
 }
 
+// MG-1396: the genre a brief asks for, as a preset id when it names one (by id or name, any letter case). The file is a
+// composer brief or a brief file with hints. nullopt: the brief states no genre.
+Result<std::optional<std::string>> briefGenre(const std::string& path) {
+    using R = Result<std::optional<std::string>>;
+    auto bytes = midi::readFileBytes(path);
+    if (!bytes) return bytes.error();
+    const std::string text(bytes.value().begin(), bytes.value().end());
+    auto json = Json::parse(text);
+    if (!json || !json.value().isObject()) return R::fail("cli.brief", "the brief file is not a JSON object");
+    std::string genre;
+    if (json.value()["hints"].isObject()) {
+        genre = json.value()["hints"]["genre"].isString() ? json.value()["hints"]["genre"].asString() : std::string();
+    } else {
+        auto brief = composer::parseBrief(text);
+        if (!brief) return brief.error();
+        genre = brief.value().genre.value_or("");
+    }
+    if (genre.empty()) return std::optional<std::string>();
+    const auto lower = [](std::string s) {
+        for (char& ch : s) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+        return s;
+    };
+    for (const auto& g : gen::genreProfiles())
+        if (g.preset.id == lower(genre) || lower(g.preset.name) == lower(genre)) return std::optional<std::string>(g.preset.id);
+    return std::optional<std::string>(genre);
+}
+
 int cmdAnalyze(const Args& a) {
     // MG-121 follow-up (paper/code mismatch item 13): --all reports every registered metric (metric catalogue) instead
     // of the 39 baseline metrics, with the same entry shape; the default output is unchanged. --all is a flag in the
@@ -302,6 +331,12 @@ int cmdAnalyze(const Args& a) {
     if (positional.size() != 1) return usage();
     auto c = loadAny(positional[0]);
     if (!c) return fail(c.error().code.rfind("io.", 0) == 0 ? 3 : 4, c.error().message);
+    std::optional<std::string> wantedGenre;
+    if (a.has("brief")) {
+        auto g = briefGenre(a.get("brief"));
+        if (!g) return fail(g.error().code.rfind("io.", 0) == 0 ? 3 : 4, "[" + g.error().code + "] " + g.error().message);
+        wantedGenre = g.value();
+    }
     auto metrics = analysis::computeMetrics(c.value());
     Json out = Json::object();
     Json m = Json::object();
@@ -343,6 +378,14 @@ int cmdAnalyze(const Args& a) {
         }
         out["melodyChordFit"] = Json(std::move(fits));
     }
+    if (const auto expression = analysis::expressionReport(c.value()); !expression.empty())  // MG-1393
+        out["expression"] = analysis::expressionReportToJson(expression);
+    const auto statedGenre = c.value().metadata.find("mgl.genre");  // MG-1396: GENRE of the MGL plan
+    const bool stated = statedGenre != c.value().metadata.end();
+    if (stated || a.has("brief"))
+        out["genre"] = Json(JsonObject{{"stated", stated ? Json(statedGenre->second) : Json()},
+                                       {"brief", wantedGenre ? Json(*wantedGenre) : Json()},
+                                       {"matchesBrief", stated && wantedGenre ? Json(statedGenre->second == *wantedGenre) : Json()}});
     // MG-634, MG-895: explicit weights, else the project's preset, else the announced default; every preset has a profile.
     // The rule is shared with `studio analyze --composite` (analysis::chooseCompositeProfile).
     const auto choice = analysis::chooseCompositeProfile(c.value(), a.has("weights") ? std::optional<std::string>(a.get("weights")) : std::nullopt);

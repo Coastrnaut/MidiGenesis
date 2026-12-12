@@ -25,7 +25,7 @@ Run `midigenesis` with no arguments (or `midigenesis --help`) for the full usage
 | `--version [--json]` | Version; `--json` prints the build provenance as one JSON object |
 | `generate [--preset ID \| --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] --out FILE.mid [--project FILE.mgproj]` | Composes a song. `--prompt` uses the offline rule-based planner. `--bars 48 --meter 3/4` gives a song of exactly 48 bars in 3/4; the sections of the form keep their order and share. |
 | `validate FILE.mid` | Checks a MIDI file; warnings describe the material and do not fail the command |
-| `analyze FILE.mid\|FILE.mgproj [--weights GENRE] [--all]` | Prints metrics; `--all` gives every catalogue metric, not only the 39 baseline ones |
+| `analyze FILE.mid\|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]` | Prints metrics; `--all` gives every catalogue metric, not only the 39 baseline ones; `--brief` compares the genre an MGL plan states with the genre of the brief |
 | `render FILE.mid\|FILE.mgproj --out FILE.wav` | Renders a WAV file |
 | `export FILE.mgproj --dir DIR [--name NAME] [--no-audio]` | Writes an export bundle |
 | `av FILE.mid\|FILE.mgproj --dir DIR [--name NAME] [--fps N]` | Audiovisual package and visual feed |

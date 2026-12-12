@@ -224,6 +224,7 @@ const Row kRows[] = {
     {"mgl.sem.role_mismatch", 'w', 'a', "", ""},
     {"mgl.sem.unknown_chord", 'e', 'a', "", ""},
     {"mgl.sem.unknown_engine", 'e', 'a', "", ""},
+    {"mgl.sem.unknown_genre", 'e', 'a', "", ""},
     {"mgl.sem.unknown_param", 'e', 'a', "", ""},
     {"mgl.sem.unknown_pitch_class", 'e', 's', "unknown key tonic {x}",
      "shadowed: the text parser (mgl.parse.bad_key) and the JSON loader (mgl.schema.pitch) refuse an unknown tonic first"},
@@ -339,6 +340,7 @@ const DiagnosticCodeInfo* findDiagnosticCode(std::string_view code) {
 const std::vector<NonDiagnosticKey>& nonDiagnosticKeys() {
     static const std::vector<NonDiagnosticKey> k = {
         {"mgl.compiler", "composition metadata key written by compile (compiler id)"},
+        {"mgl.genre", "composition metadata key written by compile (stated genre, MG-1396)"},
         {"mgl.seed", "composition metadata key written by compile (seed)"},
         {"mgl.source_sha256", "composition metadata key written by compile (canonical source hash)"},
         {"mgl.ablate.bars", "studio mgl ablate plan-rewrite error (MG-918), not a compiler diagnostic"},

@@ -15,6 +15,7 @@
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/mgl/motif.h"
 #include "midigenesis/mgl/patch.h"
+#include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/theory/theory.h"
 
@@ -54,6 +55,7 @@ public:
     SemanticResult run() {
         hasPickup_ = d_.pickup.has_value();
         timing();
+        genre();
         key();
         symbols();
         sections();

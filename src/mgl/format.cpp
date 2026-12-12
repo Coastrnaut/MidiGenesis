@@ -33,6 +33,7 @@ public:
         if (d.version != kMglVersion) refuse("/mgl_version", "only MGL " + std::to_string(kMglVersion) + " can be printed");
         line("MGL " + std::to_string(kMglVersion));
         if (d.title) line("COMPOSITION " + quoted(*d.title));
+        if (d.genre) line("GENRE " + upper(*d.genre));
         if (d.ppq) line("PPQ " + std::to_string(*d.ppq));
         if (d.pickup) line("PICKUP " + d.pickup->toString());
         if (d.key) line("KEY " + d.key->tonic + "_" + upper(d.key->mode));

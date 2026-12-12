@@ -388,7 +388,7 @@ public:
         Document d;
         const std::string root;
         object(j, root, "document",
-               {"harmonies", "key", "meters", "mgl_version", "patches", "phrases", "pickup", "ppq", "sections", "tempos", "themes", "title", "tracks"},
+               {"genre", "harmonies", "key", "meters", "mgl_version", "patches", "phrases", "pickup", "ppq", "sections", "tempos", "themes", "title", "tracks"},
                {"mgl_version"});
         if (auto t = string(j, "title", root)) {
             if (t->empty() || t->size() > kMaxTitleBytes) {
@@ -399,6 +399,7 @@ public:
                 d.title = *t;
             }
         }
+        d.genre = enumWord(j, "genre", root);
         d.ppq = integer(j, "ppq", root);
         if (const Json* p = field(j, "pickup", root)) d.pickup = duration(*p, "/pickup");
         if (const Json* k = field(j, "key", root)) {
@@ -716,6 +717,7 @@ Json toJson(const Document& d) {
     JsonObject o;
     o["mgl_version"] = Json(d.version);
     if (d.title) o["title"] = Json(*d.title);
+    if (d.genre) o["genre"] = Json(*d.genre);
     if (d.ppq) o["ppq"] = Json(*d.ppq);
     if (d.pickup) o["pickup"] = Json(d.pickup->toString());
     if (d.key) {

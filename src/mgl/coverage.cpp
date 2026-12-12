@@ -44,6 +44,7 @@ std::vector<ConstructInfo> build() {
     // ---- document ----
     v.push_back(c("document.version", K::Statement, "/mgl_version", "MGL 1", "Declares language version 1; required and first; other versions are refused (mgl.parse.unsupported_version, mgl.schema.unsupported_version) or migrated explicitly.", R::Validated, "MG-147"));
     v.push_back(c("document.title", K::Statement, "/title", "COMPOSITION \"Title\"", "Free-text title (1..256 UTF-8 bytes), copied to the composition title; inert data.", R::Compiled, "MG-147"));
+    v.push_back(c("document.genre", K::Statement, "/genre", "GENRE POP", "Stated genre: an id of `midigenesis presets`. It changes no note; the compiled song records it and `midigenesis analyze` compares it with the brief.", R::Recorded, "MG-1396"));
     v.push_back(c("document.ppq", K::Statement, "/ppq", "PPQ 960", "Ticks per quarter note of the compiled score (default 480).", R::Compiled, "MG-147"));
     v.push_back(c("document.pickup", K::Statement, "/pickup", "PICKUP 1/4", "Anacrusis: a bar 0 of the given length before bar 1; sections still start at bar 1, so pickup notes are written with PATCH TRACK t BAR 0 (warning mgl.compile.pickup_empty otherwise).", R::Compiled, "MG-151"));
     v.push_back(c("document.key", K::Statement, "/key", "KEY D_MINOR", "Tonic and mode of the composition; roman numerals resolve in it.", R::Compiled, "MG-147"));

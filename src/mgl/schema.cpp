@@ -115,6 +115,7 @@ Json buildSchema() {
     JsonObject props{
         {"mgl_version", obj({{"type", "integer"}, {"const", kMglVersion}})},
         {"title", obj({{"type", "string"}, {"minLength", 1}, {"maxLength", 256}})},
+        {"genre", refObj("enumWord")},
         {"ppq", refObj("int32")},
         {"pickup", refObj("duration")},
         {"key", refObj("key")},

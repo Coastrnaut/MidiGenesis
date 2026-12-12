@@ -150,6 +150,7 @@ std::vector<DiagnosticSeed> buildSeeds() {
     S("mgl.sem.unknown_param", "plan", "TRACK T { ENGINE bass_octave; PARAM <<{v}>> = 1 }", {"zz_not_a_param", "wobble", "colour", "speed_x"});
     S("mgl.sem.unknown_reference", "plan", "THEME MAIN { MOTIF D4 }\nTRACK LEAD { THEME <<{v}>> }", {"MIAN", "HOOK", "MAIN2", "X"});
     S("mgl.sem.unknown_role", "plan", "TRACK T { ROLE <<{v}>> }", {"kazoo", "banjo_x", "singer", "noise"});
+    S("mgl.sem.unknown_genre", "plan", "GENRE <<{v}>>", {"POPP", "TECHNOO", "NO_SUCH_GENRE", "JAZZY"});
     S("mgl.sem.unknown_scale", "plan", "KEY <<D_{v}>>", {"LYDIAN_SHARP9", "NOSUCHMODE", "WEIRD", "MAJORX"});
 
     // ---- time ----

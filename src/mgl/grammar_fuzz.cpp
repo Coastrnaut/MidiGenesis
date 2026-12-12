@@ -359,6 +359,7 @@ private:
         if (prod == "repeat_count") return pick<std::string>({"x2", "x3", "x4"});
         if (prod == "tonic_mode") return pick<std::string>({"C_MAJOR", "A_MINOR", "D_DORIAN", "G_MAJOR"});
         if (prod == "pitch") return pick<std::string>({"C4", "D4", "E4", "G4", "A4", "C5", "E5", "G3", "A3", "C3"});
+        if (prod == "word" && kw == "GENRE") return pick<std::string>({"pop", "jazz", "house"});
         if (prod == "word") return pick<std::string>({"VERSE", "CHORUS", "INTRO", "OUTRO", "BASS", "PIANO", "LEAD", "PAD"});
         if (prod == "param") return pick<std::string>({"density", "length", "rate", "octave_jump"});
         if (prod == "follow") return "main";
@@ -402,7 +403,7 @@ private:
             case Node::Kind::Term: {
                 if (n.quote) {
                     const bool word = isWord(n.text);
-                    if (n.quote == '"' && word) {
+                    if (word) {  // a contextual word such as GENRE may have a limit too
                         auto lim = p.limits.find(n.text);
                         if (lim != p.limits.end() && (lim->second == "once" || lim->second == "once_per_document")) {
                             auto& scope = scopes_[ownerScope];
