@@ -109,7 +109,7 @@ std::string renderUxInventoryMd(const Value& inv) {
              "`; dialogs: " + discovery +
              ") plus a source scan of `src/gui/*.cpp`. Do not edit by hand: CTest `ux.inventory_drift` regenerates this "
              "file and fails on any difference. Curated workflows, duplicates and gaps: "
-             "[baseline-review.md](baseline-review.md).",
+             "[baseline-review.md](../../../../../../../docs/lab/engineering/rounds/round3/ux/baseline-review.md).",
          "", "## Counts", "", "| Menus | Actions | Docks | Controls | Dialogs |", "|---:|---:|---:|---:|---:|"};
     if (!counts.isObject()) throw PythonError("TypeError: format() argument after ** must be a mapping");
     o.push_back("| " + pyStr(pyItem(counts, "menus")) + " | " + pyStr(pyItem(counts, "actions")) + " | " +

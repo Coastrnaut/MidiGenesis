@@ -14,7 +14,7 @@
 ## Implementation notes (slot-7, 2026-12-12)
 
 - Done: the counting rule already has its C++ home, `mg_evidence sources check` with tools/evidence/sources/rule-v1.json
-  (MG-1017); this feature adds the proof on the real paper, governance.r8_citations_rule_parity (392 counted links, 392
+  (MG-1017); this feature adds the proof on the real paper, governance.r8_citations_rule_parity (one run on 2026-12-12 before the no-test rule, with another slot's build of mg_evidence: 392 counted links, 392
   provenance-gated, 80 reasons, 0 differences), and records the base figures in
   tests/r6/paper/citations/baseline-recount.json. The test compares both rules live instead of with the recorded file, so
   research may edit the literature files without breaking it. The 10 files integrate.py writes are hashed around the run.

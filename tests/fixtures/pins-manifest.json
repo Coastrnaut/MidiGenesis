@@ -10446,7 +10446,7 @@
       "path": "tests/r6/metamorphic/relation_declarations_check.cpp",
       "class": "input",
       "count": 1,
-      "why": "MG-1058 (Round 8 F13-d): kE41FrozenTableSha256 is the relation table sha256 the E41 entry froze (docs/lab/engineering/rounds/round6/metric-relations.md before MG-1058), printed beside the new hash for the E41 deviation note; a recorded provenance value, not an output pin"
+      "why": "MG-1058 (Round 8 F13-d): kE41FrozenTableSha256 is the relation table sha256 the E41 entry froze (the Round 6 metric-relations.md before MG-1058), printed beside the new hash for the E41 deviation note; a recorded provenance value, not an output pin"
     },
     {
       "path": "tests/r6/metric_cards/results/bad_verdict.json",

@@ -5,30 +5,30 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 On the base commit run `evidence.r7_reproduce_tracks` on the dev fixtures and record `rules.sha256` as a constant in tests/r6/r7/repro_harness.cpp; note the last commit that changed docs/lab/paper/v2/reproduction-rules.md (the pin commit)
+- [ ] T001 On the base commit run `evidence.r7_reproduce_tracks` on the dev fixtures and record `rules.sha256` as a constant in tests/r6/r7/repro_harness.cpp; note the last commit that changed docs/lab/paper/v2/reproduction-rules.md (the pin commit) _[pin commit and sha256 recorded from the git object; the base value on the planted root was null; run deferred to the final test run]_
 
 ## Phase 2: Foundational
 
-- [ ] T002 Tests first: in tests/r6/r7/repro_harness.cpp (`--tracks`) add cases: `--rules-file` with the pinned bytes passes and reports `rules: { path, commit, sha256 }` under schema `midigenesis.r7.reproduce_track.v2`; mismatched bytes fail with exit `kExitValidation` and code `evidence.validation.rules_pin`; working-tree rules file absent passes; absent commit object fails with the same code; sha256 equals the T001 constant
-- [ ] T003 [P] Tests first: add `governance.r8_reproduce_rules_readers` (C++ `mg_repo_check reproduce-rules-readers`; reader rows `{ file, line, kind: "open" | "cite" }`, any `open` fails; `out/r6-holdout` pruned and holdout-named paths dropped) with a planted `open` case
+- [x] T002 Tests first: in tests/r6/r7/repro_harness.cpp (`--tracks`) add cases: `--rules-file` with the pinned bytes passes and reports `rules: { path, commit, sha256 }` under schema `midigenesis.r7.reproduce_track.v2`; mismatched bytes fail with exit `kExitValidation` and code `evidence.validation.rules_pin`; working-tree rules file absent passes; absent commit object fails with the same code; sha256 equals the T001 constant
+- [x] T003 [P] Tests first: add `governance.r8_reproduce_rules_readers` (C++ `mg_repo_check reproduce-rules-readers`; reader rows `{ file, line, kind: "open" | "cite" }`, any `open` fails; `out/r6-holdout` pruned and holdout-named paths dropped) with a planted `open` case
 
 ## Phase 3: User Story 1 - Same rules hash (P1)
 
-- [ ] T004 [US1] In tools/evidence/reproduce_track.h add `kReproductionRulesCommit` (40 lowercase hex) and `kReproductionRulesSha256` (64 lowercase hex) beside `kReproductionRules`; set `kReproduceTrackSchema` to `midigenesis.r7.reproduce_track.v2`
-- [ ] T005 [US1] In tools/evidence/reproduce_track.cpp read the rules bytes from `--rules-file FILE` or `git -C <root> show <commit>:<path>`, verify sha256, write `rules.commit`; never fall back to the working-tree file
-- [ ] T006 [US1] Run `evidence.r7_reproduce` and `evidence.r7_reproduce_tracks` -> pass
+- [x] T004 [US1] In tools/evidence/reproduce_track.h add `kReproductionRulesCommit` (40 lowercase hex) and `kReproductionRulesSha256` (64 lowercase hex) beside `kReproductionRules`; set `kReproduceTrackSchema` to `midigenesis.r7.reproduce_track.v2`
+- [x] T005 [US1] In tools/evidence/reproduce_track.cpp read the rules bytes from `--rules-file FILE` or `git -C <root> show <commit>:<path>`, verify sha256, write `rules.commit`; never fall back to the working-tree file
+- [ ] T006 [US1] Run `evidence.r7_reproduce` and `evidence.r7_reproduce_tracks` -> pass _[run deferred to the final test run]_
 
 ## Phase 4: User Story 2 - No working-tree read (P1)
 
-- [ ] T007 [US2] Implement tools/repo_check/checks/reproduce_rules_readers.cpp and register it; run `governance.r8_reproduce_rules_readers` -> pass (0 open rows; cite-only list matches the spec's Context list)
+- [ ] T007 [US2] Implement tools/repo_check/checks/reproduce_rules_readers.cpp and register it; run `governance.r8_reproduce_rules_readers` -> pass (0 open rows; cite-only list matches the spec's Context list) _[implemented and registered; run deferred to the final test run]_
 
 ## Phase 5: User Story 3 - Cite-only readers (P2)
 
-- [ ] T008 [US3] Leave frozen and pinned files (tests/fixtures/pins-manifest.json, tests/fixtures/runtime-pins/**) byte-unchanged; run `docs.track_b_runbook` -> pass; note for research that the runbook link changes with its merge
+- [ ] T008 [US3] Leave frozen and pinned files (tests/fixtures/pins-manifest.json, tests/fixtures/runtime-pins/**) byte-unchanged; run `docs.track_b_runbook` -> pass; note for research that the runbook link changes with its merge _[no pinned or frozen file changed; run deferred to the final test run]_
 
 ## Phase 6: Polish
 
-- [ ] T009 Targeted tests: feature tests, `^(governance|docs)\.`, tests/evidence and tests/repo_check suites; tell research the file may now merge into topic 3
+- [ ] T009 Targeted tests: feature tests, `^(governance|docs)\.`, tests/evidence and tests/repo_check suites; tell research the file may now merge into topic 3 _[run deferred to the final test run]_
 
 ## Dependencies
 

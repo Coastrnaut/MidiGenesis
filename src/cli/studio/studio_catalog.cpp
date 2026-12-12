@@ -260,7 +260,7 @@ std::string catalogMarkdown(const Registry& registry) {
          "`governance.r6_studio_catalog_docs` fails when this page is stale.\n\n"
       << "The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio "
          "--help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema "
-         "[studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.\n\n"
+         "[studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.\n\n"
       << "Catalog version: " << kCatalogSchema << " minor " << catalogMinor(registry) << "\n\n"
       << "Commands: " << registry.rows().size() << ". Parameters that do not match a command's parameter schema are refused "
       << "with `" << kInvalidParamsCode << "` (exit 2) before anything runs.\n\n"

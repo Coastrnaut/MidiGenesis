@@ -6,7 +6,7 @@
 
 **Status**: Draft (pipelined: specify, clarify, plan, checklist, tasks, analyze; no implement, no converge yet)
 
-**Input**: User description: "MG-1115 (F43-D1) Reproduce rules source. Source: round8-plan.md #### MG-1115 and count-record.md section 12 id D1. Scope: mg_evidence reproduce reads v2/reproduction-rules.md by a fixed path and records its sha256 (tools/evidence/reproduce_track.h, reproduce_track.cpp); give it a pinned commit-and-sha256 source, update tests/r6/r7/repro_harness.cpp and the cite-only readers. Dependencies MG-1099, MG-1113. Start after the experiments end. Acceptance: reproduce reports a byte-identical rules sha256 before and after on dev fixtures; no reader opens the working-tree path; then the file may merge into topic 3; spec names the tests for each."
+**Input**: User description: "MG-1115 (F43-D1) Reproduce rules source. Source: round8-plan.md #### MG-1115 and count-record.md section 12 id D1. Scope: mg_evidence reproduce reads v2/reproduction-rules.md by a fixed path and records its sha256 (tools/evidence/reproduce_track.h, reproduce_track.cpp); give it a pinned commit-and-sha256 source, update tests/r6/r7/reproduce_check.py and the cite-only readers. Dependencies MG-1099, MG-1113. Start after the experiments end. Acceptance: reproduce reports a byte-identical rules sha256 before and after on dev fixtures; no reader opens the working-tree path; then the file may merge into topic 3; spec names the tests for each."
 
 ## Context
 

@@ -1,9 +1,10 @@
 // moved-paths-unread (CTest governance.r8_moved_paths_unread and governance.r8_moved_paths_unread_selftest, MG-1113,
 // Round 8 F43-B): files moved out of docs/ by a reader-migration wave keep their bytes and lose every old-path reader.
 // For each row of each wave table:
-// 1. `resource` and `extract` rows: the old path is gone, the new path exists and its sha256 equals new_sha256 (the
+// 1. `resource`, `relinked` and `extract` rows: the old path is gone, the new path exists and its sha256 equals new_sha256 (the
 //    working copy may carry CRLF line ends, so the LF-normalized bytes also count); a `resource` row also needs
-//    base_sha256 == new_sha256 (an unchanged move).
+//    base_sha256 == new_sha256 (an unchanged move); a `relinked` row needs them to differ (only its own path or a
+//    relative link was updated; the reviewer reads the diff).
 // 2. No file under src, include, tools, tests, cmake, scripts or .github (or the root CMake files and .gitattributes)
 //    names a moved old path. The wave tables and the moved files themselves are not searched.
 // 3. `no-reader` rows (new path `-`) are not moved and are only listed for MG-1125.
@@ -57,11 +58,11 @@ bool readTable(const fs::path& p, const std::string& name, std::vector<Row>* row
             }
         const bool ok = c.size() == 6 && !c[0].empty() &&
                         ((c[2] == "no-reader" && c[1] == "-") ||
-                         ((c[2] == "resource" || c[2] == "extract") && !c[1].empty() && c[1] != "-" && !c[3].empty() &&
+                         ((c[2] == "resource" || c[2] == "relinked" || c[2] == "extract") && !c[1].empty() && c[1] != "-" && !c[3].empty() &&
                           isSha(c[4]) && isSha(c[5])));
         if (!ok) {
             *error = name + ":" + std::to_string(n) +
-                     ": bad row (old_path, new_path, resource|extract|no-reader, readers, base_sha256, new_sha256)";
+                     ": bad row (old_path, new_path, resource|relinked|extract|no-reader, readers, base_sha256, new_sha256)";
             return false;
         }
         rows->push_back({name, n, c[0], c[1], c[2], c[4], c[5]});
@@ -121,6 +122,8 @@ int run(const Context& ctx) {
         }
         if (r.kind == "resource" && r.baseSha != r.newSha)
             rep.defect(r.newPath, 0, "resource row changes bytes (base_sha256 != new_sha256, " + where + ")");
+        if (r.kind == "relinked" && r.baseSha == r.newSha)
+            rep.defect(r.newPath, 0, "relinked row with unchanged bytes is a resource row (" + where + ")");
         const auto bytes = readText(ctx.root / pathFromUtf8(r.newPath));
         if (!bytes || (mg::sha256Hex(*bytes) != r.newSha && mg::sha256Hex(lfOnly(*bytes)) != r.newSha))
             rep.defect(r.newPath, 0, "sha256 differs from new_sha256 (" + where + ")");
@@ -212,6 +215,21 @@ void selfTest(Cases& c, const Context&) {
         const Outcome o = runOn(t);
         c.expect("old-path-reader-fails", o.exit == kExitDefects && o.contains("DEFECT tests/a/check.cmake:2 names the moved path docs/lab/reg/S1.json"));
         c.expect("docs-mentions-not-readers", !o.contains("docs/notes.md"));
+    }
+    {
+        TempTree t("moved_unread_relinked");
+        plantClean(t);
+        const std::string base = mg::sha256Hex("link to the old path\n"), now = mg::sha256Hex(kData);
+        const auto table = [&](const std::string& kind, const std::string& from) {
+            t.write(std::string(kWaveDir) + "/W1.tsv", "docs/lab/reg/S1.json\ttools/x/data/S1.json\t" + kind +
+                                                           "\ttools/x/reader.cpp\t" + from + "\t" + now + "\n");
+        };
+        table("relinked", base);
+        c.expect("relinked-row-passes", runOn(t).exit == kExitOk);
+        table("resource", base);
+        c.expect("changed-resource-row-fails", runOn(t).contains("resource row changes bytes"));
+        table("relinked", now);
+        c.expect("unchanged-relinked-row-fails", runOn(t).contains("relinked row with unchanged bytes"));
     }
     {
         TempTree t("moved_unread_bad");
