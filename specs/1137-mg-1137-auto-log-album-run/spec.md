@@ -78,7 +78,8 @@ name or mistake `log_run` for a run number.
    and the catalog output schema lists `run` and documents `log_run` as "decision-log index inside the album session,
    not a run number"; the `auto log` parameter schema documents `album_run`.
 4. **Given** an existing song run, **When** `auto log --run N` (with and without `--trace`) runs, **Then** the result is
-   the same as before this feature (`cli.r6_auto_cli` and the existing auto-log tests pass unchanged).
+   the same as before this feature (`cli.r6_auto_run`, `cli.r6_auto_exit_codes`, `cli.r6_auto_batch` and
+   `cli.r6_auto_no_promote` pass unchanged).
 
 ### Edge Cases
 
@@ -121,8 +122,8 @@ name or mistake `log_run` for a run number.
 ### Measurable Outcomes
 
 - **SC-001**: A1-A7 pass in `cli.r6_auto_log_album_run` (cmake -P against midigenesis_ws, offline and mock only).
-- **SC-002**: Existing auto suites pass unchanged: `cli.r6_auto_cli`, `cli.r6_auto_album`, `core.r6_auto_album_loop`,
-  the `cli.r6_auto_*` group and the catalog/registry tests (A8 with `^(governance|docs)\.`).
+- **SC-002**: Existing auto suites pass unchanged: `cli.r6_auto_run`, `cli.r6_auto_exit_codes`, `cli.r6_auto_batch`,
+  `cli.r6_auto_no_promote`, `cli.r6_auto_album`, `core.r6_auto_album_loop`, the other `cli.r6_auto_*` tests and the catalog/registry tests (A8 with `^(governance|docs)\.`).
 - **SC-003**: The catalog (`--help`) shows `album_run` in the `auto log` parameters and `run` in the `auto album`
   output (checked in `cli.r6_auto_log_album_run`).
 
