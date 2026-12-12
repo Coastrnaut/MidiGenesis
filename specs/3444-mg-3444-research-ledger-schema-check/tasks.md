@@ -6,19 +6,19 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `tools/repo_check/checks/research_records.h` and `tools/repo_check/checks/research_records.cpp`: subcommand `research-records` with `--part`, `--ledger`, `--self-test`, the single constant `docs/lab/paper/ledger.json`, the id form and the list of ids read from the ledger; add `research-records` to `tests/governance/repo_structure/repo_check_subcommands.txt`.
+- [X] T001 Create `tools/repo_check/checks/research_records.h` and `tools/repo_check/checks/research_records.cpp`: subcommand `research-records` with `--part`, `--ledger`, `--self-test`, the single constant `docs/lab/paper/ledger.json`, the id form and the list of ids read from the ledger; add `research-records` to `tests/governance/repo_structure/repo_check_subcommands.txt`.
 
 ## Phase 2: User Story 1 - A broken research ledger is caught before it is merged (P1)
 
 **Goal**: each mistake fails with its own reason. **Independent Test**: `governance.research_records_selftest` and `governance.research_ledger_schema`.
 
-- [ ] T002 [US1] In the self-test of `tools/repo_check/checks/research_ledger.cpp`, plant one good small ledger (passes; also with `current` null, a parent of two ids, an empty evidence list and an unnamed field that gives a note) and one bad copy per reason of contracts/research-records.md: missing top-level field, unknown schema, no items, missing and empty item field, evidence that is not a list, malformed id, duplicate id, unknown status `blocked`, parent `RP-9999`, circular parents, superseded without `superseded_by`, broken JSON, missing file; and one copy with three mistakes that must all be listed. Compare the whole reason text and the exit code.
-- [ ] T003 [US1] Implement the part `ledger` in `tools/repo_check/checks/research_ledger.cpp` (spec FR-003..FR-010) until T002 passes and the current file passes.
+- [X] T002 [US1] In the self-test of `tools/repo_check/checks/research_ledger.cpp`, plant one good small ledger (passes; also with `current` null, a parent of two ids, an empty evidence list and an unnamed field that gives a note) and one bad copy per reason of contracts/research-records.md: missing top-level field, unknown schema, no items, missing and empty item field, evidence that is not a list, malformed id, duplicate id, unknown status `blocked`, parent `RP-9999`, circular parents, superseded without `superseded_by`, broken JSON, missing file; and one copy with three mistakes that must all be listed. Compare the whole reason text and the exit code.
+- [ ] T003 [US1] Implement the part `ledger` in `tools/repo_check/checks/research_ledger.cpp` (spec FR-003..FR-010) until T002 passes and the current file passes. (Implemented and compiled; run deferred to the final test run.)
 
 ## Phase 3: Registration and evidence
 
-- [ ] T004 Register `governance.research_records_selftest` and `governance.research_ledger_schema` in `tests/repo_check/batches/research-records.cmake`, add `tests/repo_check/parity/research-records.json`, and the rows in `tests/governance/dispositions.json` and `tests/test-audit.tsv`.
-- [ ] T005 Run quickstart.md steps 1-4 and `^(governance|docs)\.` in the slot; read the time of step 3 (SC-003).
+- [X] T004 Register `governance.research_records_selftest` and `governance.research_ledger_schema` in `tests/repo_check/batches/research-records.cmake`, add `tests/repo_check/parity/research-records.json`, and the rows in `tests/governance/dispositions.json` and `tests/test-audit.tsv`.
+- [ ] T005 Run quickstart.md steps 1-4 and `^(governance|docs)\.` in the slot; read the time of step 3 (SC-003). (run deferred to the final test run.)
 
 ## Dependencies
 

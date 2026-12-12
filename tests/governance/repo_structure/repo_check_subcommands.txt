@@ -6,6 +6,7 @@
 # MG-1184: round-wording added.
 # MG-1223: cli-auth added.
 # MG-1169: jargon added.
+# MG-3444: research-records added.
 accessibility-claims
 accessibility-review
 active-scope
@@ -79,6 +80,7 @@ release-checklist
 release-docs
 release-readiness
 repin-cause
+research-records
 research-register
 research-review
 retired-checks

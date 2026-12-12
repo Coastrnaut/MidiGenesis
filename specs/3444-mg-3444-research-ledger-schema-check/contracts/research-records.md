@@ -23,4 +23,4 @@ Failure, exit 1, one line each:
 | `<id>: superseded without superseded_by` | FR-008 |
 
 An item without an id is named by its position (`item <n>`, counted from 1). `evidence` may be an empty list. Exit 2:
-file missing, not JSON, or an unknown part.
+file missing, not JSON, or an unknown part or option.
