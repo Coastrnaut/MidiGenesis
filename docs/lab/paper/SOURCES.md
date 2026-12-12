@@ -16,6 +16,8 @@ Methods: *cache-match* = the URL's bytes hash to the cached copy (recorded round
 
 Verdicts per use: counted (independent review verified, counts toward the reason), not_counted (review said supports but a check failed), partial (review verdict partial or weak), rejected, unreviewed, contrary (listed as contrary evidence by the worker).
 
+Audit scope: the literature audit read every counted link at its cited source and checked all 540 contrary entries (58 of them have no copy in the archive); it did not read the other archive PDFs in full, so unread works may hold contrary evidence.
+
 ## Works by claim
 
 ### C01
