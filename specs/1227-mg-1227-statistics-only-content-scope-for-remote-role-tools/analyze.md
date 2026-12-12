@@ -10,4 +10,6 @@ FR-008 T006 T010; FR-009 T005; FR-010 T003 (below provider). SC-001..SC-004: T00
 
 Constitution: no conflict (Qt-free core, offline mocks, default unchanged).
 
-Metrics: 10 FR, 4 SC, 10 tasks, coverage 100%, ambiguity 0, duplication 0, critical 0, high 0. Proceed to implement.
+Second review (2026-12-12): FR-012, FR-013 and FR-014 map to T014 and T015; SC-005 to T015; T016 covers the two test lists.
+
+Metrics: 14 FR, 5 SC, 16 tasks, coverage 100%, ambiguity 0, duplication 0, critical 0, high 0. Proceed to implement.

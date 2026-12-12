@@ -6,7 +6,7 @@
 ## Summary
 
 Add a per-task content scope (`literal_notes` default, `statistics_only`) for tool-using role tasks. Under statistics
-only the note-event tool `song.notes` is left out where the role's tool list is built (session binding and workspace
+only the withheld tools (`song.notes`, `song.plan`, `song.motifs`, `song.propose`) are left out where the role's tool list is built (session binding and workspace
 binding), so a call to it is refused by the existing strict tool loop as a tool that was not offered. The privacy
 summary gains one `content_scope` statement only for statistics only; `studio role run` gets `--content-scope`.
 
@@ -48,8 +48,9 @@ specs/1227-mg-1227-statistics-only-content-scope-for-remote-role-tools/
 ### Source Code (repository root)
 
 ```text
-include/midigenesis/orchestration/role_tools.h       # ContentScope, names, kNoteEventTools, offeredUnderScope
-src/orchestration/roles/role_tools.cpp               # name functions, offeredUnderScope
+include/midigenesis/orchestration/role_tools.h       # ContentScope, names, withheld-tool lists, entryUnderScope
+src/orchestration/roles/role_tools.cpp               # name functions, entryUnderScope
+include/midigenesis/orchestration/song_tools.h, src/orchestration/song_tools.cpp  # drafts checked on songWithoutNotes
 include/midigenesis/orchestration/role_tool_session.h # RoleToolPolicy::contentScope
 src/orchestration/roles/role_tool_session.cpp        # clientTools filter
 include/midigenesis/mcp/role_tools.h, src/mcp/tools/role_tools.cpp  # buildRoleClientTools(..., scope)

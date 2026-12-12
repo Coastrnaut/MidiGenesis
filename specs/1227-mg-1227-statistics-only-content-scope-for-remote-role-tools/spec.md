@@ -27,9 +27,20 @@ default) and "statistics only".
 
 Resolved autonomously with reversible documented defaults (owner standing rule: work autonomously; no questions held).
 
-- Q: Which tools count as "note events"? → A: Exactly `song.notes`, the only song read tool that returns note events.
-  Every other offered tool returns statistics, summaries or staged proposals; the list is one named constant so later
-  tools can be added to it.
+- Q: Which tools are withheld? → A: `song.notes` (the note events), `song.plan` (the plan text holds patched notes and
+  theme pitches), `song.motifs` (scale degrees and durations) and `song.propose` (it takes the complete score, which a
+  model without the notes cannot write, and its answer would confirm a guessed score). The lists are two named
+  constants, so later tools can be added. (First version: `song.notes` only; corrected by the reviews of 2026-12-12.)
+- Q: Can a model work out a note by asking an offered tool many times with different guesses? → A: It must not. The
+  draft check and the propose tool therefore look at a copy of the song without its notes: two songs that differ only
+  in their notes always get the same answer. They say whether the change is accepted, which tracks and bars it
+  addresses, and in general words what is wrong. Conflicts with locked notes are left to the review, which checks the
+  change against the whole song before the person sees it (review finding, 2026-12-12).
+- Q: What about texts a person typed, and hashes? → A: A version reason can name a note, and a revision token holds the
+  score's content hash, which would confirm a guessed score. `song.history` and `song.read` leave both out in this mode.
+- Q: Can a model still propose a change? → A: In a composer session yes, as an MGL patch or plan through
+  `song.propose_change`. In `studio role run` no: `song.propose` is withheld, and the role's instructions say so and ask
+  for a description of the change instead. An MGL-patch propose tool for the workspace would be a new tool; not added here.
 - Q: How is a `song.notes` call refused under statistics only? → A: The tool is not offered, so a call to it is a call
   to a tool that was not offered; the strict tool loop already refuses such a call (code `tool.unknown`): no handler of
   that turn runs, no note event is returned and the loop stops. No new refusal path is invented.
@@ -54,7 +65,8 @@ Resolved autonomously with reversible documented defaults (owner standing rule: 
 ### User Story 1 - Run a role task without sharing note events (Priority: P1)
 
 A musician starts a tool-using role task on a remote provider and chooses the content scope "statistics only". The
-model is offered the role's tools except `song.notes`; if the model still asks for `song.notes`, the call is refused and
+model is offered the role's tools except the withheld ones (`song.notes`, `song.plan`, `song.motifs`, `song.propose`);
+if the model still asks for `song.notes`, the call is refused and
 no note events reach it.
 
 **Why this priority**: This is the privacy guarantee the feature exists for.
@@ -66,13 +78,18 @@ the call and no tool result contains note events.
 **Acceptance Scenarios**:
 
 1. **Given** a role whose tool set includes `song.notes` and the scope statistics only, **When** the role task sends
-   its first request to the mock provider, **Then** the recorded tool list has no `song.notes` entry and keeps every
+   its first request to the mock provider, **Then** the recorded tool list has none of the withheld tools and keeps every
    other tool of the role.
 2. **Given** the scope statistics only and a scripted mock that calls `song.notes`, **When** the tool loop handles that
    call, **Then** the loop refuses it (`tool.unknown`), no handler runs, no tool result holds a note event, and nothing
    is resent.
 3. **Given** `studio role run` with `--content-scope statistics-only` and a mock provider, **When** it runs, **Then** the
-   result reports `content_scope: statistics_only` and the tools offered exclude `song.notes`.
+   result reports `content_scope: statistics_only` and the tools offered exclude the withheld ones.
+4. **Given** statistics only and a song with the theme C5 E5 G5 R, **When** a model sends many drafts with different
+   themes and rhythms, or transposes the melody by every step from -127 to 127, **Then** every well-formed draft of one
+   kind gets the same answer, whether or not a guess is right, and the answer names no plan path, note id or pitch.
+5. **Given** a version whose reason names a note, **When** the model reads the history in this mode, **Then** the reason
+   and the revision token are not in the answer.
 
 ---
 
@@ -120,7 +137,7 @@ A musician who does not choose a scope gets literal notes, exactly as today.
 - **FR-001**: The system MUST offer a content scope with exactly two values, `literal_notes` (default) and
   `statistics_only`, for tool-using role tasks.
 - **FR-002**: With `statistics_only`, the tool list of every request of the role task MUST NOT contain
-  `song.notes`, `song.plan` or `song.motifs` (nor `song.read`'s `include_score` parameter), in both the session binding
+  `song.notes`, `song.plan`, `song.motifs` or `song.propose` (nor `song.read`'s `include_score` parameter), in both the session binding
   and the workspace binding; every other tool of the role's set is offered as before.
 - **FR-003**: With `statistics_only`, a call to a withheld tool from the model MUST be refused by the tool loop as a call to a
   tool that was not offered: no handler runs, no note event is returned, the refusal is not resent.
@@ -140,13 +157,21 @@ A musician who does not choose a scope gets literal notes, exactly as today.
   tool results) may carry the pitch, position, length or velocity of a note of the song, including notes written as
   plan patches, nor a theme's pitches or scale degrees. The one exception is the pitch range
   (lowest and highest pitch per track) in `song.summary`, which is a statistic.
+- **FR-012**: With `statistics_only`, the answers of the draft check and the propose tool to a change MUST depend only on
+  the model's input and on the song without its notes (no notes, theme contents, phrase transforms, patches or motif
+  contents). They hold: accepted or not, the tracks and bars addressed, general error text, and a sentence saying what
+  was not checked. They MUST NOT hold a plan path, a note id, a pitch of the song, or metrics of the draft.
+- **FR-013**: With `statistics_only`, `song.history` and `song.read` MUST leave out typed reasons and revision tokens.
+- **FR-014**: With `statistics_only`, a role's instructions MUST say that only statistics are shared and, when no propose
+  tool is offered, that a change is described in the answer instead of stored.
 - **FR-010**: The scope MUST apply to every provider kind that runs role tools (Claude, an approved compatible server,
   a local server and mocks); "remote" in the title names the main use, not a restriction.
 
 ### Key Entities
 
 - **Content scope**: the per-task choice `literal_notes` | `statistics_only`.
-- **Note-event tool list**: the named tools withheld under statistics only (`song.notes`, `song.plan`, `song.motifs`).
+- **Withheld tools**: `song.notes`, `song.plan`, `song.motifs` (note material) and `song.propose` (needs the full score).
+- **Song without notes**: the copy of the song that the draft check and the propose tool look at in this mode.
 - **Privacy statement `content_scope`**: one sentence in the privacy summary, present only for statistics only.
 
 ## Success Criteria *(mandatory)*
@@ -158,20 +183,30 @@ A musician who does not choose a scope gets literal notes, exactly as today.
 - **SC-002**: A scripted `song.notes` call under statistics only yields 0 executed handlers and 0 note events in any
   tool result (AC-2).
 - **SC-003**: The statistics-only privacy summary text equals its golden; the default summary text is unchanged (AC-3).
+- **SC-005** (AC-5): For two songs that differ only in their notes, 100% of the answers to the same list of guesses are
+  identical (8 theme guesses, 254 transpositions and 8 other drafts), and every recorded request is free of the planted
+  note data, the planted reason and the content hash. With literal notes the same guesses do get different answers.
 - **SC-004**: All existing role tool goldens and tests pass unchanged with the default scope (AC-4).
 
 ## Assumptions
 
 - Tools checked (review finding, 2026-12-12). Withheld: `song.notes` (events), `song.plan` (the MGL text carries PATCH
-  notes and theme pitches), `song.motifs` (scale degrees and durations), `song.read`'s `include_score`. Still offered,
+  notes and theme pitches), `song.motifs` (scale degrees and durations), `song.propose` (full score), `song.read`'s
+  `include_score`. Still offered,
   because they return no note events: `song.summary` (per track: count, lowest and highest pitch), `song.sections`,
-  `song.harmony` (chords), `song.metrics` (aggregate values), `song.check_draft` (issues, track and bar of a change,
-  metric values), `song.propose_change` (receipt), `song.read` without the score (revision, track names, counts),
-  `song.history` (revision records), `song.propose` (candidate ids). All other registry tools in the sets compute only
+  `song.harmony` (chords), `song.metrics` (aggregate values), `song.check_draft` and `song.propose_change` (accepted or
+  not, tracks and bars, general errors; FR-012), `song.read` without the score and token (revision, track names, counts),
+  `song.history` without reasons and tokens. All other registry tools in the sets compute only
   from their arguments or a catalogue and never read the song.
-- Remaining limit: `song.check_draft` names the id of a locked or overlapping note in a refusal, so a model could learn
-  that some note exists; it never gives that note's pitch, position, length or velocity.
-- Remaining limit: the pitch range of a track with one or two notes is those notes' pitches.
+- Questions with different input (review finding, 2026-12-12): `song.metrics` takes a family name and `song.harmony` a bar
+  range; their answers are the same fixed values every time, so asking again adds nothing. `song.check_draft` and
+  `song.propose_change` take free input and are covered by FR-012. An error in the draft itself (for example a pitch
+  name that does not exist) is still named, because it comes from the model's own text.
+- Consequence of FR-012: a draft can be accepted here and still be refused by the review, for example because it would
+  move a note out of the MIDI range or change a locked note. The answer says so.
+- Remaining limit: the pitch range of a track with one or two notes is those notes' pitches, and for such a very short
+  track the fixed metric values can narrow down its rhythm.
+- Remaining limit: names a person typed (title, tracks, sections) are shared as before, whatever they say.
 - Remaining limit: the scope covers the tools. The prompts that the composer session's own role steps write are not
   filtered and may quote the plan, so no session route may present this scope as covering a whole session. No product
   route sets it for a session today; `studio role run` sends only the role's fixed text and the person's task.
