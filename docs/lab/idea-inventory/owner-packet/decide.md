@@ -161,3 +161,128 @@ lead or PM session with the time, so the answer can be quoted.
   classic window and the Studio 2.0 shell."
 - **Effect and who acts.** A: lead (key-ring MG id), owner (shell choice). B: engineering takes two large features.
 - **Owner ruled?** No.
+
+### 11. RP-757 Paper and research-docs housekeeping
+
+- **Question.** Which paper chores remain, and which need the owner?
+- **Options.** A: owner replaces the empty `neto2026.pdf` in the private MG-doc repo (or says "drop it"); XR-25 is
+  answered under RP-393; research does the rest (ledger baselines, RP-105 title, artifact manifest from a committed
+  generator, header convention). B: research also stops tracking generated views (sources.csv, SOURCES.md, matrix).
+- **Recommendation.** A. Only the owner can write to MG-doc. B touches tracked files other tools read, so it belongs
+  with the parked documentation work, not now. The evidence backup rule (robocopy /E into MidiGenesis-out) is already
+  the PM's standing rule: close that finding.
+- **Evidence.** `docs/lab/paper/reviews.md:93-94` "Open: the empty `neto2026.pdf` in MG-doc (owner's private
+  repository)."
+- **Effect and who acts.** Owner: one PDF or "drop". Research: chores in scoped commits. Engineering: none.
+- **Owner ruled?** No for the PDF and XR-25. Yes for the backup (`docs/lab/agents/project-manager.md:47-50`).
+
+### 12. RP-323 Docs merge and placement of paper inputs
+
+- **Question.** Does the "bytes kept at a named commit" rule cover the five pinned protocols, and where do the 167
+  hand-off files and the paper inputs go?
+- **Options.** A: yes for the five protocols; engineering and the PM place the 167 hand-off files; each paper input is
+  placed by the rev16 table and removed only after its readers are repointed. B: the five protocols stay as files.
+- **Recommendation.** A. The five are working files pinned by hash, the case the rule was written for. The prompt-kit
+  index and the MG-621 note are already merged into living docs (2026-12-10), so that finding can close.
+- **Evidence.** `docs/lab/research-review-audit/agents-1210b/b42-owner-decision-packet.md:42` "Does the "bytes kept
+  at a named commit" rule cover five pinned protocols | A: yes".
+- **Effect and who acts.** A: owner says "15A"; engineering and PM place the hand-off files; research repoints and
+  places the paper inputs after the experiments.
+- **Owner ruled?** No for item 15 and 16. Read-only placement (RO) already follows owner Q3 option A
+  (`docs/lab/research-review-audit/rev16-placement-extra.md:25`).
+
+### 13. RP-761 Process residuals for closeout
+
+- **Question.** Which process steps remain before the closeout, and who decides them?
+- **Options.** A: close the Mac-branch finding (already ruled); the lead merges duplicate memory notes and removes the
+  two offline execution-root worktrees after closeout; the one-or-two-ledgers question goes to RP-723. B: hold all
+  for an owner ruling.
+- **Recommendation.** A. These are routine lead tasks except the ledger question, which RP-723 already carries. The
+  two "second reading" rows repeat the first three and close with them.
+- **Evidence.** `docs/lab/agents/engineering-lead.md:44-45` "The owner confirmed (17:20) that this branch is never
+  merged into main".
+- **Effect and who acts.** Lead: memory index and worktree removal (no holdout paths touched). Owner: none beyond
+  RP-723.
+- **Owner ruled?** Yes for the Mac branch. The ledger question is open under RP-723.
+
+### 14. RP-350 Two-account transcript check
+
+- **Question.** Can another Windows account open the encrypted transcripts?
+- **Options.** A: close RP-350 as a duplicate and answer it under RP-754. B: keep it as its own item.
+- **Recommendation.** A. RP-754 finding 1 cites the same three lines and asks the same owner-only check.
+- **Evidence.** `docs/lab/reference/guides/privacy-security.md:199` "A real check with a second Windows account ...
+  is owner-only".
+- **Effect and who acts.** Research marks it a duplicate; the owner's answer under RP-754 closes both.
+- **Owner ruled?** No (same as RP-754).
+
+### 15. RP-267 Optional offline engine seeds 6-10 for RP-031
+
+- **Question.** Should the 0 USD offline engine seeds 6-10 run after R-6 ends?
+- **Options.** A: adopt; the lead runs them offline after R-6, outside any quiet window, and research reports them as
+  descriptive. B: decline and state seeds 1-5 only.
+- **Recommendation.** A. They cost no money and widen the realisation table. They must not overlap a quiet window or
+  the paid lanes.
+- **Evidence.** `docs/lab/research-review-audit/x06-research-closeout-checklist.md:258` "research decides on the
+  optional 0 USD engine seeds 6-10 after R-6 has ended."
+- **Effect and who acts.** Research records the decision; the lead runs the seeds. No owner words needed.
+- **Owner ruled?** Not needed: the checklist gives the decision to research.
+
+### 16. RP-416 Anytime-valid sequential stop rule
+
+- **Question.** Should studies adopt an anytime-valid sign e-process for optional stopping?
+- **Options.** A: do not adopt now; record the null simulation and keep it for an optional paid arm. B: adopt and open
+  an `mg_evidence` item.
+- **Recommendation.** A. The 400 USD study is exploratory with intervals and no alpha, so no arm needs an early stop.
+  MG-761 stop rules are a different construct. Reopen if a later confirmatory study has an optional paid arm.
+- **Evidence.** `docs/lab/eng-support/opportunities-c.md:134` "rejection rate <= 0.05 plus Monte Carlo error over
+  10,000 runs" (the acceptance test).
+- **Effect and who acts.** Research records "not adopted" with the reopen condition. B: engineering builds and tests
+  the e-process.
+- **Owner ruled?** Not needed: the acceptance gives the decision to research.
+
+### 17. RP-380 Perceptual questions answerable only by listening
+
+- **Question.** Which perceptual claims can an owner blind A/B settle under the no-participant rule?
+- **Options.** A: research sorts the nine questions: those that fit the owner's one-hour session (RP-376) go there;
+  the rest are recorded "not answerable: no-participant rule". B: record all nine as not answerable.
+- **Recommendation.** A. One hour holds a few short A/B pairs (for example open vs closed phrase endings, hook
+  audition), not musician discrimination or orchestration-naming tasks.
+- **Evidence.** `docs/lab/reference/root/README.md:73` "no listening study was run and none is claimed".
+- **Effect and who acts.** Research writes the dispositions; the owner listens only inside RP-376.
+- **Owner ruled?** Yes, the governing rule: no participant study. No new words needed.
+
+### 18. RP-381 Selection and ranking against human judgement
+
+- **Question.** Do selection, ranking and critique match human judgement, with missing judgements counted?
+- **Options.** A: research gives each of the ten comparisons an offline proxy (fixture, ranked baseline, paired seeds)
+  or "blocked: no-participant rule"; missing judgements are reported. B: mark all ten blocked.
+- **Recommendation.** A. Several have honest offline proxies (brief as the unit with paired seeds; minimum structure vs
+  named form). Musician floors, polarised raters and generator-vs-reference listening stay blocked.
+- **Evidence.** `docs/lab/research-review-audit/agents-1210b/b42-owner-decision-packet.md:50` "B: no; keep the
+  no-participant rule".
+- **Effect and who acts.** Research only. No owner words needed.
+- **Owner ruled?** Yes, the governing rule.
+
+### 19. RP-382 Musician-facing workflow questions
+
+- **Question.** Which musician-facing workflow questions get an offline proxy, and which stay blocked?
+- **Options.** A: research drafts the twelve dispositions (scripted proxy or "blocked: no-participant rule") and the
+  owner confirms them with one line. B: research records them alone.
+- **Recommendation.** A. The acceptance asks for a disposition "recorded by the owner". Most are blocked: recovery by
+  displayed labels, spoken feedback, live gesture timing. Scheduled MIDI output (MG-523) and lock preservation of an
+  imported fragment (MG-443) have scripted proxies.
+- **Evidence.** `docs/lab/engineering/rounds/round3/research/evaluation-protocol.md:3` (MG-315 protocol note; the
+  claim adds "the protocol alone establishes no feature").
+- **Effect and who acts.** Research drafts; owner says "as recommended".
+- **Owner ruled?** The no-participant rule stands; the per-question list is not confirmed.
+
+### 20. RP-488 Research studies with no id yet
+
+- **Question.** Which proposed studies get an RP id, a protocol slot or a rejection?
+- **Options.** A: record CS-3, CS-5 and CS-6 as rejected for now (owner, 2026-12-09: no second paid study); CS-9 maps
+  to MG-1088..1091; the Cycle 7 hypotheses S1-S10 stay a backlog draft; the arm-D planner step is P06 after X06; the
+  C11 node study and real-run effect measurement get RP ids. B: give every row an RP id.
+- **Recommendation.** A. Most rows already have a ruling in the sources; new ids only where nothing carries them.
+- **Evidence.** `docs/lab/paper/candidate-studies.md:571-578` "a second paid study is rejected".
+- **Effect and who acts.** Research records the rulings and opens two RP ids. No owner words needed.
+- **Owner ruled?** Yes for the second paid study (2026-12-09).
