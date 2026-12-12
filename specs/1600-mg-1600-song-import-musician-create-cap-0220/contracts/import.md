@@ -1,6 +1,6 @@
 # Contract: note import (MG-1600)
 
-`midigenesis mgl import FILE [--format abc|json] [--out PLAN.mgl|PLAN.json] [--project SONG.mgproj] [--midi SONG.mid]`
+`midigenesis mgl import FILE [--format abc|json] [--out PLAN.mgl|PLAN.json] [--project SONG.mgproj]`
 
 - Format: `--format`, else the file ending (`.abc`, `.json`); any other ending without `--format` is a usage error (2).
 - Without `--out` the plan is printed. Messages go to standard error. Exit codes are those of `mgl compile`.
@@ -19,7 +19,7 @@ per voice `role`, `program`, `channel` (1..16); per note `velocity` (default 90)
 |---|---|
 | Header | `X T M L Q K V`; other fields are left out with a count |
 | Metre | `n/d`, `C`, `C\|`; default unit length 1/16 below 3/4, else 1/8 |
-| Tempo | `120`, `1/4=120`, with optional quoted text; the quarter note gets the matching tempo |
+| Tempo | `1/4=120`, or `120` for that many unit lengths per minute, with optional quoted text |
 | Key | tonic with major, minor or a church mode; `K:none` is C major without signature |
 | Notes | accidentals last to the bar line, for that letter and octave; `C` is middle C (MIDI 60) |
 | Lengths | `n`, `/`, `/n`, `n/m`, `>` `<` (up to three), tuplets `(p`, `(p:q`, `(p:q:r` with p 2..9 |
@@ -31,7 +31,8 @@ per voice `role`, `program`, `channel` (1..16); per note `velocity` (default 90)
 
 Left out with a count: lyrics, words, decorations, grace notes, slurs, chord names, comments' formatting lines (`%%`).
 Refused: a second tune, `&` overlays, a metre or tempo change inside the tune, `M:none`, key signatures with listed
-accidentals, octave or transpose settings, endings above 2, a bar that does not fill its metre (see the spec).
+accidentals, octave or transpose settings, endings above 2, a bar that does not fill its metre. Short bars are allowed
+only at the start, at the end of the tune and at a repeat or double bar.
 
 Defaults: tempo 120 quarter notes per minute, velocity 90, no role, program or channel stated (the compiler assigns them
 as for any track without them). The plan has one section `ALL`; a short first bar becomes the plan's `PICKUP`.

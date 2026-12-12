@@ -15,8 +15,8 @@
 ## MPE
 
 A zone track on channel 1 (or 16) states `CC 101 = 0`, `CC 100 = 6`, `CC 6 = n` at the start, n = 1..15 voices. Voice
-tracks use the next n channels (2 up, or 15 down) with NOTE, BEND, `CC 74` and PRESSURE. Two zones may not overlap; the
-later announcement wins, as in the MIDI specification.
+tracks use the next n channels (2 up, or 15 down) with NOTE, BEND, `CC 74` and PRESSURE. A later
+announcement on the same channel replaces the earlier one.
 
 ## Report
 

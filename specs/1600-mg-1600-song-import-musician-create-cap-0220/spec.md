@@ -20,7 +20,7 @@ Resolved with reversible defaults under the standing autonomy rule, no owner que
 - Q: What happens with ABC content the plan cannot hold? → A: Lyrics, decorations, grace notes, slurs and chord names are
   left out and counted in a message; anything that would change bars or pitches and is not supported is refused.
 - Q: What if an ABC bar does not add up to the metre? → A: It is refused with the place of the bar line; only a short first
-  bar and bars split by a repeat or a double bar may be short.
+  or last bar and bars split by a repeat or a double bar may be short.
 - Q: Where does a musician start the import? → A: On the command line as `midigenesis mgl import`; the plan and project
   then open in the workspace. A menu entry is not part of this feature.
 

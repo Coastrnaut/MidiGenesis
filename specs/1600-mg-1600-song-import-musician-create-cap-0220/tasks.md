@@ -5,7 +5,7 @@
 ## Phase 1: Foundational
 
 - [ ] T001 Move the note name, note value and identifier helpers of src/mgl/decompiler.cpp into src/mgl/plan_values.h unchanged and use them from there
-- [ ] T002 Declare `NoteTable`, `ImportResult`, `importAbc`, `importNoteList` in include/midigenesis/mgl/note_import.h
+- [ ] T002 Declare `NoteTable`, `ImportResult`, `importSong` in include/midigenesis/mgl/note_import.h
 - [ ] T003 Builder in src/mgl/note_import.cpp: note table to JSON plan, plan loader, compiler; place of the input added to each message (FR-001, FR-002, FR-003, FR-007)
 
 ## Phase 2: User Story 2 - JSON note list (P1)
@@ -26,7 +26,7 @@
 
 - [ ] T009 tests/core_standalone/note_import_check.cpp (`backlog.cap_0220.ac01_abc_json_import_via_mgl`): expected note tables, planted invalid inputs, plan recompile gives the same song, one changed plan note changes one song note (SC-001, SC-002, SC-003)
 - [ ] T010 tests/cli/mgl_import.cmake (`cli.mgl_import`): files written, exit codes, nothing written on refusal
-- [ ] T011 Command reference docs/cli/README.md and docs/mgl/README.md
+- [ ] T011 Command reference docs/lab/reference/mgl/README.md (the `mgl` commands are described there, not in docs/cli/README.md)
 - [ ] T012 Run the two tests and the decompiler and registry tests (run deferred to the final test run)
 
 ## Dependencies
