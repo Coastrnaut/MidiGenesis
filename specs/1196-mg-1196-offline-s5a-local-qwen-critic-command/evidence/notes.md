@@ -36,3 +36,12 @@ Lead decisions (reversible, recorded under the autonomous-run rule):
    never records or asks for it.
 6. **Raw text output.** `CommandRow::printsText` (trailing member): without --json a successful `critique facts`
    prints only its fact lines (`facts-pop.txt`, sha256 equals the TSV row for pop.mgl).
+
+## Lead decision: catalog side effect of `critique s5a` (reversible)
+
+`critique s5a` is catalogued with side effect `write`, not `provider`. The provider census
+(cli.r6_studio_provider_state_census) drives every `provider` command through the project, mock, replay and budget
+pipeline of `provider send`; `critique s5a` takes no project and accepts only local:qwen on a loopback endpoint, so
+that contract does not fit. Consent is still required (`needs.consent` true) and checked before any request. In
+midigenesis_ws there is no local-model host, so the catalogued command opens no connection at all. Revisit when
+the network host of T011 is wired.
