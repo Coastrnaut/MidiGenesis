@@ -517,6 +517,7 @@ int amendRound6Core(const Paths& P, const AmendRound6Args& a, std::vector<std::s
         }
         return rc;
     }
+    if (!a.dryRun) holdLedgerLock(P.ledger);  // MG-3434: one lock from the load to the save
     LoadedLedger L = loadLedger(P.ledger);
     const Value& d = L.doc;
     const R6Amend* target = nullptr;

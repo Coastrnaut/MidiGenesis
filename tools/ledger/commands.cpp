@@ -411,6 +411,62 @@ int cmdSet(const Paths& P, const SetArgs& a) {
     return 0;
 }
 
+// chore ledger-batch-amend: `note --from-tsv FILE [--apply]` (rows parsed in backlog.cpp). Each row does what `set ID
+// <its current state> --note NOTE` does (note appended, started_utc filled from the bind when empty, updated_utc set),
+// with one ledger load and one write. Unknown ids, empty notes and validator problems of the noted ids refuse the
+// whole batch with nothing written. The state and every other field are left alone.
+int cmdNoteBatch(const Paths& P, const std::vector<std::pair<std::string, std::string>>& rows, bool apply) {
+    LoadedLedger L = loadLedger(P.ledger);
+    Value& feats = itemMut(L.doc, "features");
+    if (!feats.isArray()) throw PythonError("TypeError: features is not a list");
+    std::map<std::string, size_t> at;
+    for (size_t i = 0; i < feats.arr.size(); ++i) {
+        const Value* id = feats.arr[i].find("id");
+        if (id && id->isString()) at.emplace(id->text, i);
+    }
+    std::vector<std::string> errs;
+    for (size_t r = 0; r < rows.size(); ++r) {
+        const auto& [id, note] = rows[r];
+        const std::string where = "row " + std::to_string(r + 1) + " (" + id + ")";
+        if (!at.count(id)) errs.push_back(where + ": " + id + " is not in the ledger");
+        if (note.empty()) errs.push_back(where + ": the note is empty");
+    }
+    std::vector<std::string> shown;
+    if (errs.empty()) {
+        for (const auto& [id, note] : rows) {
+            Value& f = feats.arr[at.at(id)];
+            const std::string state = pyStr(pyItem(f, "state"));
+            notesSetdefault(f).arr.push_back(Value::str(note));
+            fillStarted(f, P.root);
+            if (state == "in_progress" && !truthyOpt(pyGet(f, "started_utc"))) f.set("started_utc", Value::str(nowIso()));
+            f.set("updated_utc", Value::str(nowIso()));
+            shown.push_back(id + "\t" + state);
+        }
+        // the same validator for the dry run and --apply (MG-3434), so a dry run reports what --apply would refuse
+        std::set<std::string> ids;
+        for (const auto& row : rows) ids.insert(row.first + ":");
+        for (auto& e : validateLedger(L.doc, P))
+            for (const auto& pre : ids)
+                if (e.compare(0, pre.size(), pre) == 0) {
+                    errs.push_back("validator: " + e);
+                    break;
+                }
+    }
+    if (!errs.empty()) {
+        for (const auto& e : errs) printLine("REFUSED " + e);
+        printLine("note refused (" + std::to_string(errs.size()) + " problem(s)); nothing written");
+        return 1;
+    }
+    for (const auto& s : shown) printLine(s);
+    if (!apply) {
+        printLine("dry run: " + std::to_string(rows.size()) + " note(s); nothing written; add --apply to write them");
+        return 0;
+    }
+    saveLedger(P.ledger, L.doc, L.crlf, nowIso());
+    printLine("noted " + std::to_string(rows.size()) + " row(s); states unchanged");
+    return 0;
+}
+
 // --------------------------------------------------------------------------------------------------------- wording
 
 int cmdWording(const Paths& P, const WordingArgs& a) {
@@ -829,7 +885,7 @@ std::optional<RoundCfg> roundCfg(long long r, const Paths& P) {
             const auto n = mgid::number(f.id);
             if (!n) continue;
             if (*n < mgid::kFourDigitFirst) ++baseline;
-            else last = std::max(last, *n);
+            else if (*n <= mgid::kFourDigitPlanLast) last = std::max(last, *n);  // MG-3434: later ids are backlog
         }
         const long long count = last - mgid::kFourDigitFirst + 1;
         return RoundCfg{8, mgid::kFourDigitFirst, last, baseline,
