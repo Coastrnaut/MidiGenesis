@@ -1,0 +1,530 @@
+id	disposition	evidence or reason	size	files
+RP-031	doc-only, worth doing	Runs are over and the report is checked (rulings §187). Slot G and the adherence numbers still wait for the XC-13 scoring output (rulings §182, §188)	medium	docs/lab/paper/v2/rp031-report-v2.md; docs/lab/paper/manuscript.md
+RP-188	answered	docs/lab/research-review-audit/agents-1210b/rp188-disposition-register.md: 17 of 17 and 15 of 15 rows closed; rp188-recheck.md: 32 supported, 0 contradicted		
+RP-189	doc-only, worth doing	Inventory has a disposition per file, but it lists 22 living docs against the 19 in the count note; one list must win	medium	docs/lab/idea-inventory/lab-dispositions.md; docs/lab/research-review-audit/doc-count-40.md
+RP-190	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study		
+RP-191	answered	docs/lab/research-review-audit/study400-floor-trigger-record.md line 99 records "owner-approved"; 16 of 16 literals and 6 of 6 blobs match		
+RP-192	doc-only, worth doing	Closeout record exists as a shell; it needs the final statuses and the XC-29 reading list	medium	docs/lab/research-review-audit/agents-1210b/rp192-rc1-closeout-record.md; docs/lab/paper/README.md
+RP-193	doc-only, worth doing	Report is still the unfilled shell, while the values exist in rc1-supplement-block-checks.md lines 460-465 and xc13-tables.md	medium	docs/lab/research-review-audit/agents-1210b/rp193-supplement-report.md
+RP-194	doc-only, worth doing	Cut list is written; deletion waits for X06 and the MG-1099 amendment	medium	docs/lab/research-review-audit/after-t6/rp194-document-cut.md
+RP-195	duplicate of RP-235			
+RP-196	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study; the red-team record stands at 0 of 50 PASS and must not be read as passed		
+RP-197	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study; rule text stays as input to MG-1149		
+RP-198	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study; rule text stays as input to MG-1134 and MG-1149		
+RP-199	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study; variant record kept in agents-1210b/q9-q11		
+RP-200	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study		
+RP-201	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study		
+RP-202	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study; money-safety product parts are MG-1127 and MG-1133		
+RP-203	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study; nothing was registered and no H1 was signed		
+RP-204	closed by decision	The P5 lane ended and the probe never ran (rulings §174, §175). The probe's product part is MG-1101		
+RP-205	closed by decision	Lane closed and key 5 release facts recorded (rulings §169, §175)		
+RP-206	low value	The quiet windows are over, so readiness can no longer be met. The record never says READY		
+RP-207	answered	docs/lab/research-review-audit/lanes/exploratory-closeouts.md, checked in closeout-nonwriter-check.md (R-01 to R-16; R-02 fixed in 06a04906e)		
+RP-208	answered	docs/lab/research-review-audit/rp208-method10-table3-check.md §3.2: 17 of 18 rows agree and the one difference is a printed-value slip; MG-1129 passed		
+RP-209	answered	origin/main docs/lab/engineering/backlog/coverage-index.tsv has 424 rows, checked by tests/governance/coverage_index.cmake		
+RP-210	doc-only, worth doing	T1 report exists; the combined T1/T2 report is still a shell. T2 ran 6 of 24 blocks (rulings §175 item 1)	medium	docs/lab/research-review-audit/lanes/t1-t2-reports.md; docs/lab/research-review-audit/t1-report.md
+RP-211	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174); the part that was done is rp211-metric-falsification-residue.md		
+RP-212	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174); partial record in rp212-qwen-critique-calibration.md		
+RP-213	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-214	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-215	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-216	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-217	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-218	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174); REAPER checks in the product are MG-1156		
+RP-219	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-220	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174); the album contract is MG-1161		
+RP-221	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-222	doc-only, worth doing	Linux comes first (rulings §185, §188). The legs themselves need engineering; research owes the rules, labels and the results text	medium	docs/lab/research-review-audit/trackA-commands.md; docs/lab/research-review-audit/trackA-layout-and-mismatches.md; docs/lab/paper/manuscript.md
+RP-223	doc-only, worth doing	Merge waves 1 and 2 are done and wave 3 found nothing left that meets the rules; what remains waits for the deletion list (RP-194)	medium	docs/lab/research-review-audit/rp-223/; docs/lab/idea-inventory/lab-dispositions.md
+RP-224	doc-only, worth doing	The glossary it waited for passed (MG-1169), so the plain-English pass can start on the live papers	medium	docs/lab/paper/manuscript.md; docs/lab/paper/technical-report.md; docs/lab/paper/README.md
+RP-225	doc-only, worth doing	Census done; 8 scripts under docs/lab were planned for edits and are still not edited	small	docs/lab/research-review-audit/rp-225/
+RP-226	answered	docs/lab/research-review-audit/rp-226-scripts-readability.md and lane-d/experiments-readability.tsv; fixes are MG-1170		
+RP-227	doc-only, worth doing	Audit is written; the regexes it lists in living docs are not all replaced	small	docs/lab/research-review-audit/rp-227/
+RP-228	doc-only, worth doing	Parked by the owner until after the next release candidate. Not to be done now and not to be deleted	medium	future docs pilot (owner 2026-12-10)
+RP-229	doc-only, worth doing	Parked by the owner until after the next release candidate. Not to be done now and not to be deleted	medium	future mapping file (owner 2026-12-10)
+RP-230	doc-only, worth doing	Parked by the owner until after the next release candidate. Not to be done now and not to be deleted	medium	future requirements trace (owner 2026-12-10)
+RP-231	doc-only, worth doing	Parked by the owner until after the next release candidate. Not to be done now and not to be deleted	medium	future curated manual view (owner 2026-12-10)
+RP-232	doc-only, worth doing	Parked by the owner until after the next release candidate. Not to be done now and not to be deleted	medium	future Spec Kit retirement input; see MG-1086
+RP-233	doc-only, worth doing	Inventory done; 3 files are missing from the frozen allow-list	small	docs/lab/research-review-audit/rp-233/
+RP-234	doc-only, worth doing	Rename proposal written, not applied; goes with MG-1165 and MG-1184..1191	medium	docs/lab/research-review-audit/agents-1210b/; live research file names
+RP-235	doc-only, worth doing	Rewording of live text partly done	medium	docs/lab/research-review-audit/rp-235/; living docs under docs/lab
+RP-237	doc-only, worth doing	Proposal for one labelled history area written, not applied	medium	docs/lab/research-review-audit/rp-237/; docs/lab history files
+RP-238	doc-only, worth doing	After X06: write the cost receipt from the closing record (wire total 938.731478 USD)	small	docs/lab/research-review-audit/after-t6/rp238-rc1-cost-receipt.md
+RP-259	closed by decision	needs the PDF audit the owner declined (RP-393); the source (S085) is an owner-held PDF. The paper does not cite the sentence as confirmed		
+RP-260	low value	The closest systems are compared in docs/lab/paper/manuscript.md Section 2 and novelty-matrix.md; line 27 there already says model licences were not checked		
+RP-261	doc-only, worth doing	Patches P13 to P23 (author lists) are written and still not applied, checked by exact text; then rerun integrate.py	small	docs/lab/paper/evidence/literature/C03.json, C05.json, C06.json, C11.json, C12.json, C16.json, C20.json; docs/lab/paper/bibliography.bib; docs/lab/research-review-audit/manuscript-patches.tsv
+RP-262	answered	docs/lab/paper/exp/briefs.json has sha256 3b1a61af, equal to artifact-manifest.json line 16; docs/lab/paper/experiments.md line 132: 24 briefs, seed 20261203, frozen before the first run		
+RP-263	answered	docs/lab/paper/manuscript.md Section 6.2 tables and experiments.md Section 5 give a recorded outcome for each process entry, or say why none exists		
+RP-264	answered	docs/lab/paper/manuscript.md Section 6.2 tables and experiments.md Section 5 give a recorded outcome for each measurement entry; E43 and E63 are not_run, holdout_sealed		
+RP-265	answered	docs/lab/paper/manuscript.md Section 10.1 lists the arms that did not run and why		
+RP-266	closed by decision	The mock dry run on the frozen build was not found in the records. It can no longer come before the paid run (rulings §174, §175). The report does use 0 for failed cells beside complete cases		
+RP-268	answered	docs/lab/paper/manuscript.md Sections 6.2 and 6.3 state exclusions, null results and run problems for each entry		
+RP-269	duplicate of RP-293			
+RP-270	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174); the reason was already narrowed (docs/lab/paper/evidence/literature/C17.json, C17-R3), and E17 found no difference in 24 of 24 songs		
+RP-271	answered	CSyMR is a context source in docs/lab/paper/evidence/literature/C05.json (lines 502-503); ScoreSpeak is left out by owner decision RP-757		
+RP-272	answered	docs/lab/research-review-audit/lit-status-proposals.tsv, row RP-272: done; contrary sources carry findings		
+RP-273	answered	docs/lab/paper/manuscript.md Section 5.8 (X8) and Section 6.2; the held-out part (E63) is not_run, holdout_sealed		
+RP-274	doc-only, worth doing	docs/lab/round6/paper-code-mismatches.md still shows open rows (lines 90, 126, 210) whose later status is not filled in	small	docs/lab/round6/paper-code-mismatches.md; docs/lab/paper/technical-report.md Section 11
+RP-275	engineering	MG-740 (passed) and MG-958 (passed) reach most instruments; adherence and screen commands exist (studio adherence, MG-669 (passed))		
+RP-276	engineering	MG-3446 (register builder checks). The duplicate works are merged: 313 distinct works (rulings §192); the missing part is the check that flags duplicates		
+RP-277	answered	docs/lab/round6/power-recheck.md: table per entry, E63 margin check and the Holm worst case		
+RP-278	doc-only, worth doing	7 links are still without an accepted verdict (rulings §192 item 2); settle them or name them in the limits	small	docs/lab/paper/evidence/literature/; docs/lab/paper/manuscript.md Section 8.2 item 18
+RP-279	doc-only, worth doing	music_domain is a true/false value on 936 of 936 links, but the text_method field is absent everywhere: add it or drop the rule	small	docs/lab/paper/search-design.md; docs/lab/paper/evidence/literature/
+RP-280	answered	docs/lab/paper/archive/reread-audit/fixes-C01.md to fixes-C08.md name and settle the listed corrections		
+RP-281	answered	docs/lab/paper/archive/reread-audit/fixes-C09.md to fixes-C16.md; three names of the C14 finding (Audet, Kokkolaras, Gelbart) were not found there		
+RP-282	answered	docs/lab/eng-support/opportunities.md lines 12-22: 60 re-read notes, 1 promoted, 22 merged, 37 rejected		
+RP-283	engineering	no MG item [workspace and recovery]: name the test for each end-user failure, cancel and recovery path. The known ones were fixed by MG-828 to MG-835 (passed)		
+RP-284	answered	docs/lab/paper/manuscript.md: Ethical considerations, Statement on AI assistance, tonal limit in Section 8.2 item 9; planning frameworks in docs/lab/paper/technical-report.md Section 2		
+RP-285	doc-only, worth doing	Version, retraction and identity checks need an online lookup (doi and retraction pages); until then the limit line must say they were not checked	small	docs/lab/paper/bibliography.bib; docs/lab/paper/manuscript.md Section 8.2 item 18
+RP-287	answered	.gitattributes on research/paper pins the lab songs, briefs.json and the plan to LF; CTest regression.x1_census reads the copies in tests/fixtures/x1_census		
+RP-288	answered	docs/lab/research-review-audit/lane-d/stale-refs.tsv lists every stale reference to a deleted script		
+RP-289	doc-only, worth doing	Nothing ties a number in the paper to its result file automatically: "no markers found, so no number was checked" (rulings §185)	medium	docs/lab/paper/manuscript.md; scripts/experiments lineage inputs (engineering)
+RP-291	answered	docs/lab/research-review-audit/lane-d/commit-ids.md; deleting the old map is MG-3457		
+RP-292	answered	docs/lab/paper/manuscript.md title, abstract and Section 9 (claims not made) describe an internal exploratory report		
+RP-293	doc-only, worth doing	Patches P25 to P31 are written and still not applied, checked by exact text; then rerun integrate.py. Includes the unchecked Dai 2021 DOI (RP-269)	small	docs/lab/paper/evidence/literature/C06.json, C08.json, C19.json; docs/lab/research-review-audit/rev18-reconciliation.md; docs/lab/research-review-audit/manuscript-patches.tsv
+RP-294	doc-only, worth doing	The independent review is done (941 of 941 report cells match; rulings §187), but paper-package-manifest.md line 16 still says most target files do not exist, and they now do	small	docs/lab/research-review-audit/paper-package-manifest.md
+RP-295	doc-only, worth doing	The count exists (doc-count-40.md), but it is from 2026-12-09 and must be redone at the final commit; public-guide merges are MG-1099	medium	docs/lab/research-review-audit/doc-count-40.md; docs/lab/research-review-audit/lab-consolidation-map.md; docs/lab/paper/README.md
+RP-296	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study		
+RP-297	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study		
+RP-298	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study		
+RP-299	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study		
+RP-300	doc-only, worth doing	The ledger queue records it as partial: codes match 42 of 42, but six offline fill-sheet sentences still need the corrections written in record-trace.md sections 1 and 4	small	docs/lab/research-review-audit/rev11-fill-sheets.md; docs/lab/research-review-audit/rc1-disclosure-register.md
+RP-301	duplicate of RP-193			
+RP-302	answered	docs/lab/research-review-audit/rp-189/inventory.tsv and merge-map.md list each one-off study with its place		
+RP-303	answered	The terminology line and the reworded cells are in docs/lab/idea-inventory; fixed labels are unchanged		
+RP-304	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study		
+RP-305	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study		
+RP-306	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study		
+RP-307	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study; the no-send command itself is MG-1101		
+RP-308	low value	No quiet window is planned any more, so nothing would use the template		
+RP-309	answered	docs/lab/research-review-audit/lanes/exploratory-closeouts.md section 2 has both builds, the patched binary hash and the build sha		
+RP-311	duplicate of RP-209			
+RP-312	duplicate of RP-210			
+RP-313	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174); what E43 may say is closed (not_run, holdout_sealed)		
+RP-314	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174); E47 and E48 are reported in docs/lab/paper/manuscript.md Section 6.2, but the stored-critique part did not run (item 42)		
+RP-315	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174); E41, E49 and E51 are reported in docs/lab/paper/manuscript.md Section 6.2, but bounds per metric from piece-to-piece spread would need a new run		
+RP-316	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174); E09, E10 and E11 are reported in docs/lab/paper/manuscript.md Section 6.2, but the plan-against-seed study was not run		
+RP-317	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174); E03 and E17 are reported in docs/lab/paper/manuscript.md Section 6.2, but the frozen adherence feature set belonged to the next study		
+RP-318	engineering	MG-648 (passed), MG-2613. E07 kept 68,580 of 68,580 notes, but one comparison method only and MusicXML not measured (docs/lab/paper/manuscript.md Section 6.2)		
+RP-319	engineering	MG-1254 (response format on the local model path)		
+RP-320	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174); E31 could not be estimated as registered (docs/lab/paper/manuscript.md Section 8.3 item 5). Product part: MG-1235		
+RP-321	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174); E51 is not estimable because its negative control passed (docs/lab/paper/manuscript.md Section 6.2 table)		
+RP-322	duplicate of RP-222			
+RP-324	doc-only, worth doing	The intention-to-treat sentence still appears in more than one place; keep one and point to it	small	docs/lab/paper/manuscript.md; docs/lab/paper/experiments.md
+RP-325	doc-only, worth doing	One open piece: citations.py still falls back to the deleted docs/pdf folder. That edit is MG-3453; the rest is a short record	small	docs/lab/research-review-audit/rp-225/README.md
+RP-326	duplicate of RP-227			
+RP-327	engineering	MG-1180 (spec folder retirement pilot)		
+RP-328	duplicate of RP-235			
+RP-330	duplicate of RP-237			
+RP-331	closed by decision	needs a paid run; the owner ended experiments on 2026-12-12 (rulings §174); the single-agent arm is MG-1275 and MG-3440		
+RP-332	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-333	engineering	MG-3435 (direct-notes arm in the bench); the study itself will not run		
+RP-334	doc-only, worth doing	Two files still say plan against flat plan is untested, though E02 compared them (the flat arm could only score 0). The staging arm will not run; its product ask is MG-3436	small	docs/lab/paper/argument-nodes/C02.md lines 4, 20, 36; docs/lab/paper/candidate-studies.md
+RP-335	engineering	MG-3437 (edit scope and preservation diff)		
+RP-336	engineering	MG-3438 (provider schema check on the MGL schema)		
+RP-337	closed by decision	needs a paid run; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-338	engineering	MG-3439		
+RP-339	doc-only, worth doing	The wording is agreed but not in the paper: 3575 recorded variants and what they can show	small	docs/lab/paper/manuscript.md; wording in docs/lab/paper/findings/RP-241-outcomes.tsv row 38
+RP-341	closed by decision	needs a paid run; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-342	doc-only, worth doing	State 334 coded cells and the second coder's agreement (22 of 22 on cause, 16 of 22 on step) where the failure table is described	small	docs/lab/paper/manuscript.md; docs/lab/paper/technical-report.md
+RP-343	closed by decision	needs a paid run; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-344	closed by decision	needs a paid run; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-345	answered	docs/lab/paper/manuscript.md lines 1030-1032 report the effort arms R-2 and R-4		
+RP-346	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study; its planning rule goes into the file proposed at RP-413		
+RP-347	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-348	closed by decision	needs a paid run; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-349	closed by decision	needs a paid run; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-351	closed by decision	needs a paid run; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-352	closed by decision	needs a paid run; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-353	closed by decision	needs a paid run; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-354	doc-only, worth doing	"Calibrated" is used for a screen that was never checked against listeners; replace the word or define it. Product names: MG-1248	small	docs/lab/research-review-audit/rc1-disclosure-register.md; docs/lab/paper/manuscript.md
+RP-355	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-356	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-357	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-358	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-359	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-360	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-361	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-362	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-363	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-364	engineering	MG-1049, MG-1058		
+RP-365	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-366	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-367	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-368	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-369	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study; its planning rule goes into the file proposed at RP-413		
+RP-370	duplicate of RP-411			
+RP-371	low value	The papers use no lab cycle count, so there is nothing to caption		
+RP-372	engineering	MG-3442		
+RP-373	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study		
+RP-374	doc-only, worth doing	345 of 694 licence cells in sources.csv are empty; fill from records already on disk and write "unknown" with a reason for the rest	medium	docs/lab/paper/sources.csv and the claim records it is built from
+RP-375	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-377	closed by decision	needs people listening or taking part; owner rules: no participant study, and owner listening stays private (RP-376)		
+RP-378	engineering	MG-1140		
+RP-379	low value	One-off comparison of eight early lab songs that no claim uses		
+RP-383	doc-only, worth doing	C02, C08 and C15 do not yet say whether a counter-evidence search was run or why not	small	docs/lab/paper/counterarguments.md; docs/lab/paper/search-log.jsonl pointers; docs/lab/paper/argument-nodes/C02.md, C08.md, C15.md
+RP-384	doc-only, worth doing	The lint ran and most exact fixes are applied (rulings §192); 121 rows are left with a reason each. Remaining: the year, edition and type choices that need no tool change	medium	docs/lab/research-review-audit/lit-register-left.tsv; docs/lab/paper/evidence/literature/
+RP-385	engineering	MG-3446 (internal-evidence mark in the builder). The papers already say that the 535 contrary entries include X7 (rulings §192 item 4)		
+RP-386	doc-only, worth doing	45 files to copy into the private PDF store, one empty file to replace, 15 works need a download or a written reason	medium	docs/lab/research-review-audit/lit-status-proposals.tsv; hash fields in docs/lab/paper/evidence/literature/
+RP-387	closed by decision	needs the PDF audit the owner declined (RP-393); unreviewed links are disclosed (rulings §192 item 2; see RP-278)		
+RP-388	engineering	MG-3446; the conventions are written in docs/lab/paper/rules/RP-388-register-conventions.md		
+RP-390	doc-only, worth doing	The lists of unread and closed-access works exist, but no per-claim list says whether reading them could move the verdict	small	docs/lab/paper/manuscript.md Section 8.2 item 18; docs/lab/paper/claim-evidence-matrix.csv notes
+RP-391	doc-only, worth doing	The paper now names C14-R1 (two counted works, below three); the same sentence is missing from the claim nodes and the ledger fields wait for a ledger batch	small	docs/lab/paper/argument-nodes/; docs/lab/research-review-audit/lit-register-left.tsv
+RP-392	doc-only, worth doing	Method sources the paper cites are not all in the register with how much of each was read	medium	docs/lab/paper/sources.csv; docs/lab/paper/manuscript.md Section 4.4 and references
+RP-394	closed by decision	needs the PDF audit the owner declined (RP-393); the leads stay marked as unread and must not be used as findings		
+RP-395	engineering	MG-3446 covers the register side; the same-work and locator rules are written in docs/lab/paper/rules/RP-388-register-conventions.md		
+RP-396	closed by decision	needs the PDF audit the owner declined (RP-393); identity was checked for 77 works, the reading sample was not done (docs/lab/research-review-audit/lit-status-proposals.tsv)		
+RP-397	engineering	MG-655 (passed) and MG-1239 (passed), MG-3437		
+RP-398	engineering	MG-1239 (passed), MG-2570		
+RP-399	engineering	MG-743 (passed) and MG-1243 (passed), MG-2267		
+RP-400	engineering	MG-648 (passed), MG-2613, MG-1229		
+RP-401	engineering	MG-753 (passed), MG-742 (passed) and MG-673 (passed)		
+RP-402	answered	docs/lab/paper/findings/lit-outcomes-2026-12-12.tsv rows RP-402: 501 rows, 392 counted, 109 not, 196 direct, 196 indirect, all recomputed		
+RP-403	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174); E52 stays reported as not run		
+RP-404	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174); the entries stay as registered		
+RP-405	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-406	engineering	MG-1092, MG-2460		
+RP-407	engineering	MG-1265 (passed), MG-1272 (passed)		
+RP-408	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-409	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-410	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-411	doc-only, worth doing	The papers do not yet state how many MIDI-lane plans stopped (99 of 136, 32 of them at the output limit) with the denominator and the build	small	docs/lab/paper/manuscript.md Section 6.4; docs/lab/paper/technical-report.md
+RP-412	answered	docs/lab/paper/manuscript.md lines 1119 and 1687: process kill only, one host, no power-cut claim		
+RP-413	doc-only, worth doing	Write one short rules file for later studies: power, smallest detectable effect, missing data, intervals, wording of null results. It also takes the design rules of RP-346, RP-369 and RP-426	small	new file under docs/lab/paper/rules/
+RP-414	duplicate of RP-413			
+RP-415	engineering	MG-1129 (passed), MG-2680		
+RP-417	doc-only, worth doing	Coverage and cost-direction rows are missing from the lane reports, for example the 3 of 24 complete T2 blocks	small	docs/lab/research-review-audit/lanes/t1-t2-reports.md
+RP-419	doc-only, worth doing	The ledger queue records it as partial: 35 entries traced and all hashes match, but three outer drivers, release files and the build record are not stored yet, and the reproducibility section should say so	small	docs/lab/paper/manuscript.md Reproducibility statement; docs/lab/research-review-audit/record-trace.md section 2.1
+RP-420	engineering	MG-1151, MG-1782		
+RP-421	engineering	MG-1031		
+RP-422	engineering	MG-2101		
+RP-423	doc-only, worth doing	docs/lab/paper/README.md lines 66-67 name both deviation logs, but line 147 still calls the second one empty; say which one takes which entry. The logs are not edited	small	docs/lab/paper/README.md
+RP-424	engineering	MG-1101, MG-1255 (passed)		
+RP-425	doc-only, worth doing	The reports do not give cost per finished plan or the share of cells that made a tool call	small	docs/lab/paper/manuscript.md Section 6.3; docs/lab/research-review-audit/rc1-supplement-block-checks.md
+RP-426	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study; its planning rules go into the file proposed at RP-413		
+RP-427	engineering	MG-1265 (passed), MG-1272 (passed), MG-2401		
+RP-428	engineering	no MG item [AI song writing]: use the harmony, percussion, counterpoint and expression specialists in the AI song flow, or say in the product that they never run. The cadence part is MG-2036		
+RP-429	engineering	MG-898 to MG-993 (passed)		
+RP-430	doc-only, worth doing	The best-MIDI section of the songwriter guide does not link each tip to a run record marked exploratory	small	docs/lab/songwriter-guide.md
+RP-431	low value	Counts in internal review records; none of them is repeated to a reader of the papers		
+RP-432	engineering	MG-1235; MG-695 (passed), MG-702 (passed) and MG-746 (passed)		
+RP-433	engineering	MG-669 (passed)		
+RP-434	engineering	MG-677 (passed), MG-2237		
+RP-435	engineering	MG-748 (passed) and MG-763 (passed)		
+RP-436	engineering	MG-766 (passed), MG-621 (passed) and MG-638 (passed)		
+RP-437	engineering	no MG item [AI song writing]: keep the scoring tools out of the writer's tool list in a comparison, and flag answers that stopped at the tool-loop limit		
+RP-438	engineering	no MG item [build and release]: make two builds of one commit byte-identical, or list the bytes that may differ		
+RP-439	engineering	no MG item [cost and budget]: a cost ceiling per song that stops the song and keeps what is finished		
+RP-440	engineering	MG-1091		
+RP-441	duplicate of RP-227			
+RP-443	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-444	doc-only, worth doing	docs/lab/paper/manuscript.md line 455 says the plan is internal; say also that git commit dates are its only time stamp, and name any script not committed before its run	small	docs/lab/paper/manuscript.md Section 4.1
+RP-445	engineering	MG-691 (passed)		
+RP-446	answered	docs/lab/paper/manuscript.md Section 5.1 (X1) and Section 6.2 (E01): same brief and seed give byte-identical MIDI in separate processes		
+RP-447	engineering	MG-1267 (passed), MG-1268 (passed), MG-1269 (passed) and MG-830 (passed)		
+RP-448	engineering	MG-626 (passed)		
+RP-449	engineering	no MG item [analysis and metrics]: report the key as "cannot be estimated" when there are no pitched notes (MG-2043 is near)		
+RP-450	engineering	MG-636 (passed)		
+RP-451	closed by decision	Covered by the stop order itself: no further paid or arm run (rulings §174 item 3)		
+RP-452	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174); E52 did not run and MG-809 holds the entry		
+RP-453	engineering	no MG item [build and release]: core.redaction_long_input has too little time margin on shared CI machines		
+RP-454	doc-only, worth doing	The guide does not state the measured cost of a song, the scaled EP and album estimates, or the advice to try an EP first	small	docs/lab/songwriter-guide.md; docs/lab/research-review-audit/after-t6/rp238-rc1-cost-receipt.md
+RP-455	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-456	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-457	engineering	MG-674 (passed), MG-2641		
+RP-458	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-459	engineering	MG-671 (passed) and MG-647 (passed)		
+RP-460	engineering	MG-1402		
+RP-461	engineering	MG-170 (passed) and MG-660 (passed)		
+RP-462	engineering	MG-3446; all three checks were run once by hand and passed (docs/lab/research-review-audit/lit-status-proposals.tsv)		
+RP-463	engineering	MG-1151		
+RP-464	engineering	MG-1099		
+RP-465	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study		
+RP-466	doc-only, worth doing	The listed one-time document checks were not run, or their result was not noted	small	the record each check names, under docs/lab/research-review-audit/
+RP-467	engineering	MG-1255 (passed), MG-3278		
+RP-468	engineering	MG-1128 (passed)		
+RP-469	engineering	MG-1101		
+RP-470	engineering	MG-1141 (passed), MG-2826		
+RP-471	engineering	MG-1111 (passed), MG-2824, MG-2825		
+RP-472	engineering	MG-1078		
+RP-473	engineering	MG-1129 (passed)		
+RP-474	engineering	MG-1104, MG-1105, MG-1106		
+RP-475	engineering	MG-1107		
+RP-476	engineering	MG-1108 (passed), MG-894 (passed) and MG-673 (passed)		
+RP-477	engineering	MG-665 (passed) and MG-724 (passed)		
+RP-478	engineering	MG-744 (passed) and MG-653 (passed), MG-2603		
+RP-479	engineering	MG-660 (passed), MG-1155		
+RP-480	engineering	MG-1239 (passed), MG-655 (passed) and MG-1139 (passed)		
+RP-481	engineering	MG-1142 (passed), MG-2609		
+RP-482	engineering	MG-1140, MG-1045		
+RP-483	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-484	answered	docs/lab/research-review-audit/rp-189/inventory.tsv has path, bytes, class, owner and reader counts; specs/rp-189-lab-inventory status says pass		
+RP-485	doc-only, worth doing	The rule file exists (docs/lab/paper/rules/RP-485-record-correction.md); the spot check of five records and the ledger title fixes L1 to L8 are left	small	docs/lab/paper/rules/RP-485-record-correction.md; ledger batch
+RP-486	duplicate of RP-293			
+RP-489	doc-only, worth doing	Small fixes left: docs/lab/params/refine.py never sets SONGS_KEPT before it calls sweep.one, and some cookbook lines are stale	small	docs/lab/params/refine.py; docs/lab/songwriter-guide.md; docs/lab/paper/argument-nodes/
+RP-490	low value	Attack tests for research scripts that are kept in git history only or will be removed		
+RP-491	low value	Table checks for report scripts that have written their last report		
+RP-492	answered	docs/lab/paper/rules/RP-492-claim-and-coverage-wording.md; the listed wording patches are in docs/lab/paper/manuscript.md (checked by text)		
+RP-493	low value	The figures that the papers use were recomputed for the closeout (nonwriter-review-2026-12-12.md); the others are in internal records		
+RP-494	engineering	MG-907 (passed), MG-2751		
+RP-501	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-502	engineering	MG-653 (passed), MG-2616		
+RP-503	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-504	engineering	MG-1408, MG-1405, MG-1054		
+RP-505	engineering	MG-1233, MG-742 (passed)		
+RP-506	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-507	engineering	MG-745 (passed), MG-1240		
+RP-508	closed by decision	needs a paid run; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-509	engineering	MG-655 (passed) and MG-1239 (passed), MG-3437		
+RP-510	engineering	MG-1255 (passed), MG-3103		
+RP-511	closed by decision	needs a paid run; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-512	engineering	MG-761 (passed) and MG-674 (passed)		
+RP-513	doc-only, worth doing	The rule for sound and independent loop checks is not in docs/lab/paper/rules/RP-241-constrained-decoding-repair.md : add "use only sound checks" and "never let the same model judge" or close them with a reason	small	docs/lab/paper/rules/RP-241-constrained-decoding-repair.md
+RP-514	engineering	MG-678 (passed) and MG-763 (passed)		
+RP-515	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-516	engineering	no MG item [AI song writing]: write one part into an existing song and leave every other part unchanged		
+RP-517	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-518	engineering	MG-1239 (passed), MG-1226 (passed) and MG-655 (passed)		
+RP-519	engineering	MG-2460, MG-2181		
+RP-520	engineering	MG-2609, MG-2273, MG-2267		
+RP-521	engineering	MG-2461, MG-567 (passed)		
+RP-522	engineering	MG-648 (passed) and MG-1266 to MG-1269 (passed) cover export. No MG item [import and export]: a report of what a MIDI import repaired or dropped		
+RP-523	engineering	MG-1229, MG-1091		
+RP-524	engineering	MG-1225 (passed) covers the manifest. No MG item [import and export]: record the SoundFont and its licence beside an audio export		
+RP-525	engineering	MG-779, MG-660 (passed)		
+RP-526	engineering	MG-1332, MG-1364		
+RP-527	engineering	MG-1361, MG-1155		
+RP-528	closed by decision	needs a paid run; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-529	engineering	MG-1153, MG-678 (passed)		
+RP-530	engineering	MG-2354, MG-2570		
+RP-531	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-532	engineering	MG-647 (passed)		
+RP-533	engineering	MG-1248, MG-2625		
+RP-534	engineering	MG-680 (passed), MG-1270		
+RP-535	engineering	MG-671 (passed)		
+RP-536	engineering	MG-921 (passed) and MG-766 (passed)		
+RP-537	engineering	MG-673 (passed) and MG-894 (passed)		
+RP-538	engineering	MG-2290		
+RP-539	engineering	MG-695 (passed), MG-702 (passed), MG-703 (passed) and MG-746 (passed)		
+RP-540	engineering	MG-669 (passed), MG-1242 (passed) and MG-1243 (passed)		
+RP-541	duplicate of RP-222			
+RP-542	doc-only, worth doing	11 leads were never read and the method text does not say so	small	docs/lab/paper/manuscript.md Section 8.2 item 18; docs/lab/paper/search-design.md
+RP-543	duplicate of RP-518			
+RP-544	duplicate of RP-509			
+RP-545	duplicate of RP-519			
+RP-546	duplicate of RP-521			
+RP-547	duplicate of RP-523			
+RP-548	engineering	MG-1267 (passed), MG-1268 (passed) and MG-1269 (passed)		
+RP-549	duplicate of RP-525			
+RP-550	duplicate of RP-526			
+RP-551	engineering	MG-677 (passed), MG-1367		
+RP-552	engineering	MG-1153, MG-2535		
+RP-553	engineering	MG-739 (passed)		
+RP-554	closed by decision	needs a paid run; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-555	engineering	MG-2570		
+RP-556	closed by decision	needs a paid run; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-557	engineering	no MG item [cost and budget]: give budget that one role leaves unused to the roles still working. The comparison study itself will not run		
+RP-558	duplicate of RP-514			
+RP-559	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-560	duplicate of RP-331			
+RP-561	duplicate of RP-337			
+RP-562	duplicate of RP-512			
+RP-563	engineering	MG-2015, MG-622 (passed)		
+RP-564	duplicate of RP-509			
+RP-565	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-566	duplicate of RP-413			
+RP-567	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-568	duplicate of RP-532			
+RP-569	engineering	MG-647 (passed)		
+RP-570	duplicate of RP-535			
+RP-571	engineering	MG-1270, MG-680 (passed)		
+RP-572	closed by decision	needs a paid run; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-573	engineering	MG-921 (passed)		
+RP-574	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-575	engineering	MG-653 (passed)		
+RP-576	engineering	MG-744 (passed), MG-1424		
+RP-577	engineering	MG-1258 (passed) and MG-621 (passed), MG-1254		
+RP-578	duplicate of RP-505			
+RP-579	duplicate of RP-722			
+RP-580	duplicate of RP-539			
+RP-581	duplicate of RP-539			
+RP-582	duplicate of RP-540			
+RP-583	duplicate of RP-540			
+RP-584	duplicate of RP-372			
+RP-585	duplicate of RP-524			
+RP-586	duplicate of RP-222			
+RP-587	duplicate of RP-419			
+RP-588	doc-only, worth doing	Patch P05 (C05 node) is written and still not applied, checked by text; C19, C20 and the validation sentence to be read once more	small	docs/lab/paper/argument-nodes/C05.md, C19.md, C20.md
+RP-589	doc-only, worth doing	Corrections to the C01 to C09 sources are written; the claim nodes and records have not been compared with them one by one. Uses text already in the repository	medium	docs/lab/paper/argument-nodes/C01.md to C09.md; docs/lab/paper/evidence/literature/
+RP-590	doc-only, worth doing	The same comparison for C10 to C18	medium	docs/lab/paper/argument-nodes/C10.md to C18.md; docs/lab/paper/evidence/literature/
+RP-591	doc-only, worth doing	Title fixes wait for a ledger batch and the answer codes are not written down; the generator flags are MG-3446	small	docs/lab/paper/rules/RP-723-ledger-schema.md
+RP-592	doc-only, worth doing	The missed closest works need a web lookup; until then add one limit line	small	docs/lab/paper/novelty-matrix.md
+RP-593	engineering	MG-1128 (passed), MG-2871		
+RP-594	duplicate of RP-527			
+RP-595	duplicate of RP-525			
+RP-596	engineering	MG-1332, MG-1154		
+RP-597	engineering	no MG item [import and export]: an export that is interrupted must leave MIDI and metadata from the same take. The resend part is MG-2570		
+RP-598	engineering	MG-678 (passed)		
+RP-599	engineering	MG-647 (passed) and MG-764 (passed)		
+RP-600	engineering	MG-647 (passed)		
+RP-601	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-602	engineering	MG-667 (passed) and MG-671 (passed), MG-1248		
+RP-604	duplicate of RP-505			
+RP-605	engineering	MG-1402, MG-1403, MG-2613		
+RP-606	engineering	MG-673 (passed)		
+RP-607	engineering	MG-1402, MG-1405		
+RP-608	engineering	MG-1408, MG-3332		
+RP-609	engineering	MG-680 (passed)		
+RP-610	engineering	MG-1270, MG-703 (passed)		
+RP-611	engineering	MG-1243 (passed) and MG-1242 (passed)		
+RP-612	engineering	MG-2164, MG-3048		
+RP-613	engineering	MG-695 (passed) and MG-746 (passed)		
+RP-614	duplicate of RP-337			
+RP-615	duplicate of RP-509			
+RP-616	engineering	MG-1273 (passed), MG-1274 (passed), MG-318 (passed)		
+RP-617	engineering	MG-1239 (passed), MG-1240, MG-1275		
+RP-618	engineering	MG-655 (passed) and MG-1226 (passed)		
+RP-619	engineering	MG-1276; the comparison arms themselves will not run		
+RP-620	engineering	MG-1254		
+RP-621	engineering	MG-2049		
+RP-622	engineering	MG-921 (passed) and MG-766 (passed)		
+RP-623	engineering	MG-648 (passed), MG-1229. No MG item [import and export]: check ties and full measures in MusicXML		
+RP-624	engineering	MG-2877, MG-567 (passed)		
+RP-625	duplicate of RP-519			
+RP-626	engineering	MG-1228		
+RP-627	engineering	MG-3446. The 120 rows left cannot be filled without proof or a builder change (docs/lab/research-review-audit/lit-register-left.tsv)		
+RP-628	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-629	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-630	engineering	MG-1226 (passed), MG-1238 (passed) and MG-1239 (passed)		
+RP-631	engineering	MG-1237		
+RP-632	engineering	MG-1229, MG-2616, MG-3363		
+RP-633	engineering	MG-2181, MG-2460		
+RP-634	engineering	MG-1227, MG-3311		
+RP-635	engineering	MG-1228		
+RP-636	engineering	MG-678 (passed)		
+RP-637	engineering	MG-2625		
+RP-638	engineering	MG-1230 (passed), MG-1231 (passed), MG-1232 (passed), MG-3364, MG-3377		
+RP-639	engineering	MG-2049		
+RP-640	engineering	MG-1233		
+RP-641	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-642	engineering	MG-1234, MG-1235		
+RP-643	engineering	MG-1225 (passed) and MG-1242 (passed), MG-1236 (passed), MG-1241 (passed), MG-1244 (passed), MG-2633		
+RP-644	engineering	MG-1246, MG-1247		
+RP-646	closed by decision	needs the PDF audit the owner declined (RP-393)		
+RP-647	low value	1,398 web queries again would show drift in an index, not change a verdict		
+RP-648	closed by decision	needs the PDF audit the owner declined (RP-393); a blind second screen also needs the sources. The single screen is a stated limit		
+RP-649	duplicate of RP-648			
+RP-650	engineering	no MG item [evidence tools]: integrate.py still cuts 98 verdicts and 189 titles in the generated register (ask E3 of the literature fix)		
+RP-652	engineering	MG-674 (passed) and MG-1255 (passed), MG-2654		
+RP-653	engineering	MG-1229, MG-830 (passed)		
+RP-654	engineering	MG-678 (passed)		
+RP-655	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-656	engineering	MG-1408, MG-1402		
+RP-657	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-658	engineering	no MG item [AI song writing]: when a request cannot be met, name the rule that blocks it. MG-1545 separates hard from soft rules only		
+RP-659	answered	docs/lab/paper/findings/lit-outcomes-2026-12-12.tsv rows RP-659: 108 of 536 against 6.90% of 536, and 8,886 of 9,043 bars, both with page		
+RP-660	low value	Early tallies; the ones in the paper are recomputed or labelled there		
+RP-661	engineering	MG-2141; the line-ending result is already stated (technical-report.md line 667)		
+RP-662	closed by decision	needs the PDF audit the owner declined (RP-393)		
+RP-663	engineering	MG-1959		
+RP-664	engineering	MG-744 (passed), MG-3381		
+RP-665	engineering	MG-665 (passed), MG-813		
+RP-666	answered	docs/lab/paper/manuscript.md Section 5.8 and docs/lab/paper/technical-report.md Section 6.8 Table T9 count each construct, used and not realised, per arm		
+RP-667	engineering	MG-1141 (passed), MG-2826		
+RP-668	duplicate of RP-274			
+RP-669	doc-only, worth doing	The three small-sample scope facts (n = 4, 7 and 12 systems) are not in the paper beside the claims they limit	small	docs/lab/paper/manuscript.md Section 2; docs/lab/paper/argument-nodes/
+RP-670	engineering	MG-1248 to MG-1253		
+RP-671	low value	Already the rule in docs/lab/paper/rules/RP-492-claim-and-coverage-wording.md; nothing separate is left		
+RP-672	engineering	no MG item [import and export]: tests that the MIDI reader refuses oversized ticks, meta and system messages, and that the Enter key works in the views named		
+RP-673	doc-only, worth doing	The X6 list is corrected; the cause of the disagreement between MG-287 and X6 is still not written down	small	docs/lab/paper/technical-report.md Section 6; docs/lab/paper/rules/ or a short note
+RP-674	low value	Mock results of engineering tests; the papers do not use them		
+RP-675	low value	Baseline for a conversion that is finished		
+RP-676	answered	docs/lab/paper/manuscript.md Section 6.2 (near line 1098) and Section 8.3 item 5: E31 could not be estimated and E32 was not run, with the reasons		
+RP-677	low value	Test-list counts that no document repeats		
+RP-678	engineering	MG-1408, MG-678 (passed)		
+RP-679	engineering	MG-745 (passed) and MG-655 (passed)		
+RP-680	engineering	MG-1229, MG-2461		
+RP-681	engineering	MG-1332, MG-1128 (passed)		
+RP-682	engineering	MG-673 (passed), MG-1270, MG-1233		
+RP-683	low value	The O and F lines have ended, so their checkers will not be used again		
+RP-684	low value	The run records these checkers read are closed		
+RP-685	doc-only, worth doing	79 of 183 and 18 of 23 are in docs/lab/paper/manuscript.md lines 148-150; "diagnosis misled on 2 of 4 songs" was not traced to a file. Recompute it or mark it unverifiable	small	docs/lab/paper/exp/; docs/lab/paper/manuscript.md Section 5.6
+RP-687	answered	rulings §187: 481 recorded calls, not 491; docs/lab/research-review-audit/xc13-role-truncation.md counts the cut role answers		
+RP-689	engineering	MG-828 to MG-835 (passed)		
+RP-690	answered	docs/lab/paper/manuscript.md Section 8.2 item 24 names each check with its MG id as not observed		
+RP-691	answered	docs/lab/paper/manuscript.md Section 8.2 item 25 names the user and listening questions as unmeasured		
+RP-692	engineering	no MG item [evidence tools]: apply the six corrections to the engineering source register (S170 to S172, S431, S453, S971)		
+RP-693	low value	Old plan text; the live wording is in the papers and the MG ledger		
+RP-694	low value	Old backend notes; the backlog index now carries their ids		
+RP-695	low value	Traps in reports that are no longer written		
+RP-696	low value	Schemas of evidence tools that have done their last run		
+RP-697	engineering	no MG item [evidence tools]: run-all must refuse to close while an entry is still live		
+RP-698	answered	docs/lab/paper/rules/RP-492-claim-and-coverage-wording.md; patches P08 to P12 are in docs/lab/paper/manuscript.md and docs/lab/paper/technical-report.md (checked by text)		
+RP-699	engineering	MG-695 (passed)		
+RP-700	closed by decision	needs people listening or taking part; owner rules: no participant study, and owner listening stays private (RP-376)		
+RP-702	engineering	MG-1759, MG-898 (passed)		
+RP-703	closed by decision	needs a paid run; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-704	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-705	low value	Engineering measurements that stay in engineering's own reports		
+RP-706	engineering	no MG item [workspace and recovery]: test two processes writing the ledger at the same time (MG-1151 and MG-2147 are near)		
+RP-707	duplicate of RP-336			
+RP-708	engineering	MG-3456		
+RP-709	doc-only, worth doing	No single rounding rule is written; values close to a threshold are not flagged	small	docs/lab/paper/rules/; docs/lab/paper/manuscript.md Section 4.4
+RP-710	duplicate of RP-227			
+RP-713	engineering	no MG item [analysis and metrics]: rename the metric field "confidence" and report "unknown" when the input is missing		
+RP-714	engineering	MG-2035, MG-2043, MG-2078		
+RP-715	engineering	MG-1746, MG-1782		
+RP-716	engineering	no MG item [cost and budget]: store the billed charge and the settings with each bench cell		
+RP-717	doc-only, worth doing	Closeout records lack the exact P1 patch definition and one build sha	small	docs/lab/research-review-audit/lanes/exploratory-closeouts.md
+RP-718	engineering	MG-1139 (passed), MG-2009, MG-2141, MG-2101		
+RP-719	low value	The owner's newer merge plan replaced it		
+RP-720	engineering	MG-2121, MG-898 (passed)		
+RP-721	engineering	MG-1959, MG-2603		
+RP-722	engineering	MG-2625		
+RP-724	engineering	no MG item [AI song writing]: decide whether a mode with the role tools off should exist (MG-1213 (passed) only counts the uses)		
+RP-725	engineering	MG-1842, MG-822		
+RP-726	engineering	MG-1759, MG-2751		
+RP-727	engineering	MG-1760, MG-2003		
+RP-728	engineering	MG-1234		
+RP-729	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-730	engineering	MG-636 (passed) and MG-766 (passed)		
+RP-731	engineering	MG-750 (passed) and MG-1255 (passed)		
+RP-732	engineering	MG-1254		
+RP-733	engineering	MG-1843, MG-1405		
+RP-734	engineering	MG-1528, MG-1751, MG-1642		
+RP-735	engineering	MG-3446 for the register fields. The wrong code line is corrected (lit-number-patches.tsv). The citation matcher faults have no MG item [evidence tools]		
+RP-736	engineering	MG-688 (passed), MG-1276		
+RP-737	engineering	MG-1153		
+RP-738	engineering	no MG item [provider and privacy]: record which version of the provider's terms applied to each paid key (MG-1155 is near)		
+RP-739	engineering	MG-2570, MG-779		
+RP-740	engineering	no MG item [docs and guides]: provider-operations.md lines 358-362 describe an automatic local fallback; match it to the rule that no switch is silent		
+RP-741	engineering	MG-1226 (passed)		
+RP-742	engineering	MG-1225 (passed), MG-2273		
+RP-744	engineering	MG-1242 (passed)		
+RP-745	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-746	engineering	MG-2461, MG-2181		
+RP-747	engineering	MG-1258 (passed), MG-653 (passed) and MG-673 (passed)		
+RP-748	engineering	MG-665 (passed) and MG-1266 to MG-1269 (passed)		
+RP-749	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
+RP-750	engineering	MG-1233		
+RP-752	closed by decision	design rule for the 400 USD study, which was not run (rulings §174, §175 item 1); it binds only if the owner starts that study		
+RP-753	closed by decision	needs people listening or taking part; owner rules: no participant study, and owner listening stays private (RP-376)		
+RP-755	low value	The samplers were dropped on purpose and are on the rejected list of RP-777		
+RP-756	engineering	no MG item [docs and guides]: correct the stale guides (undo in the composer guide, threats T01 and T20, Python in troubleshooting, SoundFont limits)		
+RP-759	engineering	no MG item [workspace and recovery]: tests for the 15 partly tested and 4 untested user flows		
+RP-760	closed by decision	needs people listening or taking part; owner rules: no participant study, and owner listening stays private (RP-376)		
+RP-761	doc-only, worth doing	A few closeout leftovers need either a commit or a ruling	small	docs/lab/research-review-audit/agents-1210b/rp192-rc1-closeout-record.md
+RP-762	low value	The inventory is replaced by the deletion list; checking 50 of its rows changes nothing		
+RP-763	doc-only, worth doing	Two open discrepancies and the unread ranges of the idea inventory are not closed	small	docs/lab/idea-inventory/
+RP-765	low value	Fixtures of lanes that have ended		
+RP-766	low value	Old records already carry their limits; the papers do not cite them as results		
+RP-767	low value	Counts of an inventory that is being retired		
+RP-768	engineering	MG-621 (passed)		
+RP-769	engineering	MG-1272 (passed), MG-2401		
+RP-770	engineering	MG-1272 (passed), MG-2401, MG-2701		
+RP-771	engineering	MG-2148		
+RP-772	low value	One check of four early lab songs; no claim uses it		
+RP-773	engineering	no MG item [build and release]: adopt or close the two ratchet rules P3 and P7 and the process asks with them		
+RP-774	engineering	no MG item [docs and guides]: apply rows E2 to E5 and E7 of engineering-wording.tsv and check that transcripts are really deleted		
+RP-775	low value	Small development tallies; each is already marked as one host or one song		
+RP-777	doc-only, worth doing	The rejected ideas (119 rows; 7 need the owner) are listed only in the owner packet; add one short section with the reasons	small	docs/lab/paper/findings-backlog.md
