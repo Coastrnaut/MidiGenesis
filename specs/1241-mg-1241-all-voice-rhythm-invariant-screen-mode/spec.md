@@ -20,6 +20,20 @@ near-duplicate representations (MG-743). This feature adds a screen mode that us
 each representation separately so a reader can tell which kind of copy was found. It is a measurement of shared
 material, never a judgement of overlap risk or merit.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run: each answer is a reversible lead decision (CLAUDE.md "work autonomously").
+
+- Q: Which way is containment measured in a representation entry? → A: The share of the reference's set found in the
+  candidate (shared / reference size), the same direction as the MG-669 overlap, so a short reference copied into a
+  long song reaches 1 (FR-004).
+- Q: Does the MCP tool `score.screen` gain the mode in this feature? → A: No; the mode is on the engine report builder
+  and the studio CLI. MCP keeps its MG-669 contract (top mode); a later feature may add it (scope bound).
+- Q: Does a representation hit change the outcome? → A: Yes, in `all_voice` mode the outcome is `hit` when any
+  representation entry or the top-line overlap hits (FR-005); in `top` mode representations are not computed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A melody hidden in a middle voice is found (Priority: P1)
