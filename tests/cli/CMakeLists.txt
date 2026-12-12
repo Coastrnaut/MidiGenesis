@@ -110,6 +110,9 @@ set_tests_properties(cli.analyze_all_metrics PROPERTIES FIXTURES_REQUIRED cli_so
 # Version note (chore RP-178 F3-03, 2026-12-04): with SMF export version 3 the golden's D dorian key_change detail reads
 # "written as a minor key signature (A minor, no sharps or flats); the exact key is kept in an mg:key text event"
 # (was "written as a major key signature"); every other item is unchanged.
+# Version note (MG-1266..MG-1268, 2026-12-12): the planted chord of mixed lengths and the doubled pitch are written as
+# further voices (no chord_duration or duplicate_pitch items) and the velocities item is changed ("written as N dynamics
+# marks"), so the golden has 8 items (was 11); regenerated with --write-golden.
 mg_r7_converted_test(
     NAME cli.r6_export_report
     PROGRAM r6_export_report_check RUNNER mg_core_tests

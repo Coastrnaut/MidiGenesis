@@ -241,15 +241,16 @@ MG_TEST_MAIN(r6_export_drop_report_check) {
         }
     }
 
-    // ---- Edge case: drum-only song lists each drum track ----
+    // ---- Edge case: a drum-only song (MG-1269: each drum track is a percussion part, no percussion_track item) ----
     {
         auto bd = exporter::exportBundle(drumsOnly(), nullptr, root.string(), "drums", bo);
         check(bd.ok(), "drum-only export succeeds");
         if (bd.ok()) {
-            int perc = 0;
-            for (const auto& d : bd.value().dropReport.items)
-                if (d.kind == "percussion_track" && d.disposition == "dropped" && d.target == kXml) ++perc;
-            check(perc == 2, "one percussion_track item per drum track");
+            for (const auto& d : bd.value().dropReport.items) check(d.kind != "percussion_track", "no percussion_track item");
+            const std::string score = readFile(pathFromUtf8(bd.value().directory) / "score.musicxml");
+            int parts = 0;
+            for (std::size_t p = score.find("<clef><sign>percussion</sign></clef>"); p != std::string::npos; p = score.find("<clef><sign>percussion</sign></clef>", p + 1)) ++parts;
+            check(parts == 2, "one percussion part per drum track");
         }
     }
 

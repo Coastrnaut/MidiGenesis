@@ -4,7 +4,8 @@
 // <offset> when the change falls inside a note) and key changes (<attributes><key> in the measure where the key changes,
 // in every part, with notes spelled in the new key); whatever it still cannot write is listed in the fidelity report
 // (MusicXmlReport::unsupported) instead of being dropped silently: tempo/key changes after the last measure, tempi that
-// are not whole BPM, notes of one onset with different lengths and duplicate pitches at one onset. Scores without such
+// are not whole BPM (notes of one onset with different lengths and duplicate pitches are kept as further voices since
+// MG-1267/MG-1268). Scores without such
 // changes export byte-identically to the previous exporter (pinned SHA-256 values below).
 #include "mg_test_main.h"
 #include <algorithm>
@@ -93,8 +94,10 @@ int checkPreservedGoldens() {
     auto b = exporter::toMusicXml(song.value());
     CHECK(b.ok());
     std::printf("golden plain=%s song=%s tempos=%zu\n", sha256Hex(a->xml).c_str(), sha256Hex(b->xml).c_str(), song->timeMap.tempos().size());
-    CHECK(sha256Hex(a->xml) == "271eb3444c7c61178afeba77611e61e10627495b814112e0bed605d5fe570d7c");
-    CHECK(sha256Hex(b->xml) == "0ae296c5b6b7a53909935e11da7fc8a3ae7f22826a8d7493fa914494167c9ff7");
+    // Version change (MG-1266/MG-1269, 2026-12-12): every score now carries dynamics marks from the velocities and the
+    // song's drum track as a percussion part, so both pins moved (were 271eb344... and 0ae296c5...).
+    CHECK(sha256Hex(a->xml) == "a3f10218dc3656c6fe2881f8d453551bf45256f7869aff00167e4c2eb4fedc37");
+    CHECK(sha256Hex(b->xml) == "50938f51964b9dc67783ac89df17b59d29dc573bdf862fb57a962feb34491ad8");
     return 0;
 }
 
@@ -156,10 +159,11 @@ int checkFidelityReport() {
     chord.tracks[0].notes.push_back({chord.allocateId(), 0, 480, 67, 70});  // duplicate G at the same onset
     auto mixed = exporter::toMusicXml(chord);
     CHECK(mixed.ok());
-    CHECK(listed(mixed.value(), "different lengths"));
-    CHECK(listed(mixed.value(), "duplicate pitches"));
+    // MG-1267/MG-1268: mixed lengths and duplicate pitches are kept as further voices, so nothing is listed for them.
+    CHECK(!listed(mixed.value(), "different lengths") && !listed(mixed.value(), "duplicate pitches"));
+    CHECK(mixed->xml.find("<voice>2</voice>") != std::string::npos && mixed->xml.find("<voice>3</voice>") != std::string::npos);
     auto clean = exporter::toMusicXml(plain());
-    CHECK(clean.ok() && !listed(clean.value(), "different lengths") && !listed(clean.value(), "duplicate pitches"));
+    CHECK(clean.ok() && clean->xml.find("<backup>") == std::string::npos);
     return 0;
 }
 

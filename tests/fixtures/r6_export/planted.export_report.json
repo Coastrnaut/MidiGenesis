@@ -1,7 +1,5 @@
 {
  "counts": {
-  "chord_duration": 2,
-  "duplicate_pitch": 1,
   "key_change": 2,
   "overlap_truncated": 1,
   "same_pitch_overlap": 2,
@@ -70,42 +68,12 @@
    "trackName": ""
   },
   {
-   "detail": "velocities of 7 notes not written (no dynamics markings)",
-   "disposition": "dropped",
+   "detail": "velocities of 7 notes written as 1 dynamics marks",
+   "disposition": "changed",
    "kind": "velocities",
    "pitch": null,
    "target": "score.musicxml",
    "tick": null,
-   "track": 0,
-   "trackName": "piano"
-  },
-  {
-   "detail": "note 3 length 480 notated as 960 ticks",
-   "disposition": "changed",
-   "kind": "chord_duration",
-   "pitch": 64,
-   "target": "score.musicxml",
-   "tick": 0,
-   "track": 0,
-   "trackName": "piano"
-  },
-  {
-   "detail": "note 4 length 480 notated as 960 ticks",
-   "disposition": "changed",
-   "kind": "chord_duration",
-   "pitch": 67,
-   "target": "score.musicxml",
-   "tick": 0,
-   "track": 0,
-   "trackName": "piano"
-  },
-  {
-   "detail": "a second note of pitch 62 at this onset merged into one note",
-   "disposition": "dropped",
-   "kind": "duplicate_pitch",
-   "pitch": 62,
-   "target": "score.musicxml",
-   "tick": 960,
    "track": 0,
    "trackName": "piano"
   },
@@ -125,6 +93,6 @@
   "issues": []
  },
  "schema": "midigenesis.export_report",
- "total": 11,
+ "total": 8,
  "version": 1
 }
