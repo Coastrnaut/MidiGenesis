@@ -136,10 +136,11 @@ phase ends with its checkpoint tests green; a commit after each phase.
   never exceeded and nothing is sent.
 - T017: each kind starts at exactly mU and is refused one micro-USD short (`journal_code=journal.over_pot`) before any
   cell; nothing stays reserved after a run.
-- T027 waits on MG-1127's transport spy (slot-2).
+- T027 (2026-12-12): the spy of MG-1127's mock route is MG-1078's `transport_spy` object, which `real_validation` stamps
+  into its `result.json`. `runCell` reads it from the cell's workspace; the stub child writes the same object.
 
 ## Phase 7: Convergence
 
 - [X] T025 Wire `openBlockJournal` in tools/evidence/ne6/driver.cpp to the applied MG-1079 block-reservation surface (research D2 (a)-(d)) once amendment 003 lands, then register `ne6.reserve_last_2u` with the tamper and planted-candidate parts moved into it, per FR-005..FR-007 (missing)
 - [X] T026 Add the applied MG-1079 journal header to the include allowlist of `ne6.no_second_journal` in tests/evidence/ne6/ne6_test.cpp (the only allowed budget header), per research D9 (partial)
-- [ ] T027 Read the spy count from the MG-1127 transport spy instead of the cell child's own `spy_sends` line in tools/evidence/ne6/workspace.cpp once MG-1127 lands, per FR-008 and research D7 (partial)
+- [X] T027 Read the spy count from the MG-1127 transport spy instead of the cell child's own `spy_sends` line in tools/evidence/ne6/workspace.cpp once MG-1127 lands, per FR-008 and research D7 (partial). Written, not yet compiled or run (2026-12-12)
