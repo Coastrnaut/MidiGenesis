@@ -64,7 +64,7 @@ snapshot part is "before"; the rest of the item may follow. The verdict in item 
 | README | [../paper/README.md](../paper/README.md) (11 files, read-only records, closeout record placeholder) |
 | DEVm | `MSYS_NO_PATHCONV=1 git show main:docs/lab/paper/deviations.md`, items 32-37 (main at 6deba9dcf; research/paper has items 1-31 only) |
 | RPT | [../paper/v2/rp031-report.md](../paper/v2/rp031-report.md) (skeleton, steps 1-17, tables T1-T8) |
-| FS | [rev11-fill-sheets.md](rev11-fill-sheets.md) and [rc1-fill-crosswalk.md](rc1-fill-crosswalk.md) (44 sheets to slots) |
+| FS | [rev11-fill-sheets.md](rev11-fill-sheets.md) and rc1-fill-crosswalk.md (research/paper:docs/lab/research-review-audit/rc1-fill-crosswalk.md) (44 sheets to slots) |
 | REV11 | [rev11-limitations-register.md](rev11-limitations-register.md) |
 | REV13 | [rev13-reproduction-plan.md](rev13-reproduction-plan.md) and [../paper/v2/reproduction-rules.md](../paper/v2/reproduction-rules.md) |
 | R8 | Round 8 master plan, section 2.1, gates X01-X06 (`origin/round8/refactor`) |

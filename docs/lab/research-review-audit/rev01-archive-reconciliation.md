@@ -78,7 +78,7 @@ There is no version mismatch: no link has two local editions to choose between. 
 
 ## 5. The read ledger
 
-[rev01-link-ledger.csv](rev01-link-ledger.csv) has one row per counted link (392 rows), with these fields:
+rev01-link-ledger.csv (research/paper:docs/lab/research-review-audit/rev01-link-ledger.csv) has one row per counted link (392 rows), with these fields:
 - the link's index in `evidence-register.json`, its claim, reason and work key;
 - the recorded hash, how it matched and where the bytes are (the archive file name, or the gitignored local folder);
 - the arXiv edition where checked, the locator and the REV-01 check;

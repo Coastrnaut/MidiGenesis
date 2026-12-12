@@ -9,7 +9,7 @@ backup and MidiGenesis-out were not opened, listed or searched. X38 figures were
 ## 1. Sources used
 
 - **SeraEdit** (doi:10.1016/j.softx.2026.103158), as recorded in [../paper/novelty-matrix.md](../paper/novelty-matrix.md)
-  and [r08-novelty-prep.md](r08-novelty-prep.md): strict success Full Rewrite 72/110, Patch Only 65/110, Sera Full
+  and r08-novelty-prep.md (research/paper:docs/lab/research-review-audit/r08-novelty-prep.md): strict success Full Rewrite 72/110, Patch Only 65/110, Sera Full
   63/110; Sera Full 34/110 wrong refusals; 0/73 scores with non-target changes. Marginals only. SeraEdit reports no
   paired table, so discordance is bounded, not known.
 - **Minimal code edits** (arXiv:2609.04061): a preservation instruction cuts excess edit distance from 0.195 to 0.131.

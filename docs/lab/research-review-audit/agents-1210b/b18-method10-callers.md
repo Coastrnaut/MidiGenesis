@@ -71,20 +71,20 @@ The entries that test paired binary data use exact McNemar only: E10 (tools/evid
 | docs/lab/paper/v2/paid-supplement-draft.md, paid-supplement-row-draft.md | 3190b5597, HEAD | R-1..R-6 | RC1 registered | no Newcombe |
 | docs/lab/paper/preregistration.json:12 | 3190b5597, main, HEAD | paper v1 (X1-X7, pin 6e97dd06) | v1 preregistration, not RC1 | "difference with Newcombe interval", no method number |
 | docs/lab/research-review-audit/midi-lane-studies-protocol.md:38-40 | HEAD | T1 (MIDI lane, frozen 3190b5597) | RC1-window exploratory study, not evidence | yes: "Newcombe 1998, method 10" (mislabel to disclose) |
-| docs/lab/research-review-audit/t1-report.md:28-29 | HEAD | T1 report | RC1-window exploratory | yes: "method 10"; line 29 says research's own script computed it. b11 shows plain phi. Mislabel. |
+| research/paper:docs/lab/research-review-audit/t1-report.md:28-29 | HEAD | T1 report | RC1-window exploratory | yes: "method 10"; line 29 says research's own script computed it. b11 shows plain phi. Mislabel. |
 | docs/lab/research-review-audit/steer13/s2-midi-lane.md:39 | HEAD | T1 summary | text only | "90% Newcombe", no number; carries the method-8 interval |
 | docs/lab/research-review-audit/rr-replication-protocol.md:26, 63 | HEAD | RR-1 | post-RC1 | yes: "method 10"; line 26 restates the T1 method-8 interval |
 | docs/lab/paper/deviations.md:263 (item 45); docs/lab/paper/v2/deviation-log.md:177 | main | RR | post-RC1 | "90% paired Newcombe", no number |
 | docs/lab/research-review-audit/t1b-protocol.md:58, 86 | HEAD | T1b | post-RC1 | yes: "method 10" |
 | docs/lab/research-review-audit/midi-frozen-vs-optimised-draft.md:30, 79 | HEAD | O | post-RC1 | yes: "method 10, as published" |
 | docs/lab/research-review-audit/steer13/s3-optimised-build-O.md:20 | HEAD | O | post-RC1 | yes: "method 10" |
-| docs/lab/research-review-audit/tool-use-pilot-feasibility.md:33 | HEAD | tool-use pilot | post-RC1 | "Newcombe 90%, as O" |
+| research/paper:docs/lab/research-review-audit/tool-use-pilot-feasibility.md:33 | HEAD | tool-use pilot | post-RC1 | "Newcombe 90%, as O" |
 | docs/lab/research-review-audit/agents-1210b/b4-analysis-prep-t1b-t2-rr-o.md:26-37, 175, 189, 360, 422, 462 | HEAD | T1b, RR, O analysis prep | post-RC1 | yes: "method 10"; line 32 sets plain phi (superseded by §36) |
 | docs/lab/research-review-audit/study400-exploratory-design.md:92-93, 684-685 | HEAD | 400 USD study | post-RC1 | yes: "method 10, no continuity correction" (ambiguous, a8 N1) |
 | docs/lab/research-review-audit/agents-1210b/b2-study400-tools-design.md:74-80 | HEAD | 400 USD study | post-RC1 | yes: method 10 with corrected phi, method 8 as sensitivity (matches §36) |
 | docs/lab/research-review-audit/study400-readiness.md:83; rev14-new-study-protocol-draft.md:445; rev10-fidelity-and-oracles.md:390; r8-oracle-coverage-ruling.md:54 | HEAD | 400 USD study, oracle | post-RC1 | yes: "method 10, no CC" |
 | docs/lab/research-review-audit/r8-oracle-protocol-review-2.md:15, 97 | HEAD | oracle review | post-RC1 | yes: says the oracle's `newcombe_paired_score` is method 10 (not true, see section 5) |
-| docs/lab/research-review-audit/rev-redteam-fix-log-b.md:29 | HEAD | product audit | text only | says the C++ function is "with the phi correction". Wrong: it is plain phi. Needs a correction note. |
+| research/paper:docs/lab/research-review-audit/rev-redteam-fix-log-b.md:29 | HEAD | product audit | text only | says the C++ function is "with the phi correction". Wrong: it is plain phi. Needs a correction note. |
 
 ## 5. Round 8 stats oracle (post-RC1)
 

@@ -496,7 +496,7 @@ For each entry, from the verified result file only:
 
 Written before any RC1 outcome was read. No run folder, result file, wire log, holdout path or private run repository
 was opened, listed or searched. No registered text, deviation item or frozen file was changed. Proposed manuscript
-wording is in [rev11-manuscript-proposals.md](rev11-manuscript-proposals.md) ("P" numbers below). Post-run fields are
+wording is in rev11-manuscript-proposals.md (research/paper:docs/lab/research-review-audit/rev11-manuscript-proposals.md) ("P" numbers below). Post-run fields are
 in [rev11-fill-sheets.md](rev11-fill-sheets.md), sheets and section 6.
 
 ### Pins and short names

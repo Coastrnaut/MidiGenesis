@@ -2,11 +2,11 @@
 
 Research audit, 2026-12-09. Register item REV-09 of [../research-review.md](../research-review.md) (section 8): "Separate source counts, directness, version, transfer, study design, uncertainty and disconfirming evidence; explain protocol deviations/count targets."
 
-This is an audit. It changes no claim, reason, link or verdict. It builds on REV-02 ([rev02-source-audit.md](rev02-source-audit.md), the audited directness of all 392 counted links), REV-07 ([rev07-matrix-check.csv](rev07-matrix-check.csv), source editions of the closest work), REV-08 ([rev08-toulmin.json](rev08-toulmin.json), warrant, disposition and counterexample per reason) and REV-17 ([rev17-findings.csv](rev17-findings.csv)). It does not redo them.
+This is an audit. It changes no claim, reason, link or verdict. It builds on REV-02 ([rev02-source-audit.md](rev02-source-audit.md), the audited directness of all 392 counted links), REV-07 (rev07-matrix-check.csv (research/paper:docs/lab/research-review-audit/rev07-matrix-check.csv), source editions of the closest work), REV-08 ([rev08-toulmin.json](rev08-toulmin.json), warrant, disposition and counterexample per reason) and REV-17 ([rev17-findings.csv](rev17-findings.csv)). It does not redo them.
 
 Files:
 - this report;
-- [rev09-evidence-separation.csv](rev09-evidence-separation.csv): one row per reason (80 rows), with every count below and REV-08's counterexample.
+- rev09-evidence-separation.csv (research/paper:docs/lab/research-review-audit/rev09-evidence-separation.csv): one row per reason (80 rows), with every count below and REV-08's counterexample.
 
 ## Summary
 
@@ -292,7 +292,7 @@ Each row is `validation-report.md` lines 6 and 9 at that commit. The count passe
 
 Added 2026-12-09. Closes review request 2.1-d ([rev18-reconciliation.md](rev18-reconciliation.md):88).
 
-**Where "two" comes from.** The validation report said "Links without any review: 2" from commit 3dc20cd66 (2026-12-03) to commit a6f090f39 (2026-12-07). The citation integrity check names them by verdict `unreviewed` ([../engineering/rounds/round6/evidence-release/citation-integrity.md](../engineering/rounds/round6/evidence-release/citation-integrity.md):12; [../engineering/rounds/round6/evidence-release/citation-integrity.json](../engineering/rounds/round6/evidence-release/citation-integrity.json):4110, 4622). A link is `unreviewed` when no review file holds a link review for that reason and work key ([../../../scripts/experiments/citations.py](../../../scripts/experiments/citations.py):141-162; the same rule as `build_sources.py`). Both links are outside the 392: neither appears in [rev01-link-ledger.csv](rev01-link-ledger.csv) or [rev02-link-verdicts.csv](rev02-link-verdicts.csv) (392 rows each).
+**Where "two" comes from.** The validation report said "Links without any review: 2" from commit 3dc20cd66 (2026-12-03) to commit a6f090f39 (2026-12-07). The citation integrity check names them by verdict `unreviewed` ([../engineering/rounds/round6/evidence-release/citation-integrity.md](../engineering/rounds/round6/evidence-release/citation-integrity.md):12; [../engineering/rounds/round6/evidence-release/citation-integrity.json](../engineering/rounds/round6/evidence-release/citation-integrity.json):4110, 4622). A link is `unreviewed` when no review file holds a link review for that reason and work key ([../../../scripts/experiments/citations.py](../../../scripts/experiments/citations.py):141-162; the same rule as `build_sources.py`). Both links are outside the 392: neither appears in rev01-link-ledger.csv (research/paper:docs/lab/research-review-audit/rev01-link-ledger.csv) or [rev02-link-verdicts.csv](rev02-link-verdicts.csv) (392 rows each).
 
 **Link 1: RoCo, C04-R3.** Mandi, Jain and Song (2024), *RoCo: Dialectic Multi-Robot Collaboration with Large Language Models*, ICRA 2024, doi:10.1109/icra57147.2024.10610855.
 - Matrix: indirect, no reviewer, `counted = False` ([../paper/claim-evidence-matrix.csv](../paper/claim-evidence-matrix.csv):96). Outline: "not counted ... (review: none; )" ([../paper/assertionoutline.md](../paper/assertionoutline.md):211).
@@ -312,7 +312,7 @@ Added 2026-12-09. Closes review request 2.1-d ([rev18-reconciliation.md](rev18-r
 
 The 10 are matrix rows 26, 27, 96, 118, 122, 177, 178, 179, 315 and 316 of [../paper/claim-evidence-matrix.csv](../paper/claim-evidence-matrix.csv), each with no reviewer and `counted = False`. Counted totals are unchanged (392 links, 317 works, 196 indirect; [../paper/validation-report.md](../paper/validation-report.md):6-9).
 
-**Still open after this section:** none of 2.1-b, 2.1-c or 2.1-d. The manuscript wording is proposed in [rev09-manuscript-proposals.md](rev09-manuscript-proposals.md) and is not applied. Nothing here needs RC1 run outputs.
+**Still open after this section:** none of 2.1-b, 2.1-c or 2.1-d. The manuscript wording is proposed in rev09-manuscript-proposals.md (research/paper:docs/lab/research-review-audit/rev09-manuscript-proposals.md) and is not applied. Nothing here needs RC1 run outputs.
 
 ## Correction note (2026-12-09, red team rev-tonight-redteam.md m2-m6)
 

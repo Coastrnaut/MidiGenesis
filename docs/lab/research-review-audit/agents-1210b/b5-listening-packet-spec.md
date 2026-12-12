@@ -20,7 +20,7 @@ Change log:
 
 Governing text:
 
-- `docs/lab/research-review-audit/listening-plan-owner-60min-draft.md` (the 60-minute plan).
+- `research/paper:docs/lab/research-review-audit/listening-plan-owner-60min-draft.md` (the 60-minute plan).
 - Protocol O amendment O4, end of `docs/lab/research-review-audit/midi-frozen-vs-optimised-draft.md`. O4 replaces
   O3 item 1. O5 item 6 keeps part A as F vs O. Amendment O8 (same file) adds six listening details and changes no
   count, pair or draw.

@@ -1,12 +1,12 @@
 # Directness: claim JSONs against REV-02
 
-Research audit, 2026-12-09. Follow-up to the REV-09 narrowings ([rev09-narrowings.md](rev09-narrowings.md), commit ce69d9197). That pass saw links marked `direct` in C12-R3 (RetryBench) and C07-R3 (MOODS, SeraEdit) where REV-02 rates no counted link direct. This audit checks every link of C01-C19 for the same kind of mismatch.
+Research audit, 2026-12-09. Follow-up to the REV-09 narrowings (rev09-narrowings.md (research/paper:docs/lab/research-review-audit/rev09-narrowings.md), commit ce69d9197). That pass saw links marked `direct` in C12-R3 (RetryBench) and C07-R3 (MOODS, SeraEdit) where REV-02 rates no counted link direct. This audit checks every link of C01-C19 for the same kind of mismatch.
 
 This is an audit only. No JSON, register or manuscript file was changed.
 
 ## Method
 
-- REV-02 ratings: the `directness` column of [rev02-link-verdicts.csv](rev02-link-verdicts.csv), one row per counted link (392 rows). REV-02 rates `direct` or `indirect` only. The `analogous` and `background` labels in [rev09-evidence-separation.csv](rev09-evidence-separation.csv) are REV-09's split of REV-02's indirect links, not REV-02 ratings.
+- REV-02 ratings: the `directness` column of [rev02-link-verdicts.csv](rev02-link-verdicts.csv), one row per counted link (392 rows). REV-02 rates `direct` or `indirect` only. The `analogous` and `background` labels in rev09-evidence-separation.csv (research/paper:docs/lab/research-review-audit/rev09-evidence-separation.csv) are REV-09's split of REV-02's indirect links, not REV-02 ratings.
 - JSON values: the `directness` field of each entry in `reasons[].links` of `docs/lab/paper/evidence/literature/C01.json` to `C19.json`.
 - Each JSON link was matched to the register (`docs/lab/paper/evidence-register.json`) by reason and work key, and each counted link to its REV-02 row. The CSV rows and the register's counted links line up one to one, in the same order.
 - Counting rule (`docs/lab/paper/tools/integrate.py`, `countable`): a link counts only if its review verdict is `supports`, its locator and finding are checked, it has full text, and it is not a duplicate in its reason. Directness plays no part in whether a link counts. The register's indirect total uses the review directness, else the JSON value.

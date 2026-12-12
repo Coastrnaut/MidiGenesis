@@ -1,10 +1,10 @@
 # 400 USD study: where the withheld briefs come from, with near-zero human hours
 
 Date: 2026-12-09 (EST). Rev 2026-12-09d answers the second red team
-[study400-brief-source-options-redteam2.md](study400-brief-source-options-redteam2.md) (1 blocker, 9 majors, 12
+study400-brief-source-options-redteam2.md (research/paper:docs/lab/research-review-audit/study400-brief-source-options-redteam2.md) (1 blocker, 9 majors, 12
 minors, and the rev-b items it found only partly fixed). Rev 2026-12-09c added option (e), an exploratory study on
 research-written dev briefs (section 5A). Rev 2026-12-09b answered the first red team
-[study400-brief-source-options-redteam.md](study400-brief-source-options-redteam.md) (2 blockers, 7 majors, 12
+study400-brief-source-options-redteam.md (research/paper:docs/lab/research-review-audit/study400-brief-source-options-redteam.md) (2 blockers, 7 majors, 12
 minors). Change log and disposition tables at the end. Author: research lead. Status: options paper for the owner,
 through the PM. It registers nothing, allocates no MG id, spends nothing and downloads nothing. No run output, RC1
 figure or study outcome was read. No randomness beacon was contacted. out/, the holdout, its backup and
@@ -34,7 +34,7 @@ Sources read: [rev14-new-study-protocol-draft.md](rev14-new-study-protocol-draft
 [r14-corpus-licences.md](r14-corpus-licences.md); [r14-corpus-procedure.md](r14-corpus-procedure.md);
 [design-gap-routes.md](design-gap-routes.md) (request templates T_S, T_D, T_W and the S-nolock clause);
 [study400-readiness.md](study400-readiness.md); [../paper/candidate-studies.md](../paper/candidate-studies.md)
-("CAND"); [h2-h3-power-check.md](h2-h3-power-check.md); [study400-owner-packet-1.md](study400-owner-packet-1.md).
+("CAND"); h2-h3-power-check.md (research/paper:docs/lab/research-review-audit/h2-h3-power-check.md); [study400-owner-packet-1.md](study400-owner-packet-1.md).
 
 One correction to the brief this paper answers: the sealed rule counts sealed briefs in **T5** ("N_sealed is at least
 130"; cap n <= N_sealed / 1.3), not T4. T4 is the lock-refusal trigger and reads pilot cells only.
