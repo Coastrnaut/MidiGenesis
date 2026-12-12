@@ -14,6 +14,26 @@ docs/lab/paper/rules/, engineering asks for code checks, status.md with proposed
 
 Owner direction 2026-12-12: cleanup and technical debt come first. This feature is research cleanup lane A.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous defaults (reversible research-lead decisions; no questions to the owner in this lane):
+
+- Q: When may status.md propose "done" for an item? → A: Only when every part of the item's ledger acceptance line
+  is met by committed files; an item that needs an owner ruling, engineering code or a ledger edit stays "pending",
+  with what is left named.
+- Q: Where does the dated correction for the reproduction-rules "blob sha256" line go? → A: In a "Dated corrections"
+  section at the end of the new correction-practice rules file; the registered file is not touched.
+- Q: Which five records are spot checked for RP-485? → A: Five records chosen before the check and named in plan.md:
+  three done ledger items and two registered or closeout documents, including at least one record already known to
+  break a rule, so the check can be seen to catch a failure.
+- Q: Are actions that belong to other people or later times (resume paused reviews, carry deviation items at the next
+  merge of main) done in this lane? → A: No. They become standing rules naming who acts and when.
+- Q: Does this lane edit the claim record or regenerate the registers to move X7 (RP-385)? → A: No. The claim records
+  feed generated registers through the paper tools, which this lane does not run or edit; the convention is written
+  and the move is a follow-up (research edit of the claim record, then regeneration).
+
 ## Items in scope
 
 | Item | Title | Ledger acceptance (short) |
@@ -140,9 +160,11 @@ code and no MG id.
 - **FR-008 (RP-485)**: A correction-practice rule MUST exist in `docs/lab/paper/rules/`, covering each RP-485 finding
   (ten findings), in the format of the existing rules files (numbered rules with Why and From, checklist items,
   prompt guidance).
-- **FR-009 (RP-485)**: The rule MUST be spot checked against five research records, with the result per record.
+- **FR-009 (RP-485)**: The rule MUST be spot checked against five research records named in plan.md before the
+  check (three done ledger items, two registered or closeout documents, at least one known to break a rule), with the
+  result per record in status.md.
 - **FR-010 (RP-485)**: A dated correction for the reproduction-rules "blob sha256" line MUST be written outside the
-  registered file.
+  registered file, in the "Dated corrections" section of the correction-practice rules file.
 - **FR-011 (RP-591)**: Corrected titles for stale ledger entries (RP-094..097, RP-105, RP-132, RP-135) MUST be proposed
   in status.md for the coordinator.
 - **FR-012 (all)**: Each check that needs code MUST be an engineering ask in status.md with item, what, where and
