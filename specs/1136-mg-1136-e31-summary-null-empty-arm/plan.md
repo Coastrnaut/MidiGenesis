@@ -1,113 +1,60 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: MG-1136 E31 summary writes null for an empty arm
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-1136-1142-kit-daw` | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/1136-mg-1136-e31-summary-null-empty-arm/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The E31 analysis in `mg_evidence` averages per-arm values with a helper that turns an empty list into 0. Replace it
+with a small Qt-free helper (`tools/evidence/entries/e31_summary.h`) that returns JSON null for an empty list and records
+the field in a `no_source` list; the analysis writes that list into `secondary.no_source` only when it is not empty.
+Non-empty means use the same mean function, so their canonical bytes do not change. A planted unit test
+(`evidence.r8_e31_empty_arm`) covers b63 C1, C2, C3, C5 and byte identity.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, GCC, Clang)
+**Primary Dependencies**: mg_evidence_lib (canonical JSON writer, `mg::Json`), mg::xstats::mean (mg_core)
+**Storage**: run folder files written by the entry (result.json, conformance.json); unchanged layout
+**Testing**: CTest; new `evidence.r8_e31_empty_arm` (planted unit program); existing `research.r6_e31`, the E31 C++ port test and `evidence.r7_entries_unit`
+**Target Platform**: Windows x64 (record), Linux and macOS (development)
+**Project Type**: evidence tool (CLI `mg_evidence entry analyze --entry E31`)
+**Performance Goals**: none (a few hundred values)
+**Constraints**: Qt-free; no frozen record, registered entry text or frozen binary changed; byte identity for non-empty fields
+**Scale/Scope**: one entry source file, one new header, one test program, one CMake registration
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Qt-free core: the helper is header-only over `mg::Json` and `mg::xstats`; no Qt. PASS
+- Offline default, no provider: the analysis reads run folders only. PASS
+- Preserve historical fixture hashes: frozen records are not rewritten; byte identity for non-empty fields. PASS
+- Tooling is C++/CMake: no Python added. PASS
+- Evidence honesty (no fabricated values): a missing value is written as null, not 0. PASS
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1136-mg-1136-e31-summary-null-empty-arm/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/e31-summary.md
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/evidence/entries/e31.cpp            # uses the helper for every summary mean
+tools/evidence/entries/e31_summary.h      # new: meanOrNull + NoSource list
+tests/evidence/entries/test_e31_empty_arm.cpp   # new planted test
+tests/evidence/entries/CMakeLists.txt     # registers evidence.r8_e31_empty_arm
+tests/r6/e31/test_e31_entry.py            # migration equivalence: documented null-for-empty difference (if it runs)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: follow the E32 precedent (`e32_guards.h` + `test_e32_nonfinite.cpp`): a guard header used by the
+entry and by a planted test.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
