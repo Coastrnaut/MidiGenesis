@@ -1,5 +1,7 @@
 # Research ledger: schema, writing rules and checks
 
+Files named here that are missing from this branch (working notes, findings, finished specs) are on branch `research/paper`.
+
 Owner of this file: research (RP-723, RP-591; written 2026-12-12 under `specs/rp-723-ledger-hygiene`).
 It describes `docs/lab/paper/ledger.json` as it is, the rules for writing it, a proposed next version and the checks
 a tool should run. It changes no ledger record. Counts below were read at commit 130dbf97c.

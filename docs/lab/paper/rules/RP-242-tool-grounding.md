@@ -1,5 +1,7 @@
 # Rules: tool grounding and tools-on versus tools-off work (RP-242; RP-340, RP-341, RP-342)
 
+Files named here that are missing from this branch (working notes, findings, finished specs) are on branch `research/paper`.
+
 Applies to any study, report, feature claim or agent brief where a model is offered musical tools, injected facts or a
 tool loop.
 

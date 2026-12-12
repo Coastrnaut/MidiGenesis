@@ -1,5 +1,7 @@
 # Register and screening conventions
 
+Files named here that are missing from this branch (working notes, findings, finished specs) are on branch `research/paper`.
+
 Owner of this file: research (RP-388, RP-591, RP-385; written 2026-12-12 under `specs/rp-723-ledger-hygiene`).
 It says how to write the literature records so that a tool can read them: the claim records
 (`docs/lab/paper/evidence/literature/C*.json`), the per-claim screening files, and the review files. The registers

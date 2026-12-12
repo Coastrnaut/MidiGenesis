@@ -1,5 +1,7 @@
 # Rules: keeping research records correct and checkable
 
+Files named here that are missing from this branch (working notes, findings, finished specs) are on branch `research/paper`.
+
 Applies to every research record: ledger items, registered and frozen files, closeout records, deviation entries,
 review reports and any number quoted in the paper from a run.
 
