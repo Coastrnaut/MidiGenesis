@@ -1,113 +1,85 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Auto album records an album revision (E32 album route)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-1108-1137-studio` | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1111-mg-1111-auto-album-records-album-revision/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+At the end of every auto album run with tracks, the album loop (mg_core, `AutonomousAlbum::run`) commits the brief's
+album, with each track's `branch` set to the id of the branch in `track_branches`, as the next album revision through
+the existing album store (`ws::AlbumService::commit`, base = current head token or ""), authored as the person. The run
+result gains `album {revision, number}` and the `album_stop` record carries it. The CLI command needs no new flag; its
+catalog output schema documents `album`. The E32 step list calls `album check` after a successful `auto album`; the C++
+replay consumes that call when present. Tests: a new real-studio CLI test `cli.r6_auto_album_saves_album`, extra
+checks in `core.r6_auto_album_loop`, an E32 replay case, and the E32 simulator/equivalence tests taught the new call.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, CMake presets); the E32 step list is the existing experiments Python (allowed
+exception, scripts/experiments).
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core (composer, workspace album store); midigenesis_ws (studio CLI); mg_evidence.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: the workspace event store (album.committed events, mg.album.revision/1).
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest: cmake -P CLI test against midigenesis_ws; mg_core_tests check programs; mg_evidence entry tests;
+the research.* E32 Python tests (run when their pinned interpreter is present).
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux/macOS dev.
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library + CLI.
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: one extra store transaction per album run (negligible).
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: offline, deterministic results (no wall-clock value in results or records), Qt-free core, MG-746
+guard unchanged, main unchanged, nothing promoted.
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 0..16 tracks per album.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status |
+|-----------|--------|
+| I Native toolchains | PASS: MSVC/CMake only; no new tool. |
+| II Local-first, offline, deterministic core | PASS: album write in mg_core through the store, no network, no file I/O; the result holds the token (album hash over canonical bytes), no time value. |
+| III Modular engines | PASS: reuses AlbumService; no copy of album logic. |
+| IV MIDI correctness | N/A (no MIDI change). |
+| V Test-first evidence | PASS: tests named per FR/SC; written before the code change and run through the token. |
+| VI Honest claims | PASS: no quality claim; the album step records state only. |
+| VII Provenance/privacy | PASS: no credentials, no provider. |
+| Studio 2.0 durable composition | PASS: one atomic validated album commit with stale-revision refusal (store rule); autonomous work stays on draft branches; no promotion. The album write is an owner-approved exception to "never changes the stored album" (owner 2026-12-10, "Auto album saves an album"); the header comment states it. |
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1111-mg-1111-auto-album-records-album-revision/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/auto-album-saves-album.md
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/composer/autonomous_album.h   # AlbumRun::album (token, number); header comment
+src/composer/autonomous_album.cpp                  # commit the album before album_stop; toJson album member
+src/cli/studio/studio_auto.cpp                     # kAlbumOutput documents album
+tests/r6/autonomy/album/auto_album_loop_check.cpp  # core: stored album names track branch ids; rerun equal; no_tracks none
+tests/r6/autonomy/album/auto_album_saves_album_cli.cmake  # new real-studio CLI test
+tests/cli/CMakeLists.txt                           # register cli.r6_auto_album_saves_album
+scripts/experiments/e32/analysis.py                # album step after auto album
+tools/evidence/entries/e32.cpp                     # replay consumes the optional album step
+tests/r6/e32/test_e32.py, test_e32_entry.py        # simulator answers album check; argv comparison
+tests/evidence/entries/test_entries.cpp (or e32 case) # replay with and without the album step
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+src/workspace/album_store.cpp needs no change (commit already validates branches, refuses stale bases and assistants).
+
+**Structure Decision**: single project, existing folders.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
