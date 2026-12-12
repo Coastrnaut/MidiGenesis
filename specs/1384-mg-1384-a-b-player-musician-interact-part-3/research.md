@@ -11,3 +11,5 @@
 - **Finding**: if the program stops while side B is being made and the job is continued from the generation panel, that
   panel uses the plain generator. The record of the continued candidate names the job's label, so this path must not be
   used for a fair pair; the function never continues a job and starts a new pair instead.
+- **Decision**: the motif setting is compared with "fits the other tracks", not with the plain generation. **Rationale**: the
+  engine's motif option needs the context option, so against the plain generation two things would differ.

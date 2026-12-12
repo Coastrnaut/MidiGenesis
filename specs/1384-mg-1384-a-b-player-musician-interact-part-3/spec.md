@@ -62,6 +62,8 @@ For any two sides the A/B panel states the seed and the target track of each, an
 
 - No song, no track or only locked tracks: the request isn't available and the panel says why.
 - The musician has edits that could not be saved: no pair is made and the panel says why.
+- Two tracks of the song have the chosen track's name: the request is refused before anything is stored, and the sentence
+  asks for a name of its own, because the stored records name tracks by their name.
 - The bars lie outside the song or are in the wrong order: the request is refused with the reason and nothing is stored.
 - One of the two can't be generated or is refused by the checks: the panel names it and the reason; a candidate that was
   stored stays, and no pair is announced.
@@ -78,11 +80,14 @@ For any two sides the A/B panel states the seed and the target track of each, an
 - **FR-002**: Both candidates MUST be generated from the same song version, for the same track and bars, with the same seed.
 - **FR-003**: Each candidate's own stored record MUST hold the seed, the track and the way it was made, so the claim can be
   checked later.
-- **FR-004**: The two requests MUST differ only in the chosen setting. Side A MUST be the one without it.
+- **FR-004**: The two requests MUST differ only in the chosen setting. Side A MUST be the one without it. For "repeats the
+  song's motif" both sides fit the other tracks, so only the motif differs.
 - **FR-005**: The panel MUST show for both sides the seed, the target track by name and the way it was made, as text that
   assistive technology can read.
 - **FR-006**: The panel MUST call a pair fair only when both records hold the same seed, the same track, the same bars and the
-  same starting version; otherwise it MUST say which of these differ or aren't recorded.
+  same starting version, and when the recorded ways they were made differ in exactly one known setting: plain generation
+  against "fits the other tracks", or "fits the other tracks" against the same with the motif. Otherwise it MUST name what
+  differs, that both were made the same way, that two settings differ, or that a side was made in another way.
 - **FR-007**: A refusal or a failure MUST be shown with its reason, and MUST NOT change the musician's song.
 - **FR-008**: The request MUST work offline, without a provider, and MUST be usable with the keyboard alone.
 
@@ -104,8 +109,9 @@ For any two sides the A/B panel states the seed and the target track of each, an
 
 - The candidates come from the program's own offline generation, which takes a seed. A language model has no seed that
   guarantees a repeat, so it isn't offered here.
-- Two settings are enough: "Fits the other tracks" and "Fits the other tracks and repeats the song's motif". Side A is the
-  plain generation in both cases.
+- Two settings are enough: "Fits the other tracks", with the plain generation as side A, and "Repeats the song's motif", with
+  "fits the other tracks" as side A.
+- The second setting needs a plain version first. It is kept as an ordinary candidate, and the panel says so.
 - A pair made outside the studio window (on the command line) is a separate piece of work.
 
 ## Dependencies

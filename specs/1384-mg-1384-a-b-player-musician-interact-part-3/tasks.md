@@ -41,3 +41,11 @@ T001, T002, then T003..T005, then T006..T008; T009..T012 last.
 ## Implementation strategy
 
 T001..T005 give the fair pair; T006..T008 make it visible for every pair.
+
+## Phase 6: Review corrections
+
+- [ ] T013 Read the method of each side as plain, a known setting or another way, and call a pair fair only when exactly one setting differs (`src/orchestration/fair_ab.cpp`, FR-006)
+- [ ] T014 Make side A of the motif setting with "fits the other tracks" and report the extra plain candidate (FR-004)
+- [ ] T015 Refuse a track whose name isn't unique before anything is stored (Edge Cases)
+- [ ] T016 One self-test case for each wrong combination in `tests/core_standalone/fair_ab_check.cpp`, and the refusal after a failed save in `fairPairInPanel`
+- [ ] T017 Compile the touched targets in Release without a warning
