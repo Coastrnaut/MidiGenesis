@@ -16,6 +16,24 @@ edits while an agent works. Today a role run is not charged to any budget sessio
 total per session, so that spend cannot be seen. This feature charges a role run to a named budget session when asked,
 records accept refusals, and lists the refused proposals' spend as its own lines.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Resolved by the lead agent under the autonomous-run rule (documented reversible defaults; no question was asked).
+
+- Q: How does a refused proposal's spend become known when role runs are not charged today? → A: `role run --session
+  LABEL` (opt-in) charges each provider call to that budget session and the proposal records its attempts (FR-001,
+  FR-002).
+- Q: Is the refused spend moved out of the session total? → A: No; it stays in `usage` and is shown beside it as lines
+  and a subtotal (FR-004, SC-002).
+- Q: Does recording a refusal change the proposal? → A: No; it stays staged and can still be accepted with a fresh base,
+  and a later accept removes it from the refused list (FR-003, FR-005).
+- Q: Does a role run under `--session` need recorded consent like `provider send`? → A: No new consent gate: role runs
+  are mock or replay only (never a real model) as before; the budget is the only new gate (FR-001).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD (FR-007).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See what refused proposals cost (Priority: P1)
