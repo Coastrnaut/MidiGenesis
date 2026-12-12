@@ -27,7 +27,7 @@ from collections import Counter, defaultdict
 SCHEMA = "mg.r6.citation_integrity/1"
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 DEFAULT_PAPER = os.path.join(REPO, "docs", "lab", "paper")
-DEFAULT_PDF_DIRS = [os.path.join(REPO, "docs", "lab", "pdf"), os.path.join(REPO, "docs", "pdf")]
+DEFAULT_PDF_DIRS = [os.path.join(REPO, "docs", "lab", "pdf")]
 DEFAULT_RULE = os.path.join(DEFAULT_PAPER, "tools", "integrate.py")
 DEFAULT_OUT = os.path.join(REPO, "out", "r6", "paper", "citation-integrity")
 CLAIMS = [f"C{i:02d}" for i in range(1, 21)]

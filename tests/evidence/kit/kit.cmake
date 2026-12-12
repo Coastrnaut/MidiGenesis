@@ -13,7 +13,7 @@
 #             differences and an unknown entry are refused; the registry sha256 is equal before and after 4 runs.
 #   nodocs    --trace-opens lists exactly the definition and the two catalogs with a decoy docs/ tree beside them;
 #             3 path-like ids are refused (path); the kit sources hold no "docs/ literal, and the planted source does
-#             (reported with file and line). The repository-wide check is MG-1022's (tasks.md T016).
+#             (reported with file and line). mg_repo_check docs-reads scans the kit folder with subfolders.
 #   scaffold  the scaffold validates, exactly one file is written, an existing output and a too-small catalog are refused.
 # Dev fixtures only; no network, no provider, never out/.
 cmake_minimum_required(VERSION 3.25)
@@ -288,7 +288,7 @@ elseif(MODE STREQUAL "nodocs")
         refusal(pp r)
         check_eq("${r}" "5|evidence.kit.path|${want_path}" "nodocs: ${base}")
     endforeach()
-    # stand-in literal scan until MG-1022's check takes the kit folder (tasks.md T016)
+    # the same literal scan as mg_repo_check docs-reads (T016), on the top-level kit sources and the planted source
     file(GLOB kit_src "${REPO}/tools/evidence/kit/*.cpp" "${REPO}/tools/evidence/kit/*.h")
     set(hits "")
     foreach(f IN LISTS kit_src ITEMS "${SRC}/planted/planted_docs_reader.cpp.txt")

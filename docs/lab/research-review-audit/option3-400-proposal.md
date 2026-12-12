@@ -1,7 +1,7 @@
 # Option 3 at 400 USD: native B vs C plus paid S vs W, one shared brief set
 
 Status: research proposal for the owner, sent through the PM. First version 2026-12-09 (f0037281d). **Revised
-2026-12-09** to answer every finding of the red team [option3-400-redteam.md](option3-400-redteam.md) (RT-01..RT-16,
+2026-12-09** to answer every finding of the red team `option3-400-redteam.md` (git history) (RT-01..RT-16,
 315f27e97); the change log at the end maps each finding to its disposition. It registers nothing, allocates no MG id
 and spends nothing. No run output was read. out/, the holdout, its backup and MidiGenesis-out were not opened or
 searched.
@@ -14,7 +14,7 @@ plan); [discordance-yield.md](discordance-yield.md) 4af3bc467 (derived splits, t
 [design-gap-routes.md](design-gap-routes.md) f0037281d (sections 1-5) and d00a009aa (section 6, route C for W);
 [study400-readiness.md](study400-readiness.md) 33805182e; [s9-s11-protocol-clauses.md](s9-s11-protocol-clauses.md)
 297361a3a (S9-5, S9-6, S9-12a, S9-12b); [../paper/findings-backlog.md](../paper/findings-backlog.md) 7d09de9ae;
-[r08-novelty-prep.md](r08-novelty-prep.md) 584b7a542; RC1 costs from
+`r08-novelty-prep.md` (git history) 584b7a542; RC1 costs from
 [../paper/v2/rp031-stage1-commands.md](../paper/v2/rp031-stage1-commands.md) fcb838c67 (step 0 and the stage 2
 table) and [../paper/v2/rp031-report.md](../paper/v2/rp031-report.md) b73c8de7f; the cap comments and guard in
 tests/tools/real_validation.cpp (lines 33-41 and 413-420, read on this branch). Round 8 rows from `round8-plan.md` on

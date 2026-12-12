@@ -64,3 +64,7 @@ MVP: US1 + US2 (AC03, AC05). Then US3 (AC06) and US4.
 
 - [X] T015 Keep each fresh note's own pitch on drum tracks in the motif step (rhythm only) in `src/generators/motif_context.cpp` and add a drum case to `tests/core_standalone/motif_continuity_check.cpp` per spec Edge Cases / plan step 3 (contradicts)
 - [X] T016 Add a chord-conflict refusal through `regenerateRegion` (hard register with no chord tone near the final-beat note) with an unchanged event hash to `tests/core_standalone/motif_continuity_check.cpp` per SC-002 (partial)
+
+## Phase 9: Convergence
+
+- [ ] T017 Register `evidence.r8_kit_regen_arms` again in `tests/evidence/CMakeLists.txt` (the `add_test` of 2ddb610dc, dropped in merges 7108f919b and 3b3b2ae87) and run it, so the paired run and the planted conflict run execute on main per FR-010, SC-003 (missing)

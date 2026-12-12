@@ -4,7 +4,7 @@
 from the command line. Every envelope is `mg.studio.cli/1`. The group is offline: `--provider offline` with `--plan`
 or `--provider mock` with `--mock-script`. Any other provider is refused before anything is written. No command
 contacts a provider, spends money or promotes a draft. The Qt-free core host lists the group and refuses it, because
-it has no persistent project (`studio.host.no_persistent_store`, exit 7). Handler: `src/cli/studio_auto.cpp`. It
+it has no persistent project (`studio.host.no_persistent_store`, exit 7). Handler: `src/cli/studio/studio_auto.cpp`. It
 depends on mg_core; mg_core never includes the CLI (`governance.r6_auto_dependency_direction`).
 
 ## Commands

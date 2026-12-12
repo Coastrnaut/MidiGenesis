@@ -1,15 +1,18 @@
 # MG-1020 (Round 8 F07-5, R8F07-AC05 and R8F07-AC04 product subset) CTest cli.r8_install_tree_offline.
 # 1. The two DAW host scripts moved to tools/daw keep their bytes: SHA-256 of the file with CRLF folded to LF equals the
 #    Git blob digest taken by hand before the move (independent oracle).
-# 2. `cmake --install` of the build folder into "<WORK>/mg install tree" (spaces; a non-ASCII prefix makes the Qt
-#    attribution step fail, reported to the lead as finding F-1020-1, out of scope here); a failed install stops the
-#    test with its exit code and the end of its log. An installed-tree manifest (relative path, size, SHA-256 per file,
-#    sorted) is written to <WORK>/installed-manifest.txt.
-# 3. The build-tree CLI generates the reference song (preset techno, seed 7). Then, from the unrelated folder
-#    <WORK>/elsewhere with a search path of operating-system folders only (no checkout, no Qt folder), the installed CLI
-#    generates the same song (byte-identical) and exports it with midi-export (at least one .mid written).
-# 4. Docs-absence rule (product subset): every installed run exits 0 and neither stdout nor stderr names docs/ or docs\.
-#    Planted negative: `validate docs/planted.mid` from the same folder (no docs there) must be flagged by that rule.
+# 2. `cmake --install` of the build folder into two prefixes: "<WORK>/mg install tree" (spaces) and the same name with
+#    non-ASCII characters added, some of them outside every single-byte Windows code page (finding F-1020-1). A failed
+#    install stops the test with its prefix, exit code and the end of its log. One installed-tree manifest per prefix
+#    (relative path, size, SHA-256 per file, sorted) is written to <WORK>/installed-manifest.txt and
+#    <WORK>/installed-manifest-unicode.txt; both must name the same files.
+# 3. The build-tree CLI generates the reference song (preset techno, seed 7). Then, per prefix, from an unrelated folder
+#    (<WORK>/elsewhere, <WORK>/elsewhere-unicode) with a search path of operating-system folders only (no checkout, no Qt
+#    folder), the installed CLI generates the same song (byte-identical) and exports it with midi-export (at least one
+#    .mid written).
+# 4. Docs-absence rule (product subset): every installed run of both prefixes exits 0 and neither stdout nor stderr names docs/ or docs\.
+#    Planted negative: `validate docs/planted.mid` from the same folder (no docs there) must be flagged by that rule,
+#    once per prefix.
 # Writes only inside WORK; never the checkout, out/ or the holdout.
 #   cmake -DBUILD=<build dir> -DCLI=<build-tree midigenesis> -DREPO=<repo> -DWORK=<dir> [-DCONFIG=<cfg>] -P install_tree.cmake
 cmake_minimum_required(VERSION 3.25)
@@ -47,49 +50,64 @@ foreach(spec "tools/daw/reaper_import_check.lua=b712500c012c739a89973c453a503ca0
     endif()
 endforeach()
 
-# ---- 2. install into a path with spaces ----
+# ---- 2. install into a path with spaces, and into one with spaces and non-ASCII characters ----
 file(REMOVE_RECURSE "${WORK}")
-file(MAKE_DIRECTORY "${WORK}/elsewhere/export")  # midi-export needs an existing destination (production.no_parent)
-set(PREFIX "${WORK}/mg install tree")
+file(MAKE_DIRECTORY "${WORK}")
+# The UTF-8 bytes of "Lodz" with its Polish letters and of one Japanese character, given as numbers so that this file
+# stays ASCII: together they fit no single-byte Windows code page.
+string(ASCII 197 129 195 179 100 197 186 32 233 159 179 non_ascii)
 set(cfg "")
 if(CONFIG)
     set(cfg --config "${CONFIG}")
 endif()
-execute_process(COMMAND "${CMAKE_COMMAND}" --install "${BUILD}" ${cfg} --prefix "${PREFIX}"
-                OUTPUT_VARIABLE iout ERROR_VARIABLE ierr RESULT_VARIABLE irc)
-if(NOT irc EQUAL 0)
-    string(LENGTH "${iout}${ierr}" n)
-    set(tail "${iout}${ierr}")
-    if(n GREATER 2000)
-        math(EXPR start "${n} - 2000")
-        string(SUBSTRING "${iout}${ierr}" ${start} -1 tail)
+
+# install_into(<prefix> <manifest file> <out: installed files> <out: installed CLI>)
+function(install_into prefix manifest_file out_files out_exe)
+    execute_process(COMMAND "${CMAKE_COMMAND}" --install "${BUILD}" ${cfg} --prefix "${prefix}"
+                    OUTPUT_VARIABLE iout ERROR_VARIABLE ierr RESULT_VARIABLE irc)
+    if(NOT irc EQUAL 0)
+        string(LENGTH "${iout}${ierr}" n)
+        set(tail "${iout}${ierr}")
+        if(n GREATER 2000)
+            math(EXPR start "${n} - 2000")
+            string(SUBSTRING "${iout}${ierr}" ${start} -1 tail)
+        endif()
+        message(FATAL_ERROR "install_tree: cmake --install into ${prefix} failed (exit ${irc}); end of log:\n${tail}")
     endif()
-    message(FATAL_ERROR "install_tree: cmake --install failed (exit ${irc}); end of log:\n${tail}")
-endif()
-file(GLOB_RECURSE files LIST_DIRECTORIES false RELATIVE "${PREFIX}" "${PREFIX}/*")
-list(SORT files)
-list(LENGTH files nfiles)
-set(manifest "")
-foreach(f IN LISTS files)
-    if(IS_SYMLINK "${PREFIX}/${f}")
-        # MAC-R8-008: a macOS .framework holds symlinks (Resources -> Versions/Current/Resources); list the link target
-        file(READ_SYMLINK "${PREFIX}/${f}" target)
-        string(APPEND manifest "${f}\tlink\t${target}\n")
-        continue()
+    file(GLOB_RECURSE files LIST_DIRECTORIES false RELATIVE "${prefix}" "${prefix}/*")
+    list(SORT files)
+    set(manifest "")
+    foreach(f IN LISTS files)
+        if(IS_SYMLINK "${prefix}/${f}")
+            # MAC-R8-008: a macOS .framework holds symlinks (Resources -> Versions/Current/Resources); list the link target
+            file(READ_SYMLINK "${prefix}/${f}" target)
+            string(APPEND manifest "${f}\tlink\t${target}\n")
+            continue()
+        endif()
+        file(SIZE "${prefix}/${f}" size)
+        file(SHA256 "${prefix}/${f}" h)
+        string(APPEND manifest "${f}\t${size}\t${h}\n")
+    endforeach()
+    file(WRITE "${manifest_file}" "${manifest}")
+    set(exe "${prefix}/bin/midigenesis${CMAKE_EXECUTABLE_SUFFIX}")
+    if(CMAKE_HOST_WIN32)
+        set(exe "${prefix}/bin/midigenesis.exe")
+    elseif(CMAKE_HOST_APPLE AND EXISTS "${prefix}/MidiGenesis.app/Contents/MacOS/midigenesis")
+        set(exe "${prefix}/MidiGenesis.app/Contents/MacOS/midigenesis")  # MAC-R8-008: the macOS install is the app bundle
     endif()
-    file(SIZE "${PREFIX}/${f}" size)
-    file(SHA256 "${PREFIX}/${f}" h)
-    string(APPEND manifest "${f}\t${size}\t${h}\n")
-endforeach()
-file(WRITE "${WORK}/installed-manifest.txt" "${manifest}")
-set(exe "${PREFIX}/bin/midigenesis${CMAKE_EXECUTABLE_SUFFIX}")
-if(CMAKE_HOST_WIN32)
-    set(exe "${PREFIX}/bin/midigenesis.exe")
-elseif(CMAKE_HOST_APPLE AND EXISTS "${PREFIX}/MidiGenesis.app/Contents/MacOS/midigenesis")
-    set(exe "${PREFIX}/MidiGenesis.app/Contents/MacOS/midigenesis")  # MAC-R8-008: the macOS install is the app bundle
-endif()
-if(NOT EXISTS "${exe}")
-    message(FATAL_ERROR "install_tree: the install holds no ${exe}")
+    if(NOT EXISTS "${exe}")
+        message(FATAL_ERROR "install_tree: the install holds no ${exe}")
+    endif()
+    set(${out_files} "${files}" PARENT_SCOPE)
+    set(${out_exe} "${exe}" PARENT_SCOPE)
+endfunction()
+
+install_into("${WORK}/mg install tree" "${WORK}/installed-manifest.txt" files_spaces exe_spaces)
+install_into("${WORK}/mg install tree ${non_ascii}" "${WORK}/installed-manifest-unicode.txt" files_unicode exe_unicode)
+list(LENGTH files_spaces nfiles)
+if(NOT files_spaces STREQUAL files_unicode)
+    list(LENGTH files_unicode nunicode)
+    list(APPEND bad "the two installs hold different files (${nfiles} and ${nunicode}); compare the two manifests in ${WORK}")
 endif()
 
 # ---- 3. reference from the build tree, then installed runs from an unrelated folder ----
@@ -107,9 +125,10 @@ unset(ENV{QT_PLUGIN_PATH})
 
 set(docs_free 0)
 set(caught 0)
-# run(name expect_flagged args...): one installed run judged by the docs-absence rule.
+set(equal 0)
+# judged(name expect_flagged args...): one run of the installed CLI ${exe} from ${from}, judged by the docs-absence rule.
 function(judged name expect_flagged)
-    execute_process(COMMAND "${exe}" ${ARGN} WORKING_DIRECTORY "${WORK}/elsewhere"
+    execute_process(COMMAND "${exe}" ${ARGN} WORKING_DIRECTORY "${from}"
                     OUTPUT_VARIABLE o ERROR_VARIABLE e RESULT_VARIABLE rc)
     set(why "")
     if(NOT rc EQUAL 0)
@@ -138,25 +157,32 @@ function(judged name expect_flagged)
     endif()
 endfunction()
 
-judged(generate FALSE generate --preset techno --seed 7 --out song.mid)
-set(equal 0)
-if(EXISTS "${WORK}/elsewhere/song.mid")
-    file(SHA256 "${WORK}/elsewhere/song.mid" hi)
-    file(SHA256 "${WORK}/reference.mid" hr)
-    if(hi STREQUAL hr)
-        set(equal 1)
-    else()
-        list(APPEND bad "installed song.mid ${hi} differs from the build-tree reference ${hr}")
+foreach(case spaces unicode)
+    set(exe "${exe_${case}}")
+    set(from "${WORK}/elsewhere")
+    if(case STREQUAL "unicode")
+        set(from "${WORK}/elsewhere-unicode")
     endif()
-else()
-    list(APPEND bad "the installed generate wrote no song.mid")
-endif()
-judged(midi-export FALSE midi-export song.mid --dir export)
-file(GLOB_RECURSE exported "${WORK}/elsewhere/export/*.mid")
-if(NOT exported)
-    list(APPEND bad "midi-export wrote no .mid file")
-endif()
-judged(validate-docs TRUE validate docs/planted.mid)
+    file(MAKE_DIRECTORY "${from}/export")  # midi-export needs an existing destination (production.no_parent)
+    judged("${case}: generate" FALSE generate --preset techno --seed 7 --out song.mid)
+    if(EXISTS "${from}/song.mid")
+        file(SHA256 "${from}/song.mid" hi)
+        file(SHA256 "${WORK}/reference.mid" hr)
+        if(hi STREQUAL hr)
+            math(EXPR equal "${equal} + 1")
+        else()
+            list(APPEND bad "${case}: installed song.mid ${hi} differs from the build-tree reference ${hr}")
+        endif()
+    else()
+        list(APPEND bad "${case}: the installed generate wrote no song.mid")
+    endif()
+    judged("${case}: midi-export" FALSE midi-export song.mid --dir export)
+    file(GLOB_RECURSE exported "${from}/export/*.mid")
+    if(NOT exported)
+        list(APPEND bad "${case}: midi-export wrote no .mid file")
+    endif()
+    judged("${case}: validate-docs" TRUE validate docs/planted.mid)
+endforeach()
 
 if(bad)
     foreach(b IN LISTS bad)
@@ -164,4 +190,4 @@ if(bad)
     endforeach()
     message(FATAL_ERROR "r8_install_tree: failed")
 endif()
-message(STATUS "r8_install_tree: OK (${scripts_ok}/2 scripts unchanged, ${nfiles} files installed, generate equal ${equal}/1, ${docs_free}/2 runs docs-free, planted ${caught}/1 caught)")
+message(STATUS "r8_install_tree: OK (${scripts_ok}/2 scripts unchanged, ${nfiles} files installed into 2/2 prefixes, generate equal ${equal}/2, ${docs_free}/4 runs docs-free, planted ${caught}/2 caught)")

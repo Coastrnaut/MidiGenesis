@@ -1,0 +1,74 @@
+{
+  "coverage": [
+    {
+      "present": false,
+      "source_path": ".autonomy/evidence/MG-286/real-claude-20261201T2103Z"
+    },
+    {
+      "present": false,
+      "source_path": ".autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z"
+    },
+    {
+      "present": false,
+      "source_path": ".autonomy/evidence/MG-286/real-comparative-report-20261202.json"
+    },
+    {
+      "present": false,
+      "source_path": ".autonomy/evidence/MG-286/real-run-meta.json"
+    },
+    {
+      "present": false,
+      "source_path": ".autonomy/evidence/MG-375/real-claude-20261201T1630Z"
+    },
+    {
+      "present": false,
+      "source_path": ".autonomy/evidence/MG-375/real-qwen-20261201T1630Z"
+    },
+    {
+      "present": false,
+      "source_path": ".autonomy/evidence/MG-375/real-full-claude-20261201T2103Z"
+    },
+    {
+      "present": false,
+      "source_path": ".autonomy/evidence/MG-375/real-full-claude-effortmedium-20261202T1330Z"
+    },
+    {
+      "present": false,
+      "source_path": ".autonomy/evidence/MG-375/real-full-qwen-ctx66048-20261202T0220Z"
+    },
+    {
+      "present": false,
+      "source_path": ".autonomy/evidence/MG-375/real-full-qwen-ctx8192-20261201T2103Z"
+    },
+    {
+      "present": false,
+      "source_path": ".autonomy/evidence/MG-375/real-comparison-20261201.json"
+    },
+    {
+      "present": false,
+      "source_path": ".autonomy/evidence/MG-375/real-full-comparison-20261201.json"
+    },
+    {
+      "present": false,
+      "source_path": ".autonomy/evidence/MG-642/real-song"
+    },
+    {
+      "present": false,
+      "source_path": ".autonomy/evidence/MG-201/real-client-session/claude-code-session.json"
+    }
+  ],
+  "entry": "E57",
+  "entry_sha256": "c75912caa8b034fe5da8d568b44cd2d93767028ceb5bef944867209751f74a0d",
+  "exclusions": 0,
+  "family": null,
+  "margin": null,
+  "mode": "registered",
+  "moves": [],
+  "of_record": true,
+  "outcome": "not_estimable",
+  "paper_consequence": null,
+  "reason": "recorded sources absent from this checkout (14); no cell is synthesised",
+  "schema": "midigenesis.r6.result.v1",
+  "support_rule": "none",
+  "weight": "reanalysis"
+}
