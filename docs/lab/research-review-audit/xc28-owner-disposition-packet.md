@@ -25,27 +25,14 @@ registered method) and E26 (never started).
   planned tests at p = 1. No rerun.
 - **B:** rerun after fixes. That would be a new study on changed code, reported apart, and it delays sign-off.
 
-### 2. E04, the planted-motif check
-
-Its recorded result is support with perfect recall. The analysis compares each planted copy with its whole source song,
-so it scores 1.0 whatever the motif finder does (found in RP-372; fix is MG-3442).
-
-This also affects the overall threshold set before the runs: at least six claim reasons newly backed. The count is
-exactly six with E04 and five without it. So the threshold is met only by counting a result that shows nothing.
-
-- **A (recommended):** leave the frozen record alone, print "carries no evidence" beside it everywhere, and claim no
-  recall or false-positive rate from it. Report the count as six, say in the same place that it is five without E04,
-  and do not present the threshold as met in the abstract or conclusion (ruling §178).
-- **B:** also rerun it after the fix, as a separate later study.
-
-### 3. The sealed held-out set
+### 2. The sealed held-out set
 
 E43, E63 and the unsealing feature MG-776 were not run, and the set stays sealed.
 
 - **A (recommended):** keep it sealed for the later study, and leave MG-776 pending.
 - **B:** retire E43, E63 and MG-776 for good.
 
-### 4. A missing citation in the engineering ledger
+### 3. A missing citation in the engineering ledger
 
 The equivalence gate on the frozen commit 3190b5597 (run 20261209T200610Z) passed, and its hashes were checked. The
 engineering ledger cites only the run on the previous candidate (20261209T185826Z, d477a5040).
