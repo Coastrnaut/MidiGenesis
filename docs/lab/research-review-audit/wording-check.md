@@ -63,3 +63,32 @@ The paper claims no user or listener effect (MS lines 9 and 157, Section 8.2 ite
 - S303, S317, S380, S381, S384, S390, S391, S413, S430 (tasks and step counts): P07.
 - S511, S672, S906, S930, S931, S933, S1000, S1008, S1009 (musician sessions): P07.
 - S894, S1103, S1113, S1114, S1250, S1251 (listening): P07.
+
+## RP-698 Registered, observed and conditional tests (4 cases)
+
+- CX016-0011 (a fixture shows past output): correct; no fixture is used as evidence for musician workflows.
+- CX016-0159 (growth of target counts): correct; no such argument in MS or TR.
+- CX016-0160 (equal registration fingerprints): correct; no such argument in MS or TR.
+- CX016-0161 (a registered test is not a working device): correct; no such claim, and P06 says so directly.
+
+Coverage figures: 78 MGL tests (MS 318, TR 385, TR 2681) and 18 recovery tests (MS 364, TR 481) did not say
+"registered": P08-P12. The release suite figures (1,059 and 468, TR 320-321) already name the gate they were observed
+in. No conditional test is quoted as coverage.
+
+**Proposed rule**, for the same new rules file:
+
+5. Every test count says which kind it is: registered (exists in the build), observed (passed in a named gate at a named
+   commit) or conditional (skipped without a device, a person or a provider).
+   Why: registered counts were read as passes. From: RP-698 CX016-0161.
+6. Test counts and their growth are not evidence of new behaviour. Say what the test checks.
+   Why: helper targets raise the count. From: RP-698 CX016-0159, CX016-0160.
+
+## RP-774 Stated product limitations (7 cases)
+
+- i31444 (no person observed): stated at `docs/lab/reference/guides/professional.md:10-11`; missing in `docs/guides/professional.md`: E4.
+- i31507 (no real power cut): stated at `docs/lab/reference/guides/workspace-format.md:101`; missing in `docs/guides`: E5.
+- i31528: correct. README.md:43-50 (distribution on hold, no listening study), `docs/guides/build.md:118` and `troubleshooting.md:34` (clean machine not verified), `docs/lab/reference/root/README.md` (REAPER only, one host). E7 protects the last one in the cleanup.
+- i6209 (5 ms polling): stated at `docs/lab/reference/guides/privacy-security.md:40`; missing in `docs/guides/privacy-security.md`: E2.
+- i6234 (reviews by a person): as i31444: E4.
+- i6243 (redaction by patterns): stated at `docs/lab/reference/guides/provider-privacy-notice.md:27`; missing in `docs/guides`: E3.
+- R-IDEA-6213 (transcripts): the text is in `docs/guides/privacy-security.md` (retention, deletion, limits). **Open:** checking the stored files and their deletion needs a program run on a dev workspace, which was not done.
