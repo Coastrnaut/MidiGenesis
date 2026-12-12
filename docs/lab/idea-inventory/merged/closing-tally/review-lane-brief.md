@@ -28,3 +28,10 @@ You are a reviewer for the MidiGenesis engineering lead. You are read-only on co
 - If a usage limit stops you, your last commit is the resume point.
 
 **Final report** (5 lines or fewer): rows done, verdict counts, last sha.
+
+## No script triage (lead, 2026-12-12 ~10:25)
+
+Review every row one by one: read the ask, then the target spec FR/AC, then the test body. Never set a verdict from a keyword or word-overlap match. A script may only help you find where to look.
+
+- `covered` or `delivered` needs a test assertion that checks that behaviour.
+- `would_fail_on_plant=yes` only if that assertion would fail on the planted wrong behaviour.
