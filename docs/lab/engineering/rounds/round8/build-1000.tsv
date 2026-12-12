@@ -20,3 +20,5 @@ MG-1264	5b954f39f	core.lead_repetition; cli.studio_analyze_reports	yes, on the b
 MG-1270	5b954f39f	core.theme_check	yes, on the branch	written, not run	yes
 MG-1233	5b954f39f	core.groove_baseline	yes, on the branch	written, not run; time of --all on a long song not measured	yes
 MG-1234	5b954f39f	core.album_links; cli.studio_album_links	yes, on the branch	written, not run	yes
+MG-3448	9432bb327; lead fix in the merge	governance.repo_search_selftest	yes, on the branch; the fix with the merge	written, not run	yes
+MG-2769	5df565cfc; 976d3ccd6	order-site and note-identity checks of the branch	yes, on the branch; GCC and Clang not yet	written, not run; three-platform comparison open	yes

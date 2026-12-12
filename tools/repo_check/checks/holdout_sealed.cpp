@@ -717,7 +717,7 @@ Options parse(const vector<string>& args) {
 
 fs::path holdoutRootOf(const Options& o, const fs::path& repo) {
     if (o.holdoutRoot) return fs::absolute(pathFromUtf8(*o.holdoutRoot));
-    return mainCheckout(repo) / "out" / "r6-holdout";
+    return mainCheckout(repo) / "out" / kSharedHoldoutFolder;
 }
 
 // Former seal_holdout.py: hash the holdout directory, write the hash file, print a JSON verification summary. It never

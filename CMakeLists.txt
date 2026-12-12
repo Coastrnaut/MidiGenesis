@@ -65,6 +65,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 option(MIDIGENESIS_BUILD_QT "Build Qt-based targets (studio, AI client, storage, audio playback, QtTest suites)" ON)
 option(MIDIGENESIS_BUILD_TESTS "Build tests" ON)
 option(MIDIGENESIS_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" ON)
+# MG-2769: GCC and Clang warnings of the core library (mg_core, its units, mg_platform) as errors while the option above
+# is OFF. The Linux presets turn it on; their tests and tools still warn. No effect with MSVC.
+option(MIDIGENESIS_CORE_WARNINGS_AS_ERRORS "Treat GCC and Clang warnings in the core library as errors" OFF)
 # MG-1012: trim the source and binary roots from compiled binaries (byte-equal release manifests across build folders).
 # OFF by default so default builds stay byte-identical; the manual windows-ci repro job turns it on.
 option(MIDIGENESIS_REPRODUCIBLE_PATHS "Trim source and binary root paths from compiled binaries (repro builds)" OFF)
