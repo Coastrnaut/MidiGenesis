@@ -14,6 +14,11 @@
 //               notes and 8 beats, so run_hit and the outcome are hit; a one-beat overlap, a run one beat short, a run
 //               one note short and an 8-note run of 4 beats (it shares an n-gram: the planted failure "flag any shared
 //               n-gram") are all clear; a song stored at 960 per quarter measures the same run; reruns are identical.
+//   passage   - MG-1244: reference bars 9-10 quoted at song bars 17-18 are located in both songs (the planted failure
+//               "track-level overlap only" has no passage); two sources with equal overlaps (the second the pitch
+//               mirror of the first) each get their own spans, also with their labels swapped (the planted failure:
+//               the span of the first source copied to the second); a near-literal copy with no exact step in common
+//               (every length tripled) is matched but not located; reruns are identical.
 // Usage: screen_modes_check <case>.
 #include "mg_test_main.h"
 
@@ -413,6 +418,118 @@ int caseSharedRun() {
     return 0;
 }
 
+// A 64-bar reference like longReference() with its own bar patterns: `forced` bars use {8th, 8th, quarter x3}; with
+// `mirror` every pitch p becomes 134 - p (same rhythm, same number of distinct n-grams, other notes).
+std::vector<Note> patternedReference(const std::vector<int>& forced, bool mirror) {
+    const std::vector<std::vector<Tick>> patterns = {
+        {480, 480, 480, 480}, {240, 240, 480, 480, 480}, {480, 240, 240, 960}, {720, 240, 480, 480}, {240, 240, 240, 240, 960}};
+    std::vector<Note> out;
+    std::uint32_t lcg = 777;
+    auto next = [&lcg]() { return lcg = lcg * 1103515245u + 12345u, (lcg >> 16) & 0x7fff; };
+    StableId id = 1;
+    for (int bar = 1; bar <= 64; ++bar) {
+        std::vector<Tick> rhythm = patterns[next() % patterns.size()];
+        for (int f : forced)
+            if (bar == f) rhythm = patterns[1];
+        Tick at = static_cast<Tick>(bar - 1) * 1920;
+        for (Tick d : rhythm) {
+            const int p = 55 + static_cast<int>(next() % 25);
+            out.push_back(makeNote(id++, at, d, mirror ? 134 - p : p));
+            at += d;
+        }
+    }
+    return out;
+}
+
+std::vector<Note> barsOf(const std::vector<Note>& notes, int firstBar, int lastBar) {
+    std::vector<Note> out;
+    for (const auto& n : notes)
+        if (n.start >= static_cast<Tick>(firstBar - 1) * 1920 && n.start < static_cast<Tick>(lastBar) * 1920) out.push_back(n);
+    return out;
+}
+
+// A song line of low quarter notes (24..27) over `bars` bars with each copy placed at its 1-based bar and transposed.
+struct Placed {
+    std::vector<Note> notes;
+    int bar;
+    int transpose;
+};
+
+Composition songPlacing(int bars, const std::vector<Placed>& copies, Tick scale = 1) {
+    std::vector<Note> out;
+    StableId id = 1;
+    Tick at = 0;
+    const Tick songEnd = static_cast<Tick>(bars) * 1920;
+    int i = 0;
+    for (const auto& c : copies) {
+        const Tick place = static_cast<Tick>(c.bar - 1) * 1920;
+        for (; at < place; at += 480, ++i) out.push_back(makeNote(id++, at, 480, 24 + (i * 5) % 4));
+        const Tick origin = c.notes.front().start;
+        for (const auto& n : c.notes)
+            out.push_back(makeNote(id++, place + (n.start - origin) * scale, n.duration * scale, n.pitch + c.transpose));
+        at = out.back().start + out.back().duration;
+    }
+    for (; at < songEnd; at += 480, ++i) out.push_back(makeNote(id++, at, 480, 24 + (i * 5) % 4));
+    return oneTrack("SONG", out);
+}
+
+const Json* matchOf(const Json& report, const std::string& source) {
+    for (const auto& m : report["matches"].asArray())
+        if (m["source"].asString() == source) return &m;
+    return nullptr;
+}
+
+bool spanIs(const Json& span, const char* track, int firstBar, int lastBar) {
+    return span["track"].asString() == track && span["bars"].size() == 2 && span["bars"].asArray()[0].asInt() == firstBar &&
+           span["bars"].asArray()[1].asInt() == lastBar &&
+           span["start_tick"].asInt() == static_cast<std::int64_t>(firstBar - 1) * 1920 &&
+           span["end_tick"].asInt() == static_cast<std::int64_t>(lastBar) * 1920;
+}
+
+int casePassage() {
+    const std::vector<Note> refA = patternedReference({9, 10, 25, 26}, false);
+    const std::vector<Note> refB = patternedReference({9, 10, 25, 26}, true);
+    auto screen = [](const Composition& song, const std::vector<analysis::ScreenSource>& refs) {
+        return analysis::originalityScreenJson(song, refs, analysis::kScreenDefaultThreshold, false, analysis::ScreenOptions{});
+    };
+
+    // AC-1: reference bars 9-10 at song bars 17-18.
+    const std::vector<analysis::ScreenSource> one = {sourceOf("A", oneTrack("REF", refA))};
+    const Composition song1 = songPlacing(24, {{barsOf(refA, 9, 10), 17, 2}});
+    auto a = screen(song1, one);
+    CHECK(a.ok());
+    const Json* ma = matchOf(a.value(), "A");
+    CHECK(ma != nullptr && (*ma)["passage"]["located"].asBool());
+    CHECK(spanIs((*ma)["passage"]["song"], "SONG", 17, 18));
+    CHECK(spanIs((*ma)["passage"]["reference"], "REF", 9, 10));
+    CHECK(a.value().dump() == screen(song1, one).value().dump());  // SC-003
+
+    // AC-2: two sources with equal overlaps, each quoted once; then the same with the labels swapped.
+    const Composition song2 = songPlacing(24, {{barsOf(refA, 9, 10), 5, 2}, {barsOf(refB, 25, 26), 17, -2}});
+    for (bool swapped : {false, true}) {
+        const std::string onA = swapped ? "B" : "A", onB = swapped ? "A" : "B";
+        std::vector<analysis::ScreenSource> two = {sourceOf(onA, oneTrack("REF", refA)), sourceOf(onB, oneTrack("REF", refB))};
+        if (swapped) std::swap(two[0], two[1]);  // label order differs from note order
+        auto b = screen(song2, two);
+        CHECK(b.ok() && b.value()["matches"].size() == 2);
+        const Json* mA = matchOf(b.value(), onA);
+        const Json* mB = matchOf(b.value(), onB);
+        CHECK(mA != nullptr && mB != nullptr);
+        CHECK((*mA)["overlap"].asDouble() > 0.0 && (*mA)["overlap"].asDouble() == (*mB)["overlap"].asDouble());
+        CHECK(spanIs((*mA)["passage"]["song"], "SONG", 5, 6) && spanIs((*mA)["passage"]["reference"], "REF", 9, 10));
+        CHECK(spanIs((*mB)["passage"]["song"], "SONG", 17, 18) && spanIs((*mB)["passage"]["reference"], "REF", 25, 26));
+    }
+
+    // Near-literal only: every length tripled keeps the n-grams but shares no exact step, so it is not located.
+    auto c = screen(songPlacing(30, {{barsOf(refA, 9, 10), 9, 0}}, 3), one);
+    CHECK(c.ok());
+    const Json* mc = matchOf(c.value(), "A");
+    CHECK(mc != nullptr && (*mc)["overlap"].asDouble() > 0.0);
+    CHECK(!(*mc)["passage"]["located"].asBool() && (*mc)["passage"]["reason"].asString() == "no exact shared run");
+    CHECK((*mc)["shared_run"]["notes"].asInt() == 0);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(screen_modes_check, int argc, char** argv) {
@@ -425,6 +542,7 @@ MG_TEST_MAIN_ARGS(screen_modes_check, int argc, char** argv) {
     if (which == "all_voice") rc = caseAllVoice();
     else if (which == "weighted") rc = caseWeighted();
     else if (which == "shared_run") rc = caseSharedRun();
+    else if (which == "passage") rc = casePassage();
     else std::fprintf(stderr, "unknown case %s\n", which.c_str());
     if (rc == 0) std::printf("screen_modes_check %s: OK\n", which.c_str());
     return rc;

@@ -95,6 +95,7 @@ struct ExactRun {
     int notes = 0;      // 0 when no step is shared
     double beats = 0.0;  // on the reference line, first onset to last end, in quarters
     std::size_t songFirst = 0, refFirst = 0;  // index of the first note of the run in each line
+    std::size_t songLine = 0;                 // MG-1244: index of the song line in screenLinesOf(candidate)
     bool hit() const { return notes >= kScreenRunMinNotes && beats >= kScreenRunMinBeats; }
 };
 
@@ -123,6 +124,22 @@ ExactRun longestExactRun(const std::vector<Note>& song, int songPpq, const std::
 }
 
 int sourcePpq(const ScreenSource& s) { return s.score ? s.score->timeMap.ppq() : kGridPpq; }
+
+// MG-1244: where a run lies in one song: track, first onset, end of the last note and the 1-based bars it covers.
+Json spanJson(const std::string& track, const std::vector<Note>& line, std::size_t first, int notes, const TimeMap& tm) {
+    const Note& a = line[first];
+    const Note& b = line[first + static_cast<std::size_t>(notes) - 1];
+    const Tick start = a.start, end = std::max(b.start + b.duration, a.start + 1);
+    Json j = Json::object();
+    j["track"] = track;
+    j["start_tick"] = static_cast<std::int64_t>(start);
+    j["end_tick"] = static_cast<std::int64_t>(end);
+    Json bars = Json::array();
+    bars.push(static_cast<std::int64_t>(tm.tickToBar(start).bar + 1));
+    bars.push(static_cast<std::int64_t>(tm.tickToBar(end - 1).bar + 1));
+    j["bars"] = std::move(bars);
+    return j;
+}
 
 }  // namespace
 
@@ -247,6 +264,7 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
         std::string provenance;
         double weighted = 0.0;
         ExactRun run;  // MG-1243
+        std::size_t sourceIndex = 0, refLine = 0;  // MG-1244: the matched source line, for its own span
     };
     auto weightedOverlap = [&](const ScreenSource& s, std::size_t line, const std::string& track) {
         // MG-1242: summed weights of the shared n-grams over those of the reference line
@@ -266,8 +284,10 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
     std::map<std::tuple<std::size_t, std::size_t, std::string>, ExactRun> runs;
     for (std::size_t i = 0; i < sources.size(); ++i)
         for (std::size_t j = 0; j < sources[i].lines.size(); ++j)
-            for (const auto& cl : candLines) {
-                const ExactRun run = longestExactRun(cl.melody, songPpq, sources[i].lines[j].melody, sourcePpq(sources[i]));
+            for (std::size_t k = 0; k < candLines.size(); ++k) {
+                const auto& cl = candLines[k];
+                ExactRun run = longestExactRun(cl.melody, songPpq, sources[i].lines[j].melody, sourcePpq(sources[i]));
+                run.songLine = k;
                 auto& slot = runs[{i, j, cl.track}];
                 if (run.notes > slot.notes) slot = run;
             }
@@ -283,6 +303,8 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
         if (weighted) row.weighted = weightedOverlap(s, it->second.second, m.track);
         const auto key = std::make_tuple(it->second.first, it->second.second, m.track);
         if (auto r2 = runs.find(key); r2 != runs.end()) row.run = r2->second;
+        row.sourceIndex = it->second.first;
+        row.refLine = it->second.second;
         rowKeys.insert(key);
         rows.push_back(std::move(row));
         maxOverlap = std::max(maxOverlap, ov);
@@ -296,6 +318,8 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
         Row row{0.0, s.label, s.lines[std::get<1>(key)].track, std::get<2>(key), s.provenance};
         if (weighted) row.weighted = weightedOverlap(s, std::get<1>(key), std::get<2>(key));
         row.run = run;
+        row.sourceIndex = std::get<0>(key);
+        row.refLine = std::get<1>(key);
         rows.push_back(std::move(row));
     }
     std::sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) {
@@ -317,6 +341,20 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
         run["beats"] = row.run.beats;
         m["shared_run"] = std::move(run);
         m["run_hit"] = row.run.hit();
+        Json passage = Json::object();  // MG-1244: each row's span comes from its own source line
+        if (row.run.notes >= 2) {
+            const auto& refSource = sources[row.sourceIndex];
+            const TimeMap refMap = refSource.score ? refSource.score->timeMap : TimeMap(kGridPpq);
+            passage["located"] = true;
+            passage["song"] = spanJson(row.track, candLines[row.run.songLine].melody, row.run.songFirst, row.run.notes,
+                                       candidate.timeMap);
+            passage["reference"] =
+                spanJson(row.refTrack, refSource.lines[row.refLine].melody, row.run.refFirst, row.run.notes, refMap);
+        } else {
+            passage["located"] = false;
+            passage["reason"] = "no exact shared run";
+        }
+        m["passage"] = std::move(passage);
         matches.push(std::move(m));
     }
     r["matches"] = std::move(matches);

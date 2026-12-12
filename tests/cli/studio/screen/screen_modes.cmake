@@ -9,6 +9,8 @@
 #   shared_run - MG-1243: quote_song.mgl (bars 9-10 of the 64-bar long_ref.mgl, transposed) against refs_long.json:
 #               identical reruns, run_rule present (6 notes, 8 beats), the match has overlap below 0.35 and hit false
 #               (share-only rule) but shared_run of at least 8 notes and 8 beats and run_hit true, outcome hit.
+#   passage   - MG-1244: quote_song.mgl against refs_long.json: identical reruns; the match's passage is located with
+#               song bars [3, 4] and reference bars [9, 10].
 # Inputs: -DWS=<midigenesis_ws> -DFIXTURES=<tests/fixtures/r6_screen> -DWORK=<dir> -DCASE=<case>
 cmake_minimum_required(VERSION 3.25)
 
@@ -142,6 +144,22 @@ elseif(CASE STREQUAL "shared_run")
     endif()
     if(_ov GREATER_EQUAL 0.35 OR _rn LESS 8 OR _rb LESS 8)
         fail("shared_run: overlap ${_ov} run ${_rn} notes ${_rb} beats")
+    endif()
+elseif(CASE STREQUAL "passage")
+    set(_lr "${FIXTURES}/refs_long.json")
+    set(_qs "${FIXTURES}/quote_song.mgl")
+    run_screen(o1 rc1 --references "${_lr}" --score "${_qs}")
+    run_screen(o2 rc2 --references "${_lr}" --score "${_qs}")
+    if(NOT rc1 EQUAL 0 OR NOT o1 STREQUAL o2)
+        fail("passage runs: exit ${rc1}/${rc2} or output differs: ${o1}")
+    endif()
+    string(JSON _loc ERROR_VARIABLE _e GET "${o1}" result matches 0 passage located)
+    string(JSON _s0 ERROR_VARIABLE _e GET "${o1}" result matches 0 passage song bars 0)
+    string(JSON _s1 ERROR_VARIABLE _e GET "${o1}" result matches 0 passage song bars 1)
+    string(JSON _r0 ERROR_VARIABLE _e GET "${o1}" result matches 0 passage reference bars 0)
+    string(JSON _r1 ERROR_VARIABLE _e GET "${o1}" result matches 0 passage reference bars 1)
+    if(NOT _loc STREQUAL "ON" OR NOT _s0 EQUAL 3 OR NOT _s1 EQUAL 4 OR NOT _r0 EQUAL 9 OR NOT _r1 EQUAL 10)
+        fail("passage: located '${_loc}' song [${_s0}, ${_s1}] reference [${_r0}, ${_r1}]")
     endif()
 else()
     fail("unknown case '${CASE}'")
