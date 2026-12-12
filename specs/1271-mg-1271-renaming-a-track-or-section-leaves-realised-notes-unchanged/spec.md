@@ -83,3 +83,5 @@ the canonical MIDI.
 
 - Making `position` the default would change historical fixture hashes; that needs an explicit version decision, so
   this feature adds the mode and leaves the default (recorded as a follow-up for the lead).
+- The mode is a compiler option for callers in this feature (tests, tools); a studio CLI flag or an MGL header line to
+  select it is a follow-up.

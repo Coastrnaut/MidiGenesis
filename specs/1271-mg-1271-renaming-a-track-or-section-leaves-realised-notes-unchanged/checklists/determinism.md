@@ -8,27 +8,27 @@ Ownership note: `[x]` means the reviewer judged the requirement-quality item sat
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are both key modes defined with the exact key they produce? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Are all per-cell random steps covered by the mode (engine, variation, tension, tension shape)? [Completeness, Spec §FR-004]
-- [ ] CHK003 - Is "canonical MIDI" defined, including how names and markers are normalised? [Completeness, Spec §FR-005]
+- [x] CHK001 - Are both key modes defined with the exact key they produce? [Completeness, Spec §FR-001]
+- [x] CHK002 - Are all per-cell random steps covered by the mode (engine, variation, tension, tension shape)? [Completeness, Spec §FR-004]
+- [x] CHK003 - Is "canonical MIDI" defined, including how names and markers are normalised? [Completeness, Spec §FR-005]
 
 ## Requirement Clarity
 
-- [ ] CHK004 - Is "realised note" defined by its compared fields? [Clarity, Spec §FR-002]
-- [ ] CHK005 - Is the section index of a repeated section defined? [Clarity, Spec §Clarifications]
+- [x] CHK004 - Is "realised note" defined by its compared fields? [Clarity, Spec §FR-002]
+- [x] CHK005 - Is the section index of a repeated section defined? [Clarity, Spec §Clarifications]
 
 ## Requirement Consistency
 
-- [ ] CHK006 - Do the default mode, SC-003 and the assumption about fixture hashes agree? [Consistency, Spec §FR-001, §SC-003]
-- [ ] CHK007 - Is US1 scenario 3 (name keys change notes) consistent with keeping `name` as the default? [Consistency, Spec §US1]
+- [x] CHK006 - Do the default mode, SC-003 and the assumption about fixture hashes agree? [Consistency, Spec §FR-001, §SC-003]
+- [x] CHK007 - Is US1 scenario 3 (name keys change notes) consistent with keeping `name` as the default? [Consistency, Spec §US1]
 
 ## Scenario and Edge Coverage
 
-- [ ] CHK008 - Is reordering tracks or sections addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK009 - Is how a person selects the mode (core option only, CLI later) documented? [Gap]
-- [ ] CHK010 - Is the one-cell edit scenario bounded to one track and one section? [Coverage, Spec §US2]
+- [x] CHK008 - Is reordering tracks or sections addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK009 - Is how a person selects the mode (core option only, CLI later) documented? [Gap]
+- [x] CHK010 - Is the one-cell edit scenario bounded to one track and one section? [Coverage, Spec §US2]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 - Does each SC name the planted failure it catches? [Measurability, Spec §SC-001..SC-003]
-- [ ] CHK012 - Is the test plan and seed fixed in the requirements? [Measurability, Spec §Clarifications]
+- [x] CHK011 - Does each SC name the planted failure it catches? [Measurability, Spec §SC-001..SC-003]
+- [x] CHK012 - Is the test plan and seed fixed in the requirements? [Measurability, Spec §Clarifications]
