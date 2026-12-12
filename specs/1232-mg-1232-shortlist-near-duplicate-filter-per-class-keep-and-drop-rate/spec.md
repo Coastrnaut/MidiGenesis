@@ -1,131 +1,110 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Shortlist near-duplicate filter per-class keep and drop rates
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1232-1272-lab` (spec folder `specs/1232-mg-1232-shortlist-near-duplicate-filter-per-class-keep-and-drop-rate`)
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1232 (Round 8 backlog, source group PG-08, key CX015-0513; owner-started with Round 8, OD-R8-16).
+Scope: "The discovery-lab semantic near-duplicate filter (shortlist) is tested on the same planted classes and reports
+per-class keep/drop rates." AC-1: on the planted set, the shortlist report gives keep/drop counts per class (near-copy,
+distinct) [pass: planted set shared with PG-07 / fail: report with one total only]. AC-2: near-copies by transposition
+are dropped and the inversion pair is kept, or the report states the failure [pass: same set / fail: threshold that
+drops everything]. Nearest passed: MG-253 (semantic descriptor), MG-255 (discovery lab).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+The users are research (who read the lab shortlist and need to know what its near-duplicate filter really removes) and
+the gate (which must catch a filter that silently drops everything or nothing).
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Per-class keep and drop counts on a planted set (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+A maintainer runs the lab's shortlist filter on a planted set: one anchor melody, a near-copy class (the anchor
+transposed by an octave up, an octave down and a perfect fourth up) and a distinct class (the anchor's inversion and its
+retrograde). The report lists, for each class, how many members were kept and how many dropped, with the rates, and
+names every member with its decision and its distance to the nearest kept item.
 
-[Describe this user journey in plain language]
+**Why this priority**: AC-1; a single total hides which class the filter got wrong.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: CTest `catalog.lab_shortlist_classes` runs the planted report and checks that it has one row per
+class with kept, dropped, keep rate and drop rate.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the planted set, **When** the class report runs, **Then** it prints a `near-copy` row and a `distinct` row,
+   each with kept, dropped, keep rate and drop rate, and no single-total-only output.
+2. **Given** the planted set, **When** the class report runs, **Then** every member is listed with its class, decision
+   (kept or dropped) and nearest distance.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Verdict on transposed copies and the inversion pair (Priority: P1)
 
-[Describe this user journey in plain language]
+The report states whether every transposed near-copy was dropped and whether the anchor and its inversion were both
+kept. Where the filter's measured behaviour differs from that expectation (for example a transposition that is not
+an octave changes the key-relative pitch classes, so the filter keeps it), the report names the member and states the
+failure instead of hiding it.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: AC-2; the test must catch a threshold that drops everything.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the same CTest checks the inversion verdict line; the planted-defect CTest
+`catalog.lab_shortlist_classes_planted` runs the report with a threshold above every possible distance (drops
+everything) and must see the report state that the inversion pair was not kept and exit non-zero.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the planted set and the product threshold, **When** the report runs, **Then** it prints
+   `inversion pair kept: yes` and, for the near-copies, either `transposed near-copies dropped: all` or a
+   `filter miss:` line naming each transposed copy that was kept with its distance.
+2. **Given** a threshold that drops everything, **When** the report runs, **Then** it prints
+   `inversion pair kept: no (FAIL)` and exits with code 1.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Ties at the threshold: a member exactly at the threshold distance is kept (the filter drops strictly closer items,
+  as the lab does today).
+- An empty class (no member) is reported with kept 0, dropped 0 and rates `n/a`, never a division by zero.
+- The class report does not apply the shortlist size cap (5); it measures the filter alone.
+- The lab cycle reports and their committed copies are unchanged by this feature (the filter decision is the same
+  code, only exposed).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The lab's shortlist near-duplicate decision MUST be one shared routine used both by the lab cycle and by
+  the class report, so the report measures the product filter and not a copy.
+- **FR-002**: The planted set MUST be built in code from one anchor melody in the catalog fixture context (D minor):
+  near-copy class = anchor transposed +12, -12 and +5 semitones; distinct class = the anchor's inversion about its first
+  pitch and its retrograde. It is shared with PG-07 (MG-1231) as the same named members.
+- **FR-003**: The class report MUST give, per class, kept, dropped, keep rate and drop rate (three decimals, `n/a` for
+  an empty class), and per member: name, class, decision and nearest distance to an already kept item.
+- **FR-004**: The report MUST print `inversion pair kept: yes|no` and either `transposed near-copies dropped: all` or one
+  `filter miss: <member> kept at distance <d>` line per transposed copy that was kept.
+- **FR-005**: The report MUST exit 1 when the inversion pair is not kept or when no member of the near-copy class
+  is dropped (a filter that keeps everything); otherwise 0. A filter miss on a single member is stated, not hidden, and
+  does not by itself fail.
+- **FR-006**: A planted-defect run with a threshold that drops everything MUST be detected (exit 1, `inversion pair
+  kept: no (FAIL)`).
+- **FR-007**: The feature MUST NOT change any committed lab cycle report, promotion or fingerprint.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Planted member**: name, class (near-copy or distinct), notes.
+- **Class row**: class, kept, dropped, keep rate, drop rate.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The report gives two class rows (near-copy, distinct) with counts and rates on every run.
+- **SC-002**: The inversion pair is kept with the product threshold, and the drop-everything planted defect is detected
+  in 100% of runs.
+- **SC-003**: Every transposed copy is either dropped or named in a `filter miss` line (0 silent misses).
+- **SC-004**: All eight committed lab cycles still reproduce byte for byte.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- "Planted set shared with PG-07" means the same anchor and members that MG-1231 tests in the diversity archive; this
+  feature defines them in the generators test tool, and MG-1231 may reuse the names.
+- The product threshold is MG-253's near-duplicate distance (0.20); this feature does not tune it.
+- The report is a measurement of note data, not a quality judgement; no listening is implied.
