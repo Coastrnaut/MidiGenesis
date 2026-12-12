@@ -4585,6 +4585,39 @@
       "reason": "protects a gate and test-honesty invariant (a missing evidence folder is never a pass); kept by default until a review under MG-1021/MG-1087 says otherwise; its own planted listing without the skip code (D2) and the planted exit-1 case (D3) prove it can fail"
     },
     {
+      "test": "governance.research_ledger_schema",
+      "invariant": "MG-3444: the research ledger has the fields, ids, status words and parents its schema asks for",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.research_records_selftest",
+      "disposition": "keep",
+      "reason": "protects the research records that the paper and its hand-offs to engineering are built on"
+    },
+    {
+      "test": "governance.research_proposals",
+      "invariant": "MG-3447: every wording proposal in the research review files has a place, texts and a target file",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.research_records_selftest",
+      "disposition": "keep",
+      "reason": "protects the research records that the paper and its hand-offs to engineering are built on"
+    },
+    {
+      "test": "governance.research_records_selftest",
+      "invariant": "MG-3444: planted cases of research-records, one bad copy per reason of every part",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.research_records_selftest",
+      "disposition": "keep",
+      "reason": "protects the research records that the paper and its hand-offs to engineering are built on"
+    },
+    {
       "test": "governance.research_register",
       "invariant": "research source register structure (MG-140) (planted self-test cases of the check)",
       "consumers": [
@@ -4594,6 +4627,28 @@
       "mutation_group": "governance.research_register",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.research_registers",
+      "invariant": "MG-3446: the literature and screening registers follow RP-388; known old breaks cannot grow",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.research_records_selftest",
+      "disposition": "keep",
+      "reason": "protects the research records that the paper and its hand-offs to engineering are built on"
+    },
+    {
+      "test": "governance.research_rules_sources",
+      "invariant": "MG-3445: the source notes and file names of the research rules files name existing research items",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.research_records_selftest",
+      "disposition": "keep",
+      "reason": "protects the research records that the paper and its hand-offs to engineering are built on"
     },
     {
       "test": "governance.round2_audit",
