@@ -8,3 +8,6 @@ RP-500	done	deviations 8 and 9 concern X4 and X6/X7, not X1	same	research/rp-251
 RP-333	blocked	not met: needs ask A (direct-notes bench arm, comparative_benchmark.cpp:411-417 has only MGL-plan arms) and owner Q-A	specs/rp-240-plan-vs-direct-notes/status.md; docs/lab/paper/findings/RP-240-outcomes.tsv	research/rp-240 7da82d5b9
 RP-334	blocked	partly met: recorded full-vs-flat result (exploratory) reopens paper text calling it untested; needs Q-A, Q-B	same	research/rp-240 7da82d5b9
 RP-335	blocked	not met: needs ask C (smf diff --target TRACK:BARS) and owner Q-C	same	research/rp-240 7da82d5b9
+RP-340	done	met as rules (docs/lab/paper/rules/RP-242-tool-grounding.md)	specs/rp-242*/status.md; docs/lab/paper/findings/RP-242-outcomes.tsv	research/rp-242 9b4fe8f6b
+RP-341	pending	blocked on owner cap for the RQ05 diagnosis study	same	research/rp-242 9b4fe8f6b
+RP-342	pending	designed; 0 USD labelling not yet done	same	research/rp-242 9b4fe8f6b
