@@ -100,3 +100,33 @@ contrary; print a line when the review differs; print a line for a missing sourc
 "not rated".
 
 Remains: that rule (tool change) and the fills.
+
+## RP-692: evidence category of source-register records
+
+The register has no category for owner decision, method note, deferred, research-only or tooling. Its `category` field is
+a subject (hci, legal-license and so on), and the role is only in the decision text.
+
+| Records | Role read from the record | Result |
+|---|---|---|
+| S170, S171, S172 | Owner decision | Stale: each still calls its decision open. OD-2 (verify, then ship), OD-1 (written offer) and OD-5 (named as tested example) are decided |
+| S200, S201 | Owner decision | Correct |
+| S971 | Owner decision OD-2 | Text correct; subject is api-spec while its siblings use legal-license |
+| S311, S313, S316 | Method note | Correct |
+| S431, S432 | Method note | Correct; S431 needs the sensitivity limit below |
+| S429 | Research only | Correct; S453 records the same page again |
+| S1123, S1125 | Tooling | State the purpose (MG-639 build cache) but no outcome |
+
+**Sensitivity of the KLM predictions** to the mental operator (M, 1.2 s, one before each step), recomputed from the 12
+plans in `usability-baseline.json`. M is 37% of predicted time overall, 27% to 54% per plan.
+
+| M time per step | Change in a plan's prediction | Plan pairs that swap order, of 66 |
+|---|---|---|
+| None | -54% to -27% | 1 |
+| Half (0.6 s) | -27% to -13% | 0 |
+| 1.35 s | +3% to +7% | 0 |
+| Double (2.4 s) | +27% to +54% | 1 |
+
+So the order of the plans hardly depends on M, but the times in seconds do. Proposed limit for S431: "Predicted times
+change by up to about half with the M rule; the order of the plans is stable. No timing with people was done."
+
+Remains: engineering owns these files, so it must apply the edits and decide whether to add a role field.
