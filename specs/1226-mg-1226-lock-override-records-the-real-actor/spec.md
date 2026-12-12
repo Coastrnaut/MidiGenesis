@@ -12,6 +12,18 @@ version record shows whether a person at a terminal, a scripted non-interactive 
 the lock, never user:lock-override for every caller. A lock clear plus an edit of the locked unit in one commit is
 refused unless the actual acting caller may unlock."
 
+## Clarifications
+
+### Session 2026-12-12
+
+Resolved by the agent with reversible defaults (no owner question, per the standing autonomy rule):
+
+- Q: Should an agent session or a script that passes `--allow-lock-override` be refused instead of recorded? → A: Recorded, not refused (owner decision PG-02 "Record the real actor"; the flag keeps working for every caller).
+- Q: Which author type do the script and agent-session override labels read back as? → A: Person (the override flag is the person's standing permission); the exact label tells the three apart, and the provenance badge shows system (script) or unknown provider (agent session).
+- Q: Which caller wins when an agent marker is set and standard input is a terminal? → A: Agent session (an agent's shell may emulate a terminal).
+- Q: What does a library caller that does not state its driver default to? → A: Script, so no caller is recorded as the person by default.
+- Q: Which combined commits count as "a lock clear plus an edit of the locked unit"? → A: Any commit whose lock summary loses a lock while the formerly locked notes, chords or sections change; restore, undo and redo kinds may do this for a permitted caller, `lock_change` never (RP-179 C07 #6 stays).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Honest record of who cleared a lock (Priority: P1)
