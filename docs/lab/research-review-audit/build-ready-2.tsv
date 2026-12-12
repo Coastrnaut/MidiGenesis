@@ -1,0 +1,8 @@
+id	verdict	size	files	depends on
+MG-3434	on a branch	large	tools/ledger/backlog.cpp; tools/ledger/commands.cpp; tools/ledger/validate.cpp; .autonomy/ledger.json; docs/lab/engineering/rounds/round8/ledger-append.json	none; merge before new ids are allocated
+MG-3455	on a branch	small	comments and docs (15 lines)	none
+MG-3457	on a branch	small	no tracked file; evidence only	none
+MG-2739	on a branch	small	tools/repo_check/checks/no_python_tooling.cpp	MG-1083; MG-2738
+MG-2765	on a branch	small	tests/governance/r8/mg965_wording_note.cmake; tests/test-audit.tsv	ledger wording note for MG-965
+MG-2766	on a branch	small	tests/governance/r8/input_builders.cmake	MG-2765
+MG-2769	on a branch (tasks open)	large	CMakeLists.txt; src/CMakeLists.txt; cmake/MidiGenesisCompilerFlags.cmake; CMakePresets.json; 6 src files; tests/core_standalone; CI workflows	CI on three platforms for the last two tasks
