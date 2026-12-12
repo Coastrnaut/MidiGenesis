@@ -9,7 +9,12 @@
 // term, the LGPL relinking/source section or the OD-1 written-offer section (or one of their statements), and notices
 // with an e-mail address. With a package (--manifest from check-package, or --package DIR) it also refuses bundled
 // optional assets, missing or empty license texts, stale packaged notices and shipped component families absent from
-// the notices; with --sbom every package file must be in the SBOM with the same SHA-256 and a concluded license.
+// the notices, and it refuses the package while any claim has lost evidence or cites an evidence file that is not on
+// this machine; with --sbom every package file must be in the SBOM with the same SHA-256 and a concluded license.
+// Lost evidence (2026-12-12): a claim whose evidence file is lost has the status evidence-lost, names the file under
+// 'lost_evidence' with the date 'lost_on', and says under 'prove_again' what would prove it. No claim may cite a lost file
+// as evidence; new evidence gets a new path. Without a package such claims are only reported. DC-01 to DC-04 also cite
+// LICENSE and the licence review register; those two do not show what is in a package, so they prove nothing alone.
 // Exit 0: no problems (open decisions, holds and pending human validation are reported). Exit 1: problems. Exit 2:
 // unreadable input or usage error. Offline; license facts only, not legal advice.
 #include <cctype>
@@ -31,7 +36,23 @@ const fs::path kLic = fs::path("docs") / "licenses";
 const fs::path kLicRev = fs::path("docs") / "lab" / "engineering" / "licenses-review";
 const std::string kSchema = "midigenesis.distribution-claims";
 const std::vector<std::string> kStatuses = {"verified", "not-shipped", "open-owner-decision", "pending-human-validation",
-                                            "on-hold"};
+                                            "on-hold", "evidence-lost"};
+// The ten evidence files lost for good (no backup, owner 2026-12-12). They are never valid evidence again.
+const std::vector<std::string> kLostFiles = {
+    ".autonomy/evidence/MG-299/owner-decisions/od2-crt-provenance.log",
+    ".autonomy/evidence/MG-299/owner-decisions/od3-qt-attribution-coverage.log",
+    ".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md",
+    ".autonomy/evidence/MG-299/staged-package/check_package.log",
+    ".autonomy/evidence/MG-299/staged-package/distribution-check.log",
+    ".autonomy/evidence/MG-299/staged-package/package-manifest.json",
+    ".autonomy/evidence/MG-299/staged-package/sbom.log",
+    ".autonomy/evidence/MG-579/packaging-follow-up/od3-qt-attribution.log",
+    ".autonomy/evidence/MG-579/packaging-follow-up/owner-decisions-2026-12-01.md",
+    ".autonomy/evidence/MG-579/packaging-follow-up/package-check.log",
+};
+// The claims about the files of a package, and the cited files that cannot prove them alone.
+const std::set<std::string> kPackageClaims = {"DC-01", "DC-02", "DC-03", "DC-04"};
+const std::set<std::string> kNoPackageProof = {"LICENSE", "docs/lab/engineering/licenses-review/review-register.md"};
 const std::vector<std::string> kDepSections = {"runtime", "optional_not_bundled", "external_services"};
 
 // Headings without the ^...$ anchors: each is matched against one whole line (re.M | re.I in the former tool).
@@ -187,6 +208,66 @@ std::string join(const std::vector<std::string>& v, const std::string& sep) {
     return out;
 }
 
+bool hasText(const py::Value& v) { return v.isStr() && !py::strip(v.str()).empty(); }
+
+// Every evidence file known to be lost: the fixed list plus the files the claims name.
+std::set<std::string> lostFiles(const std::vector<py::Value>& claims) {
+    std::set<std::string> out(kLostFiles.begin(), kLostFiles.end());
+    for (const auto& c : claims)
+        for (const auto& p : list(field(c, "lost_evidence"))) out.insert(py::str(p));
+    return out;
+}
+
+void checkLostEvidence(const fs::path& root, const std::vector<py::Value>& claims, std::vector<std::string>& problems) {
+    const std::set<std::string> lost = lostFiles(claims);
+    for (const auto& c : claims) {
+        const std::string cid = S(c, "id");
+        const py::Value status = field(c, "status");
+        for (const auto& ev : list(field(c, "evidence")))
+            if (lost.count(py::str(ev))) problems.push_back("claim " + cid + ": cites a lost evidence file: " + py::str(ev));
+        const py::Value named = field(c, "lost_evidence");
+        if (list(named).empty()) {
+            if (isStr(status, "evidence-lost")) problems.push_back("claim " + cid + ": evidence-lost claim must name its 'lost_evidence' files");
+            if (named.truthy()) problems.push_back("claim " + cid + ": 'lost_evidence' must be a list of paths");
+            continue;
+        }
+        if (!isStr(status, "evidence-lost") && !isStr(status, "on-hold"))
+            problems.push_back("claim " + cid + ": a claim with lost evidence must be evidence-lost (or on-hold), not " + S(c, "status"));
+        if (!isDate(py::str(field(c, "lost_on")))) problems.push_back("claim " + cid + ": 'lost_on' (YYYY-MM-DD) is missing");
+        if (!hasText(field(c, "prove_again"))) problems.push_back("claim " + cid + ": 'prove_again' must say what would prove the claim");
+        for (const auto& p : list(named)) {
+            std::error_code ec;
+            if (fs::exists(root / pathFromUtf8(py::str(p)), ec)) problems.push_back("claim " + cid + ": file named as lost exists: " + py::str(p));
+        }
+    }
+}
+
+// A verified claim about the package needs at least one cited file that is there and can prove it.
+void checkPackageClaims(const fs::path& root, const std::vector<py::Value>& claims, std::vector<std::string>& problems) {
+    for (const auto& c : claims) {
+        if (!kPackageClaims.count(S(c, "id")) || !isStr(field(c, "status"), "verified")) continue;
+        bool proven = false;
+        for (const auto& ev : list(field(c, "evidence"))) {
+            std::error_code ec;
+            const std::string path = py::str(ev);
+            if (!kNoPackageProof.count(path) && fs::is_regular_file(root / pathFromUtf8(path), ec)) proven = true;
+        }
+        if (!proven) problems.push_back("claim " + S(c, "id") + ": verified, but no cited file that is there shows what the package holds");
+    }
+}
+
+// A package is checked before a release: every claim must then rest on evidence that is really there.
+void checkReleaseEvidence(const fs::path& root, const std::vector<py::Value>& claims, std::vector<std::string>& problems) {
+    for (const auto& c : claims) {
+        const std::string cid = S(c, "id");
+        if (isStr(field(c, "status"), "evidence-lost") || field(c, "lost_evidence").truthy())
+            problems.push_back("claim " + cid + ": evidence lost, prove again before any release: " + S(c, "prove_again"));
+        for (const auto& ev : list(field(c, "evidence")))
+            if (localEvidenceAbsent(root, py::str(ev)))
+                problems.push_back("claim " + cid + ": evidence is not on this machine: " + py::str(ev));
+    }
+}
+
 std::vector<py::Value> checkRegister(const fs::path& root, const py::Value& data, const py::Value& deps, const std::string& notices,
                                      const std::string& review, std::vector<std::string>& problems) {
     const py::Value version = field(data, "version");
@@ -241,6 +322,8 @@ std::vector<py::Value> checkRegister(const fs::path& root, const py::Value& data
                 problems.push_back("claim " + cid + ": notice term '" + py::str(term) + "' not found in THIRD_PARTY_NOTICES.md");
         for (const auto& d : list(field(c, "dependencies", py::Value::array()))) covered.insert(key(d));
     }
+    checkLostEvidence(root, claims, problems);
+    checkPackageClaims(root, claims, problems);
     std::set<std::string> known;
     for (const auto& sec : kDepSections)
         for (const auto& d : list(field(deps, sec, py::Value::array()))) {
@@ -488,6 +571,7 @@ int distribution(const Context& ctx) {
         }
         if (files) {
             checkPackage(*files, root, claims, notices, problems);
+            checkReleaseEvidence(root, claims, problems);
             if (hasSbom) checkSbom(*files, *readJson(rel::argPath(sbomArg), "SBOM", rel::pyPathStr(sbomArg)), problems);
         }
     } catch (const InputError& e) {
@@ -503,7 +587,16 @@ int distribution(const Context& ctx) {
         countText.push_back(s + " " + std::to_string(n));
     }
     auto decisions = py::Value::array(), pending = py::Value::array(), holds = py::Value::array();
+    auto lost = py::Value::array();
     for (const auto& c : claims) {
+        if (field(c, "lost_evidence").truthy()) {
+            auto d = py::Value::object();
+            d.set("claim", field(c, "id"));
+            d.set("component", field(c, "component"));
+            d.set("lost_on", field(c, "lost_on"));
+            d.set("prove_again", field(c, "prove_again"));
+            lost.push(d);
+        }
         if (isStr(field(c, "status"), "open-owner-decision")) {
             auto d = py::Value::object();
             d.set("id", field(c, "owner_decision"));
@@ -539,6 +632,10 @@ int distribution(const Context& ctx) {
                   << "; revisit: " << f(h["revisit"]) << "\n";
     std::cout << "PENDING HUMAN VALIDATION (never reported as passed without evidence):\n";
     for (const auto& p : pending.items()) std::cout << "  " << f(p["claim"]) << ": " << f(p["component"]) << "\n";
+    std::cout << "EVIDENCE LOST (prove again before any release; a package is refused until then):\n";
+    for (const auto& l : lost.items())
+        std::cout << "  " << f(l["claim"]) << " (lost " << f(l["lost_on"]) << "): " << f(l["component"]) << "; prove again: " << f(l["prove_again"])
+                  << "\n";
     if (hasReport) {
         auto rep = py::Value::object();
         rep.set("schema", rel::str("midigenesis.distribution-report"));
@@ -547,6 +644,7 @@ int distribution(const Context& ctx) {
         rep.set("open_owner_decisions", decisions);
         rep.set("owner_holds", holds);
         rep.set("pending_human_validation", pending);
+        rep.set("evidence_lost", lost);
         rep.set("package_files", files ? rel::num(static_cast<long long>(files->size())) : py::Value());
         auto pr = py::Value::array();
         for (const auto& p : problems) pr.push(rel::str(p));
@@ -597,8 +695,51 @@ void fixture(const fs::path& dir, const fs::path& repo) {
         }
 }
 
+py::Value* claimWhere(py::Value& d, const std::function<bool(const py::Value&)>& pick) {
+    for (auto& c : d["claims"].items())
+        if (pick(c)) return &c;
+    return nullptr;
+}
+py::Value* firstVerified(py::Value& d) {
+    return claimWhere(d, [](const py::Value& c) { return isStr(field(c, "status"), "verified"); });
+}
+
+// The fixture as it will be once every claim is proven again: no lost evidence, and every cited file is there.
+void proveAgain(const fs::path& dir) {
+    py::Value d = claimsOf(dir);
+    for (auto& c : d["claims"].items()) {
+        if (isStr(field(c, "status"), "evidence-lost")) {
+            c.set("status", rel::str("verified"));
+            auto ev = list(field(c, "evidence"));
+            ev.push_back(rel::str(".autonomy/evidence/planted/proof.log"));
+            c.set("evidence", py::Value::array(ev));
+        }
+        for (const char* k : {"lost_evidence", "lost_on", "prove_again"})
+            if (c.contains(k)) c.erase(k);
+        for (const auto& ev : list(field(c, "evidence"))) {
+            std::error_code ec;
+            const fs::path p = dir / pathFromUtf8(py::str(ev));
+            if (!fs::exists(p, ec)) py::writeText(p, "planted evidence\n");
+        }
+    }
+    writeClaims(dir, d);
+}
+
+// The first verified claim of a proven fixture loses its evidence file.
+const std::string kPlantedLost = ".autonomy/evidence/MG-000/lost.log";
+py::Value* loseEvidence(py::Value& d) {
+    py::Value* c = firstVerified(d);
+    c->set("status", rel::str("evidence-lost"));
+    c->set("evidence", py::Value::array());
+    c->set("lost_evidence", py::Value::array({rel::str(kPlantedLost)}));
+    c->set("lost_on", rel::str("2026-12-12"));
+    c->set("prove_again", rel::str("run the planted check again"));
+    return c;
+}
+
 fs::path package(const fs::path& dir, const std::vector<std::string>& extra = {}, const std::vector<std::string>& drop = {},
                  const std::vector<std::string>& empty = {}) {
+    proveAgain(dir);
     const fs::path pkg = dir / "pkg";
     auto all = kPackageFiles;
     all.insert(all.end(), extra.begin(), extra.end());
@@ -692,12 +833,6 @@ void reopen(const fs::path& dir, const std::string& od) {
     writeDoc(dir, "packaging-review.md", head + mark + decided);
 }
 
-py::Value* claimWhere(py::Value& d, const std::function<bool(const py::Value&)>& pick) {
-    for (auto& c : d["claims"].items())
-        if (pick(c)) return &c;
-    return nullptr;
-}
-
 // Since OD-3 was decided (2026-12-01) no decision is open in the live register: reopen one in the fixture.
 py::Value* openDecision(py::Value& d, const fs::path& dir, const std::string& od = "OD-3") {
     py::Value* c = claimWhere(d, [&](const py::Value& x) { return isStr(field(x, "owner_decision"), od); });
@@ -736,6 +871,7 @@ ReleaseCase registerCase(const std::string& name, Mutation fn, const std::string
     return {"register_" + name,
             [fn](const fs::path& dir, const fs::path& repo) {
                 fixture(dir, repo);
+                proveAgain(dir);
                 py::Value d = claimsOf(dir);
                 fn(d, dir);
                 writeClaims(dir, d);
@@ -793,15 +929,60 @@ std::vector<ReleaseCase> cases() {
     v.push_back(registerCase("unknown_status", status("cleared"), "status 'cleared'"));
     v.push_back(registerCase("duplicate_id", [](py::Value& d, const fs::path&) { d["claims"].at(1).set("id", d["claims"].at(0)["id"]); },
                              "duplicate claim id"));
-    const auto firstVerified = [](py::Value& d) { return claimWhere(d, [](const py::Value& c) { return isStr(field(c, "status"), "verified"); }); };
     v.push_back(registerCase("verified_without_existing_evidence",
-                             [firstVerified](py::Value& d, const fs::path&) {
+                             [](py::Value& d, const fs::path&) {
                                  firstVerified(d)->set("evidence", py::Value::array({rel::str("docs/does-not-exist.log")}));
                              },
                              "evidence not found"));
     v.push_back(registerCase("verified_without_any_evidence",
-                             [firstVerified](py::Value& d, const fs::path&) { firstVerified(d)->set("evidence", py::Value::array()); },
+                             [](py::Value& d, const fs::path&) { firstVerified(d)->set("evidence", py::Value::array()); },
                              "verified claim without evidence"));
+    // Lost evidence
+    v.push_back(registerCase("evidence_lost_without_files", [](py::Value& d, const fs::path&) { loseEvidence(d)->erase("lost_evidence"); },
+                             "must name its 'lost_evidence' files"));
+    v.push_back(registerCase("evidence_lost_without_date", [](py::Value& d, const fs::path&) { loseEvidence(d)->erase("lost_on"); }, "'lost_on'"));
+    v.push_back(registerCase("evidence_lost_without_proof_plan", [](py::Value& d, const fs::path&) { loseEvidence(d)->erase("prove_again"); },
+                             "'prove_again'"));
+    v.push_back(registerCase("verified_claim_with_lost_evidence",
+                             [](py::Value& d, const fs::path&) {
+                                 py::Value* c = loseEvidence(d);
+                                 c->set("status", rel::str("verified"));
+                                 c->set("evidence", py::Value::array({rel::str("docs/licenses/dependencies.json")}));
+                             },
+                             "must be evidence-lost (or on-hold), not verified"));
+    v.push_back(registerCase("package_claim_verified_by_the_review_register",
+                             [](py::Value& d, const fs::path&) {
+                                 claimWhere(d, [](const py::Value& c) { return S(c, "id") == "DC-02"; })
+                                     ->set("evidence", py::Value::array({rel::str("docs/lab/engineering/licenses-review/review-register.md")}));
+                             },
+                             "claim DC-02: verified, but no cited file that is there"));
+    for (std::size_t i = 0; i < kLostFiles.size(); ++i)
+        v.push_back(registerCase("verified_by_lost_file_" + std::to_string(i + 1),
+                                 [i](py::Value& d, const fs::path&) {
+                                     firstVerified(d)->set("evidence", py::Value::array({rel::str(kLostFiles[i])}));
+                                 },
+                                 "cites a lost evidence file: " + kLostFiles[i]));
+    v.push_back(registerCase("lost_file_cited_by_another_claim",
+                             [](py::Value& d, const fs::path&) {
+                                 loseEvidence(d);
+                                 firstVerified(d)->set("evidence", py::Value::array({rel::str(kPlantedLost)}));
+                             },
+                             "cites a lost evidence file: " + kPlantedLost));
+    v.push_back(registerCase("file_named_as_lost_exists",
+                             [](py::Value& d, const fs::path& dir) {
+                                 loseEvidence(d);
+                                 py::writeText(dir / pathFromUtf8(kPlantedLost), "found\n");
+                             },
+                             "file named as lost exists: " + kPlantedLost));
+    v.push_back({"register_evidence_lost_is_reported",
+                 [](const fs::path& dir, const fs::path& repo) {
+                     fixture(dir, repo);
+                     proveAgain(dir);
+                     py::Value d = claimsOf(dir);
+                     loseEvidence(d);
+                     writeClaims(dir, d);
+                 },
+                 kRoot, 0, {"problems: 0", "evidence-lost 1", "(lost 2026-12-12)", "prove again: run the planted check again"}, {"FAIL"}});
     v.push_back(registerCase("not_shipped_without_patterns",
                              [](py::Value& d, const fs::path&) {
                                  claimWhere(d, [](const py::Value& c) {
@@ -960,6 +1141,26 @@ std::vector<ReleaseCase> cases() {
                  },
                  withRoot({"--manifest", "{dir}/manifest.json", "--sbom", "{dir}/sbom.spdx.json"}), 0,
                  {"package files: " + std::to_string(kPackageFiles.size() + 1)}});
+    v.push_back({"package_refused_while_evidence_is_lost",
+                 [](const fs::path& dir, const fs::path& repo) {
+                     fixture(dir, repo);
+                     package(dir);
+                     py::Value d = claimsOf(dir);
+                     loseEvidence(d);
+                     writeClaims(dir, d);
+                 },
+                 withRoot({"--package", "{dir}/pkg"}), 1,
+                 {"evidence lost, prove again before any release: run the planted check again", "problems: 1"}});
+    v.push_back({"package_refused_when_evidence_is_not_on_this_machine",
+                 [](const fs::path& dir, const fs::path& repo) {
+                     fixture(dir, repo);
+                     manifest(dir, package(dir));
+                     py::Value d = claimsOf(dir);
+                     firstVerified(d)->set("evidence", py::Value::array({rel::str(".autonomy/evidence/MG-000/absent.log")}));
+                     writeClaims(dir, d);
+                 },
+                 withRoot({"--manifest", "{dir}/manifest.json"}), 1,
+                 {"evidence is not on this machine: .autonomy/evidence/MG-000/absent.log", "problems: 1"}});
     for (const char* r : {"bin/libfluidsynth-3.dll", "bin/SDL3.dll", "bin/sndfile.dll", "bin/projectM-4.dll", "bin/glew32.dll",
                           "share/presets/idle.milk", "bin/soundfonts/FluidR3_GM.sf2", "bin/models/qwen.gguf", "deep/nested/LIBFLUIDSYNTH-3.DLL",
                           "bin/claude-api.txt"}) {
@@ -1062,9 +1263,10 @@ void selfTest(Cases& c, const Context& ctx) {
     c.expect("live_clean_install_claim_is_pending", humanSeen && humanPending);
     const auto st = [&](const std::string& od) { return byOd.count(od) ? S(byOd[od], "status") : std::string("missing"); };
     const auto dec = [&](const std::string& od) { return byOd.count(od) ? S(byOd[od], "decided") : std::string("missing"); };
+    // A taken decision's claim is verified, or its evidence is lost and it waits for new proof (2026-12-12).
+    const auto settled = [&](const std::string& od) { return st(od) == "verified" || st(od) == "evidence-lost"; };
     c.expect("live_owner_decisions_applied",
-             st("OD-1") == "verified" && st("OD-4") == "on-hold" && st("OD-3") == "verified" && dec("OD-3") == "2026-12-01" &&
-                 st("OD-2") == "verified" && st("OD-5") == "verified" && dec("OD-1") == "2026-11-30" && dec("OD-2") == "2026-11-30" &&
+             settled("OD-1") && st("OD-4") == "on-hold" && settled("OD-3") && dec("OD-3") == "2026-12-01" && settled("OD-2") && settled("OD-5") && dec("OD-1") == "2026-11-30" && dec("OD-2") == "2026-11-30" &&
                  dec("OD-4") == "2026-11-30" && dec("OD-5") == "2026-11-30");
     Context live;
     live.root = ctx.root;

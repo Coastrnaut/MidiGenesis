@@ -10,7 +10,7 @@ result. Proposals stay backlog until the owner starts Round 7.
   to execute all of round 7 before running the freeze and experiments", and CLAUDE.md e912ef9cf. Round 7 now runs
   **before the MG-769 freeze**; the firm plan is [round7-plan.md](round7-plan.md) (MG-898..MG-993). (Research review R1,
   docs/lab/round7/inventory-review.md.)
-- Research input: [docs/lab/round7/python-simplification-input.md](../../../round7/python-simplification-input.md)
+- Research input: `docs/lab/round7/python-simplification-input.md` (research/paper, 4dfaf356b)
   (hardest scripts ranked, candidate CLI homes, a 50-120 line target per experiment script, and the reproduction
   condition). Track C is now the pre-freeze equivalence proof (reproduction-plan.md) and its per-entry acceptance list
   is docs/lab/paper/v2/equivalence-checklist.md (both research-owned; read only here; review R2).

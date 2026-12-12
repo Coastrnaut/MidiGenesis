@@ -19,7 +19,7 @@ Date: 2026-12-03. Source pin: f30c9b8d (see [baseline.md](technical-report.md#me
    counterargument register and a closest-work comparison.
    - Update 2026-12-03: each claim is stated no more strongly than its argument node's Claim (final) and Qualifiers
      ([argument-nodes/](argument-nodes/)); most are design rationale or literature by analogy, not results about
-     MidiGenesis. C13 is open, so the combined thesis in [argument-map.md](argument-map.md) is a scoped draft.
+     MidiGenesis. C13 is open, so the combined thesis in `docs/lab/paper/argument-map.md` (research/paper, 1a0b945d1) is a scoped draft.
 4. **Reported negative and null results:**
    - MG-287 metric-validity failures;
    - the offline benchmark result contradicting its H2;

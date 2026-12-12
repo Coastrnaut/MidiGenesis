@@ -134,18 +134,18 @@ This section holds the full text of `docs/lab/prompt-kit/README.md` as it stood 
 Research draft for the stages in [production-strategy.md](production-strategy.md). Nothing here is wired into
 the product and nothing was sent to a provider; token figures are estimates from prompt sizes and MG-607 averages.
 Rules come from [songwriter-guide.md](songwriter-guide.md), the song trials ([songs/TRIAL.md](#merged-from-docslabsongstrialmd-rp-223-wave-1-2026-12-10),
-[songs2/NOTES.md](songs2/NOTES.md)), [mcp-trial.md](mcp-trial.md) and the literature implications L1-L15
+`docs/lab/songs2/NOTES.md` (research/paper, 4dfaf356b)), [mcp-trial.md](mcp-trial.md) and the literature implications L1-L15
 ([literature-llm-composition.md](literature-llm-composition.md)).
 
 | file | stage | provider | output |
 |---|---|---|---|
-| [01-album-bible.md](prompt-kit/01-album-bible.md) | album bible | Claude (Qwen 2nd opinion) | JSON `mg.lab.album_bible/1` |
-| [02-tracklist-arc.md](prompt-kit/02-tracklist-arc.md) | track list and arc | Claude + offline re-order | JSON `mg.lab.track_list/1` |
-| [03-s0-song-spec.md](prompt-kit/03-s0-song-spec.md) | S0 song spec | Claude (Qwen variants) | JSON `mg.lab.song_spec/1` |
-| [04-s1-mgl-plan.md](prompt-kit/04-s1-mgl-plan.md) | S1 MGL plan | Claude (Qwen variants) | MGL 1 text |
-| [05-s2-hook-themes.md](prompt-kit/05-s2-hook-themes.md) | S2 hook and themes | Claude 2 + Qwen 2 | JSON `mg.lab.themes/1` -> THEME lines |
-| [06-s5-critique-diff.md](prompt-kit/06-s5-critique-diff.md) | S5 critique | Qwen first, Claude final (tools) | JSON `mg.lab.mgl_diff/1` |
-| [07-pairwise-judge.md](prompt-kit/07-pairwise-judge.md) | S7 judge | Qwen both orders, Claude tie-break | JSON `mg.lab.judge/1` |
+| `docs/lab/prompt-kit/01-album-bible.md` (research/paper, 4dfaf356b) | album bible | Claude (Qwen 2nd opinion) | JSON `mg.lab.album_bible/1` |
+| `docs/lab/prompt-kit/02-tracklist-arc.md` (research/paper, 4dfaf356b) | track list and arc | Claude + offline re-order | JSON `mg.lab.track_list/1` |
+| `docs/lab/prompt-kit/03-s0-song-spec.md` (research/paper, 4dfaf356b) | S0 song spec | Claude (Qwen variants) | JSON `mg.lab.song_spec/1` |
+| `docs/lab/prompt-kit/04-s1-mgl-plan.md` (research/paper, 4dfaf356b) | S1 MGL plan | Claude (Qwen variants) | MGL 1 text |
+| `docs/lab/prompt-kit/05-s2-hook-themes.md` (research/paper, 4dfaf356b) | S2 hook and themes | Claude 2 + Qwen 2 | JSON `mg.lab.themes/1` -> THEME lines |
+| `docs/lab/prompt-kit/06-s5-critique-diff.md` (research/paper, 4dfaf356b) | S5 critique | Qwen first, Claude final (tools) | JSON `mg.lab.mgl_diff/1` |
+| `docs/lab/prompt-kit/07-pairwise-judge.md` (research/paper, 4dfaf356b) | S7 judge | Qwen both orders, Claude tie-break | JSON `mg.lab.judge/1` |
 | [test-protocol.md](#merged-from-docslabprompt-kittest-protocolmd-rp-223-wave-1-2026-12-10) | P1/P2 protocol | | |
 
 #### Conventions used in every file
@@ -235,8 +235,8 @@ This section holds the full text of `docs/lab/songs/TRIAL.md` as it stood before
 The research lead (Claude Code, acting as the AI songwriter, offline, no provider spend) wrote four songs from
 briefs as MGL plans, compiled them with the Release CLI and revised them from the numbers. Each song has two
 versions with identical accompaniment: **H**, melody written note by note as THEMEs; **E**, melody from the top
-cookbook lead engine with a REGISTER. Reproduce: `python -I docs/lab/songs/build.py out/songs-2026-12-02`.
-Seed-1 MIDI files are in [midi/](songs/midi/). Metrics are estimates, not judgements; nobody has listened yet (a blind
+cookbook lead engine with a REGISTER. Reproduce: `python -I docs/lab/songs/build.py out/songs-2026-12-02` (script on research/paper, 4dfaf356b).
+Seed-1 MIDI files are in `docs/lab/songs/midi/` (research/paper, 4dfaf356b). Metrics are estimates, not judgements; nobody has listened yet (a blind
 set is in `out/listening-songs-2026-12-02/`).
 
 | song (brief) | ver | stepwise | interval entropy | lead strong-beat chord tones | register collisions | gate |

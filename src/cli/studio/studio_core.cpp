@@ -347,6 +347,14 @@ bool insideDir(const fs::path& target, const fs::path& dir) { return mg::isInsid
 
 }  // namespace
 
+void Invocation::warnFolderNotFlushed(const std::string& reason) {
+    const std::string code = "studio.io.folder_flush: ";
+    for (const auto& w : warnings)
+        if (startsWith(w, code)) return;
+    warnings.push_back(code + "the output is in place, but its folder could not be flushed to the disk; it may be missing after a power loss (" +
+                       reason + ")");
+}
+
 Result<Json> Invocation::writeOutput(const std::string& path, const std::string& bytes, const std::string& format, OutputSave* save) {
     const fs::path target = pathFromUtf8(path);
     std::error_code ec;
@@ -365,10 +373,11 @@ Result<Json> Invocation::writeOutput(const std::string& path, const std::string&
                        : Status::fail("io.write", "write failed; original preserved");
         if (s.ok() && failAt == platform::SaveStep::FolderFlush)
             s = Status::fail("io.folder_flush", "replaced, but the folder could not be flushed");
-        if (!s.ok()) {
+        if (!s.ok() && s.error().code == "io.folder_flush") {  // the file is in place
+            warnFolderNotFlushed(s.error().message);
+        } else if (!s.ok()) {
             if (save) save->cause = s.error();
-            const bool inPlace = s.error().code == "io.folder_flush";
-            return Result<Json>::fail(inPlace ? "studio.io.folder_flush" : "studio.io.output", s.error().message + "; the song was not changed");
+            return Result<Json>::fail("studio.io.output", s.error().message + "; the song was not changed");
         }
         written = true;
     }

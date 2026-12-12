@@ -112,8 +112,8 @@ struct SaveOptions {
     // forever just before the replace (the kill test's child).
     SaveStep failAt = SaveStep::None;
     bool pauseBeforeReplace = false;
-    // Test switches of placeNewFile only (MG-1282): called just before the file gets its name; act as on a disk without
-    // hard links; act as on a system that cannot rename without replacing.
+    // Test switches of placeNewFile (MG-1282): called just before the file gets its name; act as on a disk without hard
+    // links; act as on a system that cannot rename without replacing. checkPlaceNewFile reads the last two.
     std::function<void()> beforePublish = {};
     bool noHardLink = false;
     bool noExclusiveRename = false;
@@ -128,12 +128,20 @@ mg::Status saveAtomic(const std::filesystem::path& target, std::string_view byte
 // then io.folder_flush) and pauseBeforeReplace apply.
 mg::Status replaceFile(const std::filesystem::path& tmp, const std::filesystem::path& target, const SaveOptions& options = {});
 
-// MG-1282: gives the finished file `tmp` the name `target` (same folder) only if nothing has that name; the check and the
-// naming are one system step (a hard link, else a rename that never replaces: Windows MoveFileExW without
-// REPLACE_EXISTING, Linux renameat2 RENAME_NOREPLACE, macOS renamex_np RENAME_EXCL). Codes: io.exists (the name is
-// taken), io.no_exclusive_rename (this disk can do neither), io.rename. On a failure nothing has changed and `tmp` is
-// left for the caller. Messages name no path; a system message, if any, follows ": ".
+// MG-1282: flushes the finished file `tmp` to the device, gives it the name `target` (same folder) only if nothing has that
+// name, and flushes the naming. The check and the naming are one system step: a rename that never replaces (Windows
+// MoveFileExW without REPLACE_EXISTING, Linux renameat2 RENAME_NOREPLACE, macOS renamex_np RENAME_EXCL), else a hard
+// link. Codes: io.flush, io.exists (the name is taken), io.no_exclusive_rename (this disk can do neither), io.rename; on
+// these nothing has changed and `tmp` is left for the caller. io.folder_flush: the file is in place, but the naming could
+// not be flushed. Messages name no path; a system message, if any, follows ": ". failAt: Flush and FolderFlush apply.
 mg::Status placeNewFile(const std::filesystem::path& tmp, const std::filesystem::path& target, const SaveOptions& options = {});
+
+// MG-1282: io.no_exclusive_rename when placeNewFile could not work in the folder of `probe`, found with two empty files,
+// `probe` and `probe2`, which are removed again. Ok in every other case, also when the folder refuses the files.
+mg::Status checkPlaceNewFile(const std::filesystem::path& probe, const std::filesystem::path& probe2, const SaveOptions& options = {});
+
+// MG-1282: whether this errno of a folder flush means that the disk does not support one (the save then counts as done).
+bool folderFlushUnsupported(int error);
 
 // Reads a whole regular file of at most maxBytes. io.not_found (missing, not a regular file or size unknown),
 // io.too_large (no content read), io.open, io.read (short read). An empty file is an empty success; a failure is never

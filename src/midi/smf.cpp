@@ -784,6 +784,7 @@ Status writeFileAtomic(const std::string& path, const std::vector<std::uint8_t>&
     const std::string& code = st.error().code;
     if (code == "io.open") return Status::fail("io.open", "cannot write temporary file for '" + path + "'");
     if (code == "io.write") return Status::fail("io.write", "write failed for '" + path + "'");
+    if (code == "io.folder_flush") return st;  // MG-1282: the new file is in place, so this is no failed replace
     return Status::fail("io.rename", "atomic rename failed for '" + path + "'");
 }
 

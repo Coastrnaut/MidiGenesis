@@ -24,6 +24,8 @@ namespace fs = std::filesystem;
 
 inline constexpr const char* kHashFile = "tests/fixtures/r6/holdout/sealed.sha256";
 inline constexpr const char* kHoldoutDir = "tests/fixtures/r6/holdout/";
+// The folder below out/ with the sealed files: checks know its name, only holdout-sealed reads file sizes and hashes there.
+inline constexpr const char* kSharedHoldoutFolder = "r6-holdout";
 inline constexpr const char* kUnsealFile = "tests/fixtures/r6/holdout/unseal.json";
 inline constexpr const char* kSchemaFile = "tests/fixtures/r6/brief-targets.schema.json";
 inline constexpr const char* kRecordFile = "tests/fixtures/records/MG-649/holdout-authoring.json";

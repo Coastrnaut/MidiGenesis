@@ -5,7 +5,7 @@ logic into C++; [round7-plan.md](round7-plan.md), MG-898..MG-993, before the MG-
 not in that scope and stay backlog until the owner schedules them.
 
 Proposals stay backlog until the owner starts Round 7; none of them is in Round 6 scope. Source of the research
-handoff: docs/lab/eng-support/opportunities.md ("Engineering handoff" holds the task briefs with finding, evidence,
+handoff: docs/lab/eng-support/opportunities.md (research/paper, 4dfaf356b; "Engineering handoff" holds the task briefs with finding, evidence,
 proposed change, acceptance test and size).
 
 ## RP-177 top 8 (research handoff 2026-12-04)
@@ -33,5 +33,5 @@ proposed change, acceptance test and size).
 - Prompt-kit "recorded but not generated" keyword list out of date (RP-177 A).
 - OPP-14 SMF export invents a key signature and 120 qpm tempo for songs that declare neither.
 
-Broader Round 7 themes from research (docs/lab/eng-support/opportunities.md): OPP-15 (D-03) declared and measured
+Broader Round 7 themes from research (docs/lab/eng-support/opportunities.md, research/paper, 4dfaf356b): OPP-15 (D-03) declared and measured
 effect for every steering control, OPP-03 (A-06) planned motif development per occurrence.

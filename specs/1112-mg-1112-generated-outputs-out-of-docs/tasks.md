@@ -55,3 +55,5 @@ MVP: US1 + US2 for the `catalogs` class (T005, T009-T010), then metric cards, th
   file under tools/evidence/entries was checked for all moved paths: E17 is the only case, and no other committed result
   holds a moved path. The move table has a `recorded` row for each of the three files that may keep the old name; the
   check fails when such a row is no longer needed, or when another file names the path.
+- A `recorded` row also says how many times its file names the old path (2026-12-12). More or fewer is a defect that gives
+  the line numbers, so a real read added later to the same file is found.

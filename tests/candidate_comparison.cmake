@@ -62,3 +62,4 @@ set_tests_properties(core.loop_region.lead_in_first_pass_and_transpose PROPERTIE
 if(TEST test_loop_region_audition)
   set_tests_properties(test_loop_region_audition PROPERTIES RESOURCE_LOCK qt-offscreen)
 endif()
+include("${CMAKE_CURRENT_LIST_DIR}/ab_player.cmake")

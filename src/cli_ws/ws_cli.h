@@ -5,7 +5,8 @@
 // and the shared command contract with the caller bound as the person (hostActor(Host::Cli)); it never runs SQL.
 // Inspect, validate and export open the database read-only without the project lock; write commands take the lock
 // and are refused while another session holds it. Exports are derivatives written outside the workspace directory.
-// No network, no GUI.
+// No GUI. Network: only `studio critique s5a`, to a local model server on this computer and with recorded consent
+// (MG-1196, studio_host.cpp, ADR 0008); every other command makes no connection.
 #include <iosfwd>
 #include <string>
 #include <vector>

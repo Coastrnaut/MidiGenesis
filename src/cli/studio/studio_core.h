@@ -114,6 +114,12 @@ struct LocalModelReply {
     std::string text;        // the reply exactly as received
     bool truncated = false;  // the reply stopped at the output limit
 };
+struct LocalModelOutcome {
+    Result<LocalModelReply> reply;
+    bool requestSent = false;   // any part of the request left this program, also when `reply` is an error (a redirect)
+    bool textRedacted = false;  // the privacy filter changed the system or user text before it was sent
+    std::string requestSha256;  // sha256 of the exact request body sent ("" when nothing was sent)
+};
 
 struct Host {
     std::string program;  // shown in usage text
@@ -131,7 +137,7 @@ struct Host {
     // code, studio.host.no_local_model). The command has already checked consent and that the endpoint names a loopback
     // host; the host must still refuse, before connecting, a name that resolves to any non-loopback address and any
     // redirect (studio.provider.not_loopback), send at most once and never retry or switch provider. Trailing.
-    std::function<Result<LocalModelReply>(const LocalModelCall&)> localModel;
+    std::function<LocalModelOutcome(const LocalModelCall&)> localModel;
     // MG-1282: test switches of `studio export` (no product host sets them). Trailing.
     struct ExportFaults {
         platform::SaveStep archiveReplace = platform::SaveStep::None;  // fail the archive's replace step here
@@ -323,8 +329,10 @@ public:
     // Writes an output file: refused inside the project directory (studio.output.inside_project, 7), when it exists
     // without params.overwrite (studio.output.exists, 7) or the parent folder is missing (studio.io.output, 3). In a
     // dry run every check runs and nothing is written. Returns {format, bytes, sha256, written} (never the path).
-    // When the file is in place but its folder was not flushed (Linux and macOS): studio.io.folder_flush, 3 (MG-1282).
+    // When the file is in place but its folder was not flushed (Linux and macOS): success with a warning (MG-1282).
     Result<Json> writeOutput(const std::string& path, const std::string& bytes, const std::string& format, OutputSave* save = nullptr);
+    // MG-1282: one warning per run that files are in place but their folder was not flushed.
+    void warnFolderNotFlushed(const std::string& reason);
 };
 
 // MG-1022 (Round 8 F07-4): a research input the caller must name (no docs default). `key` is the params key

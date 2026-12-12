@@ -403,10 +403,10 @@ Status applyModulation(Composition& c, int bar, const KeySignature& to, int chor
         if (auto s = emit(r, to, b); !s) return s;
         b += chordBars;
     }
-    std::sort(c.chords.begin(), c.chords.end(), [](const ChordEvent& x, const ChordEvent& y) { return x.start < y.start; });
+    std::stable_sort(c.chords.begin(), c.chords.end(), [](const ChordEvent& x, const ChordEvent& y) { return x.start < y.start; });
     c.keyChanges.erase(std::remove_if(c.keyChanges.begin(), c.keyChanges.end(), [&](const KeyChange& k) { return k.bar == bar; }), c.keyChanges.end());
     c.keyChanges.push_back({bar, to});
-    std::sort(c.keyChanges.begin(), c.keyChanges.end(), [](const KeyChange& x, const KeyChange& y) { return x.bar < y.bar; });
+    std::stable_sort(c.keyChanges.begin(), c.keyChanges.end(), [](const KeyChange& x, const KeyChange& y) { return x.bar < y.bar; });
     return okStatus();
 }
 
