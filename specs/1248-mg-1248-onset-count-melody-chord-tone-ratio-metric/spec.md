@@ -16,6 +16,17 @@ Melody Generation With Transformer Based Decoders", IEEE Access, doi:10.1109/acc
 Table 2 (recorded in `docs/lab/engineering/rounds/round6/style-bands-sources.json`, which states that no existing
 registry metric matches this definition).
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run: each answer is the recommended reversible default (no blocking questions), recorded as a lead-reviewable decision.
+
+- Q: Which notes form "the melody" counted by the metric? → A: The project's whole-song melody line (MG-617 rule), so the metric agrees with the other melody metrics; FR-002.
+- Q: Do melody notes that start where no chord sounds count in the denominator? → A: No, they are left out (the published ratio is defined against the chord at the onset); FR-003.
+- Q: Should intervals declared as intentional tensions (metadata `analysis.tensions`) count as chord tones? → A: No; the metric follows the published chord-membership definition, and `harmony.chord_tone_duration` keeps the tension-aware view; FR-004.
+- Q: Should the metric be a conformance metric (higher = conventional preference) or a descriptor? → A: Descriptor: published work compares it with real corpora rather than maximising it; FR-001.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a person or an AI agent reading the metric vector of a song through `evaluate.metrics` (MCP) or the
