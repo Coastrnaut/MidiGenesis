@@ -53,6 +53,24 @@ std::vector<ThemeItem> developStatement(const std::vector<ThemeItem>& items, std
 std::vector<ThemeItem> developStatement(const std::vector<ThemeItem>& items, std::string_view development, int statement,
                                         const KeySignature& key, int* folded);
 
+// MG-1400: a THEME with its own METER played where the bars have another length. Each written bar of the theme becomes one
+// bar of the section: the bar's first item (note or rest) starts on beat 1 and no item sounds past the bar line.
+struct ThemeBars {
+    Tick written = 0;             // length of one written bar
+    std::vector<Tick> barStarts;  // bar starts of the section, then its end
+};
+// The meter of a theme, its own or the nearest FROM source's; null for phrases and themes without METER.
+const MeterStmt* themeMeter(const Document& doc, const std::string& theme);
+// Set when `theme` has a METER and at least one bar of the section has another length; otherwise the theme is placed as
+// written. A written bar that is not a whole number of ticks also gives nullopt.
+std::optional<ThemeBars> themeBars(const Document& doc, const std::string& theme, const MusicalTimeline& tl, int startBar, int bars);
+// One statement of a theme starting at the bar start `at`, with new lengths. A bar that is too long is shortened at its
+// longest items, the last of equal ones first: by the excess when at least half of the item remains, else by half. A bar
+// that is too short gets a longer last item. Items keep their order; none is added or dropped.
+std::vector<ThemeItem> regroupBars(const std::vector<ThemeItem>& items, const ThemeBars& bars, Tick at);
+// The length (whole notes) a theme of `length` takes in bars of `bar`: one bar for every started written bar.
+Rational placedThemeLength(const Document& doc, const std::string& theme, const Rational& length, const Rational& bar);
+
 // Section TENSION (research mismatch item 14): the shared song-engine helper gen::applyTension (generators/tension.h);
 // the MGL compiler applies it to ENGINE cells of sections with TENSION, composeSong to sections with a declared tension.
 using gen::applyTension;

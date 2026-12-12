@@ -23,9 +23,9 @@ Run `midigenesis` with no arguments (or `midigenesis --help`) for the full usage
 | Command | What it does |
 |---|---|
 | `--version [--json]` | Version; `--json` prints the build provenance as one JSON object |
-| `generate [--preset ID \| --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--strategy ROLE=ID[,ROLE=ID]] [--strict] --out FILE.mid [--project FILE.mgproj]` | Composes a song. `--prompt` uses the offline rule-based planner. |
+| `generate [--preset ID \| --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] --out FILE.mid [--project FILE.mgproj]` | Composes a song. `--prompt` uses the offline rule-based planner. `--bars 48 --meter 3/4` gives a song of exactly 48 bars in 3/4; the sections of the form keep their order and share. |
 | `validate FILE.mid` | Checks a MIDI file; warnings describe the material and do not fail the command |
-| `analyze FILE.mid\|FILE.mgproj [--weights GENRE] [--all]` | Prints metrics; `--all` gives every catalogue metric, not only the 39 baseline ones |
+| `analyze FILE.mid\|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]` | Prints metrics; `--all` gives every catalogue metric, not only the 39 baseline ones; `--brief` compares the genre an MGL plan states with the genre of the brief |
 | `render FILE.mid\|FILE.mgproj --out FILE.wav` | Renders a WAV file |
 | `render A --ab B --out A.wav --out-b B.wav [--match-loudness]` | Renders two versions to compare. `--match-loudness` turns the louder one down until both measure within 0.5 LU (integrated loudness, ITU-R BS.1770-5) and shows each side's loudness and gain; without it both files equal a plain render. An output that is a folder or a link, or that names an input or the other output, is refused before rendering |
 | `render FILE --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]` | Renders bars A to B as a loop (2 passes by default). The bars before them (1 by default) play on the first pass only. `--transpose` shifts the loop's notes by -24 to 24 semitones for listening; drums and the file itself stay as they are |
@@ -129,7 +129,7 @@ unchanged.
 | `validate DIR` | Integrity, stored-object hashes, every version decodes | no |
 | `export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version | no |
 | `command DIR --request FILE\|-` | Runs one `mg.workspace.command/1` request as you | only for write commands |
-| `compose DIR [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]` | Composes a full song offline with critique and revision rounds as draft proposals | draft branches only |
+| `compose DIR [--brief TEXT\|BRIEF.json] [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]` | Composes a full song offline with critique and revision rounds as draft proposals; `--brief` takes a description (or an `mg.composer.brief/1` file), reads genre, tempo, key and length from it and names the song after it | draft branches only |
 | `merge DIR --from SOURCE --into BRANCH [--base TOKEN --apply]` | Merges a branch, revision or named version into the branch you name | only with `--apply` |
 | `promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply]` | Promotes an assistant's candidate into the branch you name | only with `--apply` |
 | `import [SOURCE] --into DIR ...` | Imports a `.mgproj`, MIDI file or MGL plan into a new workspace | creates it |

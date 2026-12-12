@@ -228,6 +228,18 @@ int modeExport(const std::string& song, const fs::path& work) {
             EXPECT(d.code == 0 && !d.env["result"]["written"].asBool(), std::string("dry run ") + f);
         }
         EXPECT(fs::is_empty(dry), "a dry run writes nothing");
+        // MG-1041 amendment 002: a person's own folder is refused in the dry run too, and --overwrite is not advised.
+        const fs::path own = work / "own";
+        fs::create_directories(own / "song");
+        std::ofstream(own / "song" / "mine.txt") << "my recordings";
+        for (const bool overwrite : {true, false}) {
+            auto args = cmd({"export", "--format", "package", "--out", own.generic_string(), "--dry-run"}, proj.dir);
+            if (overwrite) args.push_back("--overwrite");
+            auto d = runStudio(args, host);
+            EXPECT(errCode(d) == "studio.output.exists" && d.env["error"]["message"].asString().find("--overwrite") == std::string::npos,
+                   "dry run refuses a folder that is not a bundle" + std::string(overwrite ? " with --overwrite" : ""));
+        }
+        EXPECT(readFile(own / "song" / "mine.txt") == "my recordings", "the person's file is unchanged");
     }
     // The Qt-free host (no persistent store) exports an --input file the same way.
     {

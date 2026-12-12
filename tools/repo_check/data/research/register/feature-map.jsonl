@@ -1,0 +1,474 @@
+{"id": "MG-137", "sources": [], "rationale": "No external source needed: baseline reconciliation is an internal evidence audit of the round-1 ledger; evidence is the repository history (MG-137 checker)."}
+{"id": "MG-138", "sources": [], "rationale": "No external source needed: scope migration removing specialized neural model work follows the owner's product decision in autocreator.md section 1, not external literature."}
+{"id": "MG-139", "sources": ["S078", "S083", "S084"]}
+{"id": "MG-140", "sources": [], "rationale": "No external source needed: this feature is the research register itself; its evidence is sources.json and scripts/research_check.py."}
+{"id": "MG-141", "sources": ["S032", "S033", "S041"]}
+{"id": "MG-142", "sources": ["S079", "S082"]}
+{"id": "MG-143", "sources": ["S065", "S066", "S075", "S079"]}
+{"id": "MG-144", "sources": ["S072", "S076", "S080", "S081", "S083", "S084"]}
+{"id": "MG-145", "sources": ["S033", "S034", "S035", "S037", "S087"]}
+{"id": "MG-146", "sources": [], "rationale": "No external source needed: roadmap gate audit reconciles internal ledger, specs and evidence only."}
+{"id": "MG-147", "sources": [], "rationale": "No external source needed: the MGL design contract is an original project language defined by autocreator.md section 2; no external grammar is adopted."}
+{"id": "MG-148", "sources": [], "rationale": "No external source needed: lexical grammar of the original MGL syntax; standard compiler engineering, no specific external source required."}
+{"id": "MG-149", "sources": [], "rationale": "No external source needed: parser and AST for the original MGL; standard recursive-descent engineering verified by project fixtures."}
+{"id": "MG-150", "sources": [], "rationale": "No external source needed: semantic validation of MGL against the project's own registry and lock model."}
+{"id": "MG-151", "sources": ["S085"]}
+{"id": "MG-152", "sources": ["S008", "S015", "S018"]}
+{"id": "MG-153", "sources": ["S017", "S062"]}
+{"id": "MG-154", "sources": ["S060"]}
+{"id": "MG-155", "sources": ["S085"]}
+{"id": "MG-156", "sources": [], "rationale": "No external source needed: canonical formatter for the project's own syntax."}
+{"id": "MG-157", "sources": ["S079", "S085"]}
+{"id": "MG-158", "sources": ["S079", "S085"]}
+{"id": "MG-159", "sources": [], "rationale": "No external source needed: MGL patches reuse the project's transactional revision and lock semantics."}
+{"id": "MG-160", "sources": [], "rationale": "No external source needed: preview/dry run is an internal compilation mode of existing engines."}
+{"id": "MG-161", "sources": [], "rationale": "No external source needed: MGL CLI extends the existing headless CLI."}
+{"id": "MG-162", "sources": [], "rationale": "No external source needed: studio editor is internal Qt UI over existing models."}
+{"id": "MG-163", "sources": ["S068"]}
+{"id": "MG-164", "sources": [], "rationale": "No external source needed: MGL coverage measures the project's own registry coverage."}
+{"id": "MG-165", "sources": ["S046"]}
+{"id": "MG-166", "sources": [], "rationale": "No external source needed: MGL robustness is fuzzing/negative testing of the project's own parser."}
+{"id": "MG-167", "sources": ["S065", "S066", "S078"]}
+{"id": "MG-168", "sources": ["S065", "S066", "S067", "S068", "S069", "S070", "S071"]}
+{"id": "MG-169", "sources": ["S066", "S080", "S081", "S084"]}
+{"id": "MG-170", "sources": ["S076", "S078", "S083", "S084"]}
+{"id": "MG-171", "sources": ["S072", "S083"]}
+{"id": "MG-172", "sources": ["S073", "S074", "S080"]}
+{"id": "MG-173", "sources": ["S065", "S067", "S068", "S072"]}
+{"id": "MG-174", "sources": ["S065", "S068", "S069"]}
+{"id": "MG-175", "sources": ["S070"]}
+{"id": "MG-176", "sources": ["S071", "S074"]}
+{"id": "MG-177", "sources": ["S067", "S070", "S071"]}
+{"id": "MG-178", "sources": ["S078"]}
+{"id": "MG-179", "sources": ["S068", "S072", "S073"]}
+{"id": "MG-180", "sources": ["S066", "S071", "S081"]}
+{"id": "MG-181", "sources": ["S066", "S067", "S078"]}
+{"id": "MG-182", "sources": ["S075", "S077"]}
+{"id": "MG-183", "sources": ["S044", "S069", "S075"]}
+{"id": "MG-184", "sources": ["S075", "S076", "S077"]}
+{"id": "MG-185", "sources": ["S075", "S076"]}
+{"id": "MG-186", "sources": ["S075"]}
+{"id": "MG-187", "sources": ["S021", "S043", "S044", "S045", "S051", "S053", "S054"]}
+{"id": "MG-188", "sources": ["S008", "S014"]}
+{"id": "MG-189", "sources": ["S004", "S005"]}
+{"id": "MG-190", "sources": ["S019", "S021"]}
+{"id": "MG-191", "sources": ["S060"]}
+{"id": "MG-192", "sources": ["S030", "S032", "S033"]}
+{"id": "MG-193", "sources": ["S049", "S050"]}
+{"id": "MG-194", "sources": ["S075"]}
+{"id": "MG-195", "sources": ["S079", "S085"]}
+{"id": "MG-196", "sources": ["S075", "S076"]}
+{"id": "MG-197", "sources": ["S075"]}
+{"id": "MG-198", "sources": ["S075", "S076", "S124", "S125"]}
+{"id": "MG-199", "sources": ["S069", "S075", "S077"]}
+{"id": "MG-200", "sources": ["S075"]}
+{"id": "MG-201", "sources": ["S075", "S124", "S125"]}
+{"id": "MG-202", "sources": [], "rationale": "No external source needed: composition state is an internal immutable data model over the existing canonical score."}
+{"id": "MG-203", "sources": ["S043", "S044"]}
+{"id": "MG-204", "sources": ["S001", "S006", "S016", "S018"]}
+{"id": "MG-205", "sources": ["S003", "S004", "S005", "S006"]}
+{"id": "MG-206", "sources": ["S008", "S014"]}
+{"id": "MG-207", "sources": ["S019", "S020", "S023"]}
+{"id": "MG-208", "sources": ["S002", "S025"]}
+{"id": "MG-209", "sources": ["S021", "S086"]}
+{"id": "MG-210", "sources": ["S001", "S002"]}
+{"id": "MG-211", "sources": ["S060", "S061"]}
+{"id": "MG-212", "sources": ["S026", "S027"]}
+{"id": "MG-213", "sources": ["S009", "S060"]}
+{"id": "MG-214", "sources": ["S017", "S028", "S062"]}
+{"id": "MG-215", "sources": ["S018", "S020"]}
+{"id": "MG-216", "sources": ["S001", "S002", "S003", "S004", "S006", "S007", "S009", "S010", "S018", "S020", "S023", "S035", "S036"]}
+{"id": "MG-217", "sources": [], "rationale": "No external source needed: revision specialist proposes typed transactional patches defined by the project (MG-159/MG-194)."}
+{"id": "MG-218", "sources": ["S069"]}
+{"id": "MG-219", "sources": ["S036", "S063"]}
+{"id": "MG-220", "sources": ["S071", "S074"]}
+{"id": "MG-221", "sources": [], "rationale": "No external source needed: composer session UI is internal Qt presentation of session state."}
+{"id": "MG-222", "sources": ["S045", "S046", "S047", "S048"]}
+{"id": "MG-223", "sources": ["S062"]}
+{"id": "MG-224", "sources": ["S003", "S004", "S017"]}
+{"id": "MG-225", "sources": ["S003", "S004", "S005", "S006", "S018"]}
+{"id": "MG-226", "sources": ["S002", "S014", "S048"]}
+{"id": "MG-227", "sources": ["S007", "S008", "S014", "S017"]}
+{"id": "MG-228", "sources": ["S007", "S008", "S011", "S012", "S015", "S016"]}
+{"id": "MG-229", "sources": ["S001", "S002"]}
+{"id": "MG-230", "sources": ["S001"]}
+{"id": "MG-231", "sources": ["S019", "S021"]}
+{"id": "MG-232", "sources": ["S020", "S021", "S025"]}
+{"id": "MG-233", "sources": ["S021", "S086"]}
+{"id": "MG-234", "sources": ["S002", "S025"]}
+{"id": "MG-235", "sources": ["S060", "S061"]}
+{"id": "MG-236", "sources": ["S021", "S058"]}
+{"id": "MG-237", "sources": ["S021", "S058", "S064"]}
+{"id": "MG-238", "sources": ["S052", "S055", "S056", "S057", "S088", "S089", "S090", "S091", "S092", "S093", "S094"]}
+{"id": "MG-239", "sources": ["S054", "S056", "S057", "S095", "S096", "S097", "S098", "S099", "S100"]}
+{"id": "MG-240", "sources": ["S053", "S101", "S102", "S103", "S104", "S105"]}
+{"id": "MG-241", "sources": ["S045", "S046", "S052", "S055", "S106", "S107", "S108", "S109"]}
+{"id": "MG-242", "sources": ["S055", "S057", "S112", "S113"]}
+{"id": "MG-243", "sources": ["S021", "S058", "S059"]}
+{"id": "MG-244", "sources": ["S009", "S011", "S017", "S053", "S058", "S059", "S062"]}
+{"id": "MG-245", "sources": ["S003", "S007", "S009", "S010", "S011", "S062"]}
+{"id": "MG-246", "sources": ["S048", "S060", "S061"]}
+{"id": "MG-247", "sources": ["S060", "S061"]}
+{"id": "MG-248", "sources": ["S026", "S027"]}
+{"id": "MG-249", "sources": ["S060"]}
+{"id": "MG-250", "sources": ["S018", "S020"]}
+{"id": "MG-251", "sources": ["S017", "S060"]}
+{"id": "MG-252", "sources": ["S043", "S044", "S051", "S064"]}
+{"id": "MG-253", "sources": ["S032", "S063"]}
+{"id": "MG-254", "sources": ["S043", "S044"]}
+{"id": "MG-255", "sources": ["S043", "S044", "S051", "S054", "S063"]}
+{"id": "MG-256", "sources": [], "rationale": "No external source needed: generator UX exposes the project's registry in GUI/CLI."}
+{"id": "MG-257", "sources": ["S030", "S031"]}
+{"id": "MG-258", "sources": ["S006", "S012", "S013", "S015", "S016", "S018", "S030", "S031"]}
+{"id": "MG-259", "sources": ["S004", "S005", "S006", "S031"]}
+{"id": "MG-260", "sources": ["S008", "S010", "S012", "S013", "S015", "S016"]}
+{"id": "MG-261", "sources": ["S001", "S002", "S014", "S016"]}
+{"id": "MG-262", "sources": ["S007", "S008", "S009", "S010", "S011", "S012", "S013"]}
+{"id": "MG-263", "sources": ["S019", "S022", "S023", "S030", "S031"]}
+{"id": "MG-264", "sources": ["S024", "S025"]}
+{"id": "MG-265", "sources": ["S030", "S031", "S061"]}
+{"id": "MG-266", "sources": ["S011", "S013", "S017", "S028", "S029"]}
+{"id": "MG-267", "sources": ["S011", "S017"]}
+{"id": "MG-268", "sources": ["S026", "S027"]}
+{"id": "MG-269", "sources": ["S028", "S029", "S037", "S038"]}
+{"id": "MG-270", "sources": ["S046"]}
+{"id": "MG-271", "sources": ["S068"]}
+{"id": "MG-272", "sources": ["S023"]}
+{"id": "MG-273", "sources": ["S020", "S022", "S042", "S110"]}
+{"id": "MG-274", "sources": ["S020", "S039", "S111"]}
+{"id": "MG-275", "sources": ["S019", "S022", "S029", "S030", "S031", "S032"]}
+{"id": "MG-276", "sources": ["S010", "S028", "S032"]}
+{"id": "MG-277", "sources": ["S049", "S050"]}
+{"id": "MG-278", "sources": ["S049", "S050"]}
+{"id": "MG-279", "sources": ["S050", "S063"]}
+{"id": "MG-280", "sources": ["S011", "S047", "S048"]}
+{"id": "MG-281", "sources": ["S049", "S062", "S063"]}
+{"id": "MG-282", "sources": ["S049", "S050"]}
+{"id": "MG-283", "sources": ["S036", "S039"]}
+{"id": "MG-284", "sources": ["S024", "S034", "S037", "S038", "S040", "S041"]}
+{"id": "MG-285", "sources": ["S024", "S025", "S034", "S035", "S039", "S040", "S041", "S087", "S114", "S115", "S116"]}
+{"id": "MG-286", "sources": ["S032", "S039", "S041", "S114", "S115", "S116"]}
+{"id": "MG-287", "sources": ["S022", "S033", "S036", "S040", "S042", "S087", "S115", "S117", "S118", "S119"]}
+{"id": "MG-288", "sources": [], "rationale": "No external source needed: musical regression library is built from the project's own original fixtures."}
+{"id": "MG-289", "sources": [], "rationale": "No external source needed: performance profiling measures the project's own binaries on the owner's host."}
+{"id": "MG-290", "sources": ["S033", "S063", "S120"]}
+{"id": "MG-291", "sources": ["S033", "S041", "S042"]}
+{"id": "MG-292", "sources": ["S072", "S074"]}
+{"id": "MG-293", "sources": [], "rationale": "No external source needed: composer workbench is internal UI integration of existing features."}
+{"id": "MG-294", "sources": ["S037", "S038", "S086"]}
+{"id": "MG-295", "sources": ["S079", "S085", "S086", "S150", "S151", "S152"]}
+{"id": "MG-296", "sources": ["S122", "S123"]}
+{"id": "MG-297", "sources": [], "rationale": "No external source needed: offline release regression reruns the project's own test suites."}
+{"id": "MG-298", "sources": ["S066", "S069", "S071", "S076", "S078", "S083", "S084"]}
+{"id": "MG-299", "sources": ["S045", "S064", "S073", "S075", "S079", "S082", "S170", "S171", "S172", "S200", "S201"]}
+{"id": "MG-300", "sources": [], "rationale": "No external source needed: documentation and samples are original project material (no copied songs)."}
+{"id": "MG-301", "sources": [], "rationale": "No external source needed: final reconciliation audits the ledger and evidence."}
+{"id": "MG-302", "sources": ["S300", "S301", "S302"]}
+{"id": "MG-303", "sources": ["S303"]}
+{"id": "MG-304", "sources": ["S310", "S311", "S312"]}
+{"id": "MG-305", "sources": ["S313", "S314", "S315", "S316", "S317"]}
+{"id": "MG-306", "sources": ["S320", "S321", "S322", "S323", "S324", "S325"]}
+{"id": "MG-307", "sources": ["S326", "S327", "S328", "S329", "S330", "S331", "S332"]}
+{"id": "MG-308", "sources": ["S335", "S336", "S337", "S338", "S339", "S340", "S341", "S342", "S343", "S344"]}
+{"id": "MG-309", "sources": ["S380", "S381", "S382", "S383"]}
+{"id": "MG-310", "sources": ["S310", "S327", "S380", "S384"]}
+{"id": "MG-311", "sources": ["S382", "S387", "S388"]}
+{"id": "MG-312", "sources": ["S388", "S389", "S390", "S391", "S392", "S393", "S394", "S395"]}
+{"id": "MG-313", "sources": ["S310", "S327", "S380", "S396", "S397", "S398"]}
+{"id": "MG-314", "sources": ["S430", "S431", "S432", "S433", "S434"]}
+{"id": "MG-315", "sources": ["S410", "S411", "S412", "S413"]}
+{"id": "MG-316", "sources": ["S450", "S451", "S452", "S453", "S454", "S456", "S457", "S458", "S459", "S460", "S461", "S463", "S464", "S465"]}
+{"id": "MG-317", "sources": ["S360", "S361", "S362", "S363", "S364", "S365", "S366", "S368", "S374", "S375", "S376"]}
+{"id": "MG-318", "sources": ["S367"]}
+{"id": "MG-319", "sources": ["S360", "S361", "S362", "S369", "S377"]}
+{"id": "MG-320", "sources": ["S370", "S371"]}
+{"id": "MG-321", "sources": ["S369", "S371", "S372", "S373"]}
+{"id": "MG-322", "sources": ["S473"]}
+{"id": "MG-323", "sources": ["S470", "S471", "S472", "S478"]}
+{"id": "MG-324", "sources": ["S470", "S473"]}
+{"id": "MG-325", "sources": ["S471", "S474", "S475", "S476"]}
+{"id": "MG-326", "sources": ["S473", "S477"]}
+{"id": "MG-327", "sources": ["S520", "S521", "S523"]}
+{"id": "MG-328", "sources": ["S522"]}
+{"id": "MG-329", "sources": ["S523"]}
+{"id": "MG-330", "sources": ["S524"]}
+{"id": "MG-331", "sources": ["S525"]}
+{"id": "MG-332", "sources": ["S590", "S591"]}
+{"id": "MG-333", "sources": ["S592"]}
+{"id": "MG-334", "sources": ["S593"]}
+{"id": "MG-335", "sources": ["S594", "S595"]}
+{"id": "MG-336", "sources": ["S596"]}
+{"id": "MG-337", "sources": ["S550", "S551", "S552"]}
+{"id": "MG-338", "sources": ["S551", "S552", "S553"]}
+{"id": "MG-339", "sources": ["S553", "S554", "S555"]}
+{"id": "MG-340", "sources": ["S554", "S555", "S556"]}
+{"id": "MG-341", "sources": ["S556", "S557"]}
+{"id": "MG-342", "sources": ["S463", "S640", "S641"]}
+{"id": "MG-343", "sources": ["S640", "S642", "S643"]}
+{"id": "MG-344", "sources": ["S360", "S361", "S644", "S645"]}
+{"id": "MG-345", "sources": ["S646", "S647"]}
+{"id": "MG-346", "sources": ["S648", "S649"]}
+{"id": "MG-347", "sources": ["S700", "S701"]}
+{"id": "MG-348", "sources": ["S702", "S703"]}
+{"id": "MG-349", "sources": ["S704", "S705"]}
+{"id": "MG-350", "sources": ["S706", "S707"]}
+{"id": "MG-351", "sources": ["S708", "S709"]}
+{"id": "MG-352", "sources": ["S459", "S700", "S770"]}
+{"id": "MG-353", "sources": ["S700", "S771"]}
+{"id": "MG-354", "sources": ["S771", "S772", "S773"]}
+{"id": "MG-355", "sources": ["S454", "S774"]}
+{"id": "MG-356", "sources": ["S459"]}
+{"id": "MG-361", "sources": ["S580", "S581", "S582", "S583", "S584", "S585", "S586"]}
+{"id": "MG-362", "sources": ["S630", "S631"]}
+{"id": "MG-363", "sources": ["S372"]}
+{"id": "MG-364", "sources": ["S633"]}
+{"id": "MG-365", "sources": ["S634"]}
+{"id": "MG-366", "sources": ["S520", "S634"]}
+{"id": "MG-367", "sources": ["S680", "S681"]}
+{"id": "MG-368", "sources": ["S681", "S682"]}
+{"id": "MG-369", "sources": ["S681", "S683"]}
+{"id": "MG-370", "sources": ["S680", "S684"]}
+{"id": "MG-371", "sources": ["S070", "S680", "S685", "S686"]}
+{"id": "MG-372", "sources": ["S740", "S741", "S742"]}
+{"id": "MG-373", "sources": ["S743"]}
+{"id": "MG-374", "sources": ["S744"]}
+{"id": "MG-375", "sources": ["S745"]}
+{"id": "MG-377", "sources": ["S650", "S651", "S652"]}
+{"id": "MG-378", "sources": ["S653"]}
+{"id": "MG-379", "sources": ["S654"]}
+{"id": "MG-380", "sources": ["S655", "S657"]}
+{"id": "MG-381", "sources": ["S652", "S656"]}
+{"id": "MG-382", "sources": ["S730"]}
+{"id": "MG-383", "sources": ["S731"]}
+{"id": "MG-384", "sources": ["S732"]}
+{"id": "MG-385", "sources": ["S733"]}
+{"id": "MG-386", "sources": ["S734"]}
+{"id": "MG-387", "sources": ["S870"]}
+{"id": "MG-388", "sources": ["S871"]}
+{"id": "MG-389", "sources": ["S872", "S873"]}
+{"id": "MG-390", "sources": ["S874"]}
+{"id": "MG-392", "sources": ["S670", "S671"]}
+{"id": "MG-393", "sources": ["S672", "S673"]}
+{"id": "MG-394", "sources": ["S674", "S675"]}
+{"id": "MG-395", "sources": ["S676", "S677"]}
+{"id": "MG-396", "sources": ["S678", "S679"]}
+{"id": "MG-397", "sources": ["S720", "S721"]}
+{"id": "MG-398", "sources": ["S722"]}
+{"id": "MG-399", "sources": ["S723"]}
+{"id": "MG-400", "sources": ["S724"]}
+{"id": "MG-401", "sources": ["S725"]}
+{"id": "MG-402", "sources": ["S760", "S761"]}
+{"id": "MG-403", "sources": ["S762", "S763"]}
+{"id": "MG-404", "sources": ["S764", "S765"]}
+{"id": "MG-405", "sources": ["S766", "S767"]}
+{"id": "MG-406", "sources": ["S768", "S769"]}
+{"id": "MG-407", "sources": ["S420", "S421", "S422", "S423", "S424", "S429"]}
+{"id": "MG-408", "sources": ["S420", "S424", "S425", "S428"]}
+{"id": "MG-409", "sources": ["S426"]}
+{"id": "MG-410", "sources": ["S388", "S390", "S391", "S427"]}
+{"id": "MG-411", "sources": ["S426", "S501"]}
+{"id": "MG-412", "sources": ["S426", "S500"]}
+{"id": "MG-413", "sources": ["S426", "S500", "S502", "S504"]}
+{"id": "MG-414", "sources": ["S426", "S501", "S502", "S504", "S505"]}
+{"id": "MG-415", "sources": ["S503", "S505"]}
+{"id": "MG-416", "sources": ["S560", "S561"]}
+{"id": "MG-417", "sources": ["S562", "S563"]}
+{"id": "MG-418", "sources": ["S564", "S565"]}
+{"id": "MG-419", "sources": ["S566", "S567"]}
+{"id": "MG-420", "sources": ["S568", "S569"]}
+{"id": "MG-421", "sources": ["S610", "S611"]}
+{"id": "MG-422", "sources": ["S612", "S613"]}
+{"id": "MG-423", "sources": ["S614", "S615"]}
+{"id": "MG-424", "sources": ["S616", "S617"]}
+{"id": "MG-425", "sources": ["S618", "S619"]}
+{"id": "MG-426", "sources": ["S660", "S661"]}
+{"id": "MG-427", "sources": ["S662", "S663"]}
+{"id": "MG-428", "sources": ["S664", "S665"]}
+{"id": "MG-429", "sources": ["S666", "S667"]}
+{"id": "MG-430", "sources": ["S668", "S669"]}
+{"id": "MG-432", "sources": ["S510", "S511"]}
+{"id": "MG-433", "sources": ["S510", "S513"]}
+{"id": "MG-434", "sources": ["S427", "S510"]}
+{"id": "MG-435", "sources": ["S510", "S513"]}
+{"id": "MG-436", "sources": ["S510", "S511", "S512", "S514"]}
+{"id": "MG-437", "sources": ["S570"]}
+{"id": "MG-438", "sources": ["S505", "S571"]}
+{"id": "MG-439", "sources": ["S572"]}
+{"id": "MG-440", "sources": ["S573"]}
+{"id": "MG-441", "sources": ["S062", "S310"]}
+{"id": "MG-442", "sources": ["S322", "S481", "S620"]}
+{"id": "MG-443", "sources": ["S620", "S621"]}
+{"id": "MG-444", "sources": ["S310", "S622"]}
+{"id": "MG-445", "sources": ["S510", "S623"]}
+{"id": "MG-446", "sources": ["S085", "S624"]}
+{"id": "MG-447", "sources": ["S327", "S641", "S800"]}
+{"id": "MG-448", "sources": ["S368", "S607", "S674", "S801"]}
+{"id": "MG-449", "sources": ["S439", "S441", "S800", "S802", "S803"]}
+{"id": "MG-450", "sources": ["S534", "S804", "S805"]}
+{"id": "MG-451", "sources": ["S310", "S806", "S807"]}
+{"id": "MG-452", "sources": ["S810"]}
+{"id": "MG-453", "sources": ["S811"]}
+{"id": "MG-454", "sources": ["S812"]}
+{"id": "MG-455", "sources": ["S813"]}
+{"id": "MG-456", "sources": ["S814"]}
+{"id": "MG-457", "sources": ["S820"]}
+{"id": "MG-459", "sources": ["S821"]}
+{"id": "MG-460", "sources": ["S822"]}
+{"id": "MG-461", "sources": ["S823"]}
+{"id": "MG-462", "sources": ["S830"]}
+{"id": "MG-463", "sources": ["S831"]}
+{"id": "MG-464", "sources": ["S832"]}
+{"id": "MG-465", "sources": ["S833"]}
+{"id": "MG-466", "sources": [], "rationale": "No external source needed: the journey gate is an end-to-end test of MG-447..465 over their already-sourced designs (reuses S794 test doubles and the MG-356 durability sources); evidence is the gate report."}
+{"id": "MG-467", "sources": ["S840"]}
+{"id": "MG-468", "sources": ["S841", "S842"]}
+{"id": "MG-469", "sources": ["S843"]}
+{"id": "MG-470", "sources": ["S844"]}
+{"id": "MG-471", "sources": ["S842", "S845"]}
+{"id": "MG-472", "sources": ["S850", "S851"]}
+{"id": "MG-473", "sources": ["S852"]}
+{"id": "MG-474", "sources": ["S853"]}
+{"id": "MG-475", "sources": ["S854"]}
+{"id": "MG-476", "sources": ["S855"]}
+{"id": "MG-477", "sources": ["S860", "S861"]}
+{"id": "MG-478", "sources": ["S791", "S862", "S863"]}
+{"id": "MG-479", "sources": ["S311", "S864"]}
+{"id": "MG-480", "sources": ["S807", "S866"]}
+{"id": "MG-481", "sources": ["S867"]}
+{"id": "MG-482", "sources": ["S400", "S401", "S402", "S403"]}
+{"id": "MG-483", "sources": ["S403", "S404", "S405"]}
+{"id": "MG-484", "sources": ["S400", "S406"]}
+{"id": "MG-485", "sources": ["S376", "S530", "S531"]}
+{"id": "MG-486", "sources": ["S435"]}
+{"id": "MG-487", "sources": ["S436", "S437"]}
+{"id": "MG-488", "sources": ["S437", "S438", "S441"]}
+{"id": "MG-489", "sources": ["S439", "S440", "S441", "S442", "S443", "S444"]}
+{"id": "MG-490", "sources": ["S532"]}
+{"id": "MG-491", "sources": ["S454", "S533", "S534"]}
+{"id": "MG-492", "sources": ["S337", "S454"]}
+{"id": "MG-493", "sources": ["S400", "S531"]}
+{"id": "MG-494", "sources": ["S790", "S791", "S792"]}
+{"id": "MG-495", "sources": ["S414", "S415", "S416", "S417", "S418", "S419"]}
+{"id": "MG-496", "sources": ["S793", "S794"]}
+{"id": "MG-497", "sources": ["S880"]}
+{"id": "MG-498", "sources": ["S881"]}
+{"id": "MG-499", "sources": ["S882"]}
+{"id": "MG-500", "sources": ["S883"]}
+{"id": "MG-501", "sources": ["S884"]}
+{"id": "MG-502", "sources": ["S890"]}
+{"id": "MG-503", "sources": ["S891"]}
+{"id": "MG-504", "sources": ["S892"]}
+{"id": "MG-505", "sources": ["S893"]}
+{"id": "MG-506", "sources": ["S894"]}
+{"id": "MG-507", "sources": ["S900"]}
+{"id": "MG-508", "sources": ["S901", "S902"]}
+{"id": "MG-509", "sources": ["S903"]}
+{"id": "MG-510", "sources": ["S904", "S905"]}
+{"id": "MG-511", "sources": ["S906"]}
+{"id": "MG-512", "sources": ["S480", "S481"]}
+{"id": "MG-513", "sources": ["S085", "S481"]}
+{"id": "MG-514", "sources": ["S482", "S483"]}
+{"id": "MG-515", "sources": ["S151", "S482", "S484"]}
+{"id": "MG-516", "sources": ["S150", "S485"]}
+{"id": "MG-517", "sources": ["S480", "S540"]}
+{"id": "MG-518", "sources": ["S541", "S542"]}
+{"id": "MG-519", "sources": ["S480", "S543"]}
+{"id": "MG-520", "sources": ["S151", "S300"]}
+{"id": "MG-521", "sources": ["S151", "S600", "S601", "S602"]}
+{"id": "MG-522", "sources": ["S601", "S605"]}
+{"id": "MG-523", "sources": ["S151", "S602", "S603", "S604"]}
+{"id": "MG-524", "sources": ["S606", "S607"]}
+{"id": "MG-525", "sources": ["S608", "S609"]}
+{"id": "MG-526", "sources": ["S480"]}
+{"id": "MG-527", "sources": ["S490", "S491", "S492", "S493"]}
+{"id": "MG-528", "sources": ["S491", "S494", "S495"]}
+{"id": "MG-529", "sources": ["S496", "S497"]}
+{"id": "MG-530", "sources": ["S710", "S711"]}
+{"id": "MG-531", "sources": ["S336", "S690", "S691"]}
+{"id": "MG-532", "sources": ["S391", "S427"]}
+{"id": "MG-533", "sources": ["S389", "S395", "S692"]}
+{"id": "MG-534", "sources": ["S424", "S428", "S693", "S694"]}
+{"id": "MG-535", "sources": ["S712"]}
+{"id": "MG-536", "sources": ["S713"]}
+{"id": "MG-537", "sources": ["S714"]}
+{"id": "MG-538", "sources": ["S715"]}
+{"id": "MG-539", "sources": ["S780", "S781", "S782"]}
+{"id": "MG-540", "sources": ["S783", "S784"]}
+{"id": "MG-541", "sources": ["S781", "S785"]}
+{"id": "MG-542", "sources": ["S750", "S751"]}
+{"id": "MG-543", "sources": ["S752", "S753"]}
+{"id": "MG-544", "sources": ["S754", "S755"]}
+{"id": "MG-545", "sources": ["S754", "S755", "S756", "S757"]}
+{"id": "MG-546", "sources": ["S758", "S759"]}
+{"id": "MG-547", "sources": ["S815", "S816", "S817"]}
+{"id": "MG-548", "sources": ["S750", "S818"]}
+{"id": "MG-549", "sources": ["S421", "S819"]}
+{"id": "MG-550", "sources": ["S751", "S756"]}
+{"id": "MG-551", "sources": ["S751", "S755", "S756"]}
+{"id": "MG-552", "sources": ["S930", "S931"]}
+{"id": "MG-553", "sources": ["S932"]}
+{"id": "MG-554", "sources": ["S933"]}
+{"id": "MG-558", "sources": ["S910", "S911", "S912"]}
+{"id": "MG-559", "sources": ["S910", "S911"]}
+{"id": "MG-560", "sources": ["S910", "S911"]}
+{"id": "MG-561", "sources": ["S910", "S912", "S913"]}
+{"id": "MG-562", "sources": ["S910", "S912"]}
+{"id": "MG-563", "sources": ["S920"]}
+{"id": "MG-564", "sources": ["S921"]}
+{"id": "MG-565", "sources": ["S922", "S923"]}
+{"id": "MG-566", "sources": ["S924"]}
+{"id": "MG-567", "sources": ["S925"]}
+{"id": "MG-568", "sources": [], "rationale": "No external source needed: reuses S410, S411, S412 and S783..S785 for the keyboard-only journey and owner checks; the decisions rest on the repository's own tests (research note docs/lab/engineering/rounds/round3/research/mg-568-accessibility-usability-test.md)."}
+{"id": "MG-569", "sources": [], "rationale": "No external source needed: reuses S410..S413 and the AI Song Contest co-creation study cited in autocreator.md section 3; the checklist links the existing owner scripts (research note docs/lab/engineering/rounds/round3/research/mg-569-owner-walkthrough-protocol.md)."}
+{"id": "MG-570", "sources": ["S940", "S941", "S942"]}
+{"id": "MG-571", "sources": [], "rationale": "No external source needed: the gate aggregates the repository's own recorded evidence (ledger, MG-551 manifest, MG-570 reports reusing S940..S942, MG-299 packaging review reusing S170, S171, S200, S201); research note docs/lab/engineering/rounds/round3/research/mg-571-release-readiness-gate.md."}
+{"id": "MG-579", "sources": ["S970", "S971", "S972"]}
+{"id": "MG-580", "sources": [], "rationale": "No external source needed: extends the repository's own MG-301 reconciliation to the ledger-declared 581-ID scope and reads the evidence index, owner review and MG-571 readiness gate; research note docs/lab/engineering/rounds/round3/research/mg-580-final-reconciliation.md."}
+{"id": "MG-581", "sources": [], "rationale": "No external source needed: the handoff collects the repository's own ledger states, evidence and divergence notes; research note docs/lab/engineering/rounds/round3/research/mg-581-handoff-and-next-steps.md."}
+{"id": "MG-583", "sources": ["S990", "S991", "S992", "S993", "S994", "S995", "S996", "S997", "S998", "S999", "S1000", "S1001", "S1002", "S1003", "S1004", "S1005", "S1006", "S1007", "S1008", "S1009"]}
+{"id": "MG-584", "sources": ["S997", "S998", "S999", "S1006", "S1007", "S1008", "S1009"]}
+{"id": "MG-585", "sources": ["S1003", "S1009"]}
+{"id": "MG-586", "sources": ["S1001", "S1002", "S1003", "S1009"]}
+{"id": "MG-587", "sources": ["S1030", "S1031", "S990"]}
+{"id": "MG-588", "sources": ["S1030", "S1032", "S1033", "S990", "S991", "S992", "S993"]}
+{"id": "MG-589", "sources": ["S1040", "S1041", "S994"]}
+{"id": "MG-590", "sources": ["S1002", "S1042", "S990", "S991", "S992"]}
+{"id": "MG-591", "sources": ["S1043", "S990"]}
+{"id": "MG-592", "sources": ["S1002", "S1009"]}
+{"id": "MG-594", "sources": ["S1060", "S1061", "S1062"]}
+{"id": "MG-595", "sources": ["S1002", "S1062", "S1063", "S1064", "S1065"]}
+{"id": "MG-596", "sources": ["S999", "S1004"]}
+{"id": "MG-597", "sources": ["S997", "S998", "S999", "S1004", "S1006", "S1007", "S1008"]}
+{"id": "MG-598", "sources": ["S995", "S998", "S1008"]}
+{"id": "MG-599", "sources": ["S996", "S997", "S1000", "S1003", "S1005"]}
+{"id": "MG-602", "sources": ["S1008", "S1009"]}
+{"id": "MG-603", "sources": ["S996", "S1000", "S1003", "S1005"]}
+{"id": "MG-604", "sources": ["S1009"]}
+{"id": "MG-605", "sources": ["S997", "S1000", "S1005"]}
+{"id": "MG-606", "sources": ["S1001", "S1003"]}
+{"id": "MG-607", "sources": ["S1008"]}
+{"id": "MG-608", "sources": ["S1004"]}
+{"id": "MG-613", "sources": ["S1105", "S1108"]}
+{"id": "MG-614", "sources": ["S1100", "S1102"]}
+{"id": "MG-615", "sources": ["S1114", "S1116"]}
+{"id": "MG-619", "sources": ["S1101", "S1108"]}
+{"id": "MG-620", "sources": ["S1120"]}
+{"id": "MG-621", "sources": ["S1120"]}
+{"id": "MG-622", "sources": ["S1108"]}
+{"id": "MG-623", "sources": ["S1114", "S1115", "S1120", "S1121"]}
+{"id": "MG-625", "sources": ["S1101", "S1106", "S1109", "S1110", "S1126"]}
+{"id": "MG-626", "sources": ["S1107"]}
+{"id": "MG-627", "sources": ["S1107"]}
+{"id": "MG-628", "sources": ["S1104", "S1105"]}
+{"id": "MG-629", "sources": ["S1111", "S1112", "S1113"]}
+{"id": "MG-630", "sources": ["S1112", "S1116"]}
+{"id": "MG-631", "sources": ["S1117", "S1118", "S1119"]}
+{"id": "MG-632", "sources": ["S1114", "S1122"]}
+{"id": "MG-633", "sources": ["S1103", "S1127"]}
+{"id": "MG-635", "sources": ["S1120", "S1121", "S1250", "S1251", "S1252", "S1253", "S1254", "S1255", "S1256", "S1257", "S1258"]}
+{"id": "MG-637", "sources": ["S1101"]}
+{"id": "MG-639", "sources": ["S1123", "S1124", "S1125"]}
+{"id": "MG-640", "sources": ["S1128"]}
+{"id": "MG-642", "sources": ["S1126"]}
+{"id": "MG-713", "sources": ["S1259"]}
+{"id": "MG-876", "sources": ["S1260"]}

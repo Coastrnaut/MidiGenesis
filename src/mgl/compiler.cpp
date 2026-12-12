@@ -546,6 +546,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                     const auto& th = doc.themes[ti];
                     if (th.name == theme && th.development && *th.development != "none") { development = &*th.development; themeIndex = ti; }
                 }
+            const auto meterBars = themeBars(doc, theme, tl, sec.startBar, sec.bars);  // MG-1400: a theme written in another meter
             for (Tick pos = s0, statement = 0; pos < s1; ++statement) {
                 int folded = 0;
                 const std::vector<ThemeItem> developed =
@@ -559,7 +560,9 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                          "/themes/" + std::to_string(themeIndex) + "/development", doc.themes[themeIndex].loc);
                     ds.back().severity = Severity::Warning;
                 }
-                for (const auto& [pitch, len] : development ? developed : items) {
+                const std::vector<ThemeItem>& played = development ? developed : items;
+                const std::vector<ThemeItem> regrouped = meterBars ? regroupBars(played, *meterBars, pos) : std::vector<ThemeItem>{};
+                for (const auto& [pitch, len] : meterBars ? regrouped : played) {
                     if (pos >= s1) break;
                     if (pitch) {
                         Note n;
@@ -735,6 +738,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     }
     c.seed = options.seed;
     c.metadata["mgl.compiler"] = kCompilerId;
+    if (doc.genre) c.metadata["mgl.genre"] = *doc.genre;  // MG-1396: `analyze` compares it with the brief
     c.metadata["mgl.seed"] = std::to_string(options.seed);
     c.metadata["mgl.source_sha256"] = sha256Hex(dumpCanonical(doc));
 
@@ -823,6 +827,23 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
 }
 }  // namespace
 
+Result<midi::doc::BarScope> planCellBars(const Document& doc, const std::string& track, const std::string& section) {
+    using R = Result<midi::doc::BarScope>;
+    if (std::none_of(doc.tracks.begin(), doc.tracks.end(), [&](const TrackStmt& t) { return t.name == track; }))
+        return R::fail("smf.scope.unknown_cell", "the plan has no TRACK " + track);
+    const auto timeline = buildTimeline(doc);
+    if (!timeline.ok()) return R::fail(timeline.diagnostics.front().code, timeline.diagnostics.front().message);
+    int bar = 1;  // MGL bar of the section's first bar
+    for (const auto& s : doc.sections) {
+        if (s.name == section) {
+            const int first = timeline.timeline->scoreBar(bar) + 1;  // score bars count from 0, file bars from 1
+            return midi::doc::BarScope{track, first, first + s.bars - 1};
+        }
+        bar += s.bars;
+    }
+    return R::fail("smf.scope.unknown_cell", "the plan has no SECTION " + section);
+}
+
 RequestProjection toComposeRequest(const Document& doc, std::uint64_t seed) {
     RequestProjection out;
     auto& ds = out.diagnostics;
@@ -833,6 +854,7 @@ RequestProjection toComposeRequest(const Document& doc, std::uint64_t seed) {
     gen::ComposeRequest& r = out.request;
     r.seed = seed;
     if (doc.title) r.title = *doc.title;
+    if (doc.genre) r.preset = *doc.genre;
     if (!doc.tempos.empty()) r.tempo = doc.tempos[0].bpm;
     for (std::size_t i = 1; i < doc.tempos.size(); ++i) lossy(idx("tempos", i), "tempo change");
     if (doc.key)

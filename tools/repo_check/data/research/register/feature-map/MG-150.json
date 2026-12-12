@@ -1,4 +1,0 @@
-{
-  "sources": [],
-  "rationale": "No external source needed: semantic validation of MGL against the project's own registry and lock model."
-}

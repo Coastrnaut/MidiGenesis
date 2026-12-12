@@ -216,6 +216,7 @@ Instances: 3575 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.decompile.motif` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |
 | `mgl.decompile.mute_solo` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |
 | `mgl.decompile.overlap` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |
+| `mgl.decompile.plan_not_used` | decompile | mgl.decompile.plan_level_roundtrip covers it: it needs a project with an edited song, not a plan text |
 | `mgl.decompile.pressure` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |
 | `mgl.decompile.program_change` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |
 | `mgl.decompile.rename` | decompile | needs a crafted MIDI file with that content; the census decompiles only malformed bytes |
@@ -226,6 +227,9 @@ Instances: 3575 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.fmt.unrepresentable` | format | no plan that loads has a value the canonical text cannot express; kept as a defensive formatter guard |
 | `mgl.harm.locked` | harmony | raised by the harmony apply API on a composition with locked chords, not by plan input |
 | `mgl.harm.transpose_range` | harmony | raised by the harmony transpose API, not by plan input |
+| `mgl.import.abc` | import | raised while reading ABC text or a JSON note list (MG-1600), which the census does not seed; note_import_check covers it |
+| `mgl.import.left_out` | import | raised while reading ABC text or a JSON note list (MG-1600), which the census does not seed; note_import_check covers it |
+| `mgl.import.notes` | import | raised while reading ABC text or a JSON note list (MG-1600), which the census does not seed; note_import_check covers it |
 | `mgl.jsonschema.pattern_bound` | jsonschema | MG-1032 bound: raised only for a string over 4,096 bytes checked against a schema pattern; not seeded, so the quality census sample is unchanged |
 | `mgl.jsonschema.ref` | jsonschema | raised only for a malformed schema; the published MGL JSON Schema has none |
 | `mgl.jsonschema.too_deep` | jsonschema | raised only for a malformed schema; the published MGL JSON Schema has none |
@@ -249,6 +253,7 @@ Instances: 3575 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.schema.too_large` | schema | resource limit far above the census inputs; the MG-166 robustness tests exercise it |
 | `mgl.schema.too_many_elements` | schema | resource limit far above the census inputs; the MG-166 robustness tests exercise it |
 | `mgl.sem.engine_disabled` | semantic | needs a generator registry with a disabled engine; plan input alone cannot disable one |
+| `mgl.sem.unknown_genre` | semantic | mgl.genre.kept_and_checked covers it; the recorded quality census keeps its sample |
 | `mgl.sem.unknown_pitch_class` | semantic | shadowed: the text parser (mgl.parse.bad_key) and the JSON loader (mgl.schema.pitch) refuse an unknown tonic first |
 | `mgl.time.meter_bar` | time | shadowed: semantic checks report bar 0 as mgl.sem.range and a second meter at one bar as mgl.sem.contradiction first; only a direct timeline build reaches it |
 | `mgl.time.meter_range` | time | shadowed: semantic checks report an out-of-range meter as mgl.sem.range first; only a direct timeline build reaches it |

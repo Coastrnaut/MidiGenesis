@@ -176,6 +176,7 @@
     "midigenesis mgl compile": "studio:plan apply",
     "midigenesis mgl decompile": "legacy:legacy_mgl",
     "midigenesis mgl format": "legacy:legacy_mgl",
+    "midigenesis mgl import": "legacy:legacy_mgl",
     "midigenesis mgl inspect": "legacy:legacy_mgl",
     "midigenesis mgl patch": "legacy:legacy_mgl",
     "midigenesis mgl registers": "legacy:legacy_mgl",

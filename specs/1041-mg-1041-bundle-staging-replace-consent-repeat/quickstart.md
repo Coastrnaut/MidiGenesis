@@ -19,6 +19,20 @@ through the test token. 3. `^(governance|docs)\.`.
 - Write failures while staging are `bundle.io` with the writer's code in the message (FR-008); the test hook's failure
   is reported the same way.
 
+## Amendment 001 (interrupted replace, one revision)
+
+1. Build `mg_core_tests`, the CLI and the Studio through the build token.
+2. Test token: `ctest -R "^(export\.bundle_safety|core\.r6_export_drop_report|core\.shell_recovery)"`, then the bundle, CLI
+   export, parity, album and Studio recovery-message tests, then `^(governance|docs)\.`.
+3. Expected: every outcome line of `export.bundle_safety` equals `expected.txt`; the lines from `stopped_` on belong to
+   the amendment.
+
+The fault-injection tests for a stop during export are written and compiled, not run: run deferred to the final test run
+(owner direction 2026-12-12). No line of this section claims a test result.
+
+Compiled 2026-12-12 at b66d32146, warnings as errors, 548 steps, exit 0: the targets of T031. Not linked: `mg_core_tests`
+(the program that runs the tests), the Studio and `midigenesis_ws`. Windows only.
+
 ## Results (slot-8, round8/mg-1037-1041-smf)
 
 - `export.bundle_safety`: passed, 18 hand-typed outcomes.

@@ -371,7 +371,8 @@ int firstPlayedBar(const Document& doc, const std::string& theme) {
 
 void checkThemeBars(Collector& c, const Document& doc, const MotifResolution& m) {
     for (const auto& name : playedThemes(doc)) {
-        const Rational bar = barLength(doc, firstPlayedBar(doc, name));
+        const MeterStmt* own = themeMeter(doc, name);  // MG-1400: a theme with its own METER is counted in those bars
+        const Rational bar = own ? Rational(own->numerator, own->denominator) : barLength(doc, firstPlayedBar(doc, name));
         SourceLocation loc;
         std::string path;
         const auto* notes = motifNotes(m, name, loc, path, doc);
@@ -423,7 +424,7 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
         const auto* notes = motifNotes(m, *theme, loc, path, doc);
         if (!notes || notes->empty()) continue;
         const Rational bar = barLength(doc, sec.startBar);
-        const Rational lenBars = totalLength(*notes) / bar;
+        const Rational lenBars = placedThemeLength(doc, *theme, totalLength(*notes), bar) / bar;
         const std::string hname = sec.harmony.value_or("main");
         const bool wholeBars = lenBars.den == 1 && lenBars.num > 0;
         // MG-620: one fit predicate with the validator (mgl.compile.theme_loop), also for themes that are not whole bars.
@@ -454,23 +455,26 @@ void checkThemeHarmony(Collector& c, const Document& doc, const MotifResolution&
         {
             Tick pos = sec.startTick;
             const Tick wholeTicks = static_cast<Tick>(tl.ppq()) * 4;
-            bool progressed = true;
-            while (pos < sec.endTick && progressed) {
-                progressed = false;
-                for (std::size_t k = 0; k < notes->size() && pos < sec.endTick; ++k) {
-                    const auto& n = (*notes)[k];
-                    const Rational ticks = n.length * Rational(wholeTicks, 1);
-                    if (ticks.den != 1 || ticks.num <= 0) return;  // inexact rhythm: the compiler reports it
-                    if (n.pitch) {
+            std::vector<ThemeItem> items;
+            for (const auto& n : *notes) {
+                const Rational ticks = n.length * Rational(wholeTicks, 1);
+                if (ticks.den != 1 || ticks.num <= 0) return;  // inexact rhythm: the compiler reports it
+                items.emplace_back(n.pitch, ticks.num);
+            }
+            const auto meterBars = themeBars(doc, *theme, tl, sec.startBar, sec.bars);  // MG-1400
+            while (pos < sec.endTick) {
+                const std::vector<ThemeItem> placed = meterBars ? regroupBars(items, *meterBars, pos) : items;
+                for (std::size_t k = 0; k < placed.size() && pos < sec.endTick; ++k) {
+                    const auto& [pitch, length] = placed[k];
+                    if (pitch) {
                         tiled.push_back({pos, k});
                         Note rn;
                         rn.start = pos;
-                        rn.duration = ticks.num;
-                        rn.pitch = *n.pitch;
+                        rn.duration = length;
+                        rn.pitch = *pitch;
                         realized.push_back(rn);
                     }
-                    pos += ticks.num;
-                    progressed = true;
+                    pos += length;
                 }
             }
         }

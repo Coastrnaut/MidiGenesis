@@ -18,6 +18,7 @@
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/patch.h"
+#include "midigenesis/midi/smf_doc.h"
 
 namespace mg::gen { class GeneratorRegistry; }
 
@@ -105,6 +106,11 @@ struct CompileResult {
 };
 
 CompileResult compile(const Document& doc, const CompileOptions& options = {});
+
+// MG-3436: where a plan cell (one track in one section) lies in the compiled MIDI file: the track's name and its bars
+// counted from 1 at the start of the file (a pickup bar is bar 1 there). smf.scope.unknown_cell when the plan has no
+// such track or section; otherwise the error of the plan's timeline.
+Result<midi::doc::BarScope> planCellBars(const Document& doc, const std::string& track, const std::string& section);
 
 struct RequestProjection {
     gen::ComposeRequest request;

@@ -94,6 +94,12 @@ target_link_libraries(mgl_rename_stable_check PRIVATE mg_core)
 mg_apply_flags(mgl_rename_stable_check)
 add_test(NAME core.mgl_rename_stable COMMAND mg_core_tests mgl_rename_stable_check)
 set_tests_properties(core.mgl_rename_stable PROPERTIES PASS_REGULAR_EXPRESSION "mgl_rename_stable_check: OK")
+# MG-3436: editing one plan cell leaves the MIDI file outside the cell byte-identical; planted outside changes are found.
+mg_test_program(mg_core_tests mgl_cell_isolation_check core_standalone/mgl_cell_isolation_check.cpp)
+target_link_libraries(mgl_cell_isolation_check PRIVATE mg_core)
+mg_apply_flags(mgl_cell_isolation_check)
+add_test(NAME core.mgl_cell_isolation COMMAND mg_core_tests mgl_cell_isolation_check)
+set_tests_properties(core.mgl_cell_isolation PROPERTIES PASS_REGULAR_EXPRESSION "mgl_cell_isolation_check: OK")
 add_test(NAME cli.midi_export COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_PROD_WORK}"
          "-DLANES=${MG_PROD_FIX}/lanes_expression.json" "-DMAP=${MG_PROD_FIX}/artmap_valid.json"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_test.cmake")

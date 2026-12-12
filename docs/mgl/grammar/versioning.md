@@ -7,9 +7,9 @@ often ship in releases whose version number promises compatibility. A stated pol
 
 Current major version: 1 (the header `MGL 1`, JSON `"mgl_version": 1`)
 
-Current schema revision: 3 (`midigenesis mgl schema`, `x-mgl-schema-revision`)
+Current schema revision: 4 (`midigenesis mgl schema`, `x-mgl-schema-revision`)
 
-Current grammar revision: 1 (`revision` in [mgl-1.grammar.json](mgl-1.grammar.json))
+Current grammar revision: 2 (`revision` in [mgl-1.grammar.json](mgl-1.grammar.json))
 
 ## Rules
 
@@ -56,13 +56,14 @@ copies taken from the repository history:
 - revision 1 at e45221709
 - revision 2 at d18cb523e (MG-617, override `THEME`)
 - revision 3 at 0d10e3065 (MG-620, `FOLLOW HARMONY` modes)
+- revision 4 (`GENRE`, `PRESSURE` and the THEME item `METER`; MG-1396, MG-1393, MG-1400)
 - the R6-004 songs, as they are now
 - round-1 legacy JSON plans
 - two refused future-version documents
 
-For revisions 2 and 3, the new construct existed only as a documentation example at its commit. Each of those two
-revisions therefore has a short plan built around that example. For every document,
-[manifest.json](../../../tests/r6/mgl/versions/manifest.json) records the expected outcome on the current build:
+For revisions 2, 3 and 4, the new construct existed only as a documentation example at its commit. Each of these
+revisions therefore has one or two short plans built around that example. For every document,
+[manifest.json](../../../tests/r6/mgl/versions-v2/manifest.json) records the expected outcome on the current build:
 
 - accepted: compiles at seed 1 to the recorded SHA-256 of the MIDI file (export version 3).
 - migrated: the applied step names and notes, then the accepted fields.

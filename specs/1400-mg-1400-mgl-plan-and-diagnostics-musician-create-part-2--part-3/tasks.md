@@ -1,0 +1,24 @@
+# Tasks: A theme keeps its bars in a section of another meter (MG-1400)
+
+**Input**: spec.md, plan.md, contracts/theme-meter.md. The acceptance text asks for a test.
+
+## Phase 1: User Story 1 - a 4/4 theme in a waltz (P1)
+
+- [X] T001 [US1] THEME item `METER` in text, JSON, schema, range check and canonical order: src/mgl/parser.cpp, ast_json.cpp, schema.cpp, semantic.cpp, format.cpp (FR-001, FR-006)
+- [X] T002 [US1] Regrouping helpers in src/mgl/directives.cpp: meter of a theme with FROM, bars of the section, fit of one bar (FR-001, FR-002, FR-003)
+- [X] T003 [US1] Use them where the compiler places a theme: src/mgl/compiler.cpp (FR-002)
+- [X] T004 [US1] Same length in the harmony and bar checks: src/mgl/theme_follow.cpp, src/mgl/lint.cpp (FR-004)
+
+## Phase 2: User Story 2 - existing plans stay as they are (P1)
+
+- [X] T005 [US2] No regrouping without the item or in bars of the same length: src/mgl/directives.cpp (FR-005)
+
+## Phase 3: Test, guide, language revision
+
+- [X] T006 tests/core_standalone/mgl_theme_meter_check.cpp (`mgl.theme.remeter_3_4`) with the planted case without the item (SC-001)
+- [X] T007 Grammar export, coverage row, docs/mgl/grammar.md, docs/lab/reference/mgl/README.md and the files of language revision 2 / schema revision 4 (FR-006)
+- [ ] T008 Run the test and the recorded compile hashes (run deferred to the final test run) (SC-002)
+
+## Dependencies
+
+T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007.

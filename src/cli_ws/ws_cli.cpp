@@ -24,6 +24,7 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/composer/album.h"
 #include "midigenesis/composer/album_metrics.h"
+#include "midigenesis/composer/brief.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/orchestration/full_song_workflow.h"
 #include "midigenesis/theory/theory.h"
@@ -84,7 +85,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"import", {{"into", "journal", "format", "title", "seed", "min-free-mb"}, {"json"}}},
         {"reimport", {{"branch", "min-free-mb"}, {"json"}}},
         {"health", {{"min-free-mb"}, {"json"}}},
-        {"compose", {{"preset", "seed", "tempo", "key", "form", "title", "rounds", "min-free-mb"}, {"json"}}},
+        {"compose", {{"brief", "preset", "seed", "tempo", "key", "form", "title", "rounds", "min-free-mb"}, {"json"}}},
         {"merge", {{"from", "into", "base", "min-free-mb"}, {"apply", "json"}}},
         {"promote", {{"candidate", "hash", "into", "base", "min-free-mb"}, {"apply", "json"}}},
     };
@@ -163,7 +164,7 @@ int usage(std::ostream& o) {
          "  midigenesis_ws library rebuild|list|resolve|opened|forget ... --index FILE   (see docs/cli/README.md)\n"
          "  midigenesis_ws health DIR [--min-free-mb N] [--json]\n"
          "  midigenesis_ws album show|set|add-track|sequence|check|metrics|history|export DIR ...   (MG-629; `album` alone lists the options)\n"
-         "  midigenesis_ws compose DIR [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]\n"
+         "  midigenesis_ws compose DIR [--brief TEXT|BRIEF.json] [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]\n"
          "                 [--min-free-mb N] [--json]   (full song + critique/revision rounds offline, as draft branches; main unchanged)\n"
          "  midigenesis_ws merge DIR --from SOURCE --into BRANCH [--base TOKEN --apply] [--min-free-mb N] [--json]\n"
          "  midigenesis_ws promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply] [--min-free-mb N] [--json]\n"
@@ -1457,18 +1458,44 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
 // The MG-375 full-song workflow (offline variant: deterministic engines, no provider) and its MG-374 critique/revision
 // rounds as a product verb. Every stage and every kept revision round is a candidate on its own draft branch; main is
 // never written: the person reviews the final draft (export --branch) and approves it in the studio.
+// MG-1399: --brief takes the text itself or a .json file holding an mg.composer.brief/1 record.
+Result<composer::SongBrief> briefOption(const std::string& value) {
+    composer::SongBrief b;
+    if (!value.ends_with(".json")) {
+        b.prompt = value;
+        return b;
+    }
+    auto text = readText(value, composer::kMaxPromptBytes * 2);
+    if (!text.ok()) return text.error();
+    return composer::parseBrief(text.value());
+}
+
 int cmdCompose(Ctx& c, const Args& a) {
     if (a.positional.size() != 1) return usage(c.err);
     orch::FullSongOptions o;
     o.variant = orch::WorkflowVariant::Offline;  // no provider: the product route is offline only
     o.workers = 1;
     gen::ComposeRequest req = orch::referenceStudyRequest();
-    const bool custom = a.has("preset") || a.has("seed") || a.has("tempo") || a.has("key") || a.has("form") || a.has("title");
+    const bool custom = a.has("preset") || a.has("seed") || a.has("tempo") || a.has("key") || a.has("form") || a.has("title") || a.has("brief");
+    // MG-1399: a song written from a brief has its own title; only the reference study itself keeps the reference title.
+    std::string title = req.title;
+    if (a.has("brief")) {
+        auto brief = briefOption(a.get("brief"));
+        if (!brief.ok()) return refuse(c, brief.error(), kExitUsage);
+        auto request = composer::requestFromBrief(brief.value(), req.seed);
+        if (!request.ok()) return refuse(c, request.error(), kExitUsage);
+        req = std::move(request).take();
+        title = req.title;
+    } else if (custom) {
+        if (auto p = gen::findPreset(a.has("preset") ? a.get("preset") : req.preset); p.ok()) title = p.value().name + " song";
+    }
     try {
         if (a.has("preset")) {
             req.preset = a.get("preset");
             if (!gen::findPreset(req.preset)) return refuse(c, {"ws.cli.usage", "unknown preset '" + req.preset + "' (see: midigenesis presets)"}, kExitUsage);
             req.roles.clear();
+            req.sections.clear();  // set by --brief only
+            req.strategyOverride.clear();
             req.tempo.reset();
             req.key.reset();
             if (auto gp = gen::findGenreProfile(req.preset)) {
@@ -1493,8 +1520,11 @@ int cmdCompose(Ctx& c, const Args& a) {
             if (!tonic.ok()) return refuse(c, {"ws.cli.usage", "--key must be NOTE[:scale], e.g. D:minor"}, kExitUsage);
             req.key = KeySignature{tonic.value(), colon == std::string::npos ? "major" : k.substr(colon + 1)};
         }
-        if (a.has("form")) req.form = a.get("form");
-        if (a.has("title")) req.title = a.get("title");
+        if (a.has("form")) {
+            req.form = a.get("form");
+            req.sections.clear();
+        }
+        req.title = a.has("title") ? a.get("title") : title;
         if (a.has("rounds")) o.critiqueRounds = std::stoi(a.get("rounds"));
     } catch (const std::exception&) {
         return refuse(c, {"ws.cli.usage", "--seed, --tempo and --rounds take numbers"}, kExitUsage);

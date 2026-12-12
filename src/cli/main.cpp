@@ -5,19 +5,24 @@
 #include <filesystem>
 #include <iostream>
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <variant>
 #include <map>
 #include <optional>
 #include <sstream>
 #include <string>
+#include <tuple>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/analysis/expression_report.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/registry_report.h"
 #include "midigenesis/analysis/seam_metrics.h"
+#include "midigenesis/composer/brief.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/loop_region.h"
 #include "midigenesis/core/project.h"
@@ -60,9 +65,9 @@ struct Args {
 // error (exit 2) naming the option, never read as "true" or ignored.
 const std::map<std::string, cli::OptionTable>& commandOptions() {
     static const std::map<std::string, cli::OptionTable> t = {
-        {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "strategy", "out", "project", "title"}, {"strict"}}},
+        {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title"}, {"strict"}}},
         {"validate", {{}, {}}},
-        {"analyze", {{"weights"}, {"all"}}},
+        {"analyze", {{"weights", "brief"}, {"all"}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
         {"export", {{"dir", "name"}, {"no-audio", "replace"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
@@ -91,9 +96,9 @@ int usage() {
     std::cout << "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
                  "usage:\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--strategy ROLE=ID[,ROLE=ID]] [--strict] --out FILE.mid [--project FILE.mgproj]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] --out FILE.mid [--project FILE.mgproj]\n"
                  "  midigenesis validate FILE.mid\n"
-                 "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all]   (--all: every catalogue metric, not only the 39 baseline ones)\n"
+                 "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
                  "  midigenesis render A.mgproj --ab B.mgproj --out A.wav --out-b B.wav [--match-loudness]   (two versions to compare; matching turns the louder one down)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]   (a loop; the lead-in plays once, the file is not changed)\n"
@@ -125,6 +130,19 @@ Result<Composition> loadAny(const std::string& path) {
     if (!smf) return smf.error();
     midi::ImportReport rep;
     return midi::smfToComposition(smf.value(), rep);
+}
+
+// "3/4" -> {3, 4}; nullopt when the text is not N/D with whole numbers of 1 to 4 digits.
+std::optional<std::pair<int, int>> parseMeter(const std::string& text) {
+    const auto slash = text.find('/');
+    if (slash == std::string::npos) return std::nullopt;
+    const auto whole = [](const std::string& s) {
+        const bool digits = !s.empty() && s.size() <= 4 && s.find_first_not_of("0123456789") == std::string::npos;
+        return digits ? std::stoi(s) : -1;
+    };
+    const int numerator = whole(text.substr(0, slash)), denominator = whole(text.substr(slash + 1));
+    if (numerator < 0 || denominator < 0) return std::nullopt;
+    return std::pair{numerator, denominator};
 }
 
 Result<gen::ComposeRequest> requestFrom(const Args& a) {
@@ -159,6 +177,9 @@ Result<gen::ComposeRequest> requestFrom(const Args& a) {
         r.key = KeySignature{tonic.value(), colon == std::string::npos ? "major" : k.substr(colon + 1)};
     }
     if (a.has("form")) { r.form = a.get("form"); r.sections.clear(); }
+    // MG-1395: cmdGenerate has already checked the text of both options; the song engine checks their range.
+    if (a.has("bars")) r.totalBars = static_cast<int>(std::clamp(std::floor(*cli::parseNumber(a.get("bars"))), -1.0, 1e6));
+    if (a.has("meter")) std::tie(r.meterNumerator, r.meterDenominator) = *parseMeter(a.get("meter"));
     if (a.has("title")) r.title = a.get("title");
     if (a.has("strategy")) {  // MG-252: select catalog strategies per role
         auto preset = gen::findPreset(r.preset);
@@ -202,10 +223,16 @@ int cmdGenerate(const Args& a) {
         if (std::get<long long>(s) < 0) return fail(2, "--seed needs a whole number >= 0");
     }
     if (a.has("tempo") && !cli::parseNumber(a.get("tempo"))) return fail(2, "--tempo needs a complete finite number, got '" + a.get("tempo") + "'");
+    if (a.has("bars")) {
+        auto b = cli::wholeOption("bars", a.get("bars"), strict, nullptr);
+        if (auto* f = std::get_if<cli::ParseFailure>(&b)) return fail(f->exitCode, f->message);
+    }
+    if (a.has("meter") && !parseMeter(a.get("meter"))) return fail(2, "--meter needs N/D, for example 3/4, got '" + a.get("meter") + "'");
     auto req = requestFrom(a);
     if (!req) return fail(5, req.error().message);
     gen::ComposeReport report;
     auto c = gen::composeSong(req.value(), &report);
+    if (!c && (c.error().code == "song.bad_length" || c.error().code == "song.bad_meter")) return fail(5, "[" + c.error().code + "] " + c.error().message);
     if (!c) return fail(6, c.error().message);
     for (const auto& f : report.fallbacks) std::cout << "fallback: " << gen::describeFallback(f.detail, f.track, f.section) << "\n";  // MG-636
     midi::SmfExportReport midiReport;  // MG-830: the same export report as every MIDI export path (stderr)
@@ -274,6 +301,33 @@ int cmdValidate(const Args& a) {
     return hasErrors(diags) ? 5 : 0;
 }
 
+// MG-1396: the genre a brief asks for, as a preset id when it names one (by id or name, any letter case). The file is a
+// composer brief or a brief file with hints. nullopt: the brief states no genre.
+Result<std::optional<std::string>> briefGenre(const std::string& path) {
+    using R = Result<std::optional<std::string>>;
+    auto bytes = midi::readFileBytes(path);
+    if (!bytes) return bytes.error();
+    const std::string text(bytes.value().begin(), bytes.value().end());
+    auto json = Json::parse(text);
+    if (!json || !json.value().isObject()) return R::fail("cli.brief", "the brief file is not a JSON object");
+    std::string genre;
+    if (json.value()["hints"].isObject()) {
+        genre = json.value()["hints"]["genre"].isString() ? json.value()["hints"]["genre"].asString() : std::string();
+    } else {
+        auto brief = composer::parseBrief(text);
+        if (!brief) return brief.error();
+        genre = brief.value().genre.value_or("");
+    }
+    if (genre.empty()) return std::optional<std::string>();
+    const auto lower = [](std::string s) {
+        for (char& ch : s) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+        return s;
+    };
+    for (const auto& g : gen::genreProfiles())
+        if (g.preset.id == lower(genre) || lower(g.preset.name) == lower(genre)) return std::optional<std::string>(g.preset.id);
+    return std::optional<std::string>(genre);
+}
+
 int cmdAnalyze(const Args& a) {
     // MG-121 follow-up (paper/code mismatch item 13): --all reports every registered metric (metric catalogue) instead
     // of the 39 baseline metrics, with the same entry shape; the default output is unchanged. --all is a flag in the
@@ -283,6 +337,12 @@ int cmdAnalyze(const Args& a) {
     if (positional.size() != 1) return usage();
     auto c = loadAny(positional[0]);
     if (!c) return fail(c.error().code.rfind("io.", 0) == 0 ? 3 : 4, c.error().message);
+    std::optional<std::string> wantedGenre;
+    if (a.has("brief")) {
+        auto g = briefGenre(a.get("brief"));
+        if (!g) return fail(g.error().code.rfind("io.", 0) == 0 ? 3 : 4, "[" + g.error().code + "] " + g.error().message);
+        wantedGenre = g.value();
+    }
     auto metrics = analysis::computeMetrics(c.value());
     Json out = Json::object();
     Json m = Json::object();
@@ -324,6 +384,14 @@ int cmdAnalyze(const Args& a) {
         }
         out["melodyChordFit"] = Json(std::move(fits));
     }
+    if (const auto expression = analysis::expressionReport(c.value()); !expression.empty())  // MG-1393
+        out["expression"] = analysis::expressionReportToJson(expression);
+    const auto statedGenre = c.value().metadata.find("mgl.genre");  // MG-1396: GENRE of the MGL plan
+    const bool stated = statedGenre != c.value().metadata.end();
+    if (stated || a.has("brief"))
+        out["genre"] = Json(JsonObject{{"stated", stated ? Json(statedGenre->second) : Json()},
+                                       {"brief", wantedGenre ? Json(*wantedGenre) : Json()},
+                                       {"matchesBrief", stated && wantedGenre ? Json(statedGenre->second == *wantedGenre) : Json()}});
     // MG-634, MG-895: explicit weights, else the project's preset, else the announced default; every preset has a profile.
     // The rule is shared with `studio analyze --composite` (analysis::chooseCompositeProfile).
     const auto choice = analysis::chooseCompositeProfile(c.value(), a.has("weights") ? std::optional<std::string>(a.get("weights")) : std::nullopt);
@@ -457,10 +525,15 @@ int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::s
     bo.replace = replace;
     auto b = exporter::exportBundle(c, req, dir, name, bo);
     if (!b) {
-        if (b.error().code == "bundle.exists") return fail(6, "[bundle.exists] " + b.error().message + "; pass --replace to replace it");
+        // Only a bundle or an empty folder can be replaced (MG-1041 amendment 002), so only then --replace is a way out.
+        const auto there = exporter::existingBundle(dir, name);
+        const bool replaceable = there == exporter::ExistingBundle::Bundle || there == exporter::ExistingBundle::EmptyFolder;
+        if (b.error().code == "bundle.exists" && replaceable) return fail(6, "[bundle.exists] " + b.error().message + "; pass --replace to replace it");
         return fail(6, "[" + b.error().code + "] " + b.error().message);
     }
     std::cout << "bundle " << b.value().directory << " files=" << b.value().files.size() << "\n";
+    // MG-1041 amendment 001: an earlier interrupted export (old bundle put back, older copy kept); nothing otherwise.
+    for (const auto& n : b.value().notes) std::cout << "bundle_note: " << n << "\n";
     // MusicXML fidelity report (research mismatch item 10): what score.musicxml does not carry, also in quality_report.json.
     for (const auto& u : b.value().musicXmlUnsupported) std::cout << "musicxml_not_exported: " << u << "\n";
     // SMF v2 same-key overlap rewrites in full_composition.mid (research mismatch item 10): listed, never silent.

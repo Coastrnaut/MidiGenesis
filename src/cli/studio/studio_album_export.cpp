@@ -217,6 +217,7 @@ Result<Json> cmdExport(Invocation& inv) {
     const std::string manifestName = std::string(kSongStem) + "." + format + ".manifest.json";
     const ManifestPlace place = manifestPlace(inv, dir.value(), manifestName);
     std::vector<Json> files;
+    Json bundleNotes = Json::array();  // MG-1041 amendment 001: BundleResult::notes of a package
     bool written = !inv.dryRun;
 
     if (format == "mid" || format == "musicxml" || format == "mgproj") {
@@ -247,6 +248,9 @@ Result<Json> cmdExport(Invocation& inv) {
         files.push_back(fileEntry(name, static_cast<std::uint64_t>(bytes.size()), w.value()["sha256"].asString()));
     } else if (format == "package") {
         const std::string folder = kSongStem;
+        // MG-1041 amendment 002: refused in a dry run too, and --overwrite is no way out.
+        if (exporter::existingBundle(pathToUtf8(dir.value()), folder) == exporter::ExistingBundle::Other)
+            return Result<Json>::fail("studio.output.exists", "the output '" + folder + "' already exists and is not a song bundle; it was not changed and is never replaced, so choose another folder");
         if (auto s = checkTargets(inv, dir.value(), {folder, manifestName}); !s.ok()) return Result<Json>(s.error());
         if (inv.dryRun) {
             files.push_back(fileEntry(folder + "/", std::nullopt, std::nullopt));
@@ -261,6 +265,7 @@ Result<Json> cmdExport(Invocation& inv) {
             opt.replace = inv.params["overwrite"].asBool();
             auto b = exporter::exportBundle(score, nullptr, pathToUtf8(dir.value()), folder, opt);
             if (!b.ok()) return Result<Json>::fail("studio.export.package", "[" + b.error().code + "] " + b.error().message);
+            for (const auto& n : b->notes) bundleNotes.push(n);
             for (const auto& rel : b->files) {
                 auto bytes = readText(pathToUtf8(dir.value() / pathFromUtf8(folder) / pathFromUtf8(rel)), kMaxReadBackBytes);
                 if (!bytes.ok()) return manifestNotSaved(place, "export", "studio.io.output", "cannot read back the written bundle file " + rel);
@@ -317,6 +322,7 @@ Result<Json> cmdExport(Invocation& inv) {
     j["engine_version"] = std::string(ws::kEngineVersion);
     j["written"] = written;
     if (aiRequested) j["ai_provenance"] = manifest["ai_provenance"];
+    if (bundleNotes.size() > 0) j["notes"] = bundleNotes;  // MG-1041 amendment 001: only after an interrupted export
     return j;
 }
 
