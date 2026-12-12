@@ -40,8 +40,8 @@ description: "Tasks for RP-723 ledger hygiene (RP-723, RP-591, RP-388, RP-485, R
 
 **Goal**: a written correction rule with a spot check. **Independent test**: quickstart step 3 and five spot-check rows.
 
-- [ ] T014 [US3] Write docs/lab/paper/rules/RP-485-record-correction.md: numbered rules with Why and From covering all ten RP-485 findings, checklist items, prompt guidance (RP-485)
-- [ ] T015 [US3] Add the "Dated corrections" section with the reproduction-rules line 75 correction to docs/lab/paper/rules/RP-485-record-correction.md (RP-485 i44250)
+- [X] T014 [US3] Write docs/lab/paper/rules/RP-485-record-correction.md: numbered rules with Why and From covering all ten RP-485 findings, checklist items, prompt guidance (RP-485)
+- [X] T015 [US3] Add the "Dated corrections" section with the reproduction-rules line 75 correction to docs/lab/paper/rules/RP-485-record-correction.md (RP-485 i44250)
 - [ ] T016 [US3] Run the five-record spot check named in plan.md and record results in specs/rp-723-ledger-hygiene/status.md (RP-485)
 
 ## Phase 6: User Story 4, engineering asks and status (P3)
