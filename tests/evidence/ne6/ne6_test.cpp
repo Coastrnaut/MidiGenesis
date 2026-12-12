@@ -334,6 +334,31 @@ void caseCellWorkspace() {
     check(statuses == std::vector<std::string>{"closed:", "closed:", "refused:ne6.workspace_not_empty",
                                                "refused:ne6.workspace_create_failed"},
           "cell statuses");
+    // T027: the count comes from the route's transport spy in the cell's result.json, not from the child's stdout (the
+    // stub prints "spy_sends 0" in every case). A planted count of 3 is logged as 3; without a spy record the cell is
+    // logged with -1 and a code, never as 0; a staged result.json could stand in for the record, so it is refused.
+    const fs::path spyRec = work / "spy";
+    mgevidence::ne6::CellSpec s = a;
+    s.record = spyRec;
+    s.inputs.clear();
+    s.cellId = "core-1-p3-A";
+    s.args = {"--plant-attempts", "3"};
+    const auto planted = mgevidence::ne6::runCell(s);
+    check(planted.spySends == 3 && planted.code.empty(), "planted transport attempts read from result.json");
+    s.cellId = "core-1-p3-B";
+    s.args = {"--no-spy", "yes"};
+    const auto noSpy = mgevidence::ne6::runCell(s);
+    check(noSpy.spySends == -1 && noSpy.code == "ne6.cell_spy_missing", "missing spy record is not 0 sends: " + noSpy.code);
+    writeAll(work / "staged" / "result.json", "{}");
+    s.cellId = "core-1-p4-A";
+    s.args.clear();
+    s.inputs = {work / "staged" / "result.json"};
+    try {
+        mgevidence::ne6::runCell(s);
+        check(false, "staged result.json not refused");
+    } catch (const Refusal& e) {
+        check(e.code == "ne6.workspace_create_failed", "staged result.json code " + e.code);
+    }
 }
 
 void caseGuards() {

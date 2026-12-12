@@ -8,7 +8,8 @@
 // Rules: not-allowed (a Python or PowerShell file outside every entry), stale (a permanent single-file entry whose
 // file is gone), deleted-script-in-docs (a guarded doc names a script MG-869 deleted, as a whole word), readme
 // (scripts/README.md missing, or not naming a Python or PowerShell file left directly in scripts/ or a scripts/
-// subfolder that still holds one). Output: DEFECT lines, then ALLOWED / PENDING / RESOLVED lines, then
+// subfolder that still holds one), deleted-returned (MG-2739: a listed file anywhere, allowed places included, whose
+// file name is a deleted tooling script; see returnedNames()). Output: DEFECT lines, then ALLOWED / PENDING / RESOLVED lines, then
 // "no python tooling: OK (<t> files, <a> allowed, <p> pending)" (exit 0) or "no python tooling: FAIL (<d> defects)"
 // (exit 1); exit 2 when the file list or a guarded doc cannot be read. Read-only, offline, no process start.
 //
@@ -185,6 +186,38 @@ const std::vector<std::string>& deletedScripts() {
     return d;
 }
 
+// MG-2739 (extends MG-869; R8-466 AC-4, research R-IDEA-6015): tooling scripts that were deleted stay deleted
+// everywhere. The allowed places are whole folders (docs/lab/, tests/r6/runner/, ...), so without this rule a deleted
+// script restored there would pass. A listed file whose last path part equals one of these names (any letter case)
+// is a [deleted-returned] defect. The consolidation plan once said to move register_layout_measure.py and
+// source_register_replay.py to docs/lab/eng-support/tools/; both were deleted instead (no caller; successor none).
+// Kept apart from deletedScripts() so the docs rule above is unchanged.
+struct Returned {
+    const char* name;
+    const char* deletedBy;
+    const char* successor;
+};
+const std::vector<Returned>& returnedNames() {
+    static const std::vector<Returned> r = {
+        {"run-gates.ps1", "MG-869", "cmake --workflow --preset gate / cmake/gate.cmake"},
+        {"preflight.ps1", "MG-869", "cmake/gate.cmake"},
+        {"check-repro.ps1", "MG-869", "cmake/gate.cmake"},
+        {"agent_slot.ps1", "MG-869", "cmake/agent_slot.cmake"},
+        {"workspace_adr_check.py", "MG-869", "mg_repo_check workspace-adr"},
+        {"source_register.py", "MG-869", "tools/repo_check helpers/source_register.h"},
+        {"register_layout_measure.py", "MG-869", "none (one-off measurement, no caller)"},
+        {"repo_files.py", "MG-869", "tools/repo_check helpers/files.cpp"},
+        {"ledger.py", "MG-870", "mg_ledger"},
+        {"feature_evidence.py", "MG-870", "mg_ledger evidence"},
+        {"round6_bootstrap.py", "MG-873", "mg_ledger round"},
+        {"speckit_feature.py", "MG-873", "mg_ledger bind"},
+        {"premerge_check.py", "MG-873", "mg_ledger premerge"},
+        {"baseline_check.py", "MG-873", "mg_ledger baseline"},
+        {"source_register_replay.py", "MG-854", "none (one-off measurement, no caller)"},
+    };
+    return r;
+}
+
 bool isPyOrPs(const std::string& rel) {
     const std::string l = asciiLower(rel);
     for (const char* e : {".py", ".pyw", ".ps1", ".psm1", ".psd1"})
@@ -255,6 +288,15 @@ Result scan(const std::vector<std::string>& files, const Reader& read, const std
         ++count[hit];
         if (allow[hit].kind == Kind::Permanent) ++allowed;
         else ++pending;
+    }
+    // MG-2739: deleted tooling scripts stay deleted everywhere (allowed places included).
+    for (const auto& f : files) {
+        const auto slash = f.find_last_of('/');
+        const std::string base = asciiLower(slash == std::string::npos ? f : f.substr(slash + 1));
+        for (const auto& d : returnedNames())
+            if (base == d.name)
+                defects.push_back("DEFECT " + f + ":1 [deleted-returned] " + d.name + " was deleted by " + d.deletedBy +
+                                  " (successor: " + d.successor + ")");
     }
     for (std::size_t i = 0; i < allow.size(); ++i) {
         const Entry& e = allow[i];
@@ -462,6 +504,24 @@ void selfTest(Cases& c, const Context&) {
         const auto o = runTree({{"scripts/README.md", "nothing here\n"}, {"scripts/experiments/x.py", ""}}, false);
         c.expect("readme-omits", o.exit == kExitDefects && o.contains("DEFECT scripts/README.md:1 [readme] does not name scripts/experiments/"),
                  "a README that omits a remaining file fails");
+    }
+    // MG-2739: a deleted tooling script restored anywhere fails, allowed places included; look-alike names pass.
+    {
+        const std::pair<const char*, const char*> back[] = {
+            {"docs/lab/eng-support/tools/register_layout_measure.py", "deleted-returned-eng-support"},
+            {"docs/lab/x/source_register_replay.py", "deleted-returned-docs-lab"},
+            {"tests/r6/runner/ledger.py", "deleted-returned-allowed-tests"},
+            {"docs/lab/x/LEDGER.PY", "deleted-returned-letter-case"},
+        };
+        for (const auto& [rel, name] : back) {
+            const auto o = runTree({{rel, "x = 1\n"}});
+            c.expect(name, o.exit == kExitDefects && o.contains(std::string("DEFECT ") + rel + ":1 [deleted-returned]") &&
+                               !o.contains(std::string("DEFECT ") + rel + ":1 [not-allowed]"),
+                     std::string("a restored ") + rel + " must fail as deleted-returned (it is in an allowed place)");
+        }
+        const auto o = runTree({{"docs/lab/x/my_ledger.py", ""}, {"docs/lab/x/ledger.pyx", ""}, {"docs/lab/x/ledger.py.md", ""}});
+        c.expect("deleted-returned-look-alike", o.exit == kExitOk && !o.contains("[deleted-returned]"),
+                 "names that only contain a deleted name are not hits");
     }
     // Input error: unreadable file list.
     {

@@ -5,7 +5,11 @@
 // Defects (one `DEFECT <file>:<line> <text>` line each, exit 1): a registered test without a record or recorded under
 // another subcommand; a recorded test that is not registered (a lost test name); a test in two records; a case whose
 // old and new verdicts differ; a record that replaces files without a current-tree case; a replaced file that still
-// exists. Exit 2 when the registrations or a record cannot be read.
+// exists. MG-2738 (extends MG-866; R8-465 AC-3): in the records of the features listed in negativeCoverage(), a check
+// that replaces a harness must record at least one negative case (old exit not 0), and every negative case must
+// record its failure reason (exit 2, or at least one defect line with a non-empty digest); a check whose retired
+// harness had no planted case is named in noNegativeHarness() with the evidence. Exit 2 when the registrations or a
+// record cannot be read.
 #include <algorithm>
 #include <iostream>
 #include <map>
@@ -34,6 +38,51 @@ int lineOf(const std::string& text, const std::string& needle) {
 bool sameVerdict(const mg::Json& a, const mg::Json& b) {
     return a.isObject() && b.isObject() && a["exit"].isInt() && a["exit"] == b["exit"] && a["defects"] == b["defects"] &&
            a["defects_digest"].isString() && a["defects_digest"] == b["defects_digest"];
+}
+
+const char* const kEmptyDigest = "e3b0c44298fc1c14";  // sha256 of no lines, first 16 hex digits
+
+// MG-2738: the features whose parity records must show the retired negatives with their failure reasons.
+const std::set<std::string>& negativeCoverage() {
+    static const std::set<std::string> s = {"MG-866"};
+    return s;
+}
+
+// MG-2738: checks whose retired harness had no planted negative case, with the evidence. Their negatives are the
+// in-process self-test cases of the C++ check (run by governance.r6_repo_check_helpers).
+const std::map<std::string, std::string>& noNegativeHarness() {
+    static const std::map<std::string, std::string> m = {
+        {"studio-cli",
+         "tests/cli/studio/core/studio_cli_check.py (deleted at 5b7781f10) raised Fail on a mismatch and planted no "
+         "case; the C++ self-test plants 6 invalid envelopes, each with its expected reason (tools/repo_check/checks/studio_cli.cpp)"},
+    };
+    return m;
+}
+
+// MG-2738: one recorded check (of `checks` or `selftest_only`) of a listed feature must show its retired negatives.
+void checkNegatives(const mg::Json& doc, const mg::Json& entry, const std::string& text, const std::string& label,
+                    Reporter& rep) {
+    if (!negativeCoverage().count(doc["mg"].asString())) return;
+    if (!entry["replaces"].isArray() || entry["replaces"].size() == 0) return;
+    const std::string check = entry["check"].asString();
+    int negatives = 0;
+    if (entry["cases"].isArray()) {
+        for (const auto& cs : entry["cases"].asArray()) {
+            const auto& o = cs["old"];
+            if (!o.isObject() || !o["exit"].isInt() || o["exit"].asInt() == 0) continue;
+            ++negatives;
+            const bool reason = o["exit"].asInt() == 2 ||
+                                (o["defects"].isInt() && o["defects"].asInt() >= 1 && o["defects_digest"].isString() &&
+                                 o["defects_digest"].asString() != kEmptyDigest);
+            const std::string name = cs["case"].asString();
+            if (!reason)
+                rep.defect(label, lineOf(text, "\"" + name + "\""),
+                           "check " + check + " case " + name + ": negative case records no failure reason (no defect line)");
+        }
+    }
+    if (negatives == 0 && !noNegativeHarness().count(check))
+        rep.defect(label, lineOf(text, "\"" + check + "\""),
+                   "check " + check + " replaces a harness but records no negative case");
 }
 
 int run(const Context& ctx) {
@@ -83,6 +132,8 @@ int run(const Context& ctx) {
             rep.defect(label, 1, "no checks array");
             continue;
         }
+        if ((*doc)["selftest_only"].isArray())
+            for (const auto& entry : (*doc)["selftest_only"].asArray()) checkNegatives(*doc, entry, text, label, rep);
         for (const auto& entry : (*doc)["checks"].asArray()) {
             const std::string check = entry["check"].asString();
             const int checkLine = lineOf(text, "\"" + check + "\"");
@@ -108,6 +159,7 @@ int run(const Context& ctx) {
                         rep.defect(label, lineOf(text, "\"" + caseName + "\""),
                                    "check " + check + " case " + caseName + ": old and new verdicts differ");
                 }
+            checkNegatives(*doc, entry, text, label, rep);
             if (entry["replaces"].isArray() && entry["replaces"].size() > 0) {
                 if (!currentTree) rep.defect(label, checkLine, "check " + check + " replaces files but has no current-tree case");
                 for (const auto& r : entry["replaces"].asArray()) {
@@ -162,7 +214,7 @@ void selfTest(Cases& c, const Context&) {
         const char* name;
         std::string registrations, record, extraRecord, extraFile, needle;
     };
-    const std::vector<Plant> plants = {
+    std::vector<Plant> plants = {
         {"clean", regs, kRecord, "", "", "batch parity: OK (3 tests, 1 records)"},
         {"registered-without-record", regs + "governance.new\tdemo\n", kRecord, "", "",
          "test governance.new (demo) has no parity record"},
@@ -180,6 +232,31 @@ void selfTest(Cases& c, const Context&) {
         {"no-current-tree-case", regs, swapped(kRecord, "\"case\": \"current-tree\"", "\"case\": \"planted\""), "", "",
          "check demo replaces files but has no current-tree case"},
     };
+    // MG-2738: negative coverage in the records of the listed features.
+    const auto record = [](const std::string& mgId, const std::string& negative, const std::string& extra) {
+        const std::string ok = R"({"exit": 0, "defects": 0, "defects_digest": "e3b0c44298fc1c14"})";
+        std::string cases = "{\"case\": \"current-tree\", \"old\": " + ok + ", \"new\": " + ok + "}";
+        if (!negative.empty()) cases += ", {\"case\": \"planted\", \"old\": " + negative + ", \"new\": " + negative + "}";
+        return "{\"batch\": \"R0-001\", \"mg\": \"" + mgId + "\", \"checks\": [{\"check\": \"demo\", \"tests\": "
+               "[\"governance.demo\", \"governance.demo_negative\"], \"replaces\": [\"scripts/demo_check.py\"], "
+               "\"cases\": [" + cases + "]}, {\"check\": \"self-test\", \"tests\": [\"governance.helpers\"], "
+               "\"replaces\": [], \"cases\": []}]" + extra + "}\n";
+    };
+    const std::string withReason = R"({"exit": 1, "defects": 1, "defects_digest": "0123456789abcdef"})";
+    const std::string noReason = R"({"exit": 1, "defects": 0, "defects_digest": "e3b0c44298fc1c14"})";
+    const std::string inputError = R"({"exit": 2, "defects": 0, "defects_digest": "e3b0c44298fc1c14"})";
+    const std::string selftestOnly =
+        R"(, "selftest_only": [{"check": "helper", "replaces": ["scripts/helper.py"], "cases": []}])";
+    const std::string fine = "batch parity: OK (3 tests, 1 records)";
+    plants.push_back({"negative-coverage-clean", regs, record("MG-866", withReason, ""), "", "", fine});
+    plants.push_back({"negative-coverage-input-error-clean", regs, record("MG-866", inputError, ""), "", "", fine});
+    plants.push_back({"negative-coverage-missing", regs, record("MG-866", "", ""), "", "",
+                      "check demo replaces a harness but records no negative case"});
+    plants.push_back({"negative-coverage-selftest-only", regs, record("MG-866", withReason, selftestOnly), "", "",
+                      "check helper replaces a harness but records no negative case"});
+    plants.push_back({"negative-coverage-no-reason", regs, record("MG-866", noReason, ""), "", "",
+                      "check demo case planted: negative case records no failure reason"});
+    plants.push_back({"negative-coverage-other-feature-clean", regs, record("MG-000", noReason, ""), "", "", fine});
     for (const auto& p : plants) {
         TempTree t("parity");
         t.write("registrations.txt", p.registrations);
@@ -187,7 +264,7 @@ void selfTest(Cases& c, const Context&) {
         if (!p.extraRecord.empty()) t.write("tests/repo_check/parity/r0-002.json", p.extraRecord);
         if (!p.extraFile.empty()) t.write(p.extraFile, "print('old')\n");
         const auto o = runOn(t);
-        const bool wantOk = std::string(p.name) == "clean";
+        const bool wantOk = p.needle.rfind("batch parity: OK", 0) == 0;
         c.expect(p.name, (wantOk ? o.exit == 0 : o.exit == 1) && o.contains(p.needle), "expected: " + p.needle);
     }
     {

@@ -14,6 +14,7 @@
 #include "midigenesis/mgl/patch.h"
 #include "midigenesis/mgl/timeline.h"
 #include "midigenesis/orchestration/orchestrator.h"
+#include "midigenesis/core/portable_math.h"  // MG-1246
 #include "specialist_util.h"
 
 namespace mg::orch {
@@ -165,7 +166,7 @@ ExprError bad(std::string code, std::string message) { return ExprError{std::mov
 int shapeOffset(ExprShape s, double x, int w, int depth) {
     double v = 0;
     switch (s) {
-        case ExprShape::PhraseArch: v = depth / 2.0 * (2.0 * std::sin(kPi * x) - 1.0); break;
+        case ExprShape::PhraseArch: v = depth / 2.0 * (2.0 * pmath::sin(kPi * x) - 1.0); break;
         case ExprShape::Crescendo: v = depth * (x - 0.5); break;
         case ExprShape::Diminuendo: v = depth * (0.5 - x); break;
         case ExprShape::MetricAccent: v = depth * (w / 3.0 - 0.5); break;

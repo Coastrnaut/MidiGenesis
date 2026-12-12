@@ -57,3 +57,7 @@ MG-1059 -> T001 -> T002-T004 -> US1 -> US2 -> US3 -> Polish. US3 needs US2's acc
 ## Implementation strategy
 
 MVP = US1 (reject writes nothing); then US2 (undo exactness), then US3; each ends with a green targeted run and a commit.
+
+## Follow-up from the converge audit (2026-12-12)
+
+- [X] T020 Give the imported-hook flow its own reject and undo hash control in `us3` of `tests/core_standalone/regen_undo_check.cpp` (`core.regen_undo_standalone`): a rejected proposal leaves the whole identity unchanged, undo of the accepted one restores the score, envelope and event hashes and the hook notes (acceptance RR22-0003) - written, not run: run deferred to the final test run

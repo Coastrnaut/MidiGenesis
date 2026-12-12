@@ -13,6 +13,7 @@
 #include <string>
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/archive_container.h"
 #include "midigenesis/workspace/service.h"
@@ -219,6 +220,20 @@ int checkExportUnsupportedStore() {
     bad.target = u8(g_dir / "round.mgarchive");
     auto exists = exportArchive(store, bad, opener);
     CHECK(!exists.ok() && exists.error().code == "ws.archive.exists");
+    // MG-1282: with `replace` an export that fails after the target rules leaves the existing archive as it was; a
+    // folder of that name is never replaced.
+    const auto before = mg::sha256File(u8(g_dir / "round.mgarchive"));
+    CHECK(before.ok());
+    ArchiveRequest over = bad;
+    over.replace = true;
+    auto failed = exportArchive(store, over, opener);
+    CHECK(!failed.ok() && failed.error().code == "ws.store.not_supported");
+    const auto after = mg::sha256File(u8(g_dir / "round.mgarchive"));
+    CHECK(after.ok() && after.value() == before.value());
+    fs::create_directories(g_dir / "folder.mgarchive");
+    over.target = u8(g_dir / "folder.mgarchive");
+    auto taken = exportArchive(store, over, opener);
+    CHECK(!taken.ok() && taken.error().code == "ws.archive.exists" && fs::is_directory(g_dir / "folder.mgarchive"));
     ArchiveRequest prot = req;
     prot.transcripts = ArchiveTranscripts::KeepProtected;
     // MG-355: "keep protected" is accepted as a policy; on this store it fails later, at the snapshot.

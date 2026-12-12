@@ -12,6 +12,7 @@
 #include "midigenesis/orchestration/melody_specialist.h"
 #include "midigenesis/orchestration/orchestrator.h"
 #include "midigenesis/orchestration/rhythm_specialist.h"
+#include "midigenesis/core/portable_math.h"  // MG-1246
 #include "specialist_util.h"
 
 namespace mg::orch {
@@ -304,10 +305,10 @@ Json specialistGuardFacts(const Snapshot& s, const SpecialistAssignment& a) {
         double h = 0;
         for (const auto& [k, v] : hist) {
             const double p = v / n;
-            h -= p * std::log2(p);
+            h -= p * pmath::log2(p);
         }
         j["stepwise_share"] = round3(steps / n);
-        j["interval_entropy"] = round3(h / std::log2(13.0));  // normalized over 13 interval classes (0..12+)
+        j["interval_entropy"] = round3(h / pmath::log2(13.0));  // normalized over 13 interval classes (0..12+)
     }
     // strong-beat chord tones: notes on beat 1 or 3 (4/4: half-bar) that belong to the sounding chord
     if (drum || notes.empty() || c.chords.empty()) {

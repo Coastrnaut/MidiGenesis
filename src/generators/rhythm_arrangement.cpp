@@ -8,6 +8,7 @@
 #include <sstream>
 
 #include "midigenesis/generators/generators.h"
+#include "midigenesis/core/portable_math.h"  // MG-1246
 
 namespace mg::gen {
 
@@ -674,7 +675,7 @@ std::vector<Note> humanize(const std::vector<Note>& notes, const HumanizeOptions
         Tick endOrig = notes[i].end();
         n.start = shifted;
         double x = double(notes[i].start % phrase) / double(phrase);
-        double arc = 1.0 + opt.phraseArc * 0.15 * std::sin(3.141592653589793 * x) - opt.phraseArc * 0.05;
+        double arc = 1.0 + opt.phraseArc * 0.15 * pmath::sin(3.141592653589793 * x) - opt.phraseArc * 0.05;
         double v = notes[i].velocity * arc + rng.gaussian(0.0, opt.velocity * 6.0);
         n.velocity = std::clamp(static_cast<int>(std::lround(v)), 1, 127);
         double g = 1.0 + rng.gaussian(0.0, opt.gate * 0.08);
