@@ -341,6 +341,23 @@ Wording check (FR-010; filled at closeout): date EST: 2026-12-11; checker: non-w
 
 3. P1 is not a closeout; see `lanes/p1-scale-reference-fields.md` (fixed at 9aeddb55b) and `lanes/p1-scale-reference-fields-deviation-001.md`.
 
+   **P1 and optimised-build identity (added 2026-12-12, RP-717).** These values were only in the rulings and in batch
+   records.
+   - P1 ran on commit `0a05f7f21fe169c191082f92476e58df2e8f77f4` (branch `k4/p1-stream`), which is the optimised build
+     65bcd68d7 plus the p1-stream patch. The patch is `git diff 65bcd68d7 0a05f7f21`: two files, 59 lines added and 9
+     removed. In `tests/tools/real_validation.cpp` it adds the stream name "p1" to the allowed list and uses that name
+     for the spend ledger, the run lock and the cap file. The other file is its test,
+     `tests/qt/test_real_validation_streams.cpp`. It changes no prompt, role, tool, repair or generation code (rulings
+     2026-12-10 §90 and §91).
+   - P1 binary sha256: `d53f26ae329d548963aaa4c6eaed60e257d7d7fd8557064880e7c071be82421b`, on all 189 P1 rows of
+     `docs/lab/claude-code-arm/paired/cell-inventory.tsv`.
+   - Owner's build choice: "Optimised build (Rec.)", about 13:51 EST on 2026-12-10 (rulings §85), then "Yes, keep the
+     patch" at 14:20 EST (rulings §90 addendum).
+   - The optimised-build songs of lanes O, P2 and P5 ran on commit 65bcd68d7 without the patch, binary sha256
+     `128b46a988a372cc3d58cbd9088985dab2506da86b179fd71449cd4500ed1dfa` (80, 150 and 6 rows in the same table). The T2
+     songs ran on the reserve build 8555d5e46, binary sha256
+     `44d35cd11ead4e056012c36d917cb5b61024876f9459899afb34dc9b90653ffb` (24 rows).
+
 ## 4. P5: five-dollar cost pilot (status: filled 2026-12-11; non-writer checks owed)
 
 Label: exploratory, not evidence. Template count 10. Facts received: see the Facts received log (ENDED reference

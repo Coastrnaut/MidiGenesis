@@ -261,6 +261,13 @@ works and SeraEdit's full text cover most of them.
    - SeraEdit measures false refusals; MidiGenesis does not. On edit safety, SeraEdit's evidence is stronger than ours.
      Any refusal guarantee holds only at the granularity checked and costs refused valid proposals (unmeasured).
      <!-- node: C07 -->
+   - Checked leads (RP-592, 2026-12-12). Fernandes et al. 2026 (arXiv:2609.34994, incremental ABC editing) was read in
+     full. It is a counted link for C07-R4, but it measures preservation offline and has no enforced lock, so it does not
+     change the gap above
+     (evidence/literature/C07.json). For section plans, M6(GPT)3 and Guo and Herremans 2025 were read in full and
+     recorded as partial, not counted (C17.json). For plan realisers, Text2Score and the rule-aligned
+     lyric-to-melody study (arXiv:2604.18489) were read in full and stand as contrary evidence (C03.json). The C07
+     search covered arXiv as well as Crossref. "Not found" still means only: not found in these searches.
 3. **One system that joins these pieces** (unchanged in substance):
    - a typed plan language and seeded engines;
    - a curated *propose-only* per-role tool subset;

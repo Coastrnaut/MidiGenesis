@@ -802,6 +802,138 @@ design notes DN-3..DN-5 in `specs/rp-190-400-usd-study-design/lock-readiness.md`
 
 The commit that adds this section is the placement commit for all six.
 
+## 13. Rejected and superseded ideas (RP-777, research, 2026-12-12 EST)
+
+Check this list before proposing a study, feature or rule. An idea listed here is not proposed again unless the named
+authority changes its decision. Sources were read at `f91f77541`; the locators of each idea are in the RP-777 findings of
+[ledger.json](ledger.json) under the alias in the second column ("+n" means n more aliases of the same idea).
+
+States: **rejected**, **superseded** (something else replaced it), **parked** (kept for later, not dropped), **done
+later**, **open: owner** (the owner has not decided) and **open: new item** (research proposes to open it again). Where the
+source gives no reason, the Reason column says so. "Owner rule" without a date means a standing rule in CLAUDE.md.
+Row 117 repeats row 46 and is left out.
+
+| # | Alias | Idea | Reason | Authority | State |
+|---|---|---|---|---|---|
+| 1 | i30703 (+4) | Plan-first vs direct-notes study (CS-3) with a fair direct arm | reason not stated in the row (counterarguments.md:4 gives none; known case i7487); candidate-studies.md:563 later says not in the 400 USD study, no second paid study | owner budget ruling 2026-12-09 (candidate-studies.md:563) | rejected |
+| 2 | i30767 (+1) | Tool-grounding study (CS-6) | reason not stated in the row; candidate-studies.md:564 later says not in the 400 USD study | owner budget ruling 2026-12-09 (candidate-studies.md:564) | rejected |
+| 3 | i20315 (+2) | Compare plan+engine with fine-tuned symbolic LLMs or a learned realiser | out of scope: no specialised neural music models | owner rule, CLAUDE.md "No specialized neural music models, training ..." (MG-138) | rejected |
+| 4 | i22434 | Build preference data from rule checks and align the LLM (DPO/KTO) | out of scope: no training | owner rule, CLAUDE.md "No specialized neural music models, training ..." (MG-138) | rejected |
+| 5 | i22406 | Embedding Frechet distance metric (FMD) beside hand-crafted metrics | reason not stated; the review only notes all metrics are hand-crafted. Proposed reason: FMD needs a learned music embedding, outside the no-neural-models scope | none named in the source | rejected |
+| 6 | i21102 (+4) | Validate metrics per piece against listeners | needs listener ratings | owner rule: no participant study (owner memory note; docs/lab/reference/root/README.md:73) | rejected |
+| 7 | i42253 (+6) | People studies (usability, retention opt-in, draft branches, stop-reason notice, rated revision quality) | people studies | owner rule: no participant study (owner memory note; docs/lab/reference/root/README.md:73) | rejected |
+| 8 | i41907 | Make resend safe by status query or idempotency key | providers expose neither a status query nor an idempotency key | owner rule, CLAUDE.md "no automatic resend of uncertain requests" | rejected |
+| 9 | i41908 | Merge concurrent edits (OT/CRDT) instead of refusing stale revisions | workspace keeps stale-revision refusal by design | owner rule, CLAUDE.md Cycle 3 rules ("stale revision refusal") | rejected |
+| 10 | i22547 | Role agents agree harness-checked interface commitments | reason not stated in the row; row 75 says the same idea is carried by MG-674 | none named; MG-674 | rejected |
+| 11 | i22027 | Size studies from pilot variance | reason not stated; review-round15-stats.json:151 only says pilot variance informs n. n is now set by the sealed T1 rule | owner adoption of the T1-T6 trigger rule, 2026-12-09 (findings-backlog.md:762-782) | rejected |
+| 12 | i31308 (+1) | Consolidate scripts into four Python entry points | replaced by the C++/CMake tooling rule; the Python-entry-point plan was withdrawn | owner 2026-12-04 (CLAUDE.md, C++/CMake tooling rule); scripts-consolidation-plan.md:28 | rejected |
+| 13 | i31315 (+3) | DOCMOD-05 C++ mg_docs tool, CMake doc targets, GitHub Pages and PDF volumes | replaced by the narrow docs-Python rule (docs never a CMake target); docs system parked | owner 2026-12-09 and 2026-12-10 (CLAUDE.md hard rules) | parked |
+| 14 | i6485 | Documentation modernization plan | parked until after the next release candidate | owner 2026-12-10 18:11 EST (CLAUDE.md hard rules) | parked |
+| 15 | i6508 | Research works in one session with no subagents | owner resumed 6-8 agents | owner 2026-12-09 ~17:10 EST (CLAUDE.md, Freeze transition) | superseded |
+| 16 | i6515 (+3) | Certificates A/B and steering 2B for MG-769 | freeze runs became exploratory; certificate B replaced by a baseline-readiness note | owner "Lighter check" 2026-12-09 (round7/baseline-readiness-note.md:1-9) | superseded |
+| 17 | i6531 (+1) | Steering 9B no merge into main, and CI proposals via PM | Cycle 8 consolidation into main beside the runs | owner amendment 2026-12-10 ~13:20 EST (CLAUDE.md, Freeze transition) | superseded |
+| 18 | i6487 | Speed-ups the owner rejected: per-feature recording despite failures, paid CI runners, batched owner cleanups, one combined binary | each was rejected by the owner with its basis | owner speed-up rulings, Dec 3-5 (build-engineer.md:13-15) | rejected |
+| 19 | i6484 | Leave the D08 steering codes unmapped | the option text of the D08 codes was never recovered | owner 2026-12-08 16:52 EST (agents/README.md:45-48) | rejected |
+| 20 | codex-wave-020:74 (+1) | study400 design drafts v7.0 and v7.1 | drafts superseded by the registered design; their rules bind only a later registered study; prerequisites ledgered (MG-1079 etc.) | research (draft history); Codex wave rows not open to research | superseded |
+| 21 | codex-wave-020:58 | MusicXML F1 secondary measure dropped before the freeze | no MusicXML reader on main | logged pre-freeze deviation RP-169 U1 (REV-11 register) | rejected |
+| 22 | codex-wave-020:69 (+2) | Study400 design drafts v6.5, v6.7 and prereg rev 2 | superseded by design v7.x; prerequisites ledgered (MG-1079/1101/1127/1133/1141) | research (draft history); Codex wave rows not open to research | superseded |
+| 23 | i43637 | Bundle FluidSynth with the product | rights to bundle are unstudied; deferred to a rights study after X06 | research steering review s6 (steer13), 2026-12-10 | open: new item |
+| 24 | i43944 | Collapse cycle 8 integration branches and merge in staged subsystem gates | reason not stated in the row (s7-process-governance.md:30-51 states the problem only); overtaken by the consolidation amendment | owner amendment 2026-12-10 ~13:20 EST (CLAUDE.md, Freeze transition) | superseded |
+| 25 | i44253 | One Sphinx docs-Python policy across plan and CLAUDE.md | documentation system parked until after the next release candidate | owner 2026-12-10 18:11 EST (CLAUDE.md hard rules) | parked |
+| 26 | i42322 | Seed-2026 comparisons with the claude-tools arm | X38 regenerated the claude-tools arm at seed 7 only; seed 2026 was not regenerated | X38 regeneration under the owner cap of 2026-12-08 (rc1-disclosure-register.md:83) | rejected |
+| 27 | i42339 (+1) | Cycle 8 merges into main only after an experiments-done verdict (five conditions) | consolidation now runs beside the paid runs | owner amendment 2026-12-10 ~13:20 EST (CLAUDE.md, Freeze transition) | superseded |
+| 28 | i42527 (+1) | Replicate the study pairs at 0 USD on local Qwen as a labelled side table | arms became GEN vs P+; the side table sits outside the 400, H1 and the primary; "the owner may restore it" | owner arm choice 2026-12-10 17:50 (part-1-design-v6.5.md:593-595) | open: owner |
+| 29 | i42731 | Registration-draft consistency review listing six contradictions | reason not stated in the row; b141 section 14 lists the contradictions but no resolution | research (registration drafts) | open: new item |
+| 30 | i42850 | Two later methods papers (paid-experiment governance; metric construct validity) | no results yet to justify separate papers; a separate publication decision | research input to the owner (b70 section 7), 2026-12-10 | open: owner |
+| 31 | i42855 | Compact Spec Kit artifact pilot | not requested; any Spec Kit output change needs a dated owner amendment | owner amendment 2026-12-09 (CLAUDE.md Spec Kit section; MG-1179) | rejected |
+| 32 | i8077 (+2) | Write chord symbols as SMF text meta events for locked-chord checks | owner chose option B: no export change; locked-chord count labelled "not independently checked" | owner 2026-12-09 (candidate-studies.md:135; rev10-round8-handoff.md:443) | rejected |
+| 33 | i11956 | Chord-only scoped edit kind needing an independent chord labeller | exported MIDI carries no chord symbols, so a chord-only brief cannot be scored | owner S-12 option B, 2026-12-09; study400-owner-packet-1.md:131-134 | rejected |
+| 34 | i8086 (+2) | Listener-agreement study for metrics, or a listener panel in a later study | metrics stay diagnostic; a listener panel breaks the no-participant rule | owner rule: no participant study (owner memory note; docs/lab/reference/root/README.md:73); b42 item 23 recommends B | rejected |
+| 35 | i10512 | Sample study briefs from a balanced attribute grid with form-ladder shrinking | reason not stated in the row; replaced by the b14 brief-set protocol | research (study design) | superseded |
+| 36 | i11946 | Procedurally generated briefs from a grammar seeded by a public drand cycle | reason not stated in the row; the owner later chose brief-source option (e) (row 118) | owner choice of option (e) (study400-brief-source-options.md) | superseded |
+| 37 | i11947 | Brief sources from public-domain corpus melodies, tuning prompts plus variants, or local-Qwen paraphrases | rejected among the brief-source options; the owner chose option (e) | owner choice of option (e) (study400-brief-source-options.md:259-340) | rejected |
+| 38 | i10600 | Two-way static and dynamic zero-overlap check between offered tools and guard metrics | superseded with study design v2 | research (b19 design v2), 2026-12-10 | superseded |
+| 39 | i10601 | Earlier study primaries (first-attempt 8-bar window share over arms P, P+, T, or binary acceptable song) | superseded with design v2; arms later GEN vs P+ | research (b19); owner arm choice 2026-12-10 17:50 | superseded |
+| 40 | i10604 | Copy-guard overlap filter watch item (periodic arpeggio padded past the filter) | a watch item only: "no rule change" | research (q9r calibration prep, b169 N2) | rejected |
+| 41 | i11117 | Owner-chosen uniform fallback making the copy-overlap check descriptive for every cell | reason not stated; the fallback record is a template with "state: open" | owner choice named in the row; q9-fallback-record.md:1 is still open | open: owner |
+| 42 | i11121 | Under Q11 variant B keep a Q10 clause accepting only answers with an intact wire request | reason not stated in the row; replaced by the Q11 variant record | research (RP-199; b108 Q11-2) | superseded |
+| 43 | i11311 | Converter from structured brief fields to an MGL base plan | authors write MGL by hand from the template; a converter needs a new row and changes every brief | research (r14-brief-authoring.md:471, D1) | rejected |
+| 44 | i1122 (+4) | Record/replay cassette stack and hash-keyed cassette mode (c6-106..112, E33) | stored wire logs hold metadata, not reply bodies; ReplayProvider already refuses a hash mismatch | lead decision D4, 2026-12-03 (Cycle 6 plan rework); a3_replay_toolsafety.py:6 | rejected |
+| 45 | i1123 (+2) | Offscreen GUI driver for CLI-GUI parity (c6-207/208) | both routes call one Song Workspace Service; the seam check plus golden hashes tests the same property | lead decision D4, 2026-12-03 (Cycle 6 plan rework); prompts.md:5147 | rejected |
+| 46 | i2125 (+2), NA-0843 | Host CPU-load sampling and nvidia-smi GPU probing in performance and campaign runners | needs OS APIs under the portable rule; dropped in the cmake -P port | MG-864 scope (cmake/build_timing.cmake:14) | rejected |
+| 47 | i63 (+3) | Study S1 plan-first (MGL) vs direct LLM notes vs engines only, and operator plans vs model note lists (c6-227, E61) | reason not stated in the row; Cycle 7 draft not activated; CS-3 not in the 400 USD study | owner budget ruling 2026-12-09 (candidate-studies.md:563) | rejected |
+| 48 | i65 (+1) | Study S3: no tools vs facts in prompt vs read-only tools on planted faults | reason not stated in the row; CS-6 not in the 400 USD study | owner budget ruling 2026-12-09 (candidate-studies.md:564) | rejected |
+| 49 | i67 (+1) | Study S5: located repair vs best-of-N at equal budget vs no revision | reason not stated in the row; CS-5 not in the 400 USD study; best-of-N at equal budget exists in E29 (MG-933 pass) | owner budget ruling 2026-12-09 (candidate-studies.md:564) | rejected |
+| 50 | i71 | Size cycle 7 studies from pilot variance with c7-min/core/precision cost options | reason not stated in the row; n is now set by the sealed T1 rule and a second paid study is rejected | owner 2026-12-09 (candidate-studies.md:571-578) | rejected |
+| 51 | i28 (+1) | Certificate B on the exact candidate SHA | certificate B replaced by a baseline-readiness note for exploratory runs | owner "Lighter check" 2026-12-09 (baseline-readiness-note.md:1-9) | superseded |
+| 52 | i29 (+1) | Cycle 7 schedule: 4 h certificate B, rename the post-run milestone, separate red-team/RP-031/Track B lines | the runs became exploratory; no such milestone in round7-plan.md | owner 2026-12-09 (baseline-readiness-note.md:3-4) | superseded |
+| 53 | i31 | studio lab repair-trace (E29) and do --batch with refusal classes (E06) | E29 and E06 became C++ entries instead (MG-933, MG-931 pass) | engineering, Cycle 7 (tools/evidence/entries) | superseded |
+| 54 | i34 | Keep stats.py as the one reviewed statistics module rather than port it | the owner chose the C++ port (MG-898..905 pass) | owner, "Yes, amend both" (round8/inventory-review.md:29) | superseded |
+| 55 | i12 (+1) | Move plan-generator data literals to JSON and paper v1 stats.py onto studio stats | reason not stated in the row; Cycle 8 retires both files instead of porting them | Cycle 8 planning, F35 Python inventory (rows 33 and 67) | superseded |
+| 56 | i53 (+1) | Compare realised SMF of recorded E57 class I cells before the freeze | declined before the freeze; E57 equivalence rests on P and S and stays a stated limitation | research, 2026-12-08 (equivalence-review-2026-12-08.md:71-72) | rejected |
+| 57 | i1120 (+1) | E12, E16, E18-E22 mock arms, E20 diagnosis and self-critique arms, E21, E30 | no recorded responses exist; a mock cannot speak to diagnosis; contrasts moved to E31/E02/E29 | lead decision D4, 2026-12-03 (Cycle 6 plan rework); r6_experiments.py:5 | rejected |
+| 58 | i1121 (+1) | MusicXML re-import arm with note F1 in E07 | no MusicXML reader on main; logged pre-freeze deviation RP-169 U1 | research and lead, Cycle 6 plan (prompts.md:2346) | rejected |
+| 59 | i5270 (+1) | Studio CLI self-measurement entries E23-E25 and pipeline entries E27/E28 | self-measurements are CTest acceptance tests, not preregistered entries | lead decision D4, 2026-12-03 (Cycle 6 plan rework); a0_studio_cli.py:5 | rejected |
+| 60 | i2122 | Finish prompt tempo parser branch fix/c5-prompt-tempo-parser | red-phase branch with failing tests; later done as MG-886 (pass) | Cycle 6 plan (prompts.md:14229) | superseded |
+| 61 | i2126 | MSXML6/.NET MusicXML validation variant | replaced by a libxml2 C++ validator (MG-860 pass) | Cycle 6 tooling, R6-285 | superseded |
+| 62 | i3235 (+1) | 56 single-feature batches for about 6 agents | one feature per agent cut throughput; groups of about 5 | owner lesson 2026-12-05 (CLAUDE.md "Feature groups per agent") | superseded |
+| 63 | i4167 | Cite cycle 5 behaviour as merged but not gated until recorded | reason not stated in the row; Cycle 5 was later gated 32/32, so the caveat lapsed | CLAUDE.md scope line (Cycle 5 complete 32/32) | superseded |
+| 64 | i4170 | Key-estimate 'as' profile with verified values (MG-876) | deferred, not rejected: "Defer past Cycle 6" | owner, amendment window 2026-12-06b (paper-code-mismatches.md:211-213) | open: new item |
+| 65 | i4178 (+2) | Flat Python experiment layout, stdlib Python runner and the RP-182 path map | experiment logic moved into C++ behind studio and mg_evidence | owner amendment 2026-12-06 (CLAUDE.md, Python rule) | superseded |
+| 66 | i5259 (+2) | Executable red-team battery (E37) and joint-entailment analysis (E38) | each case becomes a secondary of the entry owning its data | lead decision D4, 2026-12-03 (Cycle 6 plan rework); a4_redteam_stats.py:9 | rejected |
+| 67 | i5262 (+1) | Cost/token model, run forecast, latency model and E45 calibration | forecasting about 300 recorded calls answers no paper question; a descriptive table goes to E13 | lead decision D4, 2026-12-03 (Cycle 6 plan rework); a6_cost_critique.py:4 | rejected |
+| 68 | i5263 (+1) | CI performance budgets (c6-152) | shared CI runners make performance budgets flaky | Cycle 6 plan (a6_cost_critique.py:7) | rejected |
+| 69 | i5264 (+2) | Safety guard for desktop operator sessions (c6-186/191/194, E54) | no guard; trust comes from recording, freezing and replay | owner decision 2026-12-03 (a9_agent_session_harness.py:9) | rejected |
+| 70 | i5265 (+3) | Operator dry-run planner, headless MCP route, evidence check, pinned env, E53, E55 | folded into R6-196 acceptance tests | lead decision D4, 2026-12-03 (Cycle 6 plan rework) (T30); a9_agent_session_harness.py:13-16 | rejected |
+| 71 | i5272 | Evidence dashboard and automatic paper update proposals (c6-084/085) | merged into the R6-082 claim table | Cycle 6 plan (a1_evidence_pipeline.py:18) | superseded |
+| 72 | i5279 | Album templates, model announcement, originality caller, loopback bind, CLI U1-U7 as separate features | folded into existing features instead of new ones | Cycle 6 plan (a11_claims_alignment.py:5) | superseded |
+| 73 | i5280 (+5) | Cycle 6 optional extensions (paid arms, live Qwen, third-party MIDI reader download, OS packet capture) | outside the Cycle 6 batches; recorded cells and in-house methods used; no downloads | Cycle 6 build proposal (build_proposal.py:1031-1042) | rejected |
+| 74 | i5314 | Research commands or analyze --all alias on the legacy midigenesis binary | the legacy command keeps its output so existing scripts do not change | Cycle 6 plan (r6_features.py:250) | rejected |
+| 75 | i5322 | Ablate FOLLOW HARMONY and engine dependencies in the E02 suite | FOLLOW HARMONY occurs in 0 of 183 recorded plans, so its n would be 0 | Cycle 6 registration (r6_experiments.py:141) | rejected |
+| 76 | i40810 (+2) | Structured cross-role commitments screened by the workspace | covered by MG-674 | re-read audit RP-176 (reread-C04.json:2045-2055) | superseded |
+| 77 | i40900 (+2) | Crash-point enumeration test for workspace commits | covered by MG-789 and MG-356 | re-read audit RP-176 (reread-C09.json:1067) | superseded |
+| 78 | i40901 (+2) | Draft branch as filterable command list over a frozen base | covered by MG-655 | re-read audit RP-176 (reread-C09.json:1078) | superseded |
+| 79 | i40902 (+2) | Machine-readable table descriptor (RO-Crate style) in the archive | covered by MG-353 and MG-676 | re-read audit RP-176 (reread-C09.json:1093) | superseded |
+| 80 | i40911 (+2) | Several prompt variants per cell in matched provider runs | covered by MG-713 | re-read audit RP-176 (reread-C11.json:1275) | superseded |
+| 81 | i30329 (+2) | Tempo-conditioned swing ranges and an explicit velocity/microtiming layer | covered by MG-653 and MG-050 | re-read audit RP-176 (reread-summary.md:463-465) | superseded |
+| 82 | i30337 (+1) | Strip embedded timestamps from exports | covered by MG-791 | re-read audit RP-176 (reread-summary.md:476) | superseded |
+| 83 | i41120 | Wording that recorded model aliases are not fixed versions | reason not stated; systems.json marks it "already_answered", proposed answer "defend" | paper review wave 1 (systems-11) | rejected |
+| 84 | i12027 (+3) | Per-piece metric validation or a listening study for quality claims | quality claims need listeners; construct checks MG-800/MG-815 instead | owner rule: no participant study (owner memory note; docs/lab/reference/root/README.md:73) | rejected |
+| 85 | i30609 (+2) | Export chord symbols (S-12 option A) to check locked chords independently | owner chose option B: no export change | owner 2026-12-09 (candidate-studies.md:135; reviews.md:243-245) | rejected |
+| 86 | i30619 (+1) | Plan-first vs direct LLM note writing study with a direct arm | not in the 400 USD study; second paid study rejected | owner budget ruling 2026-12-09 (candidate-studies.md:341-363) | rejected |
+| 87 | i30623 (+1) | Coordinated role agents vs one agent at matched budget | rejected as confirmatory (over the cap); precision study only | research and owner cap (candidate-studies.md:434) | rejected |
+| 88 | i31007 | SMF export carrying chord map, motif, energy and role plan | SMF loses chord, motif, energy and role input; owner kept export unchanged (S-12 B) | REV-10 (reviews.md:265); owner 2026-12-09 | rejected |
+| 89 | i7018 (+1) | Submission tasks and author decisions (venue, AI statement, authors, URL) | venue, authors and AI statement are not decided ("not filled") | paper scope (scope.md:47-55; reviews.md:1137-1148) | open: owner |
+| 90 | i7083 | Blind pair-count mode printing only discordant count and n_pairs | superseded by MG-1102, but the study-400 funding text still asks for it | findings-backlog.md:762-782 (FB-078) | open: new item |
+| 91 | i7133 | Guard on the pilot's T3 retest against an expensive cell | replaced by the T3 rule and the repeat-run guard | owner decision 2026-12-09 (candidate-studies.md:895) | rejected |
+| 92 | i7231 | Fresh isolated briefs (at least 60) for a confirmatory study | replaced by the P2 brief-writing rules | research (rc1-limitations-draft.md:118-120) | superseded |
+| 93 | i7232 (+1) | One frozen build and one funded key per study, every row funded at worst case | parked pending an owner funding decision for a confirmatory study | research (rc1-limitations-draft.md:140-141, 171-173) | open: owner |
+| 94 | i7242 | '(exploratory, not evidence)' on every Methods 4.x heading | rejected in the methods draft check (check 3) | research (rc1-methods-draft-check.md:53-57) | rejected |
+| 95 | i7286 | Use the sealed prompts in place of the tuning prompts | those prompts stay sealed; more briefs add power, not money | research and owner rule (paid-supplement-draft.md:16) | rejected |
+| 96 | i7409 | Compare plan-plus-compiler with fine-tuned symbolic LLMs or music-trained realisers | out of scope: no neural music models | owner rule, CLAUDE.md "No specialized neural music models, training ..." (MG-138) | rejected |
+| 97 | i7612 | Pooling RC1, choosing questions by RC1 p values, reusing RC1 units, metrics or LLM judge as primary, confirmatory listening | rejected with reasons in the REV-14 register, section 3 | REV-14 (reviews.md:294-296) | rejected |
+| 98 | i7614 | Write new reasons to replace five background-only reasons | four reasons per claim; grades frozen | owner rule (reviews.md:200-201) | rejected |
+| 99 | i7615 (+1) | REV-02 proposed engineering tasks for C12-R3, C10-R1, C03-R4 | C12-R3 already fixed at 185e8261b; C10-R1 covered by E15; C03-R4 is a wording fix | REV-02 (reviews.md:108-110) | rejected |
+| 100 | i7616 | Optional C05/C20 edits (J.3 contrary list, I.3 tool sentence) | optional; the existing wording already covers them | paper review (reviews.md:488-490) | rejected |
+| 101 | i7631 | CLEAN-10 concise venue manuscript plus supplement | marked "Later", not done; a venue manuscript waits on the venue decision | CLEAN plan (reviews.md:808) | open: owner |
+| 102 | i7634 | Group loose root notes into a folder | each note is named by 6 to 66 other files | paper cleanup review (reviews.md:866); owner lab-archive ruling 2026-12-07 (memory note) | rejected |
+| 103 | i7737 | Re-read audit as next audit | superseded by the 2026-12-07 full-text audit plan | research (reread-audit/README.md:15) | superseded |
+| 104 | eng:RS-072 | Novice choice overload vs expert bulk curation study | needs participants | owner rule: no participant study (owner memory note; docs/lab/reference/root/README.md:73) | rejected |
+| 105 | xe:311 | Minor-mode realisation fix deferred past the freeze (ruling) | deferred past the freeze; later fixed as MG-1108 | research ruling (redteam-verification.md:867-869) | done later |
+| 106 | i43208 | Sentence variant Dafter (snap after reuse) | 12 runs gave bar-copy share 0.77 and a longest repeat of 31 bars | research measurement (mg621-sentence/results.json:260-289) | rejected |
+| 107 | i40502 (+1) | Real Claude or local Qwen from the command line | remote providers stay GUI-only (provider.unavailable_in_cli) | CLI parity map, "divergent" (parity-map.json:116-135) | open: owner |
+| 108 | i31514 (+1) | Calibrate bands on an external reference set and fit preferences from human comparisons | no participant study and no admissible external set | owner rule: no participant study (owner memory note; docs/lab/reference/root/README.md:73); calibration.md:57-59 | rejected |
+| 109 | i31518 (+1) | Hypervolume ranking and epsilon-dominance archives | cost and extra parameters | metrics ranking doc (ranking.md:95-96) | rejected |
+| 110 | i6148 | Windows-only target refusing other platforms | Linux and macOS added as development platforms | owner amendments 2026-12-06 and 2026-12-07 (CLAUDE.md platforms) | superseded |
+| 111 | i6188 | Specialized neural music models and tokenizer | removed scope; legacy names route to the algorithmic fallback | owner rule, CLAUDE.md "No specialized neural music models, training ..." (MG-138) | rejected |
+| 112 | i6201 | FluidSynth rendering from the CLI | the CLI is core-only and uses the oscillator synth | Qt-free core rule (instrument-preview.md:53) | rejected |
+| 113 | i6329 | Video encoding of the audiovisual output | no video encoder is bundled or downloaded | offline, no-download rule (CLAUDE.md); visual-bridge.md:14 | rejected |
+| 114 | i6412 | MCP -32002 for unknown resources (legacy SHOULD) | deliberate deviation: -32602 in both eras, which the 2026-07-28 spec requires | MCP protocol doc (protocol.md:401-402) | rejected |
+| 115 | i6458 | Listening study of musical quality | no listening study run or claimed | owner rule: no participant study (owner memory note; docs/lab/reference/root/README.md:73) | rejected |
+| 116 | w9:463 | Passphrase-portable transcripts | DPAPI transcripts stay out of the portable archive | MG-355 decision (S774) | parked |
+| 118 | codex-wave-020:70 (+2) | study400 design drafts v6.6, v6.8 and v6.9 | superseded or unlocked drafts; rules bind only a later registered study | research (draft history); Codex wave rows not open to research | superseded |
+| 119 | codex-wave-020:88 | study400 brief-source options (a)-(d) and amendment 005 | kept as record, not used | owner chose brief-source option (e) (study400-brief-source-options.md) | rejected |
+
 ## Merged from docs/lab/paper/handoff.md (RP-223 wave 2, 2026-12-10)
 
 This section holds the full text of `docs/lab/paper/handoff.md` as it stood before RP-223 wave 2; that file now only points here. Headings are moved two levels down and relative links are rewritten for this folder; nothing else changed.
