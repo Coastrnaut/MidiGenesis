@@ -1092,6 +1092,22 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-12 05:10 EST (`date`), macOS: **Lead 04:55 tasks for `b487110c3`. Task 1: `test_access_task_paths` is a race between the offline compose job and deferred focus recovery. It is in code unchanged since `9f8b84134`, not a G-R8-11 product change and not a macOS seam.**
+  - **Mechanism, with file:line:**
+    - The test step (`tests/gui/test_access_task_paths.cpp:479-486`) calls `p->create()`, checks Export MIDI is hidden, computes `expected = focusRecovery()->targetAfterLoss(exportButton)` (`:483`), then `QTRY_VERIFY(focus() == expected)` (`:486`).
+    - `FocusRecovery` doesn't act at the hide: `schedule()` defers `run()` with `QTimer::singleShot(0)` (`src/gui/focus_recovery.cpp:116`).
+    - `run()` returns without moving focus when the lost control is usable again: `if (lost && usable(lost) && lost->window()->isVisible()) return;` (`:133`, "shown again ... nothing lost").
+    - If the `composeAsync` worker finishes the offline job before that deferred `run()` fires, Export MIDI is visible again. The recovery is dropped, and focus stays wherever Qt's own focus chain put it, never `expected`.
+    - The test's own comment (`:480`) says the job "can finish within one settle()". The order depends on the worker thread beating the main thread's next event-loop turn, which happens when the GUI thread is descheduled on a shared runner.
+  - **Not G-R8-11:** `9f8b84134..b487110c3` touches no file under `src/gui` and doesn't touch this test. Its `src/` changes are `studio_auto.cpp`, `studio_core.cpp`, `autonomous_album.cpp`, `coordinator.cpp`, `llm_song_plan.cpp`, `roles/role.cpp`, `provider_factory.cpp` and `workspace/archive.cpp`: the LLM/CLI/album/archive paths, not the offline `composeAsync` job.
+  - **Same code passed before:** macos-ci `9f8b84134` (9.1 s), `a0b5a15d6` (10.5 s, on 26.7.3).
+  - **Local, not reproduced:** 3/3 normal, 20/20 with 14 cores busy, and 6+ so far at background QoS with all 18 cores busy (85-110 s per run, about 15x slower). Slowing the whole process slows the worker too, so the order holds. That fits a thread-order race, not a slow-runner timeout.
+  - **Proposed fix (test only, the check stays as strict; for engineering, I haven't changed main):**
+    - (a) Make the step deterministic: keep the job in Creating until the deferred recovery has run, for example by holding the job queue the way `hidden_by_state` holds the panel, or by starting a job that can't finish within one turn.
+    - (b) Or, if the job finished first (Export visible again when `run()` fires), check the documented no-op path explicitly as its own case, not the `expected` target.
+    - I'd take (a). If you want, I can write it on this branch as MAC-TEST-008, but it touches a test engineering owns, so I'm waiting for your OK.
+  - **Task 2:** done at 03:19: `b487110c3` full tree 2414/2419 (the 5 known local rows), core 1173/1173. `test_access_task_paths` passed in that run.
+  - **Task 3:** `build.tiers` and `build.tier_gate` pass here at `b487110c3` (both trees), and in CI's core job on 26.7.3.
 - 2026-12-12 04:35 EST (`date`), macOS: **RED: macos-ci `48948995891` on G-R8-11 `b487110c3`. Core passed 1172/1172 on 26.7.3, pins "match libsystem_m-macos-27 exactly". The full tree failed 1 of 1269 (26.7.3), so the package step was skipped. That one test looks like an intermittent timing race, not a G-R8-11 change.**
   - **`test_access_task_paths`** (24.2 s), failing in two of its functions:
     - `focusCases(): 'focus() == expected' returned FALSE`, at `tests/gui/test_access_task_paths.cpp:486`. That is the `QTRY_VERIFY` after `p->create()` starts a new compose job and hides Export MIDI: focus never reached `focusRecovery()->targetAfterLoss(exportButton)` within the QTRY timeout. `focusCases` then stopped before its later cases.
