@@ -25,7 +25,7 @@ namespace mg::repo_check {
 namespace {
 
 const char* const kDefaultAdr = "docs/lab/engineering/rounds/round3/adr/0001-workspace.md";
-const char* const kDefaultSources = "docs/lab/engineering/research";
+const char* const kDefaultSources = "tools/repo_check/data/research";
 
 const std::vector<std::string> kSections = {"Context",          "Sequencing divergence",
                                             "Local availability", "Alternatives",

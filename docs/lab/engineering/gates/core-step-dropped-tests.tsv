@@ -21,6 +21,8 @@ build.qt_free_core_guard	same test, same sources, runs in test-release	yes
 build.real_run_split	same test, same sources, runs in test-release	yes
 build.repro_manifest	same test, same sources, runs in test-release	yes
 build.sccache_optin	same test, same sources, runs in test-release	yes
+build.shared_cache	same test, same sources, runs in test-release	yes
+build.song_index	same test, same sources, runs in test-release	yes
 build.tier_gate	same test, same sources, runs in test-release	yes
 build.tiers	same test, same sources, runs in test-release	yes
 catalog.cli_reachability	same test, same sources, runs in test-release	yes
@@ -271,6 +273,7 @@ e2e.reference_song	same test, same sources, runs in test-release	yes
 evidence.cli_backend_check	same test, same sources, runs in test-release	yes
 evidence.cli_backend_fields	same test, same sources, runs in test-release	yes
 evidence.e31_empty_arm	same test, same sources, runs in test-release	yes
+evidence.kit_regen_arms	same test, same sources, runs in test-release	yes
 evidence.lane_switch	same test, same sources, runs in test-release	yes
 evidence.r6_freeze_env	same test, same sources, runs in test-release	yes
 evidence.r6_fz01_freeze_tools	same test, same sources, runs in test-release	yes

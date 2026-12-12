@@ -1,0 +1,48 @@
+# MG-1112 (F43-A): generated pages moved out of docs/ (moved, untracked) and the named residuals that stay. Read by
+# mg_repo_check generated-out-of-docs (CTest governance.r8_generated_out_of_docs). Columns: old_path new_path status.
+# A `recorded` row names one file that must keep the old name, because a committed result holds it.
+# The byte-identity evidence (sha256 before and after, readers) is specs/1112-mg-1112-generated-outputs-out-of-docs/move-table.tsv.
+docs/lab/catalog/integration.md	tests/resources/generated/catalog/integration.md	moved
+docs/lab/catalog/semantic-diversity.md	tests/resources/generated/catalog/semantic-diversity.md	moved
+docs/lab/engineering/backlog/backlog.md	tests/resources/generated/engineering/backlog/backlog.md	moved
+docs/lab/engineering/release/release-readiness.md	tests/resources/generated/engineering/release/release-readiness.md	moved
+docs/lab/engineering/rounds/round2/baseline.md	tests/resources/generated/engineering/rounds/round2/baseline.md	moved
+docs/lab/engineering/rounds/round3/ux/inventory.md	tests/resources/generated/engineering/rounds/round3/ux/inventory.md	moved
+docs/lab/engineering/rounds/round3/ux/usability-baseline.md	tests/resources/generated/engineering/rounds/round3/ux/usability-baseline.md	moved
+docs/lab/engineering/rounds/round4/panel-reference.md	tests/resources/generated/engineering/rounds/round4/panel-reference.md	moved
+docs/lab/engineering/rounds/round4/role-toolsets.md	tests/resources/generated/engineering/rounds/round4/role-toolsets.md	moved
+docs/lab/engineering/rounds/round4/scripted-journeys.md	tests/resources/generated/engineering/rounds/round4/scripted-journeys.md	moved
+docs/lab/engineering/rounds/round4/ux/ia-catalogue.md	tests/resources/generated/engineering/rounds/round4/ux/ia-catalogue.md	moved
+docs/lab/engineering/rounds/round6/metric-relations.md	tests/resources/generated/engineering/rounds/round6/metric-relations.md	moved
+docs/lab/engineering/rounds/round6/metric-validity.md	tests/resources/generated/engineering/rounds/round6/metric-validity.md	moved
+docs/lab/engineering/rounds/round6/mgl-diagnostic-quality.md	tests/resources/generated/engineering/rounds/round6/mgl-diagnostic-quality.md	moved
+docs/lab/engineering/rounds/round6/mgl-error-taxonomy.md	tests/resources/generated/engineering/rounds/round6/mgl-error-taxonomy.md	moved
+docs/lab/engineering/security/threat-model.md	tests/resources/generated/engineering/security/threat-model.md	moved
+docs/lab/reference/catalog/engine-limits.md	tests/resources/generated/reference/catalog/engine-limits.md	moved
+docs/lab/reference/catalog/strategies.md	tests/resources/generated/reference/catalog/strategies.md	moved
+docs/lab/reference/cli/command-catalog.md	tests/resources/generated/reference/cli/command-catalog.md	moved
+docs/lab/reference/cli/parity-report.md	tests/resources/generated/reference/cli/parity-report.md	moved
+docs/lab/reference/cli/studio-action-audit.md	tests/resources/generated/reference/cli/studio-action-audit.md	moved
+docs/lab/reference/cli/studio-action-audit.json	tests/resources/generated/reference/cli/studio-action-audit.json	moved
+docs/lab/reference/metrics/metric-catalog.md	tests/resources/generated/reference/metrics/metric-catalog.md	moved
+docs/lab/reference/mgl/coverage-matrix.md	tests/resources/generated/reference/mgl/coverage-matrix.md	moved
+docs/lab/reference/mgl/model-reference.md	tests/resources/generated/reference/mgl/model-reference.md	moved
+docs/mcp/tool-catalog.md	tests/resources/generated/mcp/tool-catalog.md	moved
+docs/lab/engineering/rounds/round6/metric-cards/	tests/resources/generated/engineering/rounds/round6/metric-cards/	moved
+docs/lab/cycles/	tests/fixtures/lab/cycles/	moved
+docs/lab/promoted.json	tests/fixtures/lab/promoted.json	moved
+docs/lab/engineering/rounds/round6/evidence-release/citation-integrity.md	-	residual:hold list, stays until the reproduction runs are reviewed (2026-12-12)
+docs/lab/engineering/rounds/round6/evidence-release/cli.md	-	residual:hold list, stays until the reproduction runs are reviewed (2026-12-12)
+docs/lab/engineering/reports/feature-evidence.md	-	residual:amendment-b-pending (CLAUDE.md names the path; count-record section 11 b)
+docs/lab/engineering/rounds/round2/owner-review.md	-	residual:amendment-b-pending (CLAUDE.md names the path; count-record section 11 b)
+docs/lab/engineering/rounds/round6/round6-plan.md	-	residual:CLAUDE.md names the path; its generator was retired (record)
+docs/lab/engineering/release/final-reconciliation.md	-	residual:orphan, no generator left; retirement proposed under MG-1125
+docs/lab/engineering/benchmarks/round1-audit.md	-	residual:orphan, no generator left; retirement proposed under MG-1125
+docs/lab/process/cpp-tooling-renames.md	-	residual:orphan, no generator left; retirement proposed under MG-1125
+docs/lab/paper/SOURCES.md	-	residual:paper file, merged by research's map (MG-1121 D0, after X06)
+docs/lab/paper/assertionoutline.md	-	residual:paper file, merged by research's map (MG-1121 D0, after X06)
+docs/lab/paper/exp/x8-results.md	-	residual:paper file, merged by research's map (MG-1121 D0, after X06)
+docs/lab/paper/archive/review-wave2/citation-health.md	-	residual:paper file, merged by research's map (MG-1121 D0, after X06)
+docs/lab/reference/catalog/strategies.md	tools/evidence/entries/e17.cpp	recorded:the committed E-17 result and its constants hold this name
+docs/lab/reference/catalog/strategies.md	tests/r6/e17/test_e17.py	recorded:the old E17 analysis reads this name in a planted folder
+docs/lab/reference/catalog/strategies.md	tests/r6/e17/test_e17_entry.py	recorded:the old E17 analysis reads this name in a planted folder

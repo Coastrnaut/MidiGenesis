@@ -355,3 +355,14 @@ Every post hoc analysis is labelled exploratory, reads the saved run outputs, an
 
 71. **2026-12-12, E44: correction to item 49.** Item 49 says 491 recorded calls. The run recorded 481 (attempts.jsonl, the recorded index and the manifest agree). 491 is the sequence number of the last call, which also counts ten check and analysis lines. The outcome is unchanged (research §187).
    - *Approval.* Research rulings §187 (research/paper); lead record, append-only.
+
+72. **2026-12-12, adjustment of secondary results.** experiments-r6.md says Holm within the entry, while the frozen multiplicity registry says Benjamini-Hochberg. The analyses and the paper follow the registry. Found on 2026-12-12 by research's statistics check (stats-check.md, rulings §190). No primary result is affected.
+   - *Approval.* Research rulings §190 (research/paper); lead record, append-only.
+
+73. **2026-12-12, Linux reproduction, leg A-L1: spend checks incomplete.** Four points about the zero-spend checks of this leg:
+   - The Windows readings S-1 and S-2 were not taken before the leg, so the Windows check of the key ledgers is missing for A-L1.
+   - Check 1 (no key, empty HOME) printed no count in the first attempt. The start script al1.sh (sha256 b577f64796889656c4a0f7ee0df0493234dba479445f4dfec03952ea00100cbe) runs the leg under `bash -e`, so a failed check stops it before the tests.
+   - Check 3 (no wire log) was printed but not saved to a file, in both attempts.
+   - Research accepted zero spend because only the loopback interface was present in both attempts, and that is in saved files.
+   - *Results of the leg.* 200 of 202 tests passed at the first attempt, 2 of 2 in the labelled rerun, 5 not run (E15, Windows only).
+   - *Approval.* Research rulings §212 and §213 (research/paper, 63b1f593e); lead record, append-only.
