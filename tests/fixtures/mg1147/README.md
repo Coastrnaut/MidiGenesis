@@ -1,5 +1,9 @@
 # MG-1147 fixture sets (synthetic, hand-made; no copied music)
 
+What this is: two synthetic sets of window snapshots for the replay and mock completeness tests.
+How to run it: nothing to run here; the tests `gen.replay_no_cache` and `gen.mock_f16_complete` read them (run with
+`ctest --preset windows-msvc-release`).
+
 Two disjoint sets of 16 F16 window snapshots (4 tracks x 4 sections) for `gen.replay_no_cache` and
 `gen.mock_f16_complete`. Each `set-*/windows.json` holds:
 

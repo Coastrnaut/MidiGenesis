@@ -1,5 +1,9 @@
 # MG-695 album checks (R6-056)
 
+What this is: the album checks tests: every declared album constraint is measured on the realised tracks.
+How to run it: build the Release preset and run `ctest --preset windows-msvc-release`; the tests are listed in the
+table below.
+
 Checks that every declared album constraint is measured on the realised tracks
 (contract: `specs/695-mg-695-album-checks-palette-signature-arc-baseline-and/contracts/album-checks.md`).
 

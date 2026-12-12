@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `jargon` to tests/governance/r8/repo_check_subcommands.txt and a dispatch entry for tools/repo_check/checks/jargon.cpp in the tool's CMake source list
+- [ ] T001 Add `jargon` to tests/governance/repo_structure/repo_check_subcommands.txt and a dispatch entry for tools/repo_check/checks/jargon.cpp in the tool's CMake source list
 - [ ] T002 [P] Create tests/docs/jargon/allowed-words.txt (README, TODO, OK and similar ordinary capitalised words, one per line, `#` comments) (FR-006)
 - [ ] T003 [P] Create tests/docs/jargon/planted/ with: a listed doc using `QZX` with no definition and no glossary entry; a README whose first section says `ctest -R "^core\."`; a list file naming a missing path; plus a planted glossary and list (FR-010)
 

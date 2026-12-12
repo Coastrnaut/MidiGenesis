@@ -49,6 +49,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/governance/gate_core_step/gate_core_step.cm
 
 # MG-836 (R6-260): repository checks of mg_repo_check (helpers, batch parity, one list per batch under batches/).
 include("${CMAKE_CURRENT_SOURCE_DIR}/repo_check/CMakeLists.txt")
+# MG-1169: glossary and jargon check of the maintained docs (docs.jargon_check, docs.jargon_check_negative).
+include("${CMAKE_CURRENT_SOURCE_DIR}/docs/jargon/jargon.cmake")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/catalog/CMakeLists.txt")
 

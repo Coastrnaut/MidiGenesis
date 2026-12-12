@@ -129,15 +129,23 @@ or adding a term, is a one-line change. Research docs are added later through RP
   covers; paths are plain repository paths, one per line, no wildcard patterns. The first list holds every tracked
   `README.md` outside `specs/` and `docs/lab/`, every `docs/*.md` and `docs/<folder>/*.md` outside `docs/lab/`, and the
   living (not dated) files of `docs/lab/engineering/` that the lead names; research docs join through RP-224.
+  Implement-time refinement (lead decision, reversible): READMEs inside `planted/` test folders and the six READMEs whose
+  bytes a sha256 manifest pins (frozen fixture records, FR-011) are not listed; the list file names them in a comment.
+  The first named living engineering doc is `docs/lab/engineering/README.md`; the glossary itself is listed too.
 - **FR-005**: The check `docs.jargon_check` MUST find every abbreviation in the prose of each listed doc and fail
   unless it is defined at its first use in that doc or has a glossary entry. An abbreviation is a word of two or more
   characters that starts with a capital letter and has no lower-case letter after a trailing plural `s` or possessive
-  `'s` is removed (EBR, MGL, X06, T6). It is defined at first use when that first occurrence is written as
+  `'s` is removed (EBR, MGL, X06, T6). One with two or more capital letters (EBR, MGL, the "2+ capitals" of the ledger
+  acceptance) must resolve; one with a single capital letter followed by digits (X06, T6, E32, F1) is a numbered label,
+  treated like an id, and counts only when the glossary has an entry for it (implement-time refinement: the docs use
+  many experiment, chore and handle labels such as E32 and C59 that are ids, not jargon). It is defined at first use when that first occurrence is written as
   `TERM (plain expansion)` or `plain expansion (TERM)`. Glossary lookup compares the base term with the `## Term`
   headings exactly (same capitals).
-- **FR-006**: The check MUST skip inline code, code blocks, link targets, HTML comments, ids of the form
-  letters-dash-digits, and the words in the short allow-list `tests/docs/jargon/allowed-words.txt` (ordinary
-  capitalised words such as README, TODO, OK, and all-caps headings).
+- **FR-006**: The check MUST skip inline code, code blocks, link targets, HTML comments, web addresses, file paths
+  and dotted names (`PROTOCOL.md`), words with an underscore (code names), ids of the form letters-dash-digits, headings
+  with no lower-case letter (all-caps headings), and the words in the short allow-list
+  `tests/docs/jargon/allowed-words.txt`: ordinary capitalised words (README, TODO, OK), command-line placeholders
+  (FILE, DIR), chord-degree roman numerals (II, VI) and the capitalised keywords of the MGL language (SECTION, TEMPO).
 - **FR-007**: The check MUST fail when the first section (the text before the second heading line) of any listed README lacks a line starting `What this is:` or
   a line starting `How to run it:`, or contains a regular-expression pattern: a test-runner `-R`/`-E` option with an
   argument, or an argument containing `^`, a trailing `$`, `\.`, `.*` or a `[...]` character class.
@@ -145,7 +153,8 @@ or adding a term, is a one-line change. Research docs are added later through RP
 - **FR-009**: Every failure MUST name the file, the line and the term or rule, in plain words.
 - **FR-010**: The check MUST include planted negative cases under `tests/docs/jargon/planted/` (an undefined
   abbreviation, a README opening with a pattern, a missing listed path), run by `docs.jargon_check_negative`, which
-  passes only when each planted case fails with its named file and line.
+  passes only when each planted case fails with its named file and line; the check's own planted cases run as
+  `docs.jargon_check_selftest` (`mg_repo_check jargon --self-test`).
 - **FR-011**: The feature MUST NOT edit research-owned docs, CLAUDE.md, frozen or dated records, any file named in the
   registration list or any `*frozen.json`; it edits only engineering-owned docs and READMEs to add definitions,
   glossary links and opening sections.

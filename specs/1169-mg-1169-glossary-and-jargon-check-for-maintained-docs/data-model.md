@@ -6,4 +6,4 @@
   wildcards; must exist.
 - **AllowedWord** (`tests/docs/jargon/allowed-words.txt`): one ordinary capitalised word per line (README, TODO, OK, ...).
 - **Finding**: `file:line: <rule>: <term>` with rules `undefined-abbreviation`, `readme-opening-missing`,
-  `readme-regex`, `missing-listed-path`, `glossary-definition`; `unused-glossary-entry` is a note, not a failure.
+  `readme-regex`, `missing-listed-path`, `duplicate-listed-path`, `glossary-definition`, `glossary-duplicate`; `unused-glossary-entry` is a note, not a failure.

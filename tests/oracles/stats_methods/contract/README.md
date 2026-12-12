@@ -1,5 +1,9 @@
 # Contract cases of mg_oracle_stats_methods (MG-1047, MG-1048, MG-1083j, MG-1083k, MG-1129)
 
+What this is: hand-worked contract cases of the independent statistics oracle.
+How to run it: nothing to run here; the test `oracle.stats_methods_contract` reads them (run with `ctest --preset
+windows-msvc-release`).
+
 - `goldens/<method>.json`: hand-worked cases (`{"method", "cases": [{"name", "args", "expect", "tol", "working",
   "published_anchor"}]}`), written before the oracle code. Each case shows its working: exact rational counting
   (sign vectors, binomial coefficients, hypergeometric counts) or the written closed form evaluated to 50 digits.
