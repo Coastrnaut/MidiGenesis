@@ -10,6 +10,16 @@
 track lead to melody: canonical MIDI bytes identical (dev plan, fixed seed) (fail: name-keyed substreams, today).
 AC-2: a real edit of one cell changes only that cell (fail: global reseed)."
 
+## Clarifications
+
+### Session 2026-12-12
+
+Resolved by the agent with reversible defaults (no owner question, per the standing autonomy rule):
+
+- Q: Should position keys become the default now? → A: No; the default stays `name` so historical fixture hashes are preserved (CLAUDE.md: preserve fixture hashes or version changes explicitly). Switching the default is a separate version decision.
+- Q: What is the section index for a section used several times? → A: The index of the first section entry with that name in the arrangement, so repeated uses keep sharing draws as today.
+- Q: Which plan is "the dev plan"? → A: A small inline test plan (two sections, lead and bass) compiled with seed 7, no external fixture.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Rename without new music (Priority: P1)
