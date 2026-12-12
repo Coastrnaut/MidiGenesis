@@ -91,6 +91,8 @@ A musician checks a song folder whose list is a `SHA256SUMS` file.
 - A list file that does not exist: an error, never a pass.
 - A list row that points outside the folder: refused before any file is opened, as today.
 - The joined bytes are not a readable bundle: a finding that names the bundle.
+- Other files beside a bundle, such as a note for people: not part of the check and not reported.
+- A part is missing or wrong: the files inside the bundle are then not checked, because the bytes are not the bundle.
 
 ## Requirements *(mandatory)*
 

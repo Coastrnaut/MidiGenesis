@@ -88,7 +88,7 @@ A musician varies the part of a song after a change from C major to A major. The
 - Two key changes at the same bar: the later entry counts, as elsewhere in the studio.
 - A note copied into a bar with another key ("sequence"): the copy is fitted to the key of the bar it lands in.
 - A chord moved or copied over a key change: its Roman numeral is written anew for the key at its place.
-- 3/8 and 2/2: eighth and half note beats.
+- 3/8 and 2/2: eighth and half note beats. 2/2 songs therefore vary differently from before; only x/4 is promised unchanged.
 - Locked notes, chords and sections: unchanged, as before.
 
 ## Requirements *(mandatory)*

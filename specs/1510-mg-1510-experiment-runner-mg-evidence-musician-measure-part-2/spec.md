@@ -68,6 +68,8 @@ A musician gives a song and the number of its melody track and gets one harmonis
 - The melody track is empty, is a drum track or does not exist: an error that names the track.
 - The output folder already has files: refused, nothing is overwritten.
 - Pauses in the melody do not count for the fit.
+- The melody is longer than 64 bars: an error that gives its length.
+- A named method does not exist or does not choose chords: an error that names it.
 - A path with a sealed name ("holdout"): refused.
 
 ## Requirements *(mandatory)*
@@ -80,8 +82,8 @@ A musician gives a song and the number of its melody track and gets one harmonis
   fits keep the lower seed.
 - **FR-003**: The fit MUST be the share of the melody's sounding time in which the melody note is also one of the
   sounding chord's notes, whatever the octave.
-- **FR-004**: The report MUST list every method with its family, the seeds tried, the kept seed, the fit and the chords per
-  bar, or the reason of its refusal.
+- **FR-004**: The report MUST list every method with its family, the seeds tried, the kept seed, the fit and, per
+  bar, the names of the notes sounding at its start, or the reason of its refusal.
 - **FR-005**: The best method of each family MUST be written as a MIDI file with the unchanged melody and the chords.
 - **FR-006**: Fewer than two families with a result MUST end as a refusal, and nothing is written.
 - **FR-007**: The report MUST say that the methods do not read the melody and that the fit is not a judgement of quality.
