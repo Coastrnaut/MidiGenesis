@@ -39,7 +39,7 @@ Reviewed autonomously by the group G-D agent (lead decision under the owner's st
 
 - [x] CHK014 - Is the mock-only, no-network, 0 USD constraint stated? [Constraint, Spec §FR-008]
 - [x] CHK015 - Are the planted plans stated to be written for the test (no copied music)? [Constraint, Spec §Clarifications]
-- [x] CHK016 - Is it stated that historical E31 records stay unchanged and the tool-step wiring is a follow-up? [Scope, Spec §Assumptions]
+- [x] CHK016 - Is it stated that historical E31 records and scripts stay unchanged, and which command runs the arm? [Scope, Spec §Assumptions]
 - [x] CHK017 - Are motif and palette application recorded as out of scope rather than silently missing? [Scope, Spec §Clarifications, §Assumptions]
 
 ## Notes
