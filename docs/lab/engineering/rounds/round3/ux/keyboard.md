@@ -152,6 +152,7 @@ Edit (Alt+I); Ranking Variety (Alt+I). Candidate decisions... (Alt+D) opens the 
 | Alt+K | A/B: Keep when switching (the same bar and beat, or the same elapsed time) | A/B |
 | Tab, then Space or the arrow keys | A/B: Track, Whole song, First bar, Last bar, Seed, What side B does differently, Make a fair pair | A/B |
 | Alt+B, Alt+R, Alt+M | Metrics: Base version as reference, Changed rows only, Compare | Metrics |
+| Shift+Up, Shift+Down in the metric table | Metrics: choose the metrics shown by section | Metrics |
 | Alt+N, Alt+O, Alt+A, Alt+S, Alt+L, Alt+Y | Notes: Note, Favourite, Tags, Save, Clear, Favourites only | Notes |
 | Alt+I, Alt+S, Alt+R, Alt+P, Alt+O, Alt+N, Alt+C | Preferences: First, Second, Reason, Prefer first, Prefer second, No preference, Reset choices | Preferences |
 | Alt+W, Alt+B, Alt+K, Alt+O, Alt+I, Alt+P, Alt+M, Alt+N, Alt+R, Alt+A | Revision: What to change, Bars, Tracks, How, Edit, Provider profile, Model, Include note, Include reasons, Save and apply or send | Revision |
