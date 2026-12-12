@@ -17,7 +17,7 @@ attempt-2 specification. No test starts `mg_real_run` or a real CLI.
 
 - [X] T003 [US1] `announce`: read cell (`mg.evidence.lane_cell/1`, fields `cell_id`, `row`, `brief_id`, `seed`, `settings`, `order`, `attempt`, `backend` `api`|`cli`, `mock`), run the checks in contract order, then write `<run-dir>/cells/<safe id>/attempt-2.json` (attempt 2, backend cli, `rerun_of_attempt` 1, `attempt1_log` path+sha256, `switch`, `rerun_args` `["--backend","cli","--attempt","2"]`), the marker `backend-switched.txt`, and append the `backend_switch` line
 - [X] T004 [P] [US1] Fixtures tests/evidence/cli_backend/fixtures/lane/: protocol-named.txt, protocol-other-lane.txt, protocol-unnamed.txt, cell-api.json, cell-cli.json, cell-bad.json, attempt1.log, lane logs (ok, late-protocol, last-key-no, rate-limit, refusal-then-rate-limit) with `mock` true; logs reference the protocol hash via a `@PROTOCOL_SHA@` placeholder filled by the test
-- [X] T005 [US1] Test tests/evidence/cli_backend/switch.cmake: pass case (one log line added, marker, attempt-2 identity fields equal, attempt-1 hash unchanged, rerun_args), registered as `evidence.r8_lane_switch` in tests/evidence/cli_backend/cli_backend.cmake
+- [X] T005 [US1] Test tests/evidence/cli_backend/switch.cmake: pass case (one log line added, marker, attempt-2 identity fields equal, attempt-1 hash unchanged, rerun_args), registered as `evidence.lane_switch` in tests/evidence/cli_backend/cli_backend.cmake
 
 ## Phase 4: User Story 2 - guard (P1)
 
@@ -30,7 +30,7 @@ attempt-2 specification. No test starts `mg_real_run` or a real CLI.
 
 ## Phase 6: Polish
 
-- [X] T009 Build mg_evidence (token, -j 8) and run `ctest -R "^evidence\.r8_lane_switch$"`
+- [X] T009 Build mg_evidence (token, -j 8) and run `ctest -R "^evidence\.lane_switch$"`
 - [ ] T010 Test-audit rows and governance/docs run at the group end
 
 ## Dependencies

@@ -22,11 +22,11 @@ runbook describes them in prose only. Follow-up when they land: add their comman
 
 - [X] T004 [US2] In runbook.cmake: per-line rules of the contract (longest command name, options in that command's usage or `--json`; repo check in list, options in --help; `claude ` lines fail; zero lines fail); print `cli-runbook: OK commands=N` or `DEFECT line <n>: ...`
 - [X] T005 [P] [US2] Planted runbooks tests/evidence/cli_backend/fixtures/runbook/: ok.md, bad-command.md, bad-option.md, bad-check.md, claude-line.md, empty.md; SELF_TEST mode runs each and expects pass or the named defect, printing `cli-runbook self-test: OK`
-- [X] T006 [US2] Register `docs.r8_cli_runbook` and `docs.r8_cli_runbook_selftest` (LABELS docs) in tests/evidence/cli_backend/cli_backend.cmake
+- [X] T006 [US2] Register `docs.cli_runbook` and `docs.cli_runbook_selftest` (LABELS docs) in tests/evidence/cli_backend/cli_backend.cmake
 
 ## Phase 5: Polish
 
-- [X] T007 Run `ctest -R "^docs\.r8_cli_runbook"` through the test token
+- [X] T007 Run `ctest -R "^docs\.cli_runbook"` through the test token
 - [ ] T008 Test-audit rows and governance/docs run at the group end
 
 ## Dependencies

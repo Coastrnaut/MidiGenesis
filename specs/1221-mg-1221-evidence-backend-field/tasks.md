@@ -19,7 +19,7 @@
 - [x] T004 [US1] Implement CLI fields in tools/evidence/cli_backend.cpp: `cli_version` (`not_reported` only when `mock` is true), `cli_binary_sha256` and `transcript_sha256` "64 lower-case hex", `host` non-empty, `auth_mode` = `subscription`, `isolation_flags` with all 10 items, `cannot_match` holding the 4 items, `cost_basis` = `estimate_subscription`
 - [x] T005 [US1] Implement the `backend-fields --in FILE [--out FILE]` command (text `backend-fields: ok cells=N api=A cli=C`) in tools/evidence/cli_backend.cpp
 - [x] T006 [P] [US1] Fixtures tests/evidence/cli_backend/fixtures/both.jsonl (one API, one CLI cell, `mock: true`) and missing-field fixtures
-- [x] T007 [US1] Test script tests/evidence/cli_backend/fields.cmake and registration tests/evidence/cli_backend/cli_backend.cmake (CTest `evidence.r8_cli_backend_fields`, label evidence), included at the end of tests/evidence/CMakeLists.txt
+- [x] T007 [US1] Test script tests/evidence/cli_backend/fields.cmake and registration tests/evidence/cli_backend/cli_backend.cmake (CTest `evidence.cli_backend_fields`, label evidence), included at the end of tests/evidence/CMakeLists.txt
 
 ## Phase 4: User Story 2 - contradictions refused (P2)
 
@@ -35,7 +35,7 @@
 
 ## Phase 6: Polish
 
-- [x] T012 Build (agent-ninja-release via the build token) and run `ctest -R "^evidence\.r8_cli_backend_fields$"`
+- [x] T012 Build (agent-ninja-release via the build token) and run `ctest -R "^evidence\.cli_backend_fields$"`
 - [ ] T013 Add test-audit rows for the new tests (tests/test-audit.tsv, BLESS) and run `^(governance|docs)\.`
 
 ## Dependencies

@@ -13,7 +13,7 @@ MG-1222 reuses the same validator. Tests are cmake -P scripts over synthetic fix
 
 **Language/Version**: C++20 | **Primary Dependencies**: mg_core JSON reader, mg_evidence_lib (cli.h envelope,
 canonjson) | **Storage**: input file read once; optional report file | **Testing**: `tests/evidence/cli_backend/fields.cmake`
-(CTest `evidence.r8_cli_backend_fields`) | **Target Platform**: Windows, Linux, macOS | **Constraints**: Qt-free, no
+(CTest `evidence.cli_backend_fields`) | **Target Platform**: Windows, Linux, macOS | **Constraints**: Qt-free, no
 process start, no network, no environment reads, exit table of cli.h (0, 2, 3, 7) | **Scale/Scope**: about 250 lines
 
 ## Constitution Check

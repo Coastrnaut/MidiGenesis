@@ -6,8 +6,8 @@
 
 A short Markdown runbook at docs/lab/engineering/runs/cli-backend-runbook.md and a cmake -P docs check
 (tests/evidence/cli_backend/runbook.cmake) that compares the runbook's `mg_evidence` and `mg_repo_check` lines with the
-built tools' help. Registered in tests/evidence/cli_backend/cli_backend.cmake as `docs.r8_cli_runbook` and
-`docs.r8_cli_runbook_selftest` (planted runbooks in fixtures/runbook/).
+built tools' help. Registered in tests/evidence/cli_backend/cli_backend.cmake as `docs.cli_runbook` and
+`docs.cli_runbook_selftest` (planted runbooks in fixtures/runbook/).
 
 ## Technical Context
 

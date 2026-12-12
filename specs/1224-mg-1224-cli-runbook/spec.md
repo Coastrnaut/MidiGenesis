@@ -97,8 +97,8 @@ unknown repo check fails, each naming the line.
 - **FR-007**: The check MUST print `cli-runbook: OK commands=N` on success and, on failure, one line per defect naming
   the runbook line number and the unknown word; it MUST fail when no command line is found, and when a code
   block line starts with `claude ` (no real CLI command is shown to copy).
-- **FR-008**: The check MUST be a CTest test `docs.r8_cli_runbook` (label docs) with a planted-defects self-test
-  `docs.r8_cli_runbook_selftest`; it runs the built tools' help only, never a lane, a provider or the real `claude`.
+- **FR-008**: The check MUST be a CTest test `docs.cli_runbook` (label docs) with a planted-defects self-test
+  `docs.cli_runbook_selftest`; it runs the built tools' help only, never a lane, a provider or the real `claude`.
 
 ### Key Entities
 

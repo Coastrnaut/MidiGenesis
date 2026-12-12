@@ -18,4 +18,4 @@ Rules (per line, comment lines `//`, `#`, `*` and lines with `cli-auth: allow <r
 API-key names: `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN`, `AWS_BEARER_TOKEN_BEDROCK`, and
 any word starting `ANTHROPIC_` and ending `_KEY` or `_TOKEN`.
 
-CTest: `governance.r8_cli_auth_selftest` (`--self-test`), `governance.r8_cli_auth` (real tree), label `governance`.
+CTest: `governance.cli_auth_selftest` (`--self-test`), `governance.cli_auth` (real tree), label `governance`.

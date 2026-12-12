@@ -17,7 +17,7 @@
 
 - [X] T003 [US1] Rule `pooled` and the pass/fail outcome (exit 0 / exit 5 with the first defect's code) in tools/evidence/cli_backend_check.cpp
 - [X] T004 [P] [US1] Fixtures tests/evidence/cli_backend/fixtures/plans/cells.jsonl, pooled.json, split.json
-- [X] T005 [US1] Test tests/evidence/cli_backend/check.cmake and its registration `evidence.r8_cli_backend_check` in tests/evidence/cli_backend/cli_backend.cmake
+- [X] T005 [US1] Test tests/evidence/cli_backend/check.cmake and its registration `evidence.cli_backend_check` in tests/evidence/cli_backend/cli_backend.cmake
 
 ## Phase 4: User Story 2 - hidden pooling (P2)
 
@@ -31,7 +31,7 @@
 
 ## Phase 6: Polish
 
-- [X] T010 Build mg_evidence (build token, -j 8) and run `ctest -R "^evidence\.r8_cli_backend_check$"`
+- [X] T010 Build mg_evidence (build token, -j 8) and run `ctest -R "^evidence\.cli_backend_check$"`
 - [ ] T011 Test-audit rows and the governance/docs run (group end, shared with MG-1221 T013)
 
 ## Dependencies

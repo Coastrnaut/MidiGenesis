@@ -14,7 +14,7 @@ over synthetic lanes in a temporary copy, in tests/evidence/cli_backend/lane_swi
 
 **Language/Version**: C++20 | **Primary Dependencies**: mg_evidence helpers (readBytes, atomicWrite, parseJson, dumps,
 EvidenceError), `mg::sha256Hex` | **Storage**: files named on the command line only | **Testing**: CTest
-`evidence.r8_lane_switch` (cmake -P, label evidence) | **Target Platform**: Windows, Linux, macOS | **Constraints**: no
+`evidence.lane_switch` (cmake -P, label evidence) | **Target Platform**: Windows, Linux, macOS | **Constraints**: no
 process start, network, environment or credential reads (FR-010); every refusal writes nothing (FR-009) | **Scale**: about
 300 lines
 

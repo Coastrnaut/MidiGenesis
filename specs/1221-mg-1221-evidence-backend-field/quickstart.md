@@ -1,7 +1,7 @@
 # Quickstart: MG-1221
 
 ```text
-ctest --preset agent-ninja-release -R "^evidence\.r8_cli_backend_fields$"
+ctest --preset agent-ninja-release -R "^evidence\.cli_backend_fields$"
 mg_evidence backend-fields --in tests/evidence/cli_backend/fixtures/both.jsonl
 ```
 

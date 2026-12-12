@@ -1,4 +1,4 @@
-# docs.r8_cli_runbook (MG-1224): every mg_evidence and mg_repo_check command line in the CLI backend runbook's code
+# docs.cli_runbook (MG-1224): every mg_evidence and mg_repo_check command line in the CLI backend runbook's code
 # blocks must match the built tools' help, so the page cannot drift from the tools. Runs only `--help`.
 #   cmake -DEVIDENCE=<mg_evidence> -DREPO_CHECK=<mg_repo_check> -DRUNBOOK=<file> -P runbook.cmake
 #   cmake -DEVIDENCE=... -DREPO_CHECK=... -DSRC=<tests/evidence/cli_backend> -DSELF_TEST=ON -P runbook.cmake

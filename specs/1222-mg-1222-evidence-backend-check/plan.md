@@ -13,7 +13,7 @@ malformed), applies the five pooling rules over every unit in plan order, writes
 
 **Language/Version**: C++20 | **Primary Dependencies**: mg_evidence_lib (cli.h, canonjson, files), cli_backend.h |
 **Storage**: two input files, optional report | **Testing**: `tests/evidence/cli_backend/check.cmake`
-(`evidence.r8_cli_backend_check`) | **Target Platform**: Windows, Linux, macOS | **Constraints**: Qt-free, no process,
+(`evidence.cli_backend_check`) | **Target Platform**: Windows, Linux, macOS | **Constraints**: Qt-free, no process,
 no network, no env reads | **Scale/Scope**: about 200 lines
 
 ## Constitution Check

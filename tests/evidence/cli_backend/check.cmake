@@ -1,4 +1,4 @@
-# evidence.r8_cli_backend_check (MG-1222): API and CLI cells are never pooled (owner Q5). Pooled and hidden-pooling plans
+# evidence.cli_backend_check (MG-1222): API and CLI cells are never pooled (owner Q5). Pooled and hidden-pooling plans
 # fail with their own codes and still write the report; malformed plans and invalid cells are refused with no report;
 # split and switched plans pass with side-by-side counts, byte-identical on two runs. Synthetic mock fixtures only.
 #   cmake -DEXE=<mg_evidence> -DSRC=<tests/evidence/cli_backend> -DWORK=<dir> -P check.cmake
@@ -84,6 +84,6 @@ endif()
 
 if(failures)
     list(JOIN failures "\n  " msg)
-    message(FATAL_ERROR "r8_cli_backend_check: FAIL\n  ${msg}")
+    message(FATAL_ERROR "cli_backend_check: FAIL\n  ${msg}")
 endif()
-message(STATUS "r8_cli_backend_check: OK")
+message(STATUS "cli_backend_check: OK")

@@ -1,7 +1,7 @@
 # Quickstart: MG-1223
 
 ```text
-ctest --preset agent-ninja-release -R "^governance\.r8_cli_auth"
+ctest --preset agent-ninja-release -R "^governance\.cli_auth"
 mg_repo_check cli-auth --self-test
 ```
 

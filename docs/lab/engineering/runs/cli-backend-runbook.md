@@ -3,7 +3,7 @@
 This page is for the person who runs or writes a lane driver. It says when a lane may use the Claude Code command line
 (`claude -p`) instead of the paid API, which checks run, which commands to type and what the records mean. Specs:
 MG-1220 (switch and guard), MG-1221 (cell fields), MG-1222 (never pooled), MG-1223 (repo check), MG-1224 (this page).
-A docs check (`docs.r8_cli_runbook`) fails if a command below stops matching the tools' help.
+A docs check (`docs.cli_runbook`) fails if a command below stops matching the tools' help.
 
 ## The owner's rules
 

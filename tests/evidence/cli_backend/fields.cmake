@@ -1,4 +1,4 @@
-# evidence.r8_cli_backend_fields (MG-1221): the cell backend record contract on synthetic mock fixtures. Both backends
+# evidence.cli_backend_fields (MG-1221): the cell backend record contract on synthetic mock fixtures. Both backends
 # parse; each missing or contradictory field is refused with its own code and writes no report; the report is
 # byte-identical across two runs.
 #   cmake -DEXE=<mg_evidence> -DSRC=<tests/evidence/cli_backend> -DWORK=<dir> -P fields.cmake
@@ -78,6 +78,6 @@ endif()
 
 if(failures)
     list(JOIN failures "\n  " msg)
-    message(FATAL_ERROR "r8_cli_backend_fields: FAIL\n  ${msg}")
+    message(FATAL_ERROR "cli_backend_fields: FAIL\n  ${msg}")
 endif()
-message(STATUS "r8_cli_backend_fields: OK")
+message(STATUS "cli_backend_fields: OK")

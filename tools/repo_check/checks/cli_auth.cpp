@@ -1,4 +1,4 @@
-// cli-auth (CTest governance.r8_cli_auth and governance.r8_cli_auth_selftest; MG-1223,
+// cli-auth (CTest governance.cli_auth and governance.cli_auth_selftest; MG-1223,
 // specs/1223-mg-1223-repo-check-cli-auth/contracts/cli-auth.md).
 //   mg_repo_check cli-auth [--root DIR] [--files LIST] [--self-test]
 // Owner amendment 2026-12-11 (CLAUDE.md offline-default bullet): the Claude Code CLI backend never passes --bare, refuses

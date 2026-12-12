@@ -1,4 +1,4 @@
-# evidence.r8_lane_switch (MG-1220): the announced lane switch to the Claude Code CLI and the per-cell guard. Synthetic
+# evidence.lane_switch (MG-1220): the announced lane switch to the Claude Code CLI and the per-cell guard. Synthetic
 # lanes labelled mock: true; no test starts mg_real_run, a real CLI or a provider. Each case runs in its own copy.
 #   cmake -DEXE=<mg_evidence> -DSRC=<tests/evidence/cli_backend> -DWORK=<dir> -P switch.cmake
 cmake_minimum_required(VERSION 3.25)
@@ -173,6 +173,6 @@ if(failures)
     foreach(f IN LISTS failures)
         message("FAIL ${f}")
     endforeach()
-    message(FATAL_ERROR "r8_lane_switch: ${failures}")
+    message(FATAL_ERROR "lane_switch: ${failures}")
 endif()
-message("r8_lane_switch: OK")
+message("lane_switch: OK")
