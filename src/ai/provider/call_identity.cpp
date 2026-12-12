@@ -1,8 +1,12 @@
 // MG-1228: provider call identity records. See include/midigenesis/ai/call_identity.h.
 #include "midigenesis/ai/call_identity.h"
 
+#include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <cmath>
+#include <fstream>
+#include <thread>
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
@@ -11,8 +15,6 @@
 namespace mg::ai {
 
 namespace {
-
-constexpr std::size_t kMaxLogBytes = 64u * 1024u * 1024u;
 
 Error malformed(std::string what) { return Error{"identity.malformed", std::move(what)}; }
 
@@ -202,46 +204,119 @@ CallIdentityRecord resolveCallIdentity(std::int64_t call, const ModelProvider& p
     return r;
 }
 
-Status CallIdentityLog::append(const CallIdentityRecord& r) {
+namespace {
+
+// Waits a bounded time for the other programs that use the same log.
+bool waitFor(platform::NamedProcessLock& lock) {
+    const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+    while (!lock.acquire(false)) {
+        if (std::chrono::steady_clock::now() >= end) return false;
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    return true;
+}
+
+Error writeFailed(const std::string& why) {
+    return Error{"identity.write_failed", "the call identity record was not written (" + why + "); nothing was sent"};
+}
+
+}  // namespace
+
+std::string CallIdentityLog::lockName() const {
+    std::error_code ec;
+    auto full = std::filesystem::weakly_canonical(path_, ec);
+    return "call-identity-" + sha256Hex(pathToUtf8(ec ? path_ : full)).substr(0, 24);
+}
+
+Result<CallIdentityLog::Scan> CallIdentityLog::scan() const {
+    using R = Result<Scan>;
+    Scan out;
+    std::error_code ec;
+    if (!std::filesystem::exists(path_, ec)) return ec ? R::fail("io.open", "the call identity log cannot be opened") : R(std::move(out));
+    std::ifstream in(path_, std::ios::binary);
+    if (!in) return R::fail("io.open", "the call identity log cannot be opened");
+    std::int64_t highest = 0, used = 0;
+    std::size_t line = 0;
+    std::string text;
+    while (std::getline(in, text)) {
+        ++line;
+        if (text.empty()) continue;
+        ++used;
+        const bool torn = in.eof();  // no line end after this text
+        auto bad = [&](const std::string& why) { out.contents.badLines.push_back({line, torn ? "torn (no line end): " + why : why}); };
+        auto j = Json::parse(text);
+        if (!j.ok()) {
+            bad("not JSON");
+            continue;
+        }
+        auto rec = callIdentityFromJson(j.value());
+        if (!rec.ok()) {
+            bad(rec.error().message);
+            continue;
+        }
+        highest = std::max(highest, rec.value().call);
+        out.contents.records.push_back(std::move(rec).take());
+    }
+    if (in.bad()) return R::fail("io.read", "the call identity log cannot be read");
+    out.nextCall = std::max(highest, used) + 1;
+    return out;
+}
+
+Status CallIdentityLog::appendLocked(const CallIdentityRecord& r) {
     platform::AppendOptions o;
-    if (failNextAppend) o.failAt = platform::AppendFault::Write;
-    failNextAppend = false;
-    // Never glue onto a torn line: start on a fresh line when the file does not end with a newline.
+    if (failNextAppend.exchange(false)) o.failAt = platform::AppendFault::Write;
+    // Never glue onto a torn line: start on a fresh line when the file does not end with a line end.
     std::string bytes;
     std::error_code ec;
     if (std::filesystem::exists(path_, ec) && std::filesystem::file_size(path_, ec) > 0) {
-        auto cur = platform::readLimited(path_, kMaxLogBytes);
-        if (cur.ok() && !cur.value().empty() && cur.value().back() != '\n') bytes = "\n";
+        std::ifstream in(path_, std::ios::binary);
+        char last = 0;
+        if (!in.seekg(-1, std::ios::end) || !in.get(last)) return Status(writeFailed("io.read"));
+        if (last != '\n') bytes = "\n";
     }
     bytes += callIdentityToJson(r).dump() + "\n";
     auto st = platform::appendDurable(path_, bytes, o);
-    if (!st.ok()) return Status::fail("identity.write_failed", "the call identity record was not written (" + st.error().code + "); nothing was sent");
+    if (!st.ok()) return Status(writeFailed(st.error().code));
     return okStatus();
 }
 
-Result<std::vector<CallIdentityRecord>> CallIdentityLog::readAll() const {
-    using R = Result<std::vector<CallIdentityRecord>>;
-    std::vector<CallIdentityRecord> out;
-    std::error_code ec;
-    if (!std::filesystem::exists(path_, ec)) return out;
-    auto text = platform::readLimited(path_, kMaxLogBytes);
-    if (!text.ok()) return R(text.error());
-    std::size_t start = 0, line = 0;
-    const std::string& t = text.value();
-    while (start < t.size()) {
-        const std::size_t nl = t.find('\n', start);
-        ++line;
-        if (nl == std::string::npos) return R(malformed("line " + std::to_string(line) + " is torn (no line end)"));
-        const std::string_view body(t.data() + start, nl - start);
-        start = nl + 1;
-        if (body.empty()) continue;  // the fresh-line separator after a torn line
-        auto j = Json::parse(body);
-        if (!j.ok()) return R(malformed("line " + std::to_string(line) + " is not JSON"));
-        auto rec = callIdentityFromJson(j.value());
-        if (!rec.ok()) return R(malformed("line " + std::to_string(line) + ": " + rec.error().message));
-        out.push_back(rec.value());
+Status CallIdentityLog::append(const CallIdentityRecord& r) {
+    std::lock_guard guard(mutex_);
+    platform::NamedProcessLock lock(lockName());
+    if (!waitFor(lock)) return Status(writeFailed("another program holds the log"));
+    nextCall_ = 0;  // the caller chose the number: scan again before the next one is given out
+    return appendLocked(r);
+}
+
+Result<CallIdentityRecord> CallIdentityLog::appendNext(const std::function<CallIdentityRecord(std::int64_t call)>& make) {
+    using R = Result<CallIdentityRecord>;
+    std::lock_guard guard(mutex_);
+    platform::NamedProcessLock lock(lockName());
+    if (!waitFor(lock)) return R(writeFailed("another program holds the log"));
+    auto sizeNow = [this] {
+        std::error_code ec;
+        const auto n = std::filesystem::file_size(path_, ec);
+        return ec ? std::uintmax_t{0} : n;
+    };
+    if (nextCall_ == 0 || sizeNow() != knownSize_) {
+        auto s = scan();
+        if (!s.ok()) return R(writeFailed(s.error().code));
+        nextCall_ = s.value().nextCall;
     }
-    return out;
+    const CallIdentityRecord rec = make(nextCall_);
+    const std::int64_t given = nextCall_;
+    nextCall_ = 0;  // unknown until this append has succeeded
+    if (auto st = appendLocked(rec); !st.ok()) return R(st.error());
+    nextCall_ = given + 1;
+    knownSize_ = sizeNow();
+    return rec;
+}
+
+Result<CallIdentityLogContents> CallIdentityLog::readAll() const {
+    std::lock_guard guard(mutex_);
+    auto s = scan();
+    if (!s.ok()) return Result<CallIdentityLogContents>(s.error());
+    return std::move(s.value().contents);
 }
 
 CallIdentityResolver fixedSettingsResolver(SamplerSettings sampler, RuntimeIdentity runtime) {
@@ -254,9 +329,8 @@ IdentityRecordingProvider::IdentityRecordingProvider(ModelProvider& inner, CallI
     : inner_(inner), log_(log), resolver_(std::move(resolver)) {}
 
 StructuredResponse IdentityRecordingProvider::send(const StructuredRequest& req) {
-    const CallIdentityRecord rec = resolver_(calls_ + 1, inner_, req);
-    auto st = log_.append(rec);
-    if (!st.ok()) return failedResponse(*this, makeFailure(FailureKind::InvalidRequest, "identity.write_failed", st.error().message));
+    auto rec = log_.appendNext([&](std::int64_t call) { return resolver_(call, inner_, req); });
+    if (!rec.ok()) return failedResponse(*this, makeFailure(FailureKind::InvalidRequest, "identity.write_failed", rec.error().message));
     ++calls_;
     return inner_.send(req);
 }

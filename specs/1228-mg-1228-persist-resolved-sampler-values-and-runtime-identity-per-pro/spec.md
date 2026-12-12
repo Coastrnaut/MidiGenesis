@@ -105,7 +105,8 @@ text, system text or credential; the spy counts 0 real sends (it is a mock); a f
 ### Functional Requirements
 
 - **FR-001**: For every provider call that is about to be sent, the system MUST write one call identity record before
-  the send.
+  the send. In the product this is done in the shared provider chain, directly around the adapter, so every attempt of
+  every studio entry point is recorded and a request refused by an outer layer is not.
 - **FR-002**: The record MUST hold temperature, top_p, top_k, seed and max tokens, each `requested` with the value sent
   or `provider_default`; no field may be omitted or empty.
 - **FR-003**: The record MUST hold weights sha256, runtime name and runtime version, each `known` with a value (the
@@ -118,8 +119,13 @@ text, system text or credential; the spy counts 0 real sends (it is a mock); a f
   provider name and kind, model, the fields above and the schema id.
 - **FR-006**: If the record cannot be written, the call MUST NOT be sent and the caller MUST get the failure
   `identity.write_failed`.
-- **FR-007**: The log MUST be append-only (one JSON line per record) and readable back in order; a torn last line is
-  reported, never silently dropped.
+- **FR-007**: The log MUST be append-only (one JSON line per record) and readable back in order. Reading MUST return
+  every good record together with the list of damaged or torn lines (line number and reason); a damaged line MUST never
+  hide the good ones, be dropped silently or be overwritten.
+- **FR-011**: The log MUST be safe for several threads and for several programs using the same file: whole lines, no call
+  number given out twice.
+- **FR-012**: Call numbers MUST continue from an existing log instead of starting at 1 again, and MUST skip the number a
+  damaged line may have held.
 - **FR-008**: A weights hash from a file MUST equal the SHA-256 of the file's bytes.
 - **FR-009**: The core part stays free of Qt and network code; tests use mock providers only.
 
@@ -151,5 +157,8 @@ text, system text or credential; the spy counts 0 real sends (it is a mock); a f
   route sends none of the four (provider defaults); max tokens is always sent.
 - The runtime identity of a local server is supplied by the caller (weights file the person names, or a hash the server
   reports, and the runtime's name and version); MidiGenesis never downloads or probes anything to find it.
-- Wiring the record into each live provider route's settings page is a follow-up; the decorator is the seam every route
-  uses.
+- The studio window gives its shared provider factory one log, `provider-calls.jsonl`, beside the library database.
+- No studio route knows its server's weights hash, runtime name or version, so a local call records them as
+  `unavailable` with the reason; a setting where the person names them is a follow-up.
+- The command-line `studio` commands use only mock and replay providers and send nothing, so they write no record. The
+  experiment tools under tests/tools build their own provider factory and are not covered; they are not product routes.

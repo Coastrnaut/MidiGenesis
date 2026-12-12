@@ -9,10 +9,12 @@
 // Usage: call_identity_check <scratch dir>. Prints "call_identity_check: OK".
 #include "mg_test_main.h"
 
+#include <atomic>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "midigenesis/ai/call_identity.h"
@@ -49,7 +51,7 @@ public:
     StructuredResponse send(const StructuredRequest&) override {
         ++sends;
         auto recs = log_.readAll();
-        if (!recs.ok() || recs.value().size() < static_cast<std::size_t>(sends) || recs.value().back().call != sends) ++sentBeforeRecord;
+        if (!recs.ok() || recs.value().records.size() < static_cast<std::size_t>(sends) || recs.value().records.back().call != sends) ++sentBeforeRecord;
         StructuredResponse r;
         r.ok = true;
         r.text = "{}";
@@ -131,9 +133,9 @@ MG_TEST_MAIN_ARGS(call_identity_check, int argc, char** argv) {
         settings.runtime.runtimeVersion = RuntimeField::of("1.1.0");
         check(p.send(request()).ok, "run 2");
         auto recs = log.readAll();
-        check(recs.ok() && recs.value().size() == 3, "three records read back");
-        if (recs.ok() && recs.value().size() == 3) {
-            const auto& r = recs.value();
+        check(recs.ok() && recs.value().records.size() == 3 && recs.value().badLines.empty(), "three records read back");
+        if (recs.ok() && recs.value().records.size() == 3) {
+            const auto& r = recs.value().records;
             check(r[0].call == 1 && r[1].call == 2 && r[2].call == 3, "records numbered in call order");
             check(r[0].temperature == SamplerField::sent(0.7) && r[0].runtimeVersion == RuntimeField::of("1.0.0"),
                   "run 1's record keeps 0.7 and 1.0.0 after the change");
@@ -200,11 +202,12 @@ MG_TEST_MAIN_ARGS(call_identity_check, int argc, char** argv) {
             const auto d = differingIdentityFields(b, r);
             check(d.size() == 1 && d.front() == v.field, std::string("variant changes only ") + v.field);
         }
-        auto stored = log.readAll();
-        check(stored.ok() && stored.value().size() == 7, "seven variants stored");
-        if (stored.ok() && stored.value().size() == 7) {
-            check(stored.value()[4].weightsSha256.value == shaB && stored.value()[0].weightsSha256.value == shaA, "stored weights hashes = planted SHA-256");
-            check(stored.value()[2].topK == SamplerField::sent(20) && stored.value()[3].seed == SamplerField::sent(8), "integers round-trip");
+        auto contents = log.readAll();
+        check(contents.ok() && contents.value().records.size() == 7, "seven variants stored");
+        if (contents.ok() && contents.value().records.size() == 7) {
+            const auto& stored = contents.value().records;
+            check(stored[4].weightsSha256.value == shaB && stored[0].weightsSha256.value == shaA, "stored weights hashes = planted SHA-256");
+            check(stored[2].topK == SamplerField::sent(20) && stored[3].seed == SamplerField::sent(8), "integers round-trip");
         }
         check(serverWeights(std::string(64, 'A')).known && serverWeights(std::string(64, 'A')).value == std::string(64, 'a') &&
                   serverWeights(std::string(64, 'A')).source == "server",
@@ -221,9 +224,9 @@ MG_TEST_MAIN_ARGS(call_identity_check, int argc, char** argv) {
         IdentityRecordingProvider p(spy, log, fixedSettingsResolver(claudeSampler(), cloudRuntime()));
         check(p.send(request(1024)).ok, "cloud-style call");
         auto recs = log.readAll();
-        check(recs.ok() && recs.value().size() == 1, "one cloud record");
-        if (recs.ok() && recs.value().size() == 1) {
-            const auto& r = recs.value().front();
+        check(recs.ok() && recs.value().records.size() == 1, "one cloud record");
+        if (recs.ok() && recs.value().records.size() == 1) {
+            const auto& r = recs.value().records.front();
             for (const RuntimeField* f : {&r.weightsSha256, &r.runtimeName, &r.runtimeVersion})
                 check(!f->known && f->reason == kCloudRuntimeReason && f->value.empty(), "runtime field unavailable with a reason");
             check(r.temperature == SamplerField::providerDefault() && r.topP == SamplerField::providerDefault() && r.maxTokens == SamplerField::sent(1024),
@@ -241,7 +244,7 @@ MG_TEST_MAIN_ARGS(call_identity_check, int argc, char** argv) {
         }
     }
 
-    // ---- malformed and torn lines are reported ----
+    // ---- damaged and torn lines are reported, kept and never hide the good records ----
     {
         const fs::path p = dir / "torn.jsonl";
         CallIdentityLog log(p);
@@ -249,11 +252,89 @@ MG_TEST_MAIN_ARGS(call_identity_check, int argc, char** argv) {
         check(log.append(r).ok(), "append before tear");
         { std::ofstream(p, std::ios::binary | std::ios::app) << "{\"schema\":\"mg.provider_call"; }
         auto torn = log.readAll();
-        check(!torn.ok() && torn.error().code == "identity.malformed" && torn.error().message.find("line 2") != std::string::npos, "torn line reported");
-        check(log.append(r).ok(), "append after a torn line starts a fresh line");
+        check(torn.ok() && torn.value().records.size() == 1 && torn.value().badLines.size() == 1 && torn.value().badLines[0].line == 2 &&
+                  torn.value().badLines[0].reason.rfind("torn", 0) == 0,
+              "torn line 2 reported, record 1 still read");
+        const std::string before = readAllText(p);
+        // Recovery: the next call goes on a fresh line; the damaged bytes stay; number 2 (the torn call) is not reused.
+        auto next = log.appendNext([&](std::int64_t call) {
+            auto x = r;
+            x.call = call;
+            return x;
+        });
+        check(next.ok() && next.value().call == 3, "numbering skips the torn line's number");
+        const std::string after = readAllText(p);
+        check(after.substr(0, before.size()) == before && after.substr(before.size(), 1) == "\n", "the damaged line is kept byte for byte");
+        auto healed = log.readAll();
+        check(healed.ok() && healed.value().records.size() == 2 && healed.value().records[0].call == 1 && healed.value().records[1].call == 3 &&
+                  healed.value().badLines.size() == 1 && healed.value().badLines[0].line == 2,
+              "after recovery both good records are read and line 2 is still listed");
+        // A damaged line in the middle (valid JSON, wrong content) and a later good one.
+        { std::ofstream(p, std::ios::binary | std::ios::app) << "{\"schema\":\"other\"}\n"; }
+        check(log.append(r).ok(), "append after a wrong line");
+        auto mixed = log.readAll();
+        check(mixed.ok() && mixed.value().records.size() == 3 && mixed.value().badLines.size() == 2 && mixed.value().badLines[1].line == 4,
+              "two bad lines listed, three good records read");
         Json bad = callIdentityToJson(r);
         bad["runtime"]["runtime_name"]["reason"] = "";
         check(!callIdentityFromJson(bad).ok(), "unavailable without reason refused");
+    }
+
+    // ---- numbering continues in a new session; another log object on the same file is noticed ----
+    {
+        const fs::path p = dir / "sessions.jsonl";
+        for (int session = 0; session < 2; ++session) {
+            CallIdentityLog log(p);
+            DispatchSpy spy(log, claudeCapabilities());
+            IdentityRecordingProvider prov(spy, log, fixedSettingsResolver(claudeSampler(), cloudRuntime()));
+            check(prov.send(request()).ok && prov.send(request()).ok, "two calls per session");
+        }
+        CallIdentityLog a(p), b(p);
+        DispatchSpy sa(a, claudeCapabilities()), sb(b, claudeCapabilities());
+        IdentityRecordingProvider pa(sa, a, fixedSettingsResolver(claudeSampler(), cloudRuntime()));
+        IdentityRecordingProvider pb(sb, b, fixedSettingsResolver(claudeSampler(), cloudRuntime()));
+        check(pa.send(request()).ok && pb.send(request()).ok && pa.send(request()).ok, "two logs on one file take turns");
+        auto all = a.readAll();
+        bool ordered = all.ok() && all.value().records.size() == 7 && all.value().badLines.empty();
+        for (std::size_t i = 0; ordered && i < 7; ++i) ordered = all.value().records[i].call == static_cast<std::int64_t>(i + 1);
+        check(ordered, "calls 1..7 across sessions and log objects, none repeated");
+    }
+
+    // ---- several threads, one recorder ----
+    {
+        class ThreadMock final : public ModelProvider {
+        public:
+            std::string name() const override { return "thread-mock"; }
+            bool isMock() const override { return true; }
+            ProviderCapabilities capabilities() const override { return claudeCapabilities(); }
+            void cancel() override {}
+            void resetCancel() override {}
+            StructuredResponse send(const StructuredRequest&) override {
+                ++sends;
+                StructuredResponse r;
+                r.ok = true;
+                return r;
+            }
+            std::atomic<int> sends{0};
+        };
+        CallIdentityLog log(dir / "threads.jsonl");
+        ThreadMock inner;
+        IdentityRecordingProvider p(inner, log, fixedSettingsResolver(claudeSampler(), cloudRuntime()));
+        constexpr int kThreads = 4, kCalls = 25;
+        std::atomic<int> failed{0};
+        std::vector<std::thread> threads;
+        for (int t = 0; t < kThreads; ++t)
+            threads.emplace_back([&] {
+                for (int i = 0; i < kCalls; ++i)
+                    if (!p.send(request()).ok) ++failed;
+            });
+        for (auto& t : threads) t.join();
+        auto all = log.readAll();
+        bool complete = all.ok() && all.value().badLines.empty() && all.value().records.size() == static_cast<std::size_t>(kThreads * kCalls);
+        for (std::size_t i = 0; complete && i < all.value().records.size(); ++i)
+            complete = all.value().records[i].call == static_cast<std::int64_t>(i + 1);
+        check(complete, "100 calls from 4 threads: whole lines, numbers 1..100 in file order");
+        check(failed == 0 && inner.sends == kThreads * kCalls && p.calls() == kThreads * kCalls, "every thread's call was recorded and sent once");
     }
 
     if (failures) {

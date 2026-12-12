@@ -442,6 +442,62 @@ private slots:
         QCOMPARE(QString::fromStdString(refused.error().code), QStringLiteral("factory.persistent_budget"));
     }
 
+    // MG-1228: with a call identity log every request that reaches the adapter is recorded before it, with the values of
+    // its route; a request an outer layer refuses is not recorded; a failing log stops the send.
+    void callIdentityLayerRecordsEachSend() {
+        QTemporaryDir dir;
+        auto log = std::make_shared<CallIdentityLog>(std::filesystem::path(dir.filePath("calls.jsonl").toStdU16String()));
+        ProviderFactory f;
+        MockSeam seam{localCaps()};
+        seam.script = {okResponse(), okResponse(), okResponse()};
+        seam.install(f);
+        f.setCallIdentityLog(log);
+        ProviderChainOptions o;
+        o.local = loopbackConfig();
+        o.local->temperature = 0.35;
+        BudgetLimits lim;
+        lim.maxRequests = 2;
+        lim.maxRateLimitRetries = 0;
+        o.budget = lim;
+        auto chain = f.build(std::move(o));
+        QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
+        const std::vector<std::string> want{"validation", "audit", "privacy", "budget", "call_identity", "adapter"};
+        QCOMPARE(chain.value()->layers(), want);
+        QVERIFY(chain.value()->send(simpleRequest()).ok);
+        QVERIFY(chain.value()->send(simpleRequest()).ok);
+        QVERIFY(!chain.value()->send(simpleRequest()).ok);  // refused by the budget: never reached the adapter
+        auto c = log->readAll();
+        QVERIFY(c.ok());
+        QCOMPARE(c.value().records.size(), std::size_t(2));
+        const auto& r = c.value().records[1];
+        QCOMPARE(r.call, std::int64_t{2});
+        QCOMPARE(QString::fromStdString(r.model), QString("mock-model"));
+        QVERIFY(r.temperature == SamplerField::sent(0.35) && r.topP == SamplerField::sent(0.9) && r.seed == SamplerField::providerDefault());
+        QVERIFY(r.maxTokens == SamplerField::sent(16) && !r.weightsSha256.known && !r.weightsSha256.reason.empty());
+
+        // The Claude route: no sampler field is sent, the runtime is not reported; numbering goes on in the same log.
+        MockSeam cloud{claudeCapabilities()};
+        cloud.install(f);
+        ProviderChainOptions oc;
+        oc.claude = ClaudeConfig{};
+        oc.claude->consent = [] { return true; };
+        auto cc = f.build(std::move(oc));
+        QVERIFY2(cc.ok(), cc.ok() ? "" : cc.error().message.c_str());
+        log->failNextAppend = true;
+        auto refused = cc.value()->send(simpleRequest());
+        QVERIFY(!refused.ok);
+        QCOMPARE(QString::fromStdString(refused.failure.code), QString("identity.write_failed"));
+        QCOMPARE(cloud.last->calls(), 0);
+        QVERIFY(cc.value()->send(simpleRequest()).ok);
+        auto c2 = log->readAll();
+        QVERIFY(c2.ok());
+        QCOMPARE(c2.value().records.size(), std::size_t(3));
+        const auto& q = c2.value().records[2];
+        QCOMPARE(q.call, std::int64_t{3});
+        QVERIFY(q.temperature == SamplerField::providerDefault() && q.topP == SamplerField::providerDefault());
+        QCOMPARE(QString::fromStdString(q.runtimeName.reason), QString::fromLatin1(kCloudRuntimeReason));
+    }
+
     // MG-490: the workspace audit layer records every exchange (with its MG-485 attempt) and never the text.
     void persistentAuditLayerRecordsExchanges() {
         auto store = std::make_shared<mg::ws::MemoryWorkspaceStore>();

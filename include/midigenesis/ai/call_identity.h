@@ -7,9 +7,11 @@
 // non-empty reason. Records hold no prompt, system or tool text, no credential and no file path. Values come from the
 // request and the route's settings at send time; reading a record never consults current settings.
 // Part of mg_core: no Qt, no network (file I/O only through the durable append, like the budget journal).
+#include <atomic>
 #include <cstdint>
 #include <filesystem>
 #include <functional>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <vector>
@@ -83,18 +85,47 @@ std::vector<std::string> differingIdentityFields(const CallIdentityRecord& a, co
 CallIdentityRecord resolveCallIdentity(std::int64_t call, const ModelProvider& provider, const StructuredRequest& req,
                                        const SamplerSettings& sampler, const RuntimeIdentity& runtime);
 
+// A line that is not a readable record: its 1-based line number and why. The line stays in the file as it is.
+struct CallIdentityBadLine {
+    std::size_t line = 0;
+    std::string reason;
+};
+struct CallIdentityLogContents {
+    std::vector<CallIdentityRecord> records;    // every good record, in file order
+    std::vector<CallIdentityBadLine> badLines;  // damaged or torn lines
+};
+
+// Safe for several threads. Programs that share one log file take turns through a named process lock, so two windows
+// never give out the same call number.
 class CallIdentityLog {
 public:
     explicit CallIdentityLog(std::filesystem::path path) : path_(std::move(path)) {}
     const std::filesystem::path& path() const { return path_; }
     // One durable line. Error identity.write_failed (the io code in the message). failNextAppend: test switch.
+    // Only ever adds to the end: a torn last line is kept and the record starts on a fresh line after it.
     Status append(const CallIdentityRecord& r);
-    // Every record in order; identity.malformed names the first bad (or torn) line. A missing file reads as empty.
-    Result<std::vector<CallIdentityRecord>> readAll() const;
-    bool failNextAppend = false;
+    // Gives `make` the next call number, appends the record it returns and returns that record. The numbering continues
+    // from the file: one more than the larger of the highest readable number and the count of lines, so the number a
+    // damaged line may have held is not given out again. Error identity.write_failed (also when the log cannot be read).
+    Result<CallIdentityRecord> appendNext(const std::function<CallIdentityRecord(std::int64_t call)>& make);
+    // The good records and the list of bad lines. A missing file reads as empty; an error means the file is unreadable.
+    Result<CallIdentityLogContents> readAll() const;
+    std::atomic<bool> failNextAppend{false};
 
 private:
+    struct Scan {
+        CallIdentityLogContents contents;
+        std::int64_t nextCall = 1;
+    };
+    Result<Scan> scan() const;                        // caller holds mutex_
+    Status appendLocked(const CallIdentityRecord& r);  // caller holds mutex_ and the process lock
+    std::string lockName() const;
+
     std::filesystem::path path_;
+    mutable std::mutex mutex_;
+    // The next number and the file size it belongs to; another program's append changes the size and forces a new scan.
+    std::int64_t nextCall_ = 0;
+    std::uintmax_t knownSize_ = 0;
 };
 
 // Resolves the record for each call from the route's current settings (read at send time).
@@ -102,7 +133,8 @@ using CallIdentityResolver = std::function<CallIdentityRecord(std::int64_t call,
 CallIdentityResolver fixedSettingsResolver(SamplerSettings sampler, RuntimeIdentity runtime);
 
 // Writes the record before forwarding the send; when the write fails the inner provider is never called and the answer
-// is a failed response (InvalidRequest, identity.write_failed).
+// is a failed response (InvalidRequest, identity.write_failed). Safe for several threads when `inner` is: the record is
+// written under the log's lock, the send runs outside it. The resolver is called under the log's lock.
 class IdentityRecordingProvider final : public ModelProvider {
 public:
     IdentityRecordingProvider(ModelProvider& inner, CallIdentityLog& log, CallIdentityResolver resolver);
@@ -112,13 +144,13 @@ public:
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }
     StructuredResponse send(const StructuredRequest& req) override;
-    std::int64_t calls() const { return calls_; }
+    std::int64_t calls() const { return calls_; }  // calls recorded by this provider (the log may hold more)
 
 private:
     ModelProvider& inner_;
     CallIdentityLog& log_;
     CallIdentityResolver resolver_;
-    std::int64_t calls_ = 0;
+    std::atomic<std::int64_t> calls_{0};
 };
 
 }  // namespace mg::ai
