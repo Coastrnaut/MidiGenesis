@@ -268,7 +268,7 @@ namespace {
 
 struct Stage {
     const char* name;
-    std::vector<TaskKind> kinds;
+    std::vector<std::vector<TaskKind>> batches;  // run one after the other; a later batch reads the earlier one's merged draft
 };
 
 void tally(StageReport& sr, const BatchReport& br) {
@@ -347,94 +347,97 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     for (const auto& w : windows) (void)windowPatch(reference, w, &clipped);
     report.clippedNotes = static_cast<std::size_t>(clipped);
 
-    const std::vector<Stage> stages{{"foundation", {TaskKind::Harmony, TaskKind::Motif}},
-                                    {"rhythm", {TaskKind::Bass, TaskKind::Rhythm}},
-                                    {"orchestration", {TaskKind::Orchestration}}};
+    // MG-1237: harmony and lead windows cover the same bars. In one batch the lead would be written against the harmony
+    // before the merge and held back as context_stale, so the lead windows run after the harmony windows are merged.
+    const std::vector<Stage> stages{{"foundation", {{TaskKind::Harmony}, {TaskKind::Motif}}},
+                                    {"rhythm", {{TaskKind::Bass, TaskKind::Rhythm}}},
+                                    {"orchestration", {{TaskKind::Orchestration}}}};
     for (const auto& stage : stages) {
         StageReport sr;
         sr.name = stage.name;
-        for (int parity = 0; parity < 2; ++parity) {
-            std::vector<RoleJob> jobs;
-            for (const auto& w : windows) {
-                if (w.index % 2 != parity || std::find(stage.kinds.begin(), stage.kinds.end(), w.kind) == stage.kinds.end()) continue;
-                RoleJob job;
-                job.key = w.key;
-                job.task = ids.next<ws::IdKind::Task>().take();
-                job.role = w.role;
-                job.kind = JobKind::Generation;
-                job.scope = windowScope(reference, w);
-                job.mock = report.mock;
-                if (options.variant == WorkflowVariant::Offline || (options.providerWindows && !options.providerWindows(w))) {
-                    job.providerProfile = "offline";
-                    job.model = "native";
-                    job.work = [&reference, w](const ws::Snapshot&, SharedBudget&) -> Result<Json> {
-                        return roleResultDocument("native engine window", {}, windowPatch(reference, w));
-                    };
-                } else {
-                    job.providerProfile = report.mock ? "mock" : "provider";
-                    job.model = report.mock ? "scripted-mock" : "provider";
-                    const IngestScope scope = job.scope;
-                    job.work = [&options, &toolCalls, &repairs, w, scope](const ws::Snapshot& b, SharedBudget& shared) -> Result<Json> {
-                        std::unique_ptr<ai::ModelProvider> provider = options.providers();
-                        if (!provider) return Error{"orch.fullsong.provider", "the provider factory returned nothing"};
-                        // MG-611/MG-179: requests carry the song's tracks so a privacy layer withholds their names.
-                        ai::SongScopedProvider scopedProvider(*provider, b.envelope.score);
-                        SharedBudgetProvider guarded(scopedProvider, shared, options.inputTokenEstimate);
-                        std::vector<std::string> issues;
-                        Json last;
-                        for (int attempt = 0; attempt <= options.maxRepairs; ++attempt) {
-                            if (attempt > 0) ++repairs;
-                            ai::StructuredRequest req;
-                            req.maxTokens = options.maxOutputTokens;
-                            req.turns = {{"user", windowRequestText(w, attempt, issues), {}, {}}};
-                            std::string text;
-                            if (options.variant == WorkflowVariant::PlanOnly) {
-                                auto r = guarded.send(req);
-                                if (!r.ok) return Error{r.failure.code, "the provider request failed"};
-                                text = r.text;
-                            } else {
-                                auto tools = options.windowToolSet ? options.windowToolSet(b, w, scope)
-                                                                   : critiqueClientTools(CritiqueToolContext{&b.envelope.score, nullptr});
-                                if (!options.windowToolSet && options.extraWindowTools) {
-                                    auto more = options.extraWindowTools(b, w, scope);
-                                    tools.insert(tools.end(), std::make_move_iterator(more.begin()), std::make_move_iterator(more.end()));
+        for (int parity = 0; parity < 2; ++parity)
+            for (const auto& kinds : stage.batches) {
+                std::vector<RoleJob> jobs;
+                for (const auto& w : windows) {
+                    if (w.index % 2 != parity || std::find(kinds.begin(), kinds.end(), w.kind) == kinds.end()) continue;
+                    RoleJob job;
+                    job.key = w.key;
+                    job.task = ids.next<ws::IdKind::Task>().take();
+                    job.role = w.role;
+                    job.kind = JobKind::Generation;
+                    job.scope = windowScope(reference, w);
+                    job.mock = report.mock;
+                    if (options.variant == WorkflowVariant::Offline || (options.providerWindows && !options.providerWindows(w))) {
+                        job.providerProfile = "offline";
+                        job.model = "native";
+                        job.work = [&reference, w](const ws::Snapshot&, SharedBudget&) -> Result<Json> {
+                            return roleResultDocument("native engine window", {}, windowPatch(reference, w));
+                        };
+                    } else {
+                        job.providerProfile = report.mock ? "mock" : "provider";
+                        job.model = report.mock ? "scripted-mock" : "provider";
+                        const IngestScope scope = job.scope;
+                        job.work = [&options, &toolCalls, &repairs, w, scope](const ws::Snapshot& b, SharedBudget& shared) -> Result<Json> {
+                            std::unique_ptr<ai::ModelProvider> provider = options.providers();
+                            if (!provider) return Error{"orch.fullsong.provider", "the provider factory returned nothing"};
+                            // MG-611/MG-179: requests carry the song's tracks so a privacy layer withholds their names.
+                            ai::SongScopedProvider scopedProvider(*provider, b.envelope.score);
+                            SharedBudgetProvider guarded(scopedProvider, shared, options.inputTokenEstimate);
+                            std::vector<std::string> issues;
+                            Json last;
+                            for (int attempt = 0; attempt <= options.maxRepairs; ++attempt) {
+                                if (attempt > 0) ++repairs;
+                                ai::StructuredRequest req;
+                                req.maxTokens = options.maxOutputTokens;
+                                req.turns = {{"user", windowRequestText(w, attempt, issues), {}, {}}};
+                                std::string text;
+                                if (options.variant == WorkflowVariant::PlanOnly) {
+                                    auto r = guarded.send(req);
+                                    if (!r.ok) return Error{r.failure.code, "the provider request failed"};
+                                    text = r.text;
+                                } else {
+                                    auto tools = options.windowToolSet ? options.windowToolSet(b, w, scope)
+                                                                       : critiqueClientTools(CritiqueToolContext{&b.envelope.score, nullptr});
+                                    if (!options.windowToolSet && options.extraWindowTools) {
+                                        auto more = options.extraWindowTools(b, w, scope);
+                                        tools.insert(tools.end(), std::make_move_iterator(more.begin()), std::make_move_iterator(more.end()));
+                                    }
+                                    auto lr = options.toolLoopRunner ? options.toolLoopRunner(guarded, req, tools, options.toolLoop)
+                                                                      : ai::runToolLoop(guarded, req, tools, options.toolLoop);
+                                    toolCalls += lr.toolCallsExecuted;
+                                    if (!lr.ok) return Error{lr.failure.code, "the tool loop failed"};
+                                    text = lr.text;
                                 }
-                                auto lr = options.toolLoopRunner ? options.toolLoopRunner(guarded, req, tools, options.toolLoop)
-                                                                  : ai::runToolLoop(guarded, req, tools, options.toolLoop);
-                                toolCalls += lr.toolCallsExecuted;
-                                if (!lr.ok) return Error{lr.failure.code, "the tool loop failed"};
-                                text = lr.text;
+                                auto doc = Json::parse(text);
+                                if (!doc.ok()) {
+                                    issues = {"ingest.json"};
+                                    continue;
+                                }
+                                last = doc.value();
+                                const IngestResult check = ingestRoleResultJson(b.envelope.score, scope, last);
+                                if (check.ok()) return last;
+                                issues.clear();
+                                for (const auto& i : check.issues) issues.push_back(i.code);
                             }
-                            auto doc = Json::parse(text);
-                            if (!doc.ok()) {
-                                issues = {"ingest.json"};
-                                continue;
-                            }
-                            last = doc.value();
-                            const IngestResult check = ingestRoleResultJson(b.envelope.score, scope, last);
-                            if (check.ok()) return last;
-                            issues.clear();
-                            for (const auto& i : check.issues) issues.push_back(i.code);
-                        }
-                        if (last.isObject()) return last;  // still invalid: the batch quarantines it and reports it
-                        return Error{"ingest.json", "no parsable answer after the repairs"};
-                    };
+                            if (last.isObject()) return last;  // still invalid: the batch quarantines it and reports it
+                            return Error{"ingest.json", "no parsable answer after the repairs"};
+                        };
+                    }
+                    jobs.push_back(std::move(job));
                 }
-                jobs.push_back(std::move(job));
+                if (jobs.empty()) continue;
+                ParallelOptions po;
+                po.workers = options.workers;
+                po.storeJobCandidates = false;  // the merged draft is the stage's durable result
+                auto br = runParallelBatch(service, ids, plan.value(), base.value(), jobs, budget, po);
+                if (!br.ok()) return br.error();
+                tally(sr, br.value());
+                if (br.value().mergedBranch) {
+                    auto next = service.snapshot(*br.value().mergedBranch);
+                    if (!next.ok()) return next.error();
+                    base = std::move(next);
+                }
             }
-            if (jobs.empty()) continue;
-            ParallelOptions po;
-            po.workers = options.workers;
-            po.storeJobCandidates = false;  // the merged draft is the stage's durable result
-            auto br = runParallelBatch(service, ids, plan.value(), base.value(), jobs, budget, po);
-            if (!br.ok()) return br.error();
-            tally(sr, br.value());
-            if (br.value().mergedBranch) {
-                auto next = service.snapshot(*br.value().mergedBranch);
-                if (!next.ok()) return next.error();
-                base = std::move(next);
-            }
-        }
         sr.draftBranch = base.value().branch.name;
         sr.draftHash = base.value().revision.envelopeHash;
         report.stages.push_back(sr);

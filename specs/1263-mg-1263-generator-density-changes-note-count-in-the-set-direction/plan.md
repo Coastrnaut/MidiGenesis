@@ -4,7 +4,7 @@
 
 ## Summary
 
-Add the opt-in parameter `density_level` (0..1, default 0 = off) to the six contour strategies. Above 0 the phrase
+Add the opt-in parameter `density_level` (0..1, default -1 = off) to the six contour strategies. At 0 or above the phrase
 generator uses a fractional grid of 1 + 3 x level notes per beat (Bresenham spread of floor/ceil steps per beat). With the
 default, the code path is the existing one, so every pinned output is unchanged. A CLI test previews each strategy at
 0.2/0.4/0.6/0.8 (seed 1, 8 bars) and asserts the 0.6 > 0.4 note count and monotone counts; an MGL case compiles

@@ -10,6 +10,7 @@
 
 #include "document.h"
 #include "mainwindow.h"
+#include "promotion_notice.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
@@ -61,6 +62,7 @@ class TestStudioPromotion : public QObject {
 private slots:
     void alternativeAndStagedPatch();
     void windowCommand();
+    void changedChordsListIsCapped();
 };
 
 void TestStudioPromotion::alternativeAndStagedPatch() {
@@ -125,6 +127,25 @@ void TestStudioPromotion::windowCommand() {
     QVERIFY(doc->workspaceService()->snapshot("Window alternative").ok());
     QVERIFY(w.promoteCandidateInteractive(QString::fromStdString(saved.revision.str()), "stage"));
     QVERIFY(QString::fromStdString(doc->bridge()->head().token.str()) != mainHead);
+}
+
+// MG-1240: the accept prompt names at most five tracks and six bar ranges per track and counts the rest.
+void TestStudioPromotion::changedChordsListIsCapped() {
+    auto finding = [](const std::string& track, std::vector<int> bars) {
+        ws::HarmonicInterference f;
+        f.trackName = track;
+        f.bars = std::move(bars);
+        return f;
+    };
+    QCOMPARE(interferencePlacesText({}), QString());
+    QCOMPARE(interferencePlacesText({finding("Bass", {3, 4, 7}), finding("Keys", {5})}), QStringLiteral("Bass (bars 3-4, 7); Keys (bar 5)"));
+    QCOMPARE(interferencePlacesText({finding("Take %2", {1})}), QStringLiteral("Take %2 (bar 1)"));
+    QCOMPARE(interferencePlacesText({finding("Bass", {1, 3, 5, 7, 9, 11, 13, 15})}), QStringLiteral("Bass (bars 1, 3, 5, 7, 9, 11 and 2 more)"));
+    std::vector<ws::HarmonicInterference> many;
+    for (int i = 1; i <= 6; ++i) many.push_back(finding("T" + std::to_string(i), {i}));
+    QCOMPARE(interferencePlacesText(many), QStringLiteral("T1 (bar 1); T2 (bar 2); T3 (bar 3); T4 (bar 4); T5 (bar 5); and 1 more track"));
+    for (int i = 7; i <= 10; ++i) many.push_back(finding("T" + std::to_string(i), {i}));
+    QVERIFY(interferencePlacesText(many).endsWith(QStringLiteral("T5 (bar 5); and 5 more tracks")));
 }
 
 MG_QTEST_MAIN(test_studio_promotion, TestStudioPromotion)
