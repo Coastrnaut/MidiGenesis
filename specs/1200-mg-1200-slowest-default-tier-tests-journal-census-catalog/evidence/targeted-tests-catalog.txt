@@ -1,0 +1,5 @@
+MG-1200 catalog part, targeted tests: 2026-12-11 18:41-19:15 EST on 13f3b8d40 + evidence commits, Release, -j 8 through the test token, gate 7b4afbfc4 running.
+List: ^(governance|docs)\.|^build\.tier|^cli\.r6_studio_|^core\.platform_run_command_threads$ (507 tests).
+99% tests passed, 1 tests failed out of 507
+cli.r6_studio_catalog_sufficiency Passed 173.6 s (under gate load; 77.9 s unloaded, catalog-notes.md); core.platform_run_command_threads Passed.
+Only failure: governance.r6_evidence_build_record (EBR-007, waived on main, not this feature).
