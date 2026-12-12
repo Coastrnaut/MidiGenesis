@@ -10,6 +10,20 @@
 version, date, checks seen) and keeps every other check pending. It claims no other DAW. A governance test compares that
 text with the committed record summary.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: The full import report is not in the repository; what is "the committed record summary"? â†’ A: A new small file that holds only facts already
+  published in the DAW compatibility guide, and names that guide as its source. Nothing is added from memory.
+- Q: May the generated checklist change although exported bytes must not? â†’ A: Only its text, because the acceptance text asks for it. Song, stems and
+  `stems.json` stay byte-identical (FR-007).
+- Q: Does the record let the product tick a box for a new export? â†’ A: No. The record is about other files in an earlier file version. Every box stays
+  empty (FR-003).
+- Q: Is the failed Ableton Live attempt mentioned? â†’ A: Not in the exported checklist. It is no observation of an import; the guides already describe it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Know what has been seen and what has not (Priority: P1)
