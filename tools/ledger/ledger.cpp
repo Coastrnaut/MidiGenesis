@@ -169,6 +169,16 @@ std::string serializeLedger(const Value& doc, bool crlf) {
     return out;
 }
 
+std::optional<std::string> readIfPresent(const fs::path& p) {
+    for (int tries = 0;; ++tries) {
+        std::error_code ec;
+        if (!fs::exists(p, ec) && !ec) return std::nullopt;
+        if (auto bytes = readFileBytes(p)) return bytes;
+        if (tries == 40) throw PythonError("OSError: cannot read " + pathToUtf8(p));
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+}
+
 namespace {
 
 std::string lowerAscii(std::string s) {
@@ -195,7 +205,7 @@ void refuseStale(const fs::path& ledger, bool last) {
         auto b = readFileBytes(pathFromUtf8(race));
         if (!b || !writeFileBytes(ledger, *b)) throw PythonError("OSError: MG_LEDGER_TEST_RACE_FROM copy failed");
     }
-    const auto onDisk = readFileBytes(ledger);
+    const auto onDisk = readIfPresent(ledger);
     const std::string found = onDisk ? sha256Hex(*onDisk) : std::string("absent");
     if (const char* want = std::getenv("MG_LEDGER_EXPECT_SHA256"); want && *want) {
         const std::string w = lowerAscii(want);
@@ -238,10 +248,16 @@ void holdLedgerLock(const fs::path& ledger) {
     const std::string key = ledgerKey(ledger);
     auto& lock = locks[key];
     if (!lock) lock = std::make_unique<mg::platform::NamedProcessLock>("mg-ledger-" + sha256Hex(key).substr(0, 32));
-    if (lock->acquire(false)) return;
+    if (testSwitch("MG_LEDGER_TEST_FAULT", ledger) != "no-lock" && lock->acquire(false)) return;
+    // Not created at all: no other run holds it, so waiting would not help.
+    if (testSwitch("MG_LEDGER_TEST_FAULT", ledger) == "no-lock" || lock->createFailed())
+        throw PythonError("the system could not create the lock of " + pathToUtf8(ledger) +
+                          " (no other run is holding it); nothing written");
     std::fprintf(stderr, "mg_ledger: another run is writing %s; waiting for it\n", pathToUtf8(ledger).c_str());
     const auto end = std::chrono::steady_clock::now() + std::chrono::minutes(10);
     while (!lock->acquire(false)) {
+        if (lock->createFailed())
+            throw PythonError("the system could not create the lock of " + pathToUtf8(ledger) + "; nothing written");
         if (std::chrono::steady_clock::now() > end)
             throw PythonError("the lock of " + pathToUtf8(ledger) +
                               " could not be taken within 10 minutes (another run still holds it); nothing written");
@@ -258,15 +274,15 @@ void writeFileAtomic(const fs::path& p, std::string_view bytes, const std::funct
         fs::remove(tmp, ec);
         throw PythonError("OSError: cannot write " + pathToUtf8(tmp));
     }
-    try {
-        if (beforeReplace) beforeReplace();
-    } catch (...) {
-        fs::remove(tmp, ec);
-        throw;
-    }
     // Windows refuses the replace while another program has the file open, for example one that is reading it: try again
-    // for about two seconds.
+    // for about two seconds. That program may have changed the file, so `beforeReplace` runs before every attempt.
     for (int tries = 0;; ++tries) {
+        try {
+            if (beforeReplace) beforeReplace();
+        } catch (...) {
+            fs::remove(tmp, ec);
+            throw;
+        }
         const mg::Status s = mg::platform::replaceFile(tmp, p);
         if (s.ok()) return;
         if (s.error().code == "io.folder_flush") {  // replaced: the new file is in place, only its durability is not sure
@@ -357,8 +373,17 @@ std::string planIdsWithoutRecord(const Value& doc, const std::vector<PlanFeature
         i = j + 1;
     }
     return "plan ids without a ledger record: " + ids + " (" + std::to_string(missing.size()) +
-           "; an allocate run ended between the plan and the ledger); repair: delete these entries (each heading with its "
-           "**Dependency:** line) from " + pathToUtf8(backlogPlanFile(paths)) + ", then allocate them again";
+           "; an allocate run stopped between the plan and the ledger, or a merge dropped the records); repair: (1) run "
+           "mg_ledger validate again; (2) if it stays, look for a commit that has the records (git log --all --oneline -S " +
+           mgid::format(missing.front()) + " -- .autonomy/ledger.json) and restore them from it; (3) only when no commit has "
+           "them, delete these entries (each heading with its **Dependency:** line) from " +
+           pathToUtf8(backlogPlanFile(paths)) + " and allocate them again";
+}
+
+void settlePlanAndLedger(const Paths& paths, LoadedLedger& loaded) {
+    if (planIdsWithoutRecord(loaded.doc, parseSpec(paths), paths).empty()) return;
+    holdLedgerLock(paths.ledger);
+    loaded = loadLedger(paths.ledger);
 }
 
 std::vector<PlanFeature> parseSpec(const Paths& paths) {

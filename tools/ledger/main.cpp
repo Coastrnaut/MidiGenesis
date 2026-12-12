@@ -97,6 +97,7 @@ int cmdValidate(const Paths& paths) {
     size_t absent = 0;
     try {
         LoadedLedger l = loadLedger(paths.ledger);
+        settlePlanAndLedger(paths, l);
         errs = validateLedger(l.doc, paths, &absent);
     } catch (const PythonError& e) {
         return internalError(e.what());

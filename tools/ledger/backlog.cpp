@@ -672,10 +672,10 @@ NewRecords makeRecords(const Paths& P, const LoadedLedger& L, const std::string&
 }
 
 // MG-3434: writes the plan, then the ledger; no append declaration and no append manifest. The plan is read again just
-// before the write: when another program changed it since this run read it, nothing is written. When the ledger save
-// fails, the plan gets its old bytes back, but only while it still holds what this run wrote. Test switches (testSwitch):
-// MG_PLAN_TEST_RACE_FROM copies a file over the plan first, standing in for that other program; MG_LEDGER_TEST_FAULT
-// before-plan and after-plan end the process there, standing in for a crash. Returns the exit code.
+// before every attempt to replace it: when another program changed it since this run read it, nothing is written. When
+// the ledger save fails, the plan gets its old bytes back, but only while it still holds what this run wrote. Test
+// switches (testSwitch): MG_PLAN_TEST_RACE_FROM copies a file over the plan first, standing in for that other program;
+// MG_LEDGER_TEST_FAULT before-plan and after-plan end the process there, standing in for a crash. Returns the exit code.
 int writeBacklogEntries(const Paths& P, const LoadedLedger& L, const fs::path& planFile, bool planExisted,
                         const std::string& planBytes, const std::string& newPlan, NewRecords& made) {
     const std::string planShown = relShown(P, planFile);
@@ -686,15 +686,14 @@ int writeBacklogEntries(const Paths& P, const LoadedLedger& L, const fs::path& p
         if (!b || !writeFileBytes(planFile, *b)) throw PythonError("OSError: MG_PLAN_TEST_RACE_FROM copy failed");
     }
     std::error_code fec;
-    const bool planThere = fs::exists(planFile, fec);
-    const auto planNow = planThere ? readFileBytes(planFile) : std::nullopt;
-    if (planThere != planExisted || (planExisted && (!planNow || *planNow != planBytes)))
-        return refuseRows("allocate", {"stale plan: " + planShown + " changed since this run read it; reload and retry"});
+    const std::optional<std::string> planRead = planExisted ? std::optional<std::string>(planBytes) : std::nullopt;
     try {
-        writeFileAtomic(planFile, newPlan, [&fault] {
+        writeFileAtomic(planFile, newPlan, [&] {
+            if (readIfPresent(planFile) != planRead)
+                throw PythonError("stale plan: " + planShown + " changed since this run read it; reload and retry");
             if (fault == "before-plan") std::_Exit(3);
         });
-    } catch (const PythonError& e) {  // the plan is as it was
+    } catch (const PythonError& e) {  // this run has not touched the plan
         return refuseRows("allocate", {e.what()});
     }
     if (fault == "after-plan") std::_Exit(3);
@@ -708,8 +707,13 @@ int writeBacklogEntries(const Paths& P, const LoadedLedger& L, const fs::path& p
             std::fprintf(stderr, "mg_ledger allocate: %s was changed by another run; left as it is\n", planShown.c_str());
         } else {
             try {
-                if (planExisted) writeFileAtomic(planFile, planBytes);
-                else fs::remove(planFile, fec);
+                if (planExisted) {
+                    writeFileAtomic(planFile, planBytes, [&] {
+                        if (readIfPresent(planFile) != newPlan) throw PythonError("another run changed it; left as it is");
+                    });
+                } else {
+                    fs::remove(planFile, fec);
+                }
             } catch (const PythonError& e) {
                 std::fprintf(stderr, "mg_ledger allocate: %s could not be put back (%s); run mg_ledger validate for the "
                                      "repair\n", planShown.c_str(), e.what());
@@ -728,6 +732,7 @@ int allocateBatch(const Paths& P, const fs::path& tsv, bool apply) {
     if (!rows) return usageError("allocate", readWhy);
     if (rows->empty()) return usageError("allocate", pathToUtf8(tsv) + " has no rows");
     LoadedLedger L = loadLedger(P.ledger);
+    settlePlanAndLedger(P, L);
     const Value& feats = featuresOf(L.doc);
     std::vector<std::string> errs;
     if (std::string bad = backlogBlockProblem(L.doc); !bad.empty()) errs.push_back(bad);
@@ -937,6 +942,7 @@ int cmdAllocate(const Paths& P, const std::vector<std::string>& rest) {
     }
 
     LoadedLedger L = loadLedger(P.ledger);
+    settlePlanAndLedger(P, L);
     const Value& feats = featuresOf(L.doc);
     const std::vector<PlanFeature> planBefore = parseSpec(P);
     if (std::string bad = planIdsWithoutRecord(L.doc, planBefore, P); !bad.empty()) return refuseRows("allocate", {bad});

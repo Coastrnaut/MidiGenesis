@@ -107,6 +107,12 @@ check("NOT rc EQUAL 0 AND e MATCHES \"slot-1 is detached at ${loose} with 1 comm
       "MG-3441: a detached slot with a commit of its own is refused: [${e}]")
 git_out("${S1}" loose_after rev-parse HEAD)
 check("loose_after STREQUAL loose" "MG-3441: the refused slot stays at its commit (${loose_after})")
+slot("${R}" rc o e SLOT=1 ACTION=release "${ECHO_PM}")
+check("NOT rc EQUAL 0 AND e MATCHES \"slot-1 is detached at ${loose} with 1 commit.s. that no branch or tag holds\""
+      "MG-3441: release refuses the same slot: [${e}]")
+check("NOT o MATCHES \"PREMERGE\"" "MG-3441: the refused release runs no pre-merge check")
+git_out("${S1}" loose_after rev-parse HEAD)
+check("loose_after STREQUAL loose" "MG-3441: the slot stays at its commit after the refused release (${loose_after})")
 git_in("${R}" branch feat/loose-kept "${loose}")
 slot("${R}" rc o e SLOT=1 BRANCH=feat/new-from-main NO_CONFIGURE=ON)
 state("${R}" 1 st)

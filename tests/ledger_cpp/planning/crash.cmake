@@ -2,9 +2,11 @@
 # that dies while it holds the lock does not block the next one; a failed ledger save gives the plan its old bytes back;
 # a crash before the plan's replace leaves the plan whole; a crash between the plan and the ledger is reported by validate
 # and allocate with the ids and the repair, and the repair works; a writer that ignores the lock is seen by the second
-# hash check; the dry runs of allocate and note refuse what --apply refuses; a test switch without the marker file is
+# hash check; a program that holds the ledger or the plan open and changes it while the replace is being tried again keeps
+# its change (Windows only: elsewhere an open file can be replaced at once); a lock that cannot be created is reported at
+# once; a fixed time is announced; the dry runs of allocate and note refuse what --apply refuses; a test switch without the marker file is
 # refused. Every case runs on COPIES under SCRATCH; the repository files are never written.
-#   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir>
+#   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir> -DSTANDIN=<mg_start_failure_standin>
 cmake_minimum_required(VERSION 3.28)
 set(DRIVER crash.cmake)
 include("${CMAKE_CURRENT_LIST_DIR}/common.cmake")
@@ -96,6 +98,76 @@ file(SHA256 "${P}" _p1)
 _lg_check("late race keeps the other writer's ledger and the old plan" "\"${_hl}${_p1}\" STREQUAL \"${_ho}${_p0}\"")
 file(WRITE "${L}" "${J0}")
 
+# ---------------------------------------------------------------- a program that holds the file open, then changes it
+if(CMAKE_HOST_WIN32)
+    foreach(_what ledger plan)
+        set(_file "${L}")
+        if(_what STREQUAL "plan")
+            set(_file "${P}")
+        endif()
+        file(READ "${P}" _pt)
+        file(COPY_FILE "${L}" "${SCRATCH}/held-ledger.keep")
+        file(COPY_FILE "${P}" "${SCRATCH}/held-plan.keep")
+        file(SHA256 "${L}" _hl)
+        file(SHA256 "${P}" _hp)
+        set(_ready "${SCRATCH}/held-${_what}.ready")
+        file(WRITE "${SCRATCH}/held-${_what}.cmake"
+            "execute_process(COMMAND \"${STANDIN}\" --hold-append \"${_file}\" \"${_ready}\" RESULT_VARIABLE rc)\n"
+            "file(WRITE \"${SCRATCH}/held-${_what}.rc\" \"\${rc}\")\n")
+        file(WRITE "${SCRATCH}/writer-${_what}.cmake"
+            "foreach(i RANGE 600)\n"
+            "    if(EXISTS \"${_ready}\")\n        break()\n    endif()\n"
+            "    execute_process(COMMAND \"${CMAKE_COMMAND}\" -E sleep 0.1)\nendforeach()\n"
+            "execute_process(COMMAND \"${CMAKE_COMMAND}\" -E env \"MG_LEDGER_PATH=${L}\" \"MG_PLAN_PATH=${P}\" "
+            "\"${MG_LEDGER}\" --root \"${REPO}\" allocate --apply --name \"Held file\" --slug held-file --deps none "
+            "--scope s --acceptance a --note n\n"
+            "    OUTPUT_FILE \"${SCRATCH}/writer-${_what}.out\" ERROR_FILE \"${SCRATCH}/writer-${_what}.err\" RESULT_VARIABLE rc)\n"
+            "file(WRITE \"${SCRATCH}/writer-${_what}.rc\" \"\${rc}\")\n")
+        execute_process(COMMAND "${CMAKE_COMMAND}" -E env ${_unset} "${CMAKE_COMMAND}" -P "${SCRATCH}/held-${_what}.cmake"
+                        COMMAND "${CMAKE_COMMAND}" -E env ${_unset} "${CMAKE_COMMAND}" -P "${SCRATCH}/writer-${_what}.cmake"
+                        TIMEOUT 600)
+        file(READ "${SCRATCH}/held-${_what}.rc" _hrc)
+        file(READ "${SCRATCH}/writer-${_what}.rc" rc)
+        file(READ "${SCRATCH}/writer-${_what}.out" out)
+        file(READ "${SCRATCH}/writer-${_what}.err" _e)
+        string(APPEND out "${_e}")
+        _lg_check("held ${_what}: the other program changed the file during the tries (premise)" "_hrc EQUAL 0")
+        _lg_check("held ${_what}: allocate exit 1" "rc EQUAL 1")
+        _lg_has("held ${_what}: allocate says the ${_what} changed" "stale ${_what}: ")
+        file(SHA256 "${L}" _hl1)
+        file(SHA256 "${P}" _hp1)
+        file(READ "${_file}" _after)
+        if(_what STREQUAL "ledger")
+            set(_want "${J0}\n")
+            set(_same "\"${_hp1}\" STREQUAL \"${_hp}\"")
+        else()
+            set(_want "${_pt}\n")
+            set(_same "\"${_hl1}\" STREQUAL \"${_hl}\"")
+        endif()
+        _lg_check("held ${_what}: the other program's change is kept" "_after STREQUAL _want")
+        _lg_check("held ${_what}: the other file is as it was" "${_same}")
+        file(GLOB _tmp "${SCRATCH}/*.tmp")
+        _lg_check("held ${_what}: no temporary file is left" "\"${_tmp}\" STREQUAL \"\"")
+        file(COPY_FILE "${SCRATCH}/held-ledger.keep" "${L}")
+        file(COPY_FILE "${SCRATCH}/held-plan.keep" "${P}")
+    endforeach()
+else()
+    message(STATUS "held file cases: not run on this host (an open file can be replaced at once)")
+endif()
+
+# ---------------------------------------------------------------- a lock that cannot be created; a fixed time is announced
+_hash(_s0)
+_lg_run("${L}" ${PE} MG_LEDGER_TEST_FAULT=no-lock -- allocate --apply --name "No lock" --slug no-lock ${ONE})
+_lg_check("no lock exit 1" "rc EQUAL 1")
+_lg_has("no lock is said at once" "the system could not create the lock of ")
+_lg_lacks("no lock blames no other run" "another run")
+_hash(_s1)
+_lg_check("no lock writes nothing" "\"${_s1}\" STREQUAL \"${_s0}\"")
+_lg_run("${L}" ${PE} -- allocate --name "Fixed time" --slug fixed-time ${ONE})
+_lg_has("a fixed time is announced" "mg_ledger: warning: MG_LEDGER_NOW is set")
+_lg_run("${L}" "MG_PLAN_PATH=${P}" -- allocate --name "Fixed time" --slug fixed-time ${ONE})
+_lg_lacks("no fixed time, no warning" "MG_LEDGER_NOW")
+
 # ---------------------------------------------------------------- a crash between the plan and the ledger, and the repair
 _lg_run("${L}" ${PE} MG_LEDGER_TEST_FAULT=after-plan -- allocate --apply --name "Late crash" --slug late-crash ${ONE})
 _lg_check("crash after the plan write exit 3" "rc EQUAL 3")
@@ -105,7 +177,9 @@ _hash(_s0)
 _lg_run("${L}" ${PE} -- allocate --apply --name "After crash" --slug after-crash ${ONE})
 _lg_check("allocate after the crash exit 1" "rc EQUAL 1")
 _lg_has("allocate names the id without a record" "REFUSED ${_orphan}")
-_lg_has("allocate names the repair" "repair: delete these entries")
+_lg_has("allocate names the repair: validate again first" "repair: (1) run mg_ledger validate again;")
+_lg_has("allocate names the repair: look for the records in git" "(git log --all --oneline -S MG-${N0} -- .autonomy/ledger.json)")
+_lg_has("allocate names the repair: delete only when no commit has them" "(3) only when no commit has them, delete these entries")
 _lg_lacks("the dead process's lock does not block" "waiting for it")
 _lg_run("${L}" ${PE} -- allocate)
 _lg_has("the plain dry run gives the same message" "REFUSED ${_orphan}")

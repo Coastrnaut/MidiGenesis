@@ -146,11 +146,11 @@ set_tests_properties(governance.r6_ledger_cpp_bind_diff PROPERTIES PASS_REGULAR_
 
 # Lead chore 2026-12-06: a Spec Kit step that fails to start (Windows 0xC0000142 under load, shown as 127 by Git Bash)
 # is started again; a persistent failure ends bind with exit 3 and a message instead of the raw status.
-# Chore C9 (2026-12-06): the planted interpreter is a small C++ program built for this test only (it replaced a
+# Chore C9 (2026-12-06): the planted interpreter is a small C++ program built for the tests only (it replaced a
 # Windows batch file and its governance.r6_tooling_portable allowlist entry).
+add_executable(mg_start_failure_standin "${_mg_ledger_dir}/start_failure_standin.cpp")  # also used by ledger_crash_safety
+mg_apply_flags(mg_start_failure_standin)
 if(Python3_EXECUTABLE)
-    add_executable(mg_start_failure_standin "${_mg_ledger_dir}/start_failure_standin.cpp")
-    mg_apply_flags(mg_start_failure_standin)
     add_test(NAME governance.r6_ledger_cpp_bind_start_failure
         COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DPYTHON=${Python3_EXECUTABLE}"
                 "-DSTANDIN=$<TARGET_FILE:mg_start_failure_standin>"
@@ -231,6 +231,7 @@ set_tests_properties(governance.r8_ledger_four_digit PROPERTIES PASS_REGULAR_EXP
 # MG-3434 (second review): several writers at once, a failed save and planted crashes, on copies under the build tree
 add_test(NAME governance.ledger_crash_safety
     COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DREPO=${PROJECT_SOURCE_DIR}"
-            "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/ledger_crash_safety" -P "${_mg_ledger_dir}/planning/crash.cmake")
+            "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/ledger_crash_safety"
+            "-DSTANDIN=$<TARGET_FILE:mg_start_failure_standin>" -P "${_mg_ledger_dir}/planning/crash.cmake")
 set_tests_properties(governance.ledger_crash_safety PROPERTIES
     PASS_REGULAR_EXPRESSION "crash.cmake: all [0-9]+ cases ok" TIMEOUT 1800 LABELS "governance;ledger_cpp")

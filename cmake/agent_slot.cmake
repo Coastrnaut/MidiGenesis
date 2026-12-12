@@ -95,6 +95,22 @@ function(_slot_is_clean out path)
     endif()
 endfunction()
 
+# MG-3441: commits made on a detached HEAD belong to no branch; a checkout would leave them behind. Stops with the command
+# that keeps them when the slot holds such commits. Uses SLOT and BASE.
+function(_slot_refuse_loose_commits path)
+    execute_process(COMMAND "${_SLOT_GIT}" -C "${path}" symbolic-ref --quiet HEAD
+                    RESULT_VARIABLE on_branch OUTPUT_QUIET ERROR_QUIET)
+    if(on_branch EQUAL 0)
+        return()
+    endif()
+    _slot_git(loose -C "${path}" rev-list --count HEAD --not --branches --remotes --tags "${BASE}")
+    if(loose GREATER 0)
+        _slot_git(tip -C "${path}" rev-parse HEAD)
+        set(why "agent_slot: slot-${SLOT} is detached at ${tip} with ${loose} commit(s) that no branch or tag holds;")
+        _slot_fail("${why} keep them first: git branch <name> ${tip}")
+    endif()
+endfunction()
+
 # ---------------------------------------------------------------------------------------------------------------
 # Inputs
 # ---------------------------------------------------------------------------------------------------------------
@@ -241,6 +257,7 @@ if(ACTION STREQUAL "release")
     if(NOT _c)
         _slot_fail("agent_slot: slot-${SLOT} has uncommitted changes; refusing to release it")
     endif()
+    _slot_refuse_loose_commits("${_path}")
     _slot_premerge(_rc "${_path}")
     if(NOT _rc EQUAL 0)
         _slot_fail("agent_slot: pre-merge check failed for slot-${SLOT} (exit ${_rc}); the slot stays on its branch")
@@ -286,17 +303,7 @@ else()
     if(NOT _c)
         _slot_fail("agent_slot: slot-${SLOT} has uncommitted changes; finish or commit that work first")
     endif()
-    # MG-3441: commits made on a detached HEAD belong to no branch; the checkout below would leave them behind
-    execute_process(COMMAND "${_SLOT_GIT}" -C "${_path}" symbolic-ref --quiet HEAD
-                    RESULT_VARIABLE _on_branch OUTPUT_QUIET ERROR_QUIET)
-    if(NOT _on_branch EQUAL 0)
-        _slot_git(_loose -C "${_path}" rev-list --count HEAD --not --branches --remotes --tags "${BASE}")
-        if(_loose GREATER 0)
-            _slot_git(_tip -C "${_path}" rev-parse HEAD)
-            set(_why "agent_slot: slot-${SLOT} is detached at ${_tip} with ${_loose} commit(s) that no branch or tag holds;")
-            _slot_fail("${_why} keep them first: git branch <name> ${_tip}")
-        endif()
-    endif()
+    _slot_refuse_loose_commits("${_path}")
 endif()
 
 # git only rewrites files that differ, so mtimes of unchanged sources (and therefore the incremental build) are kept.

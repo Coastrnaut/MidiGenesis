@@ -32,11 +32,15 @@ whole ledger (about 6 MB), checks it twice and writes it again. Run one by one, 
   the line number, and nothing is written.
 - **Two runs at once.** Every command that writes the ledger takes one lock per ledger before it loads, so a second run
   waits (up to 10 minutes) and then works on the new ledger. The system frees the lock when a run ends, also after a
-  crash. Allocate also reads the plan again just before it writes, and the ledger's hash is checked again just before
-  the new file takes its place. If another program changed either one, the run refuses and leaves that text alone.
+  crash. If the system cannot create the lock at all, the run says so at once. Just before every attempt to put a new
+  file in place, the plan or the ledger is checked again. If another program changed it, the run refuses and leaves that
+  text alone.
 - **After a crash.** The ledger and the plan are always the old or the new file, never a part. If a run ended between
-  the plan and the ledger, `validate` and `allocate` report "plan ids without a ledger record" with the ids. To repair
-  it, delete those entries from the plan file named in the message and allocate them again.
+  the plan and the ledger, or a merge dropped the new records, `validate` and `allocate` report "plan ids without a
+  ledger record" with the ids. They first wait for a run that is still writing and read both files again. To repair it,
+  run `validate` again. If the message stays, look for a commit that has the records and restore them from it. Delete
+  the entries from the plan file, and allocate them again, only when no commit has the records.
+- **A fixed time is announced.** `MG_LEDGER_NOW` is for tests. A run that uses it prints a warning on stderr.
 - **Dry runs check the same things.** Each dry run calls the validator, so it refuses what `--apply` would refuse.
 - **All or nothing.** Any bad row (wrong field count, bad slug, unknown dependency, unknown id, bad mode, empty note,
   or a new validator problem) refuses the whole batch, and nothing is written.
@@ -61,7 +65,8 @@ ledger and plan:
   folder. The target is under 30 s each; the test logs the times and does not fail on them.
 
 CTest `governance.ledger_crash_safety` (`tests/ledger_cpp/planning/crash.cmake`) starts three writers at once, plants a
-failed save and crashes, and tries the repair. The switches that plant them (`MG_LEDGER_TEST_FAULT`,
+failed save and crashes, and tries the repair. On Windows it also holds the ledger and the plan open in another program,
+which changes them while the write is being tried again; that change must stay. The switches that plant them (`MG_LEDGER_TEST_FAULT`,
 `MG_LEDGER_TEST_RACE_FROM`, `MG_PLAN_TEST_RACE_FROM`) are refused unless the file's folder holds a file named
 `mg_ledger_test_copy`, so they cannot touch the real ledger or plan.
 
