@@ -114,7 +114,7 @@ In-flight reservation: RC1 step 0 reserved about 0.78 USD per cell against a lar
 
 Provider-billed USD of RP-031 stages 1 and 2, `claude-opus-5-5`, effort medium, 30 tuning briefs. Attempted and valid
 cells are kept apart: "per attempted" is what one try costs, "per valid" is the same total divided by the valid results
-only. Full table with medians and ranges: [v2/rp031-report.md](v2/rp031-report.md) section 7. The largest arm A cell over
+only. Full table with medians and ranges: [v2/rp031-report-v2.md](v2/rp031-report-v2.md) section 7. The largest arm A cell over
 all 30 briefs is 0.191884, above the stage 1 maximum of 0.164776 used in the tables above, so the 0.60 planning price
 for W is about 3.1 times the measured maximum, not 3.6 times. No RC1 outcome is pooled
 with a new study or used as confirmatory evidence. The planning prices above are unchanged.

@@ -19,7 +19,7 @@ Sources (read only):
   [../round6/experiments-r6.md](../round6/experiments-r6.md) (REG, the registration; never edited),
   [../research-review-audit/rev11-fill-sheets.md](../research-review-audit/rev11-fill-sheets.md) (deviation ids per entry),
   [../research-review-audit/rc1-disclosure-register.md](../research-review-audit/rc1-disclosure-register.md) (start
-  condition and order), [v2/rp031-report.md](v2/rp031-report.md), [v2/rp031-protocol.md](v2/rp031-protocol.md),
+  condition and order), [v2/rp031-report-v2.md](v2/rp031-report-v2.md), [v2/rp031-protocol.md](v2/rp031-protocol.md),
   [v2/paid-supplement-draft.md](v2/paid-supplement-draft.md), [v2/rp031-stage1-commands.md](v2/rp031-stage1-commands.md)
   and [../research-review-audit/rc1-supplement-spend-plan.md](../research-review-audit/rc1-supplement-spend-plan.md)
   at 943095e2f.
@@ -451,7 +451,7 @@ Readings:
 
 All 42 are offline (cost class `offline`). Every entry depends on MG-666, MG-662, MG-721 and MG-769. Build: the
 evidence build at freeze commit 3190b5597e03c27e7654af6060f7b9c455e4675c, release-folder manifest cddd8b152 (46 files),
-as pinned in `rp031-report.md` section 2. Seeds: the 20261203 family in the manifest (E56-E58 also the recorded seeds
+as pinned in `rp031-report-v2.md` section 2. Seeds: the 20261203 family in the manifest (E56-E58 also the recorded seeds
 of `cells.jsonl`). Raw output path pattern: `out/experiments/E-NN/<run-id>/` with `MANIFEST.sha256`, `attempts.jsonl`,
 journals and an `index.csv` per song set (MAT; names only, not opened).
 
@@ -632,6 +632,26 @@ run line, including the 2026-12-09 21:09 first pass that refused itself as wrong
 claim table (m = 17). "n/r" means the result file reports no primary unit count. Checks:
 [../research-review-audit/xc08-10-checks.md](../research-review-audit/xc08-10-checks.md).
 
+#### 5.3.1 Why these entries have no result
+
+One sentence of fact per entry. E43 and E63 are in section 5.5.
+
+- **E15: not run.** The full run was made twice (E15-r3 and E15-r4) and each time all steps completed, but the run could
+  not write its bundle at the end ("would need zip64"), so there is no result.json and no result is reported (deviation
+  items 65 and 69; rulings §172).
+- **E26: not run.** It was never started, because its frozen steps re-run every registered entry live and that set
+  includes sealed entries (deviation item 54; rulings §98); no reproducibility claim is made from it.
+- **E32: not run.** The frozen build's analysis step stopped with an error, because it tried to write a fitted threshold
+  that was infinite; the same step on a corrected build is reported separately, beside this status and never in its place
+  (deviation item 46).
+- **E44: not run.** Its recorded calls all finished, but the analysis step reached its 900 s limit twice, the second time
+  with no build load; the cause is not established (deviation item 49; rulings §79 and §180).
+- **E52: not run.** The registered method refused the data, because they hold 10 clusters and the method was validated for
+  at least 12; no estimate is reported (deviation item 67; rulings §38).
+- **E46: not estimable.** It ran, but its result is void: in both censuses all 35 stage timings at 16 tracks failed with
+  `mgl.arr.too_many_tracks` (7 lengths, 5 stages each), and its rule does not accept a census with failed stages (E46-r2
+  result.json and bench-census-1 and -2; rulings §172).
+
 ### 5.4 Offline execution order and start condition
 
 From [../research-review-audit/rc1-disclosure-register.md](../research-review-audit/rc1-disclosure-register.md), last
@@ -672,6 +692,8 @@ sections (research rulings of 2026-12-09 evening), and the hand-over record in
       concurrent line reliably (I22 and I41 below).
   - *K-QW cut counts.* E41: 0 calls excluded by the 3600 s TIMEOUT (`exclusions` 0). E49: 0 (`exclusions` 0, `timeouts` 0).
     The other quiet-window entries have no such guard. E46 is void because bench stages failed (`mgl.arr.too_many_tracks`), not because of time.
+  - *Research in the window.* No record was found of the "research quiet" message that checklist step XC-01 asks for, so
+    this file does not claim that one was sent.
 - **Planned reproduction (after the runs; no outcome yet).** Order set by the owner on 2026-12-09: Windows, then
   Linux, then macOS. Each step is reviewed by research before the next one starts. Step W, "same-host recomputation
   (Windows, same frozen binaries)", recomputes every reported RC1 number from the stored outputs with the frozen
@@ -744,7 +766,8 @@ Operator record and single entries (register items 22, 36, 41, 42, 54 and 57):
   start-time value for entries run on 2026-12-10. The paid lines that ran during each entry are taken from room.log
   and the MIDI run logs, not from that field."
   - *Note, 2026-12-12.* E04's line of 2026-12-11 repeats the same value. So does the "agents active: 6" field, also on
-    the six quiet-window lines.
+    the six quiet-window lines. No record was found of the real number of agents during the quiet window, so none is
+    claimed.
 - **I54** (item 54; covers E02, E03, E08, E17, E31 and E42): "RR-1 runs as two seed lines (31, then 32) after its
   whole-bench dry run was refused before any send; the owner approved the split. During a status snapshot, a research
   agent displayed the outcome field of six frozen offline entries; the values were not reproduced and not seen by the
@@ -763,8 +786,9 @@ Operator record and single entries (register items 22, 36, 41, 42, 54 and 57):
 - **I57** (item 57; covers E44): "E44 is not_run of record: its analysis step timed out at the 900 s bound under load.
   An analysis-only rerun on the recorded calls, with the identical command and bound, was approved by the owner and is
   reported beside the not_run, never in its place."
-  - *Note, 2026-12-12.* The analysis-only rerun also reached the 900 s bound, with no build load (op.log:67; rulings
-    §79). So load is not shown to be the cause. E44 stays not_run.
+  - *Note, 2026-12-12.* The step timed out twice at the same 900 s bound: first in the run of record, with builds and
+    a paid line running, and again in the analysis-only rerun, with no build load (op.log:67; rulings §79 and §180).
+    The cause is not established. The words "under load" above describe the conditions of the first run, not a cause.
 
 ### 5.5 E43 and E63: registered not_run
 
@@ -780,7 +804,7 @@ rows is filled.
 
 Sections 6.1-6.3 cover the two registered paid lines (RP-031 stage 1 and paid supplement stage 2). Neither is one of
 the 42 entries. Both are exploratory by the owner's ruling of 2026-12-09. Neither moves a claim or joins the
-17-primary family. Pins from `rp031-report.md` section 2. Section 6.5 adds the RC1 exploratory supplement (item 36).
+17-primary family. Pins from `rp031-report-v2.md` section 2. Section 6.5 adds the RC1 exploratory supplement (item 36).
 Section 6.6 records the MIDI-lane reallocation, which is not evidence (item 37). Paid lines and offline entries share
 the machine: the offline order is in section 5.4.
 
@@ -797,7 +821,7 @@ the machine: the offline order is in section 5.4.
 | Outcome | Brief adherence by the E63 rule on realised notes; descriptive only, no p | Same; Holm family m = 3 (C vs A, C vs B, C vs D), one-sided exact Wilcoxon, reported as exploratory |
 | Cap | Research share at start plus 40.00 USD | `--cap 499.00` (500 share less the 1.00 margin) |
 | Hard stop | Sat 2026-12-12 23:59 EST | Same |
-| Deviation items | DEV 32, 33, 34, 35; rulings R0-R7 (`rp031-report.md` section 8) | Same |
+| Deviation items | DEV 32, 33, 34, 35; rulings R0-R7 (`rp031-report-v2.md` section 8) | Same |
 | Custody | Raw outputs in the private results repository; this repository keeps run ids, paths and sha256 only | Same |
 
 ### 6.2 Planned cells (from the registered texts and rulings)
@@ -824,7 +848,7 @@ no uncertain request and no resend. Arm R (offline A0, 0 USD) has no folder unde
 status is not established here (xc08-10-checks.md). Failures are ITT; a "C" failure is a refused plan with no song and no
 fallback. Stage 2 bench folders are cumulative (b5 holds all 30 briefs, with earlier answers replayed, not resent).
 
-Per-arm cells, costs, validity and adherence go in `rp031-report.md` tables T1-T7. Qwen stratum: not part of this
+Per-arm cells, costs, validity and adherence go in `rp031-report-v2.md` tables T1-T7. Qwen stratum: not part of this
 release (ruling 50ee0f937); not a failure and not an exclusion.
 
 ### 6.4 Related run outside RC1
@@ -891,8 +915,11 @@ R-6 all included (308.20 + 50.00 = 358.20 <= R0), logged 22:21 EST 2026-12-09 be
 
 - **SU1** (spend plan 2.2, 943095e2f; covers R-1, R-3, R-5 and R-6): "Exploratory RC1 supplement: extra LLM samples
   per brief on arms B, C and D, chosen by a fixed balance rule before any RC1 outcome was computed. Descriptive only."
-  - *Note, 2026-12-12.* R-6 (a fourth arm C sample on 15 briefs) is an extra sample, but it comes from the ranked
-    package (spend plan section 3), not from the balance rule. That rule stops at three samples for arm C.
+  - *Note, 2026-12-12.* This line does not cover how R-6's briefs were chosen. R-6 is rank 6 of the ranked package
+    (rc1-supplement-spend-plan.md section 3, frozen at 943095e2f, 2026-12-09 20:08:26 EST): a fourth arm C sample on
+    the first 15 briefs in the fixed brief order, P001-P015. They were named in the plan, not picked from results. The
+    balance rule (section 2.2) stops at three samples for arm C. The plan gives no reason for the number 15. At the
+    start no rank was cut (rc1-supplement-block-checks.md, fit log), so all 15 ran.
 - **SU2** (spend plan 2.3, 943095e2f; covers R-2 and R-4): "Exploratory effort ablation of the registered route
   parameter (medium); low and high run after the registered study on the same 30 tuning briefs; medium cells come from
   RC1. Descriptive only; run later in time than medium, so drift is confounded with effort."
@@ -905,8 +932,9 @@ R-6 all included (308.20 + 50.00 = 358.20 <= R0), logged 22:21 EST 2026-12-09 be
     `a7d15e0ca236026af05d42313564fc11dfdf98470e88cdc21f9b50656977f600`, me2.sh sha256
     `ba8af076b4a1e26db346b4072938fba858fc19bfddf0e949ed1ee4ef8e672cbd`, MidiGenesis-out commit dcb10585. R-1 to R-6
     have 118 hash lines and the offline lane 51, all equal to the expected value. Re-hashes 46/46 are logged at the
-    ends of R-1, R-2, R-3, R-4 and R-6. R-5's end has none; the next is at R-6's start, 5 s after R-5's lock was
-    freed. The offline lane has one, at 13:35 EST on 2026-12-12 (op.log:163).
+    ends of R-1, R-2, R-3, R-4 and R-6. For the end of R-5 no record was found, so no end check is claimed there; the
+    next one is at R-6's start (05:59:10 EST, 46/46, room.log:350), 5 s after R-5's lock was freed. The offline lane
+    has one, at 13:35 EST on 2026-12-12 (op.log:163).
 - **I12** (register item 12; covers R-3): "A Round 8 build slot was running product tests on the same machine during
   R-3. This was allowed: Round 8 work ran in parallel with the paid lanes. A lead-script process check mistook its
   test binary for a paid process and stopped the chain for 39 s. No request was in flight and nothing was resent."
@@ -956,7 +984,7 @@ Rules for this file:
   - *Note, 2026-12-12.* Two parts do not fit. (a) The build that T2 ran on, 8555d5e46, has seven commits over
     3190b5597 (the reserve share, role token and role turn settings, a session output bound), not one change. The lane
     also used two optimised builds: 65bcd68d7 for O, P5 and P2, and 0a05f7f21 for P1. (b) RP-031 stages 1 and 2 have
-    no per-call hash (RP1 in rp031-report.md). Hash lines exist for R-1 to R-6 and the offline entries, and all match.
+    no per-call hash (RP1 in rp031-report-v2.md). Hash lines exist for R-1 to R-6 and the offline entries, and all match.
     That no RC1 line used an unfrozen build holds (XC-07, XC-10).
 
 ---
