@@ -5,6 +5,16 @@
 **Status**: Draft
 **Input**: User description: "MG-1257: The anytime record counts per iteration the candidates refused for regressing a previously satisfied constraint. Source group PG-33 (product, autonomy loop); source key G-11. Nearest: MG-761, MG-758 (pass)."
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run: each question resolved with the recommended default as a reversible lead decision.
+
+- Q: Is a candidate that breaks several satisfied constraints counted once or once per constraint? → A: Once per refused candidate (one re-check step); the broken constraint ids stay in that step's reason.
+- Q: Where else does the count appear besides `studio auto curve`? → A: In the run's anytime records (the library run result) and the run-end summary curve of the decision log, which `studio auto curve` reads; no other command changes.
+- Q: Is the count cumulative over the run? → A: No, per iteration; a reader sums the points for a run total.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The curve shows how many repairs were refused for regressing (Priority: P1)
@@ -44,7 +54,7 @@ many candidates of that iteration the re-check refused for regressing a previous
 ### Functional Requirements
 
 - **FR-001**: Each anytime record MUST carry `regressions_refused`: the number of re-check steps of its iteration whose
-  code is `orch.recheck.broken`.
+  code is `orch.recheck.broken` (one per refused candidate, however many constraints it broke).
 - **FR-002**: Iteration 0 MUST record 0.
 - **FR-003**: `studio auto curve` points and the run-end summary curve MUST include `regressions_refused` (integer >= 0).
 - **FR-004**: Refusals for other reasons (recurrence guard, not better in selection) MUST NOT be counted.
