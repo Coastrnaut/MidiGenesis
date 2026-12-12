@@ -132,7 +132,7 @@ int checkChordRewriteNamed() {  // AC-1
     for (int b = 12; b < 14; ++b) back.chords[b] = chord(back, b, "Eb", 3);
     CHECK(put(*f.svc, "main", back, "more chords").ok());
     auto cross = checkProposalContext(*f.svc, altProp->second, "main");
-    CHECK(cross.ok() && cross->size() == 1 && cross->front().bars == (std::vector<int>{9, 10, 11, 12, 13, 14}));
+    CHECK(cross.ok() && cross->size() == 1 && cross->front().bars == (std::vector<int>{13, 14}));
     return 0;
 }
 
