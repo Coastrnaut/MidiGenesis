@@ -134,7 +134,7 @@ This section holds the full text of `docs/lab/prompt-kit/README.md` as it stood 
 Research draft for the stages in [production-strategy.md](production-strategy.md). Nothing here is wired into
 the product and nothing was sent to a provider; token figures are estimates from prompt sizes and MG-607 averages.
 Rules come from [songwriter-guide.md](songwriter-guide.md), the song trials ([songs/TRIAL.md](#merged-from-docslabsongstrialmd-rp-223-wave-1-2026-12-10),
-[songs2/NOTES.md](songs2/NOTES.md)), [mcp-trial.md](mcp-trial.md) and the literature implications L1-L15
+`docs/lab/songs2/NOTES.md` (research/paper, 4dfaf356b)), [mcp-trial.md](mcp-trial.md) and the literature implications L1-L15
 ([literature-llm-composition.md](literature-llm-composition.md)).
 
 | file | stage | provider | output |
@@ -235,8 +235,8 @@ This section holds the full text of `docs/lab/songs/TRIAL.md` as it stood before
 The research lead (Claude Code, acting as the AI songwriter, offline, no provider spend) wrote four songs from
 briefs as MGL plans, compiled them with the Release CLI and revised them from the numbers. Each song has two
 versions with identical accompaniment: **H**, melody written note by note as THEMEs; **E**, melody from the top
-cookbook lead engine with a REGISTER. Reproduce: `python -I docs/lab/songs/build.py out/songs-2026-12-02`.
-Seed-1 MIDI files are in [midi/](songs/midi/). Metrics are estimates, not judgements; nobody has listened yet (a blind
+cookbook lead engine with a REGISTER. Reproduce: `python -I docs/lab/songs/build.py out/songs-2026-12-02` (script on research/paper, 4dfaf356b).
+Seed-1 MIDI files are in `docs/lab/songs/midi/` (research/paper, 4dfaf356b). Metrics are estimates, not judgements; nobody has listened yet (a blind
 set is in `out/listening-songs-2026-12-02/`).
 
 | song (brief) | ver | stepwise | interval entropy | lead strong-beat chord tones | register collisions | gate |

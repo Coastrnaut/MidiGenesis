@@ -81,11 +81,7 @@ docs/lab/research-review-audit/rp-201/st_dstar_exact.py	historical	MG-1082 censu
 docs/lab/research-review-audit/trackA-scripts/ta_files.py	historical	MG-1082 census (kept for the record, never run)	yes	bcf522bcb307e79685e9d0aa886a452a532c26542044f55f2a642db197d1217e
 docs/lab/research-review-audit/trackA-scripts/ta_json.py	historical	MG-1082 census (kept for the record, never run)	yes	745b7006f833817dc7ee4ff4b602a81b134fb3a21d17978d4b9b2e2693ad0eab
 docs/lab/research-review-audit/trackA-scripts/ta_paid.py	historical	MG-1082 census (kept for the record, never run)	yes	93c662bb6bf2a38ee68a849d3d2e2036e1bf1f81cd97aaeba619f9cb08351b21
-docs/lab/songs/build.py	historical	MG-1082 census (kept for the record, never run)	yes	121ae1f9ccbb7f2fbbca1ebf5de40b64ccdec19b8f4f39e548ccdcae2c7d2516
 docs/lab/songs/fit.py	historical	MG-1082 census (kept for the record, never run)	yes	07d34f9a83fc5666bb66bd88ef069c8c3298bf6333f9c9047053393b44766ef4
-docs/lab/songs2/build.py	historical	MG-1082 census (kept for the record, never run)	yes	4bb8c76503f9168cff0f2b84204fb63ceda55c62d6408760e92134a85091935c
-docs/lab/songs2/collide.py	historical	MG-1082 census (kept for the record, never run)	yes	8b710d17343c36ca6cc7c165ee591d9e0896fd5b8dd824963e33055ca1da3f2c
-docs/lab/songs2/melody.py	historical	MG-1082 census (kept for the record, never run)	yes	643c123b9656a7d84773931c2b6696a6438b80210863d5cf72afd6ddf803bcc6
 scripts/experiments/study400/extract_profile.py	historical	MG-1082 census (kept for the record, never run)	yes	dc675edeeb14f91a0e1dd04a9228018bafd1efaf240261038912c5f1128eca19
 scripts/experiments/study400/fixture_test.py	historical	MG-1082 census (kept for the record, never run)	yes	a273ea6ba59f3975266ac070bf50a219fa73075e3e2fbc6f020d51f5d5d86482
 scripts/experiments/study400/manifest.py	historical	MG-1082 census (kept for the record, never run)	yes	e0cae80e4877c80485ef85d75c079415f70dae33e3062ca93d8ef82ae293ebc3
