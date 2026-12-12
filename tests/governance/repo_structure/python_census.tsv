@@ -190,7 +190,6 @@ tests/r6/corpus/critique_stored/stored_subset.py	pending	MG-1083	family D Python
 tests/r6/e01/test_e01_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/e02/test_e02_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/e03/test_e03_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
-tests/r6/e04/residual_e04.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/e04/test_e04.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/e04/test_e04_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/e07/test_e07_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
@@ -211,7 +210,6 @@ tests/r6/e31/test_e31.py	pending	MG-1083	family D Python test, oracle or harness
 tests/r6/e31/test_e31_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/e32/test_e32.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/e32/test_e32_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
-tests/r6/e34/residual_e34.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/e34/test_e34.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/e34/test_e34_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/e35/test_e35.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
