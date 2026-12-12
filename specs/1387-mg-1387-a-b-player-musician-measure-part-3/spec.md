@@ -10,6 +10,19 @@
 measure within 0.5 LU by the BS.1770-5 integrated loudness already used by `studio listen`; the applied gain is shown, and turning
 matching off restores equal 0 dB gains.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Which side gets the gain? â†’ A: The louder side is turned down. Turning the quieter one up could clip, and the product's player already never boosts.
+- Q: Is the loudness measured before or after the sound is written as 16-bit audio? â†’ A: On the 16-bit samples that are written, because those are what is heard
+  and what anyone can measure again.
+- Q: What happens when a side cannot be measured? â†’ A: Matching is refused and nothing is written (FR-006); without matching the pair is rendered.
+- Q: Is the gain written into the audio file or only shown for a player to apply? â†’ A: Into the file, so that any player gives a fair comparison. Turning matching
+  off and rendering again gives the files without any gain.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Compare two versions fairly (Priority: P1)
