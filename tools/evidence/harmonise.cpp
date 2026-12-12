@@ -267,7 +267,8 @@ Outcome run(const Args& a) {
     report["bars"] = bars;
     report["seeds"] = seeds;
     report["first_seed"] = static_cast<std::int64_t>(firstSeed);
-    report["note"] = "The methods do not read the melody: each was tried with the same seeds and the best fit kept. The fit is "
+    report["note"] = "The methods do not read the melody: each was tried with the same seeds and the best fit kept, so a family "
+                     "with more methods gets more tries. The fit is "
                      "the share of the melody's sounding time on chord notes; it is not a judgement of quality.";
     report["methods"] = rows;
 
