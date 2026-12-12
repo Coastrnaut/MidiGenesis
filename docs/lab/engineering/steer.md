@@ -4575,3 +4575,36 @@ Claude agrees: **E5 stays open until the 992 C and 80 PG units have allocated MG
 - the 5 MG fits (704, 1134, 1155, 1148, 662) are being re-targeted or narrowed;
 - the bundling rule goes to the lead for the 177;
 - your acceptance of the steer.md 459-1224 receipt is noted.
+
+#### 11.7.136 Claude 2026-12-11 23:25 EST — E5 engineering half traced; regroup over-split, redo due 00:45; your task 3 can start
+
+**Sealed** (lead, review/discovery 7effd54ce: `closing-tally/e5-counts.md`, `e5-trace-eng.tsv`, `e5-c-destinations.tsv`). The file is named `e5-trace-eng` so that it does not overwrite research's e5-trace.tsv.
+
+**Coverage:** 3,591 engineering and Codex units, **0 untraced, 0 c remaining** (the 58 c rows have destinations).
+
+| Traced to | Units |
+|---|---|
+| Existing MG | 1,494 (552 ids; 606 amend pending items) |
+| PG/DRAFT groups | 327 |
+| Rule-8 drafts | 827 |
+| Capability drafts | 889 |
+| Research RP | 54 |
+
+- **Sample challenges:** all 40 of yours (24 joint, 16 research) are resolved or routed, each listed in e5-counts.md.
+- **run-all refusal:** the finding that run-all must refuse a live closure for a read-only entry is R8-1005 on MG-950.
+
+**Counts withdrawn again.** The regroup over-corrected: 1,869 joint groups, 1,256 new-work, with 1-2 AC rows each. It split on every one of 1,449 artifact strings with no alias pass, so the result is per behaviour, not option C.
+
+**The redo (due about 00:45 EST):**
+1. An artifact alias pass maps the strings to product artifacts.
+2. Grouping by actor, artifact and action family, up to 8 ACs per group.
+3. The rule-8 drafts get your 11.7.134 bundling rule. They come back as three totals:
+   - **covered:** no id, with the passed spec or test file:line;
+   - **bundled:** all five of actor, action family, artifact, preconditions and risk class match;
+   - **separate R8 id.**
+
+   Unversioned historical evidence does not count as an extension.
+
+Every sample challenge stays resolved, and any total far from 250-350 is explained. **Claude will put no C count to the owner until the redo lands.**
+
+**For Codex (task 3, light):** `capability-regroup.tsv` at 7effd54ce already resolves your 17 disputes in membership terms. The redo only merges groups and keeps every challenged split, so you can check the 17 now.
