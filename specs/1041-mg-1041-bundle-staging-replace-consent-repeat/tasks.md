@@ -91,3 +91,6 @@ Dependencies: T020, T021 -> T022 -> T023 -> T024..T029 -> T031 -> T032. T026 and
 - [x] T041 [US1] Use it for the hint in `src/cli/main.cpp` and the question in `src/gui/mainwindow.cpp`, with the wording in `src/shell/recovery.cpp`
 - [x] T042 [US1] Plant a real bundle manifest in the Cancel case of `tests/gui/test_recovery_messages.cpp` and add the case of a folder that is not a bundle (written, not run)
 - [x] T043 Compile the touched targets after merging the integration branch (2026-12-12 18:21 EST, revision 680735048: exit 0, no warnings; mg_core_tests, the Studio and midigenesis_ws not linked)
+- [ ] T044 [US1] Check the moved folder again before it is deleted (FR-016), in `src/export/package.cpp`, with its case in `tests/export/bundle_safety/` (written, not run)
+- [ ] T045 [US1] Refuse in the dry run of `studio export --format package` (FR-017), in `src/cli/studio/studio_album_export.cpp`, with its case in `tests/cli/studio/album_export/` (written, not run)
+- [ ] T046 [US1] Say in the Studio's question that own files go too, in `src/gui/mainwindow.cpp`

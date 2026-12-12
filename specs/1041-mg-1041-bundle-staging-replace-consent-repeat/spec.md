@@ -202,13 +202,18 @@ identity contract.
 - **FR-013**: The Studio MUST look for an interrupted replace before it asks its replace question, and the question MUST
   say when the previous bundle was put back. Cancel then writes nothing more and leaves that bundle in place, and the
   message says that the folder was renamed back. For `bundle.interrupted` the Studio's message itself names the folders.
-  The Studio waits at most 2 s for another export, so its window does not freeze.
+  The Studio waits for another export at most 2 s per wait.
 - **FR-014**: When the replaced bundle cannot be fully removed, the export MUST succeed and say "could not be fully removed"
   with the folder that holds what is left.
 - **FR-015**: A replace choice MUST apply only to a folder whose `manifest.json` has the schema `midigenesis.bundle`, or to an
   empty folder. Any other existing file or folder MUST be refused with `bundle.exists` and left untouched, checked before
   staging and again right before the first move. No other property of the bundle is checked, so an edited or incomplete
   bundle can be replaced. The Studio MUST NOT call anything else a bundle and MUST NOT ask to replace it.
+  Its question about a bundle MUST say that everything in the folder is removed, the person's own files included.
+- **FR-016**: Right before the old folder is deleted, the moved folder MUST be checked once more. Unless it is still a bundle,
+  or still empty when it was empty, it MUST be kept unchanged and the result MUST name it.
+- **FR-017**: `studio export --format package` MUST refuse a folder that is not a bundle in a dry run as in a real run, and
+  MUST NOT advise `--overwrite` for it.
 
 ### Key Entities
 

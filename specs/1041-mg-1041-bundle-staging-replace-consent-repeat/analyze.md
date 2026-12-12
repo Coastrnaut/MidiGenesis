@@ -54,6 +54,6 @@ Metrics: 13 FR, 6 SC, 32 tasks, coverage 100%, 0 open ambiguities, 0 duplicates,
 | ID | Category | Severity | Location | Summary | Disposition |
 |----|----------|----------|----------|---------|-------------|
 | I4 | Inconsistency | LOW | spec US1-5; FR-015 | US1-5 says the Studio asks when the target exists; FR-015 makes it refuse without asking for a folder that is not a bundle. | FR-015 is the narrower rule and names the exception. |
-| C4 | Coverage | LOW | amendment 002 Limits | `--dry-run` does not make the check. | Stated as a limit; nothing is written in a dry run. |
+| C4 | Coverage | LOW | amendment 002 | `--dry-run` did not make the check. | Resolved by FR-017. |
 
-FR-014: T034, T038. FR-015 and SC-007: T039 to T042. Metrics: 15 FR, 7 SC, 43 tasks, coverage 100%, 0 critical.
+FR-014: T034, T038. FR-015 and SC-007: T039 to T042. FR-016: T044. FR-017: T045. Metrics: 17 FR, 7 SC, 46 tasks, coverage 100%, 0 critical.
