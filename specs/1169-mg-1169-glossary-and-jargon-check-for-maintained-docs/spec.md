@@ -131,6 +131,9 @@ or adding a term, is a one-line change. Research docs are added later through RP
   living (not dated) files of `docs/lab/engineering/` that the lead names; research docs join through RP-224.
   Implement-time refinement (lead decision, reversible): READMEs inside `planted/` test folders and the six READMEs whose
   bytes a sha256 manifest pins (frozen fixture records, FR-011) are not listed; the list file names them in a comment.
+  READMEs inside folders whose names still carry history wording (27 at implement time) are not listed yet either:
+  naming those paths would grow `governance.no_round_wording` (MG-1185 ratchet, values only go down). They already
+  open with the two lines of FR-007, and the folder-rename features MG-1186..1195 add them to the list.
   The first named living engineering doc is `docs/lab/engineering/README.md`; the glossary itself is listed too.
 - **FR-005**: The check `docs.jargon_check` MUST find every abbreviation in the prose of each listed doc and fail
   unless it is defined at its first use in that doc or has a glossary entry. An abbreviation is a word of two or more
