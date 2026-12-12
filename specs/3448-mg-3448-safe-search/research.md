@@ -14,3 +14,5 @@
   copied into another repository; the first commit cannot without its history.
 - **R6 Key files.** The names are written in the source, not read from `.gitignore` at run time, so an edited or missing
   `.gitignore` cannot open the search. The self-test compares the two.
+- **R7 Compile result (2026-12-12, Windows Release, MSVC, warnings as errors).** Commit `976d3ccd6`, target
+  `mg_repo_check`: built and linked, exit 0, no warnings. Nobody has run the search or its self-test yet.

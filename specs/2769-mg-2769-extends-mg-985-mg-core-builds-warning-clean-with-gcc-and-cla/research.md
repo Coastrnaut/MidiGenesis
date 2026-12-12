@@ -37,4 +37,7 @@ Source: tracked files at db4cb7b6b and the log of linux-ci run 49010571320 (GCC,
   than it seems to. Four sorts came with the metrics group: figures in `album_links.cpp` (two, whole numbers) and the rates
   in `album_links.cpp` and draws in `groove_baseline.cpp` (plain numbers). For MG-1041 (`src/export/bundle_recovery.cpp`,
   not merged here) the row goes between `ai_provenance.cpp` and `fluidsynth.cpp`; its tokens are plain texts, reason `values`.
-- **R10 Compile result (2026-12-12, Windows Release, MSVC, warnings as errors).** COMPILE_TEXT
+- **R10 Compile result (2026-12-12, Windows Release, MSVC, warnings as errors).** Commit `976d3ccd6`, targets
+  `mg_repo_check` (links the whole core library with the warning fixes and the five stable sorts) and the two changed test
+  objects `r7_linux_build_check` and `r7_note_identity_check`: built, exit 0, no warnings. `mg_core_tests` was not linked.
+  GCC and Clang were not compiled: that needs the CI builds after the push (T012). No test was run.
