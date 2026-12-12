@@ -7991,13 +7991,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": null,
-    "identity": null,
-    "locator_checked": null,
-    "finding_accurate": null,
-    "verdict": null,
-    "directness": null,
-    "notes": null
+    "reviewer": "independent-review-round18-lint",
+    "identity": "ok (hash of the archived copy matches the record)",
+    "locator_checked": "yes: Sec 5.1 and Table 2, pp. 4-5 (arXiv 2307.04738)",
+    "finding_accurate": "yes",
+    "verdict": "partial",
+    "directness": "indirect",
+    "notes": "Numbers confirmed. Both arms keep the validation signal, so the gain comes from the reasons given. Cited as a qualifier (ruling 187)."
    },
    "counted": false
   },
@@ -8681,7 +8681,7 @@
    "reason": "C05-R4",
    "work_key": "doi:10.1145/3706598.3713581",
    "locator": "Sec 4 formative interviews (p5); Sec 5.2 reset/edit (p6); Sec 6 results (p9-10); Sec 6.5 limitations (p11)",
-   "finding": "In Part 1, six developers identified the main errors in two failed multi-agent runs from the logs, with equally good error descriptions with and without the tool, but reading took about 10 of the 15 minutes per task; in Part 2, only two of eight participants steered the agents to the exact correct answer.",
+   "finding": "In Part 1, six participants identified the main errors in two failed multi-agent runs from the logs, with equally good error descriptions with and without the tool, but reading took about 10 of the 15 minutes per task; in Part 2, only two of eight participants steered the agents to the exact correct answer.",
    "entailment": "mixed: log inspection localizes errors in recorded multi-agent traces (supports attribution by inspection) but is slow for 50-100+ message logs, and fixing the error is harder still.",
    "context": "Formative interviews (5 developers) and a two-part user study (6 + 8 participants) debugging a five-agent AutoGen team on two failing GAIA tasks with AGDebugger (message history, checkpointed reset and edit, overview visualization). arXiv version read.",
    "limitations": "14 participants from one company, two GAIA tasks, no control condition in Part 2; not music. Moved from contrary to links (stance mixed) per review-round3-C05.",
@@ -8693,13 +8693,13 @@
    "revision": 3,
    "provenance_ok": true,
    "review": {
-    "reviewer": null,
-    "identity": null,
-    "locator_checked": null,
-    "finding_accurate": null,
-    "verdict": null,
-    "directness": null,
-    "notes": null
+    "reviewer": "independent-review-round18-lint",
+    "identity": "ok (hash of the archived copy matches the record)",
+    "locator_checked": "yes: Secs 6.1-6.3, pp. 8-9 (arXiv 2503.02068)",
+    "finding_accurate": "yes, after \"six developers\" became \"six participants\"",
+    "verdict": "partial",
+    "directness": "indirect",
+    "notes": "Six participants, equally good error descriptions, about 10 of 15 minutes spent reading, 2 of 8 steered to the exact answer: confirmed."
    },
    "counted": false
   },
@@ -10205,13 +10205,13 @@
    "revision": 4,
    "provenance_ok": false,
    "review": {
-    "reviewer": null,
-    "identity": null,
-    "locator_checked": null,
-    "finding_accurate": null,
-    "verdict": null,
-    "directness": null,
-    "notes": null
+    "reviewer": "independent-review-round18-lint",
+    "identity": "ok (hash of the archived copy matches the record)",
+    "locator_checked": "yes: Table 1 p. 6; p. 9 and Table 9; p. 10 and Fig. 7",
+    "finding_accurate": "yes",
+    "verdict": "partial",
+    "directness": "indirect",
+    "notes": "About 25% content loss (80.9, 73.1, 71.5) and large drops giving about 80% of it: confirmed. No arm with enforced scope."
    },
    "counted": false
   },

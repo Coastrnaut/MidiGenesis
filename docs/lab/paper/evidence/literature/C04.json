@@ -1918,7 +1918,8 @@
       "applied_by": "RP-052",
       "date": "2026-12-03",
       "change": "added to C04-R3 links; removed from C04-R4 by RP-053"
-     }
+     },
+     "review_status": "reviewed round 18 (2026-12-12): partial, indirect; not counted"
     }
    ],
    "contrary": [
@@ -3263,7 +3264,8 @@
   "2026-12-12 RP-764 link recheck (research-review-audit/counts-check.md; a third of all conflicts, not of clean merges; the source contradicts itself in Sec 4.2, p. 1362): reasons[C04-R4].links[work_key=doi:10.1109/tse.2013.28].finding was: \"In nine open-source projects, 16% of merges had textual conflicts and a third of textually clean merges in three projects then failed to build or pass tests; textual conflicts persisted on average 3.2 days and 18.3 changesets before resolution, and speculative merging of developers' copies would have flagged them at creation.\"",
   "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2311.17371 version: was None; arxiv:2404.03602 version: was None; arxiv:2404.13076 version: was None; arxiv:2411.00081 version: was None; arxiv:2502.05227 version: was None; arxiv:2502.08788 version: was None; arxiv:2508.17536 version: was None; arxiv:2509.00132 version: was None; arxiv:2601.12307 version: was None; arxiv:2601.13295 version: was None; arxiv:2601.13295 version: was None; arxiv:2603.04474 version: was None; arxiv:2611.23283 version: was None; doi:10.1109/esem.2019.8870173 version: was None; doi:10.5281/zenodo.14877425 source_url: was None; doi:10.18653/v1/2024.acl-long.810 source_url: was None; doi:10.1145/3672459 source_url: was None; arxiv:2308.00352 source_url: was None; doi:10.1145/3672459 source_url: was None; arxiv:2402.08115 source_url: was None",
   "2026-12-12 ruling 187 (RoCo qualifier; clause limited to the study that shows it, Stechly; no grade change): reasons[C04-R3] revised_text was: 'exposes errors the generator misses, the gain coming from the sound signal plus resampling rather than critique content (Stechly; Olausson, where stronger-model feedback was written from failing-test output), and critics'",
-  "2026-12-12 ruling 187: reasons[C04-R3] argument_note was: 'EvalGen and RoCo are context and analogue only.'"
+  "2026-12-12 ruling 187: reasons[C04-R3] argument_note was: 'EvalGen and RoCo are context and analogue only.'",
+  "2026-12-12 ruling 192 item 2: C04-R3 doi:10.1109/icra57147.2024.10610855 verdict partial recorded (review-round18-lint.json); review_status was None"
  ],
  "round5_review_response": [
   {

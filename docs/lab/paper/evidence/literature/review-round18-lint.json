@@ -1,0 +1,41 @@
+{
+ "reviewer": "independent-review-round18-lint",
+ "date": "2026-12-12",
+ "scope": "Three links that had no review under their current reason (ruling 192 item 2).",
+ "method": "The lint reader read the cited pages of the archived copies (litlint-links.tsv); the research lead accepted the verdicts. Not a human expert review.",
+ "links": [
+  {
+   "reason": "C04-R3",
+   "work_key": "doi:10.1109/icra57147.2024.10610855",
+   "reviewer": "independent-review-round18-lint",
+   "identity": "ok (hash of the archived copy matches the record)",
+   "locator_checked": "yes: Sec 5.1 and Table 2, pp. 4-5 (arXiv 2307.04738)",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "notes": "Numbers confirmed. Both arms keep the validation signal, so the gain comes from the reasons given. Cited as a qualifier (ruling 187)."
+  },
+  {
+   "reason": "C05-R4",
+   "work_key": "doi:10.1145/3706598.3713581",
+   "reviewer": "independent-review-round18-lint",
+   "identity": "ok (hash of the archived copy matches the record)",
+   "locator_checked": "yes: Secs 6.1-6.3, pp. 8-9 (arXiv 2503.02068)",
+   "finding_accurate": "yes, after \"six developers\" became \"six participants\"",
+   "verdict": "partial",
+   "directness": "indirect",
+   "notes": "Six participants, equally good error descriptions, about 10 of 15 minutes spent reading, 2 of 8 steered to the exact answer: confirmed."
+  },
+  {
+   "reason": "C07-R4",
+   "work_key": "arxiv:2604.15597",
+   "reviewer": "independent-review-round18-lint",
+   "identity": "ok (hash of the archived copy matches the record)",
+   "locator_checked": "yes: Table 1 p. 6; p. 9 and Table 9; p. 10 and Fig. 7",
+   "finding_accurate": "yes",
+   "verdict": "partial",
+   "directness": "indirect",
+   "notes": "About 25% content loss (80.9, 73.1, 71.5) and large drops giving about 80% of it: confirmed. No arm with enforced scope."
+  }
+ ]
+}

@@ -239,8 +239,8 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   snapshot` for realisation, `studio metrics`).
 - **Filled sentence:** "E02 (MG-783; contrast, C02-R1): complete. Primary (notes-only form adherence, full minus
   flat): 0.5 [0.25, 0.5], raw p 6.1e-05 (exploratory, unadjusted), Holm-adjusted p 6.1e-05 (family C02-R1, m = 1,
-  exploratory), effective n 24 of 24 briefs (10 zero differences dropped by the test; 0 plans excluded for hash). MDE
-  at the achieved n: d 0.55. Deviations: DEV 23; V2:34, V2:58; item 42. Limitations: K-SHR, K-EXP; segmentation and
+  exploratory), effective n 24 of 24 briefs (10 zero differences dropped by the test; 0 plans excluded for hash). The flat arm
+  can only score 0; 14 of 24 briefs score above it. MDE at the achieved n: d 0.55. Deviations: DEV 23; V2:34, V2:58; item 42. Limitations: K-SHR, K-EXP; segmentation and
   briefs written in the project (REV10 B)."
 - **Disclosure sentence (6.2 replaces the regenerated-corpus clause):** "E02's form adherence is scored by a
   segmentation script written in this project, on briefs written in this project; there is no outside form annotation.
@@ -323,7 +323,9 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
 - **Filled sentence:** "E04 (MG-770; contrast, C15-R2): complete. Primary (motif-finder recall at the shipped
   threshold): 1.0 [1.0, 1.0], raw p 0.0 (limit value, all per-song recalls 1.0; exploratory, unadjusted),
   Holm-adjusted p 0.0 (family C15-R2, m = 1, exploratory), effective n 24 songs, 670 of 672 positives (2 refusals
-  excluded; over 672: 0.997). MDE at the achieved n: 0.0 (no per-song variance). Deviations: DEV 23, 26 (D2), 28;
+  excluded). 670 of 670 accepted plantings were flagged (672 tried, 2 refused; counted as misses: 0.997 [0.990, 1.0]).
+  The same setting also flagged 102 of 166 unrelated songs (61%) and 146 of 168 engine-made songs (87%); AUC 0.81.
+  MDE at the achieved n: 0.0 (no per-song variance). Deviations: DEV 23, 26 (D2), 28;
   V2:12, V2:28, V2:55; item 42. Limitations: K-SHR, K-EXP (one exposed positive, DEV 28), K-TRC; labels from the
   project's planting library (REV10 C)."
 - **Disclosure sentence (6.2 replaces the last clause):** "E04's positives come from the project's own planting
@@ -355,7 +357,8 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   4.30688e-14 (C05-R2, m = 1); `{p17}` 6.46033e-13 (7.4). Deviation ids: none entry-specific; new: none.
 - **Filled sentence:** "E05 (MG-771; contrast, C05-R2): complete. Primary (false-pass rate on invalid items): 0.0
   [0.0, 0.0064], raw p 4.3e-14 (exploratory, unadjusted), Holm-adjusted p 4.3e-14 (family C05-R2, m = 1, exploratory),
-  effective n 600 of 600. MDE at the achieved n: 0.021. Deviations: none. Limitations: 12 seeded error classes only
+  effective n 600 of 600. Of the 600 refusals, 33 (all bad_meter) came from an internal error, not from a named check.
+  MDE at the achieved n: 0.021. Deviations: none. Limitations: 12 seeded error classes only
   (REV10 C); run on the cross-drive harness fix e8e9bd6cf (MAT:22)." The pre-run disclosure sentence above stands as
   written.
 
@@ -445,13 +448,15 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E08 kills processes; it has no power-cut
   arm."
 - **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: complete, self-check pass; RJ
-  951d8eaa38735ab8 outcome `support`. Primary: 0 accepted-revision losses over 1,000 kills; loss rate 0.0, Wilson
+  951d8eaa38735ab8 outcome `support`. Primary: 0 accepted-revision losses over 1,000 histories, 595 of them with a process
+  really killed (record-trace.md section 1); loss rate 0.0, Wilson
   [2.2e-19, 0.003827]; raw p 4.317124741065786e-05 (exact binomial against 0.01); rule-of-three bound 0.003 (RJ
-  primary.loss_count, .n, .interval, .p_raw, .rule_of_three). Effective n 1,000 of 1,000. MDE at the achieved n:
+  primary.loss_count, .n, .interval, .p_raw, .rule_of_three). Effective n 1,000 of 1,000 histories. MDE at the achieved n:
   0.006909 (RJ primary.mde). Holm `{pfam}` 4.31712e-05 (C09-R1, m = 1); `{p17}` 0.000604397 (7.4). First attempt:
   folder E08, wrong_build; folder of record E08-r2 (7.5). Deviation ids: none entry-specific; new: none.
-- **Filled sentence:** "E08 (MG-773; contrast, C09-R1): complete. Primary (accepted-revision losses): 0 over 1,000 of
-  1,000 kills; loss rate 0.0 [0.0, 0.0038] against 0.01, raw p 4.3e-05 (exploratory, unadjusted), Holm-adjusted p
+- **Filled sentence:** "E08 (MG-773; contrast, C09-R1): complete. Primary (accepted-revision losses): 0 accepted revisions lost in
+  1,000 histories, 595 of them with a process really killed; on those 595 alone the raw p is 0.0025. Over all 1,000:
+  loss rate 0.0 [0.0, 0.0038] against 0.01, raw p 4.3e-05 (exploratory, unadjusted), Holm-adjusted p
   4.3e-05 (family C09-R1, m = 1, exploratory); rule-of-three bound 0.003. Deviations: none. Limitations: support needs
   zero losses; no power-cut arm (REV10 D)." The pre-run disclosure sentence above stands as written.
 
@@ -1115,7 +1120,8 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   `{pfam}` 0.000139058 (C04-R3, m = 1); `{p17}` 0.00166869 (7.4). Deviation ids: DEV 31; new: none.
 - **Filled sentence:** "E47 (MG-803; contrast, C04-R3): complete. Primary (fault recall minus random-locator
   expectation): 0.102 [0.067, 0.144], raw p 0.00014 (exploratory, unadjusted), Holm-adjusted p 0.00014 (family C04-R3,
-  m = 1, exploratory), effective n 24 songs (0 zero differences). MDE at the achieved n: 0.062. Deviations: DEV 31.
+  m = 1, exploratory), effective n 24 songs (0 zero differences). 58% of the planted places were already flagged in the unfaulted song.
+  MDE at the achieved n: 0.062. Deviations: DEV 31.
   Limitations: K-SHR, K-EXP; a deterministic checker, not a live LLM." The pre-run disclosure sentence above stands as
   written.
 
@@ -1209,8 +1215,11 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   0.0416; full value 0.04162065205950783. E39 labels this primary mixed (same-sign share 0.667, significant share 0.0;
   E39 RJ secondary.E50). Deviation ids: DEV 26 (D17); new: none.
 - **Filled sentence:** "E50 (MG-806; contrast, C05-R3): complete. Primary (repair success, hint minus locator,
-  code-level mean): 0.036 [0.0, 0.107], raw p 0.0416 (exploratory, unadjusted; full value 0.04162065), Holm-adjusted p
-  0.0416 (family C05-R3, m = 1, exploratory), over 83 reachable codes, 1,308 items per arm. MDE at the achieved n: d
+  code-level mean): 0.036 [0.0, 0.084] (rulings §190; the recorded interval [0.0, 0.107] was drawn around the mean
+  over items), raw p 0.0416 (exploratory, unadjusted; full value 0.04162065), Holm-adjusted p
+  0.0416 (family C05-R3, m = 1, exploratory), over 83 reachable codes, 1,308 items per arm.
+  The whole difference comes from 3 of 83 codes; the registered falsifier is also met, and the registered check that
+  the tree outside the span is unchanged was not measured. MDE at the achieved n: d
   0.51. Robustness label (E39): mixed. Deviations: DEV 26 (D17). Limitations: K-SHR, K-TRC; a mechanical repairer on
   the mock provider, not a live LLM." The pre-run disclosure sentence above stands as written.
 

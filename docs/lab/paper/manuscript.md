@@ -1599,7 +1599,7 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    works per reason (240 links, bounds 120-300), but only the two-work minimum was enforced. Review and red-team
    rounds added links, so the 392 come from 313 distinct works; capped at three per reason they would be 239. The
    link count is therefore not a measure of support. Proposed links with no review for the reason they sit under
-   (10 at the last regeneration) are not counted. The literature audit read every counted link at its cited source and
+   (7 at the last regeneration) are not counted. The literature audit read every counted link at its cited source and
    checked all 535 contrary entries (58 of them have no copy in the archive); it did not read the other archive PDFs in
    full, so unread works may hold contrary evidence.
 16. **Metric validity** (REV-12 audit, `research-review-audit/rev12-metric-validity.md:437` at 3a90162ba: construct
@@ -1641,7 +1641,7 @@ Beyond the threats above (full list of the earlier limitations in technical repo
     content was not stored, so it is not known whether any was the start of an edit.
     *Scope.* The counts cover these lines only. The same code runs in the MIDI lanes and the later studies, where
     nothing was counted. The pinned build refuses cut answers in the same way (`src/orchestration/role.cpp:400` and
-    `:260` at f30c9b8d). What the exploratory provider runs of Section 5.11 lost was not counted either. X1-X8
+    `src/orchestration/melody_specialist.cpp:218-222` at f30c9b8d). What the exploratory provider runs of Section 5.11 lost was not counted either. X1-X8
     called no model and are unaffected. The comparisons of arm C use its plan, so they are unaffected too. The plan
     validator is a separate path: it refuses an invalid plan and has no silent fallback (Section 3.1).
 20. **Limits that appeared only in the RC1 run outputs (Slot J).**

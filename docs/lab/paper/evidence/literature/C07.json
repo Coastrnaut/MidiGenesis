@@ -1352,7 +1352,7 @@
      "url": "https://arxiv.org/abs/2604.15597",
      "version": "arXiv preprint (v1, 2026-04-17)",
      "access": "full_text",
-     "access_note": "arXiv HTML full text (v1) read through a text extraction; no PDF downloaded or cached",
+     "access_note": "Read first as arXiv HTML (v1), then checked in the archived PDF named in cache_file",
      "locator": "Abstract; Sec 4.1 and Table 1 (end-of-simulation reconstruction); Sec 5, Table 9 and Fig 7 (critical failures; deletion vs corruption)",
      "finding": "In 20 delegated round-trip edits per document, frontier models (Gemini 3.1 Pro, Claude 4.6 Opus, GPT 5.4) ended at 80.9, 73.1 and 71.5 reconstruction, about 25% of content corrupted; critical failures of 10 or more points in one round-trip made up about 80% of the loss; weaker models mostly deleted content, frontier models mostly corrupted it.",
      "entailment": "supports R4 by analogy: when the model rewrites the whole document and nothing enforces scope, content that each edit should have left unchanged is damaged. It does not test a scoped or enforced edit arm.",
@@ -1361,17 +1361,18 @@
      "directness": "indirect",
      "directness_note": "REV-02 rule: not symbolic music specifically and no scoped-edit arm; damage measured by round-trip reconstruction, not the exact non-target property.",
      "music_domain": false,
-     "review_status": "unreviewed (lit sweep 2026-12 integration); not counted: no independent review and no cached PDF hash",
+     "review_status": "reviewed round 18 (2026-12-12): partial, indirect; not counted",
      "verified": {
       "identity": "arXiv API (2604.15597v1); OpenAlex W7154980156 (preprint)",
-      "hash_match": false,
+      "hash_match": true,
       "locator_read": "Abstract, Sec 4.1 with Table 1, Sec 5 with Table 9 and Fig 7 located in the HTML text",
       "date": "2026-12-09",
       "by": "research agent, lit sweep 2026-12 integration (no PDF downloaded or cached)"
      },
      "revision": 4,
      "cache_file": "c05-laban2026-delegate52-arxiv-2604.15597.pdf",
-     "cache_sha256": "e19de696479dd9f671110640bde0abd8f3741b8ec2202ab1a5ed5d731de3151f"
+     "cache_sha256": "e19de696479dd9f671110640bde0abd8f3741b8ec2202ab1a5ed5d731de3151f",
+     "counted": false
     },
     {
      "work_key": "doi:10.5281/zenodo.14877367",
@@ -1634,7 +1635,9 @@
   "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C07-R4].links added doi:10.5281/zenodo.14877367 (Composer's Assistant 2: Interactive Multi-Track MIDI Infilling with Fine-Grained User Control; directness indirect; not counted: no independent review and no cached PDF hash)",
   "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C07-R3].contrary[4] doi:10.1145/192844.193011 locator: was \"Section 'Groupware and Locking'\"; reasons[C07-R3].contrary[4] doi:10.1145/192844.193011 finding: was 'Coarse locks force serial turn-taking and are denied more often; waiting for non-optimistic locks makes the interface feel jerky and unresponsive.'; reasons[C07-R3].contrary[4] doi:10.1145/192844.193011 bearing: was 'Opposes coarse or blocking locks on interface grounds. Partly answered: MidiGenesis locks are person-set policy flags checked at commit, not locks acquired per edit, so there is no lock wait; the grain cost (coarse locks refuse more) stands and is conceded.'; displaced_reasons[0].contrary[0] url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf locator: was 'TR p.2'; displaced_reasons[0].contrary[0] url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf finding: was 'Real actions (e.g. physical output) cannot be undone once done.'; displaced_reasons[0].contrary[0] url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf bearing: was 'Rejection preserves state only for effects kept inside the transactional store; side effects outside it are not covered.'; reasons[C07-R1].contrary[5] url:zenodo.org/records/924191 authors: was '(missing)'; reasons[C07-R1].contrary[5] url:zenodo.org/records/924191 year: was '(missing)'; reasons[C07-R1].contrary[5] url:zenodo.org/records/924191 title: was 'A Hierarchic Diff Algorithm for Collaborative Music Document Editing (Antila, Treviño, Weaver; TENOR 2017)'; reasons[C07-R3].contrary[1] doi:10.1145/192844.193011: entry removed, its locator, finding and bearing are kept in the other entry of the same scope; displaced_reasons[0].contrary[2] url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf: entry removed, its locator, finding and bearing are kept in the other entry of the same scope",
   "2026-12-12 RP-764 link recheck (research-review-audit/counts-check.md; limit stated): reasons[C07-R3].links[work_key=doi:10.1145/192844.193011].entailment was: 'Supports that locks constrain edits and that the choice of unit (track vs note) matters.'",
-  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2606.15376 openalex: was None; arxiv:2606.17182 openalex: was None; arxiv:2611.40161 openalex: was None; arxiv:2611.40161 openalex: was None; doi:10.1145/32204.32220 title: was 'Concurrency control performance modeling: alternatives and implications (Agrawal, Carey, Livny; ACM TODS 12(4):609-654, 1987)'; doi:10.48550/arxiv.2310.04269 version: was None; doi:10.48550/arxiv.2606.22528 version: was None; doi:10.48550/arxiv.2611.27090 version: was None; url:zenodo.org/records/924191 authors: was 'Antila; Treviño; Weaver'; doi:10.1145/223784.223785 source_url: was None"
+  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2606.15376 openalex: was None; arxiv:2606.17182 openalex: was None; arxiv:2611.40161 openalex: was None; arxiv:2611.40161 openalex: was None; doi:10.1145/32204.32220 title: was 'Concurrency control performance modeling: alternatives and implications (Agrawal, Carey, Livny; ACM TODS 12(4):609-654, 1987)'; doi:10.48550/arxiv.2310.04269 version: was None; doi:10.48550/arxiv.2606.22528 version: was None; doi:10.48550/arxiv.2611.27090 version: was None; url:zenodo.org/records/924191 authors: was 'Antila; Treviño; Weaver'; doi:10.1145/223784.223785 source_url: was None",
+  "2026-12-12 ruling 192 item 2: C07-R4 arxiv:2604.15597 verdict partial recorded (review-round18-lint.json); review_status was 'unreviewed (lit sweep 2026-12 integration); not counted: no independent review and no cached PDF hash'",
+  "2026-12-12 C07-R4 arxiv:2604.15597 access_note was: 'arXiv HTML full text (v1) read through a text extraction; no PDF downloaded or cached'"
  ],
  "displaced_reasons": [
   {
