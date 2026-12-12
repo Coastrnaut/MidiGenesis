@@ -298,7 +298,8 @@ A plan that does not compile has no facts: nothing is printed and the exit code 
 loopback server (default `http://127.0.0.1:1234`, `--endpoint` to change it; only 127.0.0.1, ::1 or localhost), once.
 It needs the network consent the studio window records for that server and model (the command line never asks;
 otherwise `studio.consent.required`, exit 8). That consent text names what this command sends; a consent recorded before
-the text did so does not count, and the window asks again. The command then checks the host
+the text did so does not count, and the window asks again. Choose "Always allow" there: "Allow for this session
+only" counts only inside the window. The window's own limits do not apply to this command. The command then checks the host
 (`studio.provider.not_loopback`, exit 7), writes `prompt.json`, sends one request (4096 output tokens and 300 seconds by default, 0 USD) and then writes `reply.txt` and
 `hashes.json` (the sha256 of both files, `truncated`, `parsed` and the build version and commit). It never resends,
 never switches to another provider and never falls back to a remote one; any provider other than `local:qwen` is refused

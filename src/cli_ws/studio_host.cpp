@@ -564,8 +564,8 @@ Result<studio::KeyRingAccess> openKeyRing() {
 }
 
 // MG-1140: the FluidSynth render path of `studio listen packet` (MG-294 approval rules; no search, no download, no
-// fallback). The wscli layer may not include midigenesis/qt (dependency rule wscli-no-gui-network), so the library is
-// opened here with the platform loader from its absolute path; the entry points, version floor and SoundFont approval are
+// fallback). Only the provider factory and provider settings headers of midigenesis/qt may be included in this file
+// (dependency rule wscli-no-gui-network, for `studio critique s5a`), not its FluidSynth loader, so the library is opened here with the platform loader from its absolute path; the entry points, version floor and SoundFont approval are
 // the core's MG-294 checks. Every failure is listen.renderer_unavailable with the reason.
 struct ListenFluidLibrary {
     exporter::FluidApi api;

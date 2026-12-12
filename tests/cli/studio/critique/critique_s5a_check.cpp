@@ -213,12 +213,13 @@ int modeS5a(const fs::path& dir, const fs::path& scratch) {
         auto r = runStudio({"studio", "critique", "s5a", "--song", song, "--out", o}, host);
         EXPECT(r.code == 8 && r.errCode() == "studio.consent.required", "old consent text: exit 8 " + describe(r));
         EXPECT(sd->calls.empty() && fs::is_empty(o), "old consent text: no call, nothing written");
+        EXPECT(r.env["error"]["message"].asString().find("Always allow") != std::string::npos, "the refusal names the choice that counts");
     }
     EXPECT(grantLocal(cs, "127.0.0.1:1234", "http://127.0.0.1:1234", model), "record grant");
     // The consent text names this command, the whole plan and its limits.
     {
         const std::string text = mg::ai::localCriticContentText();
-        for (const char* part : {"studio critique s5a", "whole MGL plan", "title", "comments", "track names", "48000", "12 measured facts"})
+        for (const char* part : {"studio critique s5a", "whole MGL plan", "title", "comments", "track names", "48000", "12 measured facts", "4096 output tokens", "limits set in the studio window do not apply"})
             EXPECT(text.find(part) != std::string::npos, std::string("consent text names: ") + part);
     }
     EXPECT(mg::orch::kS5aUserTextBound == mg::orch::s5aUserText(std::string(mg::orch::kS5aPlanBound, 'x'),

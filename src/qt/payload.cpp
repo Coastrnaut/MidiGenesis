@@ -27,7 +27,16 @@ void describeDestination(PayloadPreview& pv, const QString& url) {
 
 mg::ai::PrivacyPolicy defaultPrivacyPolicy() {
     mg::ai::PrivacyPolicy p;
-    for (const QString& v : {qEnvironmentVariable("USERNAME"), qEnvironmentVariable("COMPUTERNAME"), QSysInfo::machineHostName()}) {
+    // macOS and Linux keep the account name in USER or LOGNAME. A general account name there says nothing about the person
+    // and is also a music or everyday word ("root" of a chord), so it is kept.
+    const auto posixUser = [](const char* variable) {
+        const QString name = qEnvironmentVariable(variable).trimmed();
+        for (const char* general : {"root", "user", "admin", "guest"})
+            if (name.compare(QLatin1String(general), Qt::CaseInsensitive) == 0) return QString();
+        return name;
+    };
+    for (const QString& v : {qEnvironmentVariable("USERNAME"), posixUser("USER"), posixUser("LOGNAME"), qEnvironmentVariable("COMPUTERNAME"),
+                             QSysInfo::machineHostName()}) {
         const QString t = v.trimmed();
         if (t.size() < 3) continue;
         bool dup = false;

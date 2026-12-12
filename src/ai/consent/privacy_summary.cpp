@@ -24,7 +24,9 @@ std::string localCriticContentText() {
     return "the whole MGL plan as written, with its title, comments and track names (up to " + std::to_string(kLocalCriticPlanChars) +
            " characters), and up to " + std::to_string(kLocalCriticMaxFacts) +
            " measured facts about the song, each time you run \"studio critique s5a\" on the command line; your user and computer name, "
-           "file paths, e-mail addresses and key-like secrets are replaced first";
+           "file paths, e-mail addresses and key-like secrets are replaced first (names under 3 characters and general account names such as "
+           "root or user are kept); the command asks for up to " + std::to_string(kLocalCriticMaxOutputTokens) +
+           " output tokens each time, and the limits set in the studio window do not apply to it";
 }
 
 PrivacySummary describeWhatIsSent(const PrivacySummaryInput& in) {

@@ -14,11 +14,12 @@
 namespace mg::ai {
 
 // MG-1196: what `studio critique s5a` sends to a local server on this computer. The numbers are the command's own bounds
-// (orchestration/prompt_kit.h kS5aPlanBound, kS5aMaxFacts and kS5aUserTextBound; src/cli/studio/studio_critique_s5a.cpp
+// (orchestration/prompt_kit.h kS5aPlanBound, kS5aMaxFacts, kS5aUserTextBound and kS5aMaxOutputTokens; src/cli/studio/studio_critique_s5a.cpp
 // checks at compile time that they agree). The same sentence is used by the consent dialog, the summary and the command.
 inline constexpr std::size_t kLocalCriticPlanChars = 48000;
 inline constexpr std::size_t kLocalCriticMaxFacts = 12;
 inline constexpr std::size_t kLocalCriticMessageChars = 51698;
+inline constexpr int kLocalCriticMaxOutputTokens = 4096;
 std::string localCriticContentText();
 
 struct PrivacySummaryInput {

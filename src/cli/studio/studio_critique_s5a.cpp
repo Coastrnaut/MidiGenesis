@@ -40,7 +40,7 @@ constexpr const char* kS5aDefaultEndpoint = "http://127.0.0.1:1234";
 constexpr int kS5aDefaultTimeoutSeconds = 300;
 // The consent text names these limits (ai/privacy_summary.h), so they must be the ones used here.
 static_assert(ai::kLocalCriticPlanChars == orch::kS5aPlanBound && ai::kLocalCriticMaxFacts == orch::kS5aMaxFacts &&
-              ai::kLocalCriticMessageChars == orch::kS5aUserTextBound);
+              ai::kLocalCriticMessageChars == orch::kS5aUserTextBound && ai::kLocalCriticMaxOutputTokens == orch::kS5aMaxOutputTokens);
 constexpr int kS5aMaxTimeoutSeconds = 900;  // the local provider's 15 minute maximum
 constexpr const char* kSegmentNote =
     "a run on a build containing MG-1196 is a new segment: never pooled with runs of record made on the frozen binaries";
@@ -167,8 +167,8 @@ R cmdCritiqueS5a(Invocation& inv) {
         if (!g.ok() || !g.value())
             return failJ("studio.consent.required",
                          "no consent is recorded for " + ep->origin + " and model " + model +
-                             " that covers sending the whole plan (allow this local server and model in the studio window; a consent given "
-                             "before its text named the plan does not count); the command line never asks; nothing was sent");
+                             " that covers sending the whole plan (allow this local server and model in the studio window and choose \"Always allow\": "
+                             "\"Allow for this session only\" counts only inside the window, and a consent given before its text named the plan does not count); the command line never asks; nothing was sent");
     }
     if (!loopbackName(ep->host))
         return failJ("studio.provider.not_loopback", "critique s5a reaches only a loopback server (127.0.0.1, ::1 or localhost); '" + ep->host +

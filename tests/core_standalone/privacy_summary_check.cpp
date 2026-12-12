@@ -112,7 +112,7 @@ MG_TEST_MAIN(privacy_summary_check) {
         // MG-1196: the command-line critic sends the whole plan to this server; the text says so, with its limits, and the
         // three "not sent" lines name the exception.
         CHECK(find(s, "local_critic") && find(s, "local_critic")->sent);
-        for (const char* part : {"studio critique s5a", "whole MGL plan", "title", "comments", "track names", "48000", "12 measured facts"})
+        for (const char* part : {"studio critique s5a", "whole MGL plan", "title", "comments", "track names", "48000", "12 measured facts", "4096 output tokens"})
             CHECK(has(find(s, "local_critic")->text, part));
         CHECK(has(find(s, "caps")->text, "51698"));
         for (const char* id : {"title", "track_names", "metadata"}) CHECK(has(find(s, id)->text, "Exception"));
