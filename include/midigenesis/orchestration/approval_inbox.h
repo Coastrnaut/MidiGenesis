@@ -55,6 +55,7 @@ struct InboxItem {
     std::string planDigest;  // plan only
     std::optional<DecisionChoice> lastPlanChoice;  // plan only: newest decision on the current plan (reject / revise)
     bool stale = false;      // the candidate's base is no longer the head of the session's branch
+    std::string harmony;     // stale only: MG-1623 warning naming the bars whose chords or key changed ("" when none)
     ws::UtcTime createdAt;
     std::string title() const;  // short label, e.g. "Patch - bass_specialist - verse bars 5-12"
     std::string text() const;   // full readable line with every field, no colour or symbol needed

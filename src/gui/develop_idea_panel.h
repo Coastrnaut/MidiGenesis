@@ -73,7 +73,7 @@ private:
     std::vector<StableId> newTracks_, readTracks_;
     QString madeOn_, placedOn_;  // placedOn_ is empty until the proposal was prepared again
     bool offered_ = false;       // the reapply button is shown
-    QString versionName() const;  // the current version's id (its token without a song workspace)
+    QString versionName() const;  // "version 12", the number the history list shows (the change counter without a workspace)
     Result<ws::Reapplication> prepareAgain(const std::string& headToken) const;
     void showProposal();  // scope lines of the current proposal
     void refuseOutOfDate(const edit::ScopedProposal& p);  // the refusal text with its MG-1623 harmony warning

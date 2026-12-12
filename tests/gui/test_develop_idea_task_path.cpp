@@ -556,7 +556,8 @@ void TestDevelopIdeaTaskPath::staleEditPreparedAgain() {
     QVERIFY(setHook(doc));
     DevelopIdeaPanel* panel = w.studioShell()->developIdeaPanel();
     QVERIFY(panel->accompany() && !panel->reapplyButton()->isVisible());
-    const QString madeOn = doc->historyEntries(1).front().revision;
+    auto version = [doc] { return QStringLiteral("version %1").arg(doc->historyEntries(1).front().number); };
+    const QString madeOn = version();
     const auto bass = trackNotes(panel->proposal()->result, "Bass"), drums = trackNotes(panel->proposal()->result, "Drums");
     QVERIFY(!bass.empty() && !drums.empty());
     const StableId bassId = panel->proposal()->scope.tracks.front();
@@ -568,7 +569,7 @@ void TestDevelopIdeaTaskPath::staleEditPreparedAgain() {
     QCOMPARE(panel->proposalState(), QStringLiteral("out_of_date"));
     QVERIFY2(panel->reapplyButton()->isVisible(), qPrintable(panel->statusLabel()->text()));
     QVERIFY(reachedAndNamed(panel->reapplyButton(), panel->reapplyButton()->text()));
-    const QString edited = doc->revisionToken(), placedOn = doc->historyEntries(1).front().revision;
+    const QString edited = doc->revisionToken(), placedOn = version();
     const std::string editedHash = edit::canonicalEventHash(doc->comp());
     const auto versions = doc->historyEntries().size();
     QVERIFY(press(panel->reapplyButton(), keys));
@@ -587,12 +588,12 @@ void TestDevelopIdeaTaskPath::staleEditPreparedAgain() {
     QCOMPARE(panel->proposalState(), QStringLiteral("out_of_date"));
     QVERIFY(panel->reapply());
     const std::string beforeAccept = edit::canonicalEventHash(doc->comp());
-    const QString placedLast = doc->historyEntries(1).front().revision;
+    const QString placedLast = version();
     QVERIFY(press(panel->acceptButton(), keys));
     QCOMPARE(panel->proposalState(), QStringLiteral("accepted"));
     QCOMPARE(doc->historyEntries().size(), versions + 2);  // the second sketch and the part
     const QString entry = doc->historyEntries(1).front().text;
-    QVERIFY2(entry.contains("made on " + madeOn) && entry.contains("placed on " + placedLast), qPrintable(entry));
+    QVERIFY2(entry.contains("(made on " + madeOn + ", placed on " + placedLast + ")"), qPrintable(entry));
     QCOMPARE(trackNotes(doc->comp(), "Bass"), bass);
     QCOMPARE(trackNotes(doc->comp(), "Drums"), drums);
     QCOMPARE(static_cast<int>(trackNotes(doc->comp(), "Sketch 100").size()), 1);

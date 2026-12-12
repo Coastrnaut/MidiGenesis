@@ -34,6 +34,22 @@ std::vector<SemanticFinding> addedClashes(const Composition& before, const Compo
     return semanticFindings(staged);
 }
 
+// describeFindings() in the words of the studio: 'chords bars 3; sections bars 5; track "Lead" bars 2'.
+std::string describeForPerson(const std::vector<ContextFinding>& findings, const Composition& base) {
+    std::string out;
+    for (const auto& f : findings) {
+        if (!out.empty()) out += "; ";
+        const Track* t = f.tracks.empty() ? nullptr : trackOf(base, f.tracks.front());
+        if (t) out += "track \"" + t->name + "\"";
+        else if (f.kind == ContextKind::Form) out += "sections";
+        else out += contextKindName(f.kind);
+        out += " bars ";
+        const auto ranges = barRanges(f.bars);
+        for (std::size_t i = 0; i < ranges.size(); ++i) out += (i ? ", " : "") + ranges[i];
+    }
+    return out;
+}
+
 }  // namespace
 
 std::optional<std::pair<Tick, Tick>> changedRange(const Composition& base, const Composition& prepared) {
@@ -93,7 +109,7 @@ Result<Reapplication> prepareReapplication(const edit::ScopedProposal& stale, co
     std::sort(read.scopeTracks.begin(), read.scopeTracks.end());
     std::sort(read.readTracks.begin(), read.readTracks.end());
     if (const auto changed = contextFindings(stale.base, head, read); !changed.empty())
-        return R::fail("ws.proposal.context_stale", "the part was made around material that changed: " + describeFindings(changed));
+        return R::fail("ws.proposal.context_stale", "the part was made around material that changed: " + describeForPerson(changed, stale.base));
 
     // The new tracks join a copy of the head under unused ids; the part's notes move with them.
     Composition base = head;
@@ -104,7 +120,7 @@ Result<Reapplication> prepareReapplication(const edit::ScopedProposal& stale, co
     Reapplication out;
     for (StableId id : stale.scope.tracks) {
         const Track* part = trackOf(stale.result, id);
-        if (!part) return R::fail("ws.proposal.context_stale", "the part has no track T" + std::to_string(id));
+        if (!part) return R::fail("ws.proposal.context_stale", "one of the part's tracks is missing from the prepared notes");
         StableId now = id;
         if (contains(newTracks, id)) {
             for (const auto& t : head.tracks)

@@ -182,8 +182,8 @@ void DevelopIdeaPanel::showProposal() {
 QString DevelopIdeaPanel::versionName() const {
     StudioDocument* doc = w_->document();
     if (doc->workspaceService())
-        if (const auto newest = doc->historyEntries(1); !newest.isEmpty()) return newest.front().revision;
-    return doc->committedRevisionToken();
+        if (const auto newest = doc->historyEntries(1); !newest.isEmpty()) return tr("version %1").arg(newest.front().number);
+    return tr("version %1").arg(doc->committedRevisionToken().section('-', -1));  // "legacy-12"
 }
 
 Result<ws::Reapplication> DevelopIdeaPanel::prepareAgain(const std::string& headToken) const {

@@ -16,7 +16,7 @@
 // MG-1614: "Try another seed" for a selected duplicate row asks for one new variant (a job of its own, stored and counted
 // like any other) with a seed no variant of the task has, and says in words whether its notes differ from every stored
 // variant of the task. The offline engine goes on to the next unused seed, at most 3 per duplicate; a provider engine
-// gets at most one request per press.
+// makes one variant per press.
 #include <QWidget>
 #include <QFutureWatcher>
 #include <map>

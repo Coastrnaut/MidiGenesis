@@ -127,6 +127,11 @@ int refusals() {
     head = base;
     head.tracks[0].notes[1].pitch += 1;  // the lead the part was made around
     CODE(again(p, head), "ws.proposal.context_stale");
+    CHECK(again(p, head).error().message.ends_with("changed: track \"Lead\" bars 2"));
+    head = base;
+    head.sections.push_back({"intro", "intro", 2, 2, 0.5, 0.5, false});
+    CODE(again(p, head), "ws.proposal.context_stale");
+    CHECK(again(p, head).error().message.ends_with("changed: sections bars 3"));
     head = base;
     addTrack(head, "My bass", TrackRole::Bass, {40});
     CODE(again(p, head), "ws.proposal.context_stale");
