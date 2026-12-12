@@ -96,10 +96,11 @@ claim fails; a clean-up never fails.
 - **FR-006** (`review-status`): A `review_status`, when present, MUST be `reviewed`, `accepted-as-contrary`,
   `awaiting-re-review` or `unreviewed`.
 - **FR-007** (`answer-code`): A red-team answer MUST have exactly one of the codes `a`, `b`, `c`, `d`.
-- **FR-008** (`screening-reversal`): When two screening rows of one file give the same work and reason different
-  decisions, the later row MUST have a `supersedes` text, and that text MUST name the work's key.
+- **FR-008** (`screening-reversal`): When a screening row gives the same work and claim reason another decision
+  than the row before it in the same file, it MUST have a `supersedes` text that names the work's key. This is counted
+  once per work and reason.
 - **FR-009** (`directness`): `directness` MUST be `direct` or `indirect`, and the matrix MUST show the same value as the
-  claim record.
+  claim record for every link found in both. A link that the matrix does not have yet is not a break.
 - **FR-010** (`internal-evidence`): A work key MUST NOT start with `midigenesis:` or `paper x`; the project's own
   experiments belong in `internal_evidence`.
 - **FR-011**: Known old breaks MUST be recorded as one number per rule and claim in one tracked file; the check MUST fail
