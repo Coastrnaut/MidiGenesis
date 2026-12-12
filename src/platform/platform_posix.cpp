@@ -31,6 +31,9 @@
 #endif
 #include <sys/resource.h>
 #include <sys/stat.h>
+#if defined(__linux__)
+#include <sys/syscall.h>
+#endif
 #include <sys/time.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -343,6 +346,21 @@ int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path
     return 0;
 }
 
+int renameExclusive(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
+#if defined(__APPLE__)
+    if (::renamex_np(tmp.c_str(), target.c_str(), RENAME_EXCL) == 0) return 0;
+#elif defined(SYS_renameat2)
+    constexpr unsigned kNoReplace = 1;  // RENAME_NOREPLACE; older C libraries have neither the name nor the function
+    if (::syscall(SYS_renameat2, AT_FDCWD, tmp.c_str(), AT_FDCWD, target.c_str(), kNoReplace) == 0) return 0;
+#else
+    errno = ENOSYS;
+#endif
+    const int e = errno;
+    if (e == EEXIST) return 1;
+    sys = std::generic_category().message(e);
+    return e == ENOSYS || e == EINVAL || e == ENOTSUP ? 2 : 3;
+}
+
 }  // namespace detail
 
 // ---- bounded child run (MG-1027) -----------------------------------------------------------------------------------
@@ -477,24 +495,28 @@ int startGated(GatedChild& c, const char* program, char* const* argv, char* cons
     return 0;
 }
 
-// Lets the child go and waits until its exec has happened or failed. 0, or the errno of the failed step (child reaped).
+// Lets the child go and waits until its exec has happened or failed. 0, the errno of the failed step, or kStartUnknown
+// when that cannot be told (gatedStartResult); on both failures the child is ended and reaped.
 int releaseGated(GatedChild& c) {
     const char go = 1;
     ssize_t n;
     do {
         n = ::write(c.gate[1], &go, 1);
     } while (n < 0 && errno == EINTR);
+    const bool released = n == 1;  // otherwise the child ends without an exec and without a record
     closeFd(c.gate[1]);
     int childError = 0;
     do {
         n = ::read(c.status[0], &childError, sizeof childError);
     } while (n < 0 && errno == EINTR);
     c.closeAllEnds();
-    if (n != static_cast<ssize_t>(sizeof childError)) return 0;
+    const int result = released ? gatedStartResult(n, childError) : kStartUnknown;
+    if (result == 0) return 0;
+    ::kill(-c.pid, SIGKILL);  // the child leads its own group; after a read error the program may be running
     int status = 0;
     while (::waitpid(c.pid, &status, 0) < 0 && errno == EINTR) {
     }
-    return childError;
+    return result;
 }
 #endif
 
@@ -615,7 +637,9 @@ BoundedResult runBounded(const std::string& program, const std::vector<std::stri
 #endif
     }
     if (rc != 0) {
-        r.message = "cannot start " + program + " (error " + std::to_string(rc) + ": " + std::strerror(rc) + ")";
+        r.message = "cannot start " + program +
+                    (rc == kStartUnknown ? std::string(" (the reason is not known)")
+                                         : " (error " + std::to_string(rc) + ": " + std::strerror(rc) + ")");
         closeAll();
         return r;
     }

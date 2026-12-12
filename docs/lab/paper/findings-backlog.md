@@ -1,7 +1,7 @@
 # Findings backlog: research findings for engineering, with dispositions
 
 **Draft for the REV-16 consolidation.** Research, 2026-12-09. This is file 10 of the 11 final paper files planned in
-[../research-review-audit/rev06-16-internal-paper-plan.md](../research-review-audit/rev06-16-internal-paper-plan.md)
+`docs/lab/research-review-audit/rev06-16-internal-paper-plan.md` (research/paper, d00de4d27)
 (section 6.1, row 10). It is the single list of every actionable research finding handed, or still to hand, to
 engineering. Nothing here allocates an MG id, edits a plan or ledger, or changes a registration.
 
@@ -15,17 +15,17 @@ engineering. Nothing here allocates an MG id, edits a plan or ledger, or changes
 
 ## Sources
 
-- [../research-review-audit/rev18-reconciliation.md](../research-review-audit/rev18-reconciliation.md) (111
+- `docs/lab/research-review-audit/rev18-reconciliation.md` (research/paper, d00de4d27) (111
   recommendations). Only the items that need engineering or the owner are carried here. The paper-side items
   (REV-04, 06, 09, 11, 12 text, 14, 15, 16, 17 and the claim wording rows) are research work, not engineering
   findings. They stay in rev18 and go to `reviews.md`.
-- [../research-review-audit/rev10-fidelity-and-oracles.md](../research-review-audit/rev10-fidelity-and-oracles.md)
+- `docs/lab/research-review-audit/rev10-fidelity-and-oracles.md` (research/paper, d00de4d27)
   ("rev10") and its backlog brief
   [../research-review-audit/rev10-round8-handoff.md](../research-review-audit/rev10-round8-handoff.md) ("handoff";
   briefs 55b47fcd7, owner decisions 1ca16744c).
-- [../research-review-audit/rev12-metric-validity.md](../research-review-audit/rev12-metric-validity.md) ("rev12").
-- [../research-review-audit/rev15-fixture-scan.md](../research-review-audit/rev15-fixture-scan.md) ("rev15").
-- [../research-review-audit/directness-disagreements.md](../research-review-audit/directness-disagreements.md).
+- `docs/lab/research-review-audit/rev12-metric-validity.md` (research/paper, d00de4d27) ("rev12").
+- `docs/lab/research-review-audit/rev15-fixture-scan.md` (research/paper, d00de4d27) ("rev15").
+- `docs/lab/research-review-audit/directness-disagreements.md` (research/paper, d00de4d27).
 - [../round6/paper-code-mismatches.md](../round6/paper-code-mismatches.md) ("mismatches", items 1-28).
 - [../round7/baseline-readiness-note.md](../round7/baseline-readiness-note.md) ("baseline").
 - [v2/rp031-stage1-commands.md](v2/rp031-stage1-commands.md) and [v2/rp031-report.md](v2/rp031-report.md).
