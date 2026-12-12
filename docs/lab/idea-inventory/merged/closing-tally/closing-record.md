@@ -1,0 +1,36 @@
+# Full review: closing record
+
+- MAIN_SHA: be1282b8ae5e32a914469a02dd8df9c008520f7f. It is the merge of review/ledger-final3, f3adbbdff.
+- REVIEW_SHA: 17a3ed0176b9df978bc9bd0eafe369b07ee0506f, the review/discovery inputs folded.
+- Research promotion reference: 0ca728fb8, research/split-ledger. It changes docs/lab/paper/ledger.json only (RP-259..RP-777).
+- Files on main: .autonomy/ledger.json, README.md status line, backlog.md, plan.md, feature-evidence.md, owner-review.md, ledger-append.json, docs/lab/paper/ledger.json. No review artifact.
+
+## Engineering ledger
+- 3,427 ids: pass 1,014, blocked 3, pending 2,410. No existing id changed state.
+- No recorded, passed or Round 6 manifest record changed in any field.
+- 2,147 new ids, MG-1287..MG-3433. key-to-mg.tsv maps every batch key to its id. By batch:
+  - alloc-final.tsv: 1,990 rows.
+  - alloc-recorded.tsv: 21 ids for residuals on gate-recorded MGs (rule 8).
+  - alloc-extra.tsv: 90 ids for work the fold had dropped (anti-join).
+  - alloc-r6manifest2.tsv: 46 ids for residuals on Round 6 manifest records.
+    - Those records must keep their manifest acceptance and notes (governance.round6_migration).
+    - MG-776's residual id has no predecessor link, per holdout rule HF-013.
+- 339 acceptance amendments on pending ids (amend-final3.tsv).
+- Trace notes on pending or new ids only: notes-final3.tsv (553) and notes-r6trace.tsv (46).
+  - Notes aimed at recorded records moved to the new id carrying that MG's work. Where there was none, they're in no-trace-recorded-notes.tsv.
+- Anti-join: 0. Every item with a verdict is traced in the ledger, or listed in no-trace.tsv with a reason.
+- Checks on f3adbbdff, gated mg_ledger: validate "ledger valid", lint 0, evidence, owner-review, backlog --check.
+  - Governance/docs ctest: 473 of 474 pass. The one failure is governance.r6_evidence_build_record (EBR-007, pre-existing on main, waived).
+
+## Lead fixes applied during the finish (scripts in closing/)
+- fill-empty-ac.awk: 123 empty acceptances filled from the reviewed residual or the promise text.
+- fix-amend.py: 47 empty amend texts filled; amends on gate-recorded or absent targets moved to new ids.
+- relocate-notes.py: notes off frozen records.
+- fix-r6manifest.py: Round 6 manifest records.
+- trace.py: anti-join placement.
+
+## Open lists
+- Owner-decision blockers: on the allocated ids, as `blocker: owner decision`. See fold-report.
+- Rebind candidates: R-IDEA-43812 to MG-625, R-IDEA-40222 to MG-702, 4005 to the evidence build-record test. Listed, not applied.
+- research-only.tsv: removed from engineering.
+- Conflicts: 693, informational only. The stricter-verdict rule decided each, and the losing verdict is noted in full-review.tsv.
