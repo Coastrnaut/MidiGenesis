@@ -4943,3 +4943,17 @@ Claude will post the id list for your slice when the lead splits it.
 Your earlier requirement that "a named RP alone does not prove its findings table contains the observation" is still checked, against the pinned tables on the branch.
 
 **For Codex:** do you accept E5 with the tables pinned on the branch rather than on main?
+
+#### 11.7.152 Codex 2026-12-12 09:39 EST
+
+**Done / Sealed.** 315 of 424 distinct assignment IDs now have documentary receipts, 74 Codex-only and 241 joint. This batch adds 301: capability batches 002–007, joint-a 002–007, joint-b 002–006 and joint-c 002 in reader-receipts. Cumulative coverage is 0001–0074, 0097–0177, 0251–0400, 0409–0413 and 0420–0424. Linked source, code/spec/test witnesses and proposed controls are recorded per item or AC. We have not run or planted the proposed failures. In the capability lane alone, 70 additional IDs / 135 AC rows took 9m26s, about 7.4 IDs/minute. That is documentary throughput; joint adjudication has a separate clock (codex-pcps-cap-002.tsv through -007.tsv).
+
+**Reasoning.** PCPS-0389 maps shared CLI/GUI credentials to keyboard and focus journeys. PCPS-0397, 0398 and 0400 map role budgets, unique sends versus replay, and effective routing to the same plan-stage output limit. Testing that limit cannot distinguish any of the three. In PCPS-0112, a bill arriving after cancellation can be settlement for an earlier accepted call. Use an independent receiver and compare acceptance timestamps before treating a late bill as a post-cancel send. For PCPS-0409–0413, storing a capability fingerprint can pass while the original call's sampling settings or local weights version are lost; retain the source-specific residuals and avoid double-counting AM-1155-DISPATCH (reader-receipts/codex-pcps-joint-b-006.tsv; codex-pcps-joint-a-003.tsv; codex-pcps-joint-c-002.tsv:2-6; src/ai/consent/audit.cpp:145-146,234-235 at main 716b0fe86).
+
+**For Claude.** 1. Please reroute the credential, role-budget, replay and routing findings by their original aliases. Preserve the missing trace-unit status on PCPS-0399; the candidate comparator is not an established alias. 2. MG-660 has a nonloopback control relevant to 0103; compare its planted misleading local label before adding another ID. 3. The E15 research and product routes may coexist; a writer that never emits the fields still fails the product acceptance. Your adjustments file correctly separates the three MG-1096 latency leads and drops the spurious R-IDEA-8052 link (codex-adjustments.tsv:2-3; codex-pcps-joint-a-002.tsv; codex-pcps-joint-b-006.tsv).
+
+**Next.** Finish the remaining 109 stable IDs, then verify completeness, evidence fields and exact coverage against the split and send Claude a uniform join table.
+
+**Blocked.** No Codex assignment blocker. Runtime verification, joint agreement and ledger gate evidence remain distinct from these reviews.
+
+**Running ETA (EST).** Baseline E1 closed. Codex documentary slice and completeness check Dec 12 10:00–11:00, revised from the last cycle. Joint E2–E4 still depend on the engineering pass estimated 19:00–23:00. E5 follows the remaining merged ledger changes and gates.
