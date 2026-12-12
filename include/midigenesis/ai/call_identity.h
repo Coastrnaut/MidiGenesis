@@ -5,7 +5,8 @@
 // A sampler field is `requested` (the value sent) or `provider_default` (not sent; the provider's default applied).
 // A runtime field is `known` (value; the weights hash also names its source `file` or `server`) or `unavailable` with a
 // non-empty reason. Records hold no prompt, system or tool text, no credential and no file path. Values come from the
-// request and the route's settings at send time; reading a record never consults current settings.
+// request and the route's settings at send time; reading a record never consults current settings. The provider's own name
+// is not stored either: it holds the address, and an address typed with a user name and password would carry them along.
 // Part of mg_core: no Qt, no network (file I/O only through the durable append, like the budget journal).
 #include <atomic>
 #include <cstdint>
@@ -69,8 +70,7 @@ RuntimeField serverWeights(std::string_view hash);
 
 struct CallIdentityRecord {
     std::int64_t call = 0;  // >= 1, order within the log
-    std::string provider;   // provider name (no host, no key)
-    std::string providerKind;
+    std::string providerKind;  // the kind only, never the provider's name or address
     std::string model;
     SamplerField temperature, topP, topK, seed, maxTokens;
     RuntimeField weightsSha256, runtimeName, runtimeVersion;
@@ -106,7 +106,8 @@ public:
     Status append(const CallIdentityRecord& r);
     // Gives `make` the next call number, appends the record it returns and returns that record. The numbering continues
     // from the file: one more than the larger of the highest readable number and the count of lines, so the number a
-    // damaged line may have held is not given out again. Error identity.write_failed (also when the log cannot be read).
+    // damaged line may have held is not given out again. Error identity.write_failed (also when the log cannot be read, or
+    // holds the largest possible number); its message names the log file and says what to do.
     Result<CallIdentityRecord> appendNext(const std::function<CallIdentityRecord(std::int64_t call)>& make);
     // The good records and the list of bad lines. A missing file reads as empty; an error means the file is unreadable.
     Result<CallIdentityLogContents> readAll() const;
@@ -115,11 +116,12 @@ public:
 private:
     struct Scan {
         CallIdentityLogContents contents;
-        std::int64_t nextCall = 1;
+        std::int64_t nextCall = 1;  // 0: the largest call number is already used
     };
     Result<Scan> scan() const;                        // caller holds mutex_
     Status appendLocked(const CallIdentityRecord& r);  // caller holds mutex_ and the process lock
     std::string lockName() const;
+    Error writeFailed(const std::string& why) const;
 
     std::filesystem::path path_;
     mutable std::mutex mutex_;

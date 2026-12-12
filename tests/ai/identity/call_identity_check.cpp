@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <limits>
 #include <string>
 #include <thread>
 #include <vector>
@@ -144,7 +145,7 @@ MG_TEST_MAIN_ARGS(call_identity_check, int argc, char** argv) {
                   "top_k and seed not sent: provider_default");
             check(r[0].maxTokens == SamplerField::sent(800) && r[0].weightsSha256.value == shaA && r[0].weightsSha256.source == "file",
                   "max tokens sent; weights hash = planted file SHA-256");
-            check(r[0].provider == "dispatch-spy" && r[0].providerKind == "local-compatible" && r[0].model == "qwen/qwen3.8-27b", "identity labels");
+            check(r[0].providerKind == "local-compatible" && r[0].model == "qwen/qwen3.8-27b", "identity labels");
         }
         check(spy.sends == 3 && spy.sentBeforeRecord == 0, "every record was in the log before its send");
         check(spy.realSends == 0 && spy.isMock(), "0 real sends (mock spy)");
@@ -163,6 +164,9 @@ MG_TEST_MAIN_ARGS(call_identity_check, int argc, char** argv) {
         log.failNextAppend = true;
         auto r = p.send(request());
         check(!r.ok && r.failure.code == "identity.write_failed" && spy.sends == 0, "failed record write: nothing sent");
+        check(r.failure.message.find("'failing.jsonl'") != std::string::npos && r.failure.message.find("move the file") != std::string::npos &&
+                  r.failure.message.find(dir.filename().string() + "/") == std::string::npos,
+              "the refusal names the log file, says what to do and gives no folder: " + r.failure.message);
         auto request2 = request();
         request2.system += std::string(" ") + kKey;  // even a request carrying key-like text stores none of it
         check(p.send(request2).ok && spy.sends == 1, "the next call (writer healthy) is sent");
@@ -298,6 +302,50 @@ MG_TEST_MAIN_ARGS(call_identity_check, int argc, char** argv) {
         bool ordered = all.ok() && all.value().records.size() == 7 && all.value().badLines.empty();
         for (std::size_t i = 0; ordered && i < 7; ++i) ordered = all.value().records[i].call == static_cast<std::int64_t>(i + 1);
         check(ordered, "calls 1..7 across sessions and log objects, none repeated");
+    }
+
+    // ---- a provider name that carries a typed user name and password stores neither ----
+    {
+        class UrlNamed final : public ModelProvider {
+        public:
+            std::string name() const override { return "openai-compatible@planted-user:planted-pass@127.0.0.1:1234"; }
+            bool isMock() const override { return true; }
+            ProviderCapabilities capabilities() const override { return localCompatibleCapabilities(false); }
+            void cancel() override {}
+            void resetCancel() override {}
+            StructuredResponse send(const StructuredRequest&) override { return {}; }
+        };
+        CallIdentityLog log(dir / "url-name.jsonl");
+        UrlNamed inner;
+        IdentityRecordingProvider p(inner, log, fixedSettingsResolver(compatibleSampler(0.7, 0.9), RuntimeIdentity{}));
+        (void)p.send(request());
+        const std::string text = readAllText(log.path());
+        check(text.find("\"provider_kind\":\"local-compatible\"") != std::string::npos && text.find("qwen/qwen3.8-27b") != std::string::npos,
+              "the record holds the kind and the model");
+        check(text.find("planted-user") == std::string::npos && text.find("planted-pass") == std::string::npos && text.find("127.0.0.1") == std::string::npos,
+              "the record holds no user name, password or address");
+    }
+
+    // ---- the largest call number is refused, never wrapped ----
+    {
+        CallIdentityLog log(dir / "largest.jsonl");
+        CallIdentityRecord r = resolveCallIdentity(1, DispatchSpy(log, claudeCapabilities()), request(), claudeSampler(), cloudRuntime());
+        auto numbered = [&r](std::int64_t call) {
+            auto x = r;
+            x.call = call;
+            return x;
+        };
+        constexpr std::int64_t kLargest = std::numeric_limits<std::int64_t>::max();
+        check(log.append(numbered(kLargest - 1)).ok(), "second largest number stored");
+        auto last = log.appendNext(numbered);
+        check(last.ok() && last.value().call == kLargest, "the largest number can still be given");
+        for (int i = 0; i < 2; ++i) {
+            auto none = log.appendNext(numbered);
+            check(!none.ok() && none.error().code == "identity.write_failed" && none.error().message.find("'largest.jsonl'") != std::string::npos,
+                  "after the largest number the log refuses");
+        }
+        auto all = log.readAll();
+        check(all.ok() && all.value().records.size() == 2 && all.value().badLines.empty(), "both records stay readable");
     }
 
     // ---- several threads, one recorder ----

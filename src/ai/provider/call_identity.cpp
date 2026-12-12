@@ -6,6 +6,7 @@
 #include <chrono>
 #include <cmath>
 #include <fstream>
+#include <limits>
 #include <thread>
 
 #include "midigenesis/core/fs.h"
@@ -119,7 +120,6 @@ Json callIdentityToJson(const CallIdentityRecord& r) {
     Json j = Json::object();
     j["schema"] = kCallIdentitySchema;
     j["call"] = Json(r.call);
-    j["provider"] = r.provider;
     j["provider_kind"] = r.providerKind;
     j["model"] = r.model;
     Json s = Json::object();
@@ -143,9 +143,8 @@ Result<CallIdentityRecord> callIdentityFromJson(const Json& j) {
     CallIdentityRecord r;
     if (!j["call"].isInt() || j["call"].asInt() < 1) return R(malformed("call must be an integer >= 1"));
     r.call = j["call"].asInt();
-    for (const char* k : {"provider", "provider_kind", "model"})
+    for (const char* k : {"provider_kind", "model"})
         if (!j[k].isString()) return R(malformed(std::string(k) + " must be a string"));
-    r.provider = j["provider"].asString();
     r.providerKind = j["provider_kind"].asString();
     r.model = j["model"].asString();
     const Json& s = j["sampler"];
@@ -189,7 +188,6 @@ CallIdentityRecord resolveCallIdentity(std::int64_t call, const ModelProvider& p
                                        const SamplerSettings& sampler, const RuntimeIdentity& runtime) {
     CallIdentityRecord r;
     r.call = call;
-    r.provider = provider.name();
     r.providerKind = providerKindName(provider.capabilities().kind);
     r.model = req.model;
     auto f = [](const auto& o) { return o ? SamplerField::sent(static_cast<double>(*o)) : SamplerField::providerDefault(); };
@@ -216,11 +214,15 @@ bool waitFor(platform::NamedProcessLock& lock) {
     return true;
 }
 
-Error writeFailed(const std::string& why) {
-    return Error{"identity.write_failed", "the call identity record was not written (" + why + "); nothing was sent"};
-}
-
 }  // namespace
+
+// Names the file only, not its folder: this text also reaches the workspace's audit records.
+Error CallIdentityLog::writeFailed(const std::string& why) const {
+    return Error{"identity.write_failed",
+                 "nothing was sent, because the AI call log '" + pathToUtf8(path_.filename()) + "' could not be written (" + why +
+                     "). The studio keeps this file next to the song library. Check that the disk has space and the file is not read-only or "
+                     "open elsewhere; or move the file to another folder, and a new one is started. Then send again"};
+}
 
 std::string CallIdentityLog::lockName() const {
     std::error_code ec;
@@ -258,7 +260,9 @@ Result<CallIdentityLog::Scan> CallIdentityLog::scan() const {
         out.contents.records.push_back(std::move(rec).take());
     }
     if (in.bad()) return R::fail("io.read", "the call identity log cannot be read");
-    out.nextCall = std::max(highest, used) + 1;
+    highest = std::max(highest, used);
+    // A damaged or edited log can hold the largest number there is: refuse instead of wrapping to a negative one.
+    out.nextCall = highest == std::numeric_limits<std::int64_t>::max() ? 0 : highest + 1;
     return out;
 }
 
@@ -301,13 +305,14 @@ Result<CallIdentityRecord> CallIdentityLog::appendNext(const std::function<CallI
     if (nextCall_ == 0 || sizeNow() != knownSize_) {
         auto s = scan();
         if (!s.ok()) return R(writeFailed(s.error().code));
+        if (s.value().nextCall == 0) return R(writeFailed("it already holds the largest call number"));
         nextCall_ = s.value().nextCall;
     }
     const CallIdentityRecord rec = make(nextCall_);
     const std::int64_t given = nextCall_;
     nextCall_ = 0;  // unknown until this append has succeeded
     if (auto st = appendLocked(rec); !st.ok()) return R(st.error());
-    nextCall_ = given + 1;
+    nextCall_ = given == std::numeric_limits<std::int64_t>::max() ? 0 : given + 1;  // 0: scan again, which then refuses
     knownSize_ = sizeNow();
     return rec;
 }
