@@ -24,7 +24,7 @@ struct BundleTarget {
 // Checks the requested name and the parent. Codes: bundle.unsafe_name, bundle.no_parent.
 Result<BundleTarget> bundleTarget(const std::string& parentDir, const std::string& name);
 
-ExistingBundle existingBundle(const BundleTarget& target);
+ExistingBundle existingBundle(const std::filesystem::path& folder);
 // The refusal for ExistingBundle::Other.
 Error notABundleError(const BundleTarget& target);
 

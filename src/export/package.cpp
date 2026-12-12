@@ -864,7 +864,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         return e;
     };
     // Amendment 002 (FR-015): only a bundle or an empty folder may be replaced; a folder with other content is never touched.
-    const ExistingBundle before = detail::existingBundle(target.value());
+    const ExistingBundle before = detail::existingBundle(finalDir);
     if (before == ExistingBundle::Other) return failed(detail::notABundleError(target.value()));
     if (before != ExistingBundle::None && !opt.replace)
         return failed(Error{"bundle.exists", (before == ExistingBundle::Bundle ? "a bundle named '" : "an empty folder named '") + safe + "' already exists (pass replace to replace it)"});
@@ -1022,7 +1022,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         if (earlier.value().restored) putBack = std::move(earlier.value());
     }
     auto swapStep = [&opt](const char* step) { if (opt.onSwapStep) opt.onSwapStep(step); };
-    const ExistingBundle now = detail::existingBundle(target.value());
+    const ExistingBundle now = detail::existingBundle(finalDir);
     const bool oldNow = now != ExistingBundle::None;
     if (now == ExistingBundle::Other) { cleanup(); return failed(detail::notABundleError(target.value())); }
     if (oldNow && !opt.replace) {
@@ -1049,9 +1049,15 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     std::string notRemoved;  // FR-014: what is left of the replaced bundle, when another program holds a file of it
     if (oldNow) {
         std::error_code removeError, e4;
-        if (now == ExistingBundle::EmptyFolder) fs::remove(old, removeError);  // fails when a file was put into it meanwhile
-        else fs::remove_all(old, removeError);
-        if (removeError || fs::exists(old, e4)) {
+        // FR-016: the folder may have been exchanged after the check above, so the moved one is checked before it is deleted.
+        const ExistingBundle moved = detail::existingBundle(old);
+        const bool asChecked = moved == ExistingBundle::EmptyFolder || (moved == ExistingBundle::Bundle && now == ExistingBundle::Bundle);
+        if (moved == ExistingBundle::EmptyFolder) fs::remove(old, removeError);  // fails when a file was put into it meanwhile
+        else if (asChecked) fs::remove_all(old, removeError);
+        if (!asChecked && moved != ExistingBundle::None) {
+            notRemoved = pathToUtf8(old.filename());
+            aboutEarlier.push_back("the folder that was replaced changed during the export and was kept; it is in '" + notRemoved + "'");
+        } else if (removeError || fs::exists(old, e4)) {
             notRemoved = pathToUtf8(old.filename());
             aboutEarlier.push_back("the replaced folder could not be fully removed; what is left is in '" + notRemoved + "'");
         }

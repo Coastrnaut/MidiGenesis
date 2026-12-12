@@ -359,6 +359,25 @@ void runCases(const std::string& runner, const fs::path& root, std::vector<std::
         const Files now = tree(p);
         got.push_back("replace_appeared_meanwhile " + codeOf(r) + (readAll(p / "song" / "mine.txt") == "my recordings" && now.size() == 2 ? " nothing_changed" : " changed"));
     }
+    // The folder is exchanged after the last check before the moves (here: after them): it is kept and named, not deleted.
+    {
+        const fs::path p = folderWith(root, "replace_changed", &first);
+        auto bo = options(true);
+        Files moved;
+        bo.onSwapStep = [&](const char* at) {
+            if (std::string(at) != "after_moves") return;
+            const auto old = marked(p, ".previous-");
+            if (old.size() != 1) throw std::runtime_error("replace_changed: no previous folder");
+            fs::remove(old.front() / "manifest.json");
+            writeAll(old.front() / "mine.txt", "my recordings");
+            moved = tree(old.front());
+        };
+        const auto r = exporter::exportBundle(second, nullptr, pathToUtf8(p), "song", bo);
+        const auto kept = marked(p, ".previous-");
+        got.push_back("replace_changed_after_move " + codeOf(r) + (tree(p / "song") == newFiles ? " new_at_target" : " not_new") +
+                      (kept.size() == 1 && tree(kept.front()) == moved ? " kept_unchanged" : " lost") +
+                      (kept.size() == 1 && has(allNotes(r), "was kept; it is in '" + pathToUtf8(kept.front().filename()) + "'") ? " names_it" : " silent"));
+    }
     // One revision (FR-012): after a replace every file is the second revision's, and none of the first one is left.
     {
         const std::set<std::string> musical = {"full_composition.mid", "composition.json",         "chord_progression.json", "musical_structure.json",

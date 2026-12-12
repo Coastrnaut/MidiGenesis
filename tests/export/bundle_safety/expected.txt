@@ -44,6 +44,7 @@ replace_empty_without_choice bundle.exists still_empty
 replace_empty_folder ok new_at_target no_previous
 replace_edited_bundle ok new_at_target
 replace_appeared_meanwhile bundle.exists nothing_changed
+replace_changed_after_move ok new_at_target kept_unchanged names_it
 one_revision ok all_files_from_new no_file_from_old
 one_revision_reexport ok same_files
 planted_mixed_revision detected

@@ -206,6 +206,9 @@ Result<Json> cmdExport(Invocation& inv) {
         files.push_back(fileEntry(name, static_cast<std::uint64_t>(bytes.size()), w.value()["sha256"].asString()));
     } else if (format == "package") {
         const std::string folder = kSongStem;
+        // MG-1041 amendment 002: refused in a dry run too, and --overwrite is no way out.
+        if (exporter::existingBundle(pathToUtf8(dir.value()), folder) == exporter::ExistingBundle::Other)
+            return Result<Json>::fail("studio.output.exists", "the output '" + folder + "' already exists and is not a song bundle; it was not changed and is never replaced, so choose another folder");
         if (auto s = checkTargets(inv, dir.value(), {folder, manifestName}); !s.ok()) return Result<Json>(s.error());
         if (inv.dryRun) {
             files.push_back(fileEntry(folder + "/", std::nullopt, std::nullopt));

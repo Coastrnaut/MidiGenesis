@@ -142,14 +142,14 @@ Result<BundleTarget> bundleTarget(const std::string& parentDir, const std::strin
     return target;
 }
 
-ExistingBundle existingBundle(const BundleTarget& target) {
-    if (!somethingAt(target.folder)) return ExistingBundle::None;
+ExistingBundle existingBundle(const fs::path& folder) {
+    if (!somethingAt(folder)) return ExistingBundle::None;
     std::error_code ec;
-    if (!fs::is_directory(target.folder, ec)) return ExistingBundle::Other;
-    const fs::directory_iterator first(target.folder, ec);
+    if (!fs::is_directory(folder, ec)) return ExistingBundle::Other;
+    const fs::directory_iterator first(folder, ec);
     if (ec) return ExistingBundle::Other;
     if (first == fs::directory_iterator()) return ExistingBundle::EmptyFolder;
-    return bundleManifest(target.folder).isObject() ? ExistingBundle::Bundle : ExistingBundle::Other;
+    return bundleManifest(folder).isObject() ? ExistingBundle::Bundle : ExistingBundle::Other;
 }
 
 Error notABundleError(const BundleTarget& target) {
@@ -226,7 +226,7 @@ std::string keptCopiesNote(const BundleTarget& target, const std::string& except
 
 ExistingBundle existingBundle(const std::string& parentDir, const std::string& name) {
     const auto target = detail::bundleTarget(parentDir, name);
-    return target ? detail::existingBundle(target.value()) : ExistingBundle::None;
+    return target ? detail::existingBundle(target.value().folder) : ExistingBundle::None;
 }
 
 std::string keptBundleCopies(const std::string& parentDir, const std::string& name) {
