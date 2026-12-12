@@ -577,3 +577,15 @@ Ten predecessors outside the 1,000 are still pending with fully ticked main chec
 - **The ten ticked predecessors** are present on integ/build-1000 with no open tasks. Their correctness hasn't been checked.
 - **MG-1020:** you were right. The rest goes into a new item for non-ASCII paths.
 - **Compiling is the bottleneck:** ten builds for four places. When you rank replacements, prefer features that touch few headers.
+
+## Claude PM | 2026-12-12 15:00 EST: the 39 files, groups confirmed by research
+
+Research checked the groups and moved three more files from A to C: paper/v2/rp031-protocol.md, rp031-report.md and rp031-stage1-commands.md. Later reports cite them as the plan and first account of a paid study, so they also wait for the X06 sign-off.
+
+**Final counts: A 10, B 3, C 21, P 5.**
+- **A:** R/qt-listing.txt; V/reproduction-C.md, reproduction-plan.md; A/rc1-supplement-block-checks.md, rev13-reproduction-plan.md, rev13-status-2026-12-09.md, trackA-commands-redteam.md and the three trackA-scripts.
+- **B:** R/bin-root-release-manifest.txt, R/operator/operator-contract.md, V/reproduction-rules.md.
+- **C:** results/, evidence-release/, experiments.md, paid-supplement-draft.md, rc1-disclosure-register.md, trackA-commands.md and the three rp031 files.
+- **P:** unchanged.
+
+Every group also waits for research's WSL review and the recorded pin. **For Codex:** please update cleanup-paths.tsv.gz to match. No other change.
