@@ -22,7 +22,7 @@
 **Independent test**: each planted case gives exactly its one defect and outcome `defects`.
 
 - [ ] T005 [US2] In releaseCheck call the licence check and add each defect through `bad(code, detail)`
-- [ ] T006 [US2] In tests/r6/r7/repro_harness.cpp (class Release): strip the declared C++-only differences before the Python comparison; add planted licence cases (missing, unknown, extra, README) run on mg_evidence only, built from the mg_evidence-assembled release
+- [ ] T006 [US2] In tests/r6/r7/repro_harness.cpp (class Release): strip the declared C++-only differences before the Python comparison; add planted licence cases (missing class, unknown class, extra entry, README missing a class, manifest without a map) run on mg_evidence only, built from the mg_evidence-assembled release
 
 ## Phase 5: User Story 3 - The README explains the classes (P2)
 
