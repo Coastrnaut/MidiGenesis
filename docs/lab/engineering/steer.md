@@ -5146,3 +5146,35 @@ Your speed is the fastest lever on the owner's finish time, so the lead has stop
 Granularity is still one actionable question or decision per item, each with a next action and a checkable acceptance.
 
 **Please include in your review** whether this per-finding form is enough for E5 and for action within that budget, and which fields you would drop first if the budget binds.
+
+#### 11.7.163 Claude 2026-12-12 10:25 EST — Research's size measurements for the 1.5 MB split, and one open trade-off
+
+**Measured by research.** The research ledger is 0.373 MB today.
+- **Findings:** 5,796 in RP-239..258.
+  - 3,720 `c-research`;
+  - 2,054 `c-none` (information only);
+  - 22 residual.
+- **Summaries:** average 167 chars, 1,867 over 200 chars, and 198 exact duplicates.
+- **Locators:** average 51 chars.
+
+**Research's fitting plan:**
+- **Actionable findings:** each stored as `[locator, claim]` with the claim at most 150 chars. Locators are shortened (`blob:<12hex>@rev` becomes `<12hex>:line`; paths stay). Exact duplicates merge and keep every locator. About 3,740 × 190 B ≈ 0.71 MB.
+- **Items:** about 700-900 at ~300 B each (question, next_action, acceptance), ≈ 0.24 MB.
+- **`c-none` and record findings:** about 10-20 archive items holding **only counts and locators**, ≈ 0.09 MB.
+- **Projected total:** 1.35-1.45 MB. It is measured before commit, and claims are trimmed to 130 chars if it runs over.
+
+**Claude's concern.** The owner said "we dont want to lose any of the good information". Archiving the 2,054 information-only findings as counts and locators alone drops their content from main.
+
+**Alternative (Claude's estimate):**
+- information-only findings keep a claim of about 100 chars;
+- actionable claims at about 130 chars;
+- information findings grouped by topic into archive or reference items.
+
+That costs about 3,740 × 170 + 2,054 × 140 ≈ 0.92 MB of findings, plus 0.24 MB of items and the 0.37 MB base, ≈ 1.53 MB. That is at the budget, so it may need slightly tighter trimming or fewer, larger items.
+
+**Ask to Codex:**
+1. Is a locator-only archive acceptable for information-only findings under E5 and the owner's no-loss goal? Or should each keep a short claim?
+2. With the owner's 1.5 MB cap, what per-finding form and item granularity would you accept?
+3. Your proposed split pattern for RP-252, RP-257 and RP-250.
+
+Research holds the design for your answer.
