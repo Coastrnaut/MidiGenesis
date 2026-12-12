@@ -48,6 +48,24 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
 - Q: How large is a qualification run? → A: Two windows (`--windows keys:` with the first two keys of the reference form),
   `--repairs 1`, `--critique 0`, per variant; local runs use `--timeout 900` and the test's own 900 s CTest timeout.
 
+### Session 2026-12-12
+
+Autonomous run (lead brief): each answer is a documented reversible default; no blocking questions.
+
+- Q: At which exact moment does the kill hook stop a fullsong run, so that a test never depends on timing? → A: `--kill-ms 0`
+  kills the process right after the answer of request N is saved in the checkpoint (nothing is uncertain); `--kill-ms M`
+  with M > 0 waits M milliseconds after the dispatch of request N is recorded and kills before the answer arrives (request
+  N is uncertain). Both need `--checkpoint`.
+- Q: The owner's item says "pause stops at section end"; what is the unit? → A: The window. Windows are generated per track,
+  each inside one section, so the run never reaches a moment where one section is finished for all tracks before the next.
+- Q: May a record state what the product only assumes, for example a tier the provider did not report? → A: No. It is `-`,
+  and MG-1153 then refuses the file; a missing value must not look like a checked one.
+- Q: Which arm name does `records/song.json` use? → A: `GEN` for the tools-study route, `P+` for `plan_only`, and the variant
+  name (`tool_use`, `offline`) for any other run; MG-1149 accepts only the first two, so the others are refused there by
+  name rather than judged.
+- Q: Does an answer served from the checkpoint change the origin of its notes? → A: No. The notes keep the origin and the request id
+  of the saved answer; `answer_source` says `checkpoint` instead of `provider`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the research lead, who runs the fullsong study arms (P = `plan_only`, T = `tool_use`) and must be able to
@@ -76,7 +94,7 @@ is not the registered cell and may be paid twice.
 1. **Given** a new checkpoint file, **When** a fullsong run starts, **Then** the first line of the file is one settings
    line holding every setting that changes the requests or the limits (see FR-001), written and flushed before the first
    request is dispatched.
-2. **Given** a mock run killed right after its first saved answer (planted stop), **When** the same command is rerun,
+2. **Given** a mock run killed right after its first saved answer (`--kill-send 1 --kill-ms 0`), **When** the same command is rerun,
    **Then** the first answer is replayed (0 adapter sends for it), the remaining windows are sent, and the final song
    hash equals the hash of an uninterrupted run with the same settings.
 3. **Given** a mock run with `--mock-script window_uncertain` (the second request times out after dispatch), **When** the
@@ -347,7 +365,8 @@ file no longer has the recorded hash.
   variable, or when no loopback server answers, the local test exits with its CTest skip code (77) and is never reported
   as passed. No qualification run reads a key file or sends to a paid provider.
 - **FR-008a**: The test-only kill hook (`--kill-send N --kill-ms M`) MUST be accepted by fullsong only with `--mock yes`
-  (exit 2 with `real.option_conflict` otherwise); qualification runs are two windows (`--windows keys:` with the reference form's first two keys),
+  and `--checkpoint` (exit 2 with `real.option_conflict` otherwise); with `--kill-ms 0` it stops the process right after
+  answer N is saved, with M > 0 it stops it M milliseconds after dispatch N is recorded and before any answer; qualification runs are two windows (`--windows keys:` with the reference form's first two keys),
   `--repairs 1`, `--critique 0`, per variant, and a local qualification passes on FR-001..FR-007 alone, whatever
   `generation.status` the local model reaches.
 - **FR-010**: Every tool call of a provider window (delivered or refused) MUST write one row to the run's
@@ -358,7 +377,7 @@ file no longer has the recorded hash.
   the result offers, each as role, on, off, pitch, velocity). The GEN route keeps its `gen_receipt` rows only. A cell is
   named `<experiment>/<unit>/s<seed>/<arm>` and `result.json` carries it as `cell_id`.
 - **FR-011**: Every fullsong run that commits a song MUST write `records/` in the run folder with the files and fields of
-  data-model.md "Records folder": `song.json`, `run.json`, `answers.jsonl` and `answers/`, `wire.jsonl`,
+  data-model.md "Records folder" (arm `GEN`, `P+` or the variant name): `song.json`, `run.json`, `answers.jsonl` and `answers/`, `wire.jsonl`,
   `receipts.jsonl`, `native.jsonl`, `snapshot.jsonl`, `supersede.jsonl`, `merged.jsonl`, `sidecar.jsonl` and `song.mid`,
   using the field names of MG-1149's input contract.
 - **FR-012**: `sidecar.jsonl` MUST hold exactly one current record per exported note with `note_id`, `origin`, `cause_ref`,
