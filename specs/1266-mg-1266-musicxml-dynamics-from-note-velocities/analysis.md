@@ -22,3 +22,7 @@
 **Metrics**: 6 FR + offline/determinism, 3 SC, 7 tasks, coverage 100%, critical 0 (1 HIGH fixed).
 
 **Next Actions**: proceed to /speckit-implement.
+
+## Re-check 2026-12-12
+
+After the T002 fix: 0 CRITICAL, 0 HIGH; coverage 100%. Proceed to /speckit-implement.
