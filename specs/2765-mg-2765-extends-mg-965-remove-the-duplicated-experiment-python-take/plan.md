@@ -1,113 +1,42 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Wording note on MG-965 amendment 003 (MG-2765)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-1083-2739-python-retire` | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Write the wording note (feature folder + MG-965 ledger notes via `mg_ledger wording`) and one CTest,
+`backlog.r8_492.ac01`, a `cmake -P` driver `tests/governance/r8/mg965_wording_note.cmake` that finds the four fixed
+phrases in both sources and rejects planted inputs (reverted ledger state, one omission per fact).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: CMake 3.28+ script mode (`cmake -P`), `string(JSON)` for the ledger read
+**Primary Dependencies**: none (no Python, no build target)
+**Storage**: `.autonomy/ledger.json` (read only in the test), note file in the feature folder
+**Testing**: CTest, label `governance`; planted inputs written by the driver to its work folder
+**Target Platform**: Windows (record), Linux and macOS CI (script is portable)
+**Project Type**: governance test
+**Performance Goals**: under 10 s (the ledger is ~40 MB; one `file(READ)` and a JSON walk to the MG-965 record)
+**Constraints**: never edit `specs/965-*`; no product change
+**Scale/Scope**: 1 note, 1 driver, 1 registration
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Principle I (platforms): portable `cmake -P`. Pass.
+- Qt-free core: untouched. Pass.
+- Offline default: no network. Pass.
+- C++/CMake tooling rule: CMake script, no Python. Pass.
+- Spec Kit one home: MG-965 folder untouched; the note lives in this feature's folder. Pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/2765-.../mg-965-wording-note.md        note text (FR-001)
+tests/governance/r8/mg965_wording_note.cmake driver (FR-003, FR-004), shared with MG-2766 (AC-2)
+tests/governance/CMakeLists.txt              registration of backlog.r8_492.ac01
+tests/test-audit.tsv                         audit row for the new test (regenerated)
+.autonomy/ledger.json                        MG-965 wording note (mg_ledger wording)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+**Structure Decision**: one driver with arguments `-DNOTE=<file> -DLEDGER=<file> -DID=<MG id> -DWORK=<dir>`, so
+MG-2766 registers the same check on the same note.
