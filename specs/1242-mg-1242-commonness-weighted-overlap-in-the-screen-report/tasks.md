@@ -28,7 +28,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T009 Regenerate tests/fixtures/r6_screen/golden_screen.json (adds `weighting` absent block); run core.r6_screen, cli.r6_studio_screen, mcp.r6_screen, core.screen_*, cli.screen_*, governance.qt_free_core
+- [ ] T009 (FR-006: background files are reported by last path component and sha256 only; no network call) Regenerate tests/fixtures/r6_screen/golden_screen.json (adds `weighting` absent block); run core.r6_screen, cli.r6_studio_screen, mcp.r6_screen, core.screen_*, cli.screen_*, governance.qt_free_core
 
 ## Dependencies
 
