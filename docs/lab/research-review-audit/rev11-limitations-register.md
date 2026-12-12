@@ -753,3 +753,15 @@ Awaiting closing record: RP-031 stage 1, the paid supplement stage 2 and the RC1
 
 Not done here (left to XC-10 and XC-09): the byte check of each run folder against its manifest and the custody copy,
 and the FZ-06 per-call check. Values that differ from earlier text are listed in fill-sheet section 7.7.
+
+## Paid runs fill (RP-300, 2026-12-12)
+
+This replaces the line "Awaiting closing record" above for RP-031 stages 1 and 2 and the supplement R-1 to R-6. Values are
+in [rev11-fill-sheets.md](rev11-fill-sheets.md) sections 4 and 6.5; files and hashes in [record-trace.md](record-trace.md).
+
+| ID | Actual |
+|---|---|
+| X5 | Arm C ran for all 30 briefs. Median cost per brief: C 0.579 USD, D 0.682 USD |
+| X6 | No uncertain request in stages 1 and 2, and nothing was sent again |
+| L22 | Stage 1 ended clean, 6 of 6 briefs; its briefs are scored with the 30 of stage 2. "No significance test" holds for stage 1 only: stage 2 has three registered tests, reported as exploratory |
+| L46 | Confirmed. The release folder was hashed before and after and was equal; the 71 paid lines have no hash per call. `rv2.sh` and `me2.sh` match their stored copies |

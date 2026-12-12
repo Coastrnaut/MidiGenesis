@@ -2,8 +2,8 @@
 
 2026-12-12 (XC-14, record-independent part): the 42 offline sheets are filled from the verified offline files; see the
 "Filled (XC-14 ...)" block at the end of each sheet and section 7 (sources, checks not yet done, counts, Holm values,
-values that differ from earlier text). The paid sheets (section 4, section 6.5) await the lead's closing records. The
-pre-results text above each block is kept as written.
+values that differ from earlier text). The paid sheets (section 4, section 6.5) were filled later the
+same day. "After the run" lines were added for RP-300. The pre-results text above each block is kept as written.
 
 2026-12-10: Holm forms corrected per rulings §60 (U-1). Each entry sentence and field uses its family Holm value
 `{pfam}` with its family `{fam}` and `{mfam}` from `scripts/experiments/multiplicity_registry.json`; the m = 17 value
@@ -393,6 +393,8 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   exploratory), effective n 300 of 300 pairs. MDE at the achieved n: 0.040. Deviations: none. Limitations: K-RUN
   (runner about 2.5x slower, X4); scores the decision, not the resulting notes (REV10 D)." The pre-run disclosure
   sentence above stands as written.
+- **After the run (RP-300, 2026-12-12).** Narrow claim: one-note changes next to a region lock are committed, and
+  overlapping ones refused, in the tested cases.
 
 
 ### E07 (MG-774) check, no family
@@ -426,6 +428,8 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   3. E07 ran as frozen, without the regenerated corpus (deviation 42); its recorded-corpus part, the secondary on
   recorded plans, was not_estimable (recorded sources absent; coverage in result.json)." The pre-run disclosure
   sentence above stands as written.
+- **After the run (RP-300, 2026-12-12).** Narrow claim: re-importing and re-exporting MidiGenesis's own MIDI files
+  changed nothing in 50 songs. The first export was never compared with the composition.
 
 
 ### E08 (MG-773) contrast, C09-R1
@@ -484,6 +488,8 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
 - **Filled sentence:** "E09 (MG-780; check): complete. Primary (composite ICC(1)): 0.996 [0.989, 0.999], effective n
   24 briefs. Deviations: none. Limitations: K-INF; product metrics, no arms (REV10 F); confidence is not reliability
   (REV12 gap 7)." The pre-run disclosure sentence above stands as written.
+- **After the run (RP-300, 2026-12-12).** Narrow claim: for a fixed plan, seed noise is small beside the differences
+  between plans. It says nothing about the variance when a model writes the plan again.
 
 
 ### E10 (MG-781) contrast, C13-R3
@@ -531,6 +537,8 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   Deviations: none. Limitations: K-SHR (steps of 1/3); adherence scored by product code (REV10 B). Guard check
   computed: no; agrees: not applicable; no direction reading." The pre-run disclosure sentence above stands as
   written.
+- **After the run (RP-300, 2026-12-12).** Guard check not computed in this run; no direction is read from this
+  result.
 
 
 ### E11 (MG-782) census, no family
@@ -560,6 +568,8 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   weights, §173). Primary (top-pick pass rate per ranker): Pareto 0.75, composite 0.75, Chebyshev 0.75, weight sweep
   0.75; pools differing 0 of 48. Deviations: V2:50. Limitations: K-INF, K-SHR; discordant count 0 by construction, not
   read as agreement (V2:50)." The pre-run disclosure sentence above stands as written.
+- **After the run (RP-300, 2026-12-12).** True by construction: every candidate in a pool has the same pass value,
+  so the rankers could not disagree on it. It is no evidence that rankers agree.
 
 
 ### E13 (MG-778) census, no family
@@ -648,9 +658,12 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   attempts.jsonl is a labelled observation from an unfinished run only (§172(4)), never E15's result. FZ-08 recheck:
   not applicable (not run). Deviation ids: DEV 26 (D7); V2:20, V2:21, V2:49; new: item 65.
 - **Filled sentence:** "E15 (MG-779; check): was not run (end-of-run bundle failure, zip64 needed, after all steps
-  completed; deviation 65). Deviations: DEV 26 (D7); V2:20, V2:21, V2:49; item 65. Limitations: K-INF, K-TRC. Guard
+  completed; deviation 65). Deviations: DEV 26 (D7); V2:20, V2:21, V2:49; items 65, 69. Limitations: K-INF, K-TRC. Guard
   check computed: not applicable." The pre-run disclosure sentence above stands, read with the not-run status: no
   count is reported.
+- **After the run (RP-300, 2026-12-12).** The operator log first gave the wrong reason "runner timeout"; an appended
+  line corrects it to the bundle failure (deviation item 69). The run is over, so the register sentence is used in
+  place of the neutral pre-run wording (rc1-fill-fixes.md).
 
 
 ### E17 (MG-785) contrast, C17-R3
@@ -721,6 +734,8 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   sealed entries; deviation 54). Deviations: item 54. Limitations: K-INF; build not byte-reproducible (X3)." The
   pre-run disclosure sentence above does not apply as written (no bundle was compared); the not-run sentence replaces
   it.
+- **After the run (RP-300, 2026-12-12).** The run is over, so the register sentence is used in place of the neutral
+  pre-run wording (rc1-fill-fixes.md). E26 did not run, so it shows nothing about reproduction.
 
 
 ### E29 (MG-787) contrast, C06-R1
@@ -795,6 +810,8 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   (`studio album links`). Primary (motif link rate over chance, A minus B): empty. It keeps p = 1 in its family Holm
   (C18-R2, m = 1). Deviations: DEV 17, 30; V2:28. Limitations: K-NR, K-SHR, K-EXP; detector shares the library (REV10
   B)." The pre-run disclosure sentence above stands as written.
+- **After the run (RP-300, 2026-12-12).** The run is over, so the register sentence is used in place of the neutral
+  pre-run wording (rc1-fill-fixes.md).
 
 
 ### E32 (MG-792) contrast, C18-R4
@@ -830,6 +847,8 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   run, DEV 29). It keeps p = 1 in its family Holm (C18-R4, m = 1). A corrected-build analysis of the recorded results
   (deviation 46) is reported apart. Deviations: DEV 26 (D10), 27, 29, 30; V2:28, V2:54; item 46. Limitations: K-NR,
   K-SHR, K-EXP, K-TRC." The pre-run disclosure sentence above stands, read with the not-run status.
+- **After the run (RP-300, 2026-12-12).** The run is over, so the register sentence is used in place of the neutral
+  pre-run wording (rc1-fill-fixes.md).
 
 
 ### E34 (MG-793) by_construction, no family
@@ -939,6 +958,8 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   not representable under M-2; 4 sources not run or not estimable, named: E29, E31, E43, E63). Deviations: V2:45,
   V2:54; items 52, 54. Limitations: K-INF, K-SHR; entries not run as confirmed from the run list: E15, E26, E32, E44,
   E52, E43, E63 (X8)." The pre-run sentence's "8 of the 17 primaries" reads "5 of the 17" for RC1; the rest stands.
+- **After the run (RP-300, 2026-12-12).** Narrow claim: labels exist for three entries only (E02, E47, E50), and
+  E02's label could not have been otherwise.
 
 
 ### E41 (MG-798) check, no family
@@ -977,6 +998,8 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   time_shift:bars 2), 73 unchecked. Generated cases: 1,000 per relation and class; calls excluded by the analysis
   TIMEOUT: 0. Deviations: none. Limitations: K-INF, K-QW (X7), K-SHR; relation-table errors as in REV12 gap 4." The
   pre-run disclosure sentence above stands as written.
+- **After the run (RP-300, 2026-12-12).** The run is over, so the register sentence is used in place of the neutral
+  pre-run wording (rc1-fill-fixes.md).
 
 
 ### E42 (MG-799) check, no family
@@ -1003,6 +1026,8 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
 - **Filled sentence:** "E42 (MG-799; check): complete. Primary (explicit-field agreement): 0.971 [0.929, 1.0] over 24
   briefs x 10 paraphrases. Deviations: DEV 6, 12. Limitations: K-INF; offline parser only (REV10 F)." The pre-run
   disclosure sentence above stands as written.
+- **After the run (RP-300, 2026-12-12).** Narrow claim: the parser gives the same answer for a paraphrase in 97% of
+  pairs; tempo and key are also correct in all of them, length never is.
 
 
 ### E43 (MG-800) contrast, C13-R1
@@ -1033,6 +1058,8 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
 - **Filled sentence:** "E43 (MG-800; contrast, C13-R1): was not run (not_run: holdout_sealed). It keeps p = 1 in its
   family Holm (C13-R1, m = 2). Deviations: V2:42. Limitations: K-HLD (X8); no per-metric construct verdicts from this
   window (REV12 section 6)." The pre-run disclosure sentence above stands as written.
+- **After the run (RP-300, 2026-12-12).** The run is over, so the register sentence is used in place of the neutral
+  pre-run wording (rc1-fill-fixes.md).
 
 
 ### E44 (MG-801) census, no family
@@ -1056,14 +1083,17 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   melody-line rules feed different families. Construct labels are self-declared."
 - **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: not run, attempted; reason "analysis_error:
   RuntimeError" (RJ 765a83c4e16321f9 outcome `not_run`; summary.json exit 7). The final step `mg_evidence entry
-  analyze --entry E44` reached the runner's 900 s bound after 491 recorded validity-matrix calls and the gate step,
+  analyze --entry E44` reached the runner's 900 s bound after 481 recorded validity-matrix calls and the gate step,
   all exit 0 (operator.log 12:11:51 lead review; item 49). The analysis-only rerun of item 49 also ended rc 124 at the
   900 s bound with no output (E44-r2-analysis/run.log 13:20:20); not of record. Primary value, distinct realisations,
   duplicates and fallback cells: none (no analysis output). Item 42 field: recorded-plan rows not reached (entry not
   run). Deviation ids: DEV 23, 26 (D14); V2:43, 44, 47; new: items 42, 49.
 - **Filled sentence:** "E44 (MG-801; census): was not run (analysis_error: the analysis step reached the 900 s bound;
-  deviation 49). Deviations: DEV 23, 26 (D14); V2:43, 44, 47; items 42, 49. Limitations: K-INF, K-SHR, K-TRC." The
+  deviation 49). Deviations: DEV 23, 26 (D14); V2:43, 44, 47; items 42, 49, 71. Limitations: K-INF, K-SHR, K-TRC." The
   pre-run disclosure sentence above stands, read with the not-run status.
+- **After the run (RP-300, 2026-12-12).** The cause of the time-out is not established: the second attempt timed out
+  without other load. The run recorded 481 calls; 491 is the number of the last call, which also counts ten check
+  and analysis lines (deviation item 71).
 
 
 ### E46 (MG-802) census, no family
@@ -1090,6 +1120,8 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
 - **Filled sentence:** "E46 (MG-802; census): was not estimable (void: census 1 bench outcome stage_failed).
   Deviations: none. Limitations: K-INF, K-QW (X7); one host, no load control (X2)." The pre-run disclosure sentence
   above stands as written.
+- **After the run (RP-300, 2026-12-12).** All 35 stage timings at 16 tracks failed with mgl.arr.too_many_tracks, in
+  both censuses, so there is no slope.
 
 
 ### E47 (MG-803) contrast, C04-R3
@@ -1153,6 +1185,8 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   items; the stored arm was not run (deviation 42). Deviations: DEV 23; item 42. Limitations: K-INF." Per 6.2, "Stage
   2 on regenerated MG-642 items" in the pre-run text reads: E48 ran as frozen, without the regenerated corpus
   (deviation 42); its stored arm was not run (stored_subset module missing).
+- **After the run (RP-300, 2026-12-12).** Narrow claim: the checker labels 600 template sentences correctly. The
+  registered sanity check failed and the stored-text stage did not run.
 
 
 ### E49 (MG-805) check, no family
@@ -1186,6 +1220,8 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   calls excluded by the analysis TIMEOUT: 0. Deviations: DEV 26 (D16). Limitations: K-INF, K-QW (X7), K-SHR, K-EXP,
   K-TRC." The pre-run sentence's "may stop at its time limit" reads, per 6.3, "calls may be excluded by the analysis
   TIMEOUT (none were)"; the rest stands.
+- **After the run (RP-300, 2026-12-12).** Use the register sentence: "E49 bounds each analysis call at 3600 s; a
+  call that times out is counted and listed as an exclusion." None was excluded.
 
 
 ### E50 (MG-806) contrast, C05-R3
@@ -1280,11 +1316,12 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   "method_not_validated: cluster_bootstrap_ci below 12 clusters" (RJ 94e056d3e4c43527 outcome `not_run`; summary.json
   exit 7); a registered validity guard, no rerun (operator.log 11:32:37, rulings §38). Primary value: none. Effective
   n: 0 of 240 passages graded. Holm `{pfam}` 1 (C01-R4, m = 1); `{p17}` 1 (7.4). First attempt: folder E52,
-  wrong_build; folder of record E52-r2 (7.5). Deviation ids: V2:13, 14, 15, 33; new: the disclosure item named in
-  operator.log 11:32:37 is not yet in docs/lab/paper/deviations.md (items 1-65 read on this branch).
+  wrong_build; folder of record E52-r2 (7.5). Deviation ids: V2:13, 14, 15, 33; new: item 67.
 - **Filled sentence:** "E52 (MG-809; contrast, C01-R4): was not run (method_not_validated: cluster bootstrap below 12
-  clusters). It keeps p = 1 in its family Holm (C01-R4, m = 1). Deviations: V2:13, 14, 15, 33. Limitations: K-NR,
+  clusters). It keeps p = 1 in its family Holm (C01-R4, m = 1). Deviations: V2:13, 14, 15, 33; item 67. Limitations: K-NR,
   K-EXP, K-SHR." The pre-run disclosure sentence above stands, read with the not-run status.
+- **After the run (RP-300, 2026-12-12).** Deviation item 67 records this not-run: the registered guard found 10
+  clusters and the method needs at least 12.
 
 
 ### E56 (MG-811) reanalysis, no family
@@ -1447,6 +1484,8 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   V2:51; item 42. Limitations: K-SHR, K-NR. E59 ran as frozen, without the regenerated corpus (deviation 42); its
   recorded-plan secondaries were not_estimable (recorded sources absent; coverage in result.json)." The pre-run
   disclosure sentence above stands as written.
+- **After the run (RP-300, 2026-12-12).** Guard check not computed in this run; no direction is read from this
+  result.
 
 
 ### E60 (MG-816) by_construction, no family
@@ -1473,6 +1512,8 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   check/census weights, §173). Primary (refusal rate, stale-but-non-conflicting): 1.0 (40 of 40; 0 commits reported as
   defects), 120 cases in 8 workspaces. Deviations: DEV 15. Limitations: K-INF; 1.0 is a design property, not a
   measured false-refusal rate (REG:1148)." The pre-run disclosure sentence above stands as written.
+- **After the run (RP-300, 2026-12-12).** The run is over, so the register sentence is used in place of the neutral
+  pre-run wording (rc1-fill-fixes.md).
 
 
 ### E63 (MG-817) contrast, C01-R3
@@ -1500,6 +1541,8 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
 - **Filled sentence:** "E63 (MG-817; contrast, C01-R3): was not run (not_run: holdout_sealed). It keeps p = 1 in its
   family Holm (C01-R3, m = 1). Deviations: none. Limitations: K-HLD (X8)." The pre-run disclosure sentence above
   stands as written.
+- **After the run (RP-300, 2026-12-12).** The run is over, so the register sentence is used in place of the neutral
+  pre-run wording (rc1-fill-fixes.md).
 
 
 ### E64 (MG-818) check, no family
@@ -1557,6 +1600,8 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   briefs; the entry states 23 presets). Deviations: none registered; the preset count differs from the entry text.
   Limitations: K-INF; one seed per preset and brief (REG:1232)." The pre-run disclosure sentence above stands as
   written.
+- **After the run (RP-300, 2026-12-12).** Narrow claim: no preset request was reported as replaced by another
+  preset, as the program itself reports it. Only 5 of 57 presets have any adherence pass.
 
 
 ## 3. Count check
@@ -1585,6 +1630,16 @@ E56-E60, E63-E65). This matches REV11's master register.
 - Checks: section 1.3 items 1 and 2 on each run folder in MidiGenesis-out; item 3 as C2 on every line (requested and
   served ids `claude-opus-5-5`, `--effort medium`, `--timeout 600`). Also: no resend of an uncertain request; rollover
   announced; no fallback.
+- **Filled (RP-300, 2026-12-12).** Status: ended clean. Briefs complete: 6 of 6; partial: none. Plans accepted: A 5
+  of 6, B 0 of 6, C 6 of 6, D 17 of 60; 0 uncertain; 2 attempts refused before anything was sent. 228 requests,
+  9.235848 USD. Cost per cell is in rp031-report-v2.md section 7, over all 30 briefs. Sources: experiments.md
+  section 6.3; record-trace-rp031.tsv.
+- Adherence is not given for stage 1 alone. The supplement protocol (section 4) reads only cost and validity at
+  stage 1; the six briefs are part of the 30 below. Deviations: DEV 32 to 35, 68 (arm R).
+- **Filled sentence:** "RP-031 (stage 1; exploratory, descriptive): ended clean, 6 of 6 briefs complete. Accepted
+  plans: A 5 of 6, B 0 of 6, C 6 of 6, D 17 of 60. Cost 9.24 USD. Its six briefs are scored with the 30 of stage 2.
+  Deviations: DEV 32 to 35, 68. Limitations: X1, X5, X6; adherence scored by product code with no negative control
+  (REV10 I); arm C always ran after A, B and D."
 
 ### Paid evidence supplement (stage 2, research Evidence 500 share)
 
@@ -1608,6 +1663,24 @@ E56-E60, E63-E65). This matches REV11's master register.
   {share} (offered vs used; RPT T1 tool-call column)."
 - Checks: as for RP-031, plus: arm D selection ran before any adherence was computed (RPT step 6); the ranker argv
   names no verdict file; the 5 engine seeds were recorded before adherence (RPT section 2, TODO row).
+- **Filled (RP-300, 2026-12-12; values from rp031-report-v2.md section 6 and the stored tables folder, rulings
+  §200).** Status: ended clean. Briefs with all arms: 30 of 30. Median adherence, all briefs (failed cells 0): A
+  0.000, B 0.000, C 1.000, D 1.000; arm R 1.000 at one seed, context only. Cells with a song only: A 1.000 (13), B
+  none, C 1.000 (28), D 1.000 (23). Failed cells: A 17, B 30, C 2, D 7; uncertain 0; not started 0.
+- Shifts, C minus the other arm: A 0.500 [0.100, 0.500], raw p 0.0003, Holm 0.0006; B 1.000 [0.600, 1.000], raw p
+  below 0.0001, Holm below 0.0001; D 0.000 [0.000, 0.500], raw p 0.1172, Holm 0.1172. Where both arms have a value,
+  the shift is 0.000 for A (11 briefs) and D (22). Arm B called a tool in 30 of 30 cells. Median cost per brief: C
+  0.579 USD, D 0.682 USD.
+- Checks: the arm D ranking ran at 14:34 EST, before the first score at 14:40; its commands name no verdict file;
+  engine seeds 1 to 5 were fixed at 15883d90a, before any score. Deviations: DEV 32 to 35, 68. Every file matches
+  its stored hash (record-trace-rp031.tsv).
+- **Filled sentence:** "Paid supplement (stage 2; registered family m = 3, reported as exploratory): ended clean, 30
+  of 30 briefs. Median brief adherence with failed cells at 0: A 0.000, B 0.000, C 1.000, D 1.000; R 1.000
+  (context). C against A: 0.500 [0.100, 0.500], Holm p 0.0006. C against B: 1.000 [0.600, 1.000], Holm p below
+  0.0001, only because B failed in all 30 cells. C against D: 0.000 [0.000, 0.500], Holm p 0.117, no difference
+  shown. Where both arms have a value the shift is 0 against A (11 briefs) and D (22), so the difference to A comes
+  from failed plans. Deviations: DEV 32 to 35, 68. Limitations: X1, X5, X6; arm C ran after A, B and D in every
+  block; product evaluator, no adherence control, development prompts; arm B measures its limit of two tool turns."
 
 ## 5. Not done here
 
@@ -1697,6 +1770,18 @@ Paste DREG disclosure line 1 (DREG:386-391) beside the RP-031 and paid-supplemen
   {cells} cells over {blocks} blocks; cost {cost}. Deviations: DEV 32-36{, new}. Limitations: X1, X5, X6; binary
   hashed before every call through rv2.sh (sha256 {x})."
 - Checks: as for RP-031 (section 4), plus the rv2.sh log check.
+- **Filled (RP-300, 2026-12-12; from experiments.md section 6.5).** All six blocks ended clean; 285 of 285 units
+  done, 0 not started. Units with an accepted plan: R-1 0 of 90; R-2 23 of 60 (low 6, high 17); R-3 29 of 30; R-4 49
+  of 60 (low 19, high 30); R-5 20 of 30 briefs (43 of 300 plans); R-6 14 of 15. Cost 8.584376, 6.619792, 16.867320,
+  28.353344, 20.195320 and 8.354504, together 88.974656 USD. rv2.sh sha256 a7d15e0c...; MidiGenesis-out commit
+  dcb10585; 118 hash lines, all equal to the expected value. The 46-file check is logged at the end of R-1, R-2,
+  R-3, R-4 and R-6; none was found for the end of R-5. Served model check: pass.
+- **Open:** the adherence scores of R-2 to R-6 are stored (rc1/round-level/xc13) but no table of them exists, so no
+  adherence value is given here.
+- **Filled sentence:** "RC1 exploratory supplement (R-1 to R-6; exploratory, not registered, never pooled): all six
+  blocks ended clean. 285 units over 6 blocks, 135 with an accepted plan; cost 88.97 USD. Deviations: DEV 32 to 36.
+  Limitations: X1, X5, X6; low and high effort ran after medium, so effort cannot be told from time; binary hashed
+  before every call through rv2.sh (sha256 a7d15e0c...)."
 
 ### 6.6 Record and execution fields (slots B and C)
 
@@ -1748,7 +1833,7 @@ hashed; every listing excluded such names. No binary, build, token, provider or 
   cannot stand in for that check. Every "verified" value below therefore means "read from the hashed file"; each sheet
   stays open to XC-10's result.
 - Holm: family values `{pfam}` were recomputed by hand from `scripts/experiments/multiplicity_registry.json` (sha256
-  99c3e76da23144a4...; m = 1 for every family except C13-R1, m = 2 with E43 and E59). Step 1.7 check a (against the
+  7b3c1117... as committed; 99c3e76da23144a4... is the same file with Windows line ends; m = 1 for every family except C13-R1, m = 2 with E43 and E59). Step 1.7 check a (against the
   R6-242 family table) and step 1.7(3) (the frozen-binary Holm call) wait for XC-12. The m = 17 values in 7.4 are the
   hand recompute of step 1.7 check b only.
 
@@ -1861,11 +1946,11 @@ variance), not a computed tail.
 - FZ-06 (1.3 check 3): not done here (7.1).
 - concurrent paid line and agent count: column "load" of 7.2, as logged.
 
-### 7.6 Paid evidence lines: awaiting closing record
+### 7.6 Paid evidence lines: filled 2026-12-12
 
-RP-031 stage 1 (section 4), the paid supplement stage 2 (section 4) and the RC1 exploratory supplement R-1 to R-6
-(section 6.5): awaiting closing record. Their fields are filled only from the lead's closing records (stop line per
-lane, run inventory, spend total) after research checks them against the lane logs (rulings §174(5)).
+RP-031 stage 1 and the paid supplement stage 2 (section 4) and the supplement R-1 to R-6 (section 6.5) are filled
+from the closing records on main (c1101c723), experiments.md sections 6.3 and 6.5, rp031-report-v2.md and the stored
+tables folder. One part stays open: no adherence table exists for R-2 to R-6.
 
 ### 7.7 Values that differ from an earlier text (reported, not corrected here)
 
@@ -1887,5 +1972,5 @@ lane, run inventory, spend total) after research checks them against the lane lo
    (item 65). The REV11 L43 row says E15 "ran as E15-r3"; it did not end with a result.
 8. E51: operator line rc 3 with run outcome complete; the folder has no bundle-manifest.json or bundle.zip (the zip64
    class named in §172(3)).
-9. E52: operator.log 11:32:37 names a disclosure item for E52-r2's not_run (rulings §38); no such item is in
-   docs/lab/paper/deviations.md (items 1-65 read on this branch). The sheet cites none.
+9. E52: operator.log 11:32:37 names a disclosure item for E52-r2's not_run (rulings §38); no such item was in
+   docs/lab/paper/deviations.md when the sheet was filled. Closed: it is item 67 (main c1101c723), now cited.

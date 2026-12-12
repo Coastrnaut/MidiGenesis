@@ -24,5 +24,20 @@ stage 1 arm C scripts are not stored, and X6/X7 analyze runs were never logged."
 | i41109, i7792 | Done before | Technical report section 11 states the agreement of CI and local hashes |
 | i7587 | Partly done | The technical report gives the counts and says the gate logs are not committed. `experiments.md` line 1270 records that the ledger cites the earlier gate run |
 
-Numbers derived again from the stored files: 41 values, all equal to the stored ones. They cover 11 reason families, seven
+Numbers derived again from the stored files: 41 values, all equal to the stored ones. They cover 11 reason families, five
 further checks and the three RP-031 tests. The bootstrap intervals were not derived again.
+
+## RP-300: RC1 disclosure register and fill sheets
+
+Proposed status: **done**. Evidence: "Register covers 42 of 42 entries with E10, E15 and E59 rated Yes; sheet codes match it;
+all 35 result files match their hashes; the paid sheets are filled from files that match theirs (record-trace.md section 4)."
+
+| Finding | State | What was checked |
+|---|---|---|
+| i42304, c82 | Done now | All 42 entries have caveats, source, limitation sentence and flip rating. The lines added after the runs are in a separate section 7, so the text written before the results is unchanged |
+| R-IDEA-8050#e5 | Done now | Caveat codes and flip ratings of 42 of 42 sheets match the register |
+| R-IDEA-8078#e5, c100 | Done now | Every filled sheet names a result file that matches its hash. Sheet values were searched for in those files; that a value sits in the right field was not proved for each one |
+
+Still open, and stated in the sheets:
+- Supplement blocks R-2 to R-6: adherence scores are stored, but no table was made. Their sheet gives counts and cost only.
+- E10 and E59: the registered guard check was never computed, so no direction is read from them.
