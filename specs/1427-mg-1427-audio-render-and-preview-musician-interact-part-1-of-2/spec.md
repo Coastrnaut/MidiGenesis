@@ -9,6 +9,20 @@
 **Input**: MG-1427 (CAP-0137): a loop audition plays its lead-in bars on the first pass only, and the musician can audition a region transposed by
 N semitones while the stored MIDI notes stay unchanged.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Does the lead-out play on each pass? â†’ A: Yes. The acceptance text limits only the lead-in to the first pass.
+- Q: Are drums shifted with the region? â†’ A: No. On the drum channel a note number names an instrument, not a pitch.
+- Q: What happens to a note that would leave the MIDI range? â†’ A: The audition is refused and the note is named. Folding or dropping it would let the
+  musician judge something else than the shift asked for.
+- Q: Which notes belong to the region? â†’ A: Those that start in it. A note held over from before keeps its pitch.
+- Q: How are the passes joined? â†’ A: End to end at the exact region times. Each pass starts silent, so a tail from the previous pass is cut at the
+  join, as a transport jump does.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Loop without hearing the lead-in again (Priority: P1)
