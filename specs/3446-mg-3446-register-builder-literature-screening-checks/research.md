@@ -15,6 +15,12 @@ same. The implementer takes the numbers from the finished check, not from here.
 | directness | 9 between record and matrix | C02-R2 `arxiv:2208.14345` |
 | internal-evidence | 1 | C14-R1 "paper X7 (repository experiment, not literature)" |
 
+- **R0 Final counts.** Measured on 2026-12-12 by running the finished command itself, read only, on the repository
+  (`--print-counts`, then five rows of each rule read by eye); this was a measurement for the table, not a test run. 64
+  lines: key-form 88 (76 arXiv DOIs, 11 DOIs with capital letters, 1 key with spaces), two-keys 20, contrary-twice 4,
+  review-status 393, answer-code 7, screening-reversal 42, directness 9, internal-evidence 1, missing-field 0. The one
+  difference from the table above is answer-code, 7 instead of 12: five answers of C02 and C03 have their code in the
+  older field `answer`, which the research script also reads, so they do have a code.
 - **R1 Known numbers.** Decision: one number per rule and claim (about 75 lines). Rejected: a list of rows (about 550
   lines that nobody reads); only warnings for old data (a new break in an old claim would pass, against AC-2); cleaning
   the data first (research's work, 550 edits). Known weakness: one repair and one new break in the same rule and claim

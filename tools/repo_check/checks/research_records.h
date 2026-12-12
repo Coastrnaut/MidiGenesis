@@ -13,6 +13,8 @@ namespace mg::repo_check::research {
 
 // The one place that names the research ledger; `--ledger <file>` replaces it for one run (MG-3444 FR-002).
 inline constexpr const char* kLedgerPath = "docs/lab/paper/ledger.json";
+// The folder of the claim records, their screening files and the review files; `--literature-dir <folder>` replaces it.
+inline constexpr const char* kLiteratureDir = "docs/lab/paper/evidence/literature";
 
 // One part of the command: its options with a value, its options without one, and its functions.
 struct Part {
@@ -56,5 +58,7 @@ int runLedger(const Context& ctx);  // research_ledger.cpp
 void selfTestLedger(Cases& cases, const Context& ctx);
 int runRules(const Context& ctx);  // research_rules.cpp
 void selfTestRules(Cases& cases, const Context& ctx);
+int runRegisters(const Context& ctx);  // research_registers.cpp
+void selfTestRegisters(Cases& cases, const Context& ctx);
 
 }  // namespace mg::repo_check::research

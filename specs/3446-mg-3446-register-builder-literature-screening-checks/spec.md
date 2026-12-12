@@ -96,7 +96,8 @@ claim fails; a clean-up never fails.
 - **FR-006** (`review-status`): A `review_status`, when present, MUST be `reviewed`, `accepted-as-contrary`,
   `awaiting-re-review` or `unreviewed`.
 - **FR-007** (`answer-code`): A red-team answer (every entry of a red-team response list of a reason or of the claim) MUST have exactly
-  one of the codes `a`, `b`, `c`, `d`.
+  one of the codes `a`, `b`, `c`, `d`, in `answer_type` or, when the answer has no such field, in the older field
+  `answer`.
 - **FR-008** (`screening-reversal`): When a screening row gives the same work and claim reason another decision
   than the row before it in the same file, it MUST have a `supersedes` text that names the work's key. This is counted
   once per work and reason.
@@ -130,5 +131,7 @@ claim fails; a clean-up never fails.
 - The research script that builds the registers is not changed. Its own report items (RP-388 section 8, items 7 to 10:
   links that stopped counting, uncounted links, unapplied verdicts, links without review) compare two builds or need the
   script's counting rule and stay with research.
+- The rules about work keys read the links and contrary entries of the claim records. Work keys in the screening files
+  are not checked for their form; 82 old rows there have another form today.
 - Parked material inside the claim records (removed, dropped, displaced or moved entries, leads) is not checked; it does
   not count in the registers.

@@ -34,8 +34,8 @@ Post-design re-check: unchanged (pass).
 
 1. Read all claim records into a flat list of entries: claim, scope (reason id, or the claim id for `claim_contrary`),
    kind (link or contrary), work key, position. Only `reasons[].links`, `reasons[].contrary` and `claim_contrary` are
-   read; answers come from every `redteam_response` list of a reason, and from every list inside the claim's own
-   `redteam_response`.
+   read; answers come from every list in the `redteam_response` of a reason or of the
+   claim; plain texts in such a list are leads, not answers.
 2. Each rule is one small function that adds breaks (rule, claim, row text) to one list.
 3. Titles are compared with lower-case letters and digits only. Work keys are compared in lower case between record and
    matrix.
@@ -48,7 +48,7 @@ Post-design re-check: unchanged (pass).
 ```text
 tools/repo_check/checks/research_registers.cpp    # new, part registers
 tools/repo_check/checks/research_records.cpp      # + the part, --literature-dir, --matrix, --known, --print-counts
-tests/repo_check/research_registers_known.tsv     # new, known numbers (about 75 lines)
+tests/repo_check/research_registers_known.tsv     # new, known numbers (64 lines)
 tests/repo_check/batches/research-records.cmake   # + governance.research_registers
 tests/repo_check/parity/research-records.json, tests/governance/dispositions.json, tests/test-audit.tsv   # + the test
 ```
