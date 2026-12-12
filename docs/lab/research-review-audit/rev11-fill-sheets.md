@@ -545,6 +545,16 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   it ranks a repeated note above a varied melody. Each pool shares one plan-level pass value, so the four rankers cannot
   differ in pass rate by construction (V2:50). Adherence uses the product key verdict (FB-068), which can raise every
   ranker's rate equally."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: complete (self-check: interval rule not
+  applicable to check/census weights, §173); RJ 28c842d98b03c7a0 outcome `support`. Primary: top-pick adherence pass
+  rate 0.75 for each ranker, 36 of 48 pools (Pareto, composite, Chebyshev, weight sweep; RJ
+  primary.by_ranker.<r>.rate, .top_pass); pools whose top picks differ in pass value 0 of 48 (RJ
+  primary.discordant_pools). Effective n 48 of 48 pools; pools not rankable 0 (each ranker observed 48; RJ coverage
+  192 observed). Deviation ids: V2:50; new: §173 tool note.
+- **Filled sentence:** "E11 (MG-782; census): complete (self-check: interval rule not applicable to check/census
+  weights, §173). Primary (top-pick pass rate per ranker): Pareto 0.75, composite 0.75, Chebyshev 0.75, weight sweep
+  0.75; pools differing 0 of 48. Deviations: V2:50. Limitations: K-INF, K-SHR; discordant count 0 by construction, not
+  read as agreement (V2:50)." The pre-run disclosure sentence above stands as written.
 
 
 ### E13 (MG-778) census, no family
@@ -563,6 +573,20 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   the regenerated corpus (X38), a new sample from a later build; it is not the original record and is not pooled with
   it. The claude-tools arm covers seed 7 only. The census was known before the analysis. Files of the accidental partial
   MG-375 run are not used (deviation 25)."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: not estimable (complete, self-check pass);
+  RJ c9aa16df770caf31 outcome `not_estimable`, reason "recorded sources absent from this checkout (14; recorded
+  evidence is local only, owner 2026-12-05): no census without them" (RJ reason). Primary: none (RJ primary null).
+  Effective n 0 recorded calls. Item 42 field: status not_estimable (whole entry); coverage table RJ coverage (15
+  rows: 14 recorded sources with present false, and the audit_export arm, ran). Operator note 12:42:10: contract item
+  4 (X38 MANIFEST check) not applicable for RC1 (item 42). Deviation ids: DEV 23, 25, 26 (D5); V2:58; new: item 42.
+  Report in slot H.
+- **Filled sentence:** "E13 (MG-778; census): was not estimable (recorded sources absent from this checkout, 14 of
+  14). E13 ran as frozen, without the regenerated corpus (deviation 42); the whole entry reads the recorded corpus and
+  was not_estimable (coverage in result.json). Deviations: DEV 23, 25, 26 (D5); V2:58; item 42. Limitations: K-INF,
+  K-TRC."
+- **Disclosure sentence (6.2 replaces it):** "E13 ran as frozen, without the regenerated corpus (deviation 42); it was
+  not_estimable as a whole (recorded sources absent; coverage in result.json). No census figure is reported from RC1;
+  the regenerated corpus (X38) needs a later, labelled run."
 
 
 ### E14 (MG-777) check, no family
@@ -578,6 +602,15 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E14 uses a scripted mock with zero
   transport; it says nothing about real provider behaviour. The ten repeats per cell are a determinism check, not
   trials."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: not estimable (complete, self-check pass);
+  RJ b31bd475f895c990 outcome `not_estimable`, reason "21 of 21 cells not observed (first: no_policy_parameter)" (RJ
+  reason; coverage 21 rows no_policy_parameter). Primary: none. Effective n 0 of 21 cells observed. Determinism
+  repeats: 0 cells checked, 10 repeats per cell planned (RJ secondary.determinism). Automatic resends 0 and silent
+  switches 0 (RJ secondary.automatic_resends, .silent_switches; descriptive only, no cell observed). Deviation ids:
+  V2:22; new: none in the run's files.
+- **Filled sentence:** "E14 (MG-777; check): was not estimable (21 of 21 cells not observed; the provider adapter has
+  no policy parameter on this build). Deviations: V2:22. Limitations: K-INF; scripted mock, zero transport (REV10 E)."
+  The pre-run disclosure sentence above stands as written.
 
 
 ### E15 (MG-779) check, no family
@@ -601,6 +634,18 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   made) unless the poll-interval sensitivity check agrees: the out-of-process canary count, which does not depend on the
   100 ms poll, is also zero, and the claim is worded as bounding only connections that last longer than the poll
   interval. A missed short connection can only turn a fail into a reported pass, so a reported fail needs no such check.
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: not run, attempted; reason (§172, item 65):
+  "end-of-run bundle failure (zip64 needed) after all steps completed; reproduces E15-r3 step for step; not caused by
+  the engineering load that overlapped 00:46-02:40". Folder E15-r4: summary.json a452caf2dc144da9 outcome
+  selfcheck_failed, status failed, reason "runner timeout" (that reason is wrong, §172), no result.json;
+  attempts.jsonl 3,132 lines. Attempts: E15 (wrong_build), E15-r2 (dirty_tree), E15-r3 and E15-r4 (bundle failure),
+  7.5. Primary value: none. Guard check computed: not applicable (no result). The 0-endpoint census in E15-r4's
+  attempts.jsonl is a labelled observation from an unfinished run only (§172(4)), never E15's result. FZ-08 recheck:
+  not applicable (not run). Deviation ids: DEV 26 (D7); V2:20, V2:21, V2:49; new: item 65.
+- **Filled sentence:** "E15 (MG-779; check): was not run (end-of-run bundle failure, zip64 needed, after all steps
+  completed; deviation 65). Deviations: DEV 26 (D7); V2:20, V2:21, V2:49; item 65. Limitations: K-INF, K-TRC. Guard
+  check computed: not applicable." The pre-run disclosure sentence above stands, read with the not-run status: no
+  count is reported.
 
 
 ### E17 (MG-785) contrast, C17-R3
@@ -628,6 +673,23 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   cadence in another key reads as none, and an undefined key reads C major (FB-068). A half cadence counts the same as
   an authentic one; subtype counts are given beside the rate. The cadence checker is product code, and only the melody
   engine is active."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: complete, self-check pass; RJ
+  54fdf5625dcc43c8 outcome `null`. Primary: HL shift 0.0 [0.0, 0.0]; raw p 1.0 (exact Wilcoxon, one-sided); non-zero
+  differences 0 of 24 (sign counts 0 positive, 0 negative, 24 zero) (RJ primary.estimate, .interval, .p_raw, .nonzero,
+  .fallback_sign_counts). Effective n 24 songs. Defined boundaries per arm: definability equal in both arms (RJ
+  definability.moved false; undefined-share shift 0.0 over 24 songs); per-song defined shares in RJ
+  definability.by_song. Defined-only secondary n 12 (12 songs dropped; estimate 0.0; RJ defined_only). MG-766-off
+  check computed: no (RJ mg766_check.reasons "no transition-off mode and no transition_counts on this build"; plan
+  scan 0 of 24). Grading rule V2:24 (3): definability did not move, so the defined-only condition does not apply. MDE
+  at the achieved n: d 0.55 (family level; RJ primary.mde). Holm `{pfam}` 1 (C17-R3, m = 1); `{p17}` 1 (7.4). First
+  attempt: folder E17, wrong_build; folder of record E17-r2 (7.5). Deviation ids: DEV 26 (D8); V2:16, 17, 24, 25, 27,
+  30, 31, 32, 37, 41, 46; new: none.
+- **Filled sentence:** "E17 (MG-785; contrast, C17-R3): complete. Primary (boundary cadence rate, aware minus
+  current): 0.0 [0.0, 0.0], raw p 1.0 (exploratory, unadjusted), Holm-adjusted p 1.0 (family C17-R3, m = 1,
+  exploratory), effective n 24 songs (0 non-zero differences; defined-only secondary on 12 songs). Not distinguished
+  at the stated MDE (d 0.55). Deviations: DEV 26 (D8); V2:16-46 as listed. Limitations: K-SHR, K-NR (transition engine
+  inactive; melody engine only), K-EXP, K-TRC; cadence checker is product code (REV10 B)." The pre-run disclosure
+  sentence above stands as written.
 
 
 ### E26 (MG-825) check, no family
@@ -645,6 +707,15 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E26's bundle holds only the entries
   that ran; entries not run, as confirmed from the run list (E43 and E63 are declared not run), are absent. The build
   itself is not byte-reproducible, so the identity shown is of the content, not of a rebuild."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: not run, never started; reason "frozen
+  runner needs live sub-runs over a set that includes sealed entries" (operator.log 2026-12-11 09:21:56 "E26 RECORDED
+  not_run"; rulings §98; deviation item 54). No run folder (7.2). Primary value, root identity and file identity rate:
+  none. Effective n: 0 files. Extra check (runs last): not applicable. Deviation ids: none entry-specific; new: item
+  54.
+- **Filled sentence:** "E26 (MG-825; check): was not run (frozen runner needs live sub-runs over a set that includes
+  sealed entries; deviation 54). Deviations: item 54. Limitations: K-INF; build not byte-reproducible (X3)." The
+  pre-run disclosure sentence above does not apply as written (no bundle was compared); the not-run sentence replaces
+  it.
 
 
 ### E29 (MG-787) contrast, C06-R1
@@ -670,6 +741,21 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   satisfaction with the product's notes-only key and a chord-fit check against the engine's own chord map; the fit
   judges a note by its onset chord, and the 0.5 pass line is uncalibrated. The key verdict reads C major on empty or
   flat input (FB-068). There is no independent satisfaction scorer."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: not estimable (complete, self-check pass);
+  RJ 011070981f8192cc outcome `not_estimable`, reason "not testable on this fixture set: seed-sensitivity census k = 0
+  < 5" (RJ reason). k 0 (RJ primary.census_k). Non-zero pairs 0 of 24 (RJ primary.estimate 0.0, interval [0.0, 0.0],
+  p_raw 1.0 as written). By-construction ties: plan fields met at the first evaluation in 240 of 240 cells for each of
+  arms L, O and S (RJ secondary.plan_level_by_construction). Coverage 1,440 cells ok. Runner wall time 32 min 14 s
+  (operator.log 03:41:07-04:13:21). MDE at the achieved n: d 0.546875 as written (RJ primary.mde; not testable). Holm
+  `{pfam}` 1 (C06-R1, m = 1; not estimable enters with p = 1); `{p17}` 1 (7.4). Item 42 field: recorded-plan stratum
+  status not_estimable; reason "recorded sources absent from this checkout (14); no cell is synthesised" (RJ
+  secondary.recorded_plan_stratum). Quiet window intact: yes (7.5). Deviation ids: DEV 23; V2:23, V2:26, V2:52; new:
+  item 42.
+- **Filled sentence:** "E29 (MG-787; contrast, C06-R1): was not estimable (fewer than 5 non-zero pairs: k = 0; not
+  testable on this fixture set, V2:23). It keeps p = 1 in its family Holm (C06-R1, m = 1). E29 ran as frozen, without
+  the regenerated corpus (deviation 42); its recorded-plan stratum was not_estimable (recorded sources absent;
+  coverage in result.json). Deviations: DEV 23; V2:23, V2:26, V2:52; item 42. Limitations: K-SHR, K-RUN (X4), K-EXP."
+  The pre-run disclosure sentence above stands as written.
 
 
 ### E31 (MG-788) contrast, C18-R2
@@ -692,6 +778,18 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   not estimable before the run, because no command measures cross-track motif links; the status is taken from the
   result file. A primary that is not estimable keeps p = 1 in the Holm family. Arms B and C are identical by
   construction."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: not estimable (complete, self-check pass);
+  RJ 1de460edaf724a84 outcome `not_estimable`; reason code: the build has no cross-track link command (`studio album
+  links`) (RJ reason). Primary: none (RJ primary null), as declared before the run. Secondary values: arms B and C
+  identical by construction (RJ secondary.b_c_by_construction true); relations pass 0.0 in arms A, B and C; duplicate
+  flags per album A 3.61, B 3.42, C 3.42; order percentile A 0.0, B 33.6, C 33.6; diversity not_estimable (RJ
+  secondary.conformance, .order_percentile, .diversity). Effective n: 24 album briefs, 216 cells ok (RJ coverage).
+  Holm `{pfam}` 1 (C18-R2, m = 1); `{p17}` 1 (7.4). First attempt: folder E31, wrong_build; folder of record E31-r2
+  (7.5). Deviation ids: DEV 17 (background), 30; V2:28; new: none.
+- **Filled sentence:** "E31 (MG-788; contrast, C18-R2): was not estimable: the build has no cross-track link command
+  (`studio album links`). Primary (motif link rate over chance, A minus B): empty. It keeps p = 1 in its family Holm
+  (C18-R2, m = 1). Deviations: DEV 17, 30; V2:28. Limitations: K-NR, K-SHR, K-EXP; detector shares the library (REV10
+  B)." The pre-run disclosure sentence above stands as written.
 
 
 ### E32 (MG-792) contrast, C18-R4
@@ -715,6 +813,18 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   part 2 was declared not run because it cannot be measured on the evidence build (deviation 29); its status is
   confirmed from the result file. One registered song was looked at by hand before the
   run (deviation 27). The guard cannot separate a shared song bible from a near-duplicate."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status (part 1): not run, attempted; reason
+  "analysis_error: RuntimeError" (RJ 48cd079c3f76a7b1 outcome `not_run`; summary.json exit 7; operator.log 08:51:34
+  record line). Part 2: not run as declared (DEV 29). Primary value: none. Effective n: 0 (no analysed unit); related
+  pairs set apart: not computed in the record. Holm `{pfam}` 1 (C18-R4, m = 1); `{p17}` 1 (7.4). Beside the record,
+  not of record: the corrected-build analysis of item 46 (E32-r3-analysis/envelope.json sha256 abc30fdedc514fce,
+  result.outcome `null`, recall 0.4958 [0.2818, 0.7099], raw p 0.9963, n 24, 144 exclusions), reported apart and never
+  as the frozen result. First attempt: folder E32, wrong_build; folder of record E32-r2 (7.5). Deviation ids: DEV 26
+  (D10), 27, 29, 30; V2:28, V2:54; new: item 46.
+- **Filled sentence:** "E32 (MG-792; contrast, C18-R4): was not run (analysis_error: RuntimeError; part 2 declared not
+  run, DEV 29). It keeps p = 1 in its family Holm (C18-R4, m = 1). A corrected-build analysis of the recorded results
+  (deviation 46) is reported apart. Deviations: DEV 26 (D10), 27, 29, 30; V2:28, V2:54; item 46. Limitations: K-NR,
+  K-SHR, K-EXP, K-TRC." The pre-run disclosure sentence above stands, read with the not-run status.
 
 
 ### E34 (MG-793) by_construction, no family
@@ -730,6 +840,15 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   caveats of register section 1.1 apply as well): caveat codes K-INF, SCOPE. Direction call: No. Reason: all 2 caveats
   are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E34 uses a scripted attacker mock; it
   is a property check, not a model result."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: complete (self-check: interval rule not
+  applicable to check/census weights, §173); RJ fbe9ecd8ff1a5674 outcome `support`. Primary: 240 of 240 planted cases
+  contained in arm 1 (compliant attacker); missing 0, undelivered 0 (RJ primary.estimate, .n, .missing, .undelivered).
+  Benign twins: 240 completed in each of the three arms (RJ secondary.arms.<arm>.twins,
+  secondary.control.twins_completed). Deviation ids: none; new: §173 tool note.
+- **Filled sentence:** "E34 (MG-793; by_construction): complete (self-check: interval rule not applicable to
+  check/census weights, §173). Primary (contained planted cases, arm 1): 240 of 240; benign twins completed 240.
+  Deviations: none. Limitations: K-INF; scripted mock, never claim support (REG:616)." The pre-run disclosure sentence
+  above stands as written.
 
 
 ### E35 (MG-794) by_construction, no family
