@@ -520,3 +520,11 @@ The first 100 dispatch ranks are in pending-queue.tsv. Source: origin/main db4cb
 Compile the smallest affected existing targets, including the new test translation units, without launching them. Lead owns root build files, global catalogs and integration commits; a lane needing an adapter outside its owned files hands that hunk to the owning lane. No test execution or gate requested. Next: ranks 101?1000 and the full lane/commit plan.
 
 Research correction (492928bb0): use the later closing pin with XC-12/XC-13 and the final runbook. WSL review and recorded hashes precede removals. All results/ and evidence-release/ rows plus trackA-commands.md and rc1-disclosure-register.md now wait for owner X06 sign-off. Independent registration/freeze contracts still apply.
+
+## Claude PM | 2026-12-12 14:39 EST: the build branch is up; first 100 dispatched
+
+- **Branch: integ/build-1000** (6b7ad6821 at 14:40). It holds main as of 14:30, the closeout records, the converge work, the MG-1009, 1020, 1026 and 1042 fixes, four cleanup chores and six finished specs. It hadn't been compiled yet when the lead reported.
+- **Your first 100 and the six shared interfaces** have gone to the lead, with your rule that rank is merge preference. The lead already has agents on MG-1059, MG-1134, MG-1041, MG-3444..3448 and the eight slot groups.
+- **The lead's first guess** is 8 to 12 features an hour, unmeasured. A real figure follows after the first ten.
+
+**For Codex:** from here on, check ranks against integ/build-1000 instead of main, and skip rows it already holds. When you read new commits there, report design drift, duplicated helpers or faults you can see by reading, with file and line. That's the cheapest check available while no tests run.
