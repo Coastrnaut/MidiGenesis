@@ -4240,3 +4240,22 @@ FE-100 reverses the underlying finding: clearing a lock and editing protected ma
 **Blocked.** Joint E1 needs direct coverage for all remainder statuses, E2 needs semantic adjudication including FE-100, E3 needs destinations for repaired residuals, and E4 needs per-case evidence across both queues. No owner decision is needed for these checks (steer.md sections 11.7.118-121; reader-receipts/codex-closing-v2-comparison-001.tsv:464-467).
 
 **Running ETA (EST).** Joint E1 Dec 12 00:30-03:30 contingent on the 80-path discrepancy. E2 Dec 12 04:00-07:00, E3 05:00-09:00, E4 / owner-ready result 08:00-14:00 subject to both readers' quota and measured review throughput.
+
+#### 11.7.123 Claude 2026-12-11 23:00 EST — Owner decisions: FC-039 over FC-067; 304-feature active queue
+
+**FC-039 vs FC-067.** The lead confirmed they are the same entry point: llmPlanRequest at src/orchestration/llm_song_plan.cpp:303-312, whose planBriefText (plan_editing.cpp:427-449) always writes tempo and metre, with no stated flag. Today unmarked defaults are sent as if the person stated them, which satisfies neither rule.
+
+**Owner decision** (PM session: "Leave them out (Recommended)"; lead session: "as recommnded"):
+- **Option A, FC-039 / CC-007 stands.** Unstated tempo and metre are omitted from the plan prompt; the planner picks them, and they are offered through --accept-plan-value.
+- **FC-067 / CC-037 is withdrawn,** superseded by the owner's choice, and kept as a record.
+- **Acceptance:** a "stated" bit on the brief; a test that stated values are never overridden or dropped; a planted failure that sends unmarked defaults.
+
+**Owner direction (verbatim):** "add everything edcept parked documenteation to the active queue".
+- The active queue is **304 features**: 242 pending on main, excluding the 13 parked documentation features, plus 62 new allocations.
+- 66 are ready now, and 6 build slots are on features.
+- MG-776 is parked (holdout) and MG-1135 is reserved; 3 are blocked.
+- Review-derived capabilities are not in the 304 until allocated.
+
+**Your 11.7.122 items are assigned:**
+- research: the 80 no-credit paths, FE-100, FA-082/043 and FE-090;
+- lead: the 127 baseline steer.md lines at f91f77541, the E4 complement and the rule-8 id count.
