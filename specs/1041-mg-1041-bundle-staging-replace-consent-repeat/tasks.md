@@ -51,3 +51,23 @@ MVP: US1 (no replace without consent). Then US2 (names), US3 (identity).
 - [X] T017 Return bundle.io for a failed file or manifest write in exportBundle (cause kept in the message, this call's staging removed, old bundle unchanged) and add a write-failure outcome line to tests/export/bundle_safety per FR-008 (partial)
 - [X] T018 Add the process id to the helper-folder token in src/export/package.cpp per Clarifications answer 3 (partial)
 - [X] T019 Record in quickstart.md the decisions that studio export --format package --overwrite passes replace and that cli.batch starts from a clean folder (cli.batch_clean) per Clarifications answer 2 (unrequested)
+
+## Phase 8: Amendment 001 - interrupted replace and one revision (US1)
+
+Expectations first (T020), then code. Tasks that need a build or a test run stay open until they have run.
+
+- [ ] T020 [US1] Hand-type the amendment's outcome lines in `tests/export/bundle_safety/expected.txt`: a real stop at each of the three points, put back without and with a replace choice, several, incomplete, edited and foreign folders, a stopped first export, two exporters, one revision with a planted mix
+- [ ] T021 [US1] Declare `BundleResult::notes`, `BundleOptions::swapWaitMs` and `onSwapStep`, `BundleRecovery` and `recoverInterruptedBundle`, with the codes `bundle.interrupted` and `bundle.busy`, in `include/midigenesis/export/package.h`
+- [ ] T022 [US1] Implement the token form, search, completeness, lock and put-back (FR-009, FR-010, FR-011) in `src/export/bundle_recovery.cpp` and `src/export/bundle_recovery.h`
+- [ ] T023 [US1] Use them in `exportBundle`: look first, hold the lock over both moves and the removal of the old bundle, look again under the lock, accept a put-back by an exporter outside the lock, in `src/export/package.cpp`
+- [ ] T024 [US1] Show the notes: `bundle_note:` lines in `src/cli/main.cpp`, optional `notes` in `src/cli/studio/studio_album_export.cpp`
+- [ ] T025 [US1] Look for an interrupted replace before asking, and say so in the question and the status bar (FR-013), in `src/gui/mainwindow.cpp`
+- [ ] T026 [US1] Add sentences for `bundle.interrupted` and `bundle.busy` to `src/shell/recovery.cpp` and raise the exact counts in `tests/core_standalone/shell_recovery_check.cpp`
+- [ ] T027 [US1] Write the stop, put-back, ambiguous, foreign-folder and two-exporter cases with a child process in `tests/export/bundle_safety/bundle_interrupted_cases.cpp`
+- [ ] T028 [US1] Write the one-revision case (FR-012) with its planted mix in `tests/export/bundle_safety/bundle_interrupted_cases.cpp`; cite `collision_no_replace` and `target_file` for "existing file not replaced"
+- [ ] T029 [US3] Compare the sorted path lists as well as the hashes in the repeat case of `tests/export/bundle_safety/bundle_safety_check.cpp`
+- [ ] T030 Turn `amendments/001.md` from a draft into the applied text, history kept, with the MG-648 citation
+- [ ] T031 Build through the build token (agent-ninja-release) once the lead releases builds
+- [ ] T032 Run through the test token the tests listed in `quickstart.md`, amendment section, and record the results there
+
+Dependencies: T020, T021 -> T022 -> T023 -> T024..T029 -> T031 -> T032. T026 and T030 are independent.
