@@ -89,6 +89,12 @@ QString networkModeName(NetworkMode m) {
     }
 }
 
+QString hostAndPort(const QString& url) {
+    QUrl u(url);
+    u.setUserInfo(QString());
+    return u.authority();
+}
+
 PolicyDecision evaluateEndpoint(const QString& raw, const NetworkSettings& s) {
     if (raw.size() > kMaxEndpointUrlLength) return refuse("net.too_long", QString("endpoint URL longer than %1 characters").arg(kMaxEndpointUrlLength));
     const QUrl u(raw, QUrl::StrictMode);
