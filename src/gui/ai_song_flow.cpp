@@ -534,7 +534,9 @@ void AiSongFlowPanel::refreshChoices() {
     for (const auto& d : conflicts) {
         // Both values in the text (not colour alone); reachable with Tab, toggled with Space.
         auto* box = new QCheckBox(tr("Use the plan's %1 (plan %2, brief %3)").arg(qs(d.field), qs(d.plan), qs(d.brief)), choices_);
-        box->setObjectName(QStringLiteral("planValueChoice_") + qs(d.field));
+        // One literal name per conflict field (the GUI inventory reads literal object names only).
+        if (d.field == orch::kDivergenceTempo) box->setObjectName(QStringLiteral("planValueChoice_tempo"));
+        else box->setObjectName(QStringLiteral("planValueChoice_meter"));
         box->setAccessibleName(box->text());
         box->setChecked(false);
         const std::string field = d.field;

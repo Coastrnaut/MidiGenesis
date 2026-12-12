@@ -16,7 +16,9 @@ mg_mgl_cli(validate_json_ok 0 "mgl|validate|${MG_MGL_FX}/valid/reference_plan.js
 mg_mgl_cli(lint_p0_round0 5 "mgl|validate|${MG_MGL_FX}/lint/p0/r0_01_ignition.mgl|--lint" "-DREGEX=lint.range.role_gate.*fix: ")
 mg_mgl_cli(lint_p0_final 0 "mgl|validate|${MG_MGL_FX}/lint/p0/final_01_ignition.mgl|--lint" "-DREGEX=lint .* errors=0 warnings=0")
 mg_mgl_cli(lint_warnings_only 0 "mgl|validate|${MG_MGL_FX}/lint/p1a/no_register_leads.mgl|--lint" "-DREGEX=lint.register.missing")
-mg_mgl_cli(lint_json 5 "mgl|validate|${MG_MGL_FX}/lint/p0/r0_02_long_watch.mgl|--lint|--json" "-DREGEX=lint.register.engine_minimum.*rulesRun")
+# MG-1258: this plan's KEYS register (B2..E4) is narrower than gv_ghost_variation needs, so validation's engine stage now
+# refuses it (mgl.compile.engine_failed); the worst exit class wins: 6 (generation). The lint finding is still reported.
+mg_mgl_cli(lint_json 6 "mgl|validate|${MG_MGL_FX}/lint/p0/r0_02_long_watch.mgl|--lint|--json" "-DREGEX=lint.register.engine_minimum.*rulesRun")
 mg_mgl_cli(lint_invalid_plan 5 "mgl|validate|${MG_MGL_FX}/lint/p1a/duplicate_names.mgl|--lint" "-DREGEX=lint.names.duplicate")
 mg_mgl_cli(lint_off_unchanged 0 "mgl|validate|${MG_MGL_FX}/lint/p0/r0_01_ignition.mgl" "-DREGEX=ok .*warnings=")
 # MG-637: no-effect directives warn in `mgl validate` (exit 0) and in `mgl validate --lint` (lint.directive.no_effect).

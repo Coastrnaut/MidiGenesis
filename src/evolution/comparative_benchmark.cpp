@@ -617,7 +617,9 @@ Result<Composition> generateRealArm(const std::string& arm, const Prompt& p, std
         lastDiagnostics = pc.diagnostics;
         if (attempt == b.maxRepairs) break;
         std::string msg = "The plan was not accepted by the MGL compiler. Diagnostics:\n";
-        for (std::size_t i = 0; i < pc.diagnostics.size() && i < 20; ++i) msg += "- " + pc.diagnostics[i] + "\n";  // unchanged: first 20
+        // The repair text is unchanged: it lists the first 20 errors (the turn record keeps up to 100).
+        const std::vector<std::string> shown(pc.diagnostics.begin(), pc.diagnostics.begin() + static_cast<std::ptrdiff_t>(std::min<std::size_t>(20, pc.diagnostics.size())));
+        for (const auto& d : shown) msg += "- " + d + "\n";
         msg += "Answer again with the complete corrected MGL 1 document only.";
         req.turns.push_back({"user", msg, {}, {}});
     }

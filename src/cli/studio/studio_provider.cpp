@@ -852,9 +852,14 @@ void addProviderCommands(Registry& r) {
                        "limits": {"type": "object"}, "usage": {"type": "object"}, "attempts": {"type": "object"},
                        "open_attempts": {"type": "integer", "minimum": 0},
                        "refused_proposals": {"type": "array", "items": {"type": "object", "required": ["proposal", "role", "refusal", "refusals",
-                         "requests", "input_tokens", "output_tokens", "cost_usd", "unknown_cost_attempts"]}},
+                         "requests", "input_tokens", "output_tokens", "cost_usd", "unknown_cost_attempts"], "properties": {
+                         "proposal": {"type": "string"}, "role": {"type": "string"}, "refusal": {"type": "string"}, "refusals": {"type": "integer"},
+                         "requests": {"type": "integer"}, "input_tokens": {"type": "integer"}, "output_tokens": {"type": "integer"},
+                         "cost_usd": {"type": "number"}, "unknown_cost_attempts": {"type": "integer"}}}},
                        "refused_proposals_total": {"type": "object", "required": ["proposals", "requests", "input_tokens", "output_tokens",
-                         "cost_usd", "unknown_cost_attempts"]}}}}}})",
+                         "cost_usd", "unknown_cost_attempts"], "properties": {"proposals": {"type": "integer"}, "requests": {"type": "integer"},
+                         "input_tokens": {"type": "integer"}, "output_tokens": {"type": "integer"}, "cost_usd": {"type": "number"},
+                         "unknown_cost_attempts": {"type": "integer"}}}}}}}})",
                    "read", {{{"studio", "budget", "show", "--input", "{song}", "--json"}, 0, "list the budget sessions (none in a new song)"}})));
     r.add(row("budget check", "would a request be admitted by a budget session? (verdict in result.outcome; reserves nothing)", false, false,
               readCodes, cmdBudgetCheck,
