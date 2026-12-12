@@ -49,8 +49,7 @@
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/fluidsynth.h"
-#include "midigenesis/qt/llm.h"
-#include "midigenesis/qt/netpolicy.h"
+#include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/providersettings.h"
 
 namespace mg::wscli {
@@ -648,9 +647,14 @@ Result<studio::LocalModelReply> callLocalModel(const studio::LocalModelCall& c) 
     ps.local.timeoutSeconds = std::clamp(c.timeoutSeconds, 1, qt::kMaxLocalTimeoutSeconds);
     qt::NetworkSettings net;
     net.mode = qt::NetworkMode::LocalOnly;  // loopback only: no local-network profiles, no allowlisted remote host
+    qt::ProviderChainOptions o;
+    o.entry = qt::ProviderEntryPoint::StudioCliCritic;
+    o.retryOwner = qt::RetryOwner::DurablePolicy;  // exactly one call per send, no automatic retry of any kind
     // The consent was checked by the command against the studio window's recorded grant before this call.
-    qt::OpenAiCompatibleProvider provider(qt::localConfigFrom(ps, net, [] { return true; }));
-    const auto r = provider.send(c.request);
+    o.local = qt::localConfigFrom(ps, net, [] { return true; });
+    auto chain = qt::ProviderFactory().build(std::move(o));
+    if (!chain.ok()) return R::fail("studio.provider.failed", "the local client was not built (" + chain.error().code + ": " + chain.error().message + "); nothing was sent");
+    const auto r = chain.value()->send(c.request);
     if (!r.ok) {
         const std::string code = r.failure.code;
         const std::string why = code + ": " + r.failure.message;

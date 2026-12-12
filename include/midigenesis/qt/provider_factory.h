@@ -54,6 +54,7 @@ enum class ProviderEntryPoint {
     PairwiseJudge,         // MG-631 two-order pairwise judge (orch::PairwiseJudge receives this chain)
     Test,
     ExperimentCli,         // MG-1208: experiment lanes started with --backend cli; the only non-test entry for the CLI (Q2)
+    StudioCliCritic,       // MG-1196 T011: `studio critique s5a` in midigenesis_ws; local:qwen on loopback only
 };
 std::string entryPointName(ProviderEntryPoint e);  // snake_case, stable
 

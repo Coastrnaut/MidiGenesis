@@ -82,6 +82,7 @@ std::string entryPointName(ProviderEntryPoint e) {
         case ProviderEntryPoint::PairwiseJudge: return "pairwise_judge";
         case ProviderEntryPoint::Test: return "test";
         case ProviderEntryPoint::ExperimentCli: return "experiment_cli";
+        case ProviderEntryPoint::StudioCliCritic: return "studio_cli_critic";
     }
     return "unknown";
 }

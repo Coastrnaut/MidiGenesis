@@ -6,7 +6,7 @@
 //   studio_critique_s5a_ws_check <midigenesis_ws> <dev fixture songs dir> <scratch dir>
 // Cases: (1) no recorded consent: refused, zero connections; (2) a non-loopback host for local:qwen: refused before
 // any connection; (3) success: one request, the three files, the S5a system text; (4) a redirect: refused, not
-// followed, one request only. Prints "studio_critique_s5a_ws_check: OK" on success.
+// followed, one request only; (5) a server error: never retried; (6) a truncated reply: marked. Prints "studio_critique_s5a_ws_check: OK" on success.
 #include "mg_test_main.h"
 
 #include <QCoreApplication>
@@ -167,6 +167,14 @@ MG_TEST_MAIN_ARGS(studio_critique_s5a_ws_check, int argc, char** argv) {
         EXPECT(server.requests.size() == 1 && server.lastRequest.startsWith("POST /v1/chat/completions "), "stand-in: one POST to /v1/chat/completions");
         const auto prompt = Json::parse(readFile(out / "prompt.json"));
         EXPECT(prompt.ok() && prompt.value()["system"].asString() == std::string(mg::orch::kS5aSystem), "prompt.json system text is the S5a text");
+        const int at = static_cast<int>(server.lastRequest.indexOf("\r\n\r\n"));
+        const auto sent = Json::parse(server.lastRequest.mid(at + 4).toStdString());
+        EXPECT(sent.ok() && sent.value()["messages"].isArray() && sent.value()["messages"].asArray().size() == 2, "two messages sent");
+        if (sent.ok() && sent.value()["messages"].isArray() && sent.value()["messages"].asArray().size() == 2 && prompt.ok()) {
+            const auto& m = sent.value()["messages"].asArray();
+            EXPECT(m[0]["content"].asString() == prompt.value()["system"].asString() && m[1]["content"].asString() == prompt.value()["user"].asString(),
+                   "the sent system and user text equal prompt.json");
+        }
         EXPECT(readFile(out / "reply.txt") == "{\"findings\":[]}", "reply.txt is the reply as received");
         const auto hashes = Json::parse(readFile(out / "hashes.json"));
         EXPECT(hashes.ok() && hashes.value()["reply.txt"].asString() == mg::sha256Hex(readFile(out / "reply.txt")) &&
@@ -186,6 +194,33 @@ MG_TEST_MAIN_ARGS(studio_critique_s5a_ws_check, int argc, char** argv) {
         EXPECT(r.code == 7 && errCode(r) == "studio.provider.not_loopback", "redirect: exit 7 studio.provider.not_loopback " + describe(r));
         EXPECT(static_cast<int>(server.requests.size()) == before + 1, "redirect: one request, not followed or resent");
         EXPECT(fs::exists(out / "prompt.json") && !fs::exists(out / "reply.txt"), "redirect: prompt written, no reply");
+    }
+
+    // (5) A server error: one request, no retry, the prompt and hashes stay, no reply.
+    {
+        server.status = 503;
+        server.reason = "Service Unavailable";
+        server.extraHeaders.clear();
+        const int before = static_cast<int>(server.requests.size());
+        const fs::path out = scratch / "server-error";
+        fs::create_directories(out);
+        const auto r = runWs(exe, args(origin, out), store);
+        EXPECT(r.code != 0 && errCode(r).rfind("studio.provider.", 0) == 0, "server error: a provider error " + describe(r));
+        EXPECT(static_cast<int>(server.requests.size()) == before + 1, "server error: one request, never retried");
+        EXPECT(fs::exists(out / "hashes.json") && !fs::exists(out / "reply.txt"), "server error: hashes written, no reply");
+    }
+
+    // (6) A reply cut at the output limit is written as received and marked truncated.
+    {
+        server.status = 200;
+        server.reason = "OK";
+        server.body = R"({"model":"qwen/qwen3.8-27b","choices":[{"index":0,"message":{"role":"assistant","content":"{\"findings\":["},"finish_reason":"length"}]})";
+        const fs::path out = scratch / "truncated";
+        fs::create_directories(out);
+        const auto r = runWs(exe, args(origin, out), store);
+        EXPECT(r.code == 10 && errCode(r) == "studio.critique.reply_not_json", "truncated: reply_not_json " + describe(r));
+        const auto h = Json::parse(readFile(out / "hashes.json"));
+        EXPECT(h.ok() && h.value()["truncated"].asBool() && readFile(out / "reply.txt") == "{\"findings\":[", "truncated: marked, reply as received");
     }
 
     if (g_failures) {
