@@ -1,131 +1,78 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: agent_slot refuses to reset an existing branch with unmerged commits
 
-**Feature Branch**: `[###-feature-name]`
-
-**Created**: [DATE]
-
+**Feature Branch**: `chore/mg-ledger-batch-amend` (shared with the batch chore and MG-3434, lead brief 2026-12-12)
+**Created**: 2026-12-12
 **Status**: Draft
-
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger MG-3441. Lesson 2026-12-12: preparing a slot reset feat/mg-1248-1252-metrics (a87843031) to main; the
+work was restored from the reflog. A slot preparation must never silently discard an agent's unmerged commits.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - An agent's unmerged branch is never moved (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+The lead prepares a build slot with a branch name that already exists and holds commits main does not contain. The
+preparation stops with a message naming the branch and how many commits main lacks; the branch, the slot and its
+files stay exactly as they were.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: losing an agent's committed work is the failure that triggered the feature.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: plant a branch with one unmerged commit, prepare a slot with it, compare the branch tip and the
+slot state before and after.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** branch B with one commit main lacks, **When** the lead prepares a slot with BRANCH=B and no reset flag,
+   **Then** the preparation exits non-zero, the message names B and "1 commit(s)", and B's tip and the slot state are
+   unchanged.
+2. **Given** the same branch, **When** the lead passes the reset flag (RESET_BRANCH=ON), **Then** B is moved to main and
+   checked out in the slot, as before this feature.
 
----
+### User Story 2 - Merged and new branches keep working (Priority: P1)
 
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: prepare a slot with a branch main already contains and with a new branch name.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** branch C whose commits main already contains, **When** the lead prepares a slot with BRANCH=C, **Then** C is
+   checked out at its own commit (not moved) and the message says the existing branch was kept.
+2. **Given** no branch named N, **When** the lead prepares a slot with BRANCH=N, **Then** N is created at main and checked
+   out, as before.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- The slot does not exist yet: the refusal happens before the slot worktree is created, so nothing is created.
+- The slot has uncommitted changes: the existing uncommitted-changes refusal still applies.
+- BASE other than main: "main" above means BASE throughout.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: Preparing a slot with BRANCH naming an existing branch that has commits BASE does not contain MUST be
+  refused (non-zero exit) with a message naming the branch and the number of such commits, unless RESET_BRANCH=ON.
+- **FR-002**: The refusal MUST happen before any git change: the branch tip, the slot's branch, commit and files, and
+  the worktree list are unchanged.
+- **FR-003**: With RESET_BRANCH=ON such a branch MUST be reset to BASE and checked out (the previous behaviour).
+- **FR-004**: An existing branch that BASE already contains MUST be checked out at its own commit, not moved.
+- **FR-005**: A branch name that does not exist MUST be created at BASE and checked out (unchanged behaviour).
+- **FR-006**: A CTest case MUST plant a branch with one unmerged commit and fail if the preparation moves it
+  (`governance.r6_agent_slot_cmake`).
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Slot branch**: the branch named by BRANCH; "unmerged" means it has at least one commit not reachable from BASE.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: In the planted test, the unmerged branch's tip is byte-identical (same commit id) before and after a
+  refused preparation, and the slot state string is unchanged.
+- **SC-002**: The existing slot tests (`governance.r6_agent_slot_cmake`, `governance.r6_agent_slot_refusals`) pass,
+  updated only where they relied on silently resetting an unmerged branch (now with RESET_BRANCH=ON).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- AC-2's "or when the flag is given" is read as: with the flag, the preparation proceeds (it resets the branch to BASE,
+  as the lead's brief says "refuse to move ... unless -DRESET_BRANCH=ON is passed").
+- The CLAUDE.md slot command stays valid: preparing a new branch is unchanged.
