@@ -536,7 +536,7 @@ Later items, not part of X1-X8: items 23-25 record the regenerated recorded corp
 restore. Items 26-31 (2026-12-08) and 32-35 (2026-12-09, on the main branch) concern the RC1 runs. Section 6
 names each one beside the slot it touches. Table 11 also lists items 22, 23 and 25 beside the RC1 entries that cite them.
 
-**Summary of items 26-54.** Item 26: the move of the analyses from Python to C++ was compared old against new on
+**Summary of items 26-69.** Item 26: the move of the analyses from Python to C++ was compared old against new on
 development, synthetic, planted and intermediate inputs only; its open comparisons are deviations for 13 entries. Items
 27, 28, 30 and 31 record contact with registered material before the runs. The album near-duplicate guard was run once
 by hand on one registered song, with no statistic computed (E32). A product test planted one registered positive, one of
@@ -563,12 +563,25 @@ refused each whole line before any send: RR-1 runs as one line per seed, and T1b
 counting lane O's binary. Item 51 records the P1 production lane on key 4 (Section 6.4). Item 52 discloses that the
 frozen runner runs E39's registered dependency closure as sub-runs, against its registered "no new CLI run"; E39-r2 was
 stopped before any E43 or E63 sub-run (Slot D). Items 53 and 54 follow up items 51 and 52: P1's funds rule as run and
-its 195.00 USD cap, and how E39 is rerun as a single entry over staged records and why E26 is not run (Slot D,
+its 195.00 USD cap (raised later, item 64), and how E39 is rerun as a single entry over staged records and why E26 is not run (Slot D,
 Slot H). Items 46 and 49 each re-run one entry's analysis step alone on its recorded results, with no
 studio call and no spend: E32's on a corrected analysis build (Section 6.2, Slot E), and E44's unchanged on the frozen
 tool with the same 900 s bound (Slot D; one run only; a longer bound would be a new deviation, and no second rerun is
 made, rulings §79); each is reported beside the frozen record, never in its place. Protocol O and
 plan16k are described in Section 6.4.
+
+Items 55-63 (2026-12-10 and 2026-12-11) change only later lines, not RC1. Items 55, 57, 61 and 62 concern P1: a
+higher output limit from row 74, after 22 of 69 cells had failed, which splits P1 into two segments; a lower send
+floor; and two driver copies that accept named dry-run refusals. Items 56 and 58 fix the P5 and P2 lines on key 5,
+and items 59, 60 and 63 the add-on lines on the frozen ring (T1b pairs, P3 seeds and RR lines). Item 64 with its
+seven addenda records the host's unplanned restart on 2026-12-11 at 00:30:50 EST, the two later-line cells in flight
+then, their single reruns, the rule for billed and booked cost, and the end of the P1 and frozen-ring lines. Items
+65 to 69 touch RC1 itself. Item 65: E15's fourth attempt is not run, because its evidence bundle could not be
+written. Item 66: the owner ended the experiments early, on 2026-12-12 at about 13:20 EST; no run was in flight, and
+no registered entry or analysis changed. Item 67: E52 is not run, because it had 10 clusters and its method needs at
+least 12. Item 68: RP-031's arm R is a context-only reference and part of no analysis. Item 69 corrects the reason
+the operator log gave for E15. Items 67 to 69 were on the closeout records branch (2932ea03a), not yet on the main
+branch, when this text was written.
 
 ### 4.6 Execution
 
@@ -1020,7 +1033,8 @@ Every results row of a paid line carries a suffix fixed before any count was rea
 ### 6.3 Disclosures
 
 **Table 11.** Disclosures to report beside the RC1 slots (short summaries; `deviations.md` keeps the full text and approvals).
-Item 43's number was reserved in item 44, so the file order is 42, 44, 45, 43, 46; the table follows the item numbers:
+Item 43's number was reserved in item 44, so the file order is 42, 44, 45, 43, 46; the table follows the item numbers. Item 24
+(the funding source of item 23's reruns) is cited by no entry and has no row:
 
 | Item | What must be said | Beside |
 |---|---|---|
@@ -1052,11 +1066,25 @@ Item 43's number was reserved in item 44, so the file order is 42, 44, 45, 43, 4
 | 48 | Protocol O: the frozen-build MIDI batch M3 (20 briefs x seeds 4-5) (F) against one copied optimised build 65bcd68d7 (O) on 40 pairs, with an O-min arm whose roles are offered no tools ("exploratory tools-off pilot on development briefs", never pooled with O against F), then production batches; fixed before the first send; own ledger, key 5 only, hard cap 300.00 USD, run beside the frozen lines under its own lock, never in the quiet window (contention disclosed as a limitation, Section 8.2, item 23); not evidence, not RC1, not pooled | Section 6.4; SLOT K |
 | 49 | E44: the analysis step alone, which reached the runner's 900 s bound in the run of record, re-run unchanged on a hash-checked copy of E44-r2's recorded calls with the frozen tool copied out, the identical command and the identical 900 s bound; no studio call, no spend; reported apart as exploratory, beside the frozen record and never in its place; one run only; a longer bound would be a new deviation, and no second rerun is made (rulings §79) | E44; SLOT D |
 | 50 | T1b line 2 (item 44) runs as consecutive segments of about 10 cells, each with its own dry run, credit gate and cap, because the whole-line dry run was refused before any send; same 30 cells, settings and order, pooled as one line, with the split reported as a process fact; a refused segment ends the line and its later segments are recorded as not run (budget); the study cap is unchanged. Also: the shared lane-process check now excludes lane O's binary path only. Not evidence, not RC1, not pooled | Section 6.4 |
-| 51 | P1: MIDI production lane on key 4, a separate p1 stream on the patched optimised build 65bcd68d7 + 0a05f7f21, cap 195.00 USD (item 53); not evidence, not RC1, not pooled | Section 6.4; SLOT K |
+| 51 | P1: MIDI production lane on key 4, a separate p1 stream on the patched optimised build 65bcd68d7 + 0a05f7f21, cap 195.00 USD (item 53), raised to 200.00 USD by item 64; not evidence, not RC1, not pooled | Section 6.4; SLOT K |
 | 52 | E39: the frozen runner runs E39's registered dependency closure as sub-runs, against its registered "no new CLI run"; E39-r2 was stopped before any E43 or E63 sub-run; no sub-run is reported as its entry | E39; SLOT D |
-| 53 | P1 (item 51 follow-up): each row is sent while P1's room is at least 2.00 USD; cap 195.00 USD from the owner's key-4 console reading; not evidence, not RC1, not pooled | Section 6.4; SLOT K |
+| 53 | P1 (item 51 follow-up): each row is sent while P1's room is at least 2.00 USD; cap 195.00 USD from the owner's key-4 console reading (raised to 200.00 USD by item 64); not evidence, not RC1, not pooled | Section 6.4; SLOT K |
 | 54 | E39 run of record: `mg_evidence run --entry E39` on a fresh export of 3190b5597 over the closure entries' own records, no sub-run file staged; E26 not run (frozen runner needs live sub-runs over a set that includes sealed entries) | E39; E26; SLOT D; SLOT H |
-| new | **[RC1 placeholder, empty: any deviation added during or after the RC1 runs (a fill sheet's "+ new" field), by its deviations.md item number, with a short summary.]** | the entry or slot it touches |
+| 55 | P1: the output limit was raised from 8,192 to 16,384 tokens from row 74, after 22 of 69 cells had failed (12 stopped at the limit, 10 truncated); P1-a and P1-b are two labelled segments with no pooled rate and no causal reading, and P1-a's failures are not rerun; not evidence, not RC1, not pooled | Section 6.4; SLOT K |
+| 56 | P5: a cost pilot on key 5 of 6 rows on lane O's build (3 development briefs, tools and no-tools arms, seed 1), in 4.99 USD of room; the API probe was not run; a pricing input only; not evidence, not RC1, not pooled | Section 6.4; SLOT K |
+| 57 | P1-b: the send floor goes back to 2.00 USD of room from row 76; the cap is unchanged by this item; a row stopped by the cap is censored and never rerun; not evidence, not RC1, not pooled | Section 6.4; SLOT K |
+| 58 | P2: O against O-min, batches 01-03 (75 pairs, 150 rows), line cap 90.00 USD, under P1's 2.00 USD funds rule instead of lane O's rules; incomplete pairs are counted and excluded from the paired estimate; not evidence, not RC1, not pooled | Section 6.4; SLOT K |
+| 59 | Add-on lines on the frozen ring: T1b pairs 41-46, P3 seeds 37-38 and balanced RR lines, under the 2.00 USD floor, the cheapest first when the next unit does not fit; censored or partial units are descriptive only; not evidence, not RC1, not pooled | Section 6.4; SLOT K |
+| 60 | RR-2 to RR-5 and P3 seeds 33-36 use driver copies with a narrower process check that no longer counts P1's binary; spending rules and gates are unchanged; not evidence, not RC1, not pooled | Section 6.4; SLOT K |
+| 61 | P1: a driver copy accepts a dry-run refusal for the cumulative or combined cap while the room is at least 2.00 USD; the send path is unchanged; the line resumes at row 124; not evidence, not RC1, not pooled | Section 6.4; SLOT K |
+| 62 | P1: a further driver copy also accepts a dry-run refusal for the key's room; the send path is unchanged; not evidence, not RC1, not pooled | Section 6.4; SLOT K |
+| 63 | P3: a driver copy accepts dry-run refusals for the cumulative cap, the research cap or the key's room under the 2.00 USD floor; a line halted by its cap is censored; not evidence, not RC1, not pooled | Section 6.4; SLOT K |
+| 64 | The host restarted at 00:30:50 EST on 2026-12-11 (operating-system update); two cells in flight (P1 row 175 and one P3 seed-33 cell) were booked, not billed, and each was rerun once as attempt 2. With its seven addenda: P3 seed 33 ran in two parts (45 and 15 cells); a P3 seed-34 cell refused for credit was rerun as the same cell; billed and booked cost are reported side by side; P1's cap was raised to 200.00 USD, and P1 ended at row 189, with later rows not run (funds); T1b pair 42 and one RR line were censored by caps, and the remaining add-on lines not run (funds). No RC1 entry or evidence line was running; not evidence, not RC1, not pooled | Section 6.4; SLOT K; Section 8.3, items 22 and 23 |
+| 65 | E15: the fourth attempt is not run; every step completed, then the evidence bundle could not be written (it needs a larger archive format than the frozen tool writes); engineering load overlapped the attempt from 00:46 to 02:40 EST on 2026-12-12 and is disclosed, not named as the cause | E15; SLOT D; SLOT H; SLOT J |
+| 66 | The owner ended the experiments early, on 2026-12-12 at about 13:20 EST; nothing was in flight and no cell was censored by it; only T2 blocks 7-24 (72 songs) and the unestablished H1 study are not run for that reason; registered entries and analyses are unchanged; the spend total in the item is superseded by the corrected totals (rulings §177) | SLOT A; SLOT C; SLOT H; SLOT K |
+| 67 | E52 was attempted and is not run: the registered guard found 10 clusters and the method needs at least 12; no rerun and no estimate; it keeps p = 1 in Holm | E52; SLOT E; SLOT H |
+| 68 | RP-031's arm R is a context-only reference and part of no analysis; it had not run when the item was written; it is to be produced offline from a copy of the frozen binary, shown as context and counted nowhere (rulings §177) | SLOT C; SLOT G |
+| 69 | E15: an appended line corrects the reason in the operator log from "runner timeout" to the bundle failure of item 65; E15 stays not run | E15; SLOT H |
 
 ### 6.4 Separate prospective exploratory studies (not RC1)
 
@@ -1089,11 +1117,11 @@ billed USD beside it.
   refused at its dry run with nothing sent): frozen-build songs at a 16000-token plan limit, labelled and never
   pooled with the 8192-token songs. MIDI lane; not evidence.
 - **P1, P2, P3 and P5** (owner-approved surplus and cost lanes, research rulings 2026-12-10 §80-§87, §89-§92 and §99;
-  deviation item 51; not the earlier pilot P1 of Section 5.8): P1 is the MIDI production lane on key 4 (optimised build
-  65bcd68d7 + p1-stream patch 0a05f7f21, the label of rulings §90-§91; cap 195.00 USD, set from the owner's key-4 console reading; a row is sent only
+  deviation items 51, 53 and 55-64; not the earlier pilot P1 of Section 5.8): P1 is the MIDI production lane on key 4 (optimised build
+  65bcd68d7 + p1-stream patch 0a05f7f21, the label of rulings §90-§91; cap 195.00 USD, set from the owner's key-4 console reading, later raised to 200.00 USD (item 64); a row is sent only
   while P1's room is at least 2.00 USD (rulings §89, §92; deviation items 51 and 53). P1's max_tokens was raised
   partway through by the owner (2026-12-10 ~17:41 EST, "Raise the token limit now"), so P1 is reported as two
-  labelled segments, P1-a and P1-b, never pooled into one rate). P2 extends protocol O (O/O-min pairs, batches 01-02; key 5; cap 60 USD); it is reported
+  labelled segments, P1-a and P1-b, never pooled into one rate). P2 extends protocol O (O/O-min pairs, batches 01-03, 75 pairs; key 5; line cap 90.00 USD, item 58, which replaces the two batches and 60 USD first set in rulings §99); it is reported
   apart from O and never pooled into O's primary (one labelled pooled sensitivity row only, §99). P3 runs RR with more seeds on key 3 (cap 60 USD). P5 is a 5 USD cost and API
   pilot on key 5, a pricing input only, on the optimised build, so its costs may not hold for the frozen build. All
   four are exploratory production and cost records, not evidence and not RC1; they test no hypothesis and are never
