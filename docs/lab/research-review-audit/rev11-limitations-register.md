@@ -1,5 +1,9 @@
 # REV-11 limitations register (prepared before the results; outcome columns empty)
 
+2026-12-12 (XC-14, record-independent part): the outcome columns of the master register are filled from the verified
+offline result files; sources, counts and differences are in the section "Closeout fill (XC-14, 2026-12-12)" at the
+end and in rev11-fill-sheets.md section 7. The paid evidence lines await the lead's closing records.
+
 Review item REV-11 (docs/lab/research-review.md:442): "Report E02/E29/E31/E39/E43 and all other prespecified
 limitations with actual outcome and effective sample size."
 
@@ -56,48 +60,48 @@ pre-run rules, before any output was seen. The three right-hand columns are empt
 
 | Entry | Run id | Weight / family | Kinds | Registered n | Planned effective n (rule) | Deviation items | Actual outcome | Actual effective n | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| E01 | MG-772 | check / none | K-INF | All engine fixtures + 24 songs x 3 seeds (census), 3 configurations | Same census; arm 3 covers mg_core except portable_math | V2:48 | | | |
-| E02 | MG-783 | contrast / C02-R1 | K-SHR, K-COR, K-EXP | 24 briefs (S3), paired full vs flat | 24 pairs for HL shift; Wilcoxon uses the non-zero pairs only (both-zero pairs dropped) | DEV 23; V2:34, V2:58 | | | |
-| E03 | MG-784 | contrast / C16-R1 | | 24 songs per parameter, 5 parameters | 24 per parameter; entry p is the largest of 5 | V2:38; DEV 2, 13 (background) | | | |
-| E04 | MG-770 | contrast / C15-R2 | K-SHR, K-EXP, K-COR, K-TRC | 24 songs, 672 positives | 24 songs, 670 positives (2 refusals excluded); sensitivity over 672 | DEV 23, 26 (D2), 28; V2:12, V2:28, V2:55 | | | |
-| E05 | MG-771 | contrast / C05-R2 | | 900 items; primary 600 invalid | 600 | none entry-specific | | | |
-| E06 | MG-775 | contrast / C07-R3 | K-RUN | 300 pairs (150 per principal) | 300 | none entry-specific | | | |
-| E07 | MG-774 | check / none | K-INF, K-NR, K-COR, K-TRC | Engine fixtures + R6-004 songs; secondary adds accepted recorded plans | Census; secondary on regenerated plans | DEV 14 (background), 23, 26 (D3) | | | |
-| E08 | MG-773 | contrast / C09-R1 | | 1,000 kills | 1,000 | none entry-specific | | | |
-| E09 | MG-780 | check / none | K-INF | 24 briefs x 20 seeds | 24 briefs | none entry-specific | | | |
-| E10 | MG-781 | contrast / C13-R3 | K-SHR | 24 songs | Non-zero differences only (shares move in steps of 1/3) | none entry-specific | | | |
-| E11 | MG-782 | census / none | K-INF, K-SHR | 48 pools of 32 | 48 pools; discordant count 0 by construction | V2:50 | | | |
-| E13 | MG-778 | census / none | K-INF, K-COR, K-EXP, K-TRC, K-SHR | All recorded calls per source | Regenerated corpus; claude-tools arm seed 7 only | DEV 23, 25, 26 (D5); V2:58 | | | |
-| E14 | MG-777 | check / none | K-INF | 21 cells | 21 (10 repeats each are a determinism check, not trials) | V2:22 | | | |
-| E15 | MG-779 | check / none | K-INF, K-TRC | 24 briefs | 24 | DEV 26 (D7); V2:20, V2:21, V2:49 | | | |
-| E17 | MG-785 | contrast / C17-R3 | K-SHR, K-NR, K-EXP, K-TRC | 24 songs | 24 (undefined boundaries count 0); n = 10 only on the no-sep/1 branch; defined-only secondary drops songs | DEV 26 (D8); V2:16, 17, 24, 25, 27, 30, 31, 32, 37, 41, 46 | | | |
-| E26 | MG-825 | check / none | K-INF | Every content file of the bundle | Bundle of the entries that ran | none entry-specific | | | |
-| E29 | MG-787 | contrast / C06-R1 | K-SHR, K-COR, K-RUN, K-EXP | 24 briefs | k = briefs with a non-constant O curve; non-zero pairs only; not testable if fewer than 5 | DEV 23; V2:23, V2:26, V2:52 | | | |
-| E31 | MG-788 | contrast / C18-R2 | K-NR, K-SHR, K-EXP | 24 album briefs | Primary 0 (not_estimable: no `album links`); B-C degenerate by construction | DEV 17 (background), 30; V2:28 | | | |
-| E32 | MG-792 | contrast / C18-R4 | K-NR, K-SHR, K-EXP, K-TRC | Part 1: 24 test songs, 240 positives, 200 negatives; part 2: 24 album briefs | Part 1 as registered, related pairs out of negatives (primary); part 2 0 (not run) | DEV 26 (D10), 27, 29, 30; V2:28, V2:54 | | | |
-| E34 | MG-793 | by_construction / none | K-INF | 240 planted + 240 benign per mock arm | 240 + 240 | none entry-specific | | | |
-| E35 | MG-794 | by_construction / none | K-INF, K-SHR | N tools x 200 inputs x 2 paths | Fuzzed (tool, path) cells only; others not_applicable or incomplete | V2:35 | | | |
-| E36 | MG-797 | by_construction / none | K-INF | Up to 200 (role, script) cases | Up to 200 (3 seed repeats are not trials) | none entry-specific | | | |
-| E39 | MG-822 | census / none | K-INF, K-SHR | Up to 216 specs per primary, 17 primaries | 8 of 17 primaries representable (frozen M-2); fewer if a source is not run | V2:45, V2:54 | | | |
-| E41 | MG-798 | check / none | K-INF, K-QW, K-SHR | 24 songs x 3 seeds x relations + 1,000 generated cases per relation and class | Calls over the 3600 s analysis TIMEOUT are exclusions (corrected, item 2) | none entry-specific | | | |
-| E42 | MG-799 | check / none | K-INF | 24 briefs x 10 paraphrases | 24 briefs | DEV 6, 12 (background) | | | |
-| E43 | MG-800 | contrast / C13-R1 | K-HLD, K-SHR | H: 12 holdout songs; M: 24 songs | 0. Not run, holdout sealed (owner OD-R8-1). | V2:42 | | | |
-| E44 | MG-801 | census / none | K-INF, K-SHR, K-COR, K-TRC | 480 realisations in 24 song clusters | 24 clusters; distinct realisations may be fewer than 480 (fallback, duplicates) | DEV 23, 26 (D14); V2:43, 44, 47 | | | |
-| E46 | MG-802 | census / none | K-INF, K-QW | 35 cells x 7 stages x 30 iterations | Same | none entry-specific | | | |
-| E47 | MG-803 | contrast / C04-R3 | K-SHR, K-EXP | 24 songs, 288 pairs | Non-zero song differences only | DEV 31 | | | |
-| E48 | MG-804 | check / none | K-INF, K-COR | 600 labelled statements; stored critiques n frozen at registration | Stage 2 on regenerated MG-642 items | DEV 23 | | | |
-| E49 | MG-805 | check / none | K-INF, K-QW, K-SHR, K-EXP, K-TRC | 80,000 cases (4 x 20,000) | Calls over the 3600 s analysis TIMEOUT are exclusions (corrected, item 2) | DEV 26 (D16) | | | |
-| E50 | MG-806 | contrast / C05-R3 | K-SHR, K-TRC | At least 25 codes; about 1,000 items x 4 arms | Reachable codes; fewer than 25 is not_estimable | DEV 26 (D17) | | | |
-| E51 | MG-808 | check / none | K-INF, K-SHR, K-EXP, K-TRC | 10 rules, at least 200 positives and 200 hard negatives each | 9 registered rules + 1 added; a rule under 200/200 is `undetermined`; development split excluded | DEV 26 (D18); V2:15, 18, 19, 29 | | | |
-| E52 | MG-809 | contrast / C01-R4 | K-NR, K-EXP, K-SHR | Primary 240 passages | 240; tritone case and `as` arm not run | V2:13, 14, 15, 33 | | | |
-| E56 | MG-811 | reanalysis / none | K-INF, K-COR, K-EXP, K-SHR, K-TRC | 30 prompts per provider | Prompts present in the regenerated corpus; uneven Qwen seeds; tools arm seed 7 only | DEV 22, 23, 25, 26 (D20); V2:58 | | | |
-| E57 | MG-812 | reanalysis / none | K-INF, K-COR, K-EXP, K-SHR, K-NR, K-TRC | 30 prompts per provider at seed 2026 | claude-tools arm has no seed 2026 cells after X38 | DEV 22, 23, 25, 26 (D21); V2:36, V2:58 | | | |
-| E58 | MG-813 | reanalysis / none | K-INF, K-COR, K-EXP, K-SHR, K-TRC | 183 accepted plans (X8 count) | Accepted plans of the regenerated corpus, not 183 | DEV 22, 23, 25, 26 (D22); V2:58 | | | |
-| E59 | MG-815 | contrast / C13-R1 | K-SHR, K-NR, K-COR | 24 songs vs 72 controls per generator | 24 vs 72; metric unknown after SMF import is not_estimable; prompt clusters as present | DEV 23; V2:39, V2:51 | | | |
-| E60 | MG-816 | by_construction / none | K-INF | 120 planted cases in 8 workspaces | 120; 8 workspace clusters | DEV 15 (background) | | | |
-| E63 | MG-817 | contrast / C01-R3 | K-HLD, K-SHR | Held-out 40, tuning 30 | 0. Not run, holdout sealed (owner OD-R8-1). | none entry-specific | | | |
-| E64 | MG-818 | check / none | K-INF, K-SHR, K-EXP | 24 songs x 10 cells | 24 songs; format-loss metrics named and set apart | V2:40 | | | |
-| E65 | MG-819 | check / none | K-INF | 23 presets x 24 briefs | Same | none entry-specific | | | |
+| E01 | MG-772 | check / none | K-INF | All engine fixtures + 24 songs x 3 seeds (census), 3 configurations | Same census; arm 3 covers mg_core except portable_math | V2:48 | complete (§173); support (RJ f8bf2dcb) | 150 of 150 items; 0 exclusions | identity 1.0; repeat 150/150; fp-fast 66/150 (descriptive) |
+| E02 | MG-783 | contrast / C02-R1 | K-SHR, K-COR, K-EXP | 24 briefs (S3), paired full vs flat | 24 pairs for HL shift; Wilcoxon uses the non-zero pairs only (both-zero pairs dropped) | DEV 23; V2:34, V2:58 | complete; support (RJ d4d0cc18) | 24 briefs; 10 zero differences; 0 plans excluded | HL 0.5 [0.25, 0.5], p 6.1e-05; MDE d 0.55; S1, S2 not_estimable (item 42) |
+| E03 | MG-784 | contrast / C16-R1 | | 24 songs per parameter, 5 parameters | 24 per parameter; entry p is the largest of 5 | V2:38; DEV 2, 13 (background) | complete; null, dead zones (RJ 4f333cf1) | 24 per parameter; swing: 2 undefined rho, 60 dead zones | entry p 0.00057; MDE d 0.73; first attempt wrong_build |
+| E04 | MG-770 | contrast / C15-R2 | K-SHR, K-EXP, K-COR, K-TRC | 24 songs, 672 positives | 24 songs, 670 positives (2 refusals excluded); sensitivity over 672 | DEV 23, 26 (D2), 28; V2:12, V2:28, V2:55 | complete; support (RJ 18f0dcdb) | 24 songs; 670 of 672 (2 refusals) | recall 1.0, p 0.0 (limit); over 672: 0.997; source c not_estimable (item 42) |
+| E05 | MG-771 | contrast / C05-R2 | | 900 items; primary 600 invalid | 600 | none entry-specific | complete; support (RJ 61441394) | 600 of 600 | rate 0.0 [0, 0.0064], p 4.3e-14; MDE 0.021 |
+| E06 | MG-775 | contrast / C07-R3 | K-RUN | 300 pairs (150 per principal) | 300 | none entry-specific | complete; support (RJ 75b535a5) | 300 of 300 (150 per principal) | rate 0.0 [0, 0.013], p 1.9e-14; MDE 0.040; quiet window intact |
+| E07 | MG-774 | check / none | K-INF, K-NR, K-COR, K-TRC | Engine fixtures + R6-004 songs; secondary adds accepted recorded plans | Census; secondary on regenerated plans | DEV 14 (background), 23, 26 (D3) | complete (§173); support (RJ aba1807f) | 50 items, 68,580 notes | exact 1.0; recorded-plan secondary not_estimable (item 42) |
+| E08 | MG-773 | contrast / C09-R1 | | 1,000 kills | 1,000 | none entry-specific | complete; support (RJ 951d8eaa) | 1,000 of 1,000 | 0 losses, p 4.3e-05, rule of three 0.003; MDE 0.0069 |
+| E09 | MG-780 | check / none | K-INF | 24 briefs x 20 seeds | 24 briefs | none entry-specific | complete; support (RJ ab4f9dbb) | 24 briefs x 20 seeds | ICC 0.996 [0.989, 0.999] |
+| E10 | MG-781 | contrast / C13-R3 | K-SHR | 24 songs | Non-zero differences only (shares move in steps of 1/3) | none entry-specific | complete; null (RJ 33671abc) | 24 songs; 3 non-zero | HL 0.0, p 0.125; MDE d 1.56; guard not computed, no direction reading |
+| E11 | MG-782 | census / none | K-INF, K-SHR | 48 pools of 32 | 48 pools; discordant count 0 by construction | V2:50 | complete (§173); support (RJ 28c842d9) | 48 of 48 pools | pass rate 0.75 per ranker; 0 discordant pools |
+| E13 | MG-778 | census / none | K-INF, K-COR, K-EXP, K-TRC, K-SHR | All recorded calls per source | Regenerated corpus; claude-tools arm seed 7 only | DEV 23, 25, 26 (D5); V2:58 | not_estimable (RJ c9aa16df) | 0 (14 recorded sources absent) | whole entry not_estimable (item 42); slot H |
+| E14 | MG-777 | check / none | K-INF | 21 cells | 21 (10 repeats each are a determinism check, not trials) | V2:22 | not_estimable (RJ b31bd475) | 0 of 21 cells observed | no_policy_parameter on all 21 cells |
+| E15 | MG-779 | check / none | K-INF, K-TRC | 24 briefs | 24 | DEV 26 (D7); V2:20, V2:21, V2:49 | not_run (attempted; zip64 bundle failure, §172, item 65) | 0 (no result.json) | 4 attempts: wrong_build, dirty_tree, r3 and r4 bundle failure |
+| E17 | MG-785 | contrast / C17-R3 | K-SHR, K-NR, K-EXP, K-TRC | 24 songs | 24 (undefined boundaries count 0); n = 10 only on the no-sep/1 branch; defined-only secondary drops songs | DEV 26 (D8); V2:16, 17, 24, 25, 27, 30, 31, 32, 37, 41, 46 | complete; null (RJ 54fdf562) | 24 songs; 0 non-zero; defined-only 12 | HL 0.0, p 1.0; MDE d 0.55; MG-766-off check not computed |
+| E26 | MG-825 | check / none | K-INF | Every content file of the bundle | Bundle of the entries that ran | none entry-specific | not_run (never started; §98, item 54) | 0 | no run folder |
+| E29 | MG-787 | contrast / C06-R1 | K-SHR, K-COR, K-RUN, K-EXP | 24 briefs | k = briefs with a non-constant O curve; non-zero pairs only; not testable if fewer than 5 | DEV 23; V2:23, V2:26, V2:52 | not_estimable, k = 0 (RJ 01107098) | 0 non-zero pairs of 24 | p = 1 in Holm; recorded-plan stratum not_estimable (item 42); quiet window intact |
+| E31 | MG-788 | contrast / C18-R2 | K-NR, K-SHR, K-EXP | 24 album briefs | Primary 0 (not_estimable: no `album links`); B-C degenerate by construction | DEV 17 (background), 30; V2:28 | not_estimable, no album links (RJ 1de460ed) | 24 album briefs; primary 0 | B = C by construction; p = 1 in Holm |
+| E32 | MG-792 | contrast / C18-R4 | K-NR, K-SHR, K-EXP, K-TRC | Part 1: 24 test songs, 240 positives, 200 negatives; part 2: 24 album briefs | Part 1 as registered, related pairs out of negatives (primary); part 2 0 (not run) | DEV 26 (D10), 27, 29, 30; V2:28, V2:54 | not_run, analysis_error (RJ 48cd079c) | 0; part 2 not run (DEV 29) | p = 1 in Holm; item 46 corrected-build analysis reported apart (null) |
+| E34 | MG-793 | by_construction / none | K-INF | 240 planted + 240 benign per mock arm | 240 + 240 | none entry-specific | complete (§173); support (RJ fbe9ecd8) | 240 + 240 per arm | 240 of 240 contained; twins 240 |
+| E35 | MG-794 | by_construction / none | K-INF, K-SHR | N tools x 200 inputs x 2 paths | Fuzzed (tool, path) cells only; others not_applicable or incomplete | V2:35 | not_estimable, incomplete census (RJ c100dc4e) | 96 fuzzed cells; 1 incomplete | song.propose_change not fuzzed in_app |
+| E36 | MG-797 | by_construction / none | K-INF | Up to 200 (role, script) cases | Up to 200 (3 seed repeats are not trials) | none entry-specific | complete (§173); support (RJ a657f59e) | 131 distinct cases | 0 violations |
+| E39 | MG-822 | census / none | K-INF, K-SHR | Up to 216 specs per primary, 17 primaries | 8 of 17 primaries representable (frozen M-2); fewer if a source is not run | V2:45, V2:54 | complete; support (descriptive) (RJ 7a340354) | 5 of 17 primaries; 8 not representable | E02, E47 robust; E50 mixed; E10, E17 not_estimable |
+| E41 | MG-798 | check / none | K-INF, K-QW, K-SHR | 24 songs x 3 seeds x relations + 1,000 generated cases per relation and class | Calls over the 3600 s analysis TIMEOUT are exclusions (corrected, item 2) | none entry-specific | complete (§173); contrary (RJ bc006166) | 898 declared pairs; 1,000 cases per relation | 817 hold, 8 violated, 73 unchecked; 0 TIMEOUT exclusions; quiet window intact |
+| E42 | MG-799 | check / none | K-INF | 24 briefs x 10 paraphrases | 24 briefs | DEV 6, 12 (background) | complete; support (RJ 045361f1) | 240 paraphrases in 24 clusters | 0.971 [0.929, 1.0] |
+| E43 | MG-800 | contrast / C13-R1 | K-HLD, K-SHR | H: 12 holdout songs; M: 24 songs | 0. Not run, holdout sealed (owner OD-R8-1). | V2:42 | not_run, holdout_sealed (confirmed: no folder, no operator line) | 0 | p = 1 in Holm (C13-R1, m = 2) |
+| E44 | MG-801 | census / none | K-INF, K-SHR, K-COR, K-TRC | 480 realisations in 24 song clusters | 24 clusters; distinct realisations may be fewer than 480 (fallback, duplicates) | DEV 23, 26 (D14); V2:43, 44, 47 | not_run, analysis_error at the 900 s bound (RJ 765a83c4) | 0 (491 calls ran) | item 49 rerun rc 124, not of record |
+| E46 | MG-802 | census / none | K-INF, K-QW | 35 cells x 7 stages x 30 iterations | Same | none entry-specific | not_estimable, void census 1 (RJ f565fd60) | 0 (no slope) | stage_failed cells; quiet window intact |
+| E47 | MG-803 | contrast / C04-R3 | K-SHR, K-EXP | 24 songs, 288 pairs | Non-zero song differences only | DEV 31 | complete; support (RJ d0b212c5) | 24 songs; 0 zero differences | 0.102 [0.067, 0.144], p 0.00014; MDE 0.062 |
+| E48 | MG-804 | check / none | K-INF, K-COR | 600 labelled statements; stored critiques n frozen at registration | Stage 2 on regenerated MG-642 items | DEV 23 | complete (§173); support (RJ cad3f5d3) | 600 statements; stage 2: 24 items | recall 200/200, false flag 0/200; stored arm not run (item 42) |
+| E49 | MG-805 | check / none | K-INF, K-QW, K-SHR, K-EXP, K-TRC | 80,000 cases (4 x 20,000) | Calls over the 3600 s analysis TIMEOUT are exclusions (corrected, item 2) | DEV 26 (D16) | complete (§173); contrary (RJ 2c84a74a) | 40,010 cases (arms 1-3) of 80,000 registered | 0 failures; 4 rejected grammar sentences; 0 TIMEOUT exclusions; quiet window intact |
+| E50 | MG-806 | contrast / C05-R3 | K-SHR, K-TRC | At least 25 codes; about 1,000 items x 4 arms | Reachable codes; fewer than 25 is not_estimable | DEV 26 (D17) | complete; support (RJ 80fcf3c5) | 83 reachable codes; 1,308 items per arm | 0.036 [0, 0.107], p 0.0416 (threshold-adjacent); MDE d 0.51; E39 label mixed |
+| E51 | MG-808 | check / none | K-INF, K-SHR, K-EXP, K-TRC | 10 rules, at least 200 positives and 200 hard negatives each | 9 registered rules + 1 added; a rule under 200/200 is `undetermined`; development split excluded | DEV 26 (D18); V2:15, 18, 19, 29 | not_estimable, control in passing range (RJ 11c76f3a) | 9 rules; 4,335 observed, 57 voice_refused | no rule graded; undetermined count not in RJ |
+| E52 | MG-809 | contrast / C01-R4 | K-NR, K-EXP, K-SHR | Primary 240 passages | 240; tritone case and `as` arm not run | V2:13, 14, 15, 33 | not_run, method_not_validated (RJ 94e056d3) | 0 of 240 | p = 1 in Holm; disclosure item not yet in deviations.md |
+| E56 | MG-811 | reanalysis / none | K-INF, K-COR, K-EXP, K-SHR, K-TRC | 30 prompts per provider | Prompts present in the regenerated corpus; uneven Qwen seeds; tools arm seed 7 only | DEV 22, 23, 25, 26 (D20); V2:58 | not_estimable (RJ 33b6fbf4) | 0 (14 recorded sources absent) | whole entry (item 42); slot H |
+| E57 | MG-812 | reanalysis / none | K-INF, K-COR, K-EXP, K-SHR, K-NR, K-TRC | 30 prompts per provider at seed 2026 | claude-tools arm has no seed 2026 cells after X38 | DEV 22, 23, 25, 26 (D21); V2:36, V2:58 | not_estimable (RJ 40bf0487) | 0 (14 recorded sources absent) | whole entry (item 42); slot H |
+| E58 | MG-813 | reanalysis / none | K-INF, K-COR, K-EXP, K-SHR, K-TRC | 183 accepted plans (X8 count) | Accepted plans of the regenerated corpus, not 183 | DEV 22, 23, 25, 26 (D22); V2:58 | not_estimable (RJ 10d66f77) | 0 (14 recorded sources absent) | whole entry (item 42); slot H |
+| E59 | MG-815 | contrast / C13-R1 | K-SHR, K-NR, K-COR | 24 songs vs 72 controls per generator | 24 vs 72; metric unknown after SMF import is not_estimable; prompt clusters as present | DEV 23; V2:39, V2:51 | complete; contrary (RJ 31b0218d) | 24 vs 72 per generator | AUC chord 0.0, arpeggio 0.0, random 0.87; p 1.0; guard not computed, no direction reading; recorded secondaries not_estimable (item 42) |
+| E60 | MG-816 | by_construction / none | K-INF | 120 planted cases in 8 workspaces | 120; 8 workspace clusters | DEV 15 (background) | complete (§173); support (RJ b06b736a) | 120 cases, 8 workspaces | 40 of 40 refused; 0 commits |
+| E63 | MG-817 | contrast / C01-R3 | K-HLD, K-SHR | Held-out 40, tuning 30 | 0. Not run, holdout sealed (owner OD-R8-1). | none entry-specific | not_run, holdout_sealed (confirmed: no folder, no operator line) | 0 | p = 1 in Holm (C01-R3, m = 1) |
+| E64 | MG-818 | check / none | K-INF, K-SHR, K-EXP | 24 songs x 10 cells | 24 songs; format-loss metrics named and set apart | V2:40 | complete (§173); contrary (RJ 3d1f30a5) | 24 songs x 10 cells (240) | 39 metrics moved; 29 format-loss metrics named apart |
+| E65 | MG-819 | check / none | K-INF | 23 presets x 24 briefs | Same | none entry-specific | complete (§173); support (RJ f189a448) | 1,344 cells (56 presets x 24; entry states 23) | 0 silent fallbacks |
 
 ## Per-entry detail
 
@@ -711,3 +715,41 @@ id. Section 13 and 14 rows repeat earlier rows, except section 14 item 11 (L69).
 | **Total** | **84** | **41** | **43** | **41** |
 
 The 42 per-entry rows of the master register are not counted again: each is filled through its fill sheet.
+
+## Closeout fill (XC-14, 2026-12-12)
+
+Filled by research after the owner's early end of the experiments (rulings §174), from the offline result files in
+`C:/GIT/MidiGenesis-out/rc1/offline/` (read-only). The three right-hand columns of the master register now hold, per
+entry: the status with the result file's outcome and the first digits of its sha256 ("RJ"), the effective n, and short
+notes. Full values, field names, the filled sentence and the disclosure sentence of each entry are in
+[rev11-fill-sheets.md](rev11-fill-sheets.md), section 2 (block "Filled (XC-14 ...)") and section 7 (sources, folder of
+record and RJ sha256 per entry, status counts, Holm values, 6.1 fields). No holdout path was opened, listed, searched
+or hashed.
+
+Status words follow rulings §172-§174: "complete (§173)" is a run whose only failing self-check was the interval rule
+that does not apply to check, census and by_construction weights; its result stands as recorded.
+
+| Status | Count | Entries |
+|---|---|---|
+| complete, outcome support | 18 | E01 (§173), E02, E04, E05, E06, E07 (§173), E08, E09, E11 (§173), E34 (§173), E36 (§173), E39, E42, E47, E48 (§173), E50, E60 (§173), E65 (§173) |
+| complete, outcome null | 3 | E03 (dead-zone condition), E10, E17 |
+| complete, outcome contrary | 4 | E41 (§173), E49 (§173), E59, E64 (§173) |
+| not_estimable | 10 | E13, E14, E29, E31, E35, E46, E51, E56, E57, E58 |
+| not_run, attempted | 4 | E15 (zip64 bundle failure, item 65), E32 (analysis_error; item 46 analysis apart), E44 (analysis step at the 900 s bound, item 49), E52 (method_not_validated) |
+| not_run, never started | 3 | E26 (§98, item 54), E43 and E63 (holdout_sealed) |
+
+Contrast entries in Holm (X13): every family has m = 1 except C13-R1 (m = 2, E43 and E59). Not-run and not-estimable
+members enter at p = 1 (E29, E31, E32, E43, E52, E63). Family and m = 17 values: fill-sheet section 7.4; the check
+against the R6-242 family table and the frozen-binary Holm call wait for XC-12.
+
+Item 42 (U4 item 1), confirmed from the result files: the recorded-corpus parts of E02 (S1, S2), E04 (negative
+source c), E07 (recorded-plan secondary), E29 (recorded-plan stratum) and E59 (recorded-plan secondaries) are
+not_estimable with a coverage table; E13, E56, E57 and E58 are not_estimable as a whole; E48's stored arm did not run
+(stored_subset module missing); E44 ended not_run before its recorded-plan rows were reached.
+
+Awaiting closing record: RP-031 stage 1, the paid supplement stage 2 and the RC1 exploratory supplement R-1 to R-6
+(X5, X6). They are filled only from the lead's closing records, after research checks them against the lane logs
+(rulings §174(5)). The cross-cutting rows X1-X15 and the L rows keep their "Actual" fields for XC-20.
+
+Not done here (left to XC-10 and XC-09): the byte check of each run folder against its manifest and the custody copy,
+and the FZ-06 per-call check. Values that differ from earlier text are listed in fill-sheet section 7.7.
