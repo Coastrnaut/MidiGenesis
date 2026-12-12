@@ -44,15 +44,16 @@
   P+C = P with the same best-of-k. Optional format arms (owner Q-B): D = free draft then encode to MGL; S = staged brief
   (target list first, then plan).
 - **Unit:** brief x seed. **Prompts:** 12 development (tuning) prompts x 2 seeds; never holdout or study briefs.
-- **Matched budget:** same calls per unit (k = 8 samples; 1 repair turn each), same checks, same repair allowance;
-  tokens reported, not matched.
+- **Matched budget:** same calls per unit (32 samples drawn, 1 repair turn each; best-of-8 is read from the first 8,
+  best-of-32 from all, as RP-333's acceptance asks for k = 8 and 32), same checks, same repair allowance; tokens
+  reported, not matched.
 - **Primary:** per-field explicit adherence on realised notes (validity, metre and bar-duration bookkeeping, bar
   count, key, tempo), scored by `studio adherence` with notes-only key evidence. Brief-to-target extraction scored
   separately from compile behaviour (parse, name, range, compile failures kept apart).
-- **Secondaries:** off-target fields by equivalence; best-of-k curve at k = 1, 8; empty-plan and shuffled-brief
+- **Secondaries:** off-target fields by equivalence; best-of-k curve at k = 1, 8, 32; empty-plan and shuffled-brief
   controls (as in E57).
-- **Cost:** local Qwen arms 0 USD. Claude: 24 units x 2 routes x 8 samples x about 0.165 USD = about 63 USD; about
-  130 USD at the 2x planning rule.
+- **Cost:** local Qwen arms 0 USD. Claude: 24 units x 2 routes x 32 samples x about 0.165 USD = about 253 USD (about
+  63 USD if the owner caps it at k = 8 only, which then misses RP-333's k = 32 reading).
 - **Revision contrast (owner Q-C, after ask C):** scoped edit primitives vs whole-section rewrite on the same edit
   requests; counts: mistargets that fail visibly, non-target bars changed (preservation diff), calls.
 
@@ -73,7 +74,7 @@
 ## 4. Owner questions
 
 - **Q-A.** After ask A passes its gate, may research run the matched plan-vs-direct-notes study of §2 with local Qwen
-  only (0 USD), or also a Claude arm with a cap of about 130 USD?
+  only (0 USD), or also a Claude arm with a cap of about 253 USD (k = 8 and 32) or about 63 USD (k = 8 only)?
 - **Q-B.** May the same study add the draft-then-encode (D) and staged-brief (S) arms, under the Q-A answer?
 - **Q-C.** After ask C lands, may research run the bounded-edit vs whole-rewrite revision study with local Qwen only,
   or also Claude under a cap set then?
