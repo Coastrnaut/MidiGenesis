@@ -29,6 +29,12 @@ struct ArchiveSettings {
     double threshold = 0.6;    // 0..1: a Jaccard similarity at or above it to a kept song rejects a candidate
     std::optional<double> recurrenceCeiling;  // 0..1
     bool greedy = false;       // archive of the best only (E29 ablation)
+    // MG-1256: optional novelty guard (default off). On: candidates with an equal loop objective are ordered by the
+    // registered metric development.novelty_ratio (higher first, known before unknown) before the incumbent and revision
+    // tie-breaks; the selector stages an equal-objective pool candidate with strictly higher known novelty (reason
+    // better_novelty); kept entries report novelty and novelty_decided. Never outranks hard checks, guard violations or
+    // the Chebyshev deviation. Off: the MG-764 order and JSON exactly.
+    bool noveltyGuard = false;
     Json toJson() const;
 };
 std::optional<std::string> validateArchiveSettings(const ArchiveSettings& s);  // reason, or nullopt
@@ -41,6 +47,11 @@ struct ArchiveEntry {
     std::string admitted;      // best | mmr
     double mmr = 0;            // 0 for best
     double maxSimilarity = 0;  // to the songs kept before it; 0 for best
+    // MG-1256 (guard on only; serialised only then): development.novelty_ratio of the song (nullopt when unknown), and
+    // whether novelty decided its place (an equal-objective candidate ordered behind it has a different novelty).
+    std::optional<double> novelty;
+    bool noveltyDecided = false;
+    bool noveltyReported = false;
     Json toJson() const;
 };
 struct ArchiveRejection {
@@ -64,7 +75,11 @@ struct ArchiveReport {
 // current draft song's index) goes first among candidates with an equal objective, so a tie never displaces it.
 ArchiveReport buildArchive(const std::vector<const LoopCandidate*>& candidates, const ArchiveSettings& s,
                            std::map<std::string, analysis::InvariantFingerprint>* fingerprints = nullptr,
-                           std::optional<std::size_t> incumbent = std::nullopt);
+                           std::optional<std::size_t> incumbent = std::nullopt,
+                           std::map<std::string, std::optional<double>>* novelty = nullptr);
+// MG-1256: development.novelty_ratio of a song (nullopt when the metric is unknown for it).
+std::optional<double> songNovelty(const LoopCandidate& c);
+inline constexpr const char* kSelectBetterNovelty = "better_novelty";
 ArchiveReport buildArchive(const std::vector<LoopCandidate>& candidates, const ArchiveSettings& s);
 
 class ArchiveSelector : public CandidateSelector {
@@ -73,7 +88,8 @@ public:
     std::string name() const override { return "archive"; }
     std::optional<std::string> invalid() const override { return validateArchiveSettings(s_); }
     // Merges the pool into the held archive; stages the archive's best when it is a pool candidate better than
-    // `current` (reason better); else -1 with reason guard (every pool candidate rejected by the guard) or not_better.
+    // `current` (reason better; MG-1256 with the novelty guard: or equal with strictly higher known novelty, reason
+    // better_novelty); else -1 with reason guard (every pool candidate rejected by the guard) or not_better.
     int select(const LoopCandidate& current, const std::vector<LoopCandidate>& pool, std::string& reason) override;
     std::vector<std::string> fallbacks() const;  // archive revisions after the best
     const std::vector<LoopCandidate>& archive() const { return held_; }
@@ -84,6 +100,7 @@ private:
     std::vector<LoopCandidate> held_;
     ArchiveReport last_;
     std::map<std::string, analysis::InvariantFingerprint> prints_;
+    std::map<std::string, std::optional<double>> novelty_;  // MG-1256 cache by revision
 };
 
 }  // namespace mg::orch

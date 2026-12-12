@@ -541,6 +541,14 @@
       "id": "c-r8-2-round-wording-check",
       "match": "governance\\.no_round_wording",
       "reason": "MG-1185: mg_repo_check round-wording --check prints `round wording: OK` only when it found no defect and returns non-zero after printing `round wording: FAIL` otherwise, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "mg-1256-1257-auto-drivers",
+      "programs": [
+        "auto_novelty_guard.cmake",
+        "auto_regressions_refused.cmake"
+      ],
+      "reason": "MG-1256/MG-1257 studio auto drivers (novelty guard flag and result rows; curve regressions_refused). Each collects its failed cases and ends with message(FATAL_ERROR) (non-zero exit, no OK line) when any failed; the OK line is printed only after every case passed, so the pattern adds nothing to the exit code."
     }
   ]
 }
