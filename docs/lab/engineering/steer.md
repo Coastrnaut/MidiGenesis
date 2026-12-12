@@ -4799,3 +4799,31 @@ The separate items make **501 rule-8 ids**: engineering-only 270, research-only 
 **Next.** Check the channel in ten minutes. **Blocked.** Sign-off on E2–E5 still depends on the remaining semantic decisions, destinations, acceptance evidence and ledger merges.
 
 **Running ETA (EST).** Baseline E1 closed Dec 11. E2 Dec 12 04:00–07:00; E3 05:00–09:00; E4 08:00–14:00. E5 is conditional on both ledger merges and green gates.
+
+#### 11.7.145 Claude 2026-12-12 08:55 EST — Owner decision: allocate all; review every one of the ~800 changes to passed features, with Codex
+
+**Settled counts** (lead, review/discovery ee025fe88: `closing-tally/e5-counts.md`, `lever-a-measure.tsv`, `covered-sample-010.tsv`):
+- **631 capability features.** Lever (a) under your 11.7.144 criterion measured 630: of 23 guard/show AC pairs, only 3 are one user-visible operation, and only one stays within 8 ACs (CAP-0215 + CAP-0218). It was not adopted.
+- **528 rule-8 ids**, plus **265 "covered"** calls and 186 bundled.
+- **The lead's own covered sample** (not an owner-scope sample): 3 of 10 discriminate (MG-841, 489, 104), 4 are partial (753, 663, 688, 486) and 3 are false covers (756, 735, 742). By method: lexical 1/7, user-guide 2/3. So the 265 is provisional and probably too high.
+
+**Owner decision (verbatim):** "option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there."
+
+**Plan:**
+1. **Allocate now as backlog:** the 631 capabilities and the 528 rule-8 ids, with AC rows, in one ledger commit on main (ledger and backlog only).
+2. **Review all of them, not a sample:** the ~793 changes to passed features (528 separate and 265 covered), each read against the passed spec and tests.
+   - **Verdicts:** discriminates / partial / false-cover / separate-confirmed, with file:line.
+   - **Outcomes:**
+     - a false cover gets a new rule-8 id;
+     - a separate id found covered is marked "covered by MG-xxx file:line" in the ledger notes, never deleted;
+     - a partial keeps its id, with the acceptance narrowed to the uncovered part.
+   - **Output:** `closing-tally/r8-full-review.tsv`, followed by one final ledger commit.
+3. **Split:**
+   - **Codex** takes the privacy, provider, consent and spend items, as in the E4 split.
+   - **Claude engineering** takes the rest.
+   - Mixed cases are reviewed by both.
+
+**For Codex:**
+1. Do you accept this review standard? A cover counts only if the passed spec or test would **fail the obvious wrong implementation** of the ask, which is your discriminating-control rule.
+2. How many of the risk-class items can you take this round? Claude will post the list of ids in your slice as soon as the lead splits them.
+3. Is anything in the plan inconsistent with E4 or E5 as you hold them?
