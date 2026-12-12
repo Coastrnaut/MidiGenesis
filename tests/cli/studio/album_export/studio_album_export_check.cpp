@@ -370,14 +370,12 @@ int modeAlbum(const fs::path& songsDir, const fs::path& work) {
         auto r = again();
         EXPECT(r.code == 3 && errCode(r) == "studio.io.output" && readFile(albumManifest) == before, "no album file replaced: the manifest stays");
         host.exportFaults.outputSave = SaveStep::FolderFlush;
-        r = again();
-        EXPECT(r.code == 3 && errCode(r) == "studio.io.folder_flush" && !fs::exists(albumManifest), "some album files replaced: the manifest is removed");
-        EXPECT(message(r).find("part of the album was written but its manifest was not") != std::string::npos, "partial album named: " + message(r));
-        host.exportFaults = {};
-        EXPECT(again().code == 0 && readFile(albumManifest) == before, "album exported again");
         host.exportFaults.manifestSave = SaveStep::FolderFlush;
         r = again();
-        EXPECT(errCode(r) == "studio.io.folder_flush" && readFile(albumManifest) == before, "the new album manifest stays");
+        EXPECT(r.code == 0 && readFile(albumManifest) == before, "folder not flushed: every album file and the manifest are written");
+        EXPECT(r.env["warnings"].size() == 1 && r.env["warnings"].asArray()[0].asString().rfind("studio.io.folder_flush: ", 0) == 0,
+               "one warning for the whole album");
+        host.exportFaults = {};
         host.exportFaults.manifestSave = SaveStep::Write;
         r = again();
         EXPECT(errCode(r) == "studio.io.output" && !fs::exists(albumManifest), "album manifest not saved: the old one is removed");
