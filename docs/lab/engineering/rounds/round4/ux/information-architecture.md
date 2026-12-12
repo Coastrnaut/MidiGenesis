@@ -13,7 +13,7 @@ The moves are made by the Round 4 features named in the catalogue (MG-586..MG-60
 descriptions, not screenshots, and no usability study was run (owner decision: no participant study); step counts are
 design targets.
 
-Single source: [ia-catalogue.json](ia-catalogue.json), rendered as [ia-catalogue.md](../../../../../../tests/resources/generated/engineering/rounds/round4/ux/ia-catalogue.md). It has one item
+Single source: [ia-catalogue.json](../../../../../../resources/ux/ia-catalogue.json), rendered as [ia-catalogue.md](../../../../../../tests/resources/generated/engineering/rounds/round4/ux/ia-catalogue.md). It has one item
 for every dock, dock tab, page, window area, dialog, menu and menu command of both shells (215 items covering all 245
 ids of the inventories) with purpose, users, frequency, task, Round 4 home, Panels group, keyboard path, help text and
 the feature that moves it. CTest `governance.ia_catalogue` (`mg_repo_check ia-catalogue`) fails on a missing item, a
@@ -285,7 +285,7 @@ canvases stayed light. Window renders from the host after the change are in `.au
 (`mg-403-dark-host-*.png`, 1280x720; 0 inaccessible controls). They were renamed from the MG-402 capture names listed in
 `capture-scale1.txt`.
 
-**Icons.** The only icons are the 16 original MG-312 drawings (`docs/lab/engineering/rounds/round3/design/icons/`). They
+**Icons.** The only icons are the 16 original MG-312 drawings (`resources/design/icons/`). They
 are embedded at build time and drawn as vectors in the text colour of their control, at the display's pixel ratio. An
 icon never stands alone:
 
@@ -405,7 +405,7 @@ word or category. It is built when it opens, from two sources only:
 
 - the live window commands (the MG-527 keyboard action map plus menu commands outside it), with their current
   availability and keyboard path;
-- the catalogue [ia-catalogue.json](ia-catalogue.json), embedded at build time, for the description (the item's help text,
+- the catalogue [ia-catalogue.json](../../../../../../resources/ux/ia-catalogue.json), embedded at build time, for the description (the item's help text,
   word for word), the category, and the panels and settings.
 
 Nothing else holds a list of commands, panels, settings or descriptions. CTest `test_palette_catalogue` fails when the
@@ -441,7 +441,7 @@ templates, timeline comparison and the AI work overlay were not placed and so we
 ### 9.6 Panel help and empty states (MG-599)
 
 Every panel of both shells starts with one line, "<panel name>: <what it is for and when you need it>", taken word for
-word from the `help` text in [ia-catalogue.json](ia-catalogue.json), with a help button beside it. Tabbed panels (AI
+word from the `help` text in [ia-catalogue.json](../../../../../../resources/ux/ia-catalogue.json), with a help button beside it. Tabbed panels (AI
 composer, Compare candidates, AI providers, Roles) add a second line for the current tab. A panel with nothing to show
 says why and offers at most one primary action, which runs an existing command. No help text is written in code. CTest
 `test_panel_help` fails when a panel has no help, when its text differs from the catalogue file, or when a catalogued
