@@ -121,6 +121,8 @@ author label they expect.
   it MUST be refused with nothing stored. A `lock_change` that also changes content stays refused for every caller.
 - **FR-008**: `--allow-lock-override` MUST keep its meaning on every command that accepts it; without it a
   command-line clear stays refused with `ws.service.lock_override_required`.
+- **FR-009**: Only the resulting author label is stored; the values of environment markers, terminal names and any
+  other detection input are never stored, logged or sent anywhere.
 
 ### Key Entities
 
