@@ -10,6 +10,7 @@
 #include <tuple>
 
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/analysis/similarity_representations.h"
 
 namespace mg::analysis {
 
@@ -55,7 +56,31 @@ Json detectorJson() {
     return d;
 }
 
+// MG-1241: the reference song the all_voice mode screens: the source's song when known, else one track per line.
+Composition referenceSong(const ScreenSource& s) {
+    if (s.score) return *s.score;
+    Composition c;
+    for (const auto& l : s.lines) {
+        Track t;
+        t.name = l.track;
+        t.role = TrackRole::Lead;
+        t.notes = l.melody;
+        c.tracks.push_back(std::move(t));
+    }
+    return c;
+}
+
+const char* rhythmOf(SimRepr r) { return r == SimRepr::Interval ? "sensitive" : "invariant"; }
+
 }  // namespace
+
+const char* screenModeName(ScreenMode m) { return m == ScreenMode::AllVoice ? "all_voice" : "top"; }
+
+std::optional<ScreenMode> screenModeFromName(std::string_view name) {
+    if (name == "top") return ScreenMode::Top;
+    if (name == "all_voice") return ScreenMode::AllVoice;
+    return std::nullopt;
+}
 
 std::vector<ScreenLine> screenLinesOf(const Composition& c) {
     std::vector<ScreenLine> out;
@@ -68,6 +93,11 @@ std::vector<ScreenLine> screenLinesOf(const Composition& c) {
 
 Result<Json> originalityScreenJson(const Composition& candidate, const std::vector<ScreenSource>& sources, double threshold,
                                    bool callerThreshold) {
+    return originalityScreenJson(candidate, sources, threshold, callerThreshold, ScreenOptions{});
+}
+
+Result<Json> originalityScreenJson(const Composition& candidate, const std::vector<ScreenSource>& sources, double threshold,
+                                   bool callerThreshold, const ScreenOptions& options) {
     if (!(threshold > 0.0 && threshold <= 1.0)) return Result<Json>::fail("screen.threshold", "the threshold must be greater than 0 and at most 1");
     if (sources.size() > kMaxScreenSources)
         return Result<Json>::fail("screen.sources", "at most " + std::to_string(kMaxScreenSources) + " reference sources");
@@ -104,6 +134,7 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
     r["kind"] = "near_literal_screen";
     r["statement"] = kScreenStatement;
     r["disclaimer"] = rep.disclaimer;
+    r["mode"] = screenModeName(options.mode);
     r["detector"] = detectorJson();
     Json th = Json::object();
     th["value"] = threshold;
@@ -158,7 +189,58 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
     }
     r["matches"] = std::move(matches);
     r["max_overlap"] = maxOverlap;
-    r["outcome"] = sources.empty() ? "not_screened" : (maxOverlap >= threshold ? "hit" : "clear");  // rounded, as each match.hit
+    bool hit = maxOverlap >= threshold;  // rounded, as each match.hit
+
+    if (options.mode == ScreenMode::AllVoice) {
+        // MG-1241: one entry per source and representation from the shared MG-743 library over every voice line.
+        r["detector"]["all_voice_note"] =
+            "every voice line (MG-687 pitch-rank lines, top1..top8 and bottom1..bottom8) of every pitched track of the song and "
+            "the reference; where voices cross a rank line follows the pitch rank, not the musical line";
+        ReprSelection all;
+        all.voices = SimVoices::All;
+        const SimRepr reprs[] = {SimRepr::Interval, SimRepr::Contour};
+        std::vector<ReprSet> cand;
+        for (SimRepr k : reprs) {
+            auto set = representation(candidate, k, 0, all);
+            if (!set.ok()) return Result<Json>::fail(set.error().code, set.error().message);
+            cand.push_back(std::move(set).take());
+        }
+        Json entries = Json::array();
+        std::set<std::string> hitNames;
+        for (const auto& src : sources) {
+            const Composition ref = referenceSong(src);
+            for (std::size_t k = 0; k < cand.size(); ++k) {
+                auto set = representation(ref, reprs[k], 0, all);
+                if (!set.ok()) return Result<Json>::fail(set.error().code, set.error().message);
+                auto cmp = compareRepresentations(cand[k], set.value());
+                if (!cmp.ok()) return Result<Json>::fail(cmp.error().code, cmp.error().message);
+                const ReprComparison& c = cmp.value();
+                Json e = Json::object();
+                e["source"] = src.label;
+                e["representation"] = simReprName(reprs[k]);
+                e["rhythm"] = rhythmOf(reprs[k]);
+                e["transposition"] = "invariant";
+                e["n"] = c.n;
+                e["version"] = kSimilarityReprVersion;
+                e["voices"] = simVoicesName(SimVoices::All);
+                e["known"] = c.known;
+                e["reference_size"] = static_cast<std::int64_t>(c.sizeB);
+                e["shared"] = static_cast<std::int64_t>(c.shared);
+                const double containment = round6(c.containmentBinA);  // shared / reference set size
+                if (c.known) e["containment"] = containment;
+                const bool entryHit = c.known && containment >= threshold;
+                e["hit"] = entryHit;
+                if (entryHit) hitNames.insert(simReprName(reprs[k]));
+                entries.push(std::move(e));
+            }
+        }
+        r["representations"] = std::move(entries);
+        Json names = Json::array();
+        for (const auto& n : hitNames) names.push(n);
+        r["representation_hits"] = std::move(names);
+        hit = hit || !hitNames.empty();
+    }
+    r["outcome"] = sources.empty() ? "not_screened" : (hit ? "hit" : "clear");
     return r;
 }
 

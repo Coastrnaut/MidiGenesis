@@ -566,6 +566,18 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenes
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
+# MG-1241..MG-1245: screen modes through the real executable, one case per feature.
+if(TARGET midigenesis_ws)
+    foreach(_case all_voice)
+        add_test(NAME cli.screen_${_case}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}/r6_screen"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/screen_${_case}" -DCASE=${_case}
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/screen/screen_modes.cmake")
+        set_tests_properties(cli.screen_${_case} PROPERTIES PASS_REGULAR_EXPRESSION "screen_modes ${_case}: OK" TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
+
 # MG-677 (R6-043): `studio audit export` through the Qt-free host midigenesis_studio_core on an audit recorded in
 # process from mock calls (planted transcript content, fixed latencies): golden export, byte-identical reruns, no
 # content, exit codes 2/3/4/7 and the dry run. Offline, 0 USD.

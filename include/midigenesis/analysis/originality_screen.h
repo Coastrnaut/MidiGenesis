@@ -6,7 +6,9 @@
 // its label and declared provenance (stored here, since the engine corpus keeps fingerprints only), and states that it
 // is a near-literal screen, not a judgement of overlap risk or merit. Read-only, deterministic, offline, Qt-free.
 // Contract: specs/669-mg-669-originality-screen-as-a-product-command/contracts/screen.md.
+#include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "midigenesis/core/json.h"
@@ -38,6 +40,20 @@ struct ScreenSource {
     std::string provenance;  // "original" or "approved:<note>" (anything else is refused by the engine corpus)
     Json identity;           // optional {file, sha256}; copied into the report when it is an object
     std::vector<ScreenLine> lines;
+    // MG-1241: the whole reference song when it is known (the studio command keeps it); the all_voice mode screens
+    // every voice of it. Without it the all_voice mode builds a song of one track per line above.
+    std::optional<Composition> score;
+};
+
+// MG-1241: screen mode. top (default) = the MG-669 top-line screen unchanged; all_voice = also the MG-743 interval
+// and contour representations over every MG-687 voice line of candidate and reference, one entry per representation.
+// Contract: specs/1241-mg-1241-all-voice-rhythm-invariant-screen-mode/contracts/screen-all-voice.md.
+enum class ScreenMode { Top, AllVoice };
+const char* screenModeName(ScreenMode m);  // top | all_voice
+std::optional<ScreenMode> screenModeFromName(std::string_view name);
+
+struct ScreenOptions {
+    ScreenMode mode = ScreenMode::Top;
 };
 
 // The lines the screen compares: the top line of every pitched track, in track order (tracks without notes skipped).
@@ -49,5 +65,8 @@ std::vector<ScreenLine> screenLinesOf(const Composition& c);
 // than 128 bytes or duplicate), screen.provenance (not original/approved:..., from the engine corpus rule).
 Result<Json> originalityScreenJson(const Composition& candidate, const std::vector<ScreenSource>& sources,
                                    double threshold = kScreenDefaultThreshold, bool callerThreshold = false);
+// The same report with options (the overload above uses default options). Every report names its `mode`.
+Result<Json> originalityScreenJson(const Composition& candidate, const std::vector<ScreenSource>& sources, double threshold,
+                                   bool callerThreshold, const ScreenOptions& options);
 
 }  // namespace mg::analysis

@@ -229,6 +229,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/mock_provider_faults.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/registry_report.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/adherence.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/originality_screen.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/screen_modes.cmake")  # MG-1241..1245
 include("${CMAKE_CURRENT_SOURCE_DIR}/campaign_guards.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/qt_headless.cmake")
 # Platform and tooling G4 (MG-920..MG-923): analysis-output commands (form score, seam table, lock cases, auto trace, attributes).

@@ -84,6 +84,7 @@ Result<Loaded> loadManifest(const std::string& path) {
         s.identity["file"] = read->fileName;
         s.identity["sha256"] = read->sourceSha256;
         s.lines = analysis::screenLinesOf(read->envelope.score);
+        s.score = read->envelope.score;  // MG-1241: the all_voice mode screens every voice of the reference
         out.sources.push_back(std::move(s));
     }
     return out;
@@ -95,12 +96,19 @@ Result<Json> cmdScreen(Invocation& inv) {
         return Result<Json>::fail("studio.usage.references", "name the reference sources: studio screen --references REFS.json --score SONG");
     auto threshold = thresholdOf(inv.params["threshold"]);
     if (!threshold.ok()) return Result<Json>(threshold.error());
+    analysis::ScreenOptions options;
+    if (!inv.params["mode"].isNull()) {  // MG-1241
+        const auto mode = analysis::screenModeFromName(inv.params["mode"].asString());
+        if (!mode) return Result<Json>::fail("studio.usage.mode", "--mode must be top or all_voice");
+        options.mode = *mode;
+    }
     auto loaded = loadManifest(refs.asString());
     if (!loaded.ok()) return Result<Json>(loaded.error());
 
     auto snap = inv.service.snapshot(inv.branch());
     if (!snap.ok()) return Result<Json>(snap.error());
-    auto report = analysis::originalityScreenJson(snap->envelope.score, loaded->sources, threshold.value(), !inv.params["threshold"].isNull());
+    auto report = analysis::originalityScreenJson(snap->envelope.score, loaded->sources, threshold.value(), !inv.params["threshold"].isNull(),
+                                                 options);
     if (!report.ok()) return Result<Json>::fail("studio.validation.source", "[" + report.error().code + "] " + report.error().message);
     Json j = std::move(report).take();
     Json inputs = Json::object();
@@ -121,9 +129,14 @@ CatalogInfo screenCatalog() {
         "references": {"type": "string", "minLength": 1, "maxLength": 4096,
                        "description": "references manifest (midigenesis.screen_references/1): sources [{label, provenance, file}]"},
         "threshold": {"type": "string", "minLength": 1, "maxLength": 16, "pattern": "^[0-9.]+$",
-                      "description": "hit threshold in (0, 1]; default 0.35 (uncalibrated until E04)"}}})js");
+                      "description": "hit threshold in (0, 1]; default 0.35 (uncalibrated until E04)"},
+        "mode": {"type": "string", "minLength": 1, "maxLength": 16,
+                 "description": "top (default: the top-line screen) or all_voice (also interval and contour over every voice line)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "kind", "statement", "disclaimer", "detector", "threshold",
-        "outcome", "max_overlap", "song_lines", "sources", "matches", "inputs"], "properties": {
+        "outcome", "max_overlap", "song_lines", "sources", "matches", "inputs", "mode"], "properties": {
+        "mode": {"type": "string", "enum": ["top", "all_voice"]},
+        "representations": {"type": "array", "items": {"type": "object", "description": "all_voice: source, representation, rhythm, transposition, n, version, voices, known, reference_size, shared, containment, hit"}},
+        "representation_hits": {"type": "array", "items": {"type": "string"}},
         "schema": {"type": "string", "enum": ["midigenesis.originality_screen/1"]},
         "kind": {"type": "string", "enum": ["near_literal_screen"]},
         "statement": {"type": "string"},
@@ -147,7 +160,7 @@ CatalogInfo screenCatalog() {
 }  // namespace
 
 void addScreenCommand(Registry& r) {
-    CommandRow row{"screen", "near-literal originality screen against labelled reference sources (--references FILE [--threshold X] --score FILE)",
+    CommandRow row{"screen", "near-literal originality screen against labelled reference sources (--references FILE [--threshold X] [--mode top|all_voice] --score FILE)",
                    nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdScreen};
     row.catalog = screenCatalog();
     r.add(std::move(row));
