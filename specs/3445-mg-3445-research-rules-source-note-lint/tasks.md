@@ -8,13 +8,13 @@
 
 **Goal**: every bad note fails with file, line and reason. **Independent Test**: `governance.research_records_selftest` and `governance.research_rules_sources`.
 
-- [ ] T001 [US1] In the self-test of `tools/repo_check/checks/research_rules.cpp`, plant a ledger with RP-331 and RP-372 and these rules files. Passing: `From: RP-331 (16 rows), R-IDEA-4131`, `From: RP-372:i41684.`, `From: rows 26, 32`, `  - source: RP-331`, a placeholder `source: RP-NNN` in backquotes and one in a code block, a prose line "Source texts are ...", a file without notes, an empty folder and a missing default folder (both say 0 rules files). Failing, one file each, with line and reason text of contracts/rules-part.md: `source RP-331`, `source: RP-99999`, `From: RP-99999`, `From: RP-12`, `From: RP-33l`, `From:`, file name `RP-99999-topic.md`, file name `topic.md`; one file with two bad lines; a missing folder given by `--rules-dir` (exit 2).
-- [ ] T002 [US1] Implement the part `rules` in `tools/repo_check/checks/research_rules.cpp` and add it with `--rules-dir` to `tools/repo_check/checks/research_records.cpp`, until T001 passes.
+- [X] T001 [US1] In the self-test of `tools/repo_check/checks/research_rules.cpp`, plant a ledger with RP-331 and RP-372 and these rules files. Passing: `From: RP-331 (16 rows), R-IDEA-4131`, `From: RP-372:i41684.`, `From: rows 26, 32`, `  - source: RP-331`, a placeholder `source: RP-NNN` in backquotes and one in a code block, a prose line "Source texts are ...", a file without notes, an empty folder and a missing default folder (both say 0 rules files). Failing, one file each, with line and reason text of contracts/rules-part.md: `source RP-331`, `source: RP-99999`, `From: RP-99999`, `From: RP-12`, `From: RP-33l`, `From:`, file name `RP-99999-topic.md`, file name `topic.md`; one file with two bad lines; a missing folder given by `--rules-dir` (exit 2).
+- [ ] T002 [US1] Implement the part `rules` in `tools/repo_check/checks/research_rules.cpp` and add it with `--rules-dir` to `tools/repo_check/checks/research_records.cpp`, until T001 passes. (Implemented and compiled; run deferred to the final test run.)
 
 ## Phase 2: Registration and evidence
 
-- [ ] T003 Register `governance.research_rules_sources` in `tests/repo_check/batches/research-records.cmake` and add its rows in `tests/repo_check/parity/research-records.json`, `tests/governance/dispositions.json` and `tests/test-audit.tsv`.
-- [ ] T004 Run quickstart.md steps 1 and 2 and `^(governance|docs)\.` in the slot.
+- [X] T003 Register `governance.research_rules_sources` in `tests/repo_check/batches/research-records.cmake` and add its rows in `tests/repo_check/parity/research-records.json`, `tests/governance/dispositions.json` and `tests/test-audit.tsv`.
+- [ ] T004 Run quickstart.md steps 1 and 2 and `^(governance|docs)\.` in the slot. (run deferred to the final test run.)
 
 ## Dependencies
 

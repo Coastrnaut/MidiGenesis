@@ -4,3 +4,6 @@ mg_add_repo_check(NAME governance.research_records_selftest CHECK research-recor
     PASS_REGULAR_EXPRESSION "research-records self-test: OK")
 mg_add_repo_check(NAME governance.research_ledger_schema CHECK research-records ARGS --part ledger
     PASS_REGULAR_EXPRESSION "research ledger: OK, [0-9]+ items")
+# MG-3445: source notes and file names of the research rules files.
+mg_add_repo_check(NAME governance.research_rules_sources CHECK research-records ARGS --part rules
+    PASS_REGULAR_EXPRESSION "research rules: OK, [0-9]+ rules files")

@@ -1,13 +1,14 @@
 {
   "batch": "research-records",
-  "mg": "MG-3444",
+  "mg": "MG-3444..MG-3445",
   "note": "new check research-records (read-only checks of research's own records, one part per kind of record), no old tool replaced",
   "checks": [
     {
       "check": "research-records",
       "tests": [
         "governance.research_records_selftest",
-        "governance.research_ledger_schema"
+        "governance.research_ledger_schema",
+        "governance.research_rules_sources"
       ],
       "replaces": [],
       "cases": []

@@ -54,5 +54,7 @@ void expectUnreadable(Cases& cases, const std::string& name, const TempTree& tre
 // ---- parts ----
 int runLedger(const Context& ctx);  // research_ledger.cpp
 void selfTestLedger(Cases& cases, const Context& ctx);
+int runRules(const Context& ctx);  // research_rules.cpp
+void selfTestRules(Cases& cases, const Context& ctx);
 
 }  // namespace mg::repo_check::research

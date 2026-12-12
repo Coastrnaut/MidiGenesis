@@ -2,6 +2,7 @@
 //   mg_repo_check research-records --part <part> [options of the part] [--root DIR]
 //   mg_repo_check research-records --self-test      (the planted cases of every part)
 // ledger     the shape of the research ledger: fields, ids, status words, parents [--ledger FILE]
+// rules      file names and source notes of the research rules files [--rules-dir FOLDER] [--ledger FILE]
 // Exit 0 passed, 1 findings, 2 an unknown part or option, or a file that cannot be read. No part changes a file.
 #include "research_records.h"
 
@@ -14,6 +15,7 @@ namespace {
 const std::vector<Part>& parts() {
     static const std::vector<Part> list = {
         {"ledger", {"--ledger"}, {}, runLedger, selfTestLedger},
+        {"rules", {"--rules-dir", "--ledger"}, {}, runRules, selfTestRules},
     };
     return list;
 }
