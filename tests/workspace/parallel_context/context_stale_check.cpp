@@ -189,6 +189,18 @@ int caseAc2() {
     review.work = [](const ws::Snapshot&, SharedBudget&) -> Result<Json> { return roleResultDocument("ok", {Finding{"Lead", 6, "note"}}, {}); };
     auto an = run({job("harmony", "harmony_specialist", "Chords", 5, 8, 57), review});
     CHECK(an.ok() && allMerged(an.value()) && find(an.value(), "review")->outcome == JobOutcome::Analysis);
+    // Two harmony jobs on the same bars of different tracks: each changes the other's context, the later is held back.
+    auto hh = run({job("harmony", "harmony_specialist", "Chords", 5, 8, 57), job("melody", "harmony_specialist", "Lead", 5, 8, 72)});
+    CHECK(hh.ok() && find(hh.value(), "melody")->conflictKind == "context_stale");
+    // Overlapping cells stay an ordinary overlap conflict.
+    auto ov = run({job("harmony", "harmony_specialist", "Chords", 5, 8, 57), job("melody", "melody_specialist", "Chords", 5, 8, 72)});
+    CHECK(ov.ok() && find(ov.value(), "melody")->conflictKind == "overlap" && find(ov.value(), "melody")->contextBars.empty());
+    // A harmony result that was not merged (out of scope: quarantined) makes nothing stale.
+    RoleJob bad = job("harmony", "harmony_specialist", "Chords", 5, 8, 57);
+    bad.scope = IngestScope::bars("harmony_specialist", 1, 2, {"Chords"});
+    auto nm = run({bad, job("melody", "melody_specialist", "Lead", 5, 8, 72)});
+    CHECK(nm.ok() && find(nm.value(), "harmony")->outcome == JobOutcome::Quarantined);
+    CHECK(find(nm.value(), "melody")->outcome == JobOutcome::Merged);
     std::printf("ac2: disjoint bars, drums, bass+melody, declared non-harmony and analysis jobs merge with no conflict\n");
     return 0;
 }

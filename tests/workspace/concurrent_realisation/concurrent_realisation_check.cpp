@@ -38,10 +38,12 @@ std::vector<std::string> requestedTracks(const ai::StructuredRequest& req) {
 }
 
 // Answers each request with notes for the tracks it names. clash: Lead and Pads move in parallel fifths.
+// Drums get a kick per bar. garbage: the Bass request is answered with text that is not JSON.
 // wrongTrack: the Bass request is answered with a Lead note (outside the job's scope).
 class RealiseMock final : public ai::ModelProvider {
 public:
-    RealiseMock(bool clash, bool mock = true, bool wrongTrack = false) : clash_(clash), mock_(mock), wrong_(wrongTrack) {}
+    RealiseMock(bool clash, bool mock = true, bool wrongTrack = false, bool garbage = false)
+        : clash_(clash), mock_(mock), wrong_(wrongTrack), garbage_(garbage) {}
     std::string name() const override { return "realise-mock"; }
     bool isMock() const override { return mock_; }
     ai::ProviderCapabilities capabilities() const override { return ai::offlineCapabilities(); }
@@ -55,6 +57,8 @@ public:
                     if (wrong_) { p.add.push_back(NoteAdd{"Lead", 79, at, 960, 80}); continue; }
                     const int roots[] = {36, 33, 41, 43, 36, 33, 41, 43};
                     p.add.push_back(NoteAdd{"Bass", roots[b], at, kBar, 90});
+                } else if (t == "Drums") {
+                    p.add.push_back(NoteAdd{"Drums", 36, at, 480, 100});
                 } else if (t == "Lead") {
                     const int lead[] = {72, 74, 72, 74, 72, 74, 72, 74};
                     p.add.push_back(NoteAdd{"Lead", lead[b], at, kBar, 90});
@@ -69,13 +73,14 @@ public:
         ai::StructuredResponse r;
         r.ok = true;
         r.text = roleResultDocument("realised", {}, p).dump();
+        if (garbage_ && requestedTracks(req).front() == "Bass") r.text = "here are your notes";
         r.providerName = name();
         return r;
     }
     std::atomic<int> sends{0};
 
 private:
-    bool clash_, mock_, wrong_;
+    bool clash_, mock_, wrong_, garbage_;
 };
 
 std::string gPlan;
@@ -135,7 +140,20 @@ int caseAc2() {
     CHECK(q.ok() && q->concurrent.tracks[0].track == "Bass");
     CHECK(q->concurrent.tracks[0].notes == 0 && q->concurrent.tracks[0].outcome == "quarantined");
     CHECK(q->concurrent.mergeCheck.ran);
-    std::printf("ac2: dry plan sends nothing; non-mock refused with 0 sends; bad and track-less plans refused; quarantined Bass scores 0 notes\n");
+    // A reply that is not a role result is quarantined too, in both arms.
+    RealiseMock text(false, true, false, /*garbage=*/true);
+    auto g = runConcurrentRealisation(gPlan, text);
+    CHECK(g.ok() && g->concurrent.tracks[0].outcome == "quarantined" && g->concurrent.tracks[0].notes == 0);
+    CHECK(g->concurrent.tracks[2].outcome == "merged" && g->concurrent.mergeCheck.ran);
+    CHECK(g->single.tracks[0].outcome == "quarantined" && g->single.mergeCheck.ran);
+    // Percussion is realised but has no chord-tone share.
+    RealiseMock drums(false);
+    auto d = runConcurrentRealisation(gPlan + "TRACK Drums { ROLE drums; CHANNEL 10; PROGRAM 0 }\n", drums);
+    if (!d.ok()) std::fprintf(stderr, "%s: %s\n", d.error().code.c_str(), d.error().message.c_str());
+    CHECK(d.ok() && d->concurrent.tracks.size() == 4 && d->concurrent.calls == 4);
+    CHECK(d->concurrent.tracks[3].notes == 8 && d->concurrent.tracks[3].role == "rhythm_specialist");
+    CHECK(!d->concurrent.tracks[3].chordToneTime.has_value());
+    std::printf("ac2: dry plan sends nothing; non-mock refused with 0 sends; bad and track-less plans refused; quarantined Bass scores 0 notes; drums have no chord share\n");
     return 0;
 }
 

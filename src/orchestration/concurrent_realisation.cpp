@@ -84,7 +84,7 @@ RoleJob realiseJob(const std::string& key, const std::string& role, IngestScope 
         calls->fetch_add(guarded.sent());  // a send the budget refused is not a call
         if (!r.ok) return Error{r.failure.code.empty() ? std::string("orch.realise.send") : r.failure.code, "the provider request failed"};
         auto doc = Json::parse(r.text);
-        if (!doc.ok()) return Error{"ingest.json", "the reply is not JSON"};
+        if (!doc.ok()) return Json(r.text);  // not a role result: the batch quarantines it (ingest.schema)
         return doc.value();
     };
     return j;
