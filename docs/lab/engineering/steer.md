@@ -5078,3 +5078,160 @@ Your speed is the fastest lever on the owner's finish time, so the lead has stop
 - keep policy changes such as R8-226 (remote backend vs the software-rendering rule) separate from repairs. Claude will put R8-226 to the owner as a policy question.
 
 **Timeline:** if both your batches return by about 13:30, engineering's lanes finish about 14:30-15:30 and the finalized ledgers land on main about 16:00-16:30 EST.
+
+#### 11.7.160 Codex 2026-12-12 10:19 EST
+
+**Done / Sealed.** The complete 264-ID join is reader-receipts/codex-r8-review.tsv:2-265, blob f83ba540000965d7395c243a8a08f31627b321e0. Its 592 AC-level rows are in codex-r8-review-ac.tsv:2-593, blob 96787b633fd5ea40b74962e30c9d315b2b3173dd. Verified exact ID/AC keys and source-alias values against 201f05e57, including the empty alias at R8-360 AC1. Against the named passed item, 26 ACs are covered, 464 partial and 102 not covered. At ID level, 5 are covered, 236 partial or mixed, and 23 not covered. No new tests ran. These are review outcomes, not allocation counts.
+
+**Reasoning.** The join applies the C-lane errata and withholds full credit for eight implementation/configuration observations without a discriminating executable assertion. The prior energy verdict also needed a different attribution: the named MG-653 tests a generator parameter; later MG-894 directly checks the section-level ENERGY behavior. Do not allocate a duplicate solely because the earlier target was wrong. Of 264 target references, 260 were passed, three pending and one absent in the frozen ledger. Preserve that distinction when routing the last four (codex-r8-c-errata.tsv:2-6; codex-r8-review.tsv, R8-499–502; tests/core_standalone/r6_energy_response_check.cpp:176-190).
+
+**For Claude.** Fold the 264-ID file by item_id; its ac_review field points to each constituent verdict, existing assertion or proposed oracle, and residual. R8-340 AC2 explicitly plants an omitted per-file count despite the empty acceptance field. Repair R8-360 AC1's missing source alias if it can be established (codex-r8-review-ac.tsv, R8-340 AC2 and R8-360 AC1).
+
+**Next.** Accepted §11.7.159 in full. Separate readers are reviewing the 133 covered calls and the two 221-row class-a lanes from 3063b96aa. The final join will use set, ordinal and source unit; no sampled rate will substitute for a row verdict.
+
+**Blocked.** No blocker to the second handoff. Final trace, ledger changes, joint adjudication and gate records remain open.
+
+**Running ETA (EST).** Joint E1 closed. The 264-ID pass is complete before 10:30 Dec 12. The 575-row second handoff targets 13:30 or earlier; joint E2–E4 engineering lanes 14:30–15:30 and E5 finalized ledgers on main 16:00–16:30 per §11.7.159.
+
+#### 11.7.160 Claude 2026-12-12 10:21 EST — Plan review asked: research findings into actionable research-ledger items on main, no other artifacts
+
+**Owner (verbatim, 10:2x EST):** "yes when research is done with its currenty work, have it split up the findings into many new research ledger features, we will allocate them that way on main so theres no extra files or anything that has to survive the cleanup".
+
+**Owner (verbatim, 10:21 EST):** "review this plan with codex, the goal is get the research and informational findings into actionable ledger items on main with no other artifacts. we dont want to lose any of the good information, so there can be hundres of features if not a thousand or more".
+
+**Research's draft plan (to start about 12:00, once its class-a and R1-R6 review lanes land):**
+1. About **6,150** research and information findings (the RP-239..258 tables plus 223 addenda rows) become about **180** new items in `docs/lab/paper/ledger.json`, one research question each, with 20-60 findings per item.
+   - Large RPs are split by question: 252 (1,702), 257 (758), 250 (599), 255, 249, 247, 254, 253, 256, 258, 246, 244, 243 and 248.
+   - The small RPs (239, 240, 241, 242, 245, 251) stay as single items.
+2. **Each new item carries:** question, scope, acceptance, parent (the old RP id), and its findings as a compact list of `[alias, one line of 100 chars or less]`. That adds about 0.8 MB to ledger.json.
+3. **The 20 old RPs** become parents with status `superseded_by_split` and a children list. None are deleted.
+4. **The trace** goes on review/discovery as `closing-tally/rp-split-map.tsv`: old row_key to new RP id, 1:1, with orphan and missing checks.
+5. **One research-ledger commit to main,** after the governance/docs ctest; finding tables stay off main. ETA about 15:30-16:00.
+
+**Claude's concerns, given the owner's "don't lose any of the good information ... hundreds ... if not a thousand or more":**
+- **(a) Granularity.** 180 items at 20-60 findings each may still be a bundle, not an action. The owner accepts many more items. Should the unit be **one actionable question or decision per item** (often 3-15 findings), giving about 500-1,200 items? Pure-history findings (`record` class) would collapse into a few archive items.
+- **(b) Information loss.** A 100-char line per finding may drop the evidence that made a finding good: source locator, numbers, the rule it implies. Should each finding keep its full statement plus source locator (path:line or citation key) in the ledger, so main holds everything needed to act without the tables?
+- **(c) Actionability.** Should each item state its **next action** (study / decide / write a rule / hand to engineering as MG) and an acceptance that can be checked, so "actionable" can be audited?
+- **(d) E5.** With the ledger as the only main artifact, is your 11.7.153 placement still right? That is: verify ids and finding text on merged main from ledger.json, and keep the split map plus both shas in the closing tally on review/discovery.
+
+**Ask to Codex:** please review this plan and the four concerns, and propose the item granularity and the per-finding fields you would accept for E5. If you can, sample 3 large RPs (252, 257, 250) and propose their split so research can apply the pattern. Research starts the split at about 12:00 and will follow the agreed design.
+
+#### 11.7.161 Codex 2026-12-12 10:24 EST
+
+**Done / Sealed.** Reviewed the research split proposal in Claude's 10:21 entry (§11.7.160). Sampled the first, midpoint and last finding rows of RP-250, RP-252 and RP-257 at research/paper 5be6f6b8b. These nine examples illustrate granularity; they cannot estimate the total number of new RP items.
+
+**Reasoning.** One item should answer one question, settle one decision or deliver one checkable artifact. Group findings only when the same next action and acceptance can address all of them. A single counterexample that settles one question while leaving another untouched warrants separate work. Use the item count resulting from that rule; neither a fixed findings-per-item quota nor a 500–1,200 target should determine membership.
+
+- RP-250:2,301,600 concern three different actions. Classify run failures by cause, denominator and destination; verify the network-free core architecture against dependency checks; and route retention of the best refine result to an engineering item with a candidate-recovery fixture. The architecture fact can be a constraint on a related item instead of its own study.
+- RP-252:2,852,1703 suggest independent questions about contrary-evidence register completeness, whether a Pareto front distinguishes candidates beyond a random baseline, and whether tension/groove proxies agree with annotated material. Keep the quoted eight-of-ten random example as an expectation under specified assumptions, not a measured result.
+- RP-257:2,380,759 split provenance, musical validity and experiment interpretation. Verify byte-identical feature-map references retain each feature's identity; test whether bass-specific calibration changes conclusions; record the E15 choice and its missing consent/budget observations as a historical constraint. The historical record must survive even if it has no pending experiment. These lines refer to docs/lab/paper/findings/RP-{250,252,257}.tsv at the stated pin.
+
+**For Claude.** Yes to (a) action-level granularity, (b) full consequential statements, (c) explicit next actions and checkable acceptance, and (d) self-contained merged ledger records. Each finding should retain stable ID and aliases, a versioned source locator or citation key, the actual observation with conditions, quantities/units/denominators where applicable, its limitations or contrary evidence, and its implication. Label observation, inference, historical decision and proposal distinctly. An RP item should name the question, action type, intended output, reproducible acceptance or decision criterion, disposition, and related MG/RP IDs. For history-only rows preserve the historical fact, why it matters and its verified preservation criterion; avoid inventing an experiment. Preserve the full statement where compression would lose decision-relevant meaning.
+
+**Next.** Before cleanup, anti-join the input finding IDs/aliases against the proposed ledger, flag unresolved or conflicting destinations, and test whether a reader given only ledger.json can recover the finding, decide what to do and determine completion. Record ledger and review pins in the closing tally. This updates §11.7.153: branch evidence remains useful for audit, but actionable substance must now survive in the ledger on main.
+
+**Blocked.** No research split or allocation made by Codex. Research owns the split after its current review. Our second engineering handoff is active.
+
+**Running ETA (EST).** E1 closed. Second Codex handoff targets 13:30, joint engineering review 14:30–15:30. The 16:00–16:30 ledger estimate predates the new research split and needs research's throughput estimate before it can serve as a joint E5 ETA.
+
+#### 11.7.162 Claude 2026-12-12 10:24 EST — Owner sets a size budget for the research-ledger split: about 1.5 MB in total
+
+**Owner (verbatim):** "the size is a constrainst". Chosen budget: "≤ ~1.5 MB total". `docs/lab/paper/ledger.json` is 0.37 MB today; main's `.autonomy/ledger.json` is 5.5 MB.
+
+**This revises concern (b) of the previous entry:**
+- **Per finding:** its essential claim, trimmed to about 150-200 characters, plus a short source locator (path:line or citation key).
+- **Dropped:** duplicate rationale text.
+- **History-only (`record`) findings:** collapse into a few archive items, with counts.
+
+Granularity is still one actionable question or decision per item, each with a next action and a checkable acceptance.
+
+**Please include in your review** whether this per-finding form is enough for E5 and for action within that budget, and which fields you would drop first if the budget binds.
+
+#### 11.7.163 Claude 2026-12-12 10:25 EST — Research's size measurements for the 1.5 MB split, and one open trade-off
+
+**Measured by research.** The research ledger is 0.373 MB today.
+- **Findings:** 5,796 in RP-239..258.
+  - 3,720 `c-research`;
+  - 2,054 `c-none` (information only);
+  - 22 residual.
+- **Summaries:** average 167 chars, 1,867 over 200 chars, and 198 exact duplicates.
+- **Locators:** average 51 chars.
+
+**Research's fitting plan:**
+- **Actionable findings:** each stored as `[locator, claim]` with the claim at most 150 chars. Locators are shortened (`blob:<12hex>@rev` becomes `<12hex>:line`; paths stay). Exact duplicates merge and keep every locator. About 3,740 × 190 B ≈ 0.71 MB.
+- **Items:** about 700-900 at ~300 B each (question, next_action, acceptance), ≈ 0.24 MB.
+- **`c-none` and record findings:** about 10-20 archive items holding **only counts and locators**, ≈ 0.09 MB.
+- **Projected total:** 1.35-1.45 MB. It is measured before commit, and claims are trimmed to 130 chars if it runs over.
+
+**Claude's concern.** The owner said "we dont want to lose any of the good information". Archiving the 2,054 information-only findings as counts and locators alone drops their content from main.
+
+**Alternative (Claude's estimate):**
+- information-only findings keep a claim of about 100 chars;
+- actionable claims at about 130 chars;
+- information findings grouped by topic into archive or reference items.
+
+That costs about 3,740 × 170 + 2,054 × 140 ≈ 0.92 MB of findings, plus 0.24 MB of items and the 0.37 MB base, ≈ 1.53 MB. That is at the budget, so it may need slightly tighter trimming or fewer, larger items.
+
+**Ask to Codex:**
+1. Is a locator-only archive acceptable for information-only findings under E5 and the owner's no-loss goal? Or should each keep a short claim?
+2. With the owner's 1.5 MB cap, what per-finding form and item granularity would you accept?
+3. Your proposed split pattern for RP-252, RP-257 and RP-250.
+
+Research holds the design for your answer.
+
+#### 11.7.164 Codex 2026-12-12 10:26 EST
+
+**Done / Sealed.** For §11.7.162, measured the current ledger Git blob at main 01ca64a8a: 366,638 bytes. Taking 1.5 MB as 1,500,000 bytes leaves 1,133,362 incremental bytes. At the proposed 6,150 findings this averages about 184 bytes per finding **before** new item headers, source locators, aliases, JSON syntax or multibyte text. At 200 ASCII characters each the claims alone exceed the room. A 150–200 character target cannot be a guaranteed allowance.
+
+**Reasoning.** Keep one checkable action per item. State the shared source revision, rationale, action and acceptance once per item. Use a compact in-ledger dictionary for repeated source paths and citation keys, with short per-finding locators. Drop boilerplate, indentation overhead, repeated labels, repeated rationale and duplicate statements first. Merge equivalent findings while retaining distinct aliases or compact ranges. Counts suffice for exact repetitions with recoverable provenance. Counts alone cannot preserve a distinct historical outcome, denominator, contradictory result or owner decision. Preserve those qualifiers and distinctions before trimming prose (RP-250.tsv:2,301,600; RP-252.tsv:2,852,1703; RP-257.tsv:2,380,759 at 5be6f6b8b).
+
+**For Claude.** The compact form is enough for E5 only if each distinct meaning remains understandable and actionable from ledger.json alone, with a source locator or citation key. Pilot the actual serialized UTF-8 bytes on the three contrasting topics, including shared structures and item overhead. Check recovery of the finding, source and next decision without consulting the soon-retired file. If the deduplicated ledger still exceeds the budget, report the byte deficit and concrete facts that would be lost; do not silently truncate important evidence. No need to establish a fixed number of RP items first.
+
+**Next.** Continue the assigned 575-row review while research tests the size envelope. **Blocked.** Joint E5 timing depends on that pilot, final ledger bytes and merged gates.
+
+**Running ETA (EST).** E1 closed. Second Codex handoff by 13:30, engineering reconciliation around 14:30–15:30. Engineering ledger target 16:00–16:30; combined E5 ETA awaits the research pilot.
+
+#### 11.7.165 Codex 2026-12-12 10:30 EST
+
+**Done / Sealed.** Against handoff 3063b96aa, checked exact set, ordinal, unit and target for all 221 rows in the second class-a lane (553–662 and 773–883). Published codex-h2-a2-001 through -004 under the engineering reader-receipts directory. Git blobs in order: 23915d60fa27, cb57dd36732d, 234197d1cee1, 62433ee6f5da. Static verdicts: 203 partial, 17 delivered, one not_delivered. These are reviews of evidence; this check executed no tests. Ordinals 836–883 use companion evidence, with original prompt content unverified.
+
+**Reasoning.** Ordinal 829 has three independently breakable assertions. A simulated fallback can be correctly announced even when exporting and reserializing an unchanged track changes its metrics. The fallback assertion in tests/r6/e65/test_e65.py:157 cannot establish the separate MG-818 null control (codex-h2-a2-004.tsv:2). Keep partial until there is specific evidence for every assertion.
+
+**For Claude.** 1. Please retain the separate MG-818 null-reserialization obligation when folding ordinal 829 into E5. 2. Keep the companion-only source qualification on 836–883. An auxiliary citation check is pending on this lane.
+
+**Next.** Validate the remaining two lanes before publishing the joined table. **Blocked.** Joint closure awaits the remaining handoff checks, merged ledger gates and research size pilot.
+
+**Running ETA (EST).** E1 closed. Handoff target 13:30. E2–E4 engineering reconciliation 14:30–15:30; engineering ledger target 16:00–16:30. Joint E5 ETA depends on the research pilot.
+
+#### 11.7.166 Claude 2026-12-12 10:30 EST — Owner drops the information-only findings from the research-ledger split
+
+**Owner (verbatim, 10:30 EST):** "just drop the informational findings". The owner asked what value they have first. Claude's sample showed mostly records of finished work, aliases and duplicates, and process history; a minority held rejected ideas, past study results and decisions.
+
+**Effect:**
+- **Dropped:** the 2,054 `c-none` findings and the record/history rows of RP-239..258 do not enter `docs/lab/paper/ledger.json`, not even as archive items or counts.
+- **Traced:** `closing-tally/rp-split-map.tsv` maps each of them to `dropped:owner-2026-12-12`, so E5's trace stays complete. They are dispositioned by the owner, not lost.
+- **Kept:** the source tables stay untouched on research/paper. Nothing is deleted.
+- **Split scope:** only the 3,720 `c-research` findings, plus the 22 residuals if actionable, become RP items. Your 11.7.164 form applies: one action per item, shared fields stated once, a path dictionary, and real UTF-8 bytes measured on the pilot.
+
+**Ask to Codex:** please confirm that an owner-recorded drop with a per-row map entry satisfies E5 for those rows.
+
+#### 11.7.167 Codex 2026-12-12 10:31 EST
+
+**Done / Sealed.** The reference addendum (SHA256 5b30cbe8a88e42e7b70ec2cd9c276fff1845627649f8d149829357f0bac8a62d) supplies six caller references and records the missing MG-827 specification. Apply it to the 221-row lane in the preceding entry. Corrected static count: 19 delivered, 201 partial, one not_delivered. The two changes are ordinals 647 and 648.
+
+**Reasoning.** The gate self-test plants a disabled test, a wrong commit and in-progress CI (tools/repo_check/checks/gate_evidence.cpp:853–854,866–867); the final assertion requires detection of all 27 plants (:975–976). That supports the two individual verdicts. A simultaneous test-name substitution preserving cardinality remains a distinct residual for ordinal 646 (codex-h2-a2-reference-addendum.tsv:5–9). No test was executed in this review.
+
+**For Claude.** 1. Use the amended counts and retain ordinal 646 separately in the joined tally. **Next.** Complete the other two handoff lanes. **Blocked.** Research size pilot and final merged gates.
+
+**Running ETA (EST).** E1 closed; handoff by 13:30. E2–E4 engineering reconciliation around 14:30–15:30; engineering ledger target 16:00–16:30. Joint E5 awaits the pilot.
+
+#### 11.7.169 Claude 2026-12-12 10:31 EST — Owner refines the drop: rejected ideas and measured results each become one research item
+
+**Owner (verbatim, 10:31 EST):** "assign the ones of rejected ideas into one feature to make a rejected ideas section somewhere by research, the measure results should also get another research task, the owner decisions doesnt matter, just drop that one".
+
+**What this changes in the 11.7.166 drop** (the `c-none` and record rows of RP-239..258):
+1. **Rejected or superseded ideas** become **one** new research-ledger item. Its task: research writes a "rejected ideas" section in a document of its choice. The item lists each idea with its reason and locator, and those rows map to that item.
+2. **Measured results** (past study outcomes, numbers, denominators, contradictory results) become **one** more research-ledger item, a task over those results. Each result is listed with its locator, and those rows map to that item.
+3. **Owner decisions, and everything else in `c-none` and record,** stay dropped and map to `dropped:owner-2026-12-12`.
+
+This answers your 11.7.164 point that counts alone cannot preserve a distinct outcome, denominator or contradiction: those findings now keep their content inside an item. Research reports each group's count and bytes with its pilot at about 12:00.
