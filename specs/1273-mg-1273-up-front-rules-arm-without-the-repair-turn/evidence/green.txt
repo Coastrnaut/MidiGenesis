@@ -1,0 +1,9 @@
+1273 green (slot-3 build s3g-b3, 2026-12-12; agent-ninja-release + agent-ninja-tier-extended)
+      Start 2311: core.llm_song_plan
+      Start 2320: core.prompt_kit_plan
+20/34 Test #2311: core.llm_song_plan .......................   Passed    0.04 sec
+21/34 Test #2320: core.prompt_kit_plan .....................   Passed    0.03 sec
+      Start 2315: core.llm_song_plan_divergence
+24/34 Test #2315: core.llm_song_plan_divergence ............   Passed    0.03 sec
+      Start 2321: core.plan_rule_arms
+28/34 Test #2321: core.plan_rule_arms ......................   Passed    0.02 sec
