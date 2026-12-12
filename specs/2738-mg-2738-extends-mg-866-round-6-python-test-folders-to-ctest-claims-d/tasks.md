@@ -4,15 +4,15 @@
 
 ## Phase 1: User Story 1 - negatives with reasons (P1)
 
-- [ ] T001 [US1] Add `negativeCoverage()` (MG-866), `noNegativeHarness()` (studio-cli with evidence) and the two rules
+- [X] T001 [US1] Add `negativeCoverage()` (MG-866), `noNegativeHarness()` (studio-cli with evidence) and the two rules
   ("replaces a harness but records no negative case"; "negative case records no failure reason") in
   tools/repo_check/checks/batch_parity.cpp; empty digest `e3b0c44298fc1c14`
-- [ ] T002 [US1] Add planted self-test records negative-coverage-clean, -missing, -no-reason, -other-feature in
+- [X] T002 [US1] Add planted self-test records negative-coverage-clean, -missing, -no-reason, -other-feature in
   tools/repo_check/checks/batch_parity.cpp
 
 ## Phase 2: User Story 2 - trace (P2)
 
-- [ ] T003 [P] [US2] Write specs/2738-mg-2738-extends-mg-866-round-6-python-test-folders-to-ctest-claims-d/trace.md
+- [X] T003 [P] [US2] Write specs/2738-mg-2738-extends-mg-866-round-6-python-test-folders-to-ctest-claims-d/trace.md
   (AC-1..AC-3 to MG-866/867/868/869 and their tests)
 
 ## Phase 3: Polish
