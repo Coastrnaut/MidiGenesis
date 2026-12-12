@@ -69,6 +69,39 @@ bool isTestStep(const std::string& n) {
     return n == "test-release" || n == "test-debug" || n == "core-test" || n == "core-test-release";
 }
 
+// MG-1202: a gate run on the Ninja + sccache presets records "preset_family": "windows-msvc-ninja" in its manifest
+// (cmake/gate.cmake; the VS family, the host default, writes no key). Its step commands name the Ninja presets
+// (windows-msvc-ninja, -ninja-release, -ninja-core, ...), which register the same tests as the VS presets.
+const char* kNinjaFamily = "windows-msvc-ninja";
+
+// The preset family a manifest records: "" for no key (the VS family); sets `bad` for a value that is not a string.
+std::string presetFamily(const Value& m, bool& bad) {
+    bad = false;
+    if (!m.isObj()) return "";
+    const Value f = m.get("preset_family");
+    if (f.isNull()) return "";
+    if (!f.isStr()) {
+        bad = true;
+        return "";
+    }
+    return f.str();
+}
+
+// A VS preset text as the Ninja family names it: "windows-msvc" -> "windows-msvc-ninja" at its first place.
+std::string ninjaPreset(std::string text) {
+    const std::string vs = "windows-msvc";
+    if (const size_t at = text.find(vs); at != std::string::npos) text.insert(at + vs.size(), "-ninja");
+    return text;
+}
+
+// A Ninja-family step command read with the VS preset names, for matching it with the VS ctest -N lists.
+std::string vsPresetNames(std::string cmd) {
+    const std::string from = "--preset windows-msvc-ninja", to = "--preset windows-msvc";
+    for (size_t at = cmd.find(from); at != std::string::npos; at = cmd.find(from, at + to.size()))
+        cmd.replace(at, from.size(), to);
+    return cmd;
+}
+
 std::string join(const std::vector<std::string>& v, const std::string& sep, std::size_t limit = std::string::npos) {
     std::string out;
     for (std::size_t i = 0; i < v.size() && i < limit; ++i) out += (i ? sep : "") + v[i];
@@ -291,16 +324,23 @@ ManifestResult checkManifest(const fs::path& root, const fs::path& mpath, const 
             out.tests.emplace_back(name, checkTestLog(rel + ":" + name, text, findings, flaky));
         }
     }
+    bool badFamily = false;
+    const std::string family = presetFamily(mv, badFamily);
+    const bool ninja = family == kNinjaFamily;
+    if (badFamily) findings.push_back(rel + ": preset_family is not a string");
+    else if (!family.empty() && !ninja)
+        findings.push_back(rel + ": unsupported preset_family '" + family + "' (" + kNinjaFamily + " or no key)");
     for (const auto& req : requiredSteps()) {
         std::vector<const Value*> present;
         for (const auto& n : req.names)
             if (const Value* s = steps.find(n)) present.push_back(s);
+        const std::string want = ninja ? ninjaPreset(req.cmd) : req.cmd;
         if (present.empty()) {
             findings.push_back(rel + ": required step " + req.group + " missing (one of " + join(req.names, ", ") + ")");
         } else if (std::none_of(present.begin(), present.end(), [&](const Value* s) {
-                       return strOf(s->isObj() ? s->get("command", Value::string("")) : Value::string("")).find(req.cmd) != std::string::npos;
+                       return strOf(s->isObj() ? s->get("command", Value::string("")) : Value::string("")).find(want) != std::string::npos;
                    })) {
-            findings.push_back(rel + ": step " + req.group + " did not run '" + req.cmd + "'");
+            findings.push_back(rel + ": step " + req.group + " did not run '" + want + "'");
         }
     }
     out.manifest = std::move(m);
@@ -501,9 +541,12 @@ Value verify(const fs::path& root, const fs::path& mpath, const VerifyInput& in,
                                ", not at the gated commit " + rev);
         } else {
             const Steps st = stepsOf(m);
+            bool badFamily = false;
+            const bool ninja = presetFamily(m, badFamily) == kNinjaFamily;
             for (const auto& [step, ran] : mr.tests) {
                 const Value* s = st.find(step);
-                const std::string cmd = s ? strOf(s->get("command")) : "None";
+                // MG-1202: a Ninja-family step is matched with the list of the VS preset of the same name.
+                const std::string cmd = s ? (ninja ? vsPresetNames(strOf(s->get("command"))) : strOf(s->get("command"))) : "None";
                 const std::string* preset = nullptr;
                 for (const auto& [p, names] : lists.lists)
                     if (cmd.find("--preset " + p) != std::string::npos) {
@@ -766,6 +809,7 @@ struct Fixture {
     std::vector<std::pair<std::string, std::string>> files;  // step -> log body, in order
     std::map<std::string, std::string> cmds;
     std::string rev, listRev;
+    std::string family;  // MG-1202: "preset_family" of the manifest, "" for no key
     bool dirty = false;
     std::set<std::string> drop, tamper;
     std::map<std::string, int> exit;
@@ -831,6 +875,7 @@ Built buildFixture(const fs::path& root, const Fixture& f) {
     m.set("source_revision", Value::string(f.rev));
     m.set("worktree_dirty", Value::boolean(f.dirty));
     m.set("kind", Value::string("native-windows"));
+    if (!f.family.empty()) m.set("preset_family", Value::string(f.family));
     m.set("steps", steps);
     py::writeText(ev / "manifest.json", py::dumps(m));
     std::string lst = "revision: " + f.listRev + "\n[windows-msvc-release]\n";
@@ -882,6 +927,9 @@ std::vector<std::pair<std::string, Mutation>> plantedCases() {
         {"failed twice (retry failed)", [rel](Fixture& c) { c.setFile("test-release", retryLog(rel, "Failed")); }},
         {"failed twice, summary hidden", [rel](Fixture& c) { c.setFile("test-release", retryLog(rel, "Failed", "100% tests passed out of 3")); }},
         {"retry timed out", [core](Fixture& c) { c.setFile("core-test-release", retryLog(core, "Timeout")); }},
+        // MG-1202: a manifest naming the Ninja family must have run the Ninja presets; other families are refused.
+        {"ninja family, VS commands", [](Fixture& c) { c.family = "windows-msvc-ninja"; }},
+        {"unknown preset family", [](Fixture& c) { c.family = "linux-gcc"; }},
         {"ci failure", [](Fixture& c) { c.ci["run"].set("conclusion", Value::string("failure")); }},
         {"ci other commit", [](Fixture& c) { c.ci["run"].set("headSha", Value::string(std::string(40, 'e'))); }},
         {"ci in progress", [](Fixture& c) { c.ci["run"].set("status", Value::string("in_progress")); }},
@@ -962,6 +1010,15 @@ int plantedSelfTest(const std::string& head, std::ostream& os, int& caseCount) {
         os << "self-test: narrowed core step missing core.three not detected\n";
         ++failures;
     }
+    // MG-1202: a Ninja-family gate (Ninja step commands under msvc_env) is accepted and matched with the VS lists.
+    const Value ninja = runFixture(head, [](Fixture& c) {
+        c.family = "windows-msvc-ninja";
+        for (auto& [step, cmd] : c.cmds) cmd = "cmake -P cmake/msvc_env.cmake -- " + ninjaPreset(cmd);
+    }, true, true);
+    if (ninja["findings"].size()) {
+        os << "self-test: Ninja-family gate refused: " << py::repr(ninja["findings"]) << "\n";
+        ++failures;
+    }
     const Value bare = runFixture(head, nullptr, false, false);
     if (bare["verdict"].str() != "refused") {
         os << "self-test: verification without a ctest -N list or CI passed\n";
@@ -1012,7 +1069,7 @@ void selfTest(Cases& c, const Context&) {
     std::ostringstream sink;
     int count = 0;
     const int failures = plantedSelfTest(head, sink, count);
-    c.expect("planted-table", failures == 0 && count == 27, "planted table: " + sink.str());
+    c.expect("planted-table", failures == 0 && count == 29, "planted table: " + sink.str());
     // Each planted case refuses with the expected reason text.
     const std::vector<std::pair<std::string, std::string>> needles = {
         {"dirty worktree", "worktree_dirty is True (must be false)"},
@@ -1029,6 +1086,8 @@ void selfTest(Cases& c, const Context&) {
         {"failed twice, summary hidden", "not passed: b.two"},
         {"ci no run", "ci: no windows-ci run for commit"},
         {"ci test step missing", "ci: step 'Test Release (headless)' not found"},
+        {"ninja family, VS commands", "step configure did not run 'cmake --preset windows-msvc-ninja'"},
+        {"unknown preset family", "unsupported preset_family 'linux-gcc' (windows-msvc-ninja or no key)"},
     };
     for (const auto& [name, mut] : plantedCases())
         for (const auto& [n, needle] : needles)
