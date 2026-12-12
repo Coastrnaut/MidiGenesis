@@ -5,7 +5,9 @@
 import json, os, re
 H = os.path.dirname(os.path.abspath(__file__))
 LED = os.path.join(H, "..", "..", "..", "paper", "ledger.json")
-L = json.load(open(LED, encoding="utf-8")); S = json.load(open(os.path.join(H, "split.json"), encoding="utf-8"))
+import subprocess  # base = the research ledger before the split (blob 9824f932 on main 01ca64a8a), not the working copy
+BASE = "9824f9325c73fbac562b21a5dcee9bde1b1aad2c"
+L = json.loads(subprocess.run(["git", "cat-file", "blob", BASE], cwd=H, capture_output=True, check=True).stdout.decode("utf-8")); S = json.load(open(os.path.join(H, "split.json"), encoding="utf-8"))
 nums = [int(f["id"][3:]) for f in L["features"] if re.fullmatch(r"RP-\d+", f["id"])]
 nxt = max(nums) + 1; first = nxt
 def key(it):  # parent order, then measured, then the two sweeping items last
@@ -28,8 +30,12 @@ L["split"] = {"note": "Research items RP-%d..RP-%d hold the review findings of 2
               "src": "@@SRC@@"}
 # working ids (pilot P-NNN, lane L3-012, L3b-M01) in titles, questions, acceptance and claims become RP ids
 wid = re.compile(r"\b(?:former )?(P-\d{3}|P-M\d\d|P-REJ|P-INFO|L\db?-M?\d{2,3})\b")
+# history wording (governance.no_round_wording ratchet): "Round 6" in new item text reads "cycle 6"; "round trip" etc. stay
+rw = re.compile(r"\b([Rr])ound(s?)\b(?!\s*trip|-trip|-robin|\s*robin|\()")
 def rid_text(t):
-    return wid.sub(lambda m: idmap.get(m[1], m[0]), t) if isinstance(t, str) else t
+    if not isinstance(t, str): return t
+    t = wid.sub(lambda m: idmap.get(m[1], m[0]), t)
+    return rw.sub(lambda m: ("C" if m[1] == "R" else "c") + "ycle" + m[2], t)
 for f in new:
     for k in ("title", "question", "acceptance"): f[k] = rid_text(f[k])
     f["findings"] = [[a, l, rid_text(c)] if isinstance(c, str) else [a, l, c] for a, l, c in f["findings"]]
