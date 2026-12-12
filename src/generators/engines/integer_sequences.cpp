@@ -1,5 +1,6 @@
 // MG-237 integer sequence strategies (see integer_sequences.h). Original implementation from the definitions.
 #include "midigenesis/generators/integer_sequences.h"
+#include "midigenesis/core/portable_math.h"  // MG-1246
 
 #include <algorithm>
 #include <cmath>
@@ -46,7 +47,7 @@ std::pair<std::int64_t, std::int64_t> vanDerCorput(std::int64_t n, int base) {
 
 namespace {
 std::int64_t isqrt(std::int64_t x) {
-    std::int64_t r = static_cast<std::int64_t>(std::sqrt(static_cast<double>(x)));
+    std::int64_t r = static_cast<std::int64_t>(pmath::sqrt(static_cast<double>(x)));
     while (r * r > x) --r;
     while ((r + 1) * (r + 1) <= x) ++r;
     return r;

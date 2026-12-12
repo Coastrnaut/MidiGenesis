@@ -1,6 +1,7 @@
 // MG-242 spectral and acoustic mapping strategies (see spectral_mappings.h). Original implementation of idealised,
 // published physics; fixed evaluation order so every value is reproducible.
 #include "midigenesis/generators/spectral_mappings.h"
+#include "midigenesis/core/portable_math.h"  // MG-1246
 
 #include <algorithm>
 #include <cmath>
@@ -19,12 +20,12 @@ constexpr double kPi = 3.14159265358979323846;
 double noteFrequency(double note) { return 440.0 * std::exp2((note - 69.0) / 12.0); }
 
 Quantized quantize(double hz) {
-    double m = 69.0 + 12.0 * std::log2(hz / 440.0);
+    double m = 69.0 + 12.0 * pmath::log2(hz / 440.0);
     int note = static_cast<int>(std::floor(m + 0.5));
     return {note, 100.0 * (m - note)};
 }
 
-double partialFrequency(double f0, int n, double B) { return n * f0 * std::sqrt(1.0 + B * n * n); }
+double partialFrequency(double f0, int n, double B) { return n * f0 * pmath::sqrt(1.0 + B * n * n); }
 
 std::vector<Partial> admissiblePartials(double f0, double B, int low, int high) {
     std::vector<Partial> v;
@@ -45,7 +46,7 @@ int virtualFundamental(int rootPc, int low) {
     return best;
 }
 
-double modeShape(int n, double x) { return std::sin(n * kPi * x); }
+double modeShape(int n, double x) { return pmath::sin(n * kPi * x); }
 double beatFrequency(double f1, double f2) { return std::abs(f1 - f2); }
 
 const std::vector<double>& stiffnessFixture() { static const std::vector<double> v = {0.0004, 0.0008, 0.0016}; return v; }
@@ -128,7 +129,7 @@ RV modalContour(const Grid& g, RandomStream& rng) {
     Notes out;
     for (int b = 0; b < g.in.bars; ++b) {
         int n = 1 + pick(rng, 3);
-        double tf = std::cos(2.0 * kPi * (b + 0.5) / 8.0);
+        double tf = pmath::cos(2.0 * kPi * (b + 0.5) / 8.0);
         for (int j = 0; j < g.N; ++j) {
             double u = modeShape(n, (j + 0.5) / g.N) * tf;
             int r = mid + static_cast<int>(std::lround(A * u));
@@ -163,7 +164,7 @@ RV beatAccents(const Grid& g, RandomStream& rng) {
     for (int k = 0; k < g.steps; ++k) {
         Tick t = g.at(k);
         int p = nearMiddle(g, rootPc(g, t));
-        out.push_back(mk(t, g.h, p, 30 + static_cast<int>(std::lround(90.0 * std::abs(std::cos(kPi * phi))))));
+        out.push_back(mk(t, g.h, p, 30 + static_cast<int>(std::lround(90.0 * std::abs(pmath::cos(kPi * phi))))));
         double f = noteFrequency(p);
         double df = beatFrequency(f * std::exp2(c / 1200.0), f);
         double secs = static_cast<double>(g.h) / g.in.ctx.timeMap.ppq() * 60.0 / g.in.ctx.timeMap.bpmAt(t);

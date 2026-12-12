@@ -36,6 +36,7 @@
 #include "midigenesis/generators/instrument_idioms.h"
 #include "midigenesis/generators/expression_generation.h"
 #include "midigenesis/generators/transition_generation.h"
+#include "midigenesis/core/portable_math.h"  // MG-1246
 
 namespace mg::gen {
 
@@ -154,7 +155,7 @@ std::vector<int> scaleInRange(const StrategyInput& in) {
 
 std::vector<double> logValues(const std::vector<std::int64_t>& v) {
     std::vector<double> out;
-    for (auto x : v) out.push_back(std::log(1.0 + std::abs(double(x))));
+    for (auto x : v) out.push_back(pmath::log(1.0 + std::abs(double(x))));
     return out;
 }
 
@@ -817,7 +818,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
             for (Tick t = t0(in); t < t1(in); t += 240, ++k) {
                 int partial = 1 + (k % 30 < 15 ? k % 15 : 15 - k % 15);
                 int root = chordTonePitch(in, t, 0, in.low - 12);
-                out.push_back({0, t, 220, root + static_cast<int>(std::lround(12.0 * std::log2(double(partial)))), 80});
+                out.push_back({0, t, 220, root + static_cast<int>(std::lround(12.0 * pmath::log2(double(partial)))), 80});
             }
             return out;
         });
@@ -844,12 +845,12 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
     add(r, S("fourier_contour", "Fourier contour", "math", kLead, "Contour from a sum of three sinusoids with seeded phases, normalized onto scale pitches.", "Fourier synthesis applied to contour; original implementation"),
         [](const StrategyInput& in, RandomStream& rng) -> R {
             double p1 = rng.uniform(0, 6.28), p2 = rng.uniform(0, 6.28), p3 = rng.uniform(0, 6.28); std::vector<double> v;
-            for (int i = 0; i < 64; ++i) { double x = i / 64.0 * 6.283; v.push_back(std::sin(x + p1) + 0.5 * std::sin(3 * x + p2) + 0.25 * std::sin(7 * x + p3)); }
+            for (int i = 0; i < 64; ++i) { double x = i / 64.0 * 6.283; v.push_back(pmath::sin(x + p1) + 0.5 * pmath::sin(3 * x + p2) + 0.25 * pmath::sin(7 * x + p3)); }
             return fromPitches(in, mapToPitches(v, in.low, in.high, in.ctx), 240);
         });
     add(r, S("lissajous_two_voice", "Lissajous two-voice", "math", kLead, "Two voices follow sin(3t) and sin(2t + pi/4) (a Lissajous figure) in quarter notes.", "Lissajous curves applied to counterpoint; original implementation"),
         [](const StrategyInput& in, RandomStream&) -> R {
-            std::vector<double> a, b; for (int i = 0; i < 32; ++i) { double t = i / 32.0 * 6.283; a.push_back(std::sin(3 * t)); b.push_back(std::sin(2 * t + 0.785)); }
+            std::vector<double> a, b; for (int i = 0; i < 32; ++i) { double t = i / 32.0 * 6.283; a.push_back(pmath::sin(3 * t)); b.push_back(pmath::sin(2 * t + 0.785)); }
             int mid = (in.low + in.high) / 2;
             V out = fromPitches(in, mapToPitches(a, mid, in.high, in.ctx), 480, 85), lo = fromPitches(in, mapToPitches(b, in.low, mid, in.ctx), 480, 70);
             out.insert(out.end(), lo.begin(), lo.end());

@@ -8,6 +8,7 @@
 
 #include "midigenesis/generators/generators.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/core/portable_math.h"  // MG-1246
 
 namespace mg::gen {
 
@@ -44,7 +45,7 @@ double shape(Contour c, double x, double climax) {
         case Contour::Descending: return 1.0 - x;
         case Contour::Arch: return x <= climax ? x / climax : (1.0 - x) / (1.0 - climax);
         case Contour::InvertedArch: return 1.0 - (x <= climax ? x / climax : (1.0 - x) / (1.0 - climax));
-        case Contour::Wave: return 0.5 + 0.5 * std::sin(6.283185307179586 * 2.0 * x);
+        case Contour::Wave: return 0.5 + 0.5 * pmath::sin(6.283185307179586 * 2.0 * x);
         case Contour::Flat: return 0.5;
     }
     return 0.5;
@@ -210,7 +211,7 @@ double contourCorrelation(const std::vector<Note>& notes) {
     }
     double cov = sxy - sx * sy / n, vx = sxx - sx * sx / n, vy = syy - sy * sy / n;
     if (vx <= 0 || vy <= 0) return 0.0;
-    return cov / std::sqrt(vx * vy);
+    return cov / pmath::sqrt(vx * vy);
 }
 
 // ---------------- MG-032 / MG-033 ----------------
