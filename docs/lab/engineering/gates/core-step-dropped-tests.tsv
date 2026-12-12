@@ -25,6 +25,12 @@ catalog.discovery_lab_negative	same test, same sources, runs in test-release	yes
 catalog.engine_limits	same test, same sources, runs in test-release	yes
 catalog.integration	same test, same sources, runs in test-release	yes
 catalog.integration_negative	same test, same sources, runs in test-release	yes
+catalog.lab_band_scope	same test, same sources, runs in test-release	yes
+catalog.lab_no_effect	same test, same sources, runs in test-release	yes
+catalog.lab_raw_semitones	same test, same sources, runs in test-release	yes
+catalog.lab_seed_sensitive	same test, same sources, runs in test-release	yes
+catalog.lab_shortlist_classes	same test, same sources, runs in test-release	yes
+catalog.lab_shortlist_classes_planted	same test, same sources, runs in test-release	yes
 catalog.semantic_diversity	same test, same sources, runs in test-release	yes
 catalog.semantic_diversity_negative	same test, same sources, runs in test-release	yes
 cli.adherence	same test, same sources, runs in test-release	yes
@@ -56,6 +62,7 @@ cli.catalog	same test, same sources, runs in test-release	yes
 cli.catalog_describe	same test, same sources, runs in test-release	yes
 cli.catalog_describe_limits	same test, same sources, runs in test-release	yes
 cli.catalog_describe_unknown	same test, same sources, runs in test-release	yes
+cli.catalog_seed_sensitive	same test, same sources, runs in test-release	yes
 cli.export	same test, same sources, runs in test-release	yes
 cli.export_midi_rewritten	same test, same sources, runs in test-release	yes
 cli.export_midi_rewritten_song	same test, same sources, runs in test-release	yes
@@ -245,6 +252,8 @@ cli.strategies_search	same test, same sources, runs in test-release	yes
 cli.studio_client_cli_parity.shard2	same test, same sources, runs in test-release	yes
 cli.studio_client_cli_parity.shard3	same test, same sources, runs in test-release	yes
 cli.studio_client_cli_parity.shard4	same test, same sources, runs in test-release	yes
+cli.studio_critique_facts	same test, same sources, runs in test-release	yes
+cli.studio_export_ai_provenance	same test, same sources, runs in test-release	yes
 cli.unknown_option	same test, same sources, runs in test-release	yes
 cli.usage_exit_code	same test, same sources, runs in test-release	yes
 cli.validate_generated	same test, same sources, runs in test-release	yes
@@ -382,6 +391,8 @@ evidence.r8_sources_privacy	same test, same sources, runs in test-release	yes
 evidence.r8_sources_recount	same test, same sources, runs in test-release	yes
 evidence.r8_token_bound	same test, same sources, runs in test-release	yes
 evidence.r8_token_bound_refusals	same test, same sources, runs in test-release	yes
+evidence.role_passk	same test, same sources, runs in test-release	yes
+evidence.role_passk_refusals	same test, same sources, runs in test-release	yes
 evolution.scoped_request	same test, same sources, runs in test-release	yes
 export.bundle_safety	same test, same sources, runs in test-release	yes
 export.musicxml_xsd	same test, same sources, runs in test-release	yes

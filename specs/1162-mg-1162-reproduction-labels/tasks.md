@@ -69,7 +69,7 @@ patch.
 
 - [X] T012 Run targeted tests: `^evidence\.reproduce_labels$`, `^evidence\.r7_reproduce(_tracks)?$`,
   `^(governance|docs)\.` and the evidence suite; save logs in specs/1162-mg-1162-reproduction-labels/evidence/
-- [ ] T013 Send research the field names and label values (one written record from the planted W leg) for the RP-222
+- [X] T013 Send research the field names and label values (one written record from the planted W leg) for the RP-222
   receipts, through the lead (no edit of research files)
 
 ## Dependencies

@@ -174,6 +174,7 @@ add_library(mg_evidence_lib STATIC
     ne6/commands.cpp
     ne6_operator_scan.cpp  # MG-1151: operator-output Q scan
     token_bound.cpp  # MG-1153: token-bound --check
+    role_passk.cpp  # MG-1274: role-passk (per-role rejection rate and pass^k)
     cli_backend.cpp  # MG-1221: backend-fields (cell backend record contract)
     cli_backend_check.cpp  # MG-1222: backend-check (API and CLI cells never pooled)
     lane_switch.cpp)  # MG-1220: lane-switch announce|guard

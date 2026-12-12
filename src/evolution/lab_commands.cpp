@@ -538,7 +538,8 @@ Result<Json> critiqueLoop(const mgl::Project& project, const std::string& mode, 
     return j;
 }
 
-Result<Json> qd(const Composition& song, const std::string& method, int evaluations, std::uint64_t seed) {
+Result<Json> qd(const Composition& song, const std::string& method, int evaluations, std::uint64_t seed,
+                const std::vector<analysis::ScreenSource>& references, evo::ReferencePolicy policy) {
     auto m = evo::diversityMethodFromName(method);
     if (!m) return usage<Json>("method", "unknown method '" + method + "' (quality_diversity, novelty, crowding)");
     if (evaluations < 1 || evaluations > 100000) return usage<Json>("evaluations", "--evaluations must be 1..100000");
@@ -550,6 +551,8 @@ Result<Json> qd(const Composition& song, const std::string& method, int evaluati
     cfg.gridHigh = {1.0, 1.0};
     cfg.gridBins = {4, 4};
     evo::CompositionSearchOptions opt;
+    opt.references = references;  // MG-1245
+    opt.referencePolicy = policy;
     auto r = evo::diversitySearchCompositions(song, cfg, fitness(), opt);
     if (!r) return r.error();
     Json finalSet = Json::array();

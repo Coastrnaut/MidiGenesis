@@ -143,6 +143,9 @@ struct AnytimeRecord {
     std::map<std::string, std::pair<int, int>> families;  // brief | chord_fit | located -> satisfied, total
     std::string bestRevision;
     LoopObjective objective;
+    // MG-1257: candidates of this iteration refused by the MG-758 re-check (code orch.recheck.broken) for breaking a
+    // previously satisfied constraint; one per refused candidate, 0 for iteration 0. JSON regressions_refused.
+    int regressionsRefused = 0;
     Json toJson() const;
 };
 

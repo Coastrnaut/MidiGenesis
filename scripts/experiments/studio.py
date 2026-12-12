@@ -825,8 +825,8 @@ class api:
 
     @staticmethod
     def auto_run(client, *words, arm: str = None, brief: str = None, budget: str = None, continue_run: int = None,
-                 mock_script: str = None, n: int = None, plan: str = None, provider: str = None, stop: str = None,
-                 **host) -> Result:
+                 mock_script: str = None, n: int = None, novelty_guard: str = None, plan: str = None,
+                 provider: str = None, stop: str = None, **host) -> Result:
         return client.call("auto run", *words, **given(locals()))
 
     @staticmethod
@@ -931,6 +931,10 @@ class api:
         return client.call("critique counterfactual", *words, **given(locals()))
 
     @staticmethod
+    def critique_facts(client, *words, song: str = None, target_seconds: float = None, **host) -> Result:
+        return client.call("critique facts", *words, **given(locals()))
+
+    @staticmethod
     def critique_list(client, *words, critic: str = None, **host) -> Result:
         return client.call("critique list", *words, **given(locals()))
 
@@ -938,6 +942,12 @@ class api:
     def critique_run(client, *words, branch: str = None, critic: str = None, provider: str = None, revision: str = None,
                      role: str = None, **host) -> Result:
         return client.call("critique run", *words, **given(locals()))
+
+    @staticmethod
+    def critique_s5a(client, *words, endpoint: str = None, max_output_tokens: int = None, model: str = None,
+                     out: str = None, overwrite: bool = None, provider: str = None, song: str = None,
+                     target_seconds: float = None, timeout_s: int = None, **host) -> Result:
+        return client.call("critique s5a", *words, **given(locals()))
 
     @staticmethod
     def critique_show(client, *words, **host) -> Result:
@@ -952,8 +962,9 @@ class api:
         return client.call("edit apply", *words, **given(locals()))
 
     @staticmethod
-    def export(client, *words, branch: str = None, format: str = None, originality_screen: bool = None, out: str = None,
-               overwrite: bool = None, revision: str = None, **host) -> Result:
+    def export(client, *words, ai_provenance: bool = None, branch: str = None, format: str = None,
+               originality_screen: bool = None, out: str = None, overwrite: bool = None, revision: str = None,
+               **host) -> Result:
         return client.call("export", *words, **given(locals()))
 
     @staticmethod
@@ -1048,7 +1059,8 @@ class api:
 
     @staticmethod
     def lab_qd(client, *words, branch: str = None, compile_seed: str = None, evaluations: str = None,
-               method: str = None, song: str = None, **host) -> Result:
+               method: str = None, reference_policy: str = None, references: str = None, song: str = None,
+               **host) -> Result:
         return client.call("lab qd", *words, **given(locals()))
 
     @staticmethod
@@ -1134,7 +1146,8 @@ class api:
         return client.call("mgl validate", *words, **given(locals()))
 
     @staticmethod
-    def plan_apply(client, *words, branch: str = None, mgl: str = None, replace: bool = None, **host) -> Result:
+    def plan_apply(client, *words, branch: str = None, mgl: str = None, plan_audit_id: str = None, replace: bool = None,
+                   **host) -> Result:
         return client.call("plan apply", *words, **given(locals()))
 
     @staticmethod
@@ -1212,8 +1225,8 @@ class api:
         return client.call("role list", *words, **given(locals()))
 
     @staticmethod
-    def role_run(client, *words, events: bool = None, max_turns: int = None, provider: str = None, task: str = None,
-                 **host) -> Result:
+    def role_run(client, *words, events: bool = None, max_turns: int = None, provider: str = None, session: str = None,
+                 task: str = None, **host) -> Result:
         return client.call("role run", *words, **given(locals()))
 
     @staticmethod
@@ -1226,7 +1239,8 @@ class api:
         return client.call("run", *words, **given(locals()))
 
     @staticmethod
-    def screen(client, *words, branch: str = None, references: str = None, threshold: str = None, **host) -> Result:
+    def screen(client, *words, branch: str = None, mode: str = None, references: str = None, threshold: str = None,
+               **host) -> Result:
         return client.call("screen", *words, **given(locals()))
 
     @staticmethod
@@ -1250,10 +1264,11 @@ class api:
         return client.call("snapshot", *words, **given(locals()))
 
     @staticmethod
-    def song_create(client, *words, abandon_uncertain: bool = None, approve: bool = None, branch: str = None,
-                    brief: str = None, fallback: str = None, model: str = None, out: str = None, overwrite: bool = None,
-                    plan_out: str = None, provider: str = None, resume: bool = None, session: str = None,
-                    until: str = None, **host) -> Result:
+    def song_create(client, *words, abandon_uncertain: bool = None, accept_plan_value: list = None,
+                    approve: bool = None, branch: str = None, brief: str = None, fallback: str = None,
+                    model: str = None, out: str = None, overwrite: bool = None, plan_out: str = None,
+                    provider: str = None, resume: bool = None, session: str = None, until: str = None,
+                    **host) -> Result:
         return client.call("song create", *words, **given(locals()))
 
     @staticmethod

@@ -9,6 +9,7 @@
 
 #include "studio_core.h"
 
+#include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
@@ -119,7 +120,7 @@ Result<Json> cmdDo(Invocation& inv) {
     const Json& sub = inv.params["params"];
     if (!sub.isNull() && !sub.isObject()) return Result<Json>::fail("studio.parse.params", "the workspace command params must be an object");
     const Json request = makeCommand(name, sub.isObject() ? sub : Json::object());
-    const Json response = executeCommand(inv.service, request, ws::Actor::cli(inv.allowLockOverride));
+    const Json response = executeCommand(inv.service, request, ws::Actor::cli(inv.allowLockOverride, ws::detectedCliDriver()));
     if (!response["ok"].asBool())
         return Result<Json>::fail(response["error"]["code"].asString(), response["error"]["message"].asString());
     return response["result"];
@@ -223,6 +224,7 @@ void addBuiltinCommands(Registry& r) {
     addCritiqueCheckCommand(r);  // MG-747
     addCritiqueCounterfactualCommand(r);  // MG-748
     addCritiqueConsistencyCommand(r);  // MG-749
+    addCritiqueS5aCommands(r);  // MG-1196
     addAdherenceCommand(r);  // MG-668
     addToolSafetyCommands(r);  // MG-692
     addAlbumExportCommands(r);  // MG-691

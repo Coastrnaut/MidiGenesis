@@ -110,6 +110,9 @@ set_tests_properties(cli.analyze_all_metrics PROPERTIES FIXTURES_REQUIRED cli_so
 # Version note (chore RP-178 F3-03, 2026-12-04): with SMF export version 3 the golden's D dorian key_change detail reads
 # "written as a minor key signature (A minor, no sharps or flats); the exact key is kept in an mg:key text event"
 # (was "written as a major key signature"); every other item is unchanged.
+# Version note (MG-1266..MG-1268, 2026-12-12): the planted chord of mixed lengths and the doubled pitch are written as
+# further voices (no chord_duration or duplicate_pitch items) and the velocities item is changed ("written as N dynamics
+# marks"), so the golden has 8 items (was 11); regenerated with --write-golden.
 mg_r7_converted_test(
     NAME cli.r6_export_report
     PROGRAM r6_export_report_check RUNNER mg_core_tests
@@ -190,6 +193,9 @@ add_test(NAME cli.catalog_describe_limits COMMAND midigenesis catalog af_rondo) 
 set_tests_properties(cli.catalog_describe_limits PROPERTIES PASS_REGULAR_EXPRESSION "min_section_bars=[0-9]+.*min_register_span=[0-9]+.*fixture_sha256=")
 add_test(NAME cli.catalog_describe_unknown COMMAND midigenesis catalog no_such_strategy)
 set_tests_properties(cli.catalog_describe_unknown PROPERTIES WILL_FAIL TRUE)
+add_test(NAME cli.catalog_seed_sensitive COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>  # MG-1262
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/catalog_seed_sensitive.cmake")
+set_tests_properties(cli.catalog_seed_sensitive PROPERTIES TIMEOUT 300)  # the script fails with FATAL_ERROR on any mismatch
 foreach(_mg_pair IN ITEMS "lead=contour_arch" "bass=bass_octave" "drums=drums_four_on_floor" "pad=pad_voice_led" "arpeggio=arp_up" "chords=hp_circle_of_fifths" "strings=ii_string_divisi" "piano=ii_piano_hands" "guitar=ii_guitar_voicing" "piano=cpx_florid")
     string(REPLACE "=" ";" _mg_parts "${_mg_pair}")
     list(GET _mg_parts 0 _mg_role)
@@ -497,6 +503,16 @@ if(TARGET midigenesis_studio_core)
         TIMEOUT 600 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
 
+# MG-1225: `studio export --ai-provenance` (opt-in AI provenance mark; never on a song with no model-written version).
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_export_ai_provenance
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_export_ai_provenance"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/export/studio_export_ai_provenance.cmake")
+    set_tests_properties(cli.studio_export_ai_provenance PROPERTIES PASS_REGULAR_EXPRESSION "studio_export_ai_provenance: OK"
+        TIMEOUT 600 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endif()
+
 # MG-759 (R6-100): `studio album relations --json` on scratch projects (default plan, --plan FILE valid/invalid/missing,
 # a stored plan, a one-track album). The script fails with FATAL_ERROR on any failed check (exit code is the verdict).
 if(TARGET midigenesis_ws)
@@ -564,6 +580,18 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenes
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/screen/r6_studio_screen.cmake")
     set_tests_properties(cli.r6_studio_screen PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_screen: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
+# MG-1241..MG-1245: screen modes through the real executable, one case per feature.
+if(TARGET midigenesis_ws)
+    foreach(_case all_voice weighted shared_run passage qd_reference)
+        add_test(NAME cli.screen_${_case}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}/screen_modes"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/screen_${_case}" -DCASE=${_case}
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/screen/screen_modes.cmake")
+        set_tests_properties(cli.screen_${_case} PROPERTIES PASS_REGULAR_EXPRESSION "screen_modes ${_case}: OK" TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
 endif()
 
 # MG-677 (R6-043): `studio audit export` through the Qt-free host midigenesis_studio_core on an audit recorded in
@@ -950,6 +978,18 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET mg_repo_c
                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_auto_${_mg767_mode}"
                     -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/cli/auto_cli.cmake")
         set_tests_properties(cli.r6_auto_${_mg767_mode} PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_${_mg767_mode}: OK" TIMEOUT 900
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
+# MG-1256 / MG-1257: `studio auto run --novelty-guard on|off` (archive rows with novelty, absent = result unchanged, bad
+# value exit 2) and `studio auto curve` points with regressions_refused, on the MG-758 mock scripts.
+if(TARGET midigenesis_ws)
+    set(_mg_auto_scripts "${MG_AUTONOMY_TEST_DIR}/scripts")  # defined in tests/core/CMakeLists.txt
+    foreach(_mg_auto_check auto_novelty_guard auto_regressions_refused)
+        add_test(NAME cli.${_mg_auto_check}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DSCRIPTS=${_mg_auto_scripts}"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/${_mg_auto_check}" -P "${PROJECT_SOURCE_DIR}/tests/cli/${_mg_auto_check}.cmake")
+        set_tests_properties(cli.${_mg_auto_check} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg_auto_check}: OK" TIMEOUT 900
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()

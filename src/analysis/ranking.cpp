@@ -219,10 +219,21 @@ Result<RankingResult> rankCandidates(const std::vector<RankCandidate>& candidate
         return a.id < b.id;
     });
     for (std::size_t i = 0; i < sorted.size(); ++i) sorted[i].rank = i;
-    // diversity archive
+    // diversity archive (MG-1231: every ranked candidate gets an archive decision; the keep rule is unchanged)
     for (const auto& c : sorted) {
-        if (r.archive.size() >= o.archiveSize) break;
-        if (c.unknownObjectives.size() == m) continue;
+        ArchiveDecision ad;
+        ad.index = c.index;
+        ad.id = c.id;
+        if (r.archive.size() >= o.archiveSize) {
+            ad.decision = "archive_full";
+            r.archiveDecisions.push_back(std::move(ad));
+            continue;
+        }
+        if (c.unknownObjectives.size() == m) {
+            ad.decision = "all_unknown";
+            r.archiveDecisions.push_back(std::move(ad));
+            continue;
+        }
         bool far = true;
         for (auto a : r.archive) {
             const auto& other = rc[a].objectiveValues;
@@ -231,9 +242,16 @@ Result<RankingResult> rankCandidates(const std::vector<RankCandidate>& candidate
             for (std::size_t k = 0; k < m; ++k)
                 if (c.objectiveValues[k] && other[k]) { const double d = *c.objectiveValues[k] - *other[k]; s += d * d; ++common; }
             const double dist = common ? std::sqrt(s / common) : 1.0;
-            if (dist < o.archiveMinDistance) { far = false; break; }
+            if (dist < o.archiveMinDistance) {
+                far = false;
+                ad.mergedInto = a;
+                ad.distance = dist;
+                break;
+            }
         }
         if (far) r.archive.push_back(c.index);
+        ad.decision = far ? "kept" : "merged";
+        r.archiveDecisions.push_back(std::move(ad));
     }
     r.ranked = std::move(sorted);
     return r;
@@ -435,7 +453,11 @@ void gridRec(std::size_t m, std::size_t left, std::size_t steps, std::vector<std
     }
 }
 // Chebyshev order of `idx` by `weights`: score asc, none last, more resolved objectives first, id asc.
-std::vector<std::size_t> chebyshevOrder(const std::vector<SelectedCandidate>& c, const std::vector<std::optional<double>>& scores) {
+// MG-1230: inside a group of exactly equal scores a candidate never follows one it weakly dominates (policy-resolved
+// values, the MG-274 relation): the group is emitted by repeatedly taking the first remaining member, in the order
+// above, that no remaining member dominates. A group without a dominance pair keeps the order above unchanged.
+std::vector<std::size_t> chebyshevOrder(const std::vector<SelectedCandidate>& c, const std::vector<std::optional<double>>& scores,
+                                        UnknownPolicy policy) {
     std::vector<std::size_t> idx(c.size());
     for (std::size_t i = 0; i < idx.size(); ++i) idx[i] = i;
     std::sort(idx.begin(), idx.end(), [&](std::size_t a, std::size_t b) {
@@ -444,6 +466,29 @@ std::vector<std::size_t> chebyshevOrder(const std::vector<SelectedCandidate>& c,
         if (c[a].resolvedObjectives != c[b].resolvedObjectives) return c[a].resolvedObjectives > c[b].resolvedObjectives;
         return c[a].id < c[b].id;
     });
+    for (std::size_t from = 0; from < idx.size();) {
+        std::size_t to = from + 1;
+        if (scores[idx[from]])
+            while (to < idx.size() && scores[idx[to]] && *scores[idx[to]] == *scores[idx[from]]) ++to;
+        if (to - from > 1) {
+            std::vector<std::size_t> rest(idx.begin() + static_cast<std::ptrdiff_t>(from), idx.begin() + static_cast<std::ptrdiff_t>(to));
+            for (std::size_t out = from; out < to; ++out) {
+                std::size_t pick = 0;
+                for (std::size_t k = 0; k < rest.size(); ++k) {
+                    bool dominated = false;
+                    for (std::size_t j = 0; j < rest.size() && !dominated; ++j)
+                        dominated = j != k && objectiveDominates(c[rest[j]].values, c[rest[k]].values, policy);
+                    if (!dominated) {
+                        pick = k;
+                        break;
+                    }
+                }
+                idx[out] = rest[pick];
+                rest.erase(rest.begin() + static_cast<std::ptrdiff_t>(pick));
+            }
+        }
+        from = to;
+    }
     return idx;
 }
 }  // namespace
@@ -507,7 +552,7 @@ Result<SelectionReport> selectCandidates(const std::vector<RankCandidate>& candi
             std::vector<std::optional<double>> sc;
             for (const auto& x : c) sc.push_back(chebyshevScore(x.values, weights));
             for (std::size_t i = 0; i < c.size(); ++i) c[i].score = sc[i];
-            order = chebyshevOrder(c, sc);
+            order = chebyshevOrder(c, sc, o.ranking.unknownPolicy);
             break;
         }
         case RankerKind::Sweep: {
@@ -520,7 +565,7 @@ Result<SelectionReport> selectCandidates(const std::vector<RankCandidate>& candi
                     sc.push_back(chebyshevScore(c[i].values, w));
                     if (sc.back()) everScored[i] = true;
                 }
-                const auto ord = chebyshevOrder(c, sc);
+                const auto ord = chebyshevOrder(c, sc, o.ranking.unknownPolicy);
                 for (std::size_t pos = 0; pos < ord.size(); ++pos) rankSum[ord[pos]] += static_cast<double>(pos);
                 if (!ord.empty() && sc[ord[0]]) ++c[ord[0]].sweepWins;
             }

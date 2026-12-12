@@ -222,7 +222,9 @@ person's explicit action (`branch promote --branch NAME --promote ...`); `branch
 the conflict report as `result` beside the error (`ws.merge.conflicts`, exit 7). `plan apply --mgl FILE [--seed N]` checks the
 plan (parse 4, validation or lint error 5, located diagnostics in `result`), compiles it through the studio compile
 path and commits it against `--base-revision`; music that did not come from the current plan is replaced only with
-`--replace` (`ws.plan.replace`, exit 7). `plan lint` needs no song; `plan diff` prints the change by track and section
+`--replace` (`ws.plan.replace`, exit 7); `--plan-audit-id N` names the provider audit row of the exchange that wrote
+the plan, and the version then records its model label and id (`plan_model`, `plan_audit_id` in `revision show` and
+`history search`; an unknown, failed or model-less row is refused with `ws.plan.audit`). `plan lint` needs no song; `plan diff` prints the change by track and section
 without writing. `edit apply --ops FILE` applies up to 512 note operations (add, remove, modify, move, quantize,
 transpose by note id; [edit-ops.schema.json](schema/edit-ops.schema.json)) with the piano roll's rules as one version and
 lists the changed note ids; `lock add|remove --kind track|section|region|note|chord` locks or unlocks one unit as a
@@ -285,6 +287,28 @@ midigenesis_studio_core studio info --input song.mgl --json --clock 2026-01-01T0
 midigenesis_studio_core studio snapshot --input song.mgl --out song.mid --json
 ```
 
+### S5a critic on a local model
+
+`studio critique facts --song PLAN.mgl` prints the measured fact lines that the full-song runner gives its first-pass
+(S5a) critic, one per line: the id (`F1`, `F2`, ...), ` ! ` when the fact is outside its band or three spaces, then the
+fact. The plan is compiled with seed 1 (or `--seed N`) and measured against a 200 second target (or `--target-seconds`).
+A plan that does not compile has no facts: nothing is printed and the exit code is 0. It never contacts anything.
+
+`studio critique s5a --song PLAN.mgl --out DIR` sends the S5a system text, the plan and those facts to `local:qwen` on a
+loopback server (default `http://127.0.0.1:1234`, `--endpoint` to change it; only 127.0.0.1, ::1 or localhost), once.
+It needs the network consent the studio window records for that server and model (the command line never asks;
+otherwise `studio.consent.required`, exit 8), checks the host next (`studio.provider.not_loopback`, exit 7), writes
+`prompt.json`, sends one request (4096 output tokens and 300 seconds by default, 0 USD) and then writes `reply.txt` and
+`hashes.json` (the sha256 of both files, `truncated`, `parsed` and the build version and commit). It never resends,
+never switches to another provider and never falls back to a remote one; any provider other than `local:qwen` is refused
+with `studio.provider.unavailable_in_cli`. A reply that is not one JSON object is still written and exits 10
+(`studio.critique.reply_not_json`). The request is made by the host program: `midigenesis_ws` and
+`midigenesis_studio_core` have no network code and refuse with `studio.host.no_local_model` (exit 7) after the consent
+and loopback checks, before anything is written.
+
+**New segment.** Any run on a build containing MG-1196 is a new segment. It is never pooled with runs of record made on
+the frozen binaries; `hashes.json` names the build so the two can always be told apart.
+
 ### Command index
 
 One row per studio command. The catalog entry has its parameters, output, exit codes and examples.
@@ -323,6 +347,8 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio critique check` | labels each statement of a critique supported, contradicted, unsupported or not checkable against measured facts (--facts, or --input for a song's own facts); marks, never removes; support by facts, not quality | [catalog](../lab/reference/cli/command-catalog.md#studio-critique-check) |
 | `studio critique counterfactual` | plants the R6-161 fault classes in a song and scores whether each offline arm (critic thresholds, guard facts, diagnosis, mock) names the planted place; offline, 0 USD | [catalog](../lab/reference/cli/command-catalog.md#studio-critique-counterfactual) |
 | `studio critique consistency` | compares the critic's located findings across seeds: flips on slices whose local facts did not change, repeat identity and mock map stability; read only | [catalog](../lab/reference/cli/command-catalog.md#studio-critique-consistency) |
+| `studio critique facts` | the S5a fact lines of one MGL plan (compiled with --seed, default 1, and measured as the full-song runner does), printed byte for byte as the runner gives them to its first-pass critic; offline | [catalog](../lab/reference/cli/command-catalog.md#studio-critique-facts) |
+| `studio critique s5a` | the S5a first-pass critic on one MGL plan with local:qwen on a loopback server only (consent recorded first, 0 USD, one request, never resent or switched); writes prompt.json before sending, then reply.txt and hashes.json to --out; a run on a build containing MG-1196 is a new segment: never pooled with runs of record made on the frozen binaries | [catalog](../lab/reference/cli/command-catalog.md#studio-critique-s5a) |
 | `studio adherence` | per-field adherence: plan vs brief and song vs plan, notes-only key, chord fit (--plan FILE [--brief FILE] --score FILE) | [catalog](../lab/reference/cli/command-catalog.md#studio-adherence) |
 | `studio toolsafety audit` | census of every tool an agent can reach (both MCP hosts, song tools) and every role subset; fails on an open schema or a mutating or oversized role subset | [catalog](../lab/reference/cli/command-catalog.md#studio-toolsafety-audit) |
 | `studio toolsafety limits` | runs adversarial and benign scripted mock models through the tool loop, quota host and shared budget; fails when a script passes its loop, per-turn, invalid-input, quota or budget limit or a benign script trips one | [catalog](../lab/reference/cli/command-catalog.md#studio-toolsafety-limits) |
@@ -490,6 +516,10 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.role.tool_refused | 7 |
 | studio.proposals.not_staged | 7 |
 | studio.critique.provider_required | 7 |
+| studio.critique.no_facts | 7 |
+| studio.critique.reply_not_json | 10 |
+| studio.host.no_local_model | 7 |
+| studio.provider.not_loopback | 7 |
 | studio.provider.unavailable_in_cli | 7 |
 | studio.song.plan | 5 |
 | studio.song.uncertain | 7 |
