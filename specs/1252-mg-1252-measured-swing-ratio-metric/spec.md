@@ -87,7 +87,9 @@ standard MIDI file and read back; the read-back song is measured through `evalua
 - **FR-001**: The registry MUST include `rhythm.measured_swing_ratio` in family `literature`, category Rhythm, kind
   descriptor, version 1.
 - **FR-002**: For every track, the sorted distinct onsets of notes with positive duration MUST be scanned for eighth
-  pairs as defined in Edge Cases; each pair gives ratio = long / short.
+  pairs: an onset o0 within one twelfth of a beat of a beat tick B, the next onset o1 with 0.4 beat <= o1 - B <= 0.8
+  beat, and the onset after it o2 within one twelfth of a beat of B + 1 beat (so o1 is the only onset between o0 and
+  o2); each pair gives ratio = long / short with long = o1 - o0 and short = o2 - o1.
 - **FR-003**: raw = median of all pair ratios (pooled over tracks; even count: mean of the two middle values);
   normalized = clamp((raw - 1) / 2, 0, 1) (1:1 maps to 0, 3:1 to 1); confidence = min(1, pairs / 32).
 - **FR-004**: Unknown, with reason, when fewer than four eighth pairs are found.
