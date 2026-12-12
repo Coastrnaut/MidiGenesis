@@ -10,6 +10,19 @@
 round copy. Ledger acceptance AC-1..AC-4 (below as FR/SC). Lead design decision recorded in the brief: Round 8 closes
 at MG-1286; a top-level `backlog` block in the ledger declares the backlog records.
 
+## Clarifications
+
+### Session 2026-12-12
+
+(Autonomous run: each answer is a documented lead default, reversible.)
+
+- Q: What happens to the `--manifest` option of `mg_ledger allocate` once allocate writes no manifest? → A: It is
+  removed; passing it is a usage error (exit 2), so no caller believes a manifest was written.
+- Q: Does the evidence page's rounds table get a row for the backlog records? → A: No; the Round 8 row ends at
+  MG-1286 and the backlog's report is the generated backlog page (`mg_ledger backlog --write`).
+- Q: What does allocate do when the ledger's backlog block is malformed (count not an integer, first_id not an id)? →
+  A: It refuses with nothing written, naming the block; validate reports the same problem.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Allocating a backlog id leaves the round records alone (Priority: P1)
@@ -80,7 +93,7 @@ after the generated pages are rewritten.
 - A ledger with no backlog block (old fixtures, the planted test ledgers): allocate creates the block on first use;
   validate and the reports behave exactly as before.
 - A malformed backlog block (count not an integer, first_id not a canonical id): validate reports it; allocate
-  refuses with nothing written.
+  refuses with nothing written, naming the block.
 - Ids MG-994..MG-999 stay reserved and are never allocated.
 - An allocation refused for any reason writes nothing (unchanged rule).
 - The historical Round 4, 5 and 6 manifests are never read for writing and stay byte-unchanged.
@@ -110,6 +123,8 @@ after the generated pages are rewritten.
   backlog count.
 - **FR-008**: The generated owner review, evidence page and backlog page MUST be regenerated from the changed ledger
   so `governance.owner_review` and the other staleness checks pass.
+- **FR-010**: `mg_ledger allocate` MUST reject the `--manifest` option as a usage error (exit 2), single and batch.
+- **FR-011**: The evidence page's rounds table MUST end the Round 8 row at MG-1286 and add no backlog row.
 - **FR-009**: A CTest case MUST fail if any round manifest (4, 5, 6 or 8) changes when allocate runs, single or batch.
 
 ### Key Entities
