@@ -9,6 +9,17 @@
 **Input**: MG-1386: the timeline compare panel offers a beat-aligned view and a time-aligned view, and switching between
 them redraws both songs on the chosen axis.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Is the axis remembered after the studio is closed? → A: No; a new panel starts with beats (FR-001).
+- Q: What happens to the zoom when the axis changes? → A: The whole of the longer song is shown again (Edge Cases).
+- Q: Which scale has the time view? → A: One scale for both songs; a second is as wide in one as in the other (FR-003).
+- Q: Does the beat view line up bars or beats? → A: Quarter notes from the start, as today (Edge Cases, FR-007).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Switch the axis (Priority: P1)
