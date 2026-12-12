@@ -1,0 +1,4 @@
+# pin f91f77541; reader claude e1-gap shard 1c job 6; method: git show f91f77541:<path> | sed -n in 300-row chunks (1-300 ... 2701-3000), every row printed and looked at; no line over 2000 chars
+# source-file reading only
+pin	path	blob	bytes	physical_lines	line_ranges_read	credit	ideas
+f91f77541	docs/lab/engineering/rounds/round8/planning/census/test-registrations.csv	7887b2f2a06ce14db19cb471935b165c54c600c0	1068508	8950	1-300;301-600;601-900;901-1200;1201-1500;1501-1800;1801-2100;2101-2400;2401-2700;2701-3000	range-full:1-3000	zero new ideas (CTest registration census rows: revision, configuration, test name, fingerprint, source; benchmark/build/catalog/cli/core.* through core.r6_studio_export_manifest)

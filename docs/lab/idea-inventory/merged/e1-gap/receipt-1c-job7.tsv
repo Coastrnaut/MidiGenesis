@@ -1,0 +1,4 @@
+# pin f91f77541; reader: claude e1-gap 1c job 7; assignment docs/lab/engineering/rounds/round8/planning/census/test-registrations.csv lines 3001-6000
+# method: git show f91f77541:<path> | sed -n '3001,6000p' printed in consecutive 300-row ranges (no line over 2,000 chars), every row read; source-file reading only
+pin	path	blob	bytes	physical_lines	line_ranges_read	credit	ideas
+f91f77541	docs/lab/engineering/rounds/round8/planning/census/test-registrations.csv	7887b2f2a06ce14db19cb471935b165c54c600c0	1068508	8950	3001-3300;3301-3600;3601-3900;3901-4200;4201-4500;4501-4800;4801-5100;5101-5400;5401-5700;5701-6000	range-full:3001-6000	zero new ideas (CSV of test registrations: revision, configuration, test name, fingerprint, source; core.r6_studio_locks..oracle.visual_av; no asks)

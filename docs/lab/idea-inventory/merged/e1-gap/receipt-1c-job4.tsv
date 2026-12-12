@@ -1,0 +1,4 @@
+# pin f91f77541; reader: claude e1-gap 1c job 4
+# method: git show f91f77541:<path> printed in consecutive line ranges of 300 (lines over 2,000 chars folded at 2000 and read in full), every line read; source-file reading only
+pin	path	blob	bytes	physical_lines	line_ranges_read	credit	ideas
+f91f77541	docs/lab/paper/evidence/literature/C09.json	aa9d31cbb4a52379367e4a5c36b76d4e9cb18d4b	218629	1778	1-300;301-600;601-900;901-1200;1201-1500;1501-1778	range-full:1-1778	L229 "fault-injection tests of the MidiGenesis save path (failed flush, torn write, rename failure)" | L394 "archive writer's write-then-rename question ... passed to the lead" | L1012 "argues for keeping alternatives accessible side by side" | L1114 "CI export with a local import and a hash comparison ... planned first test" | L1614 "CI runner offers a cheap second machine for an export-import round trip" | L377 "MG-351 real validation pending" (hardware power cut; also L1598 MG-567 second machine)
