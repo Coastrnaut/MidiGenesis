@@ -9,6 +9,25 @@ verbatim (2026-12-10, PM relay): 18:14 "its needs to remove all mentions of roun
 code and documentation. we dont work in rounds anymore, its just current engineering work and the feature backlog";
 18:15 "All live files; frozen kept (Rec.)".
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run (owner overnight standing authorization): each answer is the recommended default, recorded as a
+reversible lead-lane decision.
+
+- Q: Which files form this wave? → A: The research-owned `.md` files that pass FR-001 and were not changed in waves 1-3,
+  ranked by rewordable lines (hits left after blanking ids, paths, code spans and quotations); the exact list is fixed
+  in plan.md.
+- Q: Are run reports (for example `rp031-report.md`), generated reports (for example `cli-scriptability.md`, whose
+  header names its generator) and steering records (`docs/lab/agents/steering/`) in scope? → A: No; they are records
+  of a run, a generator output or a dated steering exchange, and stay.
+- Q: Is a dated note at the top of a living study ("> Note 2026-12-05: ...") a dated block? → A: Yes; it stays unchanged.
+- Q: What does a quoted frozen name inside living prose become (for example "the Round 6 prompts")? → A: The frozen
+  record's file name or id stays if quoted; descriptive mentions become the named piece of work.
+- Q: Is "cycle N" used for numbered periods? → A: Only for the paper's literature red-team review cycles if met; the
+  planning periods use the named-work mapping of FR-003, as waves 1-3 did.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A reader of a living research doc sees backlog and feature terms (Priority: P1)
