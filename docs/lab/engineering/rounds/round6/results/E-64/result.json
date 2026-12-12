@@ -1,0 +1,2922 @@
+{
+  "coverage": [
+    {
+      "arm": "null",
+      "song": "main-01",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-01",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-01",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-01",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-01",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-01",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-01",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-01",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-01",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-01",
+      "status": "observed"
+    },
+    {
+      "arm": "null",
+      "song": "main-02",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-02",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-02",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-02",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-02",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-02",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-02",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-02",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-02",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-02",
+      "status": "observed"
+    },
+    {
+      "arm": "null",
+      "song": "main-03",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-03",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-03",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-03",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-03",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-03",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-03",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-03",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-03",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-03",
+      "status": "observed"
+    },
+    {
+      "arm": "null",
+      "song": "main-04",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-04",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-04",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-04",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-04",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-04",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-04",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-04",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-04",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-04",
+      "status": "observed"
+    },
+    {
+      "arm": "null",
+      "song": "main-05",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-05",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-05",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-05",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-05",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-05",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-05",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-05",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-05",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-05",
+      "status": "observed"
+    },
+    {
+      "arm": "null",
+      "song": "main-06",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-06",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-06",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-06",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-06",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-06",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-06",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-06",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-06",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-06",
+      "status": "observed"
+    },
+    {
+      "arm": "null",
+      "song": "main-07",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-07",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-07",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-07",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-07",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-07",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-07",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-07",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-07",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-07",
+      "status": "observed"
+    },
+    {
+      "arm": "null",
+      "song": "main-08",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-08",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-08",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-08",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-08",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-08",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-08",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-08",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-08",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-08",
+      "status": "observed"
+    },
+    {
+      "arm": "null",
+      "song": "main-09",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-09",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-09",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-09",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-09",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-09",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-09",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-09",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-09",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-09",
+      "status": "observed"
+    },
+    {
+      "arm": "null",
+      "song": "main-10",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-10",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-10",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-10",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-10",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-10",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-10",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-10",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-10",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-10",
+      "status": "observed"
+    },
+    {
+      "arm": "null",
+      "song": "main-11",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-11",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-11",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-11",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-11",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-11",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-11",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-11",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-11",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-11",
+      "status": "observed"
+    },
+    {
+      "arm": "null",
+      "song": "main-12",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-12",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-12",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-12",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-12",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-12",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-12",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-12",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-12",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-12",
+      "status": "observed"
+    },
+    {
+      "arm": "null",
+      "song": "main-13",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-13",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-13",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-13",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-13",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-13",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-13",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-13",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-13",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-13",
+      "status": "observed"
+    },
+    {
+      "arm": "null",
+      "song": "main-14",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-14",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-14",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-14",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-14",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-14",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-14",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-14",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-14",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-14",
+      "status": "observed"
+    },
+    {
+      "arm": "null",
+      "song": "main-15",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-15",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-15",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-15",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-15",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-15",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-15",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-15",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-15",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-15",
+      "status": "observed"
+    },
+    {
+      "arm": "null",
+      "song": "main-16",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-16",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-16",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-16",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-16",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-16",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-16",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-16",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-16",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-16",
+      "status": "observed"
+    },
+    {
+      "arm": "null",
+      "song": "main-17",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-17",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-17",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-17",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-17",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-17",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-17",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-17",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-17",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-17",
+      "status": "observed"
+    },
+    {
+      "arm": "null",
+      "song": "main-18",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-18",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-18",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-18",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-18",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-18",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-18",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-18",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-18",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-18",
+      "status": "observed"
+    },
+    {
+      "arm": "null",
+      "song": "main-19",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-19",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-19",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-19",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-19",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-19",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-19",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-19",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-19",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-19",
+      "status": "observed"
+    },
+    {
+      "arm": "null",
+      "song": "main-20",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-20",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-20",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-20",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-20",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-20",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-20",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-20",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-20",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-20",
+      "status": "observed"
+    },
+    {
+      "arm": "null",
+      "song": "main-21",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-21",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-21",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-21",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-21",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-21",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-21",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-21",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-21",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-21",
+      "status": "observed"
+    },
+    {
+      "arm": "null",
+      "song": "main-22",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-22",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-22",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-22",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-22",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-22",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-22",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-22",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-22",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-22",
+      "status": "observed"
+    },
+    {
+      "arm": "null",
+      "song": "main-23",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-23",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-23",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-23",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-23",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-23",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-23",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-23",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-23",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-23",
+      "status": "observed"
+    },
+    {
+      "arm": "null",
+      "song": "main-24",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-1",
+      "song": "main-24",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-2",
+      "song": "main-24",
+      "status": "observed"
+    },
+    {
+      "arm": "displace-3",
+      "song": "main-24",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-1",
+      "song": "main-24",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-2",
+      "song": "main-24",
+      "status": "observed"
+    },
+    {
+      "arm": "transpose-3",
+      "song": "main-24",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-1",
+      "song": "main-24",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-2",
+      "song": "main-24",
+      "status": "observed"
+    },
+    {
+      "arm": "jitter-3",
+      "song": "main-24",
+      "status": "observed"
+    }
+  ],
+  "entry": "E64",
+  "entry_sha256": "a357893fba1419b38e7794d5d982624a73a8d5eb8768f68361f22fc0e38ae926",
+  "exclusions": 0,
+  "family": null,
+  "margin": null,
+  "mode": "registered",
+  "moves": [],
+  "of_record": true,
+  "outcome": "contrary",
+  "paper_consequence": "Metrics that move under the null control are named and marked invalid until fixed.",
+  "primary": {
+    "estimate": 39,
+    "invalid_until_fixed": [
+      "arrangement.polyphony",
+      "audio.crest_factor_db",
+      "audio.peak_dbfs",
+      "audio.rms_dbfs",
+      "audio.spectral_centroid_hz",
+      "development.motif_edit_distance",
+      "development.novelty_ratio",
+      "development.repetition_balance",
+      "development.thematic_return_timing",
+      "development.transformation_diversity",
+      "expression.articulation_variety",
+      "expressive.articulation_ratio",
+      "expressive.phrase_end_lengthening",
+      "expressive.velocity_contour_correlation",
+      "form.phrase_length_entropy",
+      "harmony.dissonance_rate",
+      "interval.contour_reversal_rate",
+      "interval.gap_fill",
+      "interval.leap_ratio",
+      "interval.longest_repeat",
+      "interval.mean_abs",
+      "interval.transition_entropy",
+      "melody.contour_variety",
+      "melody.interval_entropy",
+      "melody.leap_recovery",
+      "melody.motif_recurrence",
+      "melody.phrase_development",
+      "melody.pitch_entropy",
+      "melody.range_usage",
+      "melody.stepwise_ratio",
+      "pitch.class_entropy_weighted",
+      "rhythm.duration_entropy",
+      "song.melody_in_scale_time",
+      "tension.centroid_motion",
+      "tension.key_distance",
+      "tension.pc_dispersion",
+      "texture.polyphony_mean",
+      "texture.polyphony_variance",
+      "texture.register_occupancy"
+    ],
+    "mde": "not_applicable: check on a frozen set (no interval, no p)",
+    "metric": "registry metrics with a null-control violation on any song (a move in the project or SMF -> SMF round trip, or a move on the plan -> SMF crossing that is not format loss)",
+    "moved_metrics": [
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "arrangement.polyphony",
+        "songs": [
+          "main-13",
+          "main-15"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "audio.crest_factor_db",
+        "songs": [
+          "main-13",
+          "main-15"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "audio.peak_dbfs",
+        "songs": [
+          "main-15"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "audio.rms_dbfs",
+        "songs": [
+          "main-13",
+          "main-15"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "audio.spectral_centroid_hz",
+        "songs": [
+          "main-13",
+          "main-15"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "development.motif_edit_distance",
+        "songs": [
+          "main-02",
+          "main-04",
+          "main-05",
+          "main-06",
+          "main-07",
+          "main-08",
+          "main-09",
+          "main-24"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "development.novelty_ratio",
+        "songs": [
+          "main-02",
+          "main-04",
+          "main-05",
+          "main-06",
+          "main-07",
+          "main-08",
+          "main-09",
+          "main-15",
+          "main-24"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "development.repetition_balance",
+        "songs": [
+          "main-02",
+          "main-04",
+          "main-05",
+          "main-06",
+          "main-07",
+          "main-08",
+          "main-09",
+          "main-15",
+          "main-24"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "development.thematic_return_timing",
+        "songs": [
+          "main-02",
+          "main-09",
+          "main-15",
+          "main-24"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "development.transformation_diversity",
+        "songs": [
+          "main-04",
+          "main-05",
+          "main-06",
+          "main-08",
+          "main-09",
+          "main-15"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "expression.articulation_variety",
+        "songs": [
+          "main-13"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "expressive.articulation_ratio",
+        "songs": [
+          "main-13",
+          "main-15"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "expressive.phrase_end_lengthening",
+        "songs": [
+          "main-02",
+          "main-04",
+          "main-05",
+          "main-06",
+          "main-07",
+          "main-08",
+          "main-09",
+          "main-15"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "expressive.velocity_contour_correlation",
+        "songs": [
+          "main-02",
+          "main-04",
+          "main-05",
+          "main-06",
+          "main-07",
+          "main-08",
+          "main-09",
+          "main-15"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "form.phrase_length_entropy",
+        "songs": [
+          "main-05",
+          "main-07"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "harmony.dissonance_rate",
+        "songs": [
+          "main-13"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "interval.contour_reversal_rate",
+        "songs": [
+          "main-02",
+          "main-04",
+          "main-05",
+          "main-06",
+          "main-07",
+          "main-08",
+          "main-09",
+          "main-15",
+          "main-24"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "interval.gap_fill",
+        "songs": [
+          "main-02",
+          "main-04",
+          "main-05",
+          "main-06",
+          "main-07",
+          "main-08",
+          "main-09",
+          "main-15"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "interval.leap_ratio",
+        "songs": [
+          "main-02",
+          "main-04",
+          "main-05",
+          "main-06",
+          "main-07",
+          "main-08",
+          "main-09",
+          "main-15",
+          "main-24"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "interval.longest_repeat",
+        "songs": [
+          "main-02",
+          "main-04",
+          "main-05",
+          "main-06",
+          "main-07",
+          "main-08",
+          "main-09",
+          "main-15",
+          "main-24"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "interval.mean_abs",
+        "songs": [
+          "main-02",
+          "main-04",
+          "main-05",
+          "main-06",
+          "main-07",
+          "main-08",
+          "main-09",
+          "main-15",
+          "main-24"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "interval.transition_entropy",
+        "songs": [
+          "main-02",
+          "main-04",
+          "main-05",
+          "main-06",
+          "main-07",
+          "main-08",
+          "main-09",
+          "main-15",
+          "main-24"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "melody.contour_variety",
+        "songs": [
+          "main-02",
+          "main-04",
+          "main-05",
+          "main-06",
+          "main-07",
+          "main-08",
+          "main-09",
+          "main-15",
+          "main-24"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "melody.interval_entropy",
+        "songs": [
+          "main-02",
+          "main-04",
+          "main-05",
+          "main-06",
+          "main-07",
+          "main-08",
+          "main-09",
+          "main-15",
+          "main-24"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "melody.leap_recovery",
+        "songs": [
+          "main-05",
+          "main-06",
+          "main-07",
+          "main-08",
+          "main-09",
+          "main-15",
+          "main-24"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "melody.motif_recurrence",
+        "songs": [
+          "main-02",
+          "main-04",
+          "main-05",
+          "main-06",
+          "main-07",
+          "main-08",
+          "main-09",
+          "main-15",
+          "main-24"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "melody.phrase_development",
+        "songs": [
+          "main-02",
+          "main-04",
+          "main-05",
+          "main-07",
+          "main-08",
+          "main-09",
+          "main-15",
+          "main-24"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "melody.pitch_entropy",
+        "songs": [
+          "main-02",
+          "main-04",
+          "main-05",
+          "main-06",
+          "main-07",
+          "main-08",
+          "main-09",
+          "main-15",
+          "main-24"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "melody.range_usage",
+        "songs": [
+          "main-02",
+          "main-04",
+          "main-05",
+          "main-06",
+          "main-07",
+          "main-08",
+          "main-09",
+          "main-15",
+          "main-24"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "melody.stepwise_ratio",
+        "songs": [
+          "main-02",
+          "main-04",
+          "main-05",
+          "main-06",
+          "main-07",
+          "main-08",
+          "main-09",
+          "main-15",
+          "main-24"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "pitch.class_entropy_weighted",
+        "songs": [
+          "main-13",
+          "main-15"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "rhythm.duration_entropy",
+        "songs": [
+          "main-13",
+          "main-15"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "song.melody_in_scale_time",
+        "songs": [
+          "main-24"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "tension.centroid_motion",
+        "songs": [
+          "main-13",
+          "main-15"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "tension.key_distance",
+        "songs": [
+          "main-13",
+          "main-15"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "tension.pc_dispersion",
+        "songs": [
+          "main-13",
+          "main-15"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "texture.polyphony_mean",
+        "songs": [
+          "main-13",
+          "main-15"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "texture.polyphony_variance",
+        "songs": [
+          "main-13",
+          "main-15"
+        ]
+      },
+      {
+        "crossings": [
+          "plan_to_smf"
+        ],
+        "metric": "texture.register_occupancy",
+        "songs": [
+          "main-13",
+          "main-15"
+        ]
+      }
+    ],
+    "n_songs": 24
+  },
+  "reason": "39 metric(s) violate the null control: arrangement.polyphony, audio.crest_factor_db, audio.peak_dbfs, audio.rms_dbfs, audio.spectral_centroid_hz, development.motif_edit_distance, development.novelty_ratio, development.repetition_balance, development.thematic_return_timing, development.transformation_diversity, expression.articulation_variety, expressive.articulation_ratio, expressive.phrase_end_lengthening, expressive.velocity_contour_correlation, form.phrase_length_entropy, harmony.dissonance_rate, interval.contour_reversal_rate, interval.gap_fill, interval.leap_ratio, interval.longest_repeat, interval.mean_abs, interval.transition_entropy, melody.contour_variety, melody.interval_entropy, melody.leap_recovery, melody.motif_recurrence, melody.phrase_development, melody.pitch_entropy, melody.range_usage, melody.stepwise_ratio, pitch.class_entropy_weighted, rhythm.duration_entropy, song.melody_in_scale_time, tension.centroid_motion, tension.key_distance, tension.pc_dispersion, texture.polyphony_mean, texture.polyphony_variance, texture.register_occupancy",
+  "schema": "midigenesis.r6.result.v1",
+  "secondary": {
+    "format_loss": {
+      "development.thematic_return_timing": 5,
+      "expression.dynamic_arc_fit": 24,
+      "expressive.velocity_contour_correlation": 1,
+      "form.phrase_length_entropy": 3,
+      "harmony.accented_nct_resolution": 19,
+      "harmony.cadence_coverage": 24,
+      "harmony.cadence_strength": 24,
+      "harmony.change_rate": 24,
+      "harmony.chord_tone_duration": 24,
+      "harmony.chord_tone_ratio": 24,
+      "harmony.common_tone_retention": 24,
+      "harmony.harmonic_rhythm_regularity": 24,
+      "harmony.progression_entropy": 24,
+      "harmony.voice_leading_smoothness": 3,
+      "longform.energy_arc_fit": 22,
+      "longform.final_resolution": 24,
+      "longform.tension_resolution": 24,
+      "longform.theme_recurrence": 24,
+      "pitch.register_shift_jsd": 2,
+      "seam.closing_long_note": 6,
+      "seam.closing_tonic": 3,
+      "seam.pitch_jump": 8,
+      "song.energy_curve_fit": 24,
+      "song.hook_distinctiveness": 11,
+      "song.hook_recurrence": 13,
+      "song.melody_chord_tone_time": 24,
+      "song.melody_fit_section_min": 24,
+      "song.melody_strong_beat_chord_tones": 24,
+      "voice.unresolved_tendency": 3
+    },
+    "format_loss_rule": {
+      "card_fields": [
+        "formula",
+        "scope",
+        "unknown_when"
+      ],
+      "card_input_pattern": "chord[ -]map|chord span|chord event|chord sounding|chords? start|last chord|\\bsections?\\b|section ENERGY|planned energy",
+      "card_inputs": {
+        "arrangement.section_contrast": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "expression.dynamic_arc_fit": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "form.boundary_novelty": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "form.section_contrast": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "harmony.accented_nct_resolution": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "harmony.cadence_coverage": [
+          "formula",
+          "unknown_when"
+        ],
+        "harmony.cadence_strength": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "harmony.change_rate": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "harmony.chord_tone_duration": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "harmony.chord_tone_ratio": [
+          "formula",
+          "unknown_when"
+        ],
+        "harmony.common_tone_retention": [
+          "scope"
+        ],
+        "harmony.harmonic_rhythm_regularity": [
+          "scope",
+          "unknown_when"
+        ],
+        "harmony.progression_entropy": [
+          "scope"
+        ],
+        "longform.energy_arc_fit": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "longform.final_resolution": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "longform.form_balance": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "longform.tension_resolution": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "longform.theme_recurrence": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "longform.transition_smoothness": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "pitch.register_shift_jsd": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "seam.cadence_at_boundary": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "seam.closing_long_note": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "seam.closing_tonic": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "seam.density_step": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "seam.harmonic_continuity": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "seam.pitch_jump": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "song.energy_curve_fit": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "song.hook_distinctiveness": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "song.hook_recurrence": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "song.melody_chord_tone_time": [
+          "formula",
+          "unknown_when"
+        ],
+        "song.melody_fit_section_min": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "song.melody_strong_beat_chord_tones": [
+          "formula",
+          "unknown_when"
+        ],
+        "song.section_contrast": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "tension.curve_correlation": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "tension.resolution_lag": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ],
+        "voice.unresolved_tendency": [
+          "formula",
+          "scope",
+          "unknown_when"
+        ]
+      },
+      "card_inputs_status": "listed",
+      "perturbations_sha256": "4858ecbc0cce23e2ab664265bbbb288285ecc32133d0fff74cb5be657b982fc6",
+      "text": "format loss only on the plan-text -> SMF crossing: the value becomes unknown there, or the R6-006 card names the chord map or the section plan as an input; any other move on that crossing, and any move in the SMF -> SMF or the project round trip, is a violation (research ruling 2026-12-06)"
+    },
+    "graded": [
+      {
+        "kind": "displace",
+        "metric": "harmony.scale_alignment",
+        "monotone": 24,
+        "monotone_share": 1.0,
+        "n_songs": 24,
+        "spearman": 0.942081
+      },
+      {
+        "kind": "displace",
+        "metric": "harmony.chromaticism",
+        "monotone": 24,
+        "monotone_share": 1.0,
+        "n_songs": 24,
+        "spearman": 0.170586
+      },
+      {
+        "kind": "displace",
+        "metric": "harmony.dissonance_rate",
+        "monotone": 24,
+        "monotone_share": 1.0,
+        "n_songs": 24,
+        "spearman": 0.879876
+      },
+      {
+        "kind": "displace",
+        "metric": "pitch.class_entropy_weighted",
+        "monotone": 24,
+        "monotone_share": 1.0,
+        "n_songs": 24,
+        "spearman": 0.879876
+      },
+      {
+        "kind": "displace",
+        "metric": "melody.pitch_entropy",
+        "monotone": 23,
+        "monotone_share": 0.958333,
+        "n_songs": 24,
+        "spearman": 0.867627
+      },
+      {
+        "kind": "displace",
+        "metric": "interval.mean_abs",
+        "monotone": 14,
+        "monotone_share": 0.583333,
+        "n_songs": 24,
+        "spearman": 0.623171
+      },
+      {
+        "kind": "displace",
+        "metric": "song.melody_in_scale_time",
+        "monotone": 22,
+        "monotone_share": 0.916667,
+        "n_songs": 24,
+        "spearman": 0.832422
+      },
+      {
+        "kind": "transpose",
+        "metric": "harmony.scale_alignment",
+        "monotone": 2,
+        "monotone_share": 0.083333,
+        "n_songs": 24,
+        "spearman": 0.06221
+      },
+      {
+        "kind": "transpose",
+        "metric": "harmony.chromaticism",
+        "monotone": 2,
+        "monotone_share": 0.083333,
+        "n_songs": 24,
+        "spearman": 0.028649
+      },
+      {
+        "kind": "transpose",
+        "metric": "harmony.dissonance_rate",
+        "monotone": 5,
+        "monotone_share": 0.208333,
+        "n_songs": 24,
+        "spearman": 0.230814
+      },
+      {
+        "kind": "transpose",
+        "metric": "song.melody_in_scale_time",
+        "monotone": 1,
+        "monotone_share": 0.041667,
+        "n_songs": 24,
+        "spearman": 0.146569
+      },
+      {
+        "kind": "transpose",
+        "metric": "tension.key_distance",
+        "monotone": 1,
+        "monotone_share": 0.041667,
+        "n_songs": 24,
+        "spearman": 0.009822
+      },
+      {
+        "kind": "jitter",
+        "metric": "expression.microtiming",
+        "monotone": 24,
+        "monotone_share": 1.0,
+        "n_songs": 24,
+        "spearman": null
+      },
+      {
+        "kind": "jitter",
+        "metric": "rhythm.meter_coherence",
+        "monotone": 22,
+        "monotone_share": 0.916667,
+        "n_songs": 24,
+        "spearman": 0.08717
+      },
+      {
+        "kind": "jitter",
+        "metric": "rhythm.onset_entropy",
+        "monotone": 23,
+        "monotone_share": 0.958333,
+        "n_songs": 24,
+        "spearman": 0.82075
+      },
+      {
+        "kind": "jitter",
+        "metric": "rhythm.syncopation",
+        "monotone": 23,
+        "monotone_share": 0.958333,
+        "n_songs": 24,
+        "spearman": 0.126047
+      },
+      {
+        "kind": "jitter",
+        "metric": "groove.timing_deviation",
+        "monotone": 24,
+        "monotone_share": 1.0,
+        "n_songs": 24,
+        "spearman": 0.710826
+      }
+    ],
+    "notes": "Spearman between strength level (1, 2, 3) and |change| over songs x levels; monotone = |change| non-decreasing over the levels and above 0 at level 3 (descriptions, no test)",
+    "unexpected": {
+      "displace": [
+        {
+          "metric": "arrangement.register_collisions",
+          "songs": 21
+        },
+        {
+          "metric": "arrangement.role_separation",
+          "songs": 13
+        },
+        {
+          "metric": "audio.crest_factor_db",
+          "songs": 24
+        },
+        {
+          "metric": "audio.peak_dbfs",
+          "songs": 24
+        },
+        {
+          "metric": "audio.rms_dbfs",
+          "songs": 24
+        },
+        {
+          "metric": "audio.silence_fraction",
+          "songs": 2
+        },
+        {
+          "metric": "audio.spectral_centroid_hz",
+          "songs": 24
+        },
+        {
+          "metric": "audio.transient_density",
+          "songs": 22
+        },
+        {
+          "metric": "development.motif_edit_distance",
+          "songs": 24
+        },
+        {
+          "metric": "development.novelty_ratio",
+          "songs": 24
+        },
+        {
+          "metric": "development.repetition_balance",
+          "songs": 19
+        },
+        {
+          "metric": "development.thematic_return_timing",
+          "songs": 19
+        },
+        {
+          "metric": "development.transformation_diversity",
+          "songs": 18
+        },
+        {
+          "metric": "expressive.velocity_contour_correlation",
+          "songs": 18
+        },
+        {
+          "metric": "form.boundary_novelty",
+          "songs": 24
+        },
+        {
+          "metric": "form.motif_recurrence",
+          "songs": 24
+        },
+        {
+          "metric": "form.repeated_block_coverage",
+          "songs": 24
+        },
+        {
+          "metric": "form.section_contrast",
+          "songs": 24
+        },
+        {
+          "metric": "form.self_similarity_mean",
+          "songs": 24
+        },
+        {
+          "metric": "harmony.voice_leading_smoothness",
+          "songs": 11
+        },
+        {
+          "metric": "interval.contour_reversal_rate",
+          "songs": 24
+        },
+        {
+          "metric": "interval.gap_fill",
+          "songs": 21
+        },
+        {
+          "metric": "interval.leap_ratio",
+          "songs": 24
+        },
+        {
+          "metric": "interval.longest_repeat",
+          "songs": 24
+        },
+        {
+          "metric": "interval.transition_entropy",
+          "songs": 24
+        },
+        {
+          "metric": "longform.repetition_balance",
+          "songs": 24
+        },
+        {
+          "metric": "melody.contour_variety",
+          "songs": 24
+        },
+        {
+          "metric": "melody.interval_entropy",
+          "songs": 24
+        },
+        {
+          "metric": "melody.leap_recovery",
+          "songs": 24
+        },
+        {
+          "metric": "melody.motif_recurrence",
+          "songs": 24
+        },
+        {
+          "metric": "melody.phrase_development",
+          "songs": 20
+        },
+        {
+          "metric": "melody.range_usage",
+          "songs": 22
+        },
+        {
+          "metric": "melody.stepwise_ratio",
+          "songs": 24
+        },
+        {
+          "metric": "pitch.class_transition_entropy",
+          "songs": 24
+        },
+        {
+          "metric": "pitch.range_semitones",
+          "songs": 23
+        },
+        {
+          "metric": "pitch.register_shift_jsd",
+          "songs": 24
+        },
+        {
+          "metric": "pitch.repeated_ratio",
+          "songs": 24
+        },
+        {
+          "metric": "pitch.unique_count",
+          "songs": 24
+        },
+        {
+          "metric": "seam.cadence_at_boundary",
+          "songs": 15
+        },
+        {
+          "metric": "seam.closing_tonic",
+          "songs": 7
+        },
+        {
+          "metric": "seam.harmonic_continuity",
+          "songs": 24
+        },
+        {
+          "metric": "seam.pitch_jump",
+          "songs": 8
+        },
+        {
+          "metric": "song.section_contrast",
+          "songs": 24
+        },
+        {
+          "metric": "tension.centroid_motion",
+          "songs": 24
+        },
+        {
+          "metric": "tension.key_distance",
+          "songs": 24
+        },
+        {
+          "metric": "tension.pc_dispersion",
+          "songs": 24
+        },
+        {
+          "metric": "tension.resolution_lag",
+          "songs": 24
+        },
+        {
+          "metric": "texture.polyphony_mean",
+          "songs": 20
+        },
+        {
+          "metric": "texture.polyphony_variance",
+          "songs": 20
+        },
+        {
+          "metric": "texture.register_occupancy",
+          "songs": 24
+        },
+        {
+          "metric": "voice.assignment_cost",
+          "songs": 24
+        },
+        {
+          "metric": "voice.crossing_rate",
+          "songs": 19
+        },
+        {
+          "metric": "voice.outer_contrary_motion",
+          "songs": 24
+        },
+        {
+          "metric": "voice.parallel_perfect_rate",
+          "songs": 24
+        },
+        {
+          "metric": "voice.spacing_wide_rate",
+          "songs": 20
+        },
+        {
+          "metric": "voice.unresolved_tendency",
+          "songs": 23
+        }
+      ],
+      "jitter": [
+        {
+          "metric": "arrangement.polyphony",
+          "songs": 24
+        },
+        {
+          "metric": "arrangement.register_collisions",
+          "songs": 20
+        },
+        {
+          "metric": "arrangement.section_contrast",
+          "songs": 24
+        },
+        {
+          "metric": "audio.crest_factor_db",
+          "songs": 24
+        },
+        {
+          "metric": "audio.peak_dbfs",
+          "songs": 24
+        },
+        {
+          "metric": "audio.rms_dbfs",
+          "songs": 24
+        },
+        {
+          "metric": "audio.silence_fraction",
+          "songs": 24
+        },
+        {
+          "metric": "audio.spectral_centroid_hz",
+          "songs": 24
+        },
+        {
+          "metric": "audio.transient_density",
+          "songs": 24
+        },
+        {
+          "metric": "development.motif_edit_distance",
+          "songs": 3
+        },
+        {
+          "metric": "development.novelty_ratio",
+          "songs": 3
+        },
+        {
+          "metric": "development.repetition_balance",
+          "songs": 3
+        },
+        {
+          "metric": "development.thematic_return_timing",
+          "songs": 19
+        },
+        {
+          "metric": "development.transformation_diversity",
+          "songs": 3
+        },
+        {
+          "metric": "expression.articulation_variety",
+          "songs": 23
+        },
+        {
+          "metric": "expression.velocity_arc",
+          "songs": 24
+        },
+        {
+          "metric": "expressive.accent_consistency",
+          "songs": 24
+        },
+        {
+          "metric": "expressive.articulation_ratio",
+          "songs": 24
+        },
+        {
+          "metric": "expressive.dynamic_range",
+          "songs": 24
+        },
+        {
+          "metric": "expressive.phrase_end_lengthening",
+          "songs": 7
+        },
+        {
+          "metric": "expressive.tempo_deviation",
+          "songs": 5
+        },
+        {
+          "metric": "expressive.velocity_contour_correlation",
+          "songs": 2
+        },
+        {
+          "metric": "form.boundary_novelty",
+          "songs": 24
+        },
+        {
+          "metric": "form.motif_recurrence",
+          "songs": 24
+        },
+        {
+          "metric": "form.phrase_length_entropy",
+          "songs": 5
+        },
+        {
+          "metric": "form.repeated_block_coverage",
+          "songs": 24
+        },
+        {
+          "metric": "form.section_contrast",
+          "songs": 24
+        },
+        {
+          "metric": "form.self_similarity_mean",
+          "songs": 24
+        },
+        {
+          "metric": "groove.accent_agreement",
+          "songs": 24
+        },
+        {
+          "metric": "groove.complementary_coverage",
+          "songs": 24
+        },
+        {
+          "metric": "groove.kick_bass_alignment",
+          "songs": 17
+        },
+        {
+          "metric": "groove.onset_collision_density",
+          "songs": 24
+        },
+        {
+          "metric": "harmony.dissonance_rate",
+          "songs": 24
+        },
+        {
+          "metric": "harmony.voice_leading_smoothness",
+          "songs": 11
+        },
+        {
+          "metric": "interval.contour_reversal_rate",
+          "songs": 3
+        },
+        {
+          "metric": "interval.gap_fill",
+          "songs": 2
+        },
+        {
+          "metric": "interval.leap_ratio",
+          "songs": 2
+        },
+        {
+          "metric": "interval.longest_repeat",
+          "songs": 2
+        },
+        {
+          "metric": "interval.mean_abs",
+          "songs": 3
+        },
+        {
+          "metric": "interval.transition_entropy",
+          "songs": 3
+        },
+        {
+          "metric": "longform.form_balance",
+          "songs": 22
+        },
+        {
+          "metric": "longform.repetition_balance",
+          "songs": 24
+        },
+        {
+          "metric": "longform.transition_smoothness",
+          "songs": 24
+        },
+        {
+          "metric": "melody.contour_variety",
+          "songs": 3
+        },
+        {
+          "metric": "melody.interval_entropy",
+          "songs": 3
+        },
+        {
+          "metric": "melody.leap_recovery",
+          "songs": 2
+        },
+        {
+          "metric": "melody.motif_recurrence",
+          "songs": 3
+        },
+        {
+          "metric": "melody.phrase_development",
+          "songs": 24
+        },
+        {
+          "metric": "melody.pitch_entropy",
+          "songs": 2
+        },
+        {
+          "metric": "melody.range_usage",
+          "songs": 2
+        },
+        {
+          "metric": "melody.stepwise_ratio",
+          "songs": 3
+        },
+        {
+          "metric": "pitch.class_transition_entropy",
+          "songs": 16
+        },
+        {
+          "metric": "pitch.register_shift_jsd",
+          "songs": 24
+        },
+        {
+          "metric": "pitch.repeated_ratio",
+          "songs": 16
+        },
+        {
+          "metric": "rhythm.accent_alignment",
+          "songs": 24
+        },
+        {
+          "metric": "rhythm.density_consistency",
+          "songs": 24
+        },
+        {
+          "metric": "rhythm.diversity",
+          "songs": 24
+        },
+        {
+          "metric": "rhythm.duration_entropy",
+          "songs": 1
+        },
+        {
+          "metric": "rhythm.groove_consistency",
+          "songs": 24
+        },
+        {
+          "metric": "rhythm.ioi_median",
+          "songs": 11
+        },
+        {
+          "metric": "rhythm.lhl_syncopation",
+          "songs": 24
+        },
+        {
+          "metric": "rhythm.metric_accent_alignment",
+          "songs": 24
+        },
+        {
+          "metric": "rhythm.pattern_similarity",
+          "songs": 24
+        },
+        {
+          "metric": "seam.cadence_at_boundary",
+          "songs": 13
+        },
+        {
+          "metric": "seam.closing_long_note",
+          "songs": 8
+        },
+        {
+          "metric": "seam.closing_tonic",
+          "songs": 8
+        },
+        {
+          "metric": "seam.density_step",
+          "songs": 24
+        },
+        {
+          "metric": "seam.harmonic_continuity",
+          "songs": 23
+        },
+        {
+          "metric": "seam.pitch_jump",
+          "songs": 22
+        },
+        {
+          "metric": "song.section_contrast",
+          "songs": 24
+        },
+        {
+          "metric": "tension.centroid_motion",
+          "songs": 24
+        },
+        {
+          "metric": "tension.key_distance",
+          "songs": 24
+        },
+        {
+          "metric": "tension.pc_dispersion",
+          "songs": 24
+        },
+        {
+          "metric": "tension.resolution_lag",
+          "songs": 8
+        },
+        {
+          "metric": "texture.active_track_variance",
+          "songs": 24
+        },
+        {
+          "metric": "texture.density_arc",
+          "songs": 24
+        },
+        {
+          "metric": "texture.empty_beat_rate",
+          "songs": 1
+        },
+        {
+          "metric": "texture.polyphony_mean",
+          "songs": 24
+        },
+        {
+          "metric": "texture.polyphony_variance",
+          "songs": 24
+        },
+        {
+          "metric": "texture.register_occupancy",
+          "songs": 24
+        },
+        {
+          "metric": "texture.sustained_overlap",
+          "songs": 24
+        },
+        {
+          "metric": "voice.assignment_cost",
+          "songs": 24
+        },
+        {
+          "metric": "voice.crossing_rate",
+          "songs": 14
+        },
+        {
+          "metric": "voice.outer_contrary_motion",
+          "songs": 24
+        },
+        {
+          "metric": "voice.parallel_perfect_rate",
+          "songs": 24
+        },
+        {
+          "metric": "voice.spacing_wide_rate",
+          "songs": 24
+        },
+        {
+          "metric": "voice.unresolved_tendency",
+          "songs": 10
+        }
+      ],
+      "transpose": [
+        {
+          "metric": "arrangement.register_collisions",
+          "songs": 16
+        },
+        {
+          "metric": "arrangement.role_separation",
+          "songs": 22
+        },
+        {
+          "metric": "audio.crest_factor_db",
+          "songs": 24
+        },
+        {
+          "metric": "audio.peak_dbfs",
+          "songs": 22
+        },
+        {
+          "metric": "audio.rms_dbfs",
+          "songs": 24
+        },
+        {
+          "metric": "audio.silence_fraction",
+          "songs": 1
+        },
+        {
+          "metric": "audio.spectral_centroid_hz",
+          "songs": 24
+        },
+        {
+          "metric": "audio.transient_density",
+          "songs": 20
+        },
+        {
+          "metric": "development.motif_edit_distance",
+          "songs": 1
+        },
+        {
+          "metric": "development.novelty_ratio",
+          "songs": 1
+        },
+        {
+          "metric": "expressive.velocity_contour_correlation",
+          "songs": 1
+        },
+        {
+          "metric": "form.boundary_novelty",
+          "songs": 18
+        },
+        {
+          "metric": "form.motif_recurrence",
+          "songs": 2
+        },
+        {
+          "metric": "form.repeated_block_coverage",
+          "songs": 1
+        },
+        {
+          "metric": "form.section_contrast",
+          "songs": 19
+        },
+        {
+          "metric": "form.self_similarity_mean",
+          "songs": 19
+        },
+        {
+          "metric": "interval.contour_reversal_rate",
+          "songs": 1
+        },
+        {
+          "metric": "interval.gap_fill",
+          "songs": 1
+        },
+        {
+          "metric": "interval.leap_ratio",
+          "songs": 1
+        },
+        {
+          "metric": "interval.mean_abs",
+          "songs": 1
+        },
+        {
+          "metric": "interval.transition_entropy",
+          "songs": 1
+        },
+        {
+          "metric": "melody.contour_variety",
+          "songs": 1
+        },
+        {
+          "metric": "melody.interval_entropy",
+          "songs": 1
+        },
+        {
+          "metric": "melody.leap_recovery",
+          "songs": 1
+        },
+        {
+          "metric": "melody.motif_recurrence",
+          "songs": 1
+        },
+        {
+          "metric": "melody.pitch_entropy",
+          "songs": 7
+        },
+        {
+          "metric": "melody.range_usage",
+          "songs": 1
+        },
+        {
+          "metric": "melody.stepwise_ratio",
+          "songs": 1
+        },
+        {
+          "metric": "pitch.class_entropy_weighted",
+          "songs": 24
+        },
+        {
+          "metric": "pitch.class_transition_entropy",
+          "songs": 24
+        },
+        {
+          "metric": "pitch.range_semitones",
+          "songs": 22
+        },
+        {
+          "metric": "pitch.register_shift_jsd",
+          "songs": 22
+        },
+        {
+          "metric": "pitch.unique_count",
+          "songs": 18
+        },
+        {
+          "metric": "seam.cadence_at_boundary",
+          "songs": 6
+        },
+        {
+          "metric": "seam.closing_tonic",
+          "songs": 11
+        },
+        {
+          "metric": "seam.harmonic_continuity",
+          "songs": 23
+        },
+        {
+          "metric": "seam.pitch_jump",
+          "songs": 1
+        },
+        {
+          "metric": "song.section_contrast",
+          "songs": 23
+        },
+        {
+          "metric": "tension.centroid_motion",
+          "songs": 24
+        },
+        {
+          "metric": "tension.pc_dispersion",
+          "songs": 24
+        },
+        {
+          "metric": "tension.resolution_lag",
+          "songs": 15
+        },
+        {
+          "metric": "texture.polyphony_mean",
+          "songs": 15
+        },
+        {
+          "metric": "texture.polyphony_variance",
+          "songs": 15
+        },
+        {
+          "metric": "texture.register_occupancy",
+          "songs": 21
+        },
+        {
+          "metric": "voice.assignment_cost",
+          "songs": 24
+        },
+        {
+          "metric": "voice.crossing_rate",
+          "songs": 10
+        },
+        {
+          "metric": "voice.outer_contrary_motion",
+          "songs": 10
+        },
+        {
+          "metric": "voice.parallel_perfect_rate",
+          "songs": 23
+        },
+        {
+          "metric": "voice.spacing_wide_rate",
+          "songs": 22
+        },
+        {
+          "metric": "voice.unresolved_tendency",
+          "songs": 18
+        }
+      ]
+    },
+    "writer_moved": []
+  },
+  "support_rule": "metrics_moved_under_null == 0",
+  "weight": "check"
+}

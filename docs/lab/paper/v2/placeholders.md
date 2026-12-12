@@ -370,23 +370,23 @@ Tokens: 486.
 | `{{regrade.C01-R3.grade_after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reason grade after by G-1 | RP-184 worksheet |
 | `{{regrade.C01-R4.effect}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | effect label by C-3 | RP-184 worksheet |
 | `{{regrade.C01-R4.grade_after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reason grade after by G-1 | RP-184 worksheet |
-| `{{regrade.C01.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after Round 6 by rule | RP-184 worksheet |
+| `{{regrade.C01.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after the experiments by rule | RP-184 worksheet |
 | `{{regrade.C01.fallen}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect falls | RP-184 worksheet |
 | `{{regrade.C01.strengthened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect strengthens | RP-184 worksheet |
 | `{{regrade.C01.weakened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect weakens | RP-184 worksheet |
 | `{{regrade.C02-R1.effect}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | effect label by C-3 | RP-184 worksheet |
 | `{{regrade.C02-R1.grade_after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reason grade after by G-1 | RP-184 worksheet |
-| `{{regrade.C02.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after Round 6 by rule | RP-184 worksheet |
+| `{{regrade.C02.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after the experiments by rule | RP-184 worksheet |
 | `{{regrade.C02.fallen}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect falls | RP-184 worksheet |
 | `{{regrade.C02.strengthened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect strengthens | RP-184 worksheet |
 | `{{regrade.C02.weakened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect weakens | RP-184 worksheet |
-| `{{regrade.C03.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after Round 6 by rule | RP-184 worksheet |
+| `{{regrade.C03.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after the experiments by rule | RP-184 worksheet |
 | `{{regrade.C03.fallen}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect falls | RP-184 worksheet |
 | `{{regrade.C03.strengthened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect strengthens | RP-184 worksheet |
 | `{{regrade.C03.weakened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect weakens | RP-184 worksheet |
 | `{{regrade.C04-R3.effect}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | effect label by C-3 | RP-184 worksheet |
 | `{{regrade.C04-R3.grade_after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reason grade after by G-1 | RP-184 worksheet |
-| `{{regrade.C04.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after Round 6 by rule | RP-184 worksheet |
+| `{{regrade.C04.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after the experiments by rule | RP-184 worksheet |
 | `{{regrade.C04.fallen}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect falls | RP-184 worksheet |
 | `{{regrade.C04.strengthened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect strengthens | RP-184 worksheet |
 | `{{regrade.C04.weakened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect weakens | RP-184 worksheet |
@@ -394,41 +394,41 @@ Tokens: 486.
 | `{{regrade.C05-R2.grade_after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reason grade after by G-1 | RP-184 worksheet |
 | `{{regrade.C05-R3.effect}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | effect label by C-3 | RP-184 worksheet |
 | `{{regrade.C05-R3.grade_after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reason grade after by G-1 | RP-184 worksheet |
-| `{{regrade.C05.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after Round 6 by rule | RP-184 worksheet |
+| `{{regrade.C05.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after the experiments by rule | RP-184 worksheet |
 | `{{regrade.C05.fallen}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect falls | RP-184 worksheet |
 | `{{regrade.C05.strengthened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect strengthens | RP-184 worksheet |
 | `{{regrade.C05.weakened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect weakens | RP-184 worksheet |
 | `{{regrade.C06-R1.effect}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | effect label by C-3 | RP-184 worksheet |
 | `{{regrade.C06-R1.grade_after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reason grade after by G-1 | RP-184 worksheet |
-| `{{regrade.C06.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after Round 6 by rule | RP-184 worksheet |
+| `{{regrade.C06.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after the experiments by rule | RP-184 worksheet |
 | `{{regrade.C06.fallen}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect falls | RP-184 worksheet |
 | `{{regrade.C06.strengthened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect strengthens | RP-184 worksheet |
 | `{{regrade.C06.weakened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect weakens | RP-184 worksheet |
 | `{{regrade.C07-R3.effect}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | effect label by C-3 | RP-184 worksheet |
 | `{{regrade.C07-R3.grade_after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reason grade after by G-1 | RP-184 worksheet |
-| `{{regrade.C07.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after Round 6 by rule | RP-184 worksheet |
+| `{{regrade.C07.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after the experiments by rule | RP-184 worksheet |
 | `{{regrade.C07.fallen}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect falls | RP-184 worksheet |
 | `{{regrade.C07.strengthened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect strengthens | RP-184 worksheet |
 | `{{regrade.C07.weakened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect weakens | RP-184 worksheet |
-| `{{regrade.C08.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after Round 6 by rule | RP-184 worksheet |
+| `{{regrade.C08.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after the experiments by rule | RP-184 worksheet |
 | `{{regrade.C08.fallen}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect falls | RP-184 worksheet |
 | `{{regrade.C08.strengthened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect strengthens | RP-184 worksheet |
 | `{{regrade.C08.weakened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect weakens | RP-184 worksheet |
 | `{{regrade.C09-R1.effect}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | effect label by C-3 | RP-184 worksheet |
 | `{{regrade.C09-R1.grade_after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reason grade after by G-1 | RP-184 worksheet |
-| `{{regrade.C09.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after Round 6 by rule | RP-184 worksheet |
+| `{{regrade.C09.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after the experiments by rule | RP-184 worksheet |
 | `{{regrade.C09.fallen}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect falls | RP-184 worksheet |
 | `{{regrade.C09.strengthened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect strengthens | RP-184 worksheet |
 | `{{regrade.C09.weakened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect weakens | RP-184 worksheet |
-| `{{regrade.C10.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after Round 6 by rule | RP-184 worksheet |
+| `{{regrade.C10.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after the experiments by rule | RP-184 worksheet |
 | `{{regrade.C10.fallen}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect falls | RP-184 worksheet |
 | `{{regrade.C10.strengthened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect strengthens | RP-184 worksheet |
 | `{{regrade.C10.weakened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect weakens | RP-184 worksheet |
-| `{{regrade.C11.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after Round 6 by rule | RP-184 worksheet |
+| `{{regrade.C11.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after the experiments by rule | RP-184 worksheet |
 | `{{regrade.C11.fallen}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect falls | RP-184 worksheet |
 | `{{regrade.C11.strengthened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect strengthens | RP-184 worksheet |
 | `{{regrade.C11.weakened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect weakens | RP-184 worksheet |
-| `{{regrade.C12.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after Round 6 by rule | RP-184 worksheet |
+| `{{regrade.C12.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after the experiments by rule | RP-184 worksheet |
 | `{{regrade.C12.fallen}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect falls | RP-184 worksheet |
 | `{{regrade.C12.strengthened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect strengthens | RP-184 worksheet |
 | `{{regrade.C12.weakened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect weakens | RP-184 worksheet |
@@ -436,29 +436,29 @@ Tokens: 486.
 | `{{regrade.C13-R1.grade_after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reason grade after by G-1 | RP-184 worksheet |
 | `{{regrade.C13-R3.effect}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | effect label by C-3 | RP-184 worksheet |
 | `{{regrade.C13-R3.grade_after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reason grade after by G-1 | RP-184 worksheet |
-| `{{regrade.C13.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after Round 6 by rule | RP-184 worksheet |
+| `{{regrade.C13.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after the experiments by rule | RP-184 worksheet |
 | `{{regrade.C13.fallen}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect falls | RP-184 worksheet |
 | `{{regrade.C13.strengthened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect strengthens | RP-184 worksheet |
 | `{{regrade.C13.weakened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect weakens | RP-184 worksheet |
-| `{{regrade.C14.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after Round 6 by rule | RP-184 worksheet |
+| `{{regrade.C14.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after the experiments by rule | RP-184 worksheet |
 | `{{regrade.C14.fallen}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect falls | RP-184 worksheet |
 | `{{regrade.C14.strengthened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect strengthens | RP-184 worksheet |
 | `{{regrade.C14.weakened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect weakens | RP-184 worksheet |
 | `{{regrade.C15-R2.effect}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | effect label by C-3 | RP-184 worksheet |
 | `{{regrade.C15-R2.grade_after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reason grade after by G-1 | RP-184 worksheet |
-| `{{regrade.C15.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after Round 6 by rule | RP-184 worksheet |
+| `{{regrade.C15.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after the experiments by rule | RP-184 worksheet |
 | `{{regrade.C15.fallen}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect falls | RP-184 worksheet |
 | `{{regrade.C15.strengthened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect strengthens | RP-184 worksheet |
 | `{{regrade.C15.weakened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect weakens | RP-184 worksheet |
 | `{{regrade.C16-R1.effect}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | effect label by C-3 | RP-184 worksheet |
 | `{{regrade.C16-R1.grade_after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reason grade after by G-1 | RP-184 worksheet |
-| `{{regrade.C16.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after Round 6 by rule | RP-184 worksheet |
+| `{{regrade.C16.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after the experiments by rule | RP-184 worksheet |
 | `{{regrade.C16.fallen}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect falls | RP-184 worksheet |
 | `{{regrade.C16.strengthened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect strengthens | RP-184 worksheet |
 | `{{regrade.C16.weakened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect weakens | RP-184 worksheet |
 | `{{regrade.C17-R3.effect}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | effect label by C-3 | RP-184 worksheet |
 | `{{regrade.C17-R3.grade_after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reason grade after by G-1 | RP-184 worksheet |
-| `{{regrade.C17.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after Round 6 by rule | RP-184 worksheet |
+| `{{regrade.C17.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after the experiments by rule | RP-184 worksheet |
 | `{{regrade.C17.fallen}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect falls | RP-184 worksheet |
 | `{{regrade.C17.strengthened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect strengthens | RP-184 worksheet |
 | `{{regrade.C17.weakened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect weakens | RP-184 worksheet |
@@ -466,15 +466,15 @@ Tokens: 486.
 | `{{regrade.C18-R2.grade_after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reason grade after by G-1 | RP-184 worksheet |
 | `{{regrade.C18-R4.effect}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | effect label by C-3 | RP-184 worksheet |
 | `{{regrade.C18-R4.grade_after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reason grade after by G-1 | RP-184 worksheet |
-| `{{regrade.C18.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after Round 6 by rule | RP-184 worksheet |
+| `{{regrade.C18.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after the experiments by rule | RP-184 worksheet |
 | `{{regrade.C18.fallen}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect falls | RP-184 worksheet |
 | `{{regrade.C18.strengthened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect strengthens | RP-184 worksheet |
 | `{{regrade.C18.weakened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect weakens | RP-184 worksheet |
-| `{{regrade.C19.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after Round 6 by rule | RP-184 worksheet |
+| `{{regrade.C19.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after the experiments by rule | RP-184 worksheet |
 | `{{regrade.C19.fallen}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect falls | RP-184 worksheet |
 | `{{regrade.C19.strengthened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect strengthens | RP-184 worksheet |
 | `{{regrade.C19.weakened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect weakens | RP-184 worksheet |
-| `{{regrade.C20.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after Round 6 by rule | RP-184 worksheet |
+| `{{regrade.C20.after}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | claim grade after the experiments by rule | RP-184 worksheet |
 | `{{regrade.C20.fallen}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect falls | RP-184 worksheet |
 | `{{regrade.C20.strengthened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect strengthens | RP-184 worksheet |
 | `{{regrade.C20.weakened}}` | this pre-build: regrade-worksheet.csv after filling (decision-rules.md) | reasons with effect weakens | RP-184 worksheet |

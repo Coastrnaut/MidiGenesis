@@ -3,7 +3,7 @@
 Snapshot: 6de8bf2f4e02b6348db4dfc4ac038e554c20a8cb; initial research 2026-11-30. Sources R01–R15 and R18–R20 were surfaced through web research; R16–R17 are official documentation starting points to verify at implementation. This is a literature triage, not a completed full-text systematic review. No code or data copied. Claude must retrieve original full texts where available, identify exact sections, distinguish hypotheses from evidence, and expand the register to 40+ reviewed sources. Store PDFs only in a local ignored cache where permitted, record URL/hash/date and never commit restricted copies. No external music models or copyrighted corpus needed.
 
 **MG-140 status (2026-11-30):** the verified register now lives in [source-register.md](source-register.md)
-(human-readable) and [sources.json](register/sources/) (machine-readable, since split into one file per entry under `register/`; checked by `python -I scripts/research_check.py`
+(human-readable) and [sources.json](register/sources/) (machine-readable, since split into one file per entry under `register/`; checked by `mg_repo_check research-register`
 and CTest `governance.research_register`). It holds 86 sources verified by live retrieval, maps all 165 active
 features MG-137..MG-301 to sources or explicit rationales, and records
 excluded candidates. `sources.json` supersedes the `round2-sources.json` name proposed in the method section
@@ -109,7 +109,7 @@ Start with existing 118 strategy registry entries and exact fixture hashes. New 
 - **MG-274 Multiobjective ranking:** Implement Pareto front, diversity archive, normalized metrics and preference-aware scoring. Gate: Synthetic dominance oracle and unknown metric handling. **Implemented (MG-274):** Pareto fronts by repeated non-dominated sorting with crowding distance (Deb et al. 2002, S111, bibliographic record), unknown objectives incomparable by default (pessimistic policy explicit), preference score only inside a front, RMS-distance diversity archive; brute-force oracle 240 synthetic candidates x 2 policies, 0 mismatches. Bradley-Terry (S039) not used: no human paired comparisons exist. See [../metrics/ranking.md](../../reference/metrics/ranking.md).
 - **MG-275 Metric catalog target:** Register at least 100 distinct meaningful metrics total after dedup, with formula, bounds, direction, confidence, source and tests. Gate: Count unique IDs and coverage; metric estimates not claims of quality.
 - **MG-276 Evaluation visualization:** Add self-similarity heatmap, tension/energy curves, per-track metric breakdown and candidate differences. Gate: Qt model and rendered plot tests; export JSON/CSV.
-- **MG-277 Mutation catalog:** 66 named operators (motif 19, rhythm 15, harmony 11, arrangement 7, expression 14) next to the 6 frozen round-1 operators; exact postconditions; lock, seed and invariant tests. See `docs/evolution/mutation-catalog.md`.
+- **MG-277 Mutation catalog:** 66 named operators (motif 19, rhythm 15, harmony 11, arrangement 7, expression 14) next to the 6 frozen round-1 operators; exact postconditions; lock, seed and invariant tests. See `docs/lab/reference/evolution/mutation-catalog.md`.
 - **MG-278 Crossover catalog:** section, phrase, rhythm, harmonic and motif crossover with key/track/bar alignment, repair and note-level provenance; 500-child validity property test.
 - **MG-279 Diversity search:** novelty archive, quality-diversity grid and deterministic crowding as opt-in research candidates; exact toy oracle and diversity report.
 - **MG-280 Local refinement:** region-restricted hill climbing, bounded beam, simulated annealing and Pareto acceptance over the mutation catalog; known-objective tests and preservation audit.
@@ -143,7 +143,7 @@ copied.
 
 Before: 10 MG-060 presets. After: 52 profiles (10 historical unchanged + 42 new: electronic 10, acoustic 6, jazz 7,
 classical 7, ambient 4, experimental 6, popular 2), each composable by id with existing engines only
-(`include/midigenesis/generators/genre_profiles.h`, user table in `docs/guides/genre-profiles.md`). Parameters are
+(`include/midigenesis/generators/genre_profiles.h`, user table in `docs/lab/reference/guides/genre-profiles.md`). Parameters are
 generic, widely taught conventions; each profile records which existing register entries inform it (S001 species
 counterpoint, S017 classical form, S020 syncopation/groove, S021 timelines, S048 chorale harmonisation, S049 jazz
 tune forms, S052 stochastic composition, S053 L-systems, S054 cellular automata, S055 1/f noise, S058/S059 process
@@ -161,7 +161,7 @@ Before: 8 MG-060 form templates (label:bars only). After: 108 templates (8 histo
 dance 18, jazz 12, classical 16, score 10, ambient 10, folk 8, experimental 10) in 11 metres (2/4, 3/4, 4/4, 5/4,
 7/4, 6/8, 7/8, 9/8, 11/8, 12/8, 13/8), each with aliases, nominal tempo, a declared 1..20-minute window, and
 sections with bars, energy and roles (`include/midigenesis/generators/arrangement_templates.h`, user table in
-`docs/guides/arrangement-templates.md`). Durations are computed (bars x metre / tempo) and must fall inside the
+`docs/lab/reference/guides/arrangement-templates.md`). Durations are computed (bars x metre / tempo) and must fall inside the
 declared window; 31 first drafts failed that check and were corrected before implementation. Structural distance
 (section-type edit distance, beat ratio, metre, energy curve) is at least 0.10 for every pair involving a new
 template. Forms are generic, widely taught conventions informed by existing register entries (S017, S001, S048,
@@ -456,7 +456,7 @@ article text was read; equations are mathematics and were implemented independen
   substreams, structural SHA-256 fingerprints and transactional, lock-aware application. Motif transforms
   (inversion, retrograde, augmentation, diminution, sequence) are textbook technique already credited in MG-223;
   the follow (chord-tone bass) and rhythm/pitch combination rules are original defaults documented in
-  `docs/guides/generator-pipelines.md`.
+  `docs/lab/reference/guides/generator-pipelines.md`.
 - **Limits:** fingerprints and tested identities describe note data only; no listening or quality claim is made.
 
 ## Feature notes: MG-255 generator discovery lab

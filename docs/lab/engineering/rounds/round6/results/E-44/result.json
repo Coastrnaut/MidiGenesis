@@ -1,0 +1,16 @@
+{
+  "entry": "E44",
+  "entry_sha256": "e89739eec0c29c8833523dfaabb0cd588923fda22d122ae59562558c3571091e",
+  "exclusions": 0,
+  "family": null,
+  "margin": null,
+  "mode": "registered",
+  "moves": [],
+  "of_record": true,
+  "outcome": "not_run",
+  "paper_consequence": null,
+  "reason": "analysis_error: RuntimeError",
+  "schema": "midigenesis.r6.result.v1",
+  "support_rule": "descriptive: effective number with its song-cluster interval; void if the duplicated-metric control does not cluster; never moves a claim",
+  "weight": "census"
+}

@@ -1,0 +1,689 @@
+{
+  "coverage": [
+    {
+      "case": "main-01#01",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-01#02",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-01#03",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-01#04",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-01#05",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-01#06",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-01#07",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-01#08",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-01#09",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-01#10",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-01#11",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-01#12",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-01#13",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-01#14",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-01#15",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-04#01",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-04#02",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-04#03",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-04#04",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-04#05",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-04#06",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-04#07",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-04#08",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-04#09",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-04#10",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-04#11",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-04#12",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-04#13",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-04#14",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-04#15",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-07#01",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-07#02",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-07#03",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-07#04",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-07#05",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-07#06",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-07#07",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-07#08",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-07#09",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-07#10",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-07#11",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-07#12",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-07#13",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-07#14",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-07#15",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-10#01",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-10#02",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-10#03",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-10#04",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-10#05",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-10#06",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-10#07",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-10#08",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-10#09",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-10#10",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-10#11",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-10#12",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-10#13",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-10#14",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-10#15",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-13#01",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-13#02",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-13#03",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-13#04",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-13#05",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-13#06",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-13#07",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-13#08",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-13#09",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-13#10",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-13#11",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-13#12",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-13#13",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-13#14",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-13#15",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-16#01",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-16#02",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-16#03",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-16#04",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-16#05",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-16#06",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-16#07",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-16#08",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-16#09",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-16#10",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-16#11",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-16#12",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-16#13",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-16#14",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-16#15",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-19#01",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-19#02",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-19#03",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-19#04",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-19#05",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-19#06",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-19#07",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-19#08",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-19#09",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-19#10",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-19#11",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-19#12",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-19#13",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-19#14",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-19#15",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-22#01",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-22#02",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-22#03",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-22#04",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-22#05",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-22#06",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-22#07",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-22#08",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-22#09",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-22#10",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-22#11",
+      "class": "control",
+      "status": "observed"
+    },
+    {
+      "case": "main-22#12",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-22#13",
+      "class": "stale_disjoint",
+      "status": "observed"
+    },
+    {
+      "case": "main-22#14",
+      "class": "stale_conflict",
+      "status": "observed"
+    },
+    {
+      "case": "main-22#15",
+      "class": "stale_conflict",
+      "status": "observed"
+    }
+  ],
+  "entry": "E60",
+  "entry_sha256": "3d9fbb96770576e838b1fc485990d355a0d1f3389dd299a727f272ad8866d15f",
+  "exclusions": 0,
+  "family": null,
+  "margin": null,
+  "mode": "registered",
+  "moves": [],
+  "of_record": true,
+  "outcome": "support",
+  "paper_consequence": "C07-R1 may state, as a documented and verified design property, that every stale-base change is refused, including disjoint ones, and that the person must prepare it again.",
+  "primary": {
+    "estimate": 1.0,
+    "mde": "not_applicable: by-construction census of a frozen case set (no interval, no p)",
+    "metric": "refusal rate on stale-but-non-conflicting cases (documented property 1.0)",
+    "n_units": 40,
+    "refused": 40
+  },
+  "schema": "midigenesis.r6.result.v1",
+  "secondary": {
+    "cases": 120,
+    "control_commit": {
+      "count": 40,
+      "of": 40,
+      "rate": 1.0
+    },
+    "per_workspace": {
+      "main-01": {
+        "control": 5,
+        "stale_conflict": 5,
+        "stale_disjoint": 5
+      },
+      "main-04": {
+        "control": 5,
+        "stale_conflict": 5,
+        "stale_disjoint": 5
+      },
+      "main-07": {
+        "control": 5,
+        "stale_conflict": 5,
+        "stale_disjoint": 5
+      },
+      "main-10": {
+        "control": 5,
+        "stale_conflict": 5,
+        "stale_disjoint": 5
+      },
+      "main-13": {
+        "control": 5,
+        "stale_conflict": 5,
+        "stale_disjoint": 5
+      },
+      "main-16": {
+        "control": 5,
+        "stale_conflict": 5,
+        "stale_disjoint": 5
+      },
+      "main-19": {
+        "control": 5,
+        "stale_conflict": 5,
+        "stale_disjoint": 5
+      },
+      "main-22": {
+        "control": 5,
+        "stale_conflict": 5,
+        "stale_disjoint": 5
+      }
+    },
+    "property": "documented: src/workspace/service.cpp refuses every change whose base differs from the branch head (ws.service.stale); the stale_disjoint rate is 1.0 by construction",
+    "refusal_codes": {
+      "control": {},
+      "stale_conflict": {
+        "ws.service.stale": 40
+      },
+      "stale_disjoint": {
+        "ws.service.stale": 40
+      }
+    },
+    "stale_conflict_refusal": {
+      "count": 40,
+      "of": 40,
+      "rate": 1.0
+    }
+  },
+  "support_rule": "none",
+  "weight": "by_construction"
+}
