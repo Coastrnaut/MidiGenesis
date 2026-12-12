@@ -100,6 +100,19 @@ left.
   manifest is never removed before the replace.
 - **FR-009**: A failed replace MUST carry the system's reason (for example that another program has the file open).
 - **FR-010**: The help text of exit 7 and the contract MUST name the too-long-path refusal.
+- **FR-011**: A save that replaced its file but could not flush the folder (Linux and macOS only) MUST have its own code,
+  distinct from a failed replace, in the shared save routine and in the command's error.
+- **FR-012**: The export MUST NOT remove a manifest unless its bytes are those that were there before the export wrote
+  anything. When the new manifest is in place and only the folder flush failed, it stays and the message says that
+  both were written; when the manifest found is not the old one, it stays and the message says so.
+- **FR-013**: The message of FR-008 MUST name the manifest by its file name only, never by a full path, and MUST NOT
+  say that the original was preserved.
+- **FR-014**: FR-008, FR-012 and FR-013 MUST hold for every `studio export` format, also when the exported file is in
+  place but its folder was not flushed and when a written package cannot be read back, and for `studio album export`,
+  also when only some of its files were written before a failure (the message then says part of the album).
+- **FR-015**: An archive export without `--overwrite` MUST NOT replace a file, also one that another program writes just
+  before the archive gets its name: the check and the naming are one system step. On a disk that has no such step the
+  export MUST refuse with a message that says so, and leave nothing behind.
 
 ### Key Entities
 
@@ -115,6 +128,11 @@ left.
   permission failures.
 - **SC-004**: After a refused `--overwrite` export the old archive and its manifest have their old bytes and the folder
   has no new entry; after one that fits, the archive is the new one and nothing else is left.
+- **SC-005**: With a planted folder-flush failure on the manifest save, the manifest in the folder lists the new file's
+  SHA-256 and is still there after the command. With the old manifest held open by another program (Windows), the
+  message says it could not be removed, names no folder and does not say that the original was preserved.
+- **SC-006**: A planted file that appears just before the archive gets its name has its own bytes after the command, on a
+  disk with and without hard links.
 
 ## Assumptions
 

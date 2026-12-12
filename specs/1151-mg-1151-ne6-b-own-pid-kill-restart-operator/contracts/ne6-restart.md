@@ -9,6 +9,9 @@
   `failed`. Never looks a process up by name or command line.
 - `BoundedOptions::onStarted` (`std::function<void(long long pid, const std::string& startTime)>`, empty by default):
   called once, before the child runs any of its own code. Empty: behaviour byte-identical to MG-1027.
+- Linux start gate, after the callback: no start record = started; a whole record = the start failed with that error
+  number; a read error, a short record or a gate that could not be opened = the start failed for an unknown reason
+  (FR-009). On both failures the child is ended and reaped and the run is `StartFailed`.
 
 ## Driver behaviour (NE6' driver of MG-1150)
 

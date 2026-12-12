@@ -27,6 +27,10 @@
 
 - [ ] T006 Add the audit row for `cli.density_level_direction` to tests/test-audit.tsv; run `^(governance|docs)\.` (run deferred to the final test run: audit row not written (it needs the ctest listing) and checks not run)
 
+## Phase 6: Review follow-up
+
+- [X] T007 Tell a level that is left out from an explicit 0: default -1 = off, 0 = one step per beat (src/generators/catalog.cpp, melody.cpp, generators.h); the generator browser keeps the fraction of an opt-in parameter that is not whole-numbered (src/gui/generator_browser.cpp); cases in `cli.density_level_direction` (written, not run)
+
 ## Dependencies
 
 T002 before T003-T004; T001 can be written first (fails until T004). MVP: all phases (small feature).
