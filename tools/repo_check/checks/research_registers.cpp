@@ -319,7 +319,8 @@ void answerCode(const Registers& r, Breaks& breaks) {
 }
 
 // A row that changes the decision of an earlier row for the same work and reason must name that row in `supersedes`,
-// as "<work key> <stage> <earlier decision>". A `supersedes` text that names no such row is a break in any row.
+// as "<work key> <stage> <earlier decision>". A `supersedes` text that names no such row is a break in any row. The whole
+// text is compared, so a work key may contain spaces: stage and decision are always the last two words.
 void screeningReversal(const Registers& r, Breaks& breaks) {
     struct Earlier {
         std::string named;  // as a later row names it, in lower case
@@ -630,6 +631,25 @@ void plantBrokenRows(Cases& cases) {
     }
 }
 
+// Reversals name the earlier row by work key, stage and decision (RP-388 section 5). The key here contains spaces.
+void plantKeyWithSpaces(Cases& cases) {
+    const std::string key = "(songs of one chain)";
+    const Change earlierRow{kScreening02, "acl:2024.x-1,Second,2024,title", key + ",Second,2024,title"};
+    const Change laterRow{kScreening02, "acl:2024.x-1,Second,2024,full_text", key + ",Second,2024,full_text"};
+    const Change named{kScreening02, "ACL:2024.x-1 title exclude", key + " title exclude"};
+    TempTree tree("research_registers");
+    plant(tree, {earlierRow, laterRow, named});
+    expectOutput(cases, "registers/supersedes-key-with-spaces", tree, kArgs, kExitOk, {kOk + "none"});
+    plant(tree, {earlierRow, laterRow, {kScreening02, "ACL:2024.x-1 title exclude", "(songs of title exclude"}});
+    expectOutput(cases, "registers/supersedes-part-of-key", tree, kArgs, kExitDefects,
+                 {"DEFECT screening-reversal C02: screening-C02.csv row 3: no earlier row \"(songs of title exclude\" with "
+                  "another decision"});
+    plant(tree, {earlierRow, laterRow, named, {kScreening02, "off topic,C02-R1", "off topic,C02-R2"}});
+    expectOutput(cases, "registers/supersedes-other-reason", tree, kArgs, kExitDefects,
+                 {"DEFECT screening-reversal C02: screening-C02.csv row 3: no earlier row \"" + key +
+                  " title exclude\" with another decision"});
+}
+
 void plantKnownBreaks(Cases& cases) {
     const std::string table = "tests/repo_check/research_registers_known.tsv";
     const Change first{kC01, "\"reviewed\"", "\"old\""};
@@ -726,6 +746,7 @@ void selfTestRegisters(Cases& cases, const Context&) {
                      {"--part", "registers", "--matrix", "moved/claim-evidence-matrix.csv"}, kExitOk, {kOk + "none"});
     }
     plantBrokenRows(cases);
+    plantKeyWithSpaces(cases);
     plantKnownBreaks(cases);
     plantUnreadableFiles(cases);
 }
