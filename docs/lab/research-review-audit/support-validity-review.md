@@ -22,6 +22,9 @@ Grades:
 | E02 | contrast, C02-R1 | informative but narrow | Full plans score above a control that can only score 0; 14 of 24 briefs do |
 | E05 | contrast, C05-R2 | informative but narrow | 12 named single-edit fault classes are refused; not a general false-pass rate |
 | E06 | contrast, C07-R3 | informative but narrow | One-note edits beside a region lock on one track are not refused |
+| E08 | contrast, C09-R1 | informative but narrow | 595 processes were killed, not 1,000; still below 0.05 at n = 595 |
+| E47 | contrast, C04-R3 | informative but narrow | 58% of the planted places were already flagged in the unfaulted song |
+| E50 | contrast, C05-R3 | informative but narrow | Rests on 3 of 83 codes; the registered falsifier text is also met |
 
 ## Entries
 
@@ -78,3 +81,58 @@ Recorded: 0 of 300 disjoint edits refused, p 1.87e-14 against 0.10. Recomputed: 
   multi-note edit was tested. The code is deterministic, so p describes this case set.
 
 Narrow claim: one-note changes next to a region lock are committed, and overlapping ones refused, in the tested cases.
+
+### E08: recovery after a process kill (C09-R1)
+
+Recorded: 0 losses in 1,000 histories, p 4.32e-5 against 0.01.
+
+- **Only 595 of the 1,000 histories were killed.** In 405 the operation finished first (`secondary.missed_kills`). They
+  cannot show a loss caused by a kill, yet they are in the n of the test.
+- **Recomputed with n = 595:** p = .99^595 = 0.00253. That is below 0.05 in its family. Across the 17 registered
+  comparisons it becomes 0.0253 (rank 8, times 10), or 0.0278 with E04 entered at p = 1. The decision does not change.
+- **Few kills are known to have tested the write.** Of the 595, 432 left the old head and 163 a committed revision that had
+  not been acknowledged. How many fell inside the write itself is not recorded. If only the 163 counted, p would be 0.19.
+- **The measurement can find a loss.** The read-back compares content hashes (`src/workspace/store.cpp:228`,
+  `e08.cpp:341-357`), and the analysis test plants losses and finds them (`tests/r6/e08/test_e08.cpp:177`). The run itself
+  had no weakened-durability arm.
+- **Not run:** the registered autosave and promote kill points (`secondary.not_scripted`).
+- **Wording.** "0 losses in 1,000 stops" (technical-report.md table 7.2a and note 3) and "1,000 kills" (experiments.md:528)
+  should read "1,000 histories, of which 595 were killed before the operation finished; 0 losses".
+
+Narrow claim: no acknowledged revision was lost in 595 process kills at scripted commit points (not power loss).
+
+### E47: the critic and planted faults (C04-R3)
+
+Recorded: shift 0.1024 [0.067, 0.144] over a random locator, p 1.39e-4, n = 24 songs. Recomputed and matched.
+
+- **The random locator is a weak comparison.** The critic mentions the planted place in 213 of 283 pairs (75%). It mentions
+  the same place in the original song, before any fault, in 163 pairs (58%). Only 52 pairs (18%) gain a mention.
+- **By class, new mentions:** register collision 0 of 21, density spike 1 of 23, leap insertion 5 of 42, flattened velocity
+  10 of 32, off-key notes 15 of 48, bass non-chord tones 21 of 47.
+- **A stronger comparison still holds (added, not registered).** Faulted minus original mention per song is +0.179 on
+  average; 18 songs are positive, none negative, 6 zero (sign test 3.8e-6). The support does not depend on the weak null.
+- **Independence.** Faults are planted by separate code and the units are 24 songs. The match allows one bar each way
+  (`src/orchestration/critique_counterfactual.cpp:60, 219-238`).
+
+Narrow claim: a planted fault makes the critic more likely to flag that place, for some fault classes and not for register
+collisions. The 75% must not be given as a recall without the 58% baseline beside it.
+
+### E50: hints for a mechanical repairer (C05-R3)
+
+Recorded: mean difference 0.0361 [0.0, 0.107], p 0.0416, n = 83 codes. Recomputed and matched.
+
+- **Three codes carry the result.** 80 codes show no difference; three differ by exactly 1.0 (`mgl.arr.unknown_instrument`,
+  `mgl.sem.unknown_engine`, `mgl.sem.unknown_reference`). Those are the codes whose hint names a replacement, which the
+  scripted repairer substitutes by rule (`src/mgl/repair_turn.cpp:87-98`).
+- **The direction was nearly fixed** because each arm contains the information of the one before it. Whether any code would
+  respond was open.
+- **It is fragile.** The registered fallback, a sign test, gives 0.125 on three nonzero values. E39 labels the entry
+  "mixed", and none of its 72 alternative specifications is significant.
+- **The falsifier text is met as well.** It applies when arm C is not better than arm B, with "CI includes 0" as one
+  sufficient sign, and arm D is not better than arm C. The interval starts at 0, and D minus C is 0.0125 [0, 0.063], p 0.151.
+  The analysis code evaluates only the support predicate (`e50.cpp:773-776`). In E03 a met falsifier decided the outcome.
+  The two entries are treated differently, and the research lead should rule on it.
+- **Wording.** The consequence says "hints and fixes" carry repair information. Fixes are not shown to add anything.
+  Overall success rises only from 5.8% to 10.5%.
+
+Narrow claim: a "did you mean" hint lets a rule-based repairer fix three unknown-name error codes.
