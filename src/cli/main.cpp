@@ -19,10 +19,12 @@
 #include "midigenesis/analysis/registry_report.h"
 #include "midigenesis/analysis/seam_metrics.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/loop_region.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/evolution/campaign.h"
 #include "midigenesis/export/ab_loudness.h"
+#include "midigenesis/export/loop_audition.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/production_midi.h"
 #include "midigenesis/generators/genre_profiles.h"
@@ -61,7 +63,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "strategy", "out", "project", "title"}, {"strict"}}},
         {"validate", {{}, {}}},
         {"analyze", {{"weights"}, {"all"}}},
-        {"render", {{"out", "ab", "out-b"}, {"match-loudness"}}},
+        {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
         {"export", {{"dir", "name"}, {"no-audio", "replace"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
         {"midi-export", {{"dir", "name", "articulations", "lanes"}, {"exclude-muted"}}},
@@ -94,6 +96,7 @@ int usage() {
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all]   (--all: every catalogue metric, not only the 39 baseline ones)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
                  "  midigenesis render A.mgproj --ab B.mgproj --out A.wav --out-b B.wav [--match-loudness]   (two versions to compare; matching turns the louder one down)\n"
+                 "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]   (a loop; the lead-in plays once, the file is not changed)\n"
                  "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace]\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]\n"
@@ -389,8 +392,50 @@ int cmdRenderAb(const Args& a) {
     return 0;
 }
 
+// MG-1427: render FILE --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N].
+int cmdRenderLoop(const Args& a) {
+    if (!a.has("loop-bars")) return fail(2, "--lead-in, --lead-out, --passes and --transpose need --loop-bars A-B");
+    if (a.has("ab") || a.has("out-b") || a.has("match-loudness")) return fail(2, "--loop-bars and --ab cannot be used together");
+    const auto whole = [](const std::string& text) -> std::optional<int> {
+        const auto v = cli::parseNumber(text);
+        if (!v || *v != std::floor(*v)) return std::nullopt;
+        return static_cast<int>(std::clamp(*v, -1e6, 1e6));  // beyond any limit the planner accepts
+    };
+    const std::string bars = a.get("loop-bars");
+    const auto dash = bars.find('-');
+    const auto from = whole(bars.substr(0, dash));
+    const auto to = dash == std::string::npos ? std::nullopt : whole(bars.substr(dash + 1));
+    if (!from || !to) return fail(2, "--loop-bars needs two bar numbers, for example 5-8");
+    std::map<std::string, int> n = {{"lead-in", 1}, {"lead-out", 0}, {"passes", 2}, {"transpose", 0}};
+    for (auto& [name, value] : n) {
+        if (!a.has(name)) continue;
+        const auto v = whole(a.get(name));
+        if (!v) return fail(2, "--" + name + " needs a whole number, got '" + a.get(name) + "'");
+        value = *v;
+    }
+    auto c = loadAny(a.positional[0]);
+    if (!c) return fail(4, c.error().message);
+    auto region = transport::planLoopRegion(c.value(), *from, *to, n["lead-in"], n["lead-out"]);
+    if (!region) return fail(5, "[" + region.error().code + "] " + region.error().message);
+    auto r = exporter::renderLoopAudition(c.value(), region.value(), n["passes"], n["transpose"]);
+    if (!r) return fail(r.error().code.rfind("transport.", 0) == 0 ? 5 : 6, "[" + r.error().code + "] " + r.error().message);
+    const audio::Buffer& sound = r.value().audio;
+    if (auto st = midi::writeFileAtomic(a.get("out"), audio::encodeWav16(sound)); !st) return fail(6, st.error().message);
+    for (const auto& p : r.value().passes) {
+        char line[96];
+        std::snprintf(line, sizeof line, "loop pass %d: %.3f-%.3f s", p.number, p.startSeconds, p.endSeconds);
+        std::cout << line << "\n";
+    }
+    const auto d = audio::describe(sound);
+    std::cout << "wrote " << a.get("out") << " seconds=" << sound.seconds() << " peak_dbfs=" << d.peakDbfs << " clipped=" << d.clippedSamples
+              << " instruments=" << audio::kInstrumentSetId << " transpose=" << n["transpose"] << "\n";
+    return 0;
+}
+
 int cmdRender(const Args& a) {
     if (a.positional.size() != 1 || !a.has("out")) return usage();
+    for (const char* name : {"loop-bars", "lead-in", "lead-out", "passes", "transpose"})
+        if (a.has(name)) return cmdRenderLoop(a);
     if (a.has("ab") || a.has("out-b") || a.has("match-loudness")) return cmdRenderAb(a);
     auto c = loadAny(a.positional[0]);
     if (!c) return fail(4, c.error().message);

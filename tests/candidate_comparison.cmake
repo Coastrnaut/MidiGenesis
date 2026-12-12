@@ -52,6 +52,13 @@ target_link_libraries(loop_region_check PRIVATE mg_core)
 mg_apply_flags(loop_region_check)
 add_test(NAME core.loop_region COMMAND mg_core_tests loop_region_check)
 set_tests_properties(core.loop_region PROPERTIES PASS_REGULAR_EXPRESSION "loop_region_check: OK" TIMEOUT 300)
+# MG-1427: the lead-in plays on the first pass only; a shifted audition leaves the song unchanged.
+mg_test_program(mg_core_tests loop_region_passes_check core_standalone/loop_region_passes_check.cpp)
+target_link_libraries(loop_region_passes_check PRIVATE mg_core)
+mg_apply_flags(loop_region_passes_check)
+add_test(NAME core.loop_region.lead_in_first_pass_and_transpose COMMAND mg_core_tests loop_region_passes_check)
+set_tests_properties(core.loop_region.lead_in_first_pass_and_transpose PROPERTIES
+    PASS_REGULAR_EXPRESSION "loop_region_passes_check: OK" TIMEOUT 300)
 if(TEST test_loop_region_audition)
   set_tests_properties(test_loop_region_audition PROPERTIES RESOURCE_LOCK qt-offscreen)
 endif()
