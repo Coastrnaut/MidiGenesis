@@ -1,0 +1,192 @@
+side	kind	from	to	units_affected	reason
+eng	action-verb	annotate	mark	2	all attach a visible marker to an item
+eng	action-verb	audit	check	3	all run a pass/fail check
+eng	action-verb	block	refuse	2	all stop an action with a typed refusal
+eng	action-verb	confirm	check	2	all run a pass/fail check
+eng	action-verb	count	measure	14	all produce a number
+eng	action-verb	describe	explain	1	all give a reason in words
+eng	action-verb	diff	compare	3	all put two things side by side
+eng	action-verb	distinguish	separate	13	all keep two categories apart in output
+eng	action-verb	estimate	measure	3	all produce a number
+eng	action-verb	expose	show	3	all make a value visible in a screen, report or cli output
+eng	action-verb	fail	refuse	2	all stop an action with a typed refusal
+eng	action-verb	find	detect	8	all find a condition in material
+eng	action-verb	flag	mark	26	all attach a visible marker to an item
+eng	action-verb	give	show	17	all make a value visible in a screen, report or cli output
+eng	action-verb	highlight	mark	2	all attach a visible marker to an item
+eng	action-verb	identify	detect	2	all find a condition in material
+eng	action-verb	jump	navigate	7	all move the view to a place
+eng	action-verb	keep ... apart	separate	3	all keep two categories apart in output
+eng	action-verb	label	mark	23	all attach a visible marker to an item
+eng	action-verb	list	show	32	all make a value visible in a screen, report or cli output
+eng	action-verb	log	record	4	all persist a value in a durable record
+eng	action-verb	name	show	34	all make a value visible in a screen, report or cli output
+eng	action-verb	offer	suggest	13	all offer an option for the musician to accept
+eng	action-verb	play	audition	5	all play material to hear it
+eng	action-verb	point	locate	4	all point to a place in the song
+eng	action-verb	preserve	keep	4	all keep something unchanged or retained
+eng	action-verb	print	show	6	all make a value visible in a screen, report or cli output
+eng	action-verb	propose	suggest	8	all offer an option for the musician to accept
+eng	action-verb	publish	show	1	all make a value visible in a screen, report or cli output
+eng	action-verb	recognise	detect	8	all find a condition in material
+eng	action-verb	recover	restore	7	all bring back a previous state
+eng	action-verb	reject	refuse	1	all stop an action with a typed refusal
+eng	action-verb	report	show	177	all make a value visible in a screen, report or cli output
+eng	action-verb	retain	keep	2	all keep something unchanged or retained
+eng	action-verb	return	show	7	all make a value visible in a screen, report or cli output
+eng	action-verb	select	choose	8	all pick one of several options
+eng	action-verb	split	separate	3	all keep two categories apart in output
+eng	action-verb	state	show	7	all make a value visible in a screen, report or cli output
+eng	action-verb	store	record	5	all persist a value in a durable record
+eng	action-verb	tag	mark	1	all attach a visible marker to an item
+eng	action-verb	test	check	15	all run a pass/fail check
+eng	action-verb	use	apply	11	all apply a setting or item
+eng	action-verb	validate	check	4	all run a pass/fail check
+eng	action-verb	verify	check	13	all run a pass/fail check
+eng	action-verb	write	record	7	all persist a value in a durable record
+eng	artifact-alias	candidate browser screen	candidate chooser	1	same artifact under another name (cli output vs report file)
+eng	artifact-alias	candidate screen	candidate chooser	1	same artifact under another name (cli output vs report file)
+eng	artifact-alias	candidates screen	candidate chooser	7	same artifact under another name (cli output vs report file)
+eng	artifact-alias	checkpoint	session checkpoint	1	same artifact under another name (cli output vs report file)
+eng	artifact-alias	cli seam table output	cli lab seam table output	1	same artifact under another name (cli output vs report file)
+eng	artifact-alias	compare report	comparison report	2	same artifact under another name (cli output vs report file)
+eng	artifact-alias	evaluation report	cli evaluate output	5	same artifact under another name (cli output vs report file)
+eng	artifact-alias	evaluation screen	cli evaluate output	2	same artifact under another name (cli output vs report file)
+eng	artifact-alias	originality report	originality_screen.json	4	same artifact under another name (cli output vs report file)
+eng	artifact-alias	piano roll	piano roll screen	2	same artifact under another name (cli output vs report file)
+eng	artifact-alias	proposal details screen	proposal screen	1	same artifact under another name (cli output vs report file)
+eng	artifact-alias	proposal review screen	proposal screen	6	same artifact under another name (cli output vs report file)
+eng	artifact-alias	repair turn report	repair report	1	same artifact under another name (cli output vs report file)
+eng	artifact-suffix	* view/panel/pane/window	* screen	99	README rule 6 names screens <screen> screen
+eng	action-variant	activate ghost note track double click @ piano roll screen	activate track double clicking ghost note @ piano roll screen	1	same artifact; actions share most words; same preconditions and acceptance (codex-wave-009:265)
+eng	action-variant	locate compose output cli merge @ cli ws compose output	locate compose output cli promote @ cli ws compose output	1	same artifact; actions share most words; same preconditions and acceptance (P-E-0099)
+res	action-verb	audit	check	6	all run a pass/fail check
+res	action-verb	block	refuse	1	all stop an action with a typed refusal
+res	action-verb	compute	measure	8	all produce a number
+res	action-verb	confirm	check	1	all run a pass/fail check
+res	action-verb	count	measure	6	all produce a number
+res	action-verb	describe	explain	1	all give a reason in words
+res	action-verb	diff	compare	1	all put two things side by side
+res	action-verb	distinguish	separate	1	all keep two categories apart in output
+res	action-verb	estimate	measure	2	all produce a number
+res	action-verb	expose	show	2	all make a value visible in a screen, report or cli output
+res	action-verb	fail	refuse	1	all stop an action with a typed refusal
+res	action-verb	find	detect	1	all find a condition in material
+res	action-verb	flag	mark	13	all attach a visible marker to an item
+res	action-verb	forbid	refuse	3	all stop an action with a typed refusal
+res	action-verb	give	show	2	all make a value visible in a screen, report or cli output
+res	action-verb	label	mark	6	all attach a visible marker to an item
+res	action-verb	list	show	7	all make a value visible in a screen, report or cli output
+res	action-verb	log	record	2	all persist a value in a durable record
+res	action-verb	name	show	3	all make a value visible in a screen, report or cli output
+res	action-verb	offer	suggest	6	all offer an option for the musician to accept
+res	action-verb	pick	choose	1	all pick one of several options
+res	action-verb	prevent	refuse	1	all stop an action with a typed refusal
+res	action-verb	print	show	1	all make a value visible in a screen, report or cli output
+res	action-verb	propose	suggest	2	all offer an option for the musician to accept
+res	action-verb	publish	show	3	all make a value visible in a screen, report or cli output
+res	action-verb	report	show	65	all make a value visible in a screen, report or cli output
+res	action-verb	return	show	2	all make a value visible in a screen, report or cli output
+res	action-verb	select	choose	1	all pick one of several options
+res	action-verb	split	separate	7	all keep two categories apart in output
+res	action-verb	state	show	16	all make a value visible in a screen, report or cli output
+res	action-verb	tag	mark	3	all attach a visible marker to an item
+res	action-verb	test	check	33	all run a pass/fail check
+res	action-verb	use	apply	11	all apply a setting or item
+res	action-verb	validate	check	9	all run a pass/fail check
+res	action-verb	verify	check	10	all run a pass/fail check
+res	action-verb	write	record	31	all persist a value in a durable record
+res	artifact-alias	adherence report	cli adherence output	3	same artifact under another name (cli output vs report file)
+res	artifact-alias	brief adherence report	cli adherence output	1	same artifact under another name (cli output vs report file)
+res	artifact-alias	evaluation report	cli evaluate output	3	same artifact under another name (cli output vs report file)
+res	artifact-alias	metric output	metric report	2	same artifact under another name (cli output vs report file)
+res	artifact-alias	originality screen result	originality_screen.json	2	same artifact under another name (cli output vs report file)
+res	artifact-alias	similarity screen output	originality_screen.json	1	same artifact under another name (cli output vs report file)
+res	artifact-alias	similarity screen report	originality_screen.json	4	same artifact under another name (cli output vs report file)
+res	artifact-alias	song evaluation report	cli evaluate output	3	same artifact under another name (cli output vs report file)
+res	action-variant	correct mg 375 benefit source comment @ source comment	correct mg 375 benefit code comment @ source comment	1	same artifact; actions share most words; same preconditions and acceptance (R-IDEA-11846)
+res	action-variant	re rank candidate bar toward tension curve @ candidate ranking	re rank candidate toward declared tension curve @ candidate ranking	1	same artifact; actions share most words; same preconditions and acceptance (R-IDEA-7778:res1)
+res	action-variant	show cross part metrics against shuffled real reference @ cross part metric report	show cross part metrics against shuffled pairing @ cross part metric report	2	same artifact; actions share most words; same preconditions and acceptance (R-IDEA-7469:res1; R-IDEA-7553:res1)
+res	cross-label	evaluation-metrics	arrangement-structure (arrangement-structure|re-rank-candidate-toward-declared-tension-curve|candidate-ranking)	2	same canonical action and artifact; preconditions and acceptance match (R-IDEA-30332; R-IDEA-7778:res1)
+joint	action-verb	annotate	mark	2	all attach a visible marker to an item
+joint	action-verb	audit	check	9	all run a pass/fail check
+joint	action-verb	block	refuse	3	all stop an action with a typed refusal
+joint	action-verb	compute	measure	8	all produce a number
+joint	action-verb	confirm	check	3	all run a pass/fail check
+joint	action-verb	count	measure	20	all produce a number
+joint	action-verb	describe	explain	2	all give a reason in words
+joint	action-verb	diff	compare	4	all put two things side by side
+joint	action-verb	distinguish	separate	14	all keep two categories apart in output
+joint	action-verb	estimate	measure	5	all produce a number
+joint	action-verb	expose	show	5	all make a value visible in a screen, report or cli output
+joint	action-verb	fail	refuse	3	all stop an action with a typed refusal
+joint	action-verb	find	detect	9	all find a condition in material
+joint	action-verb	flag	mark	39	all attach a visible marker to an item
+joint	action-verb	forbid	refuse	3	all stop an action with a typed refusal
+joint	action-verb	give	show	19	all make a value visible in a screen, report or cli output
+joint	action-verb	highlight	mark	2	all attach a visible marker to an item
+joint	action-verb	identify	detect	2	all find a condition in material
+joint	action-verb	jump	navigate	7	all move the view to a place
+joint	action-verb	keep ... apart	separate	3	all keep two categories apart in output
+joint	action-verb	label	mark	29	all attach a visible marker to an item
+joint	action-verb	list	show	39	all make a value visible in a screen, report or cli output
+joint	action-verb	log	record	6	all persist a value in a durable record
+joint	action-verb	name	show	37	all make a value visible in a screen, report or cli output
+joint	action-verb	offer	suggest	19	all offer an option for the musician to accept
+joint	action-verb	pick	choose	1	all pick one of several options
+joint	action-verb	play	audition	5	all play material to hear it
+joint	action-verb	point	locate	4	all point to a place in the song
+joint	action-verb	preserve	keep	4	all keep something unchanged or retained
+joint	action-verb	prevent	refuse	1	all stop an action with a typed refusal
+joint	action-verb	print	show	7	all make a value visible in a screen, report or cli output
+joint	action-verb	propose	suggest	10	all offer an option for the musician to accept
+joint	action-verb	publish	show	4	all make a value visible in a screen, report or cli output
+joint	action-verb	recognise	detect	8	all find a condition in material
+joint	action-verb	recover	restore	7	all bring back a previous state
+joint	action-verb	reject	refuse	1	all stop an action with a typed refusal
+joint	action-verb	report	show	242	all make a value visible in a screen, report or cli output
+joint	action-verb	retain	keep	2	all keep something unchanged or retained
+joint	action-verb	return	show	9	all make a value visible in a screen, report or cli output
+joint	action-verb	select	choose	9	all pick one of several options
+joint	action-verb	split	separate	10	all keep two categories apart in output
+joint	action-verb	state	show	23	all make a value visible in a screen, report or cli output
+joint	action-verb	store	record	5	all persist a value in a durable record
+joint	action-verb	tag	mark	4	all attach a visible marker to an item
+joint	action-verb	test	check	48	all run a pass/fail check
+joint	action-verb	use	apply	22	all apply a setting or item
+joint	action-verb	validate	check	13	all run a pass/fail check
+joint	action-verb	verify	check	23	all run a pass/fail check
+joint	action-verb	write	record	38	all persist a value in a durable record
+joint	artifact-alias	adherence report	cli adherence output	3	same artifact under another name (cli output vs report file)
+joint	artifact-alias	brief adherence report	cli adherence output	1	same artifact under another name (cli output vs report file)
+joint	artifact-alias	candidate browser screen	candidate chooser	1	same artifact under another name (cli output vs report file)
+joint	artifact-alias	candidate screen	candidate chooser	1	same artifact under another name (cli output vs report file)
+joint	artifact-alias	candidates screen	candidate chooser	7	same artifact under another name (cli output vs report file)
+joint	artifact-alias	checkpoint	session checkpoint	1	same artifact under another name (cli output vs report file)
+joint	artifact-alias	cli seam table output	cli lab seam table output	1	same artifact under another name (cli output vs report file)
+joint	artifact-alias	compare report	comparison report	2	same artifact under another name (cli output vs report file)
+joint	artifact-alias	evaluation report	cli evaluate output	8	same artifact under another name (cli output vs report file)
+joint	artifact-alias	evaluation screen	cli evaluate output	2	same artifact under another name (cli output vs report file)
+joint	artifact-alias	metric output	metric report	2	same artifact under another name (cli output vs report file)
+joint	artifact-alias	originality report	originality_screen.json	4	same artifact under another name (cli output vs report file)
+joint	artifact-alias	originality screen result	originality_screen.json	2	same artifact under another name (cli output vs report file)
+joint	artifact-alias	piano roll	piano roll screen	2	same artifact under another name (cli output vs report file)
+joint	artifact-alias	proposal details screen	proposal screen	1	same artifact under another name (cli output vs report file)
+joint	artifact-alias	proposal review screen	proposal screen	6	same artifact under another name (cli output vs report file)
+joint	artifact-alias	repair turn report	repair report	1	same artifact under another name (cli output vs report file)
+joint	artifact-alias	similarity screen output	originality_screen.json	1	same artifact under another name (cli output vs report file)
+joint	artifact-alias	similarity screen report	originality_screen.json	4	same artifact under another name (cli output vs report file)
+joint	artifact-alias	song evaluation report	cli evaluate output	3	same artifact under another name (cli output vs report file)
+joint	artifact-suffix	* view/panel/pane/window	* screen	99	README rule 6 names screens <screen> screen
+joint	action-variant	activate ghost note track double click @ piano roll screen	activate track double clicking ghost note @ piano roll screen	1	same artifact; actions share most words; same preconditions and acceptance (codex-wave-009:265)
+joint	action-variant	locate compose output cli merge @ cli ws compose output	locate compose output cli promote @ cli ws compose output	1	same artifact; actions share most words; same preconditions and acceptance (P-E-0099)
+joint	action-variant	show cross part metrics against shuffled real reference @ cross part metric report	show cross part metrics against shuffled pairing @ cross part metric report	2	same artifact; actions share most words; same preconditions and acceptance (R-IDEA-7469:res1; R-IDEA-7553:res1)
+joint	action-variant	correct mg 375 benefit source comment @ source comment	correct mg 375 benefit code comment @ source comment	1	same artifact; actions share most words; same preconditions and acceptance (R-IDEA-11846)
+joint	action-variant	re rank candidate bar toward tension curve @ candidate ranking	re rank candidate toward declared tension curve @ candidate ranking	1	same artifact; actions share most words; same preconditions and acceptance (R-IDEA-7778:res1)
+joint	cross-side	R-IDEA-7530:copy2; R-IDEA-20900; R-IDEA-22063:child; R-IDEA-22731	CX014-0184 (provenance-audit|record-model-configuration-provider-call|audit.jsonl)	5	research and engineering units with the same canonical key, preconditions and acceptance
+joint	cross-side	R-IDEA-30373; R-IDEA-30424; R-IDEA-30756; R-IDEA-30957; R-IDEA-31010	CX012-0010; CX013-0264 (provenance-audit|record-note-level-authorship-edit-time|revision-provenance-record)	7	research and engineering units with the same canonical key, preconditions and acceptance
+joint	cross-side	R-IDEA-31505; R-IDEA-6354	CX013-0151 (workspace-locks|restore-pre-upgrade-migration-safety-copy|workspace-restore-screen)	3	research and engineering units with the same canonical key, preconditions and acceptance
+joint	cross-side	R-IDEA-31818	CX013-0337/b-lead (gen-rhythm-drums|warn-silent-density-drum-energy-no-ops|validation-diagnostics)	2	research and engineering units with the same canonical key, preconditions and acceptance
+joint	cross-side	R-IDEA-30411; R-IDEA-30717	CX013-0343 (workspace-locks|detect-stale-part-harmony-dependency|proposal-staleness-check)	3	research and engineering units with the same canonical key, preconditions and acceptance
+joint	cross-side	R-IDEA-41409:res1; R-IDEA-42945:res1	CX014-0221 (workspace-locks|check-cell-edit-leave-other-cell-unchanged|workspace-edit-tests)	3	research and engineering units with the same canonical key, preconditions and acceptance
+joint	cross-label	evaluation-metrics	arrangement-structure (arrangement-structure|re-rank-candidate-toward-declared-tension-curve|candidate-ranking)	2	same canonical action and artifact; preconditions and acceptance match (R-IDEA-30332; R-IDEA-7778:res1)
