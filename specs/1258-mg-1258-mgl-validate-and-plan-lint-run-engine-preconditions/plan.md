@@ -1,113 +1,78 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: MGL validate and plan lint run the engine preconditions
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-1258-1280-plan` | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1258-mg-1258-mgl-validate-and-plan-lint-run-engine-preconditions/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The shared plan validation (`mgl::checkPlan`, used by `midigenesis mgl validate`, MCP `mgl.validate` in both hosts,
+`studio mgl validate`, `studio plan lint` and the LLM plan check) gains one last stage: when the generator-free preview
+passed and its resource estimate is within the compile limits, it runs the strict compile once (seed 1, engine fallback
+off, the same base composition) and copies every error diagnostic of that compile into the validation result (preview
+diagnostics, merged diagnostics, `preview.ok = false`). `previewCompile` itself stays generator-free. The MCP `mgl.lint`
+tool adds the same errors as findings. Design 1 (research.md): reuse the compiler rather than a second, hand-written list
+of engine preconditions, so the check can never drift from the compile.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, CMake presets)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core (mgl, generators); no Qt in the changed core code
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: N/A
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest; new Qt-free check `core.mgl_validate_engine_preconditions` (mg_core_tests), plus the existing MGL,
+MCP parity and studio suites as regression
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (of record), Linux and macOS development builds
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library + CLI + MCP tools
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: one extra compile per validation of a plan that passed the generator-free stages (milliseconds
+for guide-sized plans); bounded by the existing compile limits
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free core; offline; byte-identical diagnostics for plans whose engines accept their inputs
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 3 source files (editor.cpp checkPlan, mgl_tools.cpp lint, header comment), 1 test program
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native toolchains: PASS (C++/CMake only).
+- II Local-first, offline, deterministic core: PASS (no network; seed 1 fixed; mg_core stays Qt-free).
+- III Modular engines: PASS (engines unchanged; the compiler is reused, not duplicated).
+- IV Verified MIDI correctness: PASS (no output change for valid plans; strict compile agreement is tested).
+- V Test-first: PASS (planted failing plan P019-style, valid twin, patch overlap, guide examples).
+- VI Honest quality: PASS (the seed-1 limitation is stated in the spec Assumptions).
+- VII Provenance/privacy/licence: PASS (no data leaves; dev plans written in the test).
 
-[Gates determined based on constitution file]
+Post-design re-check: PASS (no new dependency, no new public schema).
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1258-mg-1258-mgl-validate-and-plan-lint-run-engine-preconditions/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/validation.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/mgl/editor.h        # checkPlan contract comment: the engine stage
+src/mgl/editor.cpp                       # checkPlan: engine stage after the preview
+src/mcp/tools/mgl_tools.cpp              # mgl.lint: engine-stage errors as findings
+tests/mgl/engine_preconditions_check.cpp # core.mgl_validate_engine_preconditions
+tests/CMakeLists.txt or tests/core/...   # registration (core test, every preset)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: change the one shared validation entry point so every surface inherits the stage (MG-831's
+single-validation rule); the MCP lint tool, which does not call checkPlan, gets the stage explicitly.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
