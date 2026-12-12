@@ -29,6 +29,10 @@ Autonomous defaults (reversible lead decisions; nobody was asked).
 - Q: Are patterns (regular expressions) supported? → A: No, plain text only (owner 2026-12-10: no regex knowledge needed).
 - Q: Is "no match" an error exit? → A: No. Exit 0 with the number of files searched; only "nothing searched" is exit 2.
 - Q: Are left-out paths named in the output? → A: No, only counted, so the output itself discloses nothing.
+- Q: Which `out` folder counts for the "contains holdout" rule? → A: Any folder named `out`, not only the top one, so the
+  run data of an agent worktree is covered too. (Added during implementation; stricter than the first answer.)
+- Q: What is a name "without its extension"? → A: The part before the first dot, so `holdout.json.bak` is left out too.
+- Q: What happens to links and unreadable files? → A: They are not followed or searched, and they count as skipped.
 
 ## User Scenarios & Testing *(mandatory)*
 

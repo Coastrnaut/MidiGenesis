@@ -52,6 +52,8 @@ Post-design re-check: unchanged (pass).
 ```text
 specs/3448-mg-3448-holdout-pruned-search-helper/  (spec, plan, research, quickstart, contracts/search.md, tasks)
 tools/repo_check/checks/repo_search.cpp                      # new
+tools/repo_check/checks/holdout_seal.h, holdout_sealed.cpp   # the shared holdout folder name has one definition
+tools/repo_check/utf8_arguments.manifest, CMakeLists.txt     # Windows: search text outside ASCII arrives unchanged
 tests/repo_check/batches/repo-search.cmake                   # new, registers the self-test
 tests/repo_check/parity/repo-search.json                     # new, required by batch-parity
 tests/governance/repo_structure/repo_check_subcommands.txt   # + search
