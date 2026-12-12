@@ -1092,6 +1092,13 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-12 01:01 EST (`date`), macOS: **GREEN: macos-ci `48929738156` on main `9f8b84134`, every job. This closes lead task 2 for `a83bbcbd9` (same code).**
+  - **Runner:** both test jobs on `macos-26-arm64` 20261207.0551.1, macOS 26.7.3.
+  - **Pins:** "math runtime: libsystem_m macOS 26.7.3", then "runner pins: values match libsystem_m-macos-27 exactly" (all 17 value files byte-equal).
+  - **`test_panels_tab`:** Passed (2.0 s) on 26.7.3.
+  - **Counts:** core 1168/1168; full tree 1259/1259.
+  - **Package:** dmg `hdiutil verify` VALID; `bundle_smoke: main window shown: yes title="MidiGenesis Studio" qpa=cocoa`.
+  - **IDLE** apart from watching for the G-R8-11 candidate sha.
 - 2026-12-12 00:18 EST (`date`), macOS: **PM 23:38 tasks 1-2 done: `9f8b84134` (merged as `f3baf31bc`) on this Mac (27.2.1): full tree 2400/2405, core 1169/1169, same as `a83bbcbd9`.** The 5 non-passing tests, from this run's own output:
   1. `ux.usability_baseline`: "J6/experienced run 1: Alt+F did not open the File menu". macOS menus have no Alt mnemonics, so this keyboard-journey baseline is Windows-only.
   2. `governance.r6_evidence_build_record`: "EBR-007: live check ... outcome build_input_after_freeze". A local ctest on a post-freeze checkout always hits this; CI waives it (EBR-007).
