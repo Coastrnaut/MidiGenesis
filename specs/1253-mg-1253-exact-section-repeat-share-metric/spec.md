@@ -15,6 +15,18 @@ Rhythm and Harmony in Popular Music", arXiv:2010.07518, Sec 4.1-4.2, which repor
 the previous section (recorded as source C15-R3 in `docs/lab/engineering/rounds/round6/style-bands-sources.json`, whose
 mapping table says that no registry metric computes this share).
 
+## Clarifications
+
+### Session 2026-12-12
+
+The run is autonomous: each question was answered with the recommended, reversible default.
+
+- Q: Is a section compared with every earlier section or only with the one before it? → A: Only with the section directly
+  before it, as the cited study measures it; returns after a gap belong to `form.repeated_block_coverage`.
+- Q: Do percussion tracks count as content? → A: No. The measure is about pitched material; a looped drum track would
+  make most neighbouring sections look alike.
+- Q: Does the new metric enter a composite score or a style range? → A: No, it is only reported.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a person or agent reading the metric vector of a song, and a researcher comparing generated songs with the
