@@ -268,3 +268,114 @@ not implement them again. The tables in `build-ready-1.tsv` give the same verdic
   of tries; a provider engine costs money, so use the normal consent and budget path; disabled when read-only or busy.
 - "Take" also means a recorded MIDI take in this code (`take_review_dialog`); this item means generated variants.
 - Order: after MG-1072 and MG-1073. Size: small to medium.
+
+## MG-1623 Warn when the harmony changed under a prepared part — ready; not cleanup; core built
+
+- Built (MG-1238, passed): `checkProposalContext` and `acceptWithContext` in `src/workspace/stale_proposal.cpp` refuse with
+  `ws.proposal.context_stale` and name the bars. Nothing in `src/` calls them, so the person never sees it.
+- Change: use them in `src/gui/develop_idea_panel.cpp` (`acceptProposal`, near line 182) and show the bars. Today it
+  compares revision tokens and gives one general message for any change.
+- `StudioDocument::approve` (`src/gui/document.cpp`) is the shared gate; `composer_session.cpp:483` and
+  `register_planner_dialog.cpp:117` use it too. Do all three or name the ones left out.
+- Must not change: the `ws.service.stale` refusal, error codes, the stored format.
+- Edge cases: chord changed outside the part's bars (no harmony warning, still stale), key change only, chord changed and
+  changed back, project without a workspace, read-only.
+- Acceptance: a part over a changed chord warns, names the bars, commits nothing. Order: before MG-1633. Size: medium.
+
+## MG-1633 Offer to re-apply a stale edit — ready; not cleanup; core built
+
+- Built (MG-1239, passed): `acceptIfDisjoint` and `placeOnHead` in `src/workspace/stale_proposal.cpp`; no caller in `src/`.
+- Trap: `acceptIfDisjoint` commits at once, but this item says nothing may be applied without approval. Use `placeOnHead`
+  to prepare the result, show it with a report, and commit only on approval with a fresh base token.
+- Change: `src/gui/develop_idea_panel.cpp` (`staleMessage`, the out-of-date state) and the approve path in
+  `src/gui/document.cpp`.
+- Must not change: the stale refusal itself, locks, stored history format. History must link both revisions.
+- Edge cases: overlapping edits get no offer; song changes again while the offer is open; locked track; undo after approval.
+- AC-6 was merged into AC-4; there is nothing separate to build. Order: after MG-1623 (same files). Size: medium.
+
+## MG-1740 Clean-tree check covers the corpus folders — owner decision; text conflicts with the code
+
+- The check is `kInputClassPaths` in `tools/evidence/runner_checks.h:42`, used by `ignoredTreeStatus` in `runner_checks.cpp`. It
+  refuses a registered run if Git lists any untracked or ignored file there.
+- Conflict: `.autonomy/evidence/` is ignored by Git (`.gitignore:86`) and the corpus folders in
+  `scripts/experiments/corpus_sources.json` are inside it. Adding them as written would refuse every run on a machine that
+  has the corpus.
+- Decision: compare the corpus files with recorded hashes instead of requiring an empty list? Recommended: yes; unknown,
+  missing or changed files are refused.
+- Must not change: the frozen runner build, today's rule for `scripts` and `tests/fixtures`. Sealed folders are skipped by
+  name before any listing.
+- Edge cases: corpus absent, extra file, one changed byte, link inside the folder, sealed folder name in other case.
+- Clash: MG-1187 and MG-2143 move files under a checked path. Size: small to medium.
+
+## MG-1909 Say what the benchmark's "accepted" counts — ready
+
+- It counts accepted refinement proposals: `Cell::accepted` in `include/midigenesis/evolution/comparative_benchmark.h:103`,
+  written at `src/evolution/comparative_benchmark.cpp:850`, read back at line 1071. The same word at line 878 means "this
+  plan answer was accepted".
+- The item allows renaming or documenting. Document it: a rename breaks the reading of recorded reports such as
+  `docs/lab/engineering/benchmarks/round2-comparative-tuning.json`.
+- Change: a comment at both fields and one sentence in the Markdown report text, then regenerate that report's `.md`
+  (checked by `benchmark.comparative_report`). Add test `docs.bench_field_name`, which looks for the sentence.
+- Must not change: JSON key names, report version, recorded reports.
+- Not this file: `mg.bench.v1` in `rounds/round6/bench/` is a different, speed-only report.
+- The ledger's "owner decision" note is about a rerun from the same source list, not about this field. Size: small.
+
+## MG-2009 Remove the arrange and analysis include loop — ready; real cleanup
+
+- `analysis` needs `arrange` only in `src/analysis/findings.cpp` (line 14), for `isPitchedTrack`, `roleWindow` and `bandText` from
+  `register_planner.h`. The other direction has two files (`src/arrange/energy_curve.cpp`,
+  `include/midigenesis/arrange/song_from_source.h`) and may stay.
+- Change: move those three functions and `RegisterBand` to a lower module both already use, and keep the old names
+  available through `register_planner.h` so other callers still compile.
+- In `tests/governance/repo_structure/module-edges.tsv` delete the analysis-to-arrange row and clear the loop mark on the
+  arrange-to-analysis row. A stale row only prints a warning, so it must be removed by hand.
+- Text conflict: the item names the test `governance.r8_dep_graph_fixture`; the check that covers this is
+  `governance.r8_module_edges`.
+- Must not change: finding texts, register-plan output, public names.
+- Edge cases: the move must not add a core-to-theory include (`bandText` prints note names); `src/mgl/register_plan.cpp`
+  also uses these. Size: small.
+
+## MG-2142 Near-duplicate strategies — ready; mostly built
+
+- Built: the 0.20 limit (`kNearDuplicateDistance` in `include/midigenesis/generators/semantic_diversity.h:21`) and the
+  failing check in `tests/tools/catalog_tool.cpp:574`, with a planted pair at line 774.
+- Missing: a list of pairs below 0.40. Today there are three: `vl_shortest_path` with `vl_assignment_motion` (0.281),
+  `pad_voice_led` with `vl_assignment_motion` (0.307), and `pad_voice_led` with `vl_shortest_path` (0.375).
+- Change: add the 0.40 review limit and a "Pairs to review" table to the report written by `catalog_tool.cpp`; regenerate.
+- Conflict: the text also wants the pairs "differentiated" while fixture hashes stay. Changing what a strategy writes
+  changes hashes. Recommended: list only; real differentiation is a separate, versioned item.
+- Edge cases: exactly 0.40 is not listed; order is stable; an empty list prints "none".
+- Order: after `feat/mg-1112-1122-docs-moves`, which moves the report to `tests/resources/generated/catalog/`. Size: small.
+
+## MG-2143 Move hashed song inputs under tests/fixtures — blocked; owner decision
+
+- The item names no files. Its source row does: the 20 `.mgl` files in `docs/lab/songs/`, `docs/lab/songs2/` and
+  `docs/lab/ep-pilot/`, read by `tests/cmake/x1_census.cmake:40` with hashes in `tests/fixtures/x1_census/hashes_v2.tsv`.
+- Conflict: `docs/lab/paper/preregistration.json` (frozen) names these three folders, and the hash table uses the old path
+  as its row key. A move needs a new table version or a separate label for the key.
+- Decision: move now, or after the paper's reproduction? Recommended: after it. Then `git mv`, keep the old path as the row
+  label, and add path-map rows; do not keep two copies.
+- If moved: take the `.gitattributes` rules (lines 48 to 50, LF) along. `tests/fixtures/mgl/**` forces CRLF, so do not put
+  them there. Change no byte and no output hash.
+- Same files as MG-1118, which changes the same script and its negative test and whose copy-root case uses the old folders.
+  Order: after MG-1118 and MG-1187. Size: small to medium.
+
+## Same files: build these in order
+
+- `.gitattributes`, path map, pinned-file list: MG-1188, then MG-1187, then MG-2143.
+- `develop_idea_panel.cpp` and `document.cpp`: MG-1623, then MG-1633.
+- `tools/evidence/kit/ops/registry.cpp`: MG-1059, then MG-1085. Python removal: MG-1085, then MG-1084.
+- Any item touching generated documents waits for `feat/mg-1112-1122-docs-moves`.
+
+## Decisions needed, with the recommended answer
+
+1. MG-792: close on the recorded "not run" plus the corrected re-analysis? Yes.
+2. MG-795: close on its two named tests and leave the real run to MG-3408? Yes.
+3. MG-1125: one approval per list of at most 50 paths? Yes.
+4. MG-1160: keep refusing to move sections across meter changes? Yes, for now.
+5. MG-1180: build the catalog and lookup now, without tags? Yes.
+6. MG-1516: does "marked for reuse" mean favourite? Yes.
+7. MG-1740: compare corpus hashes instead of requiring an empty list? Yes.
+8. MG-2143: move the songs only after the reproduction? Yes.
+
+Research, not the owner, decides the MG-1085 rows.

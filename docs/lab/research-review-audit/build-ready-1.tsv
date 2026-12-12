@@ -20,3 +20,10 @@ MG-1187	ready	medium	tests/fixtures; tests/fixtures/pins-manifest.json; .gitattr
 MG-1188	ready (two tasks left)	small	tests/governance/r8; tests/governance/CMakeLists.txt; tests/governance/dispositions.json; .gitattributes; engineering-path-map.tsv	integ/build-1000
 MG-1516	owner decision; partly built; not cleanup	small to medium	src/workspace/storage_budget.cpp; src/gui/storage_dialog.cpp	none
 MG-1614	ready; half built; not cleanup	small to medium	src/gui/variant_generation_panel.*	MG-1072; MG-1073
+MG-1623	ready; core built; not cleanup	medium	src/gui/develop_idea_panel.cpp; src/gui/document.cpp; src/gui/composer_session.cpp; src/gui/register_planner_dialog.cpp	MG-1238
+MG-1633	ready; core built; not cleanup	medium	src/gui/develop_idea_panel.cpp; src/gui/document.cpp	MG-1239; MG-1623
+MG-1740	owner decision	small to medium	tools/evidence/runner_checks.h; tools/evidence/runner_checks.cpp	none
+MG-1909	ready	small	include/midigenesis/evolution/comparative_benchmark.h; src/evolution/comparative_benchmark.cpp; round2-comparative-tuning.md	none
+MG-2009	ready	small	src/analysis/findings.cpp; include/midigenesis/arrange/register_planner.h; tests/governance/repo_structure/module-edges.tsv	none
+MG-2142	ready; mostly built	small	tests/tools/catalog_tool.cpp; semantic-diversity.md	feat/mg-1112-1122-docs-moves
+MG-2143	blocked; owner decision	small to medium	docs/lab/songs; docs/lab/songs2; docs/lab/ep-pilot; tests/cmake/x1_census.cmake; tests/fixtures/x1_census; .gitattributes	Linux reproduction; MG-1118; MG-1187
