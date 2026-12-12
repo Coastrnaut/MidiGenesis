@@ -216,6 +216,7 @@ Command verifyCommand() {
                 std::replace(rel.begin(), rel.end(), '\\', '/');
                 if (!listed.count(rel)) extra.push_back(rel);
             }
+            if (ec) throw EvidenceError(kExitIo, "evidence.io.list", "cannot list every file of " + pathToUtf8(unlistedDir));
             std::sort(extra.begin(), extra.end());
             for (const auto& e : extra) findings.push(finding(e, "unlisted", "on disk, not in " + listName));
         }
