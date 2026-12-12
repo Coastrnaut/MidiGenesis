@@ -375,6 +375,48 @@ private slots:
         for (const auto& n : folderEntries(dir_.path())) QVERIFY(!n.startsWith(QStringLiteral(".mgarchive-staging-")));
     }
 
+    // MG-1139: an export (renders and an asset) into a folder of 200+ characters succeeds and reads back; no staging
+    // folder is left beside the target or in the system temporary folder. Before MG-1139 the read-back step failed
+    // with ws.archive.io on Windows once the folder passed about 155 characters.
+    void longFolderExport() {
+        QString deep = dir_.filePath(QStringLiteral("long"));
+        int i = 0;
+        while (QDir::cleanPath(QDir(deep).absolutePath()).size() < 205)
+            deep += QStringLiteral("/segment-%1-of-a-deep-project-folder").arg(++i);
+        QVERIFY(QDir().mkpath(deep));
+        const int length = static_cast<int>(QDir(deep).absolutePath().size());
+        qInfo("longFolderExport: folder length %d", length);
+        QVERIFY(length >= 200);
+        const QString asset = dir_.filePath(QStringLiteral("long-asset.txt"));
+        {
+            QFile f(asset);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write("an asset with a long name");
+        }
+        const QString temp = QDir::tempPath();
+        const auto stagingIn = [](const QString& d) {
+            QStringList out;
+            for (const auto& n : folderEntries(d))
+                if (n.startsWith(QStringLiteral(".mgarchive-staging-"))) out << n;
+            return out;
+        };
+        const QStringList tempBefore = stagingIn(temp);
+        ArchiveRequest req;
+        req.target = u8(deep + QStringLiteral("/song.mgarchive"));
+        req.renders = true;
+        req.assets = {{std::string(60, 'a') + ".txt", "Written by me.", u8(asset)}};
+        auto r = exportArchive(*store_, req, sqliteStoreOpener());
+        QVERIFY2(r.ok(), r.ok() ? "" : (r.error().code + ": " + r.error().message).c_str());
+        QVERIFY(r.value().renderedHeads > 0);
+        QCOMPARE(folderEntries(deep), QStringList{QStringLiteral("song.mgarchive")});
+        QCOMPARE(stagingIn(temp), tempBefore);
+        QTemporaryDir scratchParent;
+        QVERIFY(scratchParent.isValid());
+        auto back = inspectArchive(req.target, u8(scratchParent.filePath(QStringLiteral("x"))), sqliteStoreOpener());
+        QVERIFY2(back.ok(), back.ok() ? "" : (back.error().code + ": " + back.error().message).c_str());
+        QVERIFY(back.value().manifest == r.value().manifest);
+    }
+
     void cleanupTestCase() {
         held_.reset();
         reader_.reset();

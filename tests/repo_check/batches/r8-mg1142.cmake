@@ -8,5 +8,6 @@ add_test(NAME governance.r8_repo_check_skip
             "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" "-DSOURCE=${PROJECT_SOURCE_DIR}"
             "-DWORK=${CMAKE_BINARY_DIR}/r8_repo_check_skip"
             -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/repo_check_skip.cmake")
+# Exit code only (governance.r6_test_honesty): the script ends with FATAL_ERROR when any case failed.
 set_tests_properties(governance.r8_repo_check_skip PROPERTIES TIMEOUT 600 LABELS "governance"
-    PASS_REGULAR_EXPRESSION "repo_check_skip: OK" FAIL_REGULAR_EXPRESSION "FAIL: ")
+    FAIL_REGULAR_EXPRESSION "FAIL: ")

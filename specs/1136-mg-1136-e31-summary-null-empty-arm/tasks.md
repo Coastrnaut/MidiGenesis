@@ -13,15 +13,15 @@
 
 ## Phase 3: User Story 1 - no false zero (P1)
 
-**Independent test**: evidence.r8_e31_empty_arm planted cases C1 and C3 pass.
+**Independent test**: evidence.e31_empty_arm planted cases C1 and C3 pass.
 
 - [ ] T003 [US1] Use the helper for conformance relations_pass and duplicate_flags_per_album per arm, order_percentile B/C/A and evaluations_used A in tools/evidence/entries/e31.cpp; write `secondary.no_source` only when the list is not empty (both outcomes)
 - [ ] T004 [P] [US1] Planted test tests/evidence/entries/test_e31_empty_arm.cpp: C1 (all A percentiles null -> A_chosen null, one no_source entry with n 0), C3 (an arm with no ok cells -> both conformance fields null and listed), the not_estimable path shares the rule
-- [ ] T005 [US1] Register `evidence.r8_e31_empty_arm` (pass text `r8_e31_empty_arm: OK`, FAIL_REGULAR_EXPRESSION "FAIL:") in tests/evidence/entries/CMakeLists.txt
+- [ ] T005 [US1] Register `evidence.e31_empty_arm` (pass text `e31_empty_arm: OK`, FAIL_REGULAR_EXPRESSION "FAIL:") in tests/evidence/entries/CMakeLists.txt
 
 ## Phase 4: User Story 2 - values unchanged (P1)
 
-**Independent test**: byte-identity checks in evidence.r8_e31_empty_arm and the existing E31 tests pass unchanged.
+**Independent test**: byte-identity checks in evidence.e31_empty_arm and the existing E31 tests pass unchanged.
 
 - [ ] T006 [US2] In tests/evidence/entries/test_e31_empty_arm.cpp add C2 ({0.2, 0.4} -> 0.3), C5 (all relations fail -> 0.0, not listed) and the byte check: canonical dumps of the helper's value equal the dumps of `Json(xs::mean(v))` for several value sets, and an empty NoSource writes no key
 - [ ] T007 [US2] Run the existing E31 tests (research.r6_e31, the E31 C++ port test, evidence.r7_entries_unit) and the migration equivalence test if it runs; if research.r7_equiv_e31 compares old 0 with new null, accept exactly the fields listed in `no_source` in tests/r6/e31/test_e31_entry.py (research.md R4)

@@ -1,4 +1,4 @@
-// evidence.r8_e31_empty_arm (MG-1136, research rulings section 46, proposal b63 P3): planted, synthetic checks of the
+// evidence.e31_empty_arm (MG-1136, research rulings section 46, proposal b63 P3): planted, synthetic checks of the
 // E31 summary helper (tools/evidence/entries/e31_summary.h) that replaced the empty-to-0 mean.
 //   C1. an arm with no order percentile: the field is null, one no_source entry {field, n 0, reason}.
 //   C2. percentiles {0.2, 0.4}: 0.3, as before.
@@ -6,8 +6,8 @@
 //   C5. every relation fails (values all 0.0): 0.0, not null, not listed (a real zero stays distinct from no source).
 //   B.  byte identity: for non-empty inputs the canonical bytes equal those of Json(mean(values)); with nothing empty
 //       the secondary object gets no no_source key, so its bytes are unchanged.
-// The analysis-level case (every A `auto log` refused) is E31-M1136-2 in research.r6_e31. Synthetic numbers only.
-// Prints "r8_e31_empty_arm: OK" when every check passes; exit 1 otherwise.
+// The analysis-level case (every A `auto log` refused) is E31-M1136-2 in tests/r6/e31/test_e31.cpp. Synthetic numbers only.
+// Prints "e31_empty_arm: OK" when every check passes; exit 1 otherwise.
 #include "canonjson.h"
 #include "entries/e31_summary.h"
 
@@ -100,9 +100,9 @@ int main() {
     c5();
     byteIdentity();
     if (failures) {
-        std::cout << "r8_e31_empty_arm: " << failures << " failure(s)\n";
+        std::cout << "e31_empty_arm: " << failures << " failure(s)\n";
         return 1;
     }
-    std::cout << "r8_e31_empty_arm: OK\n";
+    std::cout << "e31_empty_arm: OK\n";
     return 0;
 }

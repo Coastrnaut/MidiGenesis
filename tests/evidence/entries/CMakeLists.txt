@@ -237,9 +237,8 @@ if(TARGET mg_evidence_lib)
     add_executable(mg_evidence_e31_empty_arm_tests "${CMAKE_CURRENT_LIST_DIR}/test_e31_empty_arm.cpp")
     target_link_libraries(mg_evidence_e31_empty_arm_tests PRIVATE mg_evidence_lib)
     mg_apply_flags(mg_evidence_e31_empty_arm_tests)
-    add_test(NAME evidence.r8_e31_empty_arm COMMAND mg_evidence_e31_empty_arm_tests)
-    set_tests_properties(evidence.r8_e31_empty_arm PROPERTIES LABELS evidence TIMEOUT 120 PASS_REGULAR_EXPRESSION
-                         "r8_e31_empty_arm: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
+    add_test(NAME evidence.e31_empty_arm COMMAND mg_evidence_e31_empty_arm_tests)
+    set_tests_properties(evidence.e31_empty_arm PROPERTIES LABELS evidence TIMEOUT 120 FAIL_REGULAR_EXPRESSION "FAIL:")
 endif()
 
 include("${CMAKE_CURRENT_LIST_DIR}/m8/CMakeLists.txt")  # Round 7 M8 (MG-949)

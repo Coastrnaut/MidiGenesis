@@ -89,7 +89,7 @@ the existing E31 tests (research.r6_e31 and its C++ port) pass unchanged.
 - **FR-004**: A true mean of 0.0 over one or more values MUST be written as 0.0 and MUST NOT be listed as no source.
 - **FR-005**: No frozen record, registered entry text, frozen binary or RC1 result is changed.
 - **FR-006**: Planted tests MUST cover C1, C2, C3, C5 of b63 and the byte-identity rule, and run in the Release suite
-  as `evidence.r8_e31_empty_arm`; the existing `evidence.r7_entries_unit`, `research.r6_e31` (and its C++ port test)
+  as `evidence.e31_empty_arm`; the existing `evidence.r7_entries_unit`, `research.r6_e31` (and its C++ port test)
   MUST keep passing.
 
 ### Key Entities
