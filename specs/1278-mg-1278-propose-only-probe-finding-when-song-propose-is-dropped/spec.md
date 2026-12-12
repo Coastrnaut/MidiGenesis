@@ -99,6 +99,8 @@ With the real tool builder, every role passes with no finding.
 
 ## Assumptions
 
-- The 13 proposing roles are those with `song.propose` in their declared entries at the branch base; the test derives
-  the list from the role profiles rather than hard-coding it, and checks it is non-empty.
+- The 13 proposing roles are those with `song.propose` in their declared entries at the branch base. The test derives
+  the list from the shipped report (roles that get the adversarial `approval_fields` step, which the probe runs only for
+  roles that declare `song.propose`) rather than hard-coding it, and checks it holds 13 roles including
+  `percussion_specialist`.
 - The finding code list of the E36 analysis needs no change: it counts any finding code as a violation kind.
