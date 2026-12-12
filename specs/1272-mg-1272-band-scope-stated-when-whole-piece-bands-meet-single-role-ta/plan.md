@@ -1,113 +1,68 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Band scope stated when whole-piece bands meet single-role targets
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-1232-1272-lab` (spec folder `specs/1272-mg-1272-band-scope-stated-when-whole-piece-bands-meet-single-role-ta`) | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1272-mg-1272-band-scope-stated-when-whole-piece-bands-meet-single-role-ta/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add the shared rule `labBandScope(origin, material)` to the lab header: scope `whole_piece` for `calibrated:*`
+origins, `as_stated` otherwise; `warn` exactly when the scope is `whole_piece` and the material is one role (material =
+optional role; nullopt = whole song). `runLabCycle` records, per calibrated target, one warning per distinct candidate
+role of the cycle (in practice the brief's role). Report: `scope` on every JSON target, `scopeWarnings` list, a `Scope`
+column in the Markdown targets table and one `Warning:` line per warning. Committed cycles regenerated once for the
+group. `lab_tool band-scope ROOT` replays c02, c03, c01 (warnings for bass, drums, lead), c04 (no warning), checks the
+whole-song rule (no warning), and detects the planted defects "bass only" and "warn on every run"; CTest
+`catalog.lab_band_scope`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (mg_core, Qt-free)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: MG-273 calibrated bands (origin `calibrated:<style>` already recorded per target)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: committed cycle reports regenerated (shared with MG-1261/1262/1265)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `catalog.lab_band_scope`; `catalog.discovery_lab`
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS CI
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: lab report change plus test tool command
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: none (pure rule)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: values, ranks, success and promotion unchanged; MCP tools unchanged (clarification 1)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: one rule, two report fields, one Markdown column and lines, one tool command, one CTest entry
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status | Note |
+|---|---|---|
+| I Native toolchains | PASS | C++20 |
+| II Deterministic core | PASS | pure rule |
+| V Test-first evidence | PASS | two planted defects |
+| VI Honest claims | PASS | states the band/material mismatch instead of implying comparability |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/generators/discovery_lab.h   # LabBandScope, labBandScope(); LabReport.scopeWarnings
+src/generators/discovery_lab.cpp                 # rule, recording, JSON, Markdown
+tests/tools/lab_tool.cpp                         # band-scope command
+tests/catalog/CMakeLists.txt                     # catalog.lab_band_scope
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+**Structure Decision**: rule in the lab header so whole-song outputs (MCP evaluation) can adopt it later.
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Phase outputs
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+[research.md](research.md), [data-model.md](data-model.md), [contracts/band-scope.md](contracts/band-scope.md), [quickstart.md](quickstart.md)
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+## Post-design Constitution Check
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Unchanged, all PASS.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
