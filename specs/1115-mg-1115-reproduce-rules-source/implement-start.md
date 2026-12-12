@@ -11,6 +11,13 @@
 - Records, registration files (`tools/ledger/repath.cpp` list), deviation records, frozen records, evidence and holdout
   paths are not touched. Gated spec text is not edited; this file is the start note.
 
-## Parked (slot-7, 2026-12-12)
+## Implementation notes (slot-7, 2026-12-12)
 
-Not implemented in this group. Spec drift: tasks T001/T002 name tests/r6/r7/reproduce_check.py, which no longer exists on main (the Round 7/8 C++ moves replaced it; the reproduce tracks now run through tools/evidence/reproduce_track.cpp and tests/evidence). The tasks need an analyze pass that re-targets the tests to the C++ suites before implement, and the schema bump v1 -> v2 (kReproduceTrackSchema) needs a check that no frozen pin or recorded run folder names v1. Readers of docs/lab/paper/v2/reproduction-rules.md on main are all cite-only comments (python_math.h, r7_stats_check.cpp, runtime_pins.h, the runtime-pin JSON rules) except kReproductionRules in tools/evidence/reproduce_track.h, which opens it.
+- Analyze fix: the spec named tests/r6/r7/reproduce_check.py, which MG-1083c3 converted to tests/r6/r7/repro_harness.cpp
+  (`--case tracks`). The spec, plan and tasks now name the C++ harness. No requirement changed.
+- Pin: commit 01c45bfe0c1d2ee1a04839363761638f4f4ab3c5 (last change of the file), sha256 5291a33c... of the committed bytes.
+- Base values of `rules.sha256`: `null` on the planted dev root (it held no rules file). On a repository root the old code
+  hashed the working copy: 5291a33c... with LF line ends, e3bdca73... on a Windows checkout that stores CRLF. The pin gives
+  the committed-bytes value on every platform, so the Linux and macOS value is unchanged and the Windows CRLF value is
+  replaced. Recorded track documents keep their old value and schema id v1.
+- A root without the pinned commit (a planted root, a shallow clone) needs `--rules-file FILE` with the same bytes.

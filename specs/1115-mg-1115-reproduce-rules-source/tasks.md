@@ -5,11 +5,11 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 On the base commit run `evidence.r7_reproduce_tracks` on the dev fixtures and record `rules.sha256` as a constant in tests/r6/r7/reproduce_check.py; note the last commit that changed docs/lab/paper/v2/reproduction-rules.md (the pin commit)
+- [ ] T001 On the base commit run `evidence.r7_reproduce_tracks` on the dev fixtures and record `rules.sha256` as a constant in tests/r6/r7/repro_harness.cpp; note the last commit that changed docs/lab/paper/v2/reproduction-rules.md (the pin commit)
 
 ## Phase 2: Foundational
 
-- [ ] T002 Tests first: in tests/r6/r7/reproduce_check.py (`--tracks`) add cases: `--rules-file` with the pinned bytes passes and reports `rules: { path, commit, sha256 }` under schema `midigenesis.r7.reproduce_track.v2`; mismatched bytes fail with exit `kExitValidation` and code `evidence.validation.rules_pin`; working-tree rules file absent passes; absent commit object fails with the same code; sha256 equals the T001 constant
+- [ ] T002 Tests first: in tests/r6/r7/repro_harness.cpp (`--tracks`) add cases: `--rules-file` with the pinned bytes passes and reports `rules: { path, commit, sha256 }` under schema `midigenesis.r7.reproduce_track.v2`; mismatched bytes fail with exit `kExitValidation` and code `evidence.validation.rules_pin`; working-tree rules file absent passes; absent commit object fails with the same code; sha256 equals the T001 constant
 - [ ] T003 [P] Tests first: add `governance.r8_reproduce_rules_readers` (C++ `mg_repo_check reproduce-rules-readers`; reader rows `{ file, line, kind: "open" | "cite" }`, any `open` fails; `out/r6-holdout` pruned and holdout-named paths dropped) with a planted `open` case
 
 ## Phase 3: User Story 1 - Same rules hash (P1)
