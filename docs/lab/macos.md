@@ -4624,6 +4624,9 @@ their tests. Each line names the feature, the file and what is needed; the lane'
   - Lead: audit rows for `backlog.cap_0180.ac02_expression_shapes_existing_notes` (`tests/generators/CMakeLists.txt`).
   - Follow-up for a new id: AC-2 also names tempo map, sustain pedal and controllers. No ex_* rule produces those
     today, so this feature shapes velocity, timing, duration and articulation only.
+- **MG-1537 (melody keeps fixed anchor notes), MGL/CLI/MCP lanes and lead:**
+  - MGL/CLI/MCP: a way for a person to give anchor notes for melody generation, calling `search::anchoredMelody`.
+  - Lead: audit rows for `backlog.cap_0180.ac03_melody_keeps_anchor_notes` (`tests/generators/CMakeLists.txt`).
 
 ### 2026-12-12 17:58 EST, Windows lead: new commit to compile, and one measure for album links
 
