@@ -2,12 +2,16 @@
 // and scrolling on either view, and the scroll bar, keep both views on the same viewport; overlay hides the before view
 // and shows the difference strip; the difference text; comparing, toggling and scrolling never change the open song,
 // its undo depth, any branch head, the version history or the latest checkpoint; legacy mode compares the saved file.
+// MG-1386: on the beat axis the same bar, on the time axis the same second is at the same column in both versions, also
+// after a tempo change; a chosen bar is the same on both axes; switching back gives the first drawing again.
 #include "mg_test_main.h"
 #include <QComboBox>
 #include <QLabel>
 #include <QScrollBar>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QtTest>
+#include <cstdlib>
 
 #include "accessible_naming.h"
 #include "document.h"
@@ -148,6 +152,75 @@ private slots:
         QVERIFY(panel.compare("file", "open"));
         QVERIFY(panel.differenceText().contains("~1"));
         QCOMPARE(undoDepth(doc), depth);
+    }
+
+    void beatAndTimeViews() {
+        StudioDocument doc;
+        const std::string doc0 = dump(doc.comp());
+        TimelineComparisonPanel panel(&doc);
+        panel.resize(1100, 700);
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        const Composition before = song(16);  // 120 quarters per minute: 2 s per bar, 32 s
+        Composition after = song(16);
+        after.timeMap.setTempo(8 * 1920, 60);  // from bar 9 on 4 s per bar: 48 s
+        panel.compareSongs(before, after, "steady", "slower end");
+        auto* bv = panel.beforeView();
+        auto* av = panel.afterView();
+        auto xOf = [](const ArrangementTimelineView* v, Tick t) { return v->viewport().xOfTick(v->axisPlace(t)); };
+
+        // Beats first: the same bar is at the same column.
+        auto* axis = panel.findChild<QComboBox*>("timelineCompareAxis");
+        QVERIFY(axis);
+        QCOMPARE(axis->currentText(), QString("Beats"));
+        QVERIFY2(panel.statusText().endsWith("Axis: beats."), qPrintable(panel.statusText()));
+        for (int bar = 0; bar <= 16; ++bar) QCOMPARE(xOf(bv, Tick(bar) * 1920), xOf(av, Tick(bar) * 1920));
+        const std::string beats0 = bv->currentDrawList().digest(), beats1 = av->currentDrawList().digest();
+
+        // A click in the middle of bar 12 (after the tempo change) chooses bar 12.
+        QSignalSpy chosen(av, &ArrangementTimelineView::rangeSelected);
+        auto clickBar12 = [&] {
+            const auto x = (xOf(av, 11 * 1920) + xOf(av, 12 * 1920)) / 2;
+            QTest::mouseClick(av, Qt::LeftButton, Qt::NoModifier, QPoint(av->layout().headerWidth + int(x), av->layout().lanesY() + 5));
+        };
+        clickBar12();
+        QCOMPARE(chosen.size(), 1);
+        QCOMPARE(chosen.last().at(0).toLongLong(), qint64(11 * 1920));
+        QCOMPARE(chosen.last().at(1).toLongLong(), qint64(12 * 1920));
+
+        // One key on the list: time. The same second is at most one pixel apart; bars after the tempo change are not.
+        axis->setFocus();
+        QTest::keyClick(axis, Qt::Key_Down);
+        QCOMPARE(axis->currentText(), QString("Time"));
+        QVERIFY2(panel.statusText().endsWith("Axis: time (seconds from the start)."), qPrintable(panel.statusText()));
+        QCOMPARE(bv->viewport().scrollX, av->viewport().scrollX);
+        QVERIFY(bv->viewport().zoom == av->viewport().zoom);
+        for (int second = 0; second <= 32; ++second) {
+            const auto a = xOf(bv, before.timeMap.secondsToTick(second)), b = xOf(av, after.timeMap.secondsToTick(second));
+            QVERIFY2(std::abs(a - b) <= 1, qPrintable(QString("second %1: %2 and %3").arg(second).arg(a).arg(b)));
+        }
+        QVERIFY(xOf(av, 12 * 1920) > xOf(bv, 12 * 1920) + 10);
+        QVERIFY(xOf(av, 16 * 1920) <= av->layout().canvasWidth());  // the whole longer version is shown
+        QVERIFY(av->currentDrawList().digest() != beats1);
+
+        // The same click on the same bar gives the same musical range; zooming keeps both versions together.
+        clickBar12();
+        QCOMPARE(chosen.size(), 2);
+        QCOMPARE(chosen.last().at(0).toLongLong(), qint64(11 * 1920));
+        QCOMPARE(chosen.last().at(1).toLongLong(), qint64(12 * 1920));
+        av->setFocus();
+        QTest::keyClick(av, Qt::Key_Plus);
+        QCOMPARE(bv->viewport().scrollX, av->viewport().scrollX);
+        QVERIFY(bv->viewport().zoom == av->viewport().zoom);
+
+        // Back to beats: the first drawing, and neither the versions nor the open song changed.
+        axis->setFocus();
+        QTest::keyClick(axis, Qt::Key_Up);
+        QVERIFY(!panel.timeAxis());
+        QCOMPARE(av->currentDrawList().digest(), beats1);
+        QCOMPARE(bv->currentDrawList().digest(), beats0);
+        QCOMPARE(dump(doc.comp()), doc0);
+        for (const auto& d : namingDefects(&panel)) QFAIL(qPrintable(d.rule + " " + d.path + " " + d.detail));
     }
 };
 

@@ -614,4 +614,8 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME gui.compare_metrics.section_trajectory_unmeasured COMMAND mg_studio_tests test_compare_metrics_panel sectionTrajectoryUnmeasured)
     set_tests_properties(gui.compare_metrics.section_trajectory_unmeasured PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1386 beat and time axis of the timeline comparison: one ctest for the acceptance slot.
+    add_test(NAME gui.timeline_compare.beat_and_time_views COMMAND mg_studio_tests test_timeline_compare_panel beatAndTimeViews)
+    set_tests_properties(gui.timeline_compare.beat_and_time_views PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
