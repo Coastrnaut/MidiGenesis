@@ -68,6 +68,8 @@ the draft was written against (C, F) and the chords now on main (Am, Dm), so the
 - A draft note spanning two bars counts for every bar it sounds in.
 - Bars where main removed the chord or added one where there was none count as a chord change.
 - Findings are advisory: the promotion can still be accepted; nothing is written while staging.
+- The merge base cannot be read (damaged or missing content): staging fails with the same store/blob/envelope error
+  family as MG-384 staging; no partial finding list is returned.
 
 ## Requirements *(mandatory)*
 
