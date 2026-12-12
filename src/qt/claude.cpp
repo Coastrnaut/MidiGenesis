@@ -165,6 +165,8 @@ mg::ai::StructuredResponse parseMessagesResponse(const QByteArray& data) {
         out.usage.outputTokens = u["output_tokens"].toInteger();
         out.usage.cacheCreationInputTokens = u["cache_creation_input_tokens"].toInteger();
         out.usage.cacheReadInputTokens = u["cache_read_input_tokens"].toInteger();
+        out.usage.cacheCreation1hInputTokens = u["cache_creation"].toObject()["ephemeral_1h_input_tokens"].toInteger();
+        out.usage.serviceTier = mg::ai::knownServiceTier(u["service_tier"].toString().toStdString());
         out.usage.reported = true;
     }
     out.model = root["model"].toString().toStdString();

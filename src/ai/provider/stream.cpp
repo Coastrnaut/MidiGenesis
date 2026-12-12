@@ -120,6 +120,8 @@ bool MessageStreamAccumulator::onEvent(const SseEvent& e) {
             usage_.outputTokens = u["output_tokens"].asInt();
             usage_.cacheCreationInputTokens = u["cache_creation_input_tokens"].asInt();
             usage_.cacheReadInputTokens = u["cache_read_input_tokens"].asInt();
+            usage_.cacheCreation1hInputTokens = u["cache_creation"]["ephemeral_1h_input_tokens"].asInt();
+            usage_.serviceTier = knownServiceTier(u["service_tier"].asString());
             usage_.reported = true;
         }
         state_ = State::InMessage;

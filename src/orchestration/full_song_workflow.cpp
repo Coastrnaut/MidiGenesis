@@ -8,6 +8,7 @@
 #include <iterator>
 #include <utility>
 
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/analysis/calibration.h"
@@ -345,6 +346,9 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     std::atomic<std::int64_t> toolCalls{0}, repairs{0};
     int clipped = 0;
     for (const auto& w : windows) (void)windowPatch(reference, w, &clipped);
+    // MG-1134: one record per window; each job writes only its own entry, so the workers need no lock.
+    std::map<std::string, WindowReport> records;
+    for (const auto& w : windows) records[w.key].window = w;
     report.clippedNotes = static_cast<std::size_t>(clipped);
 
     const std::vector<Stage> stages{{"foundation", {TaskKind::Harmony, TaskKind::Motif}},
@@ -364,17 +368,20 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                 job.kind = JobKind::Generation;
                 job.scope = windowScope(reference, w);
                 job.mock = report.mock;
+                WindowReport* record = &records[w.key];
                 if (options.variant == WorkflowVariant::Offline || (options.providerWindows && !options.providerWindows(w))) {
                     job.providerProfile = "offline";
                     job.model = "native";
-                    job.work = [&reference, w](const ws::Snapshot&, SharedBudget&) -> Result<Json> {
-                        return roleResultDocument("native engine window", {}, windowPatch(reference, w));
+                    job.work = [&reference, w, record](const ws::Snapshot&, SharedBudget&) -> Result<Json> {
+                        record->patch = windowPatch(reference, w);
+                        return roleResultDocument("native engine window", {}, record->patch);
                     };
                 } else {
                     job.providerProfile = report.mock ? "mock" : "provider";
                     job.model = report.mock ? "scripted-mock" : "provider";
+                    record->provider = true;
                     const IngestScope scope = job.scope;
-                    job.work = [&options, &toolCalls, &repairs, w, scope](const ws::Snapshot& b, SharedBudget& shared) -> Result<Json> {
+                    job.work = [&options, &toolCalls, &repairs, w, scope, record](const ws::Snapshot& b, SharedBudget& shared) -> Result<Json> {
                         std::unique_ptr<ai::ModelProvider> provider = options.providers();
                         if (!provider) return Error{"orch.fullsong.provider", "the provider factory returned nothing"};
                         // MG-611/MG-179: requests carry the song's tracks so a privacy layer withholds their names.
@@ -388,8 +395,16 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                             req.maxTokens = options.maxOutputTokens;
                             req.turns = {{"user", windowRequestText(w, attempt, issues), {}, {}}};
                             std::string text;
+                            WindowAttempt& att = record->attempts.emplace_back();
+                            const auto failed = [&att](const ai::ProviderFailure& f) {
+                                att.failureCode = f.code;
+                                att.failureKind = f.kind;
+                                att.beforeSending = ai::failedBeforeSending(f);
+                            };
                             if (options.variant == WorkflowVariant::PlanOnly) {
                                 auto r = guarded.send(req);
+                                att.text = r.text;
+                                if (!r.ok) failed(r.failure);
                                 if (!r.ok) return Error{r.failure.code, "the provider request failed"};
                                 text = r.text;
                             } else {
@@ -402,19 +417,28 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                 auto lr = options.toolLoopRunner ? options.toolLoopRunner(guarded, req, tools, options.toolLoop)
                                                                   : ai::runToolLoop(guarded, req, tools, options.toolLoop);
                                 toolCalls += lr.toolCallsExecuted;
+                                att.toolCalls = lr.toolCallsExecuted;
+                                att.text = lr.text;
+                                if (!lr.ok) failed(lr.failure);
                                 if (!lr.ok) return Error{lr.failure.code, "the tool loop failed"};
                                 text = lr.text;
                             }
                             auto doc = Json::parse(text);
                             if (!doc.ok()) {
                                 issues = {"ingest.json"};
+                                att.issues = issues;
                                 continue;
                             }
                             last = doc.value();
                             const IngestResult check = ingestRoleResultJson(b.envelope.score, scope, last);
-                            if (check.ok()) return last;
+                            if (check.ok()) {
+                                att.passed = true;
+                                record->patch = check.patch;
+                                return last;
+                            }
                             issues.clear();
                             for (const auto& i : check.issues) issues.push_back(i.code);
+                            att.issues = issues;
                         }
                         if (last.isObject()) return last;  // still invalid: the batch quarantines it and reports it
                         return Error{"ingest.json", "no parsable answer after the repairs"};
@@ -429,6 +453,10 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
             auto br = runParallelBatch(service, ids, plan.value(), base.value(), jobs, budget, po);
             if (!br.ok()) return br.error();
             tally(sr, br.value());
+            for (const auto& j : br.value().jobs) {
+                records[j.key].outcome = j.outcome;
+                records[j.key].errorCode = j.errorCode;
+            }
             if (br.value().mergedBranch) {
                 auto next = service.snapshot(*br.value().mergedBranch);
                 if (!next.ok()) return next.error();
@@ -499,6 +527,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     report.costEstimateMicros = report.tokens;  // illustrative: 1 micro-unit per token
     report.toolCalls = toolCalls.load();
     report.repairTurns = repairs.load();
+    for (const auto& w : windows) report.windows.push_back(std::move(records[w.key]));
     return report;
 }
 

@@ -103,7 +103,15 @@ struct TokenUsage {
     // MG-178: hidden reasoning tokens of a reasoning model, when reported; already included in outputTokens
     // (informational). The reasoning text itself is never parsed, returned, logged or stored.
     std::int64_t reasoningTokens = 0;
+    // MG-1134: the 1-hour share of cacheCreationInputTokens and the service tier (standard | priority | batch), when the
+    // API reports them; 0 and "" = not reported. Read by the usage rows only.
+    std::int64_t cacheCreation1hInputTokens = 0;
+    std::string serviceTier;
 };
+// A reported tier name, or "" for text that is none of the three documented names.
+inline std::string knownServiceTier(const std::string& reported) {
+    return reported == "standard" || reported == "priority" || reported == "batch" ? reported : std::string();
+}
 
 enum class FailureKind {
     None, Offline, PolicyRefused, ConsentRequired, CredentialMissing, InvalidRequest, Authentication, Permission,
