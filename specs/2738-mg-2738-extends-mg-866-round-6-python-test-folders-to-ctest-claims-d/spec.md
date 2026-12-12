@@ -57,6 +57,13 @@ MG-869 `governance.r6_no_python_tooling`) and the test-folder parity (MG-866, ba
   the only named exception, with that evidence.
 - Exit 2 (input error) counts as a recorded reason (the parity note records such cases as one `<input error>` line).
 
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: Should the rule apply to every porting batch's records or only to MG-866's? → A: only MG-866's (the feature extends MG-866; applying it everywhere would fail r6-276's performance-gate cases, a separate decision). Lead default, reversible.
+- Q: Where does the named exception live? → A: in the check's own source, with its evidence text (no parity record edit), so a reader sees the reason next to the rule.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
