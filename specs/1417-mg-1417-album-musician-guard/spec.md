@@ -80,6 +80,8 @@ albums with the link measurement present, and compared with the results without 
 
 - A song with no song version (nothing produced) is not searched and is listed as not measured.
 - Drum parts (drum role or the percussion channel) are never searched.
+- Rests do not break a figure: the search line is the sequence of onsets, so a figure may span a rest, as in the
+  declared motif search.
 - A run of six repeated notes (every interval 0) is not a figure: it would link any two songs with a held pedal.
 - A figure that appears several times in one song but in no other song is not a link.
 - The same figure found at different transpositions counts once; it is compared by its intervals.
@@ -114,6 +116,9 @@ albums with the link measurement present, and compared with the results without 
   (wiring in src/cli: requested from the CLI lane, see Dependencies).
 - **FR-009**: The measurement MUST be deterministic (same album, same report bytes) and use only the song notes and
   the bible: no provider, network or Qt dependency.
+- **FR-010**: The measurement MUST refuse, with the album error codes the album checks already use, when song versions
+  are not given for every album track (`ws.album.metrics`) or a declared motif does not resolve to notes
+  (`ws.album.bible`); it MUST NOT report partial counts in either case.
 
 ### Key Entities
 

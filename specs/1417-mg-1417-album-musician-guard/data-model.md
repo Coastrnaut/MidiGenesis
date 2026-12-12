@@ -19,6 +19,7 @@
 | pairs | list of (track id, track id) | unordered pairs sharing at least one undeclared figure; earlier song first; album order |
 | figures | up to 8 LinkFigure | undeclared links, most songs first, then intervals ascending |
 | notMeasured | track ids | songs without a song version |
+| note | text | fixed: "shared figures are measured, not judged; a link may be intended" |
 
 Validation: `scores` must be parallel to the album tracks (else `ws.album.metrics`); a declared motif body that does
 not resolve gives `ws.album.bible` (as MG-630).

@@ -10,45 +10,48 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is the material searched for figures (which parts, which notes per onset) specified? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Is the figure length stated with its reason? [Completeness, Spec §FR-002, Assumptions]
-- [ ] CHK003 - Are the reported quantities (declared count, undeclared count, pairs, figures, songs not measured) all specified? [Completeness, Spec §FR-004..FR-006]
-- [ ] CHK004 - Are the error conditions (song versions not given for every track, a declared motif that does not resolve) stated in the spec, not only in the contract? [Gap, Contract]
+- [x] CHK001 - Is the material searched for figures (which parts, which notes per onset) specified? [Completeness, Spec §FR-001]
+- [x] CHK002 - Is the figure length stated with its reason? [Completeness, Spec §FR-002, Assumptions]
+- [x] CHK003 - Are the reported quantities (declared count, undeclared count, pairs, figures, songs not measured) all specified? [Completeness, Spec §FR-004..FR-006]
+- [x] CHK004 - Are the error conditions (song versions not given for every track, a declared motif that does not resolve) stated in the spec, not only in the contract? [Gap, Contract]
 
 ## Requirement Clarity
 
-- [ ] CHK005 - Is "declared" defined by an exact rule rather than a similarity judgement? [Clarity, Spec §FR-003]
-- [ ] CHK006 - Is "link" defined as a count of songs, and is a figure repeated inside one song excluded? [Clarity, Spec §FR-004, Edge Cases]
-- [ ] CHK007 - Are the order of linked pairs and of listed figures specified, including ties? [Clarity, Spec §FR-004, §FR-005]
-- [ ] CHK008 - Is "declared link count" defined so that it does not count too-short motifs? [Clarity, Spec §FR-004]
+- [x] CHK005 - Is "declared" defined by an exact rule rather than a similarity judgement? [Clarity, Spec §FR-003]
+- [x] CHK006 - Is "link" defined as a count of songs, and is a figure repeated inside one song excluded? [Clarity, Spec §FR-004, Edge Cases]
+- [x] CHK007 - Are the order of linked pairs and of listed figures specified, including ties? [Clarity, Spec §FR-004, §FR-005]
+- [x] CHK008 - Is "declared link count" defined so that it does not count too-short motifs? [Clarity, Spec §FR-004]
 
 ## Requirement Consistency
 
-- [ ] CHK009 - Do the spec, data model and contract name the same fields (including the `note` text) with the same meaning? [Consistency, Data model, Contract]
-- [ ] CHK010 - Is the figure length consistent with the duplication screen's interval representation, as the assumption claims? [Consistency, Assumptions]
-- [ ] CHK011 - Do User Story 2 and FR-007 agree that the outcome, palette, signature, order and autonomous album items stay byte-identical? [Consistency, Spec §US2, §FR-007]
+- [x] CHK009 - Do the spec, data model and contract name the same fields (including the `note` text) with the same meaning? [Consistency, Data model, Contract]
+- [x] CHK010 - Is the figure length consistent with the duplication screen's interval representation, as the assumption claims? [Consistency, Assumptions]
+- [x] CHK011 - Do User Story 2 and FR-007 agree that the outcome, palette, signature, order and autonomous album items stay byte-identical? [Consistency, Spec §US2, §FR-007]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 - Is each success criterion measurable on a named fixture with a numeric threshold? [Measurability, Spec §SC-001..SC-005]
-- [ ] CHK013 - Is the planted failure of AC-1 (a declared-only measurement) stated as a scenario the test must reject? [Acceptance Criteria, Spec §US1 scenario 4]
+- [x] CHK012 - Is each success criterion measurable on a named fixture with a numeric threshold? [Measurability, Spec §SC-001..SC-005]
+- [x] CHK013 - Is the planted failure of AC-1 (a declared-only measurement) stated as a scenario the test must reject? [Acceptance Criteria, Spec §US1 scenario 4]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 - Are the not-applicable case (fewer than two produced songs) and songs without a version covered? [Coverage, Spec §FR-006]
-- [ ] CHK015 - Are repeated-pitch runs, drum parts, transposed occurrences and too-short motifs addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK016 - Is the treatment of rests inside a figure (a figure spanning a rest) specified? [Edge Case, Gap]
+- [x] CHK014 - Are the not-applicable case (fewer than two produced songs) and songs without a version covered? [Coverage, Spec §FR-006]
+- [x] CHK015 - Are repeated-pitch runs, drum parts, transposed occurrences and too-short motifs addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK016 - Is the treatment of rests inside a figure (a figure spanning a rest) specified? [Edge Case, Gap]
 
 ## Non-Functional Requirements
 
-- [ ] CHK017 - Is determinism stated with what must be identical (report bytes for the same input)? [Clarity, Spec §FR-009]
-- [ ] CHK018 - Are the Qt-free, offline and no-provider constraints stated? [Completeness, Spec §FR-009]
+- [x] CHK017 - Is determinism stated with what must be identical (report bytes for the same input)? [Clarity, Spec §FR-009]
+- [x] CHK018 - Are the Qt-free, offline and no-provider constraints stated? [Completeness, Spec §FR-009]
 
 ## Dependencies and Lane Requests
 
-- [ ] CHK019 - Are the parts outside this lane (command wiring, output schema, CLI test, test-audit rows) named with the files and the expected behaviour? [Dependency, Plan §Requests to other lanes]
-- [ ] CHK020 - Is the "written, not run" status of the tests stated, so nobody reads the feature as passed? [Assumption, Spec §Assumptions]
+- [x] CHK019 - Are the parts outside this lane (command wiring, output schema, CLI test, test-audit rows) named with the files and the expected behaviour? [Dependency, Plan §Requests to other lanes]
+- [x] CHK020 - Is the "written, not run" status of the tests stated, so nobody reads the feature as passed? [Assumption, Spec §Assumptions]
 
 ## Notes
 
 - Items were evaluated by the feature agent right after generation (lane rule: checklists are reviewed before analyze).
+- Fixed before ticking: CHK004 (FR-010 states the two refusals), CHK009 (`note` added to the data model), CHK016 (edge
+  case: rests do not break a figure).
+- Result: 20/20 met.
