@@ -38,6 +38,7 @@ std::vector<std::string> requestedTracks(const ai::StructuredRequest& req) {
 }
 
 // Answers each request with notes for the tracks it names. clash: Lead and Pads move in parallel fifths.
+// Bass and Lead never move in parallel fifths, so the calm and clash answers differ only in the Pads part.
 // Drums get a kick per bar. garbage: the Bass request is answered with text that is not JSON.
 // wrongTrack: the Bass request is answered with a Lead note (outside the job's scope).
 class RealiseMock final : public ai::ModelProvider {
@@ -60,11 +61,11 @@ public:
                 } else if (t == "Drums") {
                     p.add.push_back(NoteAdd{"Drums", 36, at, 480, 100});
                 } else if (t == "Lead") {
-                    const int lead[] = {72, 74, 72, 74, 72, 74, 72, 74};
+                    const int lead[] = {72, 72, 72, 71, 72, 72, 72, 71};
                     p.add.push_back(NoteAdd{"Lead", lead[b], at, kBar, 90});
                 } else if (t == "Pads") {
                     // clash: a fifth below the lead, moving with it; otherwise one held note (no parallel motion).
-                    const int lead[] = {72, 74, 72, 74, 72, 74, 72, 74};
+                    const int lead[] = {72, 72, 72, 71, 72, 72, 72, 71};
                     const int pad = clash_ ? lead[b] - 7 : 64;
                     p.add.push_back(NoteAdd{"Pads", pad, at, kBar, 70});
                 }
