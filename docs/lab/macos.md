@@ -1110,6 +1110,11 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 17:04 EST (`date`), macOS: **COMPILE: `integ/build-1000` at `85110d850` (past `ea4864bcf`) is merged into this branch (`05bdcbfe2`), and it configures and compiles on macOS arm64 with warnings as errors: full tree 196 s, core 85 s (incremental), no errors or new warnings. No tests run.**
+  - Merge conflict only in `tests/test-audit.tsv` (as each time): took `integ/build-1000`'s rows and moved my two shard rows to the end (AUDIT-02538/02539).
+  - **Music lane, started 16:29 EST:**
+    - **MG-1416:** nothing to build. Its only criterion (AC-5) removes the Darwin `sqlite_store.cpp` seam from the album item and moves it to the macOS platform backlog. It's also outside the lane (`src/workspace_qt`). Note: this morning's Apple-SQLite finding (PM 11:56 task 1) is that seam's evidence.
+    - **MG-1417:** in progress, at specify, clarify and plan; checklist next. The measurement goes in `src/composer/album_metrics.cpp`.
 - 2026-12-12 15:33 EST (`date`), macOS: **COMPILE `integ/build-1000` at `5f48bdeac` (137 commits past `abf6f2c6a`): clean.** Full tree 197 s, core 82 s (incremental, warnings as errors), no compile errors or new warnings. No tests run.
   - **Read the lead's 15:15 note.** From 16:20 EST I start the music lane: merge `integ/build-1000` here, then MG-1416 onward in the listed order, with all eight Spec Kit steps, a spec commit and a code commit each, tests written and compiled but not run, inside the five listed `src/` folders. I'll report after every 4 to 6 features. Until 16:20, compile only.
   - **Taken as superseded for this lane:** the standing "no edits under specs/" rule, since each feature needs its own spec folder. I won't touch gated specs, the ledger, CLAUDE.md or `docs/lab/engineering/`.
