@@ -24,6 +24,11 @@ and a proposed dispatch policy for a framed tool block followed by cut-off comme
 Revision 3 (steer.md 11.7.88 E4): T1 AC-9, a missing role answer or missing passage is told apart from a successful
 provider answer, with the `absent-mock` fixture. 17 acceptance rows now.
 
+Revision 4 (steer.md 11.7.90 item 2): AC-9 gains case M3 (a normal stop where the request left a role out on purpose)
+and the requested-rest sub-case M2r. M2 is the normal stop that is missing a requested passage. The AC-9 field table
+gives the values for M1, M2, M2r, M3 and the successful answer. Still 17 acceptance rows (AC-9 is extended, not
+split).
+
 ## DRAFT-T1: Announce and record a role's offline fallback
 
 **Problem.** When a role's answer is cut at the token limit, the role drops the model's contribution and its output is
@@ -40,9 +45,10 @@ accepting the song as model-written.
 
 **Artifact.**
 - Per role, a fallback record: `role`, `reason` (`truncation`, `refusal`, `invalid_answer`, `provider_failure`,
-  `budget`, `no_answer`), `failure_code`, `stop_reason`, `output_tokens`, `max_tokens`, `calls`.
-- Per role, `answer_status` (`answered` | `partial` | `absent`) and `missing_passages` (the requested passages with
-  no answer block), on every role, including roles that answered (AC-9).
+  `budget`, `no_answer`, `missing_passage`), `failure_code`, `stop_reason`, `output_tokens`, `max_tokens`, `calls`.
+- Per role, `requested` (true | false, with `omission_source` when false), `answer_status` (`answered` | `partial` |
+  `absent` | `not_requested`), `missing_passages` (the requested passages with no answer block) and `requested_rests`
+  (passages the musician asked to be silent), on every role, including roles that answered (AC-9).
 - A song-level `model_contribution`: `full` | `partial_offline` | `offline`, with the list of fallback roles.
 - The same facts in the coordinator's structured session record, in `result.json` of mg_real_run aisong
   (`generation.role_fallbacks`, `final.model_contribution`), in `studio song --json` and its text report as an
@@ -65,7 +71,24 @@ relabelling the failure code (DRAFT-T2; T1 uses T2's code when present and the s
 | AC-6 | The record is accurate per role, not per session. | `trunc-mock` truncates `harmonic_analyst` and `music_theorist` answers with an ordinary refusal: two records with reasons `truncation` and `refusal`; `rhythmic_analyst` has none. | Both records with the same reason, or a record on `rhythmic_analyst`: the test fails. |
 | AC-7 | A fallback is announced only when one occurred; incomplete commentary is its own field. | `boundary-mock` Case A (below) under DRAFT-T2's dispatch policy: the framed tool action is dispatched and staged, so no fallback record and no fallback warning. The role's record carries `commentary_complete: false` and `stop_reason: max_tokens`, and the report shows "commentary cut off" as a note, not as "offline fallback". | A fallback warning or `partial_offline` marking for Case A, or `commentary_complete` missing or `true`: the test fails. |
 | AC-8 | Warnings belong to their own run; nothing carries over. | The same role (`harmonic_analyst`) runs in two runs of one song: run R1 with `trunc-mock` (fallback, reason `truncation`), run R2 with a normal answer. Reopen offline: one warning keyed `{run_id: R1, role: harmonic_analyst, reason: truncation}`; R2 shows no warning and `model_contribution: full`. Swap the order (R1 normal, R2 truncated): the warning names R2 only. Zero sends on reopen. | A warning keyed by role only, R2 shown as fallback because R1 was, R1's warning lost after R2, or a send on reopen: the test fails. |
-| AC-9 | A missing role answer or a missing passage is never recorded as a successful provider answer. | `absent-mock` (scripted mock): case M1, the `harmonic_analyst` call ends with no answer (zero content blocks, no `stop_reason`, `output_tokens` 0); case M2, the `music_theorist` answer ends `end_turn` but has no block for the requested passage (bars 9-16) while bars 1-8 are answered. The records differ from a successful answer (`rhythmic_analyst`, `answer_status: answered`, `stop_reason: end_turn`, every requested passage present): M1 gives `answer_status: absent` and a fallback record with reason `no_answer`; M2 gives `answer_status: partial` with `missing_passages: [bars 9-16]`; both set `model_contribution: partial_offline` and an announced warning. | A planted reporter that treats an absent answer as success (no fallback record, `answer_status: answered` or no status, `model_contribution: full`) or that counts M2's role as complete because the call ended `end_turn`: the test fails. A record for M1 or M2 whose fields equal the successful role's fields also fails. |
+| AC-9 | A request with no answer, a normal stop that leaves out a role on purpose, and a normal stop that is missing a requested passage get three different records, and none of them is recorded as a successful answer. A rest the musician asked for is not a missing passage. | `absent-mock` (scripted mock), four cases plus the successful role `rhythmic_analyst`: M1, the `harmonic_analyst` call gets no answer (zero content blocks, no `stop_reason`, `output_tokens` 0); M2, the `music_theorist` answer ends `end_turn` with bars 1-8 answered and no block for the requested bars 9-16; M2r, the `melody_writer` answer ends `end_turn` and has no notes in bars 13-16, which the brief asked to be a rest (`requested_rests: [bars 13-16]`); M3, the brief says "no percussion", so the request leaves out the `percussion` role (`requested: false`, `omission_source: brief`) and the answer ends `end_turn`. The field values for each case are in the AC-9 field table below. | A planted reporter that merges any two of M1, M2 and M3 fails the test. That covers: the same `answer_status` for any two of them; M3 recorded as `absent` or `partial`, or with a fallback record or a warning; M1 recorded as `not_requested` or as answered; M2 counted as complete because the call ended `end_turn`. The test also fails when M2r is listed in `missing_passages` or gets a warning, or when the record for M1, M2 or M3 has the same fields as the successful role's record. |
+
+**AC-9 field table** (`absent-mock`; every field is checked, offline, with zero sends):
+
+| field | successful (`rhythmic_analyst`) | M1 no answer | M2 missing passage | M2r requested rest | M3 role left out on purpose |
+|---|---|---|---|---|---|
+| `requested` | true | true | true | true | false (`omission_source: brief`) |
+| `stop_reason` | `end_turn` | none | `end_turn` | `end_turn` | `end_turn` (whole request) |
+| content blocks for the role | all requested passages | 0 | bars 1-8 only | all, bars 13-16 empty as asked | none, and none expected |
+| `answer_status` | `answered` | `absent` | `partial` | `answered` | `not_requested` |
+| `missing_passages` | [] | [all requested] | [bars 9-16] | [] | [] |
+| `requested_rests` | [] | [] | [] | [bars 13-16] | [] |
+| fallback record | none | reason `no_answer` | reason `missing_passage` | none | none |
+| counted in `model_contribution` | yes, full | lost, so `partial_offline` | lost in part, so `partial_offline` | yes, full | not counted (no contribution was asked) |
+| announced warning | none | yes | yes, naming bars 9-16 | none | none (the omission is shown once as "left out by the brief: percussion", not as a fallback) |
+
+The song-level `model_contribution` with M1 or M2 present is `partial_offline`. In a run with only M2r, M3 and
+successful roles, it is `full`.
 
 **Fallback evidence versus notice (11.7.77 reasoning, adopted in 11.7.79 as a T-CRIT reporting rule).** The record
 separates four facts: (1) evidence of fallback (the fallback record), (2) durable notice available to the musician (the
