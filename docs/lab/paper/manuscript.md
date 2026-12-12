@@ -1658,7 +1658,8 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    link count is therefore not a measure of support. Proposed links with no review for the reason they sit under
    (7 at the last regeneration) are not counted. The literature audit read every counted link at its cited source and
    checked all 535 contrary entries (58 of them have no copy in the archive); it did not read the other archive PDFs in
-   full, so unread works may hold contrary evidence.
+   full, so unread works may hold contrary evidence. One entry, a thesis of which only the abstract could be read, was left out
+   afterwards (owner, 2026-12-12), so the register now holds 534.
 16. **Metric validity** (REV-12 audit, `research-review-audit/rev12-metric-validity.md:437` at 3a90162ba: construct
    sensitivity untested for about 116 of 124 metrics). Only 8 of the 124 metrics in the current registry (110 in the unpinned
    inventory above) have any construct evidence (a known-groups or invariance check), from the earlier metric study
@@ -1677,8 +1678,8 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    corpus (X38) is a new sample, not a restore (Section 5.8, deviations 23-25).
 18. **Literature audit scope.** The audit read every counted link and every contrary entry at its cited source.
    It did not read all 547 files of the paper folder or all 807 distinct cached PDFs (868 files) in full (REV-11 register item
-   L01, `research-review-audit/rev11-limitations-register.md:546` at 550fa93f6). The owner has not yet
-   accepted this narrower scope.
+   L01, `research-review-audit/rev11-limitations-register.md:546` at 550fa93f6). The owner accepted
+   this narrower scope on 2026-12-12 (`research-review-audit/xc28-owner-disposition-packet.md`).
 19. **Cut role answers, and who wrote the notes.** This concerns the paid lines whose route asks several roles:
     RP-031 arms C and C2, and supplement lines R-3, R-4 and R-6. Together they gave 146 songs (rulings §186;
     `research-review-audit/xc13-role-truncation.md`).

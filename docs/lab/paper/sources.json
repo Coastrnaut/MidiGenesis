@@ -13,17 +13,17 @@
   "evidence-register.json"
  ],
  "summary": {
-  "works": 694,
+  "works": 693,
   "works_with_counted_link": 313,
   "compared_systems": 16,
   "links_total": 501,
-  "contrary_entries": 535,
+  "contrary_entries": 534,
   "counted_links": 392,
   "counted_links_with_pdf_url": 374,
   "counted_links_hash_verified": 392,
   "verdicts": {
    "counted": 392,
-   "contrary": 535,
+   "contrary": 534,
    "not_counted": 1,
    "partial": 101,
    "unreviewed": 7
@@ -32,7 +32,7 @@
   "with_pdf_url": 634,
   "pdf_url_method": {
    "manual": 33,
-   "none": 60,
+   "none": 59,
    "arxiv": 300,
    "cache-match": 231,
    "openalex-oa": 67,
@@ -42,24 +42,24 @@
    "hash-verified": 626,
    "hash-not-found": 44,
    "name-only": 7,
-   "not-cached": 17
+   "not-cached": 16
   },
   "hash_verified": 626,
   "cache_root": {
    "docs/lab/pdf": 633,
-   "none": 61
+   "none": 60
   },
   "venue_type": {
    "conference": 287,
-   "other": 61,
+   "other": 60,
    "preprint": 232,
    "journal": 108,
    "book/chapter": 6
   },
-  "preprint_share": 0.334,
+  "preprint_share": 0.335,
   "round": {
    "1": 205,
-   "2": 489
+   "2": 488
   },
   "with_license": 349
  },
@@ -34313,47 +34313,6 @@
     }
    ],
    "round": 1,
-   "compared_system": false
-  },
-  {
-   "work_key": "openalex:w7165984335",
-   "bibkey": null,
-   "authors": "Nathan S. Lim",
-   "title": "ScoreSpeak: An Agentic System for Natural Language Control of Musical Scores",
-   "year": 2026,
-   "venue": "Master's thesis, California Polytechnic State University, San Luis Obispo",
-   "venue_type": "other",
-   "version": "submitted version (thesis, June 2026)",
-   "doi": "",
-   "arxiv": "",
-   "openalex": "W7165984335",
-   "landing_url": "https://digitalcommons.calpoly.edu/theses/3338",
-   "pdf_url": "",
-   "pdf_url_method": "none",
-   "pdf_url_none_reason": "DOI not found in OpenAlex",
-   "license": null,
-   "oa_status": null,
-   "access": "abstract_only",
-   "cache_file": "",
-   "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
-   "expected_sha256": null,
-   "arxiv_version_check": null,
-   "source_urls": [],
-   "used_in": [
-    {
-     "claim": "C05",
-     "reason": "C05-R2",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "direct",
-     "round": 2
-    }
-   ],
-   "round": 2,
    "compared_system": false
   },
   {

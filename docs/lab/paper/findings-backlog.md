@@ -504,9 +504,9 @@ Block the 400 USD study: **12 Yes** (FB-001..012), **1 Cond.** (FB-031), **4 Rel
 ### FB-040 Empty `neto2026.pdf` in MG-doc
 - **Finding.** The private PDF copy of one source is empty.
 - **Evidence.** rev18-reconciliation.md:49 (REV-01 row), :263.
-- **Change.** The owner replaces the file.
-- **Acceptance.** The MG-doc copy hashes to the cached file.
-- **Status.** OD (PM to the owner).
+- **Change.** The file is marked unavailable and is not replaced.
+- **Acceptance.** No record or paper text cites it.
+- **Status.** Done: owner decision of 2026-12-12, about 13:05 EST (RP-757).
 - **Placement.** Owner.
 - **Blocks 400 USD study.** No.
 

@@ -59,3 +59,17 @@ first author. Names written "Last, First" therefore show the first name in `SOUR
 
 **Proposed status: done.** Evidence: no key maps to two references, and all 313 author lists in `bibliography.bib` parse;
 three uncounted records keep a short list until a source is at hand.
+
+## RP-757, owner decision of 2026-12-12, about 13:05 EST (Neto and ScoreSpeak)
+
+| Point | State | Place and note |
+|---|---|---|
+| `neto2026.pdf` unavailable | fixed now | Marked unavailable in `rev18-reconciliation.md` (two rows), `rev11-limitations-register.md` L03, `paper/reviews.md` REV-01 and `paper/findings-backlog.md` FB-040 (closed). The file in MG-doc still has 0 bytes and was not touched |
+| Neto citations | nothing to remove | The empty file stands for a 2026 dissertation (`redteam-C18.json`). MS, TR, the claim files and the bibliography do not cite it. The two Neto et al. articles in C18-R3 (2024 and 2025) rest on their own held PDFs (`ax-2408.04383.pdf`, `neto2025.pdf`), so they stay. If the owner meant these too, C18-R3 loses two of its counted links: say so and it will be done |
+| ScoreSpeak in the papers | fixed before | Neither MS nor TR cites it |
+| ScoreSpeak in the claim files | fixed now | Taken out of C05-R2 (contrary entry, argument note) and of the C05 gaps. `removed_contrary`, the change log and the answer AB-02 keep the record. It was never counted, and no claim or reason text changed |
+| Counts | fixed now | Contrary entries 535 to 534, works 694 to 693; counted links stay 392. MS Section 8.2 item 15 says so |
+| Literature scope (XR-25) | fixed now | MS Section 8.2 item 18 still said that the owner had not accepted the narrower scope. The acceptance is in `xc28-owner-disposition-packet.md` ("Already decided") |
+
+**Open:** line 19 of `SOURCES.md` says "all 540 contrary entries". The number is fixed text in `build_sources.py:719`, so
+it needs a tool change. The other chores of RP-757 were not part of this task. **Proposed status of RP-757: partial.**

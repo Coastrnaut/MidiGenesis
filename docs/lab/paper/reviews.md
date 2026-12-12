@@ -91,7 +91,8 @@ Working files are under `docs/lab/research-review-audit/` unless a path is given
   1 empty file (`neto2026.pdf`). All 392 counted links located: 363 exact in the archive, 18 exact outside it,
   11 single-edition checks. 0 unavailable.
 - **Dispositions.** Fixed: 11 hashes recorded (54927f996); 22 works backed up to MG-doc (MG-doc 329ddc9); cache
-  summary rerun (SOURCES.md at badcabdb4). Open: the empty `neto2026.pdf` in MG-doc (owner's private repository).
+  summary rerun (SOURCES.md at badcabdb4). The empty `neto2026.pdf` in MG-doc is
+  marked unavailable (owner decision of 2026-12-12, about 13:05 EST (RP-757)); nothing cites it.
 - **Headline.** Every counted link points at bytes that exist and match.
 - **Working files.** `rev01-archive-reconciliation.md` (f9df35020), `rev01-link-ledger.csv` (352245e48).
 

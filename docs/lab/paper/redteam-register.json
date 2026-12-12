@@ -1772,15 +1772,6 @@
     },
     {
      "level": "reason",
-     "scope": "C05-R2",
-     "work_key": "openalex:w7165984335",
-     "title": "ScoreSpeak: An Agentic System for Natural Language Control of Musical Scores",
-     "stance": "mixed",
-     "review_status": "unreviewed (agents-1210b b17; contrary entry, abstract only, never counted)",
-     "reviewed_by": []
-    },
-    {
-     "level": "reason",
      "scope": "C05-R3",
      "work_key": "doi:10.1162/tacl_a_00713",
      "title": "When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of",
@@ -1945,7 +1936,7 @@
      ]
     }
    ],
-   "removed_contrary": 0,
+   "removed_contrary": 1,
    "redteam": {
     "a": 3,
     "b": 21,
@@ -1974,7 +1965,7 @@
     "items": 0
    },
    "unanswered": [],
-   "wording_log": 187,
+   "wording_log": 188,
    "unknown_shapes": []
   },
   {
