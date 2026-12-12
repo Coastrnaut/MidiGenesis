@@ -9,6 +9,18 @@
 **Input**: MG-1384: a fair A/B request locks the seed: both candidates are generated with the same recorded seed, and the
 panel shows the seed and the target track for both.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Where does the request live? → A: In the A/B panel itself, not in a new window (FR-001).
+- Q: Which seed is offered at first? → A: 1, and the last one used in this window after that; the musician can type another.
+- Q: What happens when the two candidates are equal? → A: Both are kept and the panel says that the setting changed nothing
+  (Edge Cases).
+- Q: Does an earlier pair made elsewhere count as fair? → A: Yes, if its records meet FR-006.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Ask for a fair pair (Priority: P1)
