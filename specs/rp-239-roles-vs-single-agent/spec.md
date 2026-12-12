@@ -102,7 +102,8 @@ the arms and limits named.
 - **FR-005** (RP-331, RP-332): A reopened row MUST name the recorded result and the text or claim it contradicts.
 - **FR-006** (RP-331, RP-332): An owner row MUST give the exact owner question in its note; research never resolves it.
 - **FR-007** (RP-331): The analysis MUST include the three parts the ledger entry names: a matched-budget comparison design on
-  recorded or offline material, a check of the contrary literature, and the owner question for any paid arm.
+  recorded or offline material, a check of the contrary literature, and the owner question for any paid arm. "Budget-matched" means the arms share
+  the briefs, model, seed list, tool set and session limits on provider calls, output tokens and tool turns.
 - **FR-008** (RP-331, RP-332): status.md MUST give the outcome counts, one line per proposed ask, the owner questions, the rules file
   path with its rule count, and the last commit.
 - **FR-012** (RP-332): The analysis MUST report, per role profile, whether and how it can withhold proposals (by
@@ -117,7 +118,7 @@ the arms and limits named.
   tables, no copied source text over 15 words, under 8 KB.
 - **FR-009** (RP-331, RP-332): The work MUST NOT open or search the holdout paths, run builds, tests or product binaries, make paid or
   network calls, or edit anything outside specs/rp-239-roles-vs-single-agent/, the outcomes file and the rules file.
-- **FR-010** (RP-331, RP-332): Work MUST be committed after every Spec Kit step and after every 25 outcome rows or fewer.
+- **FR-010** (RP-331, RP-332): Work MUST be committed after every Spec Kit step and after every 25 outcome rows or fewer, with no AI or co-author attribution in commits or files.
 
 ### Key Entities
 
