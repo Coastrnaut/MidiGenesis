@@ -11,3 +11,6 @@ mg_add_repo_check(NAME governance.research_rules_sources CHECK research-records 
 # tests/repo_check/research_registers_known.tsv.
 mg_add_repo_check(NAME governance.research_registers CHECK research-records ARGS --part registers
     PASS_REGULAR_EXPRESSION "research registers: OK, [0-9]+ claim records")
+# MG-3447: form of the wording proposals in the research review files.
+mg_add_repo_check(NAME governance.research_proposals CHECK research-records ARGS --part proposals
+    PASS_REGULAR_EXPRESSION "research proposals: OK, [0-9]+ of [0-9]+ review files")

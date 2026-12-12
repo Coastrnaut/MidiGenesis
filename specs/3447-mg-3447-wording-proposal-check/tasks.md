@@ -8,19 +8,19 @@
 
 **Goal**: old texts of a named review file are looked up. **Independent Test**: `governance.research_records_selftest`.
 
-- [ ] T001 [US1] In the self-test of `tools/repo_check/checks/research_proposals.cpp`, plant a claim record, an argument node and review files, and compare the full message of each case: old text found in a claim record (with a quote character and a line break in the text) and in an argument node passes; old text absent fails; absent with the new text present fails with the added words; old text found twice gives the note; an entry that only adds text passes and is counted; the target comes from `argument-nodes/C01.md Warrant`, from `lit/C01.json gaps`, from `reasons[C01-R1].argument_note` and, for `gaps`, from the review file's name; a named file without proposals gives exit 2.
-- [ ] T002 [US1] Implement finding of proposals, choice of the target file and the text lookup in `tools/repo_check/checks/research_proposals.cpp` (plan design 1-3); add the part and `--proposal` to `tools/repo_check/checks/research_records.cpp`.
+- [X] T001 [US1] In the self-test of `tools/repo_check/checks/research_proposals.cpp`, plant a claim record, an argument node and review files, and compare the full message of each case: old text found in a claim record (with a quote character and a line break in the text) and in an argument node passes; old text absent fails; absent with the new text present fails with the added words; old text found twice gives the note; an entry that only adds text passes and is counted; the target comes from `argument-nodes/C01.md Warrant`, from `lit/C01.json gaps`, from `reasons[C01-R1].argument_note` and, for `gaps`, from the review file's name; a named file without proposals gives exit 2.
+- [X] T002 [US1] Implement finding of proposals, choice of the target file and the text lookup in `tools/repo_check/checks/research_proposals.cpp` (plan design 1-3); add the part and `--proposal` to `tools/repo_check/checks/research_records.cpp`.
 
 ## Phase 2: User Story 2 - Malformed proposals do not enter the repository (P2)
 
 **Goal**: the form check runs on each gate. **Independent Test**: `governance.research_proposals`.
 
-- [ ] T003 [US2] Plant one bad entry per form rule (no place, empty new text, empty old text, same old and new text, place and file name without a claim id, target file that does not exist) and a review file that is not JSON (exit 2); implement the form check over all `review*.json` files in name order in `tools/repo_check/checks/research_proposals.cpp`.
+- [X] T003 [US2] Plant one bad entry per form rule (no place, empty new text, empty old text, same old and new text, place and file name without a claim id, target file that does not exist) and a review file that is not JSON (exit 2); implement the form check over all `review*.json` files in name order in `tools/repo_check/checks/research_proposals.cpp`.
 
 ## Phase 3: Registration and evidence
 
-- [ ] T004 Register `governance.research_proposals` in `tests/repo_check/batches/research-records.cmake` and add its rows in `tests/repo_check/parity/research-records.json`, `tests/governance/dispositions.json` and `tests/test-audit.tsv`.
-- [ ] T005 Run quickstart.md steps 1-3 and `^(governance|docs)\.` in the slot; check with `git status` that no research file changed.
+- [X] T004 Register `governance.research_proposals` in `tests/repo_check/batches/research-records.cmake` and add its rows in `tests/repo_check/parity/research-records.json`, `tests/governance/dispositions.json` and `tests/test-audit.tsv`.
+- [ ] T005 Run quickstart.md steps 1-3 and `^(governance|docs)\.` in the slot; check with `git status` that no research file changed. (run deferred to the final test run.)
 
 ## Dependencies
 

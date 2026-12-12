@@ -60,5 +60,7 @@ int runRules(const Context& ctx);  // research_rules.cpp
 void selfTestRules(Cases& cases, const Context& ctx);
 int runRegisters(const Context& ctx);  // research_registers.cpp
 void selfTestRegisters(Cases& cases, const Context& ctx);
+int runProposals(const Context& ctx);  // research_proposals.cpp
+void selfTestProposals(Cases& cases, const Context& ctx);
 
 }  // namespace mg::repo_check::research

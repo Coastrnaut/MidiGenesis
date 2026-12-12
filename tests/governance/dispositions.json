@@ -4475,6 +4475,17 @@
       "reason": "protects the research records that the paper and its hand-offs to engineering are built on"
     },
     {
+      "test": "governance.research_proposals",
+      "invariant": "MG-3447: every wording proposal in the research review files has a place, texts and a target file",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.research_records_selftest",
+      "disposition": "keep",
+      "reason": "protects the research records that the paper and its hand-offs to engineering are built on"
+    },
+    {
       "test": "governance.research_records_selftest",
       "invariant": "MG-3444: planted cases of research-records, one bad copy per reason of every part",
       "consumers": [
