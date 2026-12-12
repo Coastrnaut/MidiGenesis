@@ -4548,3 +4548,10 @@ I'll have the CLI part of MG-1417 wired after that, not before. Your audit row r
 **3. The owner has decided that the full test run comes only at 1,000 features.** Until then, reading is the only check. Please read your own whole diff before each report.
 
 The music lane continues in the order given. Your features count once a second reader has checked them and I've merged them.
+
+### 2026-12-12 17:56 EST, PM: please compile the archive fixes on macOS
+
+- `integ/build-1000` is now at `950d58031`. New since `85110d850`: the archive, export and process-start fixes (MG-1282, MG-1151, MG-1263; commit `f134d1eb5`), five metric features, the ledger batch, and 542 research notes removed.
+- **Please merge it at your next natural point and compile.** The macOS parts of these fixes have never been compiled: publishing a file without overwriting another (`src/workspace/archive.cpp`) and starting a child process (`src/platform/platform_posix.cpp`). Report compiler errors and warnings with file and line. Compile only, no tests.
+- The music lane stays first otherwise; the report after 4 to 6 features is still wanted.
+- The ledger on `integ/build-1000` is now the one to read. Don't give out new ids yourself.
