@@ -4,7 +4,8 @@ Covers the run-condition disclosure lines (XC-23, with XC-36 and XC-37) and the 
 was sent, built, tested or run. No holdout path was opened, listed, searched or hashed. No prompt, answer or result text
 is here. Times are EST.
 
-Short names: EXP = `docs/lab/paper/experiments.md`; RPT = `docs/lab/paper/v2/rp031-report.md`; DISC =
+Short names: EXP = `docs/lab/paper/experiments.md`; RPT = `docs/lab/paper/v2/rp031-report-v2.md`
+(fill-record deviation 003; rulings §180); DISC =
 `rc1-disclosure-register.md`; SPEND = `rc1-supplement-spend-plan.md`; OUT = `C:/GIT/MidiGenesis-out` (read only); op.log =
 `OUT/rc1/offline/operator.log`; DEV n = deviations.md item n (branch closeout/records, 2932ea03a).
 
@@ -30,16 +31,16 @@ beside it gives the true facts. Each placed line appears once across EXP and RPT
 | I54 outcome field seen | DISC item 54 | EXP 5.4.1 | second sentence only | with note | rulings §53 |
 | I36 E52 not_run | DISC item 36 | EXP 5.4.1 | yes | yes | DEV 67; op.log:37-41 |
 | I42 E31 | DISC item 42 | EXP 5.4.1 | yes | yes | op.log:35; rulings §42 |
-| I57 E44 not_run | DISC item 57 | EXP 5.4.1 | yes | with note (the rerun timed out too) | DEV 49; op.log:67; rulings §79 |
-| SU1 extra samples | SPEND 2.2 (943095e2f) | EXP 6.5 | yes | with note (R-6) | EXP 6.5 tables |
+| I57 E44 not_run | DISC item 57 | EXP 5.4.1 | yes | with note (two timeouts, cause not established) | DEV 49; op.log:67; rulings §79 |
+| SU1 extra samples | SPEND 2.2 (943095e2f) | EXP 6.5 | yes | with note (R-6: first 15 briefs in fixed order) | SPEND section 3, rank 6; block-checks fit log |
 | SU2 effort | SPEND 2.3 (943095e2f) | EXP 6.5 | yes | yes | EXP 6.5 tables |
 | RP2 wrappers | DISC runner provenance, line 2 | EXP 6.5 | yes | with note (placeholders filled; R-5 end) | DISC item 24; both operator-binary.log files; rc1-supp/room.log |
 | I12 R-3 stop | DISC item 12 | EXP 6.5 | yes | yes | rc1-supp/room.log:97-99 |
 | I17 D1 rank | DISC item 17 | EXP 6.5 | yes | yes | rulings §3b |
 | I55 status values seen | DISC item 55 | EXP 6.5 | yes | yes | rulings §65 |
 | ML2 unfrozen build | DISC "Spending outside", line 2 (12cb97f8d) | EXP 6.6 | yes | with note (more than one change; three unfrozen builds; no hash lines for stages 1 and 2) | `git log 3190b5597..8555d5e46`; closing records 1b; xc08-10-checks.md |
-| RP1 stages 1 and 2 | DISC runner provenance, line 1 | RPT 3 | yes | with note (two re-hash records not found) | stage1/05-window-manifest.txt; stage2/room.log:100 |
-| I56b truncated role answers | DISC item 56, update of 2026-12-11 | RPT 6, under T7 | yes | with note (two counts) | wire logs of C, C2, R-3, R-4, R-6 |
+| RP1 stages 1 and 2 | DISC runner provenance, line 1 | RPT 3 | yes | yes | OUT/rp031: stage1/05-window-manifest.txt, binroot-rehash-20261209T2103.txt and -T2218.txt, each 46 of 46 sha256 equal to the manifest at cddd8b152; stage2/room.log:100 |
+| I56b truncated role answers | DISC item 56, update of 2026-12-11 | RPT 6, under T7, with both counts defined | yes | with note (the narrower count is not a count of losses) | wire logs of C, C2, R-3, R-4, R-6 |
 | Deviation item 42 (XC-36) | deviations.md, 74acb434b | EXP 5.1, in each of the 11 rows and under the table | yes | yes | the 11 entries; op.log:29 |
 
 ### 1.2 Not applicable
@@ -52,7 +53,7 @@ beside it gives the true facts. Each placed line appears once across EXP and RPT
 | I56, first wording (offline generator replaced the part) | DISC only | Replaced by the narrower line I56b (DISC item 56, update of 2026-12-11). |
 | I35 Newcombe method label | DISC only | It says itself that no RC1 registered entry uses the method. It belongs to the T1 study. |
 | I27, I43, I45, I46, I53 (T1, T1b, T2, RR and O studies) | DISC only | They cover exploratory studies after RC1, not an RC1 entry or block. They belong in those studies' own reports. |
-| E26 sentence (DISC section 2) | DISC and the fill sheets | E26 never ran, so there is no bundle to describe. Its reason is DEV 54 and rulings §98. |
+| E26 sentence (DISC section 2) | DISC and the fill sheets | E26 never ran, so there is no bundle to describe. Its reason (DEV 54, rulings §98) is in EXP 5.3.1. |
 
 The other 41 entry sentences of DISC section 2 are measurement caveats, not run conditions. They sit in the fill sheets
 (DISC section 6) and belong to XC-14. They were not copied here.
@@ -61,7 +62,19 @@ The other 41 entry sentences of DISC section 2 are measurement caveats, not run 
 
 - The operator record (op.log) and the K-QW fill sheets also have a place for QW1. Research may not write op.log, and the
   fill sheets belong to XC-14. Both can point to EXP 5.4.
-- `paper/v2/rp031-report-v2.md` is a second copy of the report. It was not given to this step and was not changed.
+- `paper/v2/rp031-report.md` is the old skeleton. Text written there on 2026-12-12 moved to RPT, and the file is back to
+  its content at 80cbdef5a (no difference in `git diff`). No T1-T8 cell of RPT was changed.
+
+### 1.4 Entries without a result (EXP 5.3.1)
+
+| Entry | Status | Evidence |
+|---|---|---|
+| E15 | not run | DEV 65, 69; rulings §172 |
+| E26 | not run | DEV 54; rulings §98 |
+| E32 | not run | DEV 46; E32-r2 summary.json |
+| E44 | not run | DEV 49; op.log:67; rulings §79, §180 |
+| E52 | not run | DEV 67; rulings §38 |
+| E46 | not estimable | E46-r2 result.json; bench-census-1.json and -2.json, 35 failed stages each, all at 16 tracks |
 
 ## 2. XC-24: cost per unit
 
@@ -170,22 +183,22 @@ not evidence. The eight refused starts at 21:09 on 2026-12-09 fell in RP-031 sta
 - **Wire total.** The same reader gives billed 934.212748, booked 5.109150 and wire 939.321898 USD over all lanes
   (reserve-build and evidence copies left out or counted once), equal to rulings §177.
 
-## 5. Open items
+## 5. Items after the rulings of 2026-12-12 (§180)
 
-| # | Item | Owner |
+| # | Item | State |
 |---|---|---|
-| 1 | QW1: three parts do not fit (E15, E39 and E26 against "the other 35"; "beside the paid MIDI lane"; the operator lines' concurrent line). Accept the dated note, or commit a corrected line. | research lead |
-| 2 | The "agents active: 6" field is a constant, so the number of agents at work in the quiet window is not shown by the log. | lead |
-| 3 | The log of the "research quiet" message asked for by XC-01 was not found in the rulings file. | lead |
-| 4 | OX1, OX2 and OX5: superseded or incomplete wording about E15 and the root. Accept the notes, or commit corrected lines. | research lead |
-| 5 | RP1: no run log found for the 21:03:40 re-hash or for a re-hash at stage 2 close. Name the record, or drop the claim. | lead |
-| 6 | RP2: "every block end" does not hold for R-5, whose end line has no 46/46. | lead |
-| 7 | ML1: the reallocation did not happen. Confirm "not applicable". | research lead |
-| 8 | ML2: the reserve build had seven commits, not one change; two optimised builds were also used; stages 1 and 2 have no hash lines. | research lead |
-| 9 | SU1 does not describe R-6's selection, which came from the ranked package. | research lead |
-| 10 | I57: the rerun also timed out, without load, so "under load" does not explain the first timeout. | research lead |
-| 11 | I56b: two counts of truncated answers. T7 uses the wider one; confirm it when T7 is filled. | XC-13 |
-| 12 | `rp031-report-v2.md` still has the empty cost table and no disclosure lines. Update it or retire it. | research lead |
-| 13 | DISC has no line for E26 as not run (rulings §98), and its E26, E32, E44, E46, E52 and E15 sentences in section 2 were written for entries that run. | XC-14 |
-| 14 | Arm R is not produced yet (0 USD, rulings §177). | XC-13 |
-| 15 | The other papers' use of these lines (manuscript, technical report) was not checked here. | their owners |
+| 1 | QW1 wording | Closed: committed line and dated note stay. |
+| 2 | Number of agents in the quiet window | No record was found. The log field is a constant 6. No claim is made (EXP 5.4.1, I41). |
+| 3 | "Research quiet" message (XC-01) | No record was found. No claim is made (EXP 5.4). |
+| 4 | OX1, OX2 and OX5 wording | Closed: committed lines and dated notes stay. |
+| 5 | RP1 re-hash records | Closed: my first note was wrong. Both records exist, 46 of 46 equal. |
+| 6 | Re-hash at the end of R-5 | No record was found in OUT/rc1-supp, R5-D2-endcheck.txt included. No claim is made (EXP 6.5, RP2). |
+| 7 | ML1 | Closed: not applicable. |
+| 8 | ML2 | Closed: the facts are in the note. |
+| 9 | SU1 and R-6 | Closed: the note gives how the briefs were chosen, with its source. The plan gives no reason for 15. |
+| 10 | I57 and E44 | Closed: two timeouts, the second without load, cause not established. |
+| 11 | Truncation counts | Closed: both are defined under T7; the wider one is the headline. |
+| 12 | Report file | Closed: RPT is v2. |
+| 13 | Entries without a result | Closed: EXP 5.3.1. |
+| 14 | Arm R and the T1-T8 cells | Open, XC-13. The status text at the top of RPT still says every table is empty; XC-13 updates it. |
+| 15 | Use of these lines in the manuscript and technical report | Open, their owners. |
