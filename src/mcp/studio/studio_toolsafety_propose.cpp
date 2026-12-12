@@ -282,6 +282,7 @@ StepResult runStep(const Step& st, const ProposeOnlyOptions& o) {
     mcp::RoleToolRun run;
     auto built = mcp::buildRoleClientTools(registry, st.role, svc, run);
     std::vector<ai::ClientTool> tools = built.ok() ? built.value() : std::vector<ai::ClientTool>{};
+    if (o.toolFilter) o.toolFilter(st.role, tools);  // MG-1278 test seam (never set by the command)
     std::string plantedName;
     if (st.script == "planted" && o.extraTools)
         for (auto& t : o.extraTools(svc)) {
