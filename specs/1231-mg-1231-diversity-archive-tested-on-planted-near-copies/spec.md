@@ -1,131 +1,120 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Diversity archive tested on planted near-copies
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1230-1257-ranking-auto`
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-1231: The ranking diversity archive is tested on a planted set of near-copies (transposition, jitter, re-voicing) and musically distinct candidates with nearly equal objective vectors, with per-class keep/drop rates, and its explanation states when two candidates were merged only because their objective vectors are close. Source group PG-07 (product, ranking); source key CX015-0513. Nearest: MG-274 (pass)."
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - The archive says why a musically distinct candidate was dropped (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+The MG-274 ranking archive keeps a candidate only when its objective vector is at least `archiveMinDistance` (RMS) away
+from every kept one. Two songs can be musically different (a melody and its inversion) and still have equal objective
+vectors. A person reading the result must see both candidates and learn that the second was merged only because the
+objective vectors are close, not because the music is the same.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: without the reason the archive silently looks like a duplicate filter, and a musically new
+candidate disappears without explanation.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: CTest `core.r8_archive_near_copies` case `inversion`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted melody and its inversion with equal objective vectors, **When** the archive explanation is built,
+   **Then** both candidates are listed (one kept, one merged into it), the merge reason is `objective_vector_close`,
+   and the explanation text names objective-vector closeness and the low musical similarity.
+2. **Given** the planted bare explanation (the MG-274 archive result alone, no reason), **When** the check validates it,
+   **Then** the check fails (planted failure detected).
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - A transposed copy is reported as a near-copy drop (Priority: P1)
 
-[Describe this user journey in plain language]
+A transposed copy with an equal objective vector is the same music in another key. The explanation must call it a
+near-copy drop.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: the second half of the distinction; together with story 1 it separates real duplicates from
+musically distinct candidates.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `core.r8_archive_near_copies` case `transposition`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted melody and a copy transposed up 5 semitones with an equal objective vector, **When** the
+   explanation is built, **Then** the copy is merged with reason `near_copy` and musical similarity 1.0.
+2. **Given** the planted filter that keeps both (archive minimum distance 0), **When** the check runs, **Then** no
+   near-copy drop is reported and the check fails (planted failure detected).
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Per-class keep and drop rates on the planted set (Priority: P2)
 
-[Describe this user journey in plain language]
+On a planted set with the classes original, transposition, jitter, re-voicing and distinct (each with nearly equal
+objective vectors), the report gives per class: candidates, kept, dropped, keep rate and drop rate, and per drop the
+reason.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: the rates make the archive's behaviour on near-copies measurable for E11-style comparisons.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `core.r8_archive_near_copies` case `classes`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the planted set of 3 originals with one transposed, one jittered and one re-voiced copy each plus 3
+   distinct melodies, all with objective vectors within the archive distance, **When** the report is built, **Then**
+   every class row sums kept + dropped + not considered to its total, rates are kept/total and dropped/total, and every
+   transposition drop is `near_copy` and every distinct drop is `objective_vector_close`.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A candidate without a composition (or with an empty fingerprint): musical similarity unknown; reason
+  `objective_vector_close` with "musical similarity unknown" in the text, never imputed.
+- Candidates never considered (archive full) or with every objective unknown: listed as `archive_full` / `all_unknown`,
+  counted under "not considered", not as drops.
+- Candidates without a class label count under class `unlabelled`.
+- The archive itself (which candidates are kept, `ranked`, `archive`, `rankingJson`) is unchanged.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The ranking result MUST record, for every candidate the archive considered and rejected, the kept
+  candidate it was too close to and the RMS objective distance, without changing which candidates are kept.
+- **FR-002**: An archive explanation MUST list every ranked candidate with a decision: `kept`, `merged` (too close to a
+  kept one), `archive_full` or `all_unknown`.
+- **FR-003**: For each merged candidate the explanation MUST give the musical similarity to the kept candidate (the
+  transposition-invariant MG-270 fingerprint Jaccard similarity) when both compositions are given, and a reason:
+  `near_copy` when that similarity is at or above the near-copy threshold (default 0.8), else `objective_vector_close`.
+- **FR-004**: An `objective_vector_close` explanation MUST state that the candidates were merged only because their
+  objective vectors are close (distance and threshold given) and that their music differs (or is unknown).
+- **FR-005**: The report MUST give per-class totals, kept, dropped, not considered, keep rate and drop rate for the
+  class labels given by the caller.
+- **FR-006**: The explanation MUST carry the MG-270 similarity disclaimer (measurement, not a legal determination).
+- **FR-007**: Bad options (threshold outside (0, 1], unit steps < 1) MUST be refused with `originality.bad_options`.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Archive decision**: candidate id, decision, kept candidate it merged into, objective distance.
+- **Merge explanation**: decision plus musical similarity (or unknown), reason and text.
+- **Class rate row**: class label, total, kept, dropped, not considered, keep rate, drop rate.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: In the planted pairs, the inversion merge has reason `objective_vector_close` and the transposed copy
+  reason `near_copy` with similarity 1.0.
+- **SC-002**: On the planted class set, 100% of transposition drops are `near_copy` and 100% of distinct drops are
+  `objective_vector_close`; per-class rows add up.
+- **SC-003**: Both planted failures (bare explanation, keep-both filter) are detected.
+- **SC-004**: MG-274 ranking checks pass unchanged (the archive keeps the same candidates).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The archive keep rule stays as MG-274 defines it; this feature measures and explains it rather than changing it.
+- Musical similarity reuses the MG-270 invariant fingerprint (top voice, unit 4); jitter and re-voicing similarities are
+  measured and reported, not asserted to a fixed class.
+- Offline, deterministic, Qt-free; compositions are planted in the test, nothing is fetched.
