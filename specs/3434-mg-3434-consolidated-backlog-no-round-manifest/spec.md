@@ -103,13 +103,15 @@ after the generated pages are rewritten.
 ### Functional Requirements
 
 - **FR-001**: `mg_ledger allocate --apply` and `mg_ledger allocate --from-tsv --apply` MUST write new ids only to
-  `.autonomy/ledger.json` (the new records and the backlog block) and `docs/lab/engineering/backlog/plan.md`; they
-  MUST NOT write any round append manifest and MUST NOT change any `roundN` block of the ledger. The generated
+  `.autonomy/ledger.json` (the new records and the backlog block) and `docs/lab/engineering/backlog/plan.md` (or the
+  MG_PLAN_PATH plan) and no other file; they MUST NOT write any round append manifest and MUST NOT change any `roundN` block of the ledger. The generated
   `docs/lab/engineering/backlog/backlog.md` is refreshed by `mg_ledger backlog --write` as before.
 - **FR-002**: The ledger MUST carry a top-level `backlog` block with `first_id` (the first backlog id, MG-1287),
-  `count` (the number of backlog records) and `plan` (`docs/lab/engineering/backlog/plan.md`); allocate raises
+  `count` (the number of backlog records), `plan` (`docs/lab/engineering/backlog/plan.md`) and `note` (the owner
+  decision it records); allocate raises
   `count` by the number of ids it writes and creates the block when it is absent.
-- **FR-003**: The validator's declared record total MUST be the round total plus the backlog count, so a ledger with
+- **FR-003**: The validator's declared record total MUST be max over the round blocks of (baseline_count +
+  new_count), as today, plus backlog.count, so a ledger with
   the backlog block validates with the same feature-id order rule as before.
 - **FR-004**: `docs/lab/engineering/rounds/round8/ledger-append.json` MUST hold exactly MG-1000..MG-1286 (287
   records, the first 287 records it held before, byte-equal), with `new_count` 287 and `cumulative_count` 1280; the
@@ -118,14 +120,15 @@ after the generated pages are rewritten.
   closed at MG-1286; later plan entries are backlog entries.
 - **FR-006**: The Round 4, 5 and 6 manifests MUST stay byte-unchanged.
 - **FR-007**: The readme-status check (`governance.r6_readme_status`) MUST, when the ledger has a backlog block,
-  exclude the backlog records from the last round's count and require the Status section to state "<count> backlog";
-  without a backlog block it behaves as before. The README status paragraph MUST state 287 Round 8 records and the
-  backlog count.
+  exclude the backlog records from the last round's count and require the Status section to contain the exact text
+  "<count> backlog" (for example "2148 backlog"); without a backlog block it behaves as before. The README status
+  paragraph MUST contain "287 Round 8" and "<count> backlog".
 - **FR-008**: The generated owner review, evidence page and backlog page MUST be regenerated from the changed ledger
   so `governance.owner_review` and the other staleness checks pass.
 - **FR-010**: `mg_ledger allocate` MUST reject the `--manifest` option as a usage error (exit 2), single and batch.
 - **FR-011**: The evidence page's rounds table MUST end the Round 8 row at MG-1286 and add no backlog row.
-- **FR-009**: A CTest case MUST fail if any round manifest (4, 5, 6 or 8) changes when allocate runs, single or batch.
+- **FR-009**: A CTest case MUST fail if any round manifest (4, 5, 6 or 8) changes when allocate runs, single or batch:
+  `governance.r8_ledger_backlog` (single) and `governance.ledger_batch` (batch).
 
 ### Key Entities
 
