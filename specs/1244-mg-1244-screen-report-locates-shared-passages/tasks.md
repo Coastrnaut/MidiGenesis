@@ -37,3 +37,7 @@ T001 -> T002 -> T003 -> T004/T005; T006 after T003; T007 after T006; T008 last.
 ## Implementation strategy
 
 MVP is US1 (T001-T004); US2 adds the swapped-label control; US3 the CLI.
+
+## Phase 7: Convergence
+
+- [ ] T009 Add a deterministic not-located match (same pitches, quarters against dotted halves) to the passage case in tests/core_standalone/screen_modes_check.cpp, since the tripled-length check may meet a chance short run, per FR-003 (partial)
