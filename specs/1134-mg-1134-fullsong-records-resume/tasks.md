@@ -97,3 +97,7 @@ T003 beside T004 (different files); T024 beside any `core` task; T031 beside the
 
 MVP is US1 (settings line and resume refusals), the paid-safety part; then US2 and US3 (records), then US5 and US6, which
 unblock MG-1147 and MG-1149, then US7 (MG-1153), US8, US9 and qualification.
+
+## Phase 14: Convergence
+
+- [ ] T033 In `rv`, when a Claude run starts in a folder that already has a wire log, add one `usage.tsv` row with `-` usage for every dispatch line that has no row (a process stopped with the request outstanding), and cover it in slot `usage_rows` per FR-014 (partial)
