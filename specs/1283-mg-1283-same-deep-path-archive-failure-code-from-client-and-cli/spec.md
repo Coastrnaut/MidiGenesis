@@ -10,6 +10,16 @@
 archive failure gives the same code and message class from the client and the CLI. Nearest: MG-355 (pass); MG-662
 envelope codes; MG-752 client/CLI parity; MG-1282 (up-front refusal, same group).
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run (lead standing rule): each question resolved with the recommended default.
+
+- Q: How is "same depth" arranged when the client's scratch path is longer than a direct run's? → A: The planted project folder is padded per side so both sides' export target folders have the same absolute length (and both TEMP folders are equally deep), then each side runs the export once.
+- Q: Which later-step failures are reclassified? → A: The backup snapshot write (createBackup) and the read-back extraction (inspectArchive) of an archive export, only when the failing path is at or over the 259-character limit on Windows; codes elsewhere are untouched.
+- Q: Where does the parity test live? → A: Beside the MG-752 client tests (tests/r6/operator/client), as one new CTest `cli.r6_studio_client_archive_deep_path`, using the same Client driver and offline settings; Windows asserts the refusal on both sides, other platforms assert both sides succeed.
+
 ## Background
 
 In gate G-R8-10 the same archive export from a deep folder failed in the studio client with `ws.store.permission`
