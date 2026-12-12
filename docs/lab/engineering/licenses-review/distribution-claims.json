@@ -2,67 +2,85 @@
   "schema": "midigenesis.distribution-claims",
   "version": 1,
   "review": "docs/lab/engineering/licenses-review/packaging-review.md",
-  "note": "License facts and owner decisions, not legal advice. Status is one of verified, not-shipped, open-owner-decision, pending-human-validation, on-hold; anything else fails mg_repo_check distribution. Claims are never deleted: an open decision or pending validation moves to verified with evidence, or to on-hold when the owner decides to hold (with a revisit condition). A taken owner decision carries its 'decided' date.",
+  "note": "License facts and owner decisions, not legal advice. Status is one of verified, not-shipped, open-owner-decision, pending-human-validation, on-hold, evidence-lost; anything else fails mg_repo_check distribution. Claims are never deleted: an open decision or pending validation moves to verified with evidence, or to on-hold when the owner decides to hold (with a revisit condition). A taken owner decision carries its 'decided' date. Evidence-lost (2026-12-12): ten evidence files of MG-299 and MG-579 are lost and there is no backup. Each claim that used one names it under 'lost_evidence' and says under 'prove_again' what would prove it again; mg_repo_check distribution refuses every package until then. A claim proven again goes back to verified with evidence at a new path, and its lost_evidence, lost_on and prove_again entries are removed (git keeps them).",
   "claims": [
     {
       "id": "DC-01",
       "component": "MidiGenesis executables, sample extension, manifests and documents",
       "claim": "Original MidiGenesis code and data are distributed under the MIT license; the package carries LICENSE and the third-party notices.",
-      "status": "verified",
+      "status": "evidence-lost",
       "dependencies": [],
       "notice_terms": ["MIT"],
-      "evidence": ["LICENSE", "docs/lab/engineering/licenses-review/review-register.md", ".autonomy/evidence/MG-299/staged-package/sbom.log"]
+      "evidence": ["LICENSE", "docs/lab/engineering/licenses-review/review-register.md"],
+      "lost_evidence": [".autonomy/evidence/MG-299/staged-package/sbom.log"],
+      "lost_on": "2026-12-12",
+      "prove_again": "Run mg_repo_check sbom on a newly staged Release package: every file maps to a licence (0 unresolved), and the package holds LICENSE and the notices. Keep the log and the package hash."
     },
     {
       "id": "DC-02",
       "component": "Qt 6.11.1 libraries and plugins",
       "claim": "Qt is used under LGPL-3.0-only as separate, unmodified DLLs the user can replace; the LGPL-3.0/GPL-3.0 texts ship in share/midigenesis/licenses.",
-      "status": "verified",
+      "status": "evidence-lost",
       "dependencies": ["Qt"],
       "notice_terms": ["Qt", "LGPL-3.0-only"],
-      "evidence": [".autonomy/evidence/MG-299/staged-package/package-manifest.json", ".autonomy/evidence/MG-299/staged-package/check_package.log", "docs/lab/engineering/licenses-review/review-register.md"]
+      "evidence": ["docs/lab/engineering/licenses-review/review-register.md"],
+      "lost_evidence": [".autonomy/evidence/MG-299/staged-package/package-manifest.json", ".autonomy/evidence/MG-299/staged-package/check_package.log"],
+      "lost_on": "2026-12-12",
+      "prove_again": "Stage a new Release package, then keep its package manifest and the check-package log: the Qt DLLs are separate files with the same hashes as in the Qt installation, and the LGPL and GPL texts are in share/midigenesis/licenses."
     },
     {
       "id": "DC-03",
       "component": "FFmpeg n7.1.3 libraries bundled by Qt Multimedia",
       "claim": "FFmpeg ships as Qt's unmodified LGPL build (no GPL or nonfree configure flags) under LGPL-2.1-or-later with its license text.",
-      "status": "verified",
+      "status": "evidence-lost",
       "dependencies": ["Qt"],
       "notice_terms": ["FFmpeg", "LGPL-2.1-or-later"],
-      "evidence": ["docs/lab/engineering/licenses-review/review-register.md", ".autonomy/evidence/MG-299/staged-package/package-manifest.json"]
+      "evidence": ["docs/lab/engineering/licenses-review/review-register.md"],
+      "lost_evidence": [".autonomy/evidence/MG-299/staged-package/package-manifest.json"],
+      "lost_on": "2026-12-12",
+      "prove_again": "Read the version and configure line from the shipped FFmpeg DLLs of a newly staged package (n7.1.3, LGPL, no --enable-gpl or --enable-nonfree), and keep that output with the package manifest."
     },
     {
       "id": "DC-04",
       "component": "SQLite inside the Qt qsqlite driver",
       "claim": "SQLite is under the SQLite Blessing (public-domain dedication); only the qsqlite driver is deployed.",
-      "status": "verified",
+      "status": "evidence-lost",
       "dependencies": ["Qt"],
       "notice_terms": ["SQLite"],
-      "evidence": ["docs/lab/engineering/licenses-review/review-register.md", ".autonomy/evidence/MG-299/staged-package/package-manifest.json"]
+      "evidence": ["docs/lab/engineering/licenses-review/review-register.md"],
+      "lost_evidence": [".autonomy/evidence/MG-299/staged-package/package-manifest.json"],
+      "lost_on": "2026-12-12",
+      "prove_again": "Keep the manifest of a newly staged package that shows qsqlite as the only Qt SQL driver."
     },
     {
       "id": "DC-05",
       "component": "LGPL corresponding-source mechanism (Qt, FFmpeg)",
       "claim": "Corresponding source for the exact Qt and FFmpeg versions is offered to recipients through a written offer in the notices: at least three years from the last distribution of the binary, to any third party, at no more than the cost of physically performing distribution, requested by an issue in the project's GitHub repository.",
-      "status": "verified",
+      "status": "evidence-lost",
       "owner_decision": "OD-1",
       "decided": "2026-11-30",
       "decision": "Owner decision 2026-11-30: written offer. Counsel review is still advised before any public release.",
       "dependencies": ["Qt"],
       "notice_terms": ["corresponding source", "written offer", "OD-1"],
-      "evidence": ["docs/licenses/THIRD_PARTY_NOTICES.md", ".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"]
+      "evidence": ["docs/licenses/THIRD_PARTY_NOTICES.md"],
+      "lost_evidence": [".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"],
+      "lost_on": "2026-12-12",
+      "prove_again": "Record the owner's decision OD-1 (written offer) again in a tracked file, with the date and the owner's words, and run mg_repo_check distribution on the notices."
     },
     {
       "id": "DC-06",
       "component": "Microsoft Visual C++ runtime 14.51",
       "claim": "The deployed CRT DLLs may be redistributed with the application under the Visual Studio distributable-code terms: they are unmodified files from VC\\Redist\\MSVC\\14.51.36231\\x64\\Microsoft.VC145.CRT, a subfolder of VC\\redist, which Microsoft's Visual Studio 2026 distributable-code list (S200) allows to be distributed with a program (debug_nonredist folders excluded).",
-      "status": "verified",
+      "status": "evidence-lost",
       "owner_decision": "OD-2",
       "decided": "2026-11-30",
       "decision": "Owner decision 2026-11-30: verify, then ship. Verified against the official list (S200); re-verify that living page at each release.",
       "dependencies": ["Microsoft Visual C++ Redistributable"],
       "notice_terms": ["Visual C++"],
-      "evidence": [".autonomy/evidence/MG-299/owner-decisions/od2-crt-provenance.log", "tools/repo_check/data/research/source-register.md", ".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"]
+      "evidence": ["tools/repo_check/data/research/source-register.md"],
+      "lost_evidence": [".autonomy/evidence/MG-299/owner-decisions/od2-crt-provenance.log", ".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"],
+      "lost_on": "2026-12-12",
+      "prove_again": "Compare the hashes of the CRT DLLs in a newly staged package with the files in the Visual Studio redistributable folder, read Microsoft's distributable-code list again (S200), and record OD-2 again in a tracked file."
     },
     {
       "id": "DC-07",
@@ -113,9 +131,12 @@
       "id": "DC-12",
       "component": "vcpkg",
       "claim": "No vcpkg-built library is shipped: every shipped file maps to MidiGenesis, Qt, FFmpeg, SQLite or the VC++ runtime.",
-      "status": "verified",
+      "status": "evidence-lost",
       "dependencies": ["vcpkg"],
-      "evidence": [".autonomy/evidence/MG-299/staged-package/sbom.log"]
+      "evidence": [],
+      "lost_evidence": [".autonomy/evidence/MG-299/staged-package/sbom.log"],
+      "lost_on": "2026-12-12",
+      "prove_again": "Run mg_repo_check sbom on a newly staged package: every file maps to MidiGenesis, Qt, FFmpeg, SQLite or the VC++ runtime. Keep the log."
     },
     {
       "id": "DC-13",
@@ -142,20 +163,26 @@
       "id": "DC-15",
       "component": "Qt third-party attributions",
       "claim": "share/midigenesis/licenses/Qt-third-party-attributions.html, generated at install time from the deployed release tree and the Qt documentation installed with Qt, lists every shipped Qt DLL and plugin (including the optional Qt OpenGL / OpenGLWidgets modules that MG-429 links) and, for each of their documentation modules, every third-party component with its copyright notices and full license texts.",
-      "status": "verified",
+      "status": "evidence-lost",
       "owner_decision": "OD-3",
       "decided": "2026-12-01",
       "decision": "Owner decision 2026-12-01: \"Generate full page\". scripts/qt_attribution.py generates the page as the last install step (an unmapped Qt DLL or plugin stops the install); scripts/check_package.py and ctest governance.qt_attribution refuse a shipped Qt DLL or plugin that the page does not cover. Supersedes the 2026-11-30 overview copy (licenses-used-in-qt.html), whose gap was the missing notices and license texts. Distribution stays on hold (OD-4).",
       "dependencies": ["Qt"],
-      "evidence": [".autonomy/evidence/MG-579/packaging-follow-up/od3-qt-attribution.log", ".autonomy/evidence/MG-579/packaging-follow-up/package-check.log", ".autonomy/evidence/MG-579/packaging-follow-up/owner-decisions-2026-12-01.md", ".autonomy/evidence/MG-299/owner-decisions/od3-qt-attribution-coverage.log"]
+      "evidence": [],
+      "lost_evidence": [".autonomy/evidence/MG-579/packaging-follow-up/od3-qt-attribution.log", ".autonomy/evidence/MG-579/packaging-follow-up/package-check.log", ".autonomy/evidence/MG-579/packaging-follow-up/owner-decisions-2026-12-01.md", ".autonomy/evidence/MG-299/owner-decisions/od3-qt-attribution-coverage.log"],
+      "lost_on": "2026-12-12",
+      "prove_again": "Stage a new package with the generated Qt attribution page, run check-package and the Qt attribution check on it (every shipped Qt DLL and plugin is covered), keep both logs, and record OD-3 again in a tracked file."
     },
     {
       "id": "DC-16",
       "component": "SBOM",
       "claim": "The SPDX 2.3 SBOM of the staged Release install maps every shipped file to a license (0 unresolved) and matches the package manifest hashes.",
-      "status": "verified",
+      "status": "evidence-lost",
       "dependencies": [],
-      "evidence": [".autonomy/evidence/MG-299/staged-package/sbom.log", ".autonomy/evidence/MG-299/staged-package/distribution-check.log"]
+      "evidence": [],
+      "lost_evidence": [".autonomy/evidence/MG-299/staged-package/sbom.log", ".autonomy/evidence/MG-299/staged-package/distribution-check.log"],
+      "lost_on": "2026-12-12",
+      "prove_again": "Make the SBOM of a newly staged package, then run mg_repo_check distribution with --package and --sbom: 0 unresolved and all hashes equal. Keep the SBOM, both logs and the package manifest."
     },
     {
       "id": "DC-17",
@@ -175,18 +202,24 @@
       "decision": "Owner decision 2026-11-30: hold for now; no tag, no release, no publication.",
       "revisit": "after MG-301, the clean Windows Sandbox install test (DC-17) and OD-1/OD-2; OD-3 must also be closed (closed by the owner on 2026-12-01)",
       "dependencies": [],
-      "evidence": [".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"]
+      "evidence": [],
+      "lost_evidence": [".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"],
+      "lost_on": "2026-12-12",
+      "prove_again": "Record the owner's decision OD-4 (hold) again in a tracked file, with the date and the owner's words."
     },
     {
       "id": "DC-19",
       "component": "Local model license wording",
       "claim": "User documentation says any OpenAI-compatible local server works and names qwen/qwen3.8-27b in LM Studio as a tested example (MG-128/MG-181 evidence), with the license as stated on its official model card (Apache-2.0, S201) and a link.",
-      "status": "verified",
+      "status": "evidence-lost",
       "owner_decision": "OD-5",
       "decided": "2026-11-30",
       "decision": "Owner decision 2026-11-30: name as a tested example.",
       "dependencies": ["LM Studio with a local Qwen model"],
-      "evidence": ["docs/lab/reference/guides/provider-operations.md", "docs/lab/reference/guides/api-mcp-setup.md", "tools/repo_check/data/research/source-register.md", ".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"]
+      "evidence": ["docs/lab/reference/guides/provider-operations.md", "docs/lab/reference/guides/api-mcp-setup.md", "tools/repo_check/data/research/source-register.md"],
+      "lost_evidence": [".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"],
+      "lost_on": "2026-12-12",
+      "prove_again": "Record the owner's decision OD-5 (name the model as a tested example) again in a tracked file. Read the official model card again (S201) and confirm the Apache-2.0 licence."
     }
   ]
 }
