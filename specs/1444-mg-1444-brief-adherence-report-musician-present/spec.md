@@ -104,9 +104,12 @@ them nothing and is caught by a catalogue check.
 
 - The descriptions of the built-in recipes `pop_first_sketch` and `trap_first_sketch` change: each gains one sentence
   naming its tempo range ("It differs from the pop preset in a shorter four-section form and a 100-120 BPM tempo
-  range."; trap: "130-150 BPM"). They are shown by `studio recipes list` and in the recipe documents. Nothing else
+  range."; trap: "130-150 BPM"). They appear in the recipe document (`recipes show`, `recipeToJson`). Nothing else
   changes. No recorded hash covers these descriptions, the version stays 1, and the composed song and compose manifest
-  do not contain the description (lead, 2026-12-12 18:46 EST: fine if every recorded hash stays the same).
+  do not contain the description (lead, 2026-12-12 18:46 EST: fine if every recorded hash stays the same). Checked
+  2026-12-12: the document hash (`recipeDocumentSha256`) is computed when tests run, never committed;
+  `tests/fixtures/recipes/first-sketch-expect.json` has no description; the old text remains only in the separate
+  user document `tests/evidence/kit/recipes/pop_first_sketch_v2.json`, which is a version 2 document of its own.
 
 ## Dependencies
 
