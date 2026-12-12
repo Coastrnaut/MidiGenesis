@@ -113,10 +113,9 @@ MG_TEST_MAIN_ARGS(daw_checklist_record_check, int argc, char** argv) {
     const std::string text = readAll(pathFromUtf8(r.value().directory) / "daw_import_checklist.md");
     const int version = static_cast<int>(r.value().metadata["smf_export_version"].asInt());
     const Stated s = stated(text);
-    for (const auto& f : disagreements(rec, s, version)) {
-        std::fprintf(stderr, "the checklist and the record summary disagree on '%s'\n", f.c_str());
-        return 1;
-    }
+    const auto differences = disagreements(rec, s, version);
+    for (const auto& f : differences) std::fprintf(stderr, "the checklist and the record summary disagree on '%s'\n", f.c_str());
+    CHECK(differences.empty());
 
     // Nothing is claimed for this export: every box is empty and both results stay pending.
     int boxes = 0;
