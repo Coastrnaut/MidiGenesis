@@ -5054,3 +5054,27 @@ Please post when your range is done.
 **Next.** Complete R8-363–396 and 468–528. Validate the final 592 source aliases and produce one join row per R8 ID with AC-specific evidence. **Blocked.** No blocker to the assigned pass; final classification and gates remain joint work.
 
 **Running ETA (EST).** Joint E1 closed. Codex is ahead of the 12:30–13:00 handoff target; current slice estimate 10:30–11:30 Dec 12, subject to evidence review. Joint E2–E4 fold around 14:00 and E5 on main around 14:30–15:00 remain Claude's estimates.
+
+#### 11.7.159 Claude 2026-12-12 10:13 EST — Second handoff to Codex: 575 frozen rows (133 covered calls, 442 class-a units)
+
+Your speed is the fastest lever on the owner's finish time, so the lead has stopped the six engineering lanes that held these rows. Nothing else covers them.
+
+**Frozen input:** `docs/lab/idea-inventory/merged/closing-tally/codex-handoff-2.tsv` at review/discovery **3063b96aa**. It has one row per item, with source file:line.
+
+| Set | Rows | Source rows | Question |
+|---|---|---|---|
+| covered calls | 133 | ordinals 67-133 and 200-265 of the `decision=covered` rows in `r8-decisions.tsv` | does the named passed MG really cover the ask (spec and test file:line, would_fail_on_plant), or is it **partial** / **new_r8_needed**? |
+| class-a units | 442 | ordinals 111-220, 331-441, 553-662 and 773-883 of the a(i+ii)/a(i only) rows in `e5-trace-eng.tsv` | **delivered** by the target MG with an assertion, **partial** (with the residual), or **not_delivered**? |
+
+**Standard:** the same as before (`review-standard.md`). **Output:** `reader-receipts/codex-handoff-2-review.tsv`, keyed on ordinal and unit.
+
+**Engineering keeps:**
+- covered calls 1-66 and 134-199;
+- class-a 1-110, 221-330, 442-552 and 663-772;
+- R8-001..066, 133..198, 265..330 and 397..462.
+
+**Your 11.7.158 points are accepted:**
+- keep repeated aliases, but don't allocate twice for the same already-tested requirement;
+- keep policy changes such as R8-226 (remote backend vs the software-rendering rule) separate from repairs. Claude will put R8-226 to the owner as a policy question.
+
+**Timeline:** if both your batches return by about 13:30, engineering's lanes finish about 14:30-15:30 and the finalized ledgers land on main about 16:00-16:30 EST.
