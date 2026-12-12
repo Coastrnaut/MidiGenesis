@@ -1166,6 +1166,20 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   all 4 caveats are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E49 may stop at its time
   limit; reached cases are reported. Some registered fuzz seeds were used in development runs with no statistic kept
   (deviation 26, D16)."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: complete (self-check: interval rule not
+  applicable to check/census weights, §173); RJ 2c84a74a8265192d outcome `contrary`. Primary: bounded-failure rate
+  1.0, 0 failures over 40,010 cases of arms 1-3; rule-of-three bound 7.5e-05 (RJ primary.estimate, .failures,
+  .n_units, .rule_of_three_upper). The predicate fails on rejected_grammar_sentences = 4 (uniform arm,
+  "disagreement@parse"), with 0 timeouts (RJ secondary.predicate; §173(2)). Cases reached: 40,010 in the primary,
+  against 80,000 (4 x 20,000) registered; all four arms observed (RJ coverage). Calls excluded by the analysis
+  TIMEOUT: 0 (RJ exclusions). Quiet window intact: yes (7.5). Post-gate seed check (MAT:48): not checked here.
+  Deviation ids: DEV 26 (D16); new: §173 tool note. Frozen "back to the paper if contrary": narrow C01-R2 (§173(2)).
+- **Filled sentence:** "E49 (MG-805; check): complete (self-check: interval rule not applicable to check/census
+  weights, §173). Primary (bounded-failure rate): 1.0 (0 failures over 40,010 cases; rule-of-three bound 7.5e-05); 4
+  rejected grammar sentences fail the predicate. Cases reached 40,010 in arms 1-3 (registered 80,000 over four arms);
+  calls excluded by the analysis TIMEOUT: 0. Deviations: DEV 26 (D16). Limitations: K-INF, K-QW (X7), K-SHR, K-EXP,
+  K-TRC." The pre-run sentence's "may stop at its time limit" reads, per 6.3, "calls may be excluded by the analysis
+  TIMEOUT (none were)"; the rest stands.
 
 
 ### E50 (MG-806) contrast, C05-R3
@@ -1186,6 +1200,19 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   caveats of register section 1.1 apply as well): caveat codes SCOPE, K-SHR, K-TRC. Direction call: No. Reason: all 3
   caveats are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E50 uses a mechanical
   repairer; the result is a mechanism result, never a model result."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: complete, self-check pass; RJ
+  80fcf3c559eaf3dc outcome `support`. Reachable codes: 83 (at least 25 needed; RJ secondary.reachable_codes); 10
+  unreachable, named (RJ secondary.unreachable). Primary: mean code-level difference C minus B 0.03614 [0.0, 0.10717]
+  (code-cluster bootstrap); raw p 0.04162065205950783 (cluster_mean_t, one-sided) (RJ primary.estimate, .interval,
+  .p_raw). Items per arm 1,308 over 83 codes (RJ primary.n_items, .n). MDE at the achieved n: d 0.51 (family level; RJ
+  primary.mde). Holm `{pfam}` 0.0416207 (C05-R3, m = 1); `{p17}` 0.416207 (7.4). Threshold-adjacent (X12): yes, raw p
+  0.0416; full value 0.04162065205950783. E39 labels this primary mixed (same-sign share 0.667, significant share 0.0;
+  E39 RJ secondary.E50). Deviation ids: DEV 26 (D17); new: none.
+- **Filled sentence:** "E50 (MG-806; contrast, C05-R3): complete. Primary (repair success, hint minus locator,
+  code-level mean): 0.036 [0.0, 0.107], raw p 0.0416 (exploratory, unadjusted; full value 0.04162065), Holm-adjusted p
+  0.0416 (family C05-R3, m = 1, exploratory), over 83 reachable codes, 1,308 items per arm. MDE at the achieved n: d
+  0.51. Robustness label (E39): mixed. Deviations: DEV 26 (D17). Limitations: K-SHR, K-TRC; a mechanical repairer on
+  the mock provider, not a live LLM." The pre-run disclosure sentence above stands as written.
 
 
 ### E51 (MG-808) check, no family
@@ -1205,6 +1232,19 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   near the 0.90 bound. Sentence: "E51 reports agreement between product and reference checkers, which is not accuracy.
   Two known label defects and two planted agreement cases are not yet covered by tests (deviation 26, D18); the affected
   rules are named."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: not estimable (complete, self-check pass;
+  operator line rc 3, no bundle written); RJ 11c76f3a2759d7da outcome `not_estimable`, reason "control inside the
+  passing range" for the permissive control on all 9 rules: vl.parallel_fifths, vl.parallel_octaves_unisons,
+  vl.hidden_outer, vl.voice_crossing, vl.spacing_upper, vl.range, vl.unresolved_leading_tone, vl.unresolved_seventh,
+  cad.type (RJ reason). Per-rule precision, recall and verdict: not graded (primary null); descriptive values beside
+  it: reference precision and recall 1.0 for each of the 9 rules, three-way agreement share 1.0 on each, kappa 1.0 (RJ
+  secondary.reference, .three_way_agreement, .kappa). Rules `undetermined` (under 200/200): not written in RJ (field
+  open). Agreement on non-exposed locations: not written in RJ (field open). Coverage 4,335 observed, 57 voice_refused
+  (RJ coverage). Product errors on songs: 419 (RJ secondary.disagreements). Deviation ids: DEV 26 (D18); V2:15, 18,
+  19, 29; new: none.
+- **Filled sentence:** "E51 (MG-808; check): was not estimable (the permissive control falls inside the passing range
+  on all 9 rules, so no rule can be graded). Deviations: DEV 26 (D18); V2:15, 18, 19, 29. Limitations: K-INF, K-SHR,
+  K-EXP, K-TRC." The pre-run disclosure sentence above stands as written.
 
 
 ### E52 (MG-809) contrast, C01-R4
@@ -1227,6 +1267,15 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   key evidence it returns C major with `defined = false` (FB-068); such reads are counted and listed. Accuracy is
   reported by mode, since the estimator leans to the major reading on third-poor material (FB-029). The tritone case and
   the Albrecht-Shanahan arm were not run."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: not run, attempted; reason
+  "method_not_validated: cluster_bootstrap_ci below 12 clusters" (RJ 94e056d3e4c43527 outcome `not_run`; summary.json
+  exit 7); a registered validity guard, no rerun (operator.log 11:32:37, rulings §38). Primary value: none. Effective
+  n: 0 of 240 passages graded. Holm `{pfam}` 1 (C01-R4, m = 1); `{p17}` 1 (7.4). First attempt: folder E52,
+  wrong_build; folder of record E52-r2 (7.5). Deviation ids: V2:13, 14, 15, 33; new: the disclosure item named in
+  operator.log 11:32:37 is not yet in docs/lab/paper/deviations.md (items 1-65 read on this branch).
+- **Filled sentence:** "E52 (MG-809; contrast, C01-R4): was not run (method_not_validated: cluster bootstrap below 12
+  clusters). It keeps p = 1 in its family Holm (C01-R4, m = 1). Deviations: V2:13, 14, 15, 33. Limitations: K-NR,
+  K-EXP, K-SHR." The pre-run disclosure sentence above stands, read with the not-run status.
 
 
 ### E56 (MG-811) reanalysis, no family
@@ -1252,6 +1301,19 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   beside the result as an unregistered description, or is not reported. The claude-tools arm covers seed 7 only.
   Adherence uses the product key verdict, which passes a C major target on empty or flat input (FB-068), and reads only
   the first tempo and metre. The data are the regenerated corpus, a new sample."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: not estimable (complete, self-check pass);
+  RJ 33b6fbf4a13e2ca7 outcome `not_estimable`, reason "recorded sources absent from this checkout (14); no cell is
+  synthesised" (RJ reason). Primary: none (RJ primary null). Effective n: 0 prompts. Item 42 field: status
+  not_estimable (whole entry); coverage table RJ coverage (14 recorded sources, each present false). Operator note:
+  contract item 4 (X38 MANIFEST check) not applicable for RC1 (item 42). Deviation ids: DEV 22, 23, 25, 26 (D20);
+  V2:58; new: item 42. Report in slot H, not slot F.
+- **Filled sentence:** "E56 (MG-811; reanalysis): was not estimable (recorded sources absent from this checkout, 14 of
+  14). E56 ran as frozen, without the regenerated corpus (deviation 42); the whole entry reads the recorded corpus and
+  was not_estimable (coverage in result.json). Deviations: DEV 22, 23, 25, 26 (D20); V2:58; item 42. Limitations:
+  K-INF, K-EXP, K-SHR, K-TRC."
+- **Disclosure sentence (6.2):** the pre-run sentence above describes the regenerated corpus; for RC1 it reads: "E56
+  ran as frozen, without the regenerated corpus (deviation 42); it was not_estimable as a whole (recorded sources
+  absent; coverage in result.json). No figure is reported from RC1."
 
 
 ### E57 (MG-812) reanalysis, no family
@@ -1276,6 +1338,19 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   and leans to the major mode on third-poor material, which can overcount mode misses (FB-029). The A1 and A2
   secondaries carry a known realisation miss: P001's D minor plan sounds a raised third (FB-028). The claude-tools arm
   has no seed-2026 cells. The data are the regenerated corpus."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: not estimable (complete, self-check pass);
+  RJ 40bf048733f90bc6 outcome `not_estimable`, reason "recorded sources absent from this checkout (14); no cell is
+  synthesised" (RJ reason). Primary: none (RJ primary null). Effective n: 0 prompts. Item 42 field: status
+  not_estimable (whole entry); coverage table RJ coverage (14 recorded sources, each present false). Operator note:
+  contract item 4 (X38 MANIFEST check) not applicable for RC1 (item 42). Deviation ids: DEV 22, 23, 25, 26 (D21);
+  V2:36, V2:58; new: item 42. Report in slot H, not slot F.
+- **Filled sentence:** "E57 (MG-812; reanalysis): was not estimable (recorded sources absent from this checkout, 14 of
+  14). E57 ran as frozen, without the regenerated corpus (deviation 42); the whole entry reads the recorded corpus and
+  was not_estimable (coverage in result.json). Deviations: DEV 22, 23, 25, 26 (D21); V2:36, V2:58; item 42.
+  Limitations: K-INF, K-EXP, K-SHR, K-NR, K-TRC."
+- **Disclosure sentence (6.2):** the pre-run sentence above describes the regenerated corpus; for RC1 it reads: "E57
+  ran as frozen, without the regenerated corpus (deviation 42); it was not_estimable as a whole (recorded sources
+  absent; coverage in result.json). No figure is reported from RC1."
 
 
 ### E58 (MG-813) reanalysis, no family
@@ -1295,6 +1370,19 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   Unknown. Reason: caveat 2 [SCOPE] Unknown: a shorter build distance can lower the mismatch count; not comparable with
   X8. Sentence: "E58 recompiles the accepted plans of the regenerated corpus, not X8's 183. Those plans were made on
   builds later than X8's, so the build distance differs and the count is not comparable with X8."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: not estimable (complete, self-check pass);
+  RJ 10d66f7701aa68e2 outcome `not_estimable`, reason "recorded sources absent from this checkout (14); no cell is
+  synthesised" (RJ reason). Primary: none (RJ primary null). Effective n: 0 prompts. Item 42 field: status
+  not_estimable (whole entry); coverage table RJ coverage (14 recorded sources, each present false). Operator note:
+  contract item 4 (X38 MANIFEST check) not applicable for RC1 (item 42). Deviation ids: DEV 22, 23, 25, 26 (D22);
+  V2:58; new: item 42. Report in slot H, not slot F.
+- **Filled sentence:** "E58 (MG-813; reanalysis): was not estimable (recorded sources absent from this checkout, 14 of
+  14). E58 ran as frozen, without the regenerated corpus (deviation 42); the whole entry reads the recorded corpus and
+  was not_estimable (coverage in result.json). Deviations: DEV 22, 23, 25, 26 (D22); V2:58; item 42. Limitations:
+  K-INF, K-EXP, K-SHR, K-TRC."
+- **Disclosure sentence (6.2):** the pre-run sentence above describes the regenerated corpus; for RC1 it reads: "E58
+  ran as frozen, without the regenerated corpus (deviation 42); it was not_estimable as a whole (recorded sources
+  absent; coverage in result.json). No figure is reported from RC1."
 
 
 ### E59 (MG-815) contrast, C13-R1
@@ -1331,6 +1419,25 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   weight set known for both songs and controls, with the known-default values (energy_arc_fit 0.5 after import,
   role_separation 1.0 on one track, C_W 0.0 at coverage 0) treated as unknown, fall on the same side of 0.75 for every
   generator. If that check is not computed, report the AUCs with no direction reading.
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: complete, self-check pass; RJ
+  31b0218d15445c26 outcome `contrary`, reason "a trivial generator outranks the songs on the composite: chord,
+  arpeggio". AUC per generator: chord 0.0 [0.0, 0.0], arpeggio 0.0 [0.0, 0.0], random 0.869 [0.740, 0.975] (RJ
+  primary.by_generator.<g>.auc, .interval). Primary raw p 1.0 (largest of three; RJ primary.p_raw). Guard check
+  computed: no (RJ holds no common-weight-set sensitivity field); agrees: not applicable; so no direction reading.
+  Effective n: 24 songs vs 72 controls per generator (RJ by_generator.<g>.n_ref, .n_ctrl). Metrics not estimable after
+  import: harmony.chord_tone_ratio (96 per generator), tension.curve_correlation (96), longform.energy_arc_fit (72),
+  interval.gap_fill (75, chord only) (RJ secondary.headline_not_estimable). Prompt clusters present: none (RJ
+  secondary.prompt_clusters). MDE at the achieved n: 0.9 as written (RJ primary.mde). Holm `{pfam}` 1 (C13-R1, m = 2,
+  with E43 at p = 1); `{p17}` 1 (7.4). Item 42 field: recorded-plan secondaries status not_estimable; reason "recorded
+  sources absent from this checkout (14); no cell is synthesised" (RJ secondary.recorded). Deviation ids: DEV 23;
+  V2:39, V2:51; new: item 42.
+- **Filled sentence:** "E59 (MG-815; contrast, C13-R1): complete. Primary (composite AUC over each trivial generator):
+  chord 0.0, arpeggio 0.0, random 0.87; entry raw p 1.0 (largest of three; exploratory, unadjusted), Holm-adjusted p
+  1.0 (family C13-R1, m = 2, exploratory), effective n 24 songs vs 72 controls per generator (4 metrics not estimable
+  after import). Guard check computed: no; agrees: not applicable; no direction reading. Deviations: DEV 23; V2:39,
+  V2:51; item 42. Limitations: K-SHR, K-NR. E59 ran as frozen, without the regenerated corpus (deviation 42); its
+  recorded-plan secondaries were not_estimable (recorded sources absent; coverage in result.json)." The pre-run
+  disclosure sentence above stands as written.
 
 
 ### E60 (MG-816) by_construction, no family
@@ -1348,6 +1455,15 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "The documented design value of E60's
   refusal rate is 1.0; the measured rate is reported beside it. Cases run in sequence inside 8 workspaces; the
   workspace-level bound is given beside the case-level one."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: complete (self-check: interval rule not
+  applicable to check/census weights, §173); RJ b06b736adadfe913 outcome `support`. Primary: refusal rate 1.0 on
+  stale-but-non-conflicting cases, 40 refused of 40; commits as defects 0 (RJ primary.estimate, .refused, .n_units).
+  Effective n: 120 cases in 8 workspaces (5 control, 5 stale_conflict, 5 stale_disjoint each); control commits 40 of
+  40 (RJ secondary.cases, .per_workspace, .control_commit). Deviation ids: DEV 15 (background); new: §173 tool note.
+- **Filled sentence:** "E60 (MG-816; by_construction): complete (self-check: interval rule not applicable to
+  check/census weights, §173). Primary (refusal rate, stale-but-non-conflicting): 1.0 (40 of 40; 0 commits reported as
+  defects), 120 cases in 8 workspaces. Deviations: DEV 15. Limitations: K-INF; 1.0 is a design property, not a
+  measured false-refusal rate (REG:1148)." The pre-run disclosure sentence above stands as written.
 
 
 ### E63 (MG-817) contrast, C01-R3
