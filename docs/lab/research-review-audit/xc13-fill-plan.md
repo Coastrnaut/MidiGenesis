@@ -127,6 +127,9 @@ End, for every result: "C always ran last, so a change at the provider could exp
 role comments. Most briefs name only one or two things that can be scored. This says nothing about how the music sounds, and it changes
 no claim grade."
 
+Added by the lead in rulings §195, for every result, before the end text: "A gave no accepted plan in 17 of 30 briefs, D in 7 and C in 2, and each
+such brief counts 0. Where both arms had a value, the shift was {HL_pp} for C and A and {HL_pp} for C and D."
+
 ## 5. Where each blank is
 
 Output files are those of `xc13_adherence.py`, in its output folder.
@@ -148,6 +151,68 @@ Output files are those of `xc13_adherence.py`, in its output folder.
 | manuscript.md lines 1472-1477, Slot I | one sentence per step | section 6.6 |
 | technical-report.md | it has no Slot G and no blank for this study. Section 9.2a items 14 and 15 stay as they are | add to item 15: "The results are in manuscript Section 6, Slot G, and in `v2/rp031-report-v2.md`." |
 | xc28-owner-disposition-packet.md lines 3-5, list "Where the experiments ended", table "Still owed" | the paid study's result; the XC-13 row | section 4.2; the row is removed when the report is filled |
+
+## 6. Minor descriptive rows
+
+Written 2026-12-12 after 15:14 EST, before the author had seen any score. None of these rows has a test. No sentence says "better",
+"worse", "significant" or "confirms".
+
+### 6.1 Table T3 (adherence per arm) and the final songs of arm C's route
+
+- **Always:** "Over all 30 briefs the median adherence was {A} for arm A, 0.000 for arm B, {C} for arm C and {D} for arm D, with failed cells
+  counted 0. Among the cells that gave a song at all five seeds it was {A_pp} ({n_A} cells), {C_pp} ({n_C}) and {D_pp} ({n_D}). These
+  groups hold different briefs, so their medians are not compared."
+- **Arm R:** "Arm R, the offline engine with no model, had a median of {R} at one seed. It is context only and part of no analysis."
+- **Final songs, different median:** "The final songs of arm C's route, after the offline edits, had a median of {final} against {C} for its plans. The
+  final song is one song, the plan's value is a mean of five, so the gap has more than one possible cause."
+- **Final songs, same median:** "The final songs of arm C's route had the same median as its plans ({C}). This does not show that the edits changed nothing."
+
+### 6.2 E57 row (T3c)
+
+- **Same order of the medians of A, C and D as in T3 (all briefs):** "Adding the tempo hint and scoring the key as one attribute does not change the order of the
+  medians. No test was run on this row."
+- **Different order:** "Adding the tempo hint and scoring the key as one attribute changes the order of the medians, from {order_E63} to {order_E57}. The
+  registered row stays the main one. The order therefore depends on which attributes are scored."
+
+### 6.3 Undefined key (T3b)
+
+- **No flat song:** "No scored song had an undefined key, so the recount changes nothing."
+- **Flat songs, medians unchanged:** "{n} cells held at least one song with no notes or no clear key. Counting the key as not met there leaves every median
+  unchanged."
+- **Flat songs, a median changes:** "{n} cells held at least one song with no notes or no clear key. Counting the key as not met there moves the median of
+  arm {X} from {old} to {new}. The registered row stays the main one, and the three tests were not repeated on the recount."
+
+### 6.4 Second arm C sample (T5)
+
+- **Always:** "In a second sample of arm C, run after all other arms, the median change per brief was {median} (range {range}), and {k} of 30 briefs had a
+  valid plan in only one of the two samples."
+- **Median 0:** add "A median change of 0 does not mean that the samples agree; the range and the {k} briefs show how much they differ."
+- **Median not 0:** add "The second sample ran later, so a change at the provider cannot be told apart from chance variation."
+
+### 6.5 Variance block (T6)
+
+- **Always:** "Over four samples of arm A, the adherence of one brief varied by a median range of {range} (SD {SD}). In {k} of 30 briefs some samples gave a
+  valid plan and others did not, and a failed sample counts 0. Most of this spread can therefore be spread in whether a plan was
+  accepted. One sample per brief is a noisy measure of an arm."
+- **Median range 0:** replace the last sentence by "A median of 0 also includes briefs where all four samples failed, so it does not show that the arm is stable."
+
+### 6.6 Manuscript Slot I, one sentence per step
+
+| Step | Sentence |
+|---|---|
+| Plan | C against A or D, by case. **C higher:** "Exploratory: the plans of arm C's route followed the named key, mode and metre more closely than arm {X}'s when failed plans count 0." **C lower:** the same with "less closely", and "(no p value for this direction)". **No difference shown:** "Exploratory: no closer following could be shown for arm C's plans than for arm {X}'s, which does not show that they are equal." **Not estimable:** "The comparison with arm {X} could not be estimated." |
+| Tools | Every case: "All 30 tool cells stopped at the registered limit of two tool turns, so RC1 says nothing about tools beyond that limit." |
+| Structure | Every case: "RP-031 scored no structure, only key, mode and metre." |
+| Revision | Every case: "RP-031 gives no test of model revision: every note edit after the plan came from offline rules." |
+| Metrics | Every case: "Adherence uses the product's own key estimate from the notes, so an error there enters every arm." |
+| Re-execution | Every case: "Planned reproduction steps that have run: {list, or none}. E26 was not run (Slot H), and nothing is concluded from it." |
+
+"Plan" is written once for A and once for D. The limits of section 2 stand beside Slot G and are cited from Slot I.
+
+### 6.7 Report tables with no sentence of their own
+
+T1 row R, T2 and T7 are filled from `tables.md` without comment. Each cell with fewer than five songs is named in T7's notes. If there is none, the
+report says: "Every plan gave a song at all five seeds."
 
 ## 7. Needs a ruling
 
