@@ -16,6 +16,17 @@ Melody, Rhythm, Harmony, and Melody-Harmony Relationships in Brazilian Popular M
 doi:10.5334/tismir.357, Sec 3.3 (pp. 572-573) and Table 6 (recorded in
 `docs/lab/engineering/rounds/round6/style-bands-sources.json`: no registry metric computes it).
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run: each answer is the recommended reversible default (no blocking questions), recorded as a lead-reviewable decision.
+
+- Q: How is a melody note judged structural when the score has no hand annotation? → A: By a fixed rule: on a beat of the first meter, or at least one beat long; short off-beat notes are inflections and are skipped; FR-003.
+- Q: Which pitch classes anchor a structural note? → A: Only the chord event's own pitch classes (root, third, fifth and any written seventh); tensions do not anchor, matching the paper's split of chord tones from tensions; FR-004.
+- Q: Should inflections be reported? → A: Yes, as a count in the explanation only (not a second metric); FR-007.
+- Q: Which advisory range is documented? → A: 0.55-0.8, the published per-composer range 0.582-0.741 rounded outward; advisory only; FR-008.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a person or an AI agent reading a song's metric vector through `evaluate.metrics`, and a researcher
