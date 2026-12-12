@@ -1,131 +1,141 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: One consolidated backlog (allocate stops writing round manifests)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `chore/mg-ledger-batch-amend` (shared with the batch ledger edits chore, lead brief 2026-12-12)
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-3434, owner decision 2026-12-12 via the PM ("Commit now, retire after"): one consolidated backlog, no
+round copy. Ledger acceptance AC-1..AC-4 (below as FR/SC). Lead design decision recorded in the brief: Round 8 closes
+at MG-1286; a top-level `backlog` block in the ledger declares the backlog records.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Allocating a backlog id leaves the round records alone (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+The lead allocates new backlog ids (one at a time or as a batch). Each new id is written to the ledger and to the
+consolidated backlog (the backlog plan and the generated backlog page) and nowhere else. No round append manifest
+changes, so the round history stays as it was recorded.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: the full review adds about 2,000 ids; every one of them today also rewrites the Round 8 append
+manifest, which then claims ids that were never part of Round 8.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: on copies of the ledger, plan and manifests, allocate one id and a batch of ids; every round
+manifest (rounds 4, 5, 6 and 8) is byte-unchanged and the ledger still validates.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** copies of the ledger, plan and the Round 4, 5, 6 and 8 manifests, **When** `mg_ledger allocate --apply`
+   runs for one entry, **Then** the new id is in the ledger and the backlog plan, the ledger's backlog count rises by
+   one, and all four manifests are byte-unchanged.
+2. **Given** the same copies, **When** `mg_ledger allocate --from-tsv FILE --apply` runs for five rows, **Then** the
+   result is byte-identical to five single allocates and all four manifests are byte-unchanged.
+3. **Given** a ledger with no backlog block yet, **When** the first id is allocated, **Then** the backlog block is
+   created with that id as its first id and a count of one.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - The Round 8 manifest names only real Round 8 ids (Priority: P1)
 
-[Describe this user journey in plain language]
+A reader of `docs/lab/engineering/rounds/round8/ledger-append.json` sees exactly the Round 8 ids MG-1000..MG-1286
+(287 records), and the ledger's Round 8 block declares the same 287 records.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: the manifest is a round record; ids allocated for the full review (MG-1287 onwards) are not
+Round 8 work.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: read the manifest and the ledger's Round 8 block; `mg_ledger extend --round 8
+--check-manifest` passes on the repository.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the repository after this change, **When** the Round 8 manifest is read, **Then** it lists exactly
+   MG-1000..MG-1286 in order (287 records) with new_count 287, and the 287 records are byte-equal to the first 287
+   records of the manifest before the change.
+2. **Given** the repository, **When** `mg_ledger extend --round 8 --check-manifest` runs, **Then** it passes; the
+   Round 8 range ends at MG-1286 whatever later ids the plans hold.
+3. **Given** the repository, **When** `mg_ledger validate` runs, **Then** it reports "ledger valid": the declared
+   total is the round total plus the backlog count.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Status pages count Round 8 and the backlog apart (Priority: P2)
 
-[Describe this user journey in plain language]
+The README status paragraph, the owner review and the evidence page give the Round 8 count (287) and the backlog
+count separately, and their CTest checks pass.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `governance.r6_readme_status`, `governance.owner_review` and the evidence staleness check pass
+after the generated pages are rewritten.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a ledger with a backlog block, **When** the readme-status check runs, **Then** it expects "287 Round 8"
+   and "<count> backlog" in the Status section and the total record count, and fails (RS5) when either is missing or
+   stale.
+2. **Given** a ledger without a backlog block, **When** the readme-status check runs, **Then** it behaves exactly as
+   before (the last round counts every record after its baseline).
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A ledger with no backlog block (old fixtures, the planted test ledgers): allocate creates the block on first use;
+  validate and the reports behave exactly as before.
+- A malformed backlog block (count not an integer, first_id not a canonical id): validate reports it; allocate
+  refuses with nothing written.
+- Ids MG-994..MG-999 stay reserved and are never allocated.
+- An allocation refused for any reason writes nothing (unchanged rule).
+- The historical Round 4, 5 and 6 manifests are never read for writing and stay byte-unchanged.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: `mg_ledger allocate --apply` and `mg_ledger allocate --from-tsv --apply` MUST write new ids only to
+  `.autonomy/ledger.json` (the new records and the backlog block) and `docs/lab/engineering/backlog/plan.md`; they
+  MUST NOT write any round append manifest and MUST NOT change any `roundN` block of the ledger. The generated
+  `docs/lab/engineering/backlog/backlog.md` is refreshed by `mg_ledger backlog --write` as before.
+- **FR-002**: The ledger MUST carry a top-level `backlog` block with `first_id` (the first backlog id, MG-1287),
+  `count` (the number of backlog records) and `plan` (`docs/lab/engineering/backlog/plan.md`); allocate raises
+  `count` by the number of ids it writes and creates the block when it is absent.
+- **FR-003**: The validator's declared record total MUST be the round total plus the backlog count, so a ledger with
+  the backlog block validates with the same feature-id order rule as before.
+- **FR-004**: `docs/lab/engineering/rounds/round8/ledger-append.json` MUST hold exactly MG-1000..MG-1286 (287
+  records, the first 287 records it held before, byte-equal), with `new_count` 287 and `cumulative_count` 1280; the
+  ledger's `round8` block MUST declare `new_count` 287 with its scope note restated for 287 records.
+- **FR-005**: `mg_ledger extend --round 8` (dry run, `--check-manifest`, `--write-manifest`) MUST treat Round 8 as
+  closed at MG-1286; later plan entries are backlog entries.
+- **FR-006**: The Round 4, 5 and 6 manifests MUST stay byte-unchanged.
+- **FR-007**: The readme-status check (`governance.r6_readme_status`) MUST, when the ledger has a backlog block,
+  exclude the backlog records from the last round's count and require the Status section to state "<count> backlog";
+  without a backlog block it behaves as before. The README status paragraph MUST state 287 Round 8 records and the
+  backlog count.
+- **FR-008**: The generated owner review, evidence page and backlog page MUST be regenerated from the changed ledger
+  so `governance.owner_review` and the other staleness checks pass.
+- **FR-009**: A CTest case MUST fail if any round manifest (4, 5, 6 or 8) changes when allocate runs, single or batch.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Backlog block**: top-level ledger object `backlog` {first_id, count, plan}; declares the records after the last
+  round.
+- **Round 8 block / manifest**: the closed Round 8 record, MG-1000..MG-1286, 287 records.
+- **Backlog plan**: `docs/lab/engineering/backlog/plan.md`, where allocate appends plan entries (unchanged).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: After any number of allocations (single or batch), the SHA-256 of each round manifest (4, 5, 6, 8) is
+  unchanged (checked by CTest `governance.r8_ledger_backlog` and `governance.ledger_batch`).
+- **SC-002**: The Round 8 manifest lists exactly 287 ids, MG-1000..MG-1286, and the ledger's Round 8 block declares
+  287 records.
+- **SC-003**: The Round 4, 5 and 6 manifests are byte-identical to main before the change.
+- **SC-004**: `mg_ledger validate` reports "ledger valid" on the repository; the ledger_cpp tests and the
+  `^(governance|docs)\.` tests pass apart from failures already present on main.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Round 8 ends at MG-1286 (owner decision via the PM; AC-2 names MG-1000..MG-1286). MG-1287..MG-3434 are backlog
+  ids (2,148 today including MG-3434 itself).
+- The backlog block is a new top-level ledger key; tools that ignore unknown keys are unaffected.
+- The batch commands of the ledger batch chore share this branch and follow the same rule.
+- The ledger records MG-1287 onwards keep their content; only the round8 block, the new backlog block and the Round 8
+  manifest change.
