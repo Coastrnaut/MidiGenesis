@@ -1,113 +1,78 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: MusicXML percussion part for drum tracks
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-1266-1269-musicxml` | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1269-mg-1269-musicxml-percussion-part-for-drum-tracks/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`toMusicXml` skips tracks with the drums or percussion role and reports `percussion_track`. After this feature each such
+track with notes becomes a part, in track order, written by the same measure writer as pitched parts (voice layers of
+MG-1267/MG-1268 included) with these differences: the first measure's attributes carry a percussion clef and no key
+(and no later key changes); the part declares one `score-instrument` and one `midi-instrument` (channel, program,
+`midi-unpitched` = key + 1) per distinct drum key; each note is `<unpitched>` with the display step and octave of its
+key's staff place, an `<instrument id>` link, and an x notehead for cymbals and hi-hats.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC on Windows of record; GCC/Clang/Apple Clang development platforms)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: none new; mg_core only (Qt-free)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: N/A
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest; new `core.musicxml_percussion` (`tests/core_standalone/musicxml_percussion_check.cpp`, mg_core);
+`export.musicxml_xsd` (`tests/cmake/musicxml_xsd_test.cmake`) additionally requires that at least one validated score
+holds an `<unpitched>` note (the generated presets have drums); `core.r6_export_drop_report` drum-only case now expects a
+two-part percussion score and no `percussion_track` item; journey golden `tests/journeys/r6/goldens/cli.txt` line
+`counts.percussion_track` updated.
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux and macOS (development)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: desktop application with CLI and core library
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: unchanged
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: offline, deterministic; songs without drum tracks keep their part list and notes
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: `toMusicXml` plus one static drum table (GM keys 35-81)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|-----------|--------|
+| I Native toolchains | Pass |
+| II Offline deterministic core | Pass |
+| III Modular engines | Pass: export module only |
+| IV Verified MIDI correctness | Pass: MIDI writer untouched; the score is validated against the vendored MusicXML 4.0 XSD |
+| V Test-first evidence | Pass: the kick/snare case fails on the current writer (no part, `percussion_track` item) |
+| VI Honest quality | Pass |
+| VII Provenance/privacy/license | Pass: General MIDI percussion names are a public standard key map, no third-party code |
 
-[Gates determined based on constitution file]
+Post-design re-check: Pass on all.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1269-mg-1269-musicxml-percussion-part-for-drum-tracks/
+├── plan.md, research.md, data-model.md, quickstart.md, contracts/percussion-part.md, tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+src/export/package.cpp                               # percussion parts in toMusicXml, drum table
+tests/core_standalone/musicxml_percussion_check.cpp  # new: core.musicxml_percussion
+tests/core/CMakeLists.txt                            # registers it
+tests/cmake/musicxml_xsd_test.cmake                  # requires one validated <unpitched> note
+tests/core_standalone/r6_export_drop_report_check.cpp # drum-only case
+tests/journeys/r6/goldens/cli.txt                    # counts.percussion_track line
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: extend the existing writer; the drum table is a file-local constant.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
