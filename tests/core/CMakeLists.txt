@@ -90,11 +90,11 @@ mg_apply_flags(song_metrics_check)
 add_test(NAME core.song_metrics COMMAND mg_core_tests song_metrics_check)
 set_tests_properties(core.song_metrics PROPERTIES PASS_REGULAR_EXPRESSION "song_metrics_check: OK")
 
-# MG-1248..MG-1252: literature metric family, planted known answers and planted failures per metric (Qt-free).
+# MG-1248..MG-1253: literature metric family, planted known answers and planted failures per metric (Qt-free).
 mg_test_program(mg_core_tests literature_metrics_check core_standalone/literature_metrics_check.cpp)
 target_link_libraries(literature_metrics_check PRIVATE mg_core)
 mg_apply_flags(literature_metrics_check)
-foreach(_mg_lit IN ITEMS onset_chord_tones anchoring_index structureness beat_sync swing_ratio)
+foreach(_mg_lit IN ITEMS onset_chord_tones anchoring_index structureness beat_sync swing_ratio section_repeat)
     add_test(NAME core.literature_${_mg_lit} COMMAND mg_core_tests literature_metrics_check ${_mg_lit})
     set_tests_properties(core.literature_${_mg_lit} PROPERTIES PASS_REGULAR_EXPRESSION "literature_metrics_check: OK [(]${_mg_lit}[)]")
 endforeach()
