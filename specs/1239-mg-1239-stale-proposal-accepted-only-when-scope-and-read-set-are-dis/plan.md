@@ -1,113 +1,40 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Stale proposal accepted only when scope and read set are disjoint
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-1226-1239-workspace` | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Extend the MG-1238 unit (`stale_proposal.h/.cpp`) with `acceptIfDisjoint`: unmoved head -> plain acceptance
+(`semantic_check` not_needed); moved head -> MG-1238 context check (refuse `ws.proposal.context_stale`), then place the
+proposal's scope notes onto the head (`placeOnHead`), run MG-745 `semanticFindings` with the head as current and the
+placed version as proposed (refuse `ws.proposal.semantic`), else commit through `WorkspaceService::commit` against the
+head token with the declared scope. The result carries a `SemanticCheck` value and `semanticCheckJson`. The default
+acceptance (`acceptScopedProposal`, `acceptWithContext`) is unchanged.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 · **Primary Dependencies**: mg_core (workspace service, scoped_accept, merge_conflicts
+semanticFindings, generators edit) · **Storage**: none new · **Testing**: Qt-free core check
+`core.workspace_stale_accept` · **Target Platform**: Windows x64 (record), Linux, macOS · **Project Type**: Qt-free
+core library · **Performance Goals**: one semantic pass per acceptance · **Constraints**: mg_core Qt-free; single
+commit path; no silent rebase (only with the explicit option) · **Scale/Scope**: additions to two files and one check
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Studio 2.0 single commit path, lock checks, stale refusal: placement commits against the current head token through
+  `commit`, with declared scope; whole-head refusal stays the default. PASS
+- Test-first with planted failures (whole-head refusal, scope-only check, semantic-blind placement). PASS
+- Qt-free core. PASS
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/workspace/stale_proposal.h   + SemanticCheck, DisjointAccept, placeOnHead, acceptIfDisjoint,
+                                                   semanticCheckJson
+src/workspace/stale_proposal.cpp
+tests/core_standalone/workspace_stale_accept_check.cpp, tests/workspace/CMakeLists.txt
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
