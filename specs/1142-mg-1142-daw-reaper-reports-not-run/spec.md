@@ -8,6 +8,15 @@
 
 **Input**: User description: "governance.daw_reaper_reports and governance.daw_ableton_reports report not_run without evidence: today the check prints OK and exits 0 when the evidence folder is missing (and Ableton prints OK when every Live run is pending); both must print NOT RUN and exit 77; the repository-check driver passes 77 through; the repository-check registration gains a skip return code; planted tests. Acceptance file: research b81 section 3 (D1-D5)."
 
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: Is a single pending Live run directory checked alone (as the self-test and `--write` do) a skip or a pass? → A: A skip (NOT RUN, exit 77); nothing was compared (FR-003).
+- Q: Does a root with one pending and one compared Live run skip? → A: No; one compared run is enough for OK or FAILED.
+- Q: What does the driver do on a CMake older than 3.29, which cannot exit 77 from a script? → A: It fails with a message naming exit 77 (never a pass); local and CI CMake are 3.29 or newer.
+- Q: Should D5 (CTest shows Not Run) run on machines where the evidence exists? → A: No; that sub-check runs only when the evidence folder is absent and reports which branch it took.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A missing evidence folder is a visible skip, never a pass (Priority: P1)
