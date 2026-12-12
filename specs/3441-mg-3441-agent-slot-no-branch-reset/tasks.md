@@ -40,3 +40,8 @@ One change: the classification is the MVP; both stories land together since they
 
 - [X] T009 Print the old commit id before a reset (FR-007) and refuse a detached slot with commits of its own (FR-008) in cmake/agent_slot.cmake
 - [X] T010 Cases for T009 in tests/r6/agent_slot/slot_cmake_test.cmake (written, not run)
+
+## Phase: Third review (lead, 2026-12-12)
+
+- [X] T011 Refuse the release of a detached slot with commits of its own, before the pre-merge check (FR-008) in cmake/agent_slot.cmake
+- [X] T012 Case for T011 in tests/r6/agent_slot/slot_cmake_test.cmake (written, not run)

@@ -76,7 +76,7 @@ slot state before and after.
 - **FR-007**: With RESET_BRANCH=ON the preparation MUST print the branch's old commit id before it moves the branch, so
   the commits can be found again.
 - **FR-008**: A slot on a detached HEAD whose commits no branch, remote branch, tag or BASE contains MUST be refused
-  before any git change, with the commit id, the number of commits and the command that keeps them on a branch.
+  before any git change, when it is prepared and when it is released, with the commit id, the number of commits and the command that keeps them on a branch.
 
 ### Key Entities
 

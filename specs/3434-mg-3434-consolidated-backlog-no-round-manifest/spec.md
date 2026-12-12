@@ -101,6 +101,8 @@ after the generated pages are rewritten.
 - Two allocations at once: the second waits for the first, then allocates the next ids.
 - A run killed while it holds the lock: the next run gets the lock at once.
 - A failed ledger save after the plan was written: the plan gets its old bytes back.
+- A program that does not use the lock (an older mg_ledger, a git checkout) writes the file while this run tries to
+  replace it: that program's text stays and this run refuses.
 
 ## Requirements *(mandatory)*
 
@@ -141,17 +143,23 @@ after the generated pages are rewritten.
   nothing written; the `amend-acceptance` dry run MUST run the same validator as `--apply`.
 - **FR-015**: Every command that writes the ledger MUST hold one exclusive lock per ledger file from before its load
   until it ends. The system releases the lock when the process ends, also after a crash. A run that finds the lock taken
-  waits up to 10 minutes, then fails with nothing written. Two runs at once MUST both land or the later one MUST fail;
+  waits up to 10 minutes, then fails with nothing written. When the system cannot create the lock at all, the run MUST say
+  so at once and write nothing. Two runs at once MUST both land or the later one MUST fail;
   no record may be lost silently.
 - **FR-016**: The ledger and the plan MUST be written to a new temporary file with a name of its own per process and put
-  in place in one step, so a crash leaves the old or the new file, never a part. The ledger's hash MUST be compared again
-  just before that step. Putting the plan back after a failed ledger save uses the same step.
+  in place in one step, so a crash leaves the old or the new file, never a part. Windows can refuse that step
+  while another program has the file open, so it is tried again for about two seconds. Just before every attempt the
+  ledger's hash, or the plan's text, MUST be compared again with what this run read; a change by any other program is
+  kept and the run refuses. Putting the plan back after a failed ledger save uses the same step.
 - **FR-017**: When a plan entry from the first backlog id on has no ledger record (a run ended between the plan and the
-  ledger), `mg_ledger validate` and `mg_ledger allocate` MUST report "plan ids without a ledger record", the ids and the
-  repair, and allocate MUST write nothing.
+  ledger, or a merge dropped the records), `mg_ledger validate` and `mg_ledger allocate` MUST first take the lock and read
+  both files again, because the state also shows while another run allocates. When it stays, they MUST report "plan ids
+  without a ledger record", the ids and the repair in this order: run validate again; look for a commit that has the
+  records and restore them; delete the plan entries only when no commit has them. Allocate MUST write nothing.
 - **FR-018**: The dry runs of `allocate` (one entry or a batch) and `note` MUST run the same validator as `--apply`.
 - **FR-019**: The test-only environment switches MUST be refused (exit 1, nothing written) unless the folder of the file
   they act on holds the marker file `mg_ledger_test_copy`. The repository holds no such file.
+- **FR-020**: A run that uses the fixed test time `MG_LEDGER_NOW` MUST print one warning with that time on stderr.
 
 ### Key Entities
 

@@ -79,3 +79,11 @@ same change so the status checks stay green.
 - [X] T030 Refuse the test switches without the marker file (FR-019) in tools/ledger/ledger.cpp
 - [X] T031 Tests for T026..T030 in tests/ledger_cpp/planning/crash.cmake (CTest `governance.ledger_crash_safety`): three processes at once, a holder that dies, a failed save, a crash before and after the plan write, the late race, the dry runs, the marker (written, not run)
 - [X] T032 Correct the `governance.ledger_batch` invariant in tests/governance/dispositions.json (allocate writes no append manifest)
+
+## Phase 10: Third review (lead, 2026-12-12)
+
+- [X] T033 Compare the ledger's hash and the plan's text before every attempt to replace the file (FR-016) in tools/ledger/ledger.cpp and backlog.cpp
+- [X] T034 Take the lock and read both files again before reporting plan ids without a record, and reorder the repair (FR-017) in tools/ledger/ledger.cpp, main.cpp and backlog.cpp
+- [X] T035 Report a lock that cannot be created at once (FR-015) in tools/ledger/ledger.cpp, with `NamedProcessLock::createFailed`
+- [X] T036 Warn on stderr when `MG_LEDGER_NOW` is used (FR-020) in tools/ledger/clock.cpp
+- [X] T037 Tests for T033..T036 in tests/ledger_cpp/planning/crash.cmake, with a second program that holds the file open and changes it (`mg_start_failure_standin --hold-append`, Windows only) (written, not run)
