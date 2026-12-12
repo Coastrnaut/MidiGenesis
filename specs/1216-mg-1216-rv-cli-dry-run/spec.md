@@ -28,6 +28,9 @@ Autonomous run: recommended defaults, recorded as reversible lead decisions.
   tool set (the MG-611 role tool table). Single-turn cells list none.
 - Q: Does the dry run refuse when the share is missing? → A: no; the CLI books nothing, so the share checks do not apply
   (`caps.note` says so). It still refuses on the MG-1215 option, preflight and flag checks (exit 2/3 before the plan).
+- Q: How is a CLI cell's estimate computed? → A: with the API backend's worst-case formula at the official prices: each
+  CLI process counted as `max_turns` requests of `output_cap_tokens` output (single-turn: one request); it is labelled
+  `estimate_basis: api_prices_worst_case` and never booked.
 
 ## User Scenarios & Testing *(mandatory)*
 
