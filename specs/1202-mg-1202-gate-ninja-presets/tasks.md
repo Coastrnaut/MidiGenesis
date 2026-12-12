@@ -43,7 +43,7 @@
 ## Phase 6: Polish
 
 - [X] T016 docs/lab/engineering/process/regression-and-ci.md: section "Ninja gate (MG-1202)": precondition G-R8-10, exact Ninja gate command run from a checkout at the candidate commit, parity command, what the report means, install/cpack on VS
-- [ ] T017 Build (agent-ninja-release, token) and run the feature tests, `^(governance|docs)\.` and the touched-area tests (repo_check); record results in the report
+- [X] T017 Build (agent-ninja-release, token) and run the feature tests, `^(governance|docs)\.` and the touched-area tests (repo_check); record results in the report
 
 ## Dependencies
 
