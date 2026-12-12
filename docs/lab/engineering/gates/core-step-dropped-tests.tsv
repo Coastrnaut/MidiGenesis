@@ -176,6 +176,7 @@ cli.mgl_validate_ok	same test, same sources, runs in test-release	yes
 cli.mgl_validate_parse_error	same test, same sources, runs in test-release	yes
 cli.mgl_validate_semantic_error	same test, same sources, runs in test-release	yes
 cli.midi_export	same test, same sources, runs in test-release	yes
+cli.midi_export.exclude_muted_song_file	same test, same sources, runs in test-release	yes
 cli.midi_export_bad_map	same test, same sources, runs in test-release	yes
 cli.midi_export_bad_profile	same test, same sources, runs in test-release	yes
 cli.midi_export_missing_input	same test, same sources, runs in test-release	yes
@@ -251,6 +252,7 @@ cli.recipes_validate_file_ok	same test, same sources, runs in test-release	yes
 cli.recipes_validate_json	same test, same sources, runs in test-release	yes
 cli.recipes_validate_ok	same test, same sources, runs in test-release	yes
 cli.render	same test, same sources, runs in test-release	yes
+cli.render.ab_loudness_match	same test, same sources, runs in test-release	yes
 cli.strategies_bad_policy	same test, same sources, runs in test-release	yes
 cli.strategies_filters	same test, same sources, runs in test-release	yes
 cli.strategies_pins	same test, same sources, runs in test-release	yes
@@ -406,6 +408,7 @@ export.musicxml_xsd	same test, same sources, runs in test-release	yes
 export.smf_contract	same test, same sources, runs in test-release	yes
 export.smf_pack_clips	same test, same sources, runs in test-release	yes
 export.smf_pack_timebase	same test, same sources, runs in test-release	yes
+governance.daw_checklist_record	same test, same sources, runs in test-release	yes
 ledger_cpp.r7_portable	same test, same sources, runs in test-release	yes
 listen.draw_oracle	same test, same sources, runs in test-release	yes
 listen.draw_unit	same test, same sources, runs in test-release	yes
