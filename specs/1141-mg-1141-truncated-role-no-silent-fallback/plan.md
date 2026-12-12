@@ -56,6 +56,8 @@ include/midigenesis/orchestration/role.h        Provenance: truncatedResponses, 
 src/orchestration/roles/role.cpp                askProvider sets them (single request and tool loop guard)
 include/midigenesis/orchestration/coordinator.h RoleOutcome, roleOutcomes(), roleOutcomeOf()
 src/orchestration/coordinator.cpp               account(): one outcome per provenance, one `fallback` event per fallback
+src/qt/provider_factory.cpp                     a denied (isolated) reply keeps its stop reason (a cut structured answer
+                                                fails as malformed JSON and must still count as truncated)
 tests/core_standalone/role_fallback_check.cpp   core.role_fallback_outcomes
 tests/tools/real_validation.cpp                 aisong generation fields, warnings, final flag, wire totals, mock scripts
 tests/qt/test_real_validation_role_outcomes.cpp test_real_validation_role_outcomes
@@ -69,6 +71,10 @@ copies and counts; Q11 is outside the product.
 
 GUI per-role notice (b81 2.2 item 2c, T15); `fallback_effect` (2.2 item 4, T6); `replayed` and resume cases (T8/T9);
 `studio song` / MCP session views; `results_truncated_by_role` requires the wire `role` label (MG-1128, same branch).
+
+Follow-up found while implementing (not changed here, reported to the lead): the five generation specialists
+(`runSpecialist`) never set their provenance role, so their requests carry no role label and their wire results have
+no `role`; Q11 then fails closed for songs that run them. The coordinator names their outcomes by the step role.
 
 ## Complexity Tracking
 

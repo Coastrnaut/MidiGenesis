@@ -21,6 +21,8 @@
 #include "midigenesis/orchestration/role_tool_session.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/orchestration/state.h"
+#include "midigenesis/orchestration/harmony_specialist.h"
+#include "midigenesis/orchestration/theorist.h"
 
 using namespace mg;
 using namespace mg::orch;
@@ -167,6 +169,7 @@ Run session(const std::string& cutRole, const std::string& mode, int nth, bool t
     }
     cfg.budget.maxSteps = 16;
     cfg.budget.providerCallsPerSession = 32;
+    cfg.budget.providerCallsPerRole = 4;  // the second provenance of a two-provenance step consults too
     Coordinator coord(*st.state, cfg);
     coord.run();
     Run r;
@@ -184,27 +187,37 @@ int fallbacks(const Run& r) {
     return n;
 }
 
-// The outcomes of `role` in run order.
-std::vector<RoleOutcome> of(const Run& r, const std::string& role) {
-    std::vector<RoleOutcome> v;
-    for (const auto& o : r.outcomes)
-        if (o.role == role) v.push_back(o);
-    return v;
+int total(const Run& r) {
+    int n = 0;
+    for (const auto& [k, v] : r.byRole) n += v;
+    return n;
 }
 
-void sessionCase(const std::string& label, const std::string& role, const std::string& mode, int nth, bool tools, const Run& base) {
+// Cuts `role`'s `nth` request and checks the one truncated outcome, the counts, the events and that nothing was resent
+// (the cut run sends no more requests than the clean run). `firstOfStep`: the outcome just before the cut one must be
+// this role's in the same stage (the step's first provenance, still recorded).
+void sessionCase(const std::string& label, const std::string& role, const std::string& mode, int nth, bool tools, const Run& base,
+                 const std::string& firstOfStep = {}) {
     const Run r = session(role, mode, nth, tools);
     check(r.cutSends == 1, label + ": the cut request was sent once (" + std::to_string(r.cutSends) + ")");
-    const int sent = r.byRole.count(role) ? r.byRole.at(role) : 0;
-    check(sent == nth, label + ": no resend: the role sent " + std::to_string(sent) + " request(s), the cut one last");
-    const auto outs = of(r, role);
-    check(static_cast<int>(outs.size()) >= nth, label + ": outcome recorded");
-    if (static_cast<int>(outs.size()) < nth) return;
-    const auto& o = outs[static_cast<std::size_t>(nth - 1)];
+    check(total(r) <= total(base), label + ": no resend (" + std::to_string(total(r)) + " requests vs " + std::to_string(total(base)) + " clean)");
+    std::size_t at = r.outcomes.size();
+    int cut = 0;
+    for (std::size_t i = 0; i < r.outcomes.size(); ++i)
+        if (r.outcomes[i].role == role && r.outcomes[i].truncatedResponses > 0) {
+            at = i;
+            ++cut;
+        }
+    check(cut == 1, label + ": exactly one truncated outcome for the role (" + std::to_string(cut) + ")");
+    if (cut != 1) return;
+    const auto& o = r.outcomes[at];
     check(o.fallback && o.fallbackReasonCode == kFallbackTruncated, label + ": fallback with code truncated (" + o.fallbackReasonCode + ")");
     check(o.truncatedResponses == 1 && o.source == "offline", label + ": one truncated answer, offline source");
     check(o.stopReasonRaw == (mode == "length" ? "length" : "max_tokens"), label + ": raw stop reason " + o.stopReasonRaw);
     check(o.toolLoop == tools, label + ": tool loop flag");
+    if (!firstOfStep.empty())
+        check(at > 0 && r.outcomes[at - 1].role == firstOfStep && r.outcomes[at - 1].stage == o.stage && !r.outcomes[at - 1].fallback,
+              label + ": the step's first provenance is recorded too");
     check(fallbacks(r) == fallbacks(base) + 1, label + ": exactly one more fallback than the clean run");
     check(static_cast<int>(r.fallbackEvents.size()) == fallbacks(r), label + ": one fallback event per fallback outcome");
     int forRole = 0;
@@ -279,11 +292,15 @@ MG_TEST_MAIN(role_fallback_check) {
         } else {
             check(false, "the theorist consults the provider in the clean run");
         }
-        // US2 scenario 2: the harmonic analyst's step has two provenances; only the second falls back.
-        if (base.byRole.count(kHarmonicAnalystRole) && base.byRole.at(kHarmonicAnalystRole) >= 2)
-            sessionCase("second provenance", kHarmonicAnalystRole, "partial", 2, false, base);
-        else
-            check(false, "the harmonic analyst sends two requests in the clean run");
+        // US2 scenario 2: the harmonic analyst's step has two provenances (the theorist's harmony review, then the
+        // harmony specialist's plan review); only the second falls back.
+        if (base.byRole.count(kHarmonySpecialistRole))
+            sessionCase("second provenance", kHarmonySpecialistRole, "partial", 1, false, base, kMusicTheoristRole);
+        else {
+            std::string seen;
+            for (const auto& [k, v] : base.byRole) seen += " " + k + "=" + std::to_string(v);
+            check(false, "the harmony specialist consults the provider in the clean run (requests by role:" + seen + ")");
+        }
         const Run tbase = session("", "partial", 1, true);
         if (tbase.byRole.count(kMusicTheoristRole)) sessionCase("tool loop", kMusicTheoristRole, "partial", 1, true, tbase);
         else check(false, "the theorist consults the provider in the clean tool run");

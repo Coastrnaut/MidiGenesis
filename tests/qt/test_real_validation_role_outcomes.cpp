@@ -65,6 +65,10 @@ private:
                 found = o;
                 ++n;
             }
+        if (n != 1)
+            qWarning("no single %s outcome: outcomes %s; tool loop failures %s; warnings %s", code.c_str(),
+                     r["generation"]["role_outcomes"].dump().c_str(), r["generation"]["tool_loop_failures"].dump().c_str(),
+                     r["warnings"].dump().c_str());
         return n == 1 ? found : Json();
     }
     void checkAnnounced(const Json& r) const {
@@ -84,6 +88,7 @@ void TestRealValidationRoleOutcomes::initTestCase() {
     QFile f(keyFile_);
     QVERIFY(f.open(QIODevice::WriteOnly));
     f.write((account() + "\n" + fakeKey() + "\n").toUtf8());
+    f.close();  // flushed before the run reads it
     QCOMPARE(run(claude("clean", "ok")), 0);
     clean_ = result("clean");
     QVERIFY(clean_.isObject());
@@ -156,5 +161,5 @@ void TestRealValidationRoleOutcomes::contextStopIsNotTruncation() {
     checkAnnounced(r);
 }
 
-MG_QTEST_GUILESS_MAIN(TestRealValidationRoleOutcomes)
+MG_QTEST_GUILESS_MAIN(test_real_validation_role_outcomes, TestRealValidationRoleOutcomes)
 #include "test_real_validation_role_outcomes.moc"

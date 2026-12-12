@@ -95,7 +95,8 @@ int main(int argc, char** argv) {
         return 2;
     }
     try {
-        std::cout << "q11: " << q11(argv[1], argv[2]) << "\n";
+        const std::string verdict = q11(argv[1], argv[2]);  // computed first: nothing is printed before a failure
+        std::cout << "q11: " << verdict << "\n";
         return 0;
     } catch (const Fail& f) {
         std::cout << "q11: fail " << f.what() << "\n";
