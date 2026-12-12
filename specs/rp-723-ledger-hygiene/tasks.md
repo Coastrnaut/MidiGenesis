@@ -9,7 +9,7 @@ description: "Tasks for RP-723 ledger hygiene (RP-723, RP-591, RP-388, RP-485, R
 
 ## Phase 1: Setup
 
-- [ ] T001 Record the starting commit 130dbf97c and the forbidden-path list for the final check in specs/rp-723-ledger-hygiene/status.md (all items)
+- [X] T001 Record the starting commit 130dbf97c and the forbidden-path list for the final check in specs/rp-723-ledger-hygiene/status.md (all items)
 
 ## Phase 2: Foundational
 
@@ -42,13 +42,13 @@ description: "Tasks for RP-723 ledger hygiene (RP-723, RP-591, RP-388, RP-485, R
 
 - [X] T014 [US3] Write docs/lab/paper/rules/RP-485-record-correction.md: numbered rules with Why and From covering all ten RP-485 findings, checklist items, prompt guidance (RP-485)
 - [X] T015 [US3] Add the "Dated corrections" section with the reproduction-rules line 75 correction to docs/lab/paper/rules/RP-485-record-correction.md (RP-485 i44250)
-- [ ] T016 [US3] Run the five-record spot check named in plan.md and record results in specs/rp-723-ledger-hygiene/status.md (RP-485)
+- [X] T016 [US3] Run the five-record spot check named in plan.md and record results in specs/rp-723-ledger-hygiene/status.md (RP-485)
 
 ## Phase 6: User Story 4, engineering asks and status (P3)
 
-- [ ] T017 [US4] Write engineering asks (item, what, where, acceptance with a planted failing input) in specs/rp-723-ledger-hygiene/status.md (RP-723, RP-591, RP-388, RP-385)
-- [ ] T018 [US4] Write proposed ledger text fixes for RP-094..097, RP-105, RP-132, RP-135 in specs/rp-723-ledger-hygiene/status.md (RP-591)
-- [ ] T019 [US4] Write the 32-row finding map, proposed status per item, owner questions and evidence per FR in specs/rp-723-ledger-hygiene/status.md (all items)
+- [X] T017 [US4] Write engineering asks (item, what, where, acceptance with a planted failing input) in specs/rp-723-ledger-hygiene/status.md (RP-723, RP-591, RP-388, RP-385)
+- [X] T018 [US4] Write proposed ledger text fixes for RP-094..097, RP-105, RP-132, RP-135 in specs/rp-723-ledger-hygiene/status.md (RP-591)
+- [X] T019 [US4] Write the 32-row finding map, proposed status per item, owner questions and evidence per FR in specs/rp-723-ledger-hygiene/status.md (all items)
 
 ## Phase 7: Polish
 
