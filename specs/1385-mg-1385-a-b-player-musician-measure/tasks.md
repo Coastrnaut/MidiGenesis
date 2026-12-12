@@ -5,26 +5,26 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `include/midigenesis/analysis/section_trajectory.h` with the section cut and the entry of `data-model.md`
+- [x] T001 Add `include/midigenesis/analysis/section_trajectory.h` with the section cut and the entry of `data-model.md`
 
 ## Phase 2: Foundational
 
-- [ ] T002 Cut a section into a song of its own (notes, tempo, time signature, key, chords) in `src/analysis/section_trajectory.cpp` (FR-002)
+- [x] T002 Cut a section into a song of its own (notes, tempo, time signature, key, chords) in `src/analysis/section_trajectory.cpp` (FR-002)
 
 ## Phase 3: User Story 1 - Follow a measurement (P1)
 
 **Goal**: one value per section, metric and version. **Independent test**: two versions that differ in one section.
 
-- [ ] T003 [US1] Measure each section in `src/analysis/section_trajectory.cpp` and match the sections of all versions in `src/orchestration/compare_metrics.cpp` (FR-001, FR-002, FR-007)
-- [ ] T004 [US1] Add the section table and the choice by selected rows to `src/gui/compare_metrics_panel.cpp` (FR-001, FR-004, FR-005, FR-006)
+- [x] T003 [US1] Measure each section in `src/analysis/section_trajectory.cpp` and match the sections of all versions in `src/orchestration/compare_metrics.cpp` (FR-001, FR-002, FR-007)
+- [x] T004 [US1] Add the section table and the choice by selected rows to `src/gui/compare_metrics_panel.cpp` (FR-001, FR-004, FR-005, FR-006)
 
 ## Phase 4: User Story 2 - See what could not be measured (P1)
 
 **Goal**: "unmeasured" with a reason, never 0. **Independent test**: a song with a silent section.
 
-- [ ] T005 [US2] Give the reasons for silent sections, missing sections and the registry's own unknown values in `src/analysis/section_trajectory.cpp` and `src/orchestration/compare_metrics.cpp` (FR-003)
-- [ ] T006 [US2] Draw the focused metric with gaps, line styles, point shapes and a spoken text in `src/gui/compare_metrics_panel.cpp` (FR-003, FR-005)
-- [ ] T007 [US2] Write `sectionTrajectoryUnmeasured` in `tests/gui/test_compare_metrics_panel.cpp`
+- [x] T005 [US2] Give the reasons for silent sections, missing sections and the registry's own unknown values in `src/analysis/section_trajectory.cpp` and `src/orchestration/compare_metrics.cpp` (FR-003)
+- [x] T006 [US2] Draw the focused metric with gaps, line styles, point shapes and a spoken text in `src/gui/compare_metrics_panel.cpp` (FR-003, FR-005)
+- [x] T007 [US2] Write `sectionTrajectoryUnmeasured` in `tests/gui/test_compare_metrics_panel.cpp`
 
 ## Phase 5: Checks
 
