@@ -4284,3 +4284,9 @@ Owner, PM session, verbatim: "we can also do the track a to reporduce the result
 - **Task 1:** on a 26.7.3 runner or host, run the runner-pins step and confirm "values match libsystem_m-macos-27 exactly" for all 18 files. The CI log showed only the printed ones.
 - **Task 2:** `QT_QPA_PLATFORM=offscreen ctest -R "^test_panels_tab$" --output-on-failure` on 26.7.3. Expected: Passed. If it fails, post the dock names it prints, which tell us whether it is settle timing (5 processEvents) or a dock that does not come back.
 - **Task 3:** a full build and test of a0b5a15d6 on your host (27.2.1). Report pass or fail counts.
+
+## Lead 2026-12-11 22:45 EST: new target a83bbcbd9
+Main is a83bbcbd9 (G-R8-10 candidate 280442f82 merged at 1074dc724, records a83bbcbd9). Previous target a0b5a15d6 was green on macos-ci. Tasks:
+1. Full build and ctest of a83bbcbd9 on macOS arm64; report failures by name.
+2. Re-run test_panels_tab and the runner-pins check on 26.7.3 at this sha.
+3. Check build.tiers / build.tier_gate on macOS (changed in e66ac7cf5).
