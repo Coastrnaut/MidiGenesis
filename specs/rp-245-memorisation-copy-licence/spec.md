@@ -171,5 +171,5 @@ sets and the album palette check are used.
 - Short source ids in the ledger (for example `s126:36`) map to the parent table's source paths at the same lines.
 - Reading recorded results in `C:/GIT/MidiGenesis-out/rc1/offline` with a short read-only count is analysis, not a
   product run.
-- An owner-approved corpus use (OpenEWLD, Mutopia) covers the 400 USD study's brief check only; any other use is an
-  owner question.
+- The owner's corpus approval of 2026-12-09 (OpenEWLD, Mutopia; docs/lab/research-review-audit/r14-corpus-licences.md,
+  section "Owner decision") covers the 400 USD study's brief copy check only; any other use is an owner question.
