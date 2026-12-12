@@ -73,7 +73,7 @@ RP-279	doc-only, worth doing	music_domain is a true/false value on 936 of 936 li
 RP-280	answered	docs/lab/paper/archive/reread-audit/fixes-C01.md to fixes-C08.md name and settle the listed corrections		
 RP-281	answered	docs/lab/paper/archive/reread-audit/fixes-C09.md to fixes-C16.md; three names of the C14 finding (Audet, Kokkolaras, Gelbart) were not found there		
 RP-282	answered	docs/lab/eng-support/opportunities.md lines 12-22: 60 re-read notes, 1 promoted, 22 merged, 37 rejected		
-RP-283	engineering	no MG item [workspace and recovery]: name the test for each end-user failure, cancel and recovery path; MG-828 (passed)..835 fixed the known ones		
+RP-283	engineering	no MG item [workspace and recovery]: name the test for each end-user failure, cancel and recovery path. The known ones were fixed by MG-828 to MG-835 (passed)		
 RP-284	answered	docs/lab/paper/manuscript.md: Ethical considerations, Statement on AI assistance, tonal limit in Section 8.2 item 9; planning frameworks in docs/lab/paper/technical-report.md Section 2		
 RP-285	doc-only, worth doing	Version, retraction and identity checks need an online lookup (doi and retraction pages); until then the limit line must say they were not checked	small	docs/lab/paper/bibliography.bib; docs/lab/paper/manuscript.md Section 8.2 item 18
 RP-287	answered	.gitattributes on research/paper pins the lab songs, briefs.json and the plan to LF; CTest regression.x1_census reads the copies in tests/fixtures/x1_census		
@@ -279,7 +279,7 @@ RP-509	engineering	MG-655 (passed) and MG-1239 (passed), MG-3437
 RP-510	engineering	MG-1255 (passed), MG-3103		
 RP-511	closed by decision	needs a paid run; the owner ended experiments on 2026-12-12 (rulings §174)		
 RP-512	engineering	MG-761 (passed) and MG-674 (passed)		
-RP-513	doc-only, worth doing	The rule for sound and independent loop checks is not in docs/lab/paper/rules/RP-241-constrained-decoding-repair.md in full; add the missing sentences or close them with a reason	small	docs/lab/paper/rules/RP-241-constrained-decoding-repair.md
+RP-513	doc-only, worth doing	The rule for sound and independent loop checks is not in docs/lab/paper/rules/RP-241-constrained-decoding-repair.md : add "use only sound checks" and "never let the same model judge" or close them with a reason	small	docs/lab/paper/rules/RP-241-constrained-decoding-repair.md
 RP-514	engineering	MG-678 (passed) and MG-763 (passed)		
 RP-515	closed by decision	needs a new study or experiment; the owner ended experiments on 2026-12-12 (rulings §174)		
 RP-516	engineering	no MG item [AI song writing]: write one part into an existing song and leave every other part unchanged		
