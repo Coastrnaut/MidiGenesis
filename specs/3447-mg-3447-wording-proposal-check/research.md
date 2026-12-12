@@ -9,5 +9,6 @@ Counted on 2026-12-12 at db4cb7b6b with a throw-away read-only script.
   on the gate.
 - **R3 Place.** Forms in use: `reasons[C05-R2].argument_note`, `lit/C02.json reasons[...]`, `argument-nodes/C05.md
   Warrant`, `gaps`. The check reads only the claim id and the `argument-nodes` form; the rest is for people.
-- **R4 Home.** Ask E4 names "the C++ evidence tool" (`mg_evidence`). Decision: `mg_repo_check`, because `mg_evidence` is
-  not built on every configuration, so its test would not run on each gate and CI job.
+- **R4 Home.** Ask E4 names "the C++ evidence tool" (`mg_evidence`). Decision: `mg_repo_check`, because the
+  check shares its paths, id form and report with the other research record checks (MG-3444), and `mg_evidence` belongs
+  to the frozen experiment pipeline. Reversible: moving it later changes only the caller.
