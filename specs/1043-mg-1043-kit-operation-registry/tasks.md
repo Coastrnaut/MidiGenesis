@@ -94,3 +94,10 @@ US6.
 - T013, T017, T019, T021, T023, T008: done with the divergences recorded in plan.md "Divergence notes" (pins made in
   the env test, no separate artifact_written line, planted d_clean parity input, 16-bit limbs in the oracle).
 - T029: plan.md "Divergence notes" (lower-case arm ids; Catalogs::briefSetHash added to the MG-1042 reader).
+
+## Phase 10: Convergence
+
+- [ ] T030 Refuse `kit run --resume` in `tools/evidence/kit/run/run.cpp` before any operation and before any write: `evidence.kit.plan_tampered` (exit 7) when the run folder's `plan.json` has another `plan_sha256` than `--plan`, and `evidence.kit.run_dir_not_empty` (exit 7) when a non-empty folder holds no `plan.json`; assert both, and an unchanged `attempts.jsonl`, in `evidence.r8_kit_ops_cancel` per Edge Cases (resume with another plan; new or resumable folder of the same plan), FR-014 and T023 (missing)
+- [ ] T031 Assert in `tests/evidence/kit/run.cmake` the refusals that only the code shows: 17 arms, 0 briefs and 10,001 briefs (`evidence.kit.range`), and that the timed-out child and a child it started are gone (for example a marker each would write after the timeout stays absent) per Edge Cases, FR-012, SC-005, T010 and T020 (partial)
+- [ ] T032 Accept master seeds 2^63 to 2^64-1 in `kit plan` (`tools/evidence/kit/run/plan.cpp` refuses them today; the plan's `master_seed` field then needs a decimal string like `brief_seed`), or record the smaller range 0 to 2^63-1 by an amendment per Edge Cases (contradicts)
+- [ ] T033 Record an attempt stopped by Ctrl+C as `cancelled` on the next start (today every attempt left `started` becomes `failed` with `evidence.kit.interrupted`, as FR-014 asks for a kill), or settle the two rules by an amendment per Edge Cases (contradicts)
