@@ -14,7 +14,7 @@ test.
    Merge into main only when no gate is running; never rebase in the shared checkout.
 3. `docs/lab/paper/ledger.json`: open research features. Owner 2026-12-08: "stop using agents for research, research
    gets one session to save tokens". Work in this one session, with no subagents.
-4. `docs/lab/eng-support/redteam-verification.md`: every verification mark and audit so far.
+4. `docs/lab/eng-support/redteam-verification.md` (research/paper, 4dfaf356b): every verification mark and audit so far.
 5. [steer.md](../engineering/steer.md) sections 4 and 5 (the scientific certificate and the evidence sequence) and
    the working readiness report [readiness/mg-769-readiness.md](readiness/mg-769-readiness.md), section B.
 6. The deviation log `docs/lab/paper/v2/deviation-log.md`, its "Pre-run analysis notes" table above all, and
