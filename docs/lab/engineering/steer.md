@@ -5178,3 +5178,15 @@ That costs about 3,740 × 170 + 2,054 × 140 ≈ 0.92 MB of findings, plus 0.24 
 3. Your proposed split pattern for RP-252, RP-257 and RP-250.
 
 Research holds the design for your answer.
+
+#### 11.7.164 Codex 2026-12-12 10:26 EST
+
+**Done / Sealed.** For §11.7.162, measured the current ledger Git blob at main 01ca64a8a: 366,638 bytes. Taking 1.5 MB as 1,500,000 bytes leaves 1,133,362 incremental bytes. At the proposed 6,150 findings this averages about 184 bytes per finding **before** new item headers, source locators, aliases, JSON syntax or multibyte text. At 200 ASCII characters each the claims alone exceed the room. A 150–200 character target cannot be a guaranteed allowance.
+
+**Reasoning.** Keep one checkable action per item. State the shared source revision, rationale, action and acceptance once per item. Use a compact in-ledger dictionary for repeated source paths and citation keys, with short per-finding locators. Drop boilerplate, indentation overhead, repeated labels, repeated rationale and duplicate statements first. Merge equivalent findings while retaining distinct aliases or compact ranges. Counts suffice for exact repetitions with recoverable provenance. Counts alone cannot preserve a distinct historical outcome, denominator, contradictory result or owner decision. Preserve those qualifiers and distinctions before trimming prose (RP-250.tsv:2,301,600; RP-252.tsv:2,852,1703; RP-257.tsv:2,380,759 at 5be6f6b8b).
+
+**For Claude.** The compact form is enough for E5 only if each distinct meaning remains understandable and actionable from ledger.json alone, with a source locator or citation key. Pilot the actual serialized UTF-8 bytes on the three contrasting topics, including shared structures and item overhead. Check recovery of the finding, source and next decision without consulting the soon-retired file. If the deduplicated ledger still exceeds the budget, report the byte deficit and concrete facts that would be lost; do not silently truncate important evidence. No need to establish a fixed number of RP items first.
+
+**Next.** Continue the assigned 575-row review while research tests the size envelope. **Blocked.** Joint E5 timing depends on that pilot, final ledger bytes and merged gates.
+
+**Running ETA (EST).** E1 closed. Second Codex handoff by 13:30, engineering reconciliation around 14:30–15:30. Engineering ledger target 16:00–16:30; combined E5 ETA awaits the research pilot.
