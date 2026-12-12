@@ -1,281 +1,281 @@
-item_set	item_id	verdict	reason
-cap	CAP-0362	fix_ac	research_only ruling removed the whole CAP from the engineering allocation
-cap	CAP-0399	fix_ac	research_only ruling removed the whole CAP from the engineering allocation
-a	RR14-0008	partial	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
-a	RR15-0018	not_delivered	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
-a	RR18-0007	not_delivered	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
-covered	eng-e1-remainder-receipts:149	partial	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
-covered	eng-e1-remainder-receipts:203	holdout_sealed	holdout_sealed (MG-649): unreviewable until the holdout release
-covered	eng-e1-remainder-receipts:204	holdout_sealed	holdout_sealed (MG-649): unreviewable until the holdout release
-b_id	CX008-0057	fits	fits: no ledger change (target DRAFT-04c)
-b_id	CX014-0197	fits	fits: no ledger change (target DRAFT-08c)
-covered	codex-wave-027:49	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-027:50	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-027:51	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-027:52	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-027:54	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-027:55	delivered	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-027:56	delivered	companion evidence only (Codex handoff-2), certifies nothing
-a	codex-wave-027:57	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-027:58	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-027:59	partial	companion evidence only (Codex handoff-2), certifies nothing
-b_id	P1:CX015-0491	fits	fits: no ledger change (target PG-04)
-b_id	P3-04:CX016-0342	fits	fits: no ledger change (target PG-13)
-b_id	P3-04:CX016-0345	fits	fits: no ledger change (target PG-14)
-covered	codex-wave-028:2	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:3	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:4	partial — MG-678 covers cap/incomplete controls; mock evidence does not establish real-song outcomes	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:5	partial	companion evidence only (Codex handoff-2), certifies nothing
-a	codex-wave-028:6	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:7	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:8	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:9	partial — MG-696 specifies headless parity; every CLI/Studio stop unverified in this pass	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:10	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:11	partial	companion evidence only (Codex handoff-2), certifies nothing
-a	codex-wave-028:12	partial	companion evidence only (Codex handoff-2), certifies nothing
-a	codex-wave-028:13	partial	companion evidence only (Codex handoff-2), certifies nothing
-a	codex-wave-028:14	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:15	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:16	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:17	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:18	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:19	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:20	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:21	supported in static controls — MG-700 goal oracle and mock injection tests fit the fixture	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:22	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:23	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:24	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:25	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:26	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:27	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:28	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:29	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:31	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:32	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:33	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:34	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:35	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:36	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:37	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:38	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:39	partial	companion evidence only (Codex handoff-2), certifies nothing
-covered	codex-wave-028:40	partial	companion evidence only (Codex handoff-2), certifies nothing
-bundled	r8-decisions.tsv:295	bundle_ok	bundle_ok: no ledger change (target CAP-0598)
-r8_covered	R-IDEA-32038	holdout_sealed	holdout_sealed (MG-649): unreviewable until the holdout release
-r8_covered	R-IDEA-7167	partial	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
-pg	codex-wave-009:279	already_met	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
-pg	CX013-0180	already_met	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
-pg	CX013-0306	already_met	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
-pg	CX014-0134	already_met	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
-pg	CX014-0245	already_met	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
-pg	CX015-0010	already_met	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
-pg	CX015-0157	already_met	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
-pg	CX015-0254	already_met	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
-pg	CX016-0071	already_met	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
-pg	CX017-0004	already_met	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
-pg	CX007-0059	already_met	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
-pg	codex-wave-010:81	already_met	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
-pg	CX016-0260	already_met	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
-pg	CX016-0305	already_met	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
-c	P-E-0187	fits	fits: no ledger change (target RP-258)
-c	P-E-0188	fits	fits: no ledger change (target RP-258)
-c	RR18-0025	fits	fits: no ledger change (target RP-258)
-c	RR18-0027	already_met	already_met: no ledger change (target RP-258)
-c	CX013-0299	fits	fits: no ledger change (target RP-257)
-c	CX013-0340	fits	fits: no ledger change (target RP-257)
-c	CX014-0082	fits	fits: no ledger change (target RP-257)
-c	CX014-0123	fits	fits: no ledger change (target RP-257)
-c	CX014-0158	fits	fits: no ledger change (target RP-257)
-c	CX015-0030	fits	fits: no ledger change (target RP-258)
-c	CX015-0425	fits	fits: no ledger change (target RP-252)
-c	CX015-0426	fits	fits: no ledger change (target RP-252)
-c	CX015-0427	fits	fits: no ledger change (target RP-252)
-c	CX015-0428	fits	fits: no ledger change (target RP-252)
-c	CX015-0429	fits	fits: no ledger change (target RP-252)
-c	CX015-0430	fits	fits: no ledger change (target RP-252)
-c	CX015-0431	fits	fits: no ledger change (target RP-252)
-c	CX015-0432	fits	fits: no ledger change (target RP-252)
-c	CX015-0433	fits	fits: no ledger change (target RP-252)
-c	CX015-0434	fits	fits: no ledger change (target RP-247)
-c	CX015-0435	fits	fits: no ledger change (target RP-247)
-c	CX015-0436	fits	fits: no ledger change (target RP-247)
-c	CX015-0437	fits	fits: no ledger change (target RP-247)
-c	CX015-0450	fits	fits: no ledger change (target RP-254)
-c	CX015-0474	fits	fits: no ledger change (target RP-252)
-research_a	R-IDEA-2067	holdout_sealed	holdout_sealed (MG-649): unreviewable until the holdout release
-research_a	R-IDEA-3177	holdout_sealed	holdout_sealed (MG-649): unreviewable until the holdout release
-research_a	R-IDEA-5005	holdout_sealed	holdout_sealed (MG-649): unreviewable until the holdout release
-b_id	P-E-0007	amend_ac	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	RR03-0011	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	RR03-0016	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	RR03-0017	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	RR03-0031	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	RR03-0041	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	RR03-0046	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	RR03-0047	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	RR09-0001	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	RR09-0003	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	RR09-0005	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	RR09-0006	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	RR09-0010	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	RR09-0013	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-a	RR09-0021	supported — MG-896 and single-store test match shared explicit consent and migration	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-b_id	RR15-0024	amend_ac	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	RR18-0023	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-b_id	RR18-0030	fits	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	RR23-0004	covered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-a	RR23-0010	supported — MG-896 explicitly includes migration without silently granting consent	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	eng-e1-remainder-receipts:108	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	eng-e1-remainder-receipts:127	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	eng-e1-remainder-receipts:140	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	eng-e1-remainder-receipts:187	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	eng-e1-remainder-receipts:198	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	eng-e1-remainder-receipts:202	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	eng-e1-remainder-receipts:207	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	eng-e1-remainder-receipts:222	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	eng-e1-remainder-receipts:228	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	eng-e1-remainder-receipts:230	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	eng-e1-remainder-receipts:232	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	eng-e1-remainder-receipts:233	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	eng-e1-remainder-receipts:234	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	eng-e1-remainder-receipts:235	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	eng-e1-remainder-receipts:236	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	eng-e1-remainder-receipts:237	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	eng-e1-remainder-receipts:238	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	eng-e1-remainder-receipts:241	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	eng-e1-remainder-receipts:242	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	eng-e1-remainder-receipts:243	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	eng-e1-remainder-receipts:246	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	eng-e1-remainder-receipts:251	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	codex-wave-009:84	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	codex-wave-009:85	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	codex-wave-009:88	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	codex-wave-009:203	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	codex-wave-009:208	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	codex-wave-009:310	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	codex-wave-010:112	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	codex-wave-010:188	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-b_id	CX012-0168	amend_ac	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	CX013-0080	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	CX013-0128	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	CX013-0203	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	CX013-0213	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	CX013-0217	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	CX013-0223	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-covered	CX013-0227	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-r8_covered	R-IDEA-44322	covered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-r8_covered	R-IDEA-6167	not_covered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-r8_covered	R-IDEA-7587:res1	new_r8_needed	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-r8_covered	R-IDEA-7665	not_covered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-r8_covered	NA-0063	covered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-r8_covered	NA-0602	Recorded OS setting and screenshots reflect system palette.	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-r8_covered	NA-0866	Only inner-voice downward resolution is exempt.	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-0020	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-1103	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-1114	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-2005	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-2051	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-2062	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-2066	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-2085	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-2091	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-2093	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-2095	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-2096	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-2097	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-2098	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-2099	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-2100	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-2104	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-2105	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-2106	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-2109	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-2114	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-3115	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-3172	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-3176	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-3208	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-3209	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-3219	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-4004	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-44138	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-40111	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-40203	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-41009	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-42434	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-5074	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-5077	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-5110	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-5111	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-5113	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-5121	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-5125	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-5195	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-5201	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-5203	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-5205	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-5206	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-5207	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-5208	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-5209	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-5210	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-5211	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-5213	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-5214	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-5215	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-5219	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-5224	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-5298	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-30319	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-30523	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-31323	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-31959	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-32048	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-32116	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-32130	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-32168	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-32187	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-32222	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6016	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6122	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6132	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6151	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6173	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6193	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6194	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6220	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6270	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6272	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6323	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6380	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6398	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6402	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6403	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6404	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6408	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6410	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6413	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6415	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6416	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6417	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6423	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6424	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6464	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6466	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6468	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6469	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6478	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6479	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6492	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6569	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6570	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-6606	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-7161	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-7162	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-7163	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-10847	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-10908	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-10959	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-11923	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-11958	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
-research_a	R-IDEA-22011:child	delivered	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+item_set	item_id	verdict	source	target	reason
+cap	CAP-0362	fix_ac	full-review-cap2:47; research-rulings-R2:12	MG-287; MG-273; MG-264	research_only ruling removed the whole CAP from the engineering allocation
+cap	CAP-0399	fix_ac	full-review-cap2:84; research-rulings-R2:28	MG-787	research_only ruling removed the whole CAP from the engineering allocation
+a	RR14-0008	partial	codex-handoff-2-review:200	MG-1090	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
+a	RR15-0018	not_delivered	codex-handoff-2-review:214	MG-1096	pending destination: MG-1096 (pending) carries this work; no new id. Was listed as provisional already_met.
+a	RR18-0007	not_delivered	codex-handoff-2-review:227	MG-1159	pending destination: MG-1159 (pending) carries this work; no new id. Was listed as provisional already_met.
+covered	eng-e1-remainder-receipts:149	partial	codex-handoff-2-review:311	MG-672	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
+covered	eng-e1-remainder-receipts:203	holdout_sealed	full-review-a2:11	MG-649	holdout_sealed (MG-649): unreviewable until the holdout release
+covered	eng-e1-remainder-receipts:204	holdout_sealed	full-review-a2:12	MG-649	holdout_sealed (MG-649): unreviewable until the holdout release
+b_id	CX008-0057	fits	full-review-b-verify:185; full-review-b:88	DRAFT-04c	fits: no ledger change (target DRAFT-04c)
+b_id	CX014-0197	fits	full-review-b-verify:189; full-review-b:171	DRAFT-08c	fits: no ledger change (target DRAFT-08c)
+covered	codex-wave-027:49	partial	codex-handoff-2-review:529	MG-666	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-027:50	partial	codex-handoff-2-review:530	MG-666	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-027:51	partial	codex-handoff-2-review:531	MG-645	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-027:52	partial	codex-handoff-2-review:532	MG-668	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-027:54	partial	codex-handoff-2-review:533	MG-673	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-027:55	delivered	codex-handoff-2-review:534	MG-653	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-027:56	delivered	codex-handoff-2-review:535	MG-674	companion evidence only (Codex handoff-2), certifies nothing
+a	codex-wave-027:57	partial	codex-handoff-2-review:536	MG-770	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-027:58	partial	codex-handoff-2-review:537	MG-676	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-027:59	partial	codex-handoff-2-review:538	MG-648	companion evidence only (Codex handoff-2), certifies nothing
+b_id	P1:CX015-0491	fits	full-review-b-verify:385; full-review-b:186	PG-04	fits: no ledger change (target PG-04)
+b_id	P3-04:CX016-0342	fits	full-review-b-verify:390; full-review-b:190	PG-13	fits: no ledger change (target PG-13)
+b_id	P3-04:CX016-0345	fits	full-review-b-verify:391; full-review-b:191	PG-14	fits: no ledger change (target PG-14)
+covered	codex-wave-028:2	partial	codex-handoff-2-review:539	MG-745	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:3	partial	codex-handoff-2-review:540	MG-681	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:4	partial	codex-pcps-full-review:385	MG-678	companion evidence only (Codex handoff-2), certifies nothing; reviewer note: MG-678 covers cap/incomplete controls; mock evidence does not establish real-song outcomes
+covered	codex-wave-028:5	partial	codex-handoff-2-review:542	MG-661	companion evidence only (Codex handoff-2), certifies nothing
+a	codex-wave-028:6	partial	codex-handoff-2-review:543	MG-783	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:7	partial	codex-handoff-2-review:544	MG-695	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:8	partial	codex-handoff-2-review:545	MG-662	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:9	partial	codex-pcps-full-review:386	MG-696	companion evidence only (Codex handoff-2), certifies nothing; reviewer note: MG-696 specifies headless parity; every CLI/Studio stop unverified in this pass
+covered	codex-wave-028:10	partial	codex-handoff-2-review:547	MG-689	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:11	partial	codex-handoff-2-review:548	MG-697	companion evidence only (Codex handoff-2), certifies nothing
+a	codex-wave-028:12	partial	codex-handoff-2-review:549	MG-789	companion evidence only (Codex handoff-2), certifies nothing
+a	codex-wave-028:13	partial	codex-handoff-2-review:550	MG-791	companion evidence only (Codex handoff-2), certifies nothing
+a	codex-wave-028:14	partial	codex-handoff-2-review:551	MG-821	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:15	partial	codex-handoff-2-review:552	MG-758	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:16	partial	codex-handoff-2-review:553	MG-761	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:17	partial	codex-handoff-2-review:554	MG-764	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:18	partial	codex-handoff-2-review:555	MG-703	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:19	partial	codex-handoff-2-review:556	MG-746	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:20	partial	codex-handoff-2-review:557	MG-692	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:21	supported	codex-pcps-full-review:387	MG-700	companion evidence only (Codex handoff-2), certifies nothing; reviewer note: MG-700 goal oracle and mock injection tests fit the fixture (static controls)
+covered	codex-wave-028:22	partial	codex-handoff-2-review:559	MG-705	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:23	partial	codex-handoff-2-review:560	MG-710	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:24	partial	codex-handoff-2-review:561	MG-707	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:25	partial	codex-handoff-2-review:562	MG-722	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:26	partial	codex-handoff-2-review:563	MG-717	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:27	partial	codex-handoff-2-review:564	MG-733	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:28	partial	codex-handoff-2-review:565	MG-719	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:29	partial	codex-handoff-2-review:566	MG-723	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:31	partial	codex-handoff-2-review:567	MG-749	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:32	partial	codex-handoff-2-review:568	MG-750	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:33	partial	codex-handoff-2-review:569	MG-752	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:34	partial	codex-handoff-2-review:570	MG-753	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:35	partial	codex-handoff-2-review:571	MG-665	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:36	partial	codex-handoff-2-review:572	MG-744	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:37	partial	codex-handoff-2-review:573	MG-829	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:38	partial	codex-handoff-2-review:574	MG-834	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:39	partial	codex-handoff-2-review:575	MG-862	companion evidence only (Codex handoff-2), certifies nothing
+covered	codex-wave-028:40	partial	codex-handoff-2-review:576	MG-860	companion evidence only (Codex handoff-2), certifies nothing
+bundled	r8-decisions.tsv:295	bundle_ok	full-review-b:1019	CAP-0598	bundle_ok: no ledger change (target CAP-0598)
+r8_covered	R-IDEA-32038	holdout_sealed	codex-handoff-2-review:28	MG-649	holdout_sealed (MG-649): unreviewable until the holdout release
+r8_covered	R-IDEA-7167	partial	codex-handoff-2-review:72	MG-974	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
+pg	codex-wave-009:279	already_met	full-review-b-verify:717; full-review-b:251	DRAFT-W4	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
+pg	CX013-0180	already_met	full-review-b-verify:718; full-review-b:252	DRAFT-W4	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
+pg	CX013-0306	already_met	full-review-b-verify:719; full-review-b:253	DRAFT-W4	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
+pg	CX014-0134	already_met	full-review-b-verify:720; full-review-b:254	DRAFT-W4	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
+pg	CX014-0245	already_met	full-review-b-verify:721; full-review-b:255	DRAFT-W4	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
+pg	CX015-0010	already_met	full-review-b-verify:722; full-review-b:256	DRAFT-W4	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
+pg	CX015-0157	already_met	full-review-b-verify:723; full-review-b:257	DRAFT-W4	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
+pg	CX015-0254	already_met	full-review-b-verify:724; full-review-b:258	DRAFT-W4	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
+pg	CX016-0071	already_met	full-review-b-verify:725; full-review-b:259	DRAFT-W4	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
+pg	CX017-0004	already_met	full-review-b-verify:726; full-review-b:260	DRAFT-W4	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
+pg	CX007-0059	already_met	full-review-b-verify:557; full-review-b:261	DRAFT-03c	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
+pg	codex-wave-010:81	already_met	full-review-b-verify:558; full-review-b:262	DRAFT-03c	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
+pg	CX016-0260	already_met	full-review-b-verify:559; full-review-b:263	DRAFT-03c	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
+pg	CX016-0305	already_met	full-review-b-verify:560; full-review-b:264	DRAFT-03c	provisional already_met (DRAFT-W4/03c and lead-listed rows); listed, no ledger change
+c	P-E-0187	fits	full-review-b-verify:439; full-review-b:1160	RP-258	fits: no ledger change (target RP-258)
+c	P-E-0188	fits	full-review-b-verify:440; full-review-b:1161	RP-258	fits: no ledger change (target RP-258)
+c	RR18-0025	fits	full-review-b-verify:441; full-review-b:1164	RP-258	fits: no ledger change (target RP-258)
+c	RR18-0027	already_met	full-review-b-verify:442; full-review-b:1165	RP-258	already_met: no ledger change (target RP-258)
+c	CX013-0299	fits	full-review-b-verify:434; full-review-b:1177	RP-257	fits: no ledger change (target RP-257)
+c	CX013-0340	fits	full-review-b-verify:435; full-review-b:1178	RP-257	fits: no ledger change (target RP-257)
+c	CX014-0082	fits	full-review-b-verify:436; full-review-b:1179	RP-257	fits: no ledger change (target RP-257)
+c	CX014-0123	fits	full-review-b-verify:437; full-review-b:1180	RP-257	fits: no ledger change (target RP-257)
+c	CX014-0158	fits	full-review-b-verify:438; full-review-b:1181	RP-257	fits: no ledger change (target RP-257)
+c	CX015-0030	fits	full-review-b-verify:443; full-review-b:1182	RP-258	fits: no ledger change (target RP-258)
+c	CX015-0425	fits	full-review-b-verify:423; full-review-b:1183	RP-252	fits: no ledger change (target RP-252)
+c	CX015-0426	fits	full-review-b-verify:424; full-review-b:1184	RP-252	fits: no ledger change (target RP-252)
+c	CX015-0427	fits	full-review-b-verify:425; full-review-b:1185	RP-252	fits: no ledger change (target RP-252)
+c	CX015-0428	fits	full-review-b-verify:426; full-review-b:1186	RP-252	fits: no ledger change (target RP-252)
+c	CX015-0429	fits	full-review-b-verify:427; full-review-b:1187	RP-252	fits: no ledger change (target RP-252)
+c	CX015-0430	fits	full-review-b-verify:428; full-review-b:1188	RP-252	fits: no ledger change (target RP-252)
+c	CX015-0431	fits	full-review-b-verify:429; full-review-b:1189	RP-252	fits: no ledger change (target RP-252)
+c	CX015-0432	fits	full-review-b-verify:430; full-review-b:1190	RP-252	fits: no ledger change (target RP-252)
+c	CX015-0433	fits	full-review-b-verify:431; full-review-b:1191	RP-252	fits: no ledger change (target RP-252)
+c	CX015-0434	fits	full-review-b-verify:419; full-review-b:1192	RP-247	fits: no ledger change (target RP-247)
+c	CX015-0435	fits	full-review-b-verify:420; full-review-b:1193	RP-247	fits: no ledger change (target RP-247)
+c	CX015-0436	fits	full-review-b-verify:421; full-review-b:1194	RP-247	fits: no ledger change (target RP-247)
+c	CX015-0437	fits	full-review-b-verify:422; full-review-b:1195	RP-247	fits: no ledger change (target RP-247)
+c	CX015-0450	fits	full-review-b-verify:433; full-review-b:1196	RP-254	fits: no ledger change (target RP-254)
+c	CX015-0474	fits	full-review-b-verify:432; full-review-b:1197	RP-252	fits: no ledger change (target RP-252)
+research_a	R-IDEA-2067	holdout_sealed	research-a-review-03:49	MG-649	holdout_sealed (MG-649): unreviewable until the holdout release
+research_a	R-IDEA-3177	holdout_sealed	research-a-review-02:135	MG-649	holdout_sealed (MG-649): unreviewable until the holdout release
+research_a	R-IDEA-5005	holdout_sealed	research-a-review-05:121	MG-649	holdout_sealed (MG-649): unreviewable until the holdout release
+b_id	P-E-0007	amend_ac	full-review-b-verify:382; full-review-b:11	MG-896	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	RR03-0011	delivered	full-review-a:54	MG-387	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	RR03-0016	delivered	full-review-a:56	MG-415	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	RR03-0017	delivered	full-review-a:57	MG-417	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	RR03-0031	delivered	full-review-a:71	MG-478	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	RR03-0041	delivered	full-review-a:81	MG-522	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	RR03-0046	delivered	full-review-a:86	MG-560	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	RR03-0047	delivered	full-review-a:87	MG-448	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	RR09-0001	delivered	full-review-a:94	MG-897	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	RR09-0003	delivered	full-review-a:96	MG-872	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	RR09-0005	delivered	full-review-a:98	MG-877	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	RR09-0006	delivered	full-review-a:99	MG-877	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	RR09-0010	delivered	full-review-a:103	MG-880	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	RR09-0013	delivered	full-review-a:106	MG-884	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+a	RR09-0021	supported	codex-pcps-full-review:349	MG-896	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv); reviewer note: MG-896 and single-store test match shared explicit consent and migration
+b_id	RR15-0024	amend_ac	full-review-b-verify:383; full-review-b:45	MG-896	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	RR18-0023	delivered	codex-handoff-2-review:235	MG-1143	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+b_id	RR18-0030	fits	full-review-b-verify:320; full-review-b:53	MG-1127	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	RR23-0004	covered	codex-handoff-3-review:31	MG-897	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+a	RR23-0010	supported	codex-pcps-full-review:356	MG-896	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv); reviewer note: MG-896 explicitly includes migration without silently granting consent
+covered	eng-e1-remainder-receipts:108	delivered	codex-handoff-2-review:270	MG-765	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	eng-e1-remainder-receipts:127	delivered	codex-handoff-2-review:289	MG-721	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	eng-e1-remainder-receipts:140	delivered	codex-handoff-2-review:302	MG-718	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	eng-e1-remainder-receipts:187	delivered	codex-handoff-2-review:349	MG-757	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	eng-e1-remainder-receipts:198	delivered	full-review-a2:6	MG-769	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	eng-e1-remainder-receipts:202	delivered	full-review-a2:10	MG-754	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	eng-e1-remainder-receipts:207	delivered	full-review-a2:15	MG-755	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	eng-e1-remainder-receipts:222	delivered	full-review-a2:30	MG-839	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	eng-e1-remainder-receipts:228	delivered	full-review-a2:36	MG-845	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	eng-e1-remainder-receipts:230	delivered	full-review-a2:38	MG-847	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	eng-e1-remainder-receipts:232	delivered	full-review-a2:40	MG-849	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	eng-e1-remainder-receipts:233	delivered	full-review-a2:41	MG-850	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	eng-e1-remainder-receipts:234	delivered	full-review-a2:42	MG-851	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	eng-e1-remainder-receipts:235	delivered	full-review-a2:43	MG-852	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	eng-e1-remainder-receipts:236	delivered	full-review-a2:44	MG-853	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	eng-e1-remainder-receipts:237	delivered	full-review-a2:45	MG-854	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	eng-e1-remainder-receipts:238	delivered	full-review-a2:46	MG-855	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	eng-e1-remainder-receipts:241	delivered	full-review-a2:49	MG-857	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	eng-e1-remainder-receipts:242	delivered	full-review-a2:50	MG-858	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	eng-e1-remainder-receipts:243	delivered	full-review-a2:51	MG-859	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	eng-e1-remainder-receipts:246	delivered	full-review-a2:54	MG-863	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	eng-e1-remainder-receipts:251	delivered	full-review-a2:59	MG-868	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	codex-wave-009:84	delivered	full-review-a2:76	MG-240	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	codex-wave-009:85	delivered	full-review-a2:77	MG-240	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	codex-wave-009:88	delivered	full-review-a2:78	MG-240	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	codex-wave-009:203	delivered	full-review-a2:104	MG-408	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	codex-wave-009:208	delivered	full-review-a2:108	MG-408	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	codex-wave-009:310	delivered	codex-handoff-2-review:392	MG-438	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	codex-wave-010:112	delivered	codex-handoff-2-review:439	MG-477	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	codex-wave-010:188	delivered	codex-handoff-2-review:463	MG-591	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+b_id	CX012-0168	amend_ac	full-review-b:141	MG-896	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	CX013-0080	delivered	a-review-l2:28	MG-569	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	CX013-0128	delivered	a-review-l2:37	MG-329	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	CX013-0203	delivered	a-review-l2:58	MG-448	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	CX013-0213	delivered	a-review-l2:62	MG-458	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	CX013-0217	delivered	a-review-l2:66	MG-467	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	CX013-0223	delivered	a-review-l2:69	MG-473	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+covered	CX013-0227	delivered	a-review-l2:71	MG-477	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+r8_covered	R-IDEA-44322	covered	r8-full-review-1:284	MG-630	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+r8_covered	R-IDEA-6167	not_covered	codex-handoff-2-review:65	MG-104	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+r8_covered	R-IDEA-7587:res1	new_r8_needed	codex-handoff-2-review:83	MG-963	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+r8_covered	R-IDEA-7665	not_covered	codex-handoff-2-review:84	MG-286	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+r8_covered	NA-0063	covered	codex-handoff-2-review:96	MG-630	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+r8_covered	NA-0602	partial	codex-handoff-2-review:113	MG-609	traced after closing: residual allocated as MG-3443 (main c50aa4b24, Codex 11.7.185 correction); reviewer residual: Internal theme list is distinct from observed Windows contrast theme. Verdict cell previously held the assertion text (handoff-2 row misaligned).
+r8_covered	NA-0866	covered	codex-handoff-2-review:126	MG-887	covered, no residual; target record frozen. Verdict cell previously held the assertion text (handoff-2 row misaligned).
+research_a	R-IDEA-0020	delivered	research-a-review-01:6	MG-927	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-1103	delivered	research-a-review-01:112	MG-721	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-1114	delivered	research-a-review-01:120	MG-769	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-2005	delivered	research-a-review-01:127	MG-718	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-2051	delivered	research-a-review-03:33	MG-757	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-2062	delivered	research-a-review-03:44	MG-769	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-2066	delivered	research-a-review-03:48	MG-754	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-2085	delivered	research-a-review-03:67	MG-839	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-2091	delivered	research-a-review-03:73	MG-845	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-2093	delivered	research-a-review-03:75	MG-847	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-2095	delivered	research-a-review-03:77	MG-849	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-2096	delivered	research-a-review-03:78	MG-850	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-2097	delivered	research-a-review-03:79	MG-851	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-2098	delivered	research-a-review-03:80	MG-852	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-2099	delivered	research-a-review-03:81	MG-853	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-2100	delivered	research-a-review-03:82	MG-854	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-2104	delivered	research-a-review-03:86	MG-857	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-2105	delivered	research-a-review-03:87	MG-858	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-2106	delivered	research-a-review-03:88	MG-859	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-2109	delivered	research-a-review-03:91	MG-863	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-2114	delivered	research-a-review-03:96	MG-868	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-3115	delivered	research-a-review-02:73	MG-718	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-3172	delivered	research-a-review-02:130	MG-769	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-3176	delivered	research-a-review-02:134	MG-754	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-3208	delivered	research-a-review-04:26	MG-852	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-3209	delivered	research-a-review-04:27	MG-853	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-3219	delivered	research-a-review-04:37	MG-863	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-4004	delivered	research-a-review-04:46	MG-769	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-44138	delivered	research-a-review-04:130	MG-618	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-40111	delivered	research-a-review-05:3	MG-765	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-40203	delivered	research-a-review-05:11	MG-769	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-41009	delivered	research-a-review-05:36	MG-765	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-42434	delivered	research-a-review-05:74	MG-1129	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-5074	delivered	research-a-review-06:50	MG-718	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-5077	delivered	research-a-review-06:53	MG-721	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-5110	delivered	research-a-review-06:86	MG-754	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-5111	delivered	research-a-review-06:87	MG-755	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-5113	delivered	research-a-review-06:89	MG-757	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-5121	delivered	research-a-review-06:97	MG-765	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-5125	delivered	research-a-review-06:101	MG-769	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-5195	delivered	research-a-review-07:31	MG-839	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-5201	delivered	research-a-review-07:37	MG-845	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-5203	delivered	research-a-review-07:39	MG-847	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-5205	delivered	research-a-review-07:41	MG-849	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-5206	delivered	research-a-review-07:42	MG-850	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-5207	delivered	research-a-review-07:43	MG-851	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-5208	delivered	research-a-review-07:44	MG-852	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-5209	delivered	research-a-review-07:45	MG-853	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-5210	delivered	research-a-review-07:46	MG-854	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-5211	delivered	research-a-review-07:47	MG-855	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-5213	delivered	research-a-review-07:49	MG-857	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-5214	delivered	research-a-review-07:50	MG-858	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-5215	delivered	research-a-review-07:51	MG-859	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-5219	delivered	research-a-review-07:55	MG-863	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-5224	delivered	research-a-review-07:60	MG-868	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-5298	delivered	research-a-review-07:66	MG-769	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-30319	delivered	research-a-review-07:84	MG-170	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-30523	delivered	research-a-review-07:100	MG-618	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-31323	delivered	research-a-review-08:16	MG-868	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-31959	delivered	research-a-review-08:101	MG-769	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-32048	delivered	research-a-review-08:125	MG-755	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-32116	delivered	research-a-review-09:12	MG-721	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-32130	delivered	research-a-review-09:24	MG-718	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-32168	delivered	research-a-review-09:53	MG-757	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-32187	delivered	research-a-review-09:63	MG-769	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-32222	delivered	research-a-review-09:85	MG-769	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6016	delivered	research-a-review-09:124	MG-868	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6122	delivered	research-a-review-09:138	MG-283	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6132	delivered	research-a-review-10:3	MG-358	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6151	delivered	research-a-review-10:4	MG-639	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6173	delivered	research-a-review-10:9	MG-1142	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6193	delivered	research-a-review-10:14	MG-254	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6194	delivered	research-a-review-10:15	MG-254	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6220	delivered	research-a-review-10:24	MG-576	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6270	delivered	research-a-review-10:43	MG-591	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6272	delivered	research-a-review-10:45	MG-604	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6323	delivered	research-a-review-10:60	MG-130	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6380	delivered	research-a-review-10:89	MG-896	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6398	delivered	research-a-review-10:100	MG-185	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6402	delivered	research-a-review-10:104	MG-189	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6403	delivered	research-a-review-10:105	MG-190	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6404	delivered	research-a-review-10:106	MG-191	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6408	delivered	research-a-review-10:109	MG-195	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6410	delivered	research-a-review-10:111	MG-197	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6413	delivered	research-a-review-10:112	MG-199	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6415	delivered	research-a-review-10:114	MG-200	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6416	delivered	research-a-review-10:115	MG-626	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6417	delivered	research-a-review-10:116	MG-627	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6423	delivered	research-a-review-10:118	MG-163	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6424	delivered	research-a-review-10:119	MG-164	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6464	delivered	research-a-review-10:132	MG-277	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6466	delivered	research-a-review-10:133	MG-278	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6468	delivered	research-a-review-10:135	MG-280	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6469	delivered	research-a-review-10:136	MG-281	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6478	delivered	research-a-review-10:141	MG-275	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6479	delivered	research-a-review-11:2	MG-275	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6492	delivered	research-a-review-11:4	MG-1011	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6569	delivered	research-a-review-11:19	MG-212	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6570	delivered	research-a-review-11:20	MG-212	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-6606	delivered	research-a-review-11:43	MG-630	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-7161	delivered	research-a-review-11:95	MG-966	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-7162	delivered	research-a-review-11:96	MG-967	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-7163	delivered	research-a-review-11:97	MG-966	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-10847	delivered	research-a-review-12:63	MG-1142	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-10908	delivered	research-a-review-12:65	MG-1142	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-10959	delivered	research-a-review-12:69	MG-1129	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-11923	delivered	research-a-review-12:111	MG-1142	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-11958	delivered	research-a-review-12:115	MG-1127	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)
+research_a	R-IDEA-22011:child	delivered	research-a-review-12:122	MG-765 (with MG-702, MG-695)	target record is frozen (recorded or Round 6 manifest); trace kept in the closing record (no-trace-recorded.tsv)

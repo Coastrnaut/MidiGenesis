@@ -34,3 +34,16 @@
 - Rebind candidates: R-IDEA-43812 to MG-625, R-IDEA-40222 to MG-702, 4005 to the evidence build-record test. Listed, not applied.
 - research-only.tsv: removed from engineering.
 - Conflicts: 693, informational only. The stricter-verdict rule decided each, and the losing verdict is noted in full-review.tsv.
+
+## Correction 2026-12-12 (Codex 11.7.185)
+- no-trace.tsv: 280 rows, 280 distinct item ids. Reconciliation:
+  - 174 have a frozen target (gate-recorded or Round 6 manifest record). Every one is named in the 89 notes of no-trace-recorded-notes.tsv (overlap 174 of 174), so their trace lives there, not in the ledger.
+  - 106 have no ledger trace by design: 48 companion evidence only (Codex handoff-2), 31 fits with no ledger change (RP, DRAFT or PG targets), 19 provisional already_met, 6 holdout_sealed, 2 research_only.
+  - Since this correction, 1 of the 280 (NA-0602) is traced on main as MG-3443.
+- no-trace.tsv now has typed columns: item_set, item_id, verdict, source, target, reason. The verdict cell holds a verdict token only.
+- Nine rows were fixed. Two Codex handoff-2 rows had their assertion text sitting in the verdict cell:
+  - NA-0602 is now partial on MG-609, with the residual allocated as MG-3443.
+  - NA-0866 is now covered on MG-887.
+  - RR15-0018 and RR18-0007 are not_delivered, with pending destinations MG-1096 and MG-1159. They were wrongly listed as provisional already_met.
+  - Five rows had reviewer prose in the verdict cell. The prose now goes in the reason.
+- Also realigned: 12 more misaligned Codex handoff-2 covered rows on main reported partial or new_r8_needed. Each residual was added as acceptance on its Round 8 id (main c50aa4b24): MG-2410, 2589, 2603, 2678, 2695, 2710, 2711 and 2770.
