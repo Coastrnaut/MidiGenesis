@@ -46,3 +46,8 @@ T004 and T007 are in one file and follow each other; T009 is independent.
 ## Implementation strategy
 
 Story 1, then story 2; the command needs both.
+
+## Phase 6: Convergence
+
+- [ ] T013 Refuse an output that names the input file in the loop audition of `src/cli/main.cpp` per FR-004 (missing)
+- [ ] T014 Add a test of the command itself (passes shown, length, refusals, input unchanged) as `cli.render.loop_audition` in `tests/generators/CMakeLists.txt` per FR-006 (partial)
