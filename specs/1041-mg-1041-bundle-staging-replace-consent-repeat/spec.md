@@ -174,7 +174,8 @@ identity contract.
   Studio export MUST ask before replacing.
 - **FR-005**: Names MUST be made safe (invalid characters and separators to `_`, reserved Windows names prefixed with
   `_`, Unicode letters kept); a name with a `..` segment MUST be refused with `bundle.unsafe_name`, and the final
-  path MUST be a direct child of the parent (Clarifications).
+  path MUST be a direct child of the parent (Clarifications). A parent written with a trailing separator (`out/`) is the same
+  folder as without it.
 - **FR-006**: Repeat export on one build MUST be byte-identical for every MIDI, JSON and MusicXML file, and
   `manifest.json` MUST declare the identity contract of User Story 3 scenario 2.
 - **FR-007**: Each fault case (collision, reserved name, Unicode, invalid characters, traversal, missing or

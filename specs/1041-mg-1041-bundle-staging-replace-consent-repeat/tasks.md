@@ -71,3 +71,7 @@ Expectations first (T020), then code. The tests of T020, T027, T028 and T029 are
 - [ ] T032 Run through the test token the tests listed in `quickstart.md`, amendment section, and record the results there (run deferred to the final test run)
 
 Dependencies: T020, T021 -> T022 -> T023 -> T024..T029 -> T031 -> T032. T026 and T030 are independent.
+
+## Phase 9: Convergence
+
+- [X] T033 State in `spec.md` that a parent folder written with a trailing separator is the same folder; the code accepts it and `name_parent_slash` covers it, per FR-005 (unrequested)
