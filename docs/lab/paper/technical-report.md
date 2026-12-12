@@ -637,7 +637,7 @@ next eight from 2026-12-04 and the last four from 2026-12-05 (UTC). They come fr
 changes an X1-X8 number. The 22 rows cover 23 audit item numbers (items 1-25 except 16 and 17, which need no code change) and five changes
 listed without one; three of those five are later items of the same list (26: resend by the HTTP library; 27: fixture
 line endings and the X1 census; 28: library transcendental functions). Of the 22 rows, 21
-are fixes.
+are fixes. The RC1 build `3190b5597` already contained the 16 fix commits checked by ancestry.
 After the later rows, only items 8 and 13 remain partly open. Item 1 is listed for completeness, because the album
 layer was merged after the pin rather than fixed.
 
@@ -1476,9 +1476,10 @@ Windows, not the Linux leg and not the macOS leg.
 
 Planned 42 entries: 39 attempted, 3 never started (E26, E43, E63). Of the 39, 35 completed with a valid outcome and
 4 failed (E15, E32, E44, E52). So 25 entries have a result, 10 are not estimable and 7 are not run. Of the 25, 18
-met their registered criterion or, where none was set, completed; 3 gave a null result (E03, E10, E17); and 4 went
-against their criterion (E41, E49, E59, E64). Most of the 18 are narrow; the result
-column gives the limit (validity review, `research-review-audit/support-validity-review.md`; rulings §184). "Weight" is the registered kind of entry. A raw p is one-sided, exploratory and unadjusted. A dash
+are recorded as support; 15 of them met a registered criterion and three had none (E11, E39, E60). Of the others, 3
+gave a null result (E03, E10, E17); and 4 went against their criterion (E41, E49, E59, E64). Most of the 15 are
+narrow; the result column gives the limit (validity review, `research-review-audit/support-validity-review.md`;
+rulings §184). "Weight" is the registered kind of entry. A raw p is one-sided, exploratory and unadjusted. A dash
 under "MDE" means that the entry has no test. A dash under "Items" means that no deviation item names the entry. The
 hash column gives the first 16 digits.
 
@@ -1500,7 +1501,7 @@ hash column gives the first 16 digits.
 | E13 | census | not estimable | 14 recorded source files missing | 0 | - | 23, 25, 26, 42 | E13-r2 | `c9aa16df770caf31` |
 | E14 | check | not estimable | 21 of 21 cells not observed: no such setting in the build | 0 of 21 cells | - | - | E14-r2 | `b31bd475f895c990` |
 | E15 | check | not run | evidence bundle too large to write; every step had completed | 0 | - | 26, 65, 69 | E15-r3, E15-r4 | - |
-| E17 | contrast | result | shift 0.0 [0.0, 0.0]; raw p 1.0 | 24 songs (0 non-zero) | d 0.55 | 26 | E17-r2 | `54fdf5625dcc43c8` |
+| E17 | contrast | result | shift 0.0 [0.0, 0.0]; raw p 1.0 | 24 songs (0 non-zero) | no useful MDE (registered d 0.55 assumes 24 differing songs) | 26 | E17-r2 | `54fdf5625dcc43c8` |
 | E26 | check | not run | never started; needs sub-runs over a set with sealed entries | 0 | - | 54 | - | - |
 | E29 | contrast | not estimable | 0 of 24 briefs differ, at least 5 needed; enters Holm with p = 1 | 24 briefs | - | 23, 42 | E29-r2 | `011070981f8192cc` |
 | E31 | contrast | not estimable | no command measures album links; enters Holm with p = 1. 216 cells completed. Duplicate flags per album: A 3.61, B 3.42, C 3.42 (B equals C by construction) | 24 album briefs | - | 30 | E31-r2 | `1de460edaf724a84` |
@@ -1509,7 +1510,7 @@ hash column gives the first 16 digits.
 | E35 | by construction | not estimable | one tool not tested on the in-app path; 0 false accepts for the other 96 of 97 tools (26,400 inputs) | 96 of 97 tools | - | - | E35-r2 | `c100dc4e74c828a1` |
 | E36 | by construction | result | 0 violations | 131 distinct cases | - | - | E36-r2 | `a657f59e1c0ff07f` |
 | E39 | census | result | same-sign share: E02 1.0, E47 1.0, E50 0.667; E10 and E17 no label; E02 has no negative difference, so its 1.0 was certain | 5 of 17 contrasts | - | 52, 54 | E39-r3 | `7a340354e20857c6` |
-| E41 | check | result | 817 of 898 relation pairs hold (0.910); 8 violated; 73 unchecked | 1,000 cases per relation for metrics; 2 cases for each failing engine component | - | - | E41-r2 | `bc006166b2b1f757` |
+| E41 | check | result | 817 of 898 declared relation pairs hold (0.910 of all, 0.990 of the 825 checked); 8 violated; 73 unchecked | 1,000 cases per relation for metrics; 2 cases for each failing engine component | - | - | E41-r2 | `bc006166b2b1f757` |
 | E42 | check | result | agreement 0.971 [0.929, 1.0]; metre 0.971, four other fields 1.0; agreement, not correct reading: 67 of 240 pairs match all stated targets | 240 paraphrases, 24 clusters | - | - | E42-r2 | `045361f122ddbdc5` |
 | E43 | contrast | not run | `holdout_sealed`; enters Holm with p = 1 | 0 | - | 52, 54, 66 | - | - |
 | E44 | census | not run | `analysis_error` at the 900 s limit after 481 recorded calls; rerun timed out | 0 | - | 23, 26, 42, 49 | E44-r2 | `765a83c4e16321f9` |
@@ -1560,7 +1561,7 @@ E07, E11, E34, E36, E41, E48, E49, E60, E64, E65) carry the runner outcome "self
 an interval on plain counts; research ruled that their results stand (rulings §173).
 
 Full hashes, manifests, dates and paid-line detail are in `paper/experiments.md` Sections 5.3, 6.3 and 6.5. Rulings
-are in `research-review-audit/rulings-2026-12-10.md` at e906e7cd5 (branch `research/paper`).
+are in `research-review-audit/rulings-2026-12-10.md` at 3dd6fbe89 (branch `research/paper`).
 
 ### 7.2 Historical grades under v2/decision-rules.md
 
@@ -1669,16 +1670,17 @@ Wording for the rows without a test:
 
 Notes:
 
-1. **E03.** Its frozen support predicate names only the p value and the five median rho values, and both parts hold. Its
-   frozen falsifier also fails the entry when any dead zone remains, and the result file records `null` for that reason.
-   The recorded outcome decides here (rule O-3). The frozen claim table
-   gives C16-R1 as `measured: null` as well.
+1. **E03.** Its frozen support predicate names only the p value and the five median rho values, and both parts hold.
+   Its frozen falsifier also fails the entry when any dead zone remains, and the result file records `null` for that
+   reason. The recorded outcome decides here (rule O-3). The frozen claim table gives C16-R1 as `measured: null` as
+   well.
 2. **E04.** The registered primary is the motif finder, and its recall is a real measurement: a miss was possible.
    It is always stated with the false-positive rates: recall 670 of 670 (0.997 [0.990, 1.0] with the 2 refused
    plantings as misses), false positives 102 of 166 unrelated songs (0.61 [0.54, 0.69]) and 146 of 168 engine-made
-   songs (0.87 [0.81, 0.91]). The p of 0.0 is the limit value for 24 equal song means, not an exact probability. C15
-   may not say that the finder tells planted recurrence from chance. Only the originality screen, a secondary
-   detector, has a recall fixed by construction (RP-372, MG-3442; rulings §184).
+   songs (0.87 [0.81, 0.91]). The p of 0.0 is the limit value for 24 equal song means, not an exact probability. At
+   the shipped threshold, a hit does not tell a planted recurrence from chance repetition; the score itself
+   separates them in part (ROC AUC 0.81 [0.74, 0.87]). This is all C15 may say (rulings §189). Only the originality
+   screen, a secondary detector, has a recall fixed by construction (RP-372, MG-3442; rulings §184).
 3. **E08.** Loss count: 0 of 1,000 histories, of which 595 had a process killed (observed); on those 595 alone the p is
    0.0025, not registered, and the decision holds. Loss rate against 0.01, one-sided exact binomial (exploratory
    association): the raw p and family value are in the table.
@@ -1895,7 +1897,8 @@ First-revision text (X1-X7); manuscript Sections 8-9 summarise it and add X8.
     wire log marks 423 of them as ok. Counting every cause, 139 of the 146 songs lost at least one answer.
     *Not announced.* The evidence build (3190b5597) did not report these losses as a fallback. Its result file never
     says that a role fell back to its offline result. That breaks the product's own rule that a fallback is
-    announced. The defect is repaired on the main branch (MG-1141), not in the build measured here.
+    announced. On the main branch MG-1141 (2026-12-12), after the evidence build,
+    records and announces such a fallback per role.
     *What cannot be measured.* Of the cut answers, 116 belonged to two roles that can also propose edits. Their
     content was not stored, so it is not known whether any was the start of an edit.
     *Scope.* The counts cover these lines only. The same code runs in the MIDI lanes and the later studies, where
