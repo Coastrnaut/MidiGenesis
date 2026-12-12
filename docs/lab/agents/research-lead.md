@@ -19,7 +19,7 @@ test.
    the working readiness report [readiness/mg-769-readiness.md](readiness/mg-769-readiness.md), section B.
 6. The deviation log `docs/lab/paper/v2/deviation-log.md`, its "Pre-run analysis notes" table above all, and
    `docs/lab/round6/paper-code-mismatches.md`. Then `docs/lab/round6/prompts.md` and the plan generator
-   `docs/lab/round6/tools/`.
+   `docs/lab/round6/tools/` (research/paper, 4dfaf356b).
 
 Tools: research check scripts and the MG-885 census baseline are in `out/research-tools/` (gitignored): `census.py`,
 `poly.py`, `nopeek.py` (old), `a1check.py`, `make_variants.py`, `c885/`, `pathmap962/` and `cert-b/` (`nopeek4.py`, the current
