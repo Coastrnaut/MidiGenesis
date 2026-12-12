@@ -10,6 +10,19 @@
 `songs/index.csv` (path, sha256, bytes, sorted by path) for every `.mid` of 12 offline entries of the private results
 repository, so the keep-every-MIDI rule can be checked there. No song is moved, renamed or rewritten.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: The closing records also name E01, E07 and E29 as missing an index; are they in scope? → A: No. Their folders in the
+  results repository hold no `.mid`, so there is nothing to index; only the 12 listed entries are.
+- Q: What about the partial E02 index (345 of 600 songs)? → A: It is never overwritten. The songs stored beside it are
+  indexed into the staging folder and compared with it, and the differences are reported.
+- Q: Where may the output go? → A: The person names the output folder each time; there is no default.
+- Q: What happens when a target index exists? → A: Same bytes: unchanged. Other bytes: refuse (FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Write the missing indexes (Priority: P1)
