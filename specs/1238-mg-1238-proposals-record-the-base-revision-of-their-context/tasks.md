@@ -15,7 +15,7 @@
 - [ ] T003 [US1] Implement `contextFindings(base, head, context)` in src/workspace/stale_proposal.cpp: chords per overlapped bar (start, duration, symbol, root, pitch classes, bass), key and key changes, meter and tempo, section boundaries (FR-007 bars), scope tracks and read tracks by note start tick in [begin, end); labels and names ignored (FR-004); sorted by kind then first bar
 - [ ] T004 [US1] Implement `describeFindings` ("chords bars 9-12; key bars 1") with bar runs compressed, in src/workspace/stale_proposal.cpp
 - [ ] T005 [US1] Implement `checkProposalContext(service, context, branch)` (ws.proposal.base when the base is missing or its token differs; head unmoved -> empty) and `acceptWithContext(service, proposal, context, branch, caller)` (findings -> ws.proposal.context_stale before any write; else acceptScopedProposal) in src/workspace/stale_proposal.cpp
-- [ ] T006 [US1] Core check tests/core_standalone/workspace_proposal_context_check.cpp: rev 3 bass proposal bars 9-16, rev 4 chords rewritten bars 9-12 -> finding `chords` bars 9..12 and refusal naming "chords bars 9-12", version count unchanged; also key change and moved section boundary findings; chord change outside range -> none; missing base -> ws.proposal.base
+- [ ] T006 [US1] Core check tests/core_standalone/workspace_proposal_context_check.cpp: rev 3 bass proposal bars 9-16, rev 4 chords rewritten bars 9-12 -> finding `chords` bars 9..12 and refusal naming "chords bars 9-12", version count unchanged; also key change and moved section boundary findings; chord change outside range -> none; missing base or wrong token -> ws.proposal.base; a base on another branch compared the same way (FR-008)
 
 ## Phase 4: User Story 2 - an unrelated change is not a context change (P1)
 
@@ -24,7 +24,7 @@
 ## Phase 5: Polish
 
 - [ ] T008 Register `core.workspace_proposal_context` in tests/workspace/CMakeLists.txt (pattern "workspace_proposal_context_check: OK")
-- [ ] T009 Build and run the check, core.workspace_scoped_accept tests and `^(governance|docs)\.` through the build/test token (after the quiet window ends)
+- [ ] T009 Build and run the check, the `^core\.regen_scope` tests and `^(governance|docs)\.` through the build/test token (after the quiet window ends)
 
 ## Dependencies
 
