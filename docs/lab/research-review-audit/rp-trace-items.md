@@ -41,3 +41,37 @@ all 35 result files match their hashes; the paid sheets are filled from files th
 Still open, and stated in the sheets:
 - Supplement blocks R-2 to R-6: adherence scores are stored, but no table was made. Their sheet gives counts and cost only.
 - E10 and E59: the registered guard check was never computed, so no direction is read from them.
+
+## RP-334: plan format, staging and brief extraction
+
+Proposed status: **partial**. Evidence: "E02 compares full with flat plans (shift 0.5 [0.25, 0.5], 24 briefs, exploratory; the
+flat arm can only score 0) and E42 measures the offline parser on briefs with known targets. Draft-then-encode, staged
+briefs and extraction by a model were not run."
+
+| Finding | State | What was checked |
+|---|---|---|
+| i42231, i21658, i21912 | Open, not run | No recorded arm drafts first and encodes later. Needs the owner's answer to Q-B in `specs/rp-240-plan-vs-direct-notes/status.md` |
+| i6548, i7142 | Partly done | E02 is the only comparison. 14 of 24 full plans score above 0; the flat plan cannot. The plans were written in an agent session, not by the recorded Claude version. A flat arm that can score and an explicit-arrangement arm were not run. Three patch rows correct the text that calls the question untested |
+| i42232 | Open, not run | No staged-brief arm. The study has ended; the product request is MG-3436 |
+| i42230 | Open | Belongs to E29, which compares repair with a new draw; that part is not estimable |
+| i22617 | Closed, out of scope | Needs people who correct plans, and the project runs no participant study |
+| i23806 | Partly done | Counted again from E42's `pairs.json`, table below. Extraction by a model is not measured |
+| CX015-0008 | Open, not run | One merged song against a split by section. Kept as an idea; it needs no paid call |
+
+Offline parser in E42, 240 paraphrases of 24 briefs, when the brief states the target:
+
+| Target | Correct | Stated | Otherwise |
+|---|---|---|---|
+| Tempo | 240 | 240 | - |
+| Key | 240 | 240 | - |
+| Metre | 183 | 240 | 57 fell back to the default |
+| Genre | 130 | 210 | 50 wrong, 30 fell back to the default |
+| Section count | 30 | 80 | 50 fell back to the default |
+| Section names | 0 | 80 | 80 fell back to the default |
+| Length in bars | 0 | 160 | 160 fell back to the default |
+
+In 67 of 240 pairs every stated target among tempo, metre, key, length and section count is right. The paraphrases were
+written by the project, and they are clustered in 24 briefs.
+
+The arms of RP-031 are not a test of plan format: they differ in tools, repair and number of drafts, not in how the plan
+is written.
