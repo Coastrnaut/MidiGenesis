@@ -52,4 +52,4 @@ MVP is US1 (every row has an outcome). Asks and owner questions follow; rules an
 
 ## Phase 7: Convergence
 
-- [ ] T012 Name the last commit sha in specs/rp-239-roles-vs-single-agent/status.md instead of a git log pointer per FR-008 (partial)
+- [X] T012 Name the last commit sha in specs/rp-239-roles-vs-single-agent/status.md instead of a git log pointer per FR-008 (partial)

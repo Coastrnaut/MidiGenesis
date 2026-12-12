@@ -31,4 +31,17 @@ docs/lab/paper/rules/RP-239-roles-vs-single-agent.md: 13 rules, 12 checklist ite
 
 ## Last commit
 
-See `git log -1` on research/rp-239 (local only, not pushed, per the branch-cap rule).
+Analysis complete at e3b45cdbf (converge); this status update is the next commit on research/rp-239, local only
+(not pushed, per the branch-cap rule).
+
+## Converge report (each child against its acceptance line)
+
+- RP-331. Acceptance: "A registered matched run (offline or approved cap) compares role agents, a single agent with
+  the same partition, tools and budget, and uncoordinated roles, measuring cross-part coordination." Not met: no such
+  run exists, and arms B and C need asks A and B first. Done: the design (research.md R6), the literature check (R4) and
+  owner questions Q1 and Q2. Proposed status: blocked.
+- RP-332. Acceptance: "Gatekeeping rate per role profile reported; fixed shares compared with an adaptive allocator
+  under one cap." Met from the code, not from a run: withholding is reported per profile (rule-based reviewer, 6
+  non-proposing roles, a logged per-role cap for the 14 proposing roles), and fixed shares are compared with adaptive
+  allocation analytically (unused calls already pass to later roles). Proposed status: pass, information only. A
+  measured rate needs the Q1 run log.
