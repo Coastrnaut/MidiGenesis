@@ -9,7 +9,7 @@ Then it writes to OUT: values.csv, diffs-C-X-itt.json and -pp.json, stats/ (para
 FILE lists the songs that really did not realise, one `arm/brief/seed` per line, taken by a person from the compile log.
 The reported statistics come from the frozen `studio stats`. This script's own p and Holm values only check them.
 
-Definitions: rulings-2026-12-10.md sections 182, 186, 188 and 195, and trackA-commands.md section 6.1. Nothing is decided here.
+Definitions: rulings-2026-12-10.md sections 182, 186, 188, 195 and 198, and trackA-commands.md section 6.1. Nothing is decided here.
 """
 import contextlib
 import csv
@@ -26,7 +26,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from itertools import combinations_with_replacement
 from pathlib import Path
-from statistics import median, pstdev, stdev
+from statistics import median, stdev
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -49,8 +49,22 @@ class Stop(Exception):
 
 # ---- 1. Where the files are. ADAPT HERE if the folder names differ. ----
 
-ARM_NAMES = {"var-A-s2": "A2", "var-A-s3": "A3", "var-A-s4": "A4"}  # folder name -> name used here
-SCORE_FILE = re.compile(r".*?(?P<arm>[^/]+)/(?P<brief>P0\d\d)(/s(?P<seed>\d))?\.json")
+# A score is <step>-<time>/<group>/stdout/<song>.txt. A song is P0nn_s<plan>-e<engine seed>; arm R and the route's final songs are P0nn.
+# Group varA holds arm A's samples 2 to 4 (s2-s4). In arm D, s is the number of the plan ranked first. Groups R2-R6 are the supplement.
+GROUPS = {"A", "B", "C", "C2", "D", "R", "varA", "C-route"}
+SONG = re.compile(r"(?P<brief>P0\d\d)(_s(?P<plan>\d+)-e(?P<seed>[1-5]))?")
+SCORE_FILE = re.compile(r"[^/]+/(?P<group>[^/]+)/stdout/(?P<song>[^/]+)\.txt")
+
+
+def song_key(group, song):
+    """(arm, brief, engine seed), or None for a group that is not part of RP-031's tables."""
+    if group not in GROUPS:
+        return None
+    hit = SONG.fullmatch(song)
+    if not hit or (group in ("R", "C-route")) != (hit["plan"] is None):
+        raise Stop(f"unexpected song name: {group}/{song}")
+    arm = "A" + hit["plan"] if group == "varA" else "C" if group == "C-route" else group
+    return arm, hit["brief"], int(hit["seed"] or 1)
 
 
 def locate(paths):
@@ -63,14 +77,15 @@ def locate(paths):
         hit = SCORE_FILE.fullmatch(path)
         for kind, start in folders.items():
             if hit and path.startswith(start):
-                arm = "C" if kind == "route" else ARM_NAMES.get(hit["arm"], hit["arm"])
-                key = (arm, hit["brief"], int(hit["seed"] or 1))
+                key = song_key(hit["group"], hit["song"])
+                if key is None:
+                    continue
                 if key in found[kind]:
                     raise Stop(f"two files for {kind} {key}")
                 found[kind][key] = path
         if path.endswith("/validate.json"):
             arm, brief = path.split("/")[-3:-1]
-            found["validate"][ARM_NAMES.get(arm, arm), brief] = path
+            found["validate"][arm, brief] = path
     return found
 
 
@@ -161,14 +176,16 @@ def cell_values(songs, arms, seeds):
 
 
 def read_confidence(folder, files):
-    """{(arm, brief, seed): confidence}. Columns: arm, brief, seed, and one whose name contains `confidence`."""
+    """{(arm, brief, seed): confidence} of the plans' songs. Columns: group, song, realised_key_confidence."""
     out = {}
     for path in files:
         with open(folder / path, newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
-                name = next(c for c in r if "confidence" in c.lower())
-                key = (ARM_NAMES.get(r["arm"], r["arm"]), r["brief"], int(r["seed"].lstrip("s")))
-                if out.setdefault(key, float(r[name])) != float(r[name]):
+                key = None if r["group"] == "C-route" else song_key(r["group"], r["song"])
+                if key is None:
+                    continue
+                value = float(r["realised_key_confidence"])
+                if out.setdefault(key, value) != value:
                     raise Stop(f"two different key confidences for {key}")
     return out
 
@@ -354,7 +371,7 @@ def adherence(report, found, values, recount, e57, route, confidence):
     for row in t3b.rows:
         arm = row[0][0]
         flat = [sum(confidence[k] == 0 for k in found["e63"] if k[:2] == (arm, b)) for b in BRIEFS]
-        count = f"{sum(n > 0 for n in flat)} at one seed or more, {sum(n == (1 if arm == 'R' else 5) for n in flat)} at every seed"
+        count = f"{sum(n > 0 for n in flat)} ({sum(flat)} songs)"
         _, itt_median, itt_range, _, pp_median, pp_range = summary(recount[arm])
         t3b.fill(row, dict(zip(t3b.head[1:], [count if any(flat) else "0", itt_median, itt_range, pp_median, pp_range])))
     return [t3, final, t3c, t3b]
@@ -390,9 +407,9 @@ def repeats(report, cells, found, values):
     samples = ("A", "A2", "A3", "A4")
     itt = [[float(values[a][b] or 0) for a in samples] for b in BRIEFS]
     mixed = sum(0 < sum(values[a][b] is None for a in samples) < 4 for b in BRIEFS)
-    sd, sd_n = (show(median(map(f, itt))) for f in (stdev, pstdev))
+    sd = show(median(map(stdev, itt)))
     for row, new in zip(t6.rows[1:], (show(median(max(v) - min(v) for v in itt)),
-                                      f"{sd} (divisor n - 1) or {sd_n} (divisor n): needs a ruling", str(mixed))):
+                                      f"{sd} (divisor n - 1)", str(mixed))):
         t6.fill(row, {"value": new})
 
     t7 = Table(report, "T7")
@@ -521,16 +538,21 @@ def make_folder(folder, cells, skip):
     confidence = []
     for arm, b, s in sorted(expected_songs(cells) - skip):
         met = arm != "D" or s <= 3
-        put(folder / "score-e63-TEST/attributes" / arm / b / f"s{s}.json", b, "e63", met)
-        put(folder / "score-e57-TEST/attributes" / arm / b / f"s{s}.json", b, "e57", met)
-        confidence.append([arm, b, s, 0 if (arm, b) == ("C", "P006") else 0.8])
+        group = "varA" if arm in ("A2", "A3", "A4") else arm
+        plan = {"A2": 2, "A3": 3, "A4": 4, "D": 7}.get(arm, 1)  # in arm D the number of the plan ranked first, here always 7
+        song = b if arm == "R" else f"{b}_s{plan}-e{s}"
+        put(folder / "score-e63-TEST" / group / "stdout" / f"{song}.txt", b, "e63", met)
+        put(folder / "score-e57-TEST" / group / "stdout" / f"{song}.txt", b, "e57", met)
+        confidence.append([group, song, 0 if (arm, b) == ("C", "P006") else 0.8])
     for b in BRIEFS:
         if cells["C", b] == "ok":
-            put(folder / f"score-route-e63-TEST/C/{b}.json", b, "e63", True)
+            put(folder / f"score-route-e63-TEST/C-route/stdout/{b}.txt", b, "e63", True)
+    put(folder / "score-e63-TEST/R4-Chigh/stdout/P001_s1-e1.txt", "P001", "e63", False)  # a supplement song, which must be left out
+    confidence.append(["R4-Chigh", "P001_s1-e1", 0])
     for n in (0, 1):
         (folder / f"key-confidence-TEST{n}").mkdir(parents=True)
         with open(folder / f"key-confidence-TEST{n}/key-confidence.csv", "w", newline="", encoding="utf-8") as f:
-            csv.writer(f).writerows([["arm", "brief", "seed", "confidence"], *confidence[n::2]])
+            csv.writer(f).writerows([["group", "song", "realised_key_confidence"], *confidence[n::2]])
     write_hash_list(folder)
 
 
@@ -589,7 +611,7 @@ def selftest():
                     "| B | 30 | 0.000 | 0.000 to 0.000 | 0 | not estimable (0 cells) | not estimable (0 cells) |",
                     "| C | 30 | 1.000 | 0.000 to 1.000 | 27 | 1.000 | 1.000 to 1.000 |",
                     "| D | 30 | 0.600 | 0.000 to 0.600 | 23 | 0.600 | 0.600 to 0.600 |",
-                    "| C | 1 at one seed or more, 1 at every seed | 1.000 | 0.000 to 1.000 | 1.000 | 0.000 to 1.000 |",
+                    "| C | 1 (5 songs) | 1.000 | 0.000 to 1.000 | 1.000 | 0.000 to 1.000 |",
                     "| C2 - C adherence, range | -1.000 to 1.000 |", "| briefs where validity differs | 5 |",
                     "| per-brief adherence range, median over briefs | 1.000 |",
                     "| briefs where validity differs across the 4 samples | 23 |", "C: realised seeds 3 of 5: s1 s2 s3"):
@@ -604,7 +626,7 @@ def selftest():
         assert r["p"] == 1.0 and not r["estimable"]
 
         # (f) A changed file, a missing file, and a missing file that was also taken off the hash list.
-        victim = folder / "score-e63-TEST/attributes/D/P001/s1.json"
+        victim = folder / "score-e63-TEST/D/stdout/P001_s7-e1.txt"
         victim.write_bytes(victim.read_bytes() + b" ")
         must_refuse(folder, tmp / "no2", skip, "differs: ")
         victim.unlink()
