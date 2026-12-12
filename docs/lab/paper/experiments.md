@@ -1048,6 +1048,9 @@ S0, R0 and the included ranks: S0 130.396822; R0 = min(370.00, 499.00 - S0) = 36
 R-6 all included (308.20 + 50.00 = 358.20 <= R0), logged 22:21 EST 2026-12-09 before R-1 (rc1-supp/room.log:1;
 [../research-review-audit/rc1-supplement-block-checks.md](../research-review-audit/rc1-supplement-block-checks.md)).
 
+Adherence of the blocks (descriptive, no test): [../research-review-audit/rp-paid-items.md](../research-review-audit/rp-paid-items.md) section 2.2.
+The 105 checks and the spend per block: [../research-review-audit/agents-1210b/rp193-supplement-report.md](../research-review-audit/agents-1210b/rp193-supplement-report.md).
+
 #### Committed disclosure lines for the supplement blocks (XC-23)
 
 - **SU1** (spend plan 2.2, 943095e2f; covers R-1, R-3, R-5 and R-6): "Exploratory RC1 supplement: extra LLM samples

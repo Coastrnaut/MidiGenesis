@@ -23,7 +23,6 @@ RP-754	pending	owner A: the owner runs the 2 quick checks; open until they are r
 RP-758	done	owner: keep both shells	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
 RP-711	done	owner A	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
 RP-323	pending	exact-byte recovery shown for all five pinned protocols (blobs on main match the pinned sha256); removal still waits for X06, the MG-1099 amendment and locator rows; spend-plan and t2-order also have live readers	docs/lab/research-review-audit/rp323-byte-recovery.tsv; main ancestors 943095e2f, ec5c4bf0a, 9a1b3a0d5, cc00354b1, c255a3fc2	research/paper 49db841df
-RP-757	pending	owner: mark neto2026 unavailable; omit unsupported Neto/ScoreSpeak citations (edit to do)	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
 RP-236	pending	owner: redline goes to the owner via the lead	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
 RP-329	pending	owner: redline goes to the owner via the lead	owner decisions 2026-12-12 ~13:05 EST (PM relay; pm/owner-decisions-2026-12-12.md); docs/lab/idea-inventory/owner-packet/decide.md	owner 12-12
 RP-290	partial	per-page targets written for the 12 pages (6 fold, 4 drop, 2 owner pages open); MG-1100 caps the set at 8 volumes plus 1; reference/mcp/end-to-end.md is read by mcp_check.cpp:474	docs/lab/research-review-audit/reference-page-targets.tsv	research/paper 49db841df
@@ -75,3 +74,11 @@ RP-687	done		rulings §187: 481 recorded calls, not 491, docs/lab/research-revie
 RP-690	partial	the paper limitations name each check as not observed; the release readiness documents were not checked	docs/lab/paper/manuscript.md Section 8.2 item 24 names each check with its MG id as not observed	research/paper
 RP-691	done		docs/lab/paper/manuscript.md Section 8.2 item 25 names the user and listening questions as unmeasured	research/paper
 RP-698	done		docs/lab/paper/rules/RP-492-claim-and-coverage-wording.md, patches P08 to P12 are in docs/lab/paper/manuscript.md and docs/lab/paper/technical-report.md (checked by text)	research/paper
+RP-293	done	listed wording and citation fixes applied or already present; REV-04 rows closed	docs/lab/research-review-audit/rp-text-items.md	research/paper
+RP-588	done	C19 and C20 were already narrow; validation-scope sentence added to C05	docs/lab/research-review-audit/rp-text-items.md	research/paper
+RP-261	done	no key names two references (124 in the manuscript, 313 bib keys); 11 works corrected	docs/lab/research-review-audit/rp-text-items.md	research/paper
+RP-757	partial	ScoreSpeak omitted and neto2026.pdf marked unavailable; Neto 2024 and 2025 kept because they rest on PDFs we hold; its other chores are open	docs/lab/research-review-audit/rp-text-items.md	research/paper
+RP-339	done	diagnostic census cited with its denominator and locator in both papers; 46 of 229 failed cells pointed to by cause	docs/lab/research-review-audit/rp-paid-items.md	research/paper
+RP-193	partial	105 checks and the adherence tables of R-1 to R-6 are written; the second read is running	docs/lab/research-review-audit/rp-paid-items.md; docs/lab/research-review-audit/agents-1210b/rp193-supplement-report.md	research/paper
+RP-411	pending	figures copied from earlier reports, not recounted; the recount script fails on songs whose plan failed	docs/lab/research-review-audit/rp-paid-items.md	research/paper
+RP-031	partial	main result and supplement written and refereed (rulings §200, §202); trace rows for the adherence cells and the second read are owed	docs/lab/paper/v2/rp031-report-v2.md; docs/lab/research-review-audit/rp-paid-items.md	research/paper

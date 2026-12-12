@@ -60,7 +60,7 @@ engineering ledger cites only the run on the previous candidate (20261209T185826
 | Item | Decision |
 |---|---|
 | End of the experiments | Owner, 2026-12-12 ~13:20 EST; nothing was running (rulings §174, §175) |
-| Literature scope | Owner, ~13:10 EST: narrowed scope accepted; 13 later contrary entries checked (4 accurate, 9 not in the archive) |
+| Literature scope | Owner, ~13:10 EST: "dont audit the 807 pdfs", so the narrowed scope stays; 13 later contrary entries checked (4 accurate, 9 not in the archive) |
 | Reproduction | Owner, ~14:15 EST: "Sign off first (Recommended)"; ~14:25 EST: Linux (WSL) runs first, then Windows, then macOS (deviation item 70). The paper says no reproduction has been run until the first one is reviewed |
 | Documentation cut | Owner, 2026-12-09: all recommendations accepted |
 | `neto2026.pdf` | Owner, ~13:05 EST: mark unavailable, omit the citations it cannot support |

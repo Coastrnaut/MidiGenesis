@@ -384,6 +384,10 @@ of the 53 lexer keywords. So there was no single written grammar of the accepted
 semantics, and the compiler takes a seed. A decompiler turns a project back into MGL. Material the plan cannot carry
 is written as explicit notes, and the decompiler reports it. Same-pitch overlapping notes are dropped with a counted
 warning (manuscript Section 5.5). The repository registers 78 MGL-named tests (not re-run here).
+A diagnostic census in the RC1 source (3190b5597) seeded 3,575 hand-written faults, 25 for each of 143 diagnostic codes, and 30
+invalid cases from the grammar-based generator (MG-726). It saw no code outside the register; 76 further registered codes have no seed
+(`docs/lab/engineering/rounds/round6/mgl-diagnostic-quality.md` at 3190b5597). The seeds were written from the register itself, so this is a
+product test and says nothing about how often model-written plans fail.
 
 The layer exists to give the generator explicit, checkable targets and to expose malformed model output to a
 validator (Lu et al. 2023; Yuan et al. 2024). The comparisons with direct LLM note writing are three preprints, and
@@ -1938,7 +1942,8 @@ First-revision text (X1-X7); manuscript Sections 8-9 summarise it and add X8.
     samples C2 and var-A ran last. In R-2 and R-4 the low and high effort cells ran after the medium cells. A change
     at the provider over those hours cannot be told apart from a difference between arms. This was found from the
     request times in the stored logs before any adherence value was seen (rulings §190; manuscript Section 8.3, item
-    4). The results are in manuscript Section 6, Slot G, and in `v2/rp031-report-v2.md`.
+    4). The results are in manuscript Section 6, Slot G, and in `v2/rp031-report-v2.md`. The supplement blocks R-1 to
+    R-6 are described, without a test, in the same slot and in `../research-review-audit/rp-paid-items.md` Section 2.
 
 ### 9.3 Claims not made: first-revision list and evidence notes
 

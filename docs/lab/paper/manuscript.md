@@ -329,7 +329,12 @@ engine precondition can still fail at compile after validation (one X8 cell, pro
 compiler takes a seed; each track-section cell has its own random substream keyed by the two names, so edits to other
 cells should not change its stream (untested), while renaming a track or section changes its notes. A decompiler turns
 a project back into MGL, dropping same-pitch overlapping notes with a
-counted warning. The repository registers 78 MGL-named tests (not re-run here). The layer exists to give the generator checkable targets and
+counted warning (2,521 events in X5, Section 5.5). The repository registers 78 MGL-named tests (not re-run here).
+A diagnostic census in the RC1 source (3190b5597) seeded 3,575 hand-written faults, 25 for each of 143 diagnostic codes, and 30
+invalid cases from the grammar-based generator (MG-726). It saw no code outside the register; 76 further registered codes have no seed
+(`docs/lab/engineering/rounds/round6/mgl-diagnostic-quality.md` at 3190b5597). The seeds were written from the register itself, so this is a
+product test and says nothing about how often model-written plans fail.
+Section 5.8 divides the 46 failed X8 cells by cause (Table 7). The layer exists to give the generator checkable targets and
 to expose malformed model output to a validator (Lu et al. 2023; Yuan et al. 2024); but see Tam et al. (2024), where
 strict output formats lowered LLM accuracy on reasoning tasks. Whether LLM-written MGL is better than LLM-written
 notes is not tested (technical report Section 3.1).
@@ -1270,6 +1275,25 @@ Over four samples of arm A, the adherence of one brief varied by a median range 
 valid plan and others did not, and a failed sample counts 0. So the spread includes whether a plan was accepted
 at all. One sample per brief is a noisy measure of an arm.
 
+*Supplement blocks R-1 to R-6 (descriptive only; no test, and never joined with the arms above).* Adherence as above; in R-5 the plan is the one
+ranked first in that line's own stored ranking.
+
+| Block | Cells | With a value | Median, all cells (a failed cell is 0) | Median, cells with a value | Range, cells with a value | Cells at 1 |
+|---|---|---|---|---|---|---|
+| R-1, arm B, samples 2 to 4 | 89 (1 more excluded) | 0 | 0.000 | none | none | 0 |
+| R-2, arm A, low effort | 30 | 6 | 0.000 | 1.000 | 0.600 to 1.000 | 5 |
+| R-2, arm A, high effort | 30 | 17 | 0.500 | 1.000 | 0.000 to 1.000 | 15 |
+| R-3, arm C, sample 3 | 30 | 29 | 1.000 | 1.000 | 0.000 to 1.000 | 24 |
+| R-4, arm C, low effort | 30 | 19 | 1.000 | 1.000 | 1.000 to 1.000 | 19 |
+| R-4, arm C, high effort | 30 | 30 | 1.000 | 1.000 | 0.000 to 1.000 | 24 |
+| R-5, arm D, second draw | 30 | 20 | 1.000 | 1.000 | 1.000 to 1.000 | 20 |
+| R-6, arm C, sample 4, P001 to P015 | 15 | 14 | 1.000 | 1.000 | 0.400 to 1.000 | 13 |
+
+The cells with a value hold different briefs in each row, so the rows are not compared. Over three samples of arm C the adherence of one brief had a
+median range of 0.000, but in 9 of 30 briefs the samples differed, by up to 1.000. Over arm D's two draws they differed in 11 of 30 briefs. In R-2
+and R-4 the low and high effort cells ran after the medium cells, so a change at the provider over those hours cannot be told apart from an
+effect of effort (next paragraph). Sources: `research-review-audit/rp-paid-items.md` Section 2.
+
 **Limits of all three comparisons.** These results are exploratory, and the Holm correction does not make them confirmatory. In RP-031 arm C ran after arms A, B and D
 in every block, and the repeat samples C2 and var-A ran last. In R-2 and R-4 the low and high effort cells ran after the medium
 cells. A change at the provider over those hours cannot be told apart from a difference between arms. Arm C's value comes from the
@@ -1736,8 +1760,8 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    corpus (X38) is a new sample, not a restore (Section 5.8, deviations 23-25).
 18. **Literature audit scope.** The audit read every counted link and every contrary entry at its cited source.
    It did not read all 547 files of the paper folder or all 807 distinct cached PDFs (868 files) in full (REV-11 register item
-   L01, `research-review-audit/rev11-limitations-register.md:546` at 550fa93f6). The owner accepted
-   this narrower scope on 2026-12-12 (`research-review-audit/xc28-owner-disposition-packet.md`).
+   L01, `research-review-audit/rev11-limitations-register.md:546` at 550fa93f6). On 2026-12-12 the owner
+   decided not to have the archive's 807 PDFs audited, so this narrower scope stays.
 19. **Cut role answers, and who wrote the notes.** This concerns the paid lines whose route asks several roles:
     RP-031 arms C and C2, and supplement lines R-3, R-4 and R-6. Together they gave 146 songs (rulings §186;
     `research-review-audit/xc13-role-truncation.md`).
