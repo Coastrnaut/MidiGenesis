@@ -63,7 +63,7 @@ snapshot part is "before"; the rest of the item may follow. The verdict in item 
 | CUT | [doc-cut-decision-packet.md](doc-cut-decision-packet.md) (6 open owner questions; cut after X06) |
 | README | [../paper/README.md](../paper/README.md) (11 files, read-only records, closeout record placeholder) |
 | DEVm | `MSYS_NO_PATHCONV=1 git show main:docs/lab/paper/deviations.md`, items 32-37 (main at 6deba9dcf; research/paper has items 1-31 only) |
-| RPT | [../paper/v2/rp031-report.md](../paper/v2/rp031-report.md) (skeleton, steps 1-17, tables T1-T8) |
+| RPT | [../paper/v2/rp031-report-v2.md](../paper/v2/rp031-report-v2.md) (re-pinned by fill-record deviation 003, 2026-12-11; skeleton, steps 1-17, tables T1-T8) |
 | FS | [rev11-fill-sheets.md](rev11-fill-sheets.md) and [rc1-fill-crosswalk.md](rc1-fill-crosswalk.md) (44 sheets to slots) |
 | REV11 | [rev11-limitations-register.md](rev11-limitations-register.md) |
 | REV13 | [rev13-reproduction-plan.md](rev13-reproduction-plan.md) and [../paper/v2/reproduction-rules.md](../paper/v2/reproduction-rules.md) |
@@ -291,6 +291,6 @@ Q-R8-1).
   MidiGenesis-out (the rc1, rp031 and rc1-supp folders), `rounds/round6/results/` and `evidence-release/`,
   evidence-build.json, freeze-env.json, qt-listing.txt, bin-root-release-manifest.txt, and the gate log folder
   `.autonomy/evidence/MG-963/20261209T200610Z/`, which is not in git. **Documents the steps cite:** `rp031-protocol.md`,
-  `rp031-report.md`, `paid-supplement-draft.md`, `rc1-supplement-block-checks.md`, `rc1-supplement-spend-plan.md`,
+  `rp031-report.md`, `rp031-report-v2.md`, `paid-supplement-draft.md`, `rc1-supplement-block-checks.md`, `rc1-supplement-spend-plan.md`,
   `rc1-disclosure-register.md`, `operator-contract.md`, `deviations.md`, `experiments.md`, `claim-table-rules.md`. In a
   fresh clone of MidiGenesis-out the E03-r2 and E06-r2 bundles must be joined from their parts first.
