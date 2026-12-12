@@ -4594,6 +4594,11 @@ their tests. Each line names the feature, the file and what is needed; the lane'
   "Add bass and drums" runs through `src/gui/develop_idea_panel.cpp` (`shell::ensureAccompanimentTracks`,
   `edit::proposeRegeneration`); the played tempo and harmony come from the imported part. Test
   `backlog.cap_0180.ac01_accompaniment_follows_played_tempo`. Not started here.
+- **MG-1536 (ex_* strategies shape existing notes), CLI/MCP lanes and lead:**
+  - CLI/MCP: a command or tool that shapes a track's notes with an ex_* strategy, calling `ex::shapeExpression`.
+  - Lead: audit rows for `backlog.cap_0180.ac02_expression_shapes_existing_notes` (`tests/generators/CMakeLists.txt`).
+  - Follow-up for a new id: AC-2 also names tempo map, sustain pedal and controllers. No ex_* rule produces those
+    today, so this feature shapes velocity, timing, duration and articulation only.
 
 ### 2026-12-12 17:58 EST, Windows lead: new commit to compile, and one measure for album links
 
