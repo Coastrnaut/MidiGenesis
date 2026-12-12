@@ -207,3 +207,5 @@ docs/lab/research-review-audit/agents-1210b/h1-record/** text eol=lf
 tests/fixtures/claude_cli/*.jsonl text eol=lf
 # MG-1119: byte-unchanged copy of the X8 results (sha256 checked by governance.r6_corpus_census)
 tests/fixtures/r6_corpus_census/** -text
+# MG-1117: byte-unchanged copies of the C13, C15, C16 literature records (sha256 in pins.json, checked by style-band-sources)
+tests/fixtures/style-bands/literature/** -text
