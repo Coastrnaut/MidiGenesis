@@ -31,3 +31,7 @@ RP-290	partial	per-page targets written for the 12 pages (6 fold, 4 drop, 2 owne
 RP-686	done	26 counts rechecked: 23 equal, 3 different; none of the differences is printed in either paper	docs/lab/research-review-audit/counts-check.md; rp686-counts.tsv	research/paper
 RP-688	done	7 figures rechecked: 6 equal; finding on Pinckard corrected: whole-file checking refused 108 of 144 schedules, 30 more than byte-level checking	docs/lab/research-review-audit/counts-check.md; rp688-figures.tsv	research/paper
 RP-764	done	152 sampled links: 147 support as cited, 5 support a narrower claim (wording in the note)	docs/lab/research-review-audit/counts-check.md; rp764-sample.tsv	research/paper
+RP-310	done	method 10 (paired interval) matches 35 of 36 published limits with independent code; the table is our transcription and no PDF is held	docs/lab/research-review-audit/stats-check.md; stats-check-method10.py	research/paper
+RP-418	done	cautions applied to 45 comparisons; 20 have at least one unmet caution, each with wording	docs/lab/research-review-audit/stats-cautions.tsv; stats-check.md	research/paper
+RP-751	partial	methods table done for the 25 run entries; E59 AUC test not validated; content-refusal rule still owed	docs/lab/research-review-audit/stats-methods.tsv	research/paper
+RP-286	done	second referee pass: 22 objections answered, 37 patches applied; Kulitta still unread	docs/lab/research-review-audit/referee-2.md; referee-2-patches.tsv	research/paper
