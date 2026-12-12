@@ -72,10 +72,10 @@ same change so the status checks stay green.
 
 ## Phase 9: Second review (lead, 2026-12-12)
 
-- [ ] T026 One exclusive lock per ledger from load to save for every writing command, a second hash check before the replace and a temporary name per process (FR-015, FR-016) in tools/ledger/ledger.cpp, main.cpp and round_amend6.cpp, on the platform seam (`NamedProcessLock`, `replaceFile`)
-- [ ] T027 Write and restore the plan through a temporary file and one replace (FR-016) in tools/ledger/backlog.cpp
-- [ ] T028 Report "plan ids without a ledger record" with ids and repair in validate and allocate (FR-017) in tools/ledger/ledger.cpp, validate.cpp and backlog.cpp
-- [ ] T029 Run the validator in the allocate and note dry runs (FR-018) in tools/ledger/backlog.cpp and commands.cpp
-- [ ] T030 Refuse the test switches without the marker file (FR-019) in tools/ledger/ledger.cpp
-- [ ] T031 Tests for T026..T030 in tests/ledger_cpp/planning/crash.cmake (CTest `governance.ledger_crash_safety`): three processes at once, a holder that dies, a failed save, a crash before and after the plan write, the late race, the dry runs, the marker
-- [ ] T032 Correct the `governance.ledger_batch` invariant in tests/governance/dispositions.json (allocate writes no append manifest)
+- [X] T026 One exclusive lock per ledger from load to save for every writing command, a second hash check before the replace and a temporary name per process (FR-015, FR-016) in tools/ledger/ledger.cpp, main.cpp and round_amend6.cpp, on the platform seam (`NamedProcessLock`, `replaceFile`)
+- [X] T027 Write and restore the plan through a temporary file and one replace (FR-016) in tools/ledger/backlog.cpp
+- [X] T028 Report "plan ids without a ledger record" with ids and repair in validate and allocate (FR-017) in tools/ledger/ledger.cpp, validate.cpp and backlog.cpp
+- [X] T029 Run the validator in the allocate and note dry runs (FR-018) in tools/ledger/backlog.cpp and commands.cpp
+- [X] T030 Refuse the test switches without the marker file (FR-019) in tools/ledger/ledger.cpp
+- [X] T031 Tests for T026..T030 in tests/ledger_cpp/planning/crash.cmake (CTest `governance.ledger_crash_safety`): three processes at once, a holder that dies, a failed save, a crash before and after the plan write, the late race, the dry runs, the marker (written, not run)
+- [X] T032 Correct the `governance.ledger_batch` invariant in tests/governance/dispositions.json (allocate writes no append manifest)

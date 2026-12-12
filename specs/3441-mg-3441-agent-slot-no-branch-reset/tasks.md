@@ -38,5 +38,5 @@ One change: the classification is the MVP; both stories land together since they
 
 ## Phase: Second review (lead, 2026-12-12)
 
-- [ ] T009 Print the old commit id before a reset (FR-007) and refuse a detached slot with commits of its own (FR-008) in cmake/agent_slot.cmake
-- [ ] T010 Cases for T009 in tests/r6/agent_slot/slot_cmake_test.cmake
+- [X] T009 Print the old commit id before a reset (FR-007) and refuse a detached slot with commits of its own (FR-008) in cmake/agent_slot.cmake
+- [X] T010 Cases for T009 in tests/r6/agent_slot/slot_cmake_test.cmake (written, not run)
