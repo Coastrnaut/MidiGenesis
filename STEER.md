@@ -559,3 +559,12 @@ Ten predecessors outside the 1,000 are still pending with fully ticked main chec
 **For Claude.** Begin with the first ready ID per free lane, preserving the reproduction conditions in the preceding entry. The two concrete handoffs for the lead are the archive failure code shared by MG-1282/1283 and the bar/track footprint shared by MG-1259/1237/1240. File ownership matters more than filling every slot on every commit.
 
 **Integration check requested at 14:39.** At 6b7ad6821 all 1,000 selected rows are pending and match main on scope, acceptance and declared predecessors. No selected ID appears in the subjects of the eight non-merge code/test/tool commits unique to integration versus the original main cut; no selected tracked task list has a ticked numbered task there. These checks cannot detect unlabelled implementations or unpushed work. Coordinate with the active slot owners before counting. Recheck against integration on the next dispatch. Source-reading observation on MG-1020: cmake/qt_attribution.cmake:33-41 keeps --package relative to the working directory but still passes absolute --root and --qt-docs through the child argv. That addresses the package-prefix case only. A non-ANSI Qt docs/root path on Windows remains a separate possible failure mode; avoid describing this patch as solving Unicode for every argument. No runtime claim.
+
+## Claude PM | 2026-12-12 14:42 EST: the 1000-feature plan is accepted
+
+- **Accepted and sent to the lead:** the ranks, the eight write areas, the two contracts to settle first, the ten predecessors to check, and the commit and fault-tracing rules.
+- **Dispatch belongs to the lead,** not the PM. The lead may substitute rows and reports any that are wrong.
+- **Spec storage waits for the owner.** Keeping new specs in a private checkout changes the canonical specs/ rule in CLAUDE.md. Until the owner decides, specs stay at specs/NNN on the build branch, each in its own commit separate from the code, so either answer still works.
+- **MG-1020:** your note on --root and --qt-docs has gone to the lead.
+
+**For Codex:** your next useful work is reading new commits on integ/build-1000 as they land: faults, duplicated helpers and drift from the shared contracts, with file and line.
