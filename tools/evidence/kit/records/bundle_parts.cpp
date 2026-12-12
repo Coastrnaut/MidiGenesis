@@ -3,10 +3,12 @@
 
 #include "bundle.h"
 #include "cli.h"
+#include "record.h"
 #include "refusals.h"
 #include "zipstore.h"
 
 #include <algorithm>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <vector>
@@ -36,7 +38,7 @@ struct Recorded {
 };
 
 struct PartsList {
-    std::vector<Recorded> whole;  // exactly one in a good list
+    std::optional<Recorded> whole;  // only a line named bundle.zip
     std::vector<Recorded> parts;
 };
 
@@ -53,15 +55,22 @@ bool isNumber(const std::string& text) {
 
 std::string partName(std::size_t index) { return kPartStart + std::string(index < 10 ? "0" : "") + std::to_string(index); }
 
-// Reads `whole <hash> bundle.zip <n> bytes` and `part <hash> <name> <n> bytes`; a line `rejoin: ...` is for people.
-PartsList readPartsList(const std::string& text, mg::Json& findings) {
+// Reads `whole <hash> bundle.zip <n> bytes` and `part <hash> <name> <n> bytes`; a line `rejoin: ...` is for people. A line
+// with a sealed name is counted and not looked at further.
+PartsList readPartsList(const std::string& text, BundleCheck& check) {
     PartsList list;
+    mg::Json& findings = check.findings;
+    int wholeLines = 0;
     std::istringstream in(crlfToLf(text));
     int number = 0;
     for (std::string line; std::getline(in, line);) {
         ++number;
         const auto words = wordsOf(line);
         if (words.empty() || words[0] == "rejoin:") continue;
+        if (hasSealedName(line)) {
+            ++check.skipped;
+            continue;
+        }
         const std::string place = "line " + std::to_string(number);
         if (words.size() != 5 || (words[0] != "whole" && words[0] != "part") || words[1].size() != 64 || !isNumber(words[3]) ||
             words[4] != "bytes") {
@@ -70,15 +79,16 @@ PartsList readPartsList(const std::string& text, mg::Json& findings) {
         }
         const Recorded row{words[2], words[1], std::stoull(words[3])};
         if (words[0] == "whole") {
-            list.whole.push_back(row);
+            ++wholeLines;
+            if (row.name == kBundle) list.whole = row;
             continue;
         }
         const std::string expected = partName(list.parts.size());
         if (row.name != expected) findings.push(finding(kPartsList, "bad_list", place + ": expected " + expected));
         list.parts.push_back(row);
     }
-    if (list.whole.size() != 1 || list.whole[0].name != kBundle)
-        findings.push(finding(kPartsList, "bad_list", "needs exactly one line for the whole bundle.zip"));
+    if (wholeLines != 1 || !list.whole) findings.push(finding(kPartsList, "bad_list", "needs exactly one line for the whole bundle.zip"));
+    if (list.parts.empty()) findings.push(finding(kPartsList, "bad_list", "has no line for a part"));
     return list;
 }
 
@@ -95,14 +105,14 @@ bool compare(const std::string& bytes, const Recorded& recorded, mg::Json& findi
     return false;
 }
 
-// The bytes of all parts one after another, or an empty text when a part is missing or wrong.
-std::string joinParts(const fs::path& dir, const PartsList& list, BundleCheck& check) {
+// The bytes of all parts one after another, or nothing when a part is missing or wrong. `onDisk` holds the parts that are
+// there; their place has been checked.
+std::optional<std::string> joinParts(const fs::path& dir, const PartsList& list, const std::set<std::string>& onDisk, BundleCheck& check) {
     std::string joined;
     bool good = true;
     for (const auto& part : list.parts) {
         std::optional<std::string> bytes;
-        if (part.name.rfind(kPartStart, 0) == 0 && part.name.find_first_of("/\\") == std::string::npos)
-            bytes = readBytes(dir / pathFromUtf8(part.name));
+        if (onDisk.count(part.name)) bytes = readBytes(dir / pathFromUtf8(part.name));
         if (!bytes) {
             check.findings.push(finding(part.name, "missing", "in the parts list, not on disk"));
             good = false;
@@ -112,7 +122,8 @@ std::string joinParts(const fs::path& dir, const PartsList& list, BundleCheck& c
         if (!compare(*bytes, part, check.findings)) good = false;
         if (good) joined += *bytes;
     }
-    return good ? joined : std::string();
+    if (!good) return std::nullopt;
+    return joined;
 }
 
 // The files inside a bundle against its own list, and the two records that may lie beside it.
@@ -154,25 +165,31 @@ BundleCheck checkBundleFolder(const fs::path& dir) {
     }
     if (ec) throw EvidenceError(kExitIo, "evidence.io.list", "cannot list " + pathToUtf8(dir));
 
-    std::vector<std::string> partsOnDisk;
-    for (const auto& name : names)
-        if (name.rfind(kPartStart, 0) == 0) partsOnDisk.push_back(name);
+    // Only these files are opened below. Where each one really lies is checked first.
+    const fs::path realDir = realPlace(dir, "the folder");
+    std::set<std::string> partsOnDisk;
+    for (const auto& name : names) {
+        const bool isPart = name.rfind(kPartStart, 0) == 0;
+        if (isPart) partsOnDisk.insert(name);
+        if (isPart || name == kBundle || name == kPartsList || name == kBundleHash || name == kManifest)
+            realPlace(dir / pathFromUtf8(name), name, realDir);
+    }
 
-    std::string joined;
-    std::vector<Recorded> whole;
+    std::optional<std::string> joined;
+    std::optional<Recorded> whole;
     if (names.count(kPartsList)) {
         const auto text = readBytes(dir / kPartsList);
         if (!text) throw EvidenceError(kExitIo, "evidence.io.read", std::string("cannot read ") + kPartsList);
-        const PartsList list = readPartsList(*text, check.findings);
+        const PartsList list = readPartsList(*text, check);
         const bool goodList = check.findings.size() == 0;
         std::set<std::string> listed;
         for (const auto& part : list.parts) listed.insert(part.name);
         for (const auto& name : partsOnDisk)
             if (!listed.count(name)) check.findings.push(finding(name, "unlisted", "on disk, not in the parts list"));
-        joined = joinParts(dir, list, check);
+        joined = joinParts(dir, list, partsOnDisk, check);
         whole = list.whole;
-        if (!goodList) joined.clear();
-        if (!joined.empty() && !compare(joined, whole[0], check.findings)) joined.clear();
+        const bool sameBytes = joined && whole && compare(*joined, *whole, check.findings);
+        if (!goodList || !sameBytes) joined.reset();
     } else if (!partsOnDisk.empty()) {
         check.findings.push(finding(kPartsList, "no_list", std::to_string(partsOnDisk.size()) + " parts without a parts list"));
     } else if (!names.count(kBundle)) {
@@ -182,10 +199,10 @@ BundleCheck checkBundleFolder(const fs::path& dir) {
     if (names.count(kBundle)) {
         const auto bytes = readBytes(dir / kBundle);
         if (!bytes) throw EvidenceError(kExitIo, "evidence.io.read", std::string("cannot read ") + kBundle);
-        if (whole.size() == 1) compare(*bytes, whole[0], check.findings);
+        if (whole) compare(*bytes, *whole, check.findings);
         checkInside(*bytes, dir, names, check);
-    } else if (!joined.empty()) {
-        checkInside(joined, dir, names, check);
+    } else if (joined) {
+        checkInside(*joined, dir, names, check);
     }
     return check;
 }

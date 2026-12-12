@@ -56,6 +56,21 @@ std::string withEntry(const std::string& bundle, const std::string& name, const 
     return zipStore(entries).value();
 }
 
+// The same archive, but it says that the named entry is compressed, which the reader does not accept. The name stands last
+// in the directory at the end of the archive; the two bytes for the method lie 36 bytes before it.
+std::string withCompressedEntry(std::string bundle, const std::string& name) {
+    const std::size_t at = bundle.rfind(name);
+    if (at == std::string::npos || at < 46) throw std::runtime_error("no entry " + name);
+    bundle[at - 36] = 8;
+    return bundle;
+}
+
+// A folder with a parts list as given and the hash file of `bundle`.
+void putList(const fs::path& dir, const std::string& bundle, const std::string& list) {
+    put(dir / "bundle.zip.parts.sha256", list + "rejoin: copy /b the parts in order\n");
+    put(dir / "bundle.zip.sha256", "sha256 " + sha256(bundle) + "\nbytes " + std::to_string(bundle.size()) + "\n");
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -93,6 +108,10 @@ int main(int argc, char** argv) {
         putParts(work / "bad-line", bundle);
         put(work / "bad-line" / "bundle.zip.parts.sha256", "part of the bundle\n");
 
+        putList(work / "no-parts", bundle, listLine("whole", "bundle.zip", bundle));
+        putList(work / "empty-part", bundle, listLine("whole", "bundle.zip", bundle) + listLine("part", partName(0), ""));
+        put(work / "empty-part" / partName(0), "");
+
         putParts(work / "inner-file", withEntry(bundle, "content/songs.txt", "one song", "two song"));
         putParts(work / "inner-root", withEntry(bundle, "bundle-manifest.json", root, std::string(64, '0')));
         putParts(work / "not-a-bundle", std::string(1000, 'z'));
@@ -106,8 +125,18 @@ int main(int argc, char** argv) {
         // A bundle with an entry that has a sealed name, and a folder with one beside it.
         put(run / "holdout-songs.txt", "sealed\n");
         bundleWrite(run, work / "made-sealed" / "bundle.zip");
-        putParts(work / "sealed", readBytes(work / "made-sealed" / "bundle.zip").value());
+        const std::string withSealed = readBytes(work / "made-sealed" / "bundle.zip").value();
+        putParts(work / "sealed", withSealed);
         put(work / "sealed" / "My-HoldOut" / "a.mid", "sealed");
+        putParts(work / "sealed-entry", withCompressedEntry(withSealed, "content/holdout-songs.txt"));
+
+        // Names in the parts list that only look like the sealed set. The wrong hashes would be findings if they were read.
+        putList(work / "sealed-whole", bundle, "whole " + std::string(64, '0') + " my-holdout-bundle.zip 5 bytes\n");
+        put(work / "sealed-whole" / "my-holdout-bundle.zip", "sealed");
+        putParts(work / "sealed-part", bundle);
+        const fs::path list = work / "sealed-part" / "bundle.zip.parts.sha256";
+        put(list, readBytes(list).value() + "part " + std::string(64, '0') + " bundle.zip.part-holdout 5 bytes\n");
+        put(work / "sealed-part" / "bundle.zip.part-holdout", "sealed");
     } catch (const std::exception& e) {
         std::cerr << e.what() << "\n";
         return 3;

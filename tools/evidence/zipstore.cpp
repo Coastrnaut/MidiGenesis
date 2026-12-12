@@ -144,10 +144,11 @@ std::pair<std::optional<ZipArchive>, ZipReadError> zipRead(const std::string& b)
         if (at + 46 + nlen > b.size()) return {std::nullopt, notZip};
         const std::string name = b.substr(at + 46, nlen);
         at += 46 + nlen + xlen + clen;
+        const std::string place = "entry " + std::to_string(i + 1);  // not its name, which may be one of the sealed set
         if (method != 0)
-            return {std::nullopt, {ZipReadError::Unsupported, "compression method " + std::to_string(method) + " of " + name}};
-        if (flags & 0x1) return {std::nullopt, {ZipReadError::Unsupported, "encrypted entry " + name}};
-        if (csize != usize || csize == 0xFFFFFFFFu) return {std::nullopt, {ZipReadError::Unsupported, "zip64 entry " + name}};
+            return {std::nullopt, {ZipReadError::Unsupported, "compression method " + std::to_string(method) + " of " + place}};
+        if (flags & 0x1) return {std::nullopt, {ZipReadError::Unsupported, "encrypted " + place}};
+        if (csize != usize || csize == 0xFFFFFFFFu) return {std::nullopt, {ZipReadError::Unsupported, "zip64 " + place}};
         if (local + 30 > b.size() || get32(b, local) != 0x04034b50)
             return {std::nullopt, {ZipReadError::NotZip, "Bad magic number for file header"}};
         const std::size_t lnlen = get16(b, local + 26), lxlen = get16(b, local + 28);
