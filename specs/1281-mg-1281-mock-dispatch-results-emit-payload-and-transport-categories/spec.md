@@ -21,6 +21,7 @@ studio's provider dispatch write those values, derived from what the mock provid
 
 - Q: Should each payload entry carry the sent text, or only the category name? → A: The text, as sent to the in-process mock or replay provider: E15 looks for its canary inside undeclared entries. The result is written only to the local output (no credentials are ever in a request; FR-002).
 - Q: Do offline results also carry transport_attempts and network_objects? → A: Yes, both 0 with the same source label; offline results carry no payload or declared categories, since nothing is dispatched (FR-005, US3).
+- Q: Should the E15 analysis also refuse mock units without the counter keys? → A: Not in this feature: the recorded MG-948 cases have transport_attempts but no network_objects, so requiring it would turn their mock units unobservable; it follows once those recordings are re-captured from the studio (FR-006).
 - Q: Are the captured E14 fixtures re-captured? → A: No: they are inputs of the E14 analysis and keep their bytes; the new keys are additive, and E15 gets its own captured fixture.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -31,8 +32,9 @@ A researcher runs a studio command with a mock provider. The result states which
 received (with the text of each), which categories the command declared it would send, how many network transport
 attempts were made and how many network objects were opened.
 
-**Independent Test**: `core.r6_studio_mock_categories` (in-process studio `provider send` with a mock script) and
-`research.r6_e15` on a fixture captured from that real studio output.
+**Independent Test**: `core.r6_studio_mock_categories` (key presence on the real output of an in-process studio
+`provider send` with a mock script) and `research.r6_e15` (E15-030: a mock unit without payload categories is
+unobservable).
 
 **Acceptance Scenarios**:
 
@@ -41,8 +43,8 @@ attempts were made and how many network objects were opened.
    `declared_categories` (system, user_text), `transport_attempts` 0 and `network_objects` 0.
 2. **Given** the same send refused before dispatch (no consent, or no budget session), **When** it runs, **Then** the four
    keys are still present, with `payload_categories` empty because the mock received nothing.
-3. **Given** a captured studio mock result with one of the four keys removed, **When** the E15 analysis reads it,
-   **Then** the unit is reported `unobservable:<key>`, never counted with a default of 0 or [].
+3. **Given** a mock result without payload categories, **When** the E15 analysis reads it, **Then** the unit is
+   reported `unobservable:payload_categories`, never counted with a default of [] (existing check E15-030, unchanged).
 
 ---
 
@@ -93,7 +95,10 @@ attempts were made and how many network objects were opened.
   categories not in the payload, but only when a payload was sent.
 - **FR-005**: `transport_attempts` and `network_objects` MUST be 0 with a `transport_source` label stating the studio CLI
   has no network code and mock and replay providers run in-process; offline results carry the same two values.
-- **FR-006**: The E15 analysis MUST report a mock unit `unobservable:<key>` when any of the four keys is absent.
+- **FR-006**: The E15 analysis keeps reporting a mock unit `unobservable:payload_categories` or
+  `unobservable:declared_categories` when either is absent (unchanged). Requiring the two counter keys there as well is
+  out of scope: the recorded E15 cases (MG-948) predate `network_objects`, so it needs those recordings re-captured
+  first (follow-up).
 - **FR-007**: Offline dispatch MUST NOT read or write consent or budget state, whatever a mock dispatch did before.
 
 ### Key Entities
@@ -105,8 +110,7 @@ attempts were made and how many network objects were opened.
 
 - **SC-001**: 100% of mock and replay results in the tests carry the four keys.
 - **SC-002**: Each planted undeclared and absent category is reported (2 of 2).
-- **SC-003**: The E15 test on the captured studio output finds the mock unit observed, and unobservable when a key is
-  removed.
+- **SC-003**: `research.r6_e15` stays green with E15-030 (absent categories are unobservable).
 
 ## Assumptions
 
