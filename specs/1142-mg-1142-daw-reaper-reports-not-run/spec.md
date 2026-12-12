@@ -1,131 +1,125 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: MG-1142 DAW report checks report not_run without evidence
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1136-1142-kit-daw`
 
-**Created**: [DATE]
+**Created**: 2026-12-11
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "governance.daw_reaper_reports and governance.daw_ableton_reports report not_run without evidence: today the check prints OK and exits 0 when the evidence folder is missing (and Ableton prints OK when every Live run is pending); both must print NOT RUN and exit 77; the repository-check driver passes 77 through; the repository-check registration gains a skip return code; planted tests. Acceptance file: research b81 section 3 (D1-D5)."
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A missing evidence folder is a visible skip, never a pass (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A reviewer reads a gate or CI result. When the local DAW import evidence (`.autonomy/evidence/MG-104` for REAPER,
+`.autonomy/evidence/MG-295` for Ableton Live) is not present on that machine, the two DAW report tests show as
+"Not Run" with a reason, so nobody cites them as evidence that the DAW imports agree.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: a test that passes with no evidence is a false claim in every gate summary (crosswalk T24).
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: on a checkout without the evidence folders, `ctest -R governance.daw_reaper_reports` and
+`-R governance.daw_ableton_reports` report Not Run; the check prints `NOT RUN` and exits 77.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the REAPER run root does not exist, **When** `daw-reaper-reports` runs, **Then** it prints
+   `daw_reaper_reports: NOT RUN (local evidence not available: <arg>; not in git)`, exits 77 and prints no OK line (D1).
+2. **Given** the Ableton run root does not exist, **When** `daw-ableton-reports` runs, **Then** it prints
+   `daw_ableton_reports: NOT RUN (local evidence not available: <arg>; not in git)`, exits 77, no OK line.
+3. **Given** an Ableton run root whose every run is pending (no Live reports), **When** the check runs, **Then** it
+   prints `daw_ableton_reports: NOT RUN (no Live run has reports: <arg>)`, exits 77, no OK line; a single pending run
+   directory checked alone gives the same NOT RUN line and exit 77.
+4. **Given** either check exits 77 under CTest, **When** the test runs, **Then** CTest shows it as Not Run (skipped),
+   never Passed (D3, D5).
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Real evidence keeps today's verdicts (Priority: P1)
 
-[Describe this user journey in plain language]
+With evidence present the checks compare reports exactly as today: agreement passes with the OK line; disagreements,
+missing reports, an input hash mismatch, a stale comparison record, no run directories or a newest REAPER run below
+SMF export version 2 fail (exit 1).
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: the change must not weaken any failing path (b81 3.1 items 2-4).
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the existing planted self-tests of both checks pass with unchanged results, apart from the two
+pending cases that now expect NOT RUN (D4).
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted agreeing REAPER or Live run, **When** the root is checked, **Then** OK and exit 0.
+2. **Given** an existing root with no run directories, **When** the check runs, **Then** exit 1 (unchanged).
+3. **Given** a root with one pending Live run and one compared, agreeing run, **When** checked, **Then** OK and exit 0
+   (a pending run beside a compared run is not a skip).
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - The skip reaches CTest through the shared registration (Priority: P1)
 
-[Describe this user journey in plain language]
+A test author registers a repository check that may legitimately skip. The registration accepts a skip return code,
+the driver passes that exit code through instead of turning it into a failure, and a governance check proves both DAW
+registrations carry it (D2, D3).
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `governance.r8_repo_check_skip` passes: a planted check exiting 77 is Not Run through the driver,
+exit 1 fails, exit 0 passes; both DAW registrations have skip code 77 and their pass expression; a planted
+registration without the skip code is rejected.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a registration with skip code 77, **When** the check exits 77, **Then** the driver exits 77 and CTest
+   reports Not Run.
+2. **Given** a check exiting 1 or another non-zero code, **When** the driver runs, **Then** the test fails as today.
+3. **Given** a planted registration listing lacking `SKIP_RETURN_CODE 77`, **When** the registration check reads it,
+   **Then** it is rejected with a message naming the test.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A CMake older than 3.29 cannot exit with a chosen code from script mode: the driver then fails the test with a
+  message naming exit 77 (a failure, never a pass).
+- The test-stamp wrapper (MG-1199) passes the exit code through unchanged.
+- A missing REAPER root is a skip even when `--write` is given (nothing to write).
+- The registration name and subcommand do not change, so the repository-check batch parity stays consistent (b81 3.1
+  item 7).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: `daw-reaper-reports` MUST print `daw_reaper_reports: NOT RUN (local evidence not available: <arg>; not in
+  git)` and exit 77 when its run root does not exist, and MUST NOT print `daw_reaper_reports: OK` then.
+- **FR-002**: `daw-ableton-reports` MUST do the same with its own prefix when its run root does not exist.
+- **FR-003**: `daw-ableton-reports` MUST print `daw_ableton_reports: NOT RUN (no Live run has reports: <arg>)` and exit
+  77 when every run it checks is pending (no Live reports) and no run failed; a single pending run directory gives the
+  same result.
+- **FR-004**: OK (exit 0) MUST be printed only after at least one run was compared and none had an unexplained
+  disagreement; every existing failing path MUST keep exit 1.
+- **FR-005**: The repository-check driver MUST exit with 77 when the check exits 77 (on CMake 3.29 or newer) and MUST
+  keep failing for any other non-zero exit.
+- **FR-006**: The repository-check registration MUST accept an optional skip return code that sets the CTest skip
+  property; both DAW registrations MUST use 77 and keep their pass expression.
+- **FR-007**: A governance test `governance.r8_repo_check_skip` MUST prove FR-005 and FR-006 with planted cases (exit
+  77 Not Run, exit 1 fails, exit 0 passes; registrations carry 77; a planted registration without it is rejected) and,
+  when the evidence folders are absent on the machine, that CTest reports both DAW tests as Not Run (D5).
+- **FR-008**: The planted self-tests of both checks MUST cover the NOT RUN paths (missing root for both, all-pending
+  Ableton root and single pending run) and keep every other self-test result (D4); they run in
+  `governance.r6_repo_check_helpers`.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Run root**: the evidence folder a DAW check reads (REAPER: `reaper-*` runs; Ableton: `ableton-*` runs).
+- **Skip (Not Run)**: a test outcome meaning "no evidence on this machine"; never counted as a pass.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: On a machine without the evidence folders, 2 of 2 DAW report tests show Not Run and 0 show Passed.
+- **SC-002**: 100% of the existing failing self-test cases still fail, and the agreeing cases still pass.
+- **SC-003**: The governance test rejects 1 of 1 planted registration lacking the skip code.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Gate summaries and the ledger evidence already count a CTest "Not Run" as not passed; no change to them is needed
+  here (b81 3.1 item 6 is met by CTest's own skip status).
+- A pending single Ableton run checked with `--write` is a skip too (nothing compared, nothing written).
