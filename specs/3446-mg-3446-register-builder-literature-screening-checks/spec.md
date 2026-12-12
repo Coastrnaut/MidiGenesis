@@ -95,7 +95,8 @@ claim fails; a clean-up never fails.
 - **FR-005** (`contrary-twice`): A work MUST be listed at most once as contrary in one reason or one claim list.
 - **FR-006** (`review-status`): A `review_status`, when present, MUST be `reviewed`, `accepted-as-contrary`,
   `awaiting-re-review` or `unreviewed`.
-- **FR-007** (`answer-code`): A red-team answer MUST have exactly one of the codes `a`, `b`, `c`, `d`.
+- **FR-007** (`answer-code`): A red-team answer (every entry of a red-team response list of a reason or of the claim) MUST have exactly
+  one of the codes `a`, `b`, `c`, `d`.
 - **FR-008** (`screening-reversal`): When a screening row gives the same work and claim reason another decision
   than the row before it in the same file, it MUST have a `supersedes` text that names the work's key. This is counted
   once per work and reason.
