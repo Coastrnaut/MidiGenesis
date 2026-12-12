@@ -90,4 +90,4 @@ Dependencies: T020, T021 -> T022 -> T023 -> T024..T029 -> T031 -> T032. T026 and
 - [x] T040 [US1] Add `existingBundle` in `include/midigenesis/export/package.h` and `src/export/bundle_recovery.cpp`, and refuse anything else at both checks in `src/export/package.cpp` (FR-015)
 - [x] T041 [US1] Use it for the hint in `src/cli/main.cpp` and the question in `src/gui/mainwindow.cpp`, with the wording in `src/shell/recovery.cpp`
 - [x] T042 [US1] Plant a real bundle manifest in the Cancel case of `tests/gui/test_recovery_messages.cpp` and add the case of a folder that is not a bundle (written, not run)
-- [ ] T043 Compile the touched targets after merging the integration branch
+- [x] T043 Compile the touched targets after merging the integration branch (2026-12-12 18:21 EST, revision 680735048: exit 0, no warnings; mg_core_tests, the Studio and midigenesis_ws not linked)
