@@ -1,9 +1,9 @@
 # REV-16: manuscript split log
 
 Research, 2026-12-09 (EST). Log of the manuscript half of the REV-16 split. Input: `docs/lab/paper/manuscript.md` as
-left by the fix pass 738e97a45 ([manuscript-fix-pass-2026-12-09.md](manuscript-fix-pass-2026-12-09.md)), unchanged
+left by the fix pass 738e97a45 (`manuscript-fix-pass-2026-12-09.md` (git history)), unchanged
 since then. Map: [rev16-split-map.md](rev16-split-map.md). The technical report was assembled earlier
-([technical-report-assembly.md](technical-report-assembly.md)) and was not edited here. Nothing was built, run or
+(`technical-report-assembly.md` (git history)) and was not edited here. Nothing was built, run or
 committed.
 
 The map's line numbers are of the pre-fix-pass file (2,709 lines). Blocks were matched by heading and text; the line

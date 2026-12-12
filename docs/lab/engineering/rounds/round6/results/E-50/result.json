@@ -1,0 +1,326 @@
+{
+  "coverage": [
+    {
+      "arm": "A",
+      "status": "observed"
+    },
+    {
+      "arm": "B",
+      "status": "observed"
+    },
+    {
+      "arm": "C",
+      "status": "observed"
+    },
+    {
+      "arm": "D",
+      "status": "observed"
+    }
+  ],
+  "entry": "E50",
+  "entry_sha256": "ebefe73b7709a2573f7a56e48994086de963e4a819e0f117957398ff5b628d35",
+  "exclusions": 0,
+  "family": "C05-R3",
+  "margin": null,
+  "mode": "registered",
+  "moves": [
+    "C05-R3"
+  ],
+  "of_record": true,
+  "outcome": "support",
+  "paper_consequence": "C05-R3 and C06-R1 may say hints and fixes measurably carry repair information for a mechanical repairer, with the difference and interval; model repair stays E58 part 3's descriptive reanalysis.",
+  "primary": {
+    "estimate": 0.03614457831325301,
+    "interval": [
+      0.0,
+      0.10717101666276148
+    ],
+    "interval_method": "cluster_bootstrap_ci (codes, 10,000)",
+    "mde": 0.51,
+    "mde_unit": "Cohen's d (family level)",
+    "metric": "one-turn repair success (no error remains), arm C (hint) minus arm B (locator), mean of code-level differences; mechanical repairer on the mock provider",
+    "n": 83,
+    "n_items": 1308,
+    "p_raw": 0.04162065205950783,
+    "sided": "one-sided, greater",
+    "test": "cluster_mean_t"
+  },
+  "schema": "midigenesis.r6.result.v1",
+  "secondaries": [
+    {
+      "estimate": 0.012530120481927712,
+      "fallback_reason": null,
+      "id": "E50.d_minus_c",
+      "interval": [
+        0.0,
+        0.06311475409836066
+      ],
+      "item_mean": 0.019877675840978593,
+      "n": 83,
+      "n_items": 1308,
+      "p_raw": 0.15077330120430843,
+      "sided": "greater",
+      "test": "cluster_mean_t"
+    },
+    {
+      "estimate": 0.024096385542168676,
+      "fallback_reason": null,
+      "id": "E50.b_minus_a",
+      "interval": [
+        0.0,
+        0.09697628102578432
+      ],
+      "item_mean": 0.0382262996941896,
+      "n": 83,
+      "n_items": 1308,
+      "p_raw": 0.07927687695298352,
+      "sided": "greater",
+      "test": "cluster_mean_t"
+    },
+    {
+      "discordant_hi": 61,
+      "discordant_lo": 0,
+      "id": "E50.mcnemar_c_vs_b",
+      "p_raw": 8.673617379884035e-19,
+      "test": "exact_mcnemar (description, two-sided)"
+    },
+    {
+      "discordant_hi": 26,
+      "discordant_lo": 0,
+      "id": "E50.mcnemar_d_vs_c",
+      "p_raw": 2.9802322387695312e-08,
+      "test": "exact_mcnemar (description, two-sided)"
+    },
+    {
+      "discordant_hi": 50,
+      "discordant_lo": 0,
+      "id": "E50.mcnemar_b_vs_a",
+      "p_raw": 1.7763568394002505e-15,
+      "test": "exact_mcnemar (description, two-sided)"
+    }
+  ],
+  "secondary": {
+    "by_arm": {
+      "A": 0.019877675840978593,
+      "B": 0.0581039755351682,
+      "C": 0.10474006116207951,
+      "D": 0.1246177370030581
+    },
+    "by_stage": {
+      "arrangement": {
+        "A": 0.0,
+        "B": 0.0,
+        "C": 0.32894736842105265,
+        "D": 0.32894736842105265
+      },
+      "harmony": {
+        "A": 0.0,
+        "B": 0.0,
+        "C": 0.0,
+        "D": 0.0
+      },
+      "lex": {
+        "A": 0.0,
+        "B": 0.0,
+        "C": 0.0,
+        "D": 0.0
+      },
+      "motif": {
+        "A": 0.0,
+        "B": 0.0,
+        "C": 0.0,
+        "D": 0.0
+      },
+      "parse": {
+        "A": 0.06878306878306878,
+        "B": 0.1349206349206349,
+        "C": 0.1349206349206349,
+        "D": 0.1349206349206349
+      },
+      "patch": {
+        "A": 0.0,
+        "B": 0.0,
+        "C": 0.0,
+        "D": 0.0
+      },
+      "schema": {
+        "A": 0.0,
+        "B": 0.0,
+        "C": 0.0,
+        "D": 0.0
+      },
+      "semantic": {
+        "A": 0.0,
+        "B": 0.09505703422053231,
+        "C": 0.23193916349809887,
+        "D": 0.33079847908745247
+      },
+      "time": {
+        "A": 0.0,
+        "B": 0.0,
+        "C": 0.0,
+        "D": 0.0
+      }
+    },
+    "collateral_proxy": {
+      "A": 0.13368983957219252,
+      "B": 0.26737967914438504,
+      "C": 0.5935828877005348,
+      "D": 1.0
+    },
+    "dropped": {
+      "mgl.arr.energy_to_without_energy": 24,
+      "mgl.harm.bar_range": 24,
+      "mgl.harm.cadence_mismatch": 24,
+      "mgl.harm.duplicate_modulation": 24,
+      "mgl.harm.inexact_split": 24,
+      "mgl.harm.lock_range": 24,
+      "mgl.harm.roman_without_key": 24,
+      "mgl.harm.too_long": 24,
+      "mgl.harm.unknown_roman": 24,
+      "mgl.motif.argument": 24,
+      "mgl.parse.bad_chord": 24,
+      "mgl.parse.missing_header": 24,
+      "mgl.parse.unsupported_version": 24,
+      "mgl.patch.argument": 24,
+      "mgl.schema.beat": 24,
+      "mgl.schema.chord": 24,
+      "mgl.schema.duration": 24,
+      "mgl.schema.empty": 24,
+      "mgl.schema.enum": 24,
+      "mgl.schema.identifier": 24,
+      "mgl.schema.json_parse": 24,
+      "mgl.schema.missing_field": 24,
+      "mgl.schema.null_value": 24,
+      "mgl.schema.pitch": 24,
+      "mgl.schema.string_length": 24,
+      "mgl.schema.type": 24,
+      "mgl.schema.unknown_field": 24,
+      "mgl.sem.unknown_chord": 24,
+      "mgl.sem.unknown_reference": 14,
+      "mgl.sem.unknown_scale": 24,
+      "mgl.time.beat_out_of_bar": 2,
+      "mgl.time.before_start": 7,
+      "mgl.time.beyond_end": 24,
+      "mgl.time.ppq_indivisible": 24
+    },
+    "excluded": [],
+    "fallback_reason": null,
+    "item_set_sha256": "92fdd7b0c42c9e8a69fbf9d13625df903012932b666a88203ba3bb0e6db7f8ee",
+    "items": 1308,
+    "mined_codes": [
+      "mgl.parse.unexpected_token",
+      "mgl.sem.duplicate_name"
+    ],
+    "new_error_rate": {
+      "A": 0.0,
+      "B": 0.0,
+      "C": 0.0,
+      "D": 0.0
+    },
+    "not_seedable": {
+      "mgl.beat": "no example",
+      "mgl.compile.engine_failed": "no example",
+      "mgl.compile.invalid_score": "no example",
+      "mgl.compile.locked_chord": "no example",
+      "mgl.compile.locked_section": "no example",
+      "mgl.compile.locked_track": "no example",
+      "mgl.compile.timeline_mismatch": "no example",
+      "mgl.compile.too_large": "no example",
+      "mgl.decompile.midi": "midi",
+      "mgl.duration": "no example",
+      "mgl.fmt.unrepresentable": "no example",
+      "mgl.harm.locked": "no example",
+      "mgl.harm.transpose_range": "no example",
+      "mgl.jsonschema.additional": "jsonschema",
+      "mgl.jsonschema.const": "jsonschema",
+      "mgl.jsonschema.enum": "jsonschema",
+      "mgl.jsonschema.length": "jsonschema",
+      "mgl.jsonschema.min_items": "jsonschema",
+      "mgl.jsonschema.one_of": "jsonschema",
+      "mgl.jsonschema.pattern": "jsonschema",
+      "mgl.jsonschema.range": "jsonschema",
+      "mgl.jsonschema.ref": "no example",
+      "mgl.jsonschema.required": "jsonschema",
+      "mgl.jsonschema.too_deep": "no example",
+      "mgl.jsonschema.type": "jsonschema",
+      "mgl.jsonschema.unsupported": "no example",
+      "mgl.lex.too_large": "no example",
+      "mgl.lex.too_many_tokens": "no example",
+      "mgl.migrate.bad_version": "migrate",
+      "mgl.migrate.invalid_legacy": "no example",
+      "mgl.migrate.newer_version": "migrate",
+      "mgl.migrate.no_path": "no example",
+      "mgl.migrate.step_failed": "no example",
+      "mgl.migrate.unknown_format": "migrate",
+      "mgl.migrate.unsupported_version": "migrate",
+      "mgl.motif.too_long": "no example",
+      "mgl.patch.locked_chord": "no example",
+      "mgl.patch.locked_note": "no example",
+      "mgl.patch.locked_section": "no example",
+      "mgl.patch.locked_track": "no example",
+      "mgl.patch.timeline_mismatch": "no example",
+      "mgl.pitch": "no example",
+      "mgl.preview.too_large": "no example",
+      "mgl.schema.encoding": "no example",
+      "mgl.schema.missing_version": "ast",
+      "mgl.schema.not_object": "ast",
+      "mgl.schema.too_deep": "no example",
+      "mgl.schema.too_large": "no example",
+      "mgl.schema.too_many_elements": "no example",
+      "mgl.schema.unsupported_version": "ast",
+      "mgl.sem.engine_disabled": "no example",
+      "mgl.sem.unknown_pitch_class": "no example",
+      "mgl.time.meter_bar": "no example",
+      "mgl.time.meter_range": "no example",
+      "mgl.time.negative_tick": "no example",
+      "mgl.time.ppq": "no example",
+      "mgl.time.tempo_range": "no example",
+      "mgl.tx.argument": "no example",
+      "mgl.tx.bar_range": "no example",
+      "mgl.tx.compile_failed": "no example",
+      "mgl.tx.inactive_section": "no example",
+      "mgl.tx.invalid_plan": "no example",
+      "mgl.tx.locked_chord": "no example",
+      "mgl.tx.locked_section": "no example",
+      "mgl.tx.locked_track": "no example",
+      "mgl.tx.no_engine": "no example",
+      "mgl.tx.range": "no example",
+      "mgl.tx.schema.empty": "tx",
+      "mgl.tx.schema.json_parse": "tx",
+      "mgl.tx.schema.missing_field": "tx",
+      "mgl.tx.schema.not_object": "tx",
+      "mgl.tx.schema.too_many_ops": "tx",
+      "mgl.tx.schema.type": "tx",
+      "mgl.tx.schema.unknown_field": "tx",
+      "mgl.tx.schema.version": "tx",
+      "mgl.tx.stale_revision": "no example",
+      "mgl.tx.timeline_mismatch": "no example",
+      "mgl.tx.unknown_harmony": "no example",
+      "mgl.tx.unknown_section": "no example",
+      "mgl.tx.unknown_theme": "no example",
+      "mgl.tx.unknown_track": "no example"
+    },
+    "per_code": "per-code.json",
+    "primary_item_mean": 0.046636085626911315,
+    "reachable_codes": 83,
+    "repairer_pin": {
+      "include/midigenesis/mgl/repair_turn.h": "85cd82da54a25aeea2fe04034b63eca1484bdc3740bbfc3eaaf9cb02be791298",
+      "src/mgl/repair_turn.cpp": "047ed25ed164306e5ed1ba929e5bf393e0d3290c168b5664c083e65e9a2d0313"
+    },
+    "unreachable": [
+      "lint.channels.budget",
+      "lint.names.duplicate",
+      "lint.range.role_gate",
+      "lint.register.engine_minimum",
+      "mgl.lex.invalid_utf8",
+      "mgl.lex.string_too_long",
+      "mgl.patch.outside_region",
+      "mgl.patch.overlap",
+      "mgl.patch.unknown_track",
+      "mgl.too_many_diagnostics"
+    ]
+  },
+  "support_rule": "holm_p < 0.05 and mean_code_difference(C - B) > 0",
+  "weight": "contrast"
+}
