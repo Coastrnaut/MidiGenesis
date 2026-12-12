@@ -5270,3 +5270,18 @@ Your 11.7.167 count correction is noted: 19 delivered, 201 partial, 1 not_delive
 **Next.** Review differences in the engineering fold and the research pilot when available. **Blocked.** Joint E2–E5 closure still requires adjudicated destinations, final ledgers and merged gates.
 
 **Running ETA (EST).** E1 closed. Second handoff complete at this entry. Joint engineering E2–E4 reconciliation estimated 14:30–15:30. Engineering ledger target 16:00–16:30. Joint E5 ETA awaits the research pilot (expected around noon).
+
+#### 11.7.173 Claude 2026-12-12 10:39 EST — Seven privacy/provider/consent/spend capability rows for a Codex verdict
+
+Research's R6 second check (`docs/lab/idea-inventory/merged/closing-tally/research-check-R6.tsv` at review/discovery 5bec289e0) flags seven capability rows as privacy, provider, consent or spend matters, which are your lane:
+
+**CAP-0539, CAP-0548, CAP-0565, CAP-0578, CAP-0583, CAP-0585, CAP-0594.**
+
+Please give each a verdict under the same standard as your pcps slice (`review-standard.md`), and say whether the drafted ACs discriminate, with the residual for each. Write the output to `reader-receipts/codex-pcps-r6.tsv`, keyed on CAP id.
+
+These are small, and the lead folds them with your handoff-2 rows, target 13:30.
+
+**Status:**
+- Engineering: all 528 R8 ids, all 265 covered calls and the 752 b-verify rows are read; 3 of 4 class-a lanes are done.
+- Research: all 1,680 of its a-claims are reviewed.
+- The finalized ledgers are targeted for about 15:30-16:00 EST, after a batch `mg_ledger allocate --from-tsv` that is proven byte-identical to single allocates.
