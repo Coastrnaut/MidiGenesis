@@ -1,0 +1,388 @@
+{
+  "coverage": [
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ambient_tidal_glass"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "cinematic_northern_gate"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "folk_hill_country"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "house_night_signal"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "jazz_late_set"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "latin_salt_harbor"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "lofi_rain_study"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "pop_bright_window"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "rock_iron_road"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex01_scale_steps"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex02_chord_loop"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex03_cadences"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex04_modulation"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex05_triplets"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex06_meter_change"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex07_pickup"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex08_phrase_track"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex09_density"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex10_euclid_drums"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex11_walking_bass"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex12_counterpoint"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "lofi_hiphop"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "pop"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "rnb"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "rock"
+    },
+    {
+      "kind": "engine_fixture",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "trap"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-01"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-02"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-03"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-04"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-05"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-06"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-07"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-08"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-09"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-10"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-11"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-12"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-13"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-14"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-15"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-16"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-17"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-18"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-19"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-20"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-21"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-22"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-23"
+    },
+    {
+      "kind": "r6_song",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-24"
+    }
+  ],
+  "entry": "E07",
+  "entry_sha256": "79f8a9bcdb244cf50994b76673fa46ff25a92b0ec714c857e210e5d329d54c2c",
+  "exclusions": 0,
+  "family": null,
+  "margin": null,
+  "mode": "registered",
+  "moves": [],
+  "of_record": true,
+  "outcome": "support",
+  "paper_consequence": "C08 may say differences are enumerable and listed.",
+  "primary": {
+    "estimate": 1.0,
+    "exact": 68580,
+    "mde": "not_applicable: census of a frozen set (no interval, no p)",
+    "metric": "fraction of notes round-tripped exactly (SMF, method 1)",
+    "n_units": 50,
+    "notes": 68580
+  },
+  "schema": "midigenesis.r6.result.v1",
+  "secondary": {
+    "authorship": "the R6-004 songs are LLM-written plans (Claude Code agent session, MG-659)",
+    "drop_report": {
+      "reported": 0,
+      "unreported": 0,
+      "unreported_list": []
+    },
+    "musicxml_f1": {
+      "reason": "pre-freeze deviation RP-169 U1 (no MusicXML reader)",
+      "status": "not_measured"
+    },
+    "paths": {
+      "decompile": {
+        "reason": "no studio command decompiles on this build (the entry's `studio reproduce` re-realises a plan only)",
+        "status": "not_estimable"
+      },
+      "export": {
+        "r6_songs": {
+          "duration_or_velocity_only": 0,
+          "items": 24,
+          "not_observed": [],
+          "observed": 24,
+          "onset_pitch_unmatched": 0,
+          "with_lost_or_added_note": 0,
+          "with_tempo_or_metre_difference": 0
+        }
+      },
+      "x8": []
+    },
+    "recorded": {
+      "missing_sources": [
+        ".autonomy/evidence/MG-286/real-claude-20261201T2103Z",
+        ".autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z",
+        ".autonomy/evidence/MG-286/real-comparative-report-20261202.json",
+        ".autonomy/evidence/MG-286/real-run-meta.json",
+        ".autonomy/evidence/MG-375/real-claude-20261201T1630Z",
+        ".autonomy/evidence/MG-375/real-qwen-20261201T1630Z",
+        ".autonomy/evidence/MG-375/real-full-claude-20261201T2103Z",
+        ".autonomy/evidence/MG-375/real-full-claude-effortmedium-20261202T1330Z",
+        ".autonomy/evidence/MG-375/real-full-qwen-ctx66048-20261202T0220Z",
+        ".autonomy/evidence/MG-375/real-full-qwen-ctx8192-20261201T2103Z",
+        ".autonomy/evidence/MG-375/real-comparison-20261201.json",
+        ".autonomy/evidence/MG-375/real-full-comparison-20261201.json",
+        ".autonomy/evidence/MG-642/real-song",
+        ".autonomy/evidence/MG-201/real-client-session/claude-code-session.json"
+      ],
+      "reason": "recorded sources absent from this checkout (14); no cell is synthesised",
+      "status": "not_estimable"
+    },
+    "rt_c08_2": {
+      "counterexamples": [],
+      "upheld": false
+    },
+    "rt_c19_2": {
+      "reason": "not_estimable: no reference or licence label exists in the package manifest or the SMF on this build, so none can be lost on the export path; the MCP path is not a studio CLI path",
+      "status": "not_estimable"
+    },
+    "tempo_metre": {
+      "metre_identical": 50,
+      "tempo_identical": 50,
+      "units": 50
+    }
+  },
+  "support_rule": "unreported_differences == 0",
+  "weight": "check"
+}
