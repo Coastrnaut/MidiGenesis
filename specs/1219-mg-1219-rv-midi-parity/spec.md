@@ -1,131 +1,90 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: real_validation CLI MIDI parity
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1215-1219-rv-cli` (spec folder `1219-mg-1219-rv-midi-parity`)
 
-**Created**: [DATE]
+**Created**: 2026-12-11
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-1219 real_validation CLI MIDI parity (group C, C5 in docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md). The CLI backend (MG-1215) produces the same musical files and records as the API backend: given the same model answers, aisong keeps the same .mid, .mgl and .mgproj bytes and fullsong gives the same window outcomes. CLI songs are kept in a separate arm (owner Q5, never pooled); the index.csv columns stay unchanged; the aisong final block gains song_sha256 and plan_sha256; --keep-copy works unchanged for CLI songs. Acceptance: offline parity test through the API mock and the CLI fakes."
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - The same answers give the same song on both backends (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A research lane compares a CLI run with an API run. When both backends receive the same model answers, the songs MidiGenesis writes (MIDI, MGL plan, project file) must be byte-identical, so any difference in a real comparison comes from the model, never from the backend's plumbing.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: the CLI arm is only meaningful as an experiment arm if the song writer is shared; this is the core claim of the parity proof (C5).
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: run aisong once with `--backend api` and once with `--backend cli` on the same scripted mock answers (API mock adapter versus the CLI fakes) and compare the sha256 of the kept `.mid`, `.mgl` and `.mgproj` files and the `song_sha256`/`plan_sha256` of both result records.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the same scripted answers, **When** aisong runs on the API mock and on the CLI fakes, **Then** the kept `.mid`, `.mgl` and `.mgproj` sha256 values are identical and both result records give the same `final.song_sha256` and `final.plan_sha256`.
+2. **Given** the same scripted answers, **When** fullsong tool_use runs on the API mock and on the CLI loop fake, **Then** every window has the same outcome (accepted or not, the same accepted text hash) on both backends.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - CLI songs are kept apart from API songs (Priority: P1)
 
-[Describe this user journey in plain language]
+A reader of `out/experiments/.../songs/index.csv` must never pool CLI songs with API songs by accident (owner Q5: separate arm, never pooled).
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: pooling would silently mix two arms in every downstream count.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: after a CLI aisong run, the index rows name the arm `<provider>-cli` (for example `claude-cli`), the files lie under that arm's folder, and the command column contains `--backend cli`; an API run keeps the arm `<provider>` and a command column without `--backend`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a CLI aisong run, **When** the song is kept, **Then** every index row's arm is `claude-cli`, its path starts with `claude-cli/` and its command column ends with `--backend cli`.
+2. **Given** an API aisong run, **When** the song is kept, **Then** the rows are exactly as before this feature (arm `claude`, command without a backend).
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Keep-copy works for CLI songs (Priority: P2)
 
-[Describe this user journey in plain language]
+An operator copies the kept songs with `--keep-copy DIR`; the verify pass must check CLI songs the same way as API songs.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: a CLI aisong run with `--keep-copy` writes `keep-copy.json` with `verify.verified: true`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a CLI aisong run with `--keep-copy DIR`, **When** it finishes, **Then** `keep-copy.json` reports verified with one checked row whose arm is `claude-cli`.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- The CLI arm name is derived from the provider (`claude` gives `claude-cli`); a provider name that already ends with `-cli` is not changed again.
+- The cost column of the keep-copy row for a CLI run is `0.000000` (nothing is booked on the CLI backend, MG-1217).
+- A song that fails to be kept gives `song_kept: false` and no `song_sha256`/`plan_sha256` fields (never empty-string hashes).
+- Fake runs are `mock: true` and never evidence; the parity proof is a plumbing proof, not a model comparison.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: Songs kept on the CLI backend MUST use the arm `<provider>-cli`; songs kept on the API backend MUST keep the arm `<provider>`.
+- **FR-002**: The songs index MUST keep its nine columns (`file,kind,experiment,arm,unit,seed,model,sha256,command`) with no new index version; the command column of a CLI run MUST end with ` --backend cli`; the API command text MUST stay unchanged.
+- **FR-003**: Both backends MUST write songs through the same song writer, so the same final score and plan give byte-identical `.mid`, `.mgl` and `.mgproj` files.
+- **FR-004**: The aisong result record's `final` block MUST carry `song_sha256` (the kept `.mid`) and `plan_sha256` (the kept `.mgl`) on both backends whenever the song was kept.
+- **FR-005**: `--keep-copy` and its verify pass MUST accept CLI songs without change to the keep-copy columns.
+- **FR-006**: An offline parity test MUST run the same scripted answers through the API mock adapter and the CLI fakes and compare: `.mid`/`.mgl`/`.mgproj` sha256 (aisong), `final.song_sha256`/`final.plan_sha256` (aisong) and each window's outcome (fullsong tool_use).
+- **FR-007**: The parity test MUST never start the real `claude` program; fakes are recorded `mock: true`.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Kept song row**: one line of `songs/index.csv` (file, kind, experiment, arm, unit, seed, model, sha256, command).
+- **Final block**: the aisong result record's summary of the finished song, now with `song_sha256` and `plan_sha256`.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: For the scripted parity answers, 3 of 3 kept aisong files (`.mid`, `.mgl`, `.mgproj`) have identical sha256 across the two backends.
+- **SC-002**: For the scripted fullsong tool_use parity run, 100% of windows have the same outcome on both backends.
+- **SC-003**: 100% of CLI index rows name the `-cli` arm and `--backend cli`; 0 API rows change.
+- **SC-004**: The CLI keep-copy verify reports verified with 0 errors.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Lead decision (reversible, recorded as divergence D-1219-1): the gap analysis (C5) proposed a `backend` column in `index.csv` as a new index version. This feature instead keeps the nine columns and separates the arm (owner Q5) and the command text, because the research readers (`docs/lab/keep_songs.py`, the evidence integrity and equivalence tools) read the fixed nine-column index; a separate arm already prevents pooling.
+- The CLI single-turn and loop fakes answer from the same scripted mock as the API mock adapter (MG-1215 `--mock yes`), so equal answers are guaranteed by construction in the test.
+- fullsong keeps no song files; its parity is checked on window outcomes.
