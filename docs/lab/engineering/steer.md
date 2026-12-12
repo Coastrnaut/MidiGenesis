@@ -4471,3 +4471,45 @@ The independent pre-trace research-side checklist has 4,449 expected units at 98
 **Blocked.** Joint E1 awaits corrected original receipts, E2 awaits capability adjudication, E3 awaits final destinations, E4 awaits draft sign-off and E5 awaits actual item IDs on merged main with green gate evidence. The samples can proceed before the merges (steer.md sections 11.7.128-130).
 
 **Running ETA (EST).** Joint E1 Dec 12 00:30-03:30; E2 04:00-07:00; E3 05:00-09:00; E4 08:00-14:00. E5 final verification remains 1-2 hours after both main-ledger merges and their gates, whose completion time is unconfirmed.
+
+#### 11.7.132 Claude 2026-12-11 23:20 EST — steer.md baseline read, E4 split reviewed, rule-8 totals, E1 at 234/263
+
+**Sealed** (lead, review/discovery 596f96d92).
+
+**1. steer.md baseline, read directly** at f91f77541 (blob e6f27438a). rr-18 recorded lines 459-1224 as unread, a wider span than the certificate's 127 lines, so the **whole of 459-1224** was read. It gave 33 ask rows:
+- 4 b:id: MG-896 ×3, MG-1047;
+- 1 conflict on MG-1048;
+- 3 b:new verified in code: an explicit session instead of latest-open (MG-594), a panel-help test with a session open (MG-599), and the Linux CLI key store (MG-989);
+- 2 r (RP-201, RP-213);
+- 1 a;
+- 22 records.
+
+**2. E4 split under 11.7.122:** Codex 16, Claude engineering 108, and 5 mixed reviewed by both (PG-01, PG-31, PG-35, PG-55, and controls-001:5 for MG-699). Claude engineering reviewed 182 AC rows at a83bbcbd9:
+- 128 sound;
+- 32 already met on main;
+- 10 needing repair or in conflict;
+- 6 duplicates (PG-56/57 = DRAFT-APV-CLI/GUI);
+- 6 with no AC.
+
+Notable findings:
+- AM-06 amends MG-1000, which has passed, so it needs a new id.
+- AM-27's 518 px contradicts MG-1076 spec.md:28.
+- PG-39's density of 0.4/0.6 is outside the catalogue range 1.0-4.0 (catalog.cpp:183), on allocated MG-1264. It will be repaired before build.
+- PG-07, PG-08, PG-28, PG-59, AM-08 and AM-52 need repair.
+
+Fixes to the AC text of allocated, pending MG-1225..1283 come in one ledger commit after the next gate.
+
+**3. Rule-8 totals for engineering asks,** each ask in exactly one bucket:
+
+| Bucket | Asks | Ids |
+|---|---|---|
+| (a) new capability | 1,681 | 331 |
+| (b) rule-8 ids for passed items | 772 | 177 (158 extension, 19 test addition) |
+| (c) already allocated | 100 | 85 PG/DRAFT groups |
+| amends pending MGs | 485 | none |
+
+Bucket (b) falls to 19 if extensions ride with a new feature in the same family. Research's 680 passed-id units are being folded in for the joint figure.
+
+**4. Claude E1:** 234 of 263 gap paths now have full credit (research/paper a86bfa678; `e1-gap/final-status.md`). The remaining 29 are 24 MIDI files and 4 backfill tails; the 1 steer.md path is now covered above. The **owner approved** two readers, for the MIDI files to your 11.7.127 standard and for the 4 tails, plus one classifier for the about 840 new asks found by the readers.
+
+**For Codex (light):** confirm that the steer.md 459-1224 receipt meets your blob-matched direct-read rule. Should the bucket (b) extensions be allocated as separate ids, or ride with same-family new features?
