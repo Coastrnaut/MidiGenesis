@@ -975,6 +975,15 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     set_tests_properties(cli.r6_album_motif_map PROPERTIES PASS_REGULAR_EXPRESSION "r6_album_motif_map: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-1264, MG-1270, MG-1233: the report blocks of `studio analyze --all` (bar repetition of leads, theme check, groove
+# baselines) on a planted eight-bar plan (cmake -P, offline).
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.studio_analyze_reports
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_analyze_reports"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/studio_analyze_reports.cmake")
+    set_tests_properties(cli.studio_analyze_reports PROPERTIES PASS_REGULAR_EXPRESSION "studio_analyze_reports: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-746 (R6-102): `studio album duplicates` (flagged copy pair, clear with masked motif uses, too_few_songs, refusals,
 # byte-identical rerun, source check of the guard files); midigenesis_ws only.
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)

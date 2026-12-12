@@ -99,6 +99,16 @@ foreach(_mg_lit IN ITEMS onset_chord_tones anchoring_index structureness beat_sy
     set_tests_properties(core.literature_${_mg_lit} PROPERTIES PASS_REGULAR_EXPRESSION "literature_metrics_check: OK [(]${_mg_lit}[)]")
 endforeach()
 
+# MG-1264, MG-1270, MG-1233, MG-1234: bar repetition of leads, theme check, groove baselines and album links, planted known
+# answers and planted failures (Qt-free).
+foreach(_mg_analysis IN ITEMS lead_repetition)
+    mg_test_program(mg_core_tests ${_mg_analysis}_check core_standalone/${_mg_analysis}_check.cpp)
+    target_link_libraries(${_mg_analysis}_check PRIVATE mg_core)
+    mg_apply_flags(${_mg_analysis}_check)
+    add_test(NAME core.${_mg_analysis} COMMAND mg_core_tests ${_mg_analysis}_check)
+    set_tests_properties(core.${_mg_analysis} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg_analysis}_check: OK" TIMEOUT 300)
+endforeach()
+
 # MG-483 (extended by MG-484): Qt-free provider profile and role routing check (every preset incl. core-only).
 mg_test_program(mg_core_tests provider_routing_check core_standalone/provider_routing_check.cpp)
 target_link_libraries(provider_routing_check PRIVATE mg_core)
