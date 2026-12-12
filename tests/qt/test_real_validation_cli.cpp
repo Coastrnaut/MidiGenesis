@@ -33,6 +33,12 @@ std::vector<Json> readLines(const QString& path) {
     }
     return out;
 }
+void writeReading(const QString& path, double pct) {
+    QFile f(path);
+    QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    f.write(QByteArray("{\"schema\":\"mg.cli_usage_reading/1\",\"weekly_used_percent\":") + QByteArray::number(pct) +
+            ",\"read_utc\":\"2026-12-11T23:00:00Z\"}");
+}
 QByteArray readAll(const QString& path) {
     QFile f(path);
     return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
@@ -61,6 +67,7 @@ private slots:
     void toolUseRunsOnTheLoopFake();
     void aisongRunsOnBothFakes();
     void dryRunListsTheCliPlan();
+    void usageStopAndLedger();
 
 private:
     QTemporaryDir dir_;
@@ -280,6 +287,114 @@ void TestRealValidationCli::dryRunListsTheCliPlan() {
                                  fakeSingle()),
              2);
     QVERIFY(!QFileInfo::exists(QDir(path("dry-plan-bad")).filePath("dry-run.json")));
+}
+
+// MG-1217 acceptance: the weekly usage stop (start + 5 points or 85%, fail closed), the CLI usage ledger apart from the
+// API spend files, and the per-cell caps.
+void TestRealValidationCli::usageStopAndLedger() {
+    const QString reading = path("usage-reading.json"), spend = path("cli-spend.jsonl");
+    {
+        QFile f(spend);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("{\"usd\":1.25,\"note\":\"planted\"}\n");
+    }
+    const QByteArray spendBefore = readAll(spend);
+    const QStringList common = QStringList{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--variant", "plan_only", "--windows",
+                                           "first-window-per-track", "--repairs", "0", "--critique", "0", "--usage-file", reading, "--usage-start", "10",
+                                           "--spend-file", spend} +
+                               fakeSingle();
+    // 1. a reading under the stop: cells run, one usage row per started cell, caps recorded, spend file unchanged
+    writeReading(reading, 12);
+    const QString ok = path("usage-ok");
+    int code = run("fullsong", common + QStringList{"--cell-time-cap", "45", "--out", ok, "--work", path("usage-ok-work")});
+    QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
+    const auto cells = readLines(QDir(ok).filePath("cli-cells.jsonl"));
+    const auto rows = readLines(QDir(ok).filePath("cli-usage.jsonl"));
+    QVERIFY(!cells.empty());
+    QCOMPARE(rows.size(), cells.size());
+    for (const auto& c : cells) {
+        QCOMPARE(c["caps"]["time_cap_seconds"].asInt(), std::int64_t(45));
+        QCOMPARE(c["caps"]["turn_cap"].asInt(), std::int64_t(1));
+        QVERIFY(c["caps"]["output_cap_tokens"].asInt() > 0);
+    }
+    for (const auto& r : rows) {
+        QCOMPARE(r["schema"].asString(), std::string("mg.rv.cli_usage/1"));
+        QCOMPARE(r["label"].asString(), std::string("estimate: subscription"));
+        QCOMPARE(r["cost_basis"].asString(), std::string("estimate_subscription"));
+        QCOMPARE(r["charged_usd"].asDouble(), 0.0);
+        QCOMPARE(r["weekly_used_percent"].asDouble(), 12.0);
+        QCOMPARE(r["usage_start"].asDouble(), 10.0);
+        QVERIFY(r["mock"].asBool());
+        QVERIFY(r["usage_source"].asString() == "cli_reported" || r["usage_source"].asString() == "not_reported");
+    }
+    QCOMPARE(readAll(spend), spendBefore);  // SC-002: the spend file is untouched
+    const Json res = readJson(QDir(ok).filePath("result.json"));
+    QCOMPARE(res["cli"]["cost_basis"].asString(), std::string("estimate_subscription"));
+    QCOMPARE(res["cli"]["time_cap_seconds"].asInt(), std::int64_t(45));
+    // 2. start + 5 reached: no cell starts, the run halts with cli.usage_stop
+    writeReading(reading, 15);
+    const QString record = path("usage-record.jsonl");
+    qputenv("FAKE_CLAUDE_RECORD", record.toUtf8());
+    const QString stop = path("usage-stop");
+    code = run("fullsong", common + QStringList{"--out", stop, "--work", path("usage-stop-work")});
+    QVERIFY(code != 0);
+    QVERIFY(!QFileInfo::exists(record));  // nothing started
+    QVERIFY(!QFileInfo::exists(QDir(stop).filePath("cli-usage.jsonl")));
+    bool stopEvent = false;
+    for (const auto& w : readLines(QDir(stop).filePath("wire.jsonl")))
+        if (w["event"].asString() == "usage_stop") {
+            stopEvent = true;
+            QCOMPARE(w["code"].asString(), std::string("cli.usage_stop"));
+            QCOMPARE(w["reason"].asString(), std::string("delta"));
+        }
+    QVERIFY(stopEvent);
+    // 3. a malformed reading fails closed
+    {
+        QFile f(reading);
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        f.write("{\"weekly_used_percent\":\"lots\"}");
+    }
+    const QString unknown = path("usage-unknown");
+    code = run("fullsong", common + QStringList{"--out", unknown, "--work", path("usage-unknown-work")});
+    QVERIFY(code != 0);
+    QVERIFY(!QFileInfo::exists(record));
+    bool unknownEvent = false;
+    for (const auto& w : readLines(QDir(unknown).filePath("wire.jsonl"))) unknownEvent = unknownEvent || w["code"].asString() == "cli.usage_unknown";
+    QVERIFY(unknownEvent);
+    // 4. the ceiling refuses before anything starts
+    writeReading(reading, 90);
+    QCOMPARE(run("fullsong", common + QStringList{"--out", path("usage-ceiling"), "--work", path("usage-ceiling-work")}), 3);
+    writeReading(reading, 12);
+    QCOMPARE(run("fullsong", {"--provider", "claude", "--mock", "yes", "--backend", "cli", "--usage-file", reading, "--usage-start", "85", "--out",
+                              path("usage-ceiling2")} + fakeSingle()),
+             3);
+    QVERIFY(!QFileInfo::exists(record));
+    qunsetenv("FAKE_CLAUDE_RECORD");
+    // 5. option rules: both or neither; ranges; CLI only
+    QCOMPARE(run("fullsong", {"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--usage-start", "10", "--out",
+                              path("usage-r1")} + fakeSingle()),
+             2);
+    QCOMPARE(run("fullsong", {"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--usage-file", reading, "--usage-start",
+                              "101", "--out", path("usage-r2")} + fakeSingle()),
+             2);
+    for (const char* t : {"10", "4000"})
+        QCOMPARE(run("fullsong", {"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--cell-time-cap", t, "--out",
+                                  path("usage-r3")} + fakeSingle()),
+                 2);
+    QCOMPARE(run("fullsong", {"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--cell-time-cap", "60", "--out", path("usage-r4")}), 2);
+    // a real (non-mock) CLI run without the usage options is a usage error before anything starts
+    QCOMPARE(run("fullsong", {"--provider", "claude", "--dry-run", "yes", "--backend", "cli", "--cli-program", QStringLiteral(MG_FAKE_CLAUDE),
+                              "--cli-version", "0.0.0-fake (test)", "--out", path("usage-r5")}),
+             2);
+    // 6. the dry plan shows the stop and the time cap
+    const QString dry = path("usage-dry");
+    QCOMPARE(run("fullsong", {"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--usage-file", reading, "--usage-start",
+                              "10", "--cell-time-cap", "90", "--windows", "first-window-per-track", "--out", dry} + fakeSingle()),
+             0);
+    const Json d = readJson(QDir(dry).filePath("dry-run.json"));
+    QCOMPARE(d["cli_plan"]["usage_stop"]["stop_at"].asDouble(), 15.0);
+    QCOMPARE(d["cli_plan"]["usage_stop"]["reading"].asDouble(), 12.0);
+    QCOMPARE(d["cells"].asArray()[0]["time_cap_seconds"].asInt(), std::int64_t(90));
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_cli, TestRealValidationCli)

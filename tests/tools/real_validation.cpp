@@ -1566,6 +1566,11 @@ struct CliBackend {
     QString outDir;
     int attempt = 1;
     std::atomic<int> cells{0}, loops{0};
+    // MG-1217 (owner Q3): the weekly usage stop (a lane-kept reading; start + 5 points or 85%) and the per-cell time cap.
+    QString usageFile;
+    std::optional<double> usageStart;
+    std::optional<int> timeCap;
+    double estimateUsd = 0;  // API-price estimate over the run's started cells (never booked)
     // Mock runs only (set by installCliMocks): the scripted answer of one single-turn request, and the fake tool-loop
     // script of one loop, both from the same scripted mock as the API backend's --mock yes runs (MG-1219 parity).
     std::function<std::string(const ai::StructuredRequest&)> mockSingle;
@@ -1624,6 +1629,87 @@ ai::EnvMap cliMockEnv() {
     return m;
 }
 QString cliFakeDir() { return QDir(g_cli->outDir).filePath("cli-fake"); }
+// MG-1217: the lane-kept weekly usage reading (mg.cli_usage_reading/1); nullopt when unreadable or malformed.
+inline constexpr double kCliUsageCeiling = 85.0, kCliUsageDelta = 5.0;
+std::optional<double> readCliUsage(const QString& path) {
+    QFile f(path);
+    if (path.isEmpty() || !f.open(QIODevice::ReadOnly) || f.size() > 65536) return std::nullopt;
+    auto j = Json::parse(f.readAll().toStdString());
+    if (!j.ok() || !j.value().isObject() || !j.value()["weekly_used_percent"].isNumber()) return std::nullopt;
+    const double v = j.value()["weekly_used_percent"].asDouble();
+    if (!(v >= 0.0 && v <= 100.0)) return std::nullopt;
+    return v;
+}
+// Before every CLI cell: nullopt = go (the reading, or none without usage options, is in `reading`); otherwise the
+// failure code (cli.usage_stop | cli.usage_unknown). A stop halts the run and writes a wire event; nothing is started.
+std::optional<ai::ProviderFailure> cliUsageGate(const std::shared_ptr<WireState>& wire, std::optional<double>& reading) {
+    reading.reset();
+    if (!g_cli || !g_cli->usageStart) return std::nullopt;
+    reading = readCliUsage(g_cli->usageFile);
+    std::string reason;
+    if (!reading) reason = "unknown";
+    else if (*reading >= kCliUsageCeiling) reason = "ceiling";
+    else if (*reading >= *g_cli->usageStart + kCliUsageDelta) reason = "delta";
+    if (reason.empty()) return std::nullopt;
+    const std::string code = reason == "unknown" ? "cli.usage_unknown" : "cli.usage_stop";
+    std::lock_guard<std::mutex> lk(wire->m);
+    if (!wire->halted) {
+        wire->halted = true;
+        wire->haltReason = code;
+        Json e = Json::object();
+        e["event"] = "usage_stop";
+        e["code"] = code;
+        e["reason"] = reason;
+        e["reading"] = reading ? Json(*reading) : Json();
+        e["start"] = *g_cli->usageStart;
+        e["utc"] = nowUtc();
+        appendLine(wire->wireLog, e);
+    }
+    std::fprintf(stderr, "blocked: %s (%s): weekly usage %s, lane start %.2f; no CLI cell starts\n", code.c_str(), reason.c_str(),
+                 reading ? usd6(*reading).c_str() : "unreadable", *g_cli->usageStart);
+    return ai::makeFailure(ai::FailureKind::LimitExceeded, code, "the CLI lane's weekly usage stop (" + reason + "); nothing was started");
+}
+// MG-1217: one cli-usage.jsonl row per started CLI cell (estimate only; spend files and the key ring are never touched).
+void appendCliUsage(const std::string& key, const std::string& kind, bool ok, const ai::TokenUsage& u, const std::string& model,
+                    const std::optional<double>& reading) {
+    double est = 0;
+    if (const auto p = claudePrice(model))
+        est = (static_cast<double>(u.inputTokens) * p->in + static_cast<double>(u.outputTokens) * p->out +
+               static_cast<double>(u.cacheCreationInputTokens) * p->cacheWrite + static_cast<double>(u.cacheReadInputTokens) * p->cacheRead) / 1e6;
+    Json r = Json::object();
+    r["schema"] = "mg.rv.cli_usage/1";
+    r["key"] = key;
+    r["kind"] = kind;
+    r["ok"] = ok;
+    r["model"] = model;
+    r["input_tokens"] = u.inputTokens;
+    r["output_tokens"] = u.outputTokens;
+    r["cache_creation_tokens"] = u.cacheCreationInputTokens;
+    r["cache_read_tokens"] = u.cacheReadInputTokens;
+    r["usage_source"] = u.reported ? "cli_reported" : "not_reported";
+    r["estimate_usd_api_prices"] = est;
+    r["label"] = "estimate: subscription";
+    r["cost_basis"] = "estimate_subscription";
+    r["charged_usd"] = 0.0;
+    r["weekly_used_percent"] = reading ? Json(*reading) : Json();
+    r["usage_start"] = g_cli->usageStart ? Json(*g_cli->usageStart) : Json();
+    r["attempt"] = g_cli->attempt;
+    r["mock"] = g_cli->mock;
+    r["utc"] = nowUtc();
+    {
+        static std::mutex m;
+        std::lock_guard<std::mutex> lk(m);
+        g_cli->estimateUsd += est;
+        appendLine(QDir(g_cli->outDir).filePath("cli-usage.jsonl"), r);
+    }
+}
+Json cliCaps(int turnCap, int timeoutSeconds, int outputCap) {
+    Json c = Json::object();
+    c["turn_cap"] = turnCap;
+    c["time_cap_seconds"] = g_cli->timeCap.value_or(timeoutSeconds);
+    c["output_cap_tokens"] = outputCap;
+    return c;
+}
 void appendCliCell(Json rec) {
     rec["schema"] = "mg.rv.cli_cell/1";
     rec["backend"] = "cli";
@@ -1652,6 +1738,10 @@ Json cliRunJson() {
     j["pooled_with_api"] = false;
     j["mock"] = g_cli->mock;
     j["attempt"] = g_cli->attempt;
+    j["estimate_usd_api_prices"] = g_cli->estimateUsd;  // MG-1217: never booked
+    j["cost_basis"] = "estimate_subscription";
+    if (g_cli->usageStart) j["usage_start"] = *g_cli->usageStart;
+    if (g_cli->timeCap) j["time_cap_seconds"] = *g_cli->timeCap;
     Json fs = Json::object();
     fs["max_turns"] = g_cli->support.maxTurns;
     fs["effort"] = g_cli->support.effort;
@@ -1675,7 +1765,7 @@ int parseBackend(const Args& a, const std::string& cmd) {
     g_cli.reset();
     g_backend = "api";
     g_loopBudget.reset();
-    static const char* kCliOnly[] = {"cli-program", "cli-version", "cli-help", "cli-program-args", "cli-loop-program", "cli-loop-program-args",
+    static const char* kCliOnly[] = {"cli-program", "cli-version", "cell-time-cap", "usage-file", "usage-start", "cli-help", "cli-program-args", "cli-loop-program", "cli-loop-program-args",
                                      "cli-bridge-program", "cli-bridge-args"};
     const QString b = a.get("backend", "api");
     if (b != "api" && b != "cli") {
@@ -1778,6 +1868,36 @@ int parseBackend(const Args& a, const std::string& cmd) {
         }
         return 3;
     }
+    // MG-1217 (owner Q3): the weekly usage stop needs the lane's reading on a real CLI run; a start or reading at the
+    // ceiling refuses before anything starts. The per-cell time cap (30..3600 s).
+    if (a.v.count("usage-file") != a.v.count("usage-start") || (!c->mock && !a.v.count("usage-start"))) {
+        std::fprintf(stderr, "usage: --backend cli needs --usage-file FILE and --usage-start PCT together (required on a real CLI run: the "
+                             "weekly usage stop, owner Q3)\n");
+        return 2;
+    }
+    if (a.v.count("usage-start")) {
+        bool okNum = false;
+        const double start = a.get("usage-start").toDouble(&okNum);
+        if (!okNum || !(start >= 0.0 && start <= 100.0)) {
+            std::fprintf(stderr, "usage: --usage-start PCT (0..100, the weekly usage percent when the lane started)\n");
+            return 2;
+        }
+        c->usageFile = a.get("usage-file");
+        c->usageStart = start;
+        const auto now = readCliUsage(c->usageFile);
+        if (start >= kCliUsageCeiling || (now && *now >= kCliUsageCeiling)) {
+            std::fprintf(stderr, "blocked: cli.usage_stop (ceiling): weekly usage is at or above %.0f%%; nothing was started\n", kCliUsageCeiling);
+            return 3;
+        }
+    }
+    if (a.v.count("cell-time-cap")) {
+        const auto t = strictInt(a, "cell-time-cap", 30, 3600);
+        if (!t) {
+            std::fprintf(stderr, "usage: --cell-time-cap SECONDS (30..3600, the wall clock of each CLI process)\n");
+            return 2;
+        }
+        c->timeCap = static_cast<int>(*t);
+    }
     c->authMode = pf.authMode;
     c->preflightLine = pf.logLine;
     c->outDir = a.get("out");
@@ -1806,12 +1926,14 @@ void announceBackend(const QString& wireLog) {
 // spend file and no worst-case booking), the mock fixture of the fake, and one cli-cells.jsonl record per request.
 class CliCellGuard : public ai::ModelProvider {
 public:
-    CliCellGuard(ai::ModelProvider& adapter, std::shared_ptr<WireState> wire) : adapter_(adapter), guard_(adapter, std::move(wire)) {}
+    CliCellGuard(ai::ModelProvider& adapter, std::shared_ptr<WireState> wire) : adapter_(adapter), wire_(wire), guard_(adapter, std::move(wire)) {}
     std::string name() const override { return guard_.name(); }
     bool isMock() const override { return guard_.isMock(); }
     ai::ProviderCapabilities capabilities() const override { return guard_.capabilities(); }
     void cancel() override { guard_.cancel(); }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        std::optional<double> reading;
+        if (auto stop = cliUsageGate(wire_, reading)) return ai::failedResponse(*this, *stop);  // MG-1217: nothing started
         if (g_cli->mock && g_cli->mockSingle) writeMockFixture(req);
         ai::StructuredResponse r = guard_.send(req);
         Json rec = Json::object();
@@ -1821,8 +1943,10 @@ public:
         rec["failure_code"] = r.ok ? std::string() : r.failure.code;
         rec["started"] = r.ok || !ai::failedBeforeSending(r.failure);
         if (auto* cli = dynamic_cast<qt::ClaudeCodeCliProvider*>(&adapter_); cli && rec["started"].asBool()) rec["cell"] = cli->lastCellRecord();
+        rec["caps"] = cliCaps(1, capTimeout_, req.maxTokens);
         rec["cli_divergences"] = cliDivergences(false);
         appendCliCell(rec);
+        if (rec["started"].asBool()) appendCliUsage(rec["key"].asString(), "request", r.ok, r.usage, req.model, reading);
         return r;
     }
 
@@ -1883,11 +2007,18 @@ private:
         QDir().mkpath(cliFakeDir());
         writeFile(QDir(cliFakeDir()).filePath("fixture.jsonl"), init.dump() + "\n" + asst.dump() + "\n" + res.dump() + "\n");
     }
+public:
+    int capTimeout_ = 300;
+
+private:
     ai::ModelProvider& adapter_;
+    std::shared_ptr<WireState> wire_;
     WireGuard guard_;
 };
-std::unique_ptr<ai::ModelProvider> makeCliGuard(ai::ModelProvider& adapter, std::shared_ptr<WireState> wire) {
-    return std::make_unique<CliCellGuard>(adapter, std::move(wire));
+std::unique_ptr<ai::ModelProvider> makeCliGuard(ai::ModelProvider& adapter, std::shared_ptr<WireState> wire, int timeoutSeconds) {
+    auto g = std::make_unique<CliCellGuard>(adapter, std::move(wire));
+    g->capTimeout_ = timeoutSeconds;
+    return g;
 }
 
 // The MG-1208 adapter configuration of a CLI run (ChainBuilder uses it instead of the Claude API configuration).
@@ -1897,7 +2028,7 @@ qt::ClaudeCodeCliConfig cliAdapterConfig(const std::string& model, int maxTokens
     cfg.run.program = c.program;
     cfg.run.programPrefixArgs = c.programArgs;
     cfg.run.cliVersion = c.cliVersion;
-    cfg.run.timeoutMs = std::max(1, timeoutSeconds) * 1000;
+    cfg.run.timeoutMs = std::max(1, c.timeCap.value_or(timeoutSeconds)) * 1000;  // MG-1217: the per-cell time cap
     cfg.run.idleTimeoutMs = std::min(cfg.run.timeoutMs, 120000);
     cfg.run.extraEnv = cliMockEnv();
     if (c.mock) cfg.run.extraEnv["FAKE_CLAUDE_FIXTURE"] = QDir(QDir(c.outDir).filePath("cli-fake")).filePath("fixture.jsonl").toStdString();
@@ -1983,6 +2114,15 @@ Json cliDryPlan(const std::string& model, const QString& effort, bool loops, int
     plan["binary_sha256"] = c.binarySha256;
     plan["auth_mode"] = c.authMode;
     plan["estimate_basis"] = "api_prices_worst_case";
+    if (c.usageStart) {  // MG-1217: the weekly usage stop of the lane
+        Json u = Json::object();
+        u["file"] = QFileInfo(c.usageFile).fileName().toStdString();
+        u["start"] = *c.usageStart;
+        const auto now = readCliUsage(c.usageFile);
+        u["reading"] = now ? Json(*now) : Json();
+        u["stop_at"] = std::min(kCliUsageCeiling, *c.usageStart + kCliUsageDelta);
+        plan["usage_stop"] = u;
+    }
     plan["mock"] = c.mock;
     return plan;
 }
@@ -2000,6 +2140,12 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
     CliBackend& c = *g_cli;
     ai::ToolLoopResult halted;
     std::string id;
+    std::optional<double> reading;
+    if (auto stop = cliUsageGate(wire, reading)) {  // MG-1217: the weekly usage stop; nothing started
+        halted.ok = false;
+        halted.failure = *stop;
+        return halted;
+    }
     {
         std::lock_guard<std::mutex> lk(wire->m);
         if (wire->halted) {
@@ -2035,8 +2181,9 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
         for (const auto& s : c.bridgeArgs) ro.bridgeArgs.push_back(s.toStdString());
     ro.model = model;
     ro.mock = c.mock;
-    ro.wallClockMs = std::max(1, timeoutSeconds) * 1000;
+    ro.wallClockMs = std::max(1, c.timeCap.value_or(timeoutSeconds)) * 1000;  // MG-1217: the per-cell time cap
     ro.extraArgs = cliLoopExtraArgs();
+    if (req.maxTokens > 0) ro.extraEnv["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] = std::to_string(req.maxTokens);  // MG-1217: the output cap
     for (const auto& [k, v] : ai::cliIsolationVariables()) ro.extraEnv[k] = v;
     for (const auto& [k, v] : cliMockEnv()) ro.extraEnv[k] = v;
     if (c.mock && c.mockLoop) {
@@ -2100,8 +2247,10 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
     ai::ToolLoopOptions declared = opts;
     if (g_loopBudget) declared.maxIterations = *g_loopBudget;
     rec["loop_budget_pair"] = clibridge::loopBudgetPair(clibridge::apiLoopRecord(declared), out.record);
+    rec["caps"] = cliCaps(clibridge::loopTurnBudget(opts), timeoutSeconds, req.maxTokens);
     rec["cli_divergences"] = cliDivergences(true);
     appendCliCell(rec);
+    if (out.record.contains("argv")) appendCliUsage(key, "loop", r.ok, r.usage, model, reading);
     return out.result;
 }
 
@@ -2244,7 +2393,8 @@ struct ChainBuilder {
             o.budget = cl;
             o.privacy = qt::defaultPrivacyPolicy();
             auto cw = wire;
-            o.innerGuard = [cw](ai::ModelProvider& adapter) { return makeCliGuard(adapter, cw); };
+            const int ts = timeoutSeconds;
+            o.innerGuard = [cw, ts](ai::ModelProvider& adapter) { return makeCliGuard(adapter, cw, ts); };
             return factory.build(std::move(o));
         }
         if (provider == "claude") {
@@ -3538,6 +3688,7 @@ int cmdFullSong(const Args& a) {
                     c["max_turns"] = maxTurns;
                     c["output_cap_tokens"] = maxTokens;
                     c["timeout_seconds"] = timeoutSeconds;
+                    c["time_cap_seconds"] = g_cli->timeCap.value_or(timeoutSeconds);  // MG-1217
                     if (toolUse) {
                         c["tools"] = cellTools;
                         if (gen || a.get("rich-tools") == "yes") c["tools_extra"] = gen ? "gen-t (listed per window in the run's census)" : "rich (listed per window at run time)";
@@ -4690,10 +4841,12 @@ int cmdAiSong(const Args& a) {
             pc["max_turns"] = 1;
             pc["output_cap_tokens"] = planMax;
             pc["timeout_seconds"] = aiTimeout;
+            pc["time_cap_seconds"] = g_cli->timeCap.value_or(aiTimeout);  // MG-1217
             rc["processes"] = calls;
             rc["max_turns"] = roleTurns;
             rc["output_cap_tokens"] = maxTokensOpt;
             rc["timeout_seconds"] = aiTimeout;
+            rc["time_cap_seconds"] = g_cli->timeCap.value_or(aiTimeout);
             Json roles = Json::array();
             for (const auto& set : orch::roleToolSets()) {
                 std::vector<std::string> names;
@@ -7093,13 +7246,13 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
     static const std::map<std::string, std::set<std::string>> rows = {
         {"resume", {"db", "effort", "key-file", "kill-ms", "kill-send", "kill-tool", "max-iterations", "max-tokens", "target", "timeout"}},
         {"resolve", {"ack", "actor", "billable", "choice", "db"}},
-        {"fullsong", {"check-draft", "checkpoint", "cli-bridge-args", "cli-bridge-program", "cli-help", "cli-loop-program", "cli-loop-program-args", "cli-program", "cli-program-args", "cli-version", "loop-turn-budget",  "critique", "effort", "guard-families", "guard-families-sha256", "key-file", "max-tokens", "mock-fail-window",
+        {"fullsong", {"check-draft", "checkpoint", "cli-bridge-args", "cli-bridge-program", "cli-help", "cli-loop-program", "cli-loop-program-args", "cli-program", "cli-program-args", "cli-version", "cell-time-cap", "usage-file", "usage-start", "loop-turn-budget",  "critique", "effort", "guard-families", "guard-families-sha256", "key-file", "max-tokens", "mock-fail-window",
                       "mock-script", "no-think", "repairs", "request-bytes", "rich-tools", "target", "timeout", "tool-result-bytes", "tool-subset", "tool-turns", "windows",
                       "work", "workers"}},
         {"bench", {"a4", "arms", "checkpoint", "critique-budget", "effort", "keep-copy", "key-file", "max-tokens", "prompts", "repairs", "repo", "seeds",
                    "target", "timeout", "tool-iterations"}},
         {"connect", {"claude", "key-file", "local", "local-url", "pin-model"}},
-        {"aisong", {"brief", "brief-id", "checkpoint", "cli-bridge-args", "cli-bridge-program", "cli-help", "cli-loop-program", "cli-loop-program-args", "cli-program", "cli-program-args", "cli-version", "loop-turn-budget",  "duration", "effort", "hints", "keep-copy", "key-file", "local-url", "max-calls", "max-tokens",
+        {"aisong", {"brief", "brief-id", "checkpoint", "cli-bridge-args", "cli-bridge-program", "cli-help", "cli-loop-program", "cli-loop-program-args", "cli-program", "cli-program-args", "cli-version", "cell-time-cap", "usage-file", "usage-start", "loop-turn-budget",  "duration", "effort", "hints", "keep-copy", "key-file", "local-url", "max-calls", "max-tokens",
                     "mock-script", "plan-max-tokens", "repo", "seed", "target", "timeout", "work"}},
         {"production", {"acknowledge-duplicate-charge", "album", "brief", "budget", "choice", "claude-model", "duration", "effort", "key-file", "label",
                         "local-timeout", "local-url", "mock-claude-limit-usd", "mock-script", "qwen-model", "resolve", "seeds", "stop-at", "target",
