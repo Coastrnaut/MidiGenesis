@@ -43,6 +43,13 @@ the amendment protects (lines 60-503) did not change.
 - studio.py changed again after MG-769 (generated api regenerations); the note covers only the claim "before MG-769"
   and says nothing about later regenerations, which the amendment does not cover.
 
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: How does the check decide that a fact is present? → A: by fixed phrases, case-sensitive: "stays byte-unchanged before MG-769", "fa57165b3", "api block only", "lines 60-503 unchanged" (lead default, reversible; plain substring search, no pattern language).
+- Q: Which ledger text is read? → A: the `notes` of the MG-965 record in `.autonomy/ledger.json`; a fact must appear in one note line (not split across notes).
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
