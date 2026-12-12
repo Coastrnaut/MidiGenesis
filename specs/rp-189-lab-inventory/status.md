@@ -1,0 +1,19 @@
+# Proposed status of the eight items (research, 2026-12-12)
+
+Outputs: `docs/lab/idea-inventory/lab-dispositions.tsv` and `lab-dispositions.md` (research/clean-b); batch 1 on the
+local branch `research/clean-research-b1`. The ledger is not edited here; the lead or the ledger helper records these.
+
+| Item | Proposed status | Reason |
+|---|---|---|
+| RP-189 | pass | Every research-owned file (2,939) has its class, readers and a disposition. The 22 living documents after the merges are below research's 40. Frozen and registration paths are in no merge list or batch. The parked records (documentation-modernization) are kept. No spec file is copied. Note: reviews.md items 21-22 are carried to RP-223. |
+| RP-484 | pass | The inventory lists bytes, commit date, class (by reason), readers. Folder readers keep files ("read through its folder"); 0/0 is never treated as orphaned. Blob ids are not listed: the path and the commit ids stated in the summary identify each blob. |
+| RP-295 | partial | Counts at named commits (6ffe60140, 130dbf97c) are given. The guide twins wait on engineering (all read by code). The paper README rewrite is a merge-wave task (RP-223). |
+| RP-302 | pass | lab-dispositions.md has the index of the retired one-off studies with their location on research/paper. |
+| RP-223 | pending | The waves are defined (batches 1-4, then 14 merge groups). Batch 1 is prepared, not merged. Each wave still needs the governance/docs check through the build token and the lead's gate. |
+| RP-290 | pending (ask-owner) | 12 reference pages have no code reader; their home (docs/ or the parked manual) is owner question 2. |
+| RP-323 | pending (ask-owner) | Paper inputs are placed by the merge groups. The five-protocol rule is owner question 4 (decide.md card 12, option A). The prompt-kit and MG-621 finding closes (already merged 2026-12-10). The prompt-kit files stay on main because code reads them. |
+| RP-757 | partial | The backup finding closes (PM standing rule). The PDF is owner question 3. Generated views stay tracked (option B parked with the documentation work). The header convention, baseline refresh and artifact manifest stay open as research chores. |
+
+## Batch 1 check (T010)
+
+See the residual scan result below.

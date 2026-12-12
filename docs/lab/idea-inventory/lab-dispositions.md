@@ -57,10 +57,11 @@ bibliography, registers, ledger: 7.89 MB), and the registered experiment folder 
 ## Batches for main
 
 1. **Batch 1, research-review-audit top level** (prepared, local branch `research/clean-research-b1` from
-   `6ffe60140`): 94 files, 1.21 MB, deleted. 121 mentions were re-pointed to `research/paper:<path>` in 17 research
-   docs. The other 58 top-level files stayed on main: 26 have readers research may not edit (engineering backlog,
-   gated specs), 16 are named by literature evidence files or the manuscript, 10 are named by record files (rules,
-   protocols, readiness, disclosure), and 6 have code readers.
+   `6ffe60140`): 94 files, 1.21 MB, deleted. 122 mentions were re-pointed to `research/paper:<path>` in 17 research
+   docs. The other 58 eligible top-level files stayed on main: 32 have readers research may not edit (engineering
+   backlog and plans, gated specs, live ledger fields), 16 are named by literature evidence files or the manuscript,
+   and 10 are named by record files (rules, protocols, readiness, disclosure). The 49 top-level files kept by rule
+   (code readers, records, the closeout checklist) were never candidates.
 2. **Batch 2, research-review-audit/agents-1210b** (two batches of about 140): 275 files, 5.72 MB; 35 are read by
    code and stay.
 3. **Batch 3, paper/archive**: 101 files, 3.70 MB.
@@ -76,15 +77,16 @@ bibliography, registers, ledger: 7.89 MB), and the registered experiment folder 
 | docs/lab/agents/README.md | 4 session resume prompts |
 | docs/lab/idea-inventory/lab-dispositions.md | lab-consolidation-map, consolidation-map-addendum, doc-count-40, doc-cut-decision-packet |
 | docs/lab/idea-inventory/lab-dispositions.tsv | process/cleanup-2026-12/lab-inventory.csv, docs-inventory.md (RP-484) |
-| docs/lab/paper/protocol.md | scope, search-design, researchquestions (seed-literature is read by code and stays) |
+| docs/lab/paper/protocol.md | scope, search-design, seed-literature (researchquestions is already a one-line pointer) |
 | docs/lab/paper/reviews.md | adversarial-review, redteam-register.md |
 | docs/lab/songwriter-guide.md | songwriter-guide-review, songwriter-guide-edits |
-| docs/lab/production-strategy.md | ai-songwriting-agenda (pipeline-map and mcp-trial are read by code and stay) |
+| docs/lab/production-strategy.md | pipeline-map (ai-songwriting-agenda and mcp-trial are read by code and stay) |
 | paper README, SOURCES.md, experiments.md, candidate-studies.md, technical-report.md | the readme, sources and experiments drafts, novelty-matrix, validation-report |
 
 Lab guides that duplicate a public guide (`reference/guides/` with a twin in `docs/guides/`) are listed as
-`merge-into:docs/guides/<name>` only when no code reads them. Today every twin is read by the guide checks, so all
-of them are `keep` until engineering decides (RP-290, RP-295).
+`merge-into:docs/guides/<name>` only when no code reads them. Today all 27 pages in `reference/guides/` are read by
+code (the guide checks), directly or through their folder, so all are `keep` until engineering decides (RP-290,
+RP-295).
 
 ## Living documents after the merges (22, research's share; goal fewer than 40)
 
