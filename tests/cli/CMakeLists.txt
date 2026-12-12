@@ -110,6 +110,9 @@ set_tests_properties(cli.analyze_all_metrics PROPERTIES FIXTURES_REQUIRED cli_so
 # Version note (chore RP-178 F3-03, 2026-12-04): with SMF export version 3 the golden's D dorian key_change detail reads
 # "written as a minor key signature (A minor, no sharps or flats); the exact key is kept in an mg:key text event"
 # (was "written as a major key signature"); every other item is unchanged.
+# Version note (MG-1266..MG-1268, 2026-12-12): the planted chord of mixed lengths and the doubled pitch are written as
+# further voices (no chord_duration or duplicate_pitch items) and the velocities item is changed ("written as N dynamics
+# marks"), so the golden has 8 items (was 11); regenerated with --write-golden.
 mg_r7_converted_test(
     NAME cli.r6_export_report
     PROGRAM r6_export_report_check RUNNER mg_core_tests
@@ -494,6 +497,16 @@ if(TARGET midigenesis_studio_core)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_export_originality"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/export/r6_studio_export_originality.cmake")
     set_tests_properties(cli.r6_studio_export_originality PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_export_originality: OK"
+        TIMEOUT 600 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endif()
+
+# MG-1225: `studio export --ai-provenance` (opt-in AI provenance mark; never on a song with no model-written version).
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_export_ai_provenance
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_export_ai_provenance"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/export/studio_export_ai_provenance.cmake")
+    set_tests_properties(cli.studio_export_ai_provenance PROPERTIES PASS_REGULAR_EXPRESSION "studio_export_ai_provenance: OK"
         TIMEOUT 600 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
 

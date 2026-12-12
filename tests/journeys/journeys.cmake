@@ -297,7 +297,8 @@ endif()
 file(READ "${_report}" _rep)
 string(JSON _items LENGTH "${_rep}" items)
 _jr_line(cli a-export-report items "${_items}")
-_jr_fields(cli a-export-report "${_rep}" counts.percussion_track counts.velocities)
+# MG-1269: drum tracks are percussion parts now, so no percussion_track item is counted.
+_jr_fields(cli a-export-report "${_rep}" counts.velocities)
 
 # Promotion on a second fresh workspace: a promotion needs an assistant-proposed draft, and main of A holds a plan.
 set(_B "${WORK}/B")

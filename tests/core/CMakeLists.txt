@@ -285,6 +285,30 @@ target_link_libraries(r6_export_drop_report_check PRIVATE mg_core)
 mg_apply_flags(r6_export_drop_report_check)
 add_test(NAME core.r6_export_drop_report COMMAND mg_core_tests r6_export_drop_report_check)
 set_tests_properties(core.r6_export_drop_report PROPERTIES PASS_REGULAR_EXPRESSION "r6_export_drop_report_check: OK")
+# MG-1267/MG-1268: MusicXML keeps each chord member's own length and doubled pitches as further voices (Qt-free).
+mg_test_program(mg_core_tests musicxml_voices_check core_standalone/musicxml_voices_check.cpp)
+target_link_libraries(musicxml_voices_check PRIVATE mg_core)
+mg_apply_flags(musicxml_voices_check)
+add_test(NAME core.musicxml_voices COMMAND mg_core_tests musicxml_voices_check)
+set_tests_properties(core.musicxml_voices PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_voices_check: OK")
+# MG-1269: MusicXML percussion part for drum tracks (unpitched notes, drum staff places, instruments; Qt-free).
+mg_test_program(mg_core_tests musicxml_percussion_check core_standalone/musicxml_percussion_check.cpp)
+target_link_libraries(musicxml_percussion_check PRIVATE mg_core)
+mg_apply_flags(musicxml_percussion_check)
+add_test(NAME core.musicxml_percussion COMMAND mg_core_tests musicxml_percussion_check)
+set_tests_properties(core.musicxml_percussion PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_percussion_check: OK")
+# MG-1266: MusicXML dynamics marks from note velocities (levels, first mark, changes only; Qt-free).
+mg_test_program(mg_core_tests musicxml_dynamics_check core_standalone/musicxml_dynamics_check.cpp)
+target_link_libraries(musicxml_dynamics_check PRIVATE mg_core)
+mg_apply_flags(musicxml_dynamics_check)
+add_test(NAME core.musicxml_dynamics COMMAND mg_core_tests musicxml_dynamics_check)
+set_tests_properties(core.musicxml_dynamics PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_dynamics_check: OK")
+# MG-1225: opt-in AI provenance mark in MIDI and MusicXML exports (model-written history only; Qt-free).
+mg_test_program(mg_core_tests ai_provenance_mark_check core_standalone/ai_provenance_mark_check.cpp)
+target_link_libraries(ai_provenance_mark_check PRIVATE mg_core)
+mg_apply_flags(ai_provenance_mark_check)
+add_test(NAME core.ai_provenance_mark COMMAND mg_core_tests ai_provenance_mark_check)
+set_tests_properties(core.ai_provenance_mark PROPERTIES PASS_REGULAR_EXPRESSION "ai_provenance_mark_check: OK")
 # MG-830 (R6-254, RP-178 F3-01/F3-02): MIDI import keeps markers as sections and keys of any track as key changes, or
 # reports what it cannot use (Qt-free).
 mg_test_program(mg_core_tests r6_smf_import_markers_check r6/midi_fidelity/smf_import_markers_check.cpp)
