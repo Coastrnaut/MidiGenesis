@@ -11,6 +11,17 @@ stores that model label and the plan's audit id. AC-1: a mock-Claude-written pla
 history JSON shows the model label and audit id. AC-2: a plan typed by the person compiles to a revision with no
 model label."
 
+## Clarifications
+
+### Session 2026-12-12
+
+Resolved by the agent with reversible defaults (no owner question, per the standing autonomy rule):
+
+- Q: Does a refused or failed audit row (outcome refused or failed) count as the plan's origin? → A: No; only a completed row with a model label (`ws.plan.audit` otherwise).
+- Q: Is a mock provider's row accepted? → A: Yes; the label is stored exactly as the row names it (for example `mock-claude`), so a mock is never presented as a real model.
+- Q: Who is the author of the compiled version? → A: Unchanged (the person who compiled); the plan origin is separate attribution, not the author.
+- Q: Should a later compile inherit the plan origin of the version it is based on? → A: No; each compile records only the origin it names (FR-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A compiled version names the model that wrote its plan (Priority: P1)
