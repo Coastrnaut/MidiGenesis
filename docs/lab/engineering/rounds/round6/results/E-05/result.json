@@ -1,0 +1,368 @@
+{
+  "entry": "E05",
+  "entry_sha256": "3f5b21d23a2753400a729cef5b13a080b3b16cfa0539f7111d9c97166df6a635",
+  "exclusions": 0,
+  "family": "C05-R2",
+  "margin": null,
+  "mode": "registered",
+  "moves": [
+    "C05-R2"
+  ],
+  "of_record": true,
+  "outcome": "support",
+  "paper_consequence": "C05 may cite measured validator error rates.",
+  "primary": {
+    "estimate": 0.0,
+    "false_passes": [],
+    "interval": [
+      4.336808689942018e-19,
+      0.00636170101370071
+    ],
+    "interval_method": "wilson_ci",
+    "k": 0,
+    "mde": 0.021465,
+    "metric": "false-pass rate on invalid items (studio plan lint exit 0)",
+    "n": 600,
+    "p0": 0.05,
+    "p_raw": 4.3068839852573004e-14,
+    "support_raw": true,
+    "test": "exact_binomial one-sided (H1: rate < 0.05)"
+  },
+  "schema": "midigenesis.r6.result.v1",
+  "secondary": {
+    "false_reject": {
+      "k": 0,
+      "n": 300,
+      "rate": 0.0,
+      "wilson": [
+        0.0,
+        0.012643
+      ]
+    },
+    "internal_rejects": [
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-00",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-01",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-02",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-03",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-04",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-06",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-07",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-08",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-09",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-10",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-11",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-12",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-15",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-16",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-17",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-19",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-20",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-21",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-22",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-28",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-29",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-34",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-35",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-36",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-39",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-40",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-41",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-42",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-44",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-45",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-46",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-48",
+        "label": "invalid"
+      },
+      {
+        "code": "studio.internal",
+        "id": "bad_meter-49",
+        "label": "invalid"
+      }
+    ],
+    "patch_path_invisible": [],
+    "patch_path_visibility": {
+      "k": 600,
+      "n": 600,
+      "rate": 1.0,
+      "wilson": [
+        0.993638,
+        1.0
+      ]
+    },
+    "per_class": [
+      {
+        "class": "unknown_keyword",
+        "error": "false_pass",
+        "k": 0,
+        "label": "invalid",
+        "n": 50,
+        "rate": 0.0
+      },
+      {
+        "class": "bad_note",
+        "error": "false_pass",
+        "k": 0,
+        "label": "invalid",
+        "n": 50,
+        "rate": 0.0
+      },
+      {
+        "class": "rhythm_count",
+        "error": "false_pass",
+        "k": 0,
+        "label": "invalid",
+        "n": 50,
+        "rate": 0.0
+      },
+      {
+        "class": "undefined_theme",
+        "error": "false_pass",
+        "k": 0,
+        "label": "invalid",
+        "n": 50,
+        "rate": 0.0
+      },
+      {
+        "class": "duplicate_track",
+        "error": "false_pass",
+        "k": 0,
+        "label": "invalid",
+        "n": 50,
+        "rate": 0.0
+      },
+      {
+        "class": "bad_meter",
+        "error": "false_pass",
+        "k": 0,
+        "label": "invalid",
+        "n": 50,
+        "rate": 0.0
+      },
+      {
+        "class": "tempo_range",
+        "error": "false_pass",
+        "k": 0,
+        "label": "invalid",
+        "n": 50,
+        "rate": 0.0
+      },
+      {
+        "class": "unbalanced_brace",
+        "error": "false_pass",
+        "k": 0,
+        "label": "invalid",
+        "n": 50,
+        "rate": 0.0
+      },
+      {
+        "class": "unknown_engine",
+        "error": "false_pass",
+        "k": 0,
+        "label": "invalid",
+        "n": 50,
+        "rate": 0.0
+      },
+      {
+        "class": "bad_register",
+        "error": "false_pass",
+        "k": 0,
+        "label": "invalid",
+        "n": 50,
+        "rate": 0.0
+      },
+      {
+        "class": "bad_key",
+        "error": "false_pass",
+        "k": 0,
+        "label": "invalid",
+        "n": 50,
+        "rate": 0.0
+      },
+      {
+        "class": "bad_chord",
+        "error": "false_pass",
+        "k": 0,
+        "label": "invalid",
+        "n": 50,
+        "rate": 0.0
+      },
+      {
+        "class": "comments",
+        "error": "false_reject",
+        "k": 0,
+        "label": "valid",
+        "n": 50,
+        "rate": 0.0
+      },
+      {
+        "class": "whitespace",
+        "error": "false_reject",
+        "k": 0,
+        "label": "valid",
+        "n": 50,
+        "rate": 0.0
+      },
+      {
+        "class": "track_order",
+        "error": "false_reject",
+        "k": 0,
+        "label": "valid",
+        "n": 50,
+        "rate": 0.0
+      },
+      {
+        "class": "rename_theme",
+        "error": "false_reject",
+        "k": 0,
+        "label": "valid",
+        "n": 50,
+        "rate": 0.0
+      },
+      {
+        "class": "tempo_edge",
+        "error": "false_reject",
+        "k": 0,
+        "label": "valid",
+        "n": 50,
+        "rate": 0.0
+      },
+      {
+        "class": "title",
+        "error": "false_reject",
+        "k": 0,
+        "label": "valid",
+        "n": 50,
+        "rate": 0.0
+      }
+    ]
+  },
+  "support_rule": "holm_p < 0.05 and false_pass_rate < 0.05",
+  "weight": "contrast"
+}

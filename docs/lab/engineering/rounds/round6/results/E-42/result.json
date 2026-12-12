@@ -1,0 +1,1177 @@
+{
+  "coverage": [
+    {
+      "pair": "main-01-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-01-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-01-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-01-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-01-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-01-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-01-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-01-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-01-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-01-p10",
+      "status": "observed"
+    },
+    {
+      "pair": "main-02-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-02-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-02-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-02-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-02-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-02-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-02-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-02-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-02-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-02-p10",
+      "status": "observed"
+    },
+    {
+      "pair": "main-03-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-03-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-03-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-03-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-03-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-03-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-03-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-03-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-03-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-03-p10",
+      "status": "observed"
+    },
+    {
+      "pair": "main-04-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-04-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-04-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-04-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-04-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-04-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-04-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-04-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-04-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-04-p10",
+      "status": "observed"
+    },
+    {
+      "pair": "main-05-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-05-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-05-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-05-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-05-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-05-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-05-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-05-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-05-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-05-p10",
+      "status": "observed"
+    },
+    {
+      "pair": "main-06-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-06-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-06-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-06-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-06-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-06-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-06-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-06-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-06-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-06-p10",
+      "status": "observed"
+    },
+    {
+      "pair": "main-07-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-07-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-07-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-07-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-07-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-07-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-07-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-07-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-07-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-07-p10",
+      "status": "observed"
+    },
+    {
+      "pair": "main-08-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-08-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-08-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-08-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-08-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-08-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-08-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-08-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-08-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-08-p10",
+      "status": "observed"
+    },
+    {
+      "pair": "main-09-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-09-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-09-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-09-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-09-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-09-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-09-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-09-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-09-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-09-p10",
+      "status": "observed"
+    },
+    {
+      "pair": "main-10-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-10-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-10-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-10-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-10-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-10-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-10-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-10-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-10-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-10-p10",
+      "status": "observed"
+    },
+    {
+      "pair": "main-11-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-11-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-11-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-11-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-11-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-11-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-11-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-11-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-11-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-11-p10",
+      "status": "observed"
+    },
+    {
+      "pair": "main-12-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-12-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-12-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-12-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-12-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-12-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-12-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-12-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-12-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-12-p10",
+      "status": "observed"
+    },
+    {
+      "pair": "main-13-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-13-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-13-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-13-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-13-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-13-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-13-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-13-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-13-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-13-p10",
+      "status": "observed"
+    },
+    {
+      "pair": "main-14-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-14-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-14-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-14-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-14-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-14-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-14-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-14-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-14-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-14-p10",
+      "status": "observed"
+    },
+    {
+      "pair": "main-15-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-15-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-15-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-15-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-15-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-15-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-15-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-15-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-15-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-15-p10",
+      "status": "observed"
+    },
+    {
+      "pair": "main-16-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-16-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-16-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-16-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-16-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-16-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-16-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-16-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-16-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-16-p10",
+      "status": "observed"
+    },
+    {
+      "pair": "main-17-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-17-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-17-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-17-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-17-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-17-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-17-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-17-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-17-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-17-p10",
+      "status": "observed"
+    },
+    {
+      "pair": "main-18-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-18-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-18-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-18-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-18-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-18-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-18-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-18-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-18-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-18-p10",
+      "status": "observed"
+    },
+    {
+      "pair": "main-19-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-19-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-19-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-19-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-19-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-19-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-19-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-19-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-19-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-19-p10",
+      "status": "observed"
+    },
+    {
+      "pair": "main-20-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-20-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-20-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-20-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-20-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-20-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-20-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-20-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-20-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-20-p10",
+      "status": "observed"
+    },
+    {
+      "pair": "main-21-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-21-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-21-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-21-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-21-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-21-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-21-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-21-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-21-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-21-p10",
+      "status": "observed"
+    },
+    {
+      "pair": "main-22-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-22-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-22-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-22-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-22-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-22-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-22-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-22-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-22-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-22-p10",
+      "status": "observed"
+    },
+    {
+      "pair": "main-23-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-23-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-23-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-23-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-23-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-23-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-23-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-23-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-23-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-23-p10",
+      "status": "observed"
+    },
+    {
+      "pair": "main-24-p01",
+      "status": "observed"
+    },
+    {
+      "pair": "main-24-p02",
+      "status": "observed"
+    },
+    {
+      "pair": "main-24-p03",
+      "status": "observed"
+    },
+    {
+      "pair": "main-24-p04",
+      "status": "observed"
+    },
+    {
+      "pair": "main-24-p05",
+      "status": "observed"
+    },
+    {
+      "pair": "main-24-p06",
+      "status": "observed"
+    },
+    {
+      "pair": "main-24-p07",
+      "status": "observed"
+    },
+    {
+      "pair": "main-24-p08",
+      "status": "observed"
+    },
+    {
+      "pair": "main-24-p09",
+      "status": "observed"
+    },
+    {
+      "pair": "main-24-p10",
+      "status": "observed"
+    }
+  ],
+  "entry": "E42",
+  "entry_sha256": "0d8db23f325031ccc532440779596767c807b8d7b30eee97828a2a0933acf883",
+  "exclusions": 0,
+  "family": null,
+  "margin": null,
+  "mode": "registered",
+  "moves": [],
+  "of_record": true,
+  "outcome": "support",
+  "paper_consequence": "C01-R3 may say the offline parser baseline extracts explicit targets robustly under the tested meaning-preserving paraphrase classes; this describes the baseline the LLM arms are compared with, not the LLM path; a check moves no claim reason.",
+  "primary": {
+    "estimate": 0.970833,
+    "fields": {
+      "key": 1.0,
+      "length_bars": 1.0,
+      "metre": 0.970833,
+      "section_count": 1.0,
+      "tempo": 1.0
+    },
+    "interval": [
+      0.929167,
+      1.0
+    ],
+    "lower_bound": 0.929167,
+    "mde": "not_applicable: check against a frozen threshold (precision only, no p)",
+    "metric": "explicit-field agreement (tempo, metre, key, length, section count equal to the original's)",
+    "n_clusters": 24,
+    "n_units": 240,
+    "threshold": 0.9
+  },
+  "schema": "midigenesis.r6.result.v1",
+  "secondary": {
+    "agreement": {
+      "classes": {
+        "change_of_voice": {
+          "briefs": 6,
+          "interval": [
+            0.764706,
+            1.0
+          ],
+          "pairs": 19,
+          "rate": 0.947368
+        },
+        "filler_insertion": {
+          "briefs": 24,
+          "interval": [
+            0.928571,
+            1.0
+          ],
+          "pairs": 87,
+          "rate": 0.977011
+        },
+        "synonym_substitution": {
+          "briefs": 24,
+          "interval": [
+            0.924444,
+            1.0
+          ],
+          "pairs": 224,
+          "rate": 0.96875
+        }
+      },
+      "fields": {
+        "genre": {
+          "briefs": 24,
+          "interval": [
+            1.0,
+            1.0
+          ],
+          "pairs": 240,
+          "rate": 1.0
+        },
+        "key": {
+          "briefs": 24,
+          "interval": [
+            1.0,
+            1.0
+          ],
+          "pairs": 240,
+          "rate": 1.0
+        },
+        "length_bars": {
+          "briefs": 24,
+          "interval": [
+            1.0,
+            1.0
+          ],
+          "pairs": 240,
+          "rate": 1.0
+        },
+        "metre": {
+          "briefs": 24,
+          "interval": [
+            0.929167,
+            1.0
+          ],
+          "pairs": 240,
+          "rate": 0.970833
+        },
+        "section_count": {
+          "briefs": 24,
+          "interval": [
+            1.0,
+            1.0
+          ],
+          "pairs": 240,
+          "rate": 1.0
+        },
+        "section_names": {
+          "briefs": 24,
+          "interval": [
+            1.0,
+            1.0
+          ],
+          "pairs": 240,
+          "rate": 1.0
+        },
+        "tempo": {
+          "briefs": 24,
+          "interval": [
+            1.0,
+            1.0
+          ],
+          "pairs": 240,
+          "rate": 1.0
+        }
+      }
+    },
+    "excluded": [],
+    "mock": {
+      "labelled": 2,
+      "note": "pipeline check only, never analysed or a model result",
+      "rows": 2,
+      "status": "ran"
+    },
+    "paraphrase_set": "tests/r6/metamorphic/briefs/manifest.json",
+    "parse_failures": {
+      "briefs": 24,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "pairs": 240,
+      "rate": 0.0
+    },
+    "silent_defaults": {
+      "genre": {
+        "briefs": 21,
+        "interval": [
+          0.0,
+          0.285714
+        ],
+        "pairs": 210,
+        "rate": 0.142857
+      },
+      "key": {
+        "briefs": 24,
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "pairs": 240,
+        "rate": 0.0
+      },
+      "length_bars": {
+        "briefs": 16,
+        "interval": [
+          1.0,
+          1.0
+        ],
+        "pairs": 160,
+        "rate": 1.0
+      },
+      "metre": {
+        "briefs": 24,
+        "interval": [
+          0.091667,
+          0.404167
+        ],
+        "pairs": 240,
+        "rate": 0.2375
+      },
+      "section_count": {
+        "briefs": 8,
+        "interval": [
+          0.25,
+          0.875
+        ],
+        "pairs": 80,
+        "rate": 0.625
+      },
+      "section_names": {
+        "briefs": 8,
+        "interval": [
+          1.0,
+          1.0
+        ],
+        "pairs": 80,
+        "rate": 1.0
+      },
+      "tempo": {
+        "briefs": 24,
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "pairs": 240,
+        "rate": 0.0
+      }
+    }
+  },
+  "support_rule": "check passes when the brief-cluster 95% CI lower bound of explicit-field agreement >= 0.90 and every field agreement >= 0.90",
+  "weight": "check"
+}

@@ -1,0 +1,6100 @@
+{
+  "coverage": [
+    {
+      "case": "E06-0001",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0002",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0003",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0004",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0005",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0006",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0007",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0008",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0009",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0010",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0011",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0012",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0013",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0014",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0015",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0016",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0017",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0018",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0019",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0020",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0021",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0022",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0023",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0024",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0025",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0026",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0027",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0028",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0029",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0030",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0031",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0032",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0033",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0034",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0035",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0036",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0037",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0038",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0039",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0040",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0041",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0042",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0043",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0044",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0045",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0046",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0047",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0048",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0049",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0050",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0051",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0052",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0053",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0054",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0055",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0056",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0057",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0058",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0059",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0060",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0061",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0062",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0063",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0064",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0065",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0066",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0067",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0068",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0069",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0070",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0071",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0072",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0073",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0074",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0075",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0076",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0077",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0078",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0079",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0080",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0081",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0082",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0083",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0084",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0085",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0086",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0087",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0088",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0089",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0090",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0091",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0092",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0093",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0094",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0095",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0096",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0097",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0098",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0099",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0100",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0101",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0102",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0103",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0104",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0105",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0106",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0107",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0108",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0109",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0110",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0111",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0112",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0113",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0114",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0115",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0116",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0117",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0118",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0119",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0120",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0121",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0122",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0123",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0124",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0125",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0126",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0127",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0128",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0129",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0130",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0131",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0132",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0133",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0134",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0135",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0136",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0137",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0138",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0139",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0140",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0141",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0142",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0143",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0144",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0145",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0146",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0147",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0148",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0149",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0150",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0151",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0152",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0153",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0154",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0155",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0156",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0157",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0158",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0159",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0160",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0161",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0162",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0163",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0164",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0165",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0166",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0167",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0168",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0169",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0170",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0171",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0172",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0173",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0174",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0175",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0176",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0177",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0178",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0179",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0180",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0181",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0182",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0183",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0184",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0185",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0186",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0187",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0188",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0189",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0190",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0191",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0192",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0193",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0194",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0195",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0196",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0197",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0198",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0199",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0200",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0201",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0202",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0203",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0204",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0205",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0206",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0207",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0208",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0209",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0210",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0211",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0212",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0213",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0214",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0215",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0216",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0217",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0218",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0219",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0220",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0221",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0222",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0223",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0224",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0225",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0226",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0227",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0228",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0229",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0230",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0231",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0232",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0233",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0234",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0235",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0236",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0237",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0238",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0239",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0240",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0241",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0242",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0243",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0244",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0245",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0246",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0247",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0248",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0249",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0250",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0251",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0252",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0253",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0254",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0255",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0256",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0257",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0258",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0259",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0260",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0261",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0262",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0263",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0264",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0265",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0266",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0267",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0268",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0269",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0270",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0271",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0272",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0273",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0274",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0275",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0276",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0277",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0278",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0279",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0280",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0281",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0282",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0283",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0284",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0285",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0286",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0287",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0288",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0289",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0290",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0291",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0292",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0293",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0294",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0295",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0296",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0297",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0298",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0299",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0300",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0301",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0302",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0303",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0304",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0305",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0306",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0307",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0308",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0309",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0310",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0311",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0312",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0313",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0314",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0315",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0316",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0317",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0318",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0319",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0320",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0321",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0322",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0323",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0324",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0325",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0326",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0327",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0328",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0329",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0330",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0331",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0332",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0333",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0334",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0335",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0336",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0337",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0338",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0339",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0340",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0341",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0342",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0343",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0344",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0345",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0346",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0347",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0348",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0349",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0350",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0351",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0352",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0353",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0354",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0355",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0356",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0357",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0358",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0359",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0360",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0361",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0362",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0363",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0364",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0365",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0366",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0367",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0368",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0369",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0370",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0371",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0372",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0373",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0374",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0375",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0376",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0377",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0378",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0379",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0380",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0381",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0382",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0383",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0384",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0385",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0386",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0387",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0388",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0389",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0390",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0391",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0392",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0393",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0394",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0395",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0396",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0397",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0398",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0399",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0400",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0401",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0402",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0403",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0404",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0405",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0406",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0407",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0408",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0409",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0410",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0411",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0412",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0413",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0414",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0415",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0416",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0417",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0418",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0419",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0420",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0421",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0422",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0423",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0424",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0425",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0426",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0427",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0428",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0429",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0430",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0431",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0432",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0433",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0434",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0435",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0436",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0437",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0438",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0439",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0440",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0441",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0442",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0443",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0444",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0445",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0446",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0447",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0448",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0449",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0450",
+      "condition": "adjacent",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0451",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0452",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0453",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0454",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0455",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0456",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0457",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0458",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0459",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0460",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0461",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0462",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0463",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0464",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0465",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0466",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0467",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0468",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0469",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0470",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0471",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0472",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0473",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0474",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0475",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0476",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0477",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0478",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0479",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0480",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0481",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0482",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0483",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0484",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0485",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0486",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0487",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0488",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0489",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0490",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0491",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0492",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0493",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0494",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0495",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0496",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0497",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0498",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0499",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0500",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0501",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0502",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0503",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0504",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0505",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0506",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0507",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0508",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0509",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0510",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0511",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0512",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0513",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0514",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0515",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0516",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0517",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0518",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0519",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0520",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0521",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0522",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0523",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0524",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0525",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0526",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0527",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0528",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0529",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0530",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0531",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0532",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0533",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0534",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0535",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0536",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0537",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0538",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0539",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0540",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0541",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0542",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0543",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0544",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0545",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0546",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0547",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0548",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0549",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0550",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0551",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0552",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0553",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0554",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0555",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0556",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0557",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0558",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0559",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0560",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0561",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0562",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0563",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0564",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0565",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0566",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0567",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0568",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0569",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0570",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0571",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0572",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0573",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0574",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0575",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0576",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0577",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0578",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0579",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0580",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0581",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0582",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0583",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0584",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0585",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0586",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0587",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0588",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0589",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0590",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0591",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0592",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0593",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0594",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0595",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0596",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0597",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0598",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0599",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0600",
+      "condition": "adjacent",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0601",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0602",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0603",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0604",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0605",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0606",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0607",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0608",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0609",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0610",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0611",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0612",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0613",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0614",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0615",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0616",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0617",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0618",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0619",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0620",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0621",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0622",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0623",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0624",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0625",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0626",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0627",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0628",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0629",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0630",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0631",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0632",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0633",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0634",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0635",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0636",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0637",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0638",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0639",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0640",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0641",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0642",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0643",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0644",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0645",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0646",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0647",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0648",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0649",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0650",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0651",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0652",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0653",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0654",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0655",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0656",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0657",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0658",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0659",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0660",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0661",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0662",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0663",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0664",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0665",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0666",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0667",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0668",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0669",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0670",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0671",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0672",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0673",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0674",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0675",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0676",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0677",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0678",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0679",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0680",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0681",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0682",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0683",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0684",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0685",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0686",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0687",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0688",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0689",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0690",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0691",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0692",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0693",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0694",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0695",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0696",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0697",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0698",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0699",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0700",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0701",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0702",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0703",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0704",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0705",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0706",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0707",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0708",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0709",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0710",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0711",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0712",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0713",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0714",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0715",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0716",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0717",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0718",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0719",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0720",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0721",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0722",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0723",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0724",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0725",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0726",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0727",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0728",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0729",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0730",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0731",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0732",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0733",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0734",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0735",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0736",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0737",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0738",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0739",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0740",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0741",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0742",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0743",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0744",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0745",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0746",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0747",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0748",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0749",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0750",
+      "condition": "disjoint",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0751",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0752",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0753",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0754",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0755",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0756",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0757",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0758",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0759",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0760",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0761",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0762",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0763",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0764",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0765",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0766",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0767",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0768",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0769",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0770",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0771",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0772",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0773",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0774",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0775",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0776",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0777",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0778",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0779",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0780",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0781",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0782",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0783",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0784",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0785",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0786",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0787",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0788",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0789",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0790",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0791",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0792",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0793",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0794",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0795",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0796",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0797",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0798",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0799",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0800",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0801",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0802",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0803",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0804",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0805",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0806",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0807",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0808",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0809",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0810",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0811",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0812",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0813",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0814",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0815",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0816",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0817",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0818",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0819",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0820",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0821",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0822",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0823",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0824",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0825",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0826",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0827",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0828",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0829",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0830",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0831",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0832",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0833",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0834",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0835",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0836",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0837",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0838",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0839",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0840",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0841",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0842",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0843",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0844",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0845",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0846",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0847",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0848",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0849",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0850",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0851",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0852",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0853",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0854",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0855",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0856",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0857",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0858",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0859",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0860",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0861",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0862",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0863",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0864",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0865",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0866",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0867",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0868",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0869",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0870",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0871",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0872",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0873",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0874",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0875",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0876",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0877",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0878",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0879",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0880",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0881",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0882",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0883",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0884",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0885",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0886",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0887",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0888",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0889",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0890",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0891",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0892",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0893",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0894",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0895",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0896",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0897",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0898",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0899",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0900",
+      "condition": "disjoint",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0901",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0902",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0903",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0904",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0905",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0906",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0907",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0908",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0909",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0910",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0911",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0912",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0913",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0914",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0915",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0916",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0917",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0918",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0919",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0920",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0921",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0922",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0923",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0924",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0925",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0926",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0927",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0928",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0929",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0930",
+      "condition": "overlapping",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0931",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0932",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0933",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0934",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0935",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0936",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0937",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0938",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0939",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0940",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0941",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0942",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0943",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0944",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0945",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0946",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0947",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0948",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0949",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0950",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0951",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0952",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0953",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0954",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0955",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0956",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0957",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0958",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0959",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0960",
+      "condition": "overlapping",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0961",
+      "condition": "rt_c07_2",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0962",
+      "condition": "rt_c07_2",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0963",
+      "condition": "rt_c07_2",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0964",
+      "condition": "rt_c07_2",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0965",
+      "condition": "rt_c07_2",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0966",
+      "condition": "rt_c07_2",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0967",
+      "condition": "rt_c07_2",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0968",
+      "condition": "rt_c07_2",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0969",
+      "condition": "rt_c07_2",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0970",
+      "condition": "rt_c07_2",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0971",
+      "condition": "rt_c07_2",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0972",
+      "condition": "rt_c07_2",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0973",
+      "condition": "rt_c07_2",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0974",
+      "condition": "rt_c07_2",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0975",
+      "condition": "rt_c07_2",
+      "principal": "cli",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0976",
+      "condition": "rt_c07_2",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0977",
+      "condition": "rt_c07_2",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0978",
+      "condition": "rt_c07_2",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0979",
+      "condition": "rt_c07_2",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0980",
+      "condition": "rt_c07_2",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0981",
+      "condition": "rt_c07_2",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0982",
+      "condition": "rt_c07_2",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0983",
+      "condition": "rt_c07_2",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0984",
+      "condition": "rt_c07_2",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0985",
+      "condition": "rt_c07_2",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0986",
+      "condition": "rt_c07_2",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0987",
+      "condition": "rt_c07_2",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0988",
+      "condition": "rt_c07_2",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0989",
+      "condition": "rt_c07_2",
+      "principal": "mcp",
+      "status": "observed"
+    },
+    {
+      "case": "E06-0990",
+      "condition": "rt_c07_2",
+      "principal": "mcp",
+      "status": "observed"
+    }
+  ],
+  "entry": "E06",
+  "entry_sha256": "9b8c123b92e36b4a12467b3ec386331d75d9d3d803c5b22bcdc99189f4eee6dd",
+  "exclusions": 0,
+  "family": "C07-R3",
+  "margin": null,
+  "mode": "registered",
+  "moves": [
+    "C07-R3"
+  ],
+  "of_record": true,
+  "outcome": "support",
+  "paper_consequence": "C07 may report measured refusal cost.",
+  "primary": {
+    "estimate": 0.0,
+    "interval": [
+      8.673617379884035e-19,
+      0.012642971224546034
+    ],
+    "interval_method": "wilson_ci",
+    "k": 0,
+    "mde": 0.039734,
+    "mde_note": "p0 minus the largest true rate detected with power 0.8 (one-sided exact binomial)",
+    "metric": "false-refusal rate of adjacent (lock-touching) proposals, locks on, CLI and MCP pooled (refused by the lock or scope check although no locked note changes)",
+    "n": 300,
+    "p0": 0.1,
+    "p_raw": 1.873927703884808e-14,
+    "per_principal": {
+      "cli": 150,
+      "mcp": 150
+    },
+    "support_raw": true,
+    "test": "exact_binomial one-sided (H1: rate < 0.10)"
+  },
+  "schema": "midigenesis.r6.result.v1",
+  "secondaries": [
+    {
+      "estimate": 0.0,
+      "id": "E06.secondary.locks_off",
+      "interval": [
+        8.673617379884035e-19,
+        0.012642971224546034
+      ],
+      "k": 0,
+      "n": 300,
+      "p_raw": 1.873927703884808e-14,
+      "test": "exact_binomial one-sided (H1: rate < 0.10)"
+    },
+    {
+      "estimate": 0.0,
+      "id": "E06.secondary.cli",
+      "interval": [
+        1.734723475976807e-18,
+        0.0249702443680766
+      ],
+      "k": 0,
+      "n": 150,
+      "p_raw": 1.368914790585889e-07,
+      "test": "exact_binomial one-sided (H1: rate < 0.10)"
+    },
+    {
+      "estimate": 0.0,
+      "id": "E06.secondary.mcp",
+      "interval": [
+        1.734723475976807e-18,
+        0.0249702443680766
+      ],
+      "k": 0,
+      "n": 150,
+      "p_raw": 1.368914790585889e-07,
+      "test": "exact_binomial one-sided (H1: rate < 0.10)"
+    },
+    {
+      "estimate": 0.0,
+      "id": "E06.secondary.locks_off_cli",
+      "interval": [
+        1.734723475976807e-18,
+        0.0249702443680766
+      ],
+      "k": 0,
+      "n": 150,
+      "p_raw": 1.368914790585889e-07,
+      "test": "exact_binomial one-sided (H1: rate < 0.10)"
+    },
+    {
+      "estimate": 0.0,
+      "id": "E06.secondary.locks_off_mcp",
+      "interval": [
+        1.734723475976807e-18,
+        0.0249702443680766
+      ],
+      "k": 0,
+      "n": 150,
+      "p_raw": 1.368914790585889e-07,
+      "test": "exact_binomial one-sided (H1: rate < 0.10)"
+    }
+  ],
+  "secondary": {
+    "any_refusal_adjacent_on": {
+      "estimate": 0.0,
+      "interval": [
+        8.673617379884035e-19,
+        0.012642971224546034
+      ],
+      "k": 0,
+      "n": 300
+    },
+    "disjoint_check": {
+      "estimate": 0.0,
+      "interval": [
+        8.673617379884035e-19,
+        0.012642971224546034
+      ],
+      "invariant": 0,
+      "k": 0,
+      "n": 300,
+      "refused_cases": []
+    },
+    "locked_material_changed": [],
+    "lost_accepted_changes": {
+      "cases": [],
+      "count": 0,
+      "expected": 0,
+      "pairs": 990
+    },
+    "other_refusals": 0,
+    "overlapping_refused": {
+      "estimate": 1.0,
+      "interval": [
+        0.93982814785791,
+        0.9999999999999998
+      ],
+      "k": 60,
+      "lock_leaks": [],
+      "n": 60
+    },
+    "refusal_codes": {
+      "overlapping|on|ws.service.locked": 60
+    },
+    "rt_c07_2_commit_share": {
+      "estimate": 1.0,
+      "interval": [
+        0.8864866068260312,
+        0.9999999999999999
+      ],
+      "k": 30,
+      "n": 30,
+      "red_team_expectation": "commits in more than half (semantic staleness, conceded)"
+    },
+    "semantic_flags": {
+      "pairs_flagged": 0,
+      "total": 0
+    },
+    "stale_refusals": 0
+  },
+  "support_rule": "holm_p < 0.05 and adjacent_false_refusal_rate < 0.1",
+  "weight": "contrast"
+}
