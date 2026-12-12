@@ -10,6 +10,7 @@
 #include <QSignalBlocker>
 #include <QLabel>
 #include <QPlainTextEdit>
+#include <QPointer>
 #include <QPushButton>
 #include <QShortcut>
 #include <QFormLayout>
@@ -213,7 +214,10 @@ void AbAuditionPanel::requestAccept() {
         setOutcome(tr("Nothing was changed. %1").arg(acceptWhy_));
         return;
     }
-    setOutcome(accept_());
+    const QPointer<AbAuditionPanel> self(this);
+    const auto accept = accept_;  // held here: the panel can be closed while the question is open
+    const QString outcome = accept();
+    if (self) setOutcome(outcome);
 }
 
 void AbAuditionPanel::refresh() {

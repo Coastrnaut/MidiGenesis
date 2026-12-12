@@ -78,7 +78,11 @@ CompareDock::CompareDock(WorkspaceSource workspace, qt::TransportService* transp
     connect(fair_, &FairPairPanel::makeRequested, this, [this] { (void)makeFairPair(); });
     connect(fair_, &FairPairPanel::shown, this, &CompareDock::refreshFairInputs);
     confirm_ = [this](const QString& question) {
-        return QMessageBox::question(this, tr("Accept the candidate"), question, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;
+        QPointer<QMessageBox> box = acceptQuestion(question, this);
+        const int answer = box->exec();
+        if (!box) return false;  // closed together with the window: no answer is No
+        delete box;
+        return answer == QMessageBox::Yes;
     };
     abPage->setProperty("mgTab", QStringLiteral("ab"));
     // The panel's keys are listed in the keyboard action map (MG-527) under their own ids (MG-1382).
@@ -325,11 +329,11 @@ bool CompareDock::makeFairPair() {
     QString text = loaded ? tr("The pair is ready and loaded as A and B, both with seed %1. Your song was not changed.").arg(qulonglong(pair->seed))
                           : tr("The pair was made, but it could not be loaded: %1").arg(statusText());
     if (pair->sameNotes) text += tr(" With this seed the setting changed nothing: both sides have the same notes.");
+    if (!pair->plain.empty()) text += tr(" A plain version was needed on the way; it is kept as an ordinary candidate.");
     fair_->setStatus(text);
     return loaded;
 }
 
-    if (!pair->plain.empty()) text += tr(" A plain version was needed on the way; it is kept as an ordinary candidate.");
 void CompareDock::updateAcceptState() {
     ws::WorkspaceService* song = workspace_ ? workspace_() : nullptr;
     QString why;
@@ -337,6 +341,13 @@ void CompareDock::updateAcceptState() {
     else if (song->readOnly()) why = tr("The song is open for reading only; open it for editing to accept a candidate.");
     else if (!bridge_) why = tr("No branch of the song is open for editing here.");
     abPanel_->setAcceptState(why.isEmpty(), why);
+}
+
+QMessageBox* CompareDock::acceptQuestion(const QString& question, QWidget* parent) {
+    auto* box = new QMessageBox(QMessageBox::Question, tr("Accept the candidate"), question, QMessageBox::Yes | QMessageBox::No, parent);
+    box->setDefaultButton(QMessageBox::No);
+    box->setEscapeButton(QMessageBox::No);
+    return box;
 }
 
 QString CompareDock::acceptOpened() {
@@ -361,9 +372,15 @@ QString CompareDock::acceptOpened() {
     }
     const QString id = current_.left(16), branch = q(person->head().branch.name);
     QPointer<QWidget> focus = QApplication::focusWidget();
-    const bool yes = confirm_ && confirm_(tr("Accept candidate %1 (side B) into %2?\n\n%3\n\nThe candidate itself is kept.")
+    // The question lets other events run: the dock or the panel may be gone afterwards, so both are watched and the
+    // function itself is held here.
+    const QPointer<CompareDock> self(this);
+    const QPointer<AbAuditionPanel> page(abPanel_);
+    const Confirmer ask = confirm_;
+    const bool yes = ask && ask(tr("Accept candidate %1 (side B) into %2?\n\n%3\n\nThe candidate itself is kept.")
                                               .arg(id, branch, q(preview->diff.summary())));
-    if (focus && abPanel_->isAncestorOf(focus)) focus->setFocus();  // the next shortcut works at once
+    if (!self || !page) return {};
+    if (focus && page->isAncestorOf(focus)) focus->setFocus();  // the next shortcut works at once
     if (!yes) return tr("Nothing was changed.");
     if (!bridge_ || bridge_() != person) return tr("Another song or branch was opened meanwhile.") + unchanged;
     auto accepted = orch::acceptSelection(*person, preview.value(), preview->previewHash, "accept candidate in the A/B panel");

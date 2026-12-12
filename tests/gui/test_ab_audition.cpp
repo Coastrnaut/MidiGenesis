@@ -20,6 +20,7 @@
 #include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QShortcut>
 #include <QSignalSpy>
@@ -659,6 +660,59 @@ private slots:
         for (const auto& d : namingDefects(panel)) QFAIL(qPrintable(d.rule + " " + d.path + " " + d.detail));
     }
 
+    // MG-1382: "No" is what Enter and Escape answer.
+    void acceptQuestionDefaultsToNo() {
+        const std::unique_ptr<QMessageBox> box(CompareDock::acceptQuestion("Accept?", nullptr));
+        QVERIFY(box->button(QMessageBox::Yes) && box->button(QMessageBox::No));
+        QCOMPARE(box->defaultButton(), qobject_cast<QPushButton*>(box->button(QMessageBox::No)));
+        QCOMPARE(box->escapeButton(), box->button(QMessageBox::No));
+    }
+
+    // MG-1382: the branch changes or the dock is closed while the question is open; nothing is written.
+    void acceptAfterChange() {
+        ws::MemoryWorkspaceStore store;
+        auto s = ws::WorkspaceService::create(store, "gone").take();
+        auto person = ws::DocumentBridge::attach(s).take();
+        auto other = ws::DocumentBridge::attach(s).take();
+        Composition base = longSong();
+        base.tracks.pop_back();  // bass only
+        QVERIFY(person.edit(base, "seed").ok());
+        const auto task = ws::processIdGenerator().next<ws::IdKind::Task>().take();
+        const auto snap = s.snapshot("main").value();
+        orch::NotePatch patch;
+        patch.add = {orch::NoteAdd{"Bass", 43, 2 * 1920 + 960, 240, 90}};
+        const auto checked = orch::checkNotePatch(snap.envelope.score, orch::IngestScope::bars("bass_specialist", 3, 6, {"Bass"}), patch);
+        const auto stored = orch::storeIngestedCandidate(s, ws::processIdGenerator(), task,
+                                                         orch::CandidateProvenance{"bass_specialist", "offline", "native", false}, snap, checked,
+                                                         ws::UtcTime{1700000000000})
+                                .take();
+        const std::size_t before = s.history("main", 100).value().size();
+        qt::TransportService t(false);
+        auto* dock = new CompareDock([&s] { return &s; }, &t, nullptr);
+        const QPointer<CompareDock> alive(dock);
+        dock->setPersonBridge([&person] { return &person; });
+        QVERIFY(dock->openCandidate(QString::fromStdString(stored.recordHash)));
+        int questions = 0;
+        dock->setConfirmer([&](const QString&) {
+            ++questions;
+            dock->setPersonBridge([&other] { return &other; });
+            return true;
+        });
+        dock->abPanel()->requestAccept();
+        QCOMPARE(questions, 1);
+        QCOMPARE(dock->abPanel()->outcomeText(), QString("Another song or branch was opened meanwhile. Nothing was changed."));
+        QCOMPARE(s.history("main", 100).value().size(), before);
+        dock->setConfirmer([&](const QString&) {
+            ++questions;
+            delete dock;
+            return true;
+        });
+        dock->abPanel()->requestAccept();
+        QCOMPARE(questions, 2);
+        QVERIFY(alive.isNull());
+        QCOMPARE(s.history("main", 100).value().size(), before);
+    }
+
     // MG-1384: request, recorded seeds in words, the loaded pair, an unfair pair and a refusal.
     void fairPairInPanel() {
         ws::MemoryWorkspaceStore store;
@@ -705,6 +759,13 @@ private slots:
         QCOMPARE(lines[2], QString("Fair pair: same seed, track, bars and starting version, and one setting differs."));
         QVERIFY(dock.abController()->loaded() && !dock.sideA().isEmpty() && dock.sideA() != dock.currentCandidate());
         QCOMPARE(s.snapshot("main").value().revision.id.str(), head);
+        // Unsaved edits that can't be stored: no pair is made and the loaded one stays.
+        const QString loadedB = dock.currentCandidate();
+        dock.setBeforeWrite([] { return QString("Your latest edits could not be saved yet."); });
+        make->click();
+        QCOMPARE(panel->statusText(), QString("Your latest edits could not be saved yet. No pair was made."));
+        QCOMPARE(dock.currentCandidate(), loadedB);
+        dock.setBeforeWrite({});
         // Against the base version the claim is withdrawn.
         QVERIFY(dock.setSideA(QString()));
         QVERIFY2(panel->originText().contains("A: no seed recorded") && panel->originText().contains("Not a fair pair"),
@@ -759,13 +820,6 @@ private slots:
         QCOMPARE(dock.sideLabelText(), "A = candidate " + h3.left(16) + ", B = candidate " + h2.left(16));
         QVERIFY(dock.abController()->loaded());
         QVERIFY(!dock.setSideA(h2));  // side B itself
-        // Unsaved edits that can't be stored: no pair is made and the loaded one stays.
-        const QString loadedB = dock.currentCandidate();
-        dock.setBeforeWrite([] { return QString("Your latest edits could not be saved yet."); });
-        make->click();
-        QCOMPARE(panel->statusText(), QString("Your latest edits could not be saved yet. No pair was made."));
-        QCOMPARE(dock.currentCandidate(), loadedB);
-        dock.setBeforeWrite({});
         QVERIFY(dock.setSideA(QString()));
         QCOMPARE(dock.sideLabelText(), "A = base version, B = candidate " + h2.left(16));
         QVERIFY(dock.openCandidate(h3));

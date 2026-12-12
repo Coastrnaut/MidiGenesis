@@ -23,6 +23,7 @@
 
 class QComboBox;
 class QLabel;
+class QMessageBox;
 class QPushButton;
 class QTabWidget;
 
@@ -70,7 +71,10 @@ public:
     // edits that are not stored could lose them), else an empty text.
     void setBeforeWrite(std::function<QString()> store) { beforeWrite_ = std::move(store); }
     void setConfirmer(Confirmer confirm) { confirm_ = std::move(confirm); }
-    // Accepts the opened candidate (side B) after the question; returns the outcome sentence.
+    // The question as a window; "No" is the default and the Escape answer.
+    static QMessageBox* acceptQuestion(const QString& question, QWidget* parent);
+    // Accepts the opened candidate (side B) after the question; returns the outcome sentence (empty when this dock was
+    // closed while the question was open; nothing was changed then).
     QString acceptOpened();
     AbAuditionPanel* abPanel() const { return abPanel_; }
     // MG-1384: makes the pair that the fair pair controls ask for and loads it as A and B. False with the reason in the
