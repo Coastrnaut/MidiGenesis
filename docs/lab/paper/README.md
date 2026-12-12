@@ -2,7 +2,7 @@
 
 > **Status: internal RC1 exploratory research. Not for submission.**
 > This folder records exploratory work on one release-candidate build (RC1) of MidiGenesis. The owner set this label
-> on 2026-12-09: RC1 is exploratory. The RC1 results are not yet filled in. This work is not peer reviewed and will
+> on 2026-12-09: RC1 is exploratory. The RC1 results were filled in on 2026-12-12; no reproduction has been run yet. This work is not peer reviewed and will
 > not be submitted. A later study, designed in [candidate-studies.md](candidate-studies.md), is the only route to a
 > peer-reviewed paper. That paper may cite this work as design rationale, never as evidence.
 > All reviews recorded here are simulated, AI-assisted review passes. None is an independent human review.
@@ -108,8 +108,25 @@ from the feature backlog renders it.
 
 ## RC1 closeout record
 
-This section is a placeholder. It is filled at the X06 closeout and replaces the research work-item ledger
-(`ledger.json`).
+**Draft of 2026-12-12; not signed.** It becomes final when the owner has answered the
+[disposition packet](../research-review-audit/xc28-owner-disposition-packet.md) and the final read is done. The research work-item ledger
+(`ledger.json`) stays in use on the main branch; this record does not replace it.
+
+| Topic | Record | Source |
+|---|---|---|
+| End | The owner ended the experiments on 2026-12-12 at about 13:20 EST. Nothing was running. | rulings §174, §175 |
+| Build | Frozen commit 3190b5597; 46 program files matched the frozen manifest (`cddd8b152`) at 13:35 EST that day. | rulings §177 |
+| Inventory, offline | 42 registered entries: 25 ran, 10 not estimable, 7 not run. Of the 25: 18 recorded as support (15 met a registered criterion), 3 null, 4 contrary. | `experiments.md`; xc08-10-checks.md |
+| Inventory, paid | 1,064 counted cells; 736 gave no accepted plan or song. | `experiments.md` Section 6 |
+| Claim table | 6 of 17 contrasts count as newly backed, equal to the threshold of 6, with no margin. Exploratory. | rulings §188, §193 |
+| Paid study RP-031 | Arm C higher than A (fewer failed plans) and B (which failed everywhere); no difference shown against D. | rulings §200; `v2/rp031-report-v2.md` |
+| Grades | One claim fell: C13, B to C. No claim rose. | `technical-report.md` Section 7.2 |
+| Spend | 934.212748 USD billed; 939.321898 USD in the run logs. | rulings §177 |
+| Custody | Run folders and their hash lists are in the private results repository (2dcf0545b for the runs, 211edc707 for the scores). | xc08-10-checks.md; rulings §194 |
+| Deviations | 72 items on the main branch. | `deviations.md` |
+| Dispositions | Owner's answers to the three questions: **waiting**. | the packet |
+| Reproduction | Owed after sign-off: Linux, then Windows, then macOS. None has run. | rulings §179, §185 |
+| Sign-off | Research verdict, PM verdict and the owner's words with their time: **waiting**. | - |
 
 Two working files will merge into this section later:
 
