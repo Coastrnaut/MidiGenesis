@@ -174,14 +174,14 @@ Result<std::vector<Note>> generatePhrase(const PhraseSpec& s, const Context& ctx
             cand = std::vector<int>(cand.begin() + static_cast<std::ptrdiff_t>(first), cand.begin() + static_cast<std::ptrdiff_t>(first + w));
         }
     }
-    if (!(s.densityLevel >= 0.0 && s.densityLevel <= 1.0)) return R::fail("gen.bad_spec", "densityLevel 0..1 required");
+    if (!(s.densityLevel <= 1.0)) return R::fail("gen.bad_spec", "densityLevel at most 1 required");  // also not a number
     const Tick beat = ctx.beatTicks(s.startBar);
     Tick step = beat / s.notesPerBeat;
     Tick t0 = ctx.barTick(s.startBar), t1 = ctx.barTick(s.startBar + s.bars);
     // Grid: start tick and length of every position. Without a density level the grid is uniform (notesPerBeat per
     // beat, unchanged); with one (MG-1263) beat j gets k or k + 1 steps (see PhraseSpec::densityLevel).
     std::vector<std::pair<Tick, Tick>> grid;
-    if (s.densityLevel > 0.0) {
+    if (s.densityLevel >= 0.0) {
         const double n = 1.0 + 3.0 * s.densityLevel;
         const int whole = static_cast<int>(std::floor(n));
         const double frac = n - whole;

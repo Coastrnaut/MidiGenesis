@@ -20,7 +20,7 @@
 **Goal**: every site listed with a reason. **Independent test**: `core.unspecified_order`.
 
 - [X] T005 [US2] Add the `unspecified-order` rule and list reader to `tests/core_standalone/r7_portable_source.h` and the `order` mode with planted cases (unlisted sort, unordered container, comment only, stale row, unknown reason, `open-tie` without id, count too small) to `tests/core_standalone/r7_linux_build_check.cpp`; register `core.unspecified_order` in `tests/core/CMakeLists.txt` (written, not run)
-- [X] T006 [US2] Review every reported site and write `tests/core_standalone/order_sites.tsv` (data-model: reason is `values`, `total`, `not-output` or `open-tie`; count 1 or more; unique file + line) (184 rows; written, not run)
+- [X] T006 [US2] Review every reported site and write `tests/core_standalone/order_sites.tsv` (data-model: reason is `values`, `total`, `not-output` or `open-tie`; count 1 or more; unique file + line) (188 rows; written, not run)
 - [ ] T007 [US2] For each real tie found in T006 use `std::stable_sort` at the site in `src/` only when the note pins and goldens stay equal; otherwise keep it as `open-tie` and report it to the lead for a follow-up id (five sites changed by written reasoning, research.md R7; seven `open-tie` sites were listed for the lead on 2026-12-12 and wait for their ids, R8)
 
 ## Phase 4: User Story 3 - Two builds prove the same notes (P2)

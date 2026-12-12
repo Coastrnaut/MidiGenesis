@@ -1,7 +1,8 @@
-// MG-1248..MG-1252 literature metrics: planted known answers for each metric, read through computeSymbolicMetrics (the
+// MG-1248..MG-1253 literature metrics: planted known answers for each metric, read through computeSymbolicMetrics (the
 // engine of the MCP tool evaluate.metrics), with the planted failure of each acceptance row checked as a different
 // value. Qt-free (mg_core only), offline. Usage: literature_metrics_check <mode>, mode one of onset_chord_tones,
-// anchoring_index, structureness, beat_sync, swing_ratio; prints "literature_metrics_check: OK (<mode>)".
+// anchoring_index, structureness, beat_sync, swing_ratio,
+// section_repeat; prints "literature_metrics_check: OK (<mode>)".
 #include "mg_test_main.h"
 
 #include <cmath>
@@ -248,6 +249,83 @@ int swingRatio() {
     return 0;
 }
 
+// ---- MG-1253 ----
+void section(Composition& c, const std::string& label, int startBar, int bars) {
+    Section s;
+    s.label = label;
+    s.startBar = startBar;
+    s.bars = bars;
+    c.sections.push_back(s);
+}
+// One two-bar section per letter, a four-note phrase on Lead and a held bass note. Every section has the same label, so a
+// reader of labels would call each transition a repeat.
+Composition formSong(const std::string& form) {
+    Composition c = base();
+    Track& lead = track(c, "Lead", TrackRole::Lead);
+    Track& bass = track(c, "Bass", TrackRole::Bass, 1);
+    for (std::size_t i = 0; i < form.size(); ++i) {
+        const int bar = static_cast<int>(i) * 2;
+        const Tick at = static_cast<Tick>(bar) * BAR;
+        section(c, "part", bar, 2);
+        if (form[i] == '-') continue;  // silent section
+        const int shift = form[i] - 'A';
+        for (int k = 0; k < 4; ++k) note(c, lead, at + k * 2 * Q, Q, 60 + (k * 2 + shift * k) % 11);
+        note(c, bass, at, BAR, 36 + shift * 5);
+    }
+    return c;
+}
+int sectionRepeat() {
+    const std::string id = "form.section_exact_repeat_share";
+    const MetricSpec* spec = findMetricSpec(id);
+    CHECK(spec && spec->family == "literature" && spec->source.find("arXiv:2010.07518") != std::string::npos);
+    auto value = [&](const Composition& c) { auto m = get(c, id); return known(m) ? m->raw : -1.0; };
+    auto aab = get(formSong("AAB"), id);
+    CHECK(known(aab) && near(aab->raw, 0.5) && near(aab->value, 0.5));
+    CHECK(aab->explanation.find("1 of 2") != std::string::npos);
+    // Planted failure: the third section of A B A repeats an earlier section, not the previous one.
+    CHECK(near(value(formSong("ABA")), 0.0));
+    CHECK(near(value(formSong("AAA")), 1.0));
+    // Near repeats are no repeats: one pitch, one length, the whole section a semitone up.
+    Composition pitch = formSong("AA");
+    CHECK(near(value(pitch), 1.0));
+    pitch.tracks[0].notes[5].pitch += 1;
+    CHECK(near(value(pitch), 0.0));
+    Composition length = formSong("AA");
+    length.tracks[0].notes[5].duration += 60;
+    CHECK(near(value(length), 0.0));
+    Composition moved = formSong("AA");
+    for (auto& t : moved.tracks)
+        for (auto& n : t.notes)
+            if (n.start >= 2 * BAR) n.pitch += 1;
+    CHECK(near(value(moved), 0.0));
+    // The same notes in a longer section, or in bars of another length, are no repeat.
+    Composition longer = formSong("AA");
+    longer.sections[1].bars = 3;
+    CHECK(near(value(longer), 0.0));
+    Composition metre = formSong("AA");
+    metre.timeMap.setMeter(3, 3, 4);
+    CHECK(near(value(metre), 0.0));
+    // Loudness and drums are not compared.
+    Composition loud = formSong("AA");
+    loud.tracks[0].notes[5].velocity = 40;
+    Track& drums = track(loud, "Drums", TrackRole::Drums, 9);
+    note(loud, drums, 2 * BAR, Q, 36);
+    CHECK(near(value(loud), 1.0));
+    // Silence: two silent sections are not compared; one silent side is compared and is no repeat.
+    CHECK(near(value(formSong("AA--")), 0.5));
+    // Stored order does not matter, start bars do.
+    Composition stored = formSong("AAB");
+    std::swap(stored.sections[0], stored.sections[2]);
+    CHECK(near(value(stored), 0.5));
+    // Unknown cases carry a reason.
+    for (const std::string& form : {std::string("A"), std::string(), std::string("--")}) {
+        auto m = get(formSong(form), id);
+        CHECK(unknown(m) && !m->explanation.empty());
+    }
+    std::printf("section repeat share: AAB %.4f\n", aab->raw);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(literature_metrics_check, int argc, char** argv) {
@@ -258,6 +336,7 @@ MG_TEST_MAIN_ARGS(literature_metrics_check, int argc, char** argv) {
     else if (mode == "structureness") r = structureness();
     else if (mode == "beat_sync") r = beatSync();
     else if (mode == "swing_ratio") r = swingRatio();
+    else if (mode == "section_repeat") r = sectionRepeat();
     else std::fprintf(stderr, "literature_metrics_check: unknown mode '%s'\n", mode.c_str());
     if (r == 0) std::printf("literature_metrics_check: OK (%s)\n", mode.c_str());
     return r;

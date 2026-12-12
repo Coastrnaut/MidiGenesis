@@ -9,6 +9,9 @@ src/analysis/adherence/adherence_instrument.cpp	1	values	names or ids (text)	std
 src/analysis/adherence/adherence_instrument.cpp	1	values	whole numbers	std::sort(pcs.begin(), pcs.end());
 src/analysis/adherence/adherence_instrument.cpp	1	values	whole numbers	std::sort(v.begin(), v.end());
 src/analysis/adherence/structure_adherence.cpp	1	values	whole numbers	std::sort(bounds.begin(), bounds.end());
+src/analysis/album/album_links.cpp	1	values	whole numbers	std::sort(all.begin(), all.end());
+src/analysis/album/album_links.cpp	1	values	numbers; 0.0 and -0.0 count as one value	std::sort(rates.begin(), rates.end());
+src/analysis/album/album_links.cpp	1	values	whole numbers	std::sort(v.begin(), v.end());
 src/analysis/album/album_motif_map.cpp	1	open-tie	MG-2769 (follow-up id not allocated yet): motif notes that end together start together when reversed; two of the same pitch may then swap	std::sort(out.begin(), out.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
 src/analysis/album/album_sequence.cpp	1	values	compares both members, the violation count and the distance	std::sort(values.begin(), values.end());
 src/analysis/analysis.cpp	1	values	whole numbers	for (auto* t : ptracks) { if (t->notes.empty()) continue; std::vector<int> p; for (auto& n : t->notes) p.push_back(n.pitch); std::nth_element(p.begin(), p.begin() + static_cast<std::ptrdiff_t>(p.size() / 2), p.end()); med.push_back(p[p.size() / 2]); }
@@ -37,6 +40,7 @@ src/analysis/fault_suite.cpp	1	values	every field of the note: start, duration, 
 src/analysis/fault_suite.cpp	1	values	every field of the note: start, duration, pitch, velocity	std::sort(want.begin(), want.end());
 src/analysis/findings.cpp	1	values	whole numbers	std::sort(ids.begin(), ids.end());
 src/analysis/findings.cpp	1	values	whole numbers	std::sort(pcs.begin(), pcs.end());
+src/analysis/groove_baseline.cpp	1	values	numbers; 0.0 and -0.0 count as one value	std::sort(draws.begin(), draws.end());
 src/analysis/hook_checks.cpp	1	values	whole numbers	std::sort(durs.begin(), durs.end());
 src/analysis/level_summary.cpp	2	values	numbers; 0.0 and -0.0 count as one value	std::sort(v.begin(), v.end());
 src/analysis/listening/blind_listening.cpp	1	total	every rating sits at its own checked schedule position	std::sort(sorted.begin(), sorted.end(), [](const Rating& a, const Rating& b) { return a.position < b.position; });
