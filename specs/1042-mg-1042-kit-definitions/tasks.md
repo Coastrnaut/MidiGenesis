@@ -40,7 +40,7 @@
 **Independent test**: `evidence.r8_kit_def_nodocs`.
 
 - [X] T015 [US3] Implement `--trace-opens FILE` for every kit command in tools/evidence/kit/kit_commands.cpp (canonical path per opened file, one per line; off by default)
-- [ ] T016 [US3] Add tools/evidence/kit/ to the MG-1022 docs-literal check's scanned-file list (one line in its list file) and add a planted kit source fixture with a `docs/` literal under tests/evidence/kit/planted/
+- [X] T016 [US3] Add tools/evidence/kit/ to the MG-1022 docs-literal check's scanned-file list (one line in its list file) and add a planted kit source fixture with a `docs/` literal under tests/evidence/kit/planted/
 - [X] T017 [US3] Implement the nodocs MODE in tests/evidence/kit/kit.cmake (trace equals the 3 named files with a decoy docs/ tree present; 3 path-like ids refused; the planted literal reported with file and line)
 
 ## Phase 6: User Story 4 - Successor mapping without equivalence claims (P2)
@@ -100,6 +100,10 @@ end of each story.
   the nodocs MODE runs a stand-in literal scan over tools/evidence/kit and the planted source
   tests/evidence/kit/planted/planted_docs_reader.cpp.txt (reported as file:line). When MG-1022 lands, add
   tools/evidence/kit/ to its scanned-file list and the planted file to its planted cases.
+  Done 2026-12-12: MG-1022's check is on main. `mg_repo_check docs-reads` now also scans every .cpp, .h and .hpp file
+  under tools/evidence/kit/ and its subfolders (35 files on db4cb7b6b, 0 literals), and an empty kit folder is exit 2.
+  Its self-test puts planted_docs_reader.cpp.txt into the kit folder and into a new subfolder and requires both reports
+  with file and line. The check is C++: it needs the lead's build and the two governance docs-reads tests to prove it.
 - T023: the MANIFEST row uses a new kind `kit.schema` (mode data, consumer mg_evidence); cmake/MidiGenesisResources.cmake
   accepts it (one regex word and the comment).
 - T024: pin rules also cover tests/evidence/kit/catalogs/*.json (planted brief-set sha256 values) and goldens/*.json.

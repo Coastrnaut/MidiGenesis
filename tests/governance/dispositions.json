@@ -3883,7 +3883,7 @@
     },
     {
       "test": "governance.r8_reader_docs_reads",
-      "invariant": "MG-1022 (R8F07-AC04 part): the studio research readers name no docs/ path; their inputs are explicit options",
+      "invariant": "MG-1022 (R8F07-AC04 part) and MG-1042 FR-011: the studio research readers and the kit sources (tools/evidence/kit, subfolders included) name no docs/ path; their inputs are explicit options",
       "consumers": [
         "gate",
         "ci"
