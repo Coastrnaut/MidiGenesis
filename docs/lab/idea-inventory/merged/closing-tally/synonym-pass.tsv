@@ -1,0 +1,130 @@
+feature_id_a	feature_id_b	verdict	reason
+FC-107	FC-108	keep-apart	FC-107 requires theme reuse opt-in; FC-108 has no precondition
+FA-094	FC-051	same	same re-rank toward declared tension curve, same bar-level acceptance
+FC-065	FE-059	same	same finding pl-07: repair turn sends diagnostics, hint and rejected plan
+FD-061	FD-062	keep-apart	FD-062 also checks argv and marks run not_run
+FB-014	FB-015	keep-apart	FB-015 adds MusicXML reparse; FB-014 SMF only
+FA-071	FA-138	keep-apart	FA-071 counts violations per rule per render; FA-138 one soft count
+FF-090	FF-092	keep-apart	FF-090 also updates README and names mg_repo_check checks
+FA-081	FC-122	same	groove similarity continuity value for drum-only edits in both
+FC-053	FD-088	same	both record each repair turn's diagnostics and rejected attempt
+FD-075	FD-078	keep-apart	different artifact: provenance records versus revision record
+FB-120	FB-121	keep-apart	rotation unit differs: within bench block versus per brief
+FA-003	FC-057	same	same album links command listing motif links across album songs
+FA-005	FA-006	keep-apart	different descriptors: structure depth versus late-song predictability and surprise
+FA-063	FD-070	same	same source; similarity metric refused as revision-loop objective, test-checked
+FA-115	FA-138	keep-apart	guaranteed-rule violations measured versus hard rules plus soft violation count
+FC-064	FC-065	keep-apart	FC-065 adds hints; FC-064 messages and rejected reply only
+FC-064	FE-059	keep-apart	FE-059 adds hints; FC-064 messages and rejected reply only
+FB-020	FB-132	same	both size analysis-step timeout so analyses finish under load
+FD-030	FD-031	keep-apart	FD-031 adds licence marking and DAW-import survival
+FD-031	FD-116	keep-apart	FD-031 adds licence marking
+FF-050	FF-051	keep-apart	FF-051 adds conduct, templates and contributing files
+FA-003	FE-004	keep-apart	FE-004 also adds album loop
+FA-103	FA-114	keep-apart	FA-103 adds real-music references beside shuffled pairing
+FA-107	FA-108	keep-apart	FA-107 also requires every constraint checked
+FA-115	FA-128	keep-apart	FA-128 per-rule violation rate; FA-115 lists guaranteed rules per engine
+FB-104	FB-105	keep-apart	FB-104 also handles non-finite thresholds
+FB-114	FB-115	keep-apart	FB-115 records rerun as attempt 2 in cell.attempt
+FC-096	FE-068	same	lint and validator same check: validated plans never fail engine precondition
+FF-045	FF-046	keep-apart	FF-046 precondition midi lane finished; prior merge kept apart
+FF-067	FF-068	keep-apart	different doc sets: kept docs versus user docs
+FF-015	FF-016	keep-apart	FF-016 also keeps the upper bound shown
+FA-109	FA-116	keep-apart	FA-109 also excludes half cadences from closing rate
+FA-071	FA-115	keep-apart	hard/soft labelling versus guaranteed-rule listing
+FA-101	FC-056	same	both repair plan faults in autonomous loop via consented model call
+FC-002	FE-008	keep-apart	style versus genre field; FE-008 also used by analyze
+FD-030	FD-049	keep-apart	FD-049 adds provenance and licence marks readable on reimport
+FE-011	FE-048	keep-apart	FE-048 adds person-only and stale-check preconditions
+FA-121	FA-122	keep-apart	FA-122 restricts novelty to diagnostic-only; FA-121 requires it per guard
+FA-148	FA-149	keep-apart	FA-149 adds crowding and buried-lead warnings
+FD-002	FD-015	keep-apart	FD-002 allows plug-in bridge; FD-015 project file with tracks intact
+FC-055	FC-106	keep-apart	FC-106 requires minimal moves; FC-055 separate reporting from model repairs
+FB-065	FB-066	keep-apart	FB-065 all repair settings; FB-066 repair limit only
+FC-092	FC-093	keep-apart	FC-093 also realises follow
+FD-029	FE-080	same	onsets, section cues and energy drive visualcore channels in both
+FF-023	FF-032	keep-apart	FF-023 four figures in report; FF-032 billed versus booked on screen
+FE-006	FE-044	keep-apart	FE-006 adds grammar tool as well
+FD-061	FD-063	keep-apart	reference differs: frozen config versus registration
+FD-089	FD-093	keep-apart	field sets differ: hardware versus model id and weights checksum
+FF-122	FF-123	keep-apart	FF-123 adds per-arm wait log; FF-122 scheduler, prior ruling
+FA-128	FA-138	keep-apart	per-rule violation rate versus hard rules plus soft count
+FE-020	FF-107	keep-apart	FF-107 also reports semantic failures and accuracy cost
+FF-090	FF-093	keep-apart	FF-093 is README badge only
+FA-043	FA-082	same	motif recurrence computed from reimported notes without metadata in both
+FA-106	FA-107	keep-apart	FA-106 per arm all-satisfied rate; FA-107 every constraint checked
+FA-125	FB-107	keep-apart	per-arm metric versus per-run summary field
+FB-109	FB-110	keep-apart	FB-110 also rebuilds manifest for 11 named entries
+FC-057	FE-004	keep-apart	FE-004 also adds album loop
+FD-032	FD-049	keep-apart	FD-049 adds readability on reimport
+FE-001	FE-007	keep-apart	FE-007 requires requested length honoured, not only settable
+FE-002	FE-029	keep-apart	different commands: partial candidate accept versus production midi export
+FE-108	FF-114	same	in-app propose_change fuzzed like the MCP route in both
+FE-132	FE-133	keep-apart	FE-133 also checks other cells' notes
+FE-136	FE-137	keep-apart	FE-137 needs real power-cut rig; FE-136 simulated faults
+FF-009	FF-014	keep-apart	FF-014 adds per-task normalisation
+FF-102	FF-140	keep-apart	FF-102 also records failure class on attempt
+FE-066	FF-116	keep-apart	FE-066 also checks served model equals pinned model
+FA-111	FA-119	keep-apart	chance base rate versus per-section recurrence
+FB-137	FB-138	keep-apart	different checks: bin-root from record versus clean root at freeze head
+FC-116	FC-117	keep-apart	FC-117 adds per-engine overlap report
+FD-049	FD-116	keep-apart	FD-049 adds provenance and licence marks
+FC-003	FE-008	keep-apart	FC-003 exposes bench arms; FE-008 used by analyze
+FB-112	FB-115	keep-apart	trigger differs: host reboot versus uncertain or spend-refused cell
+FD-076	FD-077	keep-apart	FD-076 requires W3C PROV export; FD-077 allows documented limit
+FE-020	FE-021	keep-apart	local grammar decoding versus any provider structured output
+FE-009	FE-010	keep-apart	FE-009 covers every brief constraint; FE-010 metre only
+FB-005	FB-006	keep-apart	FB-006 also requires keep_songs.py removed and index parity
+FB-087	FF-012	keep-apart	refused-before-send cells versus replayed cells
+FF-107	FF-108	keep-apart	FF-108 enumerates names in grammar; FF-107 reports accuracy cost
+FD-102	FD-103	keep-apart	report rename with documentation versus code and diagnostics rename
+FB-034	FF-109	keep-apart	FB-034 also decides restart and halt
+FF-047	FF-053	keep-apart	checker versus new v2 schema
+FC-107	FC-109	keep-apart	section theme reuse versus one song-level theme stream
+FC-108	FC-109	keep-apart	section theme reuse versus one song-level theme stream
+FF-091	FF-092	keep-apart	checks section versus platform statement
+FB-113	FB-114	keep-apart	FB-113 adds skip-uncertain resume
+FA-020	FA-022	keep-apart	user-corpus calibration versus per-role bands
+FC-055	FC-086	keep-apart	FC-055 has no refusal path; preconditions differ (prior merge ruling)
+FC-053	FD-073	keep-apart	FD-073 is failed bench cell record; FC-053 every repair turn
+FC-053	FD-087	keep-apart	FD-087 code and position only, no rejected text
+FB-091	FF-129	keep-apart	FF-129 adds connection reuse
+FA-094	FE-076	keep-apart	FE-076 adds drawn-curve screen and density reporting
+FA-003	FC-012	keep-apart	FC-012 also checks palette and signature
+FA-064	FE-033	keep-apart	FE-033 gates all role results and abstains with trace
+FB-056	FF-150	same	check fails any product test using registered songs or seeds
+FC-116	FD-034	keep-apart	FD-034 adds lossless export and decompile
+FE-016	FE-092	keep-apart	FE-092 adds archive export and restore-as-new
+FA-046	FE-028	keep-apart	hidden checks from reviser versus validation and locks only
+FC-023	FE-061	keep-apart	FC-023 forbids default pick; FE-061 allows chosen default
+FA-027	FE-017	keep-apart	FA-027 all brief constraints; FE-017 key, tempo, metre only
+FB-052	FD-074	keep-apart	per-song index rows versus block index hash
+FC-070	FE-061	same	open brief fields show readings or chosen default in both
+FC-111	FF-166	same	portable math gives identical seeded output across math libraries
+FD-030	FD-116	keep-apart	FD-116 adds DAW-import survival
+FD-043	FE-056	same	headless guided export assistant matching gui output
+FB-052	FD-121	keep-apart	per-song hashes versus per-entry index presence
+FC-057	FE-053	keep-apart	album links versus album bible and track list
+FA-101	FE-085	keep-apart	FE-085 is gui screen for loops
+FC-086	FC-106	keep-apart	FC-106 requires minimal moves; FC-086 separate reporting
+FE-066	FF-105	same	connect from key ring, no key file, served model id matches
+FF-011	FF-110	keep-apart	settable per-role limit versus derived cap
+FE-021	FF-106	keep-apart	FF-106 local grammar decoding only
+FB-105	FF-133	keep-apart	analysis errors versus reasoning-truncation message
+FD-001	FE-029	keep-apart	add format versus cli-gui equality
+FD-043	FE-029	keep-apart	guided assistant versus production midi export only
+FD-047	FD-116	keep-apart	DAW checklist versus ai-involvement mark
+FB-080	FD-074	keep-apart	hash re-check versus recording block index hash
+FC-080	FE-126	keep-apart	FE-126 adds review resolving by name
+FB-080	FD-121	keep-apart	hash re-check versus index presence
+FC-092	FC-118	keep-apart	voicing realisation versus theme tagging
+FA-085	FC-122	keep-apart	PCO, SJ and copy-guard versus groove similarity
+FB-107	FD-097	keep-apart	tool counts versus request timeout
+FC-030	FE-035	keep-apart	FC-030 allows shown mismatch; FE-035 requires match within tolerance
+FA-031	FE-139	keep-apart	FA-031 flags missing sections, bars, roles; FE-139 generic completion
+FB-066	FE-015	same	harness and product repair limits equal or difference stated
+FC-040	FE-045	keep-apart	lint diagnostics versus ranked machine-applicable fixes
+FA-030	FE-017	keep-apart	chord progression versus key, tempo, metre
+FD-099	FF-129	keep-apart	sampling and runtime version versus timing fields
+FB-152	FF-020	keep-apart	effort and tool limit versus retriable spend refusal
+FA-139	FF-087	keep-apart	runtime warning versus documentation statement
