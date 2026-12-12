@@ -50,3 +50,7 @@ T003 and T006 (different test files); T011 and T012 (different source files).
 
 MVP: US1 (separate limit) - it alone removes most b6 losses when the limit is raised. Then US2, then US3 (may split
 into its own id at implement if the estimate passes ~3 h). Commit after each task.
+
+## Phase 7: Convergence
+
+- [ ] T016 State in contracts/aisong-record.md that the plan outcome and result.json carry the single plan code while the wire log result line keeps the provider's own transport code (`response.truncated` for an empty cut), so readers count plan stops from result.json per FR-007 (partial)
