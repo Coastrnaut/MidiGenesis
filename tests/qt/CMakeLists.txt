@@ -619,4 +619,8 @@ if(MIDIGENESIS_BUILD_QT)
         add_test(NAME governance.workspace_schema_oracle COMMAND mg_qt_tests workspace_schema_oracle)
         set_tests_properties(governance.workspace_schema_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_schema_oracle: OK")
     endif()
+    # MG-1077: the refused-redirect case runs a role task with the curated role tools on a real song (tests/qt glob adds it).
+    if(TARGET test_cloud_regression)
+        target_link_libraries(test_cloud_regression PRIVATE mg_mcp)
+    endif()
 endif()

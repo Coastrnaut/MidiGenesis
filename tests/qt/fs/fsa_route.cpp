@@ -113,7 +113,9 @@ private slots:
 };
 
 // US1: the five window scripts on two windows, both variants; no transport, the adapter sends what the script implies.
+// Also MG-1155 FR-003: result.json lists the capability fingerprints of the provider and model used.
 void TestFsaRoute::mockRoute() {
+    std::string planFingerprint;
     {  // P, window_ok: 2 windows accepted first time, 2 requests.
         const QString out = fresh("p-ok");
         QCOMPARE(run(localMock(out, "plan_only", "window_ok", twoKeys()) + QStringList{"--repairs", "0"}), 0);
@@ -123,6 +125,14 @@ void TestFsaRoute::mockRoute() {
         QCOMPARE(r["report"]["repair_turns"].asInt(), std::int64_t(0));
         QVERIFY(noTransport());
         QVERIFY(r["mock"].asBool());
+        // Both windows ask the same model with no tools, through two chains: one entry.
+        QCOMPARE(r["capability_fingerprints"].size(), std::size_t(1));
+        const Json& cf = r["capability_fingerprints"].asArray()[0];
+        QCOMPARE(QString::fromStdString(cf["provider"].asString()), QString("scripted-local-mock"));
+        QCOMPARE(QString::fromStdString(cf["model"].asString()), QString("fake-local-model"));
+        planFingerprint = cf["fingerprint"].asString();
+        QVERIFY(QString::fromStdString(planFingerprint).startsWith("mg.capfp/1:"));
+        QCOMPARE(planFingerprint.size(), std::size_t(11 + 64));
     }
     {  // P, window_repair: one repair per window, 4 requests.
         const QString out = fresh("p-repair");
@@ -141,6 +151,9 @@ void TestFsaRoute::mockRoute() {
         QCOMPARE(r["report"]["tool_calls"].asInt(), std::int64_t(2));
         QCOMPARE(stageSum(r["report"], "quarantined") + stageSum(r["report"], "failed"), std::int64_t(0));
         QVERIFY(noTransport());
+        // The offered tools are a capability fact, so no fingerprint of this run is the plan-only one.
+        QVERIFY(r["capability_fingerprints"].size() >= 1);
+        for (const auto& cf : r["capability_fingerprints"].asArray()) QVERIFY(cf["fingerprint"].asString() != planFingerprint);
     }
     {  // T, window_loop: every attempt stops at the loop bound; never more requests than the bound.
         const QString out = fresh("t-loop");

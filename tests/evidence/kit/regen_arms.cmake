@@ -1,4 +1,4 @@
-# MG-1062 evidence.r8_kit_regen_arms: the basic and context arms of selective regeneration as kit operations
+# MG-1062 evidence.kit_regen_arms: the basic and context arms of selective regeneration as kit operations
 # (regen_basic/1, regen_context/1) in a paired development run. `cmake -P` with -DEXE=<mg_evidence>
 # -DSRC=<tests/evidence/kit> -DWORK=<scratch dir>. Exit status only.
 #   pairing   three dev briefs x one seed x two arms (run status ok): one basic and one context attempt with the same
@@ -156,6 +156,6 @@ message("pair: A=${A} B=${B} key=${WORK}/pair-key.json (listening is owner-only;
 
 if(failures)
     list(LENGTH failures nf)
-    message(FATAL_ERROR "evidence.r8_kit_regen_arms: ${nf} failure(s)")
+    message(FATAL_ERROR "evidence.kit_regen_arms: ${nf} failure(s)")
 endif()
-message("evidence.r8_kit_regen_arms: OK")
+message("evidence.kit_regen_arms: OK")

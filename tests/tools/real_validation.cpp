@@ -233,7 +233,30 @@ struct TransportSpyState {
 // MG-1078: the authorization verdict of the current command ({} when no record was given), reported in dry-run.json.
 Json g_auth;
 std::optional<std::optional<std::int64_t>> g_testClock;  // mgrv::testing::setAuthorizationClock (tests only)
+// MG-1155 T015: the session audit of every chain this command built. The chains may end before the command's records are
+// stamped, so the audits are kept here until the next command starts (then no chain of the last one is left).
+struct RunAudits {
+    std::mutex m;
+    std::vector<std::unique_ptr<ai::SessionAudit>> audits;
+} g_runAudits;
+ai::SessionAudit* newRunAudit(qt::ProviderEntryPoint entry) {
+    auto a = std::make_unique<ai::SessionAudit>();
+    a->sessionId = qt::entryPointName(entry);  // as the chain's own audit
+    std::lock_guard<std::mutex> lk(g_runAudits.m);
+    g_runAudits.audits.push_back(std::move(a));
+    return g_runAudits.audits.back().get();
+}
+Json runCapabilityFingerprints() {
+    std::lock_guard<std::mutex> lk(g_runAudits.m);
+    std::vector<const ai::SessionAudit*> audits;
+    for (const auto& a : g_runAudits.audits) audits.push_back(a.get());
+    return ai::capabilityFingerprintsJson(audits);
+}
 void resetSpy() {
+    {
+        std::lock_guard<std::mutex> lk(g_runAudits.m);
+        g_runAudits.audits.clear();
+    }
     g_spy.chainBuilds = 0;
     g_spy.wireSends = 0;
     g_spy.adapterSends = 0;
@@ -2792,6 +2815,7 @@ struct ChainBuilder {
         o.entry = qt::ProviderEntryPoint::SmokeTool;
         if (cliCfg) {  // MG-1215: experiment_cli entry (owner Q2), no price (cost 0), no key ring; the CLI cell guard inside
             o.entry = qt::ProviderEntryPoint::ExperimentCli;
+            o.audit = newRunAudit(o.entry);  // MG-1155 T015
             o.claudeCli = cliCfg;
             ai::BudgetLimits cl;
             cl.maxRateLimitRetries = 0;
@@ -2802,6 +2826,7 @@ struct ChainBuilder {
             o.innerGuard = [cw, ts](ai::ModelProvider& adapter) { return makeCliGuard(adapter, cw, ts); };
             return factory.build(std::move(o));
         }
+        o.audit = newRunAudit(o.entry);  // MG-1155 T015
         if (provider == "claude") {
             o.claude = claudeCfg;
             if (useConsentStore) {
@@ -8298,7 +8323,8 @@ int authorizationGate(Args& a, const QString& cmd) {
 }
 
 // MG-1078: every command's result record (result.json, summary.json) written by this run also carries the transport
-// spy and the authorization verdict. Added after the command so each command's own fields stay as they were.
+// spy, the capability fingerprints (MG-1155 FR-003) and the authorization verdict. Added after the command so each
+// command's own fields stay as they were.
 void stampRecords(const QString& outDir, const QDateTime& started) {
     if (outDir.isEmpty()) return;
     for (const char* name : {"result.json", "summary.json"}) {
@@ -8312,6 +8338,7 @@ void stampRecords(const QString& outDir, const QDateTime& started) {
         if (!j.ok() || !j.value().isObject()) continue;
         Json out = j.value();
         out["transport_spy"] = spyJson();
+        out["capability_fingerprints"] = runCapabilityFingerprints();
         if (g_share.allowanceMicros) out["limits"] = limitReport();
         if (g_auth.isObject()) out["authorization"] = g_auth;
         writeFile(path, out.dump());

@@ -284,6 +284,15 @@ const std::vector<Row>& table() {
         MG_R("seam.cadence_at_boundary", "keyrel", "tick", "bar", "t_secnote", "ord", "chan", "resp", "x_seq", "vel0"),
         MG_R("seam.closing_long_note", "relpitch", "tick", "bar", "t_secnote", "ordmel", "chan", "resp", "x_seq", "vel0"),
         MG_R("seam.closing_tonic", "keyrel", "tick", "bar", "t_secnote", "ordmel", "chan", "resp", "x_seq", "vel0"),
+        // MG-1248..MG-1252 literature family
+        MG_R("harmony.melody_onset_chord_tone_ratio", "keyrel", "tick", "bar", "pitchdur_t", "ordmel", "chan", "resp", "x_chordpool", "vel0"),
+        MG_R("harmony.melodic_anchoring_index", "keyrel", "tick", "bar", "t_grid", "ordmel", "chan", "resp", "x_chordpool", "vel0"),
+        MG_R("form.structureness_short", "pchist", "tick", "b_form", "t_barwin", "ord", "chan", "resp", "x_form", "vel0"),
+        MG_R("form.structureness_mid", "pchist", "tick", "b_form", "t_barwin", "ord", "chan", "resp", "x_form", "vel0"),
+        MG_R("form.structureness_long", "pchist", "tick", "b_form", "t_barwin", "ord", "chan", "resp", "x_form", "vel0"),
+        MG_R("rhythm.cross_track_beat_sync", "notpitch", "tick", "bar", "t_grid", "ord", "chan", "resp", "x_sim", "vel0"),
+        MG_R("rhythm.cross_track_beat_dispersion", "notpitch", "tick", "bar", "t_grid", "ord", "chan", "resp", "x_sim", "vel0"),
+        MG_R("rhythm.measured_swing_ratio", "notpitch", "tick", "bar", "t_grid", "ord", "chan", "resp", "x_seq", "vel0"),
     };
     return t;
 }
@@ -411,6 +420,12 @@ std::string metricRelationsMarkdown() {
       << "Schema: `" << kMetricRelationsSchema << "`. Table sha256: `" << metricRelationsSha256()
       << "` (canonical text `id|relation|kind|map|tolerance|reason`, registry then relation order). The E41 entry freezes "
          "this hash; a later edit changes it and needs a deviation entry there.\n\n"
+      << "Hash chain: `61adeeaae33647f3554ee9e200054e58fa53874692f8bea3d58be05e84b4fcb0` (E41 freeze) -> "
+         "`fbb14729409eecda0176825d2ab27e3c9bc5e3299802395bc1f615d07b075155` (MG-1058, accent_alignment declaration fix; "
+         "research rulings 2026-12-10) -> `dbace90dc1c7c08ea409428ffebc68a4c4c944900eac19c1f3efaa4393d0a478` (MG-1248..MG-1252, "
+         "eight literature metrics appended, the 124 earlier ids unchanged, "
+         "proof in the MG-1248 evidence file relations-unchanged.txt; research rulings "
+         "§170, research/paper 4c72ce0a8: MG-1058 treatment, no deviations.md item).\n\n"
       << "Each metric states, before any metamorphic test runs, what should happen to its raw value under each relation: "
          "`invariant` (unchanged within the absolute tolerance, default 1e-9), `equivariant` (moves by the map), "
          "`known-change` (changes in the stated direction) or `undeclared` (no claim; the reason states the doubt). "

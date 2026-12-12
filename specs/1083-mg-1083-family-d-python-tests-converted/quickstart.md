@@ -25,3 +25,9 @@ Expected: `python census: OK (...)` with a `FAMILY_D` count line per kind, and `
 Converged: FR-001..006, SC-001..004 and US1..US3 checked against python_census.cpp and the two data files; 0 findings.
 The slice files of FR-003 are the map rows naming each slice (the slice plan holds area, tests, assertions, expected
 source and hours; the data model keeps the file list in one place). tasks.md unchanged.
+
+## Converge (2026-12-12, by reading only; no test or check program was run)
+
+Requirements FR-001..007, SC-001..004 and US1..US3 checked again: 0 new findings, no task appended. T012 stays open
+(run deferred to the final test run). Residual outside this spec: 100 census files still wait for MG-1083, and the
+ledger acceptance (their conversion) is wider than this spec. See evidence/parity.md for what the parity records show.
