@@ -803,6 +803,17 @@ if(TARGET mg_workspace_qt)
              "${CMAKE_CURRENT_BINARY_DIR}/r6_archive_data_only")
     add_test(NAME core.r6_archive_cross_version COMMAND mg_qt_tests r6_archive_sqlite_check cross_version
              "${_mg_r6_archive_fixture}" "${CMAKE_CURRENT_BINARY_DIR}/r6_archive_cross_version")
+    # MG-1282: replacing an existing archive (exportArchive) and an export manifest that was not saved (studio export).
+    mg_test_program(mg_qt_tests archive_replace_check core/r6_archive/archive_replace_check.cpp)
+    target_link_libraries(archive_replace_check PRIVATE mg_workspace_qt mg_studio_cli mg_core Qt6::Core)
+    mg_apply_flags(archive_replace_check)
+    add_test(NAME core.archive_replace_existing COMMAND mg_qt_tests archive_replace_check replace
+             "${CMAKE_CURRENT_BINARY_DIR}/archive_replace_existing")
+    add_test(NAME core.archive_manifest_not_saved COMMAND mg_qt_tests archive_replace_check manifest
+             "${CMAKE_CURRENT_BINARY_DIR}/archive_manifest_not_saved")
+    set_tests_properties(core.archive_replace_existing core.archive_manifest_not_saved PROPERTIES
+        PASS_REGULAR_EXPRESSION "archive_replace_check: OK" ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     set_tests_properties(core.r6_archive_data_only core.r6_archive_cross_version PROPERTIES ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 else()

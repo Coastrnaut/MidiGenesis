@@ -18,6 +18,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/legacy_import.h"
@@ -39,7 +40,7 @@ const std::vector<ExitRow>& exitTable() {
         {4, "parse", "parse error: request or input document is not valid"},
         {5, "validation", "validation error: content fails a workspace or plan check"},
         {6, "export", "export error: an export or generation produced no usable output"},
-        {7, "refused", "refused: stale, locked, in use, read-only, existing target or no persistent store"},
+        {7, "refused", "refused: stale, locked, in use, read-only, existing target, path too long or no persistent store"},
         {8, "consent_required", "consent required before a provider may be contacted"},
         {9, "budget", "budget limit reached; nothing further was sent"},
         {10, "provider_failure", "provider failure without fallback (no silent switch, no automatic resend)"},
@@ -207,7 +208,7 @@ int exitCodeFor(std::string_view codeView) {
                                                   "ws.merge.conflicts", "ws.merge.nothing", "ws.merge.locked", "ws.promote.hash",
                                                   "ws.promote.candidate", "ws.bridge.branch", "ws.bridge.noop",
                                                   "ws.merge.semantic",  // MG-745: held until --accept-semantic
-                                                  "ws.archive.path_too_long"};  // MG-1282: refused before anything is written
+                                                  kArchivePathTooLong};  // MG-1282: refused before anything is written
     static const std::set<std::string> usageCodes = {"ws.cli.usage", "ws.service.branch", "ws.service.revision", "ws.service.limit",
                                                      "ws.service.name", "ws.service.text", "ws.merge.unknown", "ws.merge.scope",
                                                      "ws.bridge.token",
