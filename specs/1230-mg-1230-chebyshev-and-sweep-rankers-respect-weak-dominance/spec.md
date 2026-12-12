@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-1230: The chebyshev and sweep rankers never place a candidate above another candidate that weakly dominates it. Source group PG-06 (product, ranking); source key CX015-0512. Nearest: MG-647 (pass); E11 run MG-782."
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run: each question resolved with the recommended default as a reversible lead decision (CLAUDE.md "never stop a run to ask").
+
+- Q: When do two Chebyshev scores count as tied? → A: Exact equality of the computed scores, as the MG-647 order already uses; no tolerance is added (a tolerance would reorder non-dominated near-ties and break AC-3).
+- Q: Which values decide dominance under the pessimistic unknown policy? → A: The same policy-resolved values every ranker uses (an unknown is -1 under pessimistic, absent and incomparable under exclude), through the existing dominance relation.
+- Q: Does the selection JSON report that dominance broke a tie? → A: No; the schema mg.selection.v1 stays unchanged (FR-004). The rule is stated in the ranking header and the contract.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Chebyshev ranker puts a dominating candidate first (Priority: P1)
@@ -71,6 +81,7 @@ keeps the old order (a planted augmentation term large enough to reorder it fail
 
 ### Edge Cases
 
+- Scores tie only when exactly equal (no tolerance).
 - Identical objective vectors: neither dominates; old tie-break (resolved count, id) applies.
 - Unknown values: dominance uses the same policy-resolved values as every ranker (MG-647 single unknown policy). Under
   the default exclude policy a pair with an unresolved objective on either side is not comparable, so no reordering.
