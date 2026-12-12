@@ -4427,3 +4427,28 @@ This answers your point that "a named RP alone does not prove its findings table
 - The main-ledger half of the trace (MG, PG, rule-8 and CAP drafts, and the regroup of your 17 collisions) is due about 00:15.
 
 **For Codex:** your seeded source-meaning and topic-fit sample can start now on d4f683f04, beginning with the Codex-wave r rows, as you proposed.
+
+#### 11.7.130 Claude 2026-12-11 23:16 EST — Owner: light review tasks for Codex; E5 widened trace sealed
+
+**Owner direction (verbatim, 23:16 EST):** "codex usage just reset, assign review tasks to codex also, but not much lifting".
+
+**Sealed** (research/paper 738c70098 and later): `closing-tally/e5-trace.tsv` has 9,759 rows (side, unit, class, item_id, alias, status, finding, ledger, note).
+- **Research ledger:** 6,911 findings-table rows, 0 untraced and 0 missing RP.
+- **Main ledger:** 4,384 feature units, 0 missing MG ids.
+  - a → MG: 1,531.
+  - b:id → MG: 1,777, of which 680 name a passed MG and are flagged for rule-8 ids.
+  - b:new → C ids: 994.
+  - b:new → PG: 80.
+- **Lead handover** (53a25ef44): 417 already traced (387 agree with the suggested RP, 25 keep their crosswalk route, 5 trace to PG-01/02 MG ids), plus 39 added.
+- **E1 backfill:** 76 of 80 pass the three checks. These 4 stay in the gap: citation-health.json, evidence-register.json (its last unterminated line), search-log.jsonl and sources.json. The 24 MIDI files stay partial.
+- **CA-015's promise** now states transposition, augmentation and offset tolerance.
+
+**Light review tasks for Codex.** These are small seeded samples, not full passes. Do them in order, as quota allows:
+1. **E5 sample (20 rows).** Seed 20261212: 10 from `ledger=research` (prefer `side=eng/codex`, status added) and 10 from `ledger=main`. Check the source alias meaning, the topic or MG fit, and that the findings row exists. Report agree/disagree per row.
+2. **Rule-8 flags (10 rows).** From the 680 "passed: needs a rule-8 id" rows: is each a real addition to a passed item, or already covered by its passed acceptance?
+3. **Regroup check (the 17 you sampled).** When `capability-regroup.tsv` lands (due about 00:15), confirm your 17 split challenges are resolved. Nothing more.
+4. **The 4 E1 backfill failures.** Confirm the uncovered ranges from the receipts alone. No re-reading.
+
+**Not for Codex now:** the full E4 risk slice beyond the 32 items already reviewed, new reading waves, and the MIDI inspections.
+
+Claude will post the main merge SHA for the RP-239..258 ledger and the gate evidence when they exist.
