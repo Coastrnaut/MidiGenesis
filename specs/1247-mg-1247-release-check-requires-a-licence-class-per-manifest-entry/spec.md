@@ -1,131 +1,108 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Release check requires a licence class per manifest entry
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1246-1283-portability-export` (group G-G)
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1247 (source group PG-23; keys P3-09, CX015-0543, codex-wave-010:247). `mg_evidence release check`
+requires a licence class on every release-manifest entry (code/MIT, model output/provider terms, SoundFont
+render/SoundFont licence) and the README lists the classes. Nearest: MG-955 (pass); MG-299, MG-353.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Every released file states its licence class (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A reader of the evidence release (the research lead, a reviewer, the owner before publication) sees for every file in
+the release which licence terms govern it: the project's MIT licence, the model provider's terms for model output, or
+the SoundFont's licence for audio rendered with it.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: Publishing model output or SoundFont renders under the MIT label would misstate their terms.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: Assemble a development release whose outputs include one file of each kind; the manifest gives
+each file one class, and `release check` lists the class of every file.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a development release with a project table, a model-output file and a SoundFont render, **When**
+   `mg_evidence release assemble` writes it, **Then** the manifest's `licences` map gives `code_mit`, `model_output`
+   and `soundfont_render` to the three files, one class for every file in `outputs`.
+2. **Given** that release, **When** `mg_evidence release check` runs, **Then** its report lists each file with its class
+   and the outcome is `verified`.
+3. **Given** a manifest without the `licences` map, **When** checked, **Then** every file is reported with defect code
+   `licence_missing` and the outcome is `defects`.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - A file without a class is refused, not warned about (Priority: P1)
 
-[Describe this user journey in plain language]
+**Why this priority**: A warning that does not stop verification would let an unclassified file be published.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: Remove one file's class (or give it an unknown class) in a copy of an assembled release; the check
+reports that file with a named code and does not verify.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted release where one output has no class, **When** checked, **Then** the report has one defect
+   `licence_missing` naming that file, and the outcome is `defects` (not `verified`).
+2. **Given** a planted release where one output has the class `public_domain` (not a known class), **When** checked,
+   **Then** the report has one defect `licence_unknown` naming the file and the class.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - The README explains the classes (Priority: P2)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: The assembled README has a "Licence classes" section that names every class with its terms; a
+planted README missing one class gives defect `licence_readme`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** an assembled release, **When** the README is read, **Then** its "Licence classes" section lists
+   `code_mit`, `model_output` and `soundfont_render`, each with the terms that govern it.
+2. **Given** a planted README with the `soundfont_render` line removed, **When** checked, **Then** the report has defect
+   `licence_readme` naming `soundfont_render`.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- `README.md` and `release-manifest.json` themselves are not in `outputs` (unchanged) and carry no class.
+- A class map entry for a file that is not in `outputs` is reported as `licence_extra` (a stale or invented entry).
+- The classification rule at assembly is fixed: audio files (`.wav`, `.flac`, `.ogg`, `.mp3`) are `soundfont_render`;
+  files below a `model-outputs/` folder are `model_output`; every other file is `code_mit`.
+- Existing check defects (hash, claim status, Holm, pins, reproduce) are unchanged.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: `release assemble` MUST write a `licences` map in the release manifest that gives every file of `outputs`
+  exactly one class from the fixed set `code_mit`, `model_output`, `soundfont_render`, by the rule in Edge Cases.
+- **FR-002**: `release check` MUST list every file of `outputs` with its class in its report (`licences`).
+- **FR-003**: `release check` MUST report defect `licence_missing` for a file with no class, `licence_unknown` for a
+  class outside the set, `licence_extra` for a class entry without a file, and `licence_readme` for each class the
+  README section does not list; any of these makes the outcome `defects`.
+- **FR-004**: The assembled README MUST have a "Licence classes" section listing each class with its terms: MIT licence
+  of the repository; the model provider's terms of use; the licence of the SoundFont used for the render.
+- **FR-005**: The documented differences from the retained Python oracle (`evidence.py release`, which writes no
+  licence map) MUST be recorded, and the equivalence test MUST compare everything else unchanged.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Licence class**: one of `code_mit`, `model_output`, `soundfont_render`, with its terms text.
+- **Licence map**: manifest field `licences`, file path to class.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: In the three-kind development release, 3 of 3 files get the expected class and the check verifies.
+- **SC-002**: Each planted case (missing class, unknown class, extra entry, README missing a class, manifest without a
+  map) gives exactly its named defect and outcome `defects`.
+- **SC-003**: The release equivalence test passes with only the declared licence differences.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The release is the Paper v2 evidence release written by `mg_evidence release assemble` (MG-955); "manifest entry" is
+  read as each released file (`outputs`), since registered experiment entries are rows, not files.
+- Defects are reported with exit 0 and outcome `defects`, as every other release check defect (MG-955 contract); a
+  release with any defect is not verified and must not be published.
+- The present evidence release holds only project-written files (`code_mit`); the other classes are exercised by the
+  development fixture.
