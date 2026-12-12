@@ -14,7 +14,7 @@ function(make_case name protocol cell log)
     file(MAKE_DIRECTORY "${d}/run")
     file(COPY_FILE "${F}/${protocol}" "${d}/protocol.txt")
     file(COPY_FILE "${F}/${cell}" "${d}/cell.json")
-    file(COPY_FILE "${F}/attempt1.log" "${d}/attempt1.log")
+    file(COPY_FILE "${F}/attempt1-log.txt" "${d}/attempt1.log")  # fixture named .txt: *.log is gitignored
     file(SHA256 "${d}/protocol.txt" sha)
     file(READ "${F}/${log}" text)
     string(REPLACE "@PROTOCOL_SHA@" "${sha}" text "${text}")

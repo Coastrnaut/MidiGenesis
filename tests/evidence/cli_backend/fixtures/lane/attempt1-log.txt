@@ -1,0 +1,3 @@
+mock attempt-1 log (synthetic, mock: true)
+request 1 answered
+spend refusal
