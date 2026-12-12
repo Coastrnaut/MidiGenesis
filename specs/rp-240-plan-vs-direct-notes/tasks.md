@@ -17,8 +17,8 @@ Outcome file paths: `docs/lab/paper/findings/RP-240-outcomes.tsv` (OUT), `docs/l
 Goal: OUT has 38 lines with `row_key outcome evidence note`; outcome one of closed, proposed, reopened, owner.
 Independent test: quickstart.md steps 1-3.
 
-- [ ] T003 [US1] RP-333: write OUT lines for rows 1, 2, 6-10, 13, 14, 16, 19, 21, 23, 25 (owner Q-A) and rows 3, 4, 5 (RP-334) through row 25 in findings order, then commit (first 25 rows) in docs/lab/paper/findings/RP-240-outcomes.tsv
-- [ ] T004 [US1] RP-334 and RP-335: rows 4, 5, 17, 18 owner Q-B; rows 15, 22, 24 owner Q-C; rows 11, 12 reopened with E02-r2 figures and the C02/manuscript lines; rows 3, 20 closed (inside T003's range, same file)
+- [ ] T003 [US1] RP-333 rows up to 25: rows 1, 2, 6-10, 13, 14, 16, 19, 21, 23 owner Q-A in docs/lab/paper/findings/RP-240-outcomes.tsv
+- [ ] T004 [US1] RP-334 and RP-335 rows up to 25: rows 4, 5, 17, 18 owner Q-B; row 25 owner Q-A (LLM extraction, RP-334); rows 15, 22, 24 owner Q-C (RP-335); rows 11, 12 reopened with E02-r2 figures and the C02/manuscript lines; rows 3, 20 closed; then commit rows 1-25 together in docs/lab/paper/findings/RP-240-outcomes.tsv
 - [ ] T005 [US1] RP-333: write OUT lines for rows 26-30, 33-35, 37 (proposed A for 26, 29, 35; A + C for 28, 34; closed 27, 30, 33, 37), RP-334 row 36 (closed), and outside rows 31 (closed), 32 (reopened, E02-r2), 38 (proposed B); commit in docs/lab/paper/findings/RP-240-outcomes.tsv
 
 ## Phase 4: User Story 2 - matched design (P2)
@@ -44,3 +44,7 @@ T001 -> T002 -> T003/T004 -> T005 -> T006 -> T007 -> T008 -> T009. T006 and T007
 ## Implementation strategy
 
 MVP is US1 (OUT complete). Then design check, rules, status. One commit per 25 rows or fewer, and after each phase.
+
+## Analyze remediation (2026-12-12)
+
+- I1: row 25 belongs to RP-334 (outcome owner Q-A). D1: T003/T004 split by child, one commit for rows 1-25.
