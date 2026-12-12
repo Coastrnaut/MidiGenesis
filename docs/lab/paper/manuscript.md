@@ -1947,7 +1947,9 @@ the working tree; Git keeps them.
 **Planned reproduction order.** The RC1 build is not byte-reproducible: a rebuild of the same commit gave different bytes for 7 of 8 tool binaries (the T017 rebuild,
 `paper/v2/reproduction-rules.md:76`).
 The frozen bin-root bytes (manifest cddd8b152, 46 files) are the only exact identity of what ran. The owner fixed the order Windows, then Linux, then macOS. None of the three steps has
-run, and this report states or predicts no outcome for any of them. Step W is a same-host recomputation (Windows, same
+run, and this report states or predicts no outcome for any of them. On 2026-12-12 the owner chose to
+sign off the evidence before reproduction, so all three steps are still owed, in the same order (rulings §179). A mismatch
+found later will be reported beside the result it concerns. Step W is a same-host recomputation (Windows, same
 frozen binaries; deviation item 40). It would recompute every reported RC1 number from the stored outputs with the
 frozen bin-root binaries, at zero paid cost, and would require exact equality; it is a repeatability check, not an
 independent one. Linux Track A (deviation item 38) would run on the same host, same commit, alternate OS and toolchain

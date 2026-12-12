@@ -1468,11 +1468,101 @@ without a result; not billed spend); the P1a Claude arm added 1.21 USD.
 
 ## 7. RC1 entry detail
 
-**[TR SLOT 7, empty: RC1 entry detail, filled after the RC1 runs. No manuscript source.]**
+The RC1 runs ended on 2026-12-12 at about 13:20 EST, by the owner's declaration, with nothing in flight (deviation
+item 66). This section holds the detail behind manuscript Section 6.2. All results are exploratory. Every number in
+Section 7.1 comes from the entry's `result.json` in the private results repository, under `rc1/offline/<folder>/`.
+The Holm-adjusted values wait for the frozen claim table (XC-12). No reproduction step has run: not step W on
+Windows, not the Linux leg and not the macOS leg.
 
 ### 7.1 Per-entry detail
 
-**[TR SLOT 7.1, empty: per-entry detail from the RC1 run inventory, after the runs.]**
+Planned 42 entries: 39 attempted, 3 never started (E26, E43, E63). Of the 39, 35 completed with a valid outcome and
+4 failed (E15, E32, E44, E52). So 25 entries have a result, 10 are not estimable and 7 are not run. Of the 25, 18
+met their registered criterion or, where none was set, completed; 3 gave a null result (E03, E10, E17); and 4 went
+against their criterion (E41, E49, E59, E64). E04 is one of the 18 by construction only and carries no evidence
+(rulings §176). "Weight" is the registered kind of entry. A raw p is one-sided, exploratory and unadjusted. A dash
+under "MDE" means that the entry has no test. A dash under "Items" means that no deviation item names the entry. The
+hash column gives the first 16 digits.
+
+**Table T16.** RC1 entries, one row each.
+
+| Entry | Weight | Status | Result | Units | MDE | Items | Folder | result.json sha256 |
+|---|---|---|---|---|---|---|---|---|
+| E01 | check | result | 150 of 150 files identical between builds; repeats 150 of 150; fast floating point 66 of 150 | 150 cases | - | - | E01-r2 | `f8bf2dcb0255038e` |
+| E02 | contrast | result | median shift 0.5 [0.25, 0.5]; raw p 0.000061; strata S1 and S2 not estimable | 24 briefs (10 zero) | d 0.55 | 23, 42 | E02-r2 | `d4d0cc18dafe85f0` |
+| E03 | contrast | result | smallest median rank correlation 0.993 [0.990, 0.997]; raw p 0.00057; 60 dead zones in swing | 24 songs per parameter | d 0.73 | - | E03-r2 | `4f333cf11a0262d0` |
+| E04 | contrast | result, no evidence | every case found by construction; no recall stated; regenerated negative source not estimable | 24 songs, 670 of 672 plantings | none useful (no variance) | 23, 26, 28, 42 | E04-r2 | `18f0dcdb180cf17f` |
+| E05 | contrast | result | 0 of 600 invalid plans passed [0, 0.0064]; raw p 4.3e-14 | 600 items | 0.021 | - | E05-r2 | `61441394992f6e9d` |
+| E06 | contrast | result | 0 of 300 allowed edits refused [0, 0.0126]; raw p 1.9e-14 | 300 edits | 0.040 | - | E06-r2 | `75b535a55acf5d55` |
+| E07 | check | result | 68,580 of 68,580 notes exact; recorded-plan part not estimable | 50 items | - | 23, 26, 42 | E07-r2 | `aba1807f0df829a9` |
+| E08 | contrast | result | 0 of 1,000 histories lost a revision [0, 0.0038]; raw p 0.000043 | 1,000 kills | 0.0069 | - | E08-r2 | `951d8eaa38735ab8` |
+| E09 | check | result | ICC(1) 0.996 [0.989, 0.999] | 24 briefs x 20 seeds | - | - | E09-r2 | `ab4f9dbbccdc314e` |
+| E10 | contrast | result | shift 0.0 [0.0, 0.0]; raw p 0.125; guard not computed | 24 songs (3 non-zero) | d 1.56 | - | E10-r2 | `33671abc9de1500c` |
+| E11 | census | result | pass rate 0.75 for each of 4 rankers; 0 pools differ, by construction | 48 pools | - | - | E11-r2 | `28c842d98b03c7a0` |
+| E13 | census | not estimable | 14 recorded source files missing | 0 | - | 23, 25, 26, 42 | E13-r2 | `c9aa16df770caf31` |
+| E14 | check | not estimable | 21 of 21 cells not observed: no such setting in the build | 0 of 21 cells | - | - | E14-r2 | `b31bd475f895c990` |
+| E15 | check | not run | evidence bundle too large to write; every step had completed | 0 | - | 26, 65, 69 | E15-r3, E15-r4 | - |
+| E17 | contrast | result | shift 0.0 [0.0, 0.0]; raw p 1.0 | 24 songs (0 non-zero) | d 0.55 | 26 | E17-r2 | `54fdf5625dcc43c8` |
+| E26 | check | not run | never started; needs sub-runs over a set with sealed entries | 0 | - | 54 | - | - |
+| E29 | contrast | not estimable | 0 of 24 briefs differ, at least 5 needed; enters Holm with p = 1 | 24 briefs | - | 23, 42 | E29-r2 | `011070981f8192cc` |
+| E31 | contrast | not estimable | no command measures album links; enters Holm with p = 1. 216 cells completed. Duplicate flags per album: A 3.61, B 3.42, C 3.42 (B equals C by construction) | 24 album briefs | - | 30 | E31-r2 | `1de460edaf724a84` |
+| E32 | contrast | not run | `analysis_error`; part 2 declared not run; enters Holm with p = 1 | 0 | - | 26, 27, 29, 30, 46 | E32-r2 | `48cd079c3f76a7b1` |
+| E34 | by construction | result | 240 of 240 planted cases contained; 240 harmless twins completed per arm | 240 cases | - | - | E34-r2 | `fbe9ecd8ff1a5674` |
+| E35 | by construction | not estimable | one tool not tested on the in-app path; 0 false accepts in the 96 cells tested | 96 cells | - | - | E35-r2 | `c100dc4e74c828a1` |
+| E36 | by construction | result | 0 violations | 131 distinct cases | - | - | E36-r2 | `a657f59e1c0ff07f` |
+| E39 | census | result | same-sign share: E02 1.0, E47 1.0, E50 0.667; E10 and E17 no label | 5 of 17 contrasts | - | 52, 54 | E39-r3 | `7a340354e20857c6` |
+| E41 | check | result | 817 of 898 relation pairs hold (0.910); 8 violated; 73 unchecked | 1,000 cases per relation and class | - | - | E41-r2 | `bc006166b2b1f757` |
+| E42 | check | result | agreement 0.971 [0.929, 1.0]; metre 0.971, four other fields 1.0 | 240 paraphrases, 24 clusters | - | - | E42-r2 | `045361f122ddbdc5` |
+| E43 | contrast | not run | `holdout_sealed`; enters Holm with p = 1 | 0 | - | - | - | - |
+| E44 | census | not run | `analysis_error` at the 900 s limit after 491 recorded calls; rerun timed out | 0 | - | 23, 26, 42, 49 | E44-r2 | `765a83c4e16321f9` |
+| E46 | census | not estimable | void: benchmark stages failed, no slope | 0 | - | - | E46-r2 | `f565fd60c3244463` |
+| E47 | contrast | result | shift 0.102 [0.067, 0.144]; raw p 0.00014 | 24 songs (288 pairs) | 0.062 | 31 | E47-r2 | `d0b212c547337dee` |
+| E48 | check | result | 200 of 200 wrong statements caught, 0 of 200 correct ones flagged; second stage 709 statements over 24 items; stored part not run | 600 statements | - | 42 | E48-r2 | `cad3f5d3d5b46705` |
+| E49 | check | result | 0 crashes or timeouts; 4 grammar sentences rejected by the parser | 40,010 cases of 80,000 | - | 26 | E49-r2 | `2c84a74a8265192d` |
+| E50 | contrast | result | difference 0.036 [0.0, 0.107]; raw p 0.0416 | 83 codes (10 unreachable), 1,308 items per arm | d 0.51 | 26 | E50-r2 | `80fcf3c559eaf3dc` |
+| E51 | check | not estimable | the weak control passed on all 9 rules | 4,335 observed | - | 26 | E51-r2 | `11c76f3a2759d7da` |
+| E52 | contrast | not run | `method_not_validated`: 10 clusters, minimum 12; enters Holm with p = 1 | 0 | - | 67 | E52-r2 | `94e056d3e4c43527` |
+| E56 | reanalysis | not estimable | 14 recorded source files missing | 0 | - | 22, 23, 25, 26, 42 | E56-r2 | `33b6fbf4a13e2ca7` |
+| E57 | reanalysis | not estimable | 14 recorded source files missing | 0 | - | 22, 23, 25, 26, 42 | E57-r2 | `40bf048733f90bc6` |
+| E58 | reanalysis | not estimable | 14 recorded source files missing | 0 | - | 22, 23, 25, 26, 42 | E58-r2 | `10d66f7701aa68e2` |
+| E59 | contrast | result | AUC chord 0.0 [0, 0], arpeggio 0.0 [0, 0], random 0.869 [0.740, 0.975]; raw p 1.0; guard not computed | 24 songs, 72 controls per generator | 0.9 | 23, 42 | E59-r2 | `31b0218d15445c26` |
+| E60 | by construction | result | 40 of 40 stale edits refused; 40 of 40 controls accepted | 120 cases | - | - | E60-r2 | `b06b736adadfe913` |
+| E63 | contrast | not run | `holdout_sealed`; enters Holm with p = 1 | 0 | - | - | - | - |
+| E64 | check | result | 39 metrics moved under the null control; 29 listed apart as format loss | 24 songs, 240 cells | - | - | E64-r2 | `3d1f30a512d06352` |
+| E65 | check | result | 0 silent fallbacks | 1,344 cells | - | - | E65-r2 | `f189a448b9bf3513` |
+
+*E41, relations that failed.* Under velocity scaling: `rhythm.accent_alignment`, `rhythm.metric_accent_alignment`,
+`expression.dynamic_arc_fit`, `groove.accent_agreement`, `expressive.velocity_contour_correlation` and
+`expressive.accent_consistency`. Under a whole-bar shift: `melody.phrase_development` and `seam.density_step`. Seven
+engine components fail transposition: `bi_contrary_to_lead`, `ii_guitar_voicing`, `ii_string_divisi`, `riser_build`,
+`sa_beat_accents`, `vl_register_aware` and `xenakis_sieve`; 547 component checks hold and 30 were not declared.
+
+*E64, metrics marked invalid until fixed (39).* `arrangement.polyphony`, `audio.crest_factor_db`, `audio.peak_dbfs`,
+`audio.rms_dbfs`, `audio.spectral_centroid_hz`, `development.motif_edit_distance`, `development.novelty_ratio`,
+`development.repetition_balance`, `development.thematic_return_timing`, `development.transformation_diversity`,
+`expression.articulation_variety`, `expressive.articulation_ratio`, `expressive.phrase_end_lengthening`,
+`expressive.velocity_contour_correlation`, `form.phrase_length_entropy`, `harmony.dissonance_rate`,
+`interval.contour_reversal_rate`, `interval.gap_fill`, `interval.leap_ratio`, `interval.longest_repeat`,
+`interval.mean_abs`, `interval.transition_entropy`, `melody.contour_variety`, `melody.interval_entropy`,
+`melody.leap_recovery`, `melody.motif_recurrence`, `melody.phrase_development`, `melody.pitch_entropy`,
+`melody.range_usage`, `melody.stepwise_ratio`, `pitch.class_entropy_weighted`, `rhythm.duration_entropy`,
+`song.melody_in_scale_time`, `tension.centroid_motion`, `tension.key_distance`, `tension.pc_dispersion`,
+`texture.polyphony_mean`, `texture.polyphony_variance`, `texture.register_occupancy`.
+
+*E32, corrected-build re-analysis (a disclosed deviation, item 46; not a frozen-build result).* Folder
+`E32-r3-analysis`, `envelope.json` sha256 `abc30fdedc514fce`. Mean recall per song 0.496 [0.282, 0.710] against 0.8;
+raw p 0.9963; n 24 songs; MDE 0.264; upper end of the false-flag rate 0.064; 144 runs excluded. Fold A's fitted
+threshold was "flag nothing", fold B's was 1.818. The registered criterion is not met. The row of record stays "not
+run".
+
+*Run lines.* The operator log has 50 run lines: E15 four; E03, E04, E08, E17, E31, E32, E39 and E52 two each; the
+other 30 attempted entries one each. The first start of E03, E04, E08, E15, E17, E31, E32 and E52 refused itself
+(`wrong_build`) and E15's second refused a `dirty_tree`; none of these executed anything. Eleven check entries (E01,
+E07, E11, E34, E36, E41, E48, E49, E60, E64, E65) carry the runner outcome "self-check failed", because it asked for
+an interval on plain counts; research ruled that their results stand (rulings §173).
+
+Full hashes, manifests, dates and paid-line detail are in `paper/experiments.md` Sections 5.3, 6.3 and 6.5. Rulings
+are in `research-review-audit/rulings-2026-12-10.md` at 1dffba101 (branch `research/paper`).
 
 ### 7.2 Historical grades under v2/decision-rules.md
 
