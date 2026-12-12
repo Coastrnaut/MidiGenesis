@@ -251,7 +251,8 @@
      },
      "review_status": "reviewed: accepted as contrary (independent-review-round3-C15, 2026-12-03; \"plain-triad chord label\" wording; metric bearing marked as our inference)",
      "context_note": "The broader melodic-harmonic divorce frame is Temperley (2007) and Nobile (2015), cited second-hand by Reed and unread here.",
-     "directness_note": "analytic, example-based"
+     "directness_note": "analytic, example-based",
+     "version": "published (open-access journal)"
     },
     {
      "revision": 3,
@@ -361,7 +362,8 @@
      "year": 2026,
      "cache_file": "out/rp179/verify/ethics/mehta-missing.pdf",
      "cache_sha256": "1be52d4846d0c19b7299ec616a8fd19b1285cbb824a9450339f5d5f2ad59f9ba",
-     "openalex": "W4405095107"
+     "openalex": "W4405095107",
+     "version": "read as arXiv v3; version of record AIES 2026"
     },
     {
      "work_key": "arxiv:1612.04742",
@@ -1637,7 +1639,8 @@
   "2026-12-12 RP-764 link recheck (research-review-audit/counts-check.md; repetition coverage only): reasons[C15-R3].links[work_key=arxiv:2010.07518].entailment was: 'Gives corpus baselines showing phrase-level repetition with variation is pervasive and quantifiable.'",
   "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): doi:10.1609/aaai.v32i1.11312 version: was None; doi:10.1609/aies.v9i3.43269 openalex: was None; arxiv:2010.07518 source_url: was None; doi:10.1109/tmm.2022.3161851 source_url: was None; arxiv:2208.14345 source_url: was None; arxiv:2010.07518 source_url: was None; arxiv:2208.14345 source_url: was None",
   "2026-12-12 ruling 187: reasons[C15-R1] contrary entry cites the 2020 arXiv survey that was read; was: {\"work_key\": \"doi:10.1145/3597493\", \"title\": \"A Survey on Deep Learning for Symbolic Music Generation: Representations, Algorithms, Evaluations, and Challenges\", \"authors\": \"Shulei Ji; Xinyu Yang; Jing Luo\", \"year\": 2023, \"venue\": \"ACM Computing Surveys 56(1)\", \"doi\": \"10.1145/3597493\", \"url\": \"https://doi.org/10.1145/3597493\", \"version\": \"arXiv preprint (earlier title, same authors)\", \"locator\": \"Sec 6 opening (arXiv p. 65), Sec 6.2 opening (p. 74), Sec 7.1 Challenges (p. 78); 96-page 2020 arXiv draft (earlier title) of the 39-page CSUR article\", \"limitations\": \"Narrative survey; the statements are unreferenced assertions with no pooled data; read in the 96-page 2020 arXiv draft, which differs from the 39-page journal text; weight as contrary context, not data.\"}",
-  "2026-12-12 directness vocabulary: reasons[C15-R1] contrary doi:10.30535/mto.28.2.6 directness was: 'indirect (analytic, example-based)'"
+  "2026-12-12 directness vocabulary: reasons[C15-R1] contrary doi:10.30535/mto.28.2.6 directness was: 'indirect (analytic, example-based)'",
+  "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[3] doi:10.30535/mto.28.2.6 version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition); reasons[0].contrary[7] doi:10.1609/aies.v9i3.43269 version: was null; now 'read as arXiv v3; version of record AIES 2026' (venue field of the C03 entry)"
  ],
  "redteam_response": {
   "rp": "RP-152",

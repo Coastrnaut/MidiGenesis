@@ -269,7 +269,8 @@
      "bearing": "One common task contract is itself a confound; local-versus-remote comparisons should vary the prompt wording rather than rely on a single template.",
      "revision": 2,
      "cache_file": "arxiv-2401.00595.pdf",
-     "cache_sha256": "11784ad6f746c195833353d9cb4793000745aad8c298d6a06556df0a9965001e"
+     "cache_sha256": "11784ad6f746c195833353d9cb4793000745aad8c298d6a06556df0a9965001e",
+     "version": "read as arXiv 2401.00595v3"
     },
     {
      "work_key": "doi:10.18653/v1/2025.findings-naacl.282",
@@ -334,7 +335,8 @@
      "cache_sha256": "492ad1950705a1ef7f08ca17c00c7761aac3a6edd8487d84f6835daffb531b47",
      "revision": 4,
      "redteam_note": "RP-179 agents-05",
-     "music_domain": false
+     "music_domain": false,
+     "version": "abstract only read; no edition opened"
     }
    ],
    "note": "Narrowed to acknowledge that the contract itself is a treatment. Evidence round 2: OLMES added (published setup differences change rankings).",
@@ -988,7 +990,8 @@
      "bearing": "Token counts and per-token cost records are not comparable across providers or local models with different tokenizers; normalise usage per task, not per token.",
      "revision": 2,
      "cache_file": "arxiv-2305.15425.pdf",
-     "cache_sha256": "2a867076a1020580c1072f649f569b1308c6fe0b94f311da105329f49dfd2128"
+     "cache_sha256": "2a867076a1020580c1072f649f569b1308c6fe0b94f311da105329f49dfd2128",
+     "version": "read as arXiv 2305.15425"
     },
     {
      "work_key": "doi:10.18653/2026.findings-emnlp.363",
@@ -1669,7 +1672,8 @@
   "2026-12-09 REV-17 source check (research-review-audit/rev17-remaining-checks.md; Tan et al. finding and locator checked against the arXiv v1 text): reasons[id=C11-R1].contrary[work_key=openalex:W7242029918].limitations was: 'No copy in the private archive (MG-doc), so the finding and locator are unchecked there.'; now: 'No copy in the private archive (MG-doc); finding and locator checked against the arXiv v1 text on 2026-12-09 (REV-17 remaining checks).'",
   "2026-12-09 REV-17 source check (research-review-audit/rev17-remaining-checks.md; Angermeir et al. arXiv v3 HTML: the 18 complete artefacts are in Sec 3.1, the 85 and 69 counts in Sec 4, the deprecation count in Sec 4.2 text): reasons[id=C11-R2].contrary[work_key=arxiv:2510.25506].locator was: 'Abstract; Sec 4.1 RQ1 summary; Sec 4.2 reporting counts and Table 2; Sec 4.3 badges'; now: 'Abstract; Sec 3.1 (18 complete artefacts); Sec 4 (85 and 69); Sec 4.1 RQ1 summary; Sec 4.2 reporting counts and deprecation, Table 2; Sec 4.3 badges'",
   "2026-12-09 REV-17 source check (research-review-audit/rev17-remaining-checks.md; Angermeir et al. numbers checked against the arXiv v3 text, bibliography against Crossref 10.1145/3744916.3773207; all correct): reasons[id=C11-R2].contrary[work_key=arxiv:2510.25506].limitations was: 'No copy in the private archive (MG-doc), so the finding and locator are unchecked there.'; now: 'No copy in the private archive (MG-doc); finding and locator checked against the arXiv v3 text and Crossref (ICSE 2026, pp. 1147-1159) on 2026-12-09 (REV-17 remaining checks).'",
-  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2310.11324 version: was None; doi:10.1162/tacl_a_00681 title: was 'State of What Art? A Call for Multi-Prompt LLM Evaluation (Mizrahi et al., TACL 12:933-949, 2024)'; doi:10.52202/075280-1608 title: was 'Language Model Tokenizers Introduce Unfairness Between Languages (Petrov et al., NeurIPS 36, 2023)'; arxiv:2211.09110 source_url: was None; arxiv:2405.14782 source_url: was None; arxiv:2407.01502 source_url: was None; arxiv:2501.10868 source_url: was None; arxiv:2604.02460 source_url: was None; arxiv:2305.05176 source_url: was None; arxiv:2407.01502 source_url: was None; arxiv:2404.14618 source_url: was None; doi:10.18653/v1/2024.emnlp-industry.91 source_url: was None"
+  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2310.11324 version: was None; doi:10.1162/tacl_a_00681 title: was 'State of What Art? A Call for Multi-Prompt LLM Evaluation (Mizrahi et al., TACL 12:933-949, 2024)'; doi:10.52202/075280-1608 title: was 'Language Model Tokenizers Introduce Unfairness Between Languages (Petrov et al., NeurIPS 36, 2023)'; arxiv:2211.09110 source_url: was None; arxiv:2405.14782 source_url: was None; arxiv:2407.01502 source_url: was None; arxiv:2501.10868 source_url: was None; arxiv:2604.02460 source_url: was None; arxiv:2305.05176 source_url: was None; arxiv:2407.01502 source_url: was None; arxiv:2404.14618 source_url: was None; doi:10.18653/v1/2024.emnlp-industry.91 source_url: was None",
+  "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[2] doi:10.1162/tacl_a_00681 version: was null; now 'read as arXiv 2401.00595v3' (locator field: arXiv v3 read); reasons[0].contrary[5] openalex:w7242029918 version: was null; now 'abstract only read; no edition opened' (access field abstract_only); reasons[2].contrary[2] doi:10.52202/075280-1608 version: was null; now 'read as arXiv 2305.15425' (cache file name)"
  ],
  "redteam_response": [
   {

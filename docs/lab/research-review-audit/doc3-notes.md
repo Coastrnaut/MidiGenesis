@@ -33,3 +33,20 @@ In the records, only dated count sentences changed (C03-R1 note, C09 and C17 gap
 
 Not changed: the seven uncounted links whose record and matrix directness differ. They do not affect a count and are
 listed in [directness-disagreements.md](directness-disagreements.md). Nodes C19 and C20 are outside both items.
+
+## RP-384: register lint leftovers
+
+Every RP-384 row of `lit-register-left.tsv`, plus the rows the lint had left open, has a state and a reason in
+[doc3-register-state.tsv](doc3-register-state.tsv): 28 fixed, 5 kept as right, 101 left.
+
+- **Fixed now from records on disk:** the edition read for 44 works that had none (15 of them read as abstract
+  only), the published version of 5 preprints (named in the venue field and marked "not read"), one full author list.
+  Each change is in the `wording_log` of its claim file.
+- **Already fixed by RP-261:** 15 author lists.
+- **Left, tool work:** 83 venue types, the second SeraEdit row, two compared systems and the citing-data flags of
+  i41207. All four come from code in `docs/lab/paper/tools`.
+- **Left, not known from disk:** the edition of 7 works, the SCoRe author list, one Zenodo name and year, one name order.
+- The C05 node no longer says that three OpenAlex ids are pending.
+
+`integrate.py` was rerun. `build_sources.py` was not: it hashes the whole PDF folder, which this worktree does not have.
+So `sources.json`, `sources.csv` and `SOURCES.md` still show the old values until its next offline run.

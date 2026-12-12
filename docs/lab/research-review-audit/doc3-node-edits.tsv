@@ -30,3 +30,4 @@ docs/lab/paper/argument-map.md	| C01 | RP-118 | A typed plan realised	| C01 | RP
 docs/lab/paper/argument-map.md	Edit contracts keep accepted state unchanged	Edit contracts can keep accepted state unchanged	follows C07
 docs/lab/paper/argument-map.md	Caller-side reservation and bounded calls bound spend by construction and expose	Caller-side reservation and bounded calls bound requests and, with max_tokens set, output tokens by construction (money only estimated) and expose	follows C12
 docs/lab/paper/argument-map.md	make melody-structure measures controllable and checkable	make melody-structure measures settable and checkable	follows C15
+docs/lab/paper/argument-nodes/C05.md	OpenAlex identity of three contrary works pending	OpenAlex identity of the three contrary works confirmed by the recorded lookup, litlint-check.md	RP-384: ids confirmed in litlint-check.md

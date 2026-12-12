@@ -164,7 +164,8 @@
      "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review",
      "lead_fix": "bearing corrected: NTFS was tested (SQL-C on Windows 7) and the WAL error is not a power-fault result, per review-round2-C07-C08-C09-C20.json",
      "authors": "Mai Zheng; Joseph Tucek; Dachuan Huang; Feng Qin; Mark Lillibridge; Elizabeth S. Yang; Bill W. Zhao; Shashank Singh",
-     "year": 2014
+     "year": 2014,
+     "version": "published (USENIX proceedings)"
     },
     {
      "work_key": "arxiv:1810.02904",
@@ -1310,7 +1311,8 @@
      "revision": 3,
      "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review",
      "authors": "Mariella Guercio; Jérôme Barthélemy; Alain Bonardi",
-     "year": 2007
+     "year": 2007,
+     "version": "HAL deposit"
     },
     {
      "work_key": "doi:10.1017/s1355771806001543",
@@ -1782,6 +1784,7 @@
   "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C09-R4].contrary[1] url:hal.science/hal-01161037 authors: was '(missing)'; reasons[C09-R4].contrary[1] url:hal.science/hal-01161037 year: was '(missing)'; reasons[C09-R4].contrary[1] url:hal.science/hal-01161037 title: was 'Authenticity Issue in Performing Arts using Live Electronics (Guercio, Barthélemy, Bonardi; SMC 2007)'; reasons[C09-R1].contrary[1] url:usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai authors: was '(missing)'; reasons[C09-R1].contrary[1] url:usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai year: was '(missing)'; reasons[C09-R1].contrary[1] url:usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai title: was 'Torturing Databases for Fun and Profit (Zheng, Tucek, Huang, Qin, Lillibridge, Yang, Zhao, Singh; OSDI 2014)'",
   "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): url:hal.science/hal-01161037 authors: was 'Guercio; Barthélemy; Bonardi'; url:usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai authors: was 'Zheng; Tucek; Huang; Qin; Lillibridge; Yang; Zhao; Singh'; doi:10.1145/2723872.2723882 source_url: was None",
   "2026-12-12 ruling 189 (referee-2.md, Part 1): revised_claim was: 'no hardware power cut, second-machine transfer or paper experiment has tested recovery, restoration, branching or transfer'",
-  "2026-12-12 RP-589 gaps: current counted/direct counts appended; older dated counts kept"
+  "2026-12-12 RP-589 gaps: current counted/direct counts appended; older dated counts kept",
+  "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[1] url:usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai version: was null; now 'published (USENIX proceedings)' (work key); reasons[3].contrary[1] url:hal.science/hal-01161037 version: was null; now 'HAL deposit' (cache file name)"
  ]
 }

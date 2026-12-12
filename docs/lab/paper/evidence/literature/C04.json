@@ -1947,7 +1947,8 @@
      "finding": "A single agent with strong prompts (demonstrations) reached about the same performance as the best multi-agent discussion; discussion helped mainly without demonstrations.",
      "bearing": "Critique by other agents is substitutable by better single-agent prompting.",
      "cache_file": "doi_10.18653_v1_2024.acl-long.331.pdf",
-     "cache_sha256": "f4d1dfc2028491bc1745705a01ff887a18e16ff5995f053365c7de08a1037589"
+     "cache_sha256": "f4d1dfc2028491bc1745705a01ff887a18e16ff5995f053365c7de08a1037589",
+     "version": "published (ACL Anthology)"
     },
     {
      "work_key": "arxiv:2502.08788",
@@ -2113,7 +2114,8 @@
       "by": "RP-052"
      },
      "status": "merged from red team RP-141, verified",
-     "bearing": "Self-critique loops amplify self-bias unless an accurate external signal is supplied, which supports narrowing R3 to sound external checks."
+     "bearing": "Self-critique loops amplify self-bias unless an accurate external signal is supplied, which supports narrowing R3 to sound external checks.",
+     "version": "published (ACL Anthology)"
     },
     {
      "work_key": "doi:10.52202/085713-4082",
@@ -3265,7 +3267,8 @@
   "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2311.17371 version: was None; arxiv:2404.03602 version: was None; arxiv:2404.13076 version: was None; arxiv:2411.00081 version: was None; arxiv:2502.05227 version: was None; arxiv:2502.08788 version: was None; arxiv:2508.17536 version: was None; arxiv:2509.00132 version: was None; arxiv:2601.12307 version: was None; arxiv:2601.13295 version: was None; arxiv:2601.13295 version: was None; arxiv:2603.04474 version: was None; arxiv:2611.23283 version: was None; doi:10.1109/esem.2019.8870173 version: was None; doi:10.5281/zenodo.14877425 source_url: was None; doi:10.18653/v1/2024.acl-long.810 source_url: was None; doi:10.1145/3672459 source_url: was None; arxiv:2308.00352 source_url: was None; doi:10.1145/3672459 source_url: was None; arxiv:2402.08115 source_url: was None",
   "2026-12-12 ruling 187 (RoCo qualifier; clause limited to the study that shows it, Stechly; no grade change): reasons[C04-R3] revised_text was: 'exposes errors the generator misses, the gain coming from the sound signal plus resampling rather than critique content (Stechly; Olausson, where stronger-model feedback was written from failing-test output), and critics'",
   "2026-12-12 ruling 187: reasons[C04-R3] argument_note was: 'EvalGen and RoCo are context and analogue only.'",
-  "2026-12-12 ruling 192 item 2: C04-R3 doi:10.1109/icra57147.2024.10610855 verdict partial recorded (review-round18-lint.json); review_status was None"
+  "2026-12-12 ruling 192 item 2: C04-R3 doi:10.1109/icra57147.2024.10610855 verdict partial recorded (review-round18-lint.json); review_status was None",
+  "2026-12-12 RP-384 metadata from records on disk: reasons[2].contrary[2] doi:10.18653/v1/2024.acl-long.331 version: was null; now 'published (ACL Anthology)' (ACL Anthology DOI and cache file name); reasons[2].contrary[7] doi:10.18653/v1/2024.acl-long.826 version: was null; now 'published (ACL Anthology)' (ACL Anthology DOI and cache file name)"
  ],
  "round5_review_response": [
   {

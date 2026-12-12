@@ -254,7 +254,8 @@
      "revision": 3,
      "review_status": "reviewed (review-round4-C07)",
      "music_domain": false,
-     "target_reason": "C07-R1"
+     "target_reason": "C07-R1",
+     "version": "preprint (Zenodo deposit)"
     },
     {
      "work_key": "doi:10.48550/arxiv.2310.04269",
@@ -307,7 +308,8 @@
      "revision": 3,
      "review_status": "reviewed (review-round4-C07)",
      "music_domain": false,
-     "target_reason": "C07-R1"
+     "target_reason": "C07-R1",
+     "version": "read as arXiv 2405.18393"
     },
     {
      "work_key": "arxiv:2611.40161",
@@ -724,7 +726,8 @@
      "review_status": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R2",
-     "directness": "indirect"
+     "directness": "indirect",
+     "version": "published (open-access journal)"
     },
     {
      "work_key": "doi:10.5281/zenodo.23371574",
@@ -749,7 +752,8 @@
      "review_status": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R2",
-     "directness": "indirect"
+     "directness": "indirect",
+     "version": "preprint (Zenodo deposit)"
     },
     {
      "work_key": "doi:10.48550/arxiv.2611.27090",
@@ -1059,7 +1063,8 @@
      "revision": 3,
      "review_status": "reviewed (review-round4-C07)",
      "music_domain": false,
-     "target_reason": "C07-R3"
+     "target_reason": "C07-R3",
+     "version": "preprint (Zenodo deposit)"
     },
     {
      "work_key": "doi:10.1145/192844.193011",
@@ -1637,7 +1642,8 @@
   "2026-12-12 RP-764 link recheck (research-review-audit/counts-check.md; limit stated): reasons[C07-R3].links[work_key=doi:10.1145/192844.193011].entailment was: 'Supports that locks constrain edits and that the choice of unit (track vs note) matters.'",
   "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2606.15376 openalex: was None; arxiv:2606.17182 openalex: was None; arxiv:2611.40161 openalex: was None; arxiv:2611.40161 openalex: was None; doi:10.1145/32204.32220 title: was 'Concurrency control performance modeling: alternatives and implications (Agrawal, Carey, Livny; ACM TODS 12(4):609-654, 1987)'; doi:10.48550/arxiv.2310.04269 version: was None; doi:10.48550/arxiv.2606.22528 version: was None; doi:10.48550/arxiv.2611.27090 version: was None; url:zenodo.org/records/924191 authors: was 'Antila; Treviño; Weaver'; doi:10.1145/223784.223785 source_url: was None",
   "2026-12-12 ruling 192 item 2: C07-R4 arxiv:2604.15597 verdict partial recorded (review-round18-lint.json); review_status was 'unreviewed (lit sweep 2026-12 integration); not counted: no independent review and no cached PDF hash'",
-  "2026-12-12 C07-R4 arxiv:2604.15597 access_note was: 'arXiv HTML full text (v1) read through a text extraction; no PDF downloaded or cached'"
+  "2026-12-12 C07-R4 arxiv:2604.15597 access_note was: 'arXiv HTML full text (v1) read through a text extraction; no PDF downloaded or cached'",
+  "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[7] doi:10.5281/zenodo.23439870 version: was null; now 'preprint (Zenodo deposit)' (venue field); reasons[0].contrary[9] doi:10.1145/2168836.2168853 version: was null; now 'read as arXiv 2405.18393' (cache file name); reasons[1].contrary[4] doi:10.14778/3681954.3681980 version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition); reasons[1].contrary[5] doi:10.5281/zenodo.23371574 version: was null; now 'preprint (Zenodo deposit)' (venue field); reasons[2].contrary[2] doi:10.5281/zenodo.23439870 version: was null; now 'preprint (Zenodo deposit)' (venue field)"
  ],
  "displaced_reasons": [
   {

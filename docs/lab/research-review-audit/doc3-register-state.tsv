@@ -1,0 +1,135 @@
+record	field	state	reason
+C16-R4 contrary[2]; C20.json C20-R3 links[3] arxiv:1306.1461	doi / version	fixed	published version added to the venue field, marked as not read
+C13-R1 contrary[0]; C13-R3 links[1]; C14.json C14-R1 links[1] arxiv:1611.02796	year	kept	2017 is the ICML 2017 version named in the venue field
+arxiv:2008.01046	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+C04-R1 links[5] arxiv:2010.05388	doi / version	fixed	the venue field of the record names the published version
+C13-R3 links[0] arxiv:2210.10760	year	kept	2023 is the ICML 2023 version named in the venue field
+arxiv:2310.11954	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+arxiv:2310.11954	version	left	compared system from novelty-matrix.md; the version needs a tool change (cache says v2)
+C20-R1 contrary[10] arxiv:2312.13463	doi / version	fixed	published version added to the venue field, marked as not read
+C20-R1 links[8] arxiv:2402.07530	doi / version	fixed	the venue field of the record names the published version
+C11-R3 contrary[5] arxiv:2402.18158	authors	fixed	full list is in the claim record (RP-261; arXiv 2604.24890 in this pass)
+arxiv:2404.16969	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+arxiv:2405.01480	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+arxiv:2406.03460	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+C16-R2 links[5] arxiv:2407.10462	year	kept	2025 is the online year; the venue field also gives the March 2026 issue
+arxiv:2407.10462	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+C01 displaced_reasons[0] links[0]; C03.json C03-R4 contrary[3]; C11.json C11-R4 contrary[0]; C20.json C20-R1 contrary[1]	authors	fixed	full list is in the claim record (RP-261; arXiv 2604.24890 in this pass)
+C03-R3 contrary[6] arxiv:2409.03055	authors	fixed	full list is in the claim record (RP-261; arXiv 2604.24890 in this pass)
+C03-R1 contrary[6] arxiv:2412.04100	year	kept	2025 is the year of the arXiv v3 that was read; the venue field gives the AIES 2026 version
+arxiv:2412.16526	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+C12-R1 links[10] arxiv:2507.02076	authors	fixed	full list is in the claim record (RP-261; arXiv 2604.24890 in this pass)
+arxiv:2510.25506	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+C10-R4 contrary[2] arxiv:2510.27275	doi / version	fixed	published version added to the venue field, marked as not read
+C11-R3 contrary[4] arxiv:2511.05502	authors	fixed	full list is in the claim record (RP-261; arXiv 2604.24890 in this pass)
+C12-R3 contrary[6] arxiv:2512.16959	doi / version	fixed	the venue field of the record names the published version
+C19-R3 contrary[5] arxiv:2603.26983	doi / version	fixed	the venue field of the record names the published version
+arxiv:2604.18489	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+C19-R1 contrary[5] arxiv:2604.24890	authors	fixed	full list is in the claim record (RP-261; arXiv 2604.24890 in this pass)
+C12-R4 contrary[6] arxiv:2609.20812	authors	fixed	full list is in the claim record (RP-261; arXiv 2604.24890 in this pass)
+C05-R2 links[3] arxiv:2609.38257	authors	fixed	full list is in the claim record (RP-261; arXiv 2604.24890 in this pass)
+C03-R3 contrary[7] arxiv:2610.19525	authors	fixed	full list is in the claim record (RP-261; arXiv 2604.24890 in this pass)
+doi:10.1002/cpe.3035	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1002/cpe.6544	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1002/poi3.70041	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1007/978-3-031-03789-4_12	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1007/978-3-031-03789-4_22	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1007/978-3-031-34732-0_24	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1007/978-3-031-56992-0_3	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1007/978-3-031-70552-6_4	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1007/978-3-642-55415-5_38	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+C10-R2 contrary[7] doi:10.1007/s00146-025-02601-6	year	fixed	the record has 2026
+doi:10.1007/s00146-025-02601-6	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1007/s00521-018-3849-7	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1007/s00521-018-3868-4	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1007/s10618-022-00835-2	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1007/s10664-021-09961-9	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1007/s10664-022-10117-6	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1007/s10664-024-10530-z	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1007/s10710-017-9307-y	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1007/s10994-023-06309-w	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1007/s11023-007-9066-2	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1007/s11081-023-09839-3	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1007/s11257-019-09237-4	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1016/j.cor.2022.105857	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1016/j.eswa.2013.05.071	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1016/j.patter.2023.100804	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1016/j.softx.2026.103158	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1017/s1355771806001543	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1023/a:1009897225381	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1038/s41597-022-01143-6	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1038/s41597-022-01710-x	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1038/s41597-025-04976-z	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1038/s41598-019-55981-3	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1038/s41598-021-82629-y	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1038/s41598-024-70027-z	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1038/s41598-025-16404-8	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1038/s41598-025-27846-5	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1038/s41598-026-46750-0	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1038/s42005-022-00995-z	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1038/s42256-024-00878-8	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+C14-R4 contrary[0]; C14-R4 links[4] doi:10.1038/s43856-023-00356-z	authors	fixed	full list is in the claim record (RP-261; arXiv 2604.24890 in this pass)
+doi:10.1038/s43856-023-00356-z	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1073/pnas.2304862120	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1080/09298215.2024.2423610	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1109/esem.2019.8870173	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1109/icassp48485.2024.10446663	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1109/ms.2021.3073045	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1109/proc.1975.9939	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1109/taslp.2022.3178203	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1109/taslp.2023.3270726	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1145/1084805.1084812	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1145/1353445.1353446	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1145/1411204.1411257	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1145/2168836.2168853	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1145/3450338	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1145/3458723	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1145/3605764.3623985	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1145/3613904.3642385	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1145/3729274	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1145/3767308.3835589	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1145/3769106	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1145/3842650.3843171	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1162/99608f92.5317da47	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1162/coli_a_00153	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1162/tacl_a_00681	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1162/tacl_a_00713	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1177/1948550617697177	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1177/2050312118822912	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1561/2200000044	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.1609/aies.v9i3.43269	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+C17-R1 contrary[5] doi:10.18653/v1/2024.findings-acl.373	authors	fixed	full list is in the claim record (RP-261; arXiv 2604.24890 in this pass)
+doi:10.18653/v1/2024.trustnlp-1.13	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.18653/v1/2025.findings-acl.1274	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.2197/ipsjjip.34.998	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.2514/6.2024-4401	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.3389/fninf.2015.00012	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.3390/a7010166	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+C01 displaced_reasons[0] contrary[1]; C20.json C20-R1 contrary[0]; C20.json C20-R2 contrary[5]; C20.json C20-R3 contrary	authors	fixed	full list is in the claim record (RP-261; arXiv 2604.24890 in this pass)
+C20-R3 contrary[2] doi:10.48550/arxiv.2305.04587	doi / version	fixed	the venue field of the record names the published version
+C03 claim_contrary[2]; C03-R3 links[2] doi:10.48550/arxiv.2404.18081	authors	fixed	full list is in the claim record (RP-261; arXiv 2604.24890 in this pass)
+C20-R2 contrary[1] doi:10.48550/arxiv.2405.14782	authors	fixed	full list is in the claim record (RP-261; arXiv 2604.24890 in this pass)
+C06-R2 contrary[4] doi:10.48550/arxiv.2409.12917	authors	left	SCoRe: 18 authors, but only the first 6 and the last are written down in the repository
+C19-R1 contrary[2] doi:10.48550/arxiv.2505.12546	authors	fixed	full list is in the claim record (RP-261; arXiv 2604.24890 in this pass)
+C08-R4 contrary[3] doi:10.48550/arxiv.2506.10488	doi / version	fixed	published version added to the venue field, marked as not read
+C14-R1 contrary[4] doi:10.52202/085713-3757	authors	fixed	full list is in the claim record (RP-261; arXiv 2604.24890 in this pass)
+doi:10.52202/085713-4082	venue_type (generated)	left	rule in docs/lab/paper/tools/build_sources.py (venue_type guesses from the venue text); needs a tool change
+doi:10.5281/zenodo.23117392	title	left	second row for the SeraEdit copy read, made by build_sources.py itself; the main SeraEdit row is complete; needs a tool change
+doi:10.5281/zenodo.23117392	authors	left	second row for the SeraEdit copy read, made by build_sources.py itself; the main SeraEdit row is complete; needs a tool change
+doi:10.5281/zenodo.23117392	year	left	second row for the SeraEdit copy read, made by build_sources.py itself; the main SeraEdit row is complete; needs a tool change
+doi:10.5281/zenodo.23117392	openalex	left	second row for the SeraEdit copy read, made by build_sources.py itself; the main SeraEdit row is complete; needs a tool change
+C08-R3 contrary[6] gere2025-notationerrors	doi / version	fixed	published version added to the venue field, marked as not read
+7 unreviewed, 58 contrary and 41 sweep candidates	-	kept	candidates, not evidence
+C08-R1 links[2]; C08-R3 links[1] arxiv:2206.01071	venue	fixed	the venue field of the record names the published version
+doi:10.1007/s10032-024-00485-8	version	left	published article or author copy not stated by the reader
+doi:10.1109/icse.2013.6606619	version	left	same
+doi:10.1145/32204.32220	version	left	same
+doi:10.60588/d7ck-vb39	version	left	venue and edition not stated by the reader
+url:zenodo.org/records/924191	version	left	TENOR 2017 paper on Zenodo; edition not stated by the reader
+zenodo:1415721	version	left	ISMIR 2006 paper on Zenodo; edition not stated by the reader
+doi:10.17613/qs67n-sf047	version	left	MEC 2020 paper on a repository; edition not stated by the reader
+doi:10.5281/zenodo.8329764	version	left	compared system from novelty-matrix.md; needs a tool change
+paper x7 (repository experiment, not literature)	version	left	own experiment, RP-385
+doi:10.5281/zenodo.23377447	authors, year	left	name and year come from the title text only; the DOI registry was not asked
+doi:10.1038/s41598-026-46750-0	authors	left	Yang Yalan: which part is the family name is not stated in the PDF
+83 works in citation-health.json	citing data	left	flags belong in docs/lab/paper/tools/citation_health.py (i41207); tool work
