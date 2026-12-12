@@ -272,6 +272,10 @@ R cmdAutoRun(Invocation& inv) {
         if (!c.ok()) return R(c.error());
         continueRun = static_cast<int>(c.value());
     }
+    // MG-1256: optional novelty guard of the archive selector (absent = off and the result unchanged).
+    const bool noveltyFlag = p.contains("novelty_guard");
+    const std::string noveltyGuard = noveltyFlag ? strParam(p, "novelty_guard") : "off";
+    if (noveltyGuard != "on" && noveltyGuard != "off") return R::fail("studio.usage.novelty_guard", "--novelty-guard must be on or off");
     const std::string provider = strParam(p, "provider");
     auto budgetJson = jsonText(p, "budget", "budget");
     if (!budgetJson.ok()) return R(budgetJson.error());
@@ -369,7 +373,9 @@ R cmdAutoRun(Invocation& inv) {
     o.log = S.log.get();
     orch::TaxonomyLocator locator;
     o.locator = &locator;
-    orch::ArchiveSelector archive;
+    orch::ArchiveSettings archiveSettings;
+    archiveSettings.noveltyGuard = noveltyGuard == "on";
+    orch::ArchiveSelector archive(archiveSettings);
     orch::GreedySelector greedy;
     orch::StopRules sr = rules.value();
     sr.evaluationBudget = static_cast<int>(budget.value().evaluations);
@@ -461,6 +467,26 @@ R cmdAutoRun(Invocation& inv) {
             return R(a.error());
     }
     Json out = runResult(n, arm, lr, outcome, branch);
+    if (noveltyFlag) {  // MG-1256: rows of the archive selector's last archive (empty for arms that do not use it)
+        out["novelty_guard"] = noveltyGuard;
+        Json rows = Json::array();
+        if (o.selector == &archive)
+            for (const auto& e : archive.lastReport().entries) {
+                Json r = Json::object();
+                r["revision"] = e.revision;
+                r["satisfied"] = e.satisfied;
+                r["hard_total"] = e.hardTotal;
+                r["chebyshev"] = e.chebyshev;
+                r["novelty"] = e.novelty ? Json(*e.novelty) : Json();
+                r["novelty_decided"] = e.noveltyDecided;
+                rows.push(r);
+            }
+        out["archive"] = rows;
+        bool decided = false;
+        for (const auto& s : lr.steps)
+            if (s.kind == "select" && s.reason == orch::kSelectBetterNovelty) decided = true;
+        out["selection_decided_by_novelty"] = decided;
+    }
     if (arm == "best-of-n") {
         Json cj = Json::array();
         for (auto& c : candidates) cj.push(c);
@@ -737,7 +763,8 @@ const char* kRunParams = R"js({"type": "object", "additionalProperties": false, 
     "stop": {"type": "string", "minLength": 2, "maxLength": 4096, "description": "inline JSON {patience, margin, max_iterations}"},
     "arm": {"type": "string", "enum": ["loop", "best-of-n", "single", "resample", "greedy"]},
     "n": {"type": "integer", "description": "best-of-n size 1..64 (default 8)"},
-    "continue_run": {"type": "integer", "description": "run again on the session of run N (refused after the person's stop)"}}})js";
+    "continue_run": {"type": "integer", "description": "run again on the session of run N (refused after the person's stop)"},
+    "novelty_guard": {"type": "string", "description": "MG-1256: on or off (else exit 2 studio.usage.novelty_guard); on breaks ties between equally satisfying candidates by development.novelty_ratio; when given the result adds novelty_guard, archive and selection_decided_by_novelty"}}})js";
 
 const char* kRunOutput = R"js({"type": "object", "description": "final_revision (string, null when nothing was realised) and state_check (object, null when the run did not complete) are always present besides the typed fields", "required": ["run", "arm", "provider", "outcome", "branch", "iterations",
     "evaluations", "provider_requests", "cost_micros", "log_run"], "properties": {
@@ -746,7 +773,10 @@ const char* kRunOutput = R"js({"type": "object", "description": "final_revision 
     "iterations": {"type": "integer", "minimum": 0}, "evaluations": {"type": "integer", "minimum": 0},
     "provider_requests": {"type": "integer", "minimum": 0}, "cost_micros": {"type": "integer", "minimum": 0, "maximum": 0},
     "log_run": {"type": "integer", "minimum": 0}, "main_unchanged": {"type": "boolean"},
-    "candidates": {"type": "array", "items": {"type": "object"}}, "stopped_by_person": {"type": "boolean"}}})js";
+    "candidates": {"type": "array", "items": {"type": "object"}}, "stopped_by_person": {"type": "boolean"},
+    "novelty_guard": {"type": "string", "enum": ["off", "on"]}, "selection_decided_by_novelty": {"type": "boolean"},
+    "archive": {"type": "array", "items": {"type": "object", "properties": {"revision": {"type": "string"}, "satisfied": {"type": "integer"},
+        "hard_total": {"type": "integer"}, "chebyshev": {"type": "number"}, "novelty": {"description": "development.novelty_ratio, null when unknown"}, "novelty_decided": {"type": "boolean"}}}}}})js";
 
 const char* kRunOnlyParams = R"js({"type": "object", "additionalProperties": false, "required": ["run"], "properties": {
     "run": {"type": "integer", "description": "run number (branch auto/run-N)"}}})js";

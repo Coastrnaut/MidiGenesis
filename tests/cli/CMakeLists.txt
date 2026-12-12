@@ -953,6 +953,14 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET mg_repo_c
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# MG-1256: `studio auto run --novelty-guard on|off` (archive rows with novelty, absent = result unchanged, bad value exit 2).
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.r8_auto_novelty_guard
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r8_auto_novelty_guard" -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/cli/auto_novelty_guard.cmake")
+    set_tests_properties(cli.r8_auto_novelty_guard PROPERTIES PASS_REGULAR_EXPRESSION "r8_auto_novelty_guard: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-768 (R6-103): `studio auto album` (clean album satisfied twice, scripted seam repair, exit codes, main unchanged).
 if(TARGET midigenesis_ws)
     add_test(NAME cli.r6_auto_album
