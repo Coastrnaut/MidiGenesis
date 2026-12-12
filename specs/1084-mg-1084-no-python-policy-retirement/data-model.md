@@ -1,7 +1,7 @@
 # Data Model: No-Python policy (MG-1084)
 
 ## Exception entry (`tests/governance/r8/python_exceptions.tsv`)
-Columns `pattern class approval active sha256`; class `spec-kit`, `daw-host`, `historical`, `parked`. `historical`
+Columns `pattern class approval active sha256`; class `spec-kit`, `daw-host`, `stats-oracle`, `theory-reference`, `citations`, `historical`, `parked`. `historical`
 rows name one exact path and its sha256; `parked` rows have `active` = `no` and admit no file. Rules: an active entry
 must admit at least one tracked file (else `stale-exception`); the set of classes and patterns is fixed by the spec
 (else `unapproved-exception`).

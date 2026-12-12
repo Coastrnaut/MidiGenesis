@@ -9,24 +9,25 @@ build and test tokens. Holdout paths are never listed or walked. Never edit gate
 ## Phase 1: Setup
 
 - [ ] T001 Write `specs/1084-mg-1084-no-python-policy-retirement/evidence/python-before.tsv`: every tracked `.py`/`.pyw` file (any case) with its census class from `tests/governance/r8/python_census.tsv`, and every registered test whose command names a Python interpreter (from `ctest --show-only=json-v1`)
-- [ ] T002 Write `tests/governance/r8/python_exceptions.tsv` (columns `pattern class approval active sha256`): `.specify/**` `spec-kit` (owner 2026-12-07, CLAUDE.md), `tools/daw/ableton/**` `daw-host` (MG-1020), one `historical` row per `.py` under `specs/` with its sha256, and the documentation system `parked` row with `active` = `no`
+- [X] T002 Write `tests/governance/r8/python_exceptions.tsv` (columns `pattern class approval active sha256`): `.specify/` `spec-kit` (CLAUDE.md), the census's other exception rows by class (`daw-host`, `stats-oracle`, `theory-reference`, `citations`), one `historical` row per census historical file with its sha256, and the documentation system `parked` row with `active` = `no`
 
 ## Phase 2: Foundational
 
-- [ ] T003 Add `tests/governance/fixtures/no_python/` with planted inputs: one active `.py`, one `.PYW`, one test command naming `python3`, one naming a path ending `python.exe`, one with `Python3_EXECUTABLE`, one test running the Ableton script, one unapproved exception, one stale exception, one historical file with a changed sha256, one census row not allowed, one retirement row with an empty reason
+- [X] T003 Plant inputs (as in-process temporary trees of the python-policy self-test, not a fixture folder: nothing to keep in sync): one active `.py`, one `.PYW`, one test command naming `python3`, one naming a path ending `python.exe`, one with `Python3_EXECUTABLE`, one unapproved exception, one stale exception, one historical file with a changed sha256, one census row not allowed, one retirement row with an empty reason
 
 ## Phase 3: User Story 1 - policy rejects active Python (P1)
 
 **Independent test**: the self-test names every planted item; the real tree passes.
 
-- [ ] T004 [US1] Implement the `python-policy` subcommand in `tools/repo_check/checks/python_policy.cpp` (inputs `--files --tests --exceptions --census --retirement`; finding kinds `python-file`, `python-test`, `unapproved-exception`, `stale-exception`, `historical-changed`, `historical-active`, `census-mismatch`, `retirement-invalid`; exit 0 none, 1 findings, 2 unreadable input) and wire it in `tools/repo_check/main.cpp` and `tools/repo_check/CMakeLists.txt`
-- [ ] T005 [US1] Register `governance.r8_no_python` (a `cmake -P` driver writes the test listing to a file, then runs the check on the tracked-file list) and `governance.r8_no_python_selftest` (passes only when the check exits 1 and names every planted item of T003) in `tests/governance/CMakeLists.txt`
+- [X] T004 [US1] Implement the `python-policy` subcommand in `tools/repo_check/checks/python_policy.cpp` (inputs `--files --tests --exceptions --census --retirement`; finding kinds `python-file`, `python-test`, `unapproved-exception`, `stale-exception`, `historical-changed`, `historical-active`, `census-mismatch`, `retirement-invalid`; exit 0 none, 1 findings, 2 unreadable input) (checks/*.cpp is globbed and MG_REPO_CHECK registers the subcommand, so main.cpp and CMakeLists.txt need no edit)
+- [X] T005 [US1] Register `governance.r8_no_python_selftest` (passes only when every planted case of T003 fails with its finding) in `tests/repo_check/batches/r8-mg1084.cmake`, with its parity record `tests/repo_check/parity/r8-mg1084.json` and its row in `tests/governance/dispositions.json`
+- [ ] T005b [US1] Register `governance.r8_no_python` (a `cmake -P` driver writes the test listing to a file, then runs the check on the tracked-file list with `--tests`) in the change where it passes on the tree (FR-009; blocked: 170 census pending rows of MG-1083/MG-1085/MG-1084)
 
 ## Phase 4: User Story 2 - exceptions narrow and checked (P1)
 
 **Independent test**: unapproved, stale and changed-historical planted rows fail; the real exception file passes.
 
-- [ ] T006 [US2] In `tools/repo_check/checks/python_policy.cpp` fix the approved set to the four classes of FR-003 with their patterns; an active entry admitting no file is `stale-exception`; any other entry is `unapproved-exception`; a `historical` row whose sha256 differs or whose path a test runs is `historical-changed` or `historical-active`; a census row that is neither gone, an allowed exception nor historical is `census-mismatch` (FR-011)
+- [X] T006 [US2] In `tools/repo_check/checks/python_policy.cpp` fix the approved set to the classes of FR-003 with their patterns; an active entry admitting no file is `stale-exception`; any other entry is `unapproved-exception`; a `historical` row whose sha256 differs or whose path a test runs is `historical-changed` or `historical-active`; a census row that is neither gone, an allowed exception nor historical is `census-mismatch` (FR-011)
 
 ## Phase 5: User Story 3 - coupling retired (P2)
 
