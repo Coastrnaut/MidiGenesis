@@ -26,7 +26,7 @@ Ledger updated 2026-12-12T17:35:09+00:00; current feature MG-582.
 | 4 | MG-582..MG-611 | 30 | 30 | pass 30 |
 | 5 | MG-612..MG-643 | 32 | 32 | pass 32 |
 | 6 | MG-644..MG-993 | 350 | 291 | blocked 1, pass 291, pending 58 |
-| 8 | MG-1000..MG-3443 | 2444 | 82 | pass 82, pending 2362 |
+| 8 | MG-1000..MG-1286 | 287 | 82 | pass 82, pending 205 |
 
 Round 6 row: Round 7 ran as the Round 6 amendment round7pre1206 and has no ledger round block; its ids are counted in this row.
 
@@ -3459,7 +3459,7 @@ Round 6 row: Round 7 ran as the Round 6 amendment round7pre1206 and has no ledge
 | MG-3431 | Residual acceptance on MG-824 | pending | - | - | n/a | full review; moved from amend-batch (4 rows; MG-824 keeps its Round 6 manifest acceptance) \|\| [on MG-824] full review 2026-12-12: full review a eng-e1-remainder-receipts:95 (codex-handoff-2-review:257): partial; res... |
 | MG-3432 | Residual acceptance on MG-827 | pending | - | - | n/a | full review; moved from amend-batch (7 rows; MG-827 keeps its Round 6 manifest acceptance) full review traces (amend notes moved from MG-827): full review a eng-e1-remainder-receipts:74: residual on pending MG-827 (no... |
 | MG-3433 | Residual acceptance on MG-876 | pending | - | - | n/a | full review; moved from amend-batch (4 rows; MG-876 keeps its Round 6 manifest acceptance) \|\| [on MG-876] full review 2026-12-12: full review a RR09-0004 (full-review-a:97): partial; residual to cover: 12a/12b/12d E... |
-| MG-3434 | One consolidated backlog: allocate stops writing round manifests | pending | - | - | n/a | Owner decision 2026-12-12 via PM ('Commit now, retire after'): one consolidated backlog, no round copy. |
+| MG-3434 | [One consolidated backlog: allocate stops writing round manifests](../../../../specs/3434-mg-3434-consolidated-backlog-no-round-manifest) | pending | - | - | n/a | Owner decision 2026-12-12 via PM ('Commit now, retire after'): one consolidated backlog, no round copy. |
 | MG-3435 | Comparative benchmark direct-notes arm | pending | - | - | n/a | research ask RP-333 (specs/rp-240-* on research/paper) |
 | MG-3436 | Plan cell edit recompiles other cells byte-identically | pending | - | - | n/a | research ask RP-334 (specs/rp-240-*) |
 | MG-3437 | smf diff --target TRACK:BARS out-of-scope change count | pending | - | - | n/a | research ask RP-335 (specs/rp-240-*) |
