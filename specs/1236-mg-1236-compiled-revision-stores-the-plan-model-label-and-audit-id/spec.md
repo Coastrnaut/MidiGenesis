@@ -71,7 +71,8 @@ its history entry.
 
 - **FR-001**: An MGL compile MAY name the audit id of the provider exchange that wrote its plan; the compile then
   stores, with the new version in the same transaction, the plan origin: the model label of that audit row and the
-  audit id.
+  audit id. When the plan declares locks and the compile writes two versions (the compiled music, then the plan's
+  locks as a `lock_change`), the origin goes on the `mgl_compile` version only.
 - **FR-002**: The named audit row MUST exist, have outcome completed and name a model; otherwise the compile is
   refused with `ws.plan.audit` and nothing is stored.
 - **FR-003**: A compile that names no audit id MUST store no plan origin, whatever earlier versions recorded.
