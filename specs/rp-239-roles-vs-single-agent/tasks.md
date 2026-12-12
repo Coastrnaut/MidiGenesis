@@ -49,3 +49,7 @@ T006 and T007 touch different rows and can be written together; T009 can be draf
 ## Strategy
 
 MVP is US1 (every row has an outcome). Asks and owner questions follow; rules and status close the record.
+
+## Phase 7: Convergence
+
+- [ ] T012 Name the last commit sha in specs/rp-239-roles-vs-single-agent/status.md instead of a git log pointer per FR-008 (partial)
