@@ -45,3 +45,7 @@ T001, T001a and T001b before T002. T003a after T002. T002-T003 before US1 and US
 ## Implementation strategy
 
 MVP: Phase 2 and US1 (the facts printer research needs for path B), then US2.
+
+## Phase 6: Convergence
+
+- [ ] T011 Wire a network-capable host for Host::localModel (a decision on the MG-332 allow-list or a separate host linking the Qt network support), with the name-resolution and redirect refusal and a real loopback stand-in server test, so `critique s5a` completes on a released binary per FR-003, FR-004 and US2/AC1 (partial; parked for the lead and owner: security-relevant architecture choice)
