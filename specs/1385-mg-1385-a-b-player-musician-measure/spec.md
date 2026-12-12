@@ -64,6 +64,7 @@ Where a section gives too little to measure, the musician reads "unmeasured" and
 - A measurement compares sections with each other, so one section alone can't give a value: it is unmeasured with its reason.
 - A measured value that really is 0 is shown as 0 and stays different from an unmeasured one.
 - More measurements are chosen than fit: the first eight in list order are shown and the panel says how many were left out.
+- A drawing would be empty (every entry unmeasured): the drawing says so in words.
 - The comparison is refused: the section lines are emptied together with the table.
 
 ## Requirements *(mandatory)*
