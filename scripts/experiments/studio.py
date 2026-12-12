@@ -825,8 +825,8 @@ class api:
 
     @staticmethod
     def auto_run(client, *words, arm: str = None, brief: str = None, budget: str = None, continue_run: int = None,
-                 mock_script: str = None, n: int = None, plan: str = None, provider: str = None, stop: str = None,
-                 **host) -> Result:
+                 mock_script: str = None, n: int = None, novelty_guard: str = None, plan: str = None,
+                 provider: str = None, stop: str = None, **host) -> Result:
         return client.call("auto run", *words, **given(locals()))
 
     @staticmethod
@@ -1146,7 +1146,8 @@ class api:
         return client.call("mgl validate", *words, **given(locals()))
 
     @staticmethod
-    def plan_apply(client, *words, branch: str = None, mgl: str = None, replace: bool = None, **host) -> Result:
+    def plan_apply(client, *words, branch: str = None, mgl: str = None, plan_audit_id: str = None, replace: bool = None,
+                   **host) -> Result:
         return client.call("plan apply", *words, **given(locals()))
 
     @staticmethod
@@ -1224,8 +1225,8 @@ class api:
         return client.call("role list", *words, **given(locals()))
 
     @staticmethod
-    def role_run(client, *words, events: bool = None, max_turns: int = None, provider: str = None, task: str = None,
-                 **host) -> Result:
+    def role_run(client, *words, events: bool = None, max_turns: int = None, provider: str = None, session: str = None,
+                 task: str = None, **host) -> Result:
         return client.call("role run", *words, **given(locals()))
 
     @staticmethod
@@ -1263,10 +1264,11 @@ class api:
         return client.call("snapshot", *words, **given(locals()))
 
     @staticmethod
-    def song_create(client, *words, abandon_uncertain: bool = None, approve: bool = None, branch: str = None,
-                    brief: str = None, fallback: str = None, model: str = None, out: str = None, overwrite: bool = None,
-                    plan_out: str = None, provider: str = None, resume: bool = None, session: str = None,
-                    until: str = None, **host) -> Result:
+    def song_create(client, *words, abandon_uncertain: bool = None, accept_plan_value: list = None,
+                    approve: bool = None, branch: str = None, brief: str = None, fallback: str = None,
+                    model: str = None, out: str = None, overwrite: bool = None, plan_out: str = None,
+                    provider: str = None, resume: bool = None, session: str = None, until: str = None,
+                    **host) -> Result:
         return client.call("song create", *words, **given(locals()))
 
     @staticmethod

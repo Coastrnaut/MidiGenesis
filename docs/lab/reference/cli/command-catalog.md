@@ -1462,6 +1462,83 @@ Output schema (`result`):
             "minimum": 0,
             "type": "integer"
           },
+          "refused_proposals": {
+            "items": {
+              "properties": {
+                "cost_usd": {
+                  "type": "number"
+                },
+                "input_tokens": {
+                  "type": "integer"
+                },
+                "output_tokens": {
+                  "type": "integer"
+                },
+                "proposal": {
+                  "type": "string"
+                },
+                "refusal": {
+                  "type": "string"
+                },
+                "refusals": {
+                  "type": "integer"
+                },
+                "requests": {
+                  "type": "integer"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "unknown_cost_attempts": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "proposal",
+                "role",
+                "refusal",
+                "refusals",
+                "requests",
+                "input_tokens",
+                "output_tokens",
+                "cost_usd",
+                "unknown_cost_attempts"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "refused_proposals_total": {
+            "properties": {
+              "cost_usd": {
+                "type": "number"
+              },
+              "input_tokens": {
+                "type": "integer"
+              },
+              "output_tokens": {
+                "type": "integer"
+              },
+              "proposals": {
+                "type": "integer"
+              },
+              "requests": {
+                "type": "integer"
+              },
+              "unknown_cost_attempts": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "proposals",
+              "requests",
+              "input_tokens",
+              "output_tokens",
+              "cost_usd",
+              "unknown_cost_attempts"
+            ],
+            "type": "object"
+          },
           "usage": {
             "type": "object"
           }
@@ -2321,7 +2398,7 @@ run one role task (--task TEXT) on the in-process mock or replay provider (--pro
 
 - Side effect: propose
 - Needs: consent no, budget no, base revision none, persistent project no
-- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 10 (provider_failure)
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 9 (budget) 10 (provider_failure)
 - Outcomes (`result.outcome`): `staged`, `no_proposal`, `would_run`
 
 Examples:
@@ -2358,6 +2435,12 @@ Parameter schema:
     "provider": {
       "description": "mock:<mock script> or replay:<session audit>; required (offline is the default)",
       "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "session": {
+      "description": "budget session to charge every provider call to (it must exist, else exit 9)",
+      "maxLength": 64,
       "minLength": 1,
       "type": "string"
     },
@@ -2423,6 +2506,12 @@ Output schema (`result`):
     "provider": {
       "type": "string"
     },
+    "provider_attempts": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
     "provider_calls": {
       "type": "integer"
     },
@@ -2430,6 +2519,9 @@ Output schema (`result`):
       "type": "string"
     },
     "role": {
+      "type": "string"
+    },
+    "session": {
       "type": "string"
     },
     "task": {
@@ -2510,6 +2602,9 @@ Output schema (`result`):
           "base_revision": {
             "type": "string"
           },
+          "budget_session": {
+            "type": "string"
+          },
           "candidate_branch": {
             "type": "string"
           },
@@ -2518,6 +2613,12 @@ Output schema (`result`):
           },
           "id": {
             "type": "string"
+          },
+          "provider_attempts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "reason": {
             "type": "string"
@@ -2616,6 +2717,9 @@ Output schema (`result`):
     "base_revision": {
       "type": "string"
     },
+    "budget_session": {
+      "type": "string"
+    },
     "candidate_branch": {
       "type": "string"
     },
@@ -2624,6 +2728,12 @@ Output schema (`result`):
     },
     "id": {
       "type": "string"
+    },
+    "provider_attempts": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
     },
     "reason": {
       "type": "string"
@@ -2725,6 +2835,9 @@ Output schema (`result`):
         "base_revision": {
           "type": "string"
         },
+        "budget_session": {
+          "type": "string"
+        },
         "candidate_branch": {
           "type": "string"
         },
@@ -2733,6 +2846,12 @@ Output schema (`result`):
         },
         "id": {
           "type": "string"
+        },
+        "provider_attempts": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "reason": {
           "type": "string"
@@ -2840,6 +2959,9 @@ Output schema (`result`):
         "base_revision": {
           "type": "string"
         },
+        "budget_session": {
+          "type": "string"
+        },
         "candidate_branch": {
           "type": "string"
         },
@@ -2848,6 +2970,12 @@ Output schema (`result`):
         },
         "id": {
           "type": "string"
+        },
+        "provider_attempts": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "reason": {
           "type": "string"
@@ -8041,6 +8169,12 @@ Output schema (`result`):
       },
       "type": "array"
     },
+    "plan_audit_id": {
+      "type": "integer"
+    },
+    "plan_model": {
+      "type": "string"
+    },
     "provider": {
       "type": "object"
     },
@@ -8772,6 +8906,11 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "plan_audit_id": {
+      "description": "MG-1236: the provider audit row of the exchange that wrote this plan; its model label and id are recorded with the version (--plan-audit-id)",
+      "pattern": "^[1-9][0-9]{0,17}$",
+      "type": "string"
+    },
     "replace": {
       "description": "replace music that did not come from the current plan (--replace)",
       "type": "boolean"
@@ -8898,6 +9037,9 @@ Output schema (`result`):
     },
     "music_hash": {
       "type": "string"
+    },
+    "plan_audit_id": {
+      "type": "integer"
     },
     "plan_state": {
       "type": "string"
@@ -12011,6 +12153,17 @@ Parameter schema:
       "description": "--abandon-uncertain: record an uncertain plan request as abandoned and ask again",
       "type": "boolean"
     },
+    "accept_plan_value": {
+      "description": "--accept-plan-value FIELD (repeatable): take the plan's value for that conflict field (tempo, meter); another name exits 2 (studio.usage.accept_plan_value)",
+      "items": {
+        "maxLength": 32,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 2,
+      "minItems": 1,
+      "type": "array"
+    },
     "approve": {
       "description": "--approve: the person's approval of step 5",
       "type": "boolean"
@@ -12165,7 +12318,7 @@ Output schema (`result`):
       "type": "object"
     },
     "plan": {
-      "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences",
+      "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source)",
       "type": "object"
     },
     "plan_output": {
@@ -14771,6 +14924,10 @@ Parameter schema:
       "description": "best-of-n size 1..64 (default 8)",
       "type": "integer"
     },
+    "novelty_guard": {
+      "description": "MG-1256: on or off (else exit 2 studio.usage.novelty_guard); on breaks ties between equally satisfying candidates by development.novelty_ratio; when given the result adds novelty_guard, archive and selection_decided_by_novelty",
+      "type": "string"
+    },
     "plan": {
       "description": "frozen MGL plan file (exactly one of plan and mock_script)",
       "maxLength": 4096,
@@ -14800,6 +14957,13 @@ Output schema (`result`):
 {
   "description": "final_revision (string, null when nothing was realised) and state_check (object, null when the run did not complete) are always present besides the typed fields",
   "properties": {
+    "archive": {
+      "description": "MG-1256 rows: revision, satisfied, hard_total, chebyshev, novelty (development.novelty_ratio, null when unknown), novelty_decided",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "arm": {
       "type": "string"
     },
@@ -14832,6 +14996,13 @@ Output schema (`result`):
     "main_unchanged": {
       "type": "boolean"
     },
+    "novelty_guard": {
+      "enum": [
+        "off",
+        "on"
+      ],
+      "type": "string"
+    },
     "outcome": {
       "type": "string"
     },
@@ -14849,6 +15020,9 @@ Output schema (`result`):
     "run": {
       "minimum": 1,
       "type": "integer"
+    },
+    "selection_decided_by_novelty": {
+      "type": "boolean"
     },
     "stopped_by_person": {
       "type": "boolean"
@@ -15119,6 +15293,13 @@ Output schema (`result`):
 {
   "description": "final_revision (string, null when nothing was realised) and state_check (object, null when the run did not complete) are always present besides the typed fields",
   "properties": {
+    "archive": {
+      "description": "MG-1256 rows: revision, satisfied, hard_total, chebyshev, novelty (development.novelty_ratio, null when unknown), novelty_decided",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "arm": {
       "type": "string"
     },
@@ -15151,6 +15332,13 @@ Output schema (`result`):
     "main_unchanged": {
       "type": "boolean"
     },
+    "novelty_guard": {
+      "enum": [
+        "off",
+        "on"
+      ],
+      "type": "string"
+    },
     "outcome": {
       "type": "string"
     },
@@ -15168,6 +15356,9 @@ Output schema (`result`):
     "run": {
       "minimum": 1,
       "type": "integer"
+    },
+    "selection_decided_by_novelty": {
+      "type": "boolean"
     },
     "stopped_by_person": {
       "type": "boolean"

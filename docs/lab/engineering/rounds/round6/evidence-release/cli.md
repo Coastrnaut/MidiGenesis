@@ -225,8 +225,8 @@ run one role task (--task TEXT) on the in-process mock or replay provider (--pro
 
 - Side effect: propose
 - Needs: base revision none
-- Answer fields: `cost_usd`, `failure`, `is_mock`, `iterations`, `live`, `main_head`, `main_unchanged`, `max_turns`, `outcome`, `proposals`, `provider`, `provider_calls`, `provider_class`, `role`, `task`, `tool_calls`, `tools_offered`
-- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 10 provider_failure
+- Answer fields: `cost_usd`, `failure`, `is_mock`, `iterations`, `live`, `main_head`, `main_unchanged`, `max_turns`, `outcome`, `proposals`, `provider`, `provider_attempts`, `provider_calls`, `provider_class`, `role`, `session`, `task`, `tool_calls`, `tools_offered`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 9 budget, 10 provider_failure
 
 ### studio proposals list
 
@@ -243,7 +243,7 @@ one proposal record: role, task, base, candidate branch and hash, state and deci
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `accepted_revision`, `at`, `base_revision`, `candidate_branch`, `candidate_hash`, `id`, `reason`, `role`, `state`, `task`, `tool`
+- Answer fields: `accepted_revision`, `at`, `base_revision`, `budget_session`, `candidate_branch`, `candidate_hash`, `id`, `provider_attempts`, `reason`, `role`, `state`, `task`, `tool`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 7 refused
 
 ### studio proposals accept
@@ -567,7 +567,7 @@ facts of one version (--revision ID, default the head of --branch): hashes, oper
 
 - Side effect: read
 - Needs: base revision optional
-- Answer fields: `author`, `author_type`, `branch`, `branch_name`, `content_hash`, `created_at`, `notes`, `operation`, `parents`, `provider`, `reason`, `restore_target`, `revision`, `role`, `score_hash`, `sequence`, `token`, `tracks`
+- Answer fields: `author`, `author_type`, `branch`, `branch_name`, `content_hash`, `created_at`, `notes`, `operation`, `parents`, `plan_audit_id`, `plan_model`, `provider`, `reason`, `restore_target`, `revision`, `role`, `score_hash`, `sequence`, `token`, `tracks`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio history list
@@ -621,7 +621,7 @@ check, compile (--seed) and commit --mgl FILE as the next version (needs --base-
 
 - Side effect: write
 - Needs: base revision required
-- Answer fields: `change`, `content_hash`, `file`, `music_hash`, `plan_state`, `revision`, `score_hash`, `seed`, `sequence`, `sha256`, `token`, `versions`, `warnings`
+- Answer fields: `change`, `content_hash`, `file`, `music_hash`, `plan_audit_id`, `plan_state`, `revision`, `score_hash`, `seed`, `sequence`, `sha256`, `token`, `versions`, `warnings`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio edit apply
@@ -1008,7 +1008,7 @@ autonomous loop run on a new draft branch auto/run-N (offline or mock only; verd
 
 - Side effect: write
 - Needs: song folder, base revision optional
-- Answer fields: `arm`, `branch`, `candidates`, `cost_micros`, `evaluations`, `iterations`, `log_run`, `main_unchanged`, `outcome`, `provider`, `provider_requests`, `run`, `stopped_by_person`
+- Answer fields: `archive`, `arm`, `branch`, `candidates`, `cost_micros`, `evaluations`, `iterations`, `log_run`, `main_unchanged`, `novelty_guard`, `outcome`, `provider`, `provider_requests`, `run`, `selection_decided_by_novelty`, `stopped_by_person`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 9 budget
 
 ### studio auto album
@@ -1026,7 +1026,7 @@ outcome, counters, branch and state check of autonomous run N
 
 - Side effect: read
 - Needs: song folder, base revision optional
-- Answer fields: `arm`, `branch`, `candidates`, `cost_micros`, `evaluations`, `iterations`, `log_run`, `main_unchanged`, `outcome`, `provider`, `provider_requests`, `run`, `stopped_by_person`
+- Answer fields: `archive`, `arm`, `branch`, `candidates`, `cost_micros`, `evaluations`, `iterations`, `log_run`, `main_unchanged`, `novelty_guard`, `outcome`, `provider`, `provider_requests`, `run`, `selection_decided_by_novelty`, `stopped_by_person`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio auto log
