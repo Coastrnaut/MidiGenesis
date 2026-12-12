@@ -217,6 +217,54 @@ struct Song {
     }
 };
 
+// MG-1101: a role run that staged a proposal and is then refused (the model declines, or the final turn without tools at
+// the turn limit is not an answer). The run fails, main is unchanged, and the person can still open the unfinished work:
+// the failed result and the proposal list name it, and its draft branch holds the changed note.
+void unfinishedWorkAfterRefusal(const fs::path& dir) {
+    for (const bool atLimit : {false, true}) {
+        const std::string name = atLimit ? "refused_at_limit" : "declined";
+        Song song;
+        const auto before = song.head();
+        mg::Composition changed = before.envelope.score;
+        changed.tracks[0].notes[2].pitch += 1;
+        std::vector<Json> replies{toolReply({proposeCall("call_1", before.token.str(), changed)})};
+        if (atLimit) {
+            // Turn 2 calls the tool without its input (answered as an error); the final turn calls a tool again.
+            for (const char* id : {"call_2", "call_3"}) {
+                Json call = Json::object();
+                call["id"] = id;
+                call["name"] = "song_propose";
+                call["input"] = Json::object();
+                replies.push_back(toolReply({call}));
+            }
+        } else {
+            Json declined = endReply("");
+            declined["stop_reason"] = "refusal";
+            replies.push_back(declined);
+        }
+        const auto script = mockScript(dir / (name + ".mock.json"), replies);
+        RunOut r = runStudio({"studio", "role", "run", "bass_specialist", "--task", "raise the third note", "--provider",
+                              "mock:" + script.generic_string(), "--max-turns", "2", "--project", "p"},
+                             song.host);
+        EXPECT(r.code == 7 && r.errCode() == "studio.role.tool_refused", name + ": exits 7 " + describe(r));
+        EXPECT(r.result()["outcome"].asString() == "failed" &&
+                   r.result()["failure"].asString() == (atLimit ? "tool.final_turn_invalid" : "tool.refusal"),
+               name + ": the refusal is named " + describe(r));
+        EXPECT(r.result()["provider_calls"].asInt() == (atLimit ? 3 : 2), name + ": nothing is resent");
+        EXPECT(r.result()["main_unchanged"].asBool() && song.head().revision.id == before.revision.id, name + ": main unchanged");
+        EXPECT(r.result()["proposals"].size() == 1, name + ": the failed result lists the unfinished proposal");
+        if (r.result()["proposals"].size() != 1) continue;
+        const std::string id = r.result()["proposals"].asArray()[0]["id"].asString();
+        r = runStudio({"studio", "proposals", "list", "--project", "p"}, song.host);
+        EXPECT(r.code == 0 && r.result()["count"].asInt() == 1, name + ": the proposal is in the song's list " + describe(r));
+        r = runStudio({"studio", "proposals", "show", id, "--project", "p"}, song.host);
+        EXPECT(r.code == 0 && r.result()["state"].asString() == "staged", name + ": the proposal opens after the refusal " + describe(r));
+        auto svc = song.service();
+        const auto draft = svc.snapshot(r.result()["candidate_branch"].asString());
+        EXPECT(draft.ok() && draft.value().envelope.score.tracks[0].notes[2].pitch == 43, name + ": its draft branch holds the changed note");
+    }
+}
+
 // ---------------- mode role_run ----------------
 int modeRoleRun(const fs::path& dir) {
     Song song;
@@ -320,6 +368,7 @@ int modeRoleRun(const fs::path& dir) {
                    "--dry-run"},
                   song.host);
     EXPECT(r.code == 0 && r.result()["outcome"].asString() == "would_run" && r.result()["provider_calls"].asInt() == 0, "dry run sends nothing");
+    unfinishedWorkAfterRefusal(dir);
     if (g_failures) return 1;
     std::printf("r6_studio_roles_check: OK role_run\n");
     return 0;
