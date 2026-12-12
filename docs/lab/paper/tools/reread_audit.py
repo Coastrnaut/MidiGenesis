@@ -2,10 +2,11 @@
 
 Run from the worktree root:
 
-    python -I docs/lab/paper/tools/reread_audit.py cites CXX
+    python -I docs/lab/paper/tools/reread_audit.py cites CXX [--precise]
     python -I docs/lab/paper/tools/reread_audit.py check [CXX ...] [--complete] [--audit-dir DIR]
     python -I docs/lab/paper/tools/reread_audit.py counts [--markdown] [--audit-dir DIR]
     python -I docs/lab/paper/tools/reread_audit.py pin-check
+    python -I docs/lab/paper/tools/reread_audit.py selftest
 
 Contracts: specs/rp-176-reread-audit/contracts/reread-audit-cli.md and reread-file.md.
 Citation matcher (research.md R4): first-author surname folded to ASCII (NFKD), case-insensitive, within 40
@@ -13,6 +14,8 @@ characters of the year (optional a/b suffix). A citation broken over a line end 
 next line; the reported line is the one holding the surname. Line numbers refer to docs/lab/paper/manuscript.md at
 the manifest pin (read with `git show <pin>:docs/lab/paper/manuscript.md`; the working file is used only when git
 cannot supply it, with a note on stderr).
+`cites --precise` (RP-735) is for a new reading: it leaves co-authors out, finds names without a year and marks
+works with the same surname and year as unclear. The stored audit files were made with the plain matcher.
 """
 
 from __future__ import annotations
@@ -124,6 +127,81 @@ def match_lines(lines: list[str], surname: str, year) -> list[dict]:
     return hits
 
 
+# --- Precise matching (RP-735). `check` keeps match_lines above: the stored audit files were made with it. ---------
+
+def short_name(title: str) -> str:
+    """The system name in front of a colon, such as StruSpec in "StruSpec: ...", else an empty text."""
+    name, colon, _ = (title or "").partition(":")
+    name = name.strip()
+    looks_like_name = len(name) > 3 and " " not in name and any(c.isupper() or c.isdigit() for c in name[1:])
+    return name if colon and looks_like_name else ""
+
+
+def reference_entry(line: str):
+    """(first author's surname, year, entry text) of a line "- Authors (year). Title...", else None."""
+    m = re.match(r"- ([^(]+)\((\d{4})[a-z]?\)", line)
+    if not m:
+        return None
+    first = re.split(r",| and | et al", m.group(1))[0].split()
+    return (fold(first[-1]), m.group(2), fold(line)) if first else None
+
+
+def find_mentions(lines: list[str], entry: dict) -> list[dict]:
+    """Lines that mention one work, each with a kind: reference (its list entry), citation (first author and year
+    side by side), unclear (the same, but another listed work has that surname and year) or name (its name alone)."""
+    surname, year = first_author_surname(entry.get("authors", "")), str(entry.get("year") or "")
+    title_start = " ".join(fold(entry.get("title", "")).split()[:4])
+    name = short_name(entry.get("title", ""))
+    listed = [reference_entry(line) for line in lines]
+    same_author_year = [e for e in listed if e and surname and e[:2] == (surname, year)]
+    another_work = any(title_start not in e[2] for e in same_author_year)
+    # "Surname 2024", "Surname et al. (2024)", "Surname and Other 2024"; not "Other and Surname 2024"
+    cite = re.compile(r"(?<![a-z-])(?<![a-z] and )(?<![a-z] & )" + re.escape(surname) + r"(,? et al\.?|,? (and|&) [a-z' -]+?)?,? ?\(?" + year
+                      + r"[a-z]?(?![0-9])") if surname and year else None
+    name_re = re.compile(r"(?<![A-Za-z0-9])" + re.escape(name) + r"(?![A-Za-z0-9])") if name else None
+    found = []
+    for i, line in enumerate(lines):
+        kind = ""
+        if listed[i]:
+            if listed[i] in same_author_year and title_start in listed[i][2]:
+                kind = "reference"
+        else:
+            text = fold(line)
+            both = text + " " + (fold(lines[i + 1]) if i + 1 < len(lines) else "")  # a citation may end on the next line
+            if cite and any(m.start() < len(text) for m in cite.finditer(both)):
+                kind = "unclear" if another_work else "citation"
+            elif name_re and name_re.search(line):
+                kind = "name"
+        if kind:
+            found.append({"line": i + 1, "kind": kind, "text": line})
+    return found
+
+
+def cmd_selftest(args: list[str]) -> int:
+    """Planted lines, one per fault of RP-735."""
+    spec = {"authors": "Wei Ding; Yi Wang", "year": 2026, "title": "StruSpec: Music Programs"}
+    wang = {"authors": "Yi Wang; Bo Li", "year": 2026, "title": "Another Song Planner"}
+    entry = "- Wei Ding and Yi Wang (2026). StruSpec: Music Programs. arXiv."
+    cases = [
+        ("citation", ["rules (Ding and Wang 2026)"], spec, ["citation"]),
+        ("citation over two lines", ["as shown by Ding", "et al. (2026) before"], spec, ["citation"]),
+        ("co-author in a citation", ["rules (Ding and Wang 2026)"], wang, []),
+        ("co-author in another work's entry", [entry], wang, []),
+        ("neighbour in a list of citations", ["rules (Wang 2013; Ding et al. 2026)"], wang, []),
+        ("own entry", [entry], spec, ["reference"]),
+        ("name alone", ["StruSpec writes programs"], spec, ["name"]),
+        ("longer name", ["StruSpec2 writes programs"], spec, []),
+        ("same surname and year, other work", ["(Ding 2026)", entry, "- Lu Ding (2026). Drums. arXiv."], spec,
+         ["unclear", "reference"]),
+    ]
+    failed = 0
+    for label, lines, work, want in cases:
+        got = [m["kind"] for m in find_mentions(lines, work)]
+        failed += got != want
+        out(f"{'PASS' if got == want else 'FAIL'} {label}: {got}")
+    return 1 if failed else 0
+
+
 def cites_for_claim(man: dict, claim: str, lines: list[str]) -> dict:
     result = {}
     for e in sorted(claim_entries(man, claim), key=lambda x: x["work_key"]):
@@ -134,11 +212,16 @@ def cites_for_claim(man: dict, claim: str, lines: list[str]) -> dict:
 
 
 def cmd_cites(args: list[str]) -> int:
-    if len(args) != 1 or args[0] not in CLAIMS:
-        sys.stderr.write("usage: cites CXX (C01..C20)\n")
+    precise = args[1:] == ["--precise"]
+    if not args or args[0] not in CLAIMS or (len(args) > 1 and not precise):
+        sys.stderr.write("usage: cites CXX (C01..C20) [--precise]\n")
         return 2
     man = manifest()
-    res = cites_for_claim(man, args[0], pinned_manuscript(man))
+    lines = pinned_manuscript(man)
+    if precise:
+        res = {e["work_key"]: find_mentions(lines, e) for e in claim_entries(man, args[0])}
+    else:
+        res = cites_for_claim(man, args[0], lines)
     out(json.dumps(res, indent=2, sort_keys=True, ensure_ascii=False))
     return 0
 
@@ -522,10 +605,11 @@ def main(argv: list[str]) -> int:
         sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     except (AttributeError, ValueError):
         pass
-    commands = {"cites": cmd_cites, "check": cmd_check, "counts": cmd_counts, "pin-check": cmd_pin_check}
+    commands = {"cites": cmd_cites, "check": cmd_check, "counts": cmd_counts, "pin-check": cmd_pin_check,
+                "selftest": cmd_selftest}
     if not argv or argv[0] not in commands:
-        sys.stderr.write("usage: reread_audit.py {cites CXX | check [CXX ...] [--complete] | counts [--markdown] "
-                         "| pin-check}\n")
+        sys.stderr.write("usage: reread_audit.py {cites CXX [--precise] | check [CXX ...] [--complete] | counts [--markdown] "
+                         "| pin-check | selftest}\n")
         return 2
     return commands[argv[0]](argv[1:])
 
