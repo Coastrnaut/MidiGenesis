@@ -34,3 +34,11 @@ if(TARGET midigenesis_ws AND TARGET mg_repo_check)
         TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-1260: budget show lists the spend of proposals refused as stale or locked, per session (charged mock role runs).
+mg_test_program(mg_core_tests studio_budget_refused_proposals_check "${_mg685_dir}/refused_proposals_check.cpp")
+target_link_libraries(studio_budget_refused_proposals_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(studio_budget_refused_proposals_check)
+add_test(NAME core.studio_budget_refused_proposals COMMAND mg_core_tests studio_budget_refused_proposals_check
+         "${CMAKE_CURRENT_BINARY_DIR}/studio_budget_refused_proposals")
+set_tests_properties(core.studio_budget_refused_proposals PROPERTIES PASS_REGULAR_EXPRESSION "studio_budget_refused_proposals_check: OK" TIMEOUT 300)

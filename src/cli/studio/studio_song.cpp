@@ -312,6 +312,21 @@ R cmdSongCreate(Invocation& inv) {
     const bool fallbackOffline = prm["fallback"].isString() && prm["fallback"].asString() == "offline";
     if (prm["fallback"].isString() && !fallbackOffline) return fail("studio.usage.fallback", "--fallback takes the value offline");
     const std::string spec = prm["provider"].isString() ? prm["provider"].asString() : std::string("offline");
+    // MG-1279: --accept-plan-value FIELD (repeatable): take the plan's value for exactly the named conflict fields.
+    // Checked before anything is saved or sent; an unknown name is refused, naming it.
+    std::vector<std::string> accept;
+    if (prm["accept_plan_value"].isArray()) {
+        const auto& known = orch::acceptPlanValueFields();
+        std::string knownText;
+        for (const auto& k : known) knownText += (knownText.empty() ? "" : ", ") + k;
+        for (const auto& v : prm["accept_plan_value"].asArray()) {
+            const std::string f = v.isString() ? v.asString() : std::string();
+            if (std::find(known.begin(), known.end(), f) == known.end())
+                return fail("studio.usage.accept_plan_value", "--accept-plan-value '" + f + "' is not a plan field that can be accepted (accepted: " +
+                                                                  knownText + "); nothing was saved or sent");
+            if (std::find(accept.begin(), accept.end(), f) == accept.end()) accept.push_back(f);
+        }
+    }
 
     auto brief = readBriefFile(prm);
     if (!brief.ok()) return R(brief.error());
@@ -343,6 +358,9 @@ R cmdSongCreate(Invocation& inv) {
         rec["abandoned"] = Json::array();
     }
     const int reachedBefore = rec["reached"].isString() ? stepIndex(rec["reached"].asString()) : -1;
+    if (!accept.empty() && reachedBefore >= 3)
+        return fail("studio.usage.accept_plan_value", "the plan of " + draft + " was already adopted with its recorded decisions (see studio song status); "
+                                                      "--accept-plan-value cannot change it; nothing was changed");
 
     Json out = Json::object();
     out["draft"] = draft;
@@ -538,6 +556,21 @@ R cmdSongCreate(Invocation& inv) {
     // ---- 3. review: the person's brief values on the plan; the generation plan must validate ----
     orch::PlanDraft reviewed = *view->draft;
     auto restored = restoreBrief(reviewed, in);
+    // MG-1279: one decision per plan-versus-brief conflict; the flags of this call decide, else the list recorded at an
+    // earlier review of this flow (none: every conflict keeps the brief's value).
+    if (accept.empty() && !prm["accept_plan_value"].isArray() && rec["accept_plan_value"].isArray())
+        for (const auto& v : rec["accept_plan_value"].asArray()) accept.push_back(v.asString());
+    auto decided = orch::planValueDecisions(view->divergences, accept);
+    if (!decided.ok()) return fail("studio.usage.accept_plan_value", decided.error().message + "; nothing was changed");
+    std::vector<orch::PlanValueDecision> decisions = std::move(decided).take();
+    reviewed = orch::applyPlanValueDecisions(reviewed, view->divergences, decisions);
+    for (const auto& f : accept) {
+        const bool conflict = std::any_of(view->divergences.begin(), view->divergences.end(), [&](const orch::PlanDivergence& d) { return d.field == f; });
+        if (!conflict) inv.warnings.push_back("--accept-plan-value " + f + ": the plan has no " + f + " conflict with the brief; nothing changed");
+    }
+    Json acceptJson = Json::array();
+    for (const auto& f : accept) acceptJson.push(f);
+    out["plan"]["decisions"] = orch::planValueDecisionsJson(decisions);
     auto genText = composer::generationPlanText(view->mgl, reviewed);
     Json notRestored = Json::array();
     if (!genText.ok() && std::find(restored.begin(), restored.end(), "sections") != restored.end()) {
@@ -569,9 +602,11 @@ R cmdSongCreate(Invocation& inv) {
     out["review"]["restored"] = rj;
     out["review"]["not_restored"] = notRestored;
     out["generation_plan_sha256"] = sha256Hex(genText.value());
-    if (reachedBefore < 2) {
+    if (reachedBefore < 3 && (reachedBefore < 2 || prm["accept_plan_value"].isArray())) {
         rec["generation_plan_sha256"] = out["generation_plan_sha256"];
-        if (auto s = saveRec("review"); !s.ok()) return R(s.error());
+        rec["accept_plan_value"] = acceptJson;
+        rec["plan_value_decisions"] = out["plan"]["decisions"];
+        if (auto s = saveRec(reachedBefore < 2 ? std::string("review") : rec["reached"].asString()); !s.ok()) return R(s.error());
     }
     if (untilIdx == 2) return finish("review", "reached");
 
@@ -584,7 +619,9 @@ R cmdSongCreate(Invocation& inv) {
             cfg.branch = draft;
             cfg.brief = in.brief.prompt.empty() ? std::string("studio song create ") + in.file : in.brief.prompt;
             cfg.seed = inv.seed.value_or(1);
-            auto adopted = planner.adoptAndStart(view->attempt, reviewed, cfg, sessions, orch::TaskActor::user());
+            // MG-1279: with conflicts the adoption records the decisions (field, brief, plan, decision, source).
+            auto adopted = view->divergences.empty() ? planner.adoptAndStart(view->attempt, reviewed, cfg, sessions, orch::TaskActor::user())
+                                                     : planner.adoptAndStart(view->attempt, reviewed, accept, cfg, sessions, orch::TaskActor::user());
             if (!adopted.ok()) return mapped(adopted.error(), "studio.song.plan");
             rec["session"] = adopted->start.session.record.id.str();
         }
@@ -674,6 +711,7 @@ R cmdSongStatus(Invocation& inv) {
         auto v = planner.attempt(r["attempt"].asString());
         if (!v.ok()) return R(v.error());
         if (v.value()) out["plan"] = planJson(*v.value(), r["source"].asString());
+        if (v.value() && r["plan_value_decisions"].isArray()) out["plan"]["decisions"] = r["plan_value_decisions"];  // MG-1279
     }
     auto head = svc.snapshot(draft);
     if (!head.ok()) return R(head.error());
@@ -697,6 +735,7 @@ const char* kCreateParams = R"js({"type": "object", "additionalProperties": fals
     "approve": {"type": "boolean", "description": "--approve: the person's approval of step 5"},
     "resume": {"type": "boolean", "description": "--resume: continue the flow of this brief from its stored step"},
     "abandon_uncertain": {"type": "boolean", "description": "--abandon-uncertain: record an uncertain plan request as abandoned and ask again"},
+    "accept_plan_value": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "string", "minLength": 1, "maxLength": 32}, "description": "--accept-plan-value FIELD (repeatable): take the plan's value for that conflict field (tempo, meter); another name exits 2 (studio.usage.accept_plan_value)"},
     "fallback": {"type": "string", "minLength": 1, "maxLength": 16, "description": "--fallback offline: the announced built-in plan after a provider failure (another value exits 2)"},
     "provider": {"type": "string", "minLength": 1, "maxLength": 4100, "description": "offline (default), mock:<mock script file> or replay:<session audit file>"},
     "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session label, default studio"},
@@ -711,7 +750,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "outcome": {"type": "string", "enum": ["reached", "awaiting_approval", "approved", "would_send"]},
     "draft": {"type": "string"}, "brief_sha256": {"type": "string"}, "brief_file": {"type": "object"}, "seed": {"type": "integer"},
     "resumed": {"type": "boolean"}, "calls": {"type": "integer"},
-    "plan": {"type": "object", "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences"},
+    "plan": {"type": "object", "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source)"},
     "review": {"type": "object", "description": "restored: the brief fields restored on the reviewed plan"},
     "generation_plan_sha256": {"type": "string"},
     "revision": {"type": "object", "description": "branch, id, content_hash of the draft head"},

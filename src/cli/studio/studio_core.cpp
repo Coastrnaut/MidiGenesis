@@ -725,6 +725,11 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("approve")) params["approve"] = true;
             if (p.has("resume")) params["resume"] = true;
             if (p.has("abandon-uncertain")) params["abandon_uncertain"] = true;
+            if (p.has("accept-plan-value")) {  // MG-1279: song create, one field per flag, repeatable
+                Json fields = Json::array();
+                for (const auto& v : p.all["accept-plan-value"]) fields.push(v);
+                params["accept_plan_value"] = fields;
+            }
             // MG-702/703/746/765: album analysis commands.
             if (p.has("order-profile")) params["order_profile"] = p.get("order-profile");
             if (p.has("album")) params["album"] = p.get("album");

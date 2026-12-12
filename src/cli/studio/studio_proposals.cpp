@@ -43,6 +43,11 @@ ProposalRecord fromJson(const Json& j) {
     r.at = str(j, "at");
     r.reason = str(j, "reason");
     r.acceptedRevision = str(j, "accepted_revision");
+    r.budgetSession = str(j, "budget_session");
+    for (const auto& a : j["provider_attempts"].asArray())
+        if (a.isString()) r.providerAttempts.push_back(a.asString());
+    r.refusal = str(j, "refusal");
+    r.refusedBase = str(j, "base");
     return r;
 }
 
@@ -92,9 +97,20 @@ R cmdProposalsAccept(Invocation& inv) {
         return R::fail("studio.usage.base", "give --base REVISION, the head of main you reviewed; nothing was changed");
     auto head = inv.service.snapshot("main");
     if (!head.ok()) return head.error();
-    if (head->revision.id.str() != base)
+    // MG-1260: a stale or locked refusal is recorded (not on a dry run), so its spend stays visible in budget show.
+    auto recordRefusal = [&](const char* code) {
+        if (inv.dryRun) return;
+        ProposalRecord refused = p;
+        refused.refusal = code;
+        refused.refusedBase = base;
+        if (auto s = appendProposalEvent(inv, kProposalRefusedEvent, refused); !s.ok())
+            inv.warnings.push_back("the refusal of proposal " + p.id + " could not be recorded: " + s.error().code);
+    };
+    if (head->revision.id.str() != base) {
+        recordRefusal("ws.service.stale");
         return R::fail("ws.service.stale", "--base " + base + " is not the head of main (head is " + head->revision.id.str() +
                                                "); review the current song and accept again; nothing was changed");
+    }
     ws::MergeActionRequest req;
     req.promote = true;
     req.into = "main";
@@ -111,9 +127,11 @@ R cmdProposalsAccept(Invocation& inv) {
         if (act.report)
             for (const auto& c : (*act.report)["conflicts"].asArray())
                 if (c["reason"].asString() == "locked") locked += (locked.empty() ? "" : ", ") + c["kind"].asString() + " " + c["identity"].asString();
-        if (!locked.empty())
+        if (!locked.empty()) {
+            recordRefusal("ws.merge.locked");
             return R::fail("ws.merge.locked", "the proposal changes locked material (lock on " + locked +
                                                   "); unlock it in the studio first or reject the proposal; nothing was changed");
+        }
         return Result<Json>(*act.error);
     }
     Json out = Json::object();
@@ -167,7 +185,8 @@ constexpr const char* kProposalItem =
         "properties": {"id": {"type": "string"}, "role": {"type": "string"}, "task": {"type": "string"}, "base_revision": {"type": "string"},
         "candidate_branch": {"type": "string"}, "candidate_hash": {"type": "string"}, "tool": {"type": "string"},
         "state": {"type": "string", "enum": ["staged", "accepted", "rejected"]}, "at": {"type": "string"}, "reason": {"type": "string"},
-        "accepted_revision": {"type": "string"}}})J";
+        "accepted_revision": {"type": "string"}, "budget_session": {"type": "string"},
+        "provider_attempts": {"type": "array", "items": {"type": "string"}}}})J";
 
 std::string closed(const std::string& props, const char* required = nullptr) {
     std::string s = R"J({"type": "object", "additionalProperties": false, )J";
@@ -212,6 +231,12 @@ Json proposalJson(const ProposalRecord& r) {
     j["at"] = r.at;
     if (!r.reason.empty()) j["reason"] = r.reason;
     if (!r.acceptedRevision.empty()) j["accepted_revision"] = r.acceptedRevision;
+    if (!r.budgetSession.empty()) j["budget_session"] = r.budgetSession;  // MG-1260
+    if (!r.providerAttempts.empty()) {
+        Json a = Json::array();
+        for (const auto& x : r.providerAttempts) a.push(Json(x));
+        j["provider_attempts"] = a;
+    }
     return j;
 }
 
@@ -228,6 +253,10 @@ Status appendProposalEvent(Invocation& inv, const char* kind, ProposalRecord r) 
     if (!eid.ok()) return eid.error();
     Json payload = proposalJson(r);
     payload["schema"] = kProposalSchema;
+    if (k == kProposalRefusedEvent) {  // MG-1260
+        payload["refusal"] = r.refusal;
+        payload["base"] = r.refusedBase;
+    }
     auto tx = inv.service.store().write();
     if (!tx.ok()) return tx.error();
     auto& w = *tx.value();
@@ -260,6 +289,47 @@ Result<std::vector<ProposalRecord>> loadProposals(ws::WorkspaceService& service)
         }
     }
     return RP(std::move(out));
+}
+
+Result<std::vector<RefusedProposal>> loadRefusedProposals(ws::WorkspaceService& service) {
+    using RR = Result<std::vector<RefusedProposal>>;
+    auto rd = service.store().read();
+    if (!rd.ok()) return rd.error();
+    auto evs = rd.value()->events(kMaxEventsScanned);  // newest first
+    if (!evs.ok()) return evs.error();
+    struct Track {
+        RefusedProposal p;
+        std::string latest;  // latest decision kind after staging
+    };
+    std::vector<Track> order;
+    std::map<std::string, std::size_t> index;
+    for (auto it = evs.value().rbegin(); it != evs.value().rend(); ++it) {  // oldest first
+        const auto& e = *it;
+        const bool staged = e.kind == kProposalStagedEvent;
+        if (!staged && e.kind != kProposalRefusedEvent && e.kind != kProposalAcceptedEvent && e.kind != kProposalRejectedEvent) continue;
+        auto j = Json::parse(e.payload);
+        if (!j.ok() || !j.value()["schema"].isString() || j.value()["schema"].asString() != kProposalSchema) continue;
+        ProposalRecord r = fromJson(j.value());
+        if (r.id.empty()) continue;
+        auto f = index.find(r.id);
+        if (f == index.end()) {
+            if (!staged) continue;
+            index[r.id] = order.size();
+            order.push_back(Track{RefusedProposal{std::move(r), {}, 0}, {}});
+            continue;
+        }
+        Track& t = order[f->second];
+        if (staged) continue;
+        t.latest = e.kind;
+        if (e.kind == kProposalRefusedEvent) {
+            t.p.refusal = r.refusal;
+            ++t.p.refusals;
+        }
+    }
+    std::vector<RefusedProposal> out;
+    for (auto& t : order)
+        if (t.latest == kProposalRefusedEvent) out.push_back(std::move(t.p));
+    return RR(std::move(out));
 }
 
 void addProposalCommands(Registry& r) {

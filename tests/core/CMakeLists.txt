@@ -823,6 +823,14 @@ set_tests_properties(core.r6_studio_song_flow PROPERTIES PASS_REGULAR_EXPRESSION
 add_test(NAME core.r6_studio_song_fallback_announced COMMAND mg_core_tests r6_studio_song_flow_check fallback "${PROJECT_SOURCE_DIR}"
          "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_song")
 set_tests_properties(core.r6_studio_song_fallback_announced PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_song_flow_check: OK" TIMEOUT 600)
+# MG-1279: core.studio_song_accept_plan_value. `studio song create --accept-plan-value FIELD` takes the plan value for the
+# named conflict field only, records the decisions (adoption record, flow record, song status) and refuses an unknown
+# field (exit 2) before anything is saved or sent. Scripted mock provider; Qt-free, every preset.
+mg_test_program(mg_core_tests studio_song_accept_plan_value_check cli/studio/song/accept_plan_value_check.cpp)
+target_link_libraries(studio_song_accept_plan_value_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(studio_song_accept_plan_value_check)
+add_test(NAME core.studio_song_accept_plan_value COMMAND mg_core_tests studio_song_accept_plan_value_check "${CMAKE_CURRENT_BINARY_DIR}/studio_song_accept_plan_value")
+set_tests_properties(core.studio_song_accept_plan_value PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_accept_plan_value_check: OK" TIMEOUT 600)
 # MG-697 (R6-070): studio run / replay on in-memory workspaces: atomic all-or-nothing, planted failing lines, per-line
 # baseline, stale target, pre-checks, transcript records, replay identity, and $ref resolution (Qt-free; every preset).
 mg_test_program(mg_core_tests r6_studio_script_check cli/studio/script/studio_script_core_check.cpp)
