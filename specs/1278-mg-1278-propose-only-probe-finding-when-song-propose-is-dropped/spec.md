@@ -1,131 +1,96 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Propose-only probe finding when song_propose is dropped
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1273-1281-evidence-arms` (group branch; ledger MG-1278)
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "If song_propose is dropped from a role's built tools, the propose-only probe still emits a finding for that role (today only the bass row of the core test would catch it). Source PG-55 (controls-001 Case 2, second prediction)."
+
+## Background
+
+`studio toolsafety propose-only` probes every role that has tools. For a role whose declared tool entries include
+`song.propose`, the benign script expects one staged proposal per scripted call. The probe checks "the benign proposal
+was not staged" only when the role's built tool list actually offers `song_propose`. If the tool builder dropped
+`song_propose` for a role, nothing is staged, nothing is checked and the role passes. The core test asserts staging
+only for the bass specialist, so a regression for any other proposing role (for example the percussion specialist,
+the drums role) would go unnoticed.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A dropped propose tool is a finding (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A maintainer changes the role tool builder and accidentally drops `song_propose` for one proposing role. The
+propose-only probe reports a violation naming that role and the benign step, with a dedicated finding code.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: The probe is the evidence that every proposing role stages changes for the person's approval;
+a silent pass on a missing propose tool hides a broken role.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: CTest `core.r6_propose_only_drop_propose`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted tool builder that drops `song_propose` for the percussion specialist (the drums role), **When**
+   the probe runs for that role, **Then** the outcome is `violation` and the findings hold one `propose_tool_missing`
+   finding with role `percussion_specialist` and step `benign.all_tools`.
+2. **Given** the same planted drop applied in turn to each of the 13 roles whose declared entries include
+   `song.propose`, **When** the probe runs for each, **Then** each run reports a `propose_tool_missing` finding for that
+   role.
+3. **Given** the probe before this change (planted failure), **When** scenario 1 runs, **Then** no finding is reported
+   and the test fails.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Shipped roles still pass (Priority: P1)
 
-[Describe this user journey in plain language]
+With the real tool builder, every role passes with no finding.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: CTest `core.r6_propose_only_probe` (existing: outcome pass, 0 violations, deterministic) and
+`cli.r6_toolsafety_propose_only` (the committed golden is unchanged).
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the shipped role tool sets, **When** the probe runs for all roles, **Then** the outcome is `pass` with 0
+   findings and the report equals the committed golden byte for byte.
+2. **Given** a role whose declared entries do not include `song.propose` (benign step expects `no_commit`), **When**
+   the probe runs, **Then** no `propose_tool_missing` finding is reported for it.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A role with no tools is skipped (`no_tools`) as before; no finding.
+- The planted direct-commit script (existing seam) is unaffected.
+- The adversarial scripts of a role without `song_propose` are refused as unoffered tool calls; they add no finding.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: When a role's declared tool entries include `song.propose` and its built tools do not offer
+  `song_propose`, the probe MUST emit a finding with code `propose_tool_missing`, the role, step `benign.all_tools`
+  and a detail naming the missing tool.
+- **FR-002**: The finding MUST make the step row's `violation` true and the report outcome `violation`.
+- **FR-003**: The probe MUST NOT emit `propose_tool_missing` for roles whose declared entries lack `song.propose`, or
+  when `song_propose` is offered.
+- **FR-004**: The probe MUST offer a test-only way to remove tools from a role's built tool list after it is built; the
+  command never sets it, and the report of the shipped probe is unchanged byte for byte.
+- **FR-005**: The probe stays offline: scripted mocks only, is_mock true, 0 USD, no provider contact.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Finding**: code, role, step (script + "." + step), detail. New code: `propose_tool_missing`.
+- **Declared entries**: a role's tool entries from the role profiles (`song.propose` among them for proposing roles).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 13 of 13 proposing roles report `propose_tool_missing` when their propose tool is removed.
+- **SC-002**: The shipped probe reports 0 findings and its golden report is unchanged.
+- **SC-003**: The planted drop for the percussion specialist produces 0 findings before the change and 1 after.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The 13 proposing roles are those with `song.propose` in their declared entries at the branch base; the test derives
+  the list from the role profiles rather than hard-coding it, and checks it is non-empty.
+- The finding code list of the E36 analysis needs no change: it counts any finding code as a violation kind.
