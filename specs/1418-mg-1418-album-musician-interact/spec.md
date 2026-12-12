@@ -100,8 +100,8 @@ reading the mark as a statement that the seam is good.
 - **FR-001**: The song-from-source request MUST have a transitions switch, on by default; with it on, every existing
   output stays byte-identical.
 - **FR-002**: With the switch off, the build MUST leave out every planned transition (fills in Drums and pickups in the
-  Transitions track) and MUST NOT change any other note: the result MUST equal the same plan with every join set to
-  "none".
+  Transitions track) and MUST NOT change any other note: the song MUST equal (same MIDI file bytes) the same plan with
+  every join set to "none"; only the build report differs, by the lines of FR-003.
 - **FR-003**: With the switch off, the report MUST name each join whose planned transition was left out (one line,
   "section <label>: <kind> left out (transitions off)"), and the
   arrangement diagnosis MUST NOT treat those joins as transition windows.
@@ -129,7 +129,9 @@ reading the mark as a statement that the seam is good.
   bytes (100% of runs).
 - **SC-002**: Outside the transition windows, 0 notes differ between the on-song and the off-song.
 - **SC-003**: Every existing song-from-source output is unchanged with the switch at its default.
-- **SC-004**: A relation plan without the mark writes the same bytes as before; a plan with it round-trips exactly.
+- **SC-004**: A relation plan without the mark is written with exactly the keys it had before (`key`, `seams`, `tempo`
+  per pair, no `intended`), and parsing and writing it twice gives the same bytes; a plan with the mark round-trips
+  exactly.
 
 ## Assumptions
 

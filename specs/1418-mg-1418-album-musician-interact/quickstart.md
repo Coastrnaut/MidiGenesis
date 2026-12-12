@@ -19,6 +19,6 @@ one fill and one pickup planned:
 `core.album_relation_plan_intended` (expected `relation_plan_intended_check: OK`) checks:
 
 1. a plan with pair 1 marked round-trips with the mark, the other pairs unmarked;
-2. a plan without the field writes the same bytes as `relationPlanToJson` of the default-constructed pairs did before;
+2. a plan without the field is written with only the keys `key`, `seams`, `tempo` per pair, and parse-write twice gives the same bytes;
 3. `"intended": "yes"` is refused with `ws.album.relations.schema`;
 4. the mark changes no validation result.
