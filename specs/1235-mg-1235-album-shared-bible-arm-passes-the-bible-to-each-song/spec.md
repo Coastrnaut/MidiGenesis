@@ -1,131 +1,112 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Album shared-bible arm passes the bible to each song
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `1235-mg-1235-album-shared-bible-arm-passes-the-bible-to-each-song` (spec directory; work happens
+on the group branch `feat/mg-1227-1254-provider-audit`)
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger MG-1235 (owner 2026-12-11 22:07 EST via PM, "Allocate as backlog now (Recommended)"; started in
+group G-D on 2026-12-12): "auto album's shared-bible arm passes the bible to each independently realised song, so arm B
+and arm C outputs differ." Source group PG-11. Nearest: MG-788 (E31); MG-1136..1138 fixed only the E31 log and summary.
+
+## Context
+
+Album experiment E31 compares three arms: A (the album loop), B (songs made independently but sharing one album bible)
+and C (songs made independently with no shared bible). In the recorded runs B and C produced the same songs, because
+nothing gave the bible to the songs: the comparison was reported as `b_c_by_construction`. This feature makes the
+shared-bible arm real: every song of arm B is asked for with the bible in its request and is realised under the bible,
+so a bible that matters changes the songs, and the request records show that every song (not only the first) got it.
+
+## Clarifications
+
+### Session 2026-12-12
+
+Resolved autonomously with reversible documented defaults (owner standing rule: work autonomously; no questions held).
+
+- Q: What does "passes the bible to each song" mean in practice? → A: Two things per song: (1) the song's request to
+  the model carries the bible (its keys, tempo band, harmonic signature, palette and motifs) and the bible id; (2) the
+  song's plan is realised under the bible: its key is moved into the bible's key set and its tempos into the bible's
+  tempo band. Arm C does neither.
+- Q: How is a key outside the bible's key set moved? → A: To the bible key nearest on the circle of fifths (fewest
+  steps; ties go to the earlier key in the bible's list). A key already in the set is kept.
+- Q: How is a tempo outside the band moved? → A: Clamped to the nearest band edge; a tempo inside the band is kept.
+- Q: What is the bible id? → A: `bible-` followed by the first 16 hex digits of the SHA-256 of the bible's canonical
+  JSON, so the same bible always gets the same id.
+- Q: Which provider is used? → A: Any; the evidence uses a mock provider only (no real model, no network, 0 USD). The
+  provider's answer is the song's MGL plan; a song whose answer is empty uses the brief's plan for that song.
+- Q: What is out of scope? → A: Applying the bible's motifs and palette to the music, and changing the recorded E31
+  tool steps; both are follow-ups. Arm A (the album loop) is unchanged.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - The bible changes the songs (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A researcher runs the shared-bible arm and the no-bible arm on the same planted two-song brief with the same seeds.
+The songs of the two arms differ wherever the bible asks for a different key or tempo.
 
-### User Story 1 - [Brief Title] (Priority: P1)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: A planted brief whose two songs lie outside the bible's keys and tempo band: arm B's song hashes
+differ from arm C's for both songs; arm C's songs equal the brief's songs realised directly (AC-1).
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted 2-song brief and a bible whose keys and tempo band exclude both songs, **When** arms B and C run
+   with the same seed, **Then** both song hashes differ between B and C, and B's songs carry bible keys and tempos.
+2. **Given** a bible that already contains both songs' keys and tempos, **When** both arms run, **Then** the hashes are
+   equal (the bible changed nothing, as expected).
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Every song's request names the bible (Priority: P1)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: The mock provider's log holds one request per song; in arm B every request names the bible id
+(not only the first); in arm C none does (AC-2).
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** arm B with two songs, **When** it runs, **Then** the arm result lists two request records, each with the
+   bible id and the request digest, and the provider saw the bible id in both requests' text.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- The provider fails for a song: the arm stops with that song's provider error; nothing is invented.
+- A song's plan does not parse or compile: the arm stops with the MGL error naming the song.
+- A plan without a KEY statement: no key is set by the bible (the song keeps the compiler default); tempos still clamp.
+- An empty song list: refused (`album.bible_arm.songs`).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The shared-bible arm MUST send each song's request with the bible and the bible id in it, for every song.
+- **FR-002**: The no-bible arm MUST send each song's request without any bible text or id.
+- **FR-003**: The shared-bible arm MUST realise each song's plan under the bible: key into the key set (nearest circle-
+  of-fifths step, ties to the earlier key), tempos clamped into the band.
+- **FR-004**: Each song's result MUST record the track id, the bible id (or none), the request digest, the song hash
+  (SHA-256 of its MIDI file) and which bible changes were applied.
+- **FR-005**: The bible id MUST be stable: the same bible gives the same id.
+- **FR-006**: Both arms MUST use the same seed per song so the only difference is the bible.
+- **FR-007**: Errors (provider failure, MGL errors, empty song list) MUST stop the arm with a stated code; no song is
+  invented or skipped silently.
+- **FR-008**: The module stays free of Qt and network code; the evidence uses a mock provider (0 real sends).
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Bible arm options**: songs (id, plan text), optional bible, seed, model label.
+- **Song result**: track id, bible id or none, request digest, song hash, applied changes (`key`, `tempo`).
+- **Arm result**: the song results in order (JSON `mg.album_bible_arm/1`).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: On the planted brief 2 of 2 song hashes differ between arm B and arm C at the same seed (AC-1).
+- **SC-002**: 2 of 2 arm-B request records and provider requests name the bible id; 0 of 2 arm-C ones do (AC-2).
+- **SC-003**: With a bible containing the songs' keys and tempos, 2 of 2 hashes are equal between arms (no false effect).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- E31's recorded arm B/C steps (`album create`, `album add-track`) are not changed by this feature; a follow-up wires
+  the arm into them. Historical E31 records keep `b_c_by_construction`.
+- Motif and palette application is a follow-up; the request still carries them.
