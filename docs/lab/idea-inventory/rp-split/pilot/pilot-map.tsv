@@ -1,0 +1,951 @@
+row_key	item_id	finding_index	kept_as
+docs/lab/research-review-audit/agents-1210b/b29-13r3-research-response.md:81:research:R-IDEA-44131	P-001	2	claim
+docs/lab/paper/v2/regrade-worksheet.csv:1-81:research:R-IDEA-44141	P-020	1	claim
+docs/lab/research-review-audit/agents-1210/a4-offline-and-closeout-tracker.md:161:research:R-IDEA-44250	P-019	1	claim
+docs/lab/paper/archive/review-wave2/cc.json:91-105:research:R-IDEA-41124	P-020	7	claim
+docs/lab/paper/archive/review-wave2/fact-audit-C.json:781-791:research:R-IDEA-41336	P-019	7	claim
+docs/lab/paper/ledger.json:2857-2859:research:R-IDEA-41760	P-019	2	claim
+docs/lab/research-review-audit/rev04-x8-disclosure.md:35-37:research:R-IDEA-42343	P-019	3	claim
+docs/lab/research-review-audit/rev04-x8-disclosure.md:28-32:research:R-IDEA-42350	P-019	3	merged
+docs/lab/research-review-audit/agents-1210b/b104-coverage-rows.tsv:28:research:R-IDEA-42439	P-020	8	claim
+docs/lab/research-review-audit/agents-1210b/b70-r4-research-input.md:1289-1306:research:R-IDEA-42854	P-019	8	claim
+docs/lab/paper/assertionoutline.md:133:research:R-IDEA-30585	P-020	3	claim
+docs/lab/paper/counterarguments.md:5:research:R-IDEA-30765	P-020	3	merged
+docs/lab/paper/v2/sections-5-7-draft.md:19:research:R-IDEA-31220	P-020	4	claim
+docs/lab/agents/research-lead.md:81:research:R-IDEA-6514	P-019	10	claim
+blob:28563128ce11@f91f77541:34-36:research:R-IDEA-6552	P-021	1	claim
+docs/lab/paper/reviews.md:395-396:research:R-IDEA-7609	P-019	9	claim
+docs/lab/paper/reviews.md:1374-1439:research:R-IDEA-7656	P-020	5	claim
+docs/lab/paper/archive/review-wave2/rse.md:122-129:research:R-IDEA-7795	P-021	2	claim
+docs/lab/paper/archive/review-wave2/cc.md:187-189:research:R-IDEA-7818	P-020	7	merged
+docs/lab/paper/archive/review-wave1/stats.md:58-64,131:research:R-IDEA-7870	P-021	2	merged
+docs/lab/research-review-audit/agents-1210b/b115-tr-line-review.md:78-81:research:R-IDEA-10429	P-019	4	claim
+docs/lab/research-review-audit/agents-1210b/b22-post-run-backlog.md:112:research:R-IDEA-10609	P-019	5	claim
+docs/lab/research-review-audit/agents-1210b/b70-r4-research-input.md:593-613:research:R-IDEA-10834	P-021	1	merged
+docs/lab/research-review-audit/doc-cut-decision-packet.md:240-275:research:R-IDEA-11204	P-019	6	claim
+docs/lab/research-review-audit/rev17-findings.csv:49-149:research:R-IDEA-11719	P-020	6	claim
+docs/lab/research-review-audit/design-gap-routes.md:121-249:eng:CS-0058	P-022	3	claim
+docs/lab/research-review-audit/design-gap-routes.md:347-361:eng:CS-0059	P-022	3	merged
+docs/lab/research-review-audit/lit-sweep-integration.md:94-95:eng:CS-0065	P-023	4	claim
+docs/lab/research-review-audit/midi-frozen-vs-optimised-draft.md:147:eng:CS-0070	P-023	3	merged
+docs/lab/research-review-audit/rc1-fill-fixes.md:97-110:eng:CS-0083	P-023	4	merged
+docs/lab/research-review-audit/rev01-archive-reconciliation.md:68-100:eng:CS-0087	P-023	5	claim
+docs/lab/research-review-audit/rev-tonight-redteam.md:131-140:eng:CS-0089	P-023	4	merged
+docs/lab/research-review-audit/rev04-x8-disclosure.md:296-305:eng:CS-0093	P-023	4	merged
+docs/lab/research-review-audit/rev14-candidate-studies.md:79-95:eng:CS-0109	P-022	1	claim
+docs/lab/research-review-audit/rev14-candidate-studies.md:96-112:eng:CS-0110	P-022	1	merged
+docs/lab/research-review-audit/rev14-candidate-studies.md:113-129:eng:CS-0111	P-022	1	merged
+docs/lab/research-review-audit/rev14-candidate-studies.md:130-147:eng:CS-0112	P-022	1	merged
+docs/lab/research-review-audit/rev14-candidate-studies.md:148-163:eng:CS-0113	P-022	1	merged
+docs/lab/research-review-audit/rev14-candidate-studies.md:182-194:eng:CS-0114	P-022	1	merged
+docs/lab/paper/argument-nodes/C11.md:16-18:eng:CS-0125	P-022	4	claim
+docs/lab/paper/argument-nodes/C01.md:35:eng:CS-0132	P-023	4	merged
+docs/lab/params/refine.py:1-41:codex:CS-0134	P-023	1	claim
+docs/lab/engine-cookbook.md:1-212:codex:CS-0136	P-023	2	claim
+docs/lab/songwriter-guide.md:1-284:codex:CS-0137	P-023	3	claim
+blob:b1bc68c4bcca@f91f77541:1-115:codex:CS-0139	P-022	2	claim
+blob:28563128ce11@f91f77541:1-36:codex:CS-0145	P-022	2	merged
+blob:28563128ce11@f91f77541:1-36:codex:CS-0146	P-022	2	merged
+docs/lab/engineering/research/register/sources/S745.json:1-25:codex:CS-0195	P-022	4	merged
+docs/lab/paper/novelty-matrix.md:1-348:codex:CS-0204	P-022	4	merged
+blob:213205c0c322@f91f77541:1-19:codex:CS-0308	P-026	1	claim
+blob:9d1321279a55@f91f77541:1-2594:codex:CS-0312	P-026	2	claim
+blob:40a12f7f7f0d@f91f77541:1-356:codex:CS-0329	P-024	7	claim
+docs/lab/eng-support/tools/rp174_layout.py:1-152:codex:CS-0354	P-024	1	claim
+docs/lab/eng-support/tools/rp174_replay.py:1-315:codex:CS-0355	P-024	1	merged
+docs/lab/eng-support/tools/rp174_validate.py:1-435:codex:CS-0356	P-024	1	merged
+docs/cli/provider-state.md:1-114:codex:CS-0357	P-024	6	claim
+docs/cli/schema/evidence-build-check.schema.json:1-46:codex:CS-0358	P-024	6	merged
+docs/cli/schema/evidence-bundle.schema.json:1-54:codex:CS-0359	P-024	2	claim
+docs/cli/schema/evidence-envelope.schema.json:1-24:codex:CS-0365	P-024	3	claim
+docs/cli/schema/evidence-equiv-report.schema.json:1-14:codex:CS-0368	P-024	4	claim
+docs/cli/schema/evidence-release-check.schema.json:1-21:codex:CS-0373	P-024	4	merged
+docs/cli/schema/evidence-results.schema.json:1-25:codex:CS-0378	P-024	4	merged
+docs/cli/schema/evidence-run.schema.json:1-97:codex:CS-0380	P-024	4	merged
+docs/cli/schema/evidence-transcript.schema.json:1-17:codex:CS-0381	P-024	5	claim
+blob:85ec3b08dcda@f91f77541:1-195:codex:CS-0395	P-026	3	claim
+blob:db9cd7d35bac@f91f77541:1-977:codex:CS-0398	P-026	4	claim
+blob:198d0e9fd571@f91f77541:1-645:codex:CS-0399	P-026	1	merged
+docs/lab/paper/tools/build_sources.py:1-769:codex:CS-0401	P-026	3	merged
+docs/lab/macos.md:1-345:codex:CS-0402	P-026	5	claim
+docs/lab/paper/tools/test_integrate_redteam.py:1-45:codex:CS-0404	P-026	6	claim
+docs/lab/paper/tools/downloads.py:1-300:codex:CS-0405	P-026	3	merged
+docs/lab/research-review-audit/agents-1210b/h1-staging/h1-runbook-v3-note-002.md:1-14:codex:CS-0411	P-025	4	claim
+docs/lab/research-review-audit/steer13/s13-claude-opening.md:1-130:codex:CS-0413	P-026	7	claim
+docs/lab/research-review-audit/rp208-method10-table3-check-deviation-001.md:1-57:codex:CS-0415	P-025	5	claim
+docs/lab/research-review-audit/rev16-factcheck-recheck.md:1-111:codex:CS-0416	P-026	4	merged
+docs/lab/research-review-audit/agents-1210b/b111-rc1-fixes-log.md:1-51:codex:CS-0425	P-025	4	merged
+docs/lab/paper/v2/rc1-sections-consistency-check.md:1-95,96-191:codex:CS-0437	P-025	3	claim
+docs/lab/paper/v2/regrade-worksheet.csv:1-40,41-81:codex:CS-0438	P-025	1	claim
+docs/lab/paper/v2/placeholders.md:1-72,73-135,136-200,201-264,265-331,332-398,399-454,455-498:codex:CS-0440	P-025	2	claim
+docs/lab/engineering/autocreator.md:2521-2961:codex:CS-0446	P-026	6	merged
+docs/lab/eng-support/bug-audit/verification.md:1-128:codex:CS-0458	P-025	2	merged
+blob:af354963fbef@f91f77541:1-2099:eng-codex:CS-0470	P-027	1	archive
+docs/lab/research-review-audit/rev16-placement-log.md:1-100:eng-codex:CS-0492	P-027	1	archive
+blob:3002a9ac37cc@f91f77541:150-151:research:R-IDEA-0047:res1	P-021	3	claim
+docs/lab/paper/archive/review-wave2/daw.json:103-117:research:R-IDEA-41308:res2	P-021	5	claim
+docs/lab/paper/evidence-register.json:18227-18496:research:R-IDEA-41689:res2	P-021	2	merged
+docs/lab/reference/guides/build.md:216-220:research:R-IDEA-31416:res1	P-021	4	claim
+blob:15499e7d8646@f91f77541:74:research:R-IDEA-0061	P-006	1	claim
+blob:f2bbe726ab5c@f91f77541:75-90:research:R-IDEA-4067	P-020	2	claim
+blob:777000177b3b@f91f77541:1-48:research:R-IDEA-4068	P-017	8	claim
+blob:07ff208dd0ea@f91f77541:214-232:research:R-IDEA-4171	P-011	4	claim
+blob:07ff208dd0ea@f91f77541:239-243:research:R-IDEA-4173	P-011	1	claim
+docs/lab/research-review-audit/rulings-2026-12-10.md:1-17:research:R-IDEA-43300	P-002	1	claim
+docs/lab/research-review-audit/rulings-2026-12-10.md:674-676:research:R-IDEA-43301	P-001	1	claim
+docs/lab/research-review-audit/rulings-2026-12-10.md:1276-1292:research:R-IDEA-43303	P-004	1	claim
+docs/lab/research-review-audit/rulings-2026-12-10.md:409-422:research:R-IDEA-43306	P-005	1	claim
+docs/lab/research-review-audit/rulings-2026-12-10.md:935-949:research:R-IDEA-43307	P-005	2	claim
+docs/lab/research-review-audit/rulings-2026-12-10.md:947-949:research:R-IDEA-43308	P-005	3	claim
+docs/lab/research-review-audit/rulings-2026-12-10.md:906-912:research:R-IDEA-43309	P-005	4	claim
+docs/lab/research-review-audit/rulings-2026-12-10.md:919-922:research:R-IDEA-43311	P-014	7	merged
+docs/lab/research-review-audit/rulings-2026-12-10.md:1293-1294:research:R-IDEA-43312	P-015	1	claim
+docs/lab/research-review-audit/rulings-2026-12-10.md:678-703:research:R-IDEA-43313	P-007	1	claim
+docs/lab/research-review-audit/rulings-2026-12-10.md:359-363:research:R-IDEA-43322	P-015	2	claim
+docs/lab/research-review-audit/rulings-2026-12-10.md:1205-1240:research:R-IDEA-43326	P-016	1	claim
+docs/lab/research-review-audit/rulings-2026-12-10.md:439-440:research:R-IDEA-43328	P-015	3	claim
+docs/lab/research-review-audit/steer13/s0-engineering-input.md:23:research:R-IDEA-43414	P-002	1	merged
+docs/lab/research-review-audit/agents-1210b/t2-result/t2-analysis.json:7-158:research:R-IDEA-43502	P-003	1	claim
+docs/lab/research-review-audit/agents-1210b/t2-result/t2-analysis.json:257-283:research:R-IDEA-43503	P-001	1	merged
+docs/lab/research-review-audit/rev04-manuscript-proposals.md:65-67:research:R-IDEA-43508	P-015	6	merged
+docs/lab/paper/v2/rp031-report.md:124-131:research:R-IDEA-43603	P-004	1	merged
+docs/lab/paper/v2/rp031-report.md:102-104:research:R-IDEA-43604	P-003	1	merged
+docs/lab/research-review-audit/agents-1210b/b26-method10-text-fixes.md:1-289:research:R-IDEA-43610	P-007	1	merged
+docs/lab/research-review-audit/steer13/s6-product-direction.md:17:research:R-IDEA-43625	P-008	1	claim
+docs/lab/research-review-audit/rc1-disclosure-register.md:67:research:R-IDEA-43703	P-008	1	merged
+docs/lab/research-review-audit/rc1-disclosure-register.md:68-69:research:R-IDEA-43704	P-008	2	claim
+docs/lab/research-review-audit/rc1-disclosure-register.md:79:research:R-IDEA-43709	P-009	1	claim
+docs/lab/research-review-audit/rc1-disclosure-register.md:84:research:R-IDEA-43713	P-010	1	claim
+docs/lab/research-review-audit/rc1-disclosure-register.md:75:research:R-IDEA-43715	P-008	4	claim
+docs/lab/research-review-audit/rc1-disclosure-register.md:1151-1158:research:R-IDEA-43718	P-005	2	merged
+docs/lab/research-review-audit/rc1-disclosure-register.md:1159-1163:research:R-IDEA-43719	P-005	4	merged
+docs/lab/research-review-audit/rc1-disclosure-register.md:841-854:research:R-IDEA-43721	P-005	1	merged
+docs/lab/research-review-audit/rc1-disclosure-register.md:1451-1466:research:R-IDEA-43730	P-004	1	merged
+docs/lab/research-review-audit/rc1-disclosure-register.md:1259-1289:research:R-IDEA-43731	P-001	1	merged
+docs/lab/research-review-audit/rc1-disclosure-register.md:856-876:research:R-IDEA-43732	P-002	1	merged
+docs/lab/research-review-audit/rc1-disclosure-register.md:1291-1319:research:R-IDEA-43747	P-016	1	merged
+docs/lab/research-review-audit/rc1-disclosure-register.md:1355-1357:research:R-IDEA-43750	P-014	7	claim
+docs/lab/p1/RESULTS.md:65-67,88-90:research:R-IDEA-43811	P-012	5	claim
+docs/lab/p1/RESULTS.md:34-53,71-78,93-94,151-152:research:R-IDEA-43813	P-012	4	claim
+docs/lab/research-review-audit/steer13/s13-claude-opening.md:31-40:research:R-IDEA-43817	P-002	1	merged
+docs/lab/research-review-audit/rc1-supplement-block-checks.md:116:research:R-IDEA-43903	P-004	1	merged
+docs/lab/research-review-audit/rc1-supplement-block-checks.md:113-114:research:R-IDEA-43907	P-006	1	merged
+docs/lab/paper/exp/x8-results.md:62:research:R-IDEA-43935	P-012	1	claim
+docs/lab/paper/exp/x8-results.md:31:research:R-IDEA-43936	P-010	2	claim
+docs/lab/paper/exp/x8-results.md:32-33:research:R-IDEA-43937	P-011	1	merged
+docs/lab/paper/exp/x8-results.md:129:research:R-IDEA-43938	P-010	4	claim
+docs/lab/paper/exp/x8-results.md:39-40:research:R-IDEA-43940	P-015	7	claim
+docs/lab/research-review-audit/agents-1210b/b32-disclosure-items-35plus.md:29-54:research:R-IDEA-44006	P-007	1	merged
+docs/lab/research-review-audit/agents-1210b/b32-disclosure-items-35plus.md:203-223:research:R-IDEA-44011	P-001	1	merged
+docs/lab/research-review-audit/steer13/s1-rc1-evidence.md:61-68:research:R-IDEA-44034	P-003	1	merged
+docs/lab/paper/experiments.md:199-206:research:R-IDEA-44100	P-011	1	merged
+docs/lab/paper/experiments.md:159-163:research:R-IDEA-44101	P-011	3	claim
+docs/lab/paper/experiments.md:182-186:research:R-IDEA-44104	P-012	3	claim
+docs/lab/paper/experiments.md:161:research:R-IDEA-44105	P-008	5	claim
+docs/lab/paper/experiments.md:385-389:research:R-IDEA-44109	P-015	6	claim
+docs/lab/paper/experiments.md:486:research:R-IDEA-44112	P-005	1	merged
+docs/lab/research-review-audit/agents-1210b/b30-o-wrapper-review-checklist.md:19-20:research:R-IDEA-44119	P-006	1	merged
+docs/lab/songs2/NOTES.md:92-96:research:R-IDEA-44136	P-009	1	merged
+docs/lab/paper/v2/deviation-log.md:17:research:R-IDEA-44215	P-009	3	claim
+docs/lab/paper/v2/deviation-log.md:36:research:R-IDEA-44221	P-010	1	merged
+docs/lab/paper/v2/deviation-log.md:38:research:R-IDEA-44222	P-010	3	claim
+docs/lab/paper/v2/deviation-log.md:39:research:R-IDEA-44223	P-008	3	claim
+docs/lab/paper/v2/deviation-log.md:37:research:R-IDEA-44224	P-009	2	claim
+docs/lab/paper/v2/deviation-log.md:117:research:R-IDEA-44228	P-005	1	merged
+docs/lab/paper/v2/deviation-log.md:101:research:R-IDEA-44229	P-006	1	merged
+docs/lab/paper/v2/deviation-log.md:208:research:R-IDEA-44239	P-002	1	merged
+docs/lab/mg621-sentence/reference_recurrence.json:75-92:research:R-IDEA-44300	P-010	6	claim
+docs/lab/research-review-audit/agents-1210/a1-rc1-analysis-status.md:155-176:research:R-IDEA-44304	P-003	1	merged
+docs/lab/ep-pilot/REPORT.md:104-112:research:R-IDEA-44316	P-009	1	merged
+docs/lab/ep-pilot/REPORT.md:123-124:research:R-IDEA-44321	P-010	3	merged
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:1-2662:research:R-IDEA-40300	P-018	1	claim
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:161-634:research:R-IDEA-40301	P-018	2	claim
+docs/lab/reference/catalog/strategies.md:594-633:research:R-IDEA-40401	P-017	1	claim
+docs/lab/reference/cli/command-catalog.md:149-300:research:R-IDEA-40503	P-011	2	claim
+docs/lab/paper/archive/reread-audit/reread-C01.json:456-475:research:R-IDEA-40707	P-010	7	claim
+docs/lab/paper/archive/reread-audit/reread-C02.json:1388-1449:research:R-IDEA-40713	P-017	4	claim
+docs/lab/paper/archive/reread-audit/reread-C05.json:1270-1275:research:R-IDEA-40813	P-014	1	claim
+docs/lab/paper/archive/reread-audit/reread-C05.json:1319-1324:research:R-IDEA-40814	P-010	7	merged
+docs/lab/paper/archive/reread-audit/reread-C10.json:44:research:R-IDEA-40909	P-013	6	claim
+docs/lab/paper/archive/reread-audit/reread-C12.json:1164:research:R-IDEA-40919	P-013	1	claim
+docs/lab/paper/archive/reread-audit/reread-C12.json:840:research:R-IDEA-40920	P-013	2	claim
+docs/lab/paper/archive/review-wave1/ethics.json:17:research:R-IDEA-41030	P-013	7	claim
+docs/lab/paper/archive/review-wave1/hci.json:13:research:R-IDEA-41035	P-014	3	claim
+docs/lab/paper/archive/review-wave1/stats.json:207-220:research:R-IDEA-41111	P-012	3	merged
+docs/lab/paper/archive/review-wave2/cc.json:76-90:research:R-IDEA-41123	P-010	5	claim
+docs/lab/paper/archive/review-wave2/daw.json:34-35:research:R-IDEA-41300	P-014	2	claim
+docs/lab/paper/archive/review-wave2/fact-audit-A.json:738-747:research:R-IDEA-41313	P-013	5	claim
+docs/lab/paper/archive/review-wave2/fact-audit-B.json:268-278:research:R-IDEA-41315	P-013	3	claim
+docs/lab/paper/archive/review-wave2/fact-audit-B.json:323-355:research:R-IDEA-41317	P-013	4	claim
+docs/lab/paper/archive/review-wave2/fact-audit-B.json:807-817:research:R-IDEA-41322	P-011	2	merged
+docs/lab/paper/archive/review-wave2/fact-audit-B.json:587-597:research:R-IDEA-41329	P-014	4	claim
+docs/lab/paper/archive/review-wave2/fact-audit-C.json:1331-1341:research:R-IDEA-41330	P-012	2	claim
+docs/lab/paper/archive/review-wave2/fact-audit-C.json:902-912:research:R-IDEA-41331	P-012	1	merged
+docs/lab/paper/archive/review-wave2/fact-audit-C.json:748-758:research:R-IDEA-41333	P-015	4	claim
+docs/lab/paper/archive/review-wave2/fact-audit-D.json:610-620:research:R-IDEA-41347	P-008	5	merged
+docs/lab/paper/archive/review-wave2/fact-audit-E.json:881-891:research:R-IDEA-41351	P-015	7	merged
+docs/lab/paper/archive/review-wave2/fact-audit-E.json:749-759:research:R-IDEA-41352	P-011	1	merged
+docs/lab/paper/archive/review-wave2/pl.json:26:research:R-IDEA-41401	P-011	4	merged
+docs/lab/paper/evidence-register.json:5510-5644:research:R-IDEA-41601	P-017	2	claim
+docs/lab/paper/evidence-register.json:9830-9991:research:R-IDEA-41635	P-014	5	claim
+docs/lab/paper/evidence-register.json:13259-13474:research:R-IDEA-41657	P-013	1	merged
+docs/lab/paper/evidence-register.json:14015-14203:research:R-IDEA-41661	P-009	4	claim
+docs/lab/paper/evidence-register.json:15392-15526:research:R-IDEA-41668	P-009	6	claim
+docs/lab/paper/evidence-register.json:16391-16606:research:R-IDEA-41675	P-017	5	claim
+docs/lab/paper/evidence-register.json:17282-17416:research:R-IDEA-41681	P-017	6	claim
+docs/lab/paper/evidence-register.json:17417-17524:research:R-IDEA-41682	P-017	7	claim
+docs/lab/paper/exp/briefs.json:1-5:research:R-IDEA-41702	P-015	5	claim
+docs/lab/paper/search-log.jsonl:657-666:research:R-IDEA-42011	P-014	6	claim
+docs/lab/paper/search-log.jsonl:1155-1164:research:R-IDEA-42019	P-009	5	claim
+docs/lab/paper/search-log.jsonl:1012-1020:research:R-IDEA-42020	P-017	3	claim
+docs/lab/paper/search-log.jsonl:943-964:research:R-IDEA-42021	P-008	6	claim
+docs/lab/paper/v2/reproduction-rules.md:1-81:codex:claude-ledger-crosswalk-codex.tsv:38	dropped:owner-2026-12-12		dropped
+docs/lab/paper/v2/deviation-log.md:1-56:codex:claude-ledger-crosswalk-codex.tsv:57	dropped:owner-2026-12-12		dropped
+docs/lab/paper/v2/deviation-log.md:1-56:codex:claude-ledger-crosswalk-codex.tsv:58	dropped:owner-2026-12-12		dropped
+docs/lab/research-review-audit/lanes/p1-scale-reference-fields-deviation-002.md:1-54:codex:claude-ledger-crosswalk-codex-009-010.tsv:524	dropped:owner-2026-12-12		dropped
+docs/lab/research-review-audit/lanes/t1-t2-reports-deviation-001.md:1-64:codex:claude-ledger-crosswalk-codex-009-010.tsv:533	dropped:owner-2026-12-12		dropped
+docs/lab/research-review-audit/rev15-artifact-manifest.md:1-297:codex:codex-wave-019:10	dropped:owner-2026-12-12		dropped
+docs/lab/research-review-audit/agents-1210b/b21-t6-paperwork.md:1-244:codex:codex-wave-019:17	dropped:owner-2026-12-12		dropped
+docs/lab/research-review-audit/agents-1210b/b53-t6-paperwork-drafts.md:1-256:codex:codex-wave-019:27	dropped:owner-2026-12-12		dropped
+docs/lab/research-review-audit/paper-package-manifest.md:1-321:codex:codex-wave-019:45	dropped:owner-2026-12-12		dropped
+docs/lab/paper/search-log.jsonl:1-36:codex:claude-ledger-crosswalk-codex-022.tsv:9	P-028	1	claim
+docs/lab/paper/search-log.jsonl:37-106:codex:claude-ledger-crosswalk-codex-022.tsv:10	P-028	1	merged
+docs/lab/paper/search-log.jsonl:107-180:codex:claude-ledger-crosswalk-codex-022.tsv:11	P-028	1	merged
+docs/lab/paper/search-log.jsonl:181-244:codex:claude-ledger-crosswalk-codex-022.tsv:12	P-028	1	merged
+docs/lab/paper/search-log.jsonl:245-310:codex:claude-ledger-crosswalk-codex-022.tsv:13	P-028	1	merged
+docs/lab/paper/search-log.jsonl:311-376:codex:claude-ledger-crosswalk-codex-022.tsv:14	P-028	1	merged
+docs/lab/paper/search-log.jsonl:377-431:codex:claude-ledger-crosswalk-codex-022.tsv:15	P-028	1	merged
+docs/lab/paper/search-log.jsonl:432-504:codex:claude-ledger-crosswalk-codex-022.tsv:16	P-028	1	merged
+docs/lab/paper/search-log.jsonl:505-568:codex:claude-ledger-crosswalk-codex-022.tsv:17	P-028	1	merged
+docs/lab/paper/search-log.jsonl:569-636:codex:claude-ledger-crosswalk-codex-022.tsv:18	P-028	1	merged
+docs/lab/paper/search-log.jsonl:637-711:codex:claude-ledger-crosswalk-codex-022.tsv:19	P-028	1	merged
+docs/lab/paper/search-log.jsonl:712-779:codex:claude-ledger-crosswalk-codex-022.tsv:20	P-028	1	merged
+docs/lab/paper/search-log.jsonl:780-845:codex:claude-ledger-crosswalk-codex-022.tsv:21	P-028	1	merged
+docs/lab/paper/search-log.jsonl:846-909:codex:claude-ledger-crosswalk-codex-022.tsv:22	P-028	1	merged
+docs/lab/paper/search-log.jsonl:910-983:codex:claude-ledger-crosswalk-codex-022.tsv:23	P-028	1	merged
+docs/lab/paper/search-log.jsonl:984-1061:codex:claude-ledger-crosswalk-codex-022.tsv:24	P-028	1	merged
+docs/lab/paper/search-log.jsonl:1062-1136:codex:claude-ledger-crosswalk-codex-022.tsv:25	P-028	1	merged
+docs/lab/paper/search-log.jsonl:1137-1212:codex:claude-ledger-crosswalk-codex-022.tsv:26	P-028	1	merged
+docs/lab/paper/search-log.jsonl:1213-1280:codex:claude-ledger-crosswalk-codex-022.tsv:27	P-028	1	merged
+docs/lab/paper/search-log.jsonl:1281-1398:codex:claude-ledger-crosswalk-codex-022.tsv:28	P-028	1	merged
+docs/lab/paper/evidence/literature/screening-redteam-C04.csv:410-674:codex:claude-ledger-crosswalk-codex-022.tsv:80	P-029	1	claim
+docs/lab/paper/evidence/literature/screening-redteam-C05.csv:1-90:codex:claude-ledger-crosswalk-codex-022.tsv:81	P-029	1	merged
+docs/lab/paper/evidence/literature/screening-redteam-C05.csv:91-638:codex:claude-ledger-crosswalk-codex-022.tsv:82	P-029	1	merged
+docs/lab/paper/evidence/literature/screening-redteam-C06.csv:1-85:codex:claude-ledger-crosswalk-codex-022.tsv:83	P-029	1	merged
+docs/lab/paper/evidence/literature/screening-redteam-C06.csv:86-255:codex:claude-ledger-crosswalk-codex-022.tsv:84	P-029	1	merged
+docs/lab/paper/evidence/literature/screening-redteam-C06.csv:256-515:codex:claude-ledger-crosswalk-codex-022.tsv:85	P-029	1	merged
+docs/lab/paper/evidence/literature/screening-redteam-C06.csv:516-775:codex:claude-ledger-crosswalk-codex-022.tsv:86	P-029	1	merged
+docs/lab/paper/evidence/literature/screening-redteam-C06.csv:776-1012:codex:claude-ledger-crosswalk-codex-022.tsv:87	P-029	1	merged
+docs/lab/paper/evidence/literature/screening-redteam-C07.csv:1-85:codex:claude-ledger-crosswalk-codex-022.tsv:88	P-029	1	merged
+docs/lab/paper/evidence/literature/screening-redteam-C08.csv:806-978:codex:claude-ledger-crosswalk-codex-024.tsv:40	P-029	2	claim
+docs/lab/paper/evidence/literature/screening-redteam-C08.csv:979-1140:codex:claude-ledger-crosswalk-codex-024.tsv:41	P-029	2	merged
+docs/lab/paper/evidence/literature/screening-redteam-C08.csv:1141-1300:codex:claude-ledger-crosswalk-codex-024.tsv:42	P-029	2	merged
+docs/lab/paper/evidence/literature/screening-redteam-C08.csv:1301-1460:codex:claude-ledger-crosswalk-codex-024.tsv:43	P-029	2	merged
+docs/lab/paper/evidence/literature/screening-redteam-C08.csv:1461-1617:codex:claude-ledger-crosswalk-codex-024.tsv:44	P-029	2	merged
+docs/lab/paper/evidence/literature/screening-redteam-C09.csv:1-82:codex:claude-ledger-crosswalk-codex-024.tsv:45	P-029	2	merged
+docs/lab/paper/redteam-register.md:1-777:codex:claude-ledger-crosswalk-codex-025.tsv:2	P-031	1	claim
+docs/lab/paper/redteam-register.json:1-580:codex:claude-ledger-crosswalk-codex-025.tsv:3	P-031	1	merged
+docs/lab/paper/redteam-register.json:581-2260:codex:claude-ledger-crosswalk-codex-025.tsv:4	P-031	1	merged
+docs/lab/paper/redteam-register.json:2261-3920:codex:claude-ledger-crosswalk-codex-025.tsv:5	P-031	1	merged
+docs/lab/paper/redteam-register.json:3921-5530:codex:claude-ledger-crosswalk-codex-025.tsv:6	P-031	1	merged
+docs/lab/paper/redteam-register.json:5531-6757:codex:claude-ledger-crosswalk-codex-025.tsv:7	P-031	1	merged
+docs/lab/paper/evidence/literature/screening-redteam-C09.csv:83-250:codex:claude-ledger-crosswalk-codex-025.tsv:62	P-029	3	claim
+docs/lab/paper/evidence/literature/screening-redteam-C09.csv:251-430:codex:claude-ledger-crosswalk-codex-025.tsv:63	P-029	3	merged
+docs/lab/paper/evidence/literature/screening-redteam-C09.csv:431-598:codex:claude-ledger-crosswalk-codex-025.tsv:64	P-029	3	merged
+docs/lab/paper/evidence/literature/screening-redteam-C09.csv:599-847:codex:claude-ledger-crosswalk-codex-025.tsv:65	P-029	3	merged
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:1-83:codex:claude-ledger-crosswalk-codex-025.tsv:67	P-029	4	claim
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:84-268:codex:claude-ledger-crosswalk-codex-026.tsv:45	P-029	4	merged
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:269-452:codex:claude-ledger-crosswalk-codex-026.tsv:46	P-029	4	merged
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:453-635:codex:claude-ledger-crosswalk-codex-026.tsv:47	P-029	4	merged
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:636-815:codex:claude-ledger-crosswalk-codex-026.tsv:48	P-029	4	merged
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:816-995:codex:claude-ledger-crosswalk-codex-026.tsv:49	P-029	4	merged
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:996-1067:codex:claude-ledger-crosswalk-codex-026.tsv:50	P-029	4	merged
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:1068-1133:codex:claude-ledger-crosswalk-codex-026.tsv:51	P-029	4	merged
+docs/lab/paper/evidence/literature/screening-redteam-C16.csv:1-75:codex:claude-ledger-crosswalk-codex-027.tsv:60	P-030	6	claim
+docs/lab/paper/evidence/literature/screening-redteam-C16.csv:76-185:codex:claude-ledger-crosswalk-codex-027.tsv:61	P-030	6	merged
+docs/lab/paper/evidence/literature/screening-redteam-C16.csv:186-310:codex:claude-ledger-crosswalk-codex-027.tsv:62	P-030	6	merged
+docs/lab/paper/evidence/literature/screening-redteam-C16.csv:311-430:codex:claude-ledger-crosswalk-codex-027.tsv:63	P-030	6	merged
+docs/lab/paper/evidence/literature/screening-redteam-C16.csv:431-550:codex:claude-ledger-crosswalk-codex-027.tsv:64	P-030	6	merged
+docs/lab/paper/evidence/literature/screening-redteam-C16.csv:551-675:codex:claude-ledger-crosswalk-codex-027.tsv:65	P-030	6	merged
+docs/lab/paper/evidence/literature/screening-redteam-C16.csv:676-785:codex:claude-ledger-crosswalk-codex-027.tsv:66	P-030	6	merged
+docs/lab/paper/evidence/literature/screening-redteam-C16.csv:786-996:codex:claude-ledger-crosswalk-codex-027.tsv:67	P-030	6	merged
+docs/lab/paper/evidence/literature/screening-redteam-C17.csv:1-120:codex:claude-ledger-crosswalk-codex-027.tsv:68	P-030	7	claim
+docs/lab/paper/evidence/literature/screening-redteam-C17.csv:121-230:codex:claude-ledger-crosswalk-codex-027.tsv:69	P-030	7	merged
+docs/lab/paper/evidence/literature/screening-redteam-C17.csv:231-350:codex:claude-ledger-crosswalk-codex-027.tsv:70	P-030	7	merged
+docs/lab/paper/evidence/literature/screening-redteam-C17.csv:351-470:codex:claude-ledger-crosswalk-codex-027.tsv:71	P-030	7	merged
+docs/lab/paper/evidence/literature/screening-redteam-C17.csv:471-596:codex:claude-ledger-crosswalk-codex-027.tsv:72	P-030	7	merged
+docs/lab/paper/evidence/literature/screening-redteam-C17.csv:597-720:codex:claude-ledger-crosswalk-codex-027.tsv:73	P-030	7	merged
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:1-116:codex:claude-ledger-crosswalk-codex-027.tsv:74	P-030	8	claim
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:117-244:codex:claude-ledger-crosswalk-codex-027.tsv:75	P-030	8	merged
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:245-375:codex:claude-ledger-crosswalk-codex-027.tsv:76	P-030	8	merged
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:376-509:codex:claude-ledger-crosswalk-codex-027.tsv:77	P-030	8	merged
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:510-640:codex:claude-ledger-crosswalk-codex-027.tsv:78	P-030	8	merged
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:641-684:codex:claude-ledger-crosswalk-codex-027.tsv:79	P-030	8	merged
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:685-805:codex:claude-ledger-crosswalk-codex-027.tsv:80	P-030	8	merged
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:806-915:codex:claude-ledger-crosswalk-codex-027.tsv:81	P-030	8	merged
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:916-1030:codex:claude-ledger-crosswalk-codex-027.tsv:82	P-030	8	merged
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:1031-1150:codex:claude-ledger-crosswalk-codex-027.tsv:83	P-030	8	merged
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:1151-1270:codex:claude-ledger-crosswalk-codex-027.tsv:84	P-030	8	merged
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:1271-1396:codex:claude-ledger-crosswalk-codex-027.tsv:85	P-030	8	merged
+docs/lab/paper/evidence/literature/screening-redteam-C19.csv:1-119:codex:claude-ledger-crosswalk-codex-027.tsv:86	P-030	9	claim
+docs/lab/paper/evidence/literature/screening-redteam-C19.csv:120-240:codex:claude-ledger-crosswalk-codex-027.tsv:87	P-030	9	merged
+docs/lab/paper/evidence/literature/screening-redteam-C19.csv:241-361:codex:claude-ledger-crosswalk-codex-027.tsv:88	P-030	9	merged
+docs/lab/paper/evidence/literature/screening-redteam-C19.csv:362-481:codex:claude-ledger-crosswalk-codex-027.tsv:89	P-030	9	merged
+docs/lab/paper/evidence/literature/screening-redteam-C19.csv:482-601:codex:claude-ledger-crosswalk-codex-027.tsv:90	P-030	9	merged
+docs/lab/paper/evidence/literature/screening-redteam-C19.csv:602-722:codex:claude-ledger-crosswalk-codex-027.tsv:91	P-030	9	merged
+docs/lab/paper/evidence/literature/screening-redteam-C20.csv:1-120:codex:claude-ledger-crosswalk-codex-027.tsv:92	P-030	10	claim
+docs/lab/paper/evidence/literature/screening-redteam-C20.csv:121-240:codex:claude-ledger-crosswalk-codex-027.tsv:93	P-030	10	merged
+docs/lab/paper/evidence/literature/screening-redteam-C20.csv:241-360:codex:claude-ledger-crosswalk-codex-027.tsv:94	P-030	10	merged
+docs/lab/paper/evidence/literature/screening-redteam-C20.csv:361-480:codex:claude-ledger-crosswalk-codex-027.tsv:95	P-030	10	merged
+docs/lab/paper/evidence/literature/screening-redteam-C20.csv:481-605:codex:claude-ledger-crosswalk-codex-027.tsv:96	P-030	10	merged
+docs/lab/paper/evidence/literature/screening-redteam-C20.csv:606-725:codex:claude-ledger-crosswalk-codex-027.tsv:97	P-030	10	merged
+docs/lab/paper/evidence/literature/screening-redteam-C20.csv:726-837:codex:claude-ledger-crosswalk-codex-027.tsv:98	P-030	10	merged
+docs/lab/paper/evidence/literature/screening-redteam-C20.csv:838-945:codex:claude-ledger-crosswalk-codex-027.tsv:99	P-030	10	merged
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:1134-1274:codex:claude-ledger-crosswalk-codex-027.tsv:100	P-029	5	claim
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:1275-1415:codex:claude-ledger-crosswalk-codex-027.tsv:101	P-029	5	merged
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:1416-1490:codex:claude-ledger-crosswalk-codex-027.tsv:102	P-029	5	merged
+docs/lab/paper/redteam-register.json:1-6757:eng:claude-ledger-crosswalk-codex-015.tsv:347	P-032	1	claim
+docs/lab/paper/redteam-register.json:1-6757:eng:claude-ledger-crosswalk-codex-015.tsv:348	P-032	2	claim
+docs/lab/paper/redteam-register.json:1-6757:eng:claude-ledger-crosswalk-codex-015.tsv:349	P-032	3	claim
+docs/lab/paper/redteam-register.json:1-6757:eng:claude-ledger-crosswalk-codex-015.tsv:350	P-032	4	claim
+docs/lab/paper/redteam-register.json:1-6757:eng:claude-ledger-crosswalk-codex-015.tsv:351	P-032	5	claim
+docs/lab/paper/redteam-register.json:1-6757:eng:claude-ledger-crosswalk-codex-015.tsv:352	P-032	6	claim
+docs/lab/paper/redteam-register.json:1-6757:eng:claude-ledger-crosswalk-codex-015.tsv:353	P-032	7	claim
+docs/lab/paper/redteam-register.json:1-6757:eng:claude-ledger-crosswalk-codex-015.tsv:354	P-032	8	claim
+docs/lab/paper/redteam-register.md:1-777:eng:claude-ledger-crosswalk-codex-015.tsv:355	P-031	2	claim
+docs/lab/paper/bibliography.bib:1-3205:eng:claude-ledger-crosswalk-codex-015.tsv:392	P-031	3	claim
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:1491-1594:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:2	P-029	5	merged
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:1595-1737:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:3	P-029	5	merged
+docs/lab/paper/evidence/literature/screening-redteam-C12.csv:1-195:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:4	P-030	2	claim
+docs/lab/paper/evidence/literature/screening-redteam-C12.csv:196-352:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:5	P-030	2	merged
+docs/lab/paper/evidence/literature/screening-redteam-C12.csv:353-487:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:6	P-030	2	merged
+docs/lab/paper/evidence/literature/screening-redteam-C12.csv:488-655:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:7	P-030	2	merged
+docs/lab/paper/evidence/literature/screening-redteam-C12.csv:656-683:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:8	P-030	2	merged
+docs/lab/paper/evidence/literature/screening-redteam-C12.csv:684-691:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:9	P-030	2	merged
+docs/lab/paper/evidence/literature/screening-redteam-C11.csv:1-201:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:10	P-030	1	claim
+docs/lab/paper/evidence/literature/screening-redteam-C11.csv:202-378:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:11	P-030	1	merged
+docs/lab/paper/evidence/literature/screening-redteam-C11.csv:379-561:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:12	P-030	1	merged
+docs/lab/paper/evidence/literature/screening-redteam-C11.csv:562-744:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:13	P-030	1	merged
+docs/lab/paper/evidence/literature/screening-redteam-C11.csv:745-910:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:14	P-030	1	merged
+docs/lab/paper/evidence/literature/screening-redteam-C11.csv:911-918:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:15	P-030	1	merged
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:1-135:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:16	P-030	3	claim
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:136-270:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:17	P-030	3	merged
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:271-400:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:18	P-030	3	merged
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:401-525:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:19	P-030	3	merged
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:526-680:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:20	P-030	3	merged
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:681-831:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:21	P-030	3	merged
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:832-960:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:22	P-030	3	merged
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:961-1084:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:23	P-030	3	merged
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:1085-1088:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:24	P-030	3	merged
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:1089-1225:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:25	P-030	3	merged
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:1226-1376:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:26	P-030	3	merged
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:1377-1505:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:27	P-030	3	merged
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:1506-1600:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:28	P-030	3	merged
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:1601-1682:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:29	P-030	3	merged
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:1683-1692:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:30	P-030	3	merged
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv:1-157:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:31	P-030	4	claim
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv:158-326:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:32	P-030	4	merged
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv:327-500:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:33	P-030	4	merged
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv:501-679:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:34	P-030	4	merged
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv:680-710:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:35	P-030	4	merged
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv:711-875:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:36	P-030	4	merged
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv:876-1032:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:37	P-030	4	merged
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv:1033-1194:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:38	P-030	4	merged
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv:1195-1364:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:39	P-030	4	merged
+docs/lab/paper/evidence/literature/screening-redteam-C15.csv:1-118:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:40	P-030	5	claim
+docs/lab/paper/evidence/literature/screening-redteam-C15.csv:119-218:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:41	P-030	5	merged
+docs/lab/paper/evidence/literature/screening-redteam-C15.csv:219-339:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:42	P-030	5	merged
+docs/lab/paper/evidence/literature/screening-redteam-C15.csv:340-439:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:43	P-030	5	merged
+docs/lab/paper/evidence/literature/screening-redteam-C15.csv:440-560:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:44	P-030	5	merged
+docs/lab/paper/evidence/literature/screening-redteam-C15.csv:561-666:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:45	P-030	5	merged
+docs/lab/paper/evidence/literature/screening-redteam-C15.csv:667-810:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:46	P-030	5	merged
+docs/lab/paper/evidence/literature/screening-redteam-C15.csv:811-954:eng:claude-ledger-crosswalk-eng-e1-remainder.tsv:47	P-030	5	merged
+blob:f07170cd3284@f91f77541:426-434:research:R-IDEA-43100	P-033	1	claim
+blob:f07170cd3284@f91f77541:1185-1270:research:R-IDEA-43101	P-033	2	claim
+blob:f07170cd3284@f91f77541:1129-1182:research:R-IDEA-43102	P-033	3	claim
+blob:f07170cd3284@f91f77541:1272-1325:research:R-IDEA-43103	P-033	4	claim
+blob:f07170cd3284@f91f77541:954-995:research:R-IDEA-43104	P-033	5	claim
+blob:f07170cd3284@f91f77541:1503-1578:research:R-IDEA-43106	P-034	1	claim
+blob:f07170cd3284@f91f77541:1580-1622:research:R-IDEA-43107	P-034	2	claim
+blob:f07170cd3284@f91f77541:2944-3107:research:R-IDEA-43109	P-036	1	claim
+blob:f07170cd3284@f91f77541:2549-2623:research:R-IDEA-43110	P-035	1	claim
+blob:f07170cd3284@f91f77541:2483-2546:research:R-IDEA-43111	P-035	2	claim
+blob:f07170cd3284@f91f77541:2262-2304:research:R-IDEA-43113	P-035	3	claim
+blob:f07170cd3284@f91f77541:2714-2788:research:R-IDEA-43114	P-036	2	claim
+blob:f07170cd3284@f91f77541:3782-3822:research:R-IDEA-43115	P-036	3	claim
+blob:f07170cd3284@f91f77541:3198-3206:research:R-IDEA-43116	P-036	4	claim
+blob:f07170cd3284@f91f77541:81-145:research:R-IDEA-43118	P-033	9	claim
+docs/lab/paper/evidence/literature/C01.json:1402:research:R-IDEA-20100	P-037	1	claim
+docs/lab/paper/evidence/literature/C01.json:1872:research:R-IDEA-20101	P-037	2	claim
+docs/lab/paper/evidence/literature/C01.json:1064:research:R-IDEA-20102	P-037	3	claim
+docs/lab/paper/evidence/literature/C01.json:1670:research:R-IDEA-20103	P-037	4	claim
+docs/lab/paper/evidence/literature/C01.json:470:research:R-IDEA-20104	P-038	1	claim
+docs/lab/paper/evidence/literature/C01.json:470:research:R-IDEA-20105	P-037	8	claim
+docs/lab/paper/evidence/literature/C01.json:470:research:R-IDEA-20106	P-033	6	merged
+docs/lab/paper/evidence/literature/C01.json:470:research:R-IDEA-20107	P-033	7	claim
+docs/lab/paper/evidence/literature/C01.json:1872:research:R-IDEA-20108	P-037	5	claim
+docs/lab/paper/evidence/literature/C01.json:2909:research:R-IDEA-20109	P-035	4	claim
+docs/lab/paper/evidence/literature/C01.json:1584:research:R-IDEA-20111	P-036	7	claim
+docs/lab/paper/evidence/literature/C01.json:3141:research:R-IDEA-20112	P-038	8	claim
+docs/lab/paper/evidence/literature/C01.json:2040:research:R-IDEA-20113	P-038	8	merged
+docs/lab/paper/evidence/literature/C01.json:2868:research:R-IDEA-20114	P-037	6	claim
+docs/lab/paper/evidence/literature/C01.json:1338:research:R-IDEA-20115	P-037	7	claim
+docs/lab/paper/evidence/literature/C02.json:353-357:research:R-IDEA-20200	P-038	2	claim
+docs/lab/paper/evidence/literature/C02.json:206-212:research:R-IDEA-20201	P-038	3	claim
+docs/lab/paper/evidence/literature/C02.json:487-500:research:R-IDEA-20202	P-038	4	claim
+docs/lab/paper/evidence/literature/C02.json:78:research:R-IDEA-20203	P-036	5	claim
+docs/lab/paper/evidence/literature/C02.json:1064:research:R-IDEA-20204	P-033	6	claim
+docs/lab/paper/evidence/literature/C02.json:1268-1278:research:R-IDEA-20205	P-033	1	merged
+docs/lab/paper/evidence/literature/C02.json:1064:research:R-IDEA-20206	P-033	8	claim
+docs/lab/paper/evidence/literature/C02.json:377-381:research:R-IDEA-20207	P-038	5	claim
+docs/lab/paper/evidence/literature/C02.json:4:research:R-IDEA-20209	P-036	6	claim
+docs/lab/paper/evidence/literature/C03.json:4:research:R-IDEA-20301	P-037	9	claim
+docs/lab/paper/evidence/literature/C03.json:4:research:R-IDEA-20303	P-038	6	claim
+docs/lab/paper/evidence/literature/C03.json:4:research:R-IDEA-20304	P-038	7	claim
+docs/lab/paper/evidence/literature/C03.json:9:research:R-IDEA-20306	P-039	1	claim
+docs/lab/paper/evidence/literature/C03.json:9:research:R-IDEA-20307	P-039	2	claim
+docs/lab/paper/evidence/literature/C03.json:2536:research:R-IDEA-20308	P-037	8	merged
+docs/lab/paper/evidence/literature/C03.json:2536:research:R-IDEA-20309	P-035	5	claim
+docs/lab/paper/evidence/literature/C03.json:9:research:R-IDEA-20310	P-039	3	claim
+docs/lab/paper/evidence/literature/C03.json:9:research:R-IDEA-20311	P-039	4	claim
+docs/lab/paper/redteam-register.json:1-4:research:R-IDEA-41800	dropped:owner-2026-12-12		dropped
+docs/lab/paper/screening.csv:727:research:R-IDEA-41907	P-REJ	8	claim
+docs/lab/paper/screening.csv:459:research:R-IDEA-41908	P-REJ	9	claim
+docs/lab/paper/search-log.jsonl:294-300:research:R-IDEA-42000	dropped:owner-2026-12-12		dropped
+docs/lab/paper/search-log.jsonl:310-320:research:R-IDEA-42001	dropped:owner-2026-12-12		dropped
+docs/lab/paper/search-log.jsonl:4:research:R-IDEA-42002	dropped:owner-2026-12-12		dropped
+docs/lab/paper/search-log.jsonl:816:research:R-IDEA-42003	dropped:owner-2026-12-12		dropped
+docs/lab/paper/search-log.jsonl:544:research:R-IDEA-42004	dropped:owner-2026-12-12		dropped
+docs/lab/paper/search-log.jsonl:75-79:research:R-IDEA-42015	P-REJ	3	merged
+docs/lab/paper/search-log.jsonl:847:research:R-IDEA-42032	dropped:owner-2026-12-12		dropped
+docs/lab/paper/sources.json:22312:research:R-IDEA-42207	dropped:owner-2026-12-12		dropped
+docs/lab/paper/sources.json:32067:research:R-IDEA-42210	dropped:owner-2026-12-12		dropped
+docs/lab/paper/sources.json:35004:research:R-IDEA-42212	dropped:owner-2026-12-12		dropped
+docs/lab/paper/sources.json:27377:research:R-IDEA-42219	dropped:owner-2026-12-12		dropped
+docs/lab/paper/sources.json:32112:research:R-IDEA-42221	dropped:owner-2026-12-12		dropped
+docs/lab/paper/sources.json:17416:research:R-IDEA-42227	dropped:owner-2026-12-12		dropped
+docs/lab/paper/sources.json:35311:research:R-IDEA-42229	dropped:owner-2026-12-12		dropped
+docs/lab/paper/sources.json:24024:research:R-IDEA-42234	dropped:owner-2026-12-12		dropped
+docs/lab/paper/sources.json:17100:research:R-IDEA-42237	dropped:owner-2026-12-12		dropped
+docs/lab/paper/sources.json:24721:research:R-IDEA-42245	dropped:owner-2026-12-12		dropped
+docs/lab/paper/sources.json:35613:research:R-IDEA-42248	dropped:owner-2026-12-12		dropped
+docs/lab/paper/sources.json:20739:research:R-IDEA-42249	dropped:owner-2026-12-12		dropped
+docs/lab/paper/sources.json:24766:research:R-IDEA-42250	dropped:owner-2026-12-12		dropped
+docs/lab/paper/sources.json:9067:research:R-IDEA-42251	dropped:owner-2026-12-12		dropped
+docs/lab/paper/sources.json:20508:research:R-IDEA-42253	P-REJ	7	claim
+blob:f07170cd3284@f91f77541:2163-2216:research:R-IDEA-43112	dropped:owner-2026-12-12		dropped
+docs/lab/paper/access-probes.jsonl:1-8:research:R-IDEA-30223	dropped:owner-2026-12-12		dropped
+docs/lab/paper/counterarguments.md:4:research:R-IDEA-30703	P-REJ	1	claim
+docs/lab/paper/counterarguments.md:639-640:research:R-IDEA-30758	dropped:owner-2026-12-12		dropped
+docs/lab/paper/counterarguments.md:162:research:R-IDEA-30767	P-REJ	2	claim
+docs/lab/paper/novelty-matrix.md:200:research:R-IDEA-30945	dropped:owner-2026-12-12		dropped
+docs/lab/paper/redteam-register.md:1-3:research:R-IDEA-30955	dropped:owner-2026-12-12		dropped
+docs/lab/paper/search-design.md:13:research:R-IDEA-31058	dropped:owner-2026-12-12		dropped
+docs/lab/paper/seed-literature.md:3:research:R-IDEA-31059	dropped:owner-2026-12-12		dropped
+docs/lab/paper/counterarguments.md:4:research:R-IDEA-7487	P-REJ	1	merged
+docs/lab/paper/counterarguments.md:174:research:R-IDEA-7488	P-REJ	2	merged
+docs/lab/paper/counterarguments.md:352:research:R-IDEA-7523	dropped:owner-2026-12-12		dropped
+docs/lab/paper/counterarguments.md:348:research:R-IDEA-7524	P-REJ	7	merged
+docs/lab/paper/counterarguments.md:381:research:R-IDEA-7533	dropped:owner-2026-12-12		dropped
+docs/lab/paper/counterarguments.md:563:research:R-IDEA-7557	dropped:owner-2026-12-12		dropped
+docs/lab/paper/SOURCES.md:1:research:R-IDEA-7567	dropped:owner-2026-12-12		dropped
+docs/lab/paper/SOURCES.md:3:research:R-IDEA-7568	dropped:owner-2026-12-12		dropped
+docs/lab/paper/redteam-register.md:1-3:research:R-IDEA-7622	dropped:owner-2026-12-12		dropped
+docs/lab/paper/access-probes.jsonl:1:research:R-IDEA-7676	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C01.json:340:research:R-IDEA-20110	P-REJ	1	merged
+docs/lab/paper/evidence/literature/C03.json:4:research:R-IDEA-20300	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C03.json:9:research:R-IDEA-20305	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C03.json:4:research:R-IDEA-20315	P-REJ	3	claim
+docs/lab/paper/evidence/literature/C03.json:2094:research:R-IDEA-20317	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C05.json:791-806:research:R-IDEA-20506	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C06.json:1832:research:R-IDEA-20617	P-M03	3	claim
+docs/lab/paper/evidence/literature/C09.json:393:research:R-IDEA-20802	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C10.json:1638:research:R-IDEA-20814	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C10.json:4:research:R-IDEA-20815	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C10.json:4:research:R-IDEA-20817	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C10.json:1122:research:R-IDEA-20821	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C09.json:1104:research:R-IDEA-20822	P-REJ	7	merged
+docs/lab/paper/evidence/literature/C11.json:4:research:R-IDEA-20901	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C11.json:4:research:R-IDEA-20902	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C11.json:1149:research:R-IDEA-20904	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C11.json:1149:research:R-IDEA-20905	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C12.json:1063:research:R-IDEA-21006	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C12.json:1582:research:R-IDEA-21011	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C12.json:2264:research:R-IDEA-21012	P-REJ	7	merged
+docs/lab/paper/evidence/literature/C13.json:744:research:R-IDEA-21102	P-REJ	6	claim
+docs/lab/paper/evidence/literature/C13.json:4:research:R-IDEA-21104	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C14.json:1771:research:R-IDEA-21116	P-M01	2	claim
+docs/lab/paper/evidence/literature/C19.json:2146:research:R-IDEA-21412	P-M01	1	claim
+docs/lab/paper/evidence/literature/C20.json:9:research:R-IDEA-21502	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C20.json:9:research:R-IDEA-21503	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/candidates/scout-hci/C06-R4.json:3:research:R-IDEA-21543	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/candidates/scout-repro/C20-R1.json:15:research:R-IDEA-21629	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/redteam-C03.json:107:research:R-IDEA-21704	P-REJ	3	merged
+docs/lab/paper/evidence/literature/redteam-C11.json:386-388:research:R-IDEA-21800	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/redteam-C19.json:418:research:R-IDEA-21904	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/review-C04-C05-C06-C11.json:394:research:R-IDEA-21920	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/review-C07-C08-C09-C20.json:334:research:R-IDEA-21928	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/review-rereview-C04-C05-C06-C10-C11-C12-C13-C14.json:40-51:research:R-IDEA-21946	dropped:owner-2026-12-12		dropped
+blob:0828241fb466@f91f77541:47-52:research:R-IDEA-21953	dropped:owner-2026-12-12		dropped
+blob:38d04c80ff0c@f91f77541:192:research:R-IDEA-22006	dropped:owner-2026-12-12		dropped
+blob:a91d75c042fa@f91f77541:192:research:R-IDEA-22008	dropped:owner-2026-12-12		dropped
+blob:a91d75c042fa@f91f77541:161:research:R-IDEA-22012	dropped:owner-2026-12-12		dropped
+blob:a91d75c042fa@f91f77541:207:research:R-IDEA-22014	dropped:owner-2026-12-12		dropped
+blob:41edf6908f81@f91f77541:151:research:R-IDEA-22027	P-REJ	11	claim
+blob:977a9fe696ee@f91f77541:222:research:R-IDEA-22030	dropped:owner-2026-12-12		dropped
+blob:977a9fe696ee@f91f77541:77:research:R-IDEA-22033	dropped:owner-2026-12-12		dropped
+blob:977a9fe696ee@f91f77541:133:research:R-IDEA-22034	dropped:owner-2026-12-12		dropped
+blob:91fe4662d7a5@f91f77541:45:research:R-IDEA-22037	dropped:owner-2026-12-12		dropped
+blob:3fc5140aa76c@f91f77541:247:research:R-IDEA-22042	dropped:owner-2026-12-12		dropped
+blob:3fc5140aa76c@f91f77541:205:research:R-IDEA-22043	dropped:owner-2026-12-12		dropped
+blob:de814385c259@f91f77541:157:research:R-IDEA-22062	P-M02	1	claim
+blob:f07170cd3284@f91f77541:1226:research:R-IDEA-22101	dropped:owner-2026-12-12		dropped
+blob:f07170cd3284@f91f77541:2205:research:R-IDEA-22105	dropped:owner-2026-12-12		dropped
+blob:a0e007dbff88@f91f77541:137:research:R-IDEA-22208	dropped:owner-2026-12-12		dropped
+blob:76b8b2c1ada4@f91f77541:31:research:R-IDEA-22213	dropped:owner-2026-12-12		dropped
+blob:c5c4a3a32e4d@f91f77541:70:research:R-IDEA-22222	P-M03	1	claim
+blob:c5c4a3a32e4d@f91f77541:497:research:R-IDEA-22224	P-REJ	7	merged
+blob:d0f6746bd175@f91f77541:207:research:R-IDEA-22253	P-REJ	6	merged
+blob:8d9e3eaf0ddf@f91f77541:256:research:R-IDEA-22307	P-REJ	1	merged
+blob:432e52bf7550@f91f77541:318:research:R-IDEA-22312	dropped:owner-2026-12-12		dropped
+blob:432e52bf7550@f91f77541:188:research:R-IDEA-22314	dropped:owner-2026-12-12		dropped
+blob:28eb283c1dc9@f91f77541:65:research:R-IDEA-22345	dropped:owner-2026-12-12		dropped
+blob:b3cf15a88a60@f91f77541:276:research:R-IDEA-22406	P-REJ	5	claim
+blob:b3cf15a88a60@f91f77541:271:research:R-IDEA-22407	P-REJ	6	merged
+blob:e4a2edbbb774@f91f77541:265:research:R-IDEA-22428	dropped:owner-2026-12-12		dropped
+blob:e79d20b185ce@f91f77541:134:research:R-IDEA-22434	P-REJ	4	claim
+blob:6ed272e642ea@f91f77541:51-57:research:R-IDEA-22510	dropped:owner-2026-12-12		dropped
+blob:c0bfb9a46aac@f91f77541:196-199:research:R-IDEA-22516	P-REJ	7	merged
+blob:8d3355ac2bd8@f91f77541:296:research:R-IDEA-22520	P-REJ	6	merged
+blob:b7f695b4a9e3@f91f77541:337-344:research:R-IDEA-22530	dropped:owner-2026-12-12		dropped
+blob:0e813fa93395@f91f77541:270-272:research:R-IDEA-22544	P-REJ	1	merged
+blob:bd592006e669@f91f77541:58:research:R-IDEA-22546	P-M03	2	claim
+blob:31c14f132466@f91f77541:24:research:R-IDEA-22547	P-REJ	10	claim
+blob:31c14f132466@f91f77541:272-275:research:R-IDEA-22549	dropped:owner-2026-12-12		dropped
+blob:dd523f2e677f@f91f77541:22-24:research:R-IDEA-22550	dropped:owner-2026-12-12		dropped
+blob:0ff5eaecf99e@f91f77541:86:research:R-IDEA-22601	dropped:owner-2026-12-12		dropped
+blob:8ee701a81097@f91f77541:376:research:R-IDEA-22610	dropped:owner-2026-12-12		dropped
+blob:9ab2d810eb5b@f91f77541:99-102:research:R-IDEA-22628	dropped:owner-2026-12-12		dropped
+blob:c05aae97eed6@f91f77541:5:research:R-IDEA-22639	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/screening-C08.csv:32:research:R-IDEA-22723	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/screening-C11.csv:21:research:R-IDEA-22729	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/screening-C13.csv:3:research:R-IDEA-22735	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/screening-C18.csv:2:research:R-IDEA-22745	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/screening-redteam-C08.csv:1034:research:R-IDEA-23004	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/screening-redteam-C08.csv:1049:research:R-IDEA-23005	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:1108:research:R-IDEA-23207	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/screening-redteam-C11.csv:915:research:R-IDEA-23304	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/screening-redteam-C16-R2.csv:119:research:R-IDEA-23602	P-REJ	6	merged
+docs/lab/paper/evidence/literature/screening-redteam-C17.csv:472:research:R-IDEA-23610	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/screening-redteam-C19.csv:76:research:R-IDEA-23707	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/screening-redteam-C19.csv:636:research:R-IDEA-23710	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C19.json:1476-1910:eng:CS-0254	P-REJ	7	merged
+docs/lab/paper/search-design.md:1-49:codex:CS-0259	dropped:owner-2026-12-12		dropped
+docs/lab/paper/seed-literature.md:1-10:codex:CS-0260	dropped:owner-2026-12-12		dropped
+docs/lab/paper/access-probes.jsonl:1-8:codex:CS-0261	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/candidates/scout-repro/C20-R3.json:1-28:codex:CS-0273	dropped:owner-2026-12-12		dropped
+blob:c05aae97eed6@f91f77541:1-56:codex:CS-0330	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/search-log-redteam-C01.jsonl:1-42:codex:CS-0331	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/search-log-redteam-C05.jsonl:1-44:codex:CS-0333	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/search-log-redteam-C02.jsonl:1-50:codex:CS-0334	dropped:owner-2026-12-12		dropped
+docs/lab/paper/seed-literature.md:1-10:codex:CS-0456	dropped:owner-2026-12-12		dropped
+docs/lab/paper/argument-nodes/C07.md:1-8:codex:claude-ledger-crosswalk-codex.tsv:9	dropped:owner-2026-12-12		dropped
+blob:1d36c9e442e9@f91f77541:1-50:eng:claude-ledger-crosswalk-codex-013-014.tsv:592	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C09.json:1-303:eng:claude-ledger-crosswalk-codex-013-014.tsv:609	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C08.json:1-465:eng:claude-ledger-crosswalk-codex-009-010.tsv:455	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C08.json:1-1597:eng:claude-ledger-crosswalk-codex-009-010.tsv:458	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C12.json:916-1385:eng:claude-ledger-crosswalk-codex-009-010.tsv:474	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C12.json:1871-2260:eng:claude-ledger-crosswalk-codex-009-010.tsv:476	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C13.json:431-870:eng:claude-ledger-crosswalk-codex-009-010.tsv:479	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C16.json:171-620:eng:claude-ledger-crosswalk-codex-009-010.tsv:495	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C17.json:1-180:eng:claude-ledger-crosswalk-codex-009-010.tsv:715	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C17.json:1561-2018:eng:claude-ledger-crosswalk-codex-009-010.tsv:719	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/C18.json:1461-1680:eng:claude-ledger-crosswalk-codex-009-010.tsv:724	dropped:owner-2026-12-12		dropped
+docs/lab/paper/argument-nodes/C02.md:46-49:eng:claude-ledger-crosswalk-eng.tsv:1097	dropped:owner-2026-12-12		dropped
+docs/lab/paper/argument-nodes/C08.md:2-5:eng:claude-ledger-crosswalk-eng.tsv:1104	dropped:owner-2026-12-12		dropped
+docs/lab/paper/argument-nodes/C15.md:5:eng:claude-ledger-crosswalk-eng.tsv:1115	dropped:owner-2026-12-12		dropped
+docs/lab/paper/archive/reread-audit/reread-C02.json:1-2240:codex:codex-wave-019:56	dropped:owner-2026-12-12		dropped
+docs/lab/paper/archive/reread-audit/reread-C03.json:1-1930:codex:codex-wave-019:57	dropped:owner-2026-12-12		dropped
+docs/lab/paper/archive/reread-audit/reread-C04.json:1-2072:codex:codex-wave-019:58	dropped:owner-2026-12-12		dropped
+docs/lab/paper/archive/reread-audit/reread-C05.json:1-2018:codex:codex-wave-019:59	dropped:owner-2026-12-12		dropped
+docs/lab/paper/archive/reread-audit/reread-C06.json:1-2128:codex:codex-wave-019:60	dropped:owner-2026-12-12		dropped
+docs/lab/paper/archive/reread-audit/reread-C07.json:1-1578:codex:codex-wave-019:61	dropped:owner-2026-12-12		dropped
+docs/lab/paper/archive/reread-audit/reread-C10.json:1-1857:codex:codex-wave-019:62	dropped:owner-2026-12-12		dropped
+docs/lab/paper/archive/reread-audit/reread-C12.json:1-2132:codex:codex-wave-019:63	dropped:owner-2026-12-12		dropped
+docs/lab/paper/archive/reread-audit/reread-C13.json:1-2263:codex:codex-wave-019:64	dropped:owner-2026-12-12		dropped
+docs/lab/paper/archive/reread-audit/reread-C16.json:1-2063:codex:codex-wave-019:65	dropped:owner-2026-12-12		dropped
+docs/lab/paper/archive/reread-audit/reread-C17.json:1-1583:codex:codex-wave-019:66	dropped:owner-2026-12-12		dropped
+docs/lab/paper/archive/reread-audit/reread-C18.json:1-1621:codex:codex-wave-019:67	dropped:owner-2026-12-12		dropped
+blob:1ddcb32812a2@f91f77541:1-262:codex:codex-wave-019:81	dropped:owner-2026-12-12		dropped
+blob:3582977c17b3@f91f77541:1-450:codex:codex-wave-019:83	dropped:owner-2026-12-12		dropped
+blob:832f4365524d@f91f77541:1-482:codex:codex-wave-019:84	dropped:owner-2026-12-12		dropped
+blob:0e813fa93395@f91f77541:1-479:codex:codex-wave-019:87	dropped:owner-2026-12-12		dropped
+blob:bd592006e669@f91f77541:1-239:codex:codex-wave-019:88	dropped:owner-2026-12-12		dropped
+blob:31c14f132466@f91f77541:1-305:codex:codex-wave-019:89	dropped:owner-2026-12-12		dropped
+blob:dd523f2e677f@f91f77541:1-310:codex:codex-wave-019:90	dropped:owner-2026-12-12		dropped
+blob:0ff5eaecf99e@f91f77541:1-296:codex:codex-wave-019:92	dropped:owner-2026-12-12		dropped
+blob:3b3a195f2b5c@f91f77541:1-427:codex:codex-wave-019:93	dropped:owner-2026-12-12		dropped
+blob:d5f4629d17ac@f91f77541:1-473:codex:codex-wave-019:98	dropped:owner-2026-12-12		dropped
+blob:d0045d0c346e@f91f77541:1-438:codex:codex-wave-019:99	dropped:owner-2026-12-12		dropped
+blob:4f21154736c0@f91f77541:1-311:codex:codex-wave-019:100	dropped:owner-2026-12-12		dropped
+blob:82096e7ef2dd@f91f77541:1-198:codex:codex-wave-019:101	dropped:owner-2026-12-12		dropped
+blob:2075fd1bd739@f91f77541:1-247:codex:codex-wave-019:102	dropped:owner-2026-12-12		dropped
+blob:9ab2d810eb5b@f91f77541:1-303:codex:codex-wave-019:103	dropped:owner-2026-12-12		dropped
+blob:a4946e0f3993@f91f77541:1-121:codex:codex-wave-019:104	dropped:owner-2026-12-12		dropped
+blob:f6e4e1ada562@f91f77541:1-471:codex:codex-wave-019:105	dropped:owner-2026-12-12		dropped
+blob:1809d020f684@f91f77541:1-242:codex:codex-wave-019:106	dropped:owner-2026-12-12		dropped
+blob:675c12d44b31@f91f77541:1-262:codex:codex-wave-019:107	dropped:owner-2026-12-12		dropped
+blob:1c593f17b59f@f91f77541:1-180:codex:codex-wave-019:108	dropped:owner-2026-12-12		dropped
+blob:186970e4b5a6@f91f77541:1-382:codex:codex-wave-019:109	dropped:owner-2026-12-12		dropped
+blob:1cb6dfd322d8@f91f77541:1-125:codex:codex-wave-019:110	dropped:owner-2026-12-12		dropped
+blob:f07170cd3284@f91f77541:1-275:codex:codex-wave-019:111	dropped:owner-2026-12-12		dropped
+blob:f07170cd3284@f91f77541:276-687:codex:codex-wave-019:112	dropped:owner-2026-12-12		dropped
+blob:f07170cd3284@f91f77541:688-1086:codex:codex-wave-019:113	dropped:owner-2026-12-12		dropped
+blob:f07170cd3284@f91f77541:1087-1493:codex:codex-wave-019:114	dropped:owner-2026-12-12		dropped
+blob:f07170cd3284@f91f77541:1494-1899:codex:codex-wave-019:115	dropped:owner-2026-12-12		dropped
+blob:f07170cd3284@f91f77541:1900-2306:codex:codex-wave-019:116	dropped:owner-2026-12-12		dropped
+blob:f07170cd3284@f91f77541:2307-2710:codex:codex-wave-019:117	dropped:owner-2026-12-12		dropped
+blob:f07170cd3284@f91f77541:2711-3110:codex:codex-wave-019:118	dropped:owner-2026-12-12		dropped
+blob:f07170cd3284@f91f77541:3111-3510:codex:codex-wave-019:119	dropped:owner-2026-12-12		dropped
+blob:f07170cd3284@f91f77541:3511-3910:codex:codex-wave-019:120	dropped:owner-2026-12-12		dropped
+docs/lab/research-review-audit/steer13/s7-process-governance.md:89-90:research:R-IDEA-43950:res1	P-040	1	claim
+docs/lab/agents/engineering-lead.md:44-45:research:R-IDEA-6498:res1	P-040	2	claim
+docs/lab/research-review-audit/steer14/chatgpt-prompt-research-plan.md:137-149:research:R-IDEA-11945:res1	P-040	3	claim
+docs/lab/research-review-audit/x06-research-closeout-checklist.md:189:research:R-IDEA-13023:res1	P-040	4	claim
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:1491-1594:eng:eng-e1-remainder-receipts:4	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:1595-1737:eng:eng-e1-remainder-receipts:5	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C12.csv:1-195:eng:eng-e1-remainder-receipts:6	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C12.csv:196-352:eng:eng-e1-remainder-receipts:7	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C12.csv:353-487:eng:eng-e1-remainder-receipts:8	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C12.csv:488-655:eng:eng-e1-remainder-receipts:9	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C12.csv:656-683:eng:eng-e1-remainder-receipts:10	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C12.csv:684-691:eng:eng-e1-remainder-receipts:11	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C11.csv:1-201:eng:eng-e1-remainder-receipts:12	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C11.csv:202-378:eng:eng-e1-remainder-receipts:13	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C11.csv:379-561:eng:eng-e1-remainder-receipts:14	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C11.csv:562-744:eng:eng-e1-remainder-receipts:15	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C11.csv:745-910:eng:eng-e1-remainder-receipts:16	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C11.csv:911-918:eng:eng-e1-remainder-receipts:17	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:1-135:eng:eng-e1-remainder-receipts:18	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:136-270:eng:eng-e1-remainder-receipts:19	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:271-400:eng:eng-e1-remainder-receipts:20	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:401-525:eng:eng-e1-remainder-receipts:21	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:526-680:eng:eng-e1-remainder-receipts:22	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:681-831:eng:eng-e1-remainder-receipts:23	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:832-960:eng:eng-e1-remainder-receipts:24	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:961-1084:eng:eng-e1-remainder-receipts:25	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:1085-1088:eng:eng-e1-remainder-receipts:26	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:1089-1225:eng:eng-e1-remainder-receipts:27	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:1226-1376:eng:eng-e1-remainder-receipts:28	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:1377-1505:eng:eng-e1-remainder-receipts:29	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:1506-1600:eng:eng-e1-remainder-receipts:30	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:1601-1682:eng:eng-e1-remainder-receipts:31	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:1683-1692:eng:eng-e1-remainder-receipts:32	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv:1-157:eng:eng-e1-remainder-receipts:33	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv:158-326:eng:eng-e1-remainder-receipts:34	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv:327-500:eng:eng-e1-remainder-receipts:35	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv:501-679:eng:eng-e1-remainder-receipts:36	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv:680-710:eng:eng-e1-remainder-receipts:37	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv:711-875:eng:eng-e1-remainder-receipts:38	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv:876-1032:eng:eng-e1-remainder-receipts:39	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv:1033-1194:eng:eng-e1-remainder-receipts:40	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv:1195-1364:eng:eng-e1-remainder-receipts:41	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C15.csv:1-118:eng:eng-e1-remainder-receipts:42	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C15.csv:119-218:eng:eng-e1-remainder-receipts:43	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C15.csv:219-339:eng:eng-e1-remainder-receipts:44	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C15.csv:340-439:eng:eng-e1-remainder-receipts:45	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C15.csv:440-560:eng:eng-e1-remainder-receipts:46	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C15.csv:561-666:eng:eng-e1-remainder-receipts:47	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C15.csv:667-810:eng:eng-e1-remainder-receipts:48	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C15.csv:811-954:eng:eng-e1-remainder-receipts:49	P-046	1	archive
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:1-100:codex:codex-wave-024:39	P-041	1	claim
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:101-250:codex:codex-wave-025:16	P-041	1	merged
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:251-400:codex:codex-wave-025:17	P-041	1	merged
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:401-550:codex:codex-wave-025:18	P-041	1	merged
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:551-700:codex:codex-wave-025:19	P-041	1	merged
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:701-850:codex:codex-wave-025:20	P-041	1	merged
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:851-1000:codex:codex-wave-025:21	P-041	1	merged
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:1001-1200:codex:codex-wave-025:22	P-041	1	merged
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:1201-1350:codex:codex-wave-025:23	P-041	1	merged
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:1351-1500:codex:codex-wave-025:24	P-041	1	merged
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:1501-1700:codex:codex-wave-025:25	P-041	1	merged
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:1701-1850:codex:codex-wave-025:26	P-041	1	merged
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:1851-2000:codex:codex-wave-025:27	P-041	1	merged
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:2001-2170:codex:codex-wave-025:28	P-041	1	merged
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:2171-2340:codex:codex-wave-025:29	P-041	1	merged
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:2341-2500:codex:codex-wave-025:30	P-041	1	merged
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:2501-2662:codex:codex-wave-025:31	P-041	1	merged
+blob:2f09bda01938@f91f77541:1-13:codex:codex-wave-025:32	P-042	1	claim
+docs/lab/idea-inventory/parts/b1-prompts-1/coverage.tsv:1-2:codex:codex-wave-025:33	P-042	1	merged
+docs/lab/idea-inventory/parts/b2-prompts-2/coverage.tsv:1-2:codex:codex-wave-025:34	P-042	1	merged
+docs/lab/idea-inventory/parts/c-ledger-proposal/coverage.tsv:1-3:codex:codex-wave-025:35	P-042	1	merged
+blob:85feff76140c@f91f77541:1-34:codex:codex-wave-025:36	P-042	1	merged
+blob:a09db2ec3766@f91f77541:1-21:codex:codex-wave-025:37	P-042	1	merged
+blob:bbda892df313@f91f77541:1-77:codex:codex-wave-025:38	P-042	2	claim
+docs/lab/idea-inventory/parts/b1-prompts-1/missing.md:1-24:codex:codex-wave-025:39	P-042	2	merged
+docs/lab/idea-inventory/parts/b2-prompts-2/missing.md:1-23:codex:codex-wave-025:40	P-042	2	merged
+docs/lab/idea-inventory/parts/c-ledger-proposal/missing.md:1-26:codex:codex-wave-025:41	P-042	2	merged
+blob:efeceb5cfeed@f91f77541:1-44:codex:codex-wave-025:42	P-042	2	merged
+blob:e9bff61c6275@f91f77541:1-84:codex:codex-wave-025:43	P-042	5	claim
+docs/lab/idea-inventory/rejected-with-authority.tsv:1-46:codex:codex-wave-025:44	P-042	4	claim
+blob:b9d0787f7066@f91f77541:1-75:codex:codex-wave-025:45	P-042	3	claim
+docs/lab/idea-inventory/parts/b1-prompts-1/ideas.tsv:1-133:codex:codex-wave-025:46	P-042	6	claim
+docs/lab/idea-inventory/parts/b2-prompts-2/ideas.tsv:1-128:codex:codex-wave-025:47	P-042	3	merged
+docs/lab/idea-inventory/parts/c-ledger-proposal/ideas.tsv:1-237:codex:codex-wave-025:48	P-042	3	merged
+blob:7a18fafef311@f91f77541:1-186:codex:codex-wave-025:49	P-042	3	merged
+blob:3b78c8286512@f91f77541:1-328:codex:codex-wave-025:50	P-042	5	merged
+docs/lab/paper/evidence-register.json:6351-6810:codex:codex-wave-026:2	P-043	1	claim
+docs/lab/paper/evidence-register.json:6811-7350:codex:codex-wave-026:3	P-043	1	merged
+docs/lab/paper/evidence-register.json:7351-7960:codex:codex-wave-026:4	P-043	1	merged
+docs/lab/paper/evidence-register.json:7961-8540:codex:codex-wave-026:5	P-043	1	merged
+docs/lab/paper/evidence-register.json:8541-9170:codex:codex-wave-026:6	P-043	1	merged
+docs/lab/paper/evidence-register.json:9171-9640:codex:codex-wave-026:7	P-043	1	merged
+docs/lab/paper/evidence-register.json:9641-10040:codex:codex-wave-026:8	P-043	1	merged
+docs/lab/paper/evidence-register.json:10041-10500:codex:codex-wave-026:9	P-043	1	merged
+docs/lab/paper/evidence-register.json:10501-10940:codex:codex-wave-026:10	P-043	1	merged
+docs/lab/paper/evidence-register.json:10941-11400:codex:codex-wave-026:11	P-043	1	merged
+docs/lab/paper/evidence-register.json:11401-11880:codex:codex-wave-026:12	P-043	1	merged
+docs/lab/paper/evidence-register.json:11881-12360:codex:codex-wave-026:13	P-043	1	merged
+docs/lab/paper/evidence-register.json:12361-12820:codex:codex-wave-026:14	P-043	1	merged
+docs/lab/paper/evidence-register.json:12821-13320:codex:codex-wave-026:15	P-043	1	merged
+docs/lab/paper/evidence-register.json:13321-13800:codex:codex-wave-026:16	P-043	1	merged
+docs/lab/paper/evidence-register.json:13801-14280:codex:codex-wave-026:17	P-043	1	merged
+docs/lab/paper/evidence-register.json:14281-14760:codex:codex-wave-026:18	P-043	1	merged
+docs/lab/paper/evidence-register.json:14761-15240:codex:codex-wave-026:19	P-043	1	merged
+docs/lab/paper/evidence-register.json:15241-15720:codex:codex-wave-026:20	P-043	1	merged
+docs/lab/paper/evidence-register.json:15721-16200:codex:codex-wave-026:21	P-043	1	merged
+docs/lab/paper/evidence-register.json:16201-16680:codex:codex-wave-026:22	P-043	1	merged
+docs/lab/paper/evidence-register.json:16681-17160:codex:codex-wave-026:23	P-043	1	merged
+docs/lab/paper/evidence-register.json:17161-17640:codex:codex-wave-026:24	P-043	1	merged
+docs/lab/paper/evidence-register.json:17641-18120:codex:codex-wave-026:25	P-043	1	merged
+docs/lab/paper/evidence-register.json:18121-18600:codex:codex-wave-026:26	P-043	1	merged
+docs/lab/paper/evidence-register.json:18601-19049:codex:codex-wave-026:27	P-043	1	merged
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-dup/cells.jsonl:1-31:codex:codex-wave-026:28	P-044	1	claim
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-good/cells.jsonl:1-30:codex:codex-wave-026:29	P-044	1	merged
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-mock/cells.jsonl:1-30:codex:codex-wave-026:30	P-044	1	merged
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/t1b/L2-wrongseed/cells.jsonl:1-30:codex:codex-wave-026:31	P-044	1	merged
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-copy.jsonl:1-80:codex:codex-wave-026:32	P-044	1	merged
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-dup.jsonl:1-81:codex:codex-wave-026:33	P-044	1	merged
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-good.jsonl:1-80:codex:codex-wave-026:34	P-044	1	merged
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-lock.jsonl:1-80:codex:codex-wave-026:35	P-044	1	merged
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-o-capprio.jsonl:1-80:codex:codex-wave-026:36	P-044	1	merged
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/o/o-rows-samepos.jsonl:1-80:codex:codex-wave-026:37	P-044	1	merged
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-1a/cells.jsonl:1-60:codex:codex-wave-026:38	P-044	1	merged
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-1b-seg1-copy/cells.jsonl:1-60:codex:codex-wave-026:39	P-044	1	merged
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-1b-short/cells.jsonl:1-59:codex:codex-wave-026:40	P-044	1	merged
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-1b/cells.jsonl:1-60:codex:codex-wave-026:41	P-044	1	merged
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-2/cells.jsonl:1-60:codex:codex-wave-026:42	P-044	1	merged
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-4/cells.jsonl:1-300:codex:codex-wave-026:43	P-044	1	merged
+docs/lab/research-review-audit/agents-1210b/b95/fixtures/rr/RR-4-extra-arm/cells.jsonl:1-301:codex:codex-wave-026:44	P-044	1	merged
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:84-268:codex:codex-wave-026:45	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:269-452:codex:codex-wave-026:46	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:453-635:codex:codex-wave-026:47	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:636-815:codex:codex-wave-026:48	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:996-1067:codex:codex-wave-026:50	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:1068-1133:codex:codex-wave-026:51	P-046	1	archive
+blob:2c8dde004d3a@f91f77541:1-982:codex:codex-wave-027:3	P-045	1	claim
+blob:929e13c21ac5@f91f77541:1-529:codex:codex-wave-027:9	P-045	2	claim
+blob:25398192b54c@f91f77541:1-839:codex:codex-wave-027:14	P-045	3	claim
+blob:3d9af57929f2@f91f77541:1-954:codex:codex-wave-027:17	P-045	4	claim
+blob:4ba0625700e1@f91f77541:1-630:codex:codex-wave-027:18	P-045	4	merged
+docs/lab/paper/evidence/literature/screening-redteam-C16.csv:1-75:codex:codex-wave-027:60	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C16.csv:76-185:codex:codex-wave-027:61	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C16.csv:186-310:codex:codex-wave-027:62	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C16.csv:311-430:codex:codex-wave-027:63	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C16.csv:431-550:codex:codex-wave-027:64	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C16.csv:676-785:codex:codex-wave-027:66	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C16.csv:786-996:codex:codex-wave-027:67	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C17.csv:1-120:codex:codex-wave-027:68	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C17.csv:121-230:codex:codex-wave-027:69	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C17.csv:231-350:codex:codex-wave-027:70	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C17.csv:351-470:codex:codex-wave-027:71	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C17.csv:471-596:codex:codex-wave-027:72	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C17.csv:597-720:codex:codex-wave-027:73	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:1-116:codex:codex-wave-027:74	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:117-244:codex:codex-wave-027:75	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:245-375:codex:codex-wave-027:76	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:376-509:codex:codex-wave-027:77	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:510-640:codex:codex-wave-027:78	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:641-684:codex:codex-wave-027:79	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:685-805:codex:codex-wave-027:80	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:806-915:codex:codex-wave-027:81	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:916-1030:codex:codex-wave-027:82	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:1031-1150:codex:codex-wave-027:83	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:1151-1270:codex:codex-wave-027:84	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C18.csv:1271-1396:codex:codex-wave-027:85	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C19.csv:1-119:codex:codex-wave-027:86	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C19.csv:120-240:codex:codex-wave-027:87	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C19.csv:241-361:codex:codex-wave-027:88	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C19.csv:362-481:codex:codex-wave-027:89	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C19.csv:482-601:codex:codex-wave-027:90	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C19.csv:602-722:codex:codex-wave-027:91	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C20.csv:1-120:codex:codex-wave-027:92	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C20.csv:121-240:codex:codex-wave-027:93	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C20.csv:241-360:codex:codex-wave-027:94	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C20.csv:361-480:codex:codex-wave-027:95	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C20.csv:481-605:codex:codex-wave-027:96	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C20.csv:606-725:codex:codex-wave-027:97	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C20.csv:726-837:codex:codex-wave-027:98	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C20.csv:838-945:codex:codex-wave-027:99	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:1134-1274:codex:codex-wave-027:100	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:1275-1415:codex:codex-wave-027:101	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:1416-1490:codex:codex-wave-027:102	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:1-1692:codex:codex-wave-028:30	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv:1-258:codex:codex-wave-028:41	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv:259-545:codex:codex-wave-028:42	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv:546-850:codex:codex-wave-028:43	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv:851-1115:codex:codex-wave-028:44	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C14.csv:1116-1364:codex:codex-wave-028:45	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C15.csv:1-253:codex:codex-wave-028:46	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C15.csv:254-535:codex:codex-wave-028:47	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C15.csv:536-675:codex:codex-wave-028:48	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C15.csv:676-815:codex:codex-wave-028:49	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C15.csv:816-954:codex:codex-wave-028:50	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:1491-1610:codex:codex-wave-028:51	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C10.csv:1611-1737:codex:codex-wave-028:52	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C11.csv:1-120:codex:codex-wave-028:53	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C11.csv:121-315:codex:codex-wave-028:54	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C11.csv:316-510:codex:codex-wave-028:55	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C11.csv:511-710:codex:codex-wave-028:56	P-046	1	archive
+docs/lab/paper/evidence/literature/screening-redteam-C11.csv:711-918:codex:codex-wave-028:57	P-046	1	archive
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:175:research:R-IDEA-40302	P-M04	1	claim
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:1920-2407:research:R-IDEA-40304	P-M04	2	claim
+docs/lab/agents/build-engineer.md:70-73:research:R-IDEA-30136	dropped:owner-2026-12-12		dropped
+docs/lab/agents/readiness/mg-769-readiness.md:74:research:R-IDEA-30144	dropped:owner-2026-12-12		dropped
+docs/lab/process/cleanup-2026-12/scripts-inventory.md:198-305:research:R-IDEA-31308	P-REJ	12	claim
+docs/lab/process/cpp-tooling-renames.md:1-39:research:R-IDEA-31311	dropped:owner-2026-12-12		dropped
+docs/lab/process/documentation-modernization.md:86-99:research:R-IDEA-31315	P-REJ	13	claim
+docs/lab/process/rp186-engineering-followup.md:14-27:research:R-IDEA-31318	dropped:owner-2026-12-12		dropped
+docs/lab/process/speckit.md:8-9:research:R-IDEA-6000	dropped:owner-2026-12-12		dropped
+docs/lab/process/scripts-consolidation-plan.md:28:research:R-IDEA-6018	P-REJ	12	merged
+docs/lab/process/cpp-tooling-renames.md:1-10:research:R-IDEA-6020	dropped:owner-2026-12-12		dropped
+docs/lab/process/cleanup-2026-12/path-map.md:1-14:research:R-IDEA-6022	dropped:owner-2026-12-12		dropped
+docs/lab/process/rp186-engineering-followup.md:15-27:research:R-IDEA-6024	dropped:owner-2026-12-12		dropped
+docs/lab/process/rp186-engineering-followup.md:87-418:research:R-IDEA-6025	dropped:owner-2026-12-12		dropped
+docs/lab/process/documentation-modernization.md:16:research:R-IDEA-6034	P-REJ	13	merged
+docs/lab/process/documentation-modernization.md:19:research:R-IDEA-6036	P-REJ	13	merged
+docs/lab/process/documentation-modernization.md:123:research:R-IDEA-6038	P-REJ	13	merged
+docs/lab/process/documentation-modernization.md:253-277:research:R-IDEA-6040	dropped:owner-2026-12-12		dropped
+docs/lab/agents/README.md:1-16:research:R-IDEA-6481	dropped:owner-2026-12-12		dropped
+docs/lab/agents/README.md:14-15:research:R-IDEA-6482	dropped:owner-2026-12-12		dropped
+docs/lab/agents/README.md:22-35:research:R-IDEA-6483	dropped:owner-2026-12-12		dropped
+docs/lab/agents/README.md:45-48:research:R-IDEA-6484	P-REJ	19	claim
+docs/lab/agents/README.md:51-52:research:R-IDEA-6485	P-REJ	14	claim
+docs/lab/agents/build-engineer.md:3-8,19-32,58-61:research:R-IDEA-6486	dropped:owner-2026-12-12		dropped
+docs/lab/agents/build-engineer.md:13-15:research:R-IDEA-6487	P-REJ	18	claim
+docs/lab/agents/build-engineer.md:36-38:research:R-IDEA-6489	dropped:owner-2026-12-12		dropped
+docs/lab/agents/build-engineer.md:43-44,63-73:research:R-IDEA-6490	dropped:owner-2026-12-12		dropped
+docs/lab/agents/build-engineer.md:80-87:research:R-IDEA-6491	dropped:owner-2026-12-12		dropped
+docs/lab/agents/build-engineer.md:88-90:research:R-IDEA-6493	P-REJ	17	merged
+docs/lab/agents/engineering-lead.md:3-7,25-46:research:R-IDEA-6494	dropped:owner-2026-12-12		dropped
+docs/lab/agents/engineering-lead.md:30-32:research:R-IDEA-6495	dropped:owner-2026-12-12		dropped
+docs/lab/agents/engineering-lead.md:38:research:R-IDEA-6496	dropped:owner-2026-12-12		dropped
+docs/lab/agents/engineering-lead.md:39-40:research:R-IDEA-6497	dropped:owner-2026-12-12		dropped
+docs/lab/agents/engineering-lead.md:51-52:research:R-IDEA-6499	dropped:owner-2026-12-12		dropped
+docs/lab/agents/project-manager.md:3-12,24-29,33-34:research:R-IDEA-6502	dropped:owner-2026-12-12		dropped
+docs/lab/agents/project-manager.md:35-37:research:R-IDEA-6503	dropped:owner-2026-12-12		dropped
+docs/lab/agents/project-manager.md:37-40:research:R-IDEA-6504	dropped:owner-2026-12-12		dropped
+docs/lab/agents/project-manager.md:41-46:research:R-IDEA-6505	dropped:owner-2026-12-12		dropped
+docs/lab/agents/research-lead.md:3-7,28-42:research:R-IDEA-6507	dropped:owner-2026-12-12		dropped
+docs/lab/agents/research-lead.md:15-16:research:R-IDEA-6508	P-REJ	15	claim
+docs/lab/agents/research-lead.md:32-33:research:R-IDEA-6510	dropped:owner-2026-12-12		dropped
+docs/lab/agents/research-lead.md:38:research:R-IDEA-6511	dropped:owner-2026-12-12		dropped
+docs/lab/agents/research-lead.md:82-86:research:R-IDEA-6515	P-REJ	16	claim
+docs/lab/agents/readiness/mg-769-readiness.md:1-41:research:R-IDEA-6517	P-REJ	16	merged
+docs/lab/agents/readiness/mg-769-readiness.md:43-60:research:R-IDEA-6518	P-REJ	16	merged
+docs/lab/agents/readiness/mg-769-readiness.md:62-77:research:R-IDEA-6519	dropped:owner-2026-12-12		dropped
+docs/lab/agents/readiness/mg-769-readiness.md:55:research:R-IDEA-6520	dropped:owner-2026-12-12		dropped
+docs/lab/agents/steering/2026-12-06.md:24,56-60:research:R-IDEA-6524	P-REJ	16	merged
+docs/lab/agents/steering/2026-12-06.md:25,66,127:research:R-IDEA-6525	dropped:owner-2026-12-12		dropped
+docs/lab/agents/steering/2026-12-06.md:31,74:research:R-IDEA-6531	P-REJ	17	claim
+docs/lab/agents/steering/2026-12-06.md:33,42:research:R-IDEA-6533	dropped:owner-2026-12-12		dropped
+docs/lab/agents/steering/2026-12-06.md:44:research:R-IDEA-6535	dropped:owner-2026-12-12		dropped
+docs/lab/agents/steering/2026-12-06.md:50-54:research:R-IDEA-6536	dropped:owner-2026-12-12		dropped
+docs/lab/agents/steering/2026-12-06.md:60:research:R-IDEA-6537	dropped:owner-2026-12-12		dropped
+docs/lab/agents/steering/2026-12-06.md:74:research:R-IDEA-6538	dropped:owner-2026-12-12		dropped
+docs/lab/agents/steering/2026-12-06.md:101-105:research:R-IDEA-6540	dropped:owner-2026-12-12		dropped
+docs/lab/agents/steering/2026-12-06.md:116-138:research:R-IDEA-6541	dropped:owner-2026-12-12		dropped
+docs/lab/owner/owner-validation.md:46-77:research:R-IDEA-6623	dropped:owner-2026-12-12		dropped
+docs/lab/history-words/wave-2-record.md:21-24:research:R-IDEA-6656	dropped:owner-2026-12-12		dropped
+docs/lab/agents/README.md:1-54:codex:CS-0142	dropped:owner-2026-12-12		dropped
+docs/lab/agents/engineering-lead.md:1-87:codex:CS-0143	dropped:owner-2026-12-12		dropped
+docs/lab/agents/project-manager.md:1-94:codex:CS-0144	dropped:owner-2026-12-12		dropped
+docs/lab/agents/steering/freeze-readiness-template.md:1-66:codex:CS-0147	dropped:owner-2026-12-12		dropped
+docs/lab/agents/steering/2026-12-06.md:1-138:codex:CS-0148	dropped:owner-2026-12-12		dropped
+docs/lab/process/stale-script-refs-rp181.md:1-109:codex:CS-0149	dropped:owner-2026-12-12		dropped
+docs/lab/agents/research-lead.md:1-98:codex:claude-ledger-crosswalk-codex-009-010.tsv:60	dropped:owner-2026-12-12		dropped
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:1-100:codex:claude-ledger-crosswalk-codex-024.tsv:39	dropped:owner-2026-12-12		dropped
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:101-250:codex:claude-ledger-crosswalk-codex-025.tsv:16	dropped:owner-2026-12-12		dropped
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:251-400:codex:claude-ledger-crosswalk-codex-025.tsv:17	dropped:owner-2026-12-12		dropped
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:401-550:codex:claude-ledger-crosswalk-codex-025.tsv:18	dropped:owner-2026-12-12		dropped
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:551-700:codex:claude-ledger-crosswalk-codex-025.tsv:19	dropped:owner-2026-12-12		dropped
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:701-850:codex:claude-ledger-crosswalk-codex-025.tsv:20	dropped:owner-2026-12-12		dropped
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:851-1000:codex:claude-ledger-crosswalk-codex-025.tsv:21	dropped:owner-2026-12-12		dropped
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:1001-1200:codex:claude-ledger-crosswalk-codex-025.tsv:22	dropped:owner-2026-12-12		dropped
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:1201-1350:codex:claude-ledger-crosswalk-codex-025.tsv:23	dropped:owner-2026-12-12		dropped
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:1351-1500:codex:claude-ledger-crosswalk-codex-025.tsv:24	dropped:owner-2026-12-12		dropped
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:1501-1700:codex:claude-ledger-crosswalk-codex-025.tsv:25	dropped:owner-2026-12-12		dropped
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:1701-1850:codex:claude-ledger-crosswalk-codex-025.tsv:26	dropped:owner-2026-12-12		dropped
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:1851-2000:codex:claude-ledger-crosswalk-codex-025.tsv:27	dropped:owner-2026-12-12		dropped
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:2001-2170:codex:claude-ledger-crosswalk-codex-025.tsv:28	dropped:owner-2026-12-12		dropped
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:2171-2340:codex:claude-ledger-crosswalk-codex-025.tsv:29	dropped:owner-2026-12-12		dropped
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:2341-2500:codex:claude-ledger-crosswalk-codex-025.tsv:30	dropped:owner-2026-12-12		dropped
+docs/lab/process/cleanup-2026-12/lab-inventory.csv:2501-2662:codex:claude-ledger-crosswalk-codex-025.tsv:31	dropped:owner-2026-12-12		dropped
+blob:2f09bda01938@f91f77541:1-13:codex:claude-ledger-crosswalk-codex-025.tsv:32	dropped:owner-2026-12-12		dropped
+docs/lab/idea-inventory/parts/b1-prompts-1/coverage.tsv:1-2:codex:claude-ledger-crosswalk-codex-025.tsv:33	dropped:owner-2026-12-12		dropped
+docs/lab/idea-inventory/parts/b2-prompts-2/coverage.tsv:1-2:codex:claude-ledger-crosswalk-codex-025.tsv:34	dropped:owner-2026-12-12		dropped
+docs/lab/idea-inventory/parts/c-ledger-proposal/coverage.tsv:1-3:codex:claude-ledger-crosswalk-codex-025.tsv:35	dropped:owner-2026-12-12		dropped
+blob:85feff76140c@f91f77541:1-34:codex:claude-ledger-crosswalk-codex-025.tsv:36	dropped:owner-2026-12-12		dropped
+blob:a09db2ec3766@f91f77541:1-21:codex:claude-ledger-crosswalk-codex-025.tsv:37	dropped:owner-2026-12-12		dropped
+blob:bbda892df313@f91f77541:1-77:codex:claude-ledger-crosswalk-codex-025.tsv:38	dropped:owner-2026-12-12		dropped
+docs/lab/idea-inventory/parts/b1-prompts-1/missing.md:1-24:codex:claude-ledger-crosswalk-codex-025.tsv:39	dropped:owner-2026-12-12		dropped
+docs/lab/idea-inventory/parts/b2-prompts-2/missing.md:1-23:codex:claude-ledger-crosswalk-codex-025.tsv:40	dropped:owner-2026-12-12		dropped
+docs/lab/idea-inventory/parts/c-ledger-proposal/missing.md:1-26:codex:claude-ledger-crosswalk-codex-025.tsv:41	P-M04	3	claim
+blob:efeceb5cfeed@f91f77541:1-44:codex:claude-ledger-crosswalk-codex-025.tsv:42	dropped:owner-2026-12-12		dropped
+blob:e9bff61c6275@f91f77541:1-84:codex:claude-ledger-crosswalk-codex-025.tsv:43	dropped:owner-2026-12-12		dropped
+docs/lab/idea-inventory/rejected-with-authority.tsv:1-46:codex:claude-ledger-crosswalk-codex-025.tsv:44	dropped:owner-2026-12-12		dropped
+blob:b9d0787f7066@f91f77541:1-75:codex:claude-ledger-crosswalk-codex-025.tsv:45	dropped:owner-2026-12-12		dropped
+docs/lab/idea-inventory/parts/b1-prompts-1/ideas.tsv:1-133:codex:claude-ledger-crosswalk-codex-025.tsv:46	dropped:owner-2026-12-12		dropped
+docs/lab/idea-inventory/parts/b2-prompts-2/ideas.tsv:1-128:codex:claude-ledger-crosswalk-codex-025.tsv:47	dropped:owner-2026-12-12		dropped
+docs/lab/idea-inventory/parts/c-ledger-proposal/ideas.tsv:1-237:codex:claude-ledger-crosswalk-codex-025.tsv:48	dropped:owner-2026-12-12		dropped
+blob:7a18fafef311@f91f77541:1-186:codex:claude-ledger-crosswalk-codex-025.tsv:49	dropped:owner-2026-12-12		dropped
+blob:3b78c8286512@f91f77541:1-328:codex:claude-ledger-crosswalk-codex-025.tsv:50	dropped:owner-2026-12-12		dropped
+docs/lab/paper/archive/reread-audit/reread-summary.md:1-479:eng:claude-ledger-crosswalk-codex-013-014.tsv:297	dropped:owner-2026-12-12		dropped
+blob:07ff208dd0ea@f91f77541:1-293:eng:claude-ledger-crosswalk-codex-013-014.tsv:339	dropped:owner-2026-12-12		dropped
+blob:77ae9f0e5e2b@f91f77541:1-732:eng:claude-ledger-crosswalk-codex-013-014.tsv:427	dropped:owner-2026-12-12		dropped
+blob:c52f1ba385a9@f91f77541:1-104:eng:claude-ledger-crosswalk-codex-013-014.tsv:468	dropped:owner-2026-12-12		dropped
+blob:3ca90fc9744c@f91f77541:1-7338:eng:claude-ledger-crosswalk-codex-013-014.tsv:502	dropped:owner-2026-12-12		dropped
+blob:b2603cf48a9c@f91f77541:31:research:R-IDEA-0007	dropped:owner-2026-12-12		dropped
+blob:b52e8fb82d79@f91f77541:27-30:research:R-IDEA-0013	dropped:owner-2026-12-12		dropped
+blob:b52e8fb82d79@f91f77541:34:research:R-IDEA-0014	dropped:owner-2026-12-12		dropped
+blob:c5e6a2a77ff6@f91f77541:75:research:R-IDEA-1116	dropped:owner-2026-12-12		dropped
+blob:c5e6a2a77ff6@f91f77541:77:research:R-IDEA-1117	dropped:owner-2026-12-12		dropped
+blob:c5e6a2a77ff6@f91f77541:9054:research:R-IDEA-2121	dropped:owner-2026-12-12		dropped
+blob:4ba0625700e1@f91f77541:8:research:R-IDEA-3234	dropped:owner-2026-12-12		dropped
+blob:2c8dde004d3a@f91f77541:692-694:research:R-IDEA-4146	dropped:owner-2026-12-12		dropped
+docs/lab/research-review-audit/steer13/s13-claude-opening.md:73-75:research:R-IDEA-43826:res1	dropped:owner-2026-12-12		dropped
+docs/lab/research-review-audit/midi-tooluse-traces.md:229-234:research:R-IDEA-43913	dropped:owner-2026-12-12		dropped
+docs/lab/research-review-audit/steer13/r2-research-answers.md:86-88:research:R-IDEA-43955:res1	dropped:owner-2026-12-12		dropped
+docs/lab/research-review-audit/agents-1210b/b32-disclosure-items-35plus.md:259-279:research:R-IDEA-44013:res1	dropped:owner-2026-12-12		dropped
+docs/lab/research-review-audit/agents-1210/a4-offline-and-closeout-tracker.md:119-129:research:R-IDEA-44249:res1	dropped:owner-2026-12-12		dropped
+blob:c56fc181684e@f91f77541:132-133:research:R-IDEA-44255:res1	dropped:owner-2026-12-12		dropped
+docs/lab/paper/archive/review-wave1/stats.json:107-121:research:R-IDEA-41106:res1	dropped:owner-2026-12-12		dropped
+docs/lab/research-review-audit/rp-225/census.tsv:6-20:research:R-IDEA-43036	dropped:owner-2026-12-12		dropped
+docs/lab/paper/deviations.md:209-211:research:R-IDEA-30811	P-M02	2	claim
+docs/lab/process/documentation-modernization.md:119-125:research:R-IDEA-31317	dropped:owner-2026-12-12		dropped
+blob:4ba0625700e1@f91f77541:8:research:R-IDEA-31734	dropped:owner-2026-12-12		dropped
+docs/lab/process/documentation-modernization.md:47:research:R-IDEA-6037	dropped:owner-2026-12-12		dropped
+docs/lab/reference/guides/build.md:218-222:research:R-IDEA-6155	dropped:owner-2026-12-12		dropped
+docs/lab/reference/guides/provider-privacy-notice.md:4-5:research:R-IDEA-6242	dropped:owner-2026-12-12		dropped
+docs/lab/reference/guides/quickstart.md:12-13	dropped:owner-2026-12-12		dropped
+docs/lab/reference/guides/troubleshooting.md:46-47:research:R-IDEA-6308	dropped:owner-2026-12-12		dropped
+docs/lab/design/orchestration/percussion-specialist.md:69-76:research:R-IDEA-6594	dropped:owner-2026-12-12		dropped
+docs/lab/paper/manuscript.md:1268-1272:research:R-IDEA-7351	P-M01	3	claim
+docs/lab/research-review-audit/rev08-toulmin.json:5320-5417:research:R-IDEA-13140	dropped:owner-2026-12-12		dropped
+docs/lab/research-review-audit/rev15-fixture-scan.md:1-200:research:R-IDEA-8104	dropped:owner-2026-12-12		dropped
+docs/lab/research-review-audit/rev06-16-internal-paper-plan.md:59-79:research:R-IDEA-11502	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/screening-redteam-C09.csv:417:research:R-IDEA-23103	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:222:research:R-IDEA-23401	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/screening-redteam-C13.csv:470:research:R-IDEA-23402	dropped:owner-2026-12-12		dropped
+docs/lab/paper/evidence/literature/screening-redteam-C16.csv:974:research:R-IDEA-23607	dropped:owner-2026-12-12		dropped
+blob:9e0fa1b67de2@f91f77541:1-369:codex:CX013-0339/b-lead	dropped:owner-2026-12-12		dropped

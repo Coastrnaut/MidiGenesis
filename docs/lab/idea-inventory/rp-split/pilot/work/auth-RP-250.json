@@ -39,7 +39,7 @@
 ["i41123","Make development/variation constructs and section tension change notes, or narrow the form claim to sequence, recurrence, boundaries, length."],
 ["i44300","Note-level chord snapping of an engine lead lowered motif recurrence vs snap-off; snap each motif statement as a whole."],
 ["i40707|i40814","Validation only admits a plan (StruSpec 81.03% compiled vs 15.98% met all constraints; compliance 0.630 to 0.044); report realised satisfaction separately."]]},
-{"id":"P-011","t":"MIDI and MGL round trips are lossless and the grammar is published","q":"Does MIDI to MGL and back keep every note, and is the accepted grammar documented?","act":"mg","acc":"compile-decompile-compile and SMF export-reimport keep all notes, tempo and metre maps; overlap rewrites counted; EBNF generated from or tested against the parser.","f":[
+{"id":"P-011","t":"MIDI and MGL conversions both ways are lossless and the grammar is published","q":"Does MIDI to MGL and back keep every note, and is the accepted grammar documented?","act":"mg","acc":"compile-decompile-compile and SMF export-reimport keep all notes, tempo and metre maps; overlap rewrites counted; EBNF generated from or tested against the parser.","f":[
 ["i4173|i43937|i44100|i41352","Decompile drops same-pitch overlapping notes (mgl.decompile.overlap) with only a warning; keep them in overflow lanes."],
 ["i40503|i41322","The SMF writer shortens same-pitch overlaps; overlap_rewrites is reported but the lost overlap is not recoverable from the .mid."],
 ["i44101","The planned MIDI export/re-import roundtrip (note events, tempo, metre maps) was left not run in X5."],

@@ -9,7 +9,7 @@
 {"id":"P-042","t":"Idea-inventory coverage, missing lists and open discrepancies","q":"Is every source of the idea inventory covered, and are its missing-idea lists and discrepancies resolved?","act":"rule","acc":"Each coverage row reads in full or names the unread range; each missing-list entry has a destination; the two discrepancies are closed.","f":[
 ["w25:32-37","Coverage tables for parts a, b1, b2, c and cycle 6 docs and tools: bytes, sha256, read range and ideas found."],
 ["w25:38-42","Missing and partly-done idea lists for cycles 6-8, prompts parts 1-2 and the ledger proposal."],
-["w25:45-49","Idea tables with status and evidence (R-IDEA rows per part) and the ledger crosswalk."],
+["w25:45|w25:47-49","Idea tables with status and evidence (R-IDEA rows per part) and the ledger crosswalk."],
 ["w25:44","Rejected-with-authority register (45 ideas with deciding authority); input to P-REJ."],
 ["w25:43|w25:50","R-IDEA-5313: studio GUI cannot pass plan-value acceptance (DRAFT-APV-GUI); CLI also lacks the flag. FOLLOW HARMONY is documented and realised, not a gap (MG-620)."],
 ["w25:46","Code read shows the plan budget precheck exists (budget.h:204-230, test lines 35-52); R-IDEA-4158 wrong except no product flow calls it."]]},
