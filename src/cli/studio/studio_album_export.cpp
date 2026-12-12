@@ -226,6 +226,7 @@ Result<Json> cmdExport(Invocation& inv) {
                 return Result<Json>::fail("studio.io.output", "cannot replace the existing archive; nothing was written");
             ws::ArchiveRequest request;  // transcripts and local-only drafts excluded (the studio's only policy)
             request.target = pathToUtf8(target);
+            request.siblings = {manifestName};  // MG-1282: the manifest written beside the archive is in the path check
             auto a = ws::exportArchive(*inv.store, request, inv.host->storeOpener);
             if (!a.ok()) return Result<Json>(a.error());
             auto bytes = readText(pathToUtf8(target), kMaxReadBackBytes);

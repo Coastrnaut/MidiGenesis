@@ -88,6 +88,9 @@ struct ArchiveRequest {
     bool renders = true;  // MG-676: data-only renders of every branch head (false: the MG-353 layout exactly)
     std::vector<ArchiveAsset> assets;
     std::optional<UtcTime> now;
+    // MG-1282: other files the caller writes beside the archive by an atomic save (for example the studio export
+    // manifest); counted in the up-front path-length check with the save's temporary-name margin.
+    std::vector<std::string> siblings;
 };
 struct ArchiveReport {
     std::string path;
@@ -97,7 +100,10 @@ struct ArchiveReport {
     std::uint64_t renderBytes = 0;  // MG-676: total bytes of the renders/ entries (the measured size cost)
     std::size_t renderedHeads = 0;  // MG-676: distinct head revisions rendered
 };
-// Errors: ws.archive.target, ws.archive.exists, ws.archive.asset, ws.archive.io,
+// MG-1282/1283: on Windows an export whose deepest path would reach 259 characters is refused before anything is
+// written, and a later step failing at such a depth reports the same code.
+inline constexpr const char* kArchivePathTooLong = "ws.archive.path_too_long";
+// Errors: ws.archive.target, ws.archive.exists, ws.archive.asset, ws.archive.io, ws.archive.path_too_long,
 // ws.archive.too_large, the MG-347
 // backup errors, the inspectArchive errors. Messages carry no absolute paths.
 Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& request, const StoreOpener& open);

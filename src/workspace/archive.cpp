@@ -42,33 +42,85 @@ std::string asciiLower(std::string s) {
 
 
 // MG-1139: the longest path suffix an export writes below its staging folder: the snapshot (createBackup's
-// ".staging-<26-char name>/backup.sqlite-journal"), the read-back copy ("verify/backup/..."), renders
-// ("verify/renders/<rev id, at most 48>.notes.json") and assets ("verify/assets/<name>").
+// ".staging-<name>/backup.sqlite-journal"), the read-back copy ("verify/backup/..."), renders
+// ("verify/renders/<rev id, at most 48>.notes.json") and assets ("verify/assets/<name>"). MG-1282: the backup folder
+// name is backupFolderName's 28 characters (yyyymmddThhmmssmmmZ-xxxxxxxx); MG-1139 counted 26.
 std::size_t stagingDepth(const ArchiveRequest& request) {
-    std::size_t depth = std::string("/.staging-").size() + 26 + std::string("/backup.sqlite-journal").size();
+    const std::size_t nameLength = backupFolderName(UtcTime{}, 0).size();
+    std::size_t depth = std::string("/.staging-").size() + nameLength + std::string("/backup.sqlite-journal").size();
     depth = std::max(depth, std::string("/verify/backup/backup.sqlite-journal").size());
     if (request.renders) depth = std::max(depth, std::string("/verify/renders/").size() + 48 + std::string(".notes.json").size());
     for (const auto& a : request.assets) depth = std::max(depth, std::string("/verify/assets/").size() + a.name.size());
     return depth;
 }
 
-// MG-1139: the folder that holds the export's staging folder. Beside the target as before, except on Windows when the
-// deepest staging file would reach the 260-character limit there and the system temporary folder keeps it below.
-fs::path stagingParent(const fs::path& folder, const std::string& stagingName, std::size_t depth) {
+constexpr std::size_t kPathLimit = 259;  // Windows MAX_PATH without the terminator (MG-1139, MG-1282)
+constexpr bool kPathLimited =
 #ifdef _WIN32
-    constexpr std::size_t kLimit = 259;  // MAX_PATH without the terminator
-    std::error_code ec;
-    fs::path absFolder = fs::absolute(folder, ec);
-    if (ec) return folder;
-    if ((absFolder / stagingName).native().size() + depth < kLimit) return folder;
-    const fs::path temp = fs::temp_directory_path(ec);
-    if (ec || !fs::is_directory(temp, ec)) return folder;
-    if ((temp / stagingName).native().size() + depth < kLimit) return temp;
+    true;
 #else
-    (void)stagingName;
-    (void)depth;
+    false;
 #endif
-    return folder;
+
+// MG-1282: where the export writes and how deep. The staging folder goes beside the target as before (MG-1139), or in
+// the system temporary folder when only that keeps its deepest file under the limit; `fits` is false when neither
+// does or when the partial file, the target or a sibling the caller writes would reach the limit. Without a path
+// limit (Linux, macOS) everything fits.
+struct ExportPlan {
+    fs::path stagingParent;
+    bool fits = true;
+    std::size_t deepest = 0;      // the deepest path of the best layout, in characters
+    bool deepestInTemp = false;   // that path is below the temporary folder
+};
+
+ExportPlan planExport(const fs::path& folder, const fs::path& target, const fs::path& partial, const std::string& stagingName,
+                      std::size_t depth, const std::vector<std::string>& siblings) {
+    ExportPlan plan;
+    plan.stagingParent = folder;
+    if constexpr (!kPathLimited) return plan;
+    std::error_code ec;
+    const fs::path absFolder = fs::absolute(folder, ec);
+    if (ec) return plan;
+    // Beside the target: the target, the partial file, each sibling's temporary save name (".<name>.<pid>-<n>.tmp",
+    // at most 24 characters more than the name) and the sibling itself.
+    std::size_t beside = fs::absolute(target, ec).native().size();
+    beside = std::max(beside, fs::absolute(partial, ec).native().size());
+    for (const auto& s : siblings) beside = std::max(beside, (absFolder / pathFromUtf8(s)).native().size() + 24);
+    const std::size_t here = (absFolder / stagingName).native().size() + depth;
+    std::size_t there = static_cast<std::size_t>(-1);
+    const fs::path temp = fs::temp_directory_path(ec);
+    if (!ec && fs::is_directory(temp, ec)) there = (temp / stagingName).native().size() + depth;
+    if (here < kPathLimit) {
+        plan.deepest = std::max(beside, here);
+    } else if (there < kPathLimit) {
+        plan.stagingParent = temp;
+        plan.deepest = std::max(beside, there);
+    } else {
+        plan.deepest = std::max(beside, std::min(here, there));
+        plan.deepestInTemp = there < here && there >= beside;
+        plan.fits = false;
+        return plan;
+    }
+    plan.fits = beside < kPathLimit;
+    return plan;
+}
+
+std::string pathTooLongMessage(std::size_t length, bool inTemp) {
+    return "the archive export would write a path of " + std::to_string(length) + " characters, over the Windows limit of " +
+           std::to_string(kPathLimit) + ", below the " + (inTemp ? "temporary folder (TEMP)" : "export folder") +
+           "; move the project or export to a shorter folder";
+}
+
+// MG-1283: a later step that failed while its deepest path was at or over the limit reports the path-length cause,
+// whatever code the step itself gave; any other failure keeps its own code.
+template <class T>
+Result<T> stepFailure(const Error& error, const fs::path& stagingFolder, std::size_t depth, bool inTemp) {
+    if constexpr (kPathLimited) {
+        std::error_code ec;
+        const std::size_t length = fs::absolute(stagingFolder, ec).native().size() + depth;
+        if (!ec && length >= kPathLimit) return Result<T>::fail(kArchivePathTooLong, pathTooLongMessage(length, inTemp));
+    }
+    return Result<T>(error);
 }
 }  // namespace
 
@@ -273,7 +325,6 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
     char hex[16];
     std::snprintf(hex, sizeof(hex), "%08x", static_cast<unsigned>(rd()));
     const std::string stagingName = std::string(".mgarchive-staging-") + hex;
-    const fs::path staging = stagingParent(folder, stagingName, stagingDepth(request)) / stagingName;  // MG-1139
     fs::path partial = folder / ("." + pathToUtf8(target.filename()) + ".partial-" + hex);
 #ifdef _WIN32
     // MG-1139: the partial file stays beside the target (the final hard link or rename never crosses volumes); in a
@@ -281,6 +332,13 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
     if (fs::absolute(partial, ec).native().size() >= 259) partial = folder / (std::string(".mga-") + hex);
     ec.clear();
 #endif
+    // MG-1282: the whole layout is checked before anything is written; a path that would reach the Windows limit
+    // refuses here, with nothing created.
+    const std::size_t depth = stagingDepth(request);
+    const ExportPlan plan = planExport(folder, target, partial, stagingName, depth, request.siblings);
+    if (!plan.fits) return R::fail(kArchivePathTooLong, pathTooLongMessage(plan.deepest, plan.deepestInTemp));
+    const fs::path staging = plan.stagingParent / stagingName;  // MG-1139
+    const bool stagingInTemp = plan.stagingParent != folder;
     struct Cleanup {
         fs::path staging, partial;
         ~Cleanup() {
@@ -302,7 +360,7 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
     br.includeLocalOnlyDrafts = request.localDrafts == ArchiveLocalDrafts::Included;  // MG-624: excluded by default
     br.now = now;
     auto backup = createBackup(live, br, open);
-    if (!backup.ok()) return backup.error();
+    if (!backup.ok()) return stepFailure<ArchiveReport>(backup.error(), staging, depth, stagingInTemp);  // MG-1283
     const fs::path backupDir = pathFromUtf8(backup->directory);
     ArchiveManifest m;
     m.archiveId = backupFolderName(now, static_cast<std::uint32_t>(rd()));
@@ -353,7 +411,7 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
     if (auto s = writeContainer(pathToUtf8(partial), sources); !s.ok()) return s.error();
     // Independent re-read of what was written before it gets its name.
     auto check = inspectArchive(pathToUtf8(partial), pathToUtf8(staging / "verify"), open);
-    if (!check.ok()) return check.error();
+    if (!check.ok()) return stepFailure<ArchiveReport>(check.error(), staging, depth, stagingInTemp);  // MG-1283
     if (!(check->manifest == m)) return R::fail("ws.archive.manifest", "the written archive does not read back as written");
     // Publish without replacing: a hard link fails when the name exists; where links are unsupported, rename after a
     // fresh existence check.
