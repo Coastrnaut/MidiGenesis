@@ -56,7 +56,7 @@ These citations resolve today, but only on this machine. Nothing here should be 
    MidiGenesis-out. A tag needs the owner's separate approval.
 2. **X1-X7 outputs.** `out/paper-exp/` exists only in the `research-paper` worktree. All 11 output hashes in
    `artifact-manifest.json` match today. Ask: copy `out/paper-exp/` to MidiGenesis-out before that worktree is removed.
-3. **Operator scripts and logs** named by deviations 64-66: `refusal-audit.py`, `billed-split.py`,
+3. **Operator scripts and logs** named by deviation items 56, 59 and 64: `refusal-audit.py`, `billed-split.py`,
    `addon-block3-check.log`, `k4/p1b5-run-test.log`, `r6-share-optimised-cap.jsonl`, `p5-order.txt`, `p2-order.txt`.
    They are only in the `MidiGenesis-tmp` scratch folder. Ask: copy them to MidiGenesis-out (XC-10).
 
@@ -90,7 +90,7 @@ already one-line pointers. Their locator must be an older commit, not the parent
 | `candidate-studies.md` 899 | `t1-grid-redteam.md` (git history, 1bda1bbfc) |
 | `reviews.md` 17, 20 | Add: "Deleted files stay in git history at the commits given in their rows." Rows 324, 334, 418, 419, 480, 492, 529-533 already carry working commits |
 
-Batch b2 changes `experiments.md` 51 and 817 to "`baseline.md` (git history) section 4.2". That points a reader at the
+Batch b2 changes `experiments.md` 51 and 817 to "`baseline.md` (git history)", sections 4.2 and 4.3. That points a reader at the
 one-line pointer. Use the wording above instead.
 
 **Hold back from b2** until the package is fixed:
@@ -115,13 +115,12 @@ Nothing in b1 needs holding once its wording rows are applied. The deletions wer
 | Other quoted passages of 25 words or more | A sample was read: project text or paraphrased findings, no copied source text seen |
 | Absolute local paths (`C:/GIT/...`) | 981 lines. In files that may be edited: `technical-report.md` 2438, `findings-backlog.md` 463, `v2/rp031-report.md` 28, `C19.json` (12), `research-review.md` (7). `manuscript.md`: 0 |
 | Names of private folders | 515 lines, 392 of them the archive label in `evidence-register.json`. Cleaned on the copy by manifest section 3.1 |
-| Owner's account handle | 8 lines. New since the manifest: `reviews.md` 578 |
+| Owner's account handle | 8 lines. New since the manifest: `reviews.md` 578, a public repository URL, which manifest section 3.1 allows |
 
 Fixes:
 
 - `technical-report.md` 2438: drop the prefix, so the path reads `build/windows-msvc/Release/midigenesis.exe`.
 - `v2/rp031-report.md` 28: write "detached worktree at 3190b5597" without the path.
-- `reviews.md` 578: replace the handle with "the repository owner".
 
 Licence gaps that stay open:
 
