@@ -956,6 +956,13 @@ struct Checkpoint {
     std::set<std::string> dispatched;   // key#ordinal dispatched in an earlier process
     std::map<std::string, int> ordinals;
     int replayed = 0, uncertain = 0, refused = 0;
+    // MG-1218: the checkpoint's backend (first line of a new file; absent = api) and the CLI tool-loop units.
+    std::string backend;
+    bool fresh = true;
+    std::map<std::string, Json> loopAnswers;
+    std::set<std::string> loopDispatched;
+    std::map<std::string, int> loopOrdinals;
+    int loopsReplayed = 0, loopsUncertain = 0, loopsRefused = 0;
     void load() {
         QFile f(path);
         if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return;
@@ -966,7 +973,12 @@ struct Checkpoint {
             if (!p.ok() || !p.value().isObject()) continue;  // a torn last line (crash while writing) is ignored
             const auto& o = p.value();
             const std::string ev = o["event"].asString();
-            if (ev == "dispatch") dispatched.insert(o["key"].asString());
+            fresh = false;
+            if (ev == "checkpoint_backend") backend = o["backend"].asString();
+            else if (ev == "loop_dispatch") loopDispatched.insert(o["key"].asString());
+            else if (ev == "loop_answer") loopAnswers[o["key"].asString()] = o;
+            else if (ev == "loop_failed" && o["before_start"].asBool()) loopDispatched.erase(o["key"].asString());
+            else if (ev == "dispatch") dispatched.insert(o["key"].asString());
             else if (ev == "answer") {
                 saved[o["key"].asString()] = o["response"];
                 savedHash[o["key"].asString()] = o["request_hash"].asString();
@@ -1101,6 +1113,18 @@ std::shared_ptr<Checkpoint> makeCheckpoint(const Args& a) {
     cp->path = a.get("checkpoint");
     QDir().mkpath(QFileInfo(cp->path).absolutePath());
     cp->load();
+    // MG-1218: a checkpoint belongs to one backend (owner Q4: a backend switch is a new attempt, never a resume).
+    const std::string want = a.get("backend", "api").toStdString();
+    if (cp->fresh && want == "cli") {  // an API checkpoint stays as before (no backend line = api)
+        Json b = Json::object();
+        b["event"] = "checkpoint_backend";
+        b["backend"] = want;
+        b["utc"] = nowUtc();
+        appendLine(cp->path, b);
+        cp->backend = want;
+    } else if (cp->backend.empty()) {
+        cp->backend = cp->fresh ? want : std::string("api");
+    }
     return cp;
 }
 
@@ -1579,6 +1603,8 @@ struct CliBackend {
 std::unique_ptr<CliBackend> g_cli;  // set for --backend cli runs only (reset by every run)
 std::string g_backend = "api";
 std::optional<int> g_loopBudget;  // --loop-turn-budget
+int g_attempt = 1;  // MG-1218: --attempt
+std::shared_ptr<Checkpoint> g_cliCheckpoint;  // MG-1218: the run's --checkpoint, for the CLI tool-loop units
 void installCliMocks(CliBackend& c, const std::string& script);  // defined after the scripted mock adapter
 
 // The fixed isolation flags of every CLI cell (research amendment v2 section 3, owner Q8), as group A's command line
@@ -1739,6 +1765,11 @@ Json cliRunJson() {
     j["mock"] = g_cli->mock;
     j["attempt"] = g_cli->attempt;
     j["estimate_usd_api_prices"] = g_cli->estimateUsd;  // MG-1217: never booked
+    if (g_cliCheckpoint) {  // MG-1218
+        j["loops_replayed"] = g_cliCheckpoint->loopsReplayed;
+        j["loops_uncertain"] = g_cliCheckpoint->loopsUncertain;
+        j["loops_refused"] = g_cliCheckpoint->loopsRefused;
+    }
     j["cost_basis"] = "estimate_subscription";
     if (g_cli->usageStart) j["usage_start"] = *g_cli->usageStart;
     if (g_cli->timeCap) j["time_cap_seconds"] = *g_cli->timeCap;
@@ -1780,6 +1811,16 @@ int parseBackend(const Args& a, const std::string& cmd) {
             return 2;
         }
         g_loopBudget = static_cast<int>(*n);
+    }
+    // MG-1218: --attempt N (1..99, default 1) on both backends; the lane numbers attempts, never this tool.
+    g_attempt = 1;
+    if (a.v.count("attempt")) {
+        const auto n = strictInt(a, "attempt", 1, 99);
+        if (!n) {
+            std::fprintf(stderr, "usage: --attempt N (1..99; a rerun of the same cell is the next attempt in a new folder)\n");
+            return 2;
+        }
+        g_attempt = static_cast<int>(*n);
     }
     if (b == "api") {
         for (const char* k : kCliOnly)
@@ -1901,7 +1942,7 @@ int parseBackend(const Args& a, const std::string& cmd) {
     c->authMode = pf.authMode;
     c->preflightLine = pf.logLine;
     c->outDir = a.get("out");
-    c->attempt = 1;
+    c->attempt = g_attempt;
     if (c->mock) installCliMocks(*c, a.get("mock-script", "ok").toStdString());
     g_cli = std::move(c);
     g_backend = "cli";
@@ -2140,6 +2181,61 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
     CliBackend& c = *g_cli;
     ai::ToolLoopResult halted;
     std::string id;
+    // MG-1218: one checkpoint unit per loop. A saved answer to the same request is served by re-running its recorded tool
+    // calls through this run's handlers (staged state rebuilt offline); a loop dispatched earlier without an answer is
+    // uncertain and never restarted; nothing starts in either case.
+    const std::shared_ptr<Checkpoint> cp = g_cliCheckpoint;
+    std::string cpKey, reqHash;
+    if (cp) {
+        std::string names;
+        for (const auto& t : tools) names += t.definition.name + ",";
+        reqHash = ai::requestHash(req) + ":" + QCryptographicHash::hash(QByteArray::fromStdString(names), QCryptographicHash::Sha256).toHex().toStdString();
+        std::lock_guard<std::mutex> lk(cp->m);
+        cpKey = "loop:" + key + "#" + std::to_string(++cp->loopOrdinals[key]);
+        auto note = [&](const char* ev) {
+            Json n = Json::object();
+            n["event"] = ev;
+            n["key"] = cpKey;
+            n["utc"] = nowUtc();
+            appendLine(wire->wireLog, n);
+        };
+        if (auto it = cp->loopAnswers.find(cpKey); it != cp->loopAnswers.end()) {
+            const Json& sv = it->second;
+            if (sv["request_hash"].asString() != reqHash) {
+                ++cp->loopsRefused;
+                note("replay_refused");
+                halted.ok = false;
+                halted.failure = ai::makeFailure(ai::FailureKind::InvalidRequest, "real.replay_diverged",
+                                                 "the loop differs from the one the saved answer for " + cpKey + " belongs to; not served and not started");
+                return halted;
+            }
+            ++cp->loopsReplayed;
+            note("loop_replayed");
+            ai::ToolLoopResult rr;
+            for (const auto& call : sv["tool_calls"].asArray())
+                for (const auto& t : tools)
+                    if (t.definition.name == call["name"].asString()) {
+                        t.handler(call["input"]);
+                        ++rr.toolCallsExecuted;
+                    }
+            rr.ok = sv["ok"].asBool();
+            rr.text = sv["text"].asString();
+            rr.stopReasonRaw = sv["stop_reason"].asString();
+            rr.stopReason = ai::parseStopReason(rr.stopReasonRaw);
+            rr.iterations = static_cast<int>(sv["iterations"].asInt());
+            rr.replayedTurns = rr.iterations;
+            if (!rr.ok) rr.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, sv["failure_code"].asString(), "replayed loop outcome");
+            return rr;
+        }
+        if (cp->loopDispatched.count(cpKey)) {
+            ++cp->loopsUncertain;
+            note("uncertain_not_resent");
+            halted.ok = false;
+            halted.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, "real.uncertain",
+                                             "an earlier process started this CLI loop without a saved answer; not restarted");
+            return halted;
+        }
+    }
     std::optional<double> reading;
     if (auto stop = cliUsageGate(wire, reading)) {  // MG-1217: the weekly usage stop; nothing started
         halted.ok = false;
@@ -2192,9 +2288,37 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
         writeFile(script, c.mockLoop(req, tools, clibridge::loopTurnBudget(opts)).dump());
         ro.extraEnv["MG_FAKE_CLAUDE_SCRIPT"] = script.toStdString();
     }
+    // MG-1218: the loop's tool calls (name and input) for the checkpoint answer, and the dispatch line before the start.
+    auto calls = std::make_shared<std::vector<Json>>();
+    auto callsM = std::make_shared<std::mutex>();
+    std::vector<ai::ClientTool> runTools = tools;
+    if (cp) {
+        for (auto& t : runTools) {
+            auto inner = t.handler;
+            const std::string nm = t.definition.name;
+            t.handler = [inner, nm, calls, callsM](const Json& in) {
+                {
+                    std::lock_guard<std::mutex> lk(*callsM);
+                    Json c = Json::object();
+                    c["name"] = nm;
+                    c["input"] = in;
+                    calls->push_back(c);
+                }
+                return inner(in);
+            };
+        }
+        std::lock_guard<std::mutex> lk(cp->m);
+        Json d = Json::object();
+        d["event"] = "loop_dispatch";
+        d["key"] = cpKey;
+        d["request_hash"] = reqHash;
+        d["attempt"] = c.attempt;
+        d["utc"] = nowUtc();
+        appendLine(cp->path, d);
+    }
     clibridge::ProcessCliInvoker invoker;
     const auto t0 = std::chrono::steady_clock::now();
-    clibridge::CliLoopOutcome out = clibridge::runCliToolLoop(req, tools, opts, ro, invoker);
+    clibridge::CliLoopOutcome out = clibridge::runCliToolLoop(req, runTools, opts, ro, invoker);
     const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
     const ai::ToolLoopResult& r = out.result;
     {
@@ -2251,6 +2375,39 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
     rec["cli_divergences"] = cliDivergences(true);
     appendCliCell(rec);
     if (out.record.contains("argv")) appendCliUsage(key, "loop", r.ok, r.usage, model, reading);
+    if (cp) {  // MG-1218: the loop's checkpoint outcome (an answer also for the loop limit: a known outcome)
+        std::lock_guard<std::mutex> lk(cp->m);
+        Json e = Json::object();
+        const bool answered = r.ok || r.failure.code == "tool.loop_limit";
+        e["event"] = answered ? "loop_answer" : "loop_failed";
+        e["key"] = cpKey;
+        e["request_hash"] = reqHash;
+        if (answered) {
+            e["ok"] = r.ok;
+            e["failure_code"] = r.ok ? std::string() : r.failure.code;
+            e["text"] = r.text;
+            e["stop_reason"] = r.stopReasonRaw;
+            e["iterations"] = r.iterations;
+            Json cs = Json::array();
+            {
+                std::lock_guard<std::mutex> lk2(*callsM);
+                for (const auto& x : *calls) cs.push(x);
+            }
+            e["tool_calls"] = cs;
+            Json u = Json::object();
+            u["input_tokens"] = r.usage.inputTokens;
+            u["output_tokens"] = r.usage.outputTokens;
+            u["cache_creation_tokens"] = r.usage.cacheCreationInputTokens;
+            u["cache_read_tokens"] = r.usage.cacheReadInputTokens;
+            u["reported"] = r.usage.reported;
+            e["usage"] = u;
+        } else {
+            e["code"] = r.failure.code;
+            e["before_start"] = !out.record.contains("argv");
+        }
+        e["utc"] = nowUtc();
+        appendLine(cp->path, e);
+    }
     return out.result;
 }
 
@@ -3760,6 +3917,12 @@ int cmdFullSong(const Args& a) {
     auto opened = ws::SqliteWorkspaceStore::open(dbPath.toStdString());
     if (!opened.ok()) return 4;
     const auto checkpoint = makeCheckpoint(a);
+    if (checkpoint && checkpoint->backend != g_backend) {  // MG-1218 (owner Q4)
+        std::fprintf(stderr, "real.checkpoint_backend: the checkpoint belongs to the %s backend, this run is %s; a backend switch is a new "
+                             "attempt in a new folder; nothing was started\n", checkpoint->backend.c_str(), g_backend.c_str());
+        return 2;
+    }
+    g_cliCheckpoint = g_cli ? checkpoint : nullptr;
     auto store = std::move(opened).take();
     auto svcR = ws::WorkspaceService::create(*store, "real full song");
     if (!svcR.ok()) return 4;
@@ -3976,6 +4139,7 @@ int cmdFullSong(const Args& a) {
     out["wall_ms"] = static_cast<std::int64_t>(wall);
     out["chain_build_failures"] = buildFailures.load();
     out["backend"] = g_backend;  // MG-1215
+    out["attempt"] = g_attempt;  // MG-1218
     if (variant == orch::WorkflowVariant::ToolUse) {
         out["loop_turn_budget"] = std::clamp(o.toolLoop.maxIterations, 1, 32);
         out["turns_counted_by"] = g_cli ? "cli" : "api";
@@ -4921,6 +5085,7 @@ int cmdAiSong(const Args& a) {
     out["cap_usd"] = cb.wire->cap;
     out["price_source"] = provider == "claude" ? std::string(kPriceSource) : std::string("local model, no price");
     out["backend"] = g_backend;  // MG-1215
+    out["attempt"] = g_attempt;  // MG-1218
     auto finish = [&](int code) {
         if (g_cli) out["cli"] = cliRunJson();
         out["wire"] = wireSummary(*cb.wire);
@@ -4948,6 +5113,12 @@ int cmdAiSong(const Args& a) {
     for (const auto& l : chain->layers()) layers.push(Json(l));
     out["chain_layers"] = layers;
     const auto checkpoint = makeCheckpoint(a);
+    if (checkpoint && checkpoint->backend != g_backend) {  // MG-1218 (owner Q4)
+        std::fprintf(stderr, "real.checkpoint_backend: the checkpoint belongs to the %s backend, this run is %s; a backend switch is a new "
+                             "attempt in a new folder; nothing was started\n", checkpoint->backend.c_str(), g_backend.c_str());
+        return 2;
+    }
+    g_cliCheckpoint = g_cli ? checkpoint : nullptr;
     std::unique_ptr<ReplayProvider> replay;
     if (checkpoint) replay = std::make_unique<ReplayProvider>(*chain, checkpoint, cb.wire, aisongKeyOf);
     ai::ModelProvider& p = replay ? static_cast<ai::ModelProvider&>(*replay) : static_cast<ai::ModelProvider&>(*chain);
@@ -7246,13 +7417,13 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
     static const std::map<std::string, std::set<std::string>> rows = {
         {"resume", {"db", "effort", "key-file", "kill-ms", "kill-send", "kill-tool", "max-iterations", "max-tokens", "target", "timeout"}},
         {"resolve", {"ack", "actor", "billable", "choice", "db"}},
-        {"fullsong", {"check-draft", "checkpoint", "cli-bridge-args", "cli-bridge-program", "cli-help", "cli-loop-program", "cli-loop-program-args", "cli-program", "cli-program-args", "cli-version", "cell-time-cap", "usage-file", "usage-start", "loop-turn-budget",  "critique", "effort", "guard-families", "guard-families-sha256", "key-file", "max-tokens", "mock-fail-window",
+        {"fullsong", {"check-draft", "checkpoint", "cli-bridge-args", "cli-bridge-program", "cli-help", "cli-loop-program", "cli-loop-program-args", "cli-program", "cli-program-args", "cli-version", "cell-time-cap", "usage-file", "usage-start", "loop-turn-budget", "attempt",  "critique", "effort", "guard-families", "guard-families-sha256", "key-file", "max-tokens", "mock-fail-window",
                       "mock-script", "no-think", "repairs", "request-bytes", "rich-tools", "target", "timeout", "tool-result-bytes", "tool-subset", "tool-turns", "windows",
                       "work", "workers"}},
         {"bench", {"a4", "arms", "checkpoint", "critique-budget", "effort", "keep-copy", "key-file", "max-tokens", "prompts", "repairs", "repo", "seeds",
                    "target", "timeout", "tool-iterations"}},
         {"connect", {"claude", "key-file", "local", "local-url", "pin-model"}},
-        {"aisong", {"brief", "brief-id", "checkpoint", "cli-bridge-args", "cli-bridge-program", "cli-help", "cli-loop-program", "cli-loop-program-args", "cli-program", "cli-program-args", "cli-version", "cell-time-cap", "usage-file", "usage-start", "loop-turn-budget",  "duration", "effort", "hints", "keep-copy", "key-file", "local-url", "max-calls", "max-tokens",
+        {"aisong", {"brief", "brief-id", "checkpoint", "cli-bridge-args", "cli-bridge-program", "cli-help", "cli-loop-program", "cli-loop-program-args", "cli-program", "cli-program-args", "cli-version", "cell-time-cap", "usage-file", "usage-start", "loop-turn-budget", "attempt",  "duration", "effort", "hints", "keep-copy", "key-file", "local-url", "max-calls", "max-tokens",
                     "mock-script", "plan-max-tokens", "repo", "seed", "target", "timeout", "work"}},
         {"production", {"acknowledge-duplicate-charge", "album", "brief", "budget", "choice", "claude-model", "duration", "effort", "key-file", "label",
                         "local-timeout", "local-url", "mock-claude-limit-usd", "mock-script", "qwen-model", "resolve", "seeds", "stop-at", "target",
