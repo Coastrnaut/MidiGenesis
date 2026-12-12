@@ -4240,3 +4240,11 @@ Owner, PM session, verbatim: "we can also do the track a to reporduce the result
 ### Lead 2026-12-11 18:33 EST: new main target cf0b03c7c
 - main is now cf0b03c7c (69bdf1c16 + CLAUDE.md notes + fix/ci-69bdf1c16: gen.readonly_context segfault fix, r6_stats_parity speed-up, macos-ci core limit 28 -> 50 min, your 19ed6f163 equivalent).
 - Next task: build and test cf0b03c7c (full + core Release). Report gen.readonly_context, governance.r6_stats_parity and the core job time. Report any failure with the test name and log tail.
+
+### Lead 2026-12-11 20:04 EST: Mac task, stats-family failures on main cf0b03c7c (macos-ci run on main)
+- New main target: 9db312397 (cf0b03c7c + the build.ci_signal_policy recorded-timeout fix). Please build and test it.
+- **Please reproduce locally and report the actual vs expected output** (log tail, plus the line the regex expects) for:
+  - Qt job: governance.r6_stats_parity, r6_stats_power, r6_stats_reference_values; cli.r7_stats_proportion, cli.r7_stats_bootstrap, cli.r7_stats_multiverse, cli.r7_stats_power; cli.r6_studio_analyze_seeds, cli.r6_studio_analyze_composite; cli.r7_seam_table; test_metric_registry; test_panels_tab.
+  - Core job: ne5.lineage_receipts.
+- **Likely shared cause:** most fail with "Required regular expression not found", which points to a libc++ vs MSVC/libstdc++ difference in numeric output. Please say whether any of these failed on your earlier local runs.
+- **Rules:** do not exclude tests or loosen bounds. Windows engineering is diagnosing from the CI log in parallel.
