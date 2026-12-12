@@ -27,10 +27,10 @@
 ## Phase 5: Real run and cross-checks
 
 - [X] T006 Write the 12 real indexes to the staging folder with `cmake/song_index.cmake`, outside a quiet window; count files and rows (SC-001)
-- [ ] T007 Write again and compare the 12 files byte for byte; run the check mode (SC-002)
-- [ ] T008 Recompute every sha256 with a second tool and compare the path sets (SC-003); compare `git status` of the results repository before and after (SC-004)
-- [ ] T009 Index the stored E02 songs into staging and compare them with the partial stored index (Clarifications)
-- [ ] T010 Run the governance and docs checks that need no build; search the branch for user home paths
+- [X] T007 Write again and compare the 12 files byte for byte; run the check mode (SC-002)
+- [X] T008 Recompute every sha256 with a second tool and compare the path sets (SC-003); compare `git status` of the results repository before and after (SC-004)
+- [X] T009 Index the stored E02 songs into staging and compare them with the partial stored index (Clarifications)
+- [X] T010 Run the governance and docs checks that need no build; search the branch for user home paths
 
 ## Dependencies
 
