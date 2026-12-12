@@ -1,0 +1,1275 @@
+[
+{
+"id": "L1-001",
+"parent": "RP-252",
+"t": "Label constraint checks by how they are decided and validate the judges",
+"q": "Which checks are decided exactly, which rest on analysers of limited accuracy, and how large is the analysers' error on MidiGenesis output?",
+"act": "study",
+"acc": "Every registered constraint check labelled surface or analysis-dependent; key, metre and tempo extractor error on MidiGenesis output reported beside each adherence gap; default hits scored against an omitted-target baseline.",
+"f": [
+[
+"252#449|252#690",
+"Split checks into surface families (metre, length, range, leaps, repetition, tempo), decided exactly, and analysis-dependent ones (key, chords, sections)."
+],
+[
+"252#680",
+"Validate key finder, metre and tempo extraction on MidiGenesis output and report their error beside every adherence gap; header metadata is not content."
+],
+[
+"252#679",
+"Score hits of common defaults (4/4, major) against an omitted-target baseline; an explicit four-beat instruction even lowered four-beat hits."
+],
+[
+"252#696",
+"State which constraints each engine guarantees by construction and which it only optimises; compliance alone does not give musical quality."
+]
+]
+},
+{
+"id": "L1-002",
+"parent": "RP-252",
+"t": "Measure graded adherence and make settings act at their real levels",
+"q": "Do form, length, tension and other settings move the output in graded steps, alone and in combination?",
+"act": "study",
+"acc": "Graded adherence measured for form, length and tension at freely chosen values and for setting combinations; untested combinations reported unknown; silent value collapse warned; velocity exposed.",
+"f": [
+[
+"252#450",
+"Map how settings drive output: graded adherence for form, length and tension at chosen values and their interactions, not only template targets."
+],
+[
+"252#693",
+"Parameters interact (one setting changes how another is heard): measure adherence for combinations and report untested ones as unknown."
+],
+[
+"252#561",
+"Tell the plan author which values give distinct output (integer levels, energy steps); a value must never silently collapse onto another."
+],
+[
+"252#562",
+"Expose velocity as a parameter (no strategy did) and make isolated strategy previews use the same energy-to-velocity scaling as songs."
+]
+]
+},
+{
+"id": "L1-003",
+"parent": "RP-252",
+"t": "Test what the LLM plan and the engine each contribute",
+"q": "Does an LLM plan realised by the engines beat a checked LLM-only route and an unplanned arm, and what does the plan itself contribute?",
+"act": "study",
+"acc": "Matched-sample arms (plan+engine, checked LLM-only, unplanned, plan ablation, weaker planner) scored by deterministic notes-only checks, not an LLM judge; plan-mirroring checks reported as conformance.",
+"f": [
+[
+"252#451|252#692",
+"Compare LLM plan + engine with a checked LLM-only route (LLM writes notes, same checks rerank or repair) at matched samples; no study measures it."
+],
+[
+"252#452",
+"Planner-strength ablation: does a weaker planner keep playability (engine) but lose brief adherence (plan), as in Text2Score's ablation?"
+],
+[
+"252#636",
+"Ablate the song plan (and supply a better one) to measure what it contributes to the parts written from it, as code and robotics studies did."
+],
+[
+"252#571",
+"Test whether an LLM section plan improves brief adherence against an unplanned arm, by notes-only checks; plan-mirroring checks are conformance."
+]
+]
+},
+{
+"id": "L1-004",
+"parent": "RP-252",
+"t": "Check the brief-to-plan handoff before notes exist",
+"q": "Does the plan keep the brief's key, metre, tempo, sections and length, and are ambiguities and changes shown to the person?",
+"act": "mg",
+"acc": "Tests: plan targets checked against the brief before compile; open fields shown with alternative readings or defaults; beat-unit tempo converted and shown; brief/plan tempo and metre differences announced; key judged from notes.",
+"f": [
+[
+"252#676",
+"Check LLM plan targets (key, metre, tempo, sections, length) against the brief at the prose-to-plan handoff, since every later check compares with the plan."
+],
+[
+"252#677",
+"Detect underspecified briefs and show alternative readings or the default per open field; LLMs collapse onto one wrong reading (10-32%)."
+],
+[
+"252#678",
+"Read a tempo stated in another beat unit (75 BPM in eighths, dotted quarter) and show the quarter-note tempo; a plan step doubled tempo."
+],
+[
+"252#577",
+"When a person accepts an LLM plan, its TEMPO and METER must not silently replace the brief's; compare and announce each difference."
+],
+[
+"252#576",
+"Wire the adherence checks into the product and judge the key a musician hears (estimated from notes), not the declared key."
+]
+]
+},
+{
+"id": "L1-005",
+"parent": "RP-252",
+"t": "Multitrack coordination checks against baselines",
+"q": "Do generated parts coordinate (rhythm, register, range, presence) beyond what chance pairing and the rules give?",
+"act": "mg",
+"acc": "Per-song cross-part metrics with shuffled-pairing and real-music references; per-track out-of-range, crossing, buried-lead, blank-bar and pitched-percussion flags; a bounded-vs-unbounded range study.",
+"f": [
+[
+"252#453|252#566",
+"Report onset alignment and chord agreement against shuffled-pairing and real-music references; label deterministic engine alignment as rule conformance."
+],
+[
+"252#646",
+"Write drums conditioned on bass and guitar onsets and measure cross-track groove fit against a shuffled-pairing reference."
+],
+[
+"252#454",
+"Flag notes outside each instrument's playable range per track (a ComposerX failure)."
+],
+[
+"252#557|252#558",
+"Compute pitch separation and part crossing from the score and test whether per-part range bounds reduce overlaps versus unbounded generation."
+],
+[
+"252#670",
+"Report whether the melody sits in an outer voice and flag stretches where the lead is buried inside the accompaniment."
+],
+[
+"252#560",
+"Check pitched percussion (a tuned 808 kick) against the bass and key; range checks on pitched tracks cannot see it."
+],
+[
+"252#459",
+"Flag unintended blank bars inside sections where a track should play, and unresolved endings, per track."
+]
+]
+},
+{
+"id": "L1-006",
+"parent": "RP-252",
+"t": "Role structure and critic independence",
+"q": "Do separate role agents and LLM critics add anything at matched budget, and are critics independent of the generator?",
+"act": "study",
+"acc": "Budget-matched single-agent vs role-agent comparison with a local Qwen arm; critics compared with the deterministic registry; critic/generator family match warned; role prompts audited; no reviewer role can block deterministic checks.",
+"f": [
+[
+"252#697",
+"Test role agents against one budget-matched agent with the same partition (matched comparisons favour one agent), with a Qwen arm."
+],
+[
+"252#701",
+"Show whether LLM critic roles add beyond the deterministic metric and lint registry; drop debate, whose gains reduce to voting."
+],
+[
+"252#458|252#702",
+"Use a critic from a different model family than the generator or warn when they match; LLM judges favour their own outputs."
+],
+[
+"252#703",
+"Audit role prompts for irrelevant persona details, which dropped performance by almost 30 points; personas alone did not raise accuracy."
+],
+[
+"252#455",
+"Audit roles that gate proposals; a reviewer must never stop a candidate reaching the deterministic checks (forced submission: 0.198 to 0.613)."
+]
+]
+},
+{
+"id": "L1-007",
+"parent": "RP-252",
+"t": "Plans and parallel parts are checked against shared commitments",
+"q": "Is the upstream plan valid before use, and are track proposals and branch promotions checked for semantic clashes, not only item overlap?",
+"act": "mg",
+"acc": "Plan validated before any role or engine reads it; planted wrong-fact test counts inheriting tracks; recorded cross-track commitments checked on every proposal and promotion; interleaved promotion test; branch conflict rate measured.",
+"f": [
+[
+"252#456|252#699",
+"Validate an LLM plan with a sound checker before any role or engine consumes it and feed reasons back for bounded repair; an unchecked hub fails alone."
+],
+[
+"252#698",
+"Seed a plausible wrong fact (key, section length) into the plan and measure how many tracks inherit it and whether validation catches it."
+],
+[
+"252#457|252#637|252#722",
+"Record commitments other tracks depend on (harmony, metre, section bars) and check each proposal against them, catching parts written to old harmony."
+],
+[
+"252#700",
+"Disjoint-footprint merges catch same-bar overlaps but not semantic clashes (bass against changed harmony); run a semantic merge check."
+],
+[
+"252#495",
+"Promoting a draft onto an edited main must flag item-disjoint but musically interfering changes; that path needs an interleaving test."
+],
+[
+"252#513",
+"Measure how often merging musical draft branches conflicts; text-merge studies show 13.6% to 41.7%."
+]
+]
+},
+{
+"id": "L1-008",
+"parent": "RP-252",
+"t": "Tool grounding for roles, per model",
+"q": "Do tools reduce unsupported diagnoses per model, and does harness-fed context beat model-called tools for small local models?",
+"act": "study",
+"acc": "Per-model study (Qwen separate) of unsupported diagnoses, pass^k, rejection rate and wrong-tool-fact cells; harness-facts arm for small models; estimated facts labelled with confidence.",
+"f": [
+[
+"252#460|252#613",
+"Measure per model (Qwen separately) unsupported diagnoses, misread results, pass^k repeatability, rejection rate and categories where tools help or hurt."
+],
+[
+"252#704",
+"Adding tools raised hallucination for an 8B open model; measure fewer-unsupported-diagnoses per model rather than assume it."
+],
+[
+"252#461|252#705",
+"For small local models let the harness run analyzers and put short relevant facts in the prompt; verbose or irrelevant output lowers accuracy."
+],
+[
+"252#462|252#706",
+"Key and chord results are estimates in a major/minor frame (content checks agreed with labels on 75-89%); report confidence and modal alternatives."
+],
+[
+"252#463|252#707",
+"Include cells where the tool returns a wrong fact; models adopt wrong tool output (over 60% in ClashEval) and fail as derivation deepens."
+],
+[
+"252#630",
+"Give critics computed score facts the generator lacks and test whether grounded critique finds planted faults better than ungrounded critique."
+]
+]
+},
+{
+"id": "L1-009",
+"parent": "RP-252",
+"t": "Scoped AI edits and preservation of untouched material",
+"q": "Are AI edits confined to a declared scope, and how much material outside it changes?",
+"act": "mg",
+"acc": "Commit takes a declared scope (track, section, bar range) and refuses changes outside it, locked or not; edit precision and kept-material identity measured per model against a regenerate baseline.",
+"f": [
+[
+"252#464|252#708|252#499",
+"Workspace edits replace the whole score; let roles commit typed edits scoped to a track, section or bar range and refuse changes outside it."
+],
+[
+"252#465|252#685",
+"After any model edit compare with the base outside the target and report or refuse changes even with no lock; an 8B model changed non-target bars."
+],
+[
+"252#492|252#639|252#634",
+"Measure edit precision (material changed beyond the fix) against a regenerate baseline; models over-edit when told to edit minimally and retries widen edits."
+],
+[
+"252#643",
+"When a track or bar is regenerated with the rest as context, test that kept material is unchanged; infilling studies never measured it."
+]
+]
+},
+{
+"id": "L1-010",
+"parent": "RP-252",
+"t": "Repair turns carry located diagnostics",
+"q": "Is the product's repair turn as informative as the harness, and are cheap fixes applied before a model turn?",
+"act": "mg",
+"acc": "Product repair turn sends located diagnostics, hints and the rejected text; reported acceptance figures state one or two repair turns; deterministic fixes applied first; lint gaps listed.",
+"f": [
+[
+"252#467",
+"Send located diagnostics with hints and the rejected plan text at repair; rules as located counterexamples beat an up-front contract."
+],
+[
+"252#489",
+"Harness allowed two repair turns with full diagnostics, the product one; harness acceptance does not estimate the product."
+],
+[
+"252#484",
+"Apply deterministic machine-applicable fixes before a model repair turn; symbolic-first repair solved far more failures in a music study."
+],
+[
+"252#689",
+"List plan omissions and latent faults outside the plan lint, and add a structured self-check for them; validators catch only modelled failures."
+]
+]
+},
+{
+"id": "L1-011",
+"parent": "RP-252",
+"t": "Revision loops against budget-matched resampling",
+"q": "Does critique or feedback beat plain resampling with the same check at equal budget, per model?",
+"act": "study",
+"acc": "Equal-budget arms: located feedback, verdict-only, no critique, self-critique and validator-screened best-of-N, on song plans; repair success reported per revising model.",
+"f": [
+[
+"252#475|252#715|252#710",
+"Compare every revision loop with diverse resampling against the same check at equal budget; in music an ABC feedback loop lost to resampling."
+],
+[
+"252#688",
+"Credit plan-lint feedback only against best-of-N with the same validator; much gain came from acceptance plus retries, not feedback text."
+],
+[
+"252#476",
+"Test verdict-only feedback against itemized located feedback under the same sound check instead of assuming itemized helps."
+],
+[
+"252#633",
+"Compare critique-conditioned revision with no-critique revision at the same budget to see whether critique content drives gains."
+],
+[
+"252#681",
+"LLM self-critique lowered accuracy while an external verifier or verifier-filtered resampling carried the gain."
+],
+[
+"252#477|252#714",
+"Report repair success per revising model; exact feedback left 17.4-99.8% final success, local models mean 39%."
+]
+]
+},
+{
+"id": "L1-012",
+"parent": "RP-252",
+"t": "Revision loop stops, keeps the best and re-checks what was met",
+"q": "Does the shipped loop stop at the right time, keep the best cycle, keep met constraints and answer the brief?",
+"act": "mg",
+"acc": "Loop keeps best cycle, re-checks prior constraints and global invariants before accepting, stops at fixed point or decay; cycle limits set from per-family curves; reviser targets brief constraints, gameable metrics out of the gate.",
+"f": [
+[
+"252#487|252#718",
+"Stop at a fixed point or when effectiveness decays (fell 60-80% within 2-3 attempts) and move the budget to fresh samples."
+],
+[
+"252#488|252#717",
+"Measure cycle curves per constraint family and model; length-like gains continued to cycle 8 while lexical ones plateaued."
+],
+[
+"252#638",
+"Small cycle cap, keep-best rather than last, and a preserve-the-rest instruction; later revisions often break correct material."
+],
+[
+"252#482",
+"Report per cycle how many candidates were rejected for regressing a met constraint or guarded metric."
+],
+[
+"252#486|252#716",
+"Re-check piece-wide invariants after a local revision; locally valid patches broke global invariants."
+],
+[
+"252#478",
+"Shipped reviser regenerates toward a slice's distance from the song median and ignores the brief constraints the critic receives; revise against the brief."
+],
+[
+"252#479",
+"Reviser gates on metrics the audit found unsound (leap recovery, accent alignment, gap fill, energy arc, theme recurrence 0 for MGL); fix or drop."
+]
+]
+},
+{
+"id": "L1-013",
+"parent": "RP-252",
+"t": "Loop checks are sound, hidden and independent",
+"q": "Are the checks a loop optimises sound, out of the reviser's reach, and is quality checked on measures the loop did not optimise?",
+"act": "rule",
+"acc": "Each loop documents its check as sound and hidden from the reviser; no same-model judge; coverage and false-positive rate stated; quality reported on unoptimised measures; similarity screen never a target.",
+"f": [
+[
+"252#490|252#720",
+"Keep loop checks sound and out of the reviser's reach; never a same-model judge (an LLM verifier accepted 38 of 45 invalid plans)."
+],
+[
+"252#483|252#719",
+"Measure coverage and false-positive rate of guards; incomplete checks accept wrong outputs and retrying against them amplifies it."
+],
+[
+"252#721",
+"Measure musical quality on measures the loop did not optimise; a loop's own score can rise while judged quality stays flat or falls."
+],
+[
+"252#480",
+"A similarity screen such as the reference-overlap screen is not a sound check and must never be a revision target or loop objective."
+]
+]
+},
+{
+"id": "L1-014",
+"parent": "RP-252",
+"t": "Completion is checked against the song, and failures are recorded for diagnosis",
+"q": "Are completion claims checked against the song state, and do failed runs keep enough to classify and resume them?",
+"act": "mg",
+"acc": "Normally ended runs compared with requested sections, bars, tempo and roles; unmeasured completion claims refused; failed attempts keep opt-in rejected text and a typed code; restart from a recorded step.",
+"f": [
+[
+"252#541",
+"After a normal reply compare the delivered song with requested sections, bars, tempo and roles on the shipped path, not only structural MGL checks."
+],
+[
+"252#665",
+"Report end state from the verified score and plan, not the model's claim; agents claim success in about half of their failures."
+],
+[
+"252#468|252#711",
+"Measure-then-claim: a fix or diagnosis must cite a check of the current revision (a CAD study cut silent failures 14.1% to 3.2%)."
+],
+[
+"252#469|252#712",
+"Classify failures from recorded actions and observations, not reasoning text; step attribution is poor (11.6% for tool-use errors)."
+],
+[
+"252#608",
+"Failed provider attempts keep only an error string with code and position; keep the rejected text (opt-in) to classify failures."
+],
+[
+"252#470|252#713|252#632",
+"Restart a failed run from a recorded step with edited input (trace-anchored repair 20.15% vs 6.90% full reruns); keep replayable checkpoints."
+]
+]
+},
+{
+"id": "L1-015",
+"parent": "RP-252",
+"t": "Calibrate validators and let criteria grow",
+"q": "Does each validator fire only on its own property, with known false passes and false rejections?",
+"act": "study",
+"acc": "Single-property mutation suite per validator with false-pass and false-reject counts; musician-added criteria applied to later candidates; rule-checkable errors routed to deterministic checks.",
+"f": [
+[
+"252#471|252#709",
+"Calibrate validators with single-property mutations in both directions: count wrong proposals passed and correct ones rejected."
+],
+[
+"252#472",
+"Criteria drift after seeing outputs: let the musician add or adjust checkable criteria and check later candidates against them."
+],
+[
+"252#474",
+"Hand rule-checkable score errors (bar durations, range, large leaps, out-of-key) to deterministic checks; unaided LLMs locate them poorly."
+]
+]
+},
+{
+"id": "L1-016",
+"parent": "RP-252",
+"t": "Part-by-part generation, richer regeneration steering and staged alternatives",
+"q": "Can a musician generate one part or span at a time, steer regeneration, and compare alternatives before accepting?",
+"act": "mg",
+"acc": "Generate one part or span into an existing song; selection/section/track regeneration with more than one control; staged alternatives auditioned beside the original; draft palette browsable.",
+"f": [
+[
+"252#473|252#581",
+"Generate one part or span at a time; simultaneous parts hid cause and effect, musicians rarely leave the DAW, and every system needed post-processing."
+],
+[
+"252#491|252#635",
+"Region regeneration with one temperature control left users regenerating repeatedly; give richer steering and build-up by part with checkpoints."
+],
+[
+"252#631",
+"Offer AI edits as staged alternatives auditioned beside the kept original, with accept, reject or keep none, validated before applying."
+],
+[
+"252#514",
+"Keep draft alternatives side by side as a palette the musician can browse, not only one main line with promotion."
+]
+]
+},
+{
+"id": "L1-017",
+"parent": "RP-252",
+"t": "Typicality pull and optimisation pressure",
+"q": "How strongly do guards, reviser and ranking pull toward typical output, and does optimisation exploit the metrics?",
+"act": "study",
+"acc": "Novelty or surprise measure reported beside guards; selection pressure (pool size, generations) stated; variety reported beside compliance; degenerate-but-valid output flagged; CLI campaign guarded.",
+"f": [
+[
+"252#481|252#555|252#645",
+"Bands, regression rejection and ranking favour typical output; add a novelty or surprise measure and measure the pull toward typicality."
+],
+[
+"252#619",
+"Report ranking pressure (candidates per brief) and guard against proxy exploitation with held-out metrics and listening."
+],
+[
+"252#691",
+"Report variety (distinct-bar fraction, pitch-class entropy) beside compliance so verifier-driven selection cannot buy compliance with blandness."
+],
+[
+"252#466|252#683",
+"Guard against output passing every check but degenerate (a swing request passed by two notes); report content loss beside checks."
+],
+[
+"252#546",
+"Apply the anti-gaming melody guards to the CLI campaign, which evolved on the unguarded composite (campaign.cpp:160-164 then)."
+]
+]
+},
+{
+"id": "L1-018",
+"parent": "RP-252",
+"t": "Edit checks refuse less valid work and still protect locks",
+"q": "How much valid work do the stale and lock checks refuse, and do locks hold at commit regardless of the caller?",
+"act": "mg",
+"acc": "Stale proposals re-checked against what they changed and read and rebased when disjoint; false-refusal rate and discarded paid output measured with real intervening commits; locked sections protect their notes at commit; lock clearing needs the person's request.",
+"f": [
+[
+"252#493|252#724",
+"Re-check a stale proposal against what it changed and read and apply it, instead of refusing whenever the branch head moved."
+],
+[
+"252#494|252#614|252#723",
+"Measure false refusals of disjoint proposals by the whole-state stale check and locks, and the paid model output they discard."
+],
+[
+"252#728",
+"Test stale detection and locks with real intervening commits at track and note grain; X4 stale cases were whole older scores."
+],
+[
+"252#498",
+"A locked section must protect the notes in its bars at commit, so a whole-score proposal changing them is refused, not only MGL region edits."
+],
+[
+"252#726",
+"Enforce locks at commit, never by model instruction; in-context constraints are dropped after compaction."
+],
+[
+"252#497",
+"Locks bind only in-app and MCP agents; a CLI caller (script or shell-driving model) acts as the person; clearing a lock should need proof."
+]
+]
+},
+{
+"id": "L1-019",
+"parent": "RP-252",
+"t": "Fault-inject the workspace save path and concurrency",
+"q": "Does the workspace keep every accepted revision under real storage faults and concurrent writers?",
+"act": "study",
+"acc": "Fault injection on Windows/NTFS with the real SQLite journal and synchronous settings: kill mid-commit, failed fsync and retry, torn or lost writes, failed rename, power cut; concurrency test with GUI, CLI, MCP and several agents; claim conditional until passed.",
+"f": [
+[
+"252#496|252#508|252#509|252#615|252#654|252#725|252#736",
+"Fault-inject save beyond kills: failed fsync, torn or lost writes, failed rename, power loss, reordered blocks on NTFS; keep the claim conditional until passed."
+],
+[
+"252#511|252#737",
+"Test transaction scope, isolation and stale refusal with several agents, the CLI and MCP writing at once."
+]
+]
+},
+{
+"id": "L1-020",
+"parent": "RP-252",
+"t": "Revision provenance, restoration and diffs",
+"q": "Does each revision record what produced it, decode exactly, and show who changed what?",
+"act": "mg",
+"acc": "Each revision stores app and engine version, model id, prompt reference and sampling settings; per-note authorship; parent hash chain; every stored revision of real workspaces decodes to its recorded score; note-level diff; cell locality tested.",
+"f": [
+[
+"252#510|252#594|252#738",
+"Store per revision the app and engine version, model id, prompt reference and provider sampling settings, not once per workspace."
+],
+[
+"252#592",
+"Record who wrote which notes or tracks (person, Claude, Qwen, engine); mark revisions compiled from a model plan as model-written."
+],
+[
+"252#591",
+"Make the revision record tamper-evident (parent hash in each revision, or signed history)."
+],
+[
+"252#512",
+"Measure restoration fidelity on real song histories: every stored revision decodes to the exact score recorded at its commit."
+],
+[
+"252#602",
+"Recover edits between two versions as an explicit note-level difference list."
+],
+[
+"252#500",
+"Test that editing one MGL track-section cell leaves the others unchanged and renaming keeps notes; inserting earlier bars may change later cells."
+]
+]
+},
+{
+"id": "L1-021",
+"parent": "RP-252",
+"t": "Portable archive moves between machines and versions",
+"q": "Does a workspace archive reopen on another machine and app version, and can it be read without the app?",
+"act": "study",
+"acc": "Archive exported in CI and reopened on a second machine or account with matching score hash; older/newer-version archives open or are refused clearly; plain table description and tool versions shipped inside.",
+"f": [
+[
+"252#515",
+"Test transfer to a second machine: export in CI, import locally or on a second Windows account and compare the restored score hash."
+],
+[
+"252#516",
+"Check that an archive written by an older or newer version opens correctly or is refused with a clear message."
+],
+[
+"252#517|252#655",
+"Make archives self-describing (plain table description, schema version, tool versions) so data reads without the app."
+]
+]
+},
+{
+"id": "L1-022",
+"parent": "RP-252",
+"t": "Exports say what they drop and stay consistent",
+"q": "Do MIDI and MusicXML exports keep tempo, key, dynamics and expression or report each loss, and are they internally consistent?",
+"act": "mg",
+"acc": "Export report lists every drop per format; MusicXML writes later tempo and key changes and velocity-derived dynamics; real key/metre/tempo meta-events; engine emits no same-pitch overlaps; notation consistency and MIDI import checks report each repair.",
+"f": [
+[
+"252#504|252#735",
+"MusicXML drops later tempo and key changes, unequal chord durations and duplicate pitches; MIDI overlap rewrites unreported; list every drop per format."
+],
+[
+"252#505",
+"MusicXML writes no dynamics, so velocities are lost in notation editors; write dynamics derived from velocities."
+],
+[
+"252#734",
+"Write the real key, metre and tempo as MIDI meta-events, not defaults (C-major key events were 'effectively useless'); keep modes."
+],
+[
+"252#565",
+"Stop the engine producing same-pitch overlaps (2,505 in X5) instead of relying on the SMF export to resolve them."
+],
+[
+"252#563",
+"Make channel and poly pressure expressible in MGL (dropped on decompile) and measure articulation, controllers, pitch bend and MPE."
+],
+[
+"252#506|252#732",
+"Check MusicXML for notation consistency: note type matches duration, divisions without rounding, bars fill the metre, no voice overlap or duplicate chord notes."
+],
+[
+"252#507|252#733",
+"Validate MIDI on import (bad tempo or time signature, zero-length notes, unmatched note-ons, duplicates) and report each repair."
+]
+]
+},
+{
+"id": "L1-023",
+"parent": "RP-252",
+"t": "Exports read back by named third-party tools",
+"q": "Can a musician continue the work elsewhere, and what does each named reader keep?",
+"act": "study",
+"acc": "Exports opened and re-imported with at least two named readers (DAW, notation editor, music21); losses per dimension (onset/pitch vs duration/metre/bars, expression) reported with the named diff tool and confirmed by a second.",
+"f": [
+[
+"252#502|252#729",
+"Read exports back with named third-party tools and open them in a DAW or notation editor; what a file shows depends on the reader."
+],
+[
+"252#503|252#730",
+"Report onsets and pitches separately from durations, metre and bars; compare with the 13.6% duration error of a notation-program reconstruction."
+],
+[
+"252#564|252#653",
+"Count export and re-import losses per category at event level (ties, grace notes, measure fill, expression events) with an independent reader."
+],
+[
+"252#731",
+"Name the diff tool and metric with each loss count and confirm with a second; two score diff tools disagreed 2-4x on the same pairs."
+]
+]
+},
+{
+"id": "L1-024",
+"parent": "RP-252",
+"t": "Exports carry provenance, AI-involvement and licence marks",
+"q": "Do exported files say what produced them and under which terms, and does the mark survive other tools?",
+"act": "mg",
+"acc": "Exports carry revision, branch, tool/model, AI-involvement and licence in MIDI text or copyright meta-events and MusicXML identification; survival tested on import; reference conditioning recorded; per-class licence statement published.",
+"f": [
+[
+"252#593",
+"Write AI-involvement, provenance and licence marks into MIDI meta-events and MusicXML identification (EU AI Act Art. 50(2)); test survival on import."
+],
+[
+"252#518",
+"Exported MIDI and MusicXML say which revision, branch and tool or model produced them."
+],
+[
+"252#601|252#627",
+"Record which reference songs or materials conditioned each generation (attribution by design); similarity after the fact proves nothing."
+],
+[
+"252#607",
+"Publish a per-class licence statement before release: MIT code, provider terms for model output, each SoundFont under its own licence."
+]
+]
+},
+{
+"id": "L1-025",
+"parent": "RP-252",
+"t": "Egress is observed and the local server and allowlist are checked",
+"q": "Does an offline run really send nothing, is the local model server loopback-only, and can allowlisted hosts relay?",
+"act": "mg",
+"acc": "Whole-run OS-level egress capture for offline and declined-consent runs; 'network: none' labelled declared until observed; local server bind checked with warning; allowlisted hosts refused if they relay, proxy or redirect.",
+"f": [
+[
+"252#519",
+"Observe egress for whole offline and declined-consent runs (OS-level capture), not in-process counters at startup and 1 s idle."
+],
+[
+"252#520|252#616|252#657",
+"Check the local model server's resolved bind address and warn on non-loopback; local inference is private only if the server is unreachable."
+],
+[
+"252#659",
+"Keep a default-deny allowlist and refuse allowlisted hosts that relay, proxy or redirect; prompt-level defences leave egress open."
+]
+]
+},
+{
+"id": "L1-026",
+"parent": "RP-252",
+"t": "Payload minimisation and transcript defaults",
+"q": "What personal and creative content reaches providers, and what does minimisation cost?",
+"act": "mg",
+"acc": "Whole content classes withheld per role with notice when the work is sent; third-party material confirmed before sending; payload content measured; quality cost of minimisation measured; transcripts off by default.",
+"f": [
+[
+"252#521",
+"Withhold whole content classes per role (song.notes for roles that do not need it) and tell the person when the unreleased work is sent."
+],
+[
+"252#522",
+"Ask the person to confirm they may send imported or third-party tracks; consent to send is not a licence check."
+],
+[
+"252#523|252#658",
+"Measure personal and creative content in plan payloads, briefs, tool results and transcripts; free text carries inferable data redaction misses."
+],
+[
+"252#524",
+"Measure the quality cost of minimising payloads and of local-only models instead of assuming offline output is as good."
+],
+[
+"252#660",
+"Do not keep raw transcripts by default; retained transcripts are an extractable store of sensitive text."
+]
+]
+},
+{
+"id": "L1-027",
+"parent": "RP-252",
+"t": "Provider capability probes, served-model records and reply parsing",
+"q": "Are provider capabilities and served models verified, and are format failures counted apart from model failures?",
+"act": "mg",
+"acc": "Small functional probes per provider and version; per-call record of requested and served model and ignored parameters; third-party endpoint model names labelled unverified; one shared tested reply reader; malformed output and infrastructure failures counted apart.",
+"f": [
+[
+"252#525|252#617",
+"Probe structured-output and tool-use support with a small functional task per provider and model before comparing Qwen with Claude."
+],
+[
+"252#641",
+"Record what was actually used per provider and version: some models reject temperature, endpoints return aliases, structured-output failure rates differ."
+],
+[
+"252#531",
+"On approved third-party compatible endpoints show the served model name as the endpoint's unverifiable claim."
+],
+[
+"252#526",
+"Use one shared validated reader for MGL in replies, tested on fixed reply shapes; report unreadable replies per arm."
+],
+[
+"252#485",
+"Count malformed output (nothing parseable reached the checker) apart from contract or preservation failures; most local failures were format."
+],
+[
+"252#640",
+"Audit scoring code with a rigour checklist: empty, refused or truncated outputs never score success; tests strong enough to fail wrong output."
+]
+]
+},
+{
+"id": "L1-028",
+"parent": "RP-252",
+"t": "Fair local-versus-remote model comparisons",
+"q": "Are local and remote model comparisons robust to wording, harness and locality?",
+"act": "study",
+"acc": "Comparisons over several brief wordings and repeats with spread; a crossed two-model by two-harness design; same open weights local and hosted.",
+"f": [
+[
+"252#527",
+"Vary the brief wording and repeat runs, reporting the spread rather than one result from one fixed template."
+],
+[
+"252#528",
+"Run a crossed design (two models by two harnesses at matched versions) before claiming what the provider-neutral layer adds."
+],
+[
+"252#529",
+"Run the same open weights locally and through a hosted provider to separate locality from model identity."
+]
+]
+},
+{
+"id": "L1-029",
+"parent": "RP-252",
+"t": "Token accounting, output caps and budget shares",
+"q": "Are token counts honest, caps sized to real outputs, and per-role budgets fair and checked before multi-call plans?",
+"act": "mg",
+"acc": "Provider-reported counts labelled; tokenizer-based input estimate; truncation and reserved-vs-spent rates reported per role and provider; caps from measured lengths; forced final answer at cap; plan-level share check; cumulative input growth capped.",
+"f": [
+[
+"252#530|252#642",
+"Label token and hidden-reasoning counts as provider-reported and compare usage per song, not per token; reasoning limits are guides."
+],
+[
+"252#535",
+"Replace the (chars+1)/2 plus 16 per turn input bound with a tokenizer or provider count; keep the money bound labelled an estimate."
+],
+[
+"252#532|252#618",
+"Report how often calls end at the output cap, the reserved-versus-spent ratio and money overrun rate, per role and provider."
+],
+[
+"252#533",
+"Set output caps from measured reply lengths per model and task (Claude 8,192 after MG-375 saw cut-offs at 4,096)."
+],
+[
+"252#534",
+"At the cap force a short final answer or one bounded continuation, and state each reservation's stopping rule (strict or advisory)."
+],
+[
+"252#662",
+"Cost the cap policy: a hard cap inside an attempt pays for an unusable prefix; compare with an advisory cap."
+],
+[
+"252#536",
+"Check a whole multi-call plan against the role's remaining share before it starts on the shipped AI paths."
+],
+[
+"252#537|252#663",
+"Express shares in cost units, not request counts, and compare fixed shares with work-conserving allocation under one global cap."
+],
+[
+"252#661",
+"Tool results in context are re-billed each call; stop a loop whose input grows past a set multiple of the first call."
+]
+]
+},
+{
+"id": "L1-030",
+"parent": "RP-252",
+"t": "No-resend and idempotent retry",
+"q": "Do all provider paths follow no-resend, and what does it cost in incomplete work?",
+"act": "mg",
+"acc": "Durable retry holds 5xx and timeouts for the person and resends only on known refusals, tested; requests recorded before dispatch and crash recovery uses the record; incomplete-work cost measured. Keyed resend of uncertain requests is an owner decision, never automatic.",
+"f": [
+[
+"252#538",
+"Align the workspace durable retry with no-resend: hold 5xx and timeouts for the person, resend automatically only on known refusals, and test it."
+],
+[
+"252#501|252#727",
+"Record each request before sending and recover from the recorded decision after a crash, never by resending or re-asking the model."
+],
+[
+"252#540|252#664",
+"Keyed resend of uncertain requests (idempotency keys) would relax no-resend: owner decision; contradicts P-REJ i41907 (no provider keys)."
+],
+[
+"252#539",
+"Measure how often no-resend leaves work incomplete or uncertain and the waiting time it costs in an interactive session."
+]
+]
+},
+{
+"id": "L1-031",
+"parent": "RP-252",
+"t": "Metric validity, encoding invariance and uncertainty",
+"q": "Does each metric measure its construct, ignore encoding, and come with intervals and power?",
+"act": "study",
+"acc": "Planted and graded tests with per-metric TOST bounds; power analysis; re-encoding invariance check; values read against a matched corpus; intervals, sample budget and seed spread reported; preregistered equivalence margins.",
+"f": [
+[
+"252#544",
+"Check each metric captures its construct with planted cases and per-metric TOST bounds, not X6's single shuffle and fixed 0.05 on five pitch metrics."
+],
+[
+"252#610",
+"Add power analysis and graded perturbations to metric-validity tests, so a failure delimits a metric only up to its detectable effect."
+],
+[
+"252#545|252#624",
+"Re-encode a fixed piece (channel remap, tempo map, respelling) and check hand-crafted metric values hold; read each against a matching corpus."
+],
+[
+"252#547",
+"Report metric values with intervals and sample budget, and measure seed-to-seed spread of symbolic metrics (no music study gives it)."
+],
+[
+"252#609",
+"Preregister equivalence margins; report each negative result with configuration, runs and the effect it could rule out."
+]
+]
+},
+{
+"id": "L1-032",
+"parent": "RP-252",
+"t": "Candidate ranking: conflict, scalarisations, unknowns and diversity",
+"q": "Does Pareto ranking matter on real pools, and are unknown values and redundancy handled by declared rules?",
+"act": "study",
+"acc": "Pairwise conflict measured on ranked candidates; Pareto, composite, Chebyshev and sweep picks compared; one stated unknown-value policy with missing counts; diversity-aware selection compared.",
+"f": [
+[
+"252#548",
+"Measure objective conflict per pair on ranked candidates before Pareto; offer Chebyshev and weight sweeps; one rule for unknown values."
+],
+[
+"252#620",
+"Compare Pareto ranking with weight-sweep and randomized Chebyshev baselines over the finite candidate set."
+],
+[
+"252#549|252#626",
+"Count unknown objective values per pool, use one explicit policy for every ranker, and compare rankings with explicit vs averaged unknowns."
+],
+[
+"252#625",
+"Select sets trading quality against redundancy (MMR, determinantal or indicator-based diversity), not the top-k similar high scorers."
+]
+]
+},
+{
+"id": "L1-033",
+"parent": "RP-252",
+"t": "Chord-relative measures as style-referenced guards",
+"q": "Are chord-fit measures circular, inflated by accompaniment or applied outside their repertoire?",
+"act": "mg",
+"acc": "Bands from human music of the style; melody-only chord-tone ratio with typed non-chord tones; recomputation against note-inferred chords; repertoire scope flagged.",
+"f": [
+[
+"252#550",
+"Set chord-relative bands from the same measure on human music of the style, not engine output or literature numbers with other definitions."
+],
+[
+"252#551|252#667",
+"Melody-only chord-tone ratio at onset with non-chord tones typed (passing, neighbour, suspension, appoggiatura); per-song anchoring index."
+],
+[
+"252#552",
+"Check circularity: recompute against chords inferred from the notes, not the plan's, and report where pass/fail changes."
+],
+[
+"252#668",
+"Rock melodies are often deliberately stratified from chords; make chord fit style-specific rather than a quality target."
+],
+[
+"252#559",
+"Flag the scope of chord-relative and tonal measures (12-TET, functional tonality, regular metre) so bands are not applied elsewhere."
+]
+]
+},
+{
+"id": "L1-034",
+"parent": "RP-252",
+"t": "Motif realisation and development",
+"q": "Do the notes realise and develop the planned motifs, and how reliable are the counts?",
+"act": "mg",
+"acc": "Transformed motif occurrences detected with planted-case error and chance base rate; theme-tagged notes verified to realise theme intervals; named development operations and graded similarity per section; motif complexity reported.",
+"f": [
+[
+"252#553",
+"Detect varied, ornamented and transformed motif occurrences; report each count with planted-case detection error and a chance base rate."
+],
+[
+"252#554",
+"Verify notes tagged with the theme realise its intervals instead of counting sections that contain tagged notes."
+],
+[
+"252#686",
+"Have plans develop a motif with named operations per occurrence and measure development apart from recurrence."
+],
+[
+"252#644",
+"Let the plan set how close each section is to the theme, measured by transposition-invariant melodic similarity."
+],
+[
+"252#674",
+"Report structural complexity of motifs meant to be recognised across tracks; recognition falls with complexity."
+]
+]
+},
+{
+"id": "L1-035",
+"parent": "RP-252",
+"t": "Form: repetition bounds, long-range structure and returns",
+"q": "Do repetition measures reward form rather than loops, and is long-range structure measured against human music?",
+"act": "mg",
+"acc": "Repetition measures separate planned returns from loops and copies; recurrence targets bounded above per style; long-range structure measure against a human corpus; return-after-interruption test.",
+"f": [
+[
+"252#556",
+"Make repetition measures tell planned formal returns from loops, copied blocks and over-repetition."
+],
+[
+"252#572",
+"Give recurrence targets an upper bound per style from a human corpus (repetition is idiomatic in dance styles), so plans never reward looping."
+],
+[
+"252#570",
+"Compute a long-range recurrence measure on output and a human reference to place the plan route beside learned full-song generators."
+],
+[
+"252#580",
+"Test whether a song returns to its opening theme after a contrasting interruption, the failure Aria-Structure measured."
+]
+]
+},
+{
+"id": "L1-036",
+"parent": "RP-252",
+"t": "Phrase ends, seams and transitions",
+"q": "Do realised notes mark planned phrase and section ends, and do seams and transitions fit their neighbours?",
+"act": "mg",
+"acc": "Realised notes checked for long notes, rests and cadences at planned ends; theme type checked; optional style-relative seam checks reported as conformance; transitions and fills conditioned on both neighbours tested against a copy baseline.",
+"f": [
+[
+"252#666|252#687",
+"Measure whether realised notes mark planned phrase and section ends: a long note (~1.25 beats+) then a shorter one, rests, cadential harmony."
+],
+[
+"252#669",
+"Check the theme type (sentence, period, contrasting) from the start of its second half against the type the engine intended."
+],
+[
+"252#578|252#647",
+"Offer optional style-relative seam checks (V-I at chorus end, prechorus on V, chorus on I), reported as conformance, not quality."
+],
+[
+"252#579|252#629|252#684",
+"Generate transitions conditioned on both neighbouring sections and test edge fit against a copy baseline; holding the rest fixed is not fit."
+],
+[
+"252#648",
+"Generate drum fills at section boundaries from both neighbours; sequence models omit them unless boundaries are explicit."
+]
+]
+},
+{
+"id": "L1-037",
+"parent": "RP-252",
+"t": "Tension and energy change the notes",
+"q": "Do TENSION and ENERGY intents audibly change the music and arrive where planned?",
+"act": "mg",
+"acc": "TENSION realised in notes as its own field; ENERGY ramp ends and DEVELOPMENT/VARIATION realised; texture and automation for energy; chorus contrast and lead-entry timing reported.",
+"f": [
+[
+"252#573|252#650",
+"Make TENSION change notes (tension tones, register) as a per-bar field distinct from energy and density; test adherence systematically."
+],
+[
+"252#574",
+"Realise ENERGY ramp ends and the DEVELOPMENT and VARIATION intents, recorded without effect at the pin."
+],
+[
+"252#575|252#582",
+"Mark arrivals by texture (withheld kick, snare-roll acceleration, layers in and out) and controller automation (risers, filter sweeps)."
+],
+[
+"252#649",
+"Optional check that choruses stand out from verses (higher, louder, denser melody) as in pop corpora."
+],
+[
+"252#673",
+"Report when the lead first enters and the first chorus arrives; engagement rose most after the first vocal entry."
+]
+]
+},
+{
+"id": "L1-038",
+"parent": "RP-252",
+"t": "Style-relative tempo, swing and humanisation",
+"q": "Are tempo ranges soft and sourced, and is timing variation systematic and style-relative?",
+"act": "mg",
+"acc": "Tempo ranges soft in every component with tolerance and recorded sources; swing tempo-dependent; systematic part-relative timing; humanisation small, style-relative and controllable.",
+"f": [
+[
+"252#567",
+"Treat style tempo ranges as soft everywhere; the genre specialist scored tempo met or missed at 0.01 BPM and proposed clamping."
+],
+[
+"252#568|252#672",
+"Source or validate hand-set ranges (24 of 52 profiles cite only 'general practice'), condition on tradition, allow drift, report as fidelity."
+],
+[
+"252#569|252#671",
+"Use tempo-dependent swing (jazz mostly below 1.5) and systematic soloist downbeat delay over random jitter."
+],
+[
+"252#621",
+"Keep default humanisation small and style-relative and present timing parameters as controllable, not a quality gain."
+]
+]
+},
+{
+"id": "L1-039",
+"parent": "RP-252",
+"t": "Album order, duplicates and palette against baselines",
+"q": "Do album checks (order, duplicates, motif reuse, palette) hold on realised tracks against proper baselines?",
+"act": "study",
+"acc": "Order profile user-chosen and checked against a same-length shuffle; duplicate screen recall and false flags measured with motif reuse exempt; palette scoped to GM numbers under one renderer with a same-artist baseline; album link command.",
+"f": [
+[
+"252#584|252#675",
+"Let the person choose the order profile, check order against an empirical shuffle of the same length; order carried little prediction."
+],
+[
+"252#585",
+"Screen tracks for near-duplicates with a corpus baseline and transformation-aware measure, exempting plan-declared motif reuse."
+],
+[
+"252#652",
+"Best MIDI duplicate detectors recalled about a third; quantify recall at fixed precision and false flags on intended reuse."
+],
+[
+"252#586",
+"Measure false positives of the album motif checker on independent tracks and its recall on planted transforms."
+],
+[
+"252#587",
+"Add a cross-track link command and held-out link primary so shared-bible and independent arms are not equal by construction."
+],
+[
+"252#583",
+"Check the album palette and harmonic signature against the realised tracks, not only for form."
+],
+[
+"252#588",
+"A GM palette fixes timbre only with one renderer: audition all tracks through one SoundFont and say the check covers program numbers."
+],
+[
+"252#651|252#590",
+"Palette consistency needs a same-artist symbolic baseline (none found); songs of one album share timbre more than rhythm."
+],
+[
+"252#589",
+"A concept album's thematic or lyrical thread cannot be carried by a MIDI album plan; represent coherence beyond notes."
+]
+]
+},
+{
+"id": "L1-040",
+"parent": "RP-252",
+"t": "Reference-overlap and memorisation screens",
+"q": "Is the reference-overlap screen reachable, honestly named, wide enough and calibrated, and is model-written material screened?",
+"act": "mg",
+"acc": "Screen has a CLI/MCP/GUI path whose report names detector, version, threshold, calibration and references; named a reference-overlap screen; commonness-weighted and transformation-aware; error rate measured; references carry declared licences; THEME/MOTIF screened offline.",
+"f": [
+[
+"252#595",
+"Give the screen a user path (CLI, MCP, GUI export) whose report names detector, version, threshold, calibration and each source's provenance."
+],
+[
+"252#600",
+"Call it a reference-overlap screen, not originality screening; it judges neither legal originality nor musical merit."
+],
+[
+"252#622",
+"Present it as a risk flag with stated thresholds and measured false-positive and false-negative rates, limited to symbolic melodic overlap."
+],
+[
+"252#596",
+"Weight commonplace figures down and flag short distinctive quotations (containment or longest match), not the unweighted share."
+],
+[
+"252#597",
+"Catch re-rhythmed, ornamented and inner-voice borrowings with a polyphonic match over shifts, transpositions and duration ratios."
+],
+[
+"252#598",
+"Measure the screen's error rate (RQ19) on adjudicated real cases with a commonness-weighted base rate; state a precision-weighted operating point."
+],
+[
+"252#603|252#628",
+"Give each reference a declared licence and origin record kept with provenance, shown as user declarations nothing verifies."
+],
+[
+"252#599",
+"Screen model-written THEME and MOTIF sequences (137 of 183 replayed X8 plans) against public-domain tunes as a memorisation lower bound."
+]
+]
+},
+{
+"id": "L1-041",
+"parent": "RP-252",
+"t": "Reproducibility of the offline path and the study artifact",
+"q": "Do seeded outputs match across machines, toolchains and recorded plans, and can outsiders regenerate the results?",
+"act": "study",
+"acc": "X1 and X8 hashes compared on a second machine, toolchain and runtime; transcendental calls portable; release rebuild bit-identical; recorded LLM plans re-realised; several seeds reported; archival deposit with PID; outsider rerun share reported.",
+"f": [
+[
+"252#604|252#623",
+"Run the X1 and X8 determinism census on a second machine, MSVC toolset and runtime; check whether any CI run failed only on a pinned hash."
+],
+[
+"252#605",
+"Route every transcendental call on the seeded path (humanise arc, contour, groove, chaotic and math engines) through portable math."
+],
+[
+"252#656",
+"Remove build timestamps, paths and ordering leaks so a release rebuild produces the same bytes."
+],
+[
+"252#612",
+"Re-realise recorded LLM plans through the deterministic path; X1 covered fixtures and briefs, not recorded plans."
+],
+[
+"252#694",
+"Reproduce songs only from a recorded plan (hosted and local plans vary even at temperature 0) and sample several seeds."
+],
+[
+"252#695",
+"Measure seed-to-seed variance of one fixed plan for the procedural engine; cited seed-variance evidence is for trained models."
+],
+[
+"252#682",
+"Report determinism and adherence over several seeds, not one; a seeded compiler makes a stored plan's realisation repeatable only."
+],
+[
+"252#606",
+"Deposit the study artifact with a persistent id (RO-Crate with checksums), X8, MG-286/287 and provider runs in the manifest, the X4 command filled."
+],
+[
+"252#611",
+"Have someone other than the authors run the manifest commands on a clean machine and report the share of results matching by hash."
+]
+]
+},
+{
+"id": "L1-042",
+"parent": "RP-252",
+"t": "Literature screening logs and unread leads",
+"q": "Can the base rate of each claim's search be audited, and what do the deferred leads say?",
+"act": "study",
+"acc": "Every screened hit logged per claim search; the deferred budget-claim leads read and their bearing recorded in the claim record.",
+"f": [
+[
+"252#542",
+"Log every screened hit of a claim's search, not only selected works, so the base rate can be audited from the screening file."
+],
+[
+"252#543",
+"Read the deferred budget-claim leads (Demers 1989 fair queueing, Sun 2026, IdempotencyBench, alert-fatigue and automation-bias works)."
+]
+]
+},
+{
+"id": "DROP",
+"f": [
+[
+"252#201-248",
+""
+]
+]
+}
+]

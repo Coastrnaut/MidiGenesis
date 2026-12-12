@@ -1,0 +1,1301 @@
+[
+{
+"id": "L6b-001",
+"parent": "RP-256",
+"t": "Plan text is not implementation evidence in reconciliation",
+"q": "Which autocreator plan statements are cited as implemented without a trace to shipped behaviour?",
+"act": "rule",
+"acc": "Every plan-derived claim cites a test or run showing behaviour; denominators come from public contracts; one fractional-density and one 0.1/0.4 energy sweep test exist.",
+"f": [
+[
+"256#56",
+"Do not call energy response or model-selection provenance generically missing; test a fractional density and a seed-fixed 0.1/0.4 energy sweep; show effective values."
+],
+[
+"256#57",
+"Historical plan text carries provenance risk: verify the canonical count from public contracts before using it as a denominator."
+],
+[
+"256#58|256#59",
+"Plan lists semantic merge, lock/scope enforcement and replay tooling; acceptance text is intent, so confirm implementation and audible effect separately."
+],
+[
+"256#60",
+"CI debug-nightly proposal is tooling-only; keep proposal and status; actual CI timing would test the trade-off."
+]
+]
+},
+{
+"id": "L6b-002",
+"parent": "RP-256",
+"t": "Listening and musician-only questions stay stated limitations",
+"q": "Which product questions need listeners or musicians, excluded by the no-participant-study rule, and are they listed as limitations?",
+"act": "rule",
+"acc": "Paper limitations list each question below with its MG id as 'not measured (no participant study)'; no claim implies it was measured.",
+"f": [
+[
+"256#66|256#70|256#74|256#75|256#76|256#83|256#81",
+"Task flows, heuristic review, trust language, timed tasks, mental model and first-time completion: rejected by owner rule (no participant study); MG-303/305/313/309/310/314/315."
+],
+[
+"256#77|256#78",
+"Musician track-colour identification: rejected by owner rule; MG-410 relies on contrast and colour-vision simulation."
+],
+[
+"256#87|256#93|256#112",
+"Overview vs zoom speed, need for simultaneous views and returning-musician interviews are user-research questions (MG-436, MG-393, MG-584)."
+],
+[
+"256#106|256#107|256#108|256#111",
+"Task-time gain, first-time discovery, novice vs frequent speed and novice completion need musician sessions (MG-552, MG-554, MG-599)."
+],
+[
+"256#113",
+"Whether a musician can say what the AI will change is a human check (MG-585)."
+],
+[
+"256#102|256#115|256#117|256#120|256#121",
+"Heard variety, variants vs revision preference, delayed hook recognition, production texture and arrangement contrast need listening (MG-506/633/615/635)."
+],
+[
+"256#103|256#116",
+"Perceived ownership and album order vs musician narrative need musician judgement (MG-511, MG-629)."
+]
+]
+},
+{
+"id": "L6b-003",
+"parent": "RP-256",
+"t": "Screen-reader and manual accessibility checks stay owner-only evidence",
+"q": "Which accessibility outcomes rest on automated text only and need a real screen reader or owner walkthrough?",
+"act": "rule",
+"acc": "Accessibility claims separate automated evidence from owner Narrator/high-contrast walkthroughs; each item below is listed owner-pending or observed with date.",
+"f": [
+[
+"256#71|256#72|256#79|256#80|256#97|256#98",
+"Narrator, high-contrast and inspection-tool walkthroughs are human-only owner evidence (MG-540, MG-315); results only if observed."
+],
+[
+"256#90|256#91|256#94|256#100|256#101|256#114",
+"Spoken position masking, enunciation, viewport navigation, filter feedback, audio navigation and connection status need a real screen reader (MG-525/308/477/481/590)."
+],
+[
+"256#95",
+"Icon recognition is a human question (MG-403)."
+]
+]
+},
+{
+"id": "L6b-004",
+"parent": "RP-256",
+"t": "Hardware and host-only checks stay stated limitations",
+"q": "Which robustness claims need real hardware or hosts that software fault injection cannot show?",
+"act": "rule",
+"acc": "Limitations list power cut, RDP sessions, real MIDI devices and clean machines as not shown, beside the software evidence that is (MG-561/562/567).",
+"f": [
+[
+"256#73|256#104",
+"A real power cut cannot be shown by fault injection; process-kill paths covered by MG-561/MG-562; no hardware-level guarantee claimed (MG-317)."
+],
+[
+"256#86|256#92|256#99",
+"Real RDP editing, remote rehearsal and RDP connect mid-playback are host observations (MG-549, MG-429; owner-pending)."
+],
+[
+"256#88|256#89",
+"Note spread and stuck voices on a busy real MIDI device need hardware checks; MG-523 keeps mock and device evidence apart."
+],
+[
+"256#105|256#110",
+"Distinct machine/account archive move and pristine-host ZIP launch are manual clean-machine checks (MG-567, MG-579)."
+]
+]
+},
+{
+"id": "L6b-005",
+"parent": "RP-256",
+"t": "Release status pages do not establish musician outcomes",
+"q": "Which release and reconciliation pages are read as proof of audible or live behaviour they do not show?",
+"act": "rule",
+"acc": "Release claims citing these pages add dated scope, endpoints and per-check coverage; owner-pending checks are named, never implied passed.",
+"f": [
+[
+"256#122",
+"The archived reconciliation table finds source traces but does not establish live product status or audibility."
+],
+[
+"256#123",
+"O1/O4 were blocked historically but reconciliation records real comparisons/REAPER; a valid export can still drop specific musical controls."
+],
+[
+"256#124",
+"A go for an area with owner-pending Narrator or power-cut checks does not mean those checks passed."
+],
+[
+"256#125",
+"Do not relabel worker latency as inference or propose backend integration from the superseded native-inference selection."
+],
+[
+"256#126",
+"o-order: do not read seed-specific differences as independent order effects when comparing songs."
+]
+]
+},
+{
+"id": "L6b-006",
+"parent": "RP-256",
+"t": "Interpreting gate and CI profiles and process counts",
+"q": "Are gate-time, flakiness and reopen figures measured on fixed binaries with exact membership?",
+"act": "rule",
+"acc": "Profiling notes state binary, environment and per-event membership; flakiness needs a rerun on the same revision and build; CI span is not reported as CPU.",
+"f": [
+[
+"256#127",
+"A pass on rerun after a changed revision or build does not show flakiness; reproduce keyboard/Narrator failures apart from parallelism."
+],
+[
+"256#128|256#130",
+"Process friction: 11 stated reopens vs enumerated 7+2+1+1+1=12; define event vs unique feature; per-event membership catches a wrong member."
+],
+[
+"256#129",
+"Elapsed CI queue/run span is not runner CPU; isolating noise needs a fixed binary and conditions."
+],
+[
+"256#131",
+"Songwriter history only by analogy: separate generator attempt, committed edit and reopen by explicit lineage."
+],
+[
+"256#132|256#133|256#134|256#135",
+"Profiling probes: check pruning keeps inputs identical, subprocess overlap, exit and process accounting, and JSON target failures before reading timing."
+]
+]
+},
+{
+"id": "L6b-007",
+"parent": "RP-256",
+"t": "Reading mg_evidence schema outputs at field level",
+"q": "Which mg_evidence outputs can pass their schema while hiding a failed, empty, stale or reused result?",
+"act": "mg",
+"acc": "Each schema below has a planted case (empty summary, missing seeds, reused artifact, changed fixture, refused check) that the consumer reports as not adherent or not fresh.",
+"f": [
+[
+"256#136",
+"Do not show a completed fold as a trustworthy metric when its evidence card is untested or stale."
+],
+[
+"256#137|256#140|256#141",
+"Cleanroom/equivalence: timestamps may differ; a named synth build is not equivalent rendering; metric within tolerance is not event equivalence."
+],
+[
+"256#138|256#139",
+"An empty deviation summary or finding list with unchecked conditions still meets schema; it is not a fully adherent evaluation."
+],
+[
+"256#142",
+"A missing seed list undermines a stochastic comparison even when both sides exit zero."
+],
+[
+"256#143|256#145",
+"A same-named fixture with changed bytes must fail root identity; a changed fixture or seed prevents reuse of an old score."
+],
+[
+"256#144",
+"A refused freeze check is valid output; callers must inspect action and outcome."
+],
+[
+"256#146|256#147",
+"A same-team cross-platform exact match is not independent replication; read compared fields and counts before calling it parity."
+],
+[
+"256#148",
+"A resumed run reporting complete can reuse older artifacts; count fresh compositions by entry and origin."
+]
+]
+},
+{
+"id": "L6b-008",
+"parent": "RP-256",
+"t": "Coverage claims separate registered, observed and musician-visible",
+"q": "Do coverage figures count registered targets as if they were executed, observed behaviours?",
+"act": "rule",
+"acc": "Coverage reports give separate counts for target, registered case, observed in gate, conditional and musician-visible behaviour, with origin per row.",
+"f": [
+[
+"256#149",
+"A preserved fixture shows past output but cannot cover new musician workflows."
+],
+[
+"256#150|256#151",
+"Keep target count, registered cases, executed commands and musician behaviours apart; equal registration fingerprints do not mean equal assertions."
+],
+[
+"256#152",
+"Label registered, observed in gate and conditional separately; a test registered on four builds does not show a device or alert worked in a real session."
+]
+]
+},
+{
+"id": "L6b-009",
+"parent": "RP-256",
+"t": "CLI agent-run traces: truncation, replay boundaries and case distinctions",
+"q": "What do the E5 traces of CLI experiment runs show about truncated tool calls, dropped content and pending preflight?",
+"act": "study",
+"acc": "A study note gives each trace's source, counts with denominators (e.g. 70 of 73) and open preflight items, with MG ids for any defect.",
+"f": [
+[
+"256#157",
+"70 of 73 capped role replies truncated a tool call; a completed plan differs from an applied change and from a useful edit."
+],
+[
+"256#154",
+"Historical analysis flags dropped content blocks between turns and recovered incomplete sessions; names CLI backend, tool census, per-loop replay boundary."
+],
+[
+"256#153",
+"Runbook preflight and invocation pending; switched cells keep brief, seed and attempt link; weekly guards and turn budgets bound the lane."
+],
+[
+"256#155|256#156",
+"Open-only snapshot: 258 of 1218; plans include source-note lineage, stale snapshot refusal, exact section undo and testable REAPER stems."
+],
+[
+"256#158",
+"Explicit cases: leading silence in an imported hook, sparse sections, mixed meter, undefined key, duplicate alternatives."
+]
+]
+},
+{
+"id": "L6b-010",
+"parent": "RP-256",
+"t": "run-all refuses a live dependency closure for a read-only entry",
+"q": "Can run-all start paid or long sub-runs for an entry that declares no new CLI run?",
+"act": "mg",
+"acc": "A planted E39-style entry with an uncommitted dependency: run-all refuses with a clear code before any sub-run.",
+"f": [
+[
+"256#159",
+"E39-r2: run-all ran E39's depends_on closure live (E-06 full 14:10-14:39, E-29 partial to 15:06) though E39 declares no new run; deviations 52 and 54."
+]
+]
+},
+{
+"id": "L6b-011",
+"parent": "RP-256",
+"t": "Engine cookbook and provider-setting quality questions",
+"q": "Do engine rankings, AI melodies, effort level and tool use improve music, and what do they cost?",
+"act": "study",
+"acc": "Each question has a study row with arms, metric guards and listening-check status; the 2x tool-cost UI claim cites a measurement or is removed.",
+"f": [
+[
+"256#160",
+"Engine cookbook: sweep every engine per role and genre and rank them."
+],
+[
+"256#163",
+"Metric rankings need a listening check before they become advice."
+],
+[
+"256#197",
+"Do AI-written melodies sound better than engine melodies or just safer?"
+],
+[
+"256#192",
+"Evaluate how the provider effort level affects musical quality."
+],
+[
+"256#191",
+"Back the UI claim that turning on musical tools costs about 2x."
+],
+[
+"256#193",
+"Verify Qwen thinking control (off or lowered per request) in LM Studio."
+]
+]
+},
+{
+"id": "L6b-012",
+"parent": "RP-256",
+"t": "Song and album structure rules from the strategy guides",
+"q": "Are the guide's structure rules (roles per section, role table, loop-divisible form, distinct neighbours) checked by the product?",
+"act": "mg",
+"acc": "Fixture song and album: missing required role, role outside its range, non-loop-divisible section and neighbours sharing key, tempo and form each give a named finding.",
+"f": [
+[
+"256#166|256#167",
+"Required roles drums, bass, piano and lead in every section; a role table with track, channel and pitch range per role."
+],
+[
+"256#196",
+"K3 form with bar counts and loop-divisible section lengths."
+],
+[
+"256#162",
+"No two neighbouring album tracks share key, tempo and form."
+]
+]
+},
+{
+"id": "L6b-013",
+"parent": "RP-256",
+"t": "Experiment tooling moves into mg_evidence and studio commands",
+"q": "Which study-script steps still need C++ commands or fixes before the scripts stay thin?",
+"act": "mg",
+"acc": "Each ask below maps to a command, chore or MG id with a test, or is recorded done with its sha.",
+"f": [
+[
+"256#168|256#169",
+"Move study scripts' hashing into mg_evidence sha256 and lane-files; confirm the assumed lane-files --repo --rev --folder interface."
+],
+[
+"256#170|256#171|256#172",
+"keep_songs: every research song kept as .mid, never overwritten or deleted, index.csv with file,kind,experiment,arm,unit,seed,model,sha256,command."
+],
+[
+"256#185|256#188",
+"Batch metrics: one studio metrics call per entry with all seeds."
+],
+[
+"256#186|256#189",
+"Add export.io to the io branch of the catalogue."
+],
+[
+"256#187|256#190",
+"Add per-runtime pins for erfc."
+],
+[
+"256#194",
+"paired_test should print its method choice."
+],
+[
+"256#195",
+"Can the build be reproduced without Visual Studio 2026?"
+],
+[
+"256#205",
+"Source-register chore kept outside MG-652 needs its own home."
+]
+]
+},
+{
+"id": "L6b-014",
+"parent": "RP-256",
+"t": "Study400 design choices before registration",
+"q": "Are the study400 brief grammar, seeds, funding trigger and edit-kind strata fixed mechanically before any outcome?",
+"act": "decide",
+"acc": "The study400 protocol fixes or rejects each item below; the T3 pair-count ask is reconciled with the superseded blind pair-count mode (253#101, MG-1102).",
+"f": [
+[
+"256#177|256#179",
+"Fix every free weight in the brief grammar by a mechanical rule; dev seed = sha256 of a fixed label and the grammar hash."
+],
+[
+"256#178",
+"mg_evidence verifies the drand signature offline against the pinned key."
+],
+[
+"256#180",
+"T3 scoring reports only the discordant count and n_pairs; a blind pair-count mode was recorded superseded (MG-1102), so reconcile."
+],
+[
+"256#181",
+"Add a free local-Qwen aisong exploratory stratum."
+],
+[
+"256#182|256#183|256#184",
+"Chord-only edit kind as a fourth quarter needs an independent chord labeller from notes, asked as a new cycle 8 row; earlier chord export was superseded."
+]
+]
+},
+{
+"id": "L6b-015",
+"parent": "RP-256",
+"t": "Kit diagnostics and adherence calibration",
+"q": "Do kit diagnostics name units and attempts, and are adherence thresholds calibrated with hand fixtures?",
+"act": "mg",
+"acc": "Each kit diagnostic row carries unit and attempts_affected; the chord-fit threshold has a calibration note; a [2,2,2] fixture separates the hook readings; the E07 MusicXML secondary is decided.",
+"f": [
+[
+"256#173|256#174",
+"Each kit diagnostic row names its unit (note, onset, artifact) and attempts, and carries attempts_affected."
+],
+[
+"256#175",
+"Add a hand fixture such as [2,2,2] that separates the two hook-repetition readings."
+],
+[
+"256#198|256#203",
+"Calibrate the adherence chord-fit threshold."
+],
+[
+"256#199|256#201",
+"MusicXML reader for an E07 note-F1 round-trip secondary."
+],
+[
+"256#200",
+"O1 stays unknown until the planner supplies harmony on the MGL path."
+],
+[
+"256#204",
+"Question: should the inner-voice exception cover a voice holding degree 5?"
+],
+[
+"256#176",
+"Log the registry role list vs preset consistency gap as a follow-up."
+]
+]
+},
+{
+"id": "L6b-016",
+"parent": "RP-256",
+"t": "Small engineering confirmations asked by research",
+"q": "Are autosave fsync cost, tempo rounding and no-offset extraction lines confirmed by engineering?",
+"act": "mg",
+"acc": "Each has a recorded answer: fsync cost measured on autosave, tempo rounding cited from code, and a no-offset line test reporting unreadable, not crash.",
+"f": [
+[
+"256#161",
+"Measure the fsync cost on autosave."
+],
+[
+"256#164",
+"Engineering confirms the product's tempo rounding."
+],
+[
+"256#165",
+"Extraction treats a no-offset line as unreadable, not a crash (pending eng sha)."
+]
+]
+},
+{
+"id": "L6b-020",
+"parent": "RP-258",
+"t": "Sentence design under chord_snap: coverage and reproducible acceptance",
+"q": "Does the MG-621 sentence design hold at every unit_bars value, reproducibly from a C++ check?",
+"act": "mg",
+"acc": "A C++ check or studio command reproduces the MG-621 acceptance (4 lab songs x seeds 1-3, snap off byte-identical) and reports unit_bars 1-4, with C-sec differing from Bplus at 4.",
+"f": [
+[
+"258#143",
+"Within-section theme reuse (C-sec, hybrid shifts): later sentences restate the basic idea, shift chosen by most strong-beat chord tones, exact on ties."
+],
+[
+"258#146",
+"CTest fixes unit_bars 2; lab measured 2 and 4 only; 1 and 3 never measured; at 4 C-sec equalled Bplus in every run."
+],
+[
+"258#147",
+"Run the MG-621 acceptance (4 songs x seeds 1-3) as a C++ check instead of measure_snap.py / sentence_lab.py."
+],
+[
+"258#169",
+"Audition original beside harmonised restatements; let the author pin contour or accents; show if two controls give distinct passages."
+],
+[
+"258#192",
+"Finding: a phrase- or motif-structured lead engine is the cheapest improvement."
+]
+]
+},
+{
+"id": "L6b-021",
+"parent": "RP-258",
+"t": "Copy, loop and degenerate-line guards",
+"q": "Can recurrence or band targets be met by copying or degenerate lines, and does the product show it?",
+"act": "mg",
+"acc": "Metrics bar-copy share, longest exact repeat and longest consecutive copy run exist; a whole-section copy fixture and a no-leap line are flagged; pad and bass get the same guard.",
+"f": [
+[
+"258#144",
+"Expose bar-copy share, longest exact repeat (rhythm included) and longest consecutive bar-copy run as metrics or critique findings."
+],
+[
+"258#145",
+"Copying whole sections pushes melody.motif_recurrence toward its ceiling; pair recurrence targets with a copy cap (anti-gaming)."
+],
+[
+"258#153",
+"Lines with no leaps sit just below the leap-band floor and outrank lines that leap too often; no lab anti-gaming guard."
+],
+[
+"258#193",
+"Guard degenerate pad and bass lines too."
+]
+]
+},
+{
+"id": "L6b-022",
+"parent": "RP-258",
+"t": "Discovery lab: collapse identical fingerprints and report insensitive controls",
+"q": "How much lab budget goes to seeds or parameters that change nothing, and are duplicates shown as such?",
+"act": "mg",
+"acc": "Lab cycle on a seed-insensitive strategy: identical fingerprints collapse to one candidate listing its seeds/params, ranked once; insensitive controls listed apart from metric ties.",
+"f": [
+[
+"258#155|258#158|258#159|258#154",
+"Deterministic strategies give one fingerprint per seed yet each copy is scored and ranked separately (c02 bass, c03 drums, c04, c05); collapse them."
+],
+[
+"258#151",
+"c06: two sampled parameter sets of one strategy gave byte-identical lines for all three seeds; skip before evaluation."
+],
+[
+"258#149",
+"Report insensitivity: ornamented_phrase amount, drums_half_time energy, pc_brush_accents and euclid_drum_layers seeds change nothing."
+],
+[
+"258#161|258#163|258#164|258#165|258#167",
+"Show exact duplicates apart from score ties; keep distinct groove/velocity variants when metrics tie; let a musician filter or audition."
+],
+[
+"258#166|258#168",
+"Report seed sensitivity and parameter neighbourhoods per metric and event property; equal scalar outcomes can hide changed renders."
+]
+]
+},
+{
+"id": "L6b-023",
+"parent": "RP-258",
+"t": "Role-scoped calibrated bands",
+"q": "Do whole-piece style bands applied to one track make single-role targets unreachable?",
+"act": "mg",
+"acc": "Bands carry a role scope; a whole-piece band on a single-track role warns or refuses; bass and lead have calibrated bands with a fixture each.",
+"f": [
+[
+"258#148",
+"c01: the pop_rock pitch-range band was calibrated on whole arrangements and applied to one lead line, so no melody strategy can land inside."
+],
+[
+"258#150|258#157",
+"Whole-piece bands (common_practice chord-tone ratio, pitch range) fail for a lone bass or lead; provide role-specific bands or warn."
+],
+[
+"258#162",
+"Interpret chord tones per bass role and strategy; a pedal or root-fifth bass contradicts one narrow universal band."
+]
+]
+},
+{
+"id": "L6b-024",
+"parent": "RP-258",
+"t": "Lab cycle report form: verdict, seed robustness, raw units",
+"q": "Can a reader check a lab cycle's hypothesis from its report?",
+"act": "mg",
+"acc": "Lab report prints a hypothesis verdict, nearest-miss bands and next step when unsuccessful, seeds-in-band per candidate, and raw units beside normalised values.",
+"f": [
+[
+"258#160",
+"c03: report states question and hypothesis but no verdict and no nearest-miss diagnosis when nothing lands in every band."
+],
+[
+"258#152",
+"A cycle counts as successful when any one candidate is inside; the same strategy moves in and out across seeds; report seeds-in-band."
+],
+[
+"258#156",
+"Hypotheses use musical units ('an octave and a half') but bands print 0..1; print raw semitones or ratios beside them."
+]
+]
+},
+{
+"id": "L6b-025",
+"parent": "RP-258",
+"t": "Solo the lead role across its section tracks",
+"q": "Does soloing the lead role play every intended lead passage and no accompaniment?",
+"act": "mg",
+"acc": "On the four EP-pilot songs a lead-role solo sounds every intended passage and no accompaniment; a planted solo of one section track misses passages and fails.",
+"f": [
+[
+"258#170|258#171|258#172|258#173",
+"EP pilot songs 1-4 split the lead across section tracks; soloing must cover all of them (a planted one-track solo fails)."
+]
+]
+},
+{
+"id": "L6b-026",
+"parent": "RP-258",
+"t": "Gate-time and governance ratchet proposals not yet adopted",
+"q": "Should the unadopted gate proposals P3, P7 and the steer.md checks be adopted with their stated tests?",
+"act": "decide",
+"acc": "Each proposal is adopted with its stated test or recorded not adopted with reason; Python-check profile items are revalidated on current tooling.",
+"f": [
+[
+"258#187",
+"P3 (checker self-test label): a deliberately broken checker is caught by CI and the manifest shows the skip reason; not adopted."
+],
+[
+"258#188",
+"P7 (CI-parity smoke step): no CI-only failure class passes parity then fails CI on the same revision; not adopted."
+],
+[
+"258#189",
+"Dispositions cite a quoted anchor: inserting a line above the anchor still passes."
+],
+[
+"258#190",
+"Coverage-index row count: dropping one row fails (delivered as governance.coverage_index_counts)."
+],
+[
+"258#191",
+"Revalidate PowerShell module lookup, indexed-blob QA cache with dirty edits, seeded faults and skipped 13th case on current tooling."
+]
+]
+},
+{
+"id": "L6b-M01",
+"parent": "RP-258",
+"meas": true,
+"t": "Reference guide and pilot measurements",
+"q": "What counts do the reference guides and the EP pilot report?",
+"act": "study",
+"acc": "Each count is cited with its denominator where the guide or paper repeats it.",
+"f": [
+[
+"258#11",
+"61 strategies are seed-independent and 13 seed-limited (registry of 292 strategies)."
+],
+[
+"258#97",
+"Several performance design targets missed, measured on one development host; denominator not stated in source."
+],
+[
+"258#123",
+"EP pilot: hand count of AUGMENT moving weak-beat notes onto strong beats on one song; denominator not stated in source."
+]
+]
+},
+{
+"id": "P-REJ",
+"parent": "RP-258",
+"f": [
+[
+"258#1",
+"Snap after reuse (Dafter, Cafter-sec) as sentence design; superseded by C-sec hybrid shifts (MG-621)."
+],
+[
+"258#3|258#8",
+"CLI limited to offline/mock/replay providers, remote providers GUI-only; superseded, reason not stated."
+],
+[
+"258#31|258#43",
+"External-validity calibration on human comparisons; rejected (no participant study)."
+],
+[
+"258#32|258#44",
+"Hypervolume ranking and epsilon-dominance archives; superseded, reason not stated."
+],
+[
+"258#47",
+"Native Windows x64 as the only supported target; superseded by the Linux/macOS owner amendments."
+],
+[
+"258#52",
+"Specialised neural music models and tokenizer; removed by owner scope rule."
+],
+[
+"258#53",
+"CLI always renders with the oscillator synth, never FluidSynth; superseded, reason not stated."
+],
+[
+"258#71",
+"Video encoding of the audiovisual output; not bundled or invoked."
+],
+[
+"258#81",
+"MCP -32002 for unknown resources; rejected, -32602 kept as a deliberate deviation."
+],
+[
+"258#96",
+"Listening study of musical quality; none run (no participant study)."
+]
+]
+},
+{
+"id": "FOLD",
+"f": [
+[
+"256#55",
+"L6-010",
+"Three consecutive hosted CI runs pass test_accessibility_review, test_accessible_alerts and test_layered_roll_accessibility."
+]
+]
+},
+{
+"id": "INFO",
+"f": [
+[
+"256#61|256#62|256#63|256#64|256#65|256#109",
+"MG-299 packaging/licence records resolved by OD-2; nothing open"
+],
+[
+"256#67|256#68|256#69|256#84|256#85",
+"method notes (terminology, severity, KLM, QTest counting); nothing open"
+],
+[
+"256#82",
+"QRhi backend research-only in MG-407 decision; nothing open"
+],
+[
+"256#96",
+"passphrase-portable transcripts deferred by MG-355 decision"
+],
+[
+"256#118|256#119",
+"build cache measured in MG-639 (pass); developer check only"
+],
+[
+"256#202",
+"host CPU/GPU probing recorded as rejected (R-IDEA-2125)"
+],
+[
+"258#174|258#175|258#176|258#177",
+"governance/waiver/test-inventory records; no musician-facing ask"
+]
+]
+},
+{
+"id": "DROP",
+"f": [
+[
+"258#2",
+""
+],
+[
+"258#4",
+""
+],
+[
+"258#5",
+""
+],
+[
+"258#6",
+""
+],
+[
+"258#7",
+""
+],
+[
+"258#9",
+""
+],
+[
+"258#10",
+""
+],
+[
+"258#12",
+""
+],
+[
+"258#13",
+""
+],
+[
+"258#14",
+""
+],
+[
+"258#15",
+""
+],
+[
+"258#16",
+""
+],
+[
+"258#17",
+""
+],
+[
+"258#18",
+""
+],
+[
+"258#19",
+""
+],
+[
+"258#20",
+""
+],
+[
+"258#21",
+""
+],
+[
+"258#22",
+""
+],
+[
+"258#23",
+""
+],
+[
+"258#24",
+""
+],
+[
+"258#25",
+""
+],
+[
+"258#26",
+""
+],
+[
+"258#27",
+""
+],
+[
+"258#28",
+""
+],
+[
+"258#29",
+""
+],
+[
+"258#30",
+""
+],
+[
+"258#33",
+""
+],
+[
+"258#34",
+""
+],
+[
+"258#35",
+""
+],
+[
+"258#36",
+""
+],
+[
+"258#37",
+""
+],
+[
+"258#38",
+""
+],
+[
+"258#39",
+""
+],
+[
+"258#40",
+""
+],
+[
+"258#41",
+""
+],
+[
+"258#42",
+""
+],
+[
+"258#45",
+""
+],
+[
+"258#46",
+""
+],
+[
+"258#48",
+""
+],
+[
+"258#49",
+""
+],
+[
+"258#50",
+""
+],
+[
+"258#51",
+""
+],
+[
+"258#54",
+""
+],
+[
+"258#55",
+""
+],
+[
+"258#56",
+""
+],
+[
+"258#57",
+""
+],
+[
+"258#58",
+""
+],
+[
+"258#59",
+""
+],
+[
+"258#60",
+""
+],
+[
+"258#61",
+""
+],
+[
+"258#62",
+""
+],
+[
+"258#63",
+""
+],
+[
+"258#64",
+""
+],
+[
+"258#65",
+""
+],
+[
+"258#66",
+""
+],
+[
+"258#67",
+""
+],
+[
+"258#68",
+""
+],
+[
+"258#69",
+""
+],
+[
+"258#70",
+""
+],
+[
+"258#72",
+""
+],
+[
+"258#73",
+""
+],
+[
+"258#74",
+""
+],
+[
+"258#75",
+""
+],
+[
+"258#76",
+""
+],
+[
+"258#77",
+""
+],
+[
+"258#78",
+""
+],
+[
+"258#79",
+""
+],
+[
+"258#80",
+""
+],
+[
+"258#82",
+""
+],
+[
+"258#83",
+""
+],
+[
+"258#84",
+""
+],
+[
+"258#85",
+""
+],
+[
+"258#86",
+""
+],
+[
+"258#87",
+""
+],
+[
+"258#88",
+""
+],
+[
+"258#89",
+""
+],
+[
+"258#90",
+""
+],
+[
+"258#91",
+""
+],
+[
+"258#92",
+""
+],
+[
+"258#93",
+""
+],
+[
+"258#94",
+""
+],
+[
+"258#95",
+""
+],
+[
+"258#98",
+""
+],
+[
+"258#99",
+""
+],
+[
+"258#100",
+""
+],
+[
+"258#101",
+""
+],
+[
+"258#102",
+""
+],
+[
+"258#103",
+""
+],
+[
+"258#104",
+""
+],
+[
+"258#105",
+""
+],
+[
+"258#106",
+""
+],
+[
+"258#107",
+""
+],
+[
+"258#108",
+""
+],
+[
+"258#109",
+""
+],
+[
+"258#110",
+""
+],
+[
+"258#111",
+""
+],
+[
+"258#112",
+""
+],
+[
+"258#113",
+""
+],
+[
+"258#114",
+""
+],
+[
+"258#115",
+""
+],
+[
+"258#116",
+""
+],
+[
+"258#117",
+""
+],
+[
+"258#118",
+""
+],
+[
+"258#119",
+""
+],
+[
+"258#120",
+""
+],
+[
+"258#121",
+""
+],
+[
+"258#122",
+""
+],
+[
+"258#124",
+""
+],
+[
+"258#125",
+""
+],
+[
+"258#126",
+""
+],
+[
+"258#127",
+""
+],
+[
+"258#128",
+""
+],
+[
+"258#129",
+""
+],
+[
+"258#130",
+""
+],
+[
+"258#131",
+""
+],
+[
+"258#132",
+""
+],
+[
+"258#133",
+""
+],
+[
+"258#134",
+""
+],
+[
+"258#135",
+""
+],
+[
+"258#136",
+""
+],
+[
+"258#137",
+""
+],
+[
+"258#138",
+""
+],
+[
+"258#139",
+""
+],
+[
+"258#140",
+""
+],
+[
+"258#141",
+""
+],
+[
+"258#142",
+""
+],
+[
+"258#178",
+""
+],
+[
+"258#179",
+""
+],
+[
+"258#180",
+""
+],
+[
+"258#181",
+""
+],
+[
+"258#182",
+""
+],
+[
+"258#183",
+""
+],
+[
+"258#184",
+""
+],
+[
+"258#185",
+""
+],
+[
+"258#186",
+""
+]
+]
+}
+]

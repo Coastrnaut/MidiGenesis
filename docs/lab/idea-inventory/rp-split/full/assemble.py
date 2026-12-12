@@ -91,8 +91,15 @@ byid = {it["id"]: it for it in items}
 info = []
 for sp in special:
     for x, hs in zip(sp["f"], sp["_hits"]):
-        if sp["id"] == "INFO":
-            for r in hs: take(r, "INFO", 0, "info-reclassified"); info.append((r["ref"], x[1]))
+        if sp["id"] == "INFO":  # kept as one actionable "decide" item: confirm nothing is left, or reopen
+            if "P-INFO" not in byid:
+                byid["P-INFO"] = {"id": "P-INFO", "parent": "", "t": "Actionable findings judged to need nothing further: confirm or reopen",
+                    "q": "Is each finding below really finished, so it can close without new work?", "act": "decide",
+                    "acc": "Each finding is confirmed closed with its reason, or reopened as its own item.", "f": [], "_hits": [], "_src": "INFO", "meas": False}
+                items.append(byid["P-INFO"])
+            it = byid["P-INFO"]; it["f"].append([x[0], x[1]]); it["_hits"].append(hs)
+            it["parent"] = "|".join(sorted(set(filter(None, it["parent"].split("|"))) | {r["parent"] for r in hs}))
+            for r in hs: take(r, "P-INFO", len(it["f"]), "info-reclassified"); info.append((r["ref"], x[1]))
             continue
         tgt = x[1]
         if "#" in tgt and tgt in where:
@@ -110,7 +117,8 @@ fkeys = {k for k, _, _ in frozen}; fsub = {k: s for k, _, s in frozen}
 miss = [k for k in fkeys if k not in used]
 extra = [k for k in used if k not in fkeys]
 dropped = {k for k, v in used.items() if v[2] == "dropped"}
-cn = {k for k, s in fsub.items() if s == "c-none"}; rm = {k for k, v in used.items() if v[2] in ("rejected", "measured")}
+cn = {k for k, s in fsub.items() if s == "c-none"}; rm = {k for k, v in used.items() if v[2] != "dropped"}  # c-none rows kept anywhere (P-REJ, measured, or a research item)
+kept_cn = len(cn & rm) - sum(1 for v in used.values() if v[2] in ("rejected", "measured"))
 bad_drop = sorted(k for k in dropped if fsub.get(k) != "c-none")
 den = re.compile(r"\b\d+\s*(/|of|out of)\s*\d+|\bn\s*=\s*\d+|\b\d+(\.\d+)?\s*%|\b\d+\s+([\w-]+\s+){0,2}(rows|songs|runs|cells|items|entries|files|pairs|prompts|seeds|tests|arms|cases|keys|features|units|failures|outputs|subjects|validations|trials|edits|notes|tracks|bars|samples|participants|sources|papers|claims)\b", re.I)
 nometer = [f"{it['id']}#{fi}" for it in items if it["meas"] for fi, f in enumerate(it["f"], 1) if not den.search(f[1])]
@@ -147,7 +155,8 @@ kinds = collections.Counter(v[2] for v in used.values())
 print(f"items {len(out)} (measured {sum(1 for i in items if i['meas'])}, P-REJ findings {len(rej['f'])}); split.json {len(data)} bytes; ledger now {led}; sum {led + len(data)} vs 1500000")
 print("rows", len(fkeys), "mapped", len(used), dict(kinds))
 print("CHECK every row once:", "PASS" if not miss and not extra and not [e for e in errs if e.startswith('row twice')] else f"FAIL missing {len(miss)} extra {len(extra)}")
-print("CHECK dropped == frozen c-none minus rejected/measured:", "PASS" if dropped == cn - rm else f"FAIL {len(dropped ^ (cn - rm))} differ")
+print("c-none rows kept inside research items:", kept_cn)
+print("CHECK dropped == frozen c-none minus c-none rows kept (rejected, measured or in an item):", "PASS" if dropped == cn - rm else f"FAIL {len(dropped ^ (cn - rm))} differ")
 print("CHECK no actionable row dropped:", "PASS" if not bad_drop else f"FAIL {len(bad_drop)}")
 print("CHECK measured findings with locator:", "PASS" if all(o['f'] and all(x[1] for x in o['f']) for o, i in zip(out, items) if i['meas']) else "FAIL")
 print("CHECK measured findings with a denominator:", "PASS" if not nometer else f"REVIEW {len(nometer)}: {' '.join(nometer[:40])}")

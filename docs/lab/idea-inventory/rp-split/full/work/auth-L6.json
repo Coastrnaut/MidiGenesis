@@ -1,0 +1,1383 @@
+[
+{
+"id": "L6-001",
+"parent": "RP-253",
+"t": "Plan-vs-brief adherence per field, including genre",
+"q": "Which stated brief attributes (tempo, metre, key, length, sections, genre) does an accepted plan silently change?",
+"act": "mg",
+"acc": "A fixture brief with stated tempo, metre and genre whose plan differs: the report lists each field requested vs declared vs realised, with a reason for unsupported goals.",
+"f": [
+[
+"253#250",
+"X8: the compiler accepts a plan whose tempo and metre differ from the brief unchecked; report plan-vs-brief adherence per field (tempo, metre, key, length, sections)."
+],
+[
+"253#260",
+"Show requested vs realised phrase, energy, cadence, key and metre over time, with a reason for unsupported goals and defaults that satisfy a brief by chance."
+],
+[
+"253#251",
+"MGL has no genre/style field, so the asked-for genre is lost in the plan and cannot be checked or carried into edits; add a declared genre field."
+]
+]
+},
+{
+"id": "L6-002",
+"parent": "RP-253",
+"t": "Read stated keys exactly and check realised key from notes",
+"q": "Does the prompt route keep the stated tonic and mode, and is key adherence scored on notes as well as the declared key?",
+"act": "mg",
+"acc": "Fixtures: bare 'G' keeps tonic G with mode unstated; deliberate D minor kept; a chromatic piece labelled in-key flagged; report has requested, supplied, declared, measured and unavailable key columns.",
+"f": [
+[
+"253#254",
+"X8: the offline prompt-text route misread the stated key of several tuning prompts (wrong tonic or mode, bare tonic); count not stated in the row."
+],
+[
+"253#259|253#261",
+"Keep the parsed tonic when mode is unspecified and flag default substitution without overriding an intentional D minor; add requested/supplied/declared/measured columns."
+],
+[
+"253#257",
+"Key adherence was scored on the plan's declared key, not the notes; add a notes-only realised-key check, labelled apart from the declared key."
+]
+]
+},
+{
+"id": "L6-003",
+"parent": "RP-253",
+"t": "Lossless round trip and versioned replay of recorded plans",
+"q": "Can a recorded plan be re-realised, round-tripped and compared across builds without silent loss or merged arms?",
+"act": "mg",
+"acc": "Same-pitch overlap fixture round-trips losslessly; every stored MIDI hash carries its export version; same-build replay matches, a planted engine change lists per-track mismatch; parser-only replay is its own arm.",
+"f": [
+[
+"253#249",
+"Round-tripping an LLM plan through MIDI silently dropped notes overlapping an earlier same-pitch note on a track; keep them (overflow lane)."
+],
+[
+"253#256",
+"Recorded MIDI hashes came from an older SMF export, so later builds needed a re-encoder; store export format version with each hash and classify drift by cause."
+],
+[
+"253#263",
+"Replay a stored plan on the same build (identical hash) and on a planted engine change (mismatch per track); never merge a parser-only replay with the engine arm."
+],
+[
+"253#253",
+"Benchmark cells kept only scores and a MIDI hash, so offline-arm attribute adherence could not be estimated; re-realise each stored plan and score it offline."
+],
+[
+"253#252",
+"Offline arms A0-A3 and the A4 critique refinement were reachable only from developer tools; expose them as shipped commands so outputs can be remade."
+]
+]
+},
+{
+"id": "L6-004",
+"parent": "RP-253",
+"t": "MGL constructs written but not realised, and construct coverage per arm",
+"q": "How much written plan intent never reaches the MIDI, and which MGL constructs do planners never use?",
+"act": "study",
+"acc": "Per arm, a table counts each MGL construct used and each used-but-unrealised construct (THEME with ENGINE, FOLLOW on non-theme tracks, role mismatch) against the grammar.",
+"f": [
+[
+"253#255",
+"Many LLM plans write constructs the compiler does not realise (THEME on an ENGINE track, FOLLOW on non-theme tracks, role mismatches); realise them or steer planners away."
+],
+[
+"253#258",
+"Plans use part of MGL only: phrase, patch, tempo/metre changes and energy ramps rare or unused; a local model writes PPQ lines. Count construct use per arm."
+]
+]
+},
+{
+"id": "L6-005",
+"parent": "RP-253",
+"t": "Planted-fixture acceptance tests for repair, truncation and key-finder records",
+"q": "Do repair, fallback and key-finder records name exactly what changed or was unavailable?",
+"act": "mg",
+"acc": "Three planted fixtures pass: a one-constraint edit lists exactly that constraint and an out-of-span edit is refused; a truncated role answer gives all_roles_model_written=false; a removed key profile is named unavailable.",
+"f": [
+[
+"253#262",
+"After a located repair report each constraint's before/after; a planted one-constraint edit lists exactly one; an edit outside the span is refused by the hash check."
+],
+[
+"253#264",
+"Plant a truncated role answer: the record shows per-role fallback and all_roles_model_written=false; a clean window stays byte-identical apart from new fields."
+],
+[
+"253#265",
+"Run the key finder with one profile removed: report names it unavailable, no silent fallback; a platform leg compared by tolerance is never labelled exact."
+]
+]
+},
+{
+"id": "L6-010",
+"parent": "RP-256",
+"t": "Bug-audit reproductions kept as regression checks",
+"q": "Do the recorded bug-audit reproductions still give the recorded outcome on current main?",
+"act": "study",
+"acc": "Each listed command reruns on current main with the recorded exit code and file outcome, or the difference is recorded with its MG id.",
+"f": [
+[
+"256#47",
+"export --brach x exits 2 'unknown option --brach' and files are unchanged."
+],
+[
+"256#50|256#51",
+"generate --preset pop --out and ws create D --title exit 2 with no stray file; generate --tempoo 200 exits 2 with no x.mid."
+],
+[
+"256#48",
+"Export in D dorian writes 0 accidentals; import keeps D dorian."
+],
+[
+"256#49",
+"Importing sysex.mid offscreen opens the workspace and the dialog lists the SysEx as not preserved."
+],
+[
+"256#53",
+"An SMF without key/tempo round-trips with 0 key and 0 tempo events; goldens unchanged."
+],
+[
+"256#52",
+"check_package fails when either exe is missing and passes on a fresh install."
+],
+[
+"256#54",
+"Archive descriptor validates; a role task sees only its own task's tools."
+],
+[
+"256#46",
+"P010 A1/A2 compile for all three seeds with one mgl.arr.instrument_role warning."
+]
+]
+},
+{
+"id": "L6-M01",
+"parent": "RP-253",
+"meas": true,
+"t": "Paper-code audit counts at the time of review",
+"q": "What did the paper-code audits measure before the fixes?",
+"act": "study",
+"acc": "Each count below is cited with its source and marked fixed or open in the paper's mismatch table.",
+"f": [
+[
+"253#70|253#82",
+"analyze reported 39 of 110 metrics; 71 of 110 (gap fill among them) could not be reached from the command line."
+],
+[
+"253#81",
+"The written grammar contract named 32 of 53 lexer keywords; the model reference omitted BPM, TENSION, LOCK and CLEAR."
+],
+[
+"253#78",
+"README MCP tool count disagreed with the live server: README 69, server 70 tools (n=1 count)."
+],
+[
+"253#77",
+"Lead-engine parameter sweep (2,592 + 96 offline runs): phrase_bars=3 in 3/4 failed deterministically."
+],
+[
+"253#234",
+"FB-028: a minor-key plan realised with a raised third (E57, P001, seed 2026); denominator not stated in source."
+]
+]
+},
+{
+"id": "L6-M02",
+"parent": "RP-253",
+"meas": true,
+"t": "Review-wave statistics scope facts",
+"q": "On how much material do the paper's statistical claims rest?",
+"act": "study",
+"acc": "The paper states these denominators where the claims appear.",
+"f": [
+[
+"253#13",
+"19 of 24 pieces share one preset, so intervals should be preset-clustered and p values describe this material only."
+],
+[
+"253#11",
+"Metric-listener agreement in the literature rests on n=4, 7 and 12 systems; listening evidence on a few stimuli per model."
+]
+]
+},
+{
+"id": "L6-M03",
+"parent": "RP-256",
+"meas": true,
+"t": "Engineering measurements: UI layout, churn, gate time, coverage",
+"q": "What did engineering-support measurements record about UI layout, fixture churn, gate time and test coverage?",
+"act": "study",
+"acc": "Each result is cited with its denominator and date in the engineering report it supports.",
+"f": [
+[
+"256#15",
+"DPI test 2026-12-01: 0 of 407 controls clipped."
+],
+[
+"256#34",
+"Responsive layout, n=1 screenshot: minimum height 588 px vs 518 available."
+],
+[
+"256#17",
+"Rounds 3-5 (146 feature merges): 76 re-pin events in 29 commits; 8 of 146 branches (5.5%) had a separate re-pin commit."
+],
+[
+"256#18",
+"Gate total over 13 Round 4/5 gates: median 17.2 min, max 37.3; test-release 48% of the median gate."
+],
+[
+"256#27",
+"Bug-audit summary: 0 of 30 findings are caught by an existing test."
+],
+[
+"256#2",
+"MG-1108 ambient_texture v1 to v2 changed n=1 baseline strategy fingerprint (strategies[2], mean_abs_interval 4.000 to 3.857)."
+],
+[
+"256#35",
+"Usability baseline of the export dialog recorded; denominator not stated in source."
+]
+]
+},
+{
+"id": "P-REJ",
+"parent": "RP-253|RP-256",
+"f": [
+[
+"253#4|253#29|253#195",
+"Structured cross-role commitments screened by the workspace; superseded by MG-674."
+],
+[
+"253#6|253#31|253#197",
+"Crash-point enumeration test for workspace commits; superseded by MG-789/MG-356."
+],
+[
+"253#7|253#32|253#198",
+"Draft branch as filterable command list over a frozen base; superseded (MG-655)."
+],
+[
+"253#8|253#33|253#199",
+"Machine-readable table descriptor (RO-Crate style) in the archive; superseded by MG-353/MG-676."
+],
+[
+"253#9|253#34|253#200",
+"Several prompt variants per cell in matched provider runs; superseded by MG-713."
+],
+[
+"253#35|253#201|253#202",
+"Tempo-conditioned swing ranges and an explicit velocity/microtiming layer; superseded (MG-653, MG-050)."
+],
+[
+"253#36|253#203",
+"Strip embedded timestamps from exports; superseded (MG-791)."
+],
+[
+"253#16",
+"Wording that recorded model aliases are not fixed versions; superseded in systems.json, reason not stated."
+],
+[
+"253#27|253#146|253#219|253#118",
+"Per-piece metric validation or a listening study for quality claims; rejected by owner rule (no participant study); construct checks MG-800/MG-815."
+],
+[
+"253#60|253#107|253#149",
+"Export chord symbols (S-12 option A) to check locked chords independently; superseded in candidate-studies/reviews."
+],
+[
+"253#61|253#104",
+"Plan-first vs direct LLM note writing study with a direct arm; superseded (RQ01)."
+],
+[
+"253#62|253#105",
+"Coordinated role agents vs one agent at matched budget; superseded by MG-479."
+],
+[
+"253#73",
+"SMF export carrying chord map, motif, energy and role plan; superseded by REV-10."
+],
+[
+"253#97|253#168",
+"Submission tasks and author decisions (venue, AI statement, authors, URL); superseded (scope.md, REV-06)."
+],
+[
+"253#101",
+"Blind pair-count mode printing only discordant count and n_pairs; superseded by MG-1102, though study400 still asks for it (256#180)."
+],
+[
+"253#109",
+"Guard on the pilot's T3 retest against an expensive cell; superseded by T3."
+],
+[
+"253#119",
+"Fresh isolated briefs (at least 60) for a confirmatory study; superseded by P2."
+],
+[
+"253#120|253#121",
+"One frozen build and one funded key per study, every row funded at worst case; parked: owner funding decision."
+],
+[
+"253#124",
+"'(exploratory, not evidence)' on every Methods 4.x heading; rejected in the methods draft check."
+],
+[
+"253#135",
+"Use the 30 holdout prompts instead of tuning prompts; rejected (holdout kept for E43; more briefs give power, not money)."
+],
+[
+"253#144",
+"Compare plan-plus-compiler with fine-tuned symbolic LLMs or music-trained realisers; out of scope (no neural music models)."
+],
+[
+"253#148",
+"Pooling RC1, choosing questions by RC1 p values, reusing RC1 units, metrics or LLM judge as primary, confirmatory listening; rejected by REV-14."
+],
+[
+"253#150",
+"Write new reasons to replace five background-only reasons; superseded (C01)."
+],
+[
+"253#151|253#217",
+"REV-02 proposed engineering tasks for C12-R3, C10-R1, C03-R4; superseded."
+],
+[
+"253#152",
+"Optional C05/C20 edits (J.3 contrary list, I.3 tool sentence); superseded."
+],
+[
+"253#162",
+"CLEAN-10 concise venue manuscript plus supplement; superseded (reviews.md)."
+],
+[
+"253#164",
+"Group loose root notes into a folder; rejected (archive in place, notes stay)."
+],
+[
+"253#188",
+"Re-read audit as next audit; superseded by the 2026-12-07 full-text audit plan."
+],
+[
+"256#1",
+"Novice choice overload vs expert bulk curation study; information only under the no-participant rule."
+],
+[
+"256#30",
+"Minor-mode realisation fix deferred past the freeze (ruling); later fixed as MG-1108."
+]
+]
+},
+{
+"id": "INFO",
+"f": [
+[
+"253#266",
+"record of deviation entries with owner approvals; no behaviour asked"
+]
+]
+},
+{
+"id": "DROP",
+"f": [
+[
+"253#1",
+""
+],
+[
+"253#2",
+""
+],
+[
+"253#3",
+""
+],
+[
+"253#5",
+""
+],
+[
+"253#10",
+""
+],
+[
+"253#12",
+""
+],
+[
+"253#14",
+""
+],
+[
+"253#15",
+""
+],
+[
+"253#17",
+""
+],
+[
+"253#18",
+""
+],
+[
+"253#19",
+""
+],
+[
+"253#20",
+""
+],
+[
+"253#21",
+""
+],
+[
+"253#22",
+""
+],
+[
+"253#23",
+""
+],
+[
+"253#24",
+""
+],
+[
+"253#25",
+""
+],
+[
+"253#26",
+""
+],
+[
+"253#28",
+""
+],
+[
+"253#30",
+""
+],
+[
+"253#37",
+""
+],
+[
+"253#38",
+""
+],
+[
+"253#39",
+""
+],
+[
+"253#40",
+""
+],
+[
+"253#41",
+""
+],
+[
+"253#42",
+""
+],
+[
+"253#43",
+""
+],
+[
+"253#44",
+""
+],
+[
+"253#45",
+""
+],
+[
+"253#46",
+""
+],
+[
+"253#47",
+""
+],
+[
+"253#48",
+""
+],
+[
+"253#49",
+""
+],
+[
+"253#50",
+""
+],
+[
+"253#51",
+""
+],
+[
+"253#52",
+""
+],
+[
+"253#53",
+""
+],
+[
+"253#54",
+""
+],
+[
+"253#55",
+""
+],
+[
+"253#56",
+""
+],
+[
+"253#57",
+""
+],
+[
+"253#58",
+""
+],
+[
+"253#59",
+""
+],
+[
+"253#63",
+""
+],
+[
+"253#64",
+""
+],
+[
+"253#65",
+""
+],
+[
+"253#66",
+""
+],
+[
+"253#67",
+""
+],
+[
+"253#68",
+""
+],
+[
+"253#69",
+""
+],
+[
+"253#71",
+""
+],
+[
+"253#72",
+""
+],
+[
+"253#74",
+""
+],
+[
+"253#75",
+""
+],
+[
+"253#76",
+""
+],
+[
+"253#79",
+""
+],
+[
+"253#80",
+""
+],
+[
+"253#83",
+""
+],
+[
+"253#84",
+""
+],
+[
+"253#85",
+""
+],
+[
+"253#86",
+""
+],
+[
+"253#87",
+""
+],
+[
+"253#88",
+""
+],
+[
+"253#89",
+""
+],
+[
+"253#90",
+""
+],
+[
+"253#91",
+""
+],
+[
+"253#92",
+""
+],
+[
+"253#93",
+""
+],
+[
+"253#94",
+""
+],
+[
+"253#95",
+""
+],
+[
+"253#96",
+""
+],
+[
+"253#98",
+""
+],
+[
+"253#99",
+""
+],
+[
+"253#100",
+""
+],
+[
+"253#102",
+""
+],
+[
+"253#103",
+""
+],
+[
+"253#106",
+""
+],
+[
+"253#108",
+""
+],
+[
+"253#110",
+""
+],
+[
+"253#111",
+""
+],
+[
+"253#112",
+""
+],
+[
+"253#113",
+""
+],
+[
+"253#114",
+""
+],
+[
+"253#115",
+""
+],
+[
+"253#116",
+""
+],
+[
+"253#117",
+""
+],
+[
+"253#122",
+""
+],
+[
+"253#123",
+""
+],
+[
+"253#125",
+""
+],
+[
+"253#126",
+""
+],
+[
+"253#127",
+""
+],
+[
+"253#128",
+""
+],
+[
+"253#129",
+""
+],
+[
+"253#130",
+""
+],
+[
+"253#131",
+""
+],
+[
+"253#132",
+""
+],
+[
+"253#133",
+""
+],
+[
+"253#134",
+""
+],
+[
+"253#136",
+""
+],
+[
+"253#137",
+""
+],
+[
+"253#138",
+""
+],
+[
+"253#139",
+""
+],
+[
+"253#140",
+""
+],
+[
+"253#141",
+""
+],
+[
+"253#142",
+""
+],
+[
+"253#143",
+""
+],
+[
+"253#145",
+""
+],
+[
+"253#147",
+""
+],
+[
+"253#153",
+""
+],
+[
+"253#154",
+""
+],
+[
+"253#155",
+""
+],
+[
+"253#156",
+""
+],
+[
+"253#157",
+""
+],
+[
+"253#158",
+""
+],
+[
+"253#159",
+""
+],
+[
+"253#160",
+""
+],
+[
+"253#161",
+""
+],
+[
+"253#163",
+""
+],
+[
+"253#165",
+""
+],
+[
+"253#166",
+""
+],
+[
+"253#167",
+""
+],
+[
+"253#169",
+""
+],
+[
+"253#170",
+""
+],
+[
+"253#171",
+""
+],
+[
+"253#172",
+""
+],
+[
+"253#173",
+""
+],
+[
+"253#174",
+""
+],
+[
+"253#175",
+""
+],
+[
+"253#176",
+""
+],
+[
+"253#177",
+""
+],
+[
+"253#178",
+""
+],
+[
+"253#179",
+""
+],
+[
+"253#180",
+""
+],
+[
+"253#181",
+""
+],
+[
+"253#182",
+""
+],
+[
+"253#183",
+""
+],
+[
+"253#184",
+""
+],
+[
+"253#185",
+""
+],
+[
+"253#186",
+""
+],
+[
+"253#187",
+""
+],
+[
+"253#189",
+""
+],
+[
+"253#190",
+""
+],
+[
+"253#191",
+""
+],
+[
+"253#192",
+""
+],
+[
+"253#193",
+""
+],
+[
+"253#194",
+""
+],
+[
+"253#196",
+""
+],
+[
+"253#204",
+""
+],
+[
+"253#205",
+""
+],
+[
+"253#206",
+""
+],
+[
+"253#207",
+""
+],
+[
+"253#208",
+""
+],
+[
+"253#209",
+""
+],
+[
+"253#210",
+""
+],
+[
+"253#211",
+""
+],
+[
+"253#212",
+""
+],
+[
+"253#213",
+""
+],
+[
+"253#214",
+""
+],
+[
+"253#215",
+""
+],
+[
+"253#216",
+""
+],
+[
+"253#218",
+""
+],
+[
+"253#220",
+""
+],
+[
+"253#221",
+""
+],
+[
+"253#222",
+""
+],
+[
+"253#223",
+""
+],
+[
+"253#224",
+""
+],
+[
+"253#225",
+""
+],
+[
+"253#226",
+""
+],
+[
+"253#227",
+""
+],
+[
+"253#228",
+""
+],
+[
+"253#229",
+""
+],
+[
+"253#230",
+""
+],
+[
+"253#231",
+""
+],
+[
+"253#232",
+""
+],
+[
+"253#233",
+""
+],
+[
+"253#235",
+""
+],
+[
+"253#236",
+""
+],
+[
+"253#237",
+""
+],
+[
+"253#238",
+""
+],
+[
+"253#239",
+""
+],
+[
+"253#240",
+""
+],
+[
+"253#241",
+""
+],
+[
+"253#242",
+""
+],
+[
+"253#243",
+""
+],
+[
+"253#244",
+""
+],
+[
+"253#245",
+""
+],
+[
+"253#246",
+""
+],
+[
+"253#247",
+""
+],
+[
+"253#248",
+""
+],
+[
+"253#267",
+""
+],
+[
+"253#268",
+""
+],
+[
+"253#269",
+""
+],
+[
+"253#270",
+""
+],
+[
+"253#271",
+""
+],
+[
+"253#272",
+""
+],
+[
+"253#273",
+""
+],
+[
+"253#274",
+""
+],
+[
+"253#275",
+""
+],
+[
+"253#276",
+""
+],
+[
+"253#277",
+""
+],
+[
+"253#278",
+""
+],
+[
+"253#279",
+""
+],
+[
+"253#280",
+""
+],
+[
+"253#281",
+""
+],
+[
+"253#282",
+""
+],
+[
+"253#283",
+""
+],
+[
+"253#284",
+""
+],
+[
+"253#285",
+""
+],
+[
+"253#286",
+""
+],
+[
+"253#287",
+""
+],
+[
+"253#288",
+""
+],
+[
+"253#289",
+""
+],
+[
+"253#290",
+""
+],
+[
+"256#3",
+""
+],
+[
+"256#4",
+""
+],
+[
+"256#5",
+""
+],
+[
+"256#6",
+""
+],
+[
+"256#7",
+""
+],
+[
+"256#8",
+""
+],
+[
+"256#9",
+""
+],
+[
+"256#10",
+""
+],
+[
+"256#11",
+""
+],
+[
+"256#12",
+""
+],
+[
+"256#13",
+""
+],
+[
+"256#14",
+""
+],
+[
+"256#16",
+""
+],
+[
+"256#19",
+""
+],
+[
+"256#20",
+""
+],
+[
+"256#21",
+""
+],
+[
+"256#22",
+""
+],
+[
+"256#23",
+""
+],
+[
+"256#24",
+""
+],
+[
+"256#25",
+""
+],
+[
+"256#26",
+""
+],
+[
+"256#28",
+""
+],
+[
+"256#29",
+""
+],
+[
+"256#31",
+""
+],
+[
+"256#32",
+""
+],
+[
+"256#33",
+""
+],
+[
+"256#36",
+""
+],
+[
+"256#37",
+""
+],
+[
+"256#38",
+""
+],
+[
+"256#39",
+""
+],
+[
+"256#40",
+""
+],
+[
+"256#41",
+""
+],
+[
+"256#42",
+""
+],
+[
+"256#43",
+""
+],
+[
+"256#44",
+""
+],
+[
+"256#45",
+""
+]
+]
+}
+]
