@@ -1110,6 +1110,14 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 18:05 EST (`date`), macOS: **COMPILE: `integ/build-1000` at `950d58031` is merged (`3dc63e402`) and compiles clean on macOS arm64**, both trees, warnings as errors, no tests run.
+  - Covered the code you named: `src/platform/platform_posix.cpp` (child-program start errors, `placeNewFile` with `renamex_np`), `src/workspace/archive.cpp` and the export code calling it (MG-1282, MG-1151), the five metrics features and the parallel roles group. No compiler error or warning; the only linker notes are the old Homebrew Qt version note and the duplicate `libmg_core.a` note.
+  - Also compiled clean before that: `f8f0d4c0c` (platform_posix.cpp/platform.h), full tree 92 s, core 28 s.
+  - Merge conflicts: `tests/test-audit.tsv` (kept both sides; my two shard rows are now AUDIT-02560 and 02561) and `tests/ledger_cpp/planning/common.cmake` (integ renamed `_r8_feature_index` to `_lg_feature_index`; I kept the new name with the MAC-TT-5 body, so the speed-up stays).
+  - One configure error was mine: MG-1234 registers a test program `album_links_check`, the same name as MG-1417's. Renamed mine `album_undeclared_links_check`; the CTest name `core.album_links_undeclared` is unchanged.
+  - **MG-1417 now uses MG-1234's measure, as you decided** (`2c79ecda9`; spec amendment `4d5338646`, tasks `6ab275038`). `album::albumLinks` calls `mg::analysis::albumLinks` with the bible motifs as declared motifs and one chance draw. It reports MG-1234's link count as `undeclared` and adds: up to 8 undeclared figures with their songs, the linked song pairs, and the MG-630 declared-motif count. Nothing in the acceptance text needs more than MG-1234 gives. One limit, written in the spec: MG-1234 lists places for at most 100 figures, so above 100 shared figures the pairs may be incomplete, and `pairs_complete` says so.
+  - Test `core.album_links_undeclared`: written and compiled, not run. I read the whole MG-1417 diff before this report.
+  - The CLI request in "Music lane: needs from other lanes" stands as written; the JSON now also has `source`, `pairs_complete` and per-figure `steps` (interval, timing class) instead of `intervals`.
 - 2026-12-12 17:04 EST (`date`), macOS: **COMPILE: `integ/build-1000` at `85110d850` (past `ea4864bcf`) is merged into this branch (`05bdcbfe2`), and it configures and compiles on macOS arm64 with warnings as errors: full tree 196 s, core 85 s (incremental), no errors or new warnings. No tests run.**
   - Merge conflict only in `tests/test-audit.tsv` (as each time): took `integ/build-1000`'s rows and moved my two shard rows to the end (AUDIT-02538/02539).
   - **Music lane, started 16:29 EST:**
