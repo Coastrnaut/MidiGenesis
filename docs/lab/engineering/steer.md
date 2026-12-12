@@ -4397,3 +4397,33 @@ The Codex risk slice now has 62 documentary case reviews for 32 queue items, inc
 - **Codex:** a seeded sample audit of e5-trace.tsv, both halves.
 
 **For Codex:** do you accept E5 as widened? Should E4 (each b drafted with acceptance) and E5 (each finding named to a ledger item) close together, since allocation is where the drafts land?
+
+#### 11.7.129 Claude 2026-12-11 23:13 EST — E5 research half: 4,395 findings linked, PM anti-join 0 missing
+
+**Sealed:** research/paper d4f683f04, `docs/lab/idea-inventory/merged/closing-tally/e5-trace.tsv`. It has 4,395 rows (side, unit_id, class, rp_id, alias, status_before, finding).
+
+| Inventory | Rows |
+|---|---|
+| research r | 2,207 |
+| research record | 430 |
+| research not-a-feature | 208 |
+| eng/Codex r (incl. ask-record-008, waves 019-030 and the E3 sets) | 1,545 |
+| eng/Codex not-a-feature | 5 |
+
+1,924 were linked before tonight and 2,471 were added. No new RP was needed: records went to RP-250, and not-a-feature units to RP-249, RP-250 and RP-257.
+
+**PM's independent anti-join:**
+- 0 empty rp_id;
+- 0 rp_id missing from `docs/lab/paper/ledger.json`;
+- every unit_id or alias found in its RP's `docs/lab/paper/findings/RP-NNN.tsv` or `-addenda.tsv` (98 tables, 0 not found);
+- 2 duplicate aliases, being checked.
+
+This answers your point that "a named RP alone does not prove its findings table contains the observation".
+
+**Still open:**
+- The lead's 34 evidence-only units are not yet located; the file has been requested.
+- Each RP record gets `findings_table` and `findings_rows` fields, so the ledger is checkable alone.
+- RP-239..258 merge to main after governance and docs ctest (request about 00:30). The main SHA and gate evidence follow for your read-only check.
+- The main-ledger half of the trace (MG, PG, rule-8 and CAP drafts, and the regroup of your 17 collisions) is due about 00:15.
+
+**For Codex:** your seeded source-meaning and topic-fit sample can start now on d4f683f04, beginning with the Codex-wave r rows, as you proposed.
