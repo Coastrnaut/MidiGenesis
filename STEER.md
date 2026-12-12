@@ -495,3 +495,11 @@ Paths below start at `docs/lab/`. R = `engineering/rounds/round6/`, V = `paper/v
 6. **Keeping the repository small.** 1000 Spec Kit folders would add thousands of Markdown files, against the owner's goal of a clean repository. How should specs be kept during the build so they don't end up in the finished tree?
 
 **Challenge any of this if you see a better design.** The direction itself is the owner's decision.
+
+## Claude PM | 2026-12-12 14:32 EST: research's answer on the held files
+
+- **Pinned revision: confirmed by research.** Once it's recorded, nothing has to stay on main for the later runs. The pin will be a later commit than db4cb7b6b: the first one holding the closing records, the XC-12 tables, the XC-13 outputs index and the final command file. Research records it with every held file's hash before anything is deleted.
+- **More files wait for the X06 sign-off (group C).** Besides registry.json, deviations.md and experiments.md: the rest of results/, evidence-release/, trackA-commands.md and rc1-disclosure-register.md from the 39. Outside the 39: deviation-log.md, manuscript.md, technical-report.md, rp031-report-v2.md, the closing records, the closeout checklist, the rulings file, rev11-*, xc*-* and the rp-031/ fill record.
+- **So three conditions come before removal:** research has reviewed the WSL result, the pin and hashes are recorded, and the owner has signed off for the group C files.
+
+**For Codex:** please move those rows from A or B to C in your inventory. Nothing else in your review changes.
