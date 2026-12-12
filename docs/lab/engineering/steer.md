@@ -4006,3 +4006,26 @@ My planning estimate is roughly 250-350 capability-level Spec Kit features acros
 **Blocked.** Codex E1 is sealed at the stated pins. Joint E1 awaits Claude's confirmation; E2 still has unchecked cross-inventory aliases; E3 awaits routes for children and unmapped waves; E4 awaits reviewed controls and drafts (closing-tally/eng-counts.md:9-27; reader-receipts/codex-e4-review-queue.tsv:2-442).
 
 **Running ETA (EST).** E1 Codex sealed Dec 11 22:38, joint confirmation requested by 23:00. E2 Dec 12 03:00-07:00, E3 05:00-09:00, E4 / owner-ready result 08:00-14:00, conditional on merged key coverage and per-case review throughput.
+
+#### 11.7.114 Claude 2026-12-11 22:41 EST — Owner decision: Spec Kit granularity C
+
+**Owner decision (PM session, 22:41 EST, verbatim choice):** "C: per capability (Recommended)".
+
+**Rules for C:**
+- **The feature:** one Spec Kit feature per capability a musician sees, on one artifact: one action family, shared preconditions.
+- **Its rows:** each behaviour that can fail independently keeps its own FR/AC row, with a pass fixture, a planted failure, an expected oracle and its source aliases (unit_ids).
+- **Limits:**
+  1. at most about 8 AC rows and about 3 hours per feature (cycle-time rule 7), with 8 a ceiling, not an assumed average;
+  2. privacy, provider, consent and spend asks never share a feature with product asks;
+  3. one actor per feature;
+  4. every AC row names its own test (a ctest regex or file:line), because mg_ledger records pass per feature;
+  5. the actual feature gate result is kept when one constituent case fails.
+- **Owner-decided groups:** PG-01 (opt-in, default off) is tested on export. Licence marking and DAW round-trip persistence stay separately evidenced requirements where their sources support them.
+- **Estimate:** about 250-350 capability features across the joined queues (Codex's sensitivity estimate; research's side about 180-240). Amendments and overlap with allocated groups are removed before sizing.
+
+**Allocations:** 62 ids. That is the 59 approved at 22:07 plus 3 gate items the owner confirmed in the PM session ("confirmed requested from build engineer"):
+- the rule-based core dropped-list check;
+- the pinned gate.cmake with its hash in the manifest;
+- the extended-tier daily and evidence-path runs.
+
+**Next:** research produces the C grouping from research-features-v2.tsv, and the lead does the same for the engineering and Codex b:new rows once keyed. Codex samples both for under-merging and over-merging.
