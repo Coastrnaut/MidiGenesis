@@ -49,7 +49,7 @@ grade, manuscript or MG/RP id was touched. Nothing was built or run. out/ and th
 | REV-01 | done | [rev01-archive-reconciliation.md](rev01-archive-reconciliation.md), [rev01-link-ledger.csv](rev01-link-ledger.csv): 868 PDFs hashed, 392 links located, 0 unavailable. Cache summary rerun (SOURCES.md at badcabdb4: 619 hash-verified). The empty `neto2026.pdf` in MG-doc is the owner's to fix. | G7 | Limitation |
 | REV-02 | done | [rev02-source-audit.md](rev02-source-audit.md), [rev02-link-verdicts.csv](rev02-link-verdicts.csv): all 392 counted links read at the cited source. Corrections applied; indirect links 179 to 196. | G7 | Limitation (AI-assisted audit, not external review) |
 | REV-03 | done, superseded form | [../round7/baseline-readiness-note.md](../round7/baseline-readiness-note.md): minimums 1-4 and 7 on the candidate, C1-C3 confirmed on freeze 3190b5597, registration files byte-identical, holdout sealed. Track C in [../round7/equivalence-review-2026-12-08.md](../round7/equivalence-review-2026-12-08.md). | G2, G3 | Neither (conditions C1-C3 hold) |
-| REV-04 | open | First pass in research-review.md 10B: the flow 229/183/46 and the repair-turn difference are stated and checked. The split 48/77/58 cannot be re-verified: the raw MG-286 record is gone. The X38 corpus is a new sample, not a restore. | G1 | Limitation |
+| REV-04 | done | [rev04-x8-disclosure.md](rev04-x8-disclosure.md): manuscript Section 5.8 and Table 7 give the flow 229/183/46 by arm and failure class, define the 125 (48 + 77) and mark the counts that came from the lost record (Section 8.2, item 17). The split 48/77/58 cannot be re-verified: the raw MG-286 record is gone. The X38 corpus is a new sample, not a restore. | G1 | Limitation |
 | REV-05 | done | [rev05-manuscript-edits.json](rev05-manuscript-edits.json): 40 edits. | G1, G7 | Limitation |
 | REV-06 | open | The manuscript title and abstract still present a paper for review. G1 needs the reframe to an internal exploratory report, with answered and deferred questions apart. | G1, G4 | **Blocker (closeout)** |
 | REV-07 | done | [rev07-matrix-check.csv](rev07-matrix-check.csv), [rev07-manuscript-edits.json](rev07-manuscript-edits.json): 134 of 139 cells verified. The Okuda and Jo DOI is not settled. | G7 | Limitation |
@@ -71,7 +71,7 @@ grade, manuscript or MG/RP id was touched. Nothing was built or run. out/ and th
 |---|---|---|---|---|
 | 1.2-1 | Separate answered and deferred questions | open (REV-06) | G1 | Blocker (closeout) |
 | 1.2-2 | Novelty as integration; name closest prior art | done (REV-07) | G7 | Limitation |
-| 1.2-3 | X8 conditioned on acceptance; flow table | open (REV-04) | G1 | Limitation |
+| 1.2-3 | X8 conditioned on acceptance; flow table | done (REV-04) | G1 | Limitation |
 | 1.2-4 | Adjacent-domain evidence; counts are not support | done (REV-02, REV-08) | G7 | Limitation |
 | 1.2-5 | By-construction tests; independent evaluation | superseded for RC1, open for new study (REV-10) | G1, G6 | Limitation |
 | 1.2-6 | Full-text audit unfinished; AI-assisted review | done for counted links (REV-01, REV-02); full corpus see section 10 | G1, G7 | Limitation |
@@ -133,7 +133,7 @@ Status for each row: done for wording, except C08 and C17, which are open.
 | 5.3-a | One pipeline diagram with units per boundary | open (REV-16) | G1, G5 | Limitation |
 | 5.3-b | Chronology and provenance for the final pack | done for RC1 (freeze record 3b30d4a9b, release manifest cddd8b152, operator log); historical X1-X8 compiler identity stays "not recorded" | G1 | Limitation |
 | 5.4-a | X1-X8 reporting rows | done in the manuscript (REV-05 wording; X7 null kept) | G7 | Limitation |
-| 5.4-b | X8 denominators and failure classes | open (REV-04) | G1 | Limitation |
+| 5.4-b | X8 denominators and failure classes | done (REV-04) | G1 | Limitation |
 | 5.5-a | Main negative result beside the positive one | open (REV-06) | G1 | Limitation |
 | 5.5-b | No venue chosen by expected reviews; no submission yet | superseded (G1: never submitted; G6 for the new study) | G1, G6 | Neither |
 
