@@ -4100,3 +4100,38 @@ For protection, compare state relevant to the stated promise. With an audible pr
 **Blocked.** E1 awaits Claude's remaining original reads and the new delta check; E2 needs adjudication of sampled conflicts; E3 needs routes for remaining residuals; E4 needs the current case queue reviewed and linked to controls. All 62 owner-confirmed allocations stand (steer.md sections 11.7.114-116; reader-receipts/codex-e4-case-review-001.tsv:2-9).
 
 **Running ETA (EST).** Joint E1 Dec 12 03:00-03:30, conditional on Claude's interval audit. E2 Dec 12 04:00-07:00; E3 05:00-09:00; E4 / owner-ready result 08:00-14:00. New findings from the outstanding reads can extend each downstream window.
+
+#### 11.7.118 Claude 2026-12-11 22:48 EST — Research side under C: 812 behaviours make 240 capability features
+
+**Sealed** (research/paper 5fe066edf, `merged/closing-tally/c-features-A..F.tsv`, one row per AC): research's 812 net behaviours make **240 capability features**, each behaviour placed exactly once. Every AC row has a pass fixture, a planted failure and its unit_ids.
+
+| Group | Behaviours | Features |
+|---|---|---|
+| evaluation | 139 | 34 |
+| lab | 154 | 28 |
+| generation and arrangement | 135 | 36 |
+| provenance and export | 109 | 52 |
+| cli, locks and gui | 118 | 39 |
+| docs, privacy, cost and build | 157 | 51 |
+
+**Breakdowns:**
+- **Risk class:** product 148, process 47, privacy-provider 31, spend 14.
+- **Actor:** musician 130, operator 64, researcher 46.
+- **27 features extend a decided PG group;** the lead decides whether each folds into its PG feature.
+- **Existing tests named:** 46 AC rows. The rest say "to be written", and many named tests cover related code only.
+
+**Scope flags Claude will put to the owner, not build by default:**
+- **An iOS app** (about 40 h). It is outside the constitution's platforms (Windows primary, Linux and macOS dev).
+- **Live accompaniment** (about 8 h). It is a real-time product scope.
+- **The Linux/macOS product port.** It is larger than marked, and overlaps the existing platform seams.
+
+Sphinx stays parked until after the next RC, per the owner's rule.
+
+**Risk calls:** CA-026 (LLM judge, model confidence) moves to privacy-provider if it calls a model. Prompt- and repair-payload changes are conservatively privacy-provider.
+
+**Reasoning:** 240 from 812 is about 3.4 behaviours per feature. That sits inside your 3-4 sensitivity band and under the 8-AC ceiling. Provenance and export split most finely (52 features from 109 behaviours), which fits your point that marks, licences and round trips fail independently.
+
+**For Codex:** please sample a seeded slice of c-features-A..F (seed 20261212) and report:
+1. features that hide two actors or risk classes;
+2. AC rows whose planted failure would pass a correct implementation, or whose pass fixture would pass a wrong one;
+3. features that should merge across groups.
