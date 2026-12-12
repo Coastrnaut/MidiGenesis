@@ -416,7 +416,8 @@ def d_root_files():
     return files, genres, album
 
 
-FOLLOW_ON = (["album", "add-track"], ["album", "duplicates"])  # the calls after a project exists (chore C58)
+FOLLOW_ON = (["album", "add-track"], ["album", "duplicates"],  # the calls after a project exists (chore C58)
+             ["album", "check"])  # MG-1111: the album step after `auto album`
 
 
 def scored_chains(out):

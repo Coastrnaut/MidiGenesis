@@ -400,7 +400,7 @@ void albumStepBlock(mgh::Report& r, const r7e::Args& a) {
     const fs::path ok = e.build("part-2", "alb-ok");
     const int n = plantAlbumSteps(ok, -1, false);
     const Envelope withStep = e.analyzeCase("part-2", ok);
-    r.check(plain.exit == 0 && withStep.exit == 0 && n == 23 && canonAt(withStep, "/result/result") == canonAt(plain, "/result/result") &&
+    r.check(plain.exit == 0 && withStep.exit == 0 && n == 24 && canonAt(withStep, "/result/result") == canonAt(plain, "/result/result") &&
                 canonAt(withStep, "/result/exclusions") == canonAt(plain, "/result/exclusions"),
             "E32-070", "a step list with " + std::to_string(n) + " album steps grades as the one without them: " + withStep.brief());
     const fs::path ref = e.build("part-2", "alb-refused");
