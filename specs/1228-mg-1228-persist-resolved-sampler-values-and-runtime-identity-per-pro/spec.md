@@ -1,131 +1,146 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Persist resolved sampler values and runtime identity per provider call
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `1228-mg-1228-persist-resolved-sampler-values-and-runtime-identity-per-pro` (spec directory; work happens
+on the group branch `feat/mg-1227-1254-provider-audit`)
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Ledger MG-1228 (owner 2026-12-11 22:07 EST via PM, "Allocate as backlog now (Recommended)"; started in group
+G-D on 2026-12-12): "Per provider call, persist the resolved sampler values actually sent (temperature, top_p, top_k,
+max tokens, or not_sent) and the local runtime identity (weights sha256 or server-reported hash, runtime name and
+version, else unavailable)." Source group PG-04 (AI audit). Nearest: MG-1155 (capability fingerprint), MG-657, MG-677.
+
+## Context
+
+A provider call's musical result depends on the sampler values the request carried and on the exact model runtime that
+answered. Today the audit row (MG-490) records provider, model and hashes, but not the sampler values, and nothing
+records which local weights and runtime build answered. When the person changes a default (for example the local
+temperature) the old calls can no longer be explained: reading the current settings would report the new value. This
+feature writes one call identity record per provider call, before the call is sent, holding the values that call
+actually used.
+
+## Clarifications
+
+### Session 2026-12-12
+
+Resolved autonomously with reversible documented defaults (owner standing rule: work autonomously; no questions held).
+
+- Q: Which sampler fields are recorded? → A: temperature, top_p, top_k, seed and max tokens. Each is either
+  `requested` with the value sent, or `provider_default` (the request did not carry it, so the provider's own default
+  applied); never omitted.
+- Q: Which runtime fields are recorded? → A: weights sha256, runtime name and runtime version. Each is either `known`
+  with its value or `unavailable` with a reason (for example "cloud provider: weights and runtime are not reported").
+  A weights hash comes from the weights file the person names (its SHA-256 computed locally) or from a hash the server
+  reports; the record names which (`file` | `server`).
+- Q: Where is the record stored? → A: In an append-only call identity log (one JSON line per call, durable append,
+  schema `mg.provider_call_identity/1`) kept beside the budget journal, not in the workspace database: no workspace
+  schema change (lead decision, reversible: avoids colliding schema versions across parallel work).
+- Q: What if the record cannot be written? → A: The call is not sent; the caller receives a failure
+  (`identity.write_failed`) and nothing reaches the provider.
+- Q: The ledger names a dispatch-mock fixture "AM-1155-DISPATCH" from drafts-007, which is not in the repository. → A:
+  An in-repository recording spy provider with the same role (counts sends, records the order of write and send)
+  stands in (lead decision; noted for the reviewer).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Explain an old call after the defaults changed (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A musician runs a role task with the local model at temperature 0.7, then changes the default to 0.3 and runs again.
+Reading the first call's record still shows 0.7 and the runtime version of that time; the second shows 0.3.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: This is the audit value of the feature (AC-1).
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: Two runs through the recording spy with different settings; read both records back after the
+second run; each record holds its own values.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** run 1 at temperature 0.7 and runtime version 1.0, **When** the defaults change to 0.3 and version 1.1 and
+   run 2 completes, **Then** reading run 1's record gives 0.7 and 1.0 and run 2's gives 0.3 and 1.1.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Each field is its own fact (Priority: P1)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: Seven variants, each changing exactly one of temperature, top_p, top_k, seed, weights sha256,
+runtime name, runtime version against a base; in each, exactly that field differs from the base record. The weights
+sha256 equals the test's own SHA-256 of the planted weights file (AC-2).
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a base call and a variant changing one field, **When** both records are compared, **Then** only that field
+   differs.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Unavailable is said, not hidden (Priority: P2)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+**Independent Test**: A cloud-style mock (no runtime identity): every runtime field is `unavailable` with a non-empty
+reason; no field is missing or empty (AC-3).
 
 ---
 
-[Add more user stories as needed, each with an assigned priority]
+### User Story 4 - Written before sending, nothing secret (Priority: P1)
+
+**Independent Test**: The spy checks that the record exists before its send is called; the record holds no prompt
+text, system text or credential; the spy counts 0 real sends (it is a mock); a failing writer means 0 sends (AC-4).
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- The provider is offline or refuses before sending: no record is written for a call that never reaches a provider.
+- A planted weights file that cannot be read: weights sha256 is `unavailable` with the read error as reason; the call
+  still goes ahead (identity is recorded, not required).
+- A tool loop with several calls: one record per call, numbered in order.
+- A record line torn by a crash: earlier records stay readable; the torn line is reported when reading.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: For every provider call that is about to be sent, the system MUST write one call identity record before
+  the send.
+- **FR-002**: The record MUST hold temperature, top_p, top_k, seed and max tokens, each `requested` with the value sent
+  or `provider_default`; no field may be omitted or empty.
+- **FR-003**: The record MUST hold weights sha256, runtime name and runtime version, each `known` with a value (the
+  weights hash also naming its source `file` or `server`) or `unavailable` with a non-empty reason.
+- **FR-004**: Values MUST be taken from the request and settings at send time; reading a record MUST NOT consult the
+  current settings.
+- **FR-005**: The record MUST NOT contain prompt, system or tool text, or any credential; it holds the call number,
+  provider name and kind, model, the fields above and the schema id.
+- **FR-006**: If the record cannot be written, the call MUST NOT be sent and the caller MUST get the failure
+  `identity.write_failed`.
+- **FR-007**: The log MUST be append-only (one JSON line per record) and readable back in order; a torn last line is
+  reported, never silently dropped.
+- **FR-008**: A weights hash from a file MUST equal the SHA-256 of the file's bytes.
+- **FR-009**: The core part stays free of Qt and network code; tests use mock providers only.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Call identity record** (`mg.provider_call_identity/1`): call number, provider name, provider kind, model, five
+  sampler fields, three runtime fields.
+- **Sampler field**: state `requested` (value) | `provider_default`.
+- **Runtime field**: state `known` (value, and for weights the source) | `unavailable` (reason).
+- **Call identity log**: append-only JSON-lines file of records.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: After a defaults change, 100% of earlier records read back with their own values (AC-1).
+- **SC-002**: In 7 of 7 single-field variants exactly one field differs, and the weights hash equals the planted file's
+  SHA-256 (AC-2).
+- **SC-003**: With a cloud-style mock, 3 of 3 runtime fields are `unavailable` with a reason; 0 fields are missing or
+  empty (AC-3).
+- **SC-004**: Every record is written before its send; 0 records contain prompt text or a credential; a failing writer
+  yields 0 sends; the spy counts 0 real sends (AC-4).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Today's local compatible route sends temperature and top_p from its settings and never top_k or seed; the Claude
+  route sends none of the four (provider defaults); max tokens is always sent.
+- The runtime identity of a local server is supplied by the caller (weights file the person names, or a hash the server
+  reports, and the runtime's name and version); MidiGenesis never downloads or probes anything to find it.
+- Wiring the record into each live provider route's settings page is a follow-up; the decorator is the seam every route
+  uses.
