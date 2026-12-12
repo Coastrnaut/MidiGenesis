@@ -236,7 +236,7 @@ if(Python3_FOUND)
              "-DEVIDENCE=${CMAKE_CURRENT_BINARY_DIR}/r6_stats_parity_native_logs"
              -P "${PROJECT_SOURCE_DIR}/tests/oracles/stats_methods/parity/ThreeWayParity.cmake")
     set_tests_properties(governance.r6_stats_parity_native PROPERTIES LABELS governance TIMEOUT 900)
-    # MG-898 (Round 7): the stats.py C++ port uses no standard-library distribution or engine (planted case included)
+    # MG-898: the stats.py C++ port uses no standard-library distribution or engine (planted case included)
     add_test(NAME governance.r7_stats_no_std_distributions COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
              "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_no_std_distributions" -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/no_std_distributions.cmake")
     set_tests_properties(governance.r7_stats_no_std_distributions PROPERTIES LABELS governance
@@ -643,15 +643,15 @@ add_test(NAME governance.build_token
 set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "build token: OK [(]30 cases[)]")
 # Chore C6: the token wrapper's job runner (tools/job_run) ends the whole tree when the runner or the wrapper is killed.
-# MG-988 (Round 7 L2): the repository checks on the platform seam (no _WIN32 outside the offline probe's two platform
+# MG-988: the repository checks on the platform seam (no _WIN32 outside the offline probe's two platform
 # layers; one layer per host) and the agent, slot and gate scripts on the host rule (simulated POSIX host).
 # MG-983 (Round 7 L1): the Linux GCC/Clang presets (linux_presets) and the floating-point flag rules (fp_flags: no
 # contraction on GCC/Clang, no fast-math or host-specific code generation in presets and CMake files); planted self-tests.
 # MG-960 (Round 7 OD): equivalence_report, the layout of the orchestration section of the Track C equivalence report
 # (rows O1-O9, rule 5.3 table, planted-case minimums, no holdout path); five planted copies must fail.
-# MG-963 (Round 7): no_duplicate_checks, no name moved to mg_evidence is defined again in its Python file (moved.txt);
+# MG-963: no_duplicate_checks, no name moved to mg_evidence is defined again in its Python file (moved.txt);
 # the planted copy must be reported.
-# MG-965 (Round 7): experiment_scripts, each scripts/experiments/eNN/analysis.py is a 50..120-line step script with no
+# MG-965: experiment_scripts, each scripts/experiments/eNN/analysis.py is a 50..120-line step script with no
 # smf/stats/validity/subprocess import, no local clean/mde_at/one_sided/write, no .mid writing and no process start
 # (exemptions file); three planted copies must be reported.
 foreach(_r7t repo_check_portable cmake_scripts_portable linux_presets fp_flags equivalence_report no_duplicate_checks
@@ -1012,3 +1012,31 @@ set_tests_properties(governance.coverage_index_counts PROPERTIES LABELS governan
 
 # MG-1184/MG-1185: round wording inventory, allow-list and no-growth check (tests/governance/repo_structure/round_wording.cmake).
 include("${CMAKE_CURRENT_LIST_DIR}/repo_structure/round_wording.cmake")
+
+# MG-2765 (R8-492) and MG-2766 (R8-493 AC-2): the wording note on MG-965 amendment 003 (studio.py changed at fa57165b3
+# before MG-769) is in the feature folder and in MG-965's ledger record; planted inputs (the record reverted to its
+# passed state, the note with one fact removed) are refused. Reads two files; runs nothing.
+foreach(_mg_wn_test IN ITEMS backlog.r8_492.ac01 backlog.r8_493.ac02)
+    add_test(NAME ${_mg_wn_test} COMMAND ${CMAKE_COMMAND}
+        "-DNOTE=${PROJECT_SOURCE_DIR}/specs/2765-mg-2765-extends-mg-965-remove-the-duplicated-experiment-python-take/mg-965-wording-note.md"
+        "-DLEDGER=${PROJECT_SOURCE_DIR}/.autonomy/ledger.json" "-DID=MG-965"
+        "-DWORK=${CMAKE_BINARY_DIR}/governance/${_mg_wn_test}"
+        -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/mg965_wording_note.cmake")
+    set_tests_properties(${_mg_wn_test} PROPERTIES LABELS governance TIMEOUT 120
+        PASS_REGULAR_EXPRESSION "mg965 wording note: OK \\(4 facts, 5 planted rejected\\)")
+endforeach()
+# MG-2766 (R8-493 AC-1): the five input-builder step scripts (E02, E06, E17, E29, E59) stay readable top to bottom
+# (size, opening description naming the step list, the C++ entry file and `entry analyze`, no private imports) and
+# were the first Round 7 migrations in research's order (MG-930..934; every other entry later). Planted copies under
+# the work folder are refused with their rule. Reads scripts as text; runs no Python.
+add_test(NAME backlog.r8_493.ac01 COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}"
+    "-DWORK=${CMAKE_BINARY_DIR}/governance/backlog.r8_493.ac01"
+    -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/input_builders.cmake")
+set_tests_properties(backlog.r8_493.ac01 PROPERTIES LABELS governance TIMEOUT 120
+    PASS_REGULAR_EXPRESSION "input builders: OK \\(5 builders, [0-9]+ scripts ordered, 7 planted rejected\\)")
+# MG-1026 (F08-4): no product or tool build compiles an oracle source and no product or tool source includes an oracle
+# header, except the reasoned entries of oracle_contamination_allow.txt; both plantings must be reported on every run.
+add_test(NAME governance.r8_oracle_contamination COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
+    -P "${PROJECT_SOURCE_DIR}/tests/governance/repo_structure/oracle_contamination.cmake")
+set_tests_properties(governance.r8_oracle_contamination PROPERTIES LABELS governance TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "r8_oracle_contamination: OK files=[1-9][0-9]* exceptions=[0-9]+")

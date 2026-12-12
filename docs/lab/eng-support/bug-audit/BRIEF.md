@@ -55,7 +55,7 @@ after a failure. Prefer real reproductions on the programs; otherwise a file:lin
 ```
 Severity: blocker = crash, data loss, or a flow that cannot be completed; major = wrong result or a silent failure a
 user would act on; minor = confusing message, inconsistency, missing feedback; polish = wording/presentation.
-Dedup sources: docs/lab/engineering/rounds/round6/round6-plan.md (Round 6 MG-644..MG-827),
+Dedup sources: docs/lab/engineering/rounds/round6/round6-plan.md (experiment work MG-644..MG-827),
 docs/lab/engineering/rounds/round7/backlog.md, and the queued chores: wizard steering sliders, calibration split v2,
 prompt-kit keywords, SMF invented key/tempo. Grep them for your finding's subject before writing "new".
 Unverified suspicions go under `### L<area>-<nn>` with: suspicion, why not verified, what would verify it.

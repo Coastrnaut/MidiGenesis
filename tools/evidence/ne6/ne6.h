@@ -110,7 +110,7 @@ struct CellResult {
     std::string status;  // closed or refused
     std::string code;    // refusal code when refused
     std::string closedTo;
-    int spySends = 0;
+    int spySends = 0;    // transport_attempts of the route's transport spy; -1 when the child left no spy record
     long long childPid = 0;  // MG-1151: recorded through onStarted
     std::string childStartTime;
     std::string startedUtc, endedUtc;
@@ -118,7 +118,8 @@ struct CellResult {
 std::string listingSha256(const std::filesystem::path& dir);  // sha256 of the canonical listing ("" when empty)
 // Creates <record>/cells/<cell_id>/ws new (ne6.workspace_not_empty, ne6.workspace_create_failed), stages the inputs,
 // runs the child through mg::platform::runBounded with cwd = workspace and its cache folder inside it, merges the
-// child-reported reads ("read <path> <sha256>" lines on stdout), closes the workspace (read-only, moved to
+// child-reported reads ("read <path> <sha256>" lines on stdout), reads the route's transport spy from the workspace's
+// result.json (`transport_spy`, MG-1078/MG-1127; missing: code ne6.cell_spy_missing), closes the workspace (read-only, moved to
 // <record>/closed/<cell_id>/) and appends the mg.ne6_cell/1 line to <record>/cells.jsonl. A refused cell is logged
 // with status refused and its code, and the Refusal is rethrown.
 CellResult runCell(const CellSpec& spec);

@@ -1,7 +1,8 @@
 // MG-1151: the own-PID seam of mg::platform (processStartTime, stopRecordedProcess, BoundedOptions::onStarted), on the
 // MG-1027 test child (mg_test_bounded_child). Cases:
 //   start_time   a running child has a start time; a finished child's PID has none; onStarted is called once with
-//                the PID and start time before the child's output is collected
+//                the PID and start time before the child's output is collected, and before the child runs any of its
+//                own code (T023: a child that creates a file at once has not created it while the callback waits)
 //   stop         a wrong start time gives pid_reused and leaves the process alive; the matching one stops it and
 //                leaves a second child of the same program (the decoy) alive; a stopped PID gives not_alive
 #include "mg_test_main.h"
@@ -51,6 +52,48 @@ std::thread startBeat(const std::string& child, const fs::path& file, Started& s
     return t;
 }
 
+// The start gate: `beat` creates its file as its first step, so the file is absent while the callback holds the child and
+// present once the callback has returned. The other options work the same way with a callback set.
+void caseGate(const std::string& child, const fs::path& work) {
+    const fs::path file = work / "gate.beat";
+    std::atomic<bool> early{false};
+    std::atomic<long long> pid{0};
+    std::string start;
+    BoundedResult beat;
+    std::thread t([&] {
+        BoundedOptions opt;
+        opt.timeoutSeconds = 60;
+        opt.onStarted = [&](long long p, const std::string& s) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            early = fs::exists(file);
+            start = s;
+            pid = p;
+        };
+        beat = runBounded(child, {"beat", file.string()}, opt);
+    });
+    for (int i = 0; i < 5000 && (pid == 0 || !fs::exists(file)); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    check(pid > 0 && !early, "the child runs none of its own code before onStarted returns");
+    check(fs::exists(file), "the child runs after onStarted has returned");
+    if (pid > 0) check(stopRecordedProcess(pid, start) == StopOutcome::stopped, "the start time of the callback still identifies the child");
+    t.join();
+
+    BoundedOptions opt;
+    opt.timeoutSeconds = 60;
+    int calls = 0;
+    opt.onStarted = [&calls](long long, const std::string&) { ++calls; };
+    opt.stdinText = "in";
+    check(runBounded(child, {"cat_stdin"}, opt).out == "in", "standard input with onStarted");
+    opt.stdinText.reset();
+    opt.cwd = work;
+    const BoundedResult pwd = runBounded(child, {"pwd"}, opt);
+    std::error_code ec;
+    check(fs::equivalent(fs::path(std::u8string(pwd.out.begin(), pwd.out.end())), work, ec), "working folder with onStarted");
+    check(calls == 2, "onStarted once per run");
+    const BoundedResult missing = runBounded((work / "no-such-program").string(), {}, opt);
+    check(missing.kind == RunKind::StartFailed && !missing.exitCode && !missing.message.empty(),
+          "a program that does not exist is a failed start with onStarted too");
+}
+
 void caseStartTime(const std::string& child, const fs::path& work) {
     Started s;
     BoundedResult result;
@@ -70,6 +113,7 @@ void caseStartTime(const std::string& child, const fs::path& work) {
     check(calls == 1 && r.out == "x\n", "onStarted once for a short child, output unchanged");
     const BoundedResult plain = runBounded(child, {"echo_args", "x"});
     check(plain.out == r.out && plain.exitCode == r.exitCode, "an empty onStarted leaves runBounded unchanged");
+    caseGate(child, work);
 }
 
 void caseStop(const std::string& child, const fs::path& work) {

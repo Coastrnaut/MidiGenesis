@@ -1,0 +1,824 @@
+{
+  "entry": "E04",
+  "entry_sha256": "3fb19d7d05c2368910b839c700b7c6219e3db636d5f58e5d13735352bae992bf",
+  "exclusions": 2,
+  "family": "C15-R2",
+  "margin": null,
+  "mode": "registered",
+  "moves": [
+    "C15-R2"
+  ],
+  "of_record": true,
+  "outcome": "support",
+  "paper_consequence": "C15/C18/C19 may state measured recall and FP rates with intervals.",
+  "primary": {
+    "cases": 670,
+    "estimate": 1.0,
+    "falsifier_types": [],
+    "interval": [
+      1.0,
+      1.0
+    ],
+    "interval_method": "cluster_bootstrap_ci",
+    "mde": 0.0,
+    "mde_rule": "d 0.52 x per-song SD (recall units)",
+    "metric": "mean per-song recall of the R6-019 motif finder at the shipped threshold",
+    "mu": 0.8,
+    "n": 24,
+    "note": "all 24 per-song recalls equal 1.0: limit p used",
+    "p_raw": 0.0,
+    "per_song": {
+      "main-01": 1.0,
+      "main-02": 1.0,
+      "main-03": 1.0,
+      "main-04": 1.0,
+      "main-05": 1.0,
+      "main-06": 1.0,
+      "main-07": 1.0,
+      "main-08": 1.0,
+      "main-09": 1.0,
+      "main-10": 1.0,
+      "main-11": 1.0,
+      "main-12": 1.0,
+      "main-13": 1.0,
+      "main-14": 1.0,
+      "main-15": 1.0,
+      "main-16": 1.0,
+      "main-17": 1.0,
+      "main-18": 1.0,
+      "main-19": 1.0,
+      "main-20": 1.0,
+      "main-21": 1.0,
+      "main-22": 1.0,
+      "main-23": 1.0,
+      "main-24": 1.0
+    },
+    "support_raw": true,
+    "test": "cluster_mean_t one-sided (H1: mean per-song recall > 0.8)"
+  },
+  "schema": "midigenesis.r6.result.v1",
+  "secondary": {
+    "auc": {
+      "development": {
+        "primary_view": {
+          "effect": "development roc auc",
+          "estimate": 0.792081508624542,
+          "interval": [
+            0.7530264747456146,
+            0.8289221351806296
+          ],
+          "level": 0.95,
+          "method": "cluster_bootstrap_ci",
+          "n_clusters": 24,
+          "n_units": 1004,
+          "resamples": 10000,
+          "seed": 20261203,
+          "undefined": 0,
+          "zeros": 0
+        },
+        "sensitivity_view": {
+          "effect": "development roc auc",
+          "estimate": 0.7909537135749822,
+          "interval": [
+            0.7515301554083168,
+            0.8283495244575986
+          ],
+          "level": 0.95,
+          "method": "cluster_bootstrap_ci",
+          "n_clusters": 24,
+          "n_units": 1006,
+          "resamples": 10000,
+          "seed": 20261203,
+          "undefined": 0,
+          "zeros": 0
+        }
+      },
+      "motif": {
+        "primary_view": {
+          "effect": "motif roc auc",
+          "estimate": 0.8067365269461078,
+          "interval": [
+            0.7422545274222825,
+            0.86913054888554
+          ],
+          "level": 0.95,
+          "method": "cluster_bootstrap_ci",
+          "n_clusters": 24,
+          "n_units": 1004,
+          "resamples": 10000,
+          "seed": 20261203,
+          "undefined": 0,
+          "zeros": 0
+        },
+        "sensitivity_view": {
+          "effect": "motif roc auc",
+          "estimate": 0.8061611584932481,
+          "interval": [
+            0.7399308836133321,
+            0.8671320341985966
+          ],
+          "level": 0.95,
+          "method": "cluster_bootstrap_ci",
+          "n_clusters": 24,
+          "n_units": 1006,
+          "resamples": 10000,
+          "seed": 20261203,
+          "undefined": 0,
+          "zeros": 0
+        }
+      },
+      "screen": {
+        "primary_view": {
+          "effect": "screen roc auc",
+          "estimate": 0.9760479041916168,
+          "interval": [
+            0.9573855280748663,
+            0.9914535984848485
+          ],
+          "level": 0.95,
+          "method": "cluster_bootstrap_ci",
+          "n_clusters": 24,
+          "n_units": 1004,
+          "resamples": 10000,
+          "seed": 20261203,
+          "undefined": 0,
+          "zeros": 0
+        },
+        "sensitivity_view": {
+          "effect": "screen roc auc",
+          "estimate": 0.9761904761904762,
+          "interval": [
+            0.9578651685393258,
+            0.9913793103448276
+          ],
+          "level": 0.95,
+          "method": "cluster_bootstrap_ci",
+          "n_clusters": 24,
+          "n_units": 1006,
+          "resamples": 10000,
+          "seed": 20261203,
+          "undefined": 0,
+          "zeros": 0
+        }
+      }
+    },
+    "calibrated": {
+      "development": {
+        "calibration_youden": 0.64427562784878,
+        "test_false_positive": {
+          "k": 53,
+          "n": 167,
+          "rate": 0.31736526946107785,
+          "wilson": [
+            0.25155603047422337,
+            0.3913877817533328
+          ]
+        },
+        "test_recall": {
+          "k": 274,
+          "n": 335,
+          "rate": 0.817910447761194,
+          "wilson": [
+            0.7730576650501247,
+            0.8555549042066791
+          ]
+        },
+        "threshold": 0.625
+      },
+      "motif": {
+        "calibration_youden": 0.6558226829922245,
+        "test_false_positive": {
+          "k": 79,
+          "n": 167,
+          "rate": 0.47305389221556887,
+          "wilson": [
+            0.3987904350804651,
+            0.548529143772781
+          ]
+        },
+        "test_recall": {
+          "k": 322,
+          "n": 335,
+          "rate": 0.9611940298507463,
+          "wilson": [
+            0.9347472953912292,
+            0.9771836149390636
+          ]
+        },
+        "threshold": 0.625
+      },
+      "screen": {
+        "calibration_youden": 0.9640718562874252,
+        "test_false_positive": {
+          "k": 10,
+          "n": 167,
+          "rate": 0.059880239520958084,
+          "wilson": [
+            0.03284756967031296,
+            0.10670555159937145
+          ]
+        },
+        "test_recall": {
+          "k": 335,
+          "n": 335,
+          "rate": 1.0,
+          "wilson": [
+            0.988662961037696,
+            1.0
+          ]
+        },
+        "threshold": 1.0
+      }
+    },
+    "false_positive": {
+      "development": {
+        "a": {
+          "primary_view": {
+            "k": 73,
+            "n": 166,
+            "rate": 0.4397590361445783,
+            "wilson": [
+              0.36646063291194464,
+              0.5157824887682894
+            ]
+          },
+          "sensitivity_view": {
+            "k": 75,
+            "n": 168,
+            "rate": 0.44642857142857145,
+            "wilson": [
+              0.3732894383665086,
+              0.5219628475281204
+            ]
+          }
+        },
+        "b": {
+          "primary_view": {
+            "k": 120,
+            "n": 168,
+            "rate": 0.7142857142857143,
+            "wilson": [
+              0.6417818841081123,
+              0.7772089723133729
+            ]
+          },
+          "sensitivity_view": {
+            "k": 120,
+            "n": 168,
+            "rate": 0.7142857142857143,
+            "wilson": [
+              0.6417818841081123,
+              0.7772089723133729
+            ]
+          }
+        },
+        "c": {
+          "reason": "MG-286 evidence absent from this checkout: .autonomy/evidence/MG-286/real-claude-20261201T2103Z, .autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z, .autonomy/evidence/MG-286/real-comparative-report-20261202.json, .autonomy/evidence/MG-286/real-run-meta.json, .autonomy/evidence/MG-375/real-claude-20261201T1630Z, .autonomy/evidence/MG-375/real-qwen-20261201T1630Z, .autonomy/evidence/MG-375/real-full-claude-20261201T2103Z, .autonomy/evidence/MG-375/real-full-claude-effortmedium-20261202T1330Z, .autonomy/evidence/MG-375/real-full-qwen-ctx66048-20261202T0220Z, .autonomy/evidence/MG-375/real-full-qwen-ctx8192-20261201T2103Z, .autonomy/evidence/MG-375/real-comparison-20261201.json, .autonomy/evidence/MG-375/real-full-comparison-20261201.json, .autonomy/evidence/MG-642/real-song, .autonomy/evidence/MG-201/real-client-session/claude-code-session.json",
+          "status": "not_estimable"
+        }
+      },
+      "motif": {
+        "a": {
+          "primary_view": {
+            "k": 102,
+            "n": 166,
+            "rate": 0.6144578313253012,
+            "wilson": [
+              0.5386237528178108,
+              0.6851143159897441
+            ]
+          },
+          "sensitivity_view": {
+            "k": 104,
+            "n": 168,
+            "rate": 0.6190476190476191,
+            "wilson": [
+              0.5437300926779663,
+              0.6890426053339699
+            ]
+          }
+        },
+        "b": {
+          "primary_view": {
+            "k": 146,
+            "n": 168,
+            "rate": 0.8690476190476191,
+            "wilson": [
+              0.8096888872222077,
+              0.9119064766147946
+            ]
+          },
+          "sensitivity_view": {
+            "k": 146,
+            "n": 168,
+            "rate": 0.8690476190476191,
+            "wilson": [
+              0.8096888872222077,
+              0.9119064766147946
+            ]
+          }
+        },
+        "c": {
+          "reason": "MG-286 evidence absent from this checkout: .autonomy/evidence/MG-286/real-claude-20261201T2103Z, .autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z, .autonomy/evidence/MG-286/real-comparative-report-20261202.json, .autonomy/evidence/MG-286/real-run-meta.json, .autonomy/evidence/MG-375/real-claude-20261201T1630Z, .autonomy/evidence/MG-375/real-qwen-20261201T1630Z, .autonomy/evidence/MG-375/real-full-claude-20261201T2103Z, .autonomy/evidence/MG-375/real-full-claude-effortmedium-20261202T1330Z, .autonomy/evidence/MG-375/real-full-qwen-ctx66048-20261202T0220Z, .autonomy/evidence/MG-375/real-full-qwen-ctx8192-20261201T2103Z, .autonomy/evidence/MG-375/real-comparison-20261201.json, .autonomy/evidence/MG-375/real-full-comparison-20261201.json, .autonomy/evidence/MG-642/real-song, .autonomy/evidence/MG-201/real-client-session/claude-code-session.json",
+          "status": "not_estimable"
+        }
+      },
+      "screen": {
+        "a": {
+          "primary_view": {
+            "k": 11,
+            "n": 166,
+            "rate": 0.06626506024096386,
+            "wilson": [
+              0.03740095467368268,
+              0.11474952142400321
+            ]
+          },
+          "sensitivity_view": {
+            "k": 11,
+            "n": 168,
+            "rate": 0.06547619047619048,
+            "wilson": [
+              0.036950895217393497,
+              0.11342875703903946
+            ]
+          }
+        },
+        "b": {
+          "primary_view": {
+            "k": 10,
+            "n": 168,
+            "rate": 0.05952380952380952,
+            "wilson": [
+              0.03265010509174169,
+              0.10609091226409445
+            ]
+          },
+          "sensitivity_view": {
+            "k": 10,
+            "n": 168,
+            "rate": 0.05952380952380952,
+            "wilson": [
+              0.03265010509174169,
+              0.10609091226409445
+            ]
+          }
+        },
+        "c": {
+          "reason": "MG-286 evidence absent from this checkout: .autonomy/evidence/MG-286/real-claude-20261201T2103Z, .autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z, .autonomy/evidence/MG-286/real-comparative-report-20261202.json, .autonomy/evidence/MG-286/real-run-meta.json, .autonomy/evidence/MG-375/real-claude-20261201T1630Z, .autonomy/evidence/MG-375/real-qwen-20261201T1630Z, .autonomy/evidence/MG-375/real-full-claude-20261201T2103Z, .autonomy/evidence/MG-375/real-full-claude-effortmedium-20261202T1330Z, .autonomy/evidence/MG-375/real-full-qwen-ctx66048-20261202T0220Z, .autonomy/evidence/MG-375/real-full-qwen-ctx8192-20261201T2103Z, .autonomy/evidence/MG-375/real-comparison-20261201.json, .autonomy/evidence/MG-375/real-full-comparison-20261201.json, .autonomy/evidence/MG-642/real-song, .autonomy/evidence/MG-201/real-client-session/claude-code-session.json",
+          "status": "not_estimable"
+        }
+      }
+    },
+    "folds": {
+      "calibration": [
+        "main-01",
+        "main-04",
+        "main-07",
+        "main-08",
+        "main-13",
+        "main-15",
+        "main-16",
+        "main-17",
+        "main-18",
+        "main-19",
+        "main-20",
+        "main-22"
+      ],
+      "rule": "random.Random(20261203).shuffle",
+      "test": [
+        "main-02",
+        "main-03",
+        "main-05",
+        "main-06",
+        "main-09",
+        "main-10",
+        "main-11",
+        "main-12",
+        "main-14",
+        "main-21",
+        "main-23",
+        "main-24"
+      ]
+    },
+    "recall": {
+      "development": {
+        "effect": "development recall",
+        "estimate": 0.8567019400352733,
+        "interval": [
+          0.8295900351762843,
+          0.8824404761904762
+        ],
+        "level": 0.95,
+        "method": "cluster_bootstrap_ci",
+        "n_clusters": 24,
+        "n_songs": 24,
+        "n_units": 670,
+        "per_song": {
+          "main-01": 0.8571428571428571,
+          "main-02": 0.8571428571428571,
+          "main-03": 0.8571428571428571,
+          "main-04": 0.8571428571428571,
+          "main-05": 0.8571428571428571,
+          "main-06": 0.8571428571428571,
+          "main-07": 0.8571428571428571,
+          "main-08": 0.8571428571428571,
+          "main-09": 0.8571428571428571,
+          "main-10": 0.8571428571428571,
+          "main-11": 0.8571428571428571,
+          "main-12": 0.8571428571428571,
+          "main-13": 0.8518518518518519,
+          "main-14": 0.8518518518518519,
+          "main-15": 0.8571428571428571,
+          "main-16": 0.8571428571428571,
+          "main-17": 0.8571428571428571,
+          "main-18": 0.8571428571428571,
+          "main-19": 0.8571428571428571,
+          "main-20": 0.8571428571428571,
+          "main-21": 0.8571428571428571,
+          "main-22": 0.8571428571428571,
+          "main-23": 0.8571428571428571,
+          "main-24": 0.8571428571428571
+        },
+        "resamples": 10000,
+        "seed": 20261203,
+        "undefined": 0,
+        "zeros": 0
+      },
+      "motif": {
+        "effect": "motif recall",
+        "estimate": 1.0,
+        "interval": [
+          1.0,
+          1.0
+        ],
+        "level": 0.95,
+        "method": "cluster_bootstrap_ci",
+        "n_clusters": 24,
+        "n_songs": 24,
+        "n_units": 670,
+        "per_song": {
+          "main-01": 1.0,
+          "main-02": 1.0,
+          "main-03": 1.0,
+          "main-04": 1.0,
+          "main-05": 1.0,
+          "main-06": 1.0,
+          "main-07": 1.0,
+          "main-08": 1.0,
+          "main-09": 1.0,
+          "main-10": 1.0,
+          "main-11": 1.0,
+          "main-12": 1.0,
+          "main-13": 1.0,
+          "main-14": 1.0,
+          "main-15": 1.0,
+          "main-16": 1.0,
+          "main-17": 1.0,
+          "main-18": 1.0,
+          "main-19": 1.0,
+          "main-20": 1.0,
+          "main-21": 1.0,
+          "main-22": 1.0,
+          "main-23": 1.0,
+          "main-24": 1.0
+        },
+        "resamples": 10000,
+        "seed": 20261203,
+        "undefined": 0,
+        "zeros": 0
+      },
+      "screen": {
+        "effect": "screen recall",
+        "estimate": 1.0,
+        "interval": [
+          1.0,
+          1.0
+        ],
+        "level": 0.95,
+        "method": "cluster_bootstrap_ci",
+        "n_clusters": 24,
+        "n_songs": 24,
+        "n_units": 670,
+        "per_song": {
+          "main-01": 1.0,
+          "main-02": 1.0,
+          "main-03": 1.0,
+          "main-04": 1.0,
+          "main-05": 1.0,
+          "main-06": 1.0,
+          "main-07": 1.0,
+          "main-08": 1.0,
+          "main-09": 1.0,
+          "main-10": 1.0,
+          "main-11": 1.0,
+          "main-12": 1.0,
+          "main-13": 1.0,
+          "main-14": 1.0,
+          "main-15": 1.0,
+          "main-16": 1.0,
+          "main-17": 1.0,
+          "main-18": 1.0,
+          "main-19": 1.0,
+          "main-20": 1.0,
+          "main-21": 1.0,
+          "main-22": 1.0,
+          "main-23": 1.0,
+          "main-24": 1.0
+        },
+        "resamples": 10000,
+        "seed": 20261203,
+        "undefined": 0,
+        "zeros": 0
+      }
+    },
+    "recall_by_transform": {
+      "development": {
+        "augment": {
+          "k": 96,
+          "n": 96,
+          "rate": 1.0,
+          "wilson": [
+            0.9615244121423243,
+            1.0
+          ]
+        },
+        "fragment": {
+          "k": 96,
+          "n": 96,
+          "rate": 1.0,
+          "wilson": [
+            0.9615244121423243,
+            1.0
+          ]
+        },
+        "inner_voice": {
+          "k": 0,
+          "n": 96,
+          "rate": 0.0,
+          "wilson": [
+            3.469446951953614e-18,
+            0.038475587857675686
+          ]
+        },
+        "ornament": {
+          "k": 94,
+          "n": 94,
+          "rate": 1.0,
+          "wilson": [
+            0.9607379237084551,
+            0.9999999999999999
+          ]
+        },
+        "re_rhythm": {
+          "k": 96,
+          "n": 96,
+          "rate": 1.0,
+          "wilson": [
+            0.9615244121423243,
+            1.0
+          ]
+        },
+        "reharmonise": {
+          "k": 96,
+          "n": 96,
+          "rate": 1.0,
+          "wilson": [
+            0.9615244121423243,
+            1.0
+          ]
+        },
+        "transpose": {
+          "k": 96,
+          "n": 96,
+          "rate": 1.0,
+          "wilson": [
+            0.9615244121423243,
+            1.0
+          ]
+        }
+      },
+      "motif": {
+        "augment": {
+          "k": 96,
+          "n": 96,
+          "rate": 1.0,
+          "wilson": [
+            0.9615244121423243,
+            1.0
+          ]
+        },
+        "fragment": {
+          "k": 96,
+          "n": 96,
+          "rate": 1.0,
+          "wilson": [
+            0.9615244121423243,
+            1.0
+          ]
+        },
+        "inner_voice": {
+          "k": 96,
+          "n": 96,
+          "rate": 1.0,
+          "wilson": [
+            0.9615244121423243,
+            1.0
+          ]
+        },
+        "ornament": {
+          "k": 94,
+          "n": 94,
+          "rate": 1.0,
+          "wilson": [
+            0.9607379237084551,
+            0.9999999999999999
+          ]
+        },
+        "re_rhythm": {
+          "k": 96,
+          "n": 96,
+          "rate": 1.0,
+          "wilson": [
+            0.9615244121423243,
+            1.0
+          ]
+        },
+        "reharmonise": {
+          "k": 96,
+          "n": 96,
+          "rate": 1.0,
+          "wilson": [
+            0.9615244121423243,
+            1.0
+          ]
+        },
+        "transpose": {
+          "k": 96,
+          "n": 96,
+          "rate": 1.0,
+          "wilson": [
+            0.9615244121423243,
+            1.0
+          ]
+        }
+      },
+      "screen": {
+        "augment": {
+          "k": 96,
+          "n": 96,
+          "rate": 1.0,
+          "wilson": [
+            0.9615244121423243,
+            1.0
+          ]
+        },
+        "fragment": {
+          "k": 96,
+          "n": 96,
+          "rate": 1.0,
+          "wilson": [
+            0.9615244121423243,
+            1.0
+          ]
+        },
+        "inner_voice": {
+          "k": 96,
+          "n": 96,
+          "rate": 1.0,
+          "wilson": [
+            0.9615244121423243,
+            1.0
+          ]
+        },
+        "ornament": {
+          "k": 94,
+          "n": 94,
+          "rate": 1.0,
+          "wilson": [
+            0.9607379237084551,
+            0.9999999999999999
+          ]
+        },
+        "re_rhythm": {
+          "k": 96,
+          "n": 96,
+          "rate": 1.0,
+          "wilson": [
+            0.9615244121423243,
+            1.0
+          ]
+        },
+        "reharmonise": {
+          "k": 96,
+          "n": 96,
+          "rate": 1.0,
+          "wilson": [
+            0.9615244121423243,
+            1.0
+          ]
+        },
+        "transpose": {
+          "k": 96,
+          "n": 96,
+          "rate": 1.0,
+          "wilson": [
+            0.9615244121423243,
+            1.0
+          ]
+        }
+      }
+    },
+    "recall_refusals_as_misses": {
+      "denominator": 672,
+      "disagreement": null,
+      "estimate": 0.9970238095238094,
+      "interval": [
+        0.9895833333333334,
+        1.0
+      ],
+      "interval_method": "cluster_bootstrap_ci",
+      "metric": "mean per-song recall of the motif finder, refused plantings counted as misses",
+      "n_songs": 24,
+      "per_song": {
+        "main-01": 1.0,
+        "main-02": 1.0,
+        "main-03": 1.0,
+        "main-04": 1.0,
+        "main-05": 1.0,
+        "main-06": 1.0,
+        "main-07": 1.0,
+        "main-08": 1.0,
+        "main-09": 1.0,
+        "main-10": 1.0,
+        "main-11": 1.0,
+        "main-12": 1.0,
+        "main-13": 0.9642857142857143,
+        "main-14": 0.9642857142857143,
+        "main-15": 1.0,
+        "main-16": 1.0,
+        "main-17": 1.0,
+        "main-18": 1.0,
+        "main-19": 1.0,
+        "main-20": 1.0,
+        "main-21": 1.0,
+        "main-22": 1.0,
+        "main-23": 1.0,
+        "main-24": 1.0
+      },
+      "planned": 672,
+      "refused": 2
+    },
+    "refused_plantings": {
+      "main-13": [
+        {
+          "case": "main-13-ornament-L4",
+          "exit": 5,
+          "refusal_code": "studio.validation.transform.no_source",
+          "size": 4,
+          "transform": "ornament"
+        }
+      ],
+      "main-14": [
+        {
+          "case": "main-14-ornament-L4",
+          "exit": 5,
+          "refusal_code": "studio.validation.transform.no_source",
+          "size": 4,
+          "transform": "ornament"
+        }
+      ]
+    },
+    "related_by_construction": {
+      "pairs": [
+        [
+          "main-02",
+          "main-03"
+        ],
+        [
+          "main-13",
+          "main-15"
+        ]
+      ],
+      "source": "research/paper 2f4ad7b85, docs/lab/paper/v2/deviation-log.md"
+    },
+    "related_flags": [
+      {
+        "detectors": [
+          "motif",
+          "development"
+        ],
+        "id": "a-main-02-transpose"
+      },
+      {
+        "detectors": [
+          "motif",
+          "development"
+        ],
+        "id": "a-main-13-re_rhythm"
+      }
+    ]
+  },
+  "support_rule": "holm_p < 0.05 and mean_song_recall > 0.8",
+  "weight": "contrast"
+}
