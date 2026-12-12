@@ -5,7 +5,7 @@ local branch `research/clean-research-b1`. The ledger is not edited here; the le
 
 | Item | Proposed status | Reason |
 |---|---|---|
-| RP-189 | pass | Every research-owned file (2,939) has its class, readers and a disposition. The 22 living documents after the merges are below research's 40. Frozen and registration paths are in no merge list or batch. The parked records (documentation-modernization) are kept. No spec file is copied. Note: reviews.md items 21-22 are carried to RP-223. |
+| RP-189 | partial | Every research-owned file (2,939) has its class, readers and a disposition. After the merges research has 22 living documents: under 40 in total, but 3 over the target of 19 in the acceptance line (the 3 additions are the Mac channel, history-words/README and the new orchestration page). Frozen and registration paths are in no merge list or batch. The parked records (documentation-modernization) are kept. No spec file is copied. Note: reviews.md items 21-22 are carried to RP-223. |
 | RP-484 | pass | The inventory lists bytes, commit date, class (by reason), readers. Folder readers keep files ("read through its folder"); 0/0 is never treated as orphaned. Blob ids are not listed: the path and the commit ids stated in the summary identify each blob. |
 | RP-295 | partial | Counts at named commits (6ffe60140, 130dbf97c) are given. The guide twins wait on engineering (all read by code). The paper README rewrite is a merge-wave task (RP-223). |
 | RP-302 | pass | lab-dispositions.md has the index of the retired one-off studies with their location on research/paper. |
