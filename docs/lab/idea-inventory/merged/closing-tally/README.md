@@ -7,6 +7,15 @@
   - `unit_kind` is `row`, `residual` (a c-theme split) or `child` (an inferred b row from the none/b rule).
 - **`bnew-keys-N.tsv`**: research's merge keys for the b:new units.
 - **`eng-*.tsv`**: engineering's rows and keys, in the same columns. Engineering adds `source_keys`.
+- **`e4-queue-join.tsv`**: engineering's E4 queue (eng-e4-queue.tsv, 174 entries) joined to Codex's E4 index
+  (reader-receipts/codex-e4-review-queue.tsv, 441 rows, blob 8883ea4e) by draft or group id, controls-001 line and
+  source path:line. 376 rows both, 65 codex-only (57 research amendments, 8 existing controls verified by reading),
+  0 eng-only. AC-count differences are explained in the note column (AM-1061-RC planted arms, AM-1155-DISPATCH,
+  RAM-3-02 and RAM-3-11 fixture arms).
+- **`e4-review-split.tsv`**: proposed reviewer for each of the 441 rows, one reviewer per row, never the author.
+  Codex 210 (S1 entries Codex already commented, S2 predicted controls, S3 unreviewed cluster drafts);
+  Claude research reader 159 (S4 engineering amendments, S5 lead proposal groups); Claude engineering 72
+  (S6 groups without criteria: write the cases, S7 research amendments, S8 second reading of existing controls).
 - **Class values:**
   - `a(i+ii)`, `a(i only)`, `a(i)` (covered by a passed item; needs a test check);
   - `record`, `b:id`, `b:new`, `r` (research ledger, with item_or_route = RP id);

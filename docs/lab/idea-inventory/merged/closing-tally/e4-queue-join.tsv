@@ -1,0 +1,442 @@
+match_status	eng_entry	codex_row	case	source	ac_count	note
+both	DRAFT-01	codex-e4-review-queue.tsv:2	DRAFT-01 AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:60	eng 6; codex 6	-
+both	DRAFT-01	codex-e4-review-queue.tsv:3	DRAFT-01 AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:61	eng 6; codex 6	-
+both	DRAFT-01	codex-e4-review-queue.tsv:4	DRAFT-01 AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:62	eng 6; codex 6	-
+both	DRAFT-01	codex-e4-review-queue.tsv:5	DRAFT-01 AC-4	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:63	eng 6; codex 6	-
+both	DRAFT-01	codex-e4-review-queue.tsv:6	DRAFT-01 AC-5	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:64	eng 6; codex 6	-
+both	DRAFT-01	codex-e4-review-queue.tsv:7	DRAFT-01 AC-6	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:65	eng 6; codex 6	-
+both	DRAFT-02a	codex-e4-review-queue.tsv:8	DRAFT-02a AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:119	eng 5; codex 5	-
+both	DRAFT-02a	codex-e4-review-queue.tsv:9	DRAFT-02a AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:120	eng 5; codex 5	-
+both	DRAFT-02a	codex-e4-review-queue.tsv:10	DRAFT-02a AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:121	eng 5; codex 5	-
+both	DRAFT-02a	codex-e4-review-queue.tsv:11	DRAFT-02a AC-4	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:122	eng 5; codex 5	-
+both	DRAFT-02a	codex-e4-review-queue.tsv:12	DRAFT-02a AC-5	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:123	eng 5; codex 5	-
+both	DRAFT-02b	codex-e4-review-queue.tsv:13	DRAFT-02b AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:164	eng 3; codex 3	-
+both	DRAFT-02b	codex-e4-review-queue.tsv:14	DRAFT-02b AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:165	eng 3; codex 3	-
+both	DRAFT-02b	codex-e4-review-queue.tsv:15	DRAFT-02b AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:166	eng 3; codex 3	-
+both	DRAFT-02c	codex-e4-review-queue.tsv:16	DRAFT-02c AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:202	eng 3; codex 3	-
+both	DRAFT-02c	codex-e4-review-queue.tsv:17	DRAFT-02c AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:203	eng 3; codex 3	-
+both	DRAFT-02c	codex-e4-review-queue.tsv:18	DRAFT-02c AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:204	eng 3; codex 3	-
+both	DRAFT-02d	codex-e4-review-queue.tsv:19	DRAFT-02d AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:234	eng 2; codex 2	-
+both	DRAFT-02d	codex-e4-review-queue.tsv:20	DRAFT-02d AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:235	eng 2; codex 2	-
+both	DRAFT-02e	codex-e4-review-queue.tsv:21	DRAFT-02e AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:264	eng 4; codex 4	-
+both	DRAFT-02e	codex-e4-review-queue.tsv:22	DRAFT-02e AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:265	eng 4; codex 4	-
+both	DRAFT-02e	codex-e4-review-queue.tsv:23	DRAFT-02e AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:266	eng 4; codex 4	-
+both	DRAFT-02e	codex-e4-review-queue.tsv:24	DRAFT-02e AC-4	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:267	eng 4; codex 4	-
+both	DRAFT-03a	codex-e4-review-queue.tsv:25	DRAFT-03a AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:297	eng 3; codex 3	-
+both	DRAFT-03a	codex-e4-review-queue.tsv:26	DRAFT-03a AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:298	eng 3; codex 3	-
+both	DRAFT-03a	codex-e4-review-queue.tsv:27	DRAFT-03a AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:299	eng 3; codex 3	-
+both	DRAFT-03b	codex-e4-review-queue.tsv:28	DRAFT-03b AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:335	eng 3; codex 3	-
+both	DRAFT-03b	codex-e4-review-queue.tsv:29	DRAFT-03b AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:336	eng 3; codex 3	-
+both	DRAFT-03b	codex-e4-review-queue.tsv:30	DRAFT-03b AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:337	eng 3; codex 3	-
+both	DRAFT-03c	codex-e4-review-queue.tsv:31	DRAFT-03c AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:367	eng 2; codex 2	-
+both	DRAFT-03c	codex-e4-review-queue.tsv:32	DRAFT-03c AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:368	eng 2; codex 2	-
+both	DRAFT-03d	codex-e4-review-queue.tsv:33	DRAFT-03d AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:398	eng 2; codex 2	-
+both	DRAFT-03d	codex-e4-review-queue.tsv:34	DRAFT-03d AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:399	eng 2; codex 2	-
+both	DRAFT-03e	codex-e4-review-queue.tsv:35	DRAFT-03e AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:429	eng 2; codex 2	-
+both	DRAFT-03e	codex-e4-review-queue.tsv:36	DRAFT-03e AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:430	eng 2; codex 2	-
+both	DRAFT-03f	codex-e4-review-queue.tsv:37	DRAFT-03f AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:459	eng 3; codex 3	-
+both	DRAFT-03f	codex-e4-review-queue.tsv:38	DRAFT-03f AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:460	eng 3; codex 3	-
+both	DRAFT-03f	codex-e4-review-queue.tsv:39	DRAFT-03f AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:461	eng 3; codex 3	-
+both	DRAFT-04a	codex-e4-review-queue.tsv:40	DRAFT-04a AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:489	eng 5; codex 5	-
+both	DRAFT-04a	codex-e4-review-queue.tsv:41	DRAFT-04a AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:490	eng 5; codex 5	-
+both	DRAFT-04a	codex-e4-review-queue.tsv:42	DRAFT-04a AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:491	eng 5; codex 5	-
+both	DRAFT-04a	codex-e4-review-queue.tsv:43	DRAFT-04a AC-4	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:492	eng 5; codex 5	-
+both	DRAFT-04a	codex-e4-review-queue.tsv:44	DRAFT-04a AC-5	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:493	eng 5; codex 5	-
+both	DRAFT-04b	codex-e4-review-queue.tsv:45	DRAFT-04b AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:529	eng 4; codex 4	-
+both	DRAFT-04b	codex-e4-review-queue.tsv:46	DRAFT-04b AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:530	eng 4; codex 4	-
+both	DRAFT-04b	codex-e4-review-queue.tsv:47	DRAFT-04b AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:531	eng 4; codex 4	-
+both	DRAFT-04b	codex-e4-review-queue.tsv:48	DRAFT-04b AC-4	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:532	eng 4; codex 4	-
+both	DRAFT-04c	codex-e4-review-queue.tsv:49	DRAFT-04c AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:562	eng 2; codex 2	-
+both	DRAFT-04c	codex-e4-review-queue.tsv:50	DRAFT-04c AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:563	eng 2; codex 2	-
+both	DRAFT-04d	codex-e4-review-queue.tsv:51	DRAFT-04d AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:592	eng 3; codex 3	-
+both	DRAFT-04d	codex-e4-review-queue.tsv:52	DRAFT-04d AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:593	eng 3; codex 3	-
+both	DRAFT-04d	codex-e4-review-queue.tsv:53	DRAFT-04d AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:594	eng 3; codex 3	-
+both	DRAFT-05a	codex-e4-review-queue.tsv:54	DRAFT-05a AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:624	eng 5; codex 5	-
+both	DRAFT-05a	codex-e4-review-queue.tsv:55	DRAFT-05a AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:625	eng 5; codex 5	-
+both	DRAFT-05a	codex-e4-review-queue.tsv:56	DRAFT-05a AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:626	eng 5; codex 5	-
+both	DRAFT-05a	codex-e4-review-queue.tsv:57	DRAFT-05a AC-4	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:627	eng 5; codex 5	-
+both	DRAFT-05a	codex-e4-review-queue.tsv:58	DRAFT-05a AC-5	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:628	eng 5; codex 5	-
+both	DRAFT-05b	codex-e4-review-queue.tsv:59	DRAFT-05b AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:664	eng 3; codex 3	-
+both	DRAFT-05b	codex-e4-review-queue.tsv:60	DRAFT-05b AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:665	eng 3; codex 3	-
+both	DRAFT-05b	codex-e4-review-queue.tsv:61	DRAFT-05b AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:666	eng 3; codex 3	-
+both	DRAFT-05c	codex-e4-review-queue.tsv:62	DRAFT-05c AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:695	eng 4; codex 4	-
+both	DRAFT-05c	codex-e4-review-queue.tsv:63	DRAFT-05c AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:696	eng 4; codex 4	-
+both	DRAFT-05c	codex-e4-review-queue.tsv:64	DRAFT-05c AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:697	eng 4; codex 4	-
+both	DRAFT-05c	codex-e4-review-queue.tsv:65	DRAFT-05c AC-4	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:698	eng 4; codex 4	-
+both	DRAFT-06a	codex-e4-review-queue.tsv:66	DRAFT-06a AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:730	eng 4; codex 4	-
+both	DRAFT-06a	codex-e4-review-queue.tsv:67	DRAFT-06a AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:731	eng 4; codex 4	-
+both	DRAFT-06a	codex-e4-review-queue.tsv:68	DRAFT-06a AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:732	eng 4; codex 4	-
+both	DRAFT-06a	codex-e4-review-queue.tsv:69	DRAFT-06a AC-4	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:733	eng 4; codex 4	-
+both	DRAFT-06b	codex-e4-review-queue.tsv:70	DRAFT-06b AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:765	eng 5; codex 5	-
+both	DRAFT-06b	codex-e4-review-queue.tsv:71	DRAFT-06b AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:766	eng 5; codex 5	-
+both	DRAFT-06b	codex-e4-review-queue.tsv:72	DRAFT-06b AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:767	eng 5; codex 5	-
+both	DRAFT-06b	codex-e4-review-queue.tsv:73	DRAFT-06b AC-4	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:768	eng 5; codex 5	-
+both	DRAFT-06b	codex-e4-review-queue.tsv:74	DRAFT-06b AC-5	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:769	eng 5; codex 5	-
+both	DRAFT-06c	codex-e4-review-queue.tsv:75	DRAFT-06c AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:804	eng 1; codex 1	-
+both	DRAFT-07a	codex-e4-review-queue.tsv:76	DRAFT-07a AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:832	eng 3; codex 3	-
+both	DRAFT-07a	codex-e4-review-queue.tsv:77	DRAFT-07a AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:833	eng 3; codex 3	-
+both	DRAFT-07a	codex-e4-review-queue.tsv:78	DRAFT-07a AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:834	eng 3; codex 3	-
+both	DRAFT-07b	codex-e4-review-queue.tsv:79	DRAFT-07b AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:870	eng 2; codex 2	-
+both	DRAFT-07b	codex-e4-review-queue.tsv:80	DRAFT-07b AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:871	eng 2; codex 2	-
+both	DRAFT-07c	codex-e4-review-queue.tsv:81	DRAFT-07c AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:903	eng 3; codex 3	-
+both	DRAFT-07c	codex-e4-review-queue.tsv:82	DRAFT-07c AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:904	eng 3; codex 3	-
+both	DRAFT-07c	codex-e4-review-queue.tsv:83	DRAFT-07c AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:905	eng 3; codex 3	-
+both	DRAFT-07d	codex-e4-review-queue.tsv:84	DRAFT-07d AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:934	eng 2; codex 2	-
+both	DRAFT-07d	codex-e4-review-queue.tsv:85	DRAFT-07d AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:935	eng 2; codex 2	-
+both	DRAFT-08a	codex-e4-review-queue.tsv:86	DRAFT-08a AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:964	eng 2; codex 2	-
+both	DRAFT-08a	codex-e4-review-queue.tsv:87	DRAFT-08a AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:965	eng 2; codex 2	-
+both	DRAFT-08b	codex-e4-review-queue.tsv:88	DRAFT-08b AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:996	eng 3; codex 3	-
+both	DRAFT-08b	codex-e4-review-queue.tsv:89	DRAFT-08b AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:997	eng 3; codex 3	-
+both	DRAFT-08b	codex-e4-review-queue.tsv:90	DRAFT-08b AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:998	eng 3; codex 3	-
+both	DRAFT-08c	codex-e4-review-queue.tsv:91	DRAFT-08c AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:1028	eng 1; codex 1	-
+both	DRAFT-08d	codex-e4-review-queue.tsv:92	DRAFT-08d AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:1056	eng 2; codex 2	-
+both	DRAFT-08d	codex-e4-review-queue.tsv:93	DRAFT-08d AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:1057	eng 2; codex 2	-
+both	DRAFT-09a	codex-e4-review-queue.tsv:94	DRAFT-09a AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:1086	eng 4; codex 4	-
+both	DRAFT-09a	codex-e4-review-queue.tsv:95	DRAFT-09a AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:1087	eng 4; codex 4	-
+both	DRAFT-09a	codex-e4-review-queue.tsv:96	DRAFT-09a AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:1088	eng 4; codex 4	-
+both	DRAFT-09a	codex-e4-review-queue.tsv:97	DRAFT-09a AC-4	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:1089	eng 4; codex 4	-
+both	DRAFT-09b	codex-e4-review-queue.tsv:98	DRAFT-09b AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:1123	eng 2; codex 2	-
+both	DRAFT-09b	codex-e4-review-queue.tsv:99	DRAFT-09b AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:1124	eng 2; codex 2	-
+both	DRAFT-10a	codex-e4-review-queue.tsv:100	DRAFT-10a AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:1153	eng 2; codex 2	-
+both	DRAFT-10a	codex-e4-review-queue.tsv:101	DRAFT-10a AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:1154	eng 2; codex 2	-
+both	DRAFT-10b	codex-e4-review-queue.tsv:102	DRAFT-10b AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:1185	eng 3; codex 3	-
+both	DRAFT-10b	codex-e4-review-queue.tsv:103	DRAFT-10b AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:1186	eng 3; codex 3	-
+both	DRAFT-10b	codex-e4-review-queue.tsv:104	DRAFT-10b AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md:1187	eng 3; codex 3	-
+both	DRAFT-W1	codex-e4-review-queue.tsv:105	DRAFT-W1 AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:32	eng 4; codex 4	-
+both	DRAFT-W1	codex-e4-review-queue.tsv:106	DRAFT-W1 AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:33	eng 4; codex 4	-
+both	DRAFT-W1	codex-e4-review-queue.tsv:107	DRAFT-W1 AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:34	eng 4; codex 4	-
+both	DRAFT-W1	codex-e4-review-queue.tsv:108	DRAFT-W1 AC-4	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:35	eng 4; codex 4	-
+both	DRAFT-W2	codex-e4-review-queue.tsv:109	DRAFT-W2 AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:69	eng 4; codex 4	-
+both	DRAFT-W2	codex-e4-review-queue.tsv:110	DRAFT-W2 AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:70	eng 4; codex 4	-
+both	DRAFT-W2	codex-e4-review-queue.tsv:111	DRAFT-W2 AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:71	eng 4; codex 4	-
+both	DRAFT-W2	codex-e4-review-queue.tsv:112	DRAFT-W2 AC-4	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:72	eng 4; codex 4	-
+both	DRAFT-W3	codex-e4-review-queue.tsv:113	DRAFT-W3 AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:107	eng 5; codex 5	-
+both	DRAFT-W3	codex-e4-review-queue.tsv:114	DRAFT-W3 AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:108	eng 5; codex 5	-
+both	DRAFT-W3	codex-e4-review-queue.tsv:115	DRAFT-W3 AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:109	eng 5; codex 5	-
+both	DRAFT-W3	codex-e4-review-queue.tsv:116	DRAFT-W3 AC-4	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:110	eng 5; codex 5	-
+both	DRAFT-W3	codex-e4-review-queue.tsv:117	DRAFT-W3 AC-5	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:111	eng 5; codex 5	-
+both	DRAFT-W4	codex-e4-review-queue.tsv:118	DRAFT-W4 AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:153	eng 5; codex 5	-
+both	DRAFT-W4	codex-e4-review-queue.tsv:119	DRAFT-W4 AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:154	eng 5; codex 5	-
+both	DRAFT-W4	codex-e4-review-queue.tsv:120	DRAFT-W4 AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:155	eng 5; codex 5	-
+both	DRAFT-W4	codex-e4-review-queue.tsv:121	DRAFT-W4 AC-4	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:156	eng 5; codex 5	-
+both	DRAFT-W4	codex-e4-review-queue.tsv:122	DRAFT-W4 AC-5	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:157	eng 5; codex 5	-
+both	DRAFT-W5	codex-e4-review-queue.tsv:123	DRAFT-W5 AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:193	eng 4; codex 4	-
+both	DRAFT-W5	codex-e4-review-queue.tsv:124	DRAFT-W5 AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:194	eng 4; codex 4	-
+both	DRAFT-W5	codex-e4-review-queue.tsv:125	DRAFT-W5 AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:195	eng 4; codex 4	-
+both	DRAFT-W5	codex-e4-review-queue.tsv:126	DRAFT-W5 AC-4	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:196	eng 4; codex 4	-
+both	DRAFT-W6	codex-e4-review-queue.tsv:127	DRAFT-W6 AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:227	eng 4; codex 4	-
+both	DRAFT-W6	codex-e4-review-queue.tsv:128	DRAFT-W6 AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:228	eng 4; codex 4	-
+both	DRAFT-W6	codex-e4-review-queue.tsv:129	DRAFT-W6 AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:229	eng 4; codex 4	-
+both	DRAFT-W6	codex-e4-review-queue.tsv:130	DRAFT-W6 AC-4	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-003.md:230	eng 4; codex 4	-
+both	DRAFT-T1	codex-e4-review-queue.tsv:131	DRAFT-T1 AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-004.md:66	eng 9; codex 9	-
+both	DRAFT-T1	codex-e4-review-queue.tsv:132	DRAFT-T1 AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-004.md:67	eng 9; codex 9	-
+both	DRAFT-T1	codex-e4-review-queue.tsv:133	DRAFT-T1 AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-004.md:68	eng 9; codex 9	-
+both	DRAFT-T1	codex-e4-review-queue.tsv:134	DRAFT-T1 AC-4	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-004.md:69	eng 9; codex 9	-
+both	DRAFT-T1	codex-e4-review-queue.tsv:135	DRAFT-T1 AC-5	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-004.md:70	eng 9; codex 9	-
+both	DRAFT-T1	codex-e4-review-queue.tsv:136	DRAFT-T1 AC-6	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-004.md:71	eng 9; codex 9	-
+both	DRAFT-T1	codex-e4-review-queue.tsv:137	DRAFT-T1 AC-7	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-004.md:72	eng 9; codex 9	-
+both	DRAFT-T1	codex-e4-review-queue.tsv:138	DRAFT-T1 AC-8	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-004.md:73	eng 9; codex 9	-
+both	DRAFT-T1	codex-e4-review-queue.tsv:139	DRAFT-T1 AC-9	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-004.md:74	eng 9; codex 9	-
+both	DRAFT-T2	codex-e4-review-queue.tsv:140	DRAFT-T2 AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-004.md:146	eng 8; codex 8	-
+both	DRAFT-T2	codex-e4-review-queue.tsv:141	DRAFT-T2 AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-004.md:147	eng 8; codex 8	-
+both	DRAFT-T2	codex-e4-review-queue.tsv:142	DRAFT-T2 AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-004.md:148	eng 8; codex 8	-
+both	DRAFT-T2	codex-e4-review-queue.tsv:143	DRAFT-T2 AC-4	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-004.md:149	eng 8; codex 8	-
+both	DRAFT-T2	codex-e4-review-queue.tsv:144	DRAFT-T2 AC-5	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-004.md:150	eng 8; codex 8	-
+both	DRAFT-T2	codex-e4-review-queue.tsv:145	DRAFT-T2 AC-6	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-004.md:151	eng 8; codex 8	-
+both	DRAFT-T2	codex-e4-review-queue.tsv:146	DRAFT-T2 AC-7	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-004.md:152	eng 8; codex 8	-
+both	DRAFT-T2	codex-e4-review-queue.tsv:147	DRAFT-T2 AC-8	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-004.md:153	eng 8; codex 8	-
+both	DRAFT-669F	codex-e4-review-queue.tsv:148	DRAFT-669F 669F-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-007.md:51	eng 3; codex 3	-
+both	DRAFT-669F	codex-e4-review-queue.tsv:149	DRAFT-669F 669F-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-007.md:52	eng 3; codex 3	-
+both	DRAFT-669F	codex-e4-review-queue.tsv:150	DRAFT-669F 669F-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-007.md:53	eng 3; codex 3	-
+both	DRAFT-671F	codex-e4-review-queue.tsv:151	DRAFT-671F 671F-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-007.md:90	eng 3; codex 3	-
+both	DRAFT-671F	codex-e4-review-queue.tsv:152	DRAFT-671F 671F-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-007.md:91	eng 3; codex 3	-
+both	DRAFT-671F	codex-e4-review-queue.tsv:153	DRAFT-671F 671F-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-007.md:92	eng 3; codex 3	-
+both	AM-1155-DISPATCH	codex-e4-review-queue.tsv:154	AM-1155-DISPATCH AM-1155-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-007.md:129	eng 4; codex 5	eng 4 = drafts-007.md:129-132; codex adds the amendments-001.tsv row as a fifth representation
+both	AM-1155-DISPATCH	codex-e4-review-queue.tsv:155	AM-1155-DISPATCH AM-1155-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-007.md:130	eng 4; codex 5	eng 4 = drafts-007.md:129-132; codex adds the amendments-001.tsv row as a fifth representation
+both	AM-1155-DISPATCH	codex-e4-review-queue.tsv:156	AM-1155-DISPATCH AM-1155-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-007.md:131	eng 4; codex 5	eng 4 = drafts-007.md:129-132; codex adds the amendments-001.tsv row as a fifth representation
+both	AM-1155-DISPATCH	codex-e4-review-queue.tsv:157	AM-1155-DISPATCH AM-1155-4	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-007.md:132	eng 4; codex 5	eng 4 = drafts-007.md:129-132; codex adds the amendments-001.tsv row as a fifth representation
+both	DRAFT-APV-CLI	codex-e4-review-queue.tsv:158	DRAFT-APV-CLI AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-008.md:41	eng 3; codex 3	-
+both	DRAFT-APV-CLI	codex-e4-review-queue.tsv:159	DRAFT-APV-CLI AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-008.md:42	eng 3; codex 3	-
+both	DRAFT-APV-CLI	codex-e4-review-queue.tsv:160	DRAFT-APV-CLI AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-008.md:43	eng 3; codex 3	-
+both	DRAFT-APV-GUI	codex-e4-review-queue.tsv:161	DRAFT-APV-GUI AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-008.md:64	eng 3; codex 3	-
+both	DRAFT-APV-GUI	codex-e4-review-queue.tsv:162	DRAFT-APV-GUI AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-008.md:65	eng 3; codex 3	-
+both	DRAFT-APV-GUI	codex-e4-review-queue.tsv:163	DRAFT-APV-GUI AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-008.md:66	eng 3; codex 3	-
+both	DRAFT-E15-EMIT	codex-e4-review-queue.tsv:164	DRAFT-E15-EMIT AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-008.md:87	eng 3; codex 3	-
+both	DRAFT-E15-EMIT	codex-e4-review-queue.tsv:165	DRAFT-E15-EMIT AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-008.md:88	eng 3; codex 3	-
+both	DRAFT-E15-EMIT	codex-e4-review-queue.tsv:166	DRAFT-E15-EMIT AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-008.md:89	eng 3; codex 3	-
+both	DRAFT-CRIT-LOCAL-REPAIR	codex-e4-review-queue.tsv:167	DRAFT-CRIT-LOCAL-REPAIR AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-009.md:54	eng 3; codex 3	-
+both	DRAFT-CRIT-LOCAL-REPAIR	codex-e4-review-queue.tsv:168	DRAFT-CRIT-LOCAL-REPAIR AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-009.md:55	eng 3; codex 3	-
+both	DRAFT-CRIT-LOCAL-REPAIR	codex-e4-review-queue.tsv:169	DRAFT-CRIT-LOCAL-REPAIR AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-009.md:56	eng 3; codex 3	-
+both	DRAFT-GUI-SCREEN-SOURCES	codex-e4-review-queue.tsv:170	DRAFT-GUI-SCREEN-SOURCES AC-1	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-009.md:97	eng 3; codex 3	-
+both	DRAFT-GUI-SCREEN-SOURCES	codex-e4-review-queue.tsv:171	DRAFT-GUI-SCREEN-SOURCES AC-2	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-009.md:98	eng 3; codex 3	-
+both	DRAFT-GUI-SCREEN-SOURCES	codex-e4-review-queue.tsv:172	DRAFT-GUI-SCREEN-SOURCES AC-3	docs/lab/engineering/idea-inventory/cluster-drafts/drafts-009.md:99	eng 3; codex 3	-
+both	AM-01	codex-e4-review-queue.tsv:173	AM-01 AM-01	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:2	eng 1; codex 1	-
+both	AM-02	codex-e4-review-queue.tsv:174	AM-02 AM-02	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:3	eng 1; codex 1	-
+both	AM-01b	codex-e4-review-queue.tsv:175	AM-01b AM-01b	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:4	eng 1; codex 1	-
+both	AM-02b	codex-e4-review-queue.tsv:176	AM-02b AM-02b	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:5	eng 1; codex 1	-
+both	AM-03	codex-e4-review-queue.tsv:177	AM-03 AM-03	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:6	eng 1; codex 1	-
+both	AM-04	codex-e4-review-queue.tsv:178	AM-04 AM-04	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:7	eng 1; codex 1	-
+both	AM-05	codex-e4-review-queue.tsv:179	AM-05 AM-05	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:8	eng 1; codex 1	-
+both	AM-06	codex-e4-review-queue.tsv:180	AM-06 AM-06	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:9	eng 1; codex 1	-
+both	AM-07	codex-e4-review-queue.tsv:181	AM-07 AM-07	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:10	eng 1; codex 1	-
+both	AM-08	codex-e4-review-queue.tsv:182	AM-08 AM-08	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:11	eng 1; codex 1	-
+both	AM-09	codex-e4-review-queue.tsv:183	AM-09 AM-09	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:12	eng 1; codex 1	-
+both	AM-10	codex-e4-review-queue.tsv:184	AM-10 AM-10	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:13	eng 1; codex 1	-
+both	AM-11	codex-e4-review-queue.tsv:185	AM-11 AM-11	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:14	eng 1; codex 1	-
+both	AM-12	codex-e4-review-queue.tsv:186	AM-12 AM-12	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:15	eng 1; codex 1	-
+both	AM-13	codex-e4-review-queue.tsv:187	AM-13 AM-13	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:16	eng 1; codex 1	-
+both	AM-14	codex-e4-review-queue.tsv:188	AM-14 AM-14	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:17	eng 1; codex 1	-
+both	AM-15	codex-e4-review-queue.tsv:189	AM-15 AM-15	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:18	eng 1; codex 1	-
+both	AM-16	codex-e4-review-queue.tsv:190	AM-16 AM-16	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:19	eng 1; codex 1	-
+both	AM-17	codex-e4-review-queue.tsv:191	AM-17 AM-17	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:20	eng 1; codex 1	-
+both	AM-18	codex-e4-review-queue.tsv:192	AM-18 AM-18	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:21	eng 1; codex 1	-
+both	AM-19	codex-e4-review-queue.tsv:193	AM-19 AM-19	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:22	eng 1; codex 1	-
+both	AM-20	codex-e4-review-queue.tsv:194	AM-20 AM-20	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:23	eng 1; codex 1	-
+both	AM-21	codex-e4-review-queue.tsv:195	AM-21 AM-21	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:24	eng 1; codex 1	-
+both	AM-22	codex-e4-review-queue.tsv:196	AM-22 AM-22	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:25	eng 1; codex 1	-
+both	AM-23	codex-e4-review-queue.tsv:197	AM-23 AM-23	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:26	eng 1; codex 1	-
+both	AM-24	codex-e4-review-queue.tsv:198	AM-24 AM-24	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:27	eng 1; codex 1	-
+both	AM-25	codex-e4-review-queue.tsv:199	AM-25 AM-25	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:28	eng 1; codex 1	-
+both	AM-26	codex-e4-review-queue.tsv:200	AM-26 AM-26	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:29	eng 1; codex 1	-
+both	AM-27	codex-e4-review-queue.tsv:201	AM-27 AM-27	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:30	eng 1; codex 1	-
+both	AM-28	codex-e4-review-queue.tsv:202	AM-28 AM-28	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:31	eng 1; codex 1	-
+both	AM-29	codex-e4-review-queue.tsv:203	AM-29 AM-29	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:32	eng 1; codex 1	-
+both	AM-30	codex-e4-review-queue.tsv:204	AM-30 AM-30	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:33	eng 1; codex 1	-
+both	AM-31	codex-e4-review-queue.tsv:205	AM-31 AM-31	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:34	eng 1; codex 1	-
+both	AM-32	codex-e4-review-queue.tsv:206	AM-32 AM-32	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:35	eng 1; codex 1	-
+both	AM-33	codex-e4-review-queue.tsv:207	AM-33 AM-33	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:36	eng 1; codex 1	-
+both	AM-34	codex-e4-review-queue.tsv:208	AM-34 AM-34	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:37	eng 1; codex 1	-
+both	AM-35	codex-e4-review-queue.tsv:209	AM-35 AM-35	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:38	eng 1; codex 1	-
+both	AM-36	codex-e4-review-queue.tsv:210	AM-36 AM-36	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:39	eng 1; codex 1	-
+both	AM-37	codex-e4-review-queue.tsv:211	AM-37 AM-37	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:40	eng 1; codex 1	-
+both	AM-38	codex-e4-review-queue.tsv:212	AM-38 AM-38	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:41	eng 1; codex 1	-
+both	AM-39	codex-e4-review-queue.tsv:213	AM-39 AM-39	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:42	eng 1; codex 1	-
+both	AM-40	codex-e4-review-queue.tsv:214	AM-40 AM-40	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:43	eng 1; codex 1	-
+both	AM-41	codex-e4-review-queue.tsv:215	AM-41 AM-41	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:44	eng 1; codex 1	-
+both	AM-42	codex-e4-review-queue.tsv:216	AM-42 AM-42	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:45	eng 1; codex 1	-
+both	AM-43	codex-e4-review-queue.tsv:217	AM-43 AM-43	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:46	eng 1; codex 1	-
+both	AM-44	codex-e4-review-queue.tsv:218	AM-44 AM-44	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:47	eng 1; codex 1	-
+both	AM-45	codex-e4-review-queue.tsv:219	AM-45 AM-45	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:48	eng 1; codex 1	-
+both	AM-46	codex-e4-review-queue.tsv:220	AM-46 AM-46	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:49	eng 1; codex 1	-
+both	AM-47	codex-e4-review-queue.tsv:221	AM-47 AM-47	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:50	eng 1; codex 1	-
+both	AM-48	codex-e4-review-queue.tsv:222	AM-48 AM-48	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:51	eng 1; codex 1	-
+both	AM-49	codex-e4-review-queue.tsv:223	AM-49 AM-49	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:52	eng 1; codex 1	-
+both	AM-50	codex-e4-review-queue.tsv:224	AM-50 AM-50	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:53	eng 1; codex 1	-
+both	AM-51	codex-e4-review-queue.tsv:225	AM-51 AM-51	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:54	eng 1; codex 1	-
+both	AM-52	codex-e4-review-queue.tsv:226	AM-52 AM-52	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:55	eng 1; codex 1	-
+both	AM-1061-RC	codex-e4-review-queue.tsv:227	AM-1061-RC AM-1061-RC	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:56	eng 8; codex 5	same id; eng entry cites docs/lab/engineering/idea-inventory/pending-a/am-1061-rc.md, codex row cites amendments-001.tsv:56 (alias source); eng 8 = RC-1..4 plus 4 planted arms; codex lists RC-1..4 plus the amendments-001.tsv row; planted arms not itemised by codex
+both	AM-1155-DISPATCH	codex-e4-review-queue.tsv:228	AM-1155-DISPATCH AM-1155-DISPATCH	docs/lab/engineering/idea-inventory/pending-a/amendments-001.tsv:57	eng 4; codex 5	same id; eng entry cites docs/lab/engineering/idea-inventory/cluster-drafts/drafts-007.md:102-136, codex row cites amendments-001.tsv:57 (alias source); eng 4 = drafts-007.md:129-132; codex adds the amendments-001.tsv row as a fifth representation
+codex-only	-	codex-e4-review-queue.tsv:229	RAM-0-01 RAM-0-01	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r0.tsv:2	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:230	RAM-0-02 RAM-0-02	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r0.tsv:3	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:231	RAM-0-03 RAM-0-03	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r0.tsv:4	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:232	RAM-0-04 RAM-0-04	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r0.tsv:5	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:233	RAM-0-05 RAM-0-05	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r0.tsv:6	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:234	RAM-0-06 RAM-0-06	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r0.tsv:7	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:235	RAM-0-07 RAM-0-07	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r0.tsv:8	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:236	RAM-0-08 RAM-0-08	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r0.tsv:9	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:237	RAM-0-09 RAM-0-09	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r0.tsv:10	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:238	RAM-1-01 RAM-1-01	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r1.tsv:2	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:239	RAM-1-02 RAM-1-02	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r1.tsv:3	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:240	RAM-1-03 RAM-1-03	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r1.tsv:4	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:241	RAM-1-04 RAM-1-04	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r1.tsv:5	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:242	RAM-1-05 RAM-1-05	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r1.tsv:6	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:243	RAM-1-06 RAM-1-06	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r1.tsv:7	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:244	RAM-1-07 RAM-1-07	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r1.tsv:8	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:245	RAM-1-08 RAM-1-08	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r1.tsv:9	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:246	RAM-1-09 RAM-1-09	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r1.tsv:10	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:247	RAM-1-10 RAM-1-10	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r1.tsv:11	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:248	RAM-1-11 RAM-1-11	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r1.tsv:12	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:249	RAM-1-12 RAM-1-12	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r1.tsv:13	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:250	RAM-1-13 RAM-1-13	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r1.tsv:14	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:251	RAM-1-14 RAM-1-14	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r1.tsv:15	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:252	RAM-2-01 RAM-2-01	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r2.tsv:2	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:253	RAM-2-02 RAM-2-02	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r2.tsv:3	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:254	RAM-2-03 RAM-2-03	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r2.tsv:4	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:255	RAM-2-04 RAM-2-04	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r2.tsv:5	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:256	RAM-2-05 RAM-2-05	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r2.tsv:6	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:257	RAM-2-06 RAM-2-06	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r2.tsv:7	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:258	RAM-2-07 RAM-2-07	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r2.tsv:8	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:259	RAM-2-08 RAM-2-08	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r2.tsv:9	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:260	RAM-2-09 RAM-2-09	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r2.tsv:10	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:261	RAM-2-10 RAM-2-10	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r2.tsv:11	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:262	RAM-2-11 RAM-2-11	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r2.tsv:12	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:263	RAM-2-12 RAM-2-12	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r2.tsv:13	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:264	RAM-2-13 RAM-2-13	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r2.tsv:14	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:265	RAM-2-14 RAM-2-14	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r2.tsv:15	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:266	RAM-2-15 RAM-2-15	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r2.tsv:16	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:267	RAM-2-16 RAM-2-16	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r2.tsv:17	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:268	RAM-2-17 RAM-2-17	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r2.tsv:18	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:269	RAM-2-18 RAM-2-18	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r2.tsv:19	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:270	RAM-2-19 RAM-2-19	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r2.tsv:20	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:271	RAM-2-20 RAM-2-20	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r2.tsv:21	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:272	RAM-3-01 RAM-3-01	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r3.tsv:2	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+both	RAM-3-02	codex-e4-review-queue.tsv:273	RAM-3-02 RAM-3-02	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r3.tsv:3	eng 1; codex 6	same id; eng entry cites docs/lab/engineering/idea-inventory/pending-a/ram-fixtures-001.md:11-39, codex row cites amendments-r3.tsv:3 (alias source); eng counts the fixture draft as 1 case; codex itemises its fixture arms plus the research amendment row
+codex-only	-	codex-e4-review-queue.tsv:274	RAM-3-03 RAM-3-03	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r3.tsv:4	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:275	RAM-3-04 RAM-3-04	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r3.tsv:5	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:276	RAM-3-05 RAM-3-05	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r3.tsv:6	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:277	RAM-3-06 RAM-3-06	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r3.tsv:7	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:278	RAM-3-07 RAM-3-07	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r3.tsv:8	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:279	RAM-3-08 RAM-3-08	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r3.tsv:9	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:280	RAM-3-09 RAM-3-09	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r3.tsv:10	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:281	RAM-3-10 RAM-3-10	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r3.tsv:11	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+both	RAM-3-11	codex-e4-review-queue.tsv:282	RAM-3-11 RAM-3-11	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r3.tsv:12	eng 1; codex 7	same id; eng entry cites docs/lab/engineering/idea-inventory/pending-a/ram-fixtures-001.md:40-73, codex row cites amendments-r3.tsv:12 (alias source); eng counts the fixture draft as 1 case; codex itemises its fixture arms plus the research amendment row
+codex-only	-	codex-e4-review-queue.tsv:283	RAM-3-12 RAM-3-12	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r3.tsv:13	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:284	RAM-3-13 RAM-3-13	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r3.tsv:14	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:285	RAM-3-14 RAM-3-14	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r3.tsv:15	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:286	RAM-3-15 RAM-3-15	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r3.tsv:16	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+codex-only	-	codex-e4-review-queue.tsv:287	RAM-3-16 RAM-3-16	docs/lab/idea-inventory/merged/a-recheck/pending-a/amendments-r3.tsv:17	codex 1	research amendment (research-owned a-recheck file); not in eng queue
+both	MG-293 keyboard amendment	codex-e4-review-queue.tsv:288	MG-293 K-01	docs/lab/engineering/idea-inventory/pending-a/mg-293-amendment-draft.md:111	eng 8; codex 8	-
+both	MG-293 keyboard amendment	codex-e4-review-queue.tsv:289	MG-293 K-02	docs/lab/engineering/idea-inventory/pending-a/mg-293-amendment-draft.md:112	eng 8; codex 8	-
+both	MG-293 keyboard amendment	codex-e4-review-queue.tsv:290	MG-293 K-03	docs/lab/engineering/idea-inventory/pending-a/mg-293-amendment-draft.md:113	eng 8; codex 8	-
+both	MG-293 keyboard amendment	codex-e4-review-queue.tsv:291	MG-293 K-04	docs/lab/engineering/idea-inventory/pending-a/mg-293-amendment-draft.md:114	eng 8; codex 8	-
+both	MG-293 keyboard amendment	codex-e4-review-queue.tsv:292	MG-293 K-05	docs/lab/engineering/idea-inventory/pending-a/mg-293-amendment-draft.md:115	eng 8; codex 8	-
+both	MG-293 keyboard amendment	codex-e4-review-queue.tsv:293	MG-293 K-06	docs/lab/engineering/idea-inventory/pending-a/mg-293-amendment-draft.md:116	eng 8; codex 8	-
+both	MG-293 keyboard amendment	codex-e4-review-queue.tsv:294	MG-293 K-07	docs/lab/engineering/idea-inventory/pending-a/mg-293-amendment-draft.md:117	eng 8; codex 8	-
+both	MG-293 keyboard amendment	codex-e4-review-queue.tsv:295	MG-293 K-08 (optional)	docs/lab/engineering/idea-inventory/pending-a/mg-293-amendment-draft.md:118	eng 8; codex 8	-
+both	AM-1061-RC	codex-e4-review-queue.tsv:296	AM-1061-RC RC-1	docs/lab/engineering/idea-inventory/pending-a/am-1061-rc.md:32	eng 8; codex 5	eng 8 = RC-1..4 plus 4 planted arms; codex lists RC-1..4 plus the amendments-001.tsv row; planted arms not itemised by codex
+both	AM-1061-RC	codex-e4-review-queue.tsv:297	AM-1061-RC RC-2	docs/lab/engineering/idea-inventory/pending-a/am-1061-rc.md:33	eng 8; codex 5	eng 8 = RC-1..4 plus 4 planted arms; codex lists RC-1..4 plus the amendments-001.tsv row; planted arms not itemised by codex
+both	AM-1061-RC	codex-e4-review-queue.tsv:298	AM-1061-RC RC-3	docs/lab/engineering/idea-inventory/pending-a/am-1061-rc.md:35	eng 8; codex 5	eng 8 = RC-1..4 plus 4 planted arms; codex lists RC-1..4 plus the amendments-001.tsv row; planted arms not itemised by codex
+both	AM-1061-RC	codex-e4-review-queue.tsv:299	AM-1061-RC RC-4	docs/lab/engineering/idea-inventory/pending-a/am-1061-rc.md:36	eng 8; codex 5	eng 8 = RC-1..4 plus 4 planted arms; codex lists RC-1..4 plus the amendments-001.tsv row; planted arms not itemised by codex
+both	RAM-3-02	codex-e4-review-queue.tsv:300	RAM-3-02 F-pass	docs/lab/engineering/idea-inventory/pending-a/ram-fixtures-001.md:28	eng 1; codex 6	eng counts the fixture draft as 1 case; codex itemises its fixture arms plus the research amendment row
+both	RAM-3-02	codex-e4-review-queue.tsv:301	RAM-3-02 F-disagree	docs/lab/engineering/idea-inventory/pending-a/ram-fixtures-001.md:29	eng 1; codex 6	eng counts the fixture draft as 1 case; codex itemises its fixture arms plus the research amendment row
+both	RAM-3-02	codex-e4-review-queue.tsv:302	RAM-3-02 F-swap	docs/lab/engineering/idea-inventory/pending-a/ram-fixtures-001.md:30	eng 1; codex 6	eng counts the fixture draft as 1 case; codex itemises its fixture arms plus the research amendment row
+both	RAM-3-02	codex-e4-review-queue.tsv:303	RAM-3-02 F-missing	docs/lab/engineering/idea-inventory/pending-a/ram-fixtures-001.md:31	eng 1; codex 6	eng counts the fixture draft as 1 case; codex itemises its fixture arms plus the research amendment row
+both	RAM-3-02	codex-e4-review-queue.tsv:304	RAM-3-02 M-any-label (mutation control)	docs/lab/engineering/idea-inventory/pending-a/ram-fixtures-001.md:32	eng 1; codex 6	eng counts the fixture draft as 1 case; codex itemises its fixture arms plus the research amendment row
+both	RAM-3-11	codex-e4-review-queue.tsv:305	RAM-3-11 F-pass	docs/lab/engineering/idea-inventory/pending-a/ram-fixtures-001.md:64	eng 1; codex 7	eng counts the fixture draft as 1 case; codex itemises its fixture arms plus the research amendment row
+both	RAM-3-11	codex-e4-review-queue.tsv:306	RAM-3-11 F-hash	docs/lab/engineering/idea-inventory/pending-a/ram-fixtures-001.md:65	eng 1; codex 7	eng counts the fixture draft as 1 case; codex itemises its fixture arms plus the research amendment row
+both	RAM-3-11	codex-e4-review-queue.tsv:307	RAM-3-11 F-substitute	docs/lab/engineering/idea-inventory/pending-a/ram-fixtures-001.md:66	eng 1; codex 7	eng counts the fixture draft as 1 case; codex itemises its fixture arms plus the research amendment row
+both	RAM-3-11	codex-e4-review-queue.tsv:308	RAM-3-11 F-duplicate	docs/lab/engineering/idea-inventory/pending-a/ram-fixtures-001.md:67	eng 1; codex 7	eng counts the fixture draft as 1 case; codex itemises its fixture arms plus the research amendment row
+both	RAM-3-11	codex-e4-review-queue.tsv:309	RAM-3-11 F-poison-both	docs/lab/engineering/idea-inventory/pending-a/ram-fixtures-001.md:68	eng 1; codex 7	eng counts the fixture draft as 1 case; codex itemises its fixture arms plus the research amendment row
+both	RAM-3-11	codex-e4-review-queue.tsv:310	RAM-3-11 F-size	docs/lab/engineering/idea-inventory/pending-a/ram-fixtures-001.md:69	eng 1; codex 7	eng counts the fixture draft as 1 case; codex itemises its fixture arms plus the research amendment row
+both	PG-01	codex-e4-review-queue.tsv:311	PG-01 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:3	eng 5; codex 5	-
+both	PG-01	codex-e4-review-queue.tsv:312	PG-01 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:3	eng 5; codex 5	-
+both	PG-01	codex-e4-review-queue.tsv:313	PG-01 AC-3	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:3	eng 5; codex 5	-
+both	PG-01	codex-e4-review-queue.tsv:314	PG-01 AC-4	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:3	eng 5; codex 5	-
+both	PG-01	codex-e4-review-queue.tsv:315	PG-01 AC-5	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:3	eng 5; codex 5	-
+both	PG-02	codex-e4-review-queue.tsv:316	PG-02 none	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:4	eng 0; codex 1	group without criteria on both sides (eng 0 AC; codex one none row)
+both	PG-03	codex-e4-review-queue.tsv:317	PG-03 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:5	eng 4; codex 4	-
+both	PG-03	codex-e4-review-queue.tsv:318	PG-03 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:5	eng 4; codex 4	-
+both	PG-03	codex-e4-review-queue.tsv:319	PG-03 AC-3	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:5	eng 4; codex 4	-
+both	PG-03	codex-e4-review-queue.tsv:320	PG-03 AC-4	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:5	eng 4; codex 4	-
+both	PG-04	codex-e4-review-queue.tsv:321	PG-04 none	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:6	eng 0; codex 1	group without criteria on both sides (eng 0 AC; codex one none row)
+both	PG-05	codex-e4-review-queue.tsv:322	PG-05 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:7	eng 3; codex 3	-
+both	PG-05	codex-e4-review-queue.tsv:323	PG-05 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:7	eng 3; codex 3	-
+both	PG-05	codex-e4-review-queue.tsv:324	PG-05 AC-3	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:7	eng 3; codex 3	-
+both	PG-06	codex-e4-review-queue.tsv:325	PG-06 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:8	eng 3; codex 3	-
+both	PG-06	codex-e4-review-queue.tsv:326	PG-06 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:8	eng 3; codex 3	-
+both	PG-06	codex-e4-review-queue.tsv:327	PG-06 AC-3	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:8	eng 3; codex 3	-
+both	PG-07	codex-e4-review-queue.tsv:328	PG-07 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:9	eng 2; codex 2	-
+both	PG-07	codex-e4-review-queue.tsv:329	PG-07 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:9	eng 2; codex 2	-
+both	PG-08	codex-e4-review-queue.tsv:330	PG-08 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:10	eng 2; codex 2	-
+both	PG-08	codex-e4-review-queue.tsv:331	PG-08 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:10	eng 2; codex 2	-
+both	PG-09	codex-e4-review-queue.tsv:332	PG-09 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:11	eng 2; codex 2	-
+both	PG-09	codex-e4-review-queue.tsv:333	PG-09 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:11	eng 2; codex 2	-
+both	PG-10	codex-e4-review-queue.tsv:334	PG-10 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:12	eng 2; codex 2	-
+both	PG-10	codex-e4-review-queue.tsv:335	PG-10 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:12	eng 2; codex 2	-
+both	PG-11	codex-e4-review-queue.tsv:336	PG-11 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:13	eng 2; codex 2	-
+both	PG-11	codex-e4-review-queue.tsv:337	PG-11 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:13	eng 2; codex 2	-
+both	PG-12	codex-e4-review-queue.tsv:338	PG-12 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:14	eng 2; codex 2	-
+both	PG-12	codex-e4-review-queue.tsv:339	PG-12 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:14	eng 2; codex 2	-
+both	PG-13	codex-e4-review-queue.tsv:340	PG-13 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:15	eng 2; codex 2	-
+both	PG-13	codex-e4-review-queue.tsv:341	PG-13 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:15	eng 2; codex 2	-
+both	PG-14	codex-e4-review-queue.tsv:342	PG-14 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:16	eng 2; codex 2	-
+both	PG-14	codex-e4-review-queue.tsv:343	PG-14 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:16	eng 2; codex 2	-
+both	PG-15	codex-e4-review-queue.tsv:344	PG-15 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:17	eng 3; codex 3	-
+both	PG-15	codex-e4-review-queue.tsv:345	PG-15 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:17	eng 3; codex 3	-
+both	PG-15	codex-e4-review-queue.tsv:346	PG-15 AC-3	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:17	eng 3; codex 3	-
+both	PG-16	codex-e4-review-queue.tsv:347	PG-16 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:18	eng 2; codex 2	-
+both	PG-16	codex-e4-review-queue.tsv:348	PG-16 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:18	eng 2; codex 2	-
+both	PG-17	codex-e4-review-queue.tsv:349	PG-17 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:19	eng 3; codex 3	-
+both	PG-17	codex-e4-review-queue.tsv:350	PG-17 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:19	eng 3; codex 3	-
+both	PG-17	codex-e4-review-queue.tsv:351	PG-17 AC-3	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:19	eng 3; codex 3	-
+both	PG-18	codex-e4-review-queue.tsv:352	PG-18 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:20	eng 3; codex 3	-
+both	PG-18	codex-e4-review-queue.tsv:353	PG-18 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:20	eng 3; codex 3	-
+both	PG-18	codex-e4-review-queue.tsv:354	PG-18 AC-3	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:20	eng 3; codex 3	-
+both	PG-19	codex-e4-review-queue.tsv:355	PG-19 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:21	eng 2; codex 2	-
+both	PG-19	codex-e4-review-queue.tsv:356	PG-19 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:21	eng 2; codex 2	-
+both	PG-20	codex-e4-review-queue.tsv:357	PG-20 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:22	eng 2; codex 2	-
+both	PG-20	codex-e4-review-queue.tsv:358	PG-20 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:22	eng 2; codex 2	-
+both	PG-21	codex-e4-review-queue.tsv:359	PG-21 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:23	eng 2; codex 2	-
+both	PG-21	codex-e4-review-queue.tsv:360	PG-21 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:23	eng 2; codex 2	-
+both	PG-22	codex-e4-review-queue.tsv:361	PG-22 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:24	eng 2; codex 2	-
+both	PG-22	codex-e4-review-queue.tsv:362	PG-22 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:24	eng 2; codex 2	-
+both	PG-23	codex-e4-review-queue.tsv:363	PG-23 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:25	eng 3; codex 3	-
+both	PG-23	codex-e4-review-queue.tsv:364	PG-23 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:25	eng 3; codex 3	-
+both	PG-23	codex-e4-review-queue.tsv:365	PG-23 AC-3	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:25	eng 3; codex 3	-
+both	PG-24	codex-e4-review-queue.tsv:366	PG-24 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:26	eng 2; codex 2	-
+both	PG-24	codex-e4-review-queue.tsv:367	PG-24 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:26	eng 2; codex 2	-
+both	PG-25	codex-e4-review-queue.tsv:368	PG-25 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:27	eng 2; codex 2	-
+both	PG-25	codex-e4-review-queue.tsv:369	PG-25 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:27	eng 2; codex 2	-
+both	PG-26	codex-e4-review-queue.tsv:370	PG-26 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:28	eng 2; codex 2	-
+both	PG-26	codex-e4-review-queue.tsv:371	PG-26 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:28	eng 2; codex 2	-
+both	PG-27	codex-e4-review-queue.tsv:372	PG-27 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:29	eng 2; codex 2	-
+both	PG-27	codex-e4-review-queue.tsv:373	PG-27 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:29	eng 2; codex 2	-
+both	PG-28	codex-e4-review-queue.tsv:374	PG-28 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:30	eng 2; codex 2	-
+both	PG-28	codex-e4-review-queue.tsv:375	PG-28 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:30	eng 2; codex 2	-
+both	PG-29	codex-e4-review-queue.tsv:376	PG-29 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:31	eng 2; codex 2	-
+both	PG-29	codex-e4-review-queue.tsv:377	PG-29 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:31	eng 2; codex 2	-
+both	PG-30	codex-e4-review-queue.tsv:378	PG-30 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:32	eng 3; codex 3	-
+both	PG-30	codex-e4-review-queue.tsv:379	PG-30 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:32	eng 3; codex 3	-
+both	PG-30	codex-e4-review-queue.tsv:380	PG-30 AC-3	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:32	eng 3; codex 3	-
+both	PG-31	codex-e4-review-queue.tsv:381	PG-31 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:33	eng 1; codex 1	-
+both	PG-32	codex-e4-review-queue.tsv:382	PG-32 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:34	eng 1; codex 1	-
+both	PG-33	codex-e4-review-queue.tsv:383	PG-33 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:35	eng 1; codex 1	-
+both	PG-34	codex-e4-review-queue.tsv:384	PG-34 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:36	eng 2; codex 2	-
+both	PG-34	codex-e4-review-queue.tsv:385	PG-34 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:36	eng 2; codex 2	-
+both	PG-35	codex-e4-review-queue.tsv:386	PG-35 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:37	eng 2; codex 2	-
+both	PG-35	codex-e4-review-queue.tsv:387	PG-35 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:37	eng 2; codex 2	-
+both	PG-36	codex-e4-review-queue.tsv:388	PG-36 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:38	eng 1; codex 1	-
+both	PG-37	codex-e4-review-queue.tsv:389	PG-37 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:39	eng 1; codex 1	-
+both	PG-38	codex-e4-review-queue.tsv:390	PG-38 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:40	eng 1; codex 1	-
+both	PG-39	codex-e4-review-queue.tsv:391	PG-39 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:41	eng 1; codex 1	-
+both	PG-40	codex-e4-review-queue.tsv:392	PG-40 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:42	eng 2; codex 2	-
+both	PG-40	codex-e4-review-queue.tsv:393	PG-40 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:42	eng 2; codex 2	-
+both	PG-41	codex-e4-review-queue.tsv:394	PG-41 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:43	eng 1; codex 1	-
+both	PG-42	codex-e4-review-queue.tsv:395	PG-42 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:44	eng 2; codex 2	-
+both	PG-42	codex-e4-review-queue.tsv:396	PG-42 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:44	eng 2; codex 2	-
+both	PG-43	codex-e4-review-queue.tsv:397	PG-43 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:45	eng 1; codex 1	-
+both	PG-44	codex-e4-review-queue.tsv:398	PG-44 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:46	eng 1; codex 1	-
+both	PG-45	codex-e4-review-queue.tsv:399	PG-45 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:47	eng 1; codex 1	-
+both	PG-46	codex-e4-review-queue.tsv:400	PG-46 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:48	eng 1; codex 1	-
+both	PG-47	codex-e4-review-queue.tsv:401	PG-47 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:49	eng 2; codex 2	-
+both	PG-47	codex-e4-review-queue.tsv:402	PG-47 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:49	eng 2; codex 2	-
+both	PG-48	codex-e4-review-queue.tsv:403	PG-48 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:50	eng 4; codex 4	-
+both	PG-48	codex-e4-review-queue.tsv:404	PG-48 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:50	eng 4; codex 4	-
+both	PG-48	codex-e4-review-queue.tsv:405	PG-48 AC-3	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:50	eng 4; codex 4	-
+both	PG-48	codex-e4-review-queue.tsv:406	PG-48 AC-4	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:50	eng 4; codex 4	-
+both	PG-49	codex-e4-review-queue.tsv:407	PG-49 none	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:51	eng 0; codex 1	group without criteria on both sides (eng 0 AC; codex one none row)
+both	PG-50	codex-e4-review-queue.tsv:408	PG-50 none	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:52	eng 0; codex 1	group without criteria on both sides (eng 0 AC; codex one none row)
+both	PG-51	codex-e4-review-queue.tsv:409	PG-51 none	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:53	eng 0; codex 1	group without criteria on both sides (eng 0 AC; codex one none row)
+both	PG-52	codex-e4-review-queue.tsv:410	PG-52 none	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:54	eng 0; codex 1	group without criteria on both sides (eng 0 AC; codex one none row)
+both	PG-53	codex-e4-review-queue.tsv:411	PG-53 none	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:55	eng 0; codex 1	group without criteria on both sides (eng 0 AC; codex one none row)
+both	PG-54	codex-e4-review-queue.tsv:412	PG-54 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:56	eng 2; codex 2	-
+both	PG-54	codex-e4-review-queue.tsv:413	PG-54 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:56	eng 2; codex 2	-
+both	PG-55	codex-e4-review-queue.tsv:414	PG-55 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:57	eng 2; codex 2	-
+both	PG-55	codex-e4-review-queue.tsv:415	PG-55 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:57	eng 2; codex 2	-
+both	PG-56	codex-e4-review-queue.tsv:416	PG-56 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:58	eng 3; codex 3	-
+both	PG-56	codex-e4-review-queue.tsv:417	PG-56 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:58	eng 3; codex 3	-
+both	PG-56	codex-e4-review-queue.tsv:418	PG-56 AC-3	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:58	eng 3; codex 3	-
+both	PG-57	codex-e4-review-queue.tsv:419	PG-57 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:59	eng 3; codex 3	-
+both	PG-57	codex-e4-review-queue.tsv:420	PG-57 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:59	eng 3; codex 3	-
+both	PG-57	codex-e4-review-queue.tsv:421	PG-57 AC-3	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:59	eng 3; codex 3	-
+both	PG-58	codex-e4-review-queue.tsv:422	PG-58 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:60	eng 3; codex 3	-
+both	PG-58	codex-e4-review-queue.tsv:423	PG-58 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:60	eng 3; codex 3	-
+both	PG-58	codex-e4-review-queue.tsv:424	PG-58 AC-3	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:60	eng 3; codex 3	-
+both	PG-59	codex-e4-review-queue.tsv:425	PG-59 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:61	eng 2; codex 2	-
+both	PG-59	codex-e4-review-queue.tsv:426	PG-59 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:61	eng 2; codex 2	-
+both	PG-60	codex-e4-review-queue.tsv:427	PG-60 AC-1	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:62	eng 2; codex 2	-
+both	PG-60	codex-e4-review-queue.tsv:428	PG-60 AC-2	docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv:62	eng 2; codex 2	-
+both	controls-001:2 MG-669	codex-e4-review-queue.tsv:429	MG-669 control-1	docs/lab/engineering/idea-inventory/controls/controls-001.tsv:2	eng 1; codex 1	-
+codex-only	-	codex-e4-review-queue.tsv:430	MG-669 control-2	docs/lab/engineering/idea-inventory/controls/controls-001.tsv:3	codex 1	existing control verified by reading; eng queue lists predicted controls only
+codex-only	-	codex-e4-review-queue.tsv:431	MG-699 control-3	docs/lab/engineering/idea-inventory/controls/controls-001.tsv:4	codex 1	existing control verified by reading; eng queue lists predicted controls only
+both	controls-001:5 MG-699	codex-e4-review-queue.tsv:432	MG-699 control-4	docs/lab/engineering/idea-inventory/controls/controls-001.tsv:5	eng 1; codex 1	-
+both	controls-001:6 E36 (MG-797, pending; measures MG-699)	codex-e4-review-queue.tsv:433	E36 (MG-797, pending; measures MG-699) control-5	docs/lab/engineering/idea-inventory/controls/controls-001.tsv:6	eng 1; codex 1	-
+both	controls-001:7 E36 (MG-797, pending)	codex-e4-review-queue.tsv:434	E36 (MG-797, pending) control-6	docs/lab/engineering/idea-inventory/controls/controls-001.tsv:7	eng 1; codex 1	-
+both	controls-001:8 E35 (MG-794, pending; measures MG-698)	codex-e4-review-queue.tsv:435	E35 (MG-794, pending; measures MG-698) control-7	docs/lab/engineering/idea-inventory/controls/controls-001.tsv:8	eng 1; codex 1	-
+codex-only	-	codex-e4-review-queue.tsv:436	MG-698 control-8	docs/lab/engineering/idea-inventory/controls/controls-001.tsv:9	codex 1	existing control verified by reading; eng queue lists predicted controls only
+codex-only	-	codex-e4-review-queue.tsv:437	CX012-0251 / RP-179 control-9	docs/lab/engineering/idea-inventory/controls/controls-001.tsv:10	codex 1	existing control verified by reading; eng queue lists predicted controls only
+both	controls-001:11 CX012-0251 / RP-179	codex-e4-review-queue.tsv:438	CX012-0251 / RP-179 control-10	docs/lab/engineering/idea-inventory/controls/controls-001.tsv:11	eng 1; codex 1	-
+codex-only	-	codex-e4-review-queue.tsv:439	MG-1143 control-11	docs/lab/engineering/idea-inventory/controls/controls-001.tsv:12	codex 1	existing control verified by reading; eng queue lists predicted controls only
+codex-only	-	codex-e4-review-queue.tsv:440	MG-1184 control-12	docs/lab/engineering/idea-inventory/controls/controls-001.tsv:13	codex 1	existing control verified by reading; eng queue lists predicted controls only
+codex-only	-	codex-e4-review-queue.tsv:441	MG-1001 control-13	docs/lab/engineering/idea-inventory/controls/controls-001.tsv:14	codex 1	existing control verified by reading; eng queue lists predicted controls only
+codex-only	-	codex-e4-review-queue.tsv:442	MG-341 control-14	docs/lab/engineering/idea-inventory/controls/controls-001.tsv:15	codex 1	existing control verified by reading; eng queue lists predicted controls only
