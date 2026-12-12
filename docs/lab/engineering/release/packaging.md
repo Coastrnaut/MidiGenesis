@@ -50,6 +50,9 @@ transcripts, `opengl32sw.dll`, `d3dcompiler_47.dll`, unused SQL drivers.
 
 ### Staged package check (2026-12-05)
 
+**No evidence file of this check is kept** (searched 2026-12-12). The text below is the only record of it, and it proves no
+claim. The same checks must be run again on a new package.
+
 The Round 3 known gaps are closed. A package was staged from main `abe6b4e40` (Qt 6.11.1, MSVC x64) on the development
 host and checked with the commands of section 1:
 
@@ -119,7 +122,7 @@ The MIT license of the original code is unchanged.
   System32, passed on the development host for the package staged on 2026-12-05 (section 2; Qt and toolchain removed
   from PATH). That is not a clean machine.
 - `mg_repo_check sbom --package` and `mg_repo_check distribution` (CTest `governance.sbom`, `governance.distribution`)
-  passed for the same staged package; they must be re-run on a freshly staged package from the gated release commit
+  were reported as passed for the same staged package, but no log is kept and this proves no claim; they must be re-run on a freshly staged package from the gated release commit
   before any release (last section).
 
 ## Owner-only checks
