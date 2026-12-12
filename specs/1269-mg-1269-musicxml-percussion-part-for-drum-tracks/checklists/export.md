@@ -10,30 +10,30 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is the staff place and note head of every drum key specified, including a default for unlisted keys? [Completeness, Spec §Assumptions, §US1 AS3]
-- [ ] CHK002 - Are instrument naming, MIDI channel and per-key playback mapping specified? [Completeness, Spec §FR-002]
-- [ ] CHK003 - Are clef and key-signature requirements for percussion parts stated, including later key changes? [Completeness, Spec §FR-001]
-- [ ] CHK004 - Is the set of tracks that become percussion parts defined? [Completeness, Spec §Clarifications]
+- [x] CHK001 - Is the staff place and note head of every drum key specified, including a default for unlisted keys? [Completeness, Spec §Assumptions, §US1 AS3]
+- [x] CHK002 - Are instrument naming, MIDI channel and per-key playback mapping specified? [Completeness, Spec §FR-002]
+- [x] CHK003 - Are clef and key-signature requirements for percussion parts stated, including later key changes? [Completeness, Spec §FR-001]
+- [x] CHK004 - Is the set of tracks that become percussion parts defined? [Completeness, Spec §Clarifications]
 
 ## Requirement Clarity
 
-- [ ] CHK005 - Is part ordering and numbering with mixed pitched and drum tracks unambiguous? [Clarity, Spec §FR-001, §Edge Cases]
-- [ ] CHK006 - Is "x note head for cymbals" mapped to specific keys rather than a vague category? [Clarity, Spec §FR-003]
+- [x] CHK005 - Is part ordering and numbering with mixed pitched and drum tracks unambiguous? [Clarity, Spec §FR-001, §Edge Cases]
+- [x] CHK006 - Is "x note head for cymbals" mapped to specific keys rather than a vague category? [Clarity, Spec §FR-003]
 
 ## Requirement Consistency
 
-- [ ] CHK007 - Is the removal of `percussion_track` consistent with the MG-648 schema and the drum-only edge case? [Consistency, Spec §FR-004, §Edge Cases]
-- [ ] CHK008 - Is the "unchanged" statement for songs without drums consistent with MG-1266's dynamics marks? [Consistency, Spec §Clarifications, §FR-005]
+- [x] CHK007 - Is the removal of `percussion_track` consistent with the MG-648 schema and the drum-only edge case? [Consistency, Spec §FR-004, §Edge Cases]
+- [x] CHK008 - Is the "unchanged" statement for songs without drums consistent with MG-1266's dynamics marks? [Consistency, Spec §Clarifications, §FR-005]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 - Is AC-1's schema-validation requirement measurable with a named test? [Measurability, Spec §SC-002]
-- [ ] CHK010 - Are the planted kick/snare counts and instrument links countable? [Measurability, Spec §SC-001]
+- [x] CHK009 - Is AC-1's schema-validation requirement measurable with a named test? [Measurability, Spec §SC-002]
+- [x] CHK010 - Are the planted kick/snare counts and instrument links countable? [Measurability, Spec §SC-001]
 
 ## Non-Functional and Traceability
 
-- [ ] CHK011 - Are offline and determinism constraints stated? [Non-Functional, Spec §FR-005]
-- [ ] CHK012 - Are the evidence logs proving each SC named? [Traceability, Gap]
+- [x] CHK011 - Are offline and determinism constraints stated? [Non-Functional, Spec §FR-005]
+- [x] CHK012 - Are the evidence logs proving each SC named? [Traceability, Gap]
 
 ## Notes
 

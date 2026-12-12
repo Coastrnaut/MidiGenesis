@@ -65,8 +65,11 @@ snare notes, no `percussion_track` item; the schema validation test covers gener
   clef and no key signature.
 - **FR-002**: Each distinct MIDI drum sound of the track MUST be one instrument of the part, named by its General MIDI
   percussion name (or "Drum N"), played on the track's MIDI channel with that sound's MIDI key.
-- **FR-003**: Each hit MUST be an unpitched note on its instrument's staff place, linked to that instrument; cymbal and
-  hi-hat sounds use x note heads.
+- **FR-003**: Each hit MUST be an unpitched note on its instrument's staff place, linked to that instrument, with this
+  staff place and note head per MIDI key: 35, 36 kick F4; 37 side stick C5 x; 38, 40 snare C5; 39 clap C5 x; 41, 43 floor
+  tom A4; 45, 47 low/mid tom D5; 48, 50 high tom E5; 42 closed hi-hat G5 x; 44 pedal hi-hat D4 x; 46 open hi-hat G5
+  circle-x; 49, 57 crash A5 x; 52 china A5 x; 55 splash A5 x; 51, 59 ride F5 x; 53 ride bell F5 diamond; every other key
+  E4 with a normal head.
 - **FR-004**: The export report MUST no longer list a `percussion_track` item; schema and version unchanged.
 - **FR-005**: The exported scores MUST pass the structure check with no issues and validate against the MusicXML 4.0
   schema; songs without drum tracks keep their parts, part ids and notes unchanged; the export stays offline and
@@ -88,7 +91,8 @@ snare notes, no `percussion_track` item; the schema validation test covers gener
 ## Assumptions
 
 - Owner start: lead brief of 2026-12-12 (group MG-1225, MG-1266..1269).
-- Staff places follow the common drum-set notation (kick F4, snare C5, closed hi-hat G5 with x head, crash A5 with x
-  head, toms between); any other sound sits on E4 (documented default).
+- Staff places follow the common drum-set notation (FR-003); any other sound sits on E4 (documented default).
+- Evidence: the CTest logs of `core.musicxml_percussion`, `export.musicxml_xsd` and `core.r6_export_drop_report` from
+  the batch gate prove SC-001..SC-003.
 - MG-648's spec is not edited; its tests (drum-only song) are updated with this feature.
 - No provider contact, no spend.
