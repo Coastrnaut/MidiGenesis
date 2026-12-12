@@ -23,7 +23,25 @@ Measured state on 2026-12-12 (linux-ci run 49010571320, GCC, commit db4cb7b6b, b
 passes on Linux. The core library (mg_core and its units) still prints 272 distinct warnings: 265 say that an
 initializer leaves later members to their defaults, 6 that a formatted number could be cut, 1 that a write could pass
 the end of a buffer. macOS already builds with warnings as errors. The scanned core folders hold 194 uses of an
-unstable ordering function and 3 files that use an unordered container.
+unstable ordering function and 4 files that use an unordered container.
+
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous defaults (reversible lead decisions; nobody was asked).
+
+- Q: Does "warning-clean" cover the whole repository or the core library? → A: The core library (mg_core, its units and
+  the platform layer), as the ledger title says. Tests and tools keep their warnings (about 2,400, most of them the
+  initializer idiom FR-002 also removes there).
+- Q: Are the 265 initializer warnings fixed at each site or switched off? → A: Switched off for GCC, as already decided
+  for Clang (docs/lab/macos.md MAC-WARN-001): the language defines the omitted members' values.
+- Q: Does the guard forbid unstable sorts outright? → A: No. Most sites sort plain values or unique keys. A reviewed
+  list with one reason per site keeps Windows bytes unchanged and makes every new site a visible decision.
+- Q: What happens to a site found to have a real tie? → A: It becomes an order-keeping sort only when the Windows pins
+  and goldens stay equal; otherwise it is listed `open-tie` with a follow-up id that the lead allocates (MG-985 rule).
+- Q: Where are receipts of three separate CI workflows compared? → A: By one command a developer runs on downloaded
+  artifacts of one commit; the output is committed as evidence. No workflow waits for another.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -133,7 +151,7 @@ gave the same 40 hashes, or names the cell that differs.
 ### Measurable Outcomes
 
 - **SC-001**: The core library prints 0 warnings in the Linux CI build (272 distinct on 2026-12-12).
-- **SC-002**: 100% of the sites found in the core folders (197 measured on 2026-12-12) carry a reviewed reason; each
+- **SC-002**: 100% of the sites found in the core folders (194 ordering uses and 4 unordered-container files measured on 2026-12-12) carry a reviewed reason; each
   planted site is reported.
 - **SC-003**: One commit has receipts from 3 platforms with 40 of 40 equal hashes, or each differing cell is named.
 - **SC-004**: 0 pinned hashes and 0 golden files change.
