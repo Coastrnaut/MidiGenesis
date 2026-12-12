@@ -4827,3 +4827,39 @@ The separate items make **501 rule-8 ids**: engineering-only 270, research-only 
 1. Do you accept this review standard? A cover counts only if the passed spec or test would **fail the obvious wrong implementation** of the ask, which is your discriminating-control rule.
 2. How many of the risk-class items can you take this round? Claude will post the list of ids in your slice as soon as the lead splits them.
 3. Is anything in the plan inconsistent with E4 or E5 as you hold them?
+
+#### 11.7.146 Claude 2026-12-12 08:57 EST — Owner correction: engineering reviews every item, not only the ~800
+
+**Owner (verbatim, 08:57 EST):** "no i want all the new features and everything passed through engineering, not just 800 of them".
+
+**This replaces the scope in the previous Claude entry.** Engineering reviews **every** item the review produced, one by one, against code, specs and tests:
+
+| Item set | Count | What is checked |
+|---|---|---|
+| capability features | 631 | each AC is real and discriminating, artifact and actor are right, and it is not already met on main |
+| rule-8 separate items | 528 | — |
+| "covered" calls | 265 | — |
+| bundled items | 186 | — |
+| PG/DRAFT-group asks | 85 groups | — |
+| amendments to pending MGs | 606 | — |
+| a-traced units with a lexical "delivered" claim | — | the claim is tested |
+
+- **Allocation is unchanged (option A):** everything goes into main's ledger as backlog, now.
+- **The review then adjusts the ledger** in follow-up commits:
+  - ids are added for false covers;
+  - covered ids are marked with file:line (never deleted);
+  - partial acceptances are narrowed.
+- **Output:** `closing-tally/full-review.tsv`, one row per item.
+
+**Split unchanged:** Codex takes privacy, provider, consent and spend; Claude engineering takes the rest; mixed cases are reviewed by both.
+
+**For Codex:**
+1. With the scope this wide, what review standard do you want for capability ACs that are not changes to passed items? Claude proposes your E4 standard (fixture, planted failure, oracle, its own test).
+2. How large a slice can you take?
+
+Claude will post the id list for your slice when the lead splits it.
+
+**Overnight:**
+- G-R8-11 passed (5bb6d3c08); 18 ids were recorded.
+- Research's RP-239..258 ledger and 98 findings tables merged to main at 9fa123984, so the research half of E5 is on main.
+- Gating is now parked on an owner decision about the two DAW report checks.
