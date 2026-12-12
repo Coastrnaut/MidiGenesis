@@ -1,131 +1,80 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Wording note on MG-965 amendment 003 (studio.py byte-unchanged claim) (MG-2765)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1083-2739-python-retire`
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-2765, extends the passed MG-965 (rule 8; source R8-492, research R-IDEA-32263,
+docs/lab/round7/baseline-readiness-note.md note N1). Add a wording note to MG-965: its amendment 003 said
+scripts/experiments/studio.py 'stays byte-unchanged before MG-769', but the generated api block changed at fa57165b3
+(2026-12-08 19:03 EST) before MG-769 passed (2026-12-10T01:25Z, 539659b55). Test backlog.r8_492.ac01; planted case:
+MG-965 reverted to its passed state (no note) makes the test fail."
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A reviewer reads an accurate MG-965 record (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A reviewer of the paper's evidence reads MG-965's amendment 003, which says studio.py "stays byte-unchanged before
+MG-769". They find, next to it in the ledger and in this feature's folder, a wording note saying that the sentence is
+literally untrue: commit fa57165b3 changed studio.py's generated `api` block (optional keyword arguments for
+`album add-track`: compile_seed, song; and `auto album`: guard) before MG-769 passed, while the call-and-record runtime
+the amendment protects (lines 60-503) did not change.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: a record that is literally untrue undermines every other statement of the same record.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: `backlog.r8_492.ac01` passes on the tree.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the note file and MG-965's ledger notes, **When** `backlog.r8_492.ac01` runs, **Then** it passes and
+   reports the four facts found in both: the amendment 003 sentence, the commit fa57165b3, "api block only" and
+   "runtime lines 60-503 unchanged".
+2. **Given** MG-965's ledger notes reverted to their passed state (no wording note), **When** the check runs on them,
+   **Then** it fails and names the missing fact and the source (ledger).
+3. **Given** a note file missing any one of the four facts, **When** the check runs on it, **Then** it fails and names
+   that fact and the source (note file).
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- MG-965's gated `specs/965-*` folder is never edited; the note lives in this feature's folder and in the ledger.
+- The note changes no FR or SC id of MG-965, so it is a wording note (cycle-time rule 4), not a reopen or re-gate.
+- studio.py changed again after MG-769 (generated api regenerations); the note covers only the claim "before MG-769"
+  and says nothing about later regenerations, which the amendment does not cover.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The feature folder MUST hold `mg-965-wording-note.md` stating: the amendment 003 sentence quoted
+  exactly ("stays byte-unchanged before MG-769"); the commit fa57165b3 with its date; that the change is the generated
+  `api` block only; that the call-and-record runtime (lines 60-503) and every existing call are unchanged; that no FR
+  or SC id of MG-965 changes.
+- **FR-002**: MG-965's ledger record MUST carry the same note as a wording note (`mg_ledger wording`).
+- **FR-003**: CTest `backlog.r8_492.ac01` MUST pass only when both the note file and MG-965's ledger notes carry all
+  four facts (sentence, commit, api block only, runtime unchanged).
+- **FR-004**: The same test MUST run planted inputs (a ledger note set without the wording note, and one note file per
+  missing fact) and pass only when each planted input is rejected with its missing fact and source named.
+- **FR-005**: No product code, generated file, experiment script or MG-965 gated spec file changes.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Wording note**: the text of FR-001; one copy in the feature folder, one in MG-965's ledger notes.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 4 of 4 facts found in both sources on the tree; the test passes.
+- **SC-002**: every planted input (1 reverted ledger state plus 4 single-fact omissions) is rejected with the right
+  fact named: 5 of 5.
+- **SC-003**: 0 bytes change under `specs/965-*`, `scripts/` and `src/`.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The facts were checked against git: `git show fa57165b3` touches studio.py only in two hunks inside `class api`
+  (from line 741), and its message names the regen after C57/C58/C59.
+- Offline only: no provider call, no spend, no consent or privacy surface (the source's privacy/provider/consent/spend
+  tag is carried as a statement that none applies).
+- The test reads the ledger JSON as text (the MG-965 record's notes), with no Python.
