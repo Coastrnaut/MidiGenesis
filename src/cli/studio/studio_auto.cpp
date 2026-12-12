@@ -775,8 +775,7 @@ const char* kRunOutput = R"js({"type": "object", "description": "final_revision 
     "log_run": {"type": "integer", "minimum": 0}, "main_unchanged": {"type": "boolean"},
     "candidates": {"type": "array", "items": {"type": "object"}}, "stopped_by_person": {"type": "boolean"},
     "novelty_guard": {"type": "string", "enum": ["off", "on"]}, "selection_decided_by_novelty": {"type": "boolean"},
-    "archive": {"type": "array", "items": {"type": "object", "properties": {"revision": {"type": "string"}, "satisfied": {"type": "integer"},
-        "hard_total": {"type": "integer"}, "chebyshev": {"type": "number"}, "novelty": {"description": "development.novelty_ratio, null when unknown"}, "novelty_decided": {"type": "boolean"}}}}}})js";
+    "archive": {"type": "array", "description": "MG-1256 rows: revision, satisfied, hard_total, chebyshev, novelty (development.novelty_ratio, null when unknown), novelty_decided", "items": {"type": "object"}}}})js";
 
 const char* kRunOnlyParams = R"js({"type": "object", "additionalProperties": false, "required": ["run"], "properties": {
     "run": {"type": "integer", "description": "run number (branch auto/run-N)"}}})js";

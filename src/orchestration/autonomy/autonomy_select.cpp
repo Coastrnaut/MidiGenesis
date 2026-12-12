@@ -57,7 +57,7 @@ Json ArchiveEntry::toJson() const {
     o["mmr"] = Json(round6(mmr));
     o["max_similarity"] = Json(round6(maxSimilarity));
     if (noveltyReported) {  // MG-1256, guard on only
-        o["novelty"] = novelty ? Json(round6(*novelty)) : Json();
+        o["novelty"] = novelty ? Json(std::nearbyint(*novelty * 1e6) / 1e6) : Json();
         o["novelty_decided"] = Json(noveltyDecided);
     }
     return Json(std::move(o));
