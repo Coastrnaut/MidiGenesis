@@ -168,3 +168,24 @@ neither cached.
 
 Remains: obtain the candidates' PDFs (needs the owner or a download step), set the review status in the records from the
 links file, and decide the C04-R3 wording.
+
+## RP-383: did the first counter-evidence search cover each claim?
+
+The scout files for C02, C08 and C15 are empty lists. The scout's log (`search-log.jsonl`, 47 lines) has 44 queries, and no
+query names a claim. Only line 47, a screening note, names one (C12). So for all three claims: **no search record names
+the claim**. Whether nothing was found or nothing was searched cannot be told from the log.
+
+Some queries are close in topic, which is an inference, not a record: lines 37 and 40 (C02); 25, 36 and 39 (C08); 38 and 41 (C15).
+
+Later red-team searches do name each claim and found opposing work for all three:
+
+| Claim | Log | Calls | Screened R1 / R2 / R3 / R4 | Opposing |
+|---|---|---|---|---|
+| C02 | search-log-redteam-C02.jsonl | 50 | 122 / 114 / 121 / 124 | 2 / 7 / 0 / 8 |
+| C08 | search-log-redteam-C08.jsonl | 253 | 404 / 391 / 392 / 418 | 9 / 6 / 5 / 2 |
+| C15 | search-log-redteam-C15.jsonl | 135 | 154 / 166 / 190 / 243 | 0 / 3 / 0 / 0 |
+
+Proposed note for the three scout files: "Empty. The scout log names no claim, so it does not show whether this claim was
+searched. See search-log-redteam-C02 (or C08, C15) for the search that names it." A future scout log needs a `claim` field.
+
+Remains: add the note. The 44 old queries cannot be assigned to claims without inventing a record.
