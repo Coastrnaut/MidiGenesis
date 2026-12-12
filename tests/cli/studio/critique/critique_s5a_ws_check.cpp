@@ -119,6 +119,14 @@ MG_TEST_MAIN_ARGS(studio_critique_s5a_ws_check, int argc, char** argv) {
     for (const auto& e : fs::directory_iterator(mg::pathFromUtf8(argv[2])))
         if (e.path().extension() == ".mgl" && (song.empty() || e.path() < song)) song = e.path();
     EXPECT(!song.empty(), "a dev fixture song");
+    // The song is longer than the privacy layer's default 20000-character turn cap (comment lines): nothing may be cut.
+    {
+        std::string text = readFile(song);
+        for (int i = 0; i < 400; ++i) text += "\n// padding line " + std::to_string(i) + " for the long-plan case, plain words only, no music in it";
+        song = scratch / "long-song.mgl";
+        std::ofstream(song, std::ios::binary) << text << "\n";
+        EXPECT(text.size() > 25000, "the long plan is over the default cap");
+    }
     const fs::path store = scratch / "consent-store.json";
 
     mgtest::MockHttpServer server;

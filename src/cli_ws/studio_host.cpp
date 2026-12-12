@@ -49,6 +49,7 @@
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/fluidsynth.h"
+#include "midigenesis/orchestration/prompt_kit.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/providersettings.h"
 
@@ -652,6 +653,12 @@ Result<studio::LocalModelReply> callLocalModel(const studio::LocalModelCall& c) 
     o.retryOwner = qt::RetryOwner::DurablePolicy;  // exactly one call per send, no automatic retry of any kind
     // The consent was checked by the command against the studio window's recorded grant before this call.
     o.local = qt::localConfigFrom(ps, net, [] { return true; });
+    // The default privacy layer cuts a turn at 20000 characters, which would drop the end of a long plan and the facts
+    // behind it. The command already bounds the plan (kS5aPlanBound) and prompt.json records the whole text, so the cap is
+    // raised above that bound; the redaction of names, paths and e-mail addresses stays on.
+    ai::PrivacyPolicy privacy = qt::defaultPrivacyPolicy();
+    privacy.maxTurnChars = 2 * orch::kS5aPlanBound;
+    o.privacy = privacy;
     auto chain = qt::ProviderFactory().build(std::move(o));
     if (!chain.ok()) return R::fail("studio.provider.failed", "the local client was not built (" + chain.error().code + ": " + chain.error().message + "); nothing was sent");
     const auto r = chain.value()->send(c.request);
