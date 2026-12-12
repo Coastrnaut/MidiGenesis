@@ -1,0 +1,20 @@
+# Quickstart: check undeclared album links
+
+Run in the owner's final test run (written, not run before it):
+
+```bash
+cmake --build --preset <your-release-build> --target mg_core_tests
+ctest --preset <your-release-test> -R "^core\.album_links_undeclared$"
+```
+
+Expected: `album_links_check: OK`. The program checks, on constructed albums:
+
+1. two songs sharing an undeclared six-note figure at different transpositions: `undeclared >= 1`, the pair listed;
+2. the same figure declared in the bible: counted as declared, not undeclared;
+3. no shared figure: `undeclared == 0`, no pair;
+4. six repeated notes in two songs: not a link;
+5. one produced song: `not_applicable`;
+6. the planted declared-only measurement reports 0 undeclared on album 1, and the check rejects it;
+7. the MG-695 constraint results of album 1 are byte-identical before and after measuring links.
+
+After the CLI lane wires the command: `studio album check --project <dir> --json` shows `links` beside `palette`.
