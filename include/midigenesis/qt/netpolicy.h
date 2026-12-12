@@ -54,6 +54,8 @@ struct PolicyDecision {
 inline constexpr int kMaxEndpointUrlLength = 2048;
 
 PolicyDecision evaluateEndpoint(const QString& url, const NetworkSettings& settings);
+// "host:port" of an address for names and messages; a user name or password typed into it is left out (MG-1228).
+QString hostAndPort(const QString& url);
 const std::vector<AllowlistEntry>& knownProviderEntries();
 QString networkModeName(NetworkMode m);  // "offline" | "local" | "remote"
 

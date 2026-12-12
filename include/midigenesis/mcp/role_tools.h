@@ -70,8 +70,11 @@ struct RoleToolRun {
 // The role's workspace-binding tools as strict client tools bound to `song` (MG-611: the core song tools read the main
 // head; session-only tools such as song.propose_change are not offered here). The registry, `song` and `run` must
 // outlive the tools. Errors: mcp.roletools.role (unknown role), mcp.roletools.invalid (validation issues for this role).
+// MG-1227: `scope` StatisticsOnly leaves out the withheld tools and parameters (orch::entryUnderScope). Of song.read and
+// song.history it also leaves out the revision token (it holds a content hash, which would confirm a guessed score) and,
+// in the history, everything but id, sequence, author, plan state and time: a typed reason can name a note.
 Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& registry, std::string_view role, ws::WorkspaceService& song,
-                                                         RoleToolRun& run);
+                                                         RoleToolRun& run, orch::ContentScope scope = orch::ContentScope::LiteralNotes);
 
 // MG-611: the resolver a composer session's RoleToolPolicy uses for registry entries in the session binding: only
 // analyze-class material/catalog tools (no song workspace, no session, no propose), strict projection of the entry's

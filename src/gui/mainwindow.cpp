@@ -107,6 +107,10 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     QDir().mkpath(dataDir);
     if (opt_.journalPath.isEmpty()) opt_.journalPath = dataDir + "/recovery.mgj";
     if (opt_.libraryPath.isEmpty()) opt_.libraryPath = dataDir + "/library.sqlite";
+    // MG-1228: every AI request of the studio goes through providerFactory_, so each one is recorded here before it is
+    // sent (sampler values and runtime identity; no prompt, answer, key or path), beside the library.
+    providerFactory_->setCallIdentityLog(std::make_shared<mg::ai::CallIdentityLog>(
+        std::filesystem::path(QFileInfo(opt_.libraryPath).absoluteDir().filePath("provider-calls.jsonl").toStdU16String())));
     if (opt_.extensionDir.isEmpty()) opt_.extensionDir = QCoreApplication::applicationDirPath() + "/extensions";
     build();
     resize(1400, 900);

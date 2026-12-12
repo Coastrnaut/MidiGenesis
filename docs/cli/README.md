@@ -499,7 +499,7 @@ One table documents all three command lines. A number has the same meaning (key)
 | 4 | parse | yes | yes | yes | parse error: request or input document is not valid |
 | 5 | validation | yes | yes | yes | validation error: content fails a workspace or plan check |
 | 6 | export | yes | yes | yes | export or generation produced no usable output |
-| 7 | refused | no | yes | yes | refused: stale, locked, in use, read-only, existing target or no persistent store |
+| 7 | refused | no | yes | yes | refused: stale, locked, in use, read-only, existing target, path too long or no persistent store |
 | 8 | consent_required | no | no | yes | consent required before a provider may be contacted |
 | 9 | budget | no | no | yes | budget limit reached; nothing further was sent |
 | 10 | provider_failure | no | no | yes | provider failure without fallback (no silent switch, no automatic resend) |
