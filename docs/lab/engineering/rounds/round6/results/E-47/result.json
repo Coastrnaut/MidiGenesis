@@ -1,0 +1,807 @@
+{
+  "arms": {
+    "critic@0.10": {
+      "label": "offline",
+      "mean_baseline": 0.7911431625441696,
+      "persistence": {
+        "ci": [
+          0.7772061600114927,
+          0.8702552097497503
+        ],
+        "k": 208,
+        "n": 251,
+        "rate": 0.8286852589641435
+      },
+      "points_away": {
+        "ci": [
+          0.024419963908964018,
+          0.07264222136634498
+        ],
+        "k": 12,
+        "n": 283,
+        "rate": 0.04240282685512368
+      },
+      "recall": {
+        "ci": [
+          0.8447312638373344,
+          0.9187566953314198
+        ],
+        "k": 251,
+        "n": 283,
+        "rate": 0.8869257950530035
+      }
+    },
+    "critic@0.15": {
+      "label": "offline",
+      "mean_baseline": 0.6486212084805654,
+      "persistence": {
+        "ci": [
+          0.6939805434080362,
+          0.8086908580518293
+        ],
+        "k": 161,
+        "n": 213,
+        "rate": 0.755868544600939
+      },
+      "points_away": {
+        "ci": [
+          0.06639855104121976,
+          0.13525102590104182
+        ],
+        "k": 27,
+        "n": 283,
+        "rate": 0.09540636042402827
+      },
+      "recall": {
+        "ci": [
+          0.6992200438633266,
+          0.7993131897491476
+        ],
+        "k": 213,
+        "n": 283,
+        "rate": 0.7526501766784452
+      }
+    },
+    "critic@0.25": {
+      "label": "offline",
+      "mean_baseline": 0.43707752296819785,
+      "persistence": {
+        "ci": [
+          0.48536137851410316,
+          0.6382163508621395
+        ],
+        "k": 89,
+        "n": 158,
+        "rate": 0.5632911392405063
+      },
+      "points_away": {
+        "ci": [
+          0.06639855104121976,
+          0.13525102590104182
+        ],
+        "k": 27,
+        "n": 283,
+        "rate": 0.09540636042402827
+      },
+      "recall": {
+        "ci": [
+          0.5000500044343313,
+          0.6149961263993166
+        ],
+        "k": 158,
+        "n": 283,
+        "rate": 0.558303886925795
+      }
+    },
+    "diagnose": {
+      "label": "offline",
+      "mean_baseline": 0.9322767491166077,
+      "persistence": {
+        "ci": [
+          0.798140238730545,
+          0.883093816767831
+        ],
+        "k": 235,
+        "n": 278,
+        "rate": 0.8453237410071942
+      },
+      "points_away": {
+        "ci": [
+          0.0006240342447977141,
+          0.01974073047474601
+        ],
+        "k": 1,
+        "n": 283,
+        "rate": 0.0035335689045936395
+      },
+      "recall": {
+        "ci": [
+          0.9593149273317308,
+          0.9924303368375381
+        ],
+        "k": 278,
+        "n": 283,
+        "rate": 0.9823321554770318
+      }
+    },
+    "guard": {
+      "label": "offline",
+      "mean_baseline": 0.2850132994652406,
+      "persistence": {
+        "ci": [
+          0.26291093968524726,
+          0.4495089286987989
+        ],
+        "k": 34,
+        "n": 97,
+        "rate": 0.35051546391752575
+      },
+      "points_away": {
+        "ci": [
+          0.00293792292031151,
+          0.038150941465605805
+        ],
+        "k": 2,
+        "n": 187,
+        "rate": 0.0106951871657754
+      },
+      "recall": {
+        "ci": [
+          0.4474500917254436,
+          0.5892295691996852
+        ],
+        "k": 97,
+        "n": 187,
+        "rate": 0.5187165775401069
+      }
+    },
+    "mock": {
+      "label": "mock",
+      "mean_baseline": 0.6486212084805654,
+      "persistence": {
+        "ci": [
+          0.6939805434080362,
+          0.8086908580518293
+        ],
+        "k": 161,
+        "n": 213,
+        "rate": 0.755868544600939
+      },
+      "points_away": {
+        "ci": [
+          0.06639855104121976,
+          0.13525102590104182
+        ],
+        "k": 27,
+        "n": 283,
+        "rate": 0.09540636042402827
+      },
+      "recall": {
+        "ci": [
+          0.6992200438633266,
+          0.7993131897491476
+        ],
+        "k": 213,
+        "n": 283,
+        "rate": 0.7526501766784452
+      }
+    }
+  },
+  "cost_usd": 0.0,
+  "coverage": [
+    {
+      "pairs": 12,
+      "skip_reasons": {},
+      "skipped": 0,
+      "status": "observed",
+      "unit": "main-01"
+    },
+    {
+      "pairs": 12,
+      "skip_reasons": {},
+      "skipped": 0,
+      "status": "observed",
+      "unit": "main-02"
+    },
+    {
+      "pairs": 12,
+      "skip_reasons": {},
+      "skipped": 0,
+      "status": "observed",
+      "unit": "main-03"
+    },
+    {
+      "pairs": 12,
+      "skip_reasons": {},
+      "skipped": 0,
+      "status": "observed",
+      "unit": "main-04"
+    },
+    {
+      "pairs": 12,
+      "skip_reasons": {},
+      "skipped": 0,
+      "status": "observed",
+      "unit": "main-05"
+    },
+    {
+      "pairs": 12,
+      "skip_reasons": {},
+      "skipped": 0,
+      "status": "observed",
+      "unit": "main-06"
+    },
+    {
+      "pairs": 12,
+      "skip_reasons": {},
+      "skipped": 0,
+      "status": "observed",
+      "unit": "main-07"
+    },
+    {
+      "pairs": 12,
+      "skip_reasons": {},
+      "skipped": 0,
+      "status": "observed",
+      "unit": "main-08"
+    },
+    {
+      "pairs": 12,
+      "skip_reasons": {},
+      "skipped": 0,
+      "status": "observed",
+      "unit": "main-09"
+    },
+    {
+      "pairs": 12,
+      "skip_reasons": {},
+      "skipped": 0,
+      "status": "observed",
+      "unit": "main-10"
+    },
+    {
+      "pairs": 12,
+      "skip_reasons": {},
+      "skipped": 0,
+      "status": "observed",
+      "unit": "main-11"
+    },
+    {
+      "pairs": 12,
+      "skip_reasons": {},
+      "skipped": 0,
+      "status": "observed",
+      "unit": "main-12"
+    },
+    {
+      "pairs": 12,
+      "skip_reasons": {
+        "no_eligible_window": 1
+      },
+      "skipped": 1,
+      "status": "observed",
+      "unit": "main-13"
+    },
+    {
+      "pairs": 12,
+      "skip_reasons": {
+        "no_eligible_window": 1
+      },
+      "skipped": 1,
+      "status": "observed",
+      "unit": "main-14"
+    },
+    {
+      "pairs": 12,
+      "skip_reasons": {
+        "no_eligible_window": 3
+      },
+      "skipped": 3,
+      "status": "observed",
+      "unit": "main-15"
+    },
+    {
+      "pairs": 12,
+      "skip_reasons": {},
+      "skipped": 0,
+      "status": "observed",
+      "unit": "main-16"
+    },
+    {
+      "pairs": 12,
+      "skip_reasons": {},
+      "skipped": 0,
+      "status": "observed",
+      "unit": "main-17"
+    },
+    {
+      "pairs": 12,
+      "skip_reasons": {},
+      "skipped": 0,
+      "status": "observed",
+      "unit": "main-18"
+    },
+    {
+      "pairs": 12,
+      "skip_reasons": {},
+      "skipped": 0,
+      "status": "observed",
+      "unit": "main-19"
+    },
+    {
+      "pairs": 12,
+      "skip_reasons": {},
+      "skipped": 0,
+      "status": "observed",
+      "unit": "main-20"
+    },
+    {
+      "pairs": 12,
+      "skip_reasons": {},
+      "skipped": 0,
+      "status": "observed",
+      "unit": "main-21"
+    },
+    {
+      "pairs": 12,
+      "skip_reasons": {},
+      "skipped": 0,
+      "status": "observed",
+      "unit": "main-22"
+    },
+    {
+      "pairs": 12,
+      "skip_reasons": {},
+      "skipped": 0,
+      "status": "observed",
+      "unit": "main-23"
+    },
+    {
+      "pairs": 12,
+      "skip_reasons": {},
+      "skipped": 0,
+      "status": "observed",
+      "unit": "main-24"
+    }
+  ],
+  "entry": "E47",
+  "entry_sha256": "d7283f3534b4b0d0fcb8fb331be942f662257df15e81d0d590ad8fc5b21f98c6",
+  "exclusions": 0,
+  "family": "C04-R3",
+  "mapping_sha256": "fa00a4e39484b63074d96ecf38a8ffee705990789ac4f40747c15fe0a47ea247",
+  "margin": null,
+  "mode": "registered",
+  "moves": [
+    "C04-R3"
+  ],
+  "of_record": true,
+  "outcome": "support",
+  "paper_consequence": "C04-R3 may cite that the deterministic critic locates planted faults above the random-locator rate (song-level shift with interval); per-class recall and persistence are described with intervals as secondaries.",
+  "persistence_note": "post-fix persistence (secondary) is read beside the outcome: E47's contrary consequence also names a critic that keeps flagging fixed faults",
+  "primary": {
+    "estimate": 0.10244388825757578,
+    "interval": [
+      0.06741651917613642,
+      0.14437776388888884
+    ],
+    "interval_method": "percentile bootstrap over songs (10000, seed 20261203)",
+    "mde": 0.06209955680842118,
+    "mde_unit": "recall points (d = 0.519 SD of the song differences, SD 0.1196; Wilcoxon ARE 3/pi, 80% power, one-sided alpha 0.05)",
+    "metric": "per-song recall at threshold 0.15 minus the random-locator expectation (24 songs)",
+    "n": 24,
+    "p_raw": 0.00013905763626098633,
+    "sided": "one-sided greater",
+    "test": "wilcoxon_signed_rank_exact",
+    "test_detail": {
+      "exact": true,
+      "n": 24,
+      "pairs": 24,
+      "ties": false,
+      "w_minus": 31.0,
+      "w_plus": 269.0,
+      "zeros": 0
+    }
+  },
+  "schema": "midigenesis.r6.result.v1",
+  "secondaries": [
+    {
+      "baseline": 0.3436587608695652,
+      "id": "E47.secondary.class.register_collision",
+      "k": 21,
+      "n": 46,
+      "p_raw": 0.07458735532355887,
+      "test": "exact_binomial (one-sided greater)"
+    },
+    {
+      "baseline": 0.8893205833333333,
+      "id": "E47.secondary.class.off_key_notes",
+      "k": 48,
+      "n": 48,
+      "p_raw": 0.0035875711319843144,
+      "test": "exact_binomial (one-sided greater)"
+    },
+    {
+      "baseline": 0.87108,
+      "id": "E47.secondary.class.leap_insertion",
+      "k": 42,
+      "n": 45,
+      "p_raw": 0.15124234075638743,
+      "test": "exact_binomial (one-sided greater)"
+    },
+    {
+      "baseline": 0.44915835416666666,
+      "id": "E47.secondary.class.density_spike",
+      "k": 23,
+      "n": 48,
+      "p_raw": 0.39088041335542156,
+      "test": "exact_binomial (one-sided greater)"
+    },
+    {
+      "baseline": 0.5344759791666667,
+      "id": "E47.secondary.class.flattened_velocity",
+      "k": 32,
+      "n": 48,
+      "p_raw": 0.044245218870654086,
+      "test": "exact_binomial (one-sided greater)"
+    },
+    {
+      "baseline": 0.8052304791666667,
+      "id": "E47.secondary.class.bass_non_chord_tones",
+      "k": 47,
+      "n": 48,
+      "p_raw": 0.0003844978958095246,
+      "test": "exact_binomial (one-sided greater)"
+    }
+  ],
+  "secondary": {
+    "bh_family": "E47.secondary.* exploratory (q 0.05), applied to the raw p in R6-090; secondaries never move a claim",
+    "guard": {
+      "ci": [
+        0.4474500917254436,
+        0.5892295691996852
+      ],
+      "k": 97,
+      "n": 187,
+      "rate": 0.5187165775401069
+    },
+    "mock_carry_through": {
+      "ci": [
+        0.9866077280582531,
+        1.0
+      ],
+      "k": 283,
+      "n": 283,
+      "rate": 1.0
+    },
+    "per_class": {
+      "bass_non_chord_tones": {
+        "ci": [
+          0.8910078200474814,
+          0.9963128890224893
+        ],
+        "k": 47,
+        "mean_baseline": 0.8052304791666667,
+        "n": 48,
+        "rate": 0.9791666666666666
+      },
+      "density_spike": {
+        "ci": [
+          0.34471316176951616,
+          0.616707676966572
+        ],
+        "k": 23,
+        "mean_baseline": 0.44915835416666666,
+        "n": 48,
+        "rate": 0.4791666666666667
+      },
+      "flattened_velocity": {
+        "ci": [
+          0.5254010970594798,
+          0.7832321930518142
+        ],
+        "k": 32,
+        "mean_baseline": 0.5344759791666667,
+        "n": 48,
+        "rate": 0.6666666666666666
+      },
+      "leap_insertion": {
+        "ci": [
+          0.8214339803640811,
+          0.977067967400749
+        ],
+        "k": 42,
+        "mean_baseline": 0.87108,
+        "n": 45,
+        "rate": 0.9333333333333333
+      },
+      "off_key_notes": {
+        "ci": [
+          0.9258998703338824,
+          0.9999999999999999
+        ],
+        "k": 48,
+        "mean_baseline": 0.8893205833333333,
+        "n": 48,
+        "rate": 1.0
+      },
+      "register_collision": {
+        "ci": [
+          0.32154733782284584,
+          0.5981981894019872
+        ],
+        "k": 21,
+        "mean_baseline": 0.3436587608695652,
+        "n": 46,
+        "rate": 0.45652173913043476
+      }
+    },
+    "per_size": {
+      "2": {
+        "ci": [
+          0.6646531891574827,
+          0.8080895135202311
+        ],
+        "k": 104,
+        "n": 140,
+        "rate": 0.7428571428571429
+      },
+      "8": {
+        "ci": [
+          0.6861807750146998,
+          0.8245741616519358
+        ],
+        "k": 109,
+        "n": 143,
+        "rate": 0.7622377622377622
+      }
+    },
+    "persistence": {
+      "ci": [
+        0.6939805434080362,
+        0.8086908580518293
+      ],
+      "k": 161,
+      "n": 213,
+      "rate": 0.755868544600939
+    },
+    "rt_c05_1": {
+      "bar": 0.25,
+      "points_away": {
+        "ci": [
+          0.0006240342447977141,
+          0.01974073047474601
+        ],
+        "k": 1,
+        "n": 283,
+        "rate": 0.0035335689045936395
+      },
+      "upheld": false
+    },
+    "threshold_ablation": {
+      "critic@0.10": {
+        "ci": [
+          0.8447312638373344,
+          0.9187566953314198
+        ],
+        "k": 251,
+        "n": 283,
+        "rate": 0.8869257950530035
+      },
+      "critic@0.15": {
+        "ci": [
+          0.6992200438633266,
+          0.7993131897491476
+        ],
+        "k": 213,
+        "n": 283,
+        "rate": 0.7526501766784452
+      },
+      "critic@0.25": {
+        "ci": [
+          0.5000500044343313,
+          0.6149961263993166
+        ],
+        "k": 158,
+        "n": 283,
+        "rate": 0.558303886925795
+      }
+    }
+  },
+  "seed": 20261203,
+  "song_differences": [
+    {
+      "baseline": 0.8708887500000001,
+      "difference": 0.04577791666666653,
+      "mentioned": 11,
+      "pairs": 12,
+      "recall": 0.9166666666666666,
+      "song": "main-01"
+    },
+    {
+      "baseline": 0.4724765833333333,
+      "difference": 0.11085675000000006,
+      "mentioned": 7,
+      "pairs": 12,
+      "recall": 0.5833333333333334,
+      "song": "main-02"
+    },
+    {
+      "baseline": 0.9390653333333333,
+      "difference": 0.06093466666666669,
+      "mentioned": 12,
+      "pairs": 12,
+      "recall": 1.0,
+      "song": "main-03"
+    },
+    {
+      "baseline": 0.5787144166666667,
+      "difference": -0.07871441666666668,
+      "mentioned": 6,
+      "pairs": 12,
+      "recall": 0.5,
+      "song": "main-04"
+    },
+    {
+      "baseline": 0.7076026666666667,
+      "difference": 0.20906399999999992,
+      "mentioned": 11,
+      "pairs": 12,
+      "recall": 0.9166666666666666,
+      "song": "main-05"
+    },
+    {
+      "baseline": 0.8180544166666667,
+      "difference": 0.09861224999999996,
+      "mentioned": 11,
+      "pairs": 12,
+      "recall": 0.9166666666666666,
+      "song": "main-06"
+    },
+    {
+      "baseline": 0.6192365833333333,
+      "difference": -0.11923658333333331,
+      "mentioned": 6,
+      "pairs": 12,
+      "recall": 0.5,
+      "song": "main-07"
+    },
+    {
+      "baseline": 0.6162759166666667,
+      "difference": 0.05039074999999993,
+      "mentioned": 8,
+      "pairs": 12,
+      "recall": 0.6666666666666666,
+      "song": "main-08"
+    },
+    {
+      "baseline": 0.6737750833333332,
+      "difference": 0.15955825000000012,
+      "mentioned": 10,
+      "pairs": 12,
+      "recall": 0.8333333333333334,
+      "song": "main-09"
+    },
+    {
+      "baseline": 0.6555416666666667,
+      "difference": 0.26112499999999994,
+      "mentioned": 11,
+      "pairs": 12,
+      "recall": 0.9166666666666666,
+      "song": "main-10"
+    },
+    {
+      "baseline": 0.6470951666666667,
+      "difference": 0.10290483333333333,
+      "mentioned": 9,
+      "pairs": 12,
+      "recall": 0.75,
+      "song": "main-11"
+    },
+    {
+      "baseline": 0.6287163333333333,
+      "difference": 0.12128366666666668,
+      "mentioned": 9,
+      "pairs": 12,
+      "recall": 0.75,
+      "song": "main-12"
+    },
+    {
+      "baseline": 0.7245991818181818,
+      "difference": 0.0935826363636364,
+      "mentioned": 9,
+      "pairs": 11,
+      "recall": 0.8181818181818182,
+      "song": "main-13"
+    },
+    {
+      "baseline": 0.6799830909090909,
+      "difference": 0.04728963636363637,
+      "mentioned": 8,
+      "pairs": 11,
+      "recall": 0.7272727272727273,
+      "song": "main-14"
+    },
+    {
+      "baseline": 0.48089677777777784,
+      "difference": 0.407992111111111,
+      "mentioned": 8,
+      "pairs": 9,
+      "recall": 0.8888888888888888,
+      "song": "main-15"
+    },
+    {
+      "baseline": 0.677591,
+      "difference": -0.09425766666666668,
+      "mentioned": 7,
+      "pairs": 12,
+      "recall": 0.5833333333333334,
+      "song": "main-16"
+    },
+    {
+      "baseline": 0.42993241666666665,
+      "difference": 0.32006758333333335,
+      "mentioned": 9,
+      "pairs": 12,
+      "recall": 0.75,
+      "song": "main-17"
+    },
+    {
+      "baseline": 0.6773385833333333,
+      "difference": 0.0726614166666667,
+      "mentioned": 9,
+      "pairs": 12,
+      "recall": 0.75,
+      "song": "main-18"
+    },
+    {
+      "baseline": 0.6682989166666666,
+      "difference": 0.16503441666666674,
+      "mentioned": 10,
+      "pairs": 12,
+      "recall": 0.8333333333333334,
+      "song": "main-19"
+    },
+    {
+      "baseline": 0.7080405000000001,
+      "difference": 0.1252928333333333,
+      "mentioned": 10,
+      "pairs": 12,
+      "recall": 0.8333333333333334,
+      "song": "main-20"
+    },
+    {
+      "baseline": 0.7321625833333334,
+      "difference": 0.10117074999999998,
+      "mentioned": 10,
+      "pairs": 12,
+      "recall": 0.8333333333333334,
+      "song": "main-21"
+    },
+    {
+      "baseline": 0.399843,
+      "difference": 0.100157,
+      "mentioned": 6,
+      "pairs": 12,
+      "recall": 0.5,
+      "song": "main-22"
+    },
+    {
+      "baseline": 0.4878686666666667,
+      "difference": 0.17879799999999996,
+      "mentioned": 8,
+      "pairs": 12,
+      "recall": 0.6666666666666666,
+      "song": "main-23"
+    },
+    {
+      "baseline": 0.63992525,
+      "difference": 0.02674141666666663,
+      "mentioned": 8,
+      "pairs": 12,
+      "recall": 0.6666666666666666,
+      "song": "main-24"
+    }
+  ],
+  "support_rule": "holm_p < 0.05 (family C04-R3, computed in R6-090) and hodges_lehmann_shift > 0 over the 24 song differences",
+  "weight": "contrast"
+}

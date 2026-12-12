@@ -323,6 +323,15 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenes
     set_tests_properties(cli.r6_studio_analyze_seeds PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_analyze_seeds: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-1282: a deep-path archive export works or is refused up front with ws.archive.path_too_long, never midway
+# (cmake -P, offline): short, deep export folder with short TEMP, both deep, and a depth sweep across the limit.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.archive_deep_path
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DSONG=${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/adp" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/archive_deep_path.cmake")
+    set_tests_properties(cli.archive_deep_path PROPERTIES PASS_REGULAR_EXPRESSION "archive_deep_path: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
 # MG-720 (R6-011): `studio lab` research commands through the real executables (cmake -P, offline): arms, replay,
 # generate byte equality, critic ablation, critique loop, QD, retry (commands); planting, detection, ranking.
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenesis)
@@ -682,6 +691,12 @@ target_link_libraries(r6_metrics_catalog_validity_check PRIVATE mg_mcp)
 mg_apply_flags(r6_metrics_catalog_validity_check)
 add_test(NAME mcp.r6_metrics_catalog_validity COMMAND mg_core_tests r6_metrics_catalog_validity_check)
 set_tests_properties(mcp.r6_metrics_catalog_validity PROPERTIES PASS_REGULAR_EXPRESSION "r6_metrics_catalog_validity_check: OK" TIMEOUT 300)
+# MG-1248..MG-1252 mcp.literature_metrics: metrics.catalog lists the literature family; evaluate.metrics returns it.
+mg_test_program(mg_core_tests literature_metrics_mcp_check ${PROJECT_SOURCE_DIR}/tests/core_standalone/literature_metrics_mcp_check.cpp)
+target_link_libraries(literature_metrics_mcp_check PRIVATE mg_mcp)
+mg_apply_flags(literature_metrics_mcp_check)
+add_test(NAME mcp.literature_metrics COMMAND mg_core_tests literature_metrics_mcp_check)
+set_tests_properties(mcp.literature_metrics PROPERTIES PASS_REGULAR_EXPRESSION "literature_metrics_mcp_check: OK" TIMEOUT 300)
 
 # MG-653 (R6-015): fractional, malformed and no-effect parameter values on the legacy CLI (warnings, --strict, the
 # midigenesis.param_record manifest); writes the transcript r6_param_integrity.log next to the test work folder.
@@ -689,6 +704,10 @@ add_test(NAME cli.r6_param_integrity COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FI
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_param_integrity" "-DLOG=${CMAKE_CURRENT_BINARY_DIR}/r6_param_integrity.log"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/r6_param_integrity.cmake")
 set_tests_properties(cli.r6_param_integrity PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_param_integrity: OK")
+# MG-1263: the opt-in density_level moves the contour strategies' note count in the set direction (preview and MGL).
+add_test(NAME cli.density_level_direction COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/density_level" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/density_level.cmake")
+set_tests_properties(cli.density_level_direction PROPERTIES PASS_REGULAR_EXPRESSION "density_level_direction: OK 6 strategies")
 
 # MG-894: `studio export --input PLAN --format mid` velocities rise strictly with section ENERGY on the hand-built grid
 # (tests/fixtures/mgl/energy); the exported means equal the core-compiled song (r6_energy_velocity_monotone_check smf).
@@ -1076,16 +1095,16 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     set_tests_properties(cli.r8_explicit_inputs PROPERTIES PASS_REGULAR_EXPRESSION
         "r8_explicit_inputs: OK \\(6/6 equal, 9/9 refused by name, 1/1 docs default ignored\\)" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
-    # MG-1020 (Round 8 F07-5, R8F07-AC05 and AC04 product subset): install into a path with spaces and a non-ASCII
-    # character, then the installed CLI generates (byte-identical to the build tree) and exports from an unrelated
-    # folder with an OS-only search path; no docs read; a planted docs input is caught. Scratch folder only.
+    # MG-1020 (Round 8 F07-5, R8F07-AC05 and AC04 product subset): install into a path with spaces and into one with spaces
+    # and non-ASCII characters; each installed CLI generates (equal to the build tree) and exports from an unrelated folder
+    # with an OS-only search path; no docs read; a planted docs input is caught. Scratch folder only.
     if(TARGET midigenesis)
         add_test(NAME cli.r8_install_tree_offline
             COMMAND ${CMAKE_COMMAND} "-DBUILD=${PROJECT_BINARY_DIR}" "-DCLI=$<TARGET_FILE:midigenesis>" "-DCONFIG=$<CONFIG>"
                     "-DREPO=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r8_install_tree"
                     -P "${PROJECT_SOURCE_DIR}/tests/r8/install/install_tree.cmake")
         set_tests_properties(cli.r8_install_tree_offline PROPERTIES PASS_REGULAR_EXPRESSION
-            "r8_install_tree: OK \\(2/2 scripts unchanged, [0-9]+ files installed, generate equal 1/1, 2/2 runs docs-free, planted 1/1 caught\\)"
+            "r8_install_tree: OK \\(2/2 scripts unchanged, [0-9]+ files installed into 2/2 prefixes, generate equal 2/2, 4/4 runs docs-free, planted 2/2 caught\\)"
             TIMEOUT 900
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     endif()

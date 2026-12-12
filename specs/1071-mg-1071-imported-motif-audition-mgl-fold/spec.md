@@ -145,7 +145,8 @@ octaves, changing the interval relationship.
 - An imported file with one voice: no voice choice needed; "highest note per onset" equals the voice.
 - A selection containing no notes: `motif.invalid` ("empty selection").
 - A conflict where the landing is advisory (`open`): no refusal; the landing finding is advisory.
-- A melody tool call with an empty input line: `relation` counts are all zero except `added`.
+- A melody tool call with an empty input line: refused as invalid arguments (the tool's input needs at least one note);
+  no notes and no `relation` are returned.
 - Fold diagnostic on a theme whose development is `none` or unknown: no fold is possible, no warning.
 - Two folds in one statement: one warning with count 2.
 - Writing an audition pair into a folder whose `listen/` or `key/` already holds files: refused

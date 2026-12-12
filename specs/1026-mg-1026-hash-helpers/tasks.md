@@ -44,7 +44,7 @@ token wrappers (`-DMODE=try`, -j 8, below-normal, ctest -j 4 --timeout 900).
 - [X] T013 [US3] Create plantings under `tests/governance/r8/planted/oracle_contamination/`: `tools/x/CMakeLists.txt` naming `tests/oracles/fileformat/sha256.cpp`, and `src/bad.cpp` with `#include "../../tests/oracles/fileformat/sha256.h"`
 - [X] T014 [US3] Create `tests/governance/r8/oracle_contamination_allow.txt` with `tools/repo_check/CMakeLists.txt tests/oracles/fileformat/smf.cpp MG-862 independent DAW-report MIDI reader`
 - [X] T015 [US3] Create `tests/governance/r8/oracle_contamination.cmake` (cmake -P, `-DROOT`): scan CMakeLists.txt/*.cmake under src/ and tools/ for `tests/oracles/` (kind `build`) and *.h/*.hpp/*.cpp under src/, include/, tools/ for `#include` lines containing `oracles/` (kind `include`); apply the allow list; report `oracle contamination: <file>: <kind> <oracle path>`; rerun over the planted root and require both reports; print `r8_oracle_contamination: OK files=<n> exceptions=<k>` only when the real scan is clean and both plantings are reported
-- [ ] T016 [US3] Append `governance.r8_oracle_contamination` to `tests/governance/CMakeLists.txt` (S11, after MG-1004 and MG-1021) with PASS_REGULAR_EXPRESSION on the OK line
+- [X] T016 [US3] Append `governance.r8_oracle_contamination` to `tests/governance/CMakeLists.txt` (S11, after MG-1004 and MG-1021) with PASS_REGULAR_EXPRESSION on the OK line
 
 ## Phase 6: User Story 4 - One CRC-32 and named FNV bases (P2)
 
@@ -109,3 +109,7 @@ MVP = US1 + US2 (AC03). Then US3 (AC06) and US4. WIP commit per phase.
 - [X] T024 Compute the 300 MiB zero-byte golden once with a one-off build of the independent oracle SHA-256 (`tests/oracles/fileformat/sha256.cpp`, built outside every product target through the build token), confirm it equals the value committed in `tests/core/util/hash_check.cpp`, and record the command in the test comment per FR-011 (partial)
 - [X] T025 List the six additional oracle SHA-256 users moved to the product hash (claims_docs.cpp, daw_reports.cpp, protocol.cpp, r6_284_util.h, release_readiness.cpp, studio_cli.cpp) with disposition "moved" in `specs/1026-mg-1026-hash-helpers/plan.md` per SC-005 (partial)
 - T024 result: the one-off oracle build (cl, through the build token, in the tmp folder) printed 17a88af83717f68b8bd97873ffcf022c8aed703416fe9b08e0fa9e3287692bf0, equal to the committed golden; comment added (comment-only test change). T025: plan.md lists the six extra moved oracle users.
+- T016 result (2026-12-12): MG-1004 and MG-1021 are on main and the lead gave the go. The test is registered at the end of
+  tests/governance/CMakeLists.txt with a dispositions row, an audit row and an honesty reason; the script now lives in
+  tests/governance/repo_structure/ (moved by MG-1188). Its standalone run on db4cb7b6b prints
+  `r8_oracle_contamination: OK files=1979 exceptions=2`. The CTest run is proven by the lead's next build or gate.

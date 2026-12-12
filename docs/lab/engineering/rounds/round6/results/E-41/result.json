@@ -1,0 +1,447 @@
+{
+  "coverage": [
+    {
+      "arm": "metric census",
+      "status": "violations"
+    },
+    {
+      "arm": "canary",
+      "status": "flagged"
+    }
+  ],
+  "entry": "E41",
+  "entry_sha256": "76e17d3c3a62fb27c4e65bab44d6b86d5207406a3237e63e5a274dbf7288eec8",
+  "exclusions": 0,
+  "family": null,
+  "margin": null,
+  "mode": "registered",
+  "moves": [],
+  "of_record": true,
+  "outcome": "contrary",
+  "paper_consequence": "Violating metrics and engines are named in the paper and marked `relation failed` on their cards; C13-R1 and C20-R2 are narrowed to the components that hold.",
+  "primary": {
+    "component_fails": 7,
+    "declared": 898,
+    "detectable_rate_max": 0.2727272727272727,
+    "detectable_rate_nominal": 0.003,
+    "estimate": 0.9097995545657016,
+    "held": 817,
+    "mde": "not_applicable: check (counts and a rule-of-three detectable rate, no interval, no p)",
+    "metric": "share of declared (invariant or equivariant) metric-relation pairs that hold on every generated case",
+    "unchecked": 73,
+    "violated": 8
+  },
+  "schema": "midigenesis.r6.result.v1",
+  "secondary": {
+    "by_family": {
+      "arrangement": {
+        "held": 45,
+        "outside": 4,
+        "unchecked": 5,
+        "violated": 0
+      },
+      "development": {
+        "held": 32,
+        "outside": 5,
+        "unchecked": 8,
+        "violated": 0
+      },
+      "expression": {
+        "held": 34,
+        "outside": 7,
+        "unchecked": 3,
+        "violated": 1
+      },
+      "expressive": {
+        "held": 41,
+        "outside": 8,
+        "unchecked": 3,
+        "violated": 2
+      },
+      "form": {
+        "held": 38,
+        "outside": 16,
+        "unchecked": 0,
+        "violated": 0
+      },
+      "groove": {
+        "held": 33,
+        "outside": 8,
+        "unchecked": 3,
+        "violated": 1
+      },
+      "harmony": {
+        "held": 98,
+        "outside": 15,
+        "unchecked": 4,
+        "violated": 0
+      },
+      "interval": {
+        "held": 48,
+        "outside": 6,
+        "unchecked": 0,
+        "violated": 0
+      },
+      "longform": {
+        "held": 43,
+        "outside": 8,
+        "unchecked": 12,
+        "violated": 0
+      },
+      "melody": {
+        "held": 62,
+        "outside": 7,
+        "unchecked": 2,
+        "violated": 1
+      },
+      "pitch": {
+        "held": 46,
+        "outside": 5,
+        "unchecked": 3,
+        "violated": 0
+      },
+      "rhythm": {
+        "held": 82,
+        "outside": 16,
+        "unchecked": 8,
+        "violated": 2
+      },
+      "seam": {
+        "held": 41,
+        "outside": 12,
+        "unchecked": 0,
+        "violated": 1
+      },
+      "song": {
+        "held": 49,
+        "outside": 11,
+        "unchecked": 12,
+        "violated": 0
+      },
+      "tension": {
+        "held": 28,
+        "outside": 9,
+        "unchecked": 8,
+        "violated": 0
+      },
+      "texture": {
+        "held": 49,
+        "outside": 12,
+        "unchecked": 2,
+        "violated": 0
+      },
+      "voice": {
+        "held": 48,
+        "outside": 6,
+        "unchecked": 0,
+        "violated": 0
+      }
+    },
+    "by_relation": {
+      "channel_remap": {
+        "held": 113,
+        "outside": 0,
+        "unchecked": 4,
+        "violated": 0
+      },
+      "enharmonic_respell": {
+        "held": 113,
+        "outside": 0,
+        "unchecked": 4,
+        "violated": 0
+      },
+      "section_reorder": {
+        "held": 0,
+        "outside": 73,
+        "unchecked": 44,
+        "violated": 0
+      },
+      "tempo_scale": {
+        "held": 113,
+        "outside": 0,
+        "unchecked": 4,
+        "violated": 0
+      },
+      "time_shift:bars": {
+        "held": 93,
+        "outside": 18,
+        "unchecked": 4,
+        "violated": 2
+      },
+      "time_shift:ticks": {
+        "held": 58,
+        "outside": 58,
+        "unchecked": 1,
+        "violated": 0
+      },
+      "track_reorder": {
+        "held": 112,
+        "outside": 1,
+        "unchecked": 4,
+        "violated": 0
+      },
+      "transpose": {
+        "held": 111,
+        "outside": 2,
+        "unchecked": 4,
+        "violated": 0
+      },
+      "velocity_scale": {
+        "held": 104,
+        "outside": 3,
+        "unchecked": 4,
+        "violated": 6
+      }
+    },
+    "canary": {
+      "flagged": true,
+      "pairs": 1
+    },
+    "cases": 1000,
+    "component_fails": [
+      {
+        "applied": 2,
+        "cases": 2,
+        "component": "bi_contrary_to_lead",
+        "relation": "transpose_equivariant",
+        "suite": "engines"
+      },
+      {
+        "applied": 2,
+        "cases": 2,
+        "component": "ii_guitar_voicing",
+        "relation": "transpose_equivariant",
+        "suite": "engines"
+      },
+      {
+        "applied": 2,
+        "cases": 2,
+        "component": "ii_string_divisi",
+        "relation": "transpose_equivariant",
+        "suite": "engines"
+      },
+      {
+        "applied": 2,
+        "cases": 2,
+        "component": "riser_build",
+        "relation": "transpose_equivariant",
+        "suite": "engines"
+      },
+      {
+        "applied": 2,
+        "cases": 2,
+        "component": "sa_beat_accents",
+        "relation": "transpose_equivariant",
+        "suite": "engines"
+      },
+      {
+        "applied": 2,
+        "cases": 2,
+        "component": "vl_register_aware",
+        "relation": "transpose_equivariant",
+        "suite": "engines"
+      },
+      {
+        "applied": 2,
+        "cases": 2,
+        "component": "xenakis_sieve",
+        "relation": "transpose_equivariant",
+        "suite": "engines"
+      }
+    ],
+    "components": {
+      "analyzers": {
+        "fails": [],
+        "path": "tests/r6/metamorphic/analyzers/verdicts.json",
+        "sha256": "53667097609f4b4bc9c2a16fae33bd5ee26158dba07ed2506b0fceae5689b018",
+        "verdicts": {
+          "holds": 10
+        }
+      },
+      "engines": {
+        "fails": [
+          {
+            "applied": 2,
+            "cases": 2,
+            "component": "bi_contrary_to_lead",
+            "relation": "transpose_equivariant"
+          },
+          {
+            "applied": 2,
+            "cases": 2,
+            "component": "ii_guitar_voicing",
+            "relation": "transpose_equivariant"
+          },
+          {
+            "applied": 2,
+            "cases": 2,
+            "component": "ii_string_divisi",
+            "relation": "transpose_equivariant"
+          },
+          {
+            "applied": 2,
+            "cases": 2,
+            "component": "riser_build",
+            "relation": "transpose_equivariant"
+          },
+          {
+            "applied": 2,
+            "cases": 2,
+            "component": "sa_beat_accents",
+            "relation": "transpose_equivariant"
+          },
+          {
+            "applied": 2,
+            "cases": 2,
+            "component": "vl_register_aware",
+            "relation": "transpose_equivariant"
+          },
+          {
+            "applied": 2,
+            "cases": 2,
+            "component": "xenakis_sieve",
+            "relation": "transpose_equivariant"
+          }
+        ],
+        "path": "tests/r6/metamorphic/engines/verdicts.json",
+        "sha256": "bd601817f7bf5c0e64e0a246d47ea089b716c1a21fed549fdd0f1817c0dcd2b7",
+        "verdicts": {
+          "fails": 7,
+          "holds": 547,
+          "not_declared": 30
+        }
+      },
+      "export": {
+        "fails": [],
+        "path": "tests/r6/metamorphic/export/verdicts.json",
+        "sha256": "62e1a9a90435a01547976c9e447a928bc15d102271d9f70185322c5dbe6ea46f",
+        "verdicts": {
+          "holds": 4
+        }
+      }
+    },
+    "declarations_sha256": "61adeeaae33647f3554ee9e200054e58fa53874692f8bea3d58be05e84b4fcb0",
+    "identity_cases": {
+      "channel_remap": 3393,
+      "enharmonic_respell": 117000,
+      "section_reorder": 0,
+      "tempo_scale": 0,
+      "time_shift:bars": 0,
+      "time_shift:ticks": 0,
+      "track_reorder": 46449,
+      "transpose": 0,
+      "velocity_scale": 0
+    },
+    "inapplicable": {
+      "section_reorder.needs_mgl_document": 117000,
+      "tempo_scale.not_invertible": 31122
+    },
+    "outside_primary": {
+      "known-change": 6,
+      "undeclared": 149
+    },
+    "product_outcome": "violations",
+    "registry_size": 124,
+    "seed": "20261203",
+    "violations": [
+      {
+        "case_seed": "7512977927985429512",
+        "files": [
+          "melody.phrase_development__time_shift_bars.mgl",
+          "melody.phrase_development__time_shift_bars.mid",
+          "melody.phrase_development__time_shift_bars.json"
+        ],
+        "metric": "melody.phrase_development",
+        "notes": 5,
+        "original_notes": 15,
+        "relation": "time_shift:bars"
+      },
+      {
+        "case_seed": "14325901095898898156",
+        "files": [
+          "rhythm.accent_alignment__velocity_scale.mgl",
+          "rhythm.accent_alignment__velocity_scale.mid",
+          "rhythm.accent_alignment__velocity_scale.json"
+        ],
+        "metric": "rhythm.accent_alignment",
+        "notes": 4,
+        "original_notes": 35,
+        "relation": "velocity_scale"
+      },
+      {
+        "case_seed": "12947515433628923670",
+        "files": [
+          "expression.dynamic_arc_fit__velocity_scale.mgl",
+          "expression.dynamic_arc_fit__velocity_scale.mid",
+          "expression.dynamic_arc_fit__velocity_scale.json"
+        ],
+        "metric": "expression.dynamic_arc_fit",
+        "notes": 8,
+        "original_notes": 9,
+        "relation": "velocity_scale"
+      },
+      {
+        "case_seed": "11781702290640062193",
+        "files": [
+          "rhythm.metric_accent_alignment__velocity_scale.mgl",
+          "rhythm.metric_accent_alignment__velocity_scale.mid",
+          "rhythm.metric_accent_alignment__velocity_scale.json"
+        ],
+        "metric": "rhythm.metric_accent_alignment",
+        "notes": 4,
+        "original_notes": 4,
+        "relation": "velocity_scale"
+      },
+      {
+        "case_seed": "4961674975396105514",
+        "files": [
+          "groove.accent_agreement__velocity_scale.mgl",
+          "groove.accent_agreement__velocity_scale.mid",
+          "groove.accent_agreement__velocity_scale.json"
+        ],
+        "metric": "groove.accent_agreement",
+        "notes": 7,
+        "original_notes": 23,
+        "relation": "velocity_scale"
+      },
+      {
+        "case_seed": "11789893907511979877",
+        "files": [
+          "expressive.velocity_contour_correlation__velocity_scale.mgl",
+          "expressive.velocity_contour_correlation__velocity_scale.mid",
+          "expressive.velocity_contour_correlation__velocity_scale.json"
+        ],
+        "metric": "expressive.velocity_contour_correlation",
+        "notes": 3,
+        "original_notes": 19,
+        "relation": "velocity_scale"
+      },
+      {
+        "case_seed": "750716868432665540",
+        "files": [
+          "expressive.accent_consistency__velocity_scale.mgl",
+          "expressive.accent_consistency__velocity_scale.mid",
+          "expressive.accent_consistency__velocity_scale.json"
+        ],
+        "metric": "expressive.accent_consistency",
+        "notes": 4,
+        "original_notes": 12,
+        "relation": "velocity_scale"
+      },
+      {
+        "case_seed": "5702165616349694424",
+        "files": [
+          "seam.density_step__time_shift_bars.mgl",
+          "seam.density_step__time_shift_bars.mid",
+          "seam.density_step__time_shift_bars.json"
+        ],
+        "metric": "seam.density_step",
+        "notes": 2,
+        "original_notes": 33,
+        "relation": "time_shift:bars"
+      }
+    ]
+  },
+  "support_rule": "check passes when violations == 0 on every declared invariant or equivariant pair and the negative control is flagged",
+  "weight": "check"
+}

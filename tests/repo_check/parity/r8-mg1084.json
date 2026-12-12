@@ -1,0 +1,15 @@
+{
+  "batch": "R8-MG1084",
+  "mg": "MG-1084",
+  "note": "new Round 8 check python-policy (no-Python policy, R8F35-AC05); no old tool replaced; the tree test governance.r8_no_python is registered once it passes on the tree",
+  "checks": [
+    {
+      "check": "python-policy",
+      "tests": [
+        "governance.r8_no_python_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    }
+  ]
+}

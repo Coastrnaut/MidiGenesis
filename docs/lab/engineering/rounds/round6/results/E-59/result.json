@@ -1,0 +1,1534 @@
+{
+  "coverage": [
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-01"
+    },
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-02"
+    },
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-03"
+    },
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-04"
+    },
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-05"
+    },
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-06"
+    },
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-07"
+    },
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-08"
+    },
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-09"
+    },
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-10"
+    },
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-11"
+    },
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-12"
+    },
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-13"
+    },
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-14"
+    },
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-15"
+    },
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-16"
+    },
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-17"
+    },
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-18"
+    },
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-19"
+    },
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-20"
+    },
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-21"
+    },
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-22"
+    },
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-23"
+    },
+    {
+      "set": "songs",
+      "status": "observed",
+      "unit": "main-24"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-01-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-01-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-01-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-01-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-01-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-01-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-01-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-01-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-01-s20261205"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-02-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-02-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-02-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-02-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-02-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-02-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-02-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-02-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-02-s20261205"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-03-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-03-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-03-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-03-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-03-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-03-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-03-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-03-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-03-s20261205"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-04-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-04-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-04-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-04-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-04-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-04-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-04-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-04-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-04-s20261205"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-05-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-05-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-05-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-05-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-05-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-05-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-05-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-05-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-05-s20261205"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-06-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-06-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-06-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-06-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-06-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-06-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-06-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-06-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-06-s20261205"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-07-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-07-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-07-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-07-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-07-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-07-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-07-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-07-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-07-s20261205"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-08-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-08-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-08-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-08-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-08-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-08-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-08-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-08-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-08-s20261205"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-09-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-09-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-09-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-09-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-09-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-09-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-09-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-09-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-09-s20261205"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-10-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-10-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-10-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-10-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-10-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-10-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-10-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-10-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-10-s20261205"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-11-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-11-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-11-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-11-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-11-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-11-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-11-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-11-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-11-s20261205"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-12-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-12-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-12-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-12-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-12-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-12-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-12-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-12-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-12-s20261205"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-13-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-13-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-13-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-13-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-13-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-13-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-13-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-13-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-13-s20261205"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-14-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-14-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-14-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-14-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-14-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-14-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-14-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-14-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-14-s20261205"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-15-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-15-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-15-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-15-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-15-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-15-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-15-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-15-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-15-s20261205"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-16-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-16-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-16-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-16-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-16-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-16-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-16-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-16-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-16-s20261205"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-17-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-17-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-17-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-17-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-17-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-17-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-17-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-17-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-17-s20261205"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-18-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-18-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-18-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-18-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-18-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-18-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-18-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-18-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-18-s20261205"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-19-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-19-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-19-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-19-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-19-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-19-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-19-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-19-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-19-s20261205"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-20-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-20-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-20-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-20-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-20-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-20-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-20-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-20-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-20-s20261205"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-21-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-21-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-21-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-21-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-21-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-21-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-21-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-21-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-21-s20261205"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-22-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-22-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-22-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-22-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-22-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-22-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-22-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-22-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-22-s20261205"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-23-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-23-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-23-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-23-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-23-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-23-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-23-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-23-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-23-s20261205"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-24-s20261203"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-24-s20261204"
+    },
+    {
+      "set": "chord",
+      "status": "observed",
+      "unit": "chord-main-24-s20261205"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-24-s20261203"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-24-s20261204"
+    },
+    {
+      "set": "arpeggio",
+      "status": "observed",
+      "unit": "arpeggio-main-24-s20261205"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-24-s20261203"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-24-s20261204"
+    },
+    {
+      "set": "random",
+      "status": "observed",
+      "unit": "random-main-24-s20261205"
+    }
+  ],
+  "entry": "E59",
+  "entry_sha256": "f6f839ce2afdd5ba7ab4709a3afddda5f4966452e6fcfd29c6bc2bebf2d6de40",
+  "exclusions": 0,
+  "family": "C13-R1",
+  "margin": null,
+  "mode": "registered",
+  "moves": [
+    "C13-R1"
+  ],
+  "of_record": true,
+  "outcome": "contrary",
+  "paper_consequence": "The composite ranks a trivial generator above real songs: it is removed from quality wording in the paper.",
+  "primary": {
+    "binding_generator": "chord",
+    "by_generator": {
+      "arpeggio": {
+        "auc": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "n_ctrl": 72,
+        "n_ref": 24,
+        "share_at_or_below_null": 1.0
+      },
+      "chord": {
+        "auc": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "n_ctrl": 72,
+        "n_ref": 24,
+        "share_at_or_below_null": 1.0
+      },
+      "random": {
+        "auc": 0.869213,
+        "interval": [
+          0.740148,
+          0.974537
+        ],
+        "n_ctrl": 72,
+        "n_ref": 24,
+        "share_at_or_below_null": 0.0377
+      }
+    },
+    "estimate": 0.0,
+    "interval": [
+      0.0,
+      0.0
+    ],
+    "mde": 0.9,
+    "metric": "composite AUC of the R6-004 songs over each trivial generator (claimed direction: higher), one-sided bootstrap test of AUC <= 0.75; intersection-union",
+    "p_raw": 1.0
+  },
+  "reason": "a trivial generator outranks the songs on the composite: chord, arpeggio",
+  "schema": "midigenesis.r6.result.v1",
+  "secondaries": [
+    {
+      "auc": 0.104167,
+      "generator": "chord",
+      "id": "E59.songs.chord.melody.leap_recovery",
+      "interval": [
+        0.020833,
+        0.1875
+      ],
+      "metric": "melody.leap_recovery",
+      "p_raw": 1.0,
+      "reference_set": "songs"
+    },
+    {
+      "auc": 0.833333,
+      "generator": "chord",
+      "id": "E59.songs.chord.melody.phrase_development",
+      "interval": [
+        0.666667,
+        0.958333
+      ],
+      "metric": "melody.phrase_development",
+      "p_raw": 0.196,
+      "reference_set": "songs"
+    },
+    {
+      "auc": 0.833333,
+      "generator": "chord",
+      "id": "E59.songs.chord.rhythm.accent_alignment",
+      "interval": [
+        0.666667,
+        0.958333
+      ],
+      "metric": "rhythm.accent_alignment",
+      "p_raw": 0.1983,
+      "reference_set": "songs"
+    },
+    {
+      "auc": 0.438492,
+      "generator": "arpeggio",
+      "id": "E59.songs.arpeggio.interval.gap_fill",
+      "interval": [
+        0.269511,
+        0.603175
+      ],
+      "metric": "interval.gap_fill",
+      "p_raw": 0.9999,
+      "reference_set": "songs"
+    },
+    {
+      "auc": 0.8125,
+      "generator": "arpeggio",
+      "id": "E59.songs.arpeggio.melody.leap_recovery",
+      "interval": [
+        0.708333,
+        0.895833
+      ],
+      "metric": "melody.leap_recovery",
+      "p_raw": 0.15,
+      "reference_set": "songs"
+    },
+    {
+      "auc": 0.095486,
+      "generator": "arpeggio",
+      "id": "E59.songs.arpeggio.melody.phrase_development",
+      "interval": [
+        0.005787,
+        0.21875
+      ],
+      "metric": "melody.phrase_development",
+      "p_raw": 1.0,
+      "reference_set": "songs"
+    },
+    {
+      "auc": 0.833333,
+      "generator": "arpeggio",
+      "id": "E59.songs.arpeggio.rhythm.accent_alignment",
+      "interval": [
+        0.666667,
+        0.958333
+      ],
+      "metric": "rhythm.accent_alignment",
+      "p_raw": 0.1983,
+      "reference_set": "songs"
+    },
+    {
+      "auc": 0.386243,
+      "generator": "random",
+      "id": "E59.songs.random.interval.gap_fill",
+      "interval": [
+        0.193122,
+        0.580688
+      ],
+      "metric": "interval.gap_fill",
+      "p_raw": 0.9993,
+      "reference_set": "songs"
+    },
+    {
+      "auc": 0.572917,
+      "generator": "random",
+      "id": "E59.songs.random.melody.leap_recovery",
+      "interval": [
+        0.375,
+        0.754644
+      ],
+      "metric": "melody.leap_recovery",
+      "p_raw": 0.9746,
+      "reference_set": "songs"
+    },
+    {
+      "auc": 0.916667,
+      "generator": "random",
+      "id": "E59.songs.random.melody.phrase_development",
+      "interval": [
+        0.833333,
+        0.979167
+      ],
+      "metric": "melody.phrase_development",
+      "p_raw": 0.0003,
+      "reference_set": "songs"
+    },
+    {
+      "auc": 0.814236,
+      "generator": "random",
+      "id": "E59.songs.random.rhythm.accent_alignment",
+      "interval": [
+        0.650463,
+        0.956597
+      ],
+      "metric": "rhythm.accent_alignment",
+      "p_raw": 0.2158,
+      "reference_set": "songs"
+    }
+  ],
+  "secondary": {
+    "composite_by_generator": {
+      "arpeggio": {
+        "auc": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "method": "percentile_bootstrap_ci (each sample resampled)",
+        "n_ctrl": 72,
+        "n_ref": 24,
+        "n_unknown": 0,
+        "resamples": 10000,
+        "seed": 20261203,
+        "share_at_or_below_null": 1.0
+      },
+      "chord": {
+        "auc": 0.0,
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "method": "percentile_bootstrap_ci (each sample resampled)",
+        "n_ctrl": 72,
+        "n_ref": 24,
+        "n_unknown": 0,
+        "resamples": 10000,
+        "seed": 20261203,
+        "share_at_or_below_null": 1.0
+      },
+      "random": {
+        "auc": 0.869213,
+        "interval": [
+          0.740148,
+          0.974537
+        ],
+        "method": "percentile_bootstrap_ci (each sample resampled)",
+        "n_ctrl": 72,
+        "n_ref": 24,
+        "n_unknown": 0,
+        "resamples": 10000,
+        "seed": 20261203,
+        "share_at_or_below_null": 0.0377
+      }
+    },
+    "headline": [
+      "composite",
+      "harmony.chord_tone_ratio",
+      "melody.stepwise_ratio",
+      "melody.leap_recovery",
+      "melody.motif_recurrence",
+      "melody.interval_entropy",
+      "melody.phrase_development",
+      "rhythm.accent_alignment",
+      "interval.gap_fill",
+      "longform.energy_arc_fit",
+      "tension.curve_correlation"
+    ],
+    "headline_not_estimable": {
+      "harmony.chord_tone_ratio": {
+        "songs/arpeggio": 96,
+        "songs/chord": 96,
+        "songs/random": 96
+      },
+      "interval.gap_fill": {
+        "songs/chord": 75
+      },
+      "longform.energy_arc_fit": {
+        "songs/arpeggio": 72,
+        "songs/chord": 72,
+        "songs/random": 72
+      },
+      "tension.curve_correlation": {
+        "songs/arpeggio": 96,
+        "songs/chord": 96,
+        "songs/random": 96
+      }
+    },
+    "headline_source": "research ruling 2026-12-06 (docs/lab/paper/v2/deviation-log.md, E59 (2))",
+    "permutation": "not_computed: a two-sample label permutation of AUC = 0.5 is not a validated method; the bootstrap AUC intervals carry the same information (deviation D4)",
+    "prompt_cluster_notes": [],
+    "prompt_clusters": {},
+    "recorded": {
+      "reason": "recorded sources absent from this checkout (14); no cell is synthesised",
+      "status": "not_estimable"
+    },
+    "songs": {
+      "arpeggio": {
+        "above_median": [
+          "arrangement.density_balance",
+          "arrangement.role_separation",
+          "development.repetition_balance",
+          "melody.phrase_development"
+        ],
+        "headline_not_estimable": {
+          "harmony.chord_tone_ratio": 96,
+          "longform.energy_arc_fit": 72,
+          "tension.curve_correlation": 96
+        },
+        "metrics_known": 73,
+        "registry_share": 0.630137,
+        "separating": 46
+      },
+      "chord": {
+        "above_median": [
+          "arrangement.density_balance",
+          "arrangement.role_separation",
+          "harmony.voice_leading_smoothness",
+          "melody.leap_recovery"
+        ],
+        "headline_not_estimable": {
+          "harmony.chord_tone_ratio": 96,
+          "interval.gap_fill": 75,
+          "longform.energy_arc_fit": 72,
+          "tension.curve_correlation": 96
+        },
+        "metrics_known": 73,
+        "registry_share": 0.739726,
+        "separating": 54
+      },
+      "random": {
+        "above_median": [
+          "arrangement.density_balance",
+          "arrangement.role_separation",
+          "interval.gap_fill"
+        ],
+        "headline_not_estimable": {
+          "harmony.chord_tone_ratio": 96,
+          "longform.energy_arc_fit": 72,
+          "tension.curve_correlation": 96
+        },
+        "metrics_known": 80,
+        "registry_share": 0.7625,
+        "separating": 61
+      }
+    }
+  },
+  "support_rule": "holm_p < 0.05 and composite_auc > 0.75 against every trivial generator",
+  "weight": "contrast"
+}

@@ -12,12 +12,12 @@ idempotence R6-168).
 ## B-01 Exactly-once mutating tools: idempotency keys and replayed replies for every state-changing MCP and studio tool
 
 - Theme: B
-- Novelty: Round 6 handles provider-side retries (R6-045 keeps automatic resend only for rate limits; R6-063 forbids
+- Novelty: the experiment backlog handles provider-side retries (R6-045 keeps automatic resend only for rate limits; R6-063 forbids
   resending uncertain provider requests) and stale-base refusal (R6-225), but nothing covers the reverse direction: an
   agent host (Claude Code over MCP, the studio CLI, the in-app tool loop) retrying a tool call whose reply was lost.
   Li 2026 shows that verification alone cannot be exactly-once under late commits and that offering keys cut
   duplicates from 28% to 4%; the second Li study shows idempotentHint-style annotations are descriptions, not a
-  deduplication protocol. No R6 feature adds an operation identity to workspace mutations.
+  deduplication protocol. No experiment-backlog feature adds an operation identity to workspace mutations.
 - Sources:
   - arxiv:2609.29095 | p.1 abstract; p.4 Proposition 2; p.19 harness instruction list | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2609.29095.pdf | counted | "agents reported success in 90% of the episodes in which they had duplicated"
   - arxiv:2611.23307 | p.1 section 1; p.2 section 2.1 (idempotentHint is a description, not a ledger) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2611.23307.pdf | counted | "Reusing an object identifier has not created an operation-deduplication protocol."
@@ -41,8 +41,8 @@ idempotence R6-168).
   retry yields one effect (journal replay).
 - Size: L (parts: P1 key table in the workspace schema plus service API and kill test, <= 3 h; P2 MCP tool schemas,
   CLI and tool-loop auto-keys, duplicate census harness, <= 3 h)
-- Placement: Round 7 backlog proposal
-- Dedup: inspected R6-045, R6-063, R6-113, R6-115, R6-225, R6-026 -> new (R6 covers provider resend and stale bases;
+- Placement: feature backlog proposal
+- Dedup: inspected R6-045, R6-063, R6-113, R6-115, R6-225, R6-026 -> new (the experiment backlog covers provider resend and stale bases;
   none gives a tool call an operation identity or tests a lost-reply retry of a workspace write)
 - Constraints: C1 ok (no model); C2 ok (MCP stays the Claude Code path); C3 ok (service and schema change, no Qt or network in core); C4 ok (no connection added; fewer accidental writes); C5 ok (no musical content); C6 ok (fully offline harness)
 - Risks: schema migration of the workspace store (needs a migration test); key retention growth (bound by age or
@@ -56,7 +56,7 @@ idempotence R6-168).
   (Vasileva 2026: 41% per constraint at k=8 gives 5.7% all-satisfied; pre-generation planning does not move the
   threshold) and that the same holds for musical constraints (Liu and Tang 2026: 0.630 at k=1, 0.044 at k=4). The
   product today asks the model for the whole MGL plan, including tempo, metre, key and section lengths, in one
-  request and then announces divergences. Round 6 re-checks constraints after the fact (R6-017) and repairs them
+  request and then announces divergences. The experiment backlog re-checks constraints after the fact (R6-017) and repairs them
   offline (R6-037, R6-091); no feature reduces what the model must satisfy jointly. The proposed lever is the only one
   both papers leave open without training: enforce some constraints outside the model.
 - Sources:
@@ -81,7 +81,7 @@ idempotence R6-168).
   Qwen plans with and without the skeleton on the same briefs.
 - Size: L (parts: P1 obligation counter, classification table and answer key, <= 2 h; P2 locked skeleton in the plan
   request and compiler lock check, <= 3 h; P3 section-level split above the cap, <= 3 h)
-- Placement: Round 7 backlog proposal
+- Placement: feature backlog proposal
 - Dedup: inspected R6-017, R6-053, R6-054, R6-091, R6-141, R6-142, R6-229 -> new (those measure or re-check adherence
   after generation; none changes what the model is asked to satisfy or caps it)
 - Constraints: C1 ok (no training; deterministic enforcement); C2 ok (same official API and loopback Qwen paths); C3 ok (counter and skeleton in Qt-free orchestration and MGL); C4 ok (no new connection; offline route unchanged); C5 ok (no reference songs); C6 ok (mock and offline acceptance; paid arm optional)
@@ -98,7 +98,7 @@ idempotence R6-168).
   on multi-turn agent sessions with caching and found that placing dynamic content last and excluding dynamic tool
   results gives more consistent gains than caching everything; Kapoor et al. 2024 argue that agent results are not
   interpretable without their cost. This is a cost and latency lever for the multi-turn role tool loop and repair
-  turns, not covered by any R6 id.
+  turns, not covered by any experiment-backlog id.
 - Sources:
   - arxiv:2601.06007 | p.1 abstract (41-80% cost, 13-31% TTFT); p.5 section 5.1 strategic cache boundary control | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2601.06007.pdf | counted | "naive full-context caching, which can paradoxically increase latency"
   - arxiv:2407.01502 | p.1-2 contributions 1 and 2 (cost-controlled evaluation; accuracy-cost Pareto) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2407.01502.pdf | counted
@@ -121,7 +121,7 @@ idempotence R6-168).
   are named, not assumed cached. Optional non-blocking paid arm (owner cap): cache_read_input_tokens > 0 from turn 2
   of a role tool loop and the cost difference against the same script without breakpoints.
 - Size: M (parts: layout rule plus Claude breakpoints plus prefix-stability governance test, about 3 h)
-- Placement: Round 7 backlog proposal
+- Placement: feature backlog proposal
 - Dedup: inspected R6-043, R6-044, R6-063, R6-113, R6-117 -> new (R6-043 records cache tokens; none places breakpoints
   or tests prefix stability)
 - Constraints: C1 ok (no model work); C2 ok (official Messages API feature); C3 ok (change in src/qt provider layer and Qt-free prompt assembly, no network in core); C4 ok (no new connection; the provider-side cache lifetime must be named in the privacy summary, as src/ai/privacy.cpp:454 already does for schema caching); C5 ok; C6 ok (offline acceptance, paid arm optional)
@@ -160,11 +160,11 @@ idempotence R6-168).
   with one false claim such as "raised chord-tone share in bars 9-16" while the patch lowers it), the checker labels
   all 40 exactly as the answer key (0 false met, 0 false missed); unmeasurable claims are counted, never dropped; a
   result whose claims are all missed is never shown as done; claim precision per provider is computed from the audit
-  and matches the fixture count. Optional non-blocking real arm: claim precision of stored Round 5 role results read
+  and matches the fixture count. Optional non-blocking real arm: claim precision of stored MG-612..643 role results read
   through R6-220 (counts only).
 - Size: L (parts: P1 claim vocabulary, schema fields and measurement on a scratch copy, <= 3 h; P2 proposal-view
   labels, task status and audit precision counters, <= 3 h)
-- Placement: Round 7 backlog proposal
+- Placement: feature backlog proposal
 - Dedup: inspected R6-045, R6-092, R6-158, R6-159, R6-161, R6-164 -> new (different observable: structured claims
   measured at ingestion and a task status, not statement-level support of commentary text; strengthens the R6-159
   guard but does not duplicate it)
@@ -180,7 +180,7 @@ idempotence R6-168).
   policy offers a provider switch only on rate limits, spend limits or overload. Chen et al. 2023 (FrugalGPT) show a
   cascade with an acceptance scorer can match the best single model at far lower cost; Ding et al. 2024 send up to 40%
   fewer calls to the large model without quality loss. Both learn their scorer or router; MidiGenesis already has
-  deterministic acceptance checks (MGL lint, adherence, recurrence, seams), so the scorer needs no training. No R6 id
+  deterministic acceptance checks (MGL lint, adherence, recurrence, seams), so the scorer needs no training. No experiment-backlog id
   routes by verifier outcome.
 - Sources:
   - arxiv:2305.05176 | p.1 abstract (up to 98% cost reduction); section 3, Strategy 3 LLM cascade (generation scoring function plus sequential APIs) | C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2305.05176.pdf | counted
@@ -233,10 +233,10 @@ idempotence R6-168).
   --per-outcome --json` (R6-061 envelope) and the audit export. No new provider call.
 - Acceptance test: offline on a hand-built workspace fixture with synthetic audit records priced by a test price table
   (known answer: 3 roles, 2 providers, 2 effort levels, one task with spend and no approval): every cell of the report
-  matches the answer key exactly; unknown-cost attempts make the cell an upper bound, labelled as such; two runs give
+  matches the answer key exactly; unknown-cost attempts make the cell a lower bound, labelled as such; two runs give
   byte-identical JSON; mock and replay attempts stay at 0 USD and are labelled.
 - Size: M (parts: attribution join and report type, CLI and view surface, fixture test; about 3 h)
-- Placement: Round 7 backlog proposal
+- Placement: feature backlog proposal
 - Dedup: inspected R6-043, R6-045, R6-063, R6-092, R6-096 -> new (per-call export and offline anytime curves exist;
   spend per approved output does not)
 - Constraints: C1 ok; C2 ok; C3 ok (accounting in Qt-free workspace code); C4 ok (no connection); C5 ok; C6 ok (synthetic fixture)

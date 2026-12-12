@@ -24,7 +24,7 @@ Spec: `specs/rp-168-claims-code-delta/`. The lead merges these rows into `docs/l
 | 14 | C17-R4 | fixed | `src/mgl/compiler.cpp:147,395-396` (5189a7a7) | none |
 | 15 | C03-R2 | open | `src/generators/catalog.cpp:181-182` ("read as 2") and `:247` `static_cast<int>`; drum energy thresholds at 0.5/0.6/0.8 only (`src/generators/rhythm_arrangement.cpp:112-131`) | Fractional density is silently truncated; energy below 0.5 has no effect |
 | 16 | C20/C03 | partly fixed | compiler version recorded `src/export/package.cpp:478-479` (`_MSC_FULL_VER`) | No cross-compiler result is reported (paper-side) |
-| 17 | credit | fixed | `.autonomy/ledger.json`: Round 5 has 28 pass, 3 pending, 1 in progress | none |
+| 17 | credit | fixed | `.autonomy/ledger.json`: MG-612..643 has 28 pass, 3 pending, 1 in progress | none |
 | 19 | C11-R2 | open (paper already right) | `src/ai/provider.cpp:185` "never measured by a probe request" | none in code |
 | 23 | MGL grammar | partly fixed | `docs/mgl/grammar.md` complete (a68a277c) | `docs/mgl/model-reference.md` still has no BPM, CLEAR, LOCK or TENSION (0 grep hits) |
 
@@ -47,15 +47,15 @@ role. Code: `include/midigenesis/orchestration/role_tools.h:26` sets `kMaxRoleTo
 cap (`docs/guides/ai-composer.md:297,300`). Fix: say "at most 16 per role (20 per request)". Acceptance: the text
 matches both constants.
 
-**N5. "Platform-independent" determinism leans on libm** (paper-relevant for the Round 6 cross-compiler work). Claim:
+**N5. "Platform-independent" determinism leans on libm** (paper-relevant for the cross-compiler work of the experiments). Claim:
 `docs/guides/engines.md:74-77` "platform-independent" randomness and byte-identical MIDI. Code: the generators call
 `std::sin/exp/pow/log` (`src/generators/catalog.cpp:157,694,814,822`; also `dynamical_systems.cpp`, `math_engines.cpp`),
 whose results can differ between compilers. Fix: scope the claim to the same build, or add a cross-compiler hash test.
 Acceptance: CI on VS 2022 and VS 2026 produces the same pinned MIDI hashes.
 
-**N6. README round status is stale** (user-visible). Claim: `README.md:48-52,63` "Round 4 plan ... 610 cumulative ...
-Round 4 pending". Code (ledger and CLAUDE.md on 1e7fa694): 611 records (MG-611), Round 5 MG-612..643 is active and 28 of 32 pass. Fix: update the
-paragraph. Acceptance: a docs check compares README with the ledger's round counts.
+**N6. README status is stale** (user-visible). Claim: `README.md:48-52,63` "Round 4 plan ... 610 cumulative ...
+Round 4 pending". Code (ledger and CLAUDE.md on 1e7fa694): 611 records (MG-611), MG-612..643 is active and 28 of 32 pass. Fix: update the
+paragraph. Acceptance: a docs check compares README with the ledger's counts.
 
 **N7. The SMF overlap rewrite is not reported** (user-visible; extends item 10). Claim: `src/export/package.cpp:203,361`, the export lists what it could not
 write (C08 "differences are enumerable"). Code: `src/midi/smf.cpp:317` calls
@@ -80,7 +80,7 @@ metric_registry.h". Acceptance: the comment states the size tested by a core tes
 | Area | Findings |
 |---|---|
 | docs outside docs/lab (mgl, metrics, orchestration, guides) | N5, N8, item 23 |
-| Round 5 contracts MG-612..643 | none new (album contracts match the code; item 1 is a scope note) |
+| Contracts MG-612..643 | none new (album contracts match the code; item 1 is a scope note) |
 | CLI help and usage | N9, item 13 |
 | MCP tool descriptions and schemas | none (evolve.search caps match the schema; evaluate.metrics returns the registry) |
 | 20 role profiles | N1, N4 |

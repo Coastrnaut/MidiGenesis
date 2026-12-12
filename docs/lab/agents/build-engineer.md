@@ -36,14 +36,43 @@ The lead merges them between gates.
 - Local builds use Ninja Multi-Config (`windows-msvc-ninja`) through `cmake/msvc_env.cmake`, with sccache in
   `<main>/.sccache`. The VS preset `windows-msvc` stays for the IDE. Moving gates to Ninja was approved on 2026-12-07
   ("Do all of them"); check `cmake/gate.cmake` for the preset family it uses now.
-- sccache entries are per checkout path. `SCCACHE_BASEDIRS` would let slots share entries, but tests compile absolute
-  paths in (`/D` path definitions and `__FILE__`), so one slot would get objects pointing at another slot's files
-  (measured 2026-12-07). Do not enable it until tests take their paths at run time.
+- sccache entries are per checkout path. Never set `SCCACHE_BASEDIRS`: it also ignores the folder inside string
+  literals, so one slot would get objects pointing at another slot's files (measured 2026-12-07 and 2026-12-12).
+  Product code can be shared safely another way, see "Shared compiler cache".
 - Never pin the MSVC toolset or version (owner, 2026-12-05). C4127 stays a CI-only warning.
 - Gates take no build token and hold `gate.lock`. While a gate runs, agents get 3 of the 5 tokens (owner,
   2026-12-06, "do number 2", chore C12).
 - Git Bash rewrites `cmd /c` as a path: use `cmd //c`, or set `MSYS_NO_PATHCONV=1`.
 - Never run binaries from the gate worktree or an active slot's build tree. Copy them out first.
+
+## Shared compiler cache
+
+An option, off by default: Release objects of `src/` and `tools/` are shared between the build folders listed in
+`cmake/shared_cache_settings.cmake`. They use a second sccache server (port 4227, folder `<main>/.sccache-shared`, up to
+40 GB). Tests, Debug objects and all other folders keep the normal cache.
+
+Why it is safe: this server compares the fully preprocessed text of a file. A folder path that is really in the code
+(`__FILE__`, `assert`, a path definition) is part of that text, so such a file is compiled again in each folder. Only
+`source_location` and `__builtin_FILE` stay hidden (Qt property bindings use the first); targets that use them are left out, and the test
+`build.shared_cache` fails if product code starts to use them.
+
+Measured with sccache 0.20.1 only. Before using another version, repeat these three checks on a private server: an
+ordinary file is reused in a second folder; a file that gains `__FILE__` is not; a header edited in the second folder
+after a reuse rebuilds there.
+
+To switch it on in a build folder, best just before it merges the integration branch:
+
+1. Configure: `cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=ON`
+2. Build through `cmake/build_token.cmake` as usual. It starts the second server if it is not running, outside the
+   build, so stopping a build does not stop the server. There is no separate start command. If the server cannot be
+   started, the wrapper says so and builds nothing.
+
+The folder's product objects are compiled or fetched once more, because their compile command changed. The option stays
+in that folder until it is configured with `=OFF`.
+
+**Never build evidence, reproduction or byte-identity programs in a folder that shares.** The compiler derives some
+internal names from the folder, so a program linked from shared objects can differ in its bytes. Gates always configure
+with the option off.
 
 ## Rules
 

@@ -75,3 +75,8 @@ MG-1060 + MG-1070 -> T001 -> T002-T003 -> US1 -> US2. US4 (MCP) and US5 (MGL) ar
 ## Implementation strategy
 
 MVP = US1 + US2 (imported hook and conflict safety); then US4, US3, US5; each ends with a green targeted run and a commit.
+
+## Phase 9: Convergence
+
+- [X] T025 In `varyRelation` of tests/unit/test_mcp_melody.cpp, replace the recomputed object of fixture 3 with hand-written values and add one more hand-written fixture that has `changed` or `removed` notes and checks `contour_kept`, so 3 fixtures have hand-computed objects per SC-004 (partial; today only the zero-amount fixture is hand-computed) - written, not run: run deferred to the final test run
+- [X] T026 Settle the empty-input case: `melody.vary` has `minItems` 1 for `notes` (src/mcp/tools/melody_tools.cpp), so the call is refused, and the test skips its check behind `if (!r1.isError)`; assert the refusal, and state the refusal in the spec's edge case, per Edge Cases "empty input line" (contradicts) - written, not run: run deferred to the final test run

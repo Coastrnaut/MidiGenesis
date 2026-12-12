@@ -1,0 +1,368 @@
+{
+  "controls": {
+    "fragile": {
+      "expected": "fragile",
+      "label": "fragile",
+      "most_influential_dimension": "zeros",
+      "share": 0.3333333333333333
+    },
+    "robust": {
+      "expected": "robust",
+      "label": "robust",
+      "most_influential_dimension": "test",
+      "share": 1.0
+    }
+  },
+  "coverage": [
+    {
+      "status": "labelled",
+      "unit": "control-robust"
+    },
+    {
+      "status": "labelled",
+      "unit": "control-fragile"
+    },
+    {
+      "status": "not_run",
+      "unit": "E63.primary"
+    },
+    {
+      "status": "not_run",
+      "unit": "E52.primary"
+    },
+    {
+      "status": "labelled",
+      "unit": "E02.primary"
+    },
+    {
+      "status": "labelled",
+      "unit": "E47.primary"
+    },
+    {
+      "status": "not_run",
+      "unit": "E05.primary"
+    },
+    {
+      "status": "labelled",
+      "unit": "E50.primary"
+    },
+    {
+      "status": "not_run",
+      "unit": "E29.primary"
+    },
+    {
+      "status": "not_run",
+      "unit": "E06.primary"
+    },
+    {
+      "status": "not_run",
+      "unit": "E08.primary"
+    },
+    {
+      "status": "not_run",
+      "unit": "E43.primary"
+    },
+    {
+      "status": "not_run",
+      "unit": "E59.primary"
+    },
+    {
+      "status": "labelled",
+      "unit": "E10.primary"
+    },
+    {
+      "status": "not_run",
+      "unit": "E04.primary"
+    },
+    {
+      "status": "not_run",
+      "unit": "E03.primary"
+    },
+    {
+      "status": "labelled",
+      "unit": "E17.primary"
+    },
+    {
+      "status": "not_run",
+      "unit": "E31.primary"
+    },
+    {
+      "status": "not_run",
+      "unit": "E32.primary"
+    }
+  ],
+  "entry": "E39",
+  "entry_sha256": "f0dd08789f28f9350955dab5a405007ccb6503eadbed53e0bbffad6fbb1b38be",
+  "exclusions": 0,
+  "family": null,
+  "margin": null,
+  "mode": "registered",
+  "moves": [],
+  "not_covered": [
+    {
+      "entry": "E52",
+      "key": "E52.primary",
+      "m2": "mixed",
+      "reason": "not representable: binomial exact accuracy of the notes-only estimator on K1 at 8 bars against 0.90 (exact one-sided binomial test); no paired units (not covered: no label, counted as mixed under M-2)"
+    },
+    {
+      "entry": "E05",
+      "key": "E05.primary",
+      "m2": "mixed",
+      "reason": "not representable: binomial false-pass rate over the invalid items against 0.05 (exact one-sided binomial test, Wilson interval); no paired units (not covered: no label, counted as mixed under M-2)"
+    },
+    {
+      "entry": "E06",
+      "key": "E06.primary",
+      "m2": "mixed",
+      "reason": "not representable: binomial false-refusal rate of the adjacent locks-on pairs against 0.10 (exact one-sided binomial test); no paired units (not covered: no label, counted as mixed under M-2)"
+    },
+    {
+      "entry": "E08",
+      "key": "E08.primary",
+      "m2": "mixed",
+      "reason": "not representable: binomial rate of histories with a lost or corrupted revision against 0.01 (exact one-sided binomial test, rule of three); no paired units (not covered: no label, counted as mixed under M-2)"
+    },
+    {
+      "entry": "E59",
+      "key": "E59.primary",
+      "m2": "mixed",
+      "reason": "not representable: two-sample composite AUC of the songs over each generator's controls against 0.75 (bootstrap, each sample resampled on its own), intersection-union over three generators; no paired units (not covered: no label, counted as mixed under M-2)"
+    },
+    {
+      "entry": "E04",
+      "key": "E04.primary",
+      "m2": "mixed",
+      "reason": "not representable: mean per-song recall tested against the fixed value 0.8 with a one-sided cluster-level t test; the estimate is a level (recall), not a signed paired difference, and the t test is not an E39 level (not covered: no label, counted as mixed under M-2)"
+    },
+    {
+      "entry": "E03",
+      "key": "E03.primary",
+      "m2": "mixed",
+      "reason": "not representable: intersection-union primary over five parameters (the smallest per-parameter median of a per-song Spearman rho computed across all seeds and levels); the estimate is a level, not a signed paired difference, and no single reference reproduces it (not covered: no label, counted as mixed under M-2)"
+    },
+    {
+      "entry": "E32",
+      "key": "E32.primary",
+      "m2": "mixed",
+      "reason": "not representable: the registered primary (mean per-song recall against 0.8, one-sided cluster-level t test) is a level against a fixed value, not a signed paired difference, and no single reference reproduces it (not covered: no label, counted as mixed under M-2)"
+    }
+  ],
+  "not_run": [
+    {
+      "entry": "E63",
+      "key": "E63.primary",
+      "reason": "no recorded run (result.json and manifest.json)"
+    },
+    {
+      "entry": "E52",
+      "key": "E52.primary",
+      "reason": "not representable: binomial exact accuracy of the notes-only estimator on K1 at 8 bars against 0.90 (exact one-sided binomial test); no paired units (not covered: no label, counted as mixed under M-2)"
+    },
+    {
+      "entry": "E05",
+      "key": "E05.primary",
+      "reason": "not representable: binomial false-pass rate over the invalid items against 0.05 (exact one-sided binomial test, Wilson interval); no paired units (not covered: no label, counted as mixed under M-2)"
+    },
+    {
+      "entry": "E29",
+      "key": "E29.primary",
+      "reason": "frozen outcome not_estimable (no sign to agree with)"
+    },
+    {
+      "entry": "E06",
+      "key": "E06.primary",
+      "reason": "not representable: binomial false-refusal rate of the adjacent locks-on pairs against 0.10 (exact one-sided binomial test); no paired units (not covered: no label, counted as mixed under M-2)"
+    },
+    {
+      "entry": "E08",
+      "key": "E08.primary",
+      "reason": "not representable: binomial rate of histories with a lost or corrupted revision against 0.01 (exact one-sided binomial test, rule of three); no paired units (not covered: no label, counted as mixed under M-2)"
+    },
+    {
+      "entry": "E43",
+      "key": "E43.primary",
+      "reason": "no recorded run (result.json and manifest.json)"
+    },
+    {
+      "entry": "E59",
+      "key": "E59.primary",
+      "reason": "not representable: two-sample composite AUC of the songs over each generator's controls against 0.75 (bootstrap, each sample resampled on its own), intersection-union over three generators; no paired units (not covered: no label, counted as mixed under M-2)"
+    },
+    {
+      "entry": "E04",
+      "key": "E04.primary",
+      "reason": "not representable: mean per-song recall tested against the fixed value 0.8 with a one-sided cluster-level t test; the estimate is a level (recall), not a signed paired difference, and the t test is not an E39 level (not covered: no label, counted as mixed under M-2)"
+    },
+    {
+      "entry": "E03",
+      "key": "E03.primary",
+      "reason": "not representable: intersection-union primary over five parameters (the smallest per-parameter median of a per-song Spearman rho computed across all seeds and levels); the estimate is a level, not a signed paired difference, and no single reference reproduces it (not covered: no label, counted as mixed under M-2)"
+    },
+    {
+      "entry": "E31",
+      "key": "E31.primary",
+      "reason": "frozen outcome not_estimable (no sign to agree with)"
+    },
+    {
+      "entry": "E32",
+      "key": "E32.primary",
+      "reason": "not representable: the registered primary (mean per-song recall against 0.8, one-sided cluster-level t test) is a level against a fixed value, not a signed paired difference, and no single reference reproduces it (not covered: no label, counted as mixed under M-2)"
+    }
+  ],
+  "of_record": true,
+  "outcome": "support",
+  "paper_consequence": "The paper may state, beside each confirmatory result, whether it is robust, mixed or fragile across the declared analysis choices, citing the share; the label qualifies the owning entry's result and never backs a claim reason (descriptive census, no family).",
+  "primary": {
+    "estimate": 1.0,
+    "estimate_is": "median same-sign share over the labelled primaries (deviation D5)",
+    "mde": "not_applicable (descriptive census)",
+    "metric": "same-sign share per primary (robust >= 0.9, fragile < 0.5)",
+    "per": [
+      {
+        "entry": "E02",
+        "frozen_estimate": 0.5,
+        "frozen_outcome": "support",
+        "key": "E02.primary",
+        "label": "robust",
+        "n": 216,
+        "sampled": false,
+        "share": 1.0
+      },
+      {
+        "entry": "E47",
+        "frozen_estimate": 0.10244388825757578,
+        "frozen_outcome": "support",
+        "key": "E47.primary",
+        "label": "robust",
+        "n": 72,
+        "sampled": false,
+        "share": 1.0
+      },
+      {
+        "entry": "E50",
+        "frozen_estimate": 0.03614457831325301,
+        "frozen_outcome": "support",
+        "key": "E50.primary",
+        "label": "mixed",
+        "n": 72,
+        "sampled": false,
+        "share": 0.6666666666666666
+      },
+      {
+        "entry": "E10",
+        "frozen_estimate": 0.0,
+        "frozen_outcome": "null",
+        "key": "E10.primary",
+        "label": "not_estimable",
+        "n": null,
+        "sampled": null,
+        "share": null
+      },
+      {
+        "entry": "E17",
+        "frozen_estimate": 0.0,
+        "frozen_outcome": "null",
+        "key": "E17.primary",
+        "label": "not_estimable",
+        "n": null,
+        "sampled": null,
+        "share": null
+      }
+    ]
+  },
+  "schema": "midigenesis.r6.result.v1",
+  "secondary": {
+    "E02": {
+      "classes": {
+        "contrary": 0,
+        "null": 0,
+        "support": 216
+      },
+      "effect_range": [
+        0.4166666666666667,
+        0.75
+      ],
+      "label": "robust",
+      "label_changes": 0,
+      "median_effect": 0.5,
+      "most_influential_dimension": "zeros",
+      "n": 216,
+      "n_full": 216,
+      "not_estimable_specifications": 0,
+      "sampled": false,
+      "share": 1.0,
+      "significant_share": 1.0,
+      "skipped_dimensions": [],
+      "zero_differences": 10
+    },
+    "E10": {
+      "label": "not_estimable",
+      "reason": "frozen estimate within 1e-12 of zero (sign zero)",
+      "share": null,
+      "skipped_dimensions": [],
+      "zero_differences": 21
+    },
+    "E17": {
+      "label": "not_estimable",
+      "reason": "frozen estimate within 1e-12 of zero (sign zero)",
+      "share": null,
+      "skipped_dimensions": [],
+      "zero_differences": 24
+    },
+    "E47": {
+      "classes": {
+        "contrary": 0,
+        "null": 0,
+        "support": 72
+      },
+      "effect_range": [
+        0.10066387499999999,
+        0.10696196738215487
+      ],
+      "label": "robust",
+      "label_changes": 0,
+      "median_effect": 0.10244388825757578,
+      "most_influential_dimension": "test",
+      "n": 72,
+      "n_full": 72,
+      "not_estimable_specifications": 0,
+      "sampled": false,
+      "share": 1.0,
+      "significant_share": 1.0,
+      "skipped_dimensions": [
+        "aggregation"
+      ],
+      "zero_differences": 0
+    },
+    "E50": {
+      "classes": {
+        "contrary": 0,
+        "null": 72,
+        "support": 0
+      },
+      "effect_range": [
+        0.0,
+        1.0
+      ],
+      "label": "mixed",
+      "label_changes": 0,
+      "median_effect": 0.5180722891566265,
+      "most_influential_dimension": "zeros",
+      "n": 72,
+      "n_full": 72,
+      "not_estimable_specifications": 0,
+      "sampled": false,
+      "share": 0.6666666666666666,
+      "significant_share": 0.0,
+      "skipped_dimensions": [
+        "aggregation"
+      ],
+      "substitute_test_level": "permutation is a substitute test level: its estimate (mean of the code means) is the source's estimand; the source's p is the cluster-mean t test; the label depends on the sign only",
+      "zero_differences": 80
+    }
+  },
+  "support_rule": "descriptive: robustness label per primary (robust if same-sign share >= 0.9, fragile if < 0.5); never moves a claim",
+  "weight": "census",
+  "zeros_note": "the frozen estimate and raw p are the source's (result.json, copied read-only to frozen-beside.json); the sources keep zero differences in the Hodges-Lehmann estimate and drop them in the Wilcoxon test, while MG-714 uses one zeros choice for both, so the preregistered specification (zeros pratt) reproduces the estimate and its p may differ from the source's; zero_differences counts them per primary"
+}

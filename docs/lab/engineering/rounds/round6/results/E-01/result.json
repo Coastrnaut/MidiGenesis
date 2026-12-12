@@ -1,0 +1,5655 @@
+{
+  "coverage": [
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ambient_tidal_glass"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ambient_tidal_glass"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ambient_tidal_glass"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ambient_tidal_glass"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ambient_tidal_glass"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ambient_tidal_glass"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ambient_tidal_glass"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ambient_tidal_glass"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ambient_tidal_glass"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "cinematic_northern_gate"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "cinematic_northern_gate"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "cinematic_northern_gate"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "cinematic_northern_gate"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "cinematic_northern_gate"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "cinematic_northern_gate"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "cinematic_northern_gate"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "cinematic_northern_gate"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "cinematic_northern_gate"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "folk_hill_country"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "folk_hill_country"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "folk_hill_country"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "folk_hill_country"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "folk_hill_country"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "folk_hill_country"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "folk_hill_country"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "folk_hill_country"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "folk_hill_country"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "house_night_signal"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "house_night_signal"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "house_night_signal"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "house_night_signal"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "house_night_signal"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "house_night_signal"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "house_night_signal"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "house_night_signal"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "house_night_signal"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "jazz_late_set"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "jazz_late_set"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "jazz_late_set"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "jazz_late_set"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "jazz_late_set"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "jazz_late_set"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "jazz_late_set"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "jazz_late_set"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "jazz_late_set"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "latin_salt_harbor"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "latin_salt_harbor"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "latin_salt_harbor"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "latin_salt_harbor"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "latin_salt_harbor"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "latin_salt_harbor"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "latin_salt_harbor"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "latin_salt_harbor"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "latin_salt_harbor"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "lofi_rain_study"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "lofi_rain_study"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "lofi_rain_study"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "lofi_rain_study"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "lofi_rain_study"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "lofi_rain_study"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "lofi_rain_study"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "lofi_rain_study"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "lofi_rain_study"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "pop_bright_window"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "pop_bright_window"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "pop_bright_window"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "pop_bright_window"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "pop_bright_window"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "pop_bright_window"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "pop_bright_window"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "pop_bright_window"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "pop_bright_window"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "rock_iron_road"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "rock_iron_road"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "rock_iron_road"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "rock_iron_road"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "rock_iron_road"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "rock_iron_road"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "rock_iron_road"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "rock_iron_road"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "rock_iron_road"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex01_scale_steps"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex01_scale_steps"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex01_scale_steps"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex01_scale_steps"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex01_scale_steps"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex01_scale_steps"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex01_scale_steps"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex01_scale_steps"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex01_scale_steps"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex02_chord_loop"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex02_chord_loop"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex02_chord_loop"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex02_chord_loop"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex02_chord_loop"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex02_chord_loop"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex02_chord_loop"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex02_chord_loop"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex02_chord_loop"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex03_cadences"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex03_cadences"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex03_cadences"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex03_cadences"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex03_cadences"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex03_cadences"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex03_cadences"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex03_cadences"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex03_cadences"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex04_modulation"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex04_modulation"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex04_modulation"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex04_modulation"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex04_modulation"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex04_modulation"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex04_modulation"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex04_modulation"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex04_modulation"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex05_triplets"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex05_triplets"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex05_triplets"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex05_triplets"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex05_triplets"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex05_triplets"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex05_triplets"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex05_triplets"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex05_triplets"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex06_meter_change"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex06_meter_change"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex06_meter_change"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex06_meter_change"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex06_meter_change"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex06_meter_change"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex06_meter_change"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex06_meter_change"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex06_meter_change"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex07_pickup"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex07_pickup"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex07_pickup"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex07_pickup"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex07_pickup"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex07_pickup"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex07_pickup"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex07_pickup"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex07_pickup"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex08_phrase_track"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex08_phrase_track"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex08_phrase_track"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex08_phrase_track"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex08_phrase_track"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex08_phrase_track"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex08_phrase_track"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex08_phrase_track"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex08_phrase_track"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex09_density"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex09_density"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex09_density"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex09_density"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex09_density"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex09_density"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex09_density"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex09_density"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex09_density"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex10_euclid_drums"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex10_euclid_drums"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex10_euclid_drums"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex10_euclid_drums"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex10_euclid_drums"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex10_euclid_drums"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex10_euclid_drums"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex10_euclid_drums"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex10_euclid_drums"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex11_walking_bass"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex11_walking_bass"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex11_walking_bass"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex11_walking_bass"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex11_walking_bass"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex11_walking_bass"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex11_walking_bass"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex11_walking_bass"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex11_walking_bass"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex12_counterpoint"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex12_counterpoint"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "ex12_counterpoint"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex12_counterpoint"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex12_counterpoint"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "ex12_counterpoint"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex12_counterpoint"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex12_counterpoint"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "ex12_counterpoint"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "lofi_hiphop"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "lofi_hiphop"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "lofi_hiphop"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "lofi_hiphop"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "lofi_hiphop"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "lofi_hiphop"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "lofi_hiphop"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "lofi_hiphop"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "lofi_hiphop"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "pop"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "pop"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "pop"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "pop"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "pop"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "pop"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "pop"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "pop"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "pop"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "rnb"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "rnb"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "rnb"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "rnb"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "rnb"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "rnb"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "rnb"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "rnb"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "rnb"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "rock"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "rock"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "rock"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "rock"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "rock"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "rock"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "rock"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "rock"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "rock"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "trap"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "trap"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "trap"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "trap"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "trap"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "trap"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "trap"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "trap"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "trap"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-01"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-01"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-01"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-01"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-01"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-01"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-01"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-01"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-01"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-02"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-02"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-02"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-02"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-02"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-02"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-02"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-02"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-02"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-03"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-03"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-03"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-03"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-03"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-03"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-03"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-03"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-03"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-04"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-04"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-04"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-04"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-04"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-04"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-04"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-04"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-04"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-05"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-05"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-05"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-05"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-05"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-05"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-05"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-05"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-05"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-06"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-06"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-06"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-06"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-06"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-06"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-06"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-06"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-06"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-07"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-07"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-07"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-07"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-07"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-07"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-07"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-07"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-07"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-08"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-08"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-08"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-08"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-08"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-08"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-08"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-08"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-08"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-09"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-09"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-09"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-09"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-09"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-09"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-09"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-09"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-09"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-10"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-10"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-10"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-10"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-10"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-10"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-10"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-10"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-10"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-11"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-11"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-11"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-11"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-11"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-11"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-11"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-11"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-11"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-12"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-12"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-12"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-12"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-12"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-12"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-12"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-12"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-12"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-13"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-13"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-13"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-13"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-13"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-13"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-13"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-13"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-13"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-14"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-14"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-14"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-14"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-14"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-14"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-14"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-14"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-14"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-15"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-15"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-15"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-15"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-15"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-15"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-15"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-15"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-15"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-16"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-16"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-16"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-16"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-16"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-16"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-16"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-16"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-16"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-17"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-17"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-17"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-17"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-17"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-17"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-17"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-17"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-17"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-18"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-18"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-18"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-18"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-18"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-18"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-18"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-18"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-18"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-19"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-19"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-19"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-19"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-19"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-19"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-19"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-19"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-19"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-20"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-20"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-20"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-20"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-20"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-20"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-20"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-20"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-20"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-21"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-21"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-21"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-21"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-21"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-21"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-21"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-21"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-21"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-22"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-22"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-22"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-22"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-22"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-22"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-22"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-22"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-22"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-23"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-23"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-23"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-23"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-23"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-23"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-23"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-23"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-23"
+    },
+    {
+      "arm": "release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-24"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-24"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261203,
+      "status": "observed",
+      "unit": "main-24"
+    },
+    {
+      "arm": "release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-24"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-24"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261204,
+      "status": "observed",
+      "unit": "main-24"
+    },
+    {
+      "arm": "release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-24"
+    },
+    {
+      "arm": "release-repeat",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-24"
+    },
+    {
+      "arm": "core-release",
+      "seed": 20261205,
+      "status": "observed",
+      "unit": "main-24"
+    }
+  ],
+  "entry": "E01",
+  "entry_sha256": "206e81e7d4cad3c4402fff8c6dfc4d6e92a607a6c1cac594f8ce65ee77ceedba",
+  "exclusions": 0,
+  "family": null,
+  "margin": null,
+  "mode": "registered",
+  "moves": [],
+  "of_record": true,
+  "outcome": "support",
+  "paper_consequence": "C20 may say identity holds across repeated runs and two build configurations of one recorded toolchain on one machine (not across compilers or machines), and state the /fp result.",
+  "primary": {
+    "estimate": 1.0,
+    "identical": 150,
+    "mde": "not_applicable: census of a frozen set (no interval, no p)",
+    "metric": "SMF sha256 identity rate release vs core-release",
+    "n_units": 150
+  },
+  "schema": "midigenesis.r6.result.v1",
+  "secondary": {
+    "authorship": "the R6-004 songs are LLM-written plans (Claude Code agent session, MG-659)",
+    "build_labels": {
+      "core-release": {
+        "buildType": "Release",
+        "compiler": "MSVC 19.51.36260.0",
+        "engineVersion": "midigenesis 0.1.0",
+        "fpMode": "precise"
+      },
+      "fp-fast-probe": {
+        "buildType": "Release",
+        "compiler": "MSVC 19.51.36260.0",
+        "engineVersion": "midigenesis 0.1.0",
+        "fpMode": "fast"
+      },
+      "release": {
+        "buildType": "Release",
+        "compiler": "MSVC 19.51.36260.0",
+        "engineVersion": "midigenesis 0.1.0",
+        "fpMode": "precise"
+      }
+    },
+    "fp_fast_identity": {
+      "compared": 150,
+      "identical": 66,
+      "rate": 0.44
+    },
+    "metric_identity": {
+      "compared": 150,
+      "identical": 150,
+      "note": "metric values are diagnostics compared for identity only",
+      "rate": 1.0
+    },
+    "mismatches": [
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "PAD",
+        "first_difference": {
+          "a": [
+            3840,
+            "on",
+            0,
+            85,
+            49
+          ],
+          "b": [
+            3840,
+            "on",
+            0,
+            85,
+            50
+          ],
+          "event_index": 21,
+          "tick": 3840,
+          "track": 1,
+          "track_name": "PAD"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261203,
+        "sha256": [
+          "eadd7d210c9fcd08e4fa3c4b981a5d904c42d1b5e65324303dfcd8dec14beebc",
+          "0d2ccf046131bf45b85abf87f27efaffb94b939276d26455aec843e8fe494ec4"
+        ],
+        "unit": "ambient_tidal_glass"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "PAD",
+        "first_difference": {
+          "a": [
+            1920,
+            "on",
+            0,
+            66,
+            49
+          ],
+          "b": [
+            1920,
+            "on",
+            0,
+            66,
+            50
+          ],
+          "event_index": 12,
+          "tick": 1920,
+          "track": 1,
+          "track_name": "PAD"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261204,
+        "sha256": [
+          "65d3cf6cb49ae70428788e414931f4c34d42dc61e9f197b375175741d459580e",
+          "f342984824714968a2615d62db439e56c17ae011b815a32cd860b931b642df3c"
+        ],
+        "unit": "ambient_tidal_glass"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "PAD",
+        "first_difference": {
+          "a": [
+            0,
+            "on",
+            0,
+            69,
+            49
+          ],
+          "b": [
+            0,
+            "on",
+            0,
+            69,
+            50
+          ],
+          "event_index": 3,
+          "tick": 0,
+          "track": 1,
+          "track_name": "PAD"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261205,
+        "sha256": [
+          "4773409593bf7dd4f23dc479c58b6a3e91bc90fa273fc0e3aec0284aef77ab35",
+          "bbcc4a2baca7c62971425b334a0deb632827acc5cc5f155c2364467fe7019072"
+        ],
+        "unit": "ambient_tidal_glass"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "STRINGS",
+        "first_difference": {
+          "a": [
+            34560,
+            "on",
+            0,
+            75,
+            62
+          ],
+          "b": [
+            34560,
+            "on",
+            0,
+            75,
+            61
+          ],
+          "event_index": 149,
+          "tick": 34560,
+          "track": 1,
+          "track_name": "STRINGS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261203,
+        "sha256": [
+          "0d1abd679a33f58ae6743ae4a4b670e81957452f3806ce7110c2a5c4b661b8d4",
+          "465131c42226346b5c39fa05bf23a171c97782843331482b9322fdd2be696f5c"
+        ],
+        "unit": "cinematic_northern_gate"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "STRINGS",
+        "first_difference": {
+          "a": [
+            30720,
+            "on",
+            0,
+            75,
+            62
+          ],
+          "b": [
+            30720,
+            "on",
+            0,
+            75,
+            61
+          ],
+          "event_index": 133,
+          "tick": 30720,
+          "track": 1,
+          "track_name": "STRINGS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261204,
+        "sha256": [
+          "78042934a53fded06db60c67da954402e66049c07ec023d909cc700653190e36",
+          "187196a09cbf72d62efb1efcbf41056f7a0f025d70f3db82c9a8aae9689259bd"
+        ],
+        "unit": "cinematic_northern_gate"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "STRINGS",
+        "first_difference": {
+          "a": [
+            44160,
+            "on",
+            0,
+            71,
+            62
+          ],
+          "b": [
+            44160,
+            "on",
+            0,
+            71,
+            61
+          ],
+          "event_index": 188,
+          "tick": 44160,
+          "track": 1,
+          "track_name": "STRINGS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261205,
+        "sha256": [
+          "42a0ecc38a7ea62bfa11c061cf2aeb9b130059057c82af0d3edf6df7fa2d7b5b",
+          "6f40ccc24993337bce7cc3eac48231654a4f842972328f55d49c79ec9dee5121"
+        ],
+        "unit": "cinematic_northern_gate"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "GUITAR",
+        "first_difference": {
+          "a": [
+            138240,
+            "on",
+            0,
+            67,
+            82
+          ],
+          "b": [
+            138240,
+            "on",
+            0,
+            67,
+            83
+          ],
+          "event_index": 2306,
+          "tick": 138240,
+          "track": 1,
+          "track_name": "GUITAR"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261203,
+        "sha256": [
+          "7ff04372b5d818321a72fd21fad4e573d0f449a71fa7c5370fbcc121b2ea631f",
+          "cf76195c13fd60adc0451dfc7d7cd0b11226ac5a76c99cd868c60cd44d0c2a6a"
+        ],
+        "unit": "folk_hill_country"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "GUITAR",
+        "first_difference": {
+          "a": [
+            138240,
+            "on",
+            0,
+            67,
+            82
+          ],
+          "b": [
+            138240,
+            "on",
+            0,
+            67,
+            83
+          ],
+          "event_index": 2306,
+          "tick": 138240,
+          "track": 1,
+          "track_name": "GUITAR"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261204,
+        "sha256": [
+          "aa3b89899aa911d73377a44e9f503de172c9d7fb586eacfe7ba4c2b5bb0f52e6",
+          "9ab291f527b7be63ad79aa5e5d621b9ea227540dc51621806a9c96dcb1a8824c"
+        ],
+        "unit": "folk_hill_country"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "GUITAR",
+        "first_difference": {
+          "a": [
+            138240,
+            "on",
+            0,
+            67,
+            82
+          ],
+          "b": [
+            138240,
+            "on",
+            0,
+            67,
+            83
+          ],
+          "event_index": 2306,
+          "tick": 138240,
+          "track": 1,
+          "track_name": "GUITAR"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261205,
+        "sha256": [
+          "efea875c70964277dabda083643583a7c7ac7ee8c7b9b3a54f63b1a2c7acd5cf",
+          "a71c3efd938eb39a4d6bf5f711718f7d1511bd0c7747c013aa0f264a06e333d2"
+        ],
+        "unit": "folk_hill_country"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "KICKS",
+        "first_difference": {
+          "a": [
+            2640,
+            "on",
+            9,
+            42,
+            76
+          ],
+          "b": [
+            2640,
+            "on",
+            9,
+            42,
+            77
+          ],
+          "event_index": 35,
+          "tick": 2640,
+          "track": 1,
+          "track_name": "KICKS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261203,
+        "sha256": [
+          "d76d30a833c57dac02dc934ffefdb149f3e892aad24f9175264ce59a3616359e",
+          "2d9aa846b83e47b48c8d11ef52acd7741c8dd32d0630c10a6a2bec781511d3ac"
+        ],
+        "unit": "house_night_signal"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "KICKS",
+        "first_difference": {
+          "a": [
+            4320,
+            "on",
+            9,
+            36,
+            103
+          ],
+          "b": [
+            4320,
+            "on",
+            9,
+            36,
+            104
+          ],
+          "event_index": 49,
+          "tick": 4320,
+          "track": 1,
+          "track_name": "KICKS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261204,
+        "sha256": [
+          "0b7fc91432b02da8d880d44cf336d5e747af82361653d8a47cda191a1460ab7b",
+          "50e746d9a064e507048a66f086dd58259c60a137bc968a5e8fd3db2475070653"
+        ],
+        "unit": "house_night_signal"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "KICKS",
+        "first_difference": {
+          "a": [
+            480,
+            "on",
+            9,
+            36,
+            103
+          ],
+          "b": [
+            480,
+            "on",
+            9,
+            36,
+            104
+          ],
+          "event_index": 5,
+          "tick": 480,
+          "track": 1,
+          "track_name": "KICKS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261205,
+        "sha256": [
+          "d5e64fc827cadfcdf5173c30d46fc484a6a6964db30c71f29a42428032af9946",
+          "73c5775429bd73fc0e78db988fc4b464d977f017dd1d60e42f32e19fbc19723d"
+        ],
+        "unit": "house_night_signal"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            61440,
+            "on",
+            9,
+            36,
+            115
+          ],
+          "b": [
+            61440,
+            "on",
+            9,
+            36,
+            116
+          ],
+          "event_index": 967,
+          "tick": 61440,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261203,
+        "sha256": [
+          "ca4f92e36e3e5763a1b7a19dc64c551ff4d2218898e96f657264debd8ab85369",
+          "5582cddb4016ad8d2efd07446de6dc758ce44f3ffd667df628520e5385f5b7ce"
+        ],
+        "unit": "jazz_late_set"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            61440,
+            "on",
+            9,
+            36,
+            115
+          ],
+          "b": [
+            61440,
+            "on",
+            9,
+            36,
+            116
+          ],
+          "event_index": 975,
+          "tick": 61440,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261204,
+        "sha256": [
+          "fb10a2c3ba1d5d1ce07813733e61c4b00b8bdc911ac699653b9bd687bbd239c2",
+          "233089dce1fde026c8532f6df6359f38cc3f59a7b5523cac9aad88d83c59babb"
+        ],
+        "unit": "jazz_late_set"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            61920,
+            "on",
+            9,
+            36,
+            115
+          ],
+          "b": [
+            61920,
+            "on",
+            9,
+            36,
+            116
+          ],
+          "event_index": 981,
+          "tick": 61920,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261205,
+        "sha256": [
+          "04670fc62b7d8eb24473a556899069d5bf62cbf7e0c62a2dbe6b79179f143a3b",
+          "38d66e7bbf42dfe17c588945e4d98960c1ffe8cc93a187f0a536be105e646b9a"
+        ],
+        "unit": "jazz_late_set"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "BASS",
+        "first_difference": {
+          "a": [
+            16080,
+            "on",
+            0,
+            50,
+            94
+          ],
+          "b": [
+            16080,
+            "on",
+            0,
+            50,
+            95
+          ],
+          "event_index": 52,
+          "tick": 16080,
+          "track": 2,
+          "track_name": "BASS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261203,
+        "sha256": [
+          "19a219caecebc7e39d943775a176ea8fd784481d57cc705ddd4cd57a734b3794",
+          "62371b1f1b2a18c0581cd463ee8b232cde1afa41ada14aebbe534d82d67e06eb"
+        ],
+        "unit": "latin_salt_harbor"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "BASS",
+        "first_difference": {
+          "a": [
+            16080,
+            "on",
+            0,
+            50,
+            94
+          ],
+          "b": [
+            16080,
+            "on",
+            0,
+            50,
+            95
+          ],
+          "event_index": 52,
+          "tick": 16080,
+          "track": 2,
+          "track_name": "BASS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261204,
+        "sha256": [
+          "b5d494c4d0a50c02e4d7d7ea4406279a31b1542a53f8bf911f37cf73c0ef7e26",
+          "04b76cb9da72654888c1fae78c6948469efe15ef3420b315175b317a902d4572"
+        ],
+        "unit": "latin_salt_harbor"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "BASS",
+        "first_difference": {
+          "a": [
+            16080,
+            "on",
+            0,
+            50,
+            94
+          ],
+          "b": [
+            16080,
+            "on",
+            0,
+            50,
+            95
+          ],
+          "event_index": 52,
+          "tick": 16080,
+          "track": 2,
+          "track_name": "BASS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261205,
+        "sha256": [
+          "f367e5c58d1914ee6d1b95f713430287521a6f2a1c3732ae57d677a489616857",
+          "79e66e5977b9359ec63ab78ef2554e3be431abb759c4fa79105ce82cda51868f"
+        ],
+        "unit": "latin_salt_harbor"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            61440,
+            "on",
+            9,
+            49,
+            103
+          ],
+          "b": [
+            61440,
+            "on",
+            9,
+            49,
+            102
+          ],
+          "event_index": 737,
+          "tick": 61440,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261203,
+        "sha256": [
+          "8e7a7adbbe1cec8507ca1082eba9bded7b2a67aca1bd3eaa37b0854c3ff56da7",
+          "4cd0fb58a038c053e81271456e1c722a95956d05270730f323437c3214075c0e"
+        ],
+        "unit": "lofi_rain_study"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            61440,
+            "on",
+            9,
+            49,
+            103
+          ],
+          "b": [
+            61440,
+            "on",
+            9,
+            49,
+            102
+          ],
+          "event_index": 733,
+          "tick": 61440,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261204,
+        "sha256": [
+          "40d5707800821e427f734af26205861d8c5ed7dce2bdfc15acac8165b049bb8f",
+          "4cfb0423d4c1401a8f31a9602859141f7430abc64a4781c669156d101e9a3545"
+        ],
+        "unit": "lofi_rain_study"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            61440,
+            "on",
+            9,
+            49,
+            103
+          ],
+          "b": [
+            61440,
+            "on",
+            9,
+            49,
+            102
+          ],
+          "event_index": 741,
+          "tick": 61440,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261205,
+        "sha256": [
+          "b1fd2b097a904258d1b4fec390652967691b477ab2516291de76de6368ae8650",
+          "353b435846a2f9987e2394972d26b068b4650d2d7610038e52f6c1401ab48097"
+        ],
+        "unit": "lofi_rain_study"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            48000,
+            "on",
+            9,
+            36,
+            115
+          ],
+          "b": [
+            48000,
+            "on",
+            9,
+            36,
+            116
+          ],
+          "event_index": 477,
+          "tick": 48000,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261203,
+        "sha256": [
+          "e99838ff74027168b16a8310544ba52831e8d647b67e4d7f2aa9656b4d5a71a9",
+          "3719253e8cdc3bb5ca9946c0dd14b2fb2e1ff7959f76043f1358340e9c25abcd"
+        ],
+        "unit": "pop_bright_window"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            46080,
+            "on",
+            9,
+            36,
+            115
+          ],
+          "b": [
+            46080,
+            "on",
+            9,
+            36,
+            116
+          ],
+          "event_index": 431,
+          "tick": 46080,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261204,
+        "sha256": [
+          "1a33bd2ba9e0837e64fa3a049bd13a853cfc148c3b294c73ff1fadfbc26f7910",
+          "4edd18c2aaaf5f552ac7dccfcdc3fdc6e34852b95e6c1295799645a422a88e3a"
+        ],
+        "unit": "pop_bright_window"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            51840,
+            "on",
+            9,
+            36,
+            115
+          ],
+          "b": [
+            51840,
+            "on",
+            9,
+            36,
+            116
+          ],
+          "event_index": 511,
+          "tick": 51840,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261205,
+        "sha256": [
+          "a6b1df4dc9c972ce9d4c417a69b632ea10abfd8e597098342c25541e0234f807",
+          "958899399cc32ddf30e63cff94df65dd2b5edafb4569d77dcff62e8db60a7bd9"
+        ],
+        "unit": "pop_bright_window"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            15360,
+            "on",
+            9,
+            36,
+            115
+          ],
+          "b": [
+            15360,
+            "on",
+            9,
+            36,
+            116
+          ],
+          "event_index": 229,
+          "tick": 15360,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261203,
+        "sha256": [
+          "02d73bc09ed2f3bee003117ba9dcb09b332bc2cdacf15ac7d4d26e6201712742",
+          "95e372e1b0bb97d0e6e9da59db480f1ddb6ce27d931e05fae35be94c03757eb1"
+        ],
+        "unit": "rock_iron_road"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            15840,
+            "on",
+            9,
+            38,
+            115
+          ],
+          "b": [
+            15840,
+            "on",
+            9,
+            38,
+            116
+          ],
+          "event_index": 219,
+          "tick": 15840,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261204,
+        "sha256": [
+          "c290a2d6d0227cbeb56e5d73b6989305395446d33d9112a60d2d8de2ab87473b",
+          "556f9e19d1f993dce5bb8a4b9dd12e2b3990e3c0c0fa175d3c7ece63388f21cc"
+        ],
+        "unit": "rock_iron_road"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            15360,
+            "on",
+            9,
+            36,
+            115
+          ],
+          "b": [
+            15360,
+            "on",
+            9,
+            36,
+            116
+          ],
+          "event_index": 227,
+          "tick": 15360,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261205,
+        "sha256": [
+          "d6c457651deb1b7a062515d170d835028d13fa12cc1a64274f476d366f134cfd",
+          "616d088d87d257710075f30a8f707dba3a6fbd239dce84bfbf2f62893d997cbc"
+        ],
+        "unit": "rock_iron_road"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            23040,
+            "on",
+            9,
+            49,
+            103
+          ],
+          "b": [
+            23040,
+            "on",
+            9,
+            49,
+            102
+          ],
+          "event_index": 219,
+          "tick": 23040,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261203,
+        "sha256": [
+          "e62c6ce9d2ebe2d1a225dab31637ab288de99b04e25780c8bf913dc235a1a919",
+          "e488bc4b8285c9f157a66dc490cf1ee38f324408897f346c248426b45ba3ef7f"
+        ],
+        "unit": "lofi_hiphop"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            23040,
+            "on",
+            9,
+            49,
+            103
+          ],
+          "b": [
+            23040,
+            "on",
+            9,
+            49,
+            102
+          ],
+          "event_index": 231,
+          "tick": 23040,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261204,
+        "sha256": [
+          "32efcd4e214244cea7cdf55598fd268aa9f86b9bc858e4052a5945be5193f211",
+          "3664f448857c2bd299fc50ed24e2d2aa360db20a3f3b0deaa972fb5d7c4ec49f"
+        ],
+        "unit": "lofi_hiphop"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            23040,
+            "on",
+            9,
+            49,
+            103
+          ],
+          "b": [
+            23040,
+            "on",
+            9,
+            49,
+            102
+          ],
+          "event_index": 221,
+          "tick": 23040,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261205,
+        "sha256": [
+          "9ba7af6fbaed6d357525cbced0f0a0555be29ae6cfa044556cb641bdf5d3e499",
+          "51d75f2bd419f0589bb8761754618487dfc698b3e698333dc05a67962d1df297"
+        ],
+        "unit": "lofi_hiphop"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            23400,
+            "on",
+            9,
+            38,
+            31
+          ],
+          "b": [
+            23400,
+            "on",
+            9,
+            38,
+            32
+          ],
+          "event_index": 251,
+          "tick": 23400,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261203,
+        "sha256": [
+          "d9e9921d3bcf4d9c87ed442203756bfa10f18d7baa58b3f86678eff8c77e21bb",
+          "9e7c49abc48b7119366661488c0ec6cebad0e61f998b40dc236611adb0c67174"
+        ],
+        "unit": "pop"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            39360,
+            "on",
+            9,
+            36,
+            127
+          ],
+          "b": [
+            39360,
+            "on",
+            9,
+            36,
+            126
+          ],
+          "event_index": 445,
+          "tick": 39360,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261204,
+        "sha256": [
+          "b33608039a39b24385be32dad754e1178be64ce8d9882d6065eafbd510f57924",
+          "30a886c93c1f7c2e69f6a016a68c033e35fd7bc6fc6284f9539d88fd5130b244"
+        ],
+        "unit": "pop"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            29280,
+            "on",
+            9,
+            38,
+            115
+          ],
+          "b": [
+            29280,
+            "on",
+            9,
+            38,
+            116
+          ],
+          "event_index": 321,
+          "tick": 29280,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261205,
+        "sha256": [
+          "10ceb7182eb6df1539e8d65cb67c576255b90ce1da45cf3d4cd03a8eac222852",
+          "0dd1836bdf358f585c5424df3c84931cfa1940f6a4a3ce39b840531ca2fe96f2"
+        ],
+        "unit": "pop"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            11040,
+            "on",
+            9,
+            38,
+            104
+          ],
+          "b": [
+            11040,
+            "on",
+            9,
+            38,
+            105
+          ],
+          "event_index": 53,
+          "tick": 11040,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261203,
+        "sha256": [
+          "8c91614cd429b46a2415560daf82cbb3322852526355e14cd8ac0b44c9f41cee",
+          "4278e4665635e9ed18a021a3e29091b48731077031a0fbbb180db602f365d230"
+        ],
+        "unit": "rnb"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            10080,
+            "on",
+            9,
+            38,
+            104
+          ],
+          "b": [
+            10080,
+            "on",
+            9,
+            38,
+            105
+          ],
+          "event_index": 38,
+          "tick": 10080,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261204,
+        "sha256": [
+          "9acfada219bdd2dec20f2032baec238e51b545f0e39b5afd6f636ac0b29da484",
+          "d56bbfe021bca94e05e6412739c6abeed96dac169c08ae129211927fe9fc5ce6"
+        ],
+        "unit": "rnb"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            15360,
+            "on",
+            9,
+            36,
+            104
+          ],
+          "b": [
+            15360,
+            "on",
+            9,
+            36,
+            105
+          ],
+          "event_index": 121,
+          "tick": 15360,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261205,
+        "sha256": [
+          "a322e10e519587b42737bbf86f246bff0e34d26a67c77923fbd73f41b46aa31e",
+          "c575685edf0d11b2b7139955ee1c49600e96b9c0f7e6433c61526c86207fa5b8"
+        ],
+        "unit": "rnb"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            8160,
+            "on",
+            9,
+            38,
+            115
+          ],
+          "b": [
+            8160,
+            "on",
+            9,
+            38,
+            116
+          ],
+          "event_index": 119,
+          "tick": 8160,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261203,
+        "sha256": [
+          "a58eff7d49486a06c0856473c50ad827b05f2cefe7e5db9dfb5ac9d926464395",
+          "94bc0cf9a57541a190f89140bb50e4d9b130733427922c1203314dc5f43aa5ea"
+        ],
+        "unit": "rock"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            12960,
+            "on",
+            9,
+            38,
+            115
+          ],
+          "b": [
+            12960,
+            "on",
+            9,
+            38,
+            116
+          ],
+          "event_index": 177,
+          "tick": 12960,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261204,
+        "sha256": [
+          "b49f0095e1784ec90bcacb4ad3a3d1b88fd90075ced19f552492ba1dac0c6fab",
+          "7905946084d8e0bc43237224e31f0c1d84b09ad0ed0d2b68c7467a02003d281a"
+        ],
+        "unit": "rock"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            9600,
+            "on",
+            9,
+            36,
+            115
+          ],
+          "b": [
+            9600,
+            "on",
+            9,
+            36,
+            116
+          ],
+          "event_index": 143,
+          "tick": 9600,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261205,
+        "sha256": [
+          "6d6fc44d967efc617440cfb677f580b5285c1a4973a1146a743f6a7d89aedffe",
+          "336dbc24af6d5af329861ffc41f45afe5e9987a969f13323c1d6f8d6a539ddd9"
+        ],
+        "unit": "rock"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            16920,
+            "on",
+            9,
+            38,
+            40
+          ],
+          "b": [
+            16920,
+            "on",
+            9,
+            38,
+            41
+          ],
+          "event_index": 127,
+          "tick": 16920,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261203,
+        "sha256": [
+          "da49c16e21da964a7321e3f4e4ac405775a7761ef000011cb59d287f74597745",
+          "7e77f06c5110e5b298af0f6f8987b15a375aaa5f056a55744925fb3e3cbad2e8"
+        ],
+        "unit": "trap"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            22440,
+            "on",
+            9,
+            47,
+            103
+          ],
+          "b": [
+            22440,
+            "on",
+            9,
+            47,
+            104
+          ],
+          "event_index": 191,
+          "tick": 22440,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261204,
+        "sha256": [
+          "f3cc8c8551bce9dd219d4affe49b9ee19312ec5aedf9614bbaef2d14a97ac8ce",
+          "55e1bae6ad419d1bc5f6d97ec58bfaf340efe7a0d54d96b0001fdc72d3ea2c15"
+        ],
+        "unit": "trap"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            14160,
+            "on",
+            9,
+            36,
+            103
+          ],
+          "b": [
+            14160,
+            "on",
+            9,
+            36,
+            104
+          ],
+          "event_index": 81,
+          "tick": 14160,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "engine_fixture",
+        "seed": 20261205,
+        "sha256": [
+          "604fa169e5f24148634fbcd3742fab649c954e2a1c818a7bc778b29f48c15b00",
+          "f3063789badb3fef55ce2bce5ee9986465c44c6764cc12866b3258aac6818428"
+        ],
+        "unit": "trap"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            25440,
+            "on",
+            9,
+            39,
+            127
+          ],
+          "b": [
+            25440,
+            "on",
+            9,
+            39,
+            126
+          ],
+          "event_index": 230,
+          "tick": 25440,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261203,
+        "sha256": [
+          "94876337d498cb69f9da43496168725c5fadf679e3ba14130e62339bd5343a38",
+          "c210622ae4fd4721abe00332a1107009dfa40eacf612770fa4ba2ae3bb90aa56"
+        ],
+        "unit": "main-01"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            23520,
+            "on",
+            9,
+            39,
+            127
+          ],
+          "b": [
+            23520,
+            "on",
+            9,
+            39,
+            126
+          ],
+          "event_index": 202,
+          "tick": 23520,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261204,
+        "sha256": [
+          "0a60da8115b6dbad42aa592f05116934a4853a9fccb6b349150465dbc4d8b0fa",
+          "2a29420611f903fcb43c42d1f3c5a9898f50c3a3aee422ffd64fc1c0607fffc3"
+        ],
+        "unit": "main-01"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            25440,
+            "on",
+            9,
+            36,
+            127
+          ],
+          "b": [
+            25440,
+            "on",
+            9,
+            36,
+            126
+          ],
+          "event_index": 215,
+          "tick": 25440,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261205,
+        "sha256": [
+          "05a5890c8c56504134fd4223d38884d69268a866f24d033710844e2387ad2c6e",
+          "d565d35155b8bfe20fa92af35e968f5073623edcc60915b2d718b0889267dce8"
+        ],
+        "unit": "main-01"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            33600,
+            "on",
+            9,
+            38,
+            127
+          ],
+          "b": [
+            33600,
+            "on",
+            9,
+            38,
+            126
+          ],
+          "event_index": 143,
+          "tick": 33600,
+          "track": 2,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261203,
+        "sha256": [
+          "76a269f99b0f05c39cd0f95b63f5cfd28a9a61288c87f08e3f92d159cc212804",
+          "46dac785de764d944139d2067f85bb30cdeb9f067453369e59a034b2b8aaf31c"
+        ],
+        "unit": "main-02"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            56640,
+            "on",
+            9,
+            38,
+            127
+          ],
+          "b": [
+            56640,
+            "on",
+            9,
+            38,
+            126
+          ],
+          "event_index": 449,
+          "tick": 56640,
+          "track": 2,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261204,
+        "sha256": [
+          "00c3b956ffe81d5b5eeeac0dec86a468029e7b23c9ede8276ef8c77c13cd1584",
+          "0bbf0fcb7fb08fddc8d9120d3c5b49ebd573d0bb44f0c5780c42b6323570a613"
+        ],
+        "unit": "main-02"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "KEYS",
+        "first_difference": {
+          "a": [
+            1920,
+            "on",
+            0,
+            74,
+            55
+          ],
+          "b": [
+            1920,
+            "on",
+            0,
+            74,
+            56
+          ],
+          "event_index": 13,
+          "tick": 1920,
+          "track": 1,
+          "track_name": "KEYS"
+        },
+        "kind": "r6_song",
+        "seed": 20261205,
+        "sha256": [
+          "51c3066ead7f8ee879ae93557a5fee953560c7bd1bd62f8162e74efe76d59c10",
+          "8697c3bd39b903a69267bd0d84b9572d8b43a855ec8b2dffda41dd661ce9e934"
+        ],
+        "unit": "main-02"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            26400,
+            "on",
+            9,
+            38,
+            127
+          ],
+          "b": [
+            26400,
+            "on",
+            9,
+            38,
+            126
+          ],
+          "event_index": 275,
+          "tick": 26400,
+          "track": 2,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261203,
+        "sha256": [
+          "c2231749d5192d5d5666c0ae3614ed78cf0f912aca150b33ccc90a9440a0e891",
+          "8346da043a98b73a1ef545846871780bdd1ae1adbc66d267753c7c723e8b5927"
+        ],
+        "unit": "main-03"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            24480,
+            "on",
+            9,
+            38,
+            127
+          ],
+          "b": [
+            24480,
+            "on",
+            9,
+            38,
+            126
+          ],
+          "event_index": 243,
+          "tick": 24480,
+          "track": 2,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261204,
+        "sha256": [
+          "e5ce628405d52de9e13f38f49579dfd6af2f123592c12d1f4391a29090c522a8",
+          "845b6c15ba9a7f750be2e1002809d97d8ac9f18c79caac9301badbc0ce749135"
+        ],
+        "unit": "main-03"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            23520,
+            "on",
+            9,
+            38,
+            127
+          ],
+          "b": [
+            23520,
+            "on",
+            9,
+            38,
+            126
+          ],
+          "event_index": 241,
+          "tick": 23520,
+          "track": 2,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261205,
+        "sha256": [
+          "222377ca7d4ba1dc19f27b443780c0ce03dd6d7b3b97dd12c201a016fe05c4d0",
+          "9fb9b80909be1631fc53bff062ac862b29435ab5919945ec02644b2ba77defe7"
+        ],
+        "unit": "main-03"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            0,
+            "on",
+            9,
+            49,
+            94
+          ],
+          "b": [
+            0,
+            "on",
+            9,
+            49,
+            95
+          ],
+          "event_index": 3,
+          "tick": 0,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261203,
+        "sha256": [
+          "de5d851881c83b3099705a0d3f0dfea1626914e84b96f2d311dc247c1f77212b",
+          "d8039d0cbfe1c7f23f1e237825d02834182b4b2e5a87deb711a1bd62f4139ac4"
+        ],
+        "unit": "main-04"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            0,
+            "on",
+            9,
+            49,
+            94
+          ],
+          "b": [
+            0,
+            "on",
+            9,
+            49,
+            95
+          ],
+          "event_index": 3,
+          "tick": 0,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261204,
+        "sha256": [
+          "25a57bac3f44ab19a216e2fadf1ad15001375904e08272cd66bdb44bd44c4685",
+          "00d0eaad5a483a50f5023ef2bfb4b8613d00dde999dab7c1016ba6f5e3c3295e"
+        ],
+        "unit": "main-04"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            0,
+            "on",
+            9,
+            49,
+            94
+          ],
+          "b": [
+            0,
+            "on",
+            9,
+            49,
+            95
+          ],
+          "event_index": 3,
+          "tick": 0,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261205,
+        "sha256": [
+          "10ebad33f14db3572475a62b6d6d873339396020ec63f3d0b4cc164fe0216ff0",
+          "5ff63dbd02b2ad8e79b33a9f4906d86259676cd42cbba640611ab3e6c596cefd"
+        ],
+        "unit": "main-04"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            23040,
+            "on",
+            9,
+            49,
+            127
+          ],
+          "b": [
+            23040,
+            "on",
+            9,
+            49,
+            126
+          ],
+          "event_index": 233,
+          "tick": 23040,
+          "track": 2,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261203,
+        "sha256": [
+          "8422d271e2e7bed83baf77035e9df052877db24d348d0528acd91f6b91852e1d",
+          "dcd4bc4204f3b37b9bf3c0d5e54d4acedc1f910a7c8718d9ca1003eef469da1b"
+        ],
+        "unit": "main-05"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            23040,
+            "on",
+            9,
+            49,
+            127
+          ],
+          "b": [
+            23040,
+            "on",
+            9,
+            49,
+            126
+          ],
+          "event_index": 239,
+          "tick": 23040,
+          "track": 2,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261204,
+        "sha256": [
+          "b54469f7b66d9fce54f2cacb07d594efc1d6b06dc57ea8c12ffed209f6607e57",
+          "16728b808f2c3cbadb897264123ab348deafd8e5833505bd48f5471e37dcf8f2"
+        ],
+        "unit": "main-05"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            23040,
+            "on",
+            9,
+            49,
+            127
+          ],
+          "b": [
+            23040,
+            "on",
+            9,
+            49,
+            126
+          ],
+          "event_index": 243,
+          "tick": 23040,
+          "track": 2,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261205,
+        "sha256": [
+          "b10ce60a00c91deb8166cb2d8f3de8dd7f8392ac0f1d06c6b626ae858bd0191f",
+          "82ea6ee7cd3f7f04edc1f2127413ff51a33e9ba0de43515dfa423e087a6bef72"
+        ],
+        "unit": "main-05"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            26400,
+            "on",
+            9,
+            38,
+            127
+          ],
+          "b": [
+            26400,
+            "on",
+            9,
+            38,
+            126
+          ],
+          "event_index": 385,
+          "tick": 26400,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261203,
+        "sha256": [
+          "bfa1f894ea53f067660918d691a25fbca266cccdac85a335743694de18aee5b8",
+          "3b7f993021fcfaefe04acbbde96fb6836cfffeba81c31d31f477d295adc7f703"
+        ],
+        "unit": "main-06"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            24480,
+            "on",
+            9,
+            38,
+            127
+          ],
+          "b": [
+            24480,
+            "on",
+            9,
+            38,
+            126
+          ],
+          "event_index": 347,
+          "tick": 24480,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261204,
+        "sha256": [
+          "6579233a838119bae5eb7caf599c2f6f0a923768305f40ec19cd91deb6d62828",
+          "b571ee080d3f751cd009d7e4e1a3b40aa6024cb2c5c14f973ab6262a66fbfece"
+        ],
+        "unit": "main-06"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            23520,
+            "on",
+            9,
+            38,
+            127
+          ],
+          "b": [
+            23520,
+            "on",
+            9,
+            38,
+            126
+          ],
+          "event_index": 355,
+          "tick": 23520,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261205,
+        "sha256": [
+          "4472243b2fe0fca3e8f85b492f492e768c55ffd8d71960176cf95f3cdd2c6eb5",
+          "213e638b6d912b3a559eeacca2d152cb9c381fe2143c1ea753627480aac7b0f4"
+        ],
+        "unit": "main-06"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            960,
+            "on",
+            9,
+            42,
+            71
+          ],
+          "b": [
+            960,
+            "on",
+            9,
+            42,
+            72
+          ],
+          "event_index": 12,
+          "tick": 960,
+          "track": 2,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261203,
+        "sha256": [
+          "eb1b1747c532c11c5bff6db5ea18ae4e0e7a5102ef46730576a902d1657e2351",
+          "4faf4130d9f4e1aa6cf46bded9b3ac7582fbb2d230c1046e8ece37a3606d033a"
+        ],
+        "unit": "main-07"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            960,
+            "on",
+            9,
+            42,
+            71
+          ],
+          "b": [
+            960,
+            "on",
+            9,
+            42,
+            72
+          ],
+          "event_index": 9,
+          "tick": 960,
+          "track": 2,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261203,
+        "sha256": [
+          "2d245aa6bbc6a704d7678dcde51401942e0e277c0ef48f9b6c51e49d0874c803",
+          "dd45d5018c10319d77a099df32d93704a57279d621bc29b61c3f7c6b0e56be24"
+        ],
+        "unit": "main-08"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "PIANO",
+        "first_difference": {
+          "a": [
+            960,
+            "on",
+            0,
+            69,
+            71
+          ],
+          "b": [
+            960,
+            "on",
+            0,
+            69,
+            72
+          ],
+          "event_index": 18,
+          "tick": 960,
+          "track": 1,
+          "track_name": "PIANO"
+        },
+        "kind": "r6_song",
+        "seed": 20261203,
+        "sha256": [
+          "47de65d1c60aafc5d5f1531bbf40c15d62788272eb005eee4ac7bf814e889125",
+          "155c4659ff7ad89e5adbc7f7c260a7f2230f57126d1a54e12533d625b7c724cf"
+        ],
+        "unit": "main-09"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "PERC",
+        "first_difference": {
+          "a": [
+            30240,
+            "on",
+            9,
+            36,
+            127
+          ],
+          "b": [
+            30240,
+            "on",
+            9,
+            36,
+            126
+          ],
+          "event_index": 333,
+          "tick": 30240,
+          "track": 2,
+          "track_name": "PERC"
+        },
+        "kind": "r6_song",
+        "seed": 20261203,
+        "sha256": [
+          "063c03b27eab16a3090dade3be54b73850796ac82ea4438446c96faed71a67bc",
+          "3b2ec733ce652d58d5f2c13532500a4d99ab7c27025b5ca424fe90aa2f3612ad"
+        ],
+        "unit": "main-11"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "PERC",
+        "first_difference": {
+          "a": [
+            24480,
+            "on",
+            9,
+            36,
+            127
+          ],
+          "b": [
+            24480,
+            "on",
+            9,
+            36,
+            126
+          ],
+          "event_index": 277,
+          "tick": 24480,
+          "track": 2,
+          "track_name": "PERC"
+        },
+        "kind": "r6_song",
+        "seed": 20261205,
+        "sha256": [
+          "37d05a67c34c8f1626d0341b8740390d8abbf9a752a93dc7557d8e9c5a475dd7",
+          "39a53c0453e6553e96d9b95d3c12302ced7c554d5a5e648bd6cf5bff41152172"
+        ],
+        "unit": "main-11"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "PAD",
+        "first_difference": {
+          "a": [
+            2880,
+            "on",
+            0,
+            39,
+            55
+          ],
+          "b": [
+            2880,
+            "on",
+            0,
+            39,
+            56
+          ],
+          "event_index": 22,
+          "tick": 2880,
+          "track": 1,
+          "track_name": "PAD"
+        },
+        "kind": "r6_song",
+        "seed": 20261203,
+        "sha256": [
+          "3655a6a50b8cf6693f02df4ebec7a96ebb6f7140d17fd12cd31878e7252cffcb",
+          "7829f3deea9f15d10467003800620da763169dd9a9079f5455d54445e0528ace"
+        ],
+        "unit": "main-13"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "LOW",
+        "first_difference": {
+          "a": [
+            6720,
+            "on",
+            1,
+            39,
+            80
+          ],
+          "b": [
+            6720,
+            "on",
+            1,
+            39,
+            81
+          ],
+          "event_index": 58,
+          "tick": 6720,
+          "track": 2,
+          "track_name": "LOW"
+        },
+        "kind": "r6_song",
+        "seed": 20261205,
+        "sha256": [
+          "7f5df3c3fff24b198bfab983599e3f2abbab20031229b63e5d1a228fff59ff21",
+          "824eb8c07fa8e3cec0508f47d3e72fe629c6a64171a3764238c10d1039624c9c"
+        ],
+        "unit": "main-13"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "PAD",
+        "first_difference": {
+          "a": [
+            0,
+            "on",
+            0,
+            61,
+            58
+          ],
+          "b": [
+            0,
+            "on",
+            0,
+            61,
+            59
+          ],
+          "event_index": 3,
+          "tick": 0,
+          "track": 1,
+          "track_name": "PAD"
+        },
+        "kind": "r6_song",
+        "seed": 20261203,
+        "sha256": [
+          "31a3a0693cdad6e4a28f1b311c9f43311fea811593441f30446c29c89e2862e9",
+          "db6b4318243eacbb462efa2f09d51a909ed59992e7c3657ace233715f39cc2c0"
+        ],
+        "unit": "main-14"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "PULSE",
+        "first_difference": {
+          "a": [
+            10800,
+            "on",
+            1,
+            37,
+            79
+          ],
+          "b": [
+            10800,
+            "on",
+            1,
+            37,
+            80
+          ],
+          "event_index": 92,
+          "tick": 10800,
+          "track": 2,
+          "track_name": "PULSE"
+        },
+        "kind": "r6_song",
+        "seed": 20261205,
+        "sha256": [
+          "bf427ded83aa7eb8d6c98ac8b87ab4f9fef066a663db197c8153e36fa8bd860b",
+          "2e3217dbc7fc13bd7feffaec4c19621e869f7b68a05e8ca2dd89aecba0ba8310"
+        ],
+        "unit": "main-14"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            30720,
+            "on",
+            9,
+            49,
+            127
+          ],
+          "b": [
+            30720,
+            "on",
+            9,
+            49,
+            126
+          ],
+          "event_index": 688,
+          "tick": 30720,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261203,
+        "sha256": [
+          "ec410adfc5574fef3e7a9daff2af3987683f1fca9955da276312ab35f1a0bf41",
+          "d2df0e817e2bfa104319cb7c60a713f8aaa846f14373d6104be2a9be3d7d1f8b"
+        ],
+        "unit": "main-16"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            30720,
+            "on",
+            9,
+            49,
+            127
+          ],
+          "b": [
+            30720,
+            "on",
+            9,
+            49,
+            126
+          ],
+          "event_index": 686,
+          "tick": 30720,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261204,
+        "sha256": [
+          "856df453c50c5792d79560c03c213efd7923d11df69452abc561de1539215c84",
+          "93ad955718c543c570f17dd7715fed26d45f8ef8bc317289d03818833f4c6d8c"
+        ],
+        "unit": "main-16"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            30720,
+            "on",
+            9,
+            49,
+            127
+          ],
+          "b": [
+            30720,
+            "on",
+            9,
+            49,
+            126
+          ],
+          "event_index": 692,
+          "tick": 30720,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261205,
+        "sha256": [
+          "9441c5185d37cddfffde9b9a9d4c43c97b2689b5bb2f9a62e6be9e14e999c596",
+          "b1ad6f5582d6ce841f5d1ff85fd2513e78224ddb103ac3ed0b36efdf7a252470"
+        ],
+        "unit": "main-16"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            0,
+            "on",
+            9,
+            36,
+            94
+          ],
+          "b": [
+            0,
+            "on",
+            9,
+            36,
+            95
+          ],
+          "event_index": 1,
+          "tick": 0,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261203,
+        "sha256": [
+          "f455d7b1e0d9c94878a3a2decaa34daf95ab755f5efd717e2913e762249246ee",
+          "b43b1d114c9fa2d9f91c3b3efa4d96b71ab8b552bda914abec51985c8a383fa5"
+        ],
+        "unit": "main-17"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            0,
+            "on",
+            9,
+            36,
+            103
+          ],
+          "b": [
+            0,
+            "on",
+            9,
+            36,
+            104
+          ],
+          "event_index": 1,
+          "tick": 0,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261204,
+        "sha256": [
+          "abc8ffa937c72deee63809bf865e17d3383a9cb211425922294b03e123899f79",
+          "f2f3b072de27552e54db80d8c9d24a6f0c1d7453cac286c0b6cc95065293ae60"
+        ],
+        "unit": "main-17"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            14400,
+            "on",
+            9,
+            50,
+            79
+          ],
+          "b": [
+            14400,
+            "on",
+            9,
+            50,
+            80
+          ],
+          "event_index": 173,
+          "tick": 14400,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261205,
+        "sha256": [
+          "ca3891208dcf33bfede5f9ffc262d246e2a53b2a4a34394db2359f6e6f978624",
+          "8e33c77205f5b79cf1ce7bbffddce22f37ef62a16f48dec20bb1f78885bc77a8"
+        ],
+        "unit": "main-17"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            0,
+            "on",
+            9,
+            36,
+            94
+          ],
+          "b": [
+            0,
+            "on",
+            9,
+            36,
+            95
+          ],
+          "event_index": 1,
+          "tick": 0,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261203,
+        "sha256": [
+          "7fb08e91bab1bb2cfa08f9043d194943e8116dbded5bda5f40e1404e70d3d163",
+          "2535b6e93a2fd5bcc1b8d84d5f1cc4989659466cb836bff1e5f14af90d20ddc3"
+        ],
+        "unit": "main-18"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            0,
+            "on",
+            9,
+            36,
+            103
+          ],
+          "b": [
+            0,
+            "on",
+            9,
+            36,
+            104
+          ],
+          "event_index": 1,
+          "tick": 0,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261204,
+        "sha256": [
+          "d5f0ce216b04b3459693eeea54f6744b151146ffd9f8d058cc9f68b2ff9b8e90",
+          "ed187c1c0b24dcba9e1479fc6788a7ac4407a78abf2eaa602c53708f0640a451"
+        ],
+        "unit": "main-18"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            14400,
+            "on",
+            9,
+            50,
+            79
+          ],
+          "b": [
+            14400,
+            "on",
+            9,
+            50,
+            80
+          ],
+          "event_index": 211,
+          "tick": 14400,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261205,
+        "sha256": [
+          "7eff7b4b166e96bde506bb07edcf80ba8c4dc7c6a3fb0a25ef7e5dd00f971f0d",
+          "e64b23e56c72ffd657d025ca28f2858d0031bb45e221fa7834dd1c6b7f138117"
+        ],
+        "unit": "main-18"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            20160,
+            "on",
+            9,
+            38,
+            127
+          ],
+          "b": [
+            20160,
+            "on",
+            9,
+            38,
+            126
+          ],
+          "event_index": 255,
+          "tick": 20160,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261204,
+        "sha256": [
+          "aaf7f4f157580a18779bb1340f330270924b4ac159fcd70b6260cb50af93c461",
+          "24842a4dbac6fae0edffc58e83aa6119c138e418e744dcd9bcd36d4eab4bdca6"
+        ],
+        "unit": "main-19"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            15360,
+            "on",
+            9,
+            36,
+            127
+          ],
+          "b": [
+            15360,
+            "on",
+            9,
+            36,
+            126
+          ],
+          "event_index": 189,
+          "tick": 15360,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261205,
+        "sha256": [
+          "523d8d8b2293b39939c6683f1f5d5a2f745280d01253d2574b9becd6ef603993",
+          "2b6183493f707987494983743e735fc3c0d798535642e9393852c63172b1943c"
+        ],
+        "unit": "main-19"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            51840,
+            "on",
+            9,
+            36,
+            127
+          ],
+          "b": [
+            51840,
+            "on",
+            9,
+            36,
+            126
+          ],
+          "event_index": 633,
+          "tick": 51840,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261203,
+        "sha256": [
+          "934497939d3d6ebeecc5625692370424e27f08e4bfa9e80e80cdf8a23f971fb1",
+          "821ee0b9df0200f3b54e9437144a8c620e3ee6863feb47fb51e9d1dfb6ba8fde"
+        ],
+        "unit": "main-20"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            44160,
+            "on",
+            9,
+            36,
+            127
+          ],
+          "b": [
+            44160,
+            "on",
+            9,
+            36,
+            126
+          ],
+          "event_index": 521,
+          "tick": 44160,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261204,
+        "sha256": [
+          "aac6b46c51fe5b770a3a9fd87551703606782188c1f2cb8c8edc09035aaac552",
+          "33ac530c77ca5cf1b7b75b4c23d476ec061ce368fe100319757947b21b15a97c"
+        ],
+        "unit": "main-20"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            39840,
+            "on",
+            9,
+            38,
+            127
+          ],
+          "b": [
+            39840,
+            "on",
+            9,
+            38,
+            126
+          ],
+          "event_index": 455,
+          "tick": 39840,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261205,
+        "sha256": [
+          "fc0c73ef307bf42962c295fa395726ddb1a76a472b0a7fc1a7bac6c79d6450be",
+          "1168d921af77f11cd2f0870934a611309d6f6b7df62b1f19763871ca8acea858"
+        ],
+        "unit": "main-20"
+      },
+      {
+        "arms": [
+          "release",
+          "fp-fast-probe"
+        ],
+        "engine": "DRUMS",
+        "first_difference": {
+          "a": [
+            52800,
+            "on",
+            9,
+            38,
+            127
+          ],
+          "b": [
+            52800,
+            "on",
+            9,
+            38,
+            126
+          ],
+          "event_index": 483,
+          "tick": 52800,
+          "track": 1,
+          "track_name": "DRUMS"
+        },
+        "kind": "r6_song",
+        "seed": 20261205,
+        "sha256": [
+          "96c084340e7cd4210f7db666bfe0cf5af85c2b447c726b9dbbe51734af242047",
+          "88b91fa96bd92aedef3b00a6dec6ef4c97bdc227a76e946cc43cb29fe2746126"
+        ],
+        "unit": "main-21"
+      }
+    ],
+    "mismatches_by_engine": {
+      "fp-fast-probe|BASS": 3,
+      "fp-fast-probe|DRUMS": 61,
+      "fp-fast-probe|GUITAR": 3,
+      "fp-fast-probe|KEYS": 1,
+      "fp-fast-probe|KICKS": 3,
+      "fp-fast-probe|LOW": 1,
+      "fp-fast-probe|PAD": 5,
+      "fp-fast-probe|PERC": 2,
+      "fp-fast-probe|PIANO": 1,
+      "fp-fast-probe|PULSE": 1,
+      "fp-fast-probe|STRINGS": 3
+    },
+    "repeat_identity": {
+      "compared": 150,
+      "identical": 150,
+      "rate": 1.0
+    },
+    "rt_c20_1": {
+      "counterexamples": [],
+      "perturbations": [
+        "cwd",
+        "env",
+        "locale",
+        "space_path",
+        "threads"
+      ],
+      "realisations": 750,
+      "upheld": false
+    },
+    "units": {
+      "engine_fixtures": 26,
+      "r6_songs": 24,
+      "seeds": [
+        20261203,
+        20261204,
+        20261205
+      ]
+    }
+  },
+  "support_rule": "identity_rate(arm1, arm2) == 1.0 and identity_rate(arm1, arm1 repeat) == 1.0",
+  "weight": "check"
+}

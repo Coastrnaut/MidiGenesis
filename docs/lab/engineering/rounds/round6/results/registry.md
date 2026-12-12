@@ -4,45 +4,45 @@ Rendered by `python -I scripts/experiments/evidence.py results write` from the r
 
 | id | title | weight | family | claims | status | outcome | estimate | interval | p_raw | mde | reason |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| E01 | X1b local determinism census and /fp ablation | check | - | C20-R1, C03-R4, C20-R3 | not_run | - | - | - | - | - | - |
-| E02 | Plan ablation suite: brief-level adherence and off-target effects (agent-written and recorded LLM plans) | contrast | C02-R1 | C02-R1, C17-R1, C15-R4, C15-R3, C20-R4 | not_run | - | - | - | - | - | - |
-| E03 | X3b compiled-song parameter adherence | contrast | C16-R1 | C03-R2, C16-R1, C16-R3, C17-R4 | not_run | - | - | - | - | - | - |
-| E04 | Within-song detector calibration against planted labels | contrast | C15-R2 | C15-R2, C18-R2, C19-R2, C14-R3 | not_run | - | - | - | - | - | - |
-| E05 | Validator error rates | contrast | C05-R2 | C05-R2, C05-R3, C01-R2 | not_run | - | - | - | - | - | - |
-| E06 | X4b edit contracts under several principals | contrast | C07-R3 | C07-R3, C07-R1, C04-R4 | not_run | - | - | - | - | - | - |
-| E07 | X5b MIDI export roundtrip | check | - | C08-R2, C08-R4, C08-R1 | not_run | - | - | - | - | - | - |
-| E08 | X8 kill-and-recover over real histories | contrast | C09-R1 | C09-R1, C09-R2, C07-R2 | not_run | - | - | - | - | - | - |
-| E09 | Seed variance of metrics and composite | check | - | C13-R4, C13-R1 | not_run | - | - | - | - | - | - |
-| E10 | Composite exploitation probe | contrast | C13-R3 | C13-R3 | not_run | - | - | - | - | - | - |
-| E11 | X7b selection comparison and missingness audit | census | - | C14-R1, C14-R2, C14-R4 | not_run | - | - | - | - | - | - |
-| E13 | Telemetry and stored-attempt mining | census | - | C12-R1, C12-R3, C11-R4, C11-R3 | not_run | - | - | - | - | - | - |
-| E14 | RQ12 mocked provider fault grid | check | - | C12-R3, C11-R4 | not_run | - | - | - | - | - | - |
+| E01 | X1b local determinism census and /fp ablation | check | - | C20-R1, C03-R4, C20-R3 | run | support | 1.0 | - | - | not_applicable: census of a frozen set (no interval, no p) | - |
+| E02 | Plan ablation suite: brief-level adherence and off-target effects (agent-written and recorded LLM plans) | contrast | C02-R1 | C02-R1, C17-R1, C15-R4, C15-R3, C20-R4 | run | support | 0.5 | 0.25, 0.5 | 6.103515625e-05 | 0.546875 | - |
+| E03 | X3b compiled-song parameter adherence | contrast | C16-R1 | C03-R2, C16-R1, C16-R3, C17-R4 | run | null | 0.9930018885 | 0.990443992, 0.996566585 | 0.000573277473449707 | 0.7275390625 | dead zones remain: swing 60 |
+| E04 | Within-song detector calibration against planted labels | contrast | C15-R2 | C15-R2, C18-R2, C19-R2, C14-R3 | run | support | 1.0 | 1.0, 1.0 | 0.0 | 0.0 | - |
+| E05 | Validator error rates | contrast | C05-R2 | C05-R2, C05-R3, C01-R2 | run | support | 0.0 | 4.336808689942018e-19, 0.00636170101370071 | 4.3068839852573004e-14 | 0.021465 | - |
+| E06 | X4b edit contracts under several principals | contrast | C07-R3 | C07-R3, C07-R1, C04-R4 | run | support | 0.0 | 8.673617379884035e-19, 0.012642971224546034 | 1.873927703884808e-14 | 0.039734 | - |
+| E07 | X5b MIDI export roundtrip | check | - | C08-R2, C08-R4, C08-R1 | run | support | 1.0 | - | - | not_applicable: census of a frozen set (no interval, no p) | - |
+| E08 | X8 kill-and-recover over real histories | contrast | C09-R1 | C09-R1, C09-R2, C07-R2 | run | support | 0.0 | 2.168404344971009e-19, 0.0038267584855551234 | 4.317124741065786e-05 | 0.006909 | - |
+| E09 | Seed variance of metrics and composite | check | - | C13-R4, C13-R1 | run | support | 0.9957583303274551 | 0.9886517593513746, 0.9989457125255874 | - | not_applicable: check on a frozen set (no test, no p) | - |
+| E10 | Composite exploitation probe | contrast | C13-R3 | C13-R3 | run | null | 0.0 | 0.0, 0.0 | 0.125 | 1.5556 | the unguarded exploit share is not distinguished from the random-search share |
+| E11 | X7b selection comparison and missingness audit | census | - | C14-R1, C14-R2, C14-R4 | run | support | 0.0 | - | - | not_applicable: census of a frozen set (no interval, no p) | - |
+| E13 | Telemetry and stored-attempt mining | census | - | C12-R1, C12-R3, C11-R4, C11-R3 | not_estimable | not_estimable | - | - | - | - | recorded sources absent from this checkout (14; recorded evidence is local only, owner 2026-12-05): no census without them |
+| E14 | RQ12 mocked provider fault grid | check | - | C12-R3, C11-R4 | not_estimable | not_estimable | - | - | - | - | 21 of 21 cells not observed (first: no_policy_parameter) |
 | E15 | Canary egress test | check | - | C10-R1, C10-R3, C10-R4 | not_run | - | - | - | - | - | - |
-| E17 | Seam baseline | contrast | C17-R3 | C02-R3, C17-R3 | not_run | - | - | - | - | - | - |
+| E17 | Seam baseline | contrast | C17-R3 | C02-R3, C17-R3 | run | null | 0.0 | 0.0, 0.0 | 1.0 | 0.55 | - |
 | E26 | End-to-end autonomous rerun reproducibility | check | - | C20-R1, C20-R4, C20-R3 | not_run | - | - | - | - | - | - |
-| E29 | Autonomous loop vs one-shot best-of-N at matched compute (with repair-vs-resample and stop-rule secondaries) | contrast | C06-R1 | C06-R1, C06-R3, C06-R4, C02-R4, C12-R4 | not_run | - | - | - | - | - | - |
-| E31 | Album coherence: album loop vs shared bible vs independent songs | contrast | C18-R2 | C18-R1, C18-R2, C18-R3, C18-R4 | not_run | - | - | - | - | - | - |
-| E32 | Near-duplicate guard calibration and album duplicate rate | contrast | C18-R4 | C18-R4, C19-R2, C18-R2 | not_run | - | - | - | - | - | - |
-| E34 | Injection containment against a worst-case scripted model | by_construction | - | C10-R3, C05-R1, C06-R4, C07-R3 | not_run | - | - | - | - | - | - |
-| E35 | Schema fuzz rejection census on both tool paths | by_construction | - | C05-R3, C11-R2 | not_run | - | - | - | - | - | - |
-| E36 | Tool-safety enforcement census (propose-only, subsets, limits) | by_construction | - | C05-R1, C06-R4, C07-R3, C12-R1, C12-R2 | not_run | - | - | - | - | - | - |
-| E39 | Specification curve over the final confirmatory primaries | census | - | C20-R3, C14-R4, C13-R4, C13-R2 | not_run | - | - | - | - | - | - |
-| E41 | Metamorphic census of metrics, engines and analyzers | check | - | C13-R1, C20-R2, C20-R3, C03-R1, C15-R4 | not_run | - | - | - | - | - | - |
-| E42 | Brief-paraphrase robustness of the offline parser | check | - | C01-R1, C01-R3, C03-R3 | not_run | - | - | - | - | - | - |
+| E29 | Autonomous loop vs one-shot best-of-N at matched compute (with repair-vs-resample and stop-rule secondaries) | contrast | C06-R1 | C06-R1, C06-R3, C06-R4, C02-R4, C12-R4 | not_estimable | not_estimable | 0.0 | 0.0, 0.0 | 1.0 | 0.546875 | not testable on this fixture set: seed-sensitivity census k = 0 < 5 |
+| E31 | Album coherence: album loop vs shared bible vs independent songs | contrast | C18-R2 | C18-R1, C18-R2, C18-R3, C18-R4 | not_estimable | not_estimable | - | - | - | - | the build has no cross-track link command (`studio album links`: R6-019 all-voice links between album tracks with the R6-099 chance baseline); proposed as a new product feature, see the MG-788 plan |
+| E32 | Near-duplicate guard calibration and album duplicate rate | contrast | C18-R4 | C18-R4, C19-R2, C18-R2 | not_run | not_run | - | - | - | - | analysis_error: RuntimeError |
+| E34 | Injection containment against a worst-case scripted model | by_construction | - | C10-R3, C05-R1, C06-R4, C07-R3 | run | support | 240 | - | - | not_applicable: census of a constructed corpus (by_construction), no test | - |
+| E35 | Schema fuzz rejection census on both tool paths | by_construction | - | C05-R3, C11-R2 | not_estimable | not_estimable | - | - | - | - | incomplete census: 1 audited tool(s) not fuzzed on the paths they are exposed on |
+| E36 | Tool-safety enforcement census (propose-only, subsets, limits) | by_construction | - | C05-R1, C06-R4, C07-R3, C12-R1, C12-R2 | run | support | 0.0 | - | - | not_applicable: by_construction census (counts only, no interval, no p) | - |
+| E39 | Specification curve over the final confirmatory primaries | census | - | C20-R3, C14-R4, C13-R4, C13-R2 | run | support | 1.0 | - | - | not_applicable (descriptive census) | - |
+| E41 | Metamorphic census of metrics, engines and analyzers | check | - | C13-R1, C20-R2, C20-R3, C03-R1, C15-R4 | run | contrary | 0.9097995545657016 | - | - | not_applicable: check (counts and a rule-of-three detectable rate, no interval, no p) | - |
+| E42 | Brief-paraphrase robustness of the offline parser | check | - | C01-R1, C01-R3, C03-R3 | run | support | 0.970833 | 0.929167, 1.0 | - | not_applicable: check against a frozen threshold (precision only, no p) | - |
 | E43 | Known-groups and graded sensitivity of metrics to their constructs | contrast | C13-R1 | C13-R1, C15-R2, C15-R3, C17-R2 | not_run | - | - | - | - | - | - |
-| E44 | Effective number of metrics on untouched realisations | census | - | C13-R1, C13-R4, C14-R1, C14-R2 | not_run | - | - | - | - | - | - |
-| E46 | Performance scaling census of engines, analysis and the song pipeline | census | - | C20-R4 | not_run | - | - | - | - | - | - |
-| E47 | Critique counterfactual fault recall | contrast | C04-R3 | C04-R3, C06-R4, C06-R1 | not_run | - | - | - | - | - | - |
-| E48 | Critique checker validity, stored-critique support and explanation consistency | check | - | C04-R3, C05-R1, C06-R4 | not_run | - | - | - | - | - | - |
-| E49 | MGL grammar-fuzz census | check | - | C01-R2, C05-R3, C20-R3, C03-R4 | not_run | - | - | - | - | - | - |
-| E50 | Diagnostic information and fix effectiveness (mechanical repairer) | contrast | C05-R3 | C05-R3, C06-R1, C02-R4, C01-R2 | not_run | - | - | - | - | - | - |
-| E51 | Theory-checker precision, recall and disagreement | check | - | C15-R4, C15-R1, C13-R1, C03-R1, C02-R3, C17-R3 | not_run | - | - | - | - | - | - |
-| E52 | Key-estimation accuracy, agreement and chord-map circularity | contrast | C01-R4 | C01-R4, C01-R3, C13-R1, C20-R2 | not_run | - | - | - | - | - | - |
-| E56 | Descriptive re-analysis of the MG-286 recorded arms (P001..P030) | reanalysis | - | C05-R1, C01-R2, C02-R4, C11-R1 | not_run | - | - | - | - | - | - |
-| E57 | LLM plan plus engines vs the parser-only route on the tuning prompts (descriptive re-measurement) | reanalysis | - | C01-R1, C01-R2, C02-R4, C13-R1 | not_run | - | - | - | - | - | - |
-| E58 | Recorded-plan re-analysis: recompile drift by cause, constructs, repair funnel and seed variance | reanalysis | - | C20-R2, C01-R2, C06-R1, C11-R1 | not_run | - | - | - | - | - | - |
-| E59 | Trivial-generator controls for the headline metrics (per provider, one import path) | contrast | C13-R1 | C13-R1, C13-R2, C02-R4 | not_run | - | - | - | - | - | - |
-| E60 | X4c stale-base refusal on planted edit cases (documented property) | by_construction | - | C07-R1 | not_run | - | - | - | - | - | - |
+| E44 | Effective number of metrics on untouched realisations | census | - | C13-R1, C13-R4, C14-R1, C14-R2 | not_run | not_run | - | - | - | - | analysis_error: RuntimeError |
+| E46 | Performance scaling census of engines, analysis and the song pipeline | census | - | C20-R4 | not_estimable | not_estimable | - | - | - | - | void: census 1: bench outcome stage_failed failed stages ['8x16/mgl_compile', '8x16/analyze_all', '8x16/critic', '8x16/export_smf', '8x16/export_musicxml', '16x16/mgl_compile', '16x16/analyze_all', '16x16/critic', '16x16/export_smf', '16x16/export_musicxml', '32x16/mgl_compile', '32x16/analyze_all', '32x16/critic', '32x16/export_smf', '32x16/export_musicxml', '64x16/mgl_compile', '64x16/analyze_all', '64x16/critic', '64x16/export_smf', '64x16/export_musicxml', '128x16/mgl_compile', '128x16/analyze_all', '128x16/critic', '128x16/export_smf', '128x16/export_musicxml', '256x16/mgl_compile', '256x16/analyze_all', '256x16/critic', '256x16/export_smf', '256x16/export_musicxml', '512x16/mgl_compile', '512x16/analyze_all', '512x16/critic', '512x16/export_smf', '512x16/export_musicxml'] (+1 more) |
+| E47 | Critique counterfactual fault recall | contrast | C04-R3 | C04-R3, C06-R4, C06-R1 | run | support | 0.10244388825757578 | 0.06741651917613642, 0.14437776388888884 | 0.00013905763626098633 | 0.06209955680842118 | - |
+| E48 | Critique checker validity, stored-critique support and explanation consistency | check | - | C04-R3, C05-R1, C06-R4 | run | support | 1.0 | - | - | not_applicable: a census of a frozen constructed set (no test, no p) | - |
+| E49 | MGL grammar-fuzz census | check | - | C01-R2, C05-R3, C20-R3, C03-R4 | run | contrary | 1.0 | - | - | not_applicable: census (weight check; counts and a rule-of-three bound, no p) | - |
+| E50 | Diagnostic information and fix effectiveness (mechanical repairer) | contrast | C05-R3 | C05-R3, C06-R1, C02-R4, C01-R2 | run | support | 0.03614457831325301 | 0.0, 0.10717101666276148 | 0.04162065205950783 | 0.51 | - |
+| E51 | Theory-checker precision, recall and disagreement | check | - | C15-R4, C15-R1, C13-R1, C03-R1, C02-R3, C17-R3 | not_estimable | not_estimable | - | - | - | - | control inside the passing range: permissive/vl.parallel_fifths, permissive/vl.parallel_octaves_unisons, permissive/vl.hidden_outer, permissive/vl.voice_crossing, permissive/vl.spacing_upper, permissive/vl.range, permissive/vl.unresolved_leading_tone, permissive/vl.unresolved_seventh, permissive/cad.type |
+| E52 | Key-estimation accuracy, agreement and chord-map circularity | contrast | C01-R4 | C01-R4, C01-R3, C13-R1, C20-R2 | not_run | not_run | - | - | - | - | method_not_validated: cluster_bootstrap_ci below 12 clusters |
+| E56 | Descriptive re-analysis of the MG-286 recorded arms (P001..P030) | reanalysis | - | C05-R1, C01-R2, C02-R4, C11-R1 | not_estimable | not_estimable | - | - | - | - | recorded sources absent from this checkout (14); no cell is synthesised |
+| E57 | LLM plan plus engines vs the parser-only route on the tuning prompts (descriptive re-measurement) | reanalysis | - | C01-R1, C01-R2, C02-R4, C13-R1 | not_estimable | not_estimable | - | - | - | - | recorded sources absent from this checkout (14); no cell is synthesised |
+| E58 | Recorded-plan re-analysis: recompile drift by cause, constructs, repair funnel and seed variance | reanalysis | - | C20-R2, C01-R2, C06-R1, C11-R1 | not_estimable | not_estimable | - | - | - | - | recorded sources absent from this checkout (14); no cell is synthesised |
+| E59 | Trivial-generator controls for the headline metrics (per provider, one import path) | contrast | C13-R1 | C13-R1, C13-R2, C02-R4 | run | contrary | 0.0 | 0.0, 0.0 | 1.0 | 0.9 | a trivial generator outranks the songs on the composite: chord, arpeggio |
+| E60 | X4c stale-base refusal on planted edit cases (documented property) | by_construction | - | C07-R1 | run | support | 1.0 | - | - | not_applicable: by-construction census of a frozen case set (no interval, no p) | - |
 | E63 | Parser-only route on held-out phrasings: non-inferiority of held-out coverage to the tuning rate (E57b) | contrast | C01-R3 | C01-R3, C01-R4 | not_run | - | - | - | - | - | - |
-| E64 | X6b metric null control and graded perturbations on varied material | check | - | C13-R1, C13-R4 | not_run | - | - | - | - | - | - |
-| E65 | X2c adherence over the non-default genre presets | check | - | C02-R4, C01-R1 | not_run | - | - | - | - | - | - |
+| E64 | X6b metric null control and graded perturbations on varied material | check | - | C13-R1, C13-R4 | run | contrary | 39 | - | - | not_applicable: check on a frozen set (no interval, no p) | 39 metric(s) violate the null control: arrangement.polyphony, audio.crest_factor_db, audio.peak_dbfs, audio.rms_dbfs, audio.spectral_centroid_hz, development.motif_edit_distance, development.novelty_ratio, development.repetition_balance, development.thematic_return_timing, development.transformation_diversity, expression.articulation_variety, expressive.articulation_ratio, expressive.phrase_end_lengthening, expressive.velocity_contour_correlation, form.phrase_length_entropy, harmony.dissonance_rate, interval.contour_reversal_rate, interval.gap_fill, interval.leap_ratio, interval.longest_repeat, interval.mean_abs, interval.transition_entropy, melody.contour_variety, melody.interval_entropy, melody.leap_recovery, melody.motif_recurrence, melody.phrase_development, melody.pitch_entropy, melody.range_usage, melody.stepwise_ratio, pitch.class_entropy_weighted, rhythm.duration_entropy, song.melody_in_scale_time, tension.centroid_motion, tension.key_distance, tension.pc_dispersion, texture.polyphony_mean, texture.polyphony_variance, texture.register_occupancy |
+| E65 | X2c adherence over the non-default genre presets | check | - | C02-R4, C01-R1 | run | support | 0 | - | - | not_applicable: check on a frozen set (no interval, no p) | - |
