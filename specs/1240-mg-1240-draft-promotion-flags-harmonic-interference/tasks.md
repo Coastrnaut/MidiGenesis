@@ -27,7 +27,7 @@
 ## Phase 5: Polish
 
 - [X] T008 Update the MG-388 header comment in include/midigenesis/workspace/candidate_promotion.h (advisory MG-1240 findings)
-- [ ] T009 Build Release through the build token and run `core\.promotion_harmonic_interference` plus the existing promotion/merge checks
+- [ ] T009 Build Release through the build token and run `core\.promotion_harmonic_interference` plus the existing promotion/merge checks (run deferred to the final test run)
 
 ## Dependencies
 

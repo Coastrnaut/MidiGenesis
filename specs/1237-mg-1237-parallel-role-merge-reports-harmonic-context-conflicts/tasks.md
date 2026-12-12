@@ -29,7 +29,7 @@
 ## Phase 5: Polish
 
 - [X] T008 Update the MG-373 header comment in include/midigenesis/orchestration/parallel_roles.h to name the MG-1237 rule and contract
-- [ ] T009 Build Release through the build token and run `core\.parallel_role` tests; record results in quickstart notes of the commit
+- [ ] T009 Build Release through the build token and run `core\.parallel_role` tests; record results in quickstart notes of the commit (run deferred to the final test run)
 
 ## Dependencies
 
