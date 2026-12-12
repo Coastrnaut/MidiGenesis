@@ -1,0 +1,282 @@
+[
+{"id":"L7b-001","parent":"RP-243","t":"Separate a mock diagnostic's effect from a provider edit that changes the song","q":"How much of a one-turn diagnostic's effect in mock carries through when a provider takes the edit to a changed song?","act":"study","acc":"A matched offline or capped run reports mock-diagnostic and provider-edit effects separately, fresh generation apart from deterministic rerender, and a planted removal with identical notes counts as no change.","f":[
+["243#59|243#68","Separate one-turn diagnostic effect in mock from a provider carrying an edit to a changed song, and fresh generation from rerender; test a removal that yields identical notes (MG-806/803 anchors)."]]},
+{"id":"L7b-002","parent":"RP-243","t":"Two-account check that encrypted transcripts stay unreadable","q":"Can another Windows account open the encrypted transcripts?","act":"decide","acc":"The owner performs or rules on the second-account check, and the result is recorded in privacy-security.md and provider-operations.md.","f":[
+["243#60|243#61|243#62","A person (the owner) confirms with a second Windows account that encrypted transcripts cannot be opened by another account; three docs ask the same check."]]},
+{"id":"L7b-003","parent":"RP-243","t":"Provider, effort and routing comparisons that count every attempt","q":"Does a provider, effort level or routing give better musician outcomes when every attempt is counted?","act":"study","acc":"One comparison table per provider, effort level and route on the same briefs and checks, with all attempts, applied edits and false rejections counted.","f":[
+["243#71","Effort profiles are not compared: MG-588 derives effort from model metadata, but which profile helps is research measurement."],
+["243#73","Compare musician task outcomes across supported effort levels with the same role and scope on existing observations; higher effort may give no applied improvement."],
+["243#74","Compare per-task routing (arrangement vs notation repair) before advertising a preferred provider; count all attempts."],
+["243#76","Run the same brief and checks local-first and single-provider; count false rejections and check a refusal still leaves a useful candidate."],
+["243#72","Provider-by-prompt interaction is unmeasured; E01 (MG-772, pending) covers only the local determinism census."]]},
+{"id":"L7b-004","parent":"RP-243","t":"Repeatability, safe retry and typed failures of provider runs","q":"Which providers allow safe retry, and how much do outputs and failures vary between repeated runs?","act":"study","acc":"A note lists retry-safe endpoints per provider from official docs, and a repeat-run table gives per-song variation and typed first-attempt and after-repair failures with served model and effort.","f":[
+["243#69","Which provider endpoints make retry safe (status query or idempotency) is a provider-contract question; MG-372 only retries with attempt ids."],
+["243#70","Measure music-specific nondeterminism on run evidence; MG-494 prevents duplicate paid calls but does not measure output variation."],
+["243#78","Report prompt-variant tests with served-model and effort provenance and typed first-attempt vs after-repair failures; compare raw returned MGL with wrapper stripping."]]},
+{"id":"L7b-005","parent":"RP-243","t":"Latency, cache use and context growth in real workflows","q":"Do cache, runtime and history growth change time to audition and applied edits in real workflows?","act":"study","acc":"Recorded runs report cache hits, time to audition, history size per request, deadline failures and applied edits per arm.","f":[
+["243#75","Prompt-prefix stability alone does not imply a cache hit or lower latency; compare same role instructions, payload, price and outcome."],
+["243#77","Report applied edits and time to audition by runtime, cache and output status on paired brief variants, including empty transport success."],
+["243#79","Stress-test real workflows against a dated upper-tail context and response profile; report per-request history growth and recurring deadline failures."]]},
+{"id":"L7b-006","parent":"RP-244","t":"Calibrate the chord-fit pass line like for like","q":"Is the 0.5 chord-fit line right for each style when measured the same way as a human reference?","act":"study","acc":"The chord-fit line is set from a lawful style corpus with the same measure (onset vs held notes stated), and the 'calibrated' wording in rc1-disclosure is corrected or proven.","f":[
+["244#2|244#11","Adherence chord fit uses a fixed 0.5 chord-tone share, threshold_status uncalibrated and outside pass/fail, so a melody fighting its chords can still pass."],
+["244#30|244#132","Chord fit judges a note by its onset chord only, and the 0.5 pass line is uncalibrated (REV-11 fill sheet disclosure)."],
+["244#83","Contradiction: a disclosure entry states the chord-fit pass line is calibrated, against the uncalibrated status above."],
+["244#40","harmony.chord_tone_ratio counts on-beat notes of all pitched parts (accompaniment inflates it); human references count melody notes; compute the same measure on a corpus."]]},
+{"id":"L7b-007","parent":"RP-244","t":"How much of the music the plan decides","q":"Is the distance between realisations of different plans larger than between seeds of one plan?","act":"study","acc":"An offline table of between-plan vs between-seed metric distances per preset on the recorded X8 plans, with the ratio and its interval.","f":[
+["244#4|244#8|244#24","Plan-sensitivity analysis: between-plan vs between-seed metric distance per preset on the recorded X8 plans, offline (named future work in objection cc-06)."]]},
+{"id":"L7b-008","parent":"RP-244","t":"Long-range structure, recurrence and form against a human reference","q":"Do generated songs' recurrence, form and arrangement fall inside human reference bands for their style?","act":"study","acc":"Structure and recurrence measures are reported for generated songs beside a lawful human reference band per style, with a chance base rate, and labelled unvalidated unless an annotator check exists.","f":[
+["244#3|244#23|244#27","Compute a long-range recurrence measure (structureness at 16+ bars or SSM section recurrence) on realised plans, X8 output included, against a human reference."],
+["244#9|244#35","Set recurrence targets as style bands from a human corpus: repetition is idiomatic in dance styles, and in trance the most and fairly varied patterns were liked most."],
+["244#48","Use the Harmonix Set (about 10-11 segments, 6-7 distinct labels per track) as a lawful reference band for segment count and label reuse."],
+["244#82","Check the register's statement that corpus baselines exist for repeat coverage and phrase length before using them."],
+["244#28","Chance base rate for motif recurrence: measure planned motifs' interval patterns in unplanned output of the same engines."],
+["244#10|244#26","Check per-section track activity (MUTE, per-section IN, DENSITY) of plans against a human reference as arrangement targets."],
+["244#59|244#107","Evaluate complete interrupted themes, transitions between contrasting sections vs literal copying, and density/tension cross-effects; corpus repetition counts set no target."],
+["244#36|244#44","Validate structure and pattern measures against annotators or listeners first: pattern-discovery algorithms agree poorly with annotators and each other."]]},
+{"id":"L7b-009","parent":"RP-244","t":"Novelty and typicality pressure from guards, critic and ranking","q":"Do guard bands, the critic and ranking push songs toward typical, less contrasting output?","act":"study","acc":"A novelty measure is reported beside guard metrics on recorded pools, and the change in novelty and section contrast after accepted critique cycles is measured.","f":[
+["244#19|244#20|244#22","Guard bands, reviser and ranking favour output near band centres (typicality pressure); add a novelty or surprise measure and measure the selection pressure."],
+["244#33","Report novelty and predictability as their own dimension, not merit: liking follows an inverted U and depends on context."],
+["244#16","Diagnose against a style band, not the song's own median (the self-median critic misled on some songs and can homogenise); test whether critique lowers section contrast."],
+["244#76","Repeat with actual critic operators and conditioned register rather than counting a recovery score as progress."]]},
+{"id":"L7b-010","parent":"RP-244","t":"Measure part-to-part coordination against shuffled and real references","q":"Do generated parts relate to each other more than shuffled pairings, and how close to real music?","act":"study","acc":"Part-to-part metrics are computed on recorded songs with shuffled-pairing and real-music baselines; the register-bound claim is kept only if collisions drop.","f":[
+["244#5|244#37|244#41","Measure relations between generated parts directly (onset alignment, pitch-range overlap, chord agreement between parts), not adherence to supplied chords."],
+["244#43","Report every cross-part metric against a shuffled-pairing and a real-music reference (as MuseGAN and Salem et al. did), and say when it fails to separate them."],
+["244#46","Perfect onset coincidence is not best: bass-drum asynchrony and role-specific offsets shape groove, so cross-part timing targets should be role-dependent ranges."],
+["244#39","Check whether per-part register bounds reduce part collisions and crossings, or drop the claim."],
+["244#135","REV-12: the voice metric pairs voices by register rank across tracks, not by real parts."]]},
+{"id":"L7b-011","parent":"RP-244","t":"Composite weights, Pareto retention and quality-diversity","q":"Does candidate ranking change under other weights, explicit unknowns or a quality-diversity view?","act":"study","acc":"An offline ranking study on recorded pools with a weight sweep, a Chebyshev alternative, unknown counts, order stability and a quality-diversity curve.","f":[
+["244#1","The composite score's weights were never varied, and Pareto filtering on small pools keeps nearly every candidate non-dominated."],
+["244#6|244#32","Report quality vs diversity as a curve over temperature, seed or pool size, not one point; guard against diversity collapse and measure metric-pair conflict."],
+["244#45","Keep per-niche alternatives (MAP-Elites) only with bounded music descriptors checked under noisy scores; MAP-Elites is unstable with noisy fitness."],
+["244#21","Count unknown objective values per pool and test whether ranking changes when unknowns are handled explicitly rather than averaged."],
+["244#67|244#115","Validate metric invariance and proxy optimisation against hidden independent endpoints; show weight sweep, epsilon-constraint or Chebyshev alternatives."],
+["244#79","Report pairwise order stability with unknown and tie states, and stratify newly added prompts."],
+["244#78","Remove the overlapping objective in a separately versioned exploratory arm and inspect transfer."]]},
+{"id":"L7b-012","parent":"RP-244","t":"Metric reliability across seeds and reruns","q":"How much does each metric vary across seeds and reruns of a fixed brief?","act":"study","acc":"A per-metric table of seed spread and test-retest correlation on fixed briefs, with per-song minimum beside mean and ICC marked undefined where variance is zero.","f":[
+["244#49|244#93","Report metric spread across seeds per brief (studio analyze seeds, MG-667, is the tool)."],
+["244#64|244#112","Hold the brief fixed, vary the seed and show score spread; equal composites across every song make ICC undefined, not proof of reliability."],
+["244#56|244#99","Build a per-metric test-retest correlation table (no study id yet)."],
+["244#57|244#105","Analysis tables show the per-song minimum beside the mean for each setting in a metric-only ranking."],
+["244#73","Retest the same original prompts and report newly covered genre and seed cases separately."]]},
+{"id":"L7b-013","parent":"RP-244","t":"Metric validity against independent outcomes and gaming","q":"Do guard metrics track independent outcomes, and can an optimiser raise them without musical change?","act":"study","acc":"Each guard metric's card records a planted gaming test and its relation to an independent endpoint, or states 'untested'.","f":[
+["244#55|244#98","Test whether an optimiser can raise a 'resistant' metric without musical change (planted gaming case MG-1104 pending)."],
+["244#63|244#111","Use synthetic metrics to check an independent observer: measure objective gains against losses on an unrelated family; disagreement is not audible harm."],
+["244#70|244#102","Test high metric scores against low user success or a dispreferred take."],
+["244#58|244#106","MG-273 calibration bands are descriptive; whether out-of-band means bad music is still open."],
+["244#80","Blind musical coherence ratings vs metric ranks: report rank correlation and uncertainty without assuming a positive outcome."]]},
+{"id":"L7b-014","parent":"RP-244","t":"Widen and check the calibration and reference-overlap sets","q":"Are calibration bands and overlap lines set on enough varied, lawful reference material?","act":"study","acc":"The calibration report lists zero-spread bands, adds longer lawful references, states the 12-TET scope, and fixes overlap lines before freeze with a confirmation half.","f":[
+["244#14","Many calibrated bands are degenerate (no spread), so fit falls back to the advisory range; build a richer calibration set."],
+["244#118","Try longer pieces with rests and independent permitted references before claiming broader calibration."],
+["244#13","Metrics agreed with the owner in 1 of 3 clear pairs, and song cost rests on one measured song; EP and album costs are scaled, not measured."],
+["244#81","Docs state genre profiles cover 12-TET Western idioms only; check that scope is stated wherever bands are used."],
+["244#29","Calibrate melody overlap lines before rules freeze, on pilot briefs and a held-out split of approved corpora, with a fixed ladder and a confirmation half."],
+["244#25","Extend the RQ19 reference-overlap evaluation with a commonness-weighted baseline, an adjudicated-case set and a precision-weighted operating point."]]},
+{"id":"L7b-015","parent":"RP-244","t":"Declared versus realised plans and adherence by constraint load","q":"How much of a declared plan or brief is realised in the MIDI, and how does it fall with more constraints?","act":"study","acc":"Offline tables of declared vs realised sections and stated-idea realisation, and adherence split by number of constraints, on recorded songs with eligible and excluded inputs listed.","f":[
+["244#50|244#94","Per-song table of declared vs realised section lists (MG-1054/MG-920 are the tools)."],
+["244#34","Measure how many ideas a model states in its plan are realised in the MIDI and how stable across reruns; LLMs realised about 17-50% in prior work."],
+["244#68|244#100","X8 framing: separate reproducibility of saved plans, survival of same-pitch overlaps and fidelity to requested attributes; report eligible and excluded inputs (MG-813)."],
+["244#42|244#47","Report adherence by constraint load: per-constraint pass about 41% but all eight held 5.7%; LLM satisfaction falls to about 0.42 with four constraints."],
+["244#61|244#109","Simulated power recheck of proposed contrasts; segment rendered notes by heard boundaries for adherence; chart best-so-far adherence before saturation."],
+["244#74","Independently annotate reference arcs and permute section order, treating notes and the declared plan separately."],
+["244#38","Compare LLM-authored tension curves with template curves, since a generated profile did worse than a template in prior work."]]},
+{"id":"L7b-016","parent":"RP-244","t":"Metric implementation and oracle defects","q":"Which metric implementations disagree with their sources or fail planted cases?","act":"study","acc":"Each named metric has a planted fixture showing the defect fixed or the limit stated on its metric card.","f":[
+["244#52|244#95","Key-profile values: Krumhansl 1990 p.30 differs from the oracle table; source read needed for MG-1049."],
+["244#54|244#97","accent_alignment's velocity tolerance is contradicted by its formula (fix MG-1058 pending); review the relation table."],
+["244#53|244#96","Compare energy_arc_fit before and after an SMF round trip of one song (format loss; MG-734 covers the MGL round trip only)."],
+["244#84|244#139","Estimator accuracy and the small drum energy range stay open residuals, with album arc, palette conformance and unknown-metric handling."],
+["244#116|244#51","An edited span copying its neighbour reversed passes PCO and SJ; the copy guard must flag it (continuity oracle MG-1109 after the A5 pilot)."],
+["244#117","Compare two engines on held common tones, independent mode estimates and velocity trends; check perceived energy against per-section note distributions."],
+["244#136|244#137","Construct checks: beat length from bar 0 gives 1.0 on a 6/8 eighth grid; cadence_strength and final_resolution read the chord map only and are mode-blind."],
+["244#7","Compare scores with a music-aware diff on a canonical form, since raw MusicXML note order and voice numbering make naive diffs miscount."]]},
+{"id":"L7b-017","parent":"RP-244","t":"Null baselines and within-piece controls for diagnostics","q":"Do diagnostics beat a shuffle or near-miss control within the piece?","act":"study","acc":"Each diagnostic in scope is reported with a shuffle or near-miss control and its off-target metrics.","f":[
+["244#75","Compare against a same palette/register shuffle distribution; report the leap denominator and excess over null."],
+["244#62|244#110","Use within-piece change measures beside corpus distributions; anchor a theme test to a near-miss theme, not only an unrelated piece."],
+["244#65|244#113","Present levelwise movement and control metrics for a rendered excerpt; off-target shifts can defeat a claimed targeted improvement."],
+["244#71|244#103","Compare long-window dynamics envelopes at equal mean and range; a 1/f slope claim alone does not imply preference."],
+["244#60|244#108","Audition one velocity pattern on alternate patches to see whether dynamic contour survives orchestration (research lead only)."]]},
+{"id":"L7b-018","parent":"RP-244","t":"LLM judge flip rate and drift","q":"How often does an LLM judge flip with order or drift between runs on close musical variants?","act":"study","acc":"Pairwise judge runs in both orders on fixtures report flip rate and disagreement on near-identical variants, with replayable edits saved.","f":[
+["244#12","No real judge flip rate is measured; LLM-judge position bias on music facts is unknown."],
+["244#66|244#114","Save replayable edits and a short drift check, and report judge disagreement on close variants; a temperature label cannot prove exact replay."]]},
+{"id":"L7b-019","parent":"RP-244","t":"Component and route comparisons","q":"Which component, prompt template or route causes a measured difference?","act":"study","acc":"A factorial or matched comparison over at least 3 seeds and two brief sets reports effect intervals and interactions, and states which constraints hold by construction.","f":[
+["244#31","Factorial component swap (component x prompt template x metric set) over at least 3 seeds and two brief sets, with effect intervals and interaction terms."],
+["244#18","Compare AI-written hooks against engine leads and a hybrid on melody-structure measures."],
+["244#15","Account for how much of the output constraints hold by construction vs by post-hoc checks (hand-encoded rule cost)."],
+["244#17","Later studies listed: S7 section-aware planning, S8 album bible (secondary), S10 edit safety."]]},
+{"id":"L7b-020","parent":"RP-244","t":"Album cohesion audit by explicit constraints","q":"Do album cohesion checks detect controlled corruptions of cross-song constraints?","act":"study","acc":"A planted-corruption fixture set shows the album checks flag broken cross-song constraints, and E31's estimability is stated.","f":[
+["244#69|244#101","Audit album cohesion by explicit cross-song constraints and controlled corruptions; the same meter in two songs is not aesthetic cohesion (MG-630 anchor)."],
+["244#130","REV-10: E31's primary is not estimable without album links, and there is no independent motif detector."]]},
+{"id":"L7b-021","parent":"RP-244","t":"Declared endpoints and preregistered minimums for metric studies","q":"Are metric-study endpoints and minimum observations fixed before results?","act":"rule","acc":"Metric studies state endpoints and minimum observations before running; any post-result change is labelled exploratory.","f":[
+["244#72|244#104","Compare declared endpoints with realised evidence; post-result changes are labelled exploratory."],
+["244#77","Preregister minimum phrase observations and test on unseen cases before treating ties as unknown."]]},
+{"id":"L7b-022","parent":"RP-245","t":"Offline memorisation screen of model-written themes and motifs","q":"Do model-written THEME and MOTIF sequences match public-domain tunes, and what does the screen miss?","act":"study","acc":"An offline screen of the 137 X8 sequences against a fixed public-domain collection reports matches as a lower bound, with the miss rate on planted altered copies and the operating point.","f":[
+["245#2|245#3|245#5|245#8|245#9|245#10|245#13|245#14","Screen the 137 model-written THEME/MOTIF sequences of the X8 plans offline against public-domain tune corpora, collection and cutoff fixed first; matches are a lower bound."],
+["245#6","Base-rate audit (offline, no spend): screen existing LLM-planned outputs against the project's own fixture corpus, labelled not training-data attribution."],
+["245#4","Report the copy screen's miss rate on planted mode-changed and heavily altered copies, since detectors recall only part of altered duplicates."],
+["245#23","Check the claim that the screen is evaluated on adjudicated cases with a stated operating point."],
+["245#7","P1 MIDI production lane: complete songs for the owner from new imitation-checked briefs, a labelled scale reference only, never used to tune."]]},
+{"id":"L7b-023","parent":"RP-245","t":"Q9 copy-screen rule fixtures and boundary cases","q":"Does the Q9 periodicity and copy rule hold on boundary, adversarial and realistic negative cases?","act":"study","acc":"The research-owned Q9 fixture set adds 16 vs 17 step loops, a varied 8-event arch, realistic similar-rhythm negatives and boundary alerts, each with an independent expected result.","f":[
+["245#19|245#26","Report union coverage and contributing occurrences separately; test phase-aligned loops at exactly 16 vs 17 grid steps and with a changed pickup."],
+["245#20|245#27","Probe realistic unrelated parts with similar rhythm (disjoint synthetic rhythm makes negatives easy) and alerts near pass/fail boundaries."],
+["245#21|245#28","Possible missed hook: with span within 16 steps and equal first and last pitch sets, p = L-1 may call a varied phrase periodic from one comparison."],
+["245#22|245#29","Add an adversarial within-bar 8-event varied arch ending on its start pitch, paired with a genuine repeated cell; check the filtered run, not only the verdict."]]},
+{"id":"L7b-024","parent":"RP-245","t":"Licence register and source verification","q":"Which cached sources and corpora lack a recorded licence or a verified primary document?","act":"study","acc":"sources.csv has no empty licence cell without a reason, the corpus fingerprints are recorded, and the GM percussion table is checked against GM1.","f":[
+["245#11","Licence is known for only 360 of 715 cached works; record licences before any redistribution, for example the private MG-doc cache."],
+["245#12","Full licence and privacy review: missing licence fields (items 1-4), MIDI Association documents (7), provider terms per key (8)."],
+["245#18|245#25","Count and fill empty licence cells in sources.csv (licence register items with no id)."],
+["245#17|245#30","Corpus licence check and fetch (owner approved): fingerprint OpenEWLD and Mutopia files under untracked out/corpus with the MG-1110 tool."],
+["245#1","Verify the GM percussion key table cited by six percussion strategies (S086) against the GM1 document; the page marks it not document-verified."]]},
+{"id":"L7b-025","parent":"RP-245","t":"Audit reference sets and give album checks a baseline","q":"Are reference sets free of repeats, mislabels and artist overlap, and what does an album baseline look like?","act":"study","acc":"Each reference set used for bands has a recorded audit, and the album palette check reports a same-artist or same-album baseline.","f":[
+["245#15","Audit reference sets for repeats, mislabels and artist overlap before calibrating style bands, and state each reference-relative metric's assumptions."],
+["245#16","Give the album palette check a same-artist or same-album baseline; screened album studies have no within-album consistency baseline."]]},
+{"id":"L7b-026","parent":"RP-246","t":"Owner blind listening session design","q":"How should the optional owner-only listening session run, and what render and excerpt choices does it rest on?","act":"decide","acc":"The owner authorises or declines the session; if run, it is recorded with blind order and the answer key outside the folder, and the fade, excerpt and loudness choices are sourced.","f":[
+["246#1","Optional owner-only listening appendix after the primary result: at most 60 minutes, randomised order, answer key outside, separately authorised, no participant study."],
+["246#4|246#84","Owner 60-minute listening session (no id): a recorded session with the key outside the folder would show it ran; packet tool MG-1140 and kit MG-1045 pending."],
+["246#5|246#85","Listening sub-study with no id (owner question O07 open): a recorded keep/edit preference sheet in blind order."],
+["246#2","Source the 15 ms excerpt fade-in from a primary reference, and confirm the packet's render path matches the earlier render features."],
+["246#144","Add a one-sentence pure-tone caveat for BS.1770 to the listening spec."],
+["246#3","Open: does a 45 s excerpt from the 30% point represent the song, how large is louder-sounds-better bias at matched RMS, how much does the GM SoundFont shape judgements."],
+["246#60","A person confirms the oscillator preview is audible on real speakers."]]},
+{"id":"L7b-027","parent":"RP-246","t":"Report blind comparisons without overreading them","q":"What must a blind comparison report keep so that ties, missing votes and exposure are not read as preference?","act":"rule","acc":"The listening report schema has separate fields for discrimination, preference, ties, missing votes, skipped candidates, exposure count and play order, shown after ratings lock.","f":[
+["246#25|246#111","Show non-musical reasons for silence and method limits in blind diagnostics; held opinion, missing votes and fixture agreement do not support ranking."],
+["246#135","After ratings lock show section identity, absent or misaligned markers, measured loudness and silent excerpts; keep valid ties apart from missing votes."],
+["246#134","Retain exposure count, playback order and preceding section; a repeatedly auditioned draft gains a familiarity advantage."],
+["246#132","Retain skipped and unrated candidate records when comparing a multi-objective audition workflow."],
+["246#31|246#88","With source labels hidden, reproducible discrimination and musical preference go to distinct report fields."]]},
+{"id":"L7b-028","parent":"RP-246","t":"Blind draw fixtures report eligibility, exclusions and aliases","q":"Does the listening draw show eligible, ineligible, omitted and alias counts per lane without implying preference?","act":"study","acc":"Run on the b130 synthetic fixtures, the draw output (MG-1140) shows per-lane eligible, unselected, ineligible and omitted counts with reasons, aliases and single-take fallbacks.","f":[
+["246#35-43","Fixtures D, X5, X5L and X7: build blind sessions with transparent inclusion, duplicate and failure reasons; synthetic, no ratings."],
+["246#44-47","README, manifest and G5: keep standalone auditions when all paired comparisons fail; no ratings and no grounds to infer preference."],
+["246#48","A pairs: distinguish pairing availability from single-arm success."],
+["246#49","A pool: represent the one-song lane in a blind audition and report its limited variety."],
+["246#50","A key: independently randomised, size-imbalanced input; no preference or exposure claim."],
+["246#51","B pairs: seeds are alternate realisations within briefs."],
+["246#52","B pool: a standalone draw can represent lanes very unequally."],
+["246#53","B key: show eligible-but-unselected and ineligible counts separately; a capped queue is neither a full panel nor an outcome."],
+["246#54","G3 pairs: require completion on both sides for matched audition while reporting single takes; a path or hash alone is not a complete take."],
+["246#55","G3 key: keep machine-readable blind keys apart from media, including omitted briefs and why."],
+["246#56","G3 pool: no feature beyond media-only selection and lane-aware sampling; counts do not describe take quality."],
+["246#57","C key: record aliases across generator runs while offering one blind audition per exact file."],
+["246#58","C pairs: report the subset eligible for matched listening and keep the playable counterpart when a paired take fails."],
+["246#59","C pool: keep both session origins when deduplicating; byte identity cannot find musically equal distinct encodings."]]},
+{"id":"L7b-029","parent":"RP-246","t":"Track-level difference list for E/H song pairs","q":"Which tracks actually differ between the E and H versions of each seed-1 song?","act":"study","acc":"For the 8 E/H pairs in songs/ and songs2/, a note-level comparison lists differing tracks at the same absolute tick, and a planted pair with identical notes and different bytes lists none.","f":[
+["246#115-130|246#68-83","For each of 8 E/H seed-1 song pairs, list tracks whose events differ at the same absolute tick and solo only those; a planted identical-notes pair lists none."]]},
+{"id":"L7b-030","parent":"RP-246","t":"Perceptual questions answerable only by listening","q":"Which perceptual claims can an owner blind A/B settle under the no-participant rule?","act":"decide","acc":"Each question is answered by an owner blind A/B under the no-participant rule or recorded as not answerable, with its reason.","f":[
+["246#6|246#92","Whether minimal graph cost (MG-240 graph composition) sounds smooth is a listening question."],
+["246#7|246#93","How a spectral formula (MG-242) sounds on a given piano is a listening question."],
+["246#12|246#98","Compare blinded whole-arrangement and excerpt ratings on the same renders, with shuffled section order as control; search hits show no improvement."],
+["246#13|246#99","Test whether musicians can tell a near-identical pair apart before a style diagnostic suggests an edit."],
+["246#14|246#100","Novelty reception: offer familiar-to-surprising takes; a blind counterexample where intermediate novelty is least liked by the artist."],
+["246#16|246#102","Hook audition with matched playback starts; measure recognition time apart from preference for repetition and section loudness."],
+["246#18|246#104","Compare a phrase ending in open and closed forms: can a listener locate the bar and rate closure; hold retries constant for repairs (E29, MG-787)."],
+["246#33|246#90","Compare mild render distortion with timing variation; detectability need not imply preference."],
+["246#133","Repeat an orchestration comparison with fixed notes on two patches and a listener task naming the intended line."]]},
+{"id":"L7b-031","parent":"RP-246","t":"Candidate selection and ranking against human judgement","q":"Do selection, ranking and critique match human judgement, with missing judgements accounted for?","act":"decide","acc":"Each comparison is assigned an offline proxy or an owner blind A/B, or recorded as blocked by the no-participant rule, and missing judgements are reported.","f":[
+["246#10|246#96","Whether a preference ranking (MG-504) transfers to other sections is research measurement."],
+["246#11|246#97","Blind inspection of specialist-role critiques (MG-614) is research measurement."],
+["246#17|246#103","Test candidate selection against listener judgements and a ranked baseline, accounting for selectively missing judgements."],
+["246#9|246#95","Test musician floors and benefit for the E11 X7b selection comparison (MG-782 pending)."],
+["246#15|246#101","Compare structural checks and musician intent judgements independently, using a valid but unwanted chorus."],
+["246#32|246#89","Blind compare a lower-deviation edit with the original; no improvement in ratings falsifies the aesthetic implication."],
+["246#34|246#91","Compare the generator against both references under matched render and excerpts; no significant difference is not equivalence."],
+["246#131","Compare a polarised and a consensus track with the same mean; global agreement can hide opposing raters."],
+["246#26|246#112","Compare matching a minimum structure with satisfying the named form, meter and length; keep quality judged by musicians."],
+["246#27|246#113","Compare engines on one brief with paired seeds, brief as the unit, plus separately authored briefs and rephrasings; inspect unexplained preference flips."]]},
+{"id":"L7b-032","parent":"RP-246","t":"Musician-facing workflow questions under the no-participant rule","q":"Which musician-facing workflow questions can get an offline proxy, and which stay blocked?","act":"decide","acc":"Each question gets an offline proxy (scripted or fixture) or a 'blocked: no-participant rule' disposition recorded by the owner.","f":[
+["246#19|246#105","Assess spoken feedback separately from tree naming and preserved focus (MG-315 anchor); the protocol alone establishes no feature."],
+["246#20|246#106","Record discovery and appraisal before acceptance in a section-revision flow, apart from UI response and keystroke prediction (MG-314 anchor)."],
+["246#21|246#107","Test live gesture control with musician timing against replayed gesture paths before claiming co-creative use."],
+["246#22|246#108","Ask a musician to recover a rejected candidate using displayed labels only; a glossary scan cannot measure comprehension (MG-310 anchor)."],
+["246#23|246#109","Optional performer-intent capture beside a passage, tested by reproduction on another playback setup; research lead from one case."],
+["246#24|246#110","Check the observed workflow on the target platform rather than inferring working software from dependency text."],
+["246#28|246#114","Ask an unaided collaborator to reconstruct a rejected generation and explain a revision using only retained diagnostics."],
+["246#29|246#86","Editor-specific refinement task separating intended-edit success from musician understanding; the questionnaire already covers ease."],
+["246#30|246#87","Cueing benefit beyond existing protocols: compare intended scope with actual edits and use effort, not note count (MG-041 anchor)."],
+["246#61","RS-071: preserving an imperfect fragment the musician brings, checked against MG-443 locks."],
+["246#62","RS-073: scope and visibility presentation across workspace levels (MG-596)."],
+["246#8|246#94","Whether scheduled MIDI output (MG-523) improves DAW coordination is a research question on newer MIDI APIs."]]},
+{"id":"L7b-033","parent":"RP-248","t":"Redesign the key-estimation entry with enough clusters","q":"How should the key-accuracy entry be redesigned so its registered method is valid?","act":"study","acc":"A redesigned later entry meets the method's validated minimum cluster count and has an independent key check; the registered not_run stays reported.","f":[
+["248#3|248#6|248#25|248#85","E52 key accuracy was stopped by its method's validity guard as under-clustered; redesign it as a later entry with enough clusters, keeping its not_run."],
+["248#31","Reuse under-clustered or gamed entries only after redesign: E52 needs enough clusters; E10 an independent key check, as a spurious key pass can hide an adherence fall."]]},
+{"id":"L7b-034","parent":"RP-248","t":"Redesign experiment entries before any reuse","q":"Which entries need redesign before reuse, and what does each change?","act":"study","acc":"Each listed entry has a redesign note (pools, relation, pairs, source, primary) checked on dev or synthetic fixtures before any reuse.","f":[
+["248#13","Redesign before reuse: E11 independent plans, E41 velocity relation, E47 fresh pairs, E52 clusters, E39 representability, E51 limits, E59 composite, independent key check."],
+["248#27","E11 reuse: build pools from independent plans, not engine seeds of one plan, so pool variety reflects different songs."],
+["248#26|248#86","E04: name the corpus source in the regeneration list (PB-44, unallocated) so its third source becomes estimable."],
+["248#28","Reuse on unseen material only: corpora not censused before (E13, E56-E58) and registered pairs never scored by a product test (E47)."],
+["248#82","E39: representability in the multiverse spec (unallocated)."],
+["248#83","E41: correct the velocity relation before reuse."],
+["248#84","E47: fresh pairs for any reuse."],
+["248#17","Replace trivial primaries: E02 form adherence on notes-only segmentation, E29 anytime AUC of best-so-far, E11 seed ranking moved to a census."],
+["248#19","Readiness priorities (2026-12-06): E02 tied counts, E03 ENERGY fixtures, E17 scope, E29 census, E43 power, E47/48 labels, E51/52, E59, E64 rule, E26/E39."]]},
+{"id":"L7b-035","parent":"RP-248","t":"Reruns on recorded data and on newer builds","q":"Which past analyses should be rerun, and on what data and build?","act":"study","acc":"Each rerun is run with logging and checked return codes, reported apart from the record and never pooled with it.","f":[
+["248#33","Rerun the 11 corpus entries on the regenerated X38 corpus on a later build, reported apart and never pooled with the record."],
+["248#30","Rerun only the analysis step on recorded calls (same command and time bound, low load, outside quiet windows) when it timed out under load, beside the not_run."],
+["248#23","Rerun the 360 unlogged X6/X7 analyze commands with logging and checked return codes."],
+["248#53","Rerun the tuning benchmark so O1/O2 are known for all A1/A2 cells and the O1 Holm cells run."],
+["248#24","X1 environment perturbations: seeded replay under a changed environment."],
+["248#5","Re-measure the engine avoid-list and the phrase_bars = 3 fix on the freeze build before the songwriter guide relies on them."],
+["248#2","MusicXML structure audit over the bundle exports of the 24 briefs before and after the drop fix."]]},
+{"id":"L7b-036","parent":"RP-248","t":"Persistence, crash and edit-fault studies beyond process kill","q":"Do persistence and edit safety hold under power loss, interleaved edits and real-model resume, and at what refusal cost?","act":"study","acc":"A fault map lists every injected fault (power cut, fsync failure, stale, conflicting, locked, partial) with the recovered state and false-refusal counts from an independent oracle.","f":[
+["248#1|248#16","Power-cut arm for E08 (real power loss on owner hardware) and failed-fsync tests on Windows/NTFS; only process kill was tested."],
+["248#42","Persistence test scope: process-level only; hardware power cut not performed."],
+["248#20","Cycle 7 study 10: controlled stale, conflicting, locked and partial edit faults measuring false refusals, atomicity and crash recovery with an independent oracle."],
+["248#34|248#49","CS-10: a fault map listing every injected fault and the recovered state (MG-1092 pending)."],
+["248#11","Measure the completion cost of whole-score optimistic commits (valid disjoint proposals wrongly refused), not only protection."],
+["248#12","Measure the stale-refusal rate with scripted interleaving of human commits and agent proposals on one branch."],
+["248#14","No real model exercised the lost-proposal resume path: in the crash and resume run neither Claude nor Qwen called the propose tool."]]},
+{"id":"L7b-037","parent":"RP-248","t":"Discovery lab cycles: match strategies to the question","q":"Do lab cycles search strategies that can answer their question and report blocking bands?","act":"mg","acc":"A lab fixture brief with no in-band candidate reports the blocking band, and a melody question excludes or flags rhythm-only strategies.","f":[
+["248#4","A lab cycle with no candidate inside every band stops; widen the search (register, span, density) or report which band blocks all candidates (c01)."],
+["248#9","c04 ran a lead-melody question over rhythm-only strategies (Thue-Morse, Kolakoski, prime-gap) that cannot answer it; steer briefs to matching categories or flag it."]]},
+{"id":"L7b-038","parent":"RP-248","t":"Ablate bundled settings and the effort co-factor","q":"Which of study O's bundled setting changes, and which effort level, explain its results and the 8192 plan stops?","act":"study","acc":"One-at-a-time ablations with a confirmation batch report each setting's effect, including a medium vs high effort probe on plan stops.","f":[
+["248#7","An optimised-settings loop needs guards: one change per batch with a dated note, a confirmation batch against winner's curse, one-at-a-time ablations."],
+["248#8","Study O bundles several setting changes, so a later ablation is needed to say which one helped."],
+["248#73","High effort is a likely untested co-factor of the 8192 plan stops; steering S2 question 5 proposes a medium-vs-high probe."]]},
+{"id":"L7b-039","parent":"RP-248","t":"Brief parsing coverage and construct discoverability","q":"How well do parsing and brief-to-plan routes handle unseen phrasings and unused constructs?","act":"study","acc":"Fresh paraphrase sets (never sealed data) report parser key coverage per paraphrase class, and a brief-to-plan test reports construct uptake.","f":[
+["248#10","Measure the rule prompt parser's key coverage on fresh paraphrases (never sealed data) and drop the tuning-set arm comparison from the abstract."],
+["248#15","Paraphrase classes excluded from E42 (ellipsis, bars vs minutes, 'about 3 minutes', metaphor, 'waltz time') are listed but never measured."],
+["248#32","Decide whether native scoped regeneration reads requested checks (program, register, density, key, bars) as parameters, making them pass by construction."],
+["248#36|248#51","Absent use in 183 saved plans fits a construct writers do not discover; test whether brief-to-plan suggestions make it discoverable (E02/E07, MG-783)."]]},
+{"id":"L7b-040","parent":"RP-248","t":"Study fixtures, goldens and protocol pre-checks","q":"Which fixtures, goldens and dry-run checks must exist before an entry runs?","act":"study","acc":"Each listed fixture or check exists with an independent expected result, or the entry is declared not_run.","f":[
+["248#21","Write the hand-computed goldens (G01-G21, T1-T8, K1-K5, C1, McNemar cases) with the G10 and G08 fixes, and review the oracle spec."],
+["248#22","RP-031 step 0 mock dry run on the frozen build: each arm completes, cap refusal before send, no resend, rollover announced, no prompt text in wire logs."],
+["248#18","E49 D16: the equivalence D run uses a test-mode-only seed off the registered run_seeds (all at least 10000000) with a refused case E49-D16-refused."],
+["248#29","Check each guard band can be met by at least one mock song of the study form before the pilot; write a blind fallback rule if too few guards survive."],
+["248#35|248#50","Fixture scan before a paper package: git grep for C:/GIT/MidiGenesis in x8-results.json (scanner MG-1031 pending)."],
+["248#37|248#52","Adversarial musician fixtures (proposed, not measured failures): one-beat delay under meter change, Dorian B natural, 12-bar turnaround, compressed hats."],
+["248#40","Missing E32 album fixtures get a reviewed seeded generator, or the entry is declared not_run."],
+["248#39","Track whether each evaluation attribute comes from generated notes, claimed metadata or a planted label; historical status is not current behaviour."],
+["248#38","For optimiser comparisons publish excluded candidates and which revision was restored; an identical replay can succeed with no lasting gain."],
+["248#54","Offer isolated comparisons with the draft bound, prior candidates blocked and exact prompts saved; validate dense notation and multilingual text against real tokenisation."]]},
+{"id":"L7b-M01","parent":"RP-244","meas":true,"t":"Measured: plan-token cutoffs and trivial-fixture scores in the b85r6 bundles","q":"What did the b85r6 review measure on the frozen MIDI batches?","act":"study","acc":"The measured counts are cited with their batch and build in the paper's limitation text.","f":[
+["244#120","b85r6 part 3: 32 of 136 M0-M4 attempts stopped at exactly 8192 plan tokens, one stop logged under two codes; trivial fixtures scored high; truncation fell back offline rc 0."]]},
+{"id":"L7b-M02","parent":"RP-244","meas":true,"t":"Measured: discovery lab cycle reports","q":"What did the offline discovery lab cycles measure against their bands?","act":"study","acc":"Lab cycle counts are cited with their disclaimer that values are band measurements, not quality judgements.","f":[
+["244#126","c05_arpeggio_register: 60 of 60 combinations of 14 strategies evaluated and valid, 5 shortlisted; band measurements, not quality judgements."],
+["244#127","c03_drums_electronic: candidate 030 (pc_brush_accents) ranked 1 of 40 evaluated, insideAll false, front 0."]]},
+{"id":"L7b-M03","parent":"RP-248","meas":true,"t":"Measured: MIDI-lane plan stops and the T2 token/turn study","q":"How often did MIDI-lane songs fail at the plan-token limit, and what did the T2 token and turn cells show?","act":"study","acc":"The counts are cited with build, denominator and the T2 'not evidence' label.","f":[
+["248#71","Frozen MIDI batches M0-M4: 99 of 136 attempts completed; 32 failed at the 8192-token plan limit, 26 of them on 5 briefs; T1 bench +0.317 (denominator not stated in source)."],
+["248#60|248#61","T2 on unfrozen 8555d5e46 (not evidence): 6 of 24 blocks complete; tokens effect on f 0.45 (90% CI 0.32-0.58, n=5 blocks), turns effect on h 1.08 (n=6)."]]},
+{"id":"L7b-M04","parent":"RP-248","meas":true,"t":"Measured: process-kill recovery","q":"Did the workspace recover after process kills at the two kill points?","act":"study","acc":"The result is cited as process kill only, one host, with no power-cut claim.","f":[
+["248#41","Process kill on one host (2026-11-30), 2 of 2 kill points (after and before the commit) recovered with integrity checks passing and no resend; no power cut or drive-cache behaviour tested."]]},
+{"id":"L7b-M05","parent":"RP-251","meas":true,"t":"Measured: X4 stale and locked edit refusals","q":"Did the workspace refuse stale and locked edits in X4?","act":"study","acc":"X4 is cited with 80/80 per class and its untested cases (over-refusal, concurrency, crash).","f":[
+["251#19|251#28","X4 refused 80 of 80 stale and 80 of 80 locked edits, state unchanged; stale cases were whole older scores; over-refusal, concurrency and crash untested."]]},
+{"id":"L7b-M06","parent":"RP-251","meas":true,"t":"Measured: X5 and X8 round trips","q":"How often did MGL and plan round trips reproduce the score?","act":"study","acc":"X5 and X8 are cited with their denominators and the overlap-drop counts.","f":[
+["251#20|251#30","X5: compile-decompile-compile identical in 21 of 44 (MGL 19/20, generate 2/24); 2,521 same-pitch overlaps dropped, none added; X8 181 of 183 plans identical."]]},
+{"id":"L7b-M07","parent":"RP-251","meas":true,"t":"Measured: X7 Pareto versus composite selection","q":"Did nondominated selection differ from the composite score in X7?","act":"study","acc":"X7 is cited with the median 8 of 10, the 0.68 vs 0.70 random comparison and fixed weights.","f":[
+["251#23|251#31|251#38|251#43","X7: median 8 of 10 nondominated; median |rho| <= 0.22; 0.68 of nondominated outside composite top 3 vs 0.70 random (P = 0.15); weights never varied."]]},
+{"id":"L7b-M08","parent":"RP-251","meas":true,"t":"Measured: X3 density and energy response","q":"Did density and energy parameters move their measured attributes in X3?","act":"study","acc":"X3 is cited with rho values over 3 levels and energy 0 of 6.","f":[
+["251#32|251#39|251#45","X3: density rank-ordered over 3 sampled levels (rho 0.88-0.89, post hoc 0.97-0.98); energy weak, rho >= 0.8 in 0 of 6; no velocity control."]]},
+{"id":"L7b-M09","parent":"RP-251","meas":true,"t":"Measured: X6 metric invariance and shuffle response","q":"Which metrics were invariant to tempo, velocity and transposition and moved under shuffle in X6?","act":"study","acc":"X6 is cited per metric with its n of 24.","f":[
+["251#42|251#44","X6: chord-tone ratio and motif recurrence invariant in 24 of 24, phrase development 19/24; accent alignment within 0.05 in 11 of 24; 5 of 6 pitch metrics fell under shuffle."]]},
+{"id":"L7b-M10","parent":"RP-251","meas":true,"t":"Measured: X1 byte-identical replay","q":"Were replays byte-identical in X1?","act":"study","acc":"X1 is cited with 72/72 and 60/60 and its one-machine, fixed-build limit.","f":[
+["251#41","X1: 72 of 72 and 60 of 60 replays byte-identical on one machine, fixed build, input and seed; deviations 8 and 9 named."]]},
+{"id":"P-REJ","parent":"RP-243|RP-245|RP-248","f":[
+["243#87|245#38|245#39","study400 design drafts v6.6, v6.8 and v6.9: superseded or unlocked drafts; their rules bind only a later registered study and prerequisites are ledgered (MG-1079 etc.)."],
+["248#77","study400 brief-source options (a)-(d) and amendment 005: kept as record, not used; the owner chose option (e)."]]},
+{"id":"FOLD","f":[
+["248#74","244#8"]]},
+{"id":"DROP","f":[
+["243#63-67|243#80-86|243#88-89",""],
+["244#85-92|244#119|244#121-125|244#128-129|244#131|244#133-134|244#138",""],
+["245#24|245#31-37",""],
+["246#63-67|246#136-143",""],
+["248#43-48|248#55-59|248#62-70|248#72|248#75-76|248#78-81",""],
+["251#1-18|251#21-22|251#24-27|251#29|251#33-37|251#40|251#46",""]]}
+]
