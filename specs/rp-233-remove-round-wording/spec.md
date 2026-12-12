@@ -97,13 +97,15 @@ quoted frozen names, and `git diff` shows no CLAUDE.md change.
   the experiment work; Round 5 -> MG-612..643), "the feature backlog", or an item id.
 - **FR-004**: Paths, file names, branch names, ids, commits, dates, quotations and link targets MUST be unchanged.
 - **FR-005**: No file or folder MUST be renamed or moved; RP-234 and RP-237 produce proposal lists only, each path with
-  a reader count and a reason.
+  a reader count (files whose text names the path, from a plain search of the whole tracked tree with holdout paths
+  excluded, split into research and engineering readers) and a movable yes/no with its reason.
 - **FR-006**: RP-236 MUST produce `claude-md-draft.md` in this folder; CLAUDE.md MUST NOT change.
 - **FR-007**: The record MUST give per-file live-line counts before and after by the emulation, and the total over the
   research-owned scan before and after, on `research/clean-c` and on `research/clean-research-c1`.
 - **FR-008**: The same doc edits MUST be placed on a local branch `research/clean-research-c1` made from `origin/main`
   in its own worktree; nothing is pushed.
-- **FR-009**: `status.md` MUST propose a status for each of the seven items with its reason.
+- **FR-009**: `status.md` MUST propose a status for each of the seven items (pass, partial, pending or draft) with its
+  reason and evidence.
 - **FR-010**: The wave MUST NOT edit src/, tests/, tools/, scripts/, cmake, ledger.json, the history-words allow-lists
   or ratchet, steer.md, codex-wave-*/codex-exchange-* files or docs/lab/owner/**, and MUST NOT open or list any path
   containing "holdout".
