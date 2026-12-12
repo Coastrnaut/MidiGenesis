@@ -15,3 +15,5 @@ RP-336	pending	partly met; waits on ask A1 (core test: checkProviderSchema on do
 RP-337	blocked	open; owner question: add equal-budget resample and verdict-only arms to the approved A1 25 USD experiment	same	research/rp-241 a50fca0da
 RP-338	pending	partly met; waits on ask A2 (offline critic-guided vs random search, paired test)	same	research/rp-241 a50fca0da
 RP-339	pending	partly met; one paper citation (wording in outcomes row 38)	same	research/rp-241 a50fca0da
+RP-331	blocked	matched run not done; needs eng asks A (single agent, same role partition/tools/limits, mock-tested) and B (0 USD uncoordinated arm), then owner Q1 (paid cap) or Q2 (LM Studio time)	specs/rp-239*/status.md; docs/lab/paper/findings/RP-239-outcomes.tsv	research/rp-239 40f73fb5e
+RP-332	pending	agent proposed pass from code reading; research lead keeps pending: acceptance needs a reported gatekeeping rate per role and a fixed-vs-adaptive allocator comparison, neither measured	same	research/rp-239 40f73fb5e
