@@ -55,7 +55,8 @@
      "directness_note": "Round 3: indirect -> direct. C15 directness definition (lead decision 2026-12-03, review-round3-C15): direct = measured on symbolic music or music generation; no generation test required.",
      "change": "round 3: directness indirect -> direct per review-round3-C15 (lead keeps the stated C15 definition)",
      "review_status": "reviewed: supports, direct (directness restated for consistency, independent-review-round3-C15, 2026-12-03)",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2010.07518v1"
     },
     {
      "work_key": "doi:10.1109/access.2021.3065831",
@@ -199,7 +200,8 @@
      "locator": "Table 2 and its discussion (p. 6)",
      "finding": "Models sharing inter-track latents gave inter-track tonal distance below the training data, which the authors read as stronger harmonic relations (Table 2: smaller values are better); reading it as overshooting the human reference is this record's inference.",
      "bearing": "Chord-relation measures need human-referenced target ranges, not maximisation.",
-     "revision": 2
+     "revision": 2,
+     "version": "read as arXiv 1709.06298v2"
     },
     {
      "work_key": "arxiv:1907.05208",
@@ -226,7 +228,7 @@
      "locator": "paras [1.1.1]-[1.2.4] (pp. 1-3 of the text PDF); [3.2.1] (selection of examples)",
      "finding": "Building on Temperley (2007) and Nobile (2015), the article catalogues a recurrent rock idiom (sub-circle motion) in which the melody implies circle-of-fifths root motion while the accompanying chords move up a minor third, so melody and harmony are deliberately stratified (melodic-harmonic divorce). It cites de Clercq and Temperley's rock corpus, where +P4 root motion (2,266 occurrences) far outnumbers +m3 (410).",
      "bearing": "Reed shows melodies that deliberately diverge from the harmonic stratum (melodic-harmonic divorce) and argues that reading the melodic arrival as a non-harmonic tone misreads which stratum leads ([1.2.5]); so chord fit computed against a plain-triad chord label can misread idiomatic popular melodies. Our inference, not Reed's claim: Reed discusses analytic labels, not chord-tone metrics, and with his add9 labelling the note would count as a chord tone; a chord-context metric is therefore a defined, label-dependent measure, not a quality target.",
-     "directness": "indirect (analytic, example-based)",
+     "directness": "indirect",
      "cache_file": "reed2022-mto-subcircle.pdf",
      "cache_sha256": "edc506d3cb401ad598e2a6c867aaeec75c99171b9c7a407e3c9140e154159637",
      "source_url": "https://mtosmt.org/issues/mto.22.28.2/mto.22.28.2.reed.pdf",
@@ -248,7 +250,8 @@
       "status": "merged; re-review passed (round 3)"
      },
      "review_status": "reviewed: accepted as contrary (independent-review-round3-C15, 2026-12-03; \"plain-triad chord label\" wording; metric bearing marked as our inference)",
-     "context_note": "The broader melodic-harmonic divorce frame is Temperley (2007) and Nobile (2015), cited second-hand by Reed and unread here."
+     "context_note": "The broader melodic-harmonic divorce frame is Temperley (2007) and Nobile (2015), cited second-hand by Reed and unread here.",
+     "directness_note": "analytic, example-based"
     },
     {
      "revision": 3,
@@ -287,26 +290,25 @@
      "merged_from": "redteam-RP-152",
      "review_status": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate; locator fixed (Sec 7.1, p. 78 for the objective-vs-subjective sentence); weighted as narrative assertion",
      "music_domain": true,
-     "work_key": "doi:10.1145/3597493",
-     "title": "A Survey on Deep Learning for Symbolic Music Generation: Representations, Algorithms, Evaluations, and Challenges",
-     "authors": "Shulei Ji; Xinyu Yang; Jing Luo",
-     "year": 2023,
-     "venue": "ACM Computing Surveys 56(1)",
-     "doi": "10.1145/3597493",
+     "work_key": "arxiv:2011.06801",
+     "title": "A Comprehensive Survey on Deep Music Generation: Multi-level Representations, Algorithms, Evaluations, and Future Directions",
+     "authors": "Shulei Ji; Jing Luo; Xinyu Yang",
+     "year": 2020,
+     "venue": "arXiv preprint",
      "arxiv": "2011.06801",
-     "url": "https://doi.org/10.1145/3597493",
-     "version": "arXiv preprint (earlier title, same authors)",
+     "url": "https://arxiv.org/abs/2011.06801",
+     "version": "read as arXiv 2011.06801v1",
      "access": "full_text",
-     "locator": "Sec 6 opening (arXiv p. 65), Sec 6.2 opening (p. 74), Sec 7.1 Challenges (p. 78); 96-page 2020 arXiv draft (earlier title) of the 39-page CSUR article",
+     "locator": "Sec 6 opening (arXiv p. 65), Sec 6.2 opening (p. 74), Sec 7.1 Challenges (p. 78); 96 pages",
      "finding": "The survey asserts that, despite many proposed objective metrics, quantitative measures still lack correlation with human judgement and that subjective evaluation is indispensable (Sec 6.2 opening), and that music meeting objective standards may perform poorly in subjective evaluation (Sec 7.1).",
      "bearing": "Field-level assertion (unreferenced narrative, not data) that objective melody-structure measures are not validated quality proxies; context for treating C15 measures as guards, not quality scores.",
      "directness": "indirect",
-     "limitations": "Narrative survey; the statements are unreferenced assertions with no pooled data; read in the 96-page 2020 arXiv draft, which differs from the 39-page journal text; weight as contrary context, not data.",
+     "limitations": "Narrative survey; the statements are unreferenced assertions with no pooled data; a related 2023 ACM Computing Surveys article by the same authors (doi:10.1145/3597493) has another title, was not read and is not cited; weight as contrary context, not data.",
      "cache_file": "arxiv-2011.06801.pdf",
      "cache_sha256": "bd53bf430ab30923dad1c8983d64ef8e9297fbb8ef66af33e7dfabf5d4f48767",
      "source_url": "https://arxiv.org/pdf/2011.06801",
      "verified": {
-      "identity": "Crossref 10.1145/3597493: title, Ji/Yang/Luo, 2023, ACM Computing Surveys 56 match",
+      "identity": "Page 1 of the read copy: title, authors (Ji, Luo, Yang), arXiv:2011.06801v1, 13 Nov 2020. The earlier check named the ACM Computing Surveys article, which was not read (ruling 187)",
       "hash_match": true,
       "cache_sha256_recomputed": "bd53bf430ab30923dad1c8983d64ef8e9297fbb8ef66af33e7dfabf5d4f48767",
       "locator_read": "Sec 6 statements on lack of correlation and subjective evaluation read in docs/pdf/arxiv-2011.06801.pdf",
@@ -348,13 +350,18 @@
     },
     {
      "work_key": "doi:10.1609/aies.v9i3.43269",
-     "title": "Missing Melodies: AI Music Generation and its \"Nearly\" Complete Omission of the Global South (Mehta, Chauhan, Choudhury; AIES 2026)",
+     "title": "Missing Melodies: AI Music Generation and its \"Nearly\" Complete Omission of the Global South",
      "locator": "AIES abstract (p.1); Introduction (pp.1-2); region-wise section",
      "finding": "Over more than one million hours of audio datasets and 200+ papers, about 86% of dataset hours and over 88% of researchers (AIES abstract; 93% of papers in the Introduction) focus on Global North music; Global South genres are 14.6% of data hours; about 51% of surveyed papers are symbolic generation, which the authors argue cannot capture improvisation, ornamentation and microtonality.",
      "bearing": "Scope, not measure validity (verifier: partial): the field's data and research base is skewed toward Global North music, which motivates stating the repertoire scope of chord-relative pitch measures; the paper does not test chord-tone, consonance or tonal-distance measures. Cited for the skew only.",
      "revision": 4,
      "redteam_note": "RP-179 mir-04",
-     "music_domain": true
+     "music_domain": true,
+     "authors": "Atharva Mehta; Shivam Chauhan; Monojit Choudhury",
+     "year": 2026,
+     "cache_file": "out/rp179/verify/ethics/mehta-missing.pdf",
+     "cache_sha256": "1be52d4846d0c19b7299ec616a8fd19b1285cbb824a9450339f5d5f2ad59f9ba",
+     "openalex": "W4405095107"
     },
     {
      "work_key": "arxiv:1612.04742",
@@ -489,7 +496,8 @@
      "counterevidence": "Authors report the model reproduces the theme but makes random variations and fails to develop it across the piece (Sec VIII-C); large gap to original pieces remains. REV-02 source audit: The plainly theme-conditioned seq2seq model had worse melody inconsistency (0.46) than the unconditioned prompt baseline (0.33), so explicit conditioning alone did not produce recurrence.",
      "cache_sha256": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a",
      "revision": 2,
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2111.04093v2"
     },
     {
      "work_key": "arxiv:2208.14345",
@@ -511,7 +519,8 @@
      "directness": "direct",
      "counterevidence": "Simply repeating phrases achieved perfect form accuracy but poor ratings.",
      "cache_sha256": "9cd5d3fc4631e7b7e634e1b1214fc0016daf3370e4f28ab6baf2f6d39ae89bf9",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2208.14345v1"
     },
     {
      "work_key": "ismir:2013-161",
@@ -786,16 +795,17 @@
      "access": "full_text",
      "locator": "Sec 4.1-4.2, Figs. 1-5 (pp. 5-6)",
      "finding": "Repeated melodic phrases covered 50-90% of most songs; most phrases were 4 or 8 bars; 20% of sections exactly repeated the previous section and 29% repeated a suffix.",
-     "entailment": "Gives corpus baselines showing phrase-level repetition with variation is pervasive and quantifiable.",
+     "entailment": "Gives a corpus baseline: in one mostly Chinese pop corpus, repeated phrases cover much of most songs; variation is not measured.",
      "context": "Pop MIDI corpus (POP909), automatic repetition-structure analysis.",
      "limitations": "One genre/corpus; descriptive. REV-02 source audit: Phrases come from the authors' repetition-finding algorithm, whose description-length weights were hand-tuned to favour repetition (p. 4), so repetition coverage is partly a property of the analyser; only repeats of 4-20 measures are matched.",
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2010.07518v1"
     },
     {
-     "work_key": "arxiv:2008.01307",
+     "work_key": "doi:10.5281/zenodo.4245389",
      "title": "The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures",
      "authors": "Shih-Lun Wu; Yi-Hsuan Yang",
      "year": 2020,
@@ -837,7 +847,8 @@
      "directness": "direct",
      "counterevidence": "Repetition alone deficient.",
      "cache_sha256": "9cd5d3fc4631e7b7e634e1b1214fc0016daf3370e4f28ab6baf2f6d39ae89bf9",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2208.14345v1"
     },
     {
      "work_key": "doi:10.30535/mto.22.1.3",
@@ -1018,7 +1029,7 @@
    ],
    "contrary": [
     {
-     "work_key": "arxiv:2008.01307",
+     "work_key": "doi:10.5281/zenodo.4245389",
      "title": "The Jazz Transformer on the Front Line",
      "locator": "Table 2",
      "finding": "With structure-related events, long-term SI15 was 0.10-0.12 vs 0.11-0.14 without; explicit structure tokens did not raise long-range repetition.",
@@ -1424,7 +1435,9 @@
      "music_domain": true,
      "review": "review-round16-daw (partial, indirect; scope C17-R1)",
      "revision": 5,
-     "redteam_note": "RP-180 daw-07"
+     "redteam_note": "RP-180 daw-07",
+     "cache_file": "out/rp180/verify/deruty2022.pdf",
+     "cache_sha256": "391e8a36b7d553e0f09b0f1015c9122423b23dafead22042fec195a866c7ff75"
     }
    ],
    "note": "Revision 2: Gray & Bunescu (single qualitative sentence, unrefereed) and MeloForm AVGPITCH/SPAN accuracy (not per-part range or collision) removed. Reason narrowed to enforceability plus score-measurable separation/crossing with perceptual rationale; no study shows range bounds reduce collisions in generated music. Huron 2001 remains unread (paywalled). Round 3 (review-round3-C15): Bogaard et al. 2025 partial (exploratory register-position effect; separation and crossing not manipulated); no_direct_search added for the collision gap. Counts 3 counted / 1 direct, unchanged. Red team RP-152 (2026-12-03): verdict narrow; Disbergen et al. 2018 and Jhang et al. 2025 merged as contrary; Fischer finding leads with timbre; DeepBach relabelled direct (awaiting re-review). Round 4 (review-round4-C15): \"and attention\" dropped (no read source); Disbergen restated (timbre main effect driven by the smallest distance, none within attention conditions; Exp. 1 null uninformative by design); Jhang extreme-contrast limitation; DeepBach direct accepted (enforcement by construction, not measured); Huron 1989 sought, no OA. Counts 3 counted / 2 direct. Round 5 (review-round5-C15): every redteam_response item coded; DeepBach directness_note stale phrase removed; counts 3 / 2.",
@@ -1619,7 +1632,12 @@
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; The 202 participants and 100 melodies are on PDF p.15 (Sec 5.1 user study); the (p. 18) locator covers only the quoted sentence.): reasons[id=C15-R1].links[work_key=doi:10.1080/09298215.2021.1873392].finding was: '202-participant listening test on 100 melodies'; now: '202-participant listening test on 100 melodies (Sec 5.1, p. 15)'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; REV-08 overstated: the authors hedge (\"may be too conservative\") (ax-2001.02360.pdf PDF p.18)): reasons[id=C15-R1].contrary[work_key=doi:10.1080/09298215.2021.1873392].finding was: 'were judged too conservative'; now: 'scored high in PCS and low in MCTD, which the authors read as harmonization that may be too conservative'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; REV-08 overstated: Table 2 caption says smaller TD is better; larger TD means weaker relations (ax-1709.06298.pdf PDF pp.5-6)): reasons[id=C15-R1].contrary[work_key=doi:10.1609/aaai.v32i1.11312].finding was: 'so tighter harmonic coupling overshot the human reference.'; now: 'which the authors read as stronger harmonic relations (Table 2: smaller values are better); reading it as overshooting the human reference is this record's inference.'",
-  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; inter-track TD is Table 2 only (Table 1 is intra-track), PDF p.6): reasons[id=C15-R1].contrary[work_key=doi:10.1609/aaai.v32i1.11312].locator was: 'Tables 1-2'; now: 'Table 2 and its discussion (p. 6)'"
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; inter-track TD is Table 2 only (Table 1 is intra-track), PDF p.6): reasons[id=C15-R1].contrary[work_key=doi:10.1609/aaai.v32i1.11312].locator was: 'Tables 1-2'; now: 'Table 2 and its discussion (p. 6)'",
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C15-R1].contrary[7] doi:10.1609/aies.v9i3.43269 authors: was '(missing)'; reasons[C15-R1].contrary[7] doi:10.1609/aies.v9i3.43269 year: was '(missing)'; reasons[C15-R1].contrary[7] doi:10.1609/aies.v9i3.43269 title: was 'Missing Melodies: AI Music Generation and its \"Nearly\" Complete Omission of the Global South (Mehta, Chauhan, Choudhury; AIES 2026)'",
+  "2026-12-12 RP-764 link recheck (research-review-audit/counts-check.md; repetition coverage only): reasons[C15-R3].links[work_key=arxiv:2010.07518].entailment was: 'Gives corpus baselines showing phrase-level repetition with variation is pervasive and quantifiable.'",
+  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): doi:10.1609/aaai.v32i1.11312 version: was None; doi:10.1609/aies.v9i3.43269 openalex: was None; arxiv:2010.07518 source_url: was None; doi:10.1109/tmm.2022.3161851 source_url: was None; arxiv:2208.14345 source_url: was None; arxiv:2010.07518 source_url: was None; arxiv:2208.14345 source_url: was None",
+  "2026-12-12 ruling 187: reasons[C15-R1] contrary entry cites the 2020 arXiv survey that was read; was: {\"work_key\": \"doi:10.1145/3597493\", \"title\": \"A Survey on Deep Learning for Symbolic Music Generation: Representations, Algorithms, Evaluations, and Challenges\", \"authors\": \"Shulei Ji; Xinyu Yang; Jing Luo\", \"year\": 2023, \"venue\": \"ACM Computing Surveys 56(1)\", \"doi\": \"10.1145/3597493\", \"url\": \"https://doi.org/10.1145/3597493\", \"version\": \"arXiv preprint (earlier title, same authors)\", \"locator\": \"Sec 6 opening (arXiv p. 65), Sec 6.2 opening (p. 74), Sec 7.1 Challenges (p. 78); 96-page 2020 arXiv draft (earlier title) of the 39-page CSUR article\", \"limitations\": \"Narrative survey; the statements are unreferenced assertions with no pooled data; read in the 96-page 2020 arXiv draft, which differs from the 39-page journal text; weight as contrary context, not data.\"}",
+  "2026-12-12 directness vocabulary: reasons[C15-R1] contrary doi:10.30535/mto.28.2.6 directness was: 'indirect (analytic, example-based)'"
  ],
  "redteam_response": {
   "rp": "RP-152",

@@ -66,7 +66,7 @@
   },
   {
    "reason": "C07-R4",
-   "work_key": "doi:10.48550/arxiv.2609.34994",
+   "work_key": "arxiv:2609.34994",
    "identity": "ok (DataCite: Fernandes, Briot, Barbosa, Lopes (Helio Cortes Vieira), 2026; OpenAlex W7214754139 bearer lookup lists 'Helio Lopes'; the PDF title page gives the full name, which the corrected authors field now uses)",
    "locator_checked": "yes",
    "finding_accurate": "yes",

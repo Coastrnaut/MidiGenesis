@@ -30,7 +30,7 @@
   },
   {
    "reason": "C01-R4",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "reviewer": "independent-review-round8-C01",
    "identity": "ok (DataCite; OpenAlex W7214058364 re-queried with the bearer header this round: title matches)",
    "locator_checked": "yes (Table 23, PDF p.25; Sec 5.6, PDF p.8; gate sentence, PDF p.24; verifier definitions App. C)",
@@ -65,7 +65,7 @@
   },
   {
    "reason": "C01-R3",
-   "work_key": "doi:10.48550/arxiv.2402.08115",
+   "work_key": "arxiv:2402.08115",
    "reviewer": "independent-review-round8-C01",
    "identity": "ok (DataCite; OpenAlex W4391833261 bearer, title matches)",
    "locator_checked": "yes (Table 1, PDF p.7)",

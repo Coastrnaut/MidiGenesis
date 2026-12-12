@@ -218,7 +218,7 @@
   },
   {
    "reason": "C19-R2",
-   "work_key": "doi:10.48550/arxiv.2407.14364",
+   "work_key": "arxiv:2407.14364",
    "reviewer": "independent-review-round3-C19",
    "identity": "ok (DataCite: Batlle-Roca, Liao, Serra, Mitsufuji, Gomez, 2024)",
    "locator_checked": "yes (ax-2407.14364.pdf sha256 0fcf8241... matches; Abstract, Sec 4.1-4.2, Sec 6.1 read)",
@@ -227,7 +227,7 @@
   },
   {
    "reason": "C19-R2",
-   "work_key": "doi:10.5281/zenodo.1416969",
+   "work_key": "doi:10.5281/zenodo.1416970",
    "reviewer": "independent-review-round3-C19",
    "identity": "ok (DataCite: Flexer 2014)",
    "locator_checked": "yes (zenodo-1416970-flexer14.pdf sha256 5ecdcd59... matches; Abstract, Sec 4.1 Table 2, Sec 4.2 read)",

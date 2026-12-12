@@ -149,7 +149,7 @@
   },
   {
    "reason": "C08-R1",
-   "work_key": "doi:10.48550/arxiv.2608.21678",
+   "work_key": "arxiv:2608.21678",
    "reviewer": "independent-review-round4-C08",
    "identity": "ok (DataCite: Long, Dong, McAuley, Novack, arXiv 2026; OpenAlex W7204174426)",
    "locator_checked": "yes (Sec 1, Sec 3, Sec 4)",
@@ -221,7 +221,7 @@
   },
   {
    "reason": "C08-R3",
-   "work_key": "doi:10.48550/arxiv.2608.21678",
+   "work_key": "arxiv:2608.21678",
    "reviewer": "independent-review-round4-C08",
    "identity": "ok",
    "locator_checked": "yes",

@@ -30,7 +30,7 @@
   },
   {
    "reason": "C08-R4",
-   "work_key": "url:music-encoding.org/conference/abstracts/abstracts_mec2019/The%20effects%20of%20translation%20between%20the%20Humdrum%20%20Lilypond%20%20MEI%20%20and%20MusicXML.pdf",
+   "work_key": "url:music-encoding.org/conference/abstracts/abstracts_mec2019/the%20effects%20of%20translation%20between%20the%20humdrum%20%20lilypond%20%20mei%20%20and%20musicxml.pdf",
    "reviewer": "independent-review-round5-C08",
    "identity": "ok (round 3)",
    "locator_checked": "yes (round 3)",
@@ -89,7 +89,7 @@
   },
   {
    "reason": "C08-R1",
-   "work_key": "doi:10.48550/arxiv.2608.21678",
+   "work_key": "arxiv:2608.21678",
    "reviewer": "independent-review-round5-C08",
    "identity": "ok (round 4)",
    "locator_checked": "yes (round 4)",

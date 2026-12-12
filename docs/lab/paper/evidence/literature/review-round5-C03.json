@@ -6,7 +6,7 @@
  "links": [
   {
    "reason": "C03-R3",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "reviewer": "independent-review-round5-C03",
    "identity": "ok (DataCite: arXiv 2609.23665, Liu and Tang 2026, v3 13 Oct 2026; preprint, no published version found)",
    "locator_checked": "yes (Abstract and Fig. 1 p.1; Sec 3.2 and Table 1 p.3; App. C.1; Sec 5.2 p.6; App. D.20 and Table 52 p.35)",
@@ -30,7 +30,7 @@
   },
   {
    "reason": "C03-R3",
-   "work_key": "doi:10.48550/arxiv.2404.18081",
+   "work_key": "doi:10.5281/zenodo.14877425",
    "reviewer": "independent-review-round5-C03",
    "identity": "ok (DataCite arXiv 2404.18081, as in round 4; ISMIR 2024 per venue)",
    "locator_checked": "yes (Sec 4 Discussion, PDF p.8)",
@@ -44,7 +44,7 @@
  "contrary_reviews": [
   {
    "reason": "C03-R3",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "identity": "ok",
    "sha256": "match",
    "locator_checked": "yes (Sec 5.3 and Table 2 p.6; Table 3 p.6; Fig. 5 p.7; Sec 6 p.8)",
@@ -77,7 +77,7 @@
   },
   {
    "reason": "C03-R2",
-   "work_key": "doi:10.48550/arxiv.2010.06230",
+   "work_key": "arxiv:2010.06230",
    "accurate": "yes (round-4 fix applied)",
    "notes": "Fig. 3 (pp.6-7) added for the interaction clause."
   },
@@ -101,7 +101,7 @@
   },
   {
    "reason": "claim",
-   "work_key": "acl:2024.findings-acl.373",
+   "work_key": "doi:10.18653/v1/2024.findings-acl.373",
    "accurate": "yes (round-4 fix applied)",
    "notes": "work_key aligned with C01 (acl:2024.findings-acl.373)."
   },
@@ -113,7 +113,7 @@
   },
   {
    "reason": "claim",
-   "work_key": "doi:10.48550/arxiv.2404.18081",
+   "work_key": "doi:10.5281/zenodo.14877425",
    "accurate": "yes (round-4 fix applied)",
    "notes": "Tie with MuseCoco and win over text2music (0.56, Sec 3.3) and the Sec 4 range violations recorded; bearing 'cuts both ways'. Still keyed and labelled as arXiv preprint although the venue is ISMIR 2024 (round-4 consistency note not applied)."
   },

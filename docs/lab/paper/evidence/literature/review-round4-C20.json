@@ -6,7 +6,7 @@
  "links": [
   {
    "reason": "C20-R1",
-   "work_key": "doi:10.1109/MSR66628.2025.00115",
+   "work_key": "doi:10.1109/msr66628.2025.00115",
    "reviewer": "independent-review-round4-C20",
    "identity": "ok (Crossref and OpenAlex confirmed in round 3; record unchanged except cache_file_note)",
    "locator_checked": "yes",
@@ -18,7 +18,7 @@
   },
   {
    "reason": "C20-R1",
-   "work_key": "doi:10.1109/MS.2021.3073045",
+   "work_key": "doi:10.1109/ms.2021.3073045",
    "reviewer": "independent-review-round4-C20",
    "identity": "ok (prior round)",
    "locator_checked": "yes",
@@ -212,7 +212,7 @@
   },
   {
    "reason": "C20-R1",
-   "work_key": "doi:10.48550/arxiv.2103.03098",
+   "work_key": "arxiv:2103.03098",
    "reviewer": "independent-review-round4-C20",
    "identity": "ok (DataCite, prior round)",
    "locator_checked": "yes (same copy as R2/R3, arxiv-2103.03098.pdf sha256 1f458f7e... matches)",
@@ -242,7 +242,7 @@
   },
   {
    "reason": "C20-R3",
-   "work_key": "doi:10.48550/arxiv.2103.03098",
+   "work_key": "arxiv:2103.03098",
    "reviewer": "independent-review-round4-C20",
    "identity": "ok",
    "locator_checked": "yes (same copy)",

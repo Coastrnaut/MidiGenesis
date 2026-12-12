@@ -56,7 +56,8 @@
      "revision": 2,
      "change": "relabelled direct->indirect per review-C07-C08-C09-C20 (database/file-system/versioning result transfers to a music workspace only by analogy)",
      "redteam_fix": "2026-12-03 RP-144: first-committer-wins prevents lost updates on the written item only; the same paper's write skew (A5B) limit is stated in the argument note, not only in the contrary list",
-     "music_domain": false
+     "music_domain": false,
+     "source_url": "https://arxiv.org/pdf/cs/0701157v1"
     },
     {
      "work_key": "url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf",
@@ -171,17 +172,19 @@
     },
     {
      "work_key": "doi:10.1145/32204.32220",
-     "title": "Concurrency control performance modeling: alternatives and implications (Agrawal, Carey, Livny; ACM TODS 12(4):609-654, 1987)",
+     "title": "Concurrency control performance modeling: alternatives and implications",
      "locator": "Sec 7 'Conclusions and implications', pp.650-651",
      "finding": "In simulation, blocking (two-phase locking) outperformed immediate-restart and optimistic control at medium to high resource utilization; the optimistic algorithm did best only when utilization was low (e.g. interactive use with long think times), and both blocking and optimistic schemes thrash as concurrency grows.",
      "bearing": "Validate-and-refuse schemes pay restart (redo) costs under contention; the benefit depends on workload, so refusal cost must be measured in-system. Read via a course-hosted copy (web.eecs.umich.edu), cache sha256 d6b37df3db8655bdb94642a7ce4877713a99c21b860eaae763816bbe651410b8; Crossref identity verified. For balance: optimistic control did best at low utilization with long think times (Sec 7), which is closer to a single-owner interactive song workspace, so this contrary weakens under MidiGenesis's own workload; it measures throughput lost to restarts in simulation, not false refusals of valid proposals.",
      "revision": 2,
      "change": "reviewer candidate read in full and added as contrary",
-     "lead_fix": "round-3 review (review-round3-C07.json): low-load interactive balance point added"
+     "lead_fix": "round-3 review (review-round3-C07.json): low-load interactive balance point added",
+     "cache_file": "agrawal1987-tods.pdf",
+     "cache_sha256": "d6b37df3db8655bdb94642a7ce4877713a99c21b860eaae763816bbe651410b8"
     },
     {
      "work_key": "url:zenodo.org/records/924191",
-     "title": "A Hierarchic Diff Algorithm for Collaborative Music Document Editing (Antila, Treviño, Weaver; TENOR 2017)",
+     "title": "A Hierarchic Diff Algorithm for Collaborative Music Document Editing",
      "locator": "Sec 1.4 p. 2; Sec 2.2-2.3 (the single worked MEI example)",
      "finding": "The authors observe that nearly all music-notation software assumes a single user and that version control for collaborative music editing has been handled only implicitly; their own evidence is one worked MEI example.",
      "bearing": "Context rather than counterevidence: a 2017 remark (predating SeraEdit and IteraSong, not citing MOODS) that music-notation software is mostly single-user and version control is handled only implicitly. It does not contradict the reason's mechanism; it shows how thin the direct music-domain evidence is.",
@@ -190,7 +193,9 @@
      "source_url": "https://zenodo.org/records/924191/files/21_Antila_tenor2017.pdf",
      "revision": 3,
      "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review; reviewed (independent reviews rounds 2-5, last review-round5-C07)",
-     "lead_fix": "locator corrected (worked example in Sec 2.2-2.3, not Sec 3) and bearing restated as context, not contrary, per review-round2-C07-C08-C09-C20.json"
+     "lead_fix": "locator corrected (worked example in Sec 2.2-2.3, not Sec 3) and bearing restated as context, not contrary, per review-round2-C07-C08-C09-C20.json",
+     "authors": "Christopher Antila; Jeffrey Treviño; Gabriel Weaver",
+     "year": 2017
     },
     {
      "work_key": "doi:10.14778/2735508.2735509",
@@ -275,7 +280,8 @@
      "revision": 3,
      "review_status": "reviewed (review-round4-C07)",
      "music_domain": false,
-     "target_reason": "C07-R1"
+     "target_reason": "C07-R1",
+     "version": "read as arXiv 2310.04269v1"
     },
     {
      "work_key": "doi:10.1145/2168836.2168853",
@@ -316,7 +322,10 @@
      "bearing": "Measured non-music analogue of the protection/completion trade-off of a coarse check; mapping it to MidiGenesis's whole-score commit against the branch head is an inference, not a finding (review-round15-systems: partial).",
      "revision": 4,
      "redteam_note": "RP-179 systems-01",
-     "music_domain": false
+     "music_domain": false,
+     "cache_file": "out/rp179/verify/arxiv-2611.40161.pdf",
+     "cache_sha256": "dbadaa33a11be94b035eaf9389c82ecae52f41e66f0eb2cee234d8a93e99687a",
+     "openalex": "W7241947349"
     },
     {
      "work_key": "arxiv:2606.15376",
@@ -331,7 +340,10 @@
      "bearing": "Refusals of LLM proposals waste paid inference; here an abort restarts a whole agent run, while MidiGenesis refuses one proposal without resend, so only the direction transfers (review-round15-systems: partial).",
      "revision": 4,
      "redteam_note": "RP-179 systems-10",
-     "music_domain": false
+     "music_domain": false,
+     "cache_file": "out/rp179/verify/arxiv-2606.15376.pdf",
+     "cache_sha256": "b006d2993a9cd6cef286c4402f4b15665522b2b050c2ff27f5911be718d315d4",
+     "openalex": "W7164896787"
     },
     {
      "work_key": "arxiv:2606.17182",
@@ -346,7 +358,10 @@
      "bearing": "Context: stale LLM proposals are a real anomaly class and prevention has a token cost; says nothing about whole-head comparison or false refusals (single-author preprint; review-round15-systems: partial).",
      "revision": 4,
      "redteam_note": "RP-179 systems-10",
-     "music_domain": false
+     "music_domain": false,
+     "cache_file": "out/rp179/verify/arxiv-2606.17182.pdf",
+     "cache_sha256": "9b6bda07a1491118cd7358b058df2fc850d6230a1fdfd67d63182fa5205767e7",
+     "openalex": "W7165002405"
     },
     {
      "work_key": "doi:10.1145/3276535",
@@ -361,7 +376,9 @@
      "bearing": "Context for R1's concession that semantic dependencies are not checked: in program merges a textual check misses semantic conflicts, and a check over what each change depends on (here, a part against the harmony it was written for) is the finer alternative to whole-head refusal. Verified as supports for C04-R4 only (lit/review-round16-pl.json); not counted for C07-R1.",
      "revision": 5,
      "redteam_note": "RP-180 pl-08",
-     "music_domain": false
+     "music_domain": false,
+     "cache_file": "out/rp180/verify/pl/arxiv-1802.06551.pdf",
+     "cache_sha256": "f1000ee180d0e025a37b24eafaa158622821d47145eb13f3cd029e27f3267c87"
     }
    ],
    "note": "Original wording implies revision checks detect all stale edits; literature supports detection of write-write/read-write conflicts at the checked granularity only. 2026-12-03 (RP-062): SeraEdit's 20 stale cases are constructed fingerprint mismatches, not real intervening commits; MOODS is partial for R1 (it serialises live edits and filters commands at version derivation) and is not counted. 2026-12-03 (RP-062 reconcile, red team RP-144): narrowed to the checked unit; the shipped stale check compares the whole branch-head token (src/workspace/service.cpp), read from code, not measured. 2026-12-03 (review-round4-C07): the approval path also carries the proposal's base token (src/workspace/document_bridge.cpp approve), so approving an agent proposal after the branch moved is refused; MOODS stays partial for R1.",
@@ -758,7 +775,8 @@
      "review_status": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R2",
-     "directness": "indirect"
+     "directness": "indirect",
+     "version": "read as arXiv 2611.27090v1"
     }
    ],
    "note": "Narrowed per review: Gray and Haerder/Reuter define atomicity (definitional, not empirical); Pillai et al. show that claimed atomic update protocols often fail on real file systems, so atomicity holds only if correctly implemented. 2026-12-03 (RP-063): Gray, Haerder and Reuter, and Pillai et al. also support C09, so they are not independent corroboration across C07 and C09; IteraSong stays partial for R2 (its 'state consistency' metric is undefined and no failure is injected mid-mutation). 2026-12-03 (RP-063 reconcile, red team RP-144): conceded to a design property; Pillai moved to contrary; former R4 merged in as a corollary with Bernstein et al. and Kung-Robinson; R4 slot replaced by an edit-locality reason (RP-065).",
@@ -855,7 +873,7 @@
    "status": "narrowed (red team RP-144)",
    "links": [
     {
-     "work_key": "url:cs.purdue.edu/homes/bb/cs542-20Spr/readings/cc/granularity-locks.pdf",
+     "work_key": "url:cs.purdue.edu/homes/bb/cs542-20spr/readings/cc/granularity-locks.pdf",
      "title": "Granularity of Locks and Degrees of Consistency in a Shared Data Base",
      "authors": "J. N. Gray; R. A. Lorie; G. R. Putzolu; I. L. Traiger",
      "year": 1976,
@@ -890,7 +908,7 @@
      "access": "full_text",
      "locator": "Section 'Groupware and Locking' (grain size; SASSE example)",
      "finding": "In groupware, lock grain size determines how much of the shared display one lock manages; coarse locks are denied more often and limit close collaboration, and a selection lock in SASSE blocked overlapping selections users wanted.",
-     "entailment": "Supports that locks constrain edits and that the choice of unit (track vs note) matters.",
+     "entailment": "Supports that locks constrain edits and that the choice of lock unit matters (by analogy; track against note locks are not in the source).",
      "context": "Real-time groupware design analysis (drawing and text editors); no controlled experiment",
      "limitations": "Design analysis with anecdotal examples; not music, no AI",
      "directness": "indirect",
@@ -991,15 +1009,6 @@
      "bearing": "Locks are not the only way to protect content; they may over-constrain collaboration."
     },
     {
-     "work_key": "doi:10.1145/192844.193011",
-     "title": "Real time groupware as a distributed system: concurrency control and its effect on the interface",
-     "locator": "Section preceding 'Groupware and Locking'",
-     "finding": "Conflicts may be rare in groupware because people mediate themselves (social protocol), so when concurrency control is used it becomes a way of avoiding or recovering from rare conflicts, and some control is still needed where data integrity must be maintained.",
-     "bearing": "Locks may add little protection when a single owner coordinates edits; their value in a song workspace depends on how often AI proposals collide with locked material, which is unmeasured.",
-     "revision": 2,
-     "change": "added from review missed_contrary"
-    },
-    {
      "work_key": "doi:10.48550/arxiv.2606.22528",
      "title": "Governance Decay: How Context Compaction Silently Erases Safety Constraints in Long-Horizon LLM Agents",
      "authors": "Shiyang Chen",
@@ -1023,7 +1032,8 @@
      "review_status": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R3",
-     "directness": "indirect"
+     "directness": "indirect",
+     "version": "read as arXiv 2606.22528v2"
     },
     {
      "work_key": "doi:10.5281/zenodo.23439870",
@@ -1059,10 +1069,10 @@
      "venue": "CSCW 1994 (ACM)",
      "doi": "10.1145/192844.193011",
      "url": "https://grouplab.cpsc.ucalgary.ca/grouplab/uploads/Publications/Publications/1994-Concurrency.CSCW.pdf",
-     "locator": "Section 'Groupware and Locking'",
-     "finding": "Coarse locks force serial turn-taking and are denied more often; waiting for non-optimistic locks makes the interface feel jerky and unresponsive.",
+     "locator": "(1) Section preceding 'Groupware and Locking' | (2) Section 'Groupware and Locking'",
+     "finding": "(1) Conflicts may be rare in groupware because people mediate themselves (social protocol), so when concurrency control is used it becomes a way of avoiding or recovering from rare conflicts, and some control is still needed where data integrity must be maintained. | (2) Coarse locks force serial turn-taking and are denied more often; waiting for non-optimistic locks makes the interface feel jerky and unresponsive.",
      "quote": "A delay makes the interface feel jerky, unresponsive, and unnatural.",
-     "bearing": "Opposes coarse or blocking locks on interface grounds. Partly answered: MidiGenesis locks are person-set policy flags checked at commit, not locks acquired per edit, so there is no lock wait; the grain cost (coarse locks refuse more) stands and is conceded.",
+     "bearing": "(1) Locks may add little protection when a single owner coordinates edits; their value in a song workspace depends on how often AI proposals collide with locked material, which is unmeasured. | (2) Opposes coarse or blocking locks on interface grounds. Partly answered: MidiGenesis locks are person-set policy flags checked at commit, not locks acquired per edit, so there is no lock wait; the grain cost (coarse locks refuse more) stands and is conceded.",
      "limitations": "Position paper with examples, not a measured study.",
      "directness": "indirect",
      "cache_sha256": "fe6dc79db0e23ed3f3d0d12fc80966d32046e3ebf6ae93a9e521508934ee955a",
@@ -1190,7 +1200,7 @@
      "music_domain": true
     },
     {
-     "work_key": "doi:10.48550/arxiv.2609.34994",
+     "work_key": "arxiv:2609.34994",
      "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
      "authors": "André Ricardo Ducca Fernandes; Jean-Pierre Briot; Simone Diniz Junqueira Barbosa; Hélio Côrtes Vieira Lopes",
      "year": 2026,
@@ -1359,7 +1369,9 @@
       "date": "2026-12-09",
       "by": "research agent, lit sweep 2026-12 integration (no PDF downloaded or cached)"
      },
-     "revision": 4
+     "revision": 4,
+     "cache_file": "c05-laban2026-delegate52-arxiv-2604.15597.pdf",
+     "cache_sha256": "e19de696479dd9f671110640bde0abd8f3741b8ec2202ab1a5ed5d731de3151f"
     },
     {
      "work_key": "doi:10.5281/zenodo.14877367",
@@ -1398,7 +1410,7 @@
    ],
    "contrary": [
     {
-     "work_key": "doi:10.48550/arxiv.2210.02829",
+     "work_key": "arxiv:2210.02829",
      "title": "Melody Infilling with User-Provided Structural Context",
      "authors": "Chih-Pin Tan; Alvin W.Y. Su; Yi‐Hsuan Yang",
      "year": 2022,
@@ -1461,7 +1473,10 @@
      "bearing": "Supports the containment half of R4 by analogy (scope checks contain injected out-of-scope changes) but measures injected faults, not leakage rates of model-written rewrites; LaTeX, three small editor models, inconclusive preregistered decision (review-round15-systems: partial, not counted).",
      "revision": 4,
      "redteam_note": "RP-179 systems-01",
-     "music_domain": false
+     "music_domain": false,
+     "cache_file": "out/rp179/verify/arxiv-2611.40161.pdf",
+     "cache_sha256": "dbadaa33a11be94b035eaf9389c82ecae52f41e66f0eb2cee234d8a93e99687a",
+     "openalex": "W7241947349"
     },
     {
      "work_key": "arxiv:2607.24873",
@@ -1616,7 +1631,10 @@
   "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C07-R4].links added arxiv:2611.29283 (ARRANGE: Agentic Skills for Layering Vocals; directness direct; not counted: no independent review and no cached PDF hash)",
   "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C07-R4].links added arxiv:2604.15597 (LLMs Corrupt Your Documents When You Delegate; directness indirect; not counted: no independent review and no cached PDF hash)",
   "2026-12-09 register identity fix (research-review-audit/register-identity-fixes.md): reasons[id=C07-R4].links[work_key=doi:10.5281/zenodo.10265291].version was: 'published'; now: edition note (identity checked against arXiv, OpenReview, DataCite and OpenAlex; title and DOI unchanged)",
-  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C07-R4].links added doi:10.5281/zenodo.14877367 (Composer's Assistant 2: Interactive Multi-Track MIDI Infilling with Fine-Grained User Control; directness indirect; not counted: no independent review and no cached PDF hash)"
+  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C07-R4].links added doi:10.5281/zenodo.14877367 (Composer's Assistant 2: Interactive Multi-Track MIDI Infilling with Fine-Grained User Control; directness indirect; not counted: no independent review and no cached PDF hash)",
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C07-R3].contrary[4] doi:10.1145/192844.193011 locator: was \"Section 'Groupware and Locking'\"; reasons[C07-R3].contrary[4] doi:10.1145/192844.193011 finding: was 'Coarse locks force serial turn-taking and are denied more often; waiting for non-optimistic locks makes the interface feel jerky and unresponsive.'; reasons[C07-R3].contrary[4] doi:10.1145/192844.193011 bearing: was 'Opposes coarse or blocking locks on interface grounds. Partly answered: MidiGenesis locks are person-set policy flags checked at commit, not locks acquired per edit, so there is no lock wait; the grain cost (coarse locks refuse more) stands and is conceded.'; displaced_reasons[0].contrary[0] url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf locator: was 'TR p.2'; displaced_reasons[0].contrary[0] url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf finding: was 'Real actions (e.g. physical output) cannot be undone once done.'; displaced_reasons[0].contrary[0] url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf bearing: was 'Rejection preserves state only for effects kept inside the transactional store; side effects outside it are not covered.'; reasons[C07-R1].contrary[5] url:zenodo.org/records/924191 authors: was '(missing)'; reasons[C07-R1].contrary[5] url:zenodo.org/records/924191 year: was '(missing)'; reasons[C07-R1].contrary[5] url:zenodo.org/records/924191 title: was 'A Hierarchic Diff Algorithm for Collaborative Music Document Editing (Antila, Treviño, Weaver; TENOR 2017)'; reasons[C07-R3].contrary[1] doi:10.1145/192844.193011: entry removed, its locator, finding and bearing are kept in the other entry of the same scope; displaced_reasons[0].contrary[2] url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf: entry removed, its locator, finding and bearing are kept in the other entry of the same scope",
+  "2026-12-12 RP-764 link recheck (research-review-audit/counts-check.md; limit stated): reasons[C07-R3].links[work_key=doi:10.1145/192844.193011].entailment was: 'Supports that locks constrain edits and that the choice of unit (track vs note) matters.'",
+  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2606.15376 openalex: was None; arxiv:2606.17182 openalex: was None; arxiv:2611.40161 openalex: was None; arxiv:2611.40161 openalex: was None; doi:10.1145/32204.32220 title: was 'Concurrency control performance modeling: alternatives and implications (Agrawal, Carey, Livny; ACM TODS 12(4):609-654, 1987)'; doi:10.48550/arxiv.2310.04269 version: was None; doi:10.48550/arxiv.2606.22528 version: was None; doi:10.48550/arxiv.2611.27090 version: was None; url:zenodo.org/records/924191 authors: was 'Antila; Treviño; Weaver'; doi:10.1145/223784.223785 source_url: was None"
  ],
  "displaced_reasons": [
   {
@@ -1771,9 +1789,9 @@
     {
      "work_key": "url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf",
      "title": "The Transaction Concept: Virtues and Limitations",
-     "locator": "TR p.2",
-     "finding": "Real actions (e.g. physical output) cannot be undone once done.",
-     "bearing": "Rejection preserves state only for effects kept inside the transactional store; side effects outside it are not covered."
+     "locator": "(1) TR p.2 | (2) TR pp.9-10 (item 2, 'Waits are aborts')",
+     "finding": "(1) Real actions (e.g. physical output) cannot be undone once done. | (2) In version-oriented systems conflicts abort the writer, which may preclude long-running update transactions.",
+     "bearing": "(1) Rejection preserves state only for effects kept inside the transactional store; side effects outside it are not covered. | (2) Preservation by refusal can starve long or overlapping proposals; preserved state does not imply completed work."
     },
     {
      "work_key": "doi:10.1016/j.softx.2026.103158",
@@ -1785,15 +1803,6 @@
      "change": "upgraded from abstract-only to full text (author R1 manuscript, Zenodo 23117392); evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review; displaced with former C07-R4, not counted; status superseded (review-round5-C07 W9)",
      "access": "full_text",
      "lead_fix": "bootstrap interval added for balance, per review-round2-C07-C08-C09-C20.json"
-    },
-    {
-     "work_key": "url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf",
-     "title": "The Transaction Concept: Virtues and Limitations",
-     "locator": "TR pp.9-10 (item 2, 'Waits are aborts')",
-     "finding": "In version-oriented systems conflicts abort the writer, which may preclude long-running update transactions.",
-     "bearing": "Preservation by refusal can starve long or overlapping proposals; preserved state does not imply completed work.",
-     "revision": 2,
-     "change": "added from review missed_contrary"
     },
     {
      "work_key": "doi:10.1145/32204.32220",

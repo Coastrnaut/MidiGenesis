@@ -1,7 +1,7 @@
 {
  "claim": "C18",
  "claim_text": "A shared album plan can coordinate measurable cross-track constraints while retaining diversity.",
- "revised_claim": "Design proposal, not a supported finding: a shared album plan could state album-level constraints (an instrument-program palette, transformed motif reuse, user-chosen order profiles and similarity-based duplication thresholds) and check each with a deterministic metric whose error is reported. Since the build pinned for this paper, MidiGenesis has gained an album layer (MG-629/630, merged and gated on main, not evaluated here): it stores a bible (motifs, harmonic signature, instrument-program palette, tempo band, keys), measures motif recurrence across tracks, and checks one fixed arc template (classic-v1, a convention, including that neighbouring tracks differ in key, tempo or form; the check is advisory and never blocks export, but it steers automatic track sequencing) and whether track tempos and keys fall within the bible; it validates the palette and harmonic signature only for form without checking them against the tracks, offers no user-chosen order profile and applies no similarity-based duplication screen across tracks. Popular musicology also locates album coherence in thematic and lyrical threads (Burns 2016), which a MIDI album plan does not represent. The literature shows only that counterparts of these properties are measurable in real collections: within-album spectral similarity in audio that its authors attribute largely to production, recurrence in folk tune families and opera detected at about or below annotator agreement, small order and position effects, and similarity screens that catch near-verbatim copies with method-dependent and often low recall, while transformed copies are caught only inconsistently, even by expert screening. It does not show that satisfying the constraints yields perceived coherence, that motif reuse across separate tracks is heard as a link, or that passing a duplication screen certifies diversity; no study of generated albums was found (a referee keyword search found none), and no album plan has been evaluated: RC1 entry E31 ran the offline album arms on the frozen build, but its primary (held-out cross-track links) and its shared-bible vs independent-songs comparison have no source there (no link command; the two arms are equal by construction), so C18's coherence contrast (C18-R2) and its shared-bible comparison were not evaluated in RC1; the duplicate guard (C18-R4) keeps RC1 E32 as its route (an LLM-planned arm needs a provider cap; RQ19 deferred).",
+ "revised_claim": "Design proposal, not a supported finding: a shared album plan could state album-level constraints (an instrument-program palette, transformed motif reuse, user-chosen order profiles and similarity-based duplication thresholds) and check each with a deterministic metric whose error is reported. Since the build pinned for this paper, MidiGenesis has gained an album layer (MG-629/630, merged and gated on main, not evaluated here): it stores a bible (motifs, harmonic signature, instrument-program palette, tempo band, keys), measures motif recurrence across tracks, and checks one fixed arc template (classic-v1, a convention, including that neighbouring tracks differ in key, tempo or form; the check is advisory and never blocks export, but it steers automatic track sequencing) and whether track tempos and keys fall within the bible; the evidence build 3190b5597 checks the palette against the tracks, offers selectable order profiles and has a near-duplicate screen between tracks, but none of these has a result: E31 was not estimable and E32 did not run. Popular musicology also locates album coherence in thematic and lyrical threads (Burns 2016), which a MIDI album plan does not represent. The literature shows only that counterparts of these properties are measurable in real collections: within-album spectral similarity in audio that its authors attribute largely to production, recurrence in folk tune families and opera detected at about or below annotator agreement, small order and position effects, and similarity screens that catch near-verbatim copies with method-dependent and often low recall, while transformed copies are caught only inconsistently, even by expert screening. It does not show that satisfying the constraints yields perceived coherence, that motif reuse across separate tracks is heard as a link, or that passing a duplication screen certifies diversity; no study of generated albums was found (a referee keyword search found none), and no album plan has been evaluated: RC1 entry E31 ran the offline album arms on the frozen build, but its primary (held-out cross-track links) and its shared-bible vs independent-songs comparison have no source there (no link command; the two arms are equal by construction), so C18's coherence contrast (C18-R2) and its shared-bible comparison were not evaluated in RC1; the duplicate guard (C18-R4) keeps RC1 E32 as its route (an LLM-planned arm needs a provider cap; RQ19 deferred).",
  "reasons": [
   {
    "id": "C18-R1",
@@ -157,7 +157,7 @@
    "contrary": [
     {
      "work_key": "zenodo:1415721",
-     "title": "Towards Quantifying the \"Album Effect\" in Artist Identification (Kim, Williamson, Pilli, ISMIR 2006)",
+     "title": "Towards Quantifying the \"Album Effect\" in Artist Identification",
      "locator": "Sec 1-2 and Figs. 1-2 (2-page paper; cached as kim2006-album-effect-zenodo1415722.pdf, sha256 bfc7039c345b839676e4ea264ae7d7e5bbe2f315d3778a77589395b47dc92e44)",
      "finding": "The authors hypothesise that the album effect stems mainly from producer choices in recording, equalisation, dynamics and mastering, and illustrate it with one remastered recording (one U2 album) differing in average spectrum and dynamic range from the original; they also note that instrumentation is fairly consistent within an album.",
      "bearing": "Measured within-album timbral consistency may be largely production imprint, which a MIDI plan's instrument palette does not control; palette constraints in MIDI cover only part of what the audio studies measure.",
@@ -168,7 +168,9 @@
      "cache_file": "kim2006-album-effect-zenodo1415722.pdf",
      "cache_sha256": "bfc7039c345b839676e4ea264ae7d7e5bbe2f315d3778a77589395b47dc92e44",
      "cache_note": "The cached PDF is the Zenodo record 1415722 (version DOI 10.5281/zenodo.1415722) of the work keyed zenodo:1415721 (concept record); sha256 recomputed 2026-12-03, matches.",
-     "access": "full_text"
+     "access": "full_text",
+     "authors": "Youngmoo E. Kim; Donald S. Williamson; Sridhar Pilli",
+     "year": 2006
     },
     {
      "work_key": "doi:10.3389/fpsyg.2017.00639",
@@ -335,7 +337,8 @@
      "cache_sha256": "fffc7d9963ebcd63261d04c72bcbc380ebd7a3a5e2ff3f1708869be063c330e3",
      "revision": 2,
      "music_domain": true,
-     "entailment_before_redteam": "Transformed patterns shared across different pieces measurably link related pieces."
+     "entailment_before_redteam": "Transformed patterns shared across different pieces measurably link related pieces.",
+     "source_url": "https://arxiv.org/pdf/2201.11085v2"
     },
     {
      "work_key": "doi:10.5334/tismir.116",
@@ -367,7 +370,7 @@
      "venue": "Proc. 16th ISMIR Conference, Malaga 2015, pp. 659-665",
      "doi": "10.5281/zenodo.1418357",
      "arxiv": "",
-     "openalex": "",
+     "openalex": "W2106922619",
      "url": "https://zenodo.org/records/1418357",
      "version": "published",
      "access": "full_text",
@@ -495,7 +498,7 @@
      "venue": "Proc. 18th ISMIR, Suzhou (Zenodo 10.5281/zenodo.1417105)",
      "doi": "10.5281/zenodo.1417105",
      "arxiv": "",
-     "openalex": "",
+     "openalex": "W2769788077",
      "url": "https://zenodo.org/record/1417105",
      "version": "published",
      "locator": "Abstract; Sec 3.1; Sec 3.2 Table 1 (MIREX boundary P/R/F1) and Table 2 (MTC-ANN); Sec 3.2 text (PPA F1 0.360 and 0.534; SIACFP overall best); Fig. 6; Sec 4",
@@ -576,7 +579,9 @@
      "verifier_verdict": "partial",
      "revision": 5,
      "redteam_note": "RP-180 cc-08",
-     "music_domain": true
+     "music_domain": true,
+     "cache_file": "out/rp180/verify/cc/burns.pdf",
+     "cache_sha256": "15553394b083143a67fe61eb0574f24ed733688192f835ed4c0bc883963cf545"
     }
    ],
    "note": "No primary study of cross-track motif reuse in albums was found, and no study tests motif reuse across the tracks of an album; evidence transfers from folk tune families and opera. Revision 2: Meredith venue corrected (LNCS Culture and Computing, pp. 309-325) and relabelled indirect; Janssen et al. 2015 added. Revision 3 (RP-107): Savage and Atkinson 2015 (direct) merged from scout-theory; round-3 review: countable after its finding was corrected (in-sample settings, 22/26 and one family split). Baker and Müllensiefen 2017 merged from scout-theory; round-3 review: partial (within one work, listener memory, not computational), kept as a qualifier and not counted. Counted 4 / direct 2. Red team RP-155 (verdict narrow): accepted; revised_text narrowed to detection inside known tune families at a moderate annotator ceiling. Ren et al. 2017 and Wang et al. 2025 merged as contrary (awaiting re-review). Meredith 2023 is a single untested run (entailment weakened). The perception leads Marvin and Brinkman 1999, Orosz 2026 and Tillmann and Bigand 2004 are paywalled and were not read. Round 4 (review-round4-C18): Ren et al. finding corrected (MIREX F1 0.15-0.82, not 0.15-0.48; folk tune families 0.26-0.61); Wang et al. over-generation restricted to SIATEC (CSA 27.3 vs 8.2); both reviewed as valid contraries; Savage and Atkinson countable per the round-4 review entry (R2 counted 4 / direct 2).",
@@ -685,7 +690,8 @@
      "cache_sha256": "319472bc152e9612f9502477f65518a524b79a80782ea61135076c3a0442096d",
      "lead_fix": "directness relabelled direct -> indirect per review-round3-C18 relabel_reviews and the C18 directness rule (audio features of real albums; R3 is not an audio reason)",
      "music_domain": true,
-     "entailment_before_round4": "Order-dependent regularities exist and can be encoded as constraints and tested against shuffles."
+     "entailment_before_round4": "Order-dependent regularities exist and can be encoded as constraints and tested against shuffles.",
+     "source_url": "https://arxiv.org/pdf/2408.04383v1"
     },
     {
      "work_key": "ismir:2017-bittner",
@@ -865,7 +871,7 @@
      "venue": "ACM Transactions on Intelligent Systems and Technology (arXiv 1810.01520 v2 read)",
      "doi": "10.48550/arxiv.1810.01520",
      "arxiv": "1810.01520",
-     "openalex": "",
+     "openalex": "W2974397365",
      "url": "https://arxiv.org/abs/1810.01520",
      "version": "preprint (arXiv v2 of the journal article)",
      "locator": "Abstract (113 teams, 1,228 runs, best R-precision 0.2241); Sec 3 result bullets (random vs first seed tracks, adjacent-track explanation); Sec 7 key findings; appendix metric definition (R-precision invariant to order)",
@@ -1059,7 +1065,8 @@
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "228121e90d5a990a4bcbc2f7235f9a5487a9c9e718d7a6aa0bf14e214b05a6ac",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2509.13658v2"
     },
     {
      "work_key": "arxiv:2407.14364",
@@ -1217,7 +1224,7 @@
      "venue": "Proc. 15th ISMIR, Taipei (Zenodo 10.5281/zenodo.1416970)",
      "doi": "10.5281/zenodo.1416970",
      "arxiv": "",
-     "openalex": "",
+     "openalex": "W2293132876",
      "url": "https://zenodo.org/record/1416970",
      "version": "published",
      "locator": "Abstract; Sec 4.1 Table 1 (grader correlations); Sec 4.2 Fig. 2 (upper bound vs best systems 2007-2013)",
@@ -1252,7 +1259,7 @@
      "venue": "Proc. 20th ISMIR, Delft (Zenodo 10.5281/zenodo.3527852)",
      "doi": "10.5281/zenodo.3527852",
      "arxiv": "",
-     "openalex": "",
+     "openalex": "W2989673982",
      "url": "https://zenodo.org/record/3527852",
      "version": "published",
      "locator": "Abstract; Sec 4; Tables 1-3 (inter-rater r at t1/t2); Table 4 (intra-rater r between t1 and t2, mean 0.80)",
@@ -1586,7 +1593,10 @@
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; 14-16% is the novel-data R2 (0.14 full, 0.16 sparse); in-sample fits are higher, so name the held-out condition (siedenburg2017 PDF pp.7,9-10)): reasons[id=C18-R1].argument_note was: 'in similarity sortings of sub-second clips'; now: 'in similarity sortings of new sub-second clips'",
   "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md; C18-R3: no direct work: three analogous and one background work): reasons[C18-R3] revised_text was: 'Because track order in real albums and playlists shows small but measurable position and transition regularities against shuffled baselines (for example a position effect size of .018 on 5-track sets), while a next-song model gained nothing from order in one study and users rank order below set composition, order profiles could be stated and checked as user-chosen settings, though the post-pin album layer checks only one fixed, advisory arc template (classic-v1), a convention rather than a user choice; neither contrast between neighbours nor any arc shape is an empirically validated target. The position effects measured in real corpora are tiny (effect sizes of about .001 to .018), and no counted study tests generated sequences.'; now: 'Because track order in real albums and playlists shows small but measurable position and transition regularities against shuffled baselines (for example a position effect size of .018 on 5-track sets), while a next-song model gained nothing from order in one study and users rank order below set composition, order profiles could be stated and checked as user-chosen settings, though the post-pin album layer checks only one fixed, advisory arc template (classic-v1), a convention rather than a user choice; neither contrast between neighbours nor any arc shape is an empirically validated target. The position effects measured in real corpora are tiny (effect sizes of about .001 to .018), and no counted study tests generated sequences. REV-02 rates none of the four counted links direct, so order profiles rest on analogous evidence from real albums and playlists, not on tests of generated albums.'",
   "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md): argument-nodes/C18.md was: 'R3: 0 direct.'; now: 'R3: 0 direct (analogous evidence from real collections only; design rationale).'",
-  "2026-12-10 agents-1210b b44 Q54 (b38 2.2; rulings §42, §46, §53 K5 scope): revised_claim last clause: RC1 E31's primary and shared-bible comparison have no source on the frozen build, so C18-R2 and the shared-bible comparison were not evaluated in RC1; C18-R4 keeps E32 as its route; previous wording: 'and no album plan has been run (RQ18 has not been run; its offline arms no longer need a product change, an LLM-planned arm needs a provider cap; RQ19 deferred).'"
+  "2026-12-10 agents-1210b b44 Q54 (b38 2.2; rulings §42, §46, §53 K5 scope): revised_claim last clause: RC1 E31's primary and shared-bible comparison have no source on the frozen build, so C18-R2 and the shared-bible comparison were not evaluated in RC1; C18-R4 keeps E32 as its route; previous wording: 'and no album plan has been run (RQ18 has not been run; its offline arms no longer need a product change, an LLM-planned arm needs a provider cap; RQ19 deferred).'",
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C18-R1].contrary[0] zenodo:1415721 authors: was '(missing)'; reasons[C18-R1].contrary[0] zenodo:1415721 year: was '(missing)'; reasons[C18-R1].contrary[0] zenodo:1415721 title: was 'Towards Quantifying the \"Album Effect\" in Artist Identification (Kim, Williamson, Pilli, ISMIR 2006)'",
+  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): doi:10.48550/arxiv.1810.01520 openalex: was ''; doi:10.5281/zenodo.1416970 openalex: was ''; doi:10.5281/zenodo.1417105 openalex: was ''; doi:10.5281/zenodo.3527852 openalex: was ''; ismir:2015-janssen openalex: was ''; zenodo:1415721 authors: was 'Kim; Williamson; Pilli'; doi:10.1007/978-3-031-34732-0_24 source_url: was None; doi:10.1080/09298215.2024.2423610 source_url: was None; arxiv:2509.13658 source_url: was None",
+  "2026-12-12 ruling 189 (referee-2.md, Part 1): revised_claim was: 'it validates the palette and harmonic signature only for form without checking them against the tracks, offers no user-chosen order profile and applies no similarity-based duplication screen across tracks'"
  ],
  "revised_claim_before_redteam": "A shared album plan can encode and check explicit cross-track constraints (sound palette, whose consistency evidence is from audio and partly production imprint; transformed motif reuse, order/position profiles chosen by the user, similarity-based duplication thresholds); the literature shows these are measurable properties of real collections, not that satisfying them yields perceived album coherence, and no single arc template is established, so arcs are user-set constraints. Listening-test results reported in the cited works concern those works' own systems and listeners; they do not show perceived quality for MidiGenesis output.",
  "counterargument_before_redteam": "Album coherence may come mostly from shared production and performer identity (audio-level palette) that MIDI plans cannot capture, and order effects in real albums are small; measured cross-track constraint satisfaction therefore does not establish coherence as perceived.",

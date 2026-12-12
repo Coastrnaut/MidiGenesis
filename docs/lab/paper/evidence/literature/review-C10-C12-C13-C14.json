@@ -14,7 +14,7 @@
   },
   {
    "reason": "C10-R1",
-   "work_key": "doi:10.1109/TSE.2008.88",
+   "work_key": "doi:10.1109/tse.2008.88",
    "identity": "ok",
    "locator_checked": "yes",
    "finding_accurate": "yes",
@@ -64,7 +64,7 @@
   },
   {
    "reason": "C10-R3",
-   "work_key": "doi:10.1109/PROC.1975.9939",
+   "work_key": "doi:10.1109/proc.1975.9939",
    "identity": "ok (course-hosted HTML read)",
    "locator_checked": "yes",
    "finding_accurate": "yes",
@@ -164,7 +164,7 @@
   },
   {
    "reason": "C12-R2",
-   "work_key": "openalex:W2111087562",
+   "work_key": "openalex:w2111087562",
    "identity": "ok (OpenAlex W2111087562 = OSDI 1994; no DOI)",
    "locator_checked": "yes",
    "finding_accurate": "yes",
@@ -214,7 +214,7 @@
   },
   {
    "reason": "C12-R4",
-   "work_key": "aaai:AAAI88-009",
+   "work_key": "aaai:aaai88-009",
    "identity": "ok (AAAI-88 header in PDF)",
    "locator_checked": "yes (abstract only)",
    "finding_accurate": "yes",
@@ -536,7 +536,7 @@
  "missed_contrary": [
   {
    "claim": "C13",
-   "work_key": "arxiv:2008.01307",
+   "work_key": "doi:10.5281/zenodo.4245389",
    "title": "The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures (Wu & Yang, ISMIR 2020)",
    "locator": "Sec 4-5, Sec 7 (cached arxiv-2008.01307.pdf)",
    "finding": "Objective symbolic metrics exposed deficits consistent with a blind listening test in which the model lost on all aspects; the authors propose the metrics as effective quantitative measures (correlation not computed).",
@@ -552,7 +552,7 @@
   },
   {
    "claim": "C13",
-   "work_key": "doi:10.21437/Interspeech.2019-2219",
+   "work_key": "doi:10.21437/interspeech.2019-2219",
    "title": "Frechet Audio Distance: A Reference-Free Metric for Evaluating Music Enhancement Algorithms (Kilgour et al., Interspeech 2019)",
    "locator": "not read",
    "finding": "Lead only: reported correlation of an objective metric with human ratings (audio, not symbolic). Identity checked via Crossref; full text not read.",
@@ -560,7 +560,7 @@
   },
   {
    "claim": "C14",
-   "work_key": "doi:10.1109/CEC.2008.4631121",
+   "work_key": "doi:10.1109/cec.2008.4631121",
    "title": "Evolutionary many-objective optimization: A short review (Ishibuchi, Tsukamoto, Nojima, CEC 2008)",
    "locator": "not read",
    "finding": "Lead: the share of nondominated solutions grows quickly with the number of objectives, weakening Pareto-dominance selection. Identity checked via Crossref only.",
@@ -568,7 +568,7 @@
   },
   {
    "claim": "C14",
-   "work_key": "doi:10.1109/TEVC.2007.910138",
+   "work_key": "doi:10.1109/tevc.2007.910138",
    "title": "On the Evolutionary Optimization of Many Conflicting Objectives (Purshouse & Fleming, IEEE TEC 2007)",
    "locator": "not read",
    "finding": "Lead: many-objective degradation of dominance-based EMO. Identity checked via Crossref only.",

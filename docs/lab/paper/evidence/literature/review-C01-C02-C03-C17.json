@@ -35,7 +35,7 @@
   },
   {
    "reason": "C01-R2",
-   "work_key": "acl:2024.findings-acl.373",
+   "work_key": "doi:10.18653/v1/2024.findings-acl.373",
    "identity": "mismatch: author list is the arXiv v1 list (35 names incl. Ziyu Wang, Pengfei Li, Jingcheng Wu, different order); the ACL Findings version per Crossref has 32 authors and pages 6252-6271. Text read was the arXiv PDF (sha matches arxiv-2402.16153). I fetched the ACL PDF: Table 6 values (99.6/94.6/65.4) and the malformed-ABC sentence are identical, so only metadata needs fixing",
    "locator_checked": "yes",
    "finding_accurate": "yes",

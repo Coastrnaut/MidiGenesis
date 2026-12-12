@@ -346,15 +346,15 @@
    "contrary": [
     {
      "work_key": "arxiv:1611.02796",
-     "title": "Sequence Tutor",
+     "title": "Sequence Tutor: Conservative Fine-Tuning of Sequence Generation Models with KL-control",
      "locator": "Sec 5.1, Fig. 3 (Mechanical Turk, 192 pairwise ratings) and Sec 5.2",
      "finding": "Models that improved music-theory rule metrics were also preferred by raters in the authors' small pairwise study.",
      "bearing": "Some rule metrics can track judged quality in a narrow setting, so 'diagnostic only' is a conservative stance rather than proof that metrics never correlate with preference.",
      "music_domain": true
     },
     {
-     "work_key": "arxiv:2008.01307",
-     "title": "The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures (Wu and Yang, ISMIR 2020)",
+     "work_key": "doi:10.5281/zenodo.4245389",
+     "title": "The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures",
      "locator": "Sec 4 (blind listening test, Fig. 2); Sec 6 (Table 2); Sec 7",
      "finding": "In a blind test with 59 listeners the model fell short of human pieces on all four rated aspects (p < 0.05), and the proposed symbolic metrics (pitch-class entropy, grooving similarity, chord irregularity, structureness) exposed deficits consistent with that result; the authors offer the metrics as effective quantitative measures but did not compute correlations.",
      "bearing": "Symbolic metrics can track listener judgements directionally, so the claim must not imply they are unrelated to quality.",
@@ -484,7 +484,7 @@
      "review_notes": "review-round5-C13 (2026-12-03): accurate after round-5 fixes; content unchanged since commit 7d86e043 apart from the music_domain boolean and identity fields (checked by review-round7-C13 against wording_log)."
     },
     {
-     "work_key": "arxiv:2311.01616",
+     "work_key": "doi:10.1109/icassp48485.2024.10446663",
      "title": "Adapting Frechet Audio Distance for Generative Music Evaluation",
      "authors": "Azalea Gui; Hannes Gamper; Sebastian Braun; Dimitra Emmanouilidou",
      "year": 2024,
@@ -524,23 +524,32 @@
     },
     {
      "work_key": "acl:2026.nlp4musa-1.5",
-     "title": "How Far Can Pretrained LLMs Go in Symbolic Music? Controlled Comparisons of Supervised and Preference-based Adaptation (Kumar, Karystinaios, Widmer, Schedl; NLP4MusA 2026, pp. 27-32)",
+     "title": "How Far Can Pretrained LLMs Go in Symbolic Music? Controlled Comparisons of Supervised and Preference-based Adaptation",
      "locator": "Table 2 and results (p.29); Evaluation Considerations (p.30)",
      "finding": "Adapting an 8B instruction LLM to ABC, perplexity favoured ChatMusician and supervised fine-tuning while DPO deteriorated, whereas FMD showed no clear trend across datasets; the authors state that FMD's agreement with human judgement for symbolic music is imperfect. No listening test.",
      "bearing": "Context for R1, not counted: two automatic metrics disagree, but no metric is compared with listeners (review-round15-mir: partial).",
      "revision": 4,
      "redteam_note": "RP-179 mir-11",
-     "music_domain": true
+     "music_domain": true,
+     "authors": "Deepak Kumar; Emmanouil Karystinaios; Gerhard Widmer; Markus Schedl",
+     "year": 2026,
+     "cache_file": "out/rp179/verify/mir/nlp4musa26-5.pdf",
+     "cache_sha256": "727436dac3eeed853466eed4a5ea1956ffd993472a9bfb346c49d92e5804a451"
     },
     {
      "work_key": "doi:10.1177/1948550617697177",
-     "title": "Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses (Lakens, Social Psychological and Personality Science 8(4):355-362, 2017)",
+     "title": "Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses",
      "locator": "Abstract; Introduction; section on bounds in raw and standardized effect sizes",
      "finding": "A non-significant result does not show that an effect is absent; equivalence tests (two one-sided tests) with bounds set in advance from the smallest effect size of interest can reject effects large enough to matter.",
      "bearing": "Methods qualifier on R1's X6 parenthetical: X6's invariance rule (90% of pieces within an absolute 0.05) is a fixed raw tolerance, not a per-metric equivalence test, so R1 now calls X6 a sensitivity screen; the invariance conditions remain a discriminant-type check (review-round15-stats: partial).",
      "revision": 4,
      "redteam_note": "RP-179 stats-04",
-     "music_domain": false
+     "music_domain": false,
+     "authors": "Daniel Lakens",
+     "year": 2017,
+     "cache_file": "out/rp179/verify/stats/lakens2017.xml",
+     "cache_sha256": "13b10764c494385e99f54096032ca81d329cf9fd629f73ca5f77958955b5d1aa",
+     "openalex": "W2610765860"
     },
     {
      "work_key": "doi:10.1007/s11023-007-9066-2",
@@ -584,7 +593,9 @@
      "music_domain": true,
      "review": "review-round16-cc (partial, indirect)",
      "revision": 5,
-     "redteam_note": "RP-180 cc-01"
+     "redteam_note": "RP-180 cc-01",
+     "cache_file": "frai-2020.00014-carnovalini.pdf",
+     "cache_sha256": "7a25510cf21cf8855bd7fec8981cf7327cc815a7e5be15585f5f7b0107c9499b"
     },
     {
      "work_key": "arxiv:2611.14634",
@@ -606,7 +617,9 @@
      "music_domain": true,
      "review": "review-round16-cc (partial, indirect)",
      "revision": 5,
-     "redteam_note": "RP-180 cc-01"
+     "redteam_note": "RP-180 cc-01",
+     "cache_file": "out/rp180/verify/cc/2611.14634.pdf",
+     "cache_sha256": "56389432fe27d93c2b61002c968225ec57490212da46ac34eb81ac2338dac091"
     }
    ],
    "note": "Red team RP-150 (2026-12-03): 6 countable links, 1 direct (Huang et al. 2025, audio, distribution-level); Lerch et al., Yang and Lerch, Theis et al., Yin et al. 2023 and Urbano et al. 2013 indirect (positions, surveys, non-music). The one direct symbolic metric-vs-listener study found, Lehmkuhl et al. 2025, is contrary (system-level rank agreement); Sturm's validity papers not read (no lawful full text found in time). Round 4 (review-round4-C13): counted 6/1 unchanged (Lerch survey and Yang-Lerch indirect restated by the reviewer); Lehmkuhl and Grotschla contrary findings corrected (only FMD exact; every FAD variant in the listeners' direction over 7,800 preferences), widening the system-level concession. RP-179 (2026-12-04): links add SFS and Aria-Structure (indirect, review-round15-mir) and Kader and Karmaker (indirect survey, review-round15-stats); counted 9/1. Kumar et al. 2026 (NLP4MusA: perplexity and FMD disagree under fine-tuning, no listening test) is context only, not counted (mir-11, partial); Lakens 2017 is a methods entry on X6's tolerance (stats-04, partial).",
@@ -951,7 +964,7 @@
      "review_notes": "review-round4-C13 (2026-12-03): accurate, no fix; review-round5-C13 re-reviewed every change since round 4 and this entry's content did not change; content unchanged since commit 7d86e043 apart from the music_domain boolean and identity fields (checked by review-round7-C13 against wording_log)."
     },
     {
-     "work_key": "arxiv:2311.01616",
+     "work_key": "doi:10.1109/icassp48485.2024.10446663",
      "title": "Adapting Frechet Audio Distance for Generative Music Evaluation",
      "authors": "Azalea Gui; Hannes Gamper; Sebastian Braun; Dimitra Emmanouilidou",
      "year": 2024,
@@ -1304,13 +1317,15 @@
    "contrary": [
     {
      "work_key": "doi:10.52202/068431-0687",
-     "title": "Defining and Characterizing Reward Hacking (Skalse et al., NeurIPS 2022)",
+     "title": "Defining and Characterizing Reward Hacking",
      "locator": "Abstract; Sec 5.2 Finite Policy Sets",
      "finding": "On finite sets of policies, non-trivial unhackable proxy-target pairs always exist (simplifications), unlike on the set of all stationary policies.",
      "bearing": "Qualifier evidence (not contrary to the core of R3): on finite policy sets non-trivial unhackable proxy-target pairs exist, so finite-pool selection is not inherently hackable; it shows existence only, not that a given metric set is such a pair.",
      "revision": 2,
      "role": "qualifier",
-     "music_domain": false
+     "music_domain": false,
+     "cache_file": "arxiv-2209.13085.pdf",
+     "cache_sha256": "d9a8567f6d5bc9fa23754b93391b02aac7750c29240b86a89c5248b048cbe8fc"
     },
     {
      "work_key": "arxiv:2503.21878",
@@ -2129,7 +2144,7 @@
      "review_notes": "review-round5-C13 (2026-12-03): accurate after round-5 fixes; content unchanged since commit 7d86e043 apart from the music_domain boolean and identity fields (checked by review-round7-C13 against wording_log)."
     },
     {
-     "work_key": "arxiv:2311.01616",
+     "work_key": "doi:10.1109/icassp48485.2024.10446663",
      "title": "Adapting Frechet Audio Distance for Generative Music Evaluation",
      "authors": "Azalea Gui; Hannes Gamper; Sebastian Braun; Dimitra Emmanouilidou",
      "year": 2024,
@@ -2489,7 +2504,9 @@
   "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C13-R1] arxiv:2612.00553 directness was: 'indirect'; now: 'direct'",
   "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C13-R3].contrary added doi:10.1109/access.2026.3751322 (Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI Control; stance mixed, directness direct; contrary entry, never counted)",
   "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C13-R1].links added arxiv:2610.36715 (SMEBENCH: Benchmarking Neural Music Editing with Synthetized MIDI Edits; directness indirect; not counted: no independent review and no cached PDF hash)",
-  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C13-R1].links added arxiv:2512.14629 (Evaluating Music Context Preservation: A Multi-facet Framework for Music Editing Systems; directness indirect; not counted: no independent review and no cached PDF hash)"
+  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C13-R1].links added arxiv:2512.14629 (Evaluating Music Context Preservation: A Multi-facet Framework for Music Editing Systems; directness indirect; not counted: no independent review and no cached PDF hash)",
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C13-R1].contrary[6] acl:2026.nlp4musa-1.5 authors: was '(missing)'; reasons[C13-R1].contrary[6] acl:2026.nlp4musa-1.5 year: was '(missing)'; reasons[C13-R1].contrary[6] acl:2026.nlp4musa-1.5 title: was 'How Far Can Pretrained LLMs Go in Symbolic Music? Controlled Comparisons of Supervised and Preference-based Adaptation (Kumar, Karystinaios, Widmer, Schedl; NLP4MusA 2026, pp. 27-32)'; reasons[C13-R1].contrary[7] doi:10.1177/1948550617697177 authors: was '(missing)'; reasons[C13-R1].contrary[7] doi:10.1177/1948550617697177 year: was '(missing)'; reasons[C13-R1].contrary[7] doi:10.1177/1948550617697177 title: was 'Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses (Lakens, Social Psychological and Personality Science 8(4):355-362, 2017)'; C13-R1 arxiv:1611.02796 title: was 'Sequence Tutor'",
+  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): doi:10.5281/zenodo.4245389 title: was 'The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures (Wu and Yang, ISMIR 2020)'; doi:10.1177/1948550617697177 openalex: was None; doi:10.52202/068431-0687 title: was 'Defining and Characterizing Reward Hacking (Skalse et al., NeurIPS 2022)'"
  ],
  "redteam_response": {
   "source": "lit/redteam-C13.json (RP-150)",

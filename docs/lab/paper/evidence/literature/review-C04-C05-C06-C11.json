@@ -95,7 +95,7 @@
   },
   {
    "reason": "C04-R4",
-   "work_key": "arxiv:2503.13657",
+   "work_key": "doi:10.52202/085713-4082",
    "identity": "ok (arXiv v3; NeurIPS 2025 D&B per PDF footer, not independently confirmed)",
    "locator_checked": "yes",
    "finding_accurate": "overstated",
@@ -225,7 +225,7 @@
   },
   {
    "reason": "C05-R4",
-   "work_key": "arxiv:2503.13657",
+   "work_key": "doi:10.52202/085713-4082",
    "identity": "ok",
    "locator_checked": "yes",
    "finding_accurate": "yes",

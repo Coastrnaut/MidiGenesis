@@ -254,7 +254,7 @@
   },
   {
    "reason": "C16-R1",
-   "work_key": "arxiv:2008.01307",
+   "work_key": "doi:10.5281/zenodo.4245389",
    "identity": "ok",
    "sha256": "match",
    "locator_checked": "yes (prior round)",

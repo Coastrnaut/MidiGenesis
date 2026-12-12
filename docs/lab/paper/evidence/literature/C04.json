@@ -33,7 +33,8 @@
      "revision": 2,
      "change": "venue corrected to the published ISMIR 2024 version (reviewer); previous work_key arxiv:2404.18081; caveats on preference/length vs completeness added",
      "lead_fix": "directness direct per the C04 rule (mechanism tested in LLM agents); lead decision 3, review-round4-C04",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2404.18081v2"
     },
     {
      "work_key": "doi:10.18653/v1/2024.acl-long.810",
@@ -55,7 +56,8 @@
      "directness": "indirect",
      "counterevidence": "Sec 6 notes multi-agent runs need more tokens and time than single-agent approaches.",
      "cache_sha256": "1cffa12eae0586ec7074fc660a90b4fe90e406e9c07f3a48819a899e4bf55fd1",
-     "music_domain": false
+     "music_domain": false,
+     "source_url": "https://arxiv.org/pdf/2307.07924v5"
     },
     {
      "work_key": "doi:10.1145/3672459",
@@ -79,7 +81,8 @@
      "cache_sha256": "7d137abfca03d2f0731891489ad93fad4ad4470cf3961b30206b76fb2d9f2ae2",
      "revision": 2,
      "change": "volume/issue added (reviewer)",
-     "music_domain": false
+     "music_domain": false,
+     "source_url": "https://arxiv.org/pdf/2304.07590v3"
     },
     {
      "work_key": "doi:10.18653/v1/2024.naacl-long.15",
@@ -274,7 +277,8 @@
      "lead_fix": "margins, PC and no-variance note per review-round4-C04 (read docs/pdf/arxiv-2509.00132.pdf, sha256 e191fb0de777fbcb3d94c8e4b775813d67c77e887273b9132b1f5c88338bdd5a, Table 2)",
      "cache_sha256": "e191fb0de777fbcb3d94c8e4b775813d67c77e887273b9132b1f5c88338bdd5a",
      "cache_file": "docs/pdf/arxiv-2509.00132.pdf",
-     "round5_fix": "2026-12-03 per review-round5-C04.json issue 11: 10-point scale (not stated in CoComposer) replaced by the AudioBox-Aesthetics source; n = 20 and GPT-4o backbone added (Sec 3 re-read); cache_sha256 recomputed from docs/pdf/arxiv-2509.00132.pdf."
+     "round5_fix": "2026-12-03 per review-round5-C04.json issue 11: 10-point scale (not stated in CoComposer) replaced by the AudioBox-Aesthetics source; n = 20 and GPT-4o backbone added (Sec 3 re-read); cache_sha256 recomputed from docs/pdf/arxiv-2509.00132.pdf.",
+     "version": "read as arXiv 2509.00132v1"
     },
     {
      "work_key": "arxiv:2604.02460",
@@ -469,7 +473,8 @@
      "status": "merged from red team RP-141, verified",
      "bearing": "Splitting a task across separate LLM agents at matched workload lowered success, so a role split across agents carries a coordination cost that one agent following the same split avoids.",
      "lead_fix": "Qwen3-30B exception per review-round4-C04",
-     "round5_fix": "2026-12-03 per review-round5-C04.json issue 12: the Fig. 4 caption exception is about significance; error bars are 95% Wilson intervals (Sec 4)."
+     "round5_fix": "2026-12-03 per review-round5-C04.json issue 12: the Fig. 4 caption exception is about significance; error bars are 95% Wilson intervals (Sec 4).",
+     "version": "read as arXiv 2601.13295v2"
     },
     {
      "work_key": "arxiv:2601.12307",
@@ -503,7 +508,8 @@
      "status": "merged from red team RP-141, verified",
      "bearing": "The same role partition executed by one agent matched separate agents at lower cost, so the partition, not the agent split, carries the effect; heterogeneous multi-model workflows are the stated exception.",
      "lead_fix": "simulated cost and AFlow single-agent drop per review-round4-C04",
-     "round5_fix": "2026-12-03 per review-round5-C04.json issue 10: finding aligned with its limitation (Table 1 re-read: AFlow single-agent 92.9/53.8/68.4/81.1 vs 93.6/55.6/72.1/83.1)."
+     "round5_fix": "2026-12-03 per review-round5-C04.json issue 10: finding aligned with its limitation (Table 1 re-read: AFlow single-agent 92.9/53.8/68.4/81.1 vs 93.6/55.6/72.1/83.1).",
+     "version": "read as arXiv 2601.12307v1"
     },
     {
      "work_key": "arxiv:2611.23283",
@@ -536,10 +542,11 @@
      },
      "status": "merged from red team RP-141, verified",
      "bearing": "Agents specialized by subproblem (quality dimension) did not beat one agent even at roughly 10-30x the tokens.",
-     "lead_fix": "LLM-judge limitation per review-round4-C04"
+     "lead_fix": "LLM-judge limitation per review-round4-C04",
+     "version": "read as arXiv 2611.23283v1"
     },
     {
-     "work_key": "openalex:W7225258514",
+     "work_key": "openalex:w7225258514",
      "title": "Beyond Division of Labor: How Roles Shape Feedback and Recovery in Multi-Agent Systems",
      "authors": "Chih-Hsuan Yang; Xinyang Li; Rajeev Thakur; Feng Yan",
      "year": 2026,
@@ -566,7 +573,7 @@
      "redteam_note": "RP-179 agents-03"
     },
     {
-     "work_key": "openalex:W7233915691",
+     "work_key": "openalex:w7233915691",
      "title": "PACE: More Agents, More Samples, or More Thinking? Untangling Coordination, Ensembling, and Test-Time Compute in Multi-Agent LLMs",
      "authors": "Seyed Mahmoud Sajjadi Mohammadabadi",
      "year": 2026,
@@ -657,7 +664,9 @@
       "by": "research agent, R08 register integration (no PDF downloaded or cached)"
      },
      "source_note": "research-review-audit/r08-full-reads.md (full read 2026-12-09); identity rechecked 2026-12-09 against the arXiv API, DataCite, Crossref, OpenAlex and the Zenodo ISMIR community records (no key); no PDF downloaded",
-     "revision": 4
+     "revision": 4,
+     "cache_file": "arxiv-2609.04217.pdf",
+     "cache_sha256": "ed4f51c12989d1f985ff51c940d4a21d30dba726f34dc44f625826700e60dc09"
     }
    ],
    "note": "Original reason assumes partitioning helps; literature supports that roles change and often improve outputs but almost never under matched budgets, so narrowed.",
@@ -961,7 +970,8 @@
      "directness": "indirect",
      "counterevidence": "In ChatDev's own evaluation (ACL 2024, Table 1) MetaGPT scored lower than ChatDev on all four metrics.",
      "cache_sha256": "17582e47647fac8eaa3681feade41c8408310c4133acc5c6823565fbe880e1ac",
-     "music_domain": false
+     "music_domain": false,
+     "source_url": "https://arxiv.org/pdf/2308.00352v7"
     },
     {
      "work_key": "doi:10.1145/3672459",
@@ -985,7 +995,8 @@
      "cache_sha256": "7d137abfca03d2f0731891489ad93fad4ad4470cf3961b30206b76fb2d9f2ae2",
      "revision": 2,
      "change": "volume/issue added (reviewer)",
-     "music_domain": false
+     "music_domain": false,
+     "source_url": "https://arxiv.org/pdf/2304.07590v3"
     },
     {
      "work_key": "arxiv:2405.09901",
@@ -1261,12 +1272,13 @@
      "moved_from": "C04-R2.contrary",
      "lead_fix": "moved from contrary to links with mixed bearing and cost stated (lead decision 2, review-round4-C04 links C04-R2 AECP)",
      "round5_fix": "2026-12-03 per review-round5-C04.json issue 1: source_url added; https://arxiv.org/pdf/2610.06481 fetched 2026-12-03 serves a PDF whose sha256 equals cache_sha256 (5c9c3a5d...). Issue 8: Team-Integrator (test-gated central merges, implied 0.480 vs Single 0.471) named in R2 text; 46% is output tokens (Sec 5.1).",
-     "round6_fix": "2026-12-03 per review-round6-C04.json issue R6-4 (review's explicit instruction): source_url pinned to the v2 URL; https://arxiv.org/pdf/2610.06481v2 fetched 2026-12-03 (HTTP 200, application/pdf) serves bytes whose sha256 equals cache_sha256 (5c9c3a5d...). Issue R6-1: bearing now says the same plan was used in every arm and names Team-Integrator about level (AECP Sec 4.3 and 5.1 re-read)."
+     "round6_fix": "2026-12-03 per review-round6-C04.json issue R6-4 (review's explicit instruction): source_url pinned to the v2 URL; https://arxiv.org/pdf/2610.06481v2 fetched 2026-12-03 (HTTP 200, application/pdf) serves bytes whose sha256 equals cache_sha256 (5c9c3a5d...). Issue R6-1: bearing now says the same plan was used in every arm and names Team-Integrator about level (AECP Sec 4.3 and 5.1 re-read).",
+     "version": "preprint (arXiv v2 read)"
     }
    ],
    "contrary": [
     {
-     "work_key": "arxiv:2503.13657",
+     "work_key": "doi:10.52202/085713-4082",
      "title": "Why Do Multi-Agent LLM Systems Fail?",
      "locator": "Fig. 1 (v3); Sec 4 FC2",
      "finding": "Inter-agent misalignment (resets, withheld information, ignored input, reasoning-action mismatch) accounted for 32.3% of annotated failures (Fig. 1 of v3: specification issues 44.2%, misalignment 32.3%, task verification 23.5%); authors argue communication protocols alone are often insufficient.",
@@ -1311,7 +1323,8 @@
      },
      "status": "merged from red team RP-141, verified",
      "bearing": "An error in the planning (hub) role propagates to every agent that consumes its output, so an upstream plan is a single point of failure unless it is checked.",
-     "lead_fix": "Table II scope per review-round4-C04"
+     "lead_fix": "Table II scope per review-round4-C04",
+     "version": "read as arXiv 2603.04474v2"
     },
     {
      "work_key": "arxiv:2305.15771",
@@ -1377,7 +1390,8 @@
       "by": "RP-051"
      },
      "status": "merged from red team RP-141, verified",
-     "bearing": "Planning over concurrent, overlapping work is a weak point of current LLM agents, which is the situation of parallel tracks."
+     "bearing": "Planning over concurrent, overlapping work is a weak point of current LLM agents, which is the situation of parallel tracks.",
+     "version": "read as arXiv 2502.05227v1"
     },
     {
      "work_key": "arxiv:2411.00081",
@@ -1410,7 +1424,8 @@
      },
      "status": "merged from red team RP-141, verified",
      "bearing": "Splitting embodied work across LLM agents without a shared, enforced plan added a coordination burden over one agent.",
-     "lead_fix": "simulated human partner per review-round4-C04"
+     "lead_fix": "simulated human partner per review-round4-C04",
+     "version": "read as arXiv 2411.00081v1"
     },
     {
      "work_key": "arxiv:2601.13295",
@@ -1443,7 +1458,8 @@
      },
      "status": "merged from red team RP-141, verified",
      "bearing": "Agents deviate from shared commitments, so a shared plan coordinates only if its adherence is enforced.",
-     "lead_fix": "locator corrected to Sec 6 per review-round4-C04"
+     "lead_fix": "locator corrected to Sec 6 per review-round4-C04",
+     "version": "read as arXiv 2601.13295v2"
     }
    ],
    "note": "No study tested shared plans for coordinating concurrent parts (tracks); evidence is for sequential plan-to-implementation handoff. Revision 2: ByteComposer removed (confounded); 2 links remain (MetaGPT, Self-collaboration), both from code and not budget-matched.",
@@ -1640,7 +1656,7 @@
   {
    "id": "C04-R3",
    "text": "Because independent critics expose inconsistencies.",
-   "revised_text": "Because a separate check grounded in a sound external signal (tests, verifiers, deterministic analyzers) exposes errors the generator misses, the gain coming from the sound signal plus resampling rather than critique content (Stechly; Olausson, where stronger-model feedback was written from failing-test output), and critics trained for critique help human reviewers rather than drive automatic repair (CriticGPT, whose human-plus-critic teams were more comprehensive than humans alone but not shown to be more comprehensive than the critic; Saunders et al.); same-model critics often do not, and LLM critics, including stronger or different models, detect real errors at low recall and favour their own outputs.",
+   "revised_text": "Because a separate check grounded in a sound external signal (tests, verifiers, deterministic analyzers) exposes errors the generator misses (Stechly, where the gain came from the sound signal plus resampling rather than critique content; Olausson, where stronger-model feedback was written from failing-test output; with RoCo as a qualifier from robotics, where detailed failure reasons raised success in 5 of 6 tasks with validation kept in both arms), and critics trained for critique help human reviewers rather than drive automatic repair (CriticGPT, whose human-plus-critic teams were more comprehensive than humans alone but not shown to be more comprehensive than the critic; Saunders et al.); same-model critics often do not, and LLM critics, including stronger or different models, detect real errors at low recall and favour their own outputs.",
    "status": "narrowed",
    "links": [
     {
@@ -1648,7 +1664,7 @@
      "title": "Is Self-Repair a Silver Bullet for Code Generation?",
      "authors": "Theo X. Olausson; Jeevana Priya Inala; Chenglong Wang; Jianfeng Gao; Armando Solar-Lezama",
      "year": 2024,
-     "venue": "ICLR 2024 (per arXiv comment)",
+     "venue": "ICLR 2024",
      "doi": "",
      "arxiv": "2306.09896",
      "openalex": "",
@@ -1688,7 +1704,8 @@
      "cache_sha256": "90544a98c961a4c94414d58f8cd39be6f166974e14332abadbdf6a0b41b8e9c4",
      "revision": 2,
      "change": "new link added in revision 2",
-     "music_domain": false
+     "music_domain": false,
+     "source_url": "https://arxiv.org/pdf/2402.08115v2"
     },
     {
      "work_key": "arxiv:2407.00215",
@@ -1917,14 +1934,19 @@
      "title": "Should we be going MAD? A Look at Multi-Agent Debate Strategies for LLMs",
      "locator": "Abstract, Sec 3, Fig. 1-2",
      "finding": "Multi-agent debate protocols did not reliably beat self-consistency or ensembling across seven QA datasets and were sensitive to hyperparameters such as agreement level.",
-     "bearing": "Critic/debate gains are fragile."
+     "bearing": "Critic/debate gains are fragile.",
+     "cache_file": "arxiv-2311.17371.pdf",
+     "cache_sha256": "cf31ec80f408df56d7e6010fb28fc04094638830d6d94ed9dd8f0965577c57f2",
+     "version": "read as arXiv 2311.17371v3"
     },
     {
      "work_key": "doi:10.18653/v1/2024.acl-long.331",
      "title": "Rethinking the Bounds of LLM Reasoning: Are Multi-Agent Discussions the Key?",
      "locator": "Sec 5-6, Tables 1-3",
      "finding": "A single agent with strong prompts (demonstrations) reached about the same performance as the best multi-agent discussion; discussion helped mainly without demonstrations.",
-     "bearing": "Critique by other agents is substitutable by better single-agent prompting."
+     "bearing": "Critique by other agents is substitutable by better single-agent prompting.",
+     "cache_file": "doi_10.18653_v1_2024.acl-long.331.pdf",
+     "cache_sha256": "f4d1dfc2028491bc1745705a01ff887a18e16ff5995f053365c7de08a1037589"
     },
     {
      "work_key": "arxiv:2502.08788",
@@ -1958,7 +1980,8 @@
      "status": "merged from red team RP-141, verified",
      "bearing": "mixed: debate among copies of one model adds little beyond single-agent chain-of-thought, so the 'other agents' answers' arm is not supported for homogeneous agents; debate mixing two models beat the average of its single-model versions for all four MAD methods and the stronger version in three of four (AgentVerse-Heter 74.0 vs AgentVerse-GPT 75.7), which partly supports 'capability the generator lacks'.",
      "lead_fix": "heterogeneity result added, bearing mixed, per review-round4-C04 contrary_reviews Zhang",
-     "round5_fix": "2026-12-03 per review-round5-C04.json issue 7: heterogeneity result qualified after re-reading Sec 4.2 and Table 4 (SoM 76.7 vs 74.3, EoT 75.7 vs 73.4, ChatEval 75.1 vs 74.8, AgentVerse 74.0 vs 75.7 against the stronger GPT-4o-mini version)."
+     "round5_fix": "2026-12-03 per review-round5-C04.json issue 7: heterogeneity result qualified after re-reading Sec 4.2 and Table 4 (SoM 76.7 vs 74.3, EoT 75.7 vs 73.4, ChatEval 75.1 vs 74.8, AgentVerse 74.0 vs 75.7 against the stronger GPT-4o-mini version).",
+     "version": "read as arXiv 2502.08788v3"
     },
     {
      "work_key": "arxiv:2508.17536",
@@ -1990,7 +2013,8 @@
       "by": "RP-052"
      },
      "status": "merged from red team RP-141, verified",
-     "bearing": "Debate gains reduce to voting over more samples, not to critique that exposes errors."
+     "bearing": "Debate gains reduce to voting over more samples, not to critique that exposes errors.",
+     "version": "read as arXiv 2508.17536v2"
     },
     {
      "work_key": "arxiv:2404.03602",
@@ -2022,7 +2046,8 @@
       "by": "RP-052"
      },
      "status": "merged from red team RP-141, verified",
-     "bearing": "A different, stronger LLM used as critic still misses most real errors, so model difference alone is not enough."
+     "bearing": "A different, stronger LLM used as critic still misses most real errors, so model difference alone is not enough.",
+     "version": "read as arXiv 2404.03602v2"
     },
     {
      "work_key": "arxiv:2404.13076",
@@ -2054,7 +2079,8 @@
       "by": "RP-052"
      },
      "status": "merged from red team RP-141, verified",
-     "bearing": "LLM judges favour outputs of their own model, so a same-family critic is not independent."
+     "bearing": "LLM judges favour outputs of their own model, so a same-family critic is not independent.",
+     "version": "read as arXiv 2404.13076v1"
     },
     {
      "work_key": "doi:10.18653/v1/2024.acl-long.826",
@@ -2089,7 +2115,7 @@
      "bearing": "Self-critique loops amplify self-bias unless an accurate external signal is supplied, which supports narrowing R3 to sound external checks."
     },
     {
-     "work_key": "arxiv:2503.13657",
+     "work_key": "doi:10.52202/085713-4082",
      "title": "Why Do Multi-Agent LLM Systems Fail?",
      "authors": "Cemri, Mert; Pan, Melissa Z.; Yang, Shuyi; Agrawal, Lakshya A.; Chopra, Bhavya; Tiwari, Rishabh; Keutzer, Kurt; Parameswaran, Aditya; Klein, Dan; Ramchandran, Kannan; Zaharia, Matei; Gonzalez, Joseph E.; Stoica, Ion",
      "year": 2025,
@@ -2184,7 +2210,7 @@
      "status": "removed (red team RP-141)"
     }
    ],
-   "argument_note": "Stechly et al. (a sound external verifier helps while self-critique collapses) and Olausson et al. (a stronger model's feedback, written from failing unit-test output, beat self-repair) support checks grounded in an external signal, and CriticGPT and Self-critiquing add that critics trained for critique help human reviewers; EvalGen and RoCo are context and analogue only. Conceded: LLM critics, even strong different models, detect real LLM errors at low recall (ReaLMistake), judges favour their own outputs and self-refinement amplifies the bias (Panickssery et al.; Xu et al.), debate gains reduce to voting and rarely beat chain-of-thought (Zhang et al.; Choi et al.; Huang et al.; Smit et al.; Wang et al.), and verification is 23.5% of multi-agent failures (MAST), so the 'other agents' answers' arm and Du et al. are dropped, conservatively, since Zhang et al. also find that debate mixing two models beat the average of its two single-model versions for all four MAD methods tested and the stronger one in three of four (AgentVerse-Heter 74.0 vs 75.7). The kept arm has its own best counter-result and support: MAST's added objective-verification step raised ChatDev success by 15.6%, and the reason rests on sound external checks, which in MidiGenesis are deterministic analyzers and lint; LLM critic roles are not claimed to add anything beyond them, which is untested. All of this evidence is from code, text, summarization and robotics; no music critic study was found.",
+   "argument_note": "Stechly et al. (a sound external verifier helps while self-critique collapses) and Olausson et al. (a stronger model's feedback, written from failing unit-test output, beat self-repair) support checks grounded in an external signal, and CriticGPT and Self-critiquing add that critics trained for critique help human reviewers; EvalGen is context only. RoCo is an indirect robotics qualifier, not counted: with validation kept in both arms, feeding back detailed failure reasons raised success in 5 of 6 tasks, so critique content can matter. Conceded: LLM critics, even strong different models, detect real LLM errors at low recall (ReaLMistake), judges favour their own outputs and self-refinement amplifies the bias (Panickssery et al.; Xu et al.), debate gains reduce to voting and rarely beat chain-of-thought (Zhang et al.; Choi et al.; Huang et al.; Smit et al.; Wang et al.), and verification is 23.5% of multi-agent failures (MAST), so the 'other agents' answers' arm and Du et al. are dropped, conservatively, since Zhang et al. also find that debate mixing two models beat the average of its two single-model versions for all four MAD methods tested and the stronger one in three of four (AgentVerse-Heter 74.0 vs 75.7). The kept arm has its own best counter-result and support: MAST's added objective-verification step raised ChatDev success by 15.6%, and the reason rests on sound external checks, which in MidiGenesis are deterministic analyzers and lint; LLM critic roles are not claimed to add anything beyond them, which is untested. All of this evidence is from code, text, summarization and robotics; no music critic study was found.",
    "redteam_response": {
     "source": "lit/redteam-C04.json (RP-141)",
     "verdict": "narrow",
@@ -2365,7 +2391,7 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 4.1-4.3, Figs. 4-6 (pp. 1361-1362)",
-     "finding": "In nine open-source projects, 16% of merges had textual conflicts and a third of textually clean merges in three projects then failed to build or pass tests; textual conflicts persisted on average 3.2 days and 18.3 changesets before resolution, and speculative merging of developers' copies would have flagged them at creation.",
+     "finding": "In nine open-source projects, 16% of merges had textual conflicts; in three projects, a third of all conflicts were build or test conflicts that a textual merge does not show; textual conflicts persisted on average 3.2 days and 18.3 changesets before resolution, and speculative merging of developers' copies would have flagged them at creation.",
      "entailment": "Conflicts between concurrent lines of work stay hidden until integration unless they are checked explicitly and early, and many are invisible to the merge step alone and appear only under build or test checks.",
      "context": "Version histories of Git, Perl5, Voldemort and six other projects (3.4M lines of code); retrospective analysis motivating the Crystal tool.",
      "limitations": "Retrospective: what a tool would have reported is inferred from history, not observed with developers. Speculative merging is early detection, not scheduling. Software, not music or LLM agents. The FSE 2011 conference version (doi:10.1145/2025113.2025139) is the same study and is not counted separately. REV-02 source audit: The means are skewed. Median persistence was 0.7 days and 6 changesets (one conflict lasted 334 days), so 3.2 days and 18.3 changesets overstate the typical case.",
@@ -2526,7 +2552,8 @@
      "counted_for": "spatial half only (channel contrast controlled, scope declarations observational)",
      "lead_fix": "controlled Fig. 5b result added per review-round4-C04 links C04-R4",
      "round5_fix": "2026-12-03 per review-round5-C04.json issue 2: source_url added; https://arxiv.org/pdf/2601.13295 fetched 2026-12-03 serves a PDF whose sha256 equals cache_sha256 (70e02f3c...); counted_for states the controlled channel contrast vs observational scope declarations (Sec 5, Fig. 5b: significant for four of five models).",
-     "round6_fix": "2026-12-03 per review-round6-C04.json issue R6-4 (review's explicit instruction): source_url pinned to the v2 URL; https://arxiv.org/pdf/2601.13295v2 fetched 2026-12-03 (HTTP 200, application/pdf) serves bytes whose sha256 equals cache_sha256 (70e02f3c...)."
+     "round6_fix": "2026-12-03 per review-round6-C04.json issue R6-4 (review's explicit instruction): source_url pinned to the v2 URL; https://arxiv.org/pdf/2601.13295v2 fetched 2026-12-03 (HTTP 200, application/pdf) serves bytes whose sha256 equals cache_sha256 (70e02f3c...).",
+     "version": "preprint (arXiv v2 read)"
     }
    ],
    "contrary": [
@@ -2543,7 +2570,9 @@
      "locator": "Abstract; Sec I",
      "finding": "Workspace awareness tools detect conflicts early, but conflicts still occur and need resolution effort; detection alone is reactive.",
      "bearing": "Revealing a conflict does not by itself prevent it; the benefit depends on acting on the schedule.",
-     "revision": 3
+     "revision": 3,
+     "cache_file": "kasi2013-cassandra-icse.pdf",
+     "cache_sha256": "0f2f6a5074ee22ed2733c64683685966d6488d5f9842ba6743bcc85be8d80ea2"
     },
     {
      "work_key": "arxiv:2610.07261",
@@ -2636,7 +2665,8 @@
      },
      "status": "merged from red team RP-141, verified",
      "bearing": "History-based conflict predictors are imprecise for conflicting merges, so conflict prediction from history before integration is partial even for textual conflicts; it does not test declared scopes or a schedule.",
-     "lead_fix": "bearing narrowed to history-based predictors and 'seven programming languages' restored (Abstract and Sec 1 of the read copy say seven), per review-round4-C04 contrary_reviews Owhadi-Kareshk"
+     "lead_fix": "bearing narrowed to history-based predictors and 'seven programming languages' restored (Abstract and Sec 1 of the read copy say seven), per review-round4-C04 contrary_reviews Owhadi-Kareshk",
+     "version": "read as arXiv 1907.06274v1"
     },
     {
      "work_key": "doi:10.1145/3276535",
@@ -2660,7 +2690,7 @@
    "note": "Revision 3: replaced rather than blocked. Original reason: \"Because explicit scheduling reveals conflicts.\" The revision-1 replacement (staged workflows make failures observable and attributable) had 0 countable links and stays retired; Who&When remains contrary. New searches (search-log-C04.jsonl, revision 3) in software-engineering coordination (workspace awareness, speculative merging, conflict-minimising task scheduling) and parallel LLM coding agents found one direct three-arm test (NP-Bench, preprint) and three software-engineering studies. No music or multi-agent composition study tests scheduling against conflicts.",
    "removed_links": [
     {
-     "work_key": "arxiv:2503.13657",
+     "work_key": "doi:10.52202/085713-4082",
      "title": "Why Do Multi-Agent LLM Systems Fail?",
      "locator": "Sec 3.2-3.3, Sec 4, Fig. 1; Sec 5.2",
      "revision": 2,
@@ -3228,7 +3258,12 @@
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; 47%/11% are in Sec 4.2.1 Overall takeaways (PDF p.5); Sec 5 is the Discussion (arxiv-2502.05227.pdf)): reasons[id=C04-R2].contrary[work_key=arxiv:2502.05227].locator was: 'Abstract; Sec 5'; now: 'Abstract; Sec 4.2.1'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; same locator correction inside the finding): reasons[id=C04-R2].contrary[work_key=arxiv:2502.05227].finding was: '(Abstract; Sec 5)'; now: '(Abstract; Sec 4.2.1)'",
   "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C04-R1].contrary added arxiv:2604.25737 (SAFEdit: Does Multi-Agent Decomposition Resolve the Reliability Challenges of Instructed Code Editing?; stance mixed, directness indirect; contrary entry, never counted)",
-  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C04-R1].contrary added arxiv:2609.04217 (At Equal Inference Cost, Multi-Agent Structure Does Not Beat a Single Frozen Agent; stance contrary, directness indirect; contrary entry, never counted; supplementary only, date caveat)"
+  "2026-12-09 R08 full reads 2026-12 (research-review-audit/r08-register-integration.md): reasons[id=C04-R1].contrary added arxiv:2609.04217 (At Equal Inference Cost, Multi-Agent Structure Does Not Beat a Single Frozen Agent; stance contrary, directness indirect; contrary entry, never counted; supplementary only, date caveat)",
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C04-R3].links[0] arxiv:2306.09896 venue: was 'ICLR 2024 (per arXiv comment)'; C04-R2 arxiv:2610.06481 version: was None; C04-R4 arxiv:2601.13295 version: was None",
+  "2026-12-12 RP-764 link recheck (research-review-audit/counts-check.md; a third of all conflicts, not of clean merges; the source contradicts itself in Sec 4.2, p. 1362): reasons[C04-R4].links[work_key=doi:10.1109/tse.2013.28].finding was: \"In nine open-source projects, 16% of merges had textual conflicts and a third of textually clean merges in three projects then failed to build or pass tests; textual conflicts persisted on average 3.2 days and 18.3 changesets before resolution, and speculative merging of developers' copies would have flagged them at creation.\"",
+  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2311.17371 version: was None; arxiv:2404.03602 version: was None; arxiv:2404.13076 version: was None; arxiv:2411.00081 version: was None; arxiv:2502.05227 version: was None; arxiv:2502.08788 version: was None; arxiv:2508.17536 version: was None; arxiv:2509.00132 version: was None; arxiv:2601.12307 version: was None; arxiv:2601.13295 version: was None; arxiv:2601.13295 version: was None; arxiv:2603.04474 version: was None; arxiv:2611.23283 version: was None; doi:10.1109/esem.2019.8870173 version: was None; doi:10.5281/zenodo.14877425 source_url: was None; doi:10.18653/v1/2024.acl-long.810 source_url: was None; doi:10.1145/3672459 source_url: was None; arxiv:2308.00352 source_url: was None; doi:10.1145/3672459 source_url: was None; arxiv:2402.08115 source_url: was None",
+  "2026-12-12 ruling 187 (RoCo qualifier; clause limited to the study that shows it, Stechly; no grade change): reasons[C04-R3] revised_text was: 'exposes errors the generator misses, the gain coming from the sound signal plus resampling rather than critique content (Stechly; Olausson, where stronger-model feedback was written from failing-test output), and critics'",
+  "2026-12-12 ruling 187: reasons[C04-R3] argument_note was: 'EvalGen and RoCo are context and analogue only.'"
  ],
  "round5_review_response": [
   {

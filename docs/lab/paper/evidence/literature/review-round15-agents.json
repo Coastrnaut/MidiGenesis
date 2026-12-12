@@ -45,7 +45,7 @@
    "pages_read": "Abstract, Sec 1, Sec 6.1, Tables 2-4"
   },
   {
-   "work_key": "doi:10.48550/arxiv.2506.09501",
+   "work_key": "doi:10.52202/085713-5653",
    "file": "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp179/verify/agents/2506.09501.pdf",
    "source_url": "https://arxiv.org/pdf/2506.09501",
    "sha256": "39822f2798f17bbb1845b3d8e2f0356640771a219be76ac67d5c7b8ed46b2edb",
@@ -53,7 +53,7 @@
    "pages_read": "Abstract, Sec 3 setup, Tables 3-4 and text"
   },
   {
-   "work_key": "openalex:W7233915691",
+   "work_key": "openalex:w7233915691",
    "file": "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp179/verify/agents/2611.17610.pdf",
    "source_url": "https://arxiv.org/pdf/2611.17610",
    "sha256": "125412933600a4e83eae262aaccebed9e07328e677545315481b7dd263ab6982",
@@ -61,7 +61,7 @@
    "pages_read": "Abstract, Sec 1 contributions, Sec 4 audit with summary table, Sec 5.2 controlled test, Conclusion, Limitations"
   },
   {
-   "work_key": "openalex:W7242542998",
+   "work_key": "openalex:w7242542998",
    "file": "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp179/verify/agents/2612.04570.pdf",
    "source_url": "https://arxiv.org/pdf/2612.04570",
    "sha256": "c2e8a73fa9b69db6bdb59b9b921524beddb000adf9d7e33764d38ecf055ecfc2",
@@ -69,7 +69,7 @@
    "pages_read": "Abstract, Sec 1"
   },
   {
-   "work_key": "openalex:W7225258514",
+   "work_key": "openalex:w7225258514",
    "file": "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp179/verify/agents/2611.03931.pdf",
    "source_url": "https://arxiv.org/pdf/2611.03931",
    "sha256": "1253d9d6846d8610ea3e7f961e7d7dc23eec5baba0d9b38beef4b475151ae2e6",
@@ -77,7 +77,7 @@
    "pages_read": "Abstract, Sec 1, Sec 5.1-5.3, Table 1"
   },
   {
-   "work_key": "openalex:W7242542668",
+   "work_key": "openalex:w7242542668",
    "file": "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp179/verify/agents/2612.05155.pdf",
    "source_url": "https://arxiv.org/pdf/2612.05155",
    "sha256": "88e99c85658f64f683c8581324df14288fc1283a66ac7ebeac473ed2c377f371",
@@ -85,7 +85,7 @@
    "pages_read": "Abstract, Introduction, results section and pooled table, Conclusion"
   },
   {
-   "work_key": "openalex:W7202357543",
+   "work_key": "openalex:w7202357543",
    "file": "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp179/verify/agents/2608.11803.pdf",
    "source_url": "https://arxiv.org/pdf/2608.11803",
    "sha256": "89864a28d5e354292ea8995586e379be3e7b38314101d17f256c8cfb6bf2f8a1",
@@ -93,7 +93,7 @@
    "pages_read": "Abstract, Sec 1, Tables 1-6, results text on versioning"
   },
   {
-   "work_key": "openalex:W7241633487",
+   "work_key": "openalex:w7241633487",
    "file": "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp179/verify/agents/2611.35912.pdf",
    "source_url": "https://arxiv.org/pdf/2611.35912",
    "sha256": "9b6e9ed36b84ad01a50e3ddfb0a567f819c42365244259d7232fe1ca12e676dc",
@@ -101,7 +101,7 @@
    "pages_read": "Abstract, Sec 1"
   },
   {
-   "work_key": "openalex:W7242029918",
+   "work_key": "openalex:w7242029918",
    "file": "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp179/verify/agents/2612.00693.pdf",
    "source_url": "https://arxiv.org/pdf/2612.00693",
    "sha256": "492ad1950705a1ef7f08ca17c00c7761aac3a6edd8487d84f6835daffb531b47",
@@ -109,7 +109,7 @@
    "pages_read": "Abstract, Sec 1, Sec 3 run conditions, Table 3 and text"
   },
   {
-   "work_key": "openalex:W7223158108",
+   "work_key": "openalex:w7223158108",
    "file": "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp179/verify/agents/2610.28294.pdf",
    "source_url": "https://arxiv.org/pdf/2610.28294",
    "sha256": "84076c5481d9bc9bea11d8b263f4e77358b467021d606d4bd908e4bd6287b52d",
@@ -172,7 +172,7 @@
   },
   {
    "reason": "C11-R1",
-   "work_key": "doi:10.48550/arxiv.2506.09501",
+   "work_key": "doi:10.52202/085713-5653",
    "reviewer": "independent-review-round15-agents",
    "identity": "ok: OpenAlex W7196924653, Yuan, Li, Ding, Xie, Li, Zhao, Wan, Shi, Hu, Liu; NeurIPS 2025 (DOI 10.52202/085713-5653); conference paper; arXiv v2 title 'Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference'",
    "locator_checked": "yes (Abstract; Sec 3: 12 runtime configurations; Table 3 Std@Acc, DeepSeek-R1-Distill-Qwen-7B AIME'24 BF16 9.15%; Table 4 output-length SD, text 'up to 9,000 tokens')",
@@ -185,7 +185,7 @@
   },
   {
    "reason": "C04-R1",
-   "work_key": "openalex:W7233915691",
+   "work_key": "openalex:w7233915691",
    "reviewer": "independent-review-round15-agents",
    "identity": "ok: OpenAlex W7233915691, Sajjadi Mohammadabadi (single author), 2026, arXiv 2611.17610; preprint",
    "locator_checked": "yes (Abstract; Sec 4 audit and summary table; Sec 5.2 controlled MMLU-Pro test; Conclusion)",
@@ -198,7 +198,7 @@
   },
   {
    "reason": "C11-R4",
-   "work_key": "openalex:W7242542998",
+   "work_key": "openalex:w7242542998",
    "reviewer": "independent-review-round15-agents",
    "identity": "ok: OpenAlex W7242542998, Lian (single author), 2026, arXiv 2612.04570; preprint",
    "locator_checked": "yes (Abstract; Sec 1)",
@@ -211,7 +211,7 @@
   },
   {
    "reason": "C11-R2",
-   "work_key": "openalex:W7202357543",
+   "work_key": "openalex:w7202357543",
    "reviewer": "independent-review-round15-agents",
    "identity": "ok: OpenAlex W7202357543, Abraham, Bucknall; AIES 2026 per OpenAlex (DOI 10.1609/aies.v9i1.43123); the arXiv PDF (2608.11803) carries no venue line; conference paper",
    "locator_checked": "yes (Abstract; Table 6 caption p.5: Anthropic alone names a pinned evaluated snapshot (M1); no provider supports the external round-trip (M2) or version-binds policy (M6); results text: aliases 'update over time')",
@@ -224,7 +224,7 @@
   },
   {
    "reason": "C12-R1",
-   "work_key": "openalex:W7241633487",
+   "work_key": "openalex:w7241633487",
    "reviewer": "independent-review-round15-agents",
    "identity": "ok: OpenAlex W7241633487, Zhang, Zhang, Liu, 2026, arXiv 2611.35912; preprint",
    "locator_checked": "yes (Abstract; Sec 1)",
@@ -237,7 +237,7 @@
   },
   {
    "reason": "C11-R1",
-   "work_key": "openalex:W7242029918",
+   "work_key": "openalex:w7242029918",
    "reviewer": "independent-review-round15-agents",
    "identity": "ok: OpenAlex W7242029918, Tan, Jia, Zhu, Han, Wang, He, 2026, arXiv 2612.00693; preprint",
    "locator_checked": "partly: the 28 and 20 runs are in Table 3 and Sec 3 text, not only the Abstract; they are the fresh runs needed for a clean square for every single-model top-20 entry on Terminal-Bench and SWE-bench Verified respectively",
@@ -250,7 +250,7 @@
   },
   {
    "reason": "C06-R3",
-   "work_key": "openalex:W7223158108",
+   "work_key": "openalex:w7223158108",
    "reviewer": "independent-review-round15-agents",
    "identity": "ok: OpenAlex W7223158108, Bilal, Mohsin, Umer, Mohsin, Bilal, Hougen, 2026, arXiv 2610.28294; preprint",
    "locator_checked": "yes (Abstract; Fig. 1; Sec 1 contributions; Sec 4.2-4.3 text)",
@@ -277,7 +277,7 @@
   },
   {
    "scope": "C04-R1",
-   "work_key": "openalex:W7225258514",
+   "work_key": "openalex:w7225258514",
    "identity": "ok: OpenAlex W7225258514, Yang, Li, Thakur, Yan, 2026, arXiv 2611.03931; preprint",
    "locator_checked": "yes (Abstract; Sec 5.1 first-pass accuracy: gemma-4 +0.0000, Llama-3.3 flat, gpt-oss higher without roles +0.0503; Sec 5.2 recovery; Sec 5.3 forced submission on 400 Omni-MATH problems, 0.198 to 0.613)",
    "finding_accurate": "yes",
@@ -288,7 +288,7 @@
   },
   {
    "scope": "C06-R4",
-   "work_key": "openalex:W7242542668",
+   "work_key": "openalex:w7242542668",
    "identity": "ok: OpenAlex W7242542668, Lucas, Kim, 2026, arXiv 2612.05155; preprint",
    "locator_checked": "yes (Abstract; Introduction; pooled results table: doubt on target 0.38% [0.26, 0.51]; walking under 10% for five of six backends)",
    "finding_accurate": "yes",

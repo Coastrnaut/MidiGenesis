@@ -115,7 +115,7 @@
   },
   {
    "reason": "C10-R1",
-   "work_key": "doi:10.1109/TSE.2008.88",
+   "work_key": "doi:10.1109/tse.2008.88",
    "identity": "ok (Crossref: IEEE TSE 35(1):67-82, 2009)",
    "locator_checked": "yes",
    "finding_accurate": "yes",
@@ -291,7 +291,7 @@
   },
   {
    "reason": "C12-R4",
-   "work_key": "aaai:AAAI88-009",
+   "work_key": "aaai:aaai88-009",
    "identity": "ok (AAAI-88 Proceedings header in the PDF; Dean and Boddy)",
    "locator_checked": "yes (abstract and pp. 1-2)",
    "finding_accurate": "yes",

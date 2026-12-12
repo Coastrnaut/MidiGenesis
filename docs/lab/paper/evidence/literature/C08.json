@@ -81,10 +81,11 @@
      "revision": 2,
      "change": "published MEC 2022 identity recorded (arXiv journal_ref + DataCite); full author list; published PDF not accessible, so arXiv text remains the read version",
      "directness_note": "RP-145 reconcile: relabelled indirect for C08-R1 (software description), per redteam-C08.json R1 directness_disputes.",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2206.01071v1"
     },
     {
-     "work_key": "doi:10.1017/S1355771806001543",
+     "work_key": "doi:10.1017/s1355771806001543",
      "title": "Time to re-wire? Problems and strategies for the maintenance of live electronics",
      "authors": "Richard Polfreman; David Sheppard; Ian Dearden",
      "year": 2006,
@@ -144,10 +145,11 @@
      "revision": 3,
      "review_status": "reviewed (review-round7-C08: round4 fixes (208 MuseScore score files vs 94 human performance files; writer vs parser fault not separated) applied, confirmed in round 5; quote, 65/4, 25/32, 208/94, ATEPP 30, GiantMIDI 9, PERiScoPe 92, Aria-MIDI 5,501 re-read in Sec 3.3.1 and 3.3.6)",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
-     "round4_fix": "review-round4-C08.json: 208 score files are MuseScore exports, the 94 performance files are not; writer vs parser fault not separated."
+     "round4_fix": "review-round4-C08.json: 208 score files are MuseScore exports, the 94 performance files are not; writer vs parser fault not separated.",
+     "version": "read as arXiv 2605.06627v1"
     },
     {
-     "work_key": "doi:10.48550/arxiv.2608.21678",
+     "work_key": "arxiv:2608.21678",
      "title": "MusPyExpress: Extending MusPy with Enhanced Expression Text Support",
      "authors": "Phillip Long; Hao-Wen Dong; Julian McAuley; Zachary Novack",
      "year": 2026,
@@ -170,7 +172,8 @@
      "revision": 3,
      "review_status": "reviewed (review-round7-C08: round4 reframing (statement, not a measured rate; MusicXML, not MIDI) applied, confirmed in round 5; 212,406/222,820 (95.33%), 20.1 per song, Sec 1 MIDI-omits sentence and quote re-read)",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
-     "round4_fix": "review-round4-C08.json: statement, not a measured rate; MusicXML, not MIDI."
+     "round4_fix": "review-round4-C08.json: statement, not a measured rate; MusicXML, not MIDI.",
+     "version": "read as arXiv 2608.21678v1"
     },
     {
      "work_key": "doi:10.1109/icassp49660.2025.10890217",
@@ -196,7 +199,8 @@
      "revision": 3,
      "review_status": "reviewed (review-round7-C08: round4 fix (displaced into annotations, not deleted) applied, confirmed in round 5; Sec III.A quote re-read)",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
-     "round4_fix": "review-round4-C08.json: design-level statement, no rate; displaced, not deleted."
+     "round4_fix": "review-round4-C08.json: design-level statement, no rate; displaced, not deleted.",
+     "version": "read as arXiv 2409.10831v2"
     },
     {
      "work_key": "doi:10.48550/arxiv.2608.04511",
@@ -221,7 +225,8 @@
      "merged_from": "redteam-RP-145",
      "revision": 3,
      "review_status": "reviewed (review-round7-C08: round 4 found it accurate with no fix; re-read: 24 pipelines, 230 recordings, 23 works, 30 performers, 106 listening participants, M21 band 96.07-96.90 (text: 96.1-96.9), Tkun+M2ST 86.61, quote verbatim across a line-break hyphen (\"differ- ences\"))",
-     "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout"
+     "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
+     "version": "read as arXiv 2608.04511v2"
     },
     {
      "work_key": "doi:10.48550/arxiv.2410.00210",
@@ -545,7 +550,8 @@
      "revision": 3,
      "review_status": "reviewed (review-round7-C08: round4 fix (208 score vs 94 performance files) applied, confirmed in round 5 (R1 copy review covers both copies); Sec 3.3.1/3.3.6 re-read)",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
-     "round4_fix": "review-round4-C08.json: 208 score files are MuseScore exports, 94 performance files are not."
+     "round4_fix": "review-round4-C08.json: 208 score files are MuseScore exports, 94 performance files are not.",
+     "version": "read as arXiv 2605.06627v1"
     }
    ],
    "note": "Original claim (order preservation) is trivially true for absolute timing; literature supports the narrower point that the timing encoding governs what metrical information survives.",
@@ -661,7 +667,8 @@
      "revision": 2,
      "change": "published MEC 2022 identity recorded (arXiv journal_ref + DataCite); full author list; published PDF not accessible, so arXiv text remains the read version",
      "directness_note": "RP-145 reconcile: relabelled indirect for C08-R3 (software description), per redteam-C08.json R3 directness_disputes.",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2206.01071v1"
     },
     {
      "work_key": "url:ismir2010.ismir.net/proceedings/ismir2010-108.pdf",
@@ -802,10 +809,11 @@
      "merged_from": "redteam-RP-145",
      "revision": 3,
      "review_status": "reviewed (review-round7-C08: round 4 found the mixed bearing right, no fix; Sec III.A re-read)",
-     "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout"
+     "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
+     "version": "read as arXiv 2409.10831v2"
     },
     {
-     "work_key": "doi:10.48550/arxiv.2608.21678",
+     "work_key": "arxiv:2608.21678",
      "title": "MusPyExpress: Extending MusPy with Enhanced Expression Text Support",
      "authors": "Phillip Long; Hao-Wen Dong; Julian McAuley; Zachary Novack",
      "year": 2026,
@@ -827,7 +835,8 @@
      "merged_from": "redteam-RP-145",
      "revision": 3,
      "review_status": "reviewed (review-round7-C08: round 4 found it accurate and correctly placed, no fix; numbers and quote re-read)",
-     "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout"
+     "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
+     "version": "read as arXiv 2608.21678v1"
     },
     {
      "work_key": "doi:10.1016/j.softx.2026.103158",
@@ -994,7 +1003,7 @@
      "music_domain": true
     },
     {
-     "work_key": "url:ismir2018.ismir.net/doc/pdfs/148_Paper.pdf",
+     "work_key": "url:ismir2018.ismir.net/doc/pdfs/148_paper.pdf",
      "title": "Evaluating Automatic Polyphonic Music Transcription",
      "authors": "Andrew McLeod; Mark Steedman",
      "year": 2018,
@@ -1084,7 +1093,8 @@
      "change": "new supporting work for thin reason C08-R4",
      "revision": 2,
      "redteam_note": "RP-145 reconcile: entailment narrowed (one metric through one canonicalizer), per redteam-C08.json R4 overstated_links and cherry_picking.",
-     "music_domain": true
+     "music_domain": true,
+     "source_url": "https://arxiv.org/pdf/2403.13763v1"
     },
     {
      "work_key": "doi:10.1145/3273024.3273027",
@@ -1115,7 +1125,7 @@
      "music_domain": true
     },
     {
-     "work_key": "url:music-encoding.org/conference/abstracts/abstracts_mec2019/The%20effects%20of%20translation%20between%20the%20Humdrum%20%20Lilypond%20%20MEI%20%20and%20MusicXML.pdf",
+     "work_key": "url:music-encoding.org/conference/abstracts/abstracts_mec2019/the%20effects%20of%20translation%20between%20the%20humdrum%20%20lilypond%20%20mei%20%20and%20musicxml.pdf",
      "title": "The effects of translation between symbolic music formats: A case study with Humdrum, Lilypond, MEI, and MusicXML",
      "authors": "Néstor Nápoles López; Gabriel Vigliensoni; Ichiro Fujinaga",
      "year": 2019,
@@ -1221,7 +1231,8 @@
      "review_status": "reviewed (review-round7-C08: round4 (2.1-4.4x, DCML1 1 vs 1) and round5 (six of seven pairs) fixes applied (wording_log RP-069); Table 1 counts re-read from text extraction (1/1, 19/54, 73/320, 304/772, 432/1166, 633/1322, 323/858, 645/>15m))",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
      "round4_fix": "review-round4-C08.json: ratio range 2.1-4.4x (1322/633 = 2.09); DCML1 min pair (1 vs 1) added.",
-     "round5_fix": "review-round5-C08.json: Table 1 has seven pairs with results from both tools; six differ (2.1-4.4x) and one agrees, so \"five of six listed pairs\" became \"six of seven pairs\" (the round-4 review withdrew its own count)."
+     "round5_fix": "review-round5-C08.json: Table 1 has seven pairs with results from both tools; six differ (2.1-4.4x) and one agrees, so \"five of six listed pairs\" became \"six of seven pairs\" (the round-4 review withdrew its own count).",
+     "version": "read as arXiv 2610.38545v1"
     },
     {
      "work_key": "doi:10.48550/arxiv.2506.10488",
@@ -1249,7 +1260,8 @@
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
      "round4_fix": "review-round4-C08.json: \"more than twofold\" replaced by 1.1-2.3x and the 1 vs 43 point encoding gap; order rebuttal kept.",
      "round5_fix": "review-round5-C08.json: the 1.0 vs 43.1 point kern-ekern gap is the quartet texture only (monophony 4.7 vs 8.7, pianoform 19.8 vs 23.7, other 4.1 vs 12.2); \"quartet\" added wherever the gap is cited.",
-     "round7_fix": "review-round7-C08.json: limitations brought in line with gaps (screened but not used in rounds 1-3, merged as contrary in RP-145)."
+     "round7_fix": "review-round7-C08.json: limitations brought in line with gaps (screened but not used in rounds 1-3, merged as contrary in RP-145).",
+     "version": "read as arXiv 2506.10488v3"
     },
     {
      "work_key": "doi:10.48550/arxiv.2608.04511",
@@ -1275,7 +1287,8 @@
      "revision": 3,
      "review_status": "reviewed (review-round7-C08: round 4 found it exact; round 7 corrected the quote spelling to the source (\"subscore\", the hyphen was a line break); correlations 0.94/0.81/0.81, 0.79/0.84 vs 0.38/0.50 re-read in Sec 2.1)",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
-     "round7_fix": "review-round7-C08.json: quote spelling is \"subscore\" in the source (Sec 2.1; \"sub-\" at a line break in the PDF)."
+     "round7_fix": "review-round7-C08.json: quote spelling is \"subscore\" in the source (Sec 2.1; \"sub-\" at a line break in the PDF).",
+     "version": "read as arXiv 2608.04511v2"
     },
     {
      "work_key": "doi:10.1007/s10032-024-00485-8",
@@ -1313,7 +1326,11 @@
      "bearing": "Context (verifier: partial, framing only): X5 and X8 test one law, compile(decompile(m)) = m modulo canonical note events; the converse, plan recovery, fails by design, since engines, themes and harmony references become literal notes.",
      "revision": 5,
      "redteam_note": "RP-180 pl-04",
-     "music_domain": false
+     "music_domain": false,
+     "authors": "J. Nathan Foster; Alexandre Pilkiewicz; Benjamin C. Pierce",
+     "year": 2008,
+     "cache_file": "out/rp180/verify/pl/quotient-lenses.pdf",
+     "cache_sha256": "e53f28262719a72e9f2e6f687988c45686db4f9d2b76a80e019c9d150c1ff2d9"
     }
    ],
    "note": "Original: 'Because canonicalization makes losses measurable.' Review counted only Foscarin (McLeod/MV2H and mir_eval are weak analogies). Two OMR-evaluation works were added that canonize MusicXML before comparison and measure differences (Hajic jr. et al. 2016; Mayer et al. 2024). Narrowed to state that counts track human judgement only moderately and require well-formed files. The paper's own roundtrip experiment, labelled as such, remains the main evidence for MidiGenesis exports.",
@@ -1531,7 +1548,9 @@
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; same correction in the locator note): reasons[id=C08-R4].contrary[work_key=doi:10.48550/arxiv.2506.10488].locator was: 'MusicDiff needs parseable scores'; now: 'original MusicDiff needed parseable scores, the improved one does not'",
   "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md; C08-R1: padded: one direct work, the minimum met by background items): reasons[C08-R1] revised_text was: 'Because standard MIDI note, timing and tempo events are a pervasive interchange layer read by common toolkits (MusPy, Partitura) and written by at least one (MusPy); beyond that layer what survives depends on the writer and the reader: key events are often omitted or a default C major, meter rests on a 4/4 default and a first-tick convention, track and instrument names are not standardized, notation-program exports can carry malformed events (implausible time signatures, zero-length notes), and converters render the same MIDI into different notation, so cross-tool inspection must name its tools. This is format-level support only: no MidiGenesis export was read back by a named tool or opened in a DAW or notation editor in this paper.'; now: 'Because standard MIDI note, timing and tempo events are a pervasive interchange layer read by common toolkits (MusPy, Partitura) and written by at least one (MusPy); beyond that layer what survives depends on the writer and the reader: key events are often omitted or a default C major, meter rests on a 4/4 default and a first-tick convention, track and instrument names are not standardized, notation-program exports can carry malformed events (implausible time signatures, zero-length notes), and converters render the same MIDI into different notation, so cross-tool inspection must name its tools. This is format-level support only: no MidiGenesis export was read back by a named tool or opened in a DAW or notation editor in this paper. The evidence is thin: one counted link is direct (Raffel and Ellis), and the other two are toolkit design statements counted as background.'",
   "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md; C08-R3: padded: one direct work, the minimum met by background items): reasons[C08-R3] revised_text was: 'Because MusicXML can encode notated structure (measures, voices, spelling, notation markings) that MIDI lacks, and a MusicXML-derived encoding reconstructed scores with far fewer duration and staff errors than MIDI exported by MuseScore 4.0 in one measurement, with the authors' own tokenizer rather than a third-party MusicXML reader (Beyer and Dai 2024); MusPy's qualitative comparison finds it weaker on playback data, which MIDI carries. Whether a given file carries that structure, and whether a given reader or converter keeps it, depends on the encoder and the tool: encoders differ, standard converters lost repeat signs and tremolos, MusPy does not parse most expression text, and one editor's own MusicXML export and re-import changed 3 of 20 valid edits.'; now: 'Because MusicXML can encode notated structure (measures, voices, spelling, notation markings) that MIDI lacks, and a MusicXML-derived encoding reconstructed scores with far fewer duration and staff errors than MIDI exported by MuseScore 4.0 in one measurement, with the authors' own tokenizer rather than a third-party MusicXML reader (Beyer and Dai 2024); MusPy's qualitative comparison finds it weaker on playback data, which MIDI carries. Whether a given file carries that structure, and whether a given reader or converter keeps it, depends on the encoder and the tool: encoders differ, standard converters lost repeat signs and tremolos, MusPy does not parse most expression text, and one editor's own MusicXML export and re-import changed 3 of 20 valid edits. The evidence is thin: one counted link is direct (Beyer and Dai, one measurement), and the other three are toolkit design statements counted as background.'",
-  "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md): argument-nodes/C08.md was: 'Meta-events defaulted;'; now: 'R1 and R3 have one direct link each; their other links are toolkit design statements (background). Meta-events defaulted;'"
+  "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md): argument-nodes/C08.md was: 'Meta-events defaulted;'; now: 'R1 and R3 have one direct link each; their other links are toolkit design statements (background). Meta-events defaulted;'",
+  "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C08-R4].contrary[6] doi:10.1145/1411204.1411257 authors: was '(missing)'; reasons[C08-R4].contrary[6] doi:10.1145/1411204.1411257 year: was '(missing)'",
+  "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): doi:10.1109/icassp49660.2025.10890217 version: was None; doi:10.1109/icassp49660.2025.10890217 version: was None; doi:10.48550/arxiv.2506.10488 version: was None; doi:10.48550/arxiv.2608.04511 version: was None; doi:10.48550/arxiv.2608.04511 version: was None; arxiv:2608.21678 version: was None; arxiv:2608.21678 version: was None; doi:10.48550/arxiv.2610.38545 version: was None; doi:10.5334/tismir.333 version: was None; doi:10.5334/tismir.333 version: was None; arxiv:2206.01071 source_url: was None; arxiv:2206.01071 source_url: was None; doi:10.1007/978-3-031-70552-6_4 source_url: was None"
  ],
  "redteam_response": [
   {

@@ -226,7 +226,7 @@
   },
   {
    "reason": "C08-R4",
-   "work_key": "url:ismir2018.ismir.net/doc/pdfs/148_Paper.pdf",
+   "work_key": "url:ismir2018.ismir.net/doc/pdfs/148_paper.pdf",
    "identity": "ok (ISMIR 2018 proceedings PDF; McLeod, Steedman)",
    "locator_checked": "yes",
    "finding_accurate": "yes",
@@ -358,7 +358,7 @@
   },
   {
    "reason": "C09-R4",
-   "work_key": "doi:10.3233/DS-210053",
+   "work_key": "doi:10.3233/ds-210053",
    "identity": "ok (Crossref: Soiland-Reyes et al.; Data Science 5(2):97-138, 2022)",
    "locator_checked": "yes",
    "finding_accurate": "yes",
@@ -380,7 +380,7 @@
   },
   {
    "reason": "C09-R4",
-   "work_key": "url:usenix.org/legacy/event/atc11/tech/final_files/GuoEngler.pdf",
+   "work_key": "url:usenix.org/legacy/event/atc11/tech/final_files/guoengler.pdf",
    "identity": "ok (USENIX ATC '11 technical sessions page lists the title; PDF authors Guo, Engler, Stanford; no DOI)",
    "locator_checked": "yes",
    "finding_accurate": "yes",

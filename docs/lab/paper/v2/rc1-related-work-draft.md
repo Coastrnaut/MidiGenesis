@@ -45,9 +45,10 @@ feature in `docs/lab/paper/novelty-matrix.md`; IteraSong maps requests to scoped
 before any change (`arxiv:2611.29225`, [C05-R2]). Most of these report no listener study, and ComposerX still produced
 out-of-range notes despite directives (`doi:10.48550/arxiv.2404.18081`, [C03-R3]). Practitioner guidance notes that
 autonomous agents cost more and can compound errors, and recommends stopping conditions and checkpoints (S683). The
-register also lists several single-agent-versus-multi-agent comparisons as contrary evidence (for example
-`arxiv:2604.02460`, `arxiv:2609.04217`); their findings are not recorded in the register, so this draft names them
-only.
+register also lists single-agent-versus-multi-agent comparisons as contrary evidence. On multi-hop questions, single
+agents matched or beat several multi-agent designs at equal thinking-token budgets (`arxiv:2604.02460`). With one frozen
+7B model, an evolved three-role team did not beat an evolved single agent at an equal search budget (0.769 vs 0.754 on
+ALFWorld, p = 0.80; `arxiv:2609.04217`).
 
 ## (c) Evaluating generated music without listening studies
 

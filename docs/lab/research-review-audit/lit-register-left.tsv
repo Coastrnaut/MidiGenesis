@@ -1,0 +1,497 @@
+file	line	item	record_key	field	reason_left
+lit-register-fixes.tsv	103	RP-276	compared system SeraEdit (novelty-matrix.md:35)	compared-system key	second work key for one tool; which key to keep is a choice
+lit-register-fixes.tsv	194	RP-285	lines 1903-1904 (Citation health)	text	text change proposed in lit-number-patches.tsv
+lit-register-fixes.tsv	210	RP-386	arxiv:2310.11954	cache_sha256	the change is in docs/lab/paper/tools
+lit-register-fixes.tsv	311	RP-386	line 621	access rule	the change is in docs/lab/paper/tools
+lit-register-fixes.tsv	312	RP-386	cache roots	cache_roots	the change is in docs/lab/paper/tools
+lit-register-fixes.tsv	313	RP-388	125 contrary entries with no review_status that a review file names (redteam-register.json reviewed_by not empty)	review_status	125 entries need a verdict check against the source
+lit-register-fixes.tsv	314	RP-388	156 contrary entries with no review_status and no review file	review_status	156 entries: conflicts with the accepted statement that every contrary entry was checked (RP-393); needs a ruling
+lit-register-fixes.tsv	315	RP-388	10 entries with exactly this value	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	316	RP-388	5 entries with exactly this value	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	317	RP-388	9 entries with exactly this value	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	318	RP-388	C04-R1 openalex:w7225258514	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	319	RP-388	C04-R1 openalex:w7233915691; C04-R3 doi:10.48550/arxiv.2402.01817; C06-R4 openalex:w7242542668	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	320	RP-388	C04-R1 arxiv:2609.04217	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	321	RP-388	7 entries with exactly this value	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	322	RP-388	C05-R1 doi:10.18653/v1/2024.emnlp-main.637	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	323	RP-388	8 entries with exactly this value	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	324	RP-388	C05-R1 doi:10.52202/079017-1053	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	325	RP-388	C05-R1 arxiv:2302.00093; C05-R1 doi:10.1109/icassp55912.2026.11463289	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	326	RP-388	C05-R2 doi:10.48550/arxiv.2609.34994	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	327	RP-388	C05-R2 openalex:w7165984335	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	328	RP-388	C05-R3 doi:10.1145/3654777.3676450	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	329	RP-388	C05-R3 arxiv:2406.12045	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	330	RP-388	C05-R3 arxiv:2607.18261	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	331	RP-388	C05-R4 doi:10.18653/2026.emnlp-main.925	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	332	RP-388	C05-R4 doi:10.52202/075280-3275	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	333	RP-388	55 entries with exactly this value	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	334	RP-388	C06-R2 doi:10.48550/arxiv.2409.12917	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	335	RP-388	C06-R2 doi:10.24963/ijcai.2023/640	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	336	RP-388	13 entries with exactly this value	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	337	RP-388	C08-R1 doi:10.5334/tismir.333	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	338	RP-388	C08-R1 doi:10.48550/arxiv.2608.21678	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	339	RP-388	C08-R1 doi:10.1109/icassp49660.2025.10890217	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	340	RP-388	C08-R1 doi:10.48550/arxiv.2608.04511	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	341	RP-388	C08-R1 doi:10.48550/arxiv.2410.00210	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	342	RP-388	C08-R2 doi:10.48550/arxiv.2410.00210	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	343	RP-388	C08-R2 doi:10.5334/tismir.333	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	344	RP-388	C08-R3 doi:10.17613/qs67n-sf047	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	345	RP-388	C08-R3 doi:10.1109/icassp49660.2025.10890217	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	346	RP-388	C08-R3 doi:10.48550/arxiv.2608.21678	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	347	RP-388	C08-R3 doi:10.1016/j.softx.2026.103158	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	348	RP-388	C08-R3 gere2025-notationerrors	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	349	RP-388	C08-R4 doi:10.48550/arxiv.2610.38545	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	350	RP-388	C08-R4 doi:10.48550/arxiv.2506.10488	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	351	RP-388	C08-R4 doi:10.48550/arxiv.2608.04511	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	352	RP-388	C08-R4 doi:10.1007/s10032-024-00485-8	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	353	RP-388	C09-R1 arxiv:1810.02904	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	354	RP-388	C09-R1 url:usenix.org/conference/atc20/presentation/rebello	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	355	RP-388	C09-R4 doi:10.1017/s1355771806001543	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	356	RP-388	C09-R4 doi:10.1162/comj_a_00147	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	357	RP-388	C10-R1 doi:10.1145/3788097	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	358	RP-388	C10-R1 arxiv:2606.10173	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	359	RP-388	C10-R1 doi:10.1145/3777912.3839823	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	360	RP-388	C10-R1 doi:10.1145/3531146.3533116	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	361	RP-388	C10-R1 doi:10.2478/popets-2022-0033	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	362	RP-388	C10-R1 doi:10.48550/arxiv.2604.27438	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	363	RP-388	C10-R2 arxiv:2604.12064	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	364	RP-388	C10-R2 doi:10.1145/3715275.3732195	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	365	RP-388	C10-R2 doi:10.1109/satml68715.2026.00065	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	366	RP-388	C10-R2 doi:10.48550/arxiv.2610.05586; C10-R4 doi:10.48550/arxiv.2609.18526	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	367	RP-388	C10-R3 arxiv:2503.18813	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	368	RP-388	C10-R3 doi:10.1609/aaaiss.v7i1.36899	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	369	RP-388	C10-R3 arxiv:2611.10395	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	370	RP-388	C10-R3 doi:10.1145/2976749.2978363	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	371	RP-388	C10-R4 doi:10.33621/jdsr.v3i1.54	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	372	RP-388	C10-R4 arxiv:2510.27275	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	373	RP-388	C10-R4 doi:10.1177/1948550612455931	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	374	RP-388	9 entries with exactly this value	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	375	RP-388	7 entries with exactly this value	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	376	RP-388	C12-R2 arxiv:2609.18112	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	377	RP-388	C12-R3 arxiv:2512.16959	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	378	RP-388	C12-R4 doi:10.18653/v1/2024.trustnlp-1.13	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	379	RP-388	C12-R4 arxiv:2609.08589; C12-R4 arxiv:2611.25760; C12-R4 doi:10.18653/2026.aacl-short.22	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	380	RP-388	C12-R4 arxiv:2609.20812	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	381	RP-388	C14-R1 doi:10.52202/085713-3757	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	382	RP-388	C14-R1 arxiv:2406.10429	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	383	RP-388	C14-R2 doi:10.52202/068431-0884	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	384	RP-388	C14-R2 doi:10.3390/a7010166	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	385	RP-388	C14-R2 doi:10.52202/075280-0740	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	386	RP-388	C14-R3 arxiv:2406.10429	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	387	RP-388	C14-R4 doi:10.1177/2050312118822912	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	388	RP-388	C15-R1 doi:10.30535/mto.28.2.6	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	389	RP-388	C15-R1 doi:10.1109/icassp49357.2023.10096398	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	390	RP-388	C15-R1 doi:10.1145/3597493	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	391	RP-388	C15-R1 arxiv:2511.07268	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	392	RP-388	C15-R2 doi:10.5334/tismir.250	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	393	RP-388	C15-R2 arxiv:1809.04281	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	394	RP-388	C15-R3 doi:10.1007/s10994-023-06309-w	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	395	RP-388	C15-R3 arxiv:1809.04281	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	396	RP-388	C15-R3 doi:10.52202/075280-3187	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	397	RP-388	C15-R4 doi:10.3389/fnins.2018.00121	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	398	RP-388	C15-R4 doi:10.1371/journal.pone.0323964	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	399	RP-388	11 entries with exactly this value	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	400	RP-388	5 entries with exactly this value	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	401	RP-388	C17-R1 arxiv:1809.04281	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	402	RP-388	C17-R1 arxiv:2210.10349	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	403	RP-388	C17-R1 doi:10.24963/ijcai.2025/1134	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	404	RP-388	C17-R1 arxiv:2506.23094	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	405	RP-388	C17-R1 doi:10.18653/v1/2024.findings-acl.373; C17-R1 doi:10.18653/v1/2024.findings-emnlp.94	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	406	RP-388	C17-R2 arxiv:2210.10349	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	407	RP-388	C17-R2 arxiv:1904.09751	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	408	RP-388	C17-R2 doi:10.52202/075280-3187	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	409	RP-388	C17-R2 doi:10.1017/s0890060414000687	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	410	RP-388	C17-R3 doi:10.30535/mto.23.3.4	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	411	RP-388	C17-R3 doi:10.3389/fpsyg.2017.01337	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	412	RP-388	C17-R4 doi:10.31234/osf.io/xck3w	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	413	RP-388	C17-R4 doi:10.1109/taslp.2023.3270726	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	414	RP-388	C17-R4 doi:10.1109/access.2025.3554648	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	415	RP-388	C18-R1 doi:10.3389/fpsyg.2017.00639	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	416	RP-388	C18-R1 doi:10.5281/zenodo.40392	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	417	RP-388	C18-R2 doi:10.5281/zenodo.1417105	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	418	RP-388	C18-R2 doi:10.5334/tismir.250	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	419	RP-388	C18-R3 doi:10.1007/s13735-019-00169-8	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	420	RP-388	C18-R3 doi:10.48550/arxiv.1810.01520	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	421	RP-388	C18-R3 doi:10.1007/s11257-019-09237-4	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	422	RP-388	C18-R4 arxiv:2407.14364	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	423	RP-388	C18-R4 doi:10.5281/zenodo.1416970	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	424	RP-388	C18-R4 doi:10.5281/zenodo.3527852	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	425	RP-388	C18-R4 doi:10.31234/osf.io/76fmq	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	426	RP-388	C18-R4 doi:10.18653/v1/2021.eacl-main.25	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	427	RP-388	C18-R4 doi:10.48550/arxiv.2609.00987	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	428	RP-388	15 entries with exactly this value	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	429	RP-388	doi:10.48550/arxiv.2608.03999 (C01-R1, full_text, include); screening.csv:78	supersedes (new column)	new supersedes column; needs the builder (convention 5)
+lit-register-fixes.tsv	430	RP-388	doi:10.1038/s41598-026-46750-0 (C02-R1, full_text, include); screening.csv:123	supersedes (new column)	new supersedes column; needs the builder (convention 5)
+lit-register-fixes.tsv	431	RP-388	doi:10.1038/s41597-025-04976-z (C09-R4, full_text, include); screening.csv:599	supersedes (new column)	new supersedes column; needs the builder (convention 5)
+lit-register-fixes.tsv	432	RP-388	url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai (C09-R1, full_text, include); screening.csv:603	supersedes (new column)	new supersedes column; needs the builder (convention 5)
+lit-register-fixes.tsv	433	RP-388	doi:10.1145/3706598.3713701 (C10-R2, full_text, include); screening.csv:651	supersedes (new column)	new supersedes column; needs the builder (convention 5)
+lit-register-fixes.tsv	434	RP-388	doi:10.1177/1948550612455931 (C10-R4, full_text, include); screening.csv:671	supersedes (new column)	new supersedes column; needs the builder (convention 5)
+lit-register-fixes.tsv	435	RP-388	doi:10.1145/3676151.3719372 (C12-R3, full_text, include); screening.csv:770	supersedes (new column)	new supersedes column; needs the builder (convention 5)
+lit-register-fixes.tsv	436	RP-388	doi:10.1007/s10844-013-0249-4 (C13-R1, full_text, include); screening.csv:798	supersedes (new column)	new supersedes column; needs the builder (convention 5)
+lit-register-fixes.tsv	437	RP-388	arxiv:1809.04281 (C15-R2, full_text, include); screening.csv:921	supersedes (new column)	new supersedes column; needs the builder (convention 5)
+lit-register-fixes.tsv	438	RP-388	doi:10.1007/978-3-031-03789-4_12 (C16-R2, full_text, include); screening.csv:961	supersedes (new column)	new supersedes column; needs the builder (convention 5)
+lit-register-fixes.tsv	439	RP-388	doi:10.48550/arxiv.2407.14364 (C19-R2, full_text, include); screening.csv:1125	supersedes (new column)	new supersedes column; needs the builder (convention 5)
+lit-register-fixes.tsv	440	RP-388	arxiv:2609.04217 (C04-R1, full_text, include); screening.csv:311	supersedes (new column)	new supersedes column; needs the builder (convention 5)
+lit-register-fixes.tsv	441	RP-388	doi:10.48550/arxiv.2506.10488 (C08-R4, full_text, contrary); screening.csv:561	supersedes (new column)	new supersedes column; needs the builder (convention 5)
+lit-register-fixes.tsv	442	RP-388	doi:10.1007/s10032-024-00485-8 (C08-R4, full_text, contrary); screening.csv:563	supersedes (new column)	new supersedes column; needs the builder (convention 5)
+lit-register-fixes.tsv	443	RP-388	doi:10.7717/peerjcs.1410; screening.csv:1078	superseded row	new supersedes column; needs the builder (convention 5)
+lit-register-fixes.tsv	444	RP-388	claim-evidence-matrix.csv writer	directness	the change is in docs/lab/paper/tools
+lit-register-fixes.tsv	445	RP-388	C01-R2 arxiv:2609.23742	note	generated file; needs its builder changed
+lit-register-fixes.tsv	446	RP-395	check_text(), source rule (distinct work keys)	identity rule	the change is in an engineering support tool
+lit-register-fixes.tsv	447	RP-395	check_text(), path:line rule	locator rule	the change is in an engineering support tool
+lit-register-fixes.tsv	451	RP-396	inputs[].sha256	sha256 rule	frozen evidence tool
+lit-register-fixes.tsv	452	RP-402	RP-061 progress	verified / direct	ledger
+lit-register-fixes.tsv	453	RP-462	source register	steps	release check rule, engineering
+lit-register-fixes.tsv	454	RP-462	line 133 (a C03 entry)	record text	generated file; needs its builder changed
+lit-register-fixes.tsv	455	RP-650	line 260	review_status text	the change is in docs/lab/paper/tools
+lit-register-fixes.tsv	456	RP-650	line 153	title text	the change is in docs/lab/paper/tools
+lit-register-fixes.tsv	457	RP-650	lines 115 and 128	finding text	the change is in docs/lab/paper/tools
+lit-register-fixes.tsv	458	RP-650	header	commit	the change is in docs/lab/paper/tools
+lit-register-fixes.tsv	460	RP-735	planted fixture 1	match_lines()	the change is in docs/lab/paper/tools
+lit-register-fixes.tsv	461	RP-735	planted fixture 2	match_lines()	the change is in docs/lab/paper/tools
+lit-register-fixes.tsv	462	RP-735	9 of 373 entries	pdf	stored manifest record
+lit-register-fixes.tsv	466	RP-735	planted fixture 3	request(): error handling	the change is in docs/lab/paper/tools
+lit-register-fixes.tsv	467	RP-735	planted fixture 4	request(): after HTTP 429	the change is in docs/lab/paper/tools
+lit-register-fixes.tsv	468	RP-735	planted fixture 5	key()	the change is in docs/lab/paper/tools
+lit-register-fixes.tsv	469	RP-735	planted fixture 6	per_page option	the change is in docs/lab/paper/tools
+lit-register-fixes.tsv	470	RP-735	new check	shared authors	the change is in docs/lab/paper/tools
+lit-register-fixes.tsv	472	RP-272	C04-R1 contrary[11] arxiv:2609.04217	review_status	the builder does not print review_note, so the full text would vanish from the registers
+lit-register-fixes.tsv	473	RP-735	line 1376 (limitation 19)	file:line	text change proposed in lit-number-patches.tsv
+litlint-defects.tsv	8	RP-384	C16-R4 contrary[2]; C20.json C20-R3 links[3] arxiv:1306.1461	doi / version	published version or DOI not confirmed in a local file
+litlint-defects.tsv	9	RP-384	C13-R1 contrary[0]; C13-R3 links[1]; C14.json C14-R1 links[1] arxiv:1611.02796	year	choice of edition or index date
+litlint-defects.tsv	12	RP-384	arxiv:2008.01046	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	14	RP-384	C04-R1 links[5] arxiv:2010.05388	doi / version	venue already names it
+litlint-defects.tsv	19	RP-384	C13-R3 links[0] arxiv:2210.10760	year	choice of edition or index date
+litlint-defects.tsv	35	RP-384	arxiv:2310.11954	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	36	RP-384	arxiv:2310.11954	version	generated file; follows its source after regeneration
+litlint-defects.tsv	39	RP-384	C20-R1 contrary[10] arxiv:2312.13463	doi / version	published version or DOI not confirmed in a local file
+litlint-defects.tsv	42	RP-384	C20-R1 links[8] arxiv:2402.07530	doi / version	venue already names it
+litlint-defects.tsv	44	RP-384	C11-R3 contrary[5] arxiv:2402.18158	authors	style rule choice; full list came from a web record
+litlint-defects.tsv	49	RP-384	arxiv:2404.16969	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	51	RP-384	arxiv:2405.01480	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	53	RP-384	arxiv:2406.03460	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	55	RP-384	C16-R2 links[5] arxiv:2407.10462	year	choice of edition or index date
+litlint-defects.tsv	56	RP-384	arxiv:2407.10462	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	58	RP-384	C01 displaced_reasons[0] links[0]; C03.json C03-R4 contrary[3]; C11.json C11-R4 contrary[0]; C20.json C20-R1 contrary[1]	authors	style rule choice; full list came from a web record
+litlint-defects.tsv	59	RP-384	C03-R3 contrary[6] arxiv:2409.03055	authors	style rule choice; full list came from a web record
+litlint-defects.tsv	64	RP-384	C03-R1 contrary[6] arxiv:2412.04100	year	choice of edition or index date
+litlint-defects.tsv	67	RP-384	arxiv:2412.16526	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	77	RP-384	C12-R1 links[10] arxiv:2507.02076	authors	style rule choice; full list came from a web record
+litlint-defects.tsv	82	RP-384	arxiv:2510.25506	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	83	RP-384	C10-R4 contrary[2] arxiv:2510.27275	doi / version	published version or DOI not confirmed in a local file
+litlint-defects.tsv	85	RP-384	C11-R3 contrary[4] arxiv:2511.05502	authors	style rule choice; full list came from a web record
+litlint-defects.tsv	93	RP-384	C12-R3 contrary[6] arxiv:2512.16959	doi / version	venue already names it
+litlint-defects.tsv	98	RP-384	C19-R3 contrary[5] arxiv:2603.26983	doi / version	venue already names it
+litlint-defects.tsv	104	RP-384	arxiv:2604.18489	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	105	RP-384	C19-R1 contrary[5] arxiv:2604.24890	authors	style rule choice; full list came from a web record
+litlint-defects.tsv	117	RP-384	C12-R4 contrary[6] arxiv:2609.20812	authors	style rule choice; full list came from a web record
+litlint-defects.tsv	122	RP-384	C05-R2 links[3] arxiv:2609.38257	authors	style rule choice; full list came from a web record
+litlint-defects.tsv	127	RP-384	C03-R3 contrary[7] arxiv:2610.19525	authors	style rule choice; full list came from a web record
+litlint-defects.tsv	142	RP-384	doi:10.1002/cpe.3035	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	143	RP-384	doi:10.1002/cpe.6544	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	144	RP-384	doi:10.1002/poi3.70041	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	146	RP-384	doi:10.1007/978-3-031-03789-4_12	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	147	RP-384	doi:10.1007/978-3-031-03789-4_22	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	148	RP-384	doi:10.1007/978-3-031-34732-0_24	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	149	RP-384	doi:10.1007/978-3-031-56992-0_3	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	150	RP-384	doi:10.1007/978-3-031-70552-6_4	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	151	RP-384	doi:10.1007/978-3-642-55415-5_38	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	154	RP-384	C10-R2 contrary[7] doi:10.1007/s00146-025-02601-6	year	has year 2026
+litlint-defects.tsv	155	RP-384	doi:10.1007/s00146-025-02601-6	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	158	RP-384	doi:10.1007/s00521-018-3849-7	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	159	RP-384	doi:10.1007/s00521-018-3868-4	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	161	RP-384	doi:10.1007/s10618-022-00835-2	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	162	RP-384	doi:10.1007/s10664-021-09961-9	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	163	RP-384	doi:10.1007/s10664-022-10117-6	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	164	RP-384	doi:10.1007/s10664-024-10530-z	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	165	RP-384	doi:10.1007/s10710-017-9307-y	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	166	RP-384	doi:10.1007/s10994-023-06309-w	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	167	RP-384	doi:10.1007/s11023-007-9066-2	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	168	RP-384	doi:10.1007/s11081-023-09839-3	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	169	RP-384	doi:10.1007/s11257-019-09237-4	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	171	RP-384	doi:10.1016/j.cor.2022.105857	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	173	RP-384	doi:10.1016/j.eswa.2013.05.071	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	174	RP-384	doi:10.1016/j.patter.2023.100804	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	175	RP-384	doi:10.1016/j.softx.2026.103158	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	176	RP-384	doi:10.1017/s1355771806001543	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	177	RP-384	doi:10.1023/a:1009897225381	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	178	RP-384	doi:10.1038/s41597-022-01143-6	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	179	RP-384	doi:10.1038/s41597-022-01710-x	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	181	RP-384	doi:10.1038/s41597-025-04976-z	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	182	RP-384	doi:10.1038/s41598-019-55981-3	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	184	RP-384	doi:10.1038/s41598-021-82629-y	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	185	RP-384	doi:10.1038/s41598-024-70027-z	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	186	RP-384	doi:10.1038/s41598-025-16404-8	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	187	RP-384	doi:10.1038/s41598-025-27846-5	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	189	RP-384	doi:10.1038/s41598-026-46750-0	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	190	RP-384	doi:10.1038/s42005-022-00995-z	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	191	RP-384	doi:10.1038/s42256-024-00878-8	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	192	RP-384	C14-R4 contrary[0]; C14-R4 links[4] doi:10.1038/s43856-023-00356-z	authors	style rule choice; full list came from a web record
+litlint-defects.tsv	193	RP-384	doi:10.1038/s43856-023-00356-z	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	194	RP-384	doi:10.1073/pnas.2304862120	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	195	RP-384	doi:10.1080/09298215.2024.2423610	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	198	RP-384	doi:10.1109/esem.2019.8870173	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	200	RP-384	doi:10.1109/icassp48485.2024.10446663	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	204	RP-384	doi:10.1109/ms.2021.3073045	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	205	RP-384	doi:10.1109/proc.1975.9939	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	206	RP-384	doi:10.1109/taslp.2022.3178203	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	207	RP-384	doi:10.1109/taslp.2023.3270726	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	208	RP-384	doi:10.1145/1084805.1084812	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	212	RP-384	doi:10.1145/1353445.1353446	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	217	RP-384	doi:10.1145/1411204.1411257	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	220	RP-384	doi:10.1145/2168836.2168853	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	227	RP-384	doi:10.1145/3450338	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	229	RP-384	doi:10.1145/3458723	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	231	RP-384	doi:10.1145/3605764.3623985	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	232	RP-384	doi:10.1145/3613904.3642385	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	237	RP-384	doi:10.1145/3729274	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	241	RP-384	doi:10.1145/3767308.3835589	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	242	RP-384	doi:10.1145/3769106	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	244	RP-384	doi:10.1145/3842650.3843171	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	245	RP-384	doi:10.1162/99608f92.5317da47	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	246	RP-384	doi:10.1162/coli_a_00153	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	248	RP-384	doi:10.1162/tacl_a_00681	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	250	RP-384	doi:10.1162/tacl_a_00713	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	254	RP-384	doi:10.1177/1948550617697177	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	257	RP-384	doi:10.1177/2050312118822912	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	264	RP-384	doi:10.1561/2200000044	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	270	RP-384	doi:10.1609/aies.v9i3.43269	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	278	RP-384	C17-R1 contrary[5] doi:10.18653/v1/2024.findings-acl.373	authors	style rule choice; full list came from a web record
+litlint-defects.tsv	279	RP-384	doi:10.18653/v1/2024.trustnlp-1.13	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	280	RP-384	doi:10.18653/v1/2025.findings-acl.1274	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	282	RP-384	doi:10.2197/ipsjjip.34.998	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	284	RP-384	doi:10.2514/6.2024-4401	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	295	RP-384	doi:10.3389/fninf.2015.00012	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	299	RP-384	doi:10.3390/a7010166	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	301	RP-384	C01 displaced_reasons[0] contrary[1]; C20.json C20-R1 contrary[0]; C20.json C20-R2 contrary[5]; C20.json C20-R3 contrary	authors	style rule choice; full list came from a web record
+litlint-defects.tsv	304	RP-384	C20-R3 contrary[2] doi:10.48550/arxiv.2305.04587	doi / version	venue already names it
+litlint-defects.tsv	306	RP-384	C03 claim_contrary[2]; C03-R3 links[2] doi:10.48550/arxiv.2404.18081	authors	style rule choice; full list came from a web record
+litlint-defects.tsv	307	RP-384	C20-R2 contrary[1] doi:10.48550/arxiv.2405.14782	authors	style rule choice; full list came from a web record
+litlint-defects.tsv	308	RP-384	C06-R2 contrary[4] doi:10.48550/arxiv.2409.12917	authors	style rule choice; full list came from a web record
+litlint-defects.tsv	309	RP-384	C19-R1 contrary[2] doi:10.48550/arxiv.2505.12546	authors	style rule choice; full list came from a web record
+litlint-defects.tsv	310	RP-384	C08-R4 contrary[3] doi:10.48550/arxiv.2506.10488	doi / version	published version or DOI not confirmed in a local file
+litlint-defects.tsv	324	RP-384	C14-R1 contrary[4] doi:10.52202/085713-3757	authors	style rule choice; full list came from a web record
+litlint-defects.tsv	325	RP-384	doi:10.52202/085713-4082	venue_type (generated)	venue type rule in docs/lab/paper/tools
+litlint-defects.tsv	331	RP-384	doi:10.5281/zenodo.23117392	title	generated file; follows its source after regeneration
+litlint-defects.tsv	332	RP-384	doi:10.5281/zenodo.23117392	authors	generated file; follows its source after regeneration
+litlint-defects.tsv	333	RP-384	doi:10.5281/zenodo.23117392	year	generated file; follows its source after regeneration
+litlint-defects.tsv	334	RP-384	doi:10.5281/zenodo.23117392	openalex	generated file; follows its source after regeneration
+litlint-defects.tsv	358	RP-384	C08-R3 contrary[6] gere2025-notationerrors	doi / version	published version or DOI not confirmed in a local file
+litlint-defects.tsv	557	RP-385	C14-R1 contrary, work_key "paper X7 (repository experiment, not literature)"	entry	convention 7 keeps the entry until the builder knows internal_evidence
+litlint-defects.tsv	558	RP-385	line 696	entry	convention 7 keeps the entry until the builder knows internal_evidence
+litlint-defects.tsv	559	RP-385	work_key "paper x7 ..."	entry	convention 7 keeps the entry until the builder knows internal_evidence
+litlint-defects.tsv	560	RP-385	MidiGenesis X7 row	entry	convention 7 keeps the entry until the builder knows internal_evidence
+litlint-defects.tsv	561	RP-385	C14-R1	entry	convention 7 keeps the entry until the builder knows internal_evidence
+litlint-defects.tsv	562	RP-385	C14-R1 row	entry	convention 7 keeps the entry until the builder knows internal_evidence
+litlint-defects.tsv	563	RP-391	RP-038 C01-R1	progress.verified / direct	ledger
+litlint-defects.tsv	564	RP-391	RP-039 C01-R2	progress.verified / direct	ledger
+litlint-defects.tsv	565	RP-391	RP-040 C01-R3	progress.verified / direct	ledger
+litlint-defects.tsv	566	RP-391	RP-041 C01-R4	progress.verified / direct	ledger
+litlint-defects.tsv	567	RP-391	RP-042 C02-R1	progress.verified / direct	ledger
+litlint-defects.tsv	568	RP-391	RP-043 C02-R2	progress.verified / direct	ledger
+litlint-defects.tsv	569	RP-391	RP-044 C02-R3	progress.verified / direct	ledger
+litlint-defects.tsv	570	RP-391	RP-045 C02-R4	progress.verified / direct	ledger
+litlint-defects.tsv	571	RP-391	RP-046 C03-R1	progress.verified / direct	ledger
+litlint-defects.tsv	572	RP-391	RP-047 C03-R2	progress.verified / direct	ledger
+litlint-defects.tsv	573	RP-391	RP-048 C03-R3	progress.verified / direct	ledger
+litlint-defects.tsv	574	RP-391	RP-049 C03-R4	progress.verified / direct	ledger
+litlint-defects.tsv	575	RP-391	RP-050 C04-R1	progress.verified / direct	ledger
+litlint-defects.tsv	576	RP-391	RP-051 C04-R2	progress.verified / direct	ledger
+litlint-defects.tsv	577	RP-391	RP-052 C04-R3	progress.verified / direct	ledger
+litlint-defects.tsv	578	RP-391	RP-054 C05-R1	progress.verified / direct	ledger
+litlint-defects.tsv	579	RP-391	RP-055 C05-R2	progress.verified / direct	ledger
+litlint-defects.tsv	580	RP-391	RP-056 C05-R3	progress.verified / direct	ledger
+litlint-defects.tsv	581	RP-391	RP-057 C05-R4	progress.verified / direct	ledger
+litlint-defects.tsv	582	RP-391	RP-058 C06-R1	progress.verified / direct	ledger
+litlint-defects.tsv	583	RP-391	RP-059 C06-R2	progress.verified / direct	ledger
+litlint-defects.tsv	584	RP-391	RP-060 C06-R3	progress.verified / direct	ledger
+litlint-defects.tsv	585	RP-391	RP-061 C06-R4	progress.verified / direct	ledger
+litlint-defects.tsv	586	RP-391	RP-063 C07-R2	progress.verified / direct	ledger
+litlint-defects.tsv	587	RP-391	RP-064 C07-R3	progress.verified / direct	ledger
+litlint-defects.tsv	588	RP-391	RP-066 C08-R1	progress.verified / direct	ledger
+litlint-defects.tsv	589	RP-391	RP-067 C08-R2	progress.verified / direct	ledger
+litlint-defects.tsv	590	RP-391	RP-068 C08-R3	progress.verified / direct	ledger
+litlint-defects.tsv	591	RP-391	RP-069 C08-R4	progress.verified / direct	ledger
+litlint-defects.tsv	592	RP-391	RP-071 C09-R2	progress.verified / direct	ledger
+litlint-defects.tsv	593	RP-391	RP-072 C09-R3	progress.verified / direct	ledger
+litlint-defects.tsv	594	RP-391	RP-073 C09-R4	progress.verified / direct	ledger
+litlint-defects.tsv	595	RP-391	RP-074 C10-R1	progress.verified / direct	ledger
+litlint-defects.tsv	596	RP-391	RP-075 C10-R2	progress.verified / direct	ledger
+litlint-defects.tsv	597	RP-391	RP-076 C10-R3	progress.verified / direct	ledger
+litlint-defects.tsv	598	RP-391	RP-077 C10-R4	progress.verified / direct	ledger
+litlint-defects.tsv	599	RP-391	RP-078 C11-R1	progress.verified / direct	ledger
+litlint-defects.tsv	600	RP-391	RP-079 C11-R2	progress.verified / direct	ledger
+litlint-defects.tsv	601	RP-391	RP-080 C11-R3	progress.verified / direct	ledger
+litlint-defects.tsv	602	RP-391	RP-081 C11-R4	progress.verified / direct	ledger
+litlint-defects.tsv	603	RP-391	RP-082 C12-R1	progress.verified / direct	ledger
+litlint-defects.tsv	604	RP-391	RP-083 C12-R2	progress.verified / direct	ledger
+litlint-defects.tsv	605	RP-391	RP-084 C12-R3	progress.verified / direct	ledger
+litlint-defects.tsv	606	RP-391	RP-085 C12-R4	progress.verified / direct	ledger
+litlint-defects.tsv	607	RP-391	RP-086 C13-R1	progress.verified / direct	ledger
+litlint-defects.tsv	608	RP-391	RP-087 C13-R2	progress.verified / direct	ledger
+litlint-defects.tsv	609	RP-391	RP-088 C13-R3	progress.verified / direct	ledger
+litlint-defects.tsv	610	RP-391	RP-089 C13-R4	progress.verified / direct	ledger
+litlint-defects.tsv	611	RP-391	RP-090 C14-R1	progress.verified / direct	ledger
+litlint-defects.tsv	612	RP-391	RP-091 C14-R2	progress.verified / direct	ledger
+litlint-defects.tsv	613	RP-391	RP-092 C14-R3	progress.verified / direct	ledger
+litlint-defects.tsv	614	RP-391	RP-093 C14-R4	progress.verified / direct	ledger
+litlint-defects.tsv	615	RP-391	RP-094 C15-R1	progress.verified / direct	ledger
+litlint-defects.tsv	616	RP-391	RP-095 C15-R2	progress.verified / direct	ledger
+litlint-defects.tsv	617	RP-391	RP-096 C15-R3	progress.verified / direct	ledger
+litlint-defects.tsv	618	RP-391	RP-097 C15-R4	progress.verified / direct	ledger
+litlint-defects.tsv	619	RP-391	RP-098 C16-R1	progress.verified / direct	ledger
+litlint-defects.tsv	620	RP-391	RP-099 C16-R2	progress.verified / direct	ledger
+litlint-defects.tsv	621	RP-391	RP-100 C16-R3	progress.verified / direct	ledger
+litlint-defects.tsv	622	RP-391	RP-101 C16-R4	progress.verified / direct	ledger
+litlint-defects.tsv	623	RP-391	RP-102 C17-R1	progress.verified / direct	ledger
+litlint-defects.tsv	624	RP-391	RP-103 C17-R2	progress.verified / direct	ledger
+litlint-defects.tsv	625	RP-391	RP-104 C17-R3	progress.verified / direct	ledger
+litlint-defects.tsv	626	RP-391	RP-106 C18-R1	progress.verified / direct	ledger
+litlint-defects.tsv	627	RP-391	RP-107 C18-R2	progress.verified / direct	ledger
+litlint-defects.tsv	628	RP-391	RP-108 C18-R3	progress.verified / direct	ledger
+litlint-defects.tsv	629	RP-391	RP-109 C18-R4	progress.verified / direct	ledger
+litlint-defects.tsv	630	RP-391	RP-110 C19-R1	progress.verified / direct	ledger
+litlint-defects.tsv	631	RP-391	RP-112 C19-R3	progress.verified / direct	ledger
+litlint-defects.tsv	632	RP-391	RP-113 C19-R4	progress.verified / direct	ledger
+litlint-defects.tsv	633	RP-391	RP-114 C20-R1	progress.verified / direct	ledger
+litlint-defects.tsv	634	RP-391	RP-115 C20-R2	progress.verified / direct	ledger
+litlint-defects.tsv	635	RP-391	RP-116 C20-R3	progress.verified / direct	ledger
+litlint-defects.tsv	636	RP-391	RP-117 C20-R4	progress.verified / direct	ledger
+litlint-defects.tsv	637	RP-391	Limitation 15	text	text change proposed in lit-number-patches.tsv
+litlint-defects.tsv	642	RP-627	C01-R2 links[4] doi:10.48550/arxiv.2305.13971	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	643	RP-627	C01-R2 links[5] arxiv:2609.23742	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	650	RP-627	C01-R3 links[8] doi:10.48550/arxiv.2305.12295	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	652	RP-627	C01-R4 links[4] doi:10.5281/zenodo.14877367	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	653	RP-627	C01-R4 links[5] doi:10.1609/aaai.v39i2.32138	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	654	RP-627	C02-R1 links[0] arxiv:2405.09901	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	656	RP-627	C02-R1 links[4] arxiv:2510.05881	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	657	RP-627	C02-R1 links[5] arxiv:1612.04742	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	667	RP-627	C02-R2 links[4] arxiv:2611.01047	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	671	RP-627	C02-R3 links[1] doi:10.5281/zenodo.7316611	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	673	RP-627	C02-R3 links[4] doi:10.1080/09298215.2017.1367010	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	677	RP-627	C02-R4 links[2] doi:10.1162/tacl_a_00713	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	691	RP-627	C03-R2 links[3] doi:10.3389/fpsyg.2023.1158172	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	708	RP-627	C04-R3 links[0] arxiv:2306.09896	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	713	RP-627	C04-R4 links[2] doi:10.1145/3842650.3843171	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	714	RP-627	C04-R4 links[3] doi:10.1109/icra57147.2024.10610676	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	718	RP-627	C05-R1 links[3] doi:10.1145/3805712.3809923	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	719	RP-627	C05-R1 links[4] doi:10.1145/3689728	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	721	RP-627	C05-R2 links[2] arxiv:2510.12487	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	726	RP-627	C05-R3 links[3] doi:10.1145/3613904.3642495	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	727	RP-627	C05-R3 links[6] arxiv:2505.08203	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	731	RP-627	C06-R1 links[1] arxiv:2305.11738	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	732	RP-627	C06-R1 links[2] arxiv:2304.05128	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	738	RP-627	C06-R2 links[8] arxiv:2408.03314	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	740	RP-627	C06-R3 links[0] arxiv:2305.11738	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	742	RP-627	C06-R3 links[5] doi:10.18653/v1/2024.emnlp-main.714	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	747	RP-627	C06-R4 links[1] doi:10.1162/tacl_a_00713	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	749	RP-627	C06-R4 links[3] arxiv:2407.00215	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	752	RP-627	C07-R1 links[0] doi:10.1145/319566.319567	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	754	RP-627	C07-R1 links[2] url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	761	RP-627	C07-R2 links[0] url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	762	RP-627	C07-R2 links[1] doi:10.1145/289.291	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	766	RP-627	C07-R3 links[0] url:cs.purdue.edu/homes/bb/cs542-20Spr/readings/cc/granularity-locks.pdf	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	767	RP-627	C07-R3 links[1] doi:10.1145/192844.193011	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	768	RP-627	C07-R3 links[2] doi:10.1145/67544.66963	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	771	RP-627	C07-R4 links[4] arxiv:2611.29283	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	772	RP-627	C07-R4 links[5] arxiv:2604.15597	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	773	RP-627	C07-R4 links[6] doi:10.5281/zenodo.14877367	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	779	RP-627	C08-R1 links[0] url:colinraffel.com/publications/ismir2016extracting.pdf	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	780	RP-627	C08-R1 links[1] arxiv:2008.01951	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	782	RP-627	C08-R1 links[3] doi:10.1017/S1355771806001543	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	784	RP-627	C08-R2 links[0] url:colinraffel.com/publications/ismir2016extracting.pdf	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	785	RP-627	C08-R2 links[1] doi:10.1145/3394171.3413671	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	786	RP-627	C08-R2 links[2] arxiv:2310.08497	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	787	RP-627	C08-R2 links[3] doi:10.5281/zenodo.3527749	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	790	RP-627	C08-R3 links[0] arxiv:2008.01951	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	792	RP-627	C08-R3 links[2] url:ismir2010.ismir.net/proceedings/ismir2010-108.pdf	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	794	RP-627	C08-R4 links[0] doi:10.1145/3358664.3358671	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	795	RP-627	C08-R4 links[1] url:ismir2018.ismir.net/doc/pdfs/148_Paper.pdf	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	796	RP-627	C08-R4 links[2] url:colinraffel.com/publications/ismir2014mir_eval.pdf	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	799	RP-627	C08-R4 links[6] url:music-encoding.org/conference/abstracts/abstracts_mec2019/The%20effects%20of%20translation%20between	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	800	RP-627	C08-R4 links[7] doi:10.1038/s41597-025-04976-z	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	804	RP-627	C09-R1 links[0] doi:10.1145/289.291	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	805	RP-627	C09-R1 links[1] url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	807	RP-627	C09-R2 links[0] url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	808	RP-627	C09-R2 links[1] doi:10.14778/2947618.2947619	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	809	RP-627	C09-R2 links[2] doi:10.1145/1084805.1084812	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	812	RP-627	C09-R3 links[0] doi:10.14778/2947618.2947619	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	813	RP-627	C09-R3 links[1] doi:10.14778/3115404.3115417	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	815	RP-627	C09-R4 links[0] doi:10.3233/DS-210053	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	817	RP-627	C09-R4 links[2] url:usenix.org/legacy/event/atc11/tech/final_files/GuoEngler.pdf	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	818	RP-627	C09-R4 links[4] doi:10.1038/s41597-025-04976-z	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	821	RP-627	C10-R1 links[0] doi:10.1145/3359591.3359737	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	822	RP-627	C10-R1 links[1] doi:10.1109/TSE.2008.88	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	829	RP-627	C10-R2 links[5] doi:10.1145/3706598.3713701	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	841	RP-627	C10-R4 links[4] doi:10.1145/3772318.3791054	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	842	RP-627	C10-R4 links[5] arxiv:2610.41045	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	854	RP-627	C11-R2 links[2] doi:10.1162/99608f92.5317da47	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	862	RP-627	C11-R4 links[0] doi:10.18653/v1/2024.findings-acl.664	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	863	RP-627	C11-R4 links[1] doi:10.1162/99608f92.5317da47	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	874	RP-627	C12-R2 links[1] openalex:W2111087562	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	877	RP-627	C12-R3 links[0] doi:10.1145/2080.357392	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	878	RP-627	C12-R3 links[1] doi:10.1145/568522.568525	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	879	RP-627	C12-R3 links[2] doi:10.1145/2429069.2429100	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	884	RP-627	C12-R4 links[1] aaai:AAAI88-009	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	887	RP-627	C13-R1 links[6] arxiv:2510.05881	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	888	RP-627	C13-R1 links[7] arxiv:2612.00553	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	889	RP-627	C13-R1 links[8] arxiv:2509.00051	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	890	RP-627	C13-R1 links[9] arxiv:2610.36715	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	891	RP-627	C13-R1 links[10] arxiv:2512.14629	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	898	RP-627	C14-R1 links[1] arxiv:1611.02796	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	899	RP-627	C14-R1 links[3] doi:10.1007/s10710-017-9307-y	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	900	RP-627	C14-R1 links[4] arxiv:2511.17879	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	901	RP-627	C14-R1 links[5] arxiv:1811.02549	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	909	RP-627	C14-R2 links[3] doi:10.1145/3514233	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	913	RP-627	C14-R3 links[1] doi:10.3389/frobt.2016.00040	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	914	RP-627	C14-R3 links[3] doi:10.1561/2200000044	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	915	RP-627	C14-R3 links[4] doi:10.1145/3321707.3321796	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	919	RP-627	C14-R4 links[1] doi:10.1136/bmj.b2393	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	920	RP-627	C14-R4 links[4] doi:10.1038/s43856-023-00356-z	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	921	RP-627	C15-R1 links[0] doi:10.1080/09298215.2021.1873392	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	923	RP-627	C15-R1 links[2] doi:10.1109/access.2021.3065831	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	924	RP-627	C15-R1 links[3] arxiv:1907.05208	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	932	RP-627	C15-R2 links[2] ismir:2013-161	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	933	RP-627	C15-R2 links[3] doi:10.30535/mto.22.1.3	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	934	RP-627	C15-R2 links[4] arxiv:2609.32788	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	938	RP-627	C15-R3 links[1] arxiv:2008.01307	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	940	RP-627	C15-R3 links[4] doi:10.5281/zenodo.1415623	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	941	RP-627	C15-R3 links[7] arxiv:2610.02837	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	943	RP-627	C15-R4 links[0] arxiv:1612.01010	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	944	RP-627	C15-R4 links[1] doi:10.1525/mp.2021.38.5.473	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	945	RP-627	C15-R4 links[2] doi:10.30535/mto.28.3.6	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	946	RP-627	C15-R4 links[3] doi:10.1038/s41598-025-16404-8	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	959	RP-627	C17-R1 links[7] arxiv:2612.00553	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	964	RP-627	C17-R2 links[1] doi:10.5281/zenodo.1415037	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	969	RP-627	C18-R1 links[0] ismir:2013-210	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	970	RP-627	C18-R1 links[1] ismir:2007-341	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	982	RP-627	C18-R4 links[0] doi:10.1007/s42979-022-01220-y	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	986	RP-627	C19-R1 links[0] doi:10.1007/s10723-006-9055-3	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	989	RP-627	C19-R2 links[0] doi:10.1007/s42979-022-01220-y	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	990	RP-627	C19-R2 links[1] doi:10.1007/s10618-022-00835-2	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	997	RP-627	C19-R4 links[0] doi:10.1007/s11023-007-9066-2	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	999	RP-627	C20-R1 links[0] doi:10.1038/s41597-022-01143-6	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	1001	RP-627	C20-R1 links[2] doi:10.1007/s10664-021-09961-9	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	1002	RP-627	C20-R1 links[3] doi:10.1093/gigascience/giad113	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	1003	RP-627	C20-R1 links[5] doi:10.1109/MS.2021.3073045	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	1008	RP-627	C20-R2 links[0] url:colinraffel.com/publications/ismir2014mir_eval.pdf	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	1010	RP-627	C20-R2 links[2] arxiv:2008.01951	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	1016	RP-627	C20-R4 links[1] doi:10.1145/1084805.1084812	source_url	stored URL is a resolver guess, not proven for this file; filling it would make the builder report cache-match
+litlint-defects.tsv	1018	RP-627	C20-R4 links[6] doi:10.1038/s41597-025-04976-z	verdict_proposed	proposal label; the effective verdict in the review file governs
+litlint-defects.tsv	1020	RP-692	S170	decision	docs/lab/engineering, engineering owns it
+litlint-defects.tsv	1021	RP-692	S171	decision	docs/lab/engineering, engineering owns it
+litlint-defects.tsv	1022	RP-692	S172	decision	docs/lab/engineering, engineering owns it
+litlint-defects.tsv	1023	RP-692	S971	category	docs/lab/engineering, engineering owns it
+litlint-defects.tsv	1024	RP-692	S431	limitations	docs/lab/engineering, engineering owns it
+litlint-defects.tsv	1025	RP-692	S1123	decision	docs/lab/engineering, engineering owns it
+litlint-links.tsv	-	RP-382, RP-384	7 unreviewed, 58 contrary and 41 sweep candidates	-	kept as candidates (coordinator)
+litlint-links.tsv	-	RP-382	RoCo C04-R3, AGDebugger C05-R4, Laban C07-R4	review	read by the lint reader; a recorded verdict would change "links without review" from 10 to 7, needs a ruling
+counts-check.md	-	RP-688	assertionoutline.md, Pinckard wording	revised_text	not among the five accepted wordings
+litlint-defects.tsv	15	RP-384	C08-R1 links[2]; C08-R3 links[1] arxiv:2206.01071	venue	venue already names it
+lit-register-fixes.tsv	214	RP-386	arxiv:2402.17785	cache_sha256	the change is in docs/lab/paper/tools (compared-system table)
+lit-register-fixes.tsv	218	RP-386	arxiv:2412.04100	file	archive repository is read-only here; the local path and hash are recorded instead
+lit-register-fixes.tsv	222	RP-386	arxiv:2509.11183	cache_sha256	the change is in docs/lab/paper/tools (compared-system table)
+lit-register-fixes.tsv	225	RP-386	arxiv:2512.03289	cache_sha256	the change is in docs/lab/paper/tools (compared-system table)
+lit-register-fixes.tsv	241	RP-386	arxiv:2606.22708	cache_sha256	the change is in docs/lab/paper/tools (compared-system table)
+lit-register-fixes.tsv	242	RP-386	arxiv:2607.01849	cache_sha256	the change is in docs/lab/paper/tools (compared-system table)
+lit-register-fixes.tsv	293	RP-386	doi:10.5281/zenodo.8329764	cache_sha256	the change is in docs/lab/paper/tools (compared-system table)

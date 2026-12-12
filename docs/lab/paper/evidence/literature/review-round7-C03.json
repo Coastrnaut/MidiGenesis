@@ -6,7 +6,7 @@
  "links": [
   {
    "reason": "C03-R3",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "reviewer": "independent-review-round7-C03",
    "identity": "ok (DataCite arXiv 2609.23665, Liu and Tang 2026, preprint v3; unchanged)",
    "locator_checked": "yes (Abstract/Fig. 1 p.1; Sec 3.2 'Calibrating the key criterion' p.4; Table 19 p.21; Sec 5.2 p.6; Table 52 p.35)",
@@ -30,7 +30,7 @@
   },
   {
    "reason": "C03-R3",
-   "work_key": "doi:10.48550/arxiv.2404.18081",
+   "work_key": "doi:10.5281/zenodo.14877425",
    "reviewer": "independent-review-round7-C03",
    "identity": "ok (DataCite arXiv 2404.18081; ISMIR 2024; unchanged)",
    "locator_checked": "yes (Sec 4 Discussion p.8, unchanged; added Text2Score figures checked at Text2Score Table 2 and text, PDF p.5)",
@@ -138,7 +138,7 @@
  "contrary_bearing_comment": "The three verifier-hacking preprints (Yoon, Moya, V et al.) are filed as R3 contraries, but what they oppose is the counterargument's alternative (training LLMs on verifier rewards), not R3's premise; as used in CL-06 and the node they cut in C03's favour. That is legitimate only if their own remedies (CALIF; audit-based selective control) are reported; without them the verifier-cost point is one-sided, the mirror of the round-6 '0.637 only' issue.",
  "liu_tang_contrary_review": {
   "reason": "C03-R3",
-  "work_key": "doi:10.48550/arxiv.2609.23665",
+  "work_key": "arxiv:2609.23665",
   "locator_checked": "yes (Fig. 5 text p.7; D.21 p.34; Table 57 and D.22 text p.35; Tables 54-55 p.36)",
   "accurate": "no: the variety cost is misattributed",
   "notes": "Round-6 additions confirmed: untrained Qwen3-8B needs 32 to 64 reranked samples to match its trained policy, and the authors call training and selection complementary (p.7). But the new variety sentence is misread. Table 57 compares verifier-trained output with the corpus (distinct-bar 0.313 vs 0.758), not with the model before training. The same table gives the untrained base at 0.276, and the text beside it says MusicRLVR raises distinct-bar fraction from 0.276 to 0.313 (0.417 -> 0.426 under the length control of Table 56). D.21 (p.34) says Direct MusicRLVR, against its base, raises pitch-class entropy 2.06 -> 2.15 and cuts tunes with at most three pitches 28.9% -> 22.9% and repeated-note tunes 8.5% -> 1.2%. Only Table 54 (matched checkpoints, p.36; columns read by alignment with the D.21 text) shows a drop: distinct-bar 0.449 -> 0.381, distinct 4-grams 0.503 -> 0.434. So the before/after evidence is mixed, and the gap to the corpus already exists in the untrained 4B base (larger zero-shot models are far more varied, about 0.61-0.78 in Table 54). 'Verifier-trained compliance came with much less varied output' (bearing), 'gains compliance at a cost (less varied tunes ...)' (revised_text), 'at a cost in variety (distinct-bar 0.313 vs 0.758)' (argument_note) and 'costing variety' (node) all overstate this. The red team's cherry-picking finding (answered as R3S-15) is itself a selective reading, and the worker adopted it without checking the base row."

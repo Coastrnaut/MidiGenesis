@@ -62,7 +62,7 @@
  "contrary_reviews": [
   {
    "reason": "C05-R2",
-   "work_key": "doi:10.48550/arxiv.2609.34994",
+   "work_key": "arxiv:2609.34994",
    "reviewer": "independent-review-round7-C05",
    "identity": "ok (arXiv API: 2609.34994v1, only version, 2026-09-28; DataCite 10.48550/arxiv.2609.34994: title exact, Fernandes, Briot, Barbosa, Lopes, 2026; openalex verified 2026-12-04: W7214754139 (title, year 2026, DOI 10.48550/arxiv.2609.34994, 4 authors agree))",
    "hash": "320272f3... recomputed for docs/pdf/arxiv-2609.34994.pdf (cache_file used by C07) and docs/pdf/2609.34994.pdf (identical duplicate); byte-identical to https://arxiv.org/pdf/2609.34994v1",
@@ -74,7 +74,7 @@
    "accurate": "yes (proposed entry)",
    "comment": "No bounded edit action exists in this study: the model rewrites and returns the whole ABC artifact each turn and offline checkers compare it with the previous state, so the R2 mechanism is not tested (indirect). Its bearing on R2 cuts both ways. For: whole-artifact rewriting by an LLM is error-prone in music (1,236 of 1,750 unadapted attempts, 70.6%, never reached a checker; 516 had no extractable ABC) and leaks outside the target even after adaptation (157 of 9,043 non-target bars, 1.7%). Against: these failures were made visible by a parser and a preservation checker diffing the whole output, not by bounding the edit, and adapted whole-artifact editing reached 99.37% admission and 0.9798 conditional compliance. Placed as a contrary (mixed, scope) entry because its strongest relevance to R2 is the alternative route to visibility (check the whole rewrite); listing it as a supporting link would need a bounded-edit arm. The base 29.37% admission must not be read as leakage (format and checker reachability), as C07-R4 already notes. Consistent with its C07-R4 use (supports: model-written region edits leak).",
    "proposed_entry": {
-    "work_key": "doi:10.48550/arxiv.2609.34994",
+    "work_key": "arxiv:2609.34994",
     "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
     "authors": "André Ricardo Ducca Fernandes; Jean-Pierre Briot; Simone Diniz Junqueira Barbosa; Hélio Côrtes Vieira Lopes",
     "year": 2026,
@@ -122,7 +122,7 @@
    "locators": "p. 2 Safety Control, Hierarchical Editing Primitives (Table 1), State Control, Validation; App. A p. 4 Table 2, Scoring and failure analysis, Table 3; App. C p. 4"
   },
   {
-   "work_key": "doi:10.48550/arxiv.2609.34994",
+   "work_key": "arxiv:2609.34994",
    "verdict": "partial (mixed; proposed as contrary, stance mixed)",
    "directness": "indirect",
    "music_domain": true,

@@ -2,27 +2,27 @@ claim,reason,work_key,bibkey,locator,directness,reviewer,verdict,counted
 C01,C01-R1,arxiv:2306.00110,Lu2023musecoco,Sec 4.2 'Baselines' and Table 4 (PDF p.8); Appendix B.2 (PDF p.15),direct,independent-review-round17-rev02,supports,True
 C01,C01-R1,arxiv:2201.10936,Rtte2023figaro,Sec 3.1-3.2 (PDF p.4); Sec 6.2 and Table 3a (PDF pp.7-8),indirect,independent-review-round17-rev02,supports,True
 C01,C01-R1,doi:10.5281/zenodo.5574609,Dai2021controllable,"Sec 4.2 (PDF p.5); Sec 4.3.2, Table 2 and Figs 8-9 (PDF pp.5-6)",indirect,independent-review-round17-rev02,supports,True
-C01,C01-R1,doi:10.48550/arxiv.2609.23665,Liu2026do,Abstract and Fig. 1 (PDF p.1); Sec 5.2 (PDF p.6) (arXiv v3),direct,independent-review-round17-rev02,supports,True
-C01,C01-R1,doi:10.48550/arxiv.2607.11334,Dai2026verifierguided,Sec 3.4; Sec 5.1 (PDF pp.5-6); Fig. 3 (PDF p.7); Table 17; App. G-I (arXiv v2),direct,independent-review-round17-rev02,supports,True
-C01,C01-R2,acl:2024.findings-acl.373,Yuan2024chatmusician,"Sec 5.2.2 'Format Correctness Evaluation' (p.6259) and Table 5 (p.6260); Sec 5.2.2 'Task-wise Metrics' (p.6259), Fig. 7 caption and text (p.6260)",direct,independent-review-round17-rev02,supports,True
+C01,C01-R1,arxiv:2609.23665,Liu2026do,Abstract and Fig. 1 (PDF p.1); Sec 5.2 (PDF p.6) (arXiv v3),direct,independent-review-round17-rev02,supports,True
+C01,C01-R1,arxiv:2607.11334,Dai2026verifierguided,Sec 3.4; Sec 5.1 (PDF pp.5-6); Fig. 3 (PDF p.7); Table 17; App. G-I (arXiv v2),direct,independent-review-round17-rev02,supports,True
+C01,C01-R2,doi:10.18653/v1/2024.findings-acl.373,Yuan2024chatmusician,"Sec 5.2.2 'Format Correctness Evaluation' (p.6259) and Table 5 (p.6260); Sec 5.2.2 'Task-wise Metrics' (p.6259), Fig. 7 caption and text (p.6260)",direct,independent-review-round17-rev02,supports,True
 C01,C01-R2,arxiv:2201.11227,Poesia2022synchromesh,Sec 3 (PDF pp.4-6); Sec 4.1 'Results' (PDF p.7),indirect,independent-review-round17-rev02,supports,True
 C01,C01-R2,doi:10.18653/v1/2021.emnlp-main.779,Scholak2021picard,"Sec 3 'Experiments', results text (PDF p.4) and Table 1",indirect,independent-review-round17-rev02,supports,True
-C01,C01-R2,doi:10.48550/arxiv.2609.34994,Fernandes2026from,Abstract (PDF p.1); Sec 4.1 and Table 1 (PDF pp.8-9),direct,independent-review-round17-rev02,supports,True
+C01,C01-R2,arxiv:2609.34994,Fernandes2026from,Abstract (PDF p.1); Sec 4.1 and Table 1 (PDF pp.8-9),direct,independent-review-round17-rev02,supports,True
 C01,C01-R2,doi:10.48550/arxiv.2305.13971,Geng2023grammarconstrained,"Abstract; Sec 1; results with Tables 1-3 (closed information extraction, entity disambiguation, constituency parsing)",indirect,independent-review-round17-rev02,supports,True
 C01,C01-R2,arxiv:2609.23742,,Abstract p.1; Sec 4.1-4.3 with Table 4 failure archetypes and the schema-validity table,indirect,independent-review-round16-pl,supports,False
 C01,C01-R3,arxiv:2605.13431,Bhandari2026textscore,Table 2 (PDF p.5); 'Prompt Adherence' analysis and Table 4 (PDF p.6); 'Plan Quality Ablation' text (PDF p.7),direct,independent-review-round17-rev02,supports,True
 C01,C01-R3,arxiv:2306.00110,Lu2023musecoco,Sec 4.3.1 and Tables 5-6 (PDF pp.8-9); App. B.3 text (PDF p.15) and Table 12 (PDF p.16); attribute definitions Table 9 (PDF p.14),indirect,independent-review-round17-rev02,supports,True
-C01,C01-R3,doi:10.48550/arxiv.2609.23665,Liu2026do,Table 3 and Sec 5.3 (PDF p.6) (arXiv v3),direct,independent-review-round7-C01,partial,False
+C01,C01-R3,arxiv:2609.23665,Liu2026do,Table 3 and Sec 5.3 (PDF p.6) (arXiv v3),direct,independent-review-round7-C01,partial,False
 C01,C01-R3,doi:10.1007/978-3-031-37703-7_18,Cosler2023nlspec,"Sec 4 'Quality of Initial Translation' and Table 1 (PDF p.9, printed p.391); 'Teacher-Student Experiment' (p.391) and interactive results (PDF p.10, printed p.392); benchmark construction (Sec 4, p.390)",indirect,independent-review-round17-rev02,supports,True
 C01,C01-R3,doi:10.18653/v1/2023.emnlp-main.985,Chen2023nltl,"Sec 1 (PDF p.2: GPT-4 ad hoc test, 77.7% over 300 samples); Table 2 (PDF p.7: per-domain and end-to-end versus decomposed accuracy)",indirect,independent-review-round17-rev02,supports,True
 C01,C01-R3,doi:10.18653/v1/2021.emnlp-main.779,Scholak2021picard,Sec 3 results text and Table 1 (PDF p.4),indirect,independent-review-round6-C01,partial,False
-C01,C01-R3,doi:10.48550/arxiv.2607.11334,Dai2026verifierguided,Abstract (PDF p.1); Sec 1 (PDF pp.1-2); results (PDF p.7),direct,independent-review-round6-C01,partial,False
+C01,C01-R3,arxiv:2607.11334,Dai2026verifierguided,Abstract (PDF p.1); Sec 1 (PDF pp.1-2); results (PDF p.7),direct,independent-review-round6-C01,partial,False
 C01,C01-R3,doi:10.48550/arxiv.2611.00685,,Abstract (PDF p.1); Secs 4.2-4.4 and Table 2 (PDF p.4),indirect,independent-review-round7-C01,partial,False
 C01,C01-R3,doi:10.48550/arxiv.2305.12295,Pan2023logiclm,"Sec 4.2 and Table 3 (Exe_Rate); Sec 4.4 and Fig. 4 (self-refinement rounds, FOLIO)",indirect,independent-review-round17-rev02,supports,True
 C01,C01-R4,doi:10.48550/arxiv.2407.04331,Shu2024musebarcontrol,Abstract (PDF p.1); Sec 5.2 and Table 1 (PDF p.7); Sec 5.3.1 and Table 2 (PDF pp.7-8),direct,independent-review-round17-rev02,supports,True
 C01,C01-R4,arxiv:2306.00110,Lu2023musecoco,"App. B.4, Table 13 (PDF p.16); attribute values and extraction methods, Tables 9-10 (PDF p.14)",direct,independent-review-round17-rev02,supports,True
-C01,C01-R4,doi:10.48550/arxiv.2607.11334,Dai2026verifierguided,Table 6 (App. B); Sec 1 (arXiv v2),indirect,independent-review-round17-rev02,supports,True
-C01,C01-R4,doi:10.48550/arxiv.2609.23665,Liu2026do,App. D.1 Table 23 (PDF p.25); Sec 5.6 (PDF p.8); key-verifier calibration (PDF p.19),direct,independent-review-round17-rev02,supports,True
+C01,C01-R4,arxiv:2607.11334,Dai2026verifierguided,Table 6 (App. B); Sec 1 (arXiv v2),indirect,independent-review-round17-rev02,supports,True
+C01,C01-R4,arxiv:2609.23665,Liu2026do,App. D.1 Table 23 (PDF p.25); Sec 5.6 (PDF p.8); key-verifier calibration (PDF p.19),direct,independent-review-round17-rev02,supports,True
 C01,C01-R4,doi:10.5281/zenodo.14877367,,"Sec 3-4 (new controls: onset density, pitch classes per onset, rhythmic interest, step/leap propensity, pitch range, rhythmic conditioning); Sec 5.1 and Table 1 (note F1); Sec 5.2 (control adherence per bin)",indirect,,,False
 C01,C01-R4,doi:10.1609/aaai.v39i2.32138,,"Sec 2.2 and 3 (track- and bar-level infilling with past, current and future context); Sec 4 and 7.3 (attribute controls: instrument, style, note density, polyphony and duration ranges; control accuracy over 100 trials)",indirect,,,False
 C02,C02-R1,arxiv:2405.09901,Wang2024wholesong,Sec 3.1 and Table 1 (PDF pp.3-4); Sec 5.3 'Objective evaluation' and Table 2 (PDF p.8); Sec 5.3 whole-song survey and Fig. 3 (PDF pp.8-9),direct,independent-review-round17-rev02,supports,True
@@ -45,7 +45,7 @@ C02,C02-R3,doi:10.1525/mp.2014.31.5.397,Sears2014perceiving,"Results, Fig. 3 and
 C02,C02-R4,arxiv:2305.15771,Valmeekam2023on,Abstract; Sec 4 and Table 1 (PDF pp.5-6); Sec 5.2 and Table 4 (PDF pp.9-10),direct,independent-review-round17-rev02,supports,True
 C02,C02-R4,arxiv:2310.01798,Huang2024large,Sec 3.2-3.3 and Tables 2-3 (PDF pp.3-4),indirect,independent-review-round17-rev02,supports,True
 C02,C02-R4,doi:10.1162/tacl_a_00713,Kamoi2024when,Abstract; Sec 4 (feedback generation as bottleneck); Sec 5.1 'Self-Correction with External Tools or Knowledge' and Table 5 (arXiv v3 PDF),indirect,independent-review-round17-rev02,supports,True
-C02,C02-R4,arxiv:2607.11334,,"Abstract (PDF p.1); Sec 4 (PDF p.5); Sec 5.1, Table 1 and Fig. 3 text (PDF p.6); Sec 6 (PDF p.7); App. G, Table 16 (PDF p.15)",direct,independent-review-round2-a,partial,False
+C02,C02-R4,arxiv:2607.11334,Dai2026verifierguided,"Abstract (PDF p.1); Sec 4 (PDF p.5); Sec 5.1, Table 1 and Fig. 3 text (PDF p.6); Sec 6 (PDF p.7); App. G, Table 16 (PDF p.15)",direct,independent-review-round2-a,partial,False
 C02,C02-R4,arxiv:2310.08118,Valmeekam2023can,"Sec 5.1 and Table 1; Sec 5.2 and Table 2; Sec 5.3 and Table 3 (PDF pp.3-5, arXiv v1)",direct,independent-review-round17-rev02,supports,True
 C02,C02-R4,arxiv:2405.20625,Gundawar2024robust,"Sec 3-4, Table 1, Sec 4.1 ablations (pp. 2-4)",direct,independent-review-round17-rev02,supports,True
 C02,C02-R4,doi:10.52202/075280-3459,Guan2023leveraging,Sec 5.1 and Table 1; Sec 5.2; Sec 5.3 and Table 2 (arXiv v2 PDF pp.7-9),direct,independent-review-round17-rev02,supports,True
@@ -63,17 +63,17 @@ C03,C03-R2,doi:10.5281/zenodo.849860,Wallis2011a,"Sec 2.3-2.4 and Table 1 (rule-
 C03,C03-R2,doi:10.3389/fpsyg.2023.1158172,Agres2023affectmachineclassical,"Sec 1.3 and Sec 2 (rule-based, probabilistic system with hand-composed chord matrices); Sec 3.1 (26 listeners); Sec 3.2.1 and Fig. 1 (regressions) (PMC10281186 full text)",direct,independent-review-round17-rev02,supports,True
 C03,C03-R2,doi:10.5281/zenodo.851176,Aspromallis2016formaware,"Sec 3.2 and Fig. 5-6 with Table 2 (form-dependent decision points, cadence scheduling); Sec 4 case studies and Sec 5 with Tables 4-6 (three trajectories)",direct,independent-review-round17-rev02,supports,True
 C03,C03-R2,doi:10.24963/ijcai.2025/1116,,"Sec 4 (architecture: LLM-written leitmotifs, Rohrmeier grammar, NSGA-II tension alignment), Sec 5 and Fig. 5 (PDF p.6-7), Sec 6 limitations",direct,independent-review-round3-C03,partial,False
-C03,C03-R3,doi:10.48550/arxiv.2609.23665,Liu2026do,"Abstract and Fig. 1 (PDF p.1); Sec 3.2 and Table 1 (PDF pp.3-4, verifier validation); App. C.1; Sec 5.2 (PDF p.6); App. D.20 and Table 52 (PDF p.35; D.20 text begins PDF p.32); Sec 3.2 'Calibrating the key criterion' (PDF p.4) and App. C.3, Table 19 (PDF p.21)",direct,independent-review-round17-rev02,supports,True
+C03,C03-R3,arxiv:2609.23665,Liu2026do,"Abstract and Fig. 1 (PDF p.1); Sec 3.2 and Table 1 (PDF pp.3-4, verifier validation); App. C.1; Sec 5.2 (PDF p.6); App. D.20 and Table 52 (PDF p.35; D.20 text begins PDF p.32); Sec 3.2 'Calibrating the key criterion' (PDF p.4) and App. C.3, Table 19 (PDF p.21)",direct,independent-review-round17-rev02,supports,True
 C03,C03-R3,doi:10.1145/3830435.3830954,Aniva2026prismriver,Abstract and Sec 1 (PDF p.1); Sec 5.1 first species counterpoint (PDF p.7); Listings 10-12 and Sec 5.1.2 (PDF p.8); Sec 6 (PDF p.9),indirect,independent-review-round17-rev02,supports,True
-C03,C03-R3,doi:10.48550/arxiv.2404.18081,Deng2024composerx,Sec 4 Discussion (PDF p.8): Instrumental Note Range Compliance and Controllability,indirect,independent-review-round17-rev02,supports,True
+C03,C03-R3,doi:10.5281/zenodo.14877425,Deng2024composerx,Sec 4 Discussion (PDF p.8): Instrumental Note Range Compliance and Controllability,indirect,independent-review-round17-rev02,supports,True
 C03,C03-R3,arxiv:2608.12426,Vasileva2026large,Abstract (PDF p.1); Fig. 1 (PDF p.6); Sec 5 interventions and Table 3 (PDF p.8),indirect,independent-review-round17-rev02,supports,True
 C03,C03-R4,doi:10.1609/aaai.v32i1.11694,Henderson2018deep,Section 'Random Seeds and Trials' (begins PDF p.3); result and Fig. 5 (PDF p.5),indirect,independent-review-round17-rev02,supports,True
 C03,C03-R4,arxiv:2103.03098,Bouthillier2021accounting,Sec 1 recommendation list (PDF p.2) and Sec 5 'Our recommendations' (PDF p.9); Sec 2 (PDF pp.2-3); Fig. 1 (PDF p.4),indirect,independent-review-round17-rev02,supports,True
 C03,C03-R4,arxiv:2002.06305,Dodge2020finetuning,Abstract; Sec 3 'The large impact of random seeds' and Fig. 1 (PDF pp.2-3); Sec 4 (weight initialization vs data order),indirect,independent-review-round17-rev02,supports,True
 C03,C03-R4,arxiv:2606.20536,Dufour2026the,Abstract and Sec 1 (PDF pp.1-2); Sec 4.1 (PDF p.5); Sec 4.4 (PDF pp.8-9); Sec 5 limitations and outlook (PDF p.11),indirect,independent-review-round17-rev02,supports,True
-C03,C03-R4,doi:10.1109/icassp48485.2024.10446663,Gui2024adaptingx,"Sec 1 and Sec 3.3 with Fig. 1, PDF p.1-2",indirect,independent-review-round17-rev02,supports,True
+C03,C03-R4,doi:10.1109/icassp48485.2024.10446663,Gui2024adapting,"Sec 1 and Sec 3.3 with Fig. 1, PDF p.1-2",indirect,independent-review-round17-rev02,supports,True
 C03,C03-R4,arxiv:2412.07948,Retkowski2024frechet,"Figs. 2-3, PDF p.3; feature distribution estimation and Figs. 5-6, PDF p.5-6",indirect,independent-review-round17-rev02,supports,True
-C04,C04-R1,doi:10.5281/zenodo.14877425,Deng2024composerxx,"Sec 2.3.1 (role assignment), Sec 3.3, Fig. 4, Table 6 (arXiv v2 numbering; ISMIR copy Fig. 2)",direct,independent-review-round17-rev02,supports,True
+C04,C04-R1,doi:10.5281/zenodo.14877425,Deng2024composerx,"Sec 2.3.1 (role assignment), Sec 3.3, Fig. 4, Table 6 (arXiv v2 numbering; ISMIR copy Fig. 2)",direct,independent-review-round17-rev02,supports,True
 C04,C04-R1,doi:10.18653/v1/2024.acl-long.810,Qian2024chatdev,"Sec 4.2, Table 4 (row Roles) vs Table 1",indirect,independent-review-round17-rev02,supports,True
 C04,C04-R1,doi:10.1145/3672459,Dong2024selfcollaboration,"Sec 4.3 (RQ2), Table 4; Sec 4.6.2 cost",indirect,independent-review-round17-rev02,supports,True
 C04,C04-R1,doi:10.18653/v1/2024.naacl-long.15,Wang2024unleashing,"Sec 3 baselines (p. 260); Sec 3.1 and Table 2 (p. 261); Sec 3.4 and Fig. 6; Sec 4 ""Dynamic personas v.s. fixed personas"", Fig. 7b",direct,independent-review-round17-rev02,supports,True
@@ -116,7 +116,7 @@ C05,C05-R3,doi:10.1145/3613904.3642495,,Sec 5.1 RQ1 (p4); Sec 5.2 RQ2 (p4-5),ind
 C05,C05-R3,doi:10.31224/7995,Ding2026executable,Abstract; Sec 6.1 RQ1 (p10-11); Sec 6.2 RQ2 (p11); Sec 9 Threats to Validity (p15-16),direct,independent-review-round17-rev02,supports,True
 C05,C05-R3,arxiv:2611.10063,Rodrigues2026done,"Abstract (p1); Sec 3 populations; F1 (p6-7, single-variable ablation paragraph); tolerance-scaling table",direct,independent-review-round17-rev02,supports,True
 C05,C05-R3,arxiv:2505.08203,,"Abstract; Sec 3.2 and Table 1 (31 development and 1,116 test tuples; unit tests as Boolean symbolic checks); Sec 4.2 (unit tests against the drummer's labels: TPR 89%, TNR 94%); Sec 4.3 (swing example); Sec 5 (limitations)",indirect,,,False
-C05,C05-R4,arxiv:2503.13657,Cemri2025why,"Sec 3.2 (IAA rounds, kappa 0.88), Sec 3.3 Table 2 (LLM annotator kappa 0.77), Sec 3.4 (out-of-domain kappa 0.79)",direct,independent-review-round17-rev02,supports,True
+C05,C05-R4,doi:10.52202/085713-4082,Cemri2025why,"Sec 3.2 (IAA rounds, kappa 0.88), Sec 3.3 Table 2 (LLM annotator kappa 0.77), Sec 3.4 (out-of-domain kappa 0.79)",direct,independent-review-round17-rev02,supports,True
 C05,C05-R4,arxiv:2505.00212,Zhang2025which,"Abstract (p.1; 53.5% and 14.2%); Sec 4, Table 1 (p.6; per-setting values whose four-cell means equal the abstract figures, agent from all-at-once and step from step-by-step, with and without ground truth)",direct,independent-review-round17-rev02,supports,True
 C05,C05-R4,doi:10.1145/3491102.3517582,Wu2022ai,Sec 5.2 (p10); Sec 5.3.4 debuggability (p12); Sec 5.3.6 (p13),indirect,independent-review-round17-rev02,supports,True
 C05,C05-R4,doi:10.1145/3706598.3713581,,Sec 4 formative interviews (p5); Sec 5.2 reset/edit (p6); Sec 6 results (p9-10); Sec 6.5 limitations (p11),indirect,,,False
@@ -151,7 +151,7 @@ C06,C06-R4,arxiv:2402.08115,Stechly2025on,"Sec 5 (pp. 7-8), Fig. 2 (p. 7), Table
 C06,C06-R4,arxiv:2407.00215,McAleese2024llm,Fig 1 (p2); Sec 3 results (p8),direct,independent-review-round3-C06,partial,False
 C06,C06-R4,doi:10.1145/3613904.3642495,,Sec 5.1 (p4),indirect,independent-review-round3-C06,partial,False
 C06,C06-R4,doi:10.31224/7995,Ding2026executable,Sec 3.5 (PDF p.6); Sec 6.1 RQ1 (PDF p.10-11); Sec 6.2 E9 (PDF p.12),direct,independent-review-round17-rev02,supports,True
-C06,C06-R4,arxiv:2607.11334,,Abstract and Sec 1 (PDF p.1); Sec 5.1 Table 1 and 'Constraint-wise diagnosis' (PDF p.6); App. G Tables 14 and 16 (PDF p.15),direct,independent-review-round3-C06,partial,False
+C06,C06-R4,arxiv:2607.11334,Dai2026verifierguided,Abstract and Sec 1 (PDF p.1); Sec 5.1 Table 1 and 'Constraint-wise diagnosis' (PDF p.6); App. G Tables 14 and 16 (PDF p.15),direct,independent-review-round3-C06,partial,False
 C06,C06-R4,arxiv:2310.08118,Valmeekam2023can,"Sec 5.2, Table 2; Sec 5.1, Table 1",direct,independent-review-round5-C06,partial,False
 C06,C06-R4,arxiv:2510.20270,Zhong2025impossiblebench,"Sec 5.2 'Effect of Test Access', Fig. 7 (pp. 7-8)",direct,independent-review-round17-rev02,supports,True
 C07,C07-R1,doi:10.1145/319566.319567,Kung1981on,"Sec 1 p.215; Sec 3.1 p.218 (validation conditions 1-3); Sec 3.3 p.220 (repeated validation failure, starvation)",indirect,independent-review-round17-rev02,supports,True
@@ -171,7 +171,7 @@ C07,C07-R3,doi:10.1145/67544.66963,Ellis1989concurrency,Sec 2.2 'Locking',indire
 C07,C07-R3,doi:10.1145/568513.568515,Bellini2002cooperative,"Sec 3.3 pp. 208-209 (locked sections, granularity; 'lockable section' in music); Sec 4 pp. 221-222 (permission profiles per lectern, part and symbol family); Sec 6 p. 232 (profiles in rehearsal assessment)",direct,independent-review-round5-C07,partial,False
 C07,C07-R3,doi:10.1016/j.softx.2026.103158,Gao2026seraedit,"R1 manuscript Sec 2.2 (target scope, protected scope and exclusions per patch); Sec 3 (event-by-event protected-content comparison); Sec 3.1 table (0/73 scores with non-target changes); Sec 3.2 (all 180 invalid patches rejected after one detector fix; the per-family protected_edit count is in an uncached report and was not read)",direct,independent-review-round5-C07,partial,False
 C07,C07-R4,doi:10.1016/j.softx.2026.103158,Gao2026seraedit,"R1 manuscript Sec 2.2 (each patch declares a target scope, a protected scope and exclusions); Sec 3 (protected content compared event-by-event; a protected-scope difference rolls back the whole patch); Sec 3.1 table (scores with leakage: Full Rewrite 17/105, Patch Only 18/92, Sera Full 0/73)",direct,independent-review-round17-rev02,supports,True
-C07,C07-R4,doi:10.48550/arxiv.2609.34994,Fernandes2026from,Abstract (PDF p.1); Sec 4.1 and Table 1 (PDF pp.8-9),direct,independent-review-round17-rev02,supports,True
+C07,C07-R4,arxiv:2609.34994,Fernandes2026from,Abstract (PDF p.1); Sec 4.1 and Table 1 (PDF pp.8-9),direct,independent-review-round17-rev02,supports,True
 C07,C07-R4,doi:10.5281/zenodo.10265291,Malandro2023composers,Sec 1 (PDF p.1); Sec 6 and Table 1 (PDF pp.5-6); Sec 7 and Table 2 (PDF p.6) (arXiv v2 PDF),indirect,independent-review-round17-rev02,supports,True
 C07,C07-R4,arxiv:1612.01010,Hadjeres2017deepbach,"Sec 1 (PDF p.2, 'positional, unary user-defined constraints'); Sec 4.1 'Interactive composition' (PDF p.7); Sec 5 (PDF p.7)",indirect,independent-review-round17-rev02,supports,True
 C07,C07-R4,arxiv:2611.29283,,"Sec 3 (typed operations validated and applied by script); Sec 5.1 and Table 2 (16 frozen revision requests x 3 draws x 4 conditions x 5 models, 960 draws); Sec 6-7 (limitations)",direct,,,False
@@ -251,7 +251,7 @@ C11,C11-R1,arxiv:2407.01502,Kapoor2025ai,Sec 6 (root causes 1-2),direct,independ
 C11,C11-R1,doi:10.18653/v1/2025.findings-naacl.282,Gu2025olmes,Abstract and Table 1 (p. 1); Sec 1 (p. 2),direct,independent-review-round17-rev02,supports,True
 C11,C11-R1,arxiv:2510.11977,Kapoor2026holistic,"Sec 1; Sec 4.1 findings 4-7 (pp. 7-8), Fig. 2 (p. 7), Fig. 3 (p. 6); App. A3 hurdles 8-9 (p. 21)",direct,independent-review-round17-rev02,supports,True
 C11,C11-R1,doi:10.52202/085713-5547,,Abstract; Sec 1; Sec 5.1-5.2; Sec 5.3 (CVE-Bench),direct,independent-review-round7-C11,partial,False
-C11,C11-R1,doi:10.48550/arxiv.2506.09501,Yuan2025understanding,Abstract; Sec 3 (12 runtime configurations); Table 3 (Std@Acc); Table 4 and text (output length),direct,independent-review-round17-rev02,supports,True
+C11,C11-R1,doi:10.52202/085713-5653,Yuan2025understanding,Abstract; Sec 3 (12 runtime configurations); Table 3 (Std@Acc); Table 4 and text (output length),direct,independent-review-round17-rev02,supports,True
 C11,C11-R1,arxiv:2601.06118,Fu2026beyond,Abstract; Sec 1 contributions; results summary,indirect,independent-review-round17-rev02,supports,True
 C11,C11-R2,arxiv:2501.10868,Geng2025jsonschemabench,Sec 5 Definitions 5.1-5.2 (p. 7); Sec 5.2 Results (p. 8),direct,independent-review-round17-rev02,supports,True
 C11,C11-R2,arxiv:2604.02460,,Appendix G,indirect,independent-rereview-a,partial,False
@@ -296,7 +296,7 @@ C12,C12-R3,arxiv:2608.02645,Mansoor2026verified,"Abstract; Sec 6.2, Fig. 2; Sec 
 C12,C12-R3,url:https://www.usenix.org/conference/osdi22/presentation/huang-lexiang,,"Abstract (p. 1); Sec 3, Table 1 and text on sustaining effects",indirect,independent-review-round6-C12,partial,False
 C12,C12-R4,doi:10.1609/aimag.v17i3.1232,Zilberstein1996using,"Section ""Desired Properties of Anytime Algorithms"" (PDF p. 2)",indirect,independent-review-round17-rev02,supports,True
 C12,C12-R4,aaai:aaai88-009,,Abstract (PDF p. 1),indirect,independent-rereview-a,partial,False
-C12,C12-R4,doi:10.52202/085713-4082,Cemri2025whyx,"Sec 4 ""The Multi-Agent System Failure Taxonomy"", FC1 and FC3 (pp. 7-8), Fig. 1",indirect,independent-review-round17-rev02,supports,True
+C12,C12-R4,doi:10.52202/085713-4082,Cemri2025why,"Sec 4 ""The Multi-Agent System Failure Taxonomy"", FC1 and FC3 (pp. 7-8), Fig. 1",indirect,independent-review-round17-rev02,supports,True
 C12,C12-R4,doi:10.52202/085713-0793,Qi2025optimizing,"Sec 1 (p. 2); Sec 2 (p. 3); App. D.1, Tables 1-2 (p. 16)",direct,independent-review-round17-rev02,supports,True
 C12,C12-R4,arxiv:2308.03688,Liu2024agentbench,"Sec 2 ""Typical Types of Finish Reasons"" (pp. 3-4); Sec 4.3 and Table 4 (p. 8)",direct,independent-review-round17-rev02,supports,True
 C12,C12-R4,arxiv:2606.09863,Advani2026from,Abstract and Sec 1 Prevalence (p. 1),direct,independent-review-round17-rev02,supports,True
@@ -319,7 +319,7 @@ C13,C13-R2,arxiv:2008.01951,Dong2020muspy,"Sec 4 ""Dataset Analysis"", Fig. 5 (p
 C13,C13-R2,ismir:2004-000240,McKay2004automatic,"Sec 3 (109 features: instrumentation, texture, rhythm, dynamics, pitch statistics, melody, chords); Sec 6 and Fig. 2",indirect,independent-review-round17-rev02,supports,True
 C13,C13-R2,arxiv:2304.08953,Kumar2023from,"Sec. 3.3 and Sec. 4.1 (pp. 3-4, incl. 'higher SI-x value' caveat); Sec. 5.2, Tables 2-4 'Real' column (p. 5)",direct,independent-review-round17-rev02,supports,True
 C13,C13-R2,arxiv:2412.07948,Retkowski2024frechet,"Table 2 (FMD across MidiCaps genre subsets, 10,000 samples each); Table 1 (same references and models under MIDI vs ABC input); Limitations",direct,independent-review-round17-rev02,supports,True
-C13,C13-R2,arxiv:2311.01616,Gui2024adapting,"Abstract; Sec. 3.1-3.3 (reference sets, embeddings, sample-size bias, Fig. 1); Sec. 4 listening test and Fig. 5; Sec. 4.3 (genre-imbalance observation)",indirect,independent-review-round17-rev02,supports,True
+C13,C13-R2,doi:10.1109/icassp48485.2024.10446663,Gui2024adapting,"Abstract; Sec. 3.1-3.3 (reference sets, embeddings, sample-size bias, Fig. 1); Sec. 4 listening test and Fig. 5; Sec. 4.3 (genre-imbalance observation)",indirect,independent-review-round17-rev02,supports,True
 C13,C13-R2,arxiv:2607.13903,Zhang2026genre,Abstract; Sec. 1 contributions; Sec. 3 (genre-balanced MTG-Jamendo and M6 sets),indirect,independent-review-round17-rev02,supports,True
 C13,C13-R3,arxiv:2210.10760,Gao2023scaling,Sec 1 and Fig. 1 (pp. 1-3),indirect,independent-review-round17-rev02,supports,True
 C13,C13-R3,arxiv:1611.02796,Jaques2017sequence,Sec 5.1 (p. 6); Fig. 2b (p. 7),direct,independent-review-round17-rev02,supports,True
@@ -333,7 +333,7 @@ C13,C13-R4,doi:10.1007/s10844-013-0249-4,Urbano2013evaluation,Sec. 4.1 Conclusio
 C13,C13-R4,doi:10.1007/s10994-023-06309-w,Yin2023deep,Sect. 2.3 Bayes factor analyses and Table 1 (pp. 1793-1796); results with Bayes factors (pp. 1807-1808),indirect,independent-review-round17-rev02,supports,True
 C13,C13-R4,arxiv:2406.10229,Madaan2024quantifying,Sec. 3 definitions and Table 1 (pp. 3-4),indirect,independent-review-round17-rev02,supports,True
 C13,C13-R4,arxiv:2610.34477,Radzikowski2026finitesample,"Abstract; Sec. 3 (n = 780 per side, CLaMP 2 symbolic embeddings among five spaces); Table 1 (rejections at n = 780, p. 4); App. Table 6 (mode-drop battery, CLaMP 2 clean mean-matched, p. 13)",direct,independent-review-round17-rev02,supports,True
-C13,C13-R4,arxiv:2311.01616,Gui2024adapting,"Abstract; Sec. 3.1-3.3 (reference sets, embeddings, sample-size bias, Fig. 1); Sec. 4 listening test and Fig. 5",direct,independent-review-round17-rev02,supports,True
+C13,C13-R4,doi:10.1109/icassp48485.2024.10446663,Gui2024adapting,"Abstract; Sec. 3.1-3.3 (reference sets, embeddings, sample-size bias, Fig. 1); Sec. 4 listening test and Fig. 5",direct,independent-review-round17-rev02,supports,True
 C13,C13-R4,arxiv:2606.20536,Dufour2026the,"Abstract (findings a-d and protocol); Sec. 1; Sec. 4.1 (between- and within-seed CoV, per-seed FID span, p. 6); Sec. 4.4 (CoV 0.74-2.06% over 76 cells, p. 8)",indirect,independent-review-round17-rev02,supports,True
 C14,C14-R1,doi:10.5281/zenodo.849964,Freitas2011melody,Sec 3.4 (p. 4) two evaluation functions; Table 4 (p. 5); Abstract,direct,independent-review-round17-rev02,supports,True
 C14,C14-R1,arxiv:1611.02796,Jaques2017sequence,"Sec 5.1 (p. 6), Table 1 (p. 6) and Fig. 2 (p. 7)",direct,independent-review-round17-rev02,supports,True
@@ -371,7 +371,7 @@ C15,C15-R2,ismir:2013-161,Collins2013siarctcfp,Abstract; Sec 2 (inexactness prob
 C15,C15-R2,doi:10.30535/mto.22.1.3,Richards2016film,"paras [57]-[62] and [69], Examples 36-38 (pp. 14-15 and 17 of 27)",indirect,independent-review-round3-C15,partial,False
 C15,C15-R2,arxiv:2609.32788,Yang2026getting,Sec 1 (p.2); Sec 3.1 motif pool; Sec 4 and 4.1 (pp.5-6); Table 1 (p.6),direct,independent-review-round17-rev02,supports,True
 C15,C15-R3,arxiv:2010.07518,Dai2020automatic,"Sec 4.1-4.2, Figs. 1-5 (pp. 5-6)",direct,independent-review-round17-rev02,supports,True
-C15,C15-R3,arxiv:2008.01307,Wu2020the,"Sec 5.4 (structureness indicator), Sec 6, Table 2, Fig. 4",direct,independent-review-round17-rev02,supports,True
+C15,C15-R3,doi:10.5281/zenodo.4245389,Wu2020the,"Sec 5.4 (structureness indicator), Sec 6, Table 2, Fig. 4",direct,independent-review-round17-rev02,supports,True
 C15,C15-R3,arxiv:2208.14345,Lu2022meloform,"Sec 4.2 (POP909_lm controlling accuracy), Sec 4.3, Table 1",direct,independent-review-round17-rev02,supports,True
 C15,C15-R3,doi:10.30535/mto.22.1.3,Richards2016film,"paras [6]-[8] (theme classes defined by acceleration, return, variation or contrast; AA vs AB) and paras [59]-[61], Examples 36-38 (pp. 2-3 and 14-15 of 27)",indirect,independent-review-round17-rev02,supports,True
 C15,C15-R3,doi:10.5281/zenodo.1415623,,"Sec 2.1 and 2.3 (7,762 sections), Sec 3.1-3.2 and Table 1 (regression), Sec 4-5 (validation, F = 0.52 vs 0.36) (pp. 108-112)",indirect,independent-review-round3-C15,partial,False
@@ -402,7 +402,7 @@ C16,C16-R4,doi:10.1007/s00521-018-3849-7,Yang2020on,"Sec 4.1 (Exp. 1), Table 2, 
 C16,C16-R4,doi:10.1038/s42005-022-00995-z,Nelias2022downbeat,Fig. 1 and Fig. 2 with text (p. 3): downbeat delay and swing ratio as functions of tempo across Weimar Jazz Database pieces,direct,independent-review-round17-rev02,supports,True
 C16,C16-R4,doi:10.3389/fdigh.2017.00020,Srinivasamurthy2017aspects,"Sec 1.3 (tempo classes, p. 5); Sec 2.1 text (p. 6); Tables 4-5 (p. 8)",indirect,independent-review-round17-rev02,supports,True
 C16,C16-R4,doi:10.3758/s13423-016-1093-7,London2016rhythm,Abstract; Results and Discussion (pp. 476-479),indirect,independent-review-round17-rev02,supports,True
-C17,C17-R1,doi:10.5281/zenodo.4245389,Wu2020thex,"Sec 5.4 (PDF p.5); Sec 6, Table 2 and Fig. 4 (PDF p.6)",direct,independent-review-round17-rev02,supports,True
+C17,C17-R1,doi:10.5281/zenodo.4245389,Wu2020the,"Sec 5.4 (PDF p.5); Sec 6, Table 2 and Fig. 4 (PDF p.6)",direct,independent-review-round17-rev02,supports,True
 C17,C17-R1,doi:10.1109/tmm.2022.3161851,Shih2023theme,"Fig. 1 (PDF p.1); Sec VII-B, Table II (PDF pp.7-8)",direct,independent-review-round17-rev02,supports,True
 C17,C17-R1,arxiv:2209.00182,Dai2022what,"Sec 4.1.1 (PDF p.5); Sec 4.1.3 and Figs 7, 11 (PDF pp.5-6)",direct,independent-review-round17-rev02,supports,True
 C17,C17-R1,doi:10.1109/taslp.2022.3178203,,Abstract (AAM p.1); Sec V-A2 (AAM p.7); Sec V-B and Figs 4-6 (AAM pp.8-10); Sec VII (AAM p.11),direct,independent-review-round6-C17,partial,False

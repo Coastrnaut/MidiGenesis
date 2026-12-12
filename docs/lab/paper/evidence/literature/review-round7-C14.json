@@ -8,7 +8,7 @@
   {
    "reason": "C14-R1",
    "reviewer": "independent-review-round7-C14",
-   "work_key": "doi:10.23919/EUSIPCO63237.2025.11226365",
+   "work_key": "doi:10.23919/eusipco63237.2025.11226365",
    "identity": "ok (DataCite 10.48550/arXiv.2511.07118: title as recorded; Petteno, Mezza, Bernardini; 2025). Correction: a published version exists, Crossref 10.23919/EUSIPCO63237.2025.11226365, 2025 33rd EUSIPCO, pp. 441-445 (arXiv journal_ref also names EUSIPCO 2025). The candidate's 'no publisher DOI found' is wrong; per the brief record both IDs and prefer the published version.",
    "identity_ok": "yes",
    "openalex": "openalex verified 2026-12-04: W4417052235 (doi 10.23919/eusipco63237.2025.11226365, title and year 2025 agree)",

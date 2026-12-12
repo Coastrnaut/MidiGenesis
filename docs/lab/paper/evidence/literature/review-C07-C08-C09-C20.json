@@ -65,7 +65,7 @@
   },
   {
    "reason": "C07-R3",
-   "work_key": "url:cs.purdue.edu/homes/bb/cs542-20Spr/readings/cc/granularity-locks.pdf",
+   "work_key": "url:cs.purdue.edu/homes/bb/cs542-20spr/readings/cc/granularity-locks.pdf",
    "identity": "ok (Nijssen ed., Modelling in Data Base Management Systems, North-Holland 1976; chapter pp.365-394)",
    "locator_checked": "yes",
    "finding_accurate": "yes",
@@ -225,7 +225,7 @@
   },
   {
    "reason": "C08-R4",
-   "work_key": "url:ismir2018.ismir.net/doc/pdfs/148_Paper.pdf",
+   "work_key": "url:ismir2018.ismir.net/doc/pdfs/148_paper.pdf",
    "identity": "ok (ISMIR 2018 pp.42-49)",
    "locator_checked": "yes",
    "finding_accurate": "yes",
@@ -335,7 +335,7 @@
   },
   {
    "reason": "C09-R4",
-   "work_key": "doi:10.3233/DS-210053",
+   "work_key": "doi:10.3233/ds-210053",
    "identity": "ok (Crossref: Data Science 5(2):97-138, 2022); text read is arXiv 2108.06503",
    "locator_checked": "yes",
    "finding_accurate": "yes",

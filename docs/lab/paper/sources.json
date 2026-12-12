@@ -1,6 +1,6 @@
 {
  "schema": "midigenesis.paper.sources.v1",
- "generated": "2026-12-10",
+ "generated": "2026-12-12",
  "cache_roots": [
   "docs/lab/pdf",
   ".claude/worktrees/research-paper/out/paper-cache"
@@ -13,55 +13,55 @@
   "evidence-register.json"
  ],
  "summary": {
-  "works": 715,
-  "works_with_counted_link": 317,
+  "works": 694,
+  "works_with_counted_link": 313,
   "compared_systems": 16,
   "links_total": 501,
-  "contrary_entries": 540,
+  "contrary_entries": 535,
   "counted_links": 392,
   "counted_links_with_pdf_url": 374,
   "counted_links_hash_verified": 392,
   "verdicts": {
    "counted": 392,
-   "contrary": 540,
+   "contrary": 535,
    "not_counted": 1,
    "partial": 98,
    "unreviewed": 10
   },
-  "full_text": 670,
-  "with_pdf_url": 653,
+  "full_text": 656,
+  "with_pdf_url": 634,
   "pdf_url_method": {
    "manual": 33,
-   "cache-match": 241,
-   "none": 62,
-   "arxiv": 309,
+   "none": 60,
+   "arxiv": 300,
+   "cache-match": 231,
    "openalex-oa": 67,
    "acl": 3
   },
   "cache_status": {
-   "hash-verified": 619,
-   "not-cached": 52,
-   "name-only": 24,
-   "hash-not-found": 20
+   "hash-verified": 626,
+   "hash-not-found": 44,
+   "name-only": 7,
+   "not-cached": 17
   },
-  "hash_verified": 619,
+  "hash_verified": 626,
   "cache_root": {
-   "docs/lab/pdf": 643,
-   "none": 72
+   "docs/lab/pdf": 633,
+   "none": 61
   },
   "venue_type": {
-   "conference": 297,
-   "other": 62,
-   "preprint": 241,
-   "journal": 109,
+   "conference": 287,
+   "other": 61,
+   "preprint": 232,
+   "journal": 108,
    "book/chapter": 6
   },
-  "preprint_share": 0.337,
+  "preprint_share": 0.334,
   "round": {
-   "1": 208,
-   "2": 507
+   "1": 205,
+   "2": 489
   },
-  "with_license": 360
+  "with_license": 349
  },
  "works": [
   {
@@ -108,72 +108,11 @@
    "compared_system": false
   },
   {
-   "work_key": "acl:2024.findings-acl.373",
-   "bibkey": "Yuan2024chatmusician",
-   "authors": "Ruibin Yuan; Hanfeng Lin; Yi Wang; Zeyue Tian; Shangda Wu; Tianhao Shen; Ge Zhang; Yuhang Wu; Cong Liu; Ziya Zhou; Liumeng Xue; Ziyang Ma; Qin Liu; Tianyu Zheng; Yizhi Li; Yinghao Ma; Yiming Liang; Xiaowei Chi; Ruibo Liu; Zili Wang; Chenghua Lin; Qifeng Liu; Tao Jiang; Wenhao Huang; Wenhu Chen; Jie Fu; Emmanouil Benetos; Gus Xia; Roger Dannenberg; Wei Xue; Shiyin Kang; Yike Guo",
-   "title": "ChatMusician: Understanding and Generating Music Intrinsically with LLM",
-   "year": 2024,
-   "venue": "Findings of the Association for Computational Linguistics: ACL 2024, pages 6252-6271 (Bangkok, Thailand)",
-   "venue_type": "conference",
-   "version": "published",
-   "doi": "10.18653/v1/2024.findings-acl.373",
-   "arxiv": "2402.16153",
-   "openalex": "W4402670276",
-   "landing_url": "https://aclanthology.org/2024.findings-acl.373",
-   "pdf_url": "https://aclanthology.org/2024.findings-acl.373.pdf",
-   "pdf_url_method": "cache-match",
-   "pdf_url_none_reason": "",
-   "license": "cc-by",
-   "oa_status": "hybrid",
-   "access": "full_text",
-   "cache_file": "acl-2024.findings-acl.373.pdf",
-   "cache_root": "docs/lab/pdf",
-   "cache_sha256": "d843c60fabcc4aa72aef94e04fab948842b7944026f26063be2ad9638e6853a7",
-   "cache_sha256_all": [
-    "d843c60fabcc4aa72aef94e04fab948842b7944026f26063be2ad9638e6853a7"
-   ],
-   "sha_match": true,
-   "cache_status": "hash-verified",
-   "expected_sha256": "d843c60fabcc4aa72aef94e04fab948842b7944026f26063be2ad9638e6853a7",
-   "arxiv_version_check": null,
-   "source_urls": [
-    "https://aclanthology.org/2024.findings-acl.373.pdf"
-   ],
-   "used_in": [
-    {
-     "claim": "C01",
-     "reason": "C01-R2",
-     "verdict": "counted",
-     "review_verdict": "supports",
-     "directness": "direct",
-     "round": 1
-    },
-    {
-     "claim": "C01",
-     "reason": "C01-R2",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": null,
-     "round": 1
-    },
-    {
-     "claim": "C02",
-     "reason": "C02-R2",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": null,
-     "round": 1
-    }
-   ],
-   "round": 1,
-   "compared_system": "ChatMusician"
-  },
-  {
    "work_key": "acl:2026.nlp4musa-1.5",
    "bibkey": null,
-   "authors": "",
-   "title": "How Far Can Pretrained LLMs Go in Symbolic Music? Controlled Comparisons of Supervised and Preference-based Adaptation (Kumar, Karystinaios, Widmer, Schedl; NLP4MusA 2026, pp. 27-32)",
-   "year": "",
+   "authors": "Deepak Kumar; Emmanouil Karystinaios; Gerhard Widmer; Markus Schedl",
+   "title": "How Far Can Pretrained LLMs Go in Symbolic Music? Controlled Comparisons of Supervised and Preference-based Adaptation",
+   "year": 2026,
    "venue": "",
    "venue_type": "other",
    "version": "",
@@ -189,10 +128,12 @@
    "access": "abstract_only",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "727436dac3eeed853466eed4a5ea1956ffd993472a9bfb346c49d92e5804a451",
+   "cache_sha256_all": [
+    "727436dac3eeed853466eed4a5ea1956ffd993472a9bfb346c49d92e5804a451"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -366,7 +307,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/1504.04909v1"
+   ],
    "used_in": [
     {
      "claim": "C14",
@@ -444,7 +387,7 @@
    "work_key": "arxiv:1611.02796",
    "bibkey": "Jaques2017sequence",
    "authors": "Natasha Jaques; Shixiang Gu; Dzmitry Bahdanau; Jose Miguel Hernandez-Lobato; Richard E. Turner; Douglas Eck",
-   "title": "Sequence Tutor",
+   "title": "Sequence Tutor: Conservative Fine-Tuning of Sequence Generation Models with KL-control",
    "year": 2017,
    "venue": "ICML 2017, PMLR 70 (per arXiv v9 footer)",
    "venue_type": "preprint",
@@ -687,7 +630,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/1707.05589v2"
+   ],
    "used_in": [
     {
      "claim": "C20",
@@ -1023,7 +968,7 @@
    "authors": "Ashis Pati; Alexander Lerch; Gaëtan Hadjeres",
    "title": "Learning to Traverse Latent Spaces for Musical Score Inpainting",
    "year": 2019,
-   "venue": "Proceedings of the 20th International Society for Music Information Retrieval Conference (ISMIR 2019) (per arXiv comment)",
+   "venue": "Proceedings of the 20th International Society for Music Information Retrieval Conference (ISMIR 2019)",
    "venue_type": "conference",
    "version": "published",
    "doi": "",
@@ -1257,7 +1202,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2002.06305v1"
+   ],
    "used_in": [
     {
      "claim": "C03",
@@ -1277,9 +1224,9 @@
    "authors": "Hao Tan; Dorien Herremans",
    "title": "Music FaderNets: Controllable Music Generation Based On High-Level Features via Low-Level Feature Modelling",
    "year": 2020,
-   "venue": "arXiv",
-   "venue_type": "preprint",
-   "version": "",
+   "venue": "ISMIR 2020 (per page 1 of the read copy); read as arXiv 2007.15474",
+   "venue_type": "conference",
+   "version": "read as arXiv 2007.15474v1",
    "doi": "",
    "arxiv": "2007.15474",
    "openalex": "W3045523713",
@@ -1293,9 +1240,11 @@
    "cache_file": "arxiv-2007.15474.pdf",
    "cache_root": "docs/lab/pdf",
    "cache_sha256": "a8f78877831f161605177cd6ccf6b8d570880da6d78009b7d50ae6312d6fbe2b",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "name-only",
+   "cache_sha256_all": [
+    "a8f78877831f161605177cd6ccf6b8d570880da6d78009b7d50ae6312d6fbe2b"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": "a8f78877831f161605177cd6ccf6b8d570880da6d78009b7d50ae6312d6fbe2b",
    "arxiv_version_check": {
     "sha": "a8f78877831f161605177cd6ccf6b8d570880da6d78009b7d50ae6312d6fbe2b",
@@ -1370,90 +1319,6 @@
     }
    ],
    "round": 2,
-   "compared_system": false
-  },
-  {
-   "work_key": "arxiv:2008.01307",
-   "bibkey": "Wu2020the",
-   "authors": "Shih-Lun Wu; Yi-Hsuan Yang",
-   "title": "The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures (Wu and Yang, ISMIR 2020)",
-   "year": 2020,
-   "venue": "Proc. 21st ISMIR Conference 2020",
-   "venue_type": "conference",
-   "version": "published",
-   "doi": "10.5281/zenodo.4245389",
-   "arxiv": "2008.01307",
-   "openalex": "W3047325651",
-   "landing_url": "https://arxiv.org/abs/2008.01307",
-   "pdf_url": "https://arxiv.org/pdf/2008.01307v1",
-   "pdf_url_method": "cache-match",
-   "pdf_url_none_reason": "",
-   "license": "other-oa",
-   "oa_status": "green",
-   "access": "full_text",
-   "cache_file": "arxiv-2008.01307.pdf",
-   "cache_root": "docs/lab/pdf",
-   "cache_sha256": "81a86b0c0de4c56d58bb2ef4f77515fe3d248337c07a07160f5f868afee6ffe5",
-   "cache_sha256_all": [
-    "81a86b0c0de4c56d58bb2ef4f77515fe3d248337c07a07160f5f868afee6ffe5"
-   ],
-   "sha_match": true,
-   "cache_status": "hash-verified",
-   "expected_sha256": "81a86b0c0de4c56d58bb2ef4f77515fe3d248337c07a07160f5f868afee6ffe5",
-   "arxiv_version_check": {
-    "sha": "81a86b0c0de4c56d58bb2ef4f77515fe3d248337c07a07160f5f868afee6ffe5",
-    "tried": [
-     {
-      "v": 1,
-      "head_size": 455238
-     },
-     {
-      "v": 1,
-      "sha256": "81a86b0c0de4c56d58bb2ef4f77515fe3d248337c07a07160f5f868afee6ffe5"
-     }
-    ],
-    "matched": 1,
-    "latest_version": 1,
-    "checked": "2026-12-03"
-   },
-   "source_urls": [
-    "https://arxiv.org/pdf/2008.01307"
-   ],
-   "used_in": [
-    {
-     "claim": "C13",
-     "reason": "C13-R1",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": null,
-     "round": 1
-    },
-    {
-     "claim": "C15",
-     "reason": "C15-R3",
-     "verdict": "counted",
-     "review_verdict": "supports",
-     "directness": "direct",
-     "round": 1
-    },
-    {
-     "claim": "C15",
-     "reason": "C15-R3",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": null,
-     "round": 1
-    },
-    {
-     "claim": "C16",
-     "reason": "C16-R1",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "direct",
-     "round": 2
-    }
-   ],
-   "round": 1,
    "compared_system": false
   },
   {
@@ -1577,10 +1442,10 @@
    "authors": "Rui Guo; Ivor Simpson; Thor Magnusson; Chris Kiefer; Dorien Herremans",
    "title": "A variational autoencoder for music generation controlled by tonal tension",
    "year": 2020,
-   "venue": "arXiv preprint (venue not verified)",
-   "venue_type": "preprint",
-   "version": "preprint",
-   "doi": "",
+   "venue": "Joint Conference on AI Music Creativity 2020 (arXiv/DataCite DOI)",
+   "venue_type": "conference",
+   "version": "preprint (arXiv)",
+   "doi": "10.48550/arxiv.2010.06230",
    "arxiv": "2010.06230",
    "openalex": "W3093153364",
    "landing_url": "https://arxiv.org/abs/2010.06230",
@@ -1615,8 +1480,19 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2010.06230",
+    "https://arxiv.org/pdf/2010.06230v2"
+   ],
    "used_in": [
+    {
+     "claim": "C03",
+     "reason": "C03-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "direct",
+     "round": 2
+    },
     {
      "claim": "C17",
      "reason": "C17-R4",
@@ -1673,7 +1549,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2010.07518v1"
+   ],
    "used_in": [
     {
      "claim": "C02",
@@ -1763,6 +1641,51 @@
    "compared_system": false
   },
   {
+   "work_key": "arxiv:2011.06801",
+   "bibkey": null,
+   "authors": "Shulei Ji; Jing Luo; Xinyu Yang",
+   "title": "A Comprehensive Survey on Deep Music Generation: Multi-level Representations, Algorithms, Evaluations, and Future Directions",
+   "year": 2020,
+   "venue": "arXiv preprint",
+   "venue_type": "preprint",
+   "version": "read as arXiv 2011.06801v1",
+   "doi": "",
+   "arxiv": "2011.06801",
+   "openalex": "",
+   "landing_url": "https://arxiv.org/abs/2011.06801",
+   "pdf_url": "https://arxiv.org/pdf/2011.06801v1",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "arxiv-2011.06801.pdf",
+   "cache_root": "docs/lab/pdf",
+   "cache_sha256": "bd53bf430ab30923dad1c8983d64ef8e9297fbb8ef66af33e7dfabf5d4f48767",
+   "cache_sha256_all": [
+    "bd53bf430ab30923dad1c8983d64ef8e9297fbb8ef66af33e7dfabf5d4f48767"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
+   "expected_sha256": "bd53bf430ab30923dad1c8983d64ef8e9297fbb8ef66af33e7dfabf5d4f48767",
+   "arxiv_version_check": null,
+   "source_urls": [
+    "https://arxiv.org/pdf/2011.06801"
+   ],
+   "used_in": [
+    {
+     "claim": "C15",
+     "reason": "C15-R1",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
    "work_key": "arxiv:2103.03098",
    "bibkey": "Bouthillier2021accounting",
    "authors": "Xavier Bouthillier; Pierre Delaunay; Mirko Bronzi; Assya Trofimov; Brennan Nichyporuk; Justin Szeto; Naz Sepah; Edward Raff; Kanika Madan; Vikram Voleti; Samira Ebrahimi Kahou; Vincent Michalski; Dmitriy Serdyuk; Tal Arbel; Chris Pal; Gaël Varoquaux; Pascal Vincent",
@@ -1771,7 +1694,7 @@
    "venue": "Proceedings of Machine Learning and Systems (MLSys) 3, 2021 (PDF header reads 'Proceedings of the 3rd MLSys Conference'; not cross-checked with the proceedings site)",
    "venue_type": "conference",
    "version": "published",
-   "doi": "",
+   "doi": "10.48550/arxiv.2103.03098",
    "arxiv": "2103.03098",
    "openalex": "W3135261467",
    "landing_url": "https://arxiv.org/abs/2103.03098",
@@ -1806,7 +1729,10 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2103.03098v1",
+    "https://arxiv.org/pdf/2103.03098"
+   ],
    "used_in": [
     {
      "claim": "C03",
@@ -1823,6 +1749,30 @@
      "review_verdict": null,
      "directness": null,
      "round": 1
+    },
+    {
+     "claim": "C20",
+     "reason": "C20-R1",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": null,
+     "round": 1
+    },
+    {
+     "claim": "C20",
+     "reason": "C20-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "direct",
+     "round": 2
+    },
+    {
+     "claim": "C20",
+     "reason": "C20-R3",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "direct",
+     "round": 2
     }
    ],
    "round": 1,
@@ -1879,7 +1829,7 @@
    "authors": "Wenxuan Liu; Tianyao He; Chen Gong; Ning Zhang; Hua Yang; Junchi Yan",
    "title": "Fine-Grained Music Plagiarism Detection: Revealing Plagiarists through Bipartite Graph Matching and a Comprehensive Large-Scale Dataset",
    "year": 2021,
-   "venue": "arXiv preprint (v2, 2023)",
+   "venue": "ACM International Conference on Multimedia (ACM MM 2023), doi:10.1145/3581783.3611831; read as arXiv v2 (2023)",
    "venue_type": "preprint",
    "version": "preprint",
    "doi": "10.48550/arXiv.2107.09889",
@@ -1962,7 +1912,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2108.05064v1"
+   ],
    "used_in": [
     {
      "claim": "C17",
@@ -2268,7 +2220,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2206.01071v1"
+   ],
    "used_in": [
     {
      "claim": "C08",
@@ -2351,12 +2305,12 @@
    "year": 2023,
    "venue": "ICASSP 2023, pp. 1-5",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2207.06983v4",
    "doi": "10.1109/icassp49357.2023.10094628",
    "arxiv": "2207.06983",
    "openalex": "W4372259826",
    "landing_url": "https://doi.org/10.1109/icassp49357.2023.10094628",
-   "pdf_url": "https://arxiv.org/pdf/2207.06983",
+   "pdf_url": "https://arxiv.org/pdf/2207.06983v4",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -2440,7 +2394,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2208.14345v1"
+   ],
    "used_in": [
     {
      "claim": "C02",
@@ -2484,7 +2440,7 @@
    "authors": "Shuqi Dai; Huiran Yu; Roger B. Dannenberg",
    "title": "What is missing in deep music generation? A study of repetition and structure in popular music",
    "year": 2022,
-   "venue": "Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), per arXiv comment",
+   "venue": "Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022)",
    "venue_type": "conference",
    "version": "published",
    "doi": "",
@@ -2522,7 +2478,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2209.00182v1"
+   ],
    "used_in": [
     {
      "claim": "C02",
@@ -2600,13 +2558,13 @@
   {
    "work_key": "arxiv:2210.02829",
    "bibkey": "Tan2022melody",
-   "authors": "Chih-Pin Tan; Alvin W.Y. Su; Yi-Hsuan Yang",
+   "authors": "Chih-Pin Tan; Alvin W.Y. Su; Yi‐Hsuan Yang",
    "title": "Melody Infilling with User-Provided Structural Context",
    "year": 2022,
-   "venue": "Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022); arXiv 2210.02829",
-   "venue_type": "conference",
-   "version": "published (arXiv copy with ISMIR 2022 footer read)",
-   "doi": "",
+   "venue": "arXiv",
+   "venue_type": "preprint",
+   "version": "preprint",
+   "doi": "10.48550/arxiv.2210.02829",
    "arxiv": "2210.02829",
    "openalex": "W4303647705",
    "landing_url": "https://arxiv.org/abs/2210.02829",
@@ -2630,6 +2588,14 @@
     "https://arxiv.org/pdf/2210.02829"
    ],
    "used_in": [
+    {
+     "claim": "C07",
+     "reason": "C07-R4",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "direct",
+     "round": 2
+    },
     {
      "claim": "C17",
      "reason": "C17-R3",
@@ -2716,7 +2682,7 @@
    "authors": "Yueh-Kao Wu; Ching-Yu Chiu; Yi-Hsuan Yang",
    "title": "JukeDrummer: Conditional Beat-aware Audio-domain Drum Accompaniment Generation via Transformer VQ-VAE",
    "year": 2022,
-   "venue": "Proc. 23rd ISMIR Conference 2022 (per arXiv comment)",
+   "venue": "Proc. 23rd ISMIR Conference 2022",
    "venue_type": "conference",
    "version": "published (arXiv v2 read)",
    "doi": "",
@@ -2782,14 +2748,14 @@
    "work_key": "arxiv:2210.10349",
    "bibkey": null,
    "authors": "Botao Yu; Peiling Lu; Rui Wang; Wei Hu; Xu Tan; Wei Ye; Shikun Zhang; Tao Qin; Tie-Yan Liu",
-   "title": "Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation (Yu et al., NeurIPS 2022, pp.1376-1388, doi:10.52202/068431-0101)",
+   "title": "Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation",
    "year": 2022,
    "venue": "NeurIPS 2022 (arXiv 2210.10349)",
    "venue_type": "conference",
    "version": "published",
    "doi": "10.48550/arXiv.2210.10349",
    "arxiv": "2210.10349",
-   "openalex": "",
+   "openalex": "W7133227705",
    "landing_url": "https://arxiv.org/abs/2210.10349",
    "pdf_url": "https://arxiv.org/pdf/2210.10349v2",
    "pdf_url_method": "cache-match",
@@ -2958,7 +2924,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2211.09110v2"
+   ],
    "used_in": [
     {
      "claim": "C11",
@@ -2983,17 +2951,17 @@
   {
    "work_key": "arxiv:2302.00093",
    "bibkey": null,
-   "authors": "Freda Shi; Xinyun Chen; Kanishka Misra; Nathan Scales; Dohan, David; Ed H.; Nathanael Schärli; Denny Zhou",
+   "authors": "Freda Shi; Xinyun Chen; Kanishka Misra; Nathan Scales; David Dohan; Ed Chi; Nathanael Schärli; Denny Zhou",
    "title": "Large Language Models Can Be Easily Distracted by Irrelevant Context",
    "year": 2023,
    "venue": "International Conference on Machine Learning",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2302.00093v3",
    "doi": "10.48550/arxiv.2302.00093",
    "arxiv": "2302.00093",
    "openalex": "W4319049323",
    "landing_url": "https://arxiv.org/abs/2302.00093",
-   "pdf_url": "https://arxiv.org/pdf/2302.00093",
+   "pdf_url": "https://arxiv.org/pdf/2302.00093v3",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -3088,15 +3056,15 @@
   {
    "work_key": "arxiv:2303.11366",
    "bibkey": null,
-   "authors": "",
-   "title": "Reflexion: Language Agents with Verbal Reinforcement Learning (Shinn et al., NeurIPS 2023)",
-   "year": "",
+   "authors": "Noah Shinn; Federico Cassano; Edward Berman; Ashwin Gopinath; Karthik Narasimhan; Shunyu Yao",
+   "title": "Reflexion: Language Agents with Verbal Reinforcement Learning",
+   "year": 2023,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2303.11366v4",
    "doi": "",
    "arxiv": "2303.11366",
-   "openalex": "",
+   "openalex": "W7133222210",
    "landing_url": "https://arxiv.org/abs/2303.11366",
    "pdf_url": "https://arxiv.org/pdf/2303.11366v4",
    "pdf_url_method": "cache-match",
@@ -3107,9 +3075,11 @@
    "cache_file": "arxiv-2303.11366.pdf",
    "cache_root": "docs/lab/pdf",
    "cache_sha256": "6059b6f89fea9959bd3dab553fbb97756a3dfb1b15e3cbab2fbf3ab6664333bd",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "name-only",
+   "cache_sha256_all": [
+    "6059b6f89fea9959bd3dab553fbb97756a3dfb1b15e3cbab2fbf3ab6664333bd"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": "6059b6f89fea9959bd3dab553fbb97756a3dfb1b15e3cbab2fbf3ab6664333bd",
    "arxiv_version_check": {
     "sha": "6059b6f89fea9959bd3dab553fbb97756a3dfb1b15e3cbab2fbf3ab6664333bd",
@@ -3145,7 +3115,7 @@
    "work_key": "arxiv:2303.17651",
    "bibkey": "Madaan2023selfrefine",
    "authors": "Aman Madaan; Niket Tandon; Prakhar Gupta; Skyler Hallinan; Luyu Gao; Sarah Wiegreffe; Uri Alon; Nouha Dziri; Shrimai Prabhumoye; Yiming Yang; Shashank Gupta; Bodhisattwa Prasad Majumder; Katherine Hermann; Sean Welleck; Amir Yazdanbakhsh; Peter Clark",
-   "title": "Self-Refine: Iterative Refinement with Self-Feedback (Madaan et al., NeurIPS 2023)",
+   "title": "Self-Refine: Iterative Refinement with Self-Feedback",
    "year": 2023,
    "venue": "NeurIPS 2023 (per OpenAlex locations)",
    "venue_type": "conference",
@@ -3185,7 +3155,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2303.17651v2"
+   ],
    "used_in": [
     {
      "claim": "C02",
@@ -3397,7 +3369,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2305.05176v1"
+   ],
    "used_in": [
     {
      "claim": "C11",
@@ -3433,7 +3407,7 @@
    "authors": "Zhibin Gou; Zhihong Shao; Yeyun Gong; Yelong Shen; Yujiu Yang; Nan Duan; Weizhu Chen",
    "title": "CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing",
    "year": 2024,
-   "venue": "ICLR 2024 (per arXiv comment)",
+   "venue": "ICLR 2024",
    "venue_type": "conference",
    "version": "published",
    "doi": "",
@@ -3511,7 +3485,7 @@
    "year": 2024,
    "venue": "International Conference on Machine Learning",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2305.14325v1",
    "doi": "",
    "arxiv": "2305.14325",
    "openalex": "W4378509427",
@@ -3525,9 +3499,11 @@
    "cache_file": "arxiv-2305.14325.pdf",
    "cache_root": "docs/lab/pdf",
    "cache_sha256": "b302ff15202dc3cda03f40ea1ac92b29e1519978540b345af92991f6d3e619b4",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "name-only",
+   "cache_sha256_all": [
+    "b302ff15202dc3cda03f40ea1ac92b29e1519978540b345af92991f6d3e619b4"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": "b302ff15202dc3cda03f40ea1ac92b29e1519978540b345af92991f6d3e619b4",
    "arxiv_version_check": {
     "sha": "b302ff15202dc3cda03f40ea1ac92b29e1519978540b345af92991f6d3e619b4",
@@ -3603,7 +3579,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2305.15771v2"
+   ],
    "used_in": [
     {
      "claim": "C02",
@@ -3628,9 +3606,9 @@
   {
    "work_key": "arxiv:2305.19234",
    "bibkey": null,
-   "authors": "",
+   "authors": "Bailin Wang; Zi Wang; Xuezhi Wang; Yuan Cao; Rif A. Saurous; Yoon Kim",
    "title": "Grammar Prompting for Domain-Specific Language Generation with Large Language Models",
-   "year": "",
+   "year": 2023,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
    "version": "",
@@ -3646,10 +3624,12 @@
    "access": "abstract_only",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "1252369aa37f9314dc417172874444d55c119d8afb31df4f7d98fceca9217738",
+   "cache_sha256_all": [
+    "1252369aa37f9314dc417172874444d55c119d8afb31df4f7d98fceca9217738"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -3756,7 +3736,7 @@
    "authors": "Theo X. Olausson; Jeevana Priya Inala; Chenglong Wang; Jianfeng Gao; Armando Solar-Lezama",
    "title": "Is Self-Repair a Silver Bullet for Code Generation?",
    "year": 2024,
-   "venue": "ICLR 2024 (per arXiv comment)",
+   "venue": "ICLR 2024",
    "venue_type": "conference",
    "version": "published",
    "doi": "10.48550/arxiv.2306.09896",
@@ -3837,7 +3817,7 @@
    "version": "preprint",
    "doi": "10.48550/arxiv.2306.10548",
    "arxiv": "2306.10548",
-   "openalex": "",
+   "openalex": "W7133238265",
    "landing_url": "https://arxiv.org/abs/2306.10548",
    "pdf_url": "https://arxiv.org/pdf/2306.10548v4",
    "pdf_url_method": "cache-match",
@@ -3892,7 +3872,7 @@
    "authors": "Emmanouil Karystinaios; Gerhard Widmer",
    "title": "Roman Numeral Analysis with Graph Neural Networks: Onset-wise Predictions from Note-wise Features",
    "year": 2023,
-   "venue": "ISMIR 2023 (per arXiv comment); read as arXiv 2307.03544v2",
+   "venue": "ISMIR 2023; read as arXiv 2307.03544v2",
    "venue_type": "conference",
    "version": "published (ISMIR 2023; read as arXiv v2)",
    "doi": "10.48550/arxiv.2307.03544",
@@ -3975,7 +3955,9 @@
     "latest_version": 7,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2308.00352v7"
+   ],
    "used_in": [
     {
      "claim": "C04",
@@ -4138,7 +4120,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2310.01798v2"
+   ],
    "used_in": [
     {
      "claim": "C02",
@@ -4255,7 +4239,7 @@
    "version": "published",
    "doi": "",
    "arxiv": "2310.07298",
-   "openalex": "",
+   "openalex": "W6928808459",
    "landing_url": "https://arxiv.org/abs/2310.07298",
    "pdf_url": "https://arxiv.org/pdf/2310.07298v2",
    "pdf_url_method": "cache-match",
@@ -4288,7 +4272,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2310.07298v2"
+   ],
    "used_in": [
     {
      "claim": "C10",
@@ -4433,7 +4419,7 @@
    "year": 2024,
    "venue": "International Conference on Learning Representations",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2310.11324v2",
    "doi": "",
    "arxiv": "2310.11324",
    "openalex": "W4387799916",
@@ -4447,9 +4433,11 @@
    "cache_file": "arxiv-2310.11324.pdf",
    "cache_root": "docs/lab/pdf",
    "cache_sha256": "997d46a1fdb83e3d09d0146f70e891bb1d8e8c49153404054bab61735db52aae",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "name-only",
+   "cache_sha256_all": [
+    "997d46a1fdb83e3d09d0146f70e891bb1d8e8c49153404054bab61735db52aae"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": "997d46a1fdb83e3d09d0146f70e891bb1d8e8c49153404054bab61735db52aae",
    "arxiv_version_check": {
     "sha": "997d46a1fdb83e3d09d0146f70e891bb1d8e8c49153404054bab61735db52aae",
@@ -4589,67 +4577,6 @@
    "compared_system": false
   },
   {
-   "work_key": "arxiv:2311.01616",
-   "bibkey": "Gui2024adapting",
-   "authors": "Azalea Gui; Hannes Gamper; Sebastian Braun; Dimitra Emmanouilidou",
-   "title": "Adapting Frechet Audio Distance for Generative Music Evaluation",
-   "year": 2024,
-   "venue": "IEEE International Conference on Acoustics Speech and Signal Processing",
-   "venue_type": "conference",
-   "version": "published (read as arXiv version)",
-   "doi": "10.1109/icassp48485.2024.10446663",
-   "arxiv": "2311.01616",
-   "openalex": "W4392902957",
-   "landing_url": "https://arxiv.org/abs/2311.01616",
-   "pdf_url": "https://arxiv.org/pdf/2311.01616",
-   "pdf_url_method": "arxiv",
-   "pdf_url_none_reason": "",
-   "license": null,
-   "oa_status": "green",
-   "access": "full_text",
-   "cache_file": "2311.01616.pdf",
-   "cache_root": "docs/lab/pdf",
-   "cache_sha256": "e1e1f6dc7bf03f648710390f877a00338cf16dfc46a6a663c8cf4aa2c4459e1a",
-   "cache_sha256_all": [
-    "e1e1f6dc7bf03f648710390f877a00338cf16dfc46a6a663c8cf4aa2c4459e1a"
-   ],
-   "sha_match": true,
-   "cache_status": "hash-verified",
-   "expected_sha256": "e1e1f6dc7bf03f648710390f877a00338cf16dfc46a6a663c8cf4aa2c4459e1a",
-   "arxiv_version_check": null,
-   "source_urls": [
-    "https://arxiv.org/pdf/2311.01616"
-   ],
-   "used_in": [
-    {
-     "claim": "C13",
-     "reason": "C13-R1",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "direct",
-     "round": 2
-    },
-    {
-     "claim": "C13",
-     "reason": "C13-R2",
-     "verdict": "counted",
-     "review_verdict": "supports",
-     "directness": "indirect",
-     "round": 2
-    },
-    {
-     "claim": "C13",
-     "reason": "C13-R4",
-     "verdict": "counted",
-     "review_verdict": "supports",
-     "directness": "direct",
-     "round": 2
-    }
-   ],
-   "round": 2,
-   "compared_system": false
-  },
-  {
    "work_key": "arxiv:2311.17371",
    "bibkey": null,
    "authors": "Andries Smit; Paul Duckworth; Nathan Grinsztajn; Thomas D. Barrett; Arnu Pretorius",
@@ -4657,7 +4584,7 @@
    "year": 2024,
    "venue": "International Conference on Machine Learning",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2311.17371v3",
    "doi": "",
    "arxiv": "2311.17371",
    "openalex": "W4389217455",
@@ -4671,9 +4598,11 @@
    "cache_file": "arxiv-2311.17371.pdf",
    "cache_root": "docs/lab/pdf",
    "cache_sha256": "cf31ec80f408df56d7e6010fb28fc04094638830d6d94ed9dd8f0965577c57f2",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "name-only",
+   "cache_sha256_all": [
+    "cf31ec80f408df56d7e6010fb28fc04094638830d6d94ed9dd8f0965577c57f2"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": "cf31ec80f408df56d7e6010fb28fc04094638830d6d94ed9dd8f0965577c57f2",
    "arxiv_version_check": {
     "sha": "cf31ec80f408df56d7e6010fb28fc04094638830d6d94ed9dd8f0965577c57f2",
@@ -4839,7 +4768,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2401.00588v2"
+   ],
    "used_in": [
     {
      "claim": "C12",
@@ -4914,7 +4845,7 @@
    "year": 2024,
    "venue": "International Conference on Machine Learning",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2402.01030v4",
    "doi": "",
    "arxiv": "2402.01030",
    "openalex": "W4391555701",
@@ -4928,9 +4859,11 @@
    "cache_file": "arxiv-2402.01030.pdf",
    "cache_root": "docs/lab/pdf",
    "cache_sha256": "749a45e36cf89fc7e1b701a2a72f6609ce8d3697577ceb0fff5ce9339ce8539e",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "name-only",
+   "cache_sha256_all": [
+    "749a45e36cf89fc7e1b701a2a72f6609ce8d3697577ceb0fff5ce9339ce8539e"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": "749a45e36cf89fc7e1b701a2a72f6609ce8d3697577ceb0fff5ce9339ce8539e",
    "arxiv_version_check": {
     "sha": "749a45e36cf89fc7e1b701a2a72f6609ce8d3697577ceb0fff5ce9339ce8539e",
@@ -5055,13 +4988,13 @@
   {
    "work_key": "arxiv:2402.08115",
    "bibkey": "Stechly2025on",
-   "authors": "Kaya Stechly; Karthik Valmeekam; Subbarao Kambhampati",
+   "authors": "Stechly, Kaya; Valmeekam, Karthik; Kambhampati, Subbarao",
    "title": "On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks",
    "year": 2025,
    "venue": "Proceedings of ICLR 2025 (published version verified 2026-12-04 via OpenAlex W4391833261; arXiv v2 read, locators are v2 pages)",
    "venue_type": "conference",
    "version": "published",
-   "doi": "",
+   "doi": "10.48550/arxiv.2402.08115",
    "arxiv": "2402.08115",
    "openalex": "W4391833261",
    "landing_url": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/f3c5e56274140e0420baa3916c529210-Abstract-Conference.html",
@@ -5096,8 +5029,19 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2402.08115",
+    "https://arxiv.org/pdf/2402.08115v2"
+   ],
    "used_in": [
+    {
+     "claim": "C01",
+     "reason": "C01-R3",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    },
     {
      "claim": "C02",
      "reason": "C02-R4",
@@ -5234,12 +5178,12 @@
    "year": 2024,
    "venue": "COLM 2024",
    "venue_type": "other",
-   "version": "",
+   "version": "read as arXiv 2404.03602v2",
    "doi": "10.48550/arXiv.2404.03602",
    "arxiv": "2404.03602",
    "openalex": "W4394007697",
    "landing_url": "https://arxiv.org/abs/2404.03602",
-   "pdf_url": "https://arxiv.org/pdf/2404.03602",
+   "pdf_url": "https://arxiv.org/pdf/2404.03602v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -5277,7 +5221,7 @@
    "year": 2025,
    "venue": "International Conference on Learning Representations",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2404.06393v4",
    "doi": "",
    "arxiv": "2404.06393",
    "openalex": "W4394774588",
@@ -5291,9 +5235,11 @@
    "cache_file": "arxiv-2404.06393.pdf",
    "cache_root": "docs/lab/pdf",
    "cache_sha256": "e34a031bc5ce507336736f4f98de89b92939f5b532390f7a7828b9bfb6258952",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "name-only",
+   "cache_sha256_all": [
+    "e34a031bc5ce507336736f4f98de89b92939f5b532390f7a7828b9bfb6258952"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": "e34a031bc5ce507336736f4f98de89b92939f5b532390f7a7828b9bfb6258952",
    "arxiv_version_check": {
     "sha": "e34a031bc5ce507336736f4f98de89b92939f5b532390f7a7828b9bfb6258952",
@@ -5336,7 +5282,7 @@
    "version": "law-review version (arXiv 2404.12590)",
    "doi": "",
    "arxiv": "2404.12590",
-   "openalex": "",
+   "openalex": "W4395022135",
    "landing_url": "https://arxiv.org/abs/2404.12590",
    "pdf_url": "https://arxiv.org/pdf/2404.12590",
    "pdf_url_method": "arxiv",
@@ -5346,10 +5292,12 @@
    "access": "abstract_only",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "ef7dc7c45905e9d0615b5c564c71a4f5a6ddbee3692ef99a373138fee543dd50",
+   "cache_sha256_all": [
+    "ef7dc7c45905e9d0615b5c564c71a4f5a6ddbee3692ef99a373138fee543dd50"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -5374,12 +5322,12 @@
    "year": 2024,
    "venue": "NeurIPS 2024",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2404.13076v1",
    "doi": "10.48550/arXiv.2404.13076",
    "arxiv": "2404.13076",
    "openalex": "W4415797148",
    "landing_url": "https://arxiv.org/abs/2404.13076",
-   "pdf_url": "https://arxiv.org/pdf/2404.13076",
+   "pdf_url": "https://arxiv.org/pdf/2404.13076v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -5453,7 +5401,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2404.14618v1"
+   ],
    "used_in": [
     {
      "claim": "C11",
@@ -5475,12 +5425,12 @@
    "year": 2025,
    "venue": "ICASSP 2025, pp. 1-5 (doi 10.1109/ICASSP49660.2025.10888146); arXiv 2404.16969v4 read",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2404.16969v4",
    "doi": "10.1109/ICASSP49660.2025.10888146",
    "arxiv": "2404.16969",
    "openalex": "W4408345573",
    "landing_url": "https://doi.org/10.1109/ICASSP49660.2025.10888146",
-   "pdf_url": "https://arxiv.org/pdf/2404.16969",
+   "pdf_url": "https://arxiv.org/pdf/2404.16969v4",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -5556,7 +5506,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2405.00492v1"
+   ],
    "used_in": [
     {
      "claim": "C19",
@@ -5573,7 +5525,7 @@
   {
    "work_key": "arxiv:2405.01480",
    "bibkey": "Akhter2026common",
-   "authors": "Junaid Akhter; Paul David Faehrmann; Konstantin Sonntag; Sebastian Peitz; Daniel Schwietert",
+   "authors": "Junaid Akhter; Paul David Fährmann; Konstantin Sonntag; Sebastian Peitz; Daniel Schwietert",
    "title": "Common pitfalls to avoid while using multiobjective optimization in machine learning",
    "year": 2026,
    "venue": "SIAM Review 68(3):656-683 (2026); cited content read in arXiv v2 (2025, OA)",
@@ -5614,7 +5566,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2405.01480v2"
+   ],
    "used_in": [
     {
      "claim": "C14",
@@ -5721,7 +5675,7 @@
    "venue": "arXiv preprint (v3, 31 May 2026)",
    "venue_type": "preprint",
    "version": "preprint",
-   "doi": "",
+   "doi": "10.48550/arxiv.2405.14782",
    "arxiv": "2405.14782",
    "openalex": "W4398879428",
    "landing_url": "https://arxiv.org/abs/2405.14782",
@@ -5756,7 +5710,10 @@
     "latest_version": 3,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2405.14782v3",
+    "https://arxiv.org/pdf/2405.14782"
+   ],
    "used_in": [
     {
      "claim": "C11",
@@ -5765,6 +5722,14 @@
      "review_verdict": "supports",
      "directness": "indirect",
      "round": 1
+    },
+    {
+     "claim": "C20",
+     "reason": "C20-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "direct",
+     "round": 2
     }
    ],
    "round": 1,
@@ -5781,7 +5746,7 @@
    "version": "published",
    "doi": "",
    "arxiv": "2405.15793",
-   "openalex": "",
+   "openalex": "W7103754783",
    "landing_url": "https://arxiv.org/abs/2405.15793",
    "pdf_url": "https://arxiv.org/pdf/2405.15793v3",
    "pdf_url_method": "cache-match",
@@ -6040,7 +6005,7 @@
    "authors": "Shunyu Yao; Noah Shinn; Pedram Razavi; Karthik Narasimhan",
    "title": "tau-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains",
    "year": 2024,
-   "venue": "arXiv preprint",
+   "venue": "ICLR 2025; read as the arXiv preprint",
    "venue_type": "preprint",
    "version": "preprint",
    "doi": "10.48550/arXiv.2406.12045",
@@ -6176,7 +6141,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2407.01502v1"
+   ],
    "used_in": [
     {
      "claim": "C11",
@@ -6230,12 +6197,12 @@
    "year": 2024,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2407.04549v1",
    "doi": "10.48550/arXiv.2407.04549",
    "arxiv": "2407.04549",
    "openalex": "W4400434891",
    "landing_url": "https://arxiv.org/abs/2407.04549",
-   "pdf_url": "https://arxiv.org/pdf/2407.04549",
+   "pdf_url": "https://arxiv.org/pdf/2407.04549v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -6354,7 +6321,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2407.11438v2"
+   ],
    "used_in": [
     {
      "claim": "C10",
@@ -6377,7 +6346,7 @@
    "venue": "Proceedings of the 25th International Society for Music Information Retrieval Conference (ISMIR 2024), San Francisco",
    "venue_type": "conference",
    "version": "published (arXiv v1 read; first-page footer names ISMIR 2024)",
-   "doi": "",
+   "doi": "10.48550/arXiv.2407.14364",
    "arxiv": "2407.14364",
    "openalex": "W4402856492",
    "landing_url": "https://arxiv.org/abs/2407.14364",
@@ -6391,14 +6360,16 @@
    "cache_root": "docs/lab/pdf",
    "cache_sha256": "972c067881d09f28f839c4da3564ad04ecd18804caa4337d6eb563075fe565fc",
    "cache_sha256_all": [
-    "972c067881d09f28f839c4da3564ad04ecd18804caa4337d6eb563075fe565fc"
+    "972c067881d09f28f839c4da3564ad04ecd18804caa4337d6eb563075fe565fc",
+    "0fcf8241ad4fbe6dc3a5e41499ebfd35874c010dfb7b2ea56b6895b8c5a36c39"
    ],
    "sha_match": true,
    "cache_status": "hash-verified",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [
-    "https://arxiv.org/pdf/2407.14364v1"
+    "https://arxiv.org/pdf/2407.14364v1",
+    "https://arxiv.org/pdf/2407.14364v2"
    ],
    "used_in": [
     {
@@ -6416,6 +6387,14 @@
      "review_verdict": null,
      "directness": null,
      "round": 2
+    },
+    {
+     "claim": "C19",
+     "reason": "C19-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "direct",
+     "round": 2
     }
    ],
    "round": 2,
@@ -6427,7 +6406,7 @@
    "authors": "Ziya Zhou; Yuhang Wu; Zhiyue Wu; Xinyue Zhang; Ruibin Yuan; Yinghao Ma; Lu Wang; Emmanouil Benetos; Wei Xue; Yike Guo",
    "title": "Can LLMs \"Reason\" in Music? An Evaluation of LLMs' Capability of Music Understanding and Generation",
    "year": 2024,
-   "venue": "ISMIR 2024 (per arXiv comment \"Accepted by ISMIR2024\")",
+   "venue": "ISMIR 2024",
    "venue_type": "preprint",
    "version": "preprint",
    "doi": "10.48550/arxiv.2407.21531",
@@ -6482,12 +6461,12 @@
    "year": 2024,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2407.21787v3",
    "doi": "10.48550/arXiv.2407.21787",
    "arxiv": "2407.21787",
    "openalex": "W4402733601",
    "landing_url": "https://arxiv.org/abs/2407.21787",
-   "pdf_url": "https://arxiv.org/pdf/2407.21787",
+   "pdf_url": "https://arxiv.org/pdf/2407.21787v3",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -6653,7 +6632,7 @@
    "authors": "Haonan Chen; Jordan B. L. Smith; Janne Spijkervet; Ju-Chiang Wang; Pei Zou; Bochen Li; et al.",
    "title": "SymPAC: Scalable Symbolic Music Generation With Prompts And Constraints",
    "year": 2024,
-   "venue": "ISMIR 2024 (per arXiv comment); read as arXiv 2409.03055v2",
+   "venue": "ISMIR 2024; read as arXiv 2409.03055v2",
    "venue_type": "conference",
    "version": "published (ISMIR 2024; read as arXiv v2)",
    "doi": "10.48550/arxiv.2409.03055",
@@ -6685,7 +6664,7 @@
      "reason": "C03-R3",
      "verdict": "contrary",
      "review_verdict": null,
-     "directness": "mixed",
+     "directness": "indirect",
      "round": 2
     }
    ],
@@ -6768,12 +6747,12 @@
    "year": 2024,
    "venue": "arXiv",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2410.06992v2",
    "doi": "10.48550/arxiv.2410.06992",
    "arxiv": "2410.06992",
    "openalex": "W4403363594",
    "landing_url": "https://arxiv.org/abs/2410.06992",
-   "pdf_url": "https://arxiv.org/pdf/2410.06992",
+   "pdf_url": "https://arxiv.org/pdf/2410.06992v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -6866,12 +6845,12 @@
    "year": 2024,
    "venue": "arXiv",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2410.19385v1",
    "doi": "10.48550/arxiv.2410.19385",
    "arxiv": "2410.19385",
    "openalex": "W4404311627",
    "landing_url": "https://arxiv.org/abs/2410.19385",
-   "pdf_url": "https://arxiv.org/pdf/2410.19385",
+   "pdf_url": "https://arxiv.org/pdf/2410.19385v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by-nc-sa",
@@ -6979,12 +6958,12 @@
    "year": 2024,
    "venue": "ICLR 2025",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2411.00081v1",
    "doi": "10.48550/arXiv.2411.00081",
    "arxiv": "2411.00081",
    "openalex": "W4404344627",
    "landing_url": "https://arxiv.org/abs/2411.00081",
-   "pdf_url": "https://arxiv.org/pdf/2411.00081",
+   "pdf_url": "https://arxiv.org/pdf/2411.00081v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -7088,14 +7067,14 @@
    "authors": "Benedikt Stroebl, Sayash Kapoor, Arvind Narayanan",
    "title": "The Limits of Inference Scaling Through Resampling",
    "year": 2024,
-   "venue": "arXiv preprint (cached v3 of 26 Mar 2026; DataCite 2024; no venue verified)",
-   "venue_type": "preprint",
-   "version": "",
+   "venue": "ICLR 2026; read as arXiv v3 (26 Mar 2026)",
+   "venue_type": "conference",
+   "version": "preprint (arXiv v3 of 26 Mar 2026 read)",
    "doi": "10.48550/arXiv.2411.17501",
    "arxiv": "2411.17501",
    "openalex": "W4405031983",
    "landing_url": "https://arxiv.org/abs/2411.17501",
-   "pdf_url": "https://arxiv.org/pdf/2411.17501",
+   "pdf_url": "https://arxiv.org/pdf/2411.17501v3",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -7129,47 +7108,6 @@
      "verdict": "contrary",
      "review_verdict": null,
      "directness": "direct",
-     "round": 2
-    }
-   ],
-   "round": 2,
-   "compared_system": false
-  },
-  {
-   "work_key": "arxiv:2412.04100",
-   "bibkey": null,
-   "authors": "Atharva Mehta; Shivam Chauhan; Monojit Choudhury",
-   "title": "Missing Melodies: AI Music Generation and its \"Nearly\" Complete Omission of the Global South",
-   "year": 2025,
-   "venue": "arXiv preprint (v3 read); version of record AIES 2026, doi:10.1609/aies.v9i3.43269 (not read)",
-   "venue_type": "preprint",
-   "version": "",
-   "doi": "",
-   "arxiv": "2412.04100",
-   "openalex": "",
-   "landing_url": "https://arxiv.org/abs/2412.04100",
-   "pdf_url": "https://arxiv.org/pdf/2412.04100",
-   "pdf_url_method": "arxiv",
-   "pdf_url_none_reason": "",
-   "license": null,
-   "oa_status": null,
-   "access": "abstract_only",
-   "cache_file": "",
-   "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
-   "expected_sha256": null,
-   "arxiv_version_check": null,
-   "source_urls": [],
-   "used_in": [
-    {
-     "claim": "C03",
-     "reason": "C03-R1",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": null,
      "round": 2
     }
    ],
@@ -7222,51 +7160,6 @@
      "reason": "C13-R2",
      "verdict": "counted",
      "review_verdict": "supports",
-     "directness": "direct",
-     "round": 2
-    }
-   ],
-   "round": 2,
-   "compared_system": false
-  },
-  {
-   "work_key": "arxiv:2412.16526",
-   "bibkey": null,
-   "authors": "Keshav Bhandari; Abhinaba Roy; Kyra Wang; Geeta Puri; Simon Colton; Dorien Herremans",
-   "title": "Text2midi: Generating Symbolic Music from Captions",
-   "year": 2025,
-   "venue": "AAAI 2025 (arXiv version read)",
-   "venue_type": "preprint",
-   "version": "preprint",
-   "doi": "10.1609/aaai.v39i22.34516",
-   "arxiv": "2412.16526",
-   "openalex": "W4409362600",
-   "landing_url": "https://arxiv.org/abs/2412.16526",
-   "pdf_url": "https://arxiv.org/pdf/2412.16526",
-   "pdf_url_method": "arxiv",
-   "pdf_url_none_reason": "",
-   "license": "cc-by",
-   "oa_status": "diamond",
-   "access": "full_text",
-   "cache_file": "2412.16526.pdf",
-   "cache_root": "docs/lab/pdf",
-   "cache_sha256": "2238f644cd5c38652f8fd2cc8fd18b16a606900b60ae35322cd774573797178d",
-   "cache_sha256_all": [
-    "2238f644cd5c38652f8fd2cc8fd18b16a606900b60ae35322cd774573797178d"
-   ],
-   "sha_match": true,
-   "cache_status": "hash-verified",
-   "expected_sha256": "2238f644cd5c38652f8fd2cc8fd18b16a606900b60ae35322cd774573797178d",
-   "arxiv_version_check": null,
-   "source_urls": [
-    "https://arxiv.org/pdf/2412.16526"
-   ],
-   "used_in": [
-    {
-     "claim": "C01",
-     "reason": "C01-R4",
-     "verdict": "contrary",
-     "review_verdict": null,
      "directness": "direct",
      "round": 2
     }
@@ -7363,7 +7256,9 @@
     "latest_version": 3,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2501.10868v3"
+   ],
    "used_in": [
     {
      "claim": "C01",
@@ -7438,12 +7333,12 @@
    "year": 2025,
    "venue": "ICLR 2025",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2502.05227v1",
    "doi": "10.48550/arXiv.2502.05227",
    "arxiv": "2502.05227",
    "openalex": "W4407368669",
    "landing_url": "https://arxiv.org/abs/2502.05227",
-   "pdf_url": "https://arxiv.org/pdf/2502.05227",
+   "pdf_url": "https://arxiv.org/pdf/2502.05227v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -7526,12 +7421,12 @@
    "year": 2025,
    "venue": "arXiv preprint (v3)",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2502.08788v3",
    "doi": "10.48550/arXiv.2502.08788",
    "arxiv": "2502.08788",
    "openalex": "W4407571050",
    "landing_url": "https://arxiv.org/abs/2502.08788",
-   "pdf_url": "https://arxiv.org/pdf/2502.08788",
+   "pdf_url": "https://arxiv.org/pdf/2502.08788v3",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -7672,14 +7567,14 @@
    "authors": "Maarten Grachten; Javier Nistal",
    "title": "Accompaniment Prompt Adherence: A Measure for Evaluating Music Accompaniment Systems",
    "year": 2025,
-   "venue": "arXiv 2503.06346v2",
+   "venue": "IEEE ICASSP 2025, doi:10.1109/icassp49660.2025.10888854; read as arXiv 2503.06346v2",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2503.06346v2",
    "doi": "10.48550/arXiv.2503.06346",
    "arxiv": "2503.06346",
    "openalex": "W6947885727",
    "landing_url": "https://doi.org/10.48550/arXiv.2503.06346",
-   "pdf_url": "https://arxiv.org/pdf/2503.06346",
+   "pdf_url": "https://arxiv.org/pdf/2503.06346v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -7709,90 +7604,6 @@
     }
    ],
    "round": 2,
-   "compared_system": false
-  },
-  {
-   "work_key": "arxiv:2503.13657",
-   "bibkey": "Cemri2025why",
-   "authors": "Cemri, Mert; Pan, Melissa Z.; Yang, Shuyi; Agrawal, Lakshya A.; Chopra, Bhavya; Tiwari, Rishabh; Keutzer, Kurt; Parameswaran, Aditya; Klein, Dan; Ramchandran, Kannan; Zaharia, Matei; Gonzalez, Joseph E.; Stoica, Ion",
-   "title": "Why Do Multi-Agent LLM Systems Fail?",
-   "year": 2025,
-   "venue": "NeurIPS 2025 (Datasets and Benchmarks); arXiv v3",
-   "venue_type": "conference",
-   "version": "published",
-   "doi": "10.48550/arXiv.2503.13657",
-   "arxiv": "2503.13657",
-   "openalex": "W7196981818",
-   "landing_url": "https://arxiv.org/abs/2503.13657",
-   "pdf_url": "https://arxiv.org/pdf/2503.13657v3",
-   "pdf_url_method": "cache-match",
-   "pdf_url_none_reason": "",
-   "license": null,
-   "oa_status": "diamond",
-   "access": "full_text",
-   "cache_file": "2503.13657.pdf",
-   "cache_root": "docs/lab/pdf",
-   "cache_sha256": "1b9e317a2a421e60ca2b2eda4a30844557a01e63286a790890c0ecef32d25460",
-   "cache_sha256_all": [
-    "1b9e317a2a421e60ca2b2eda4a30844557a01e63286a790890c0ecef32d25460"
-   ],
-   "sha_match": true,
-   "cache_status": "hash-verified",
-   "expected_sha256": "1b9e317a2a421e60ca2b2eda4a30844557a01e63286a790890c0ecef32d25460",
-   "arxiv_version_check": {
-    "sha": "1b9e317a2a421e60ca2b2eda4a30844557a01e63286a790890c0ecef32d25460",
-    "tried": [
-     {
-      "v": 3,
-      "head_size": 1188307
-     },
-     {
-      "v": 3,
-      "sha256": "1b9e317a2a421e60ca2b2eda4a30844557a01e63286a790890c0ecef32d25460"
-     }
-    ],
-    "matched": 3,
-    "latest_version": 3,
-    "checked": "2026-12-03"
-   },
-   "source_urls": [
-    "https://arxiv.org/pdf/2503.13657v3"
-   ],
-   "used_in": [
-    {
-     "claim": "C04",
-     "reason": "C04-R2",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": null,
-     "round": 1
-    },
-    {
-     "claim": "C04",
-     "reason": "C04-R3",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "indirect",
-     "round": 2
-    },
-    {
-     "claim": "C05",
-     "reason": "C05-R4",
-     "verdict": "counted",
-     "review_verdict": "supports",
-     "directness": "direct",
-     "round": 2
-    },
-    {
-     "claim": "C11",
-     "reason": "C11-R4",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": null,
-     "round": 1
-    }
-   ],
-   "round": 1,
    "compared_system": false
   },
   {
@@ -7851,7 +7662,7 @@
    "version": "preprint",
    "doi": "",
    "arxiv": "2503.18813",
-   "openalex": "",
+   "openalex": "W6891874193",
    "landing_url": "https://arxiv.org/abs/2503.18813",
    "pdf_url": "https://arxiv.org/pdf/2503.18813v2",
    "pdf_url_method": "cache-match",
@@ -7884,7 +7695,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2503.18813v2"
+   ],
    "used_in": [
     {
      "claim": "C10",
@@ -8002,7 +7815,7 @@
    "authors": "Yan, Haoran; Yinfang Chen; Ma, Minghua; Ming Wen; Lu, Shan; Zhang, Shenglin; Tianyin Xu; Wang, Rujia; Chetan Bansal; Saravan Rajmohan; Lin, Qingwei; Zhang, Chaoyun; Dongmei Zhang",
    "title": "An Empirical Study of Production Incidents in Generative AI Cloud Services",
    "year": 2025,
-   "venue": "arXiv preprint",
+   "venue": "IEEE ISSRE 2025, doi:10.1109/issre66568.2025.00044; read as the arXiv preprint",
    "venue_type": "preprint",
    "version": "preprint",
    "doi": "10.48550/arxiv.2504.08865",
@@ -8526,10 +8339,12 @@
    "access": "full_text",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "ac1cb3839e5d885cc3a5a282ae0031487722ba8a625652c435623a728a04ec4b",
+   "cache_sha256_all": [
+    "ac1cb3839e5d885cc3a5a282ae0031487722ba8a625652c435623a728a04ec4b"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -8599,12 +8414,12 @@
    "year": 2025,
    "venue": "NeurIPS 2025",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2508.17536v2",
    "doi": "10.48550/arXiv.2508.17536",
    "arxiv": "2508.17536",
    "openalex": "W7196961442",
    "landing_url": "https://arxiv.org/abs/2508.17536",
-   "pdf_url": "https://arxiv.org/pdf/2508.17536",
+   "pdf_url": "https://arxiv.org/pdf/2508.17536v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -8703,7 +8518,7 @@
    "year": 2025,
    "venue": "arXiv",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2509.00132v1",
    "doi": "",
    "arxiv": "2509.00132",
    "openalex": "W4416681942",
@@ -8761,12 +8576,12 @@
    "year": 2026,
    "venue": "International Conference on Learning Representations",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2509.03312v2",
    "doi": "10.48550/arxiv.2509.03312",
    "arxiv": "2509.03312",
    "openalex": "W4416716969",
    "landing_url": "https://arxiv.org/abs/2509.03312",
-   "pdf_url": "https://arxiv.org/pdf/2509.03312",
+   "pdf_url": "https://arxiv.org/pdf/2509.03312v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -8934,7 +8749,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2509.13658v2"
+   ],
    "used_in": [
     {
      "claim": "C18",
@@ -9254,14 +9071,14 @@
    "authors": "Ziqian Zhong, Aditi Raghunathan, Nicholas Carlini",
    "title": "ImpossibleBench: Measuring LLMs' Propensity of Exploiting Test Cases",
    "year": 2025,
-   "venue": "arXiv preprint (cached v1: 'Preprint. Under review.'; DataCite 2025)",
-   "venue_type": "preprint",
-   "version": "",
+   "venue": "ICLR 2026; read as arXiv v1",
+   "venue_type": "conference",
+   "version": "preprint (arXiv v1 read)",
    "doi": "10.48550/arXiv.2510.20270",
    "arxiv": "2510.20270",
    "openalex": "W4416245187",
    "landing_url": "https://arxiv.org/abs/2510.20270",
-   "pdf_url": "https://arxiv.org/pdf/2510.20270",
+   "pdf_url": "https://arxiv.org/pdf/2510.20270v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -9322,10 +9139,12 @@
    "access": "full_text",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "a3dcd99af97693ae749c20ed8fd65f3e0551f98584a5b383643d16837f748745",
+   "cache_sha256_all": [
+    "a3dcd99af97693ae749c20ed8fd65f3e0551f98584a5b383643d16837f748745"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -9353,7 +9172,7 @@
    "version": "preprint",
    "doi": "10.48550/arxiv.2510.27275",
    "arxiv": "2510.27275",
-   "openalex": "",
+   "openalex": "W4415917294",
    "landing_url": "https://arxiv.org/abs/2510.27275",
    "pdf_url": "https://arxiv.org/pdf/2510.27275",
    "pdf_url_method": "arxiv",
@@ -9534,12 +9353,12 @@
    "year": 2025,
    "venue": "NeurIPS 2025 Workshop: AI for Music (arXiv 2511.08755v1)",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2511.08755v1",
    "doi": "10.48550/arXiv.2511.08755",
    "arxiv": "2511.08755",
    "openalex": "W4416235016",
    "landing_url": "https://doi.org/10.48550/arXiv.2511.08755",
-   "pdf_url": "https://arxiv.org/pdf/2511.08755",
+   "pdf_url": "https://arxiv.org/pdf/2511.08755v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -9900,15 +9719,15 @@
   {
    "work_key": "arxiv:2512.11348",
    "bibkey": null,
-   "authors": "",
-   "title": "PhraseVAE and PhraseLDM: Latent Diffusion for Full-Song Multitrack Symbolic Music Generation (Ou and Wang; arXiv 2512.11348v2, technical report)",
-   "year": "",
+   "authors": "Longshen Ou; Ye Wang",
+   "title": "PhraseVAE and PhraseLDM: Latent Diffusion for Full-Song Multitrack Symbolic Music Generation",
+   "year": 2025,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
    "version": "",
    "doi": "",
    "arxiv": "2512.11348",
-   "openalex": "",
+   "openalex": "W4417462369",
    "landing_url": "https://arxiv.org/abs/2512.11348",
    "pdf_url": "https://arxiv.org/pdf/2512.11348",
    "pdf_url_method": "arxiv",
@@ -9918,10 +9737,12 @@
    "access": "abstract_only",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "e6fd154aceeccd0971e65ed226b94fa8a225a54e418ecfb3390b9f0169bde50e",
+   "cache_sha256_all": [
+    "e6fd154aceeccd0971e65ed226b94fa8a225a54e418ecfb3390b9f0169bde50e"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -10122,12 +9943,12 @@
    "year": 2026,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2601.12307v1",
    "doi": "10.48550/arXiv.2601.12307",
    "arxiv": "2601.12307",
    "openalex": "W7125201773",
    "landing_url": "https://arxiv.org/abs/2601.12307",
-   "pdf_url": "https://arxiv.org/pdf/2601.12307",
+   "pdf_url": "https://arxiv.org/pdf/2601.12307v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -10165,12 +9986,12 @@
    "year": 2026,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2601.13295v2",
    "doi": "10.48550/arXiv.2601.13295",
    "arxiv": "2601.13295",
    "openalex": "W7125231248",
    "landing_url": "https://arxiv.org/abs/2601.13295",
-   "pdf_url": "https://arxiv.org/pdf/2601.13295",
+   "pdf_url": "https://arxiv.org/pdf/2601.13295v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by-sa",
@@ -10384,12 +10205,12 @@
    "year": 2026,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2603.04474v2",
    "doi": "10.48550/arXiv.2603.04474",
    "arxiv": "2603.04474",
    "openalex": "W7134087660",
    "landing_url": "https://arxiv.org/abs/2603.04474",
-   "pdf_url": "https://arxiv.org/pdf/2603.04474",
+   "pdf_url": "https://arxiv.org/pdf/2603.04474v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -10467,7 +10288,7 @@
   {
    "work_key": "arxiv:2603.26983",
    "bibkey": null,
-   "authors": "Vera Schmitt; Niklas Kruse; Premtim Sahitaj; Julius Schoening",
+   "authors": "Vera Schmitt; Niklas Kruse; Premtim Sahitaj; Julius Schöning",
    "title": "Transparency as Architecture: Structural Compliance Gaps in EU AI Act Article 50 II",
    "year": 2026,
    "venue": "LREC 2026 workshop paper (DOI 10.63317/5hwpjzkvb4wf; read as arXiv v1)",
@@ -10553,7 +10374,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2604.02460v2"
+   ],
    "used_in": [
     {
      "claim": "C04",
@@ -10639,17 +10462,17 @@
   {
    "work_key": "arxiv:2604.05343",
    "bibkey": null,
-   "authors": "",
-   "title": "Anchored Cyclic Generation: A Novel Paradigm for Long-Sequence Symbolic Music Generation (Cao, Qian, Li, Gu, Xu, Liu; arXiv 2604.05343v1 preprint)",
-   "year": "",
+   "authors": "Boyu Cao; Lekai Qian; Dehan Li; Haoyu Gu; Mingda Xu; Qi Liu",
+   "title": "Anchored Cyclic Generation: A Novel Paradigm for Long-Sequence Symbolic Music Generation",
+   "year": 2026,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2604.05343v1",
    "doi": "",
    "arxiv": "2604.05343",
-   "openalex": "",
+   "openalex": "W7151739767",
    "landing_url": "https://arxiv.org/abs/2604.05343",
-   "pdf_url": "https://arxiv.org/pdf/2604.05343",
+   "pdf_url": "https://arxiv.org/pdf/2604.05343v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -10658,9 +10481,11 @@
    "cache_file": "arxiv-2604.05343.pdf",
    "cache_root": "docs/lab/pdf",
    "cache_sha256": "838288eb78de539005a23921a11e62bd565494dc778611f58e2721104294ba3f",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "name-only",
+   "cache_sha256_all": [
+    "838288eb78de539005a23921a11e62bd565494dc778611f58e2721104294ba3f"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": "838288eb78de539005a23921a11e62bd565494dc778611f58e2721104294ba3f",
    "arxiv_version_check": null,
    "source_urls": [],
@@ -10794,13 +10619,15 @@
    "license": null,
    "oa_status": null,
    "access": "full_text",
-   "cache_file": "",
-   "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
-   "expected_sha256": null,
+   "cache_file": "c05-laban2026-delegate52-arxiv-2604.15597.pdf",
+   "cache_root": "docs/lab/pdf",
+   "cache_sha256": "e19de696479dd9f671110640bde0abd8f3741b8ec2202ab1a5ed5d731de3151f",
+   "cache_sha256_all": [
+    "e19de696479dd9f671110640bde0abd8f3741b8ec2202ab1a5ed5d731de3151f"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
+   "expected_sha256": "e19de696479dd9f671110640bde0abd8f3741b8ec2202ab1a5ed5d731de3151f",
    "arxiv_version_check": null,
    "source_urls": [],
    "used_in": [
@@ -11196,10 +11023,12 @@
    "access": "abstract_only",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "d3d7c6a60b2bd28dd03c7f5926d3b952804c7dcb5a8a33240c0ef224ee6fdd45",
+   "cache_sha256_all": [
+    "d3d7c6a60b2bd28dd03c7f5926d3b952804c7dcb5a8a33240c0ef224ee6fdd45"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -11224,7 +11053,7 @@
    "year": 2026,
    "venue": "arXiv",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2606.09780v1",
    "doi": "",
    "arxiv": "2606.09780",
    "openalex": "W7164029129",
@@ -11238,9 +11067,11 @@
    "cache_file": "arxiv-2606.09780.pdf",
    "cache_root": "docs/lab/pdf",
    "cache_sha256": "146c5e0eaf760531b74debdb151170a62a913c6a5b6aa2e4b839d98b7a4f1f8f",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "name-only",
+   "cache_sha256_all": [
+    "146c5e0eaf760531b74debdb151170a62a913c6a5b6aa2e4b839d98b7a4f1f8f"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": "146c5e0eaf760531b74debdb151170a62a913c6a5b6aa2e4b839d98b7a4f1f8f",
    "arxiv_version_check": {
     "sha": "146c5e0eaf760531b74debdb151170a62a913c6a5b6aa2e4b839d98b7a4f1f8f",
@@ -11424,7 +11255,7 @@
    "version": "arXiv preprint",
    "doi": "",
    "arxiv": "2606.15376",
-   "openalex": "",
+   "openalex": "W7164896787",
    "landing_url": "https://arxiv.org/abs/2606.15376",
    "pdf_url": "https://arxiv.org/pdf/2606.15376",
    "pdf_url_method": "arxiv",
@@ -11434,10 +11265,12 @@
    "access": "abstract_only",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "b006d2993a9cd6cef286c4402f4b15665522b2b050c2ff27f5911be718d315d4",
+   "cache_sha256_all": [
+    "b006d2993a9cd6cef286c4402f4b15665522b2b050c2ff27f5911be718d315d4"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -11465,7 +11298,7 @@
    "version": "arXiv preprint",
    "doi": "",
    "arxiv": "2606.17182",
-   "openalex": "",
+   "openalex": "W7165002405",
    "landing_url": "https://arxiv.org/abs/2606.17182",
    "pdf_url": "https://arxiv.org/pdf/2606.17182",
    "pdf_url_method": "arxiv",
@@ -11475,10 +11308,12 @@
    "access": "abstract_only",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "9b6bda07a1491118cd7358b058df2fc850d6230a1fdfd67d63182fa5205767e7",
+   "cache_sha256_all": [
+    "9b6bda07a1491118cd7358b058df2fc850d6230a1fdfd67d63182fa5205767e7"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -11763,12 +11598,12 @@
    "year": 2026,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2607.08981v1",
    "doi": "10.48550/arXiv.2607.08981",
    "arxiv": "2607.08981",
    "openalex": "W7168178510",
    "landing_url": "https://arxiv.org/abs/2607.08981",
-   "pdf_url": "https://arxiv.org/pdf/2607.08981",
+   "pdf_url": "https://arxiv.org/pdf/2607.08981v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -11812,10 +11647,10 @@
    "authors": "Congren Dai; Danni Zhao; Enyang Liu; Michael Ching Yam; Zhancheng Guo; Siyi Gu; Wentao Yang; Bo Dai; Xiaobing Li; Maosong Sun",
    "title": "Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation",
    "year": 2026,
-   "venue": "arXiv preprint (v2, 14 Jul 2026); not peer reviewed",
+   "venue": "arXiv",
    "venue_type": "preprint",
    "version": "preprint",
-   "doi": "",
+   "doi": "10.48550/arxiv.2607.11334",
    "arxiv": "2607.11334",
    "openalex": "W7168327706",
    "landing_url": "https://arxiv.org/abs/2607.11334",
@@ -11854,6 +11689,46 @@
     "https://arxiv.org/pdf/2607.11334"
    ],
    "used_in": [
+    {
+     "claim": "C01",
+     "reason": "C01-R1",
+     "verdict": "counted",
+     "review_verdict": "supports",
+     "directness": "direct",
+     "round": 2
+    },
+    {
+     "claim": "C01",
+     "reason": "C01-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "direct",
+     "round": 2
+    },
+    {
+     "claim": "C01",
+     "reason": "C01-R3",
+     "verdict": "partial",
+     "review_verdict": "partial",
+     "directness": "direct",
+     "round": 2
+    },
+    {
+     "claim": "C01",
+     "reason": "C01-R3",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "direct",
+     "round": 2
+    },
+    {
+     "claim": "C01",
+     "reason": "C01-R4",
+     "verdict": "counted",
+     "review_verdict": "supports",
+     "directness": "indirect",
+     "round": 2
+    },
     {
      "claim": "C02",
      "reason": "C02-R4",
@@ -11935,12 +11810,12 @@
    "year": 2026,
    "venue": "arXiv",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2607.18261v1",
    "doi": "10.48550/arxiv.2607.18261",
    "arxiv": "2607.18261",
    "openalex": "W7170064029",
    "landing_url": "https://arxiv.org/abs/2607.18261",
-   "pdf_url": "https://arxiv.org/pdf/2607.18261",
+   "pdf_url": "https://arxiv.org/pdf/2607.18261v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -12129,14 +12004,14 @@
    "authors": "Phillip Long; Hao-Wen Dong; Julian McAuley; Zachary Novack",
    "title": "MusPyExpress: Extending MusPy with Enhanced Expression Text Support",
    "year": 2026,
-   "venue": "arXiv preprint (PDF footer: NeurIPS 2025 Workshop: AI for Music)",
-   "venue_type": "conference",
-   "version": "",
-   "doi": "",
+   "venue": "arXiv preprint (DataCite 10.48550/arxiv.2608.21678)",
+   "venue_type": "preprint",
+   "version": "read as arXiv 2608.21678v1",
+   "doi": "10.48550/arxiv.2608.21678",
    "arxiv": "2608.21678",
    "openalex": "W7204174426",
-   "landing_url": "https://arxiv.org/abs/2608.21678",
-   "pdf_url": "https://arxiv.org/pdf/2608.21678",
+   "landing_url": "https://arxiv.org/pdf/2608.21678",
+   "pdf_url": "https://arxiv.org/pdf/2608.21678v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -12145,13 +12020,31 @@
    "cache_file": "arxiv-2608.21678.pdf",
    "cache_root": "docs/lab/pdf",
    "cache_sha256": "d93f107e2190216d08964667bd70479fe5096b2e1841ce4e8eb8e1ddc5dd62ad",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "name-only",
+   "cache_sha256_all": [
+    "d93f107e2190216d08964667bd70479fe5096b2e1841ce4e8eb8e1ddc5dd62ad"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": "d93f107e2190216d08964667bd70479fe5096b2e1841ce4e8eb8e1ddc5dd62ad",
    "arxiv_version_check": null,
    "source_urls": [],
    "used_in": [
+    {
+     "claim": "C08",
+     "reason": "C08-R1",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "direct",
+     "round": 2
+    },
+    {
+     "claim": "C08",
+     "reason": "C08-R3",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "direct",
+     "round": 2
+    },
     {
      "claim": "C16",
      "reason": "C16-R3",
@@ -12262,12 +12155,12 @@
    "year": 2026,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2608.30694v1",
    "doi": "10.48550/arXiv.2608.30694",
    "arxiv": "2608.30694",
    "openalex": "W7204946886",
    "landing_url": "https://arxiv.org/abs/2608.30694",
-   "pdf_url": "https://arxiv.org/pdf/2608.30694",
+   "pdf_url": "https://arxiv.org/pdf/2608.30694v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -12319,9 +12212,11 @@
    "cache_file": "arxiv-2609.04217.pdf",
    "cache_root": "docs/lab/pdf",
    "cache_sha256": "ed4f51c12989d1f985ff51c940d4a21d30dba726f34dc44f625826700e60dc09",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "name-only",
+   "cache_sha256_all": [
+    "ed4f51c12989d1f985ff51c940d4a21d30dba726f34dc44f625826700e60dc09"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": "ed4f51c12989d1f985ff51c940d4a21d30dba726f34dc44f625826700e60dc09",
    "arxiv_version_check": null,
    "source_urls": [],
@@ -12346,7 +12241,7 @@
    "year": 2026,
    "venue": "arXiv",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2609.05779v1",
    "doi": "",
    "arxiv": "2609.05779",
    "openalex": "W7212025276",
@@ -12360,9 +12255,11 @@
    "cache_file": "arxiv-2609.05779.pdf",
    "cache_root": "docs/lab/pdf",
    "cache_sha256": "5f97e1724cbf508af65d5dbc92395a681a85d56bcf783d1563ced76be47294b9",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "name-only",
+   "cache_sha256_all": [
+    "5f97e1724cbf508af65d5dbc92395a681a85d56bcf783d1563ced76be47294b9"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": "5f97e1724cbf508af65d5dbc92395a681a85d56bcf783d1563ced76be47294b9",
    "arxiv_version_check": {
     "sha": "5f97e1724cbf508af65d5dbc92395a681a85d56bcf783d1563ced76be47294b9",
@@ -12550,7 +12447,7 @@
    "arxiv": "2609.23665",
    "openalex": "W7214058364",
    "landing_url": "https://arxiv.org/abs/2609.23665",
-   "pdf_url": "https://arxiv.org/pdf/2609.23665",
+   "pdf_url": "https://arxiv.org/pdf/2609.23665v3",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -12567,10 +12464,74 @@
    "expected_sha256": "85a7f5a5fd581037587c035f57b61ce1a77aad8b97bb2cb1cb53d555725c170d",
    "arxiv_version_check": null,
    "source_urls": [
-    "https://arxiv.org/abs/2609.23665",
-    "https://arxiv.org/pdf/2609.23665"
+    "https://arxiv.org/pdf/2609.23665",
+    "https://arxiv.org/abs/2609.23665"
    ],
    "used_in": [
+    {
+     "claim": "C01",
+     "reason": "C01-R1",
+     "verdict": "counted",
+     "review_verdict": "supports",
+     "directness": "direct",
+     "round": 2
+    },
+    {
+     "claim": "C01",
+     "reason": "C01-R1",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "direct",
+     "round": 2
+    },
+    {
+     "claim": "C01",
+     "reason": "C01-R3",
+     "verdict": "partial",
+     "review_verdict": "partial",
+     "directness": "direct",
+     "round": 2
+    },
+    {
+     "claim": "C01",
+     "reason": "C01-R3",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "direct",
+     "round": 2
+    },
+    {
+     "claim": "C01",
+     "reason": "C01-R4",
+     "verdict": "counted",
+     "review_verdict": "supports",
+     "directness": "direct",
+     "round": 2
+    },
+    {
+     "claim": "C01",
+     "reason": "C01-R4",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "direct",
+     "round": 2
+    },
+    {
+     "claim": "C03",
+     "reason": "C03-R3",
+     "verdict": "counted",
+     "review_verdict": "supports",
+     "directness": "direct",
+     "round": 2
+    },
+    {
+     "claim": "C03",
+     "reason": "C03-R3",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "direct",
+     "round": 2
+    },
     {
      "claim": "C05",
      "reason": "C05-R1",
@@ -12620,10 +12581,12 @@
    "access": "full_text",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "4d1918187483bc336efc436eaf324f8b1d02a66b75c1dd96d3708940911eac07",
+   "cache_sha256_all": [
+    "4d1918187483bc336efc436eaf324f8b1d02a66b75c1dd96d3708940911eac07"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -12648,12 +12611,12 @@
    "year": 2026,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2609.28150v1",
    "doi": "10.48550/arXiv.2609.28150",
    "arxiv": "2609.28150",
    "openalex": "W7214178239",
    "landing_url": "https://arxiv.org/abs/2609.28150",
-   "pdf_url": "https://arxiv.org/pdf/2609.28150",
+   "pdf_url": "https://arxiv.org/pdf/2609.28150v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -12840,12 +12803,12 @@
    "year": 2026,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2609.34313v1",
    "doi": "10.48550/arXiv.2609.34313",
    "arxiv": "2609.34313",
    "openalex": "W7214774476",
    "landing_url": "https://arxiv.org/abs/2609.34313",
-   "pdf_url": "https://arxiv.org/pdf/2609.34313",
+   "pdf_url": "https://arxiv.org/pdf/2609.34313v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -12880,17 +12843,17 @@
   {
    "work_key": "arxiv:2609.34994",
    "bibkey": "Fernandes2026from",
-   "authors": "Andre Ricardo Ducca Fernandes, Jean-Pierre Briot, Simone Diniz Junqueira Barbosa, Helio Lopes",
+   "authors": "André Ricardo Ducca Fernandes; Jean-Pierre Briot; Simone Diniz Junqueira Barbosa; Hélio Côrtes Vieira Lopes",
    "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
    "year": 2026,
-   "venue": "arXiv preprint",
+   "venue": "arXiv",
    "venue_type": "preprint",
-   "version": "",
-   "doi": "10.48550/arXiv.2609.34994",
+   "version": "preprint",
+   "doi": "10.48550/arxiv.2609.34994",
    "arxiv": "2609.34994",
    "openalex": "W7214754139",
    "landing_url": "https://arxiv.org/abs/2609.34994",
-   "pdf_url": "https://arxiv.org/pdf/2609.34994",
+   "pdf_url": "https://arxiv.org/pdf/2609.34994v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -12906,13 +12869,40 @@
    "cache_status": "hash-verified",
    "expected_sha256": "320272f3ce531ed02b6c59a259cb0e689e6ff97690be9f5ee4bc948b54db1afc",
    "arxiv_version_check": null,
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2609.34994",
+    "https://arxiv.org/pdf/2609.34994v1"
+   ],
    "used_in": [
+    {
+     "claim": "C01",
+     "reason": "C01-R2",
+     "verdict": "counted",
+     "review_verdict": "supports",
+     "directness": "direct",
+     "round": 2
+    },
+    {
+     "claim": "C05",
+     "reason": "C05-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    },
     {
      "claim": "C06",
      "reason": "C06-R2",
      "verdict": "contrary",
      "review_verdict": null,
+     "directness": "direct",
+     "round": 2
+    },
+    {
+     "claim": "C07",
+     "reason": "C07-R4",
+     "verdict": "counted",
+     "review_verdict": "supports",
      "directness": "direct",
      "round": 2
     }
@@ -12973,12 +12963,12 @@
    "year": 2026,
    "venue": "arXiv",
    "venue_type": "preprint",
-   "version": "",
+   "version": "preprint (arXiv v1 read)",
    "doi": "10.48550/arxiv.2609.38257",
    "arxiv": "2609.38257",
    "openalex": "W7215035846",
    "landing_url": "https://arxiv.org/abs/2609.38257",
-   "pdf_url": "https://arxiv.org/pdf/2609.38257",
+   "pdf_url": "https://arxiv.org/pdf/2609.38257v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -13204,12 +13194,12 @@
    "year": 2026,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "preprint (arXiv v2 read)",
    "doi": "10.48550/arXiv.2610.06481",
    "arxiv": "2610.06481",
    "openalex": "W7220709587",
    "landing_url": "https://arxiv.org/abs/2610.06481",
-   "pdf_url": "https://arxiv.org/pdf/2610.06481",
+   "pdf_url": "https://arxiv.org/pdf/2610.06481v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -13508,13 +13498,15 @@
    "license": null,
    "oa_status": null,
    "access": "full_text",
-   "cache_file": "",
-   "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
-   "expected_sha256": null,
+   "cache_file": "c05-rajesh2026-derivationdepth-arxiv-2610.29060.pdf",
+   "cache_root": "docs/lab/pdf",
+   "cache_sha256": "71328c76663a12e0b39845615f87a11d31794ae2227ccb37e2d9700cb366b0ce",
+   "cache_sha256_all": [
+    "71328c76663a12e0b39845615f87a11d31794ae2227ccb37e2d9700cb366b0ce"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
+   "expected_sha256": "71328c76663a12e0b39845615f87a11d31794ae2227ccb37e2d9700cb366b0ce",
    "arxiv_version_check": null,
    "source_urls": [],
    "used_in": [
@@ -13534,7 +13526,7 @@
    "work_key": "arxiv:2610.33434",
    "bibkey": null,
    "authors": "Wei-Han Hsu; Li-Jie Lin; Po-Hsuan Lai; Po-Hsiang Huang; Jeng-Yue Liu; Li Su; Yi-Hsuan Yang",
-   "title": "DJustify: Reason-and-Verify DJ Planning for Pop Transitions and Story-Driven Sets (Hsu et al., 2026)",
+   "title": "DJustify: Reason-and-Verify DJ Planning for Pop Transitions and Story-Driven Sets",
    "year": 2026,
    "venue": "arXiv preprint (v1, 24 Oct 2026)",
    "venue_type": "preprint",
@@ -13812,12 +13804,12 @@
    "year": 2026,
    "venue": "arXiv",
    "venue_type": "preprint",
-   "version": "",
+   "version": "preprint (arXiv v1 read)",
    "doi": "10.48550/arxiv.2611.10063",
    "arxiv": "2611.10063",
    "openalex": "W7225711960",
    "landing_url": "https://arxiv.org/abs/2611.10063",
-   "pdf_url": "https://arxiv.org/pdf/2611.10063",
+   "pdf_url": "https://arxiv.org/pdf/2611.10063v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -13915,10 +13907,12 @@
    "access": "full_text",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "56389432fe27d93c2b61002c968225ec57490212da46ac34eb81ac2338dac091",
+   "cache_sha256_all": [
+    "56389432fe27d93c2b61002c968225ec57490212da46ac34eb81ac2338dac091"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -13983,9 +13977,9 @@
   {
    "work_key": "arxiv:2611.21809",
    "bibkey": null,
-   "authors": "",
-   "title": "Evaluating the Evaluation of Music Generation Models with Generative Psychometrics (Silveira, Morais, Pedrosa, Ferreira; 2nd LAMIR workshop 2026, arXiv copy)",
-   "year": "",
+   "authors": "Joao Carlos Santana Silveira; Caio Von Rondow Morais; Frederico Pedrosa; Lucas N. Ferreira",
+   "title": "Evaluating the Evaluation of Music Generation Models with Generative Psychometrics",
+   "year": 2026,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
    "version": "",
@@ -14001,10 +13995,12 @@
    "access": "abstract_only",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "c82eb10fe4b12a462966190b8572c9bee37e9895ee02add8425a0673e35c6681",
+   "cache_sha256_all": [
+    "c82eb10fe4b12a462966190b8572c9bee37e9895ee02add8425a0673e35c6681"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -14029,12 +14025,12 @@
    "year": 2026,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2611.23283v1",
    "doi": "10.48550/arXiv.2611.23283",
    "arxiv": "2611.23283",
    "openalex": "W7236709447",
    "landing_url": "https://arxiv.org/abs/2611.23283",
-   "pdf_url": "https://arxiv.org/pdf/2611.23283",
+   "pdf_url": "https://arxiv.org/pdf/2611.23283v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -14135,15 +14131,15 @@
   {
    "work_key": "arxiv:2611.23353",
    "bibkey": null,
-   "authors": "",
-   "title": "Idempotency Is Not Recovery: A Fault-Injection Study of Language-Model Agent Tool Actions (Song Xu; arXiv preprint 2026)",
-   "year": "",
+   "authors": "Song Xu",
+   "title": "Idempotency Is Not Recovery: A Fault-Injection Study of Language-Model Agent Tool Actions",
+   "year": 2026,
    "venue": "arXiv preprint",
    "venue_type": "preprint",
    "version": "",
    "doi": "",
    "arxiv": "2611.23353",
-   "openalex": "",
+   "openalex": "W7233992680",
    "landing_url": "https://arxiv.org/abs/2611.23353",
    "pdf_url": "https://arxiv.org/pdf/2611.23353",
    "pdf_url_method": "arxiv",
@@ -14491,7 +14487,7 @@
    "version": "arXiv preprint",
    "doi": "",
    "arxiv": "2611.40161",
-   "openalex": "",
+   "openalex": "W7241947349",
    "landing_url": "https://arxiv.org/abs/2611.40161",
    "pdf_url": "https://arxiv.org/pdf/2611.40161",
    "pdf_url_method": "arxiv",
@@ -14501,10 +14497,12 @@
    "access": "abstract_only",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "dbadaa33a11be94b035eaf9389c82ecae52f41e66f0eb2cee234d8a93e99687a",
+   "cache_sha256_all": [
+    "dbadaa33a11be94b035eaf9389c82ecae52f41e66f0eb2cee234d8a93e99687a"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -14667,7 +14665,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/1406.0905v1"
+   ],
    "used_in": [
     {
      "claim": "C19",
@@ -14747,10 +14747,12 @@
    "access": "abstract_only",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "fc8f8c1c3dd0295d00cb56c31c5c8ea69e7591aa6adec3521e58e9fa9cbdc88d",
+   "cache_sha256_all": [
+    "fc8f8c1c3dd0295d00cb56c31c5c8ea69e7591aa6adec3521e58e9fa9cbdc88d"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [
@@ -14813,7 +14815,9 @@
     "latest_version": 3,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2003.08505v3"
+   ],
    "used_in": [
     {
      "claim": "C20",
@@ -14969,7 +14973,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2201.11085v2"
+   ],
    "used_in": [
     {
      "claim": "C18",
@@ -15139,7 +15145,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2403.13763v1"
+   ],
    "used_in": [
     {
      "claim": "C08",
@@ -15302,7 +15310,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/1210.6621v2"
+   ],
    "used_in": [
     {
      "claim": "C10",
@@ -15327,15 +15337,15 @@
   {
    "work_key": "doi:10.1007/s00146-025-02601-6",
    "bibkey": null,
-   "authors": "",
-   "title": "Musicians' ethical concerns about AI: an interview study (Herington, Borasi, Guerrero, Miller, Koerner, Han, Borys, Roberts; AI & Society 41:1075-1088, online 2025)",
-   "year": "",
+   "authors": "Jonathan Herington; Raffaella Borasi; Benjamin J. Guerrero; David E. Miller; Blaire Koerner; Yu Jung Han; Zenon Borys; Rachel Roberts",
+   "title": "Musicians' ethical concerns about AI: an interview study",
+   "year": 2026,
    "venue": "",
    "venue_type": "other",
    "version": "",
    "doi": "10.1007/s00146-025-02601-6",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W4414259901",
    "landing_url": "https://doi.org/10.1007/s00146-025-02601-6",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -15425,7 +15435,7 @@
    "bibkey": "Oore2020this",
    "authors": "Sageev Oore; Ian Simon; Sander Dieleman; Douglas Eck; Karen Simonyan",
    "title": "This Time with Feeling: Learning Expressive Musical Performance",
-   "year": 2018,
+   "year": 2020,
    "venue": "Neural Computing and Applications 32:955-967 (online 2018)",
    "venue_type": "journal",
    "version": "published (arXiv 1808.03715v1, Aug 2018, read)",
@@ -16188,7 +16198,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/1505.07881v1"
+   ],
    "used_in": [
     {
      "claim": "C14",
@@ -16347,16 +16359,16 @@
    "work_key": "doi:10.1016/j.cor.2022.105857",
    "bibkey": null,
    "authors": "Richard Allmendinger; Andrzej Jaszkiewicz; Arnaud Liefooghe; Christiane Tammer",
-   "title": "What if we increase the number of objectives? Theoretical and empirical implications for many-objective combinatorial optimization (Allmendinger, Jaszkiewicz, Liefooghe, Tammer; Computers & Operations Research 145:105857, 2022)",
+   "title": "What if we increase the number of objectives? Theoretical and empirical implications for many-objective combinatorial optimization",
    "year": 2022,
    "venue": "Computers & Operations Research",
    "venue_type": "other",
-   "version": "",
+   "version": "read as arXiv 2106.03275v1",
    "doi": "10.1016/j.cor.2022.105857",
    "arxiv": "2106.03275",
    "openalex": "W4280585670",
    "landing_url": "https://doi.org/10.1016/j.cor.2022.105857",
-   "pdf_url": "https://arxiv.org/pdf/2106.03275",
+   "pdf_url": "https://arxiv.org/pdf/2106.03275v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -16365,9 +16377,11 @@
    "cache_file": "arxiv-2106.03275.pdf",
    "cache_root": "docs/lab/pdf",
    "cache_sha256": "cc8ed134bd15ffb482e74f1aa987c0439072c5d8559c24f044784987bcb6b311",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "name-only",
+   "cache_sha256_all": [
+    "cc8ed134bd15ffb482e74f1aa987c0439072c5d8559c24f044784987bcb6b311"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": "cc8ed134bd15ffb482e74f1aa987c0439072c5d8559c24f044784987bcb6b311",
    "arxiv_version_check": null,
    "source_urls": [],
@@ -17056,7 +17070,7 @@
    "year": 2025,
    "venue": "Scientific Reports",
    "venue_type": "other",
-   "version": "",
+   "version": "published",
    "doi": "10.1038/s41598-025-27846-5",
    "arxiv": "",
    "openalex": "W4417465107",
@@ -17289,7 +17303,9 @@
     "latest_version": 3,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2310.16787v3"
+   ],
    "used_in": [
     {
      "claim": "C19",
@@ -17574,7 +17590,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2408.04383v1"
+   ],
    "used_in": [
     {
      "claim": "C18",
@@ -17848,12 +17866,12 @@
    "year": 2025,
    "venue": "IEEE/ACM International Conference on Automated Software Engineering (ASE)",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2506.04418v2",
    "doi": "10.1109/ase63991.2025.00137",
    "arxiv": "2506.04418",
    "openalex": "W7125984020",
    "landing_url": "https://arxiv.org/abs/2506.04418",
-   "pdf_url": "https://arxiv.org/pdf/2506.04418",
+   "pdf_url": "https://arxiv.org/pdf/2506.04418v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -17938,12 +17956,12 @@
    "year": 2019,
    "venue": "ESEM 2019",
    "venue_type": "other",
-   "version": "",
+   "version": "read as arXiv 1907.06274v1",
    "doi": "10.1109/ESEM.2019.8870173",
    "arxiv": "1907.06274",
    "openalex": "W2957211096",
    "landing_url": "https://arxiv.org/abs/1907.06274",
-   "pdf_url": "https://arxiv.org/pdf/1907.06274",
+   "pdf_url": "https://arxiv.org/pdf/1907.06274v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -18062,7 +18080,9 @@
     "latest_version": 3,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2110.05020v3"
+   ],
    "used_in": [
     {
      "claim": "C02",
@@ -18078,7 +18098,7 @@
   },
   {
    "work_key": "doi:10.1109/icassp48485.2024.10446663",
-   "bibkey": "Gui2024adaptingx",
+   "bibkey": "Gui2024adapting",
    "authors": "Azalea Gui; Hannes Gamper; Sebastian Braun; Dimitra Emmanouilidou",
    "title": "Adapting Frechet Audio Distance for Generative Music Evaluation",
    "year": 2024,
@@ -18115,6 +18135,30 @@
      "verdict": "counted",
      "review_verdict": "supports",
      "directness": "indirect",
+     "round": 2
+    },
+    {
+     "claim": "C13",
+     "reason": "C13-R1",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "direct",
+     "round": 2
+    },
+    {
+     "claim": "C13",
+     "reason": "C13-R2",
+     "verdict": "counted",
+     "review_verdict": "supports",
+     "directness": "indirect",
+     "round": 2
+    },
+    {
+     "claim": "C13",
+     "reason": "C13-R4",
+     "verdict": "counted",
+     "review_verdict": "supports",
+     "directness": "direct",
      "round": 2
     }
    ],
@@ -18234,12 +18278,12 @@
    "year": 2025,
    "venue": "ICASSP 2025 (Crossref)",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2409.10831v2",
    "doi": "10.1109/icassp49660.2025.10890217",
    "arxiv": "2409.10831",
    "openalex": "W4408354053",
    "landing_url": "https://arxiv.org/pdf/2409.10831",
-   "pdf_url": "https://arxiv.org/pdf/2409.10831",
+   "pdf_url": "https://arxiv.org/pdf/2409.10831v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -18285,12 +18329,12 @@
    "year": 2026,
    "venue": "IEEE International Conference on Acoustics Speech and Signal Processing",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2509.23350v1",
    "doi": "10.1109/icassp55912.2026.11463289",
    "arxiv": "2509.23350",
    "openalex": "W4415332383",
    "landing_url": "https://arxiv.org/abs/2509.23350",
-   "pdf_url": "https://arxiv.org/pdf/2509.23350",
+   "pdf_url": "https://arxiv.org/pdf/2509.23350v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by-nc-sa",
@@ -18498,13 +18542,15 @@
    "pdf_url_none_reason": "OpenAlex: not open access",
    "license": null,
    "oa_status": "closed",
-   "access": "abstract_only",
-   "cache_file": "",
-   "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "access": "full_text",
+   "cache_file": "kasi2013-cassandra-icse.pdf",
+   "cache_root": "docs/lab/pdf",
+   "cache_sha256": "0f2f6a5074ee22ed2733c64683685966d6488d5f9842ba6743bcc85be8d80ea2",
+   "cache_sha256_all": [
+    "0f2f6a5074ee22ed2733c64683685966d6488d5f9842ba6743bcc85be8d80ea2"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -18938,7 +18984,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/1812.04832v1"
+   ],
    "used_in": [
     {
      "claim": "C02",
@@ -19110,7 +19158,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2111.04093v2"
+   ],
    "used_in": [
     {
      "claim": "C02",
@@ -19539,15 +19589,15 @@
   {
    "work_key": "doi:10.1145/1353445.1353446",
    "bibkey": null,
-   "authors": "",
-   "title": "The pitfalls of verifying floating-point computations (David Monniaux; ACM TOPLAS 30(3):12, 2008; read as arXiv cs/0701192)",
-   "year": "",
+   "authors": "David Monniaux",
+   "title": "The pitfalls of verifying floating-point computations",
+   "year": 2008,
    "venue": "",
    "venue_type": "other",
    "version": "",
    "doi": "10.1145/1353445.1353446",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W2130084210",
    "landing_url": "https://doi.org/10.1145/1353445.1353446",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -19582,9 +19632,9 @@
   {
    "work_key": "doi:10.1145/1411204.1411257",
    "bibkey": null,
-   "authors": "",
+   "authors": "J. Nathan Foster; Alexandre Pilkiewicz; Benjamin C. Pierce",
    "title": "Quotient lenses",
-   "year": "",
+   "year": 2008,
    "venue": "",
    "venue_type": "other",
    "version": "",
@@ -19600,10 +19650,12 @@
    "access": "abstract_only",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "e53f28262719a72e9f2e6f687988c45686db4f9d2b76a80e019c9d150c1ff2d9",
+   "cache_sha256_all": [
+    "e53f28262719a72e9f2e6f687988c45686db4f9d2b76a80e019c9d150c1ff2d9"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -19657,14 +19709,6 @@
      "verdict": "counted",
      "review_verdict": "supports",
      "directness": "indirect",
-     "round": 1
-    },
-    {
-     "claim": "C07",
-     "reason": "C07-R3",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": null,
      "round": 1
     },
     {
@@ -19809,7 +19853,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/cs/0701157v1"
+   ],
    "used_in": [
     {
      "claim": "C07",
@@ -19971,7 +20017,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/1410.0846v1"
+   ],
    "used_in": [
     {
      "claim": "C09",
@@ -20302,7 +20350,7 @@
    "work_key": "doi:10.1145/32204.32220",
    "bibkey": null,
    "authors": "Rakesh Agrawal; Michael J. Carey; Miron Livny",
-   "title": "Concurrency control performance modeling: alternatives and implications (Agrawal, Carey, Livny; ACM TODS 12(4):609-654, 1987)",
+   "title": "Concurrency control performance modeling: alternatives and implications",
    "year": 1987,
    "venue": "ACM Transactions on Database Systems",
    "venue_type": "journal",
@@ -20316,13 +20364,15 @@
    "pdf_url_none_reason": "",
    "license": null,
    "oa_status": "bronze",
-   "access": "abstract_only",
-   "cache_file": "",
-   "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "access": "full_text",
+   "cache_file": "agrawal1987-tods.pdf",
+   "cache_root": "docs/lab/pdf",
+   "cache_sha256": "d6b37df3db8655bdb94642a7ce4877713a99c21b860eaae763816bbe651410b8",
+   "cache_sha256_all": [
+    "d6b37df3db8655bdb94642a7ce4877713a99c21b860eaae763816bbe651410b8"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -20487,7 +20537,9 @@
     "latest_version": 3,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/1907.06902v3"
+   ],
    "used_in": [
     {
      "claim": "C20",
@@ -20643,7 +20695,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2001.00973v1"
+   ],
    "used_in": [
     {
      "claim": "C20",
@@ -20876,14 +20930,6 @@
      "reason": "C16-R1",
      "verdict": "contrary",
      "review_verdict": null,
-     "directness": null,
-     "round": 1
-    },
-    {
-     "claim": "C16",
-     "reason": "C16-R1",
-     "verdict": "contrary",
-     "review_verdict": null,
      "directness": "direct",
      "round": 2
     },
@@ -20967,14 +21013,14 @@
    "year": 2020,
    "venue": "USENIX ATC 2020 (read); extended version ACM TOS 17(2), 2021 (Crossref identity)",
    "venue_type": "conference",
-   "version": "",
+   "version": "published",
    "doi": "10.1145/3450338",
    "arxiv": "",
    "openalex": "W3171277139",
    "landing_url": "https://www.usenix.org/conference/atc20/presentation/rebello",
-   "pdf_url": "",
-   "pdf_url_method": "none",
-   "pdf_url_none_reason": "OpenAlex: not open access",
+   "pdf_url": "https://www.usenix.org/system/files/atc20-rebello.pdf",
+   "pdf_url_method": "cache-match",
+   "pdf_url_none_reason": "",
    "license": null,
    "oa_status": "closed",
    "access": "full_text",
@@ -20986,13 +21032,23 @@
    ],
    "sha_match": true,
    "cache_status": "hash-verified",
-   "expected_sha256": null,
+   "expected_sha256": "81793e13087ca8b5922baa9356cee7c43f51c0c690fe178dc9fedb6f6a1d9c7a",
    "arxiv_version_check": null,
-   "source_urls": [],
+   "source_urls": [
+    "https://www.usenix.org/system/files/atc20-rebello.pdf"
+   ],
    "used_in": [
     {
      "claim": "C07",
      "reason": "C07-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    },
+    {
+     "claim": "C09",
+     "reason": "C09-R1",
      "verdict": "contrary",
      "review_verdict": null,
      "directness": "indirect",
@@ -21046,7 +21102,9 @@
     "latest_version": 8,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/1803.09010v8"
+   ],
    "used_in": [
     {
      "claim": "C19",
@@ -21339,51 +21397,6 @@
    "compared_system": false
   },
   {
-   "work_key": "doi:10.1145/3597493",
-   "bibkey": null,
-   "authors": "Shulei Ji; Xinyu Yang; Jing Luo",
-   "title": "A Survey on Deep Learning for Symbolic Music Generation: Representations, Algorithms, Evaluations, and Challenges",
-   "year": 2023,
-   "venue": "ACM Computing Surveys 56(1)",
-   "venue_type": "journal",
-   "version": "arXiv preprint (earlier title, same authors)",
-   "doi": "10.1145/3597493",
-   "arxiv": "2011.06801",
-   "openalex": "W4377140494",
-   "landing_url": "https://doi.org/10.1145/3597493",
-   "pdf_url": "https://arxiv.org/pdf/2011.06801",
-   "pdf_url_method": "arxiv",
-   "pdf_url_none_reason": "",
-   "license": null,
-   "oa_status": "bronze",
-   "access": "full_text",
-   "cache_file": "arxiv-2011.06801.pdf",
-   "cache_root": "docs/lab/pdf",
-   "cache_sha256": "bd53bf430ab30923dad1c8983d64ef8e9297fbb8ef66af33e7dfabf5d4f48767",
-   "cache_sha256_all": [
-    "bd53bf430ab30923dad1c8983d64ef8e9297fbb8ef66af33e7dfabf5d4f48767"
-   ],
-   "sha_match": true,
-   "cache_status": "hash-verified",
-   "expected_sha256": "bd53bf430ab30923dad1c8983d64ef8e9297fbb8ef66af33e7dfabf5d4f48767",
-   "arxiv_version_check": null,
-   "source_urls": [
-    "https://arxiv.org/pdf/2011.06801"
-   ],
-   "used_in": [
-    {
-     "claim": "C15",
-     "reason": "C15-R1",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "indirect",
-     "round": 2
-    }
-   ],
-   "round": 2,
-   "compared_system": false
-  },
-  {
    "work_key": "doi:10.1145/3605764.3623985",
    "bibkey": "Greshake2023not",
    "authors": "Kai Greshake; Sahar Abdelnabi; Shailesh Mishra; Christoph Endres; Thorsten Holz; Mario Fritz",
@@ -21427,7 +21440,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2302.12173v2"
+   ],
    "used_in": [
     {
      "claim": "C10",
@@ -21485,7 +21500,9 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2309.11653v2"
+   ],
    "used_in": [
     {
      "claim": "C10",
@@ -21824,7 +21841,9 @@
     "latest_version": 3,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2304.07590v3"
+   ],
    "used_in": [
     {
      "claim": "C04",
@@ -22177,9 +22196,9 @@
   {
    "work_key": "doi:10.1145/3729274",
    "bibkey": null,
-   "authors": "",
+   "authors": "Niels Mundler; Jingxuan He; Hao Wang; Koushik Sen; Dawn Song; Martin Vechev",
    "title": "Type-Constrained Code Generation with Language Models",
-   "year": "",
+   "year": 2025,
    "venue": "",
    "venue_type": "other",
    "version": "",
@@ -22195,10 +22214,12 @@
    "access": "abstract_only",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "95199969e4bee37868d5ed8258b546ff1087f798591d0ab7290f264c6fa27cdc",
+   "cache_sha256_all": [
+    "95199969e4bee37868d5ed8258b546ff1087f798591d0ab7290f264c6fa27cdc"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -22268,12 +22289,12 @@
    "year": 2025,
    "venue": "ACM SIGIR International Conference on Theory of Information Retrieval (ICTIR)",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2412.18004v1",
    "doi": "10.1145/3731120.3744592",
    "arxiv": "2412.18004",
    "openalex": "W4412673546",
    "landing_url": "https://arxiv.org/abs/2412.18004",
-   "pdf_url": "https://arxiv.org/pdf/2412.18004",
+   "pdf_url": "https://arxiv.org/pdf/2412.18004v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -23252,7 +23273,7 @@
    "work_key": "doi:10.1162/tacl_a_00681",
    "bibkey": null,
    "authors": "Moran Mizrahi; Guy Kaplan; Dan Malkin; Rotem Dror; Dafna Shahaf; Gabriel Stanovsky",
-   "title": "State of What Art? A Call for Multi-Prompt LLM Evaluation (Mizrahi et al., TACL 12:933-949, 2024)",
+   "title": "State of What Art? A Call for Multi-Prompt LLM Evaluation",
    "year": 2024,
    "venue": "Transactions of the Association for Computational Linguistics",
    "venue_type": "conference",
@@ -23266,13 +23287,15 @@
    "pdf_url_none_reason": "",
    "license": "cc-by",
    "oa_status": "diamond",
-   "access": "abstract_only",
-   "cache_file": "",
-   "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "access": "full_text",
+   "cache_file": "arxiv-2401.00595.pdf",
+   "cache_root": "docs/lab/pdf",
+   "cache_sha256": "11784ad6f746c195833353d9cb4793000745aad8c298d6a06556df0a9965001e",
+   "cache_sha256_all": [
+    "11784ad6f746c195833353d9cb4793000745aad8c298d6a06556df0a9965001e"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -23482,15 +23505,15 @@
   {
    "work_key": "doi:10.1177/1948550617697177",
    "bibkey": null,
-   "authors": "",
-   "title": "Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses (Lakens, Social Psychological and Personality Science 8(4):355-362, 2017)",
-   "year": "",
+   "authors": "Daniel Lakens",
+   "title": "Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses",
+   "year": 2017,
    "venue": "",
    "venue_type": "other",
    "version": "",
    "doi": "10.1177/1948550617697177",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W2610765860",
    "landing_url": "https://doi.org/10.1177/1948550617697177",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -23500,10 +23523,12 @@
    "access": "abstract_only",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "13b10764c494385e99f54096032ca81d329cf9fd629f73ca5f77958955b5d1aa",
+   "cache_sha256_all": [
+    "13b10764c494385e99f54096032ca81d329cf9fd629f73ca5f77958955b5d1aa"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -23523,7 +23548,7 @@
   {
    "work_key": "doi:10.1177/2050312118822912",
    "bibkey": null,
-   "authors": "Marianne Riksheim Stavseth; Thomas Clausen; Jo Roislien",
+   "authors": "Marianne Riksheim Stavseth; Thomas Clausen; Jo Røislien",
    "title": "How handling missing data may impact conclusions: A comparison of six different imputation methods for categorical questionnaire data",
    "year": 2019,
    "venue": "SAGE Open Medicine 7",
@@ -23587,9 +23612,11 @@
    "cache_file": "doi_10.1371_journal.pone.0074692.pdf",
    "cache_root": "docs/lab/pdf",
    "cache_sha256": "102abba6f35d45e72741c82a405806313c41e10b2a93319836fb3fa6291984fa",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "name-only",
+   "cache_sha256_all": [
+    "102abba6f35d45e72741c82a405806313c41e10b2a93319836fb3fa6291984fa"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -24070,12 +24097,12 @@
    "year": 2018,
    "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 1709.06298v2",
    "doi": "10.1609/aaai.v32i1.11312",
    "arxiv": "1709.06298",
    "openalex": "W2772474126",
    "landing_url": "https://doi.org/10.1609/aaai.v32i1.11312",
-   "pdf_url": "https://arxiv.org/pdf/1709.06298",
+   "pdf_url": "https://arxiv.org/pdf/1709.06298v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -24098,14 +24125,6 @@
     {
      "claim": "C15",
      "reason": "C15-R1",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": null,
-     "round": 1
-    },
-    {
-     "claim": "C16",
-     "reason": "C16-R2",
      "verdict": "contrary",
      "review_verdict": null,
      "directness": null,
@@ -24179,7 +24198,7 @@
    "version": "published",
    "doi": "10.1609/aaai.v32i1.11694",
    "arxiv": "1709.06560",
-   "openalex": "W2754517384",
+   "openalex": "W2963120839",
    "landing_url": "https://doi.org/10.1609/aaai.v32i1.11694",
    "pdf_url": "https://arxiv.org/pdf/1709.06560v3",
    "pdf_url_method": "cache-match",
@@ -24212,7 +24231,10 @@
     "latest_version": 3,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/1709.06560v3",
+    "https://arxiv.org/pdf/1709.06560"
+   ],
    "used_in": [
     {
      "claim": "C03",
@@ -24221,6 +24243,22 @@
      "review_verdict": "supports",
      "directness": "indirect",
      "round": 1
+    },
+    {
+     "claim": "C20",
+     "reason": "C20-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "direct",
+     "round": 2
+    },
+    {
+     "claim": "C20",
+     "reason": "C20-R3",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "direct",
+     "round": 2
     }
    ],
    "round": 1,
@@ -24274,10 +24312,10 @@
    "title": "Text2midi: Generating Symbolic Music from Captions",
    "year": 2025,
    "venue": "Proceedings of the AAAI Conference on Artificial Intelligence 39(22)",
-   "venue_type": "conference",
-   "version": "",
+   "venue_type": "preprint",
+   "version": "preprint",
    "doi": "10.1609/aaai.v39i22.34516",
-   "arxiv": "",
+   "arxiv": "2412.16526",
    "openalex": "W4409362600",
    "landing_url": "https://ojs.aaai.org/index.php/AAAI/article/view/34516",
    "pdf_url": "https://ojs.aaai.org/index.php/AAAI/article/download/34516/36671",
@@ -24290,14 +24328,16 @@
    "cache_root": "docs/lab/pdf",
    "cache_sha256": "d82aba4c2c5e5e25085ef8fe914e6287f5240d933a29195119341bd96b2c5db6",
    "cache_sha256_all": [
-    "d82aba4c2c5e5e25085ef8fe914e6287f5240d933a29195119341bd96b2c5db6"
+    "d82aba4c2c5e5e25085ef8fe914e6287f5240d933a29195119341bd96b2c5db6",
+    "2238f644cd5c38652f8fd2cc8fd18b16a606900b60ae35322cd774573797178d"
    ],
    "sha_match": true,
    "cache_status": "hash-verified",
    "expected_sha256": "d82aba4c2c5e5e25085ef8fe914e6287f5240d933a29195119341bd96b2c5db6",
    "arxiv_version_check": null,
    "source_urls": [
-    "https://ojs.aaai.org/index.php/AAAI/article/download/34516/36671"
+    "https://ojs.aaai.org/index.php/AAAI/article/download/34516/36671",
+    "https://arxiv.org/pdf/2412.16526"
    ],
    "used_in": [
     {
@@ -24307,6 +24347,14 @@
      "review_verdict": null,
      "directness": null,
      "round": 1
+    },
+    {
+     "claim": "C01",
+     "reason": "C01-R4",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "direct",
+     "round": 2
     }
    ],
    "round": 1,
@@ -24516,15 +24564,15 @@
   {
    "work_key": "doi:10.1609/aies.v9i3.43269",
    "bibkey": null,
-   "authors": "",
-   "title": "Missing Melodies: AI Music Generation and its \"Nearly\" Complete Omission of the Global South (Mehta, Chauhan, Choudhury; AIES 2026)",
-   "year": "",
-   "venue": "",
-   "venue_type": "other",
+   "authors": "Atharva Mehta; Shivam Chauhan; Monojit Choudhury",
+   "title": "Missing Melodies: AI Music Generation and its \"Nearly\" Complete Omission of the Global South",
+   "year": 2025,
+   "venue": "arXiv preprint (v3 read); version of record AIES 2026, doi:10.1609/aies.v9i3.43269 (not read)",
+   "venue_type": "preprint",
    "version": "",
    "doi": "10.1609/aies.v9i3.43269",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W4405095107",
    "landing_url": "https://doi.org/10.1609/aies.v9i3.43269",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -24534,14 +24582,24 @@
    "access": "abstract_only",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "1be52d4846d0c19b7299ec616a8fd19b1285cbb824a9450339f5d5f2ad59f9ba",
+   "cache_sha256_all": [
+    "1be52d4846d0c19b7299ec616a8fd19b1285cbb824a9450339f5d5f2ad59f9ba"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
    "used_in": [
+    {
+     "claim": "C03",
+     "reason": "C03-R1",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": null,
+     "round": 2
+    },
     {
      "claim": "C15",
      "reason": "C15-R1",
@@ -24649,7 +24707,9 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/1402.0585v1"
+   ],
    "used_in": [
     {
      "claim": "C03",
@@ -25397,9 +25457,11 @@
    "cache_file": "doi_10.18653_v1_2024.acl-long.331.pdf",
    "cache_root": "docs/lab/pdf",
    "cache_sha256": "f4d1dfc2028491bc1745705a01ff887a18e16ff5995f053365c7de08a1037589",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "name-only",
+   "cache_sha256_all": [
+    "f4d1dfc2028491bc1745705a01ff887a18e16ff5995f053365c7de08a1037589"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -25460,7 +25522,9 @@
     "latest_version": 5,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2307.07924v5"
+   ],
    "used_in": [
     {
      "claim": "C04",
@@ -25521,7 +25585,7 @@
    "work_key": "doi:10.18653/v1/2024.emnlp-industry.91",
    "bibkey": null,
    "authors": "Zhi Rui Tam; Cheng-Kuang Wu; Yi-Lin Tsai; Chieh-Yen Lin; Hung-yi Lee; Yun-Nung Chen",
-   "title": "Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models (Tam et al., EMNLP 2024 Industry Track, pp.1218-1236)",
+   "title": "Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models",
    "year": 2024,
    "venue": "Proceedings of EMNLP 2024: Industry Track, pp. 1218-1236",
    "venue_type": "conference",
@@ -25561,7 +25625,9 @@
     "latest_version": 3,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2408.02442v3"
+   ],
    "used_in": [
     {
      "claim": "C01",
@@ -25700,36 +25766,62 @@
   {
    "work_key": "doi:10.18653/v1/2024.findings-acl.373",
    "bibkey": "Yuan2024chatmusician",
-   "authors": "Ruibin Yuan et al. (32 authors)",
+   "authors": "Ruibin Yuan; Hanfeng Lin; Yi Wang; Zeyue Tian; Shangda Wu; Tianhao Shen; Ge Zhang; Yuhang Wu; Cong Liu; Ziya Zhou; Liumeng Xue; Ziyang Ma; Qin Liu; Tianyu Zheng; Yizhi Li; Yinghao Ma; Yiming Liang; Xiaowei Chi; Ruibo Liu; Zili Wang; Chenghua Lin; Qifeng Liu; Tao Jiang; Wenhao Huang; Wenhu Chen; Jie Fu; Emmanouil Benetos; Gus Xia; Roger Dannenberg; Wei Xue; Shiyin Kang; Yike Guo",
    "title": "ChatMusician: Understanding and Generating Music Intrinsically with LLM",
    "year": 2024,
-   "venue": "Findings of ACL 2024 (arXiv 2402.16153)",
+   "venue": "Findings of the Association for Computational Linguistics: ACL 2024, pages 6252-6271 (Bangkok, Thailand)",
    "venue_type": "conference",
    "version": "published",
    "doi": "10.18653/v1/2024.findings-acl.373",
    "arxiv": "2402.16153",
    "openalex": "W4402670276",
-   "landing_url": "https://aclanthology.org/2024.findings-acl.373/",
-   "pdf_url": "https://arxiv.org/pdf/2402.16153",
-   "pdf_url_method": "arxiv",
+   "landing_url": "https://aclanthology.org/2024.findings-acl.373",
+   "pdf_url": "https://aclanthology.org/2024.findings-acl.373.pdf",
+   "pdf_url_method": "cache-match",
    "pdf_url_none_reason": "",
    "license": "cc-by",
    "oa_status": "hybrid",
    "access": "full_text",
-   "cache_file": "arxiv-2402.16153.pdf",
+   "cache_file": "acl-2024.findings-acl.373.pdf",
    "cache_root": "docs/lab/pdf",
-   "cache_sha256": "af3e134c2c701d8564284760c3b3fd1f65edbc57bf840b930f6f943fe764b754",
+   "cache_sha256": "d843c60fabcc4aa72aef94e04fab948842b7944026f26063be2ad9638e6853a7",
    "cache_sha256_all": [
+    "d843c60fabcc4aa72aef94e04fab948842b7944026f26063be2ad9638e6853a7",
     "af3e134c2c701d8564284760c3b3fd1f65edbc57bf840b930f6f943fe764b754"
    ],
    "sha_match": true,
    "cache_status": "hash-verified",
-   "expected_sha256": "af3e134c2c701d8564284760c3b3fd1f65edbc57bf840b930f6f943fe764b754",
+   "expected_sha256": "d843c60fabcc4aa72aef94e04fab948842b7944026f26063be2ad9638e6853a7",
    "arxiv_version_check": null,
    "source_urls": [
+    "https://aclanthology.org/2024.findings-acl.373.pdf",
     "https://arxiv.org/pdf/2402.16153"
    ],
    "used_in": [
+    {
+     "claim": "C01",
+     "reason": "C01-R2",
+     "verdict": "counted",
+     "review_verdict": "supports",
+     "directness": "direct",
+     "round": 1
+    },
+    {
+     "claim": "C01",
+     "reason": "C01-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": null,
+     "round": 1
+    },
+    {
+     "claim": "C02",
+     "reason": "C02-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": null,
+     "round": 1
+    },
     {
      "claim": "C17",
      "reason": "C17-R1",
@@ -25739,8 +25831,8 @@
      "round": 2
     }
    ],
-   "round": 2,
-   "compared_system": false
+   "round": 1,
+   "compared_system": "ChatMusician"
   },
   {
    "work_key": "doi:10.18653/v1/2024.findings-acl.664",
@@ -25829,7 +25921,9 @@
     "latest_version": 3,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2311.08516v3"
+   ],
    "used_in": [
     {
      "claim": "C06",
@@ -26173,7 +26267,9 @@
     "latest_version": 6,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2412.18547v6"
+   ],
    "used_in": [
     {
      "claim": "C12",
@@ -26827,12 +26923,14 @@
    "license": null,
    "oa_status": null,
    "access": "full_text",
-   "cache_file": "",
-   "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_file": "ijcai2023-0640-mmmc.pdf",
+   "cache_root": "docs/lab/pdf",
+   "cache_sha256": "b0458ad11cbc57454a2de7ff2f4200c8a94f97a0604d4ccdba3ae606a2447cde",
+   "cache_sha256_all": [
+    "b0458ad11cbc57454a2de7ff2f4200c8a94f97a0604d4ccdba3ae606a2447cde"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -27264,10 +27362,12 @@
    "access": "full_text",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "c9e0a4178061adf1d0bc5f036d6e72296aa479b71af630ac69d292467ececf05",
+   "cache_sha256_all": [
+    "c9e0a4178061adf1d0bc5f036d6e72296aa479b71af630ac69d292467ececf05"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -27322,7 +27422,7 @@
      "reason": "C15-R1",
      "verdict": "contrary",
      "review_verdict": null,
-     "directness": "indirect (analytic, example-based)",
+     "directness": "indirect",
      "round": 2
     }
    ],
@@ -27602,7 +27702,7 @@
    "version": "preprint",
    "doi": "10.31234/osf.io/xck3w",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W4391022185",
    "landing_url": "https://osf.io/xck3w",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -27700,7 +27800,7 @@
   {
    "work_key": "doi:10.33621/jdsr.v3i1.54",
    "bibkey": null,
-   "authors": "Paul Grassl; Hanna Schraffenberger; Frederik Zuiderveen Borgesius; Moniek Buijzen",
+   "authors": "Paul Graßl; Hanna Schraffenberger; Frederik Zuiderveen Borgesius; Moniek Buijzen",
    "title": "Dark and Bright Patterns in Cookie Consent Requests",
    "year": 2021,
    "venue": "Journal of Digital Social Research 3(1), pp. 1-38",
@@ -27833,22 +27933,6 @@
      "reason": "C16-R3",
      "verdict": "contrary",
      "review_verdict": null,
-     "directness": null,
-     "round": 1
-    },
-    {
-     "claim": "C16",
-     "reason": "C16-R3",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "indirect",
-     "round": 2
-    },
-    {
-     "claim": "C16",
-     "reason": "C16-R3",
-     "verdict": "contrary",
-     "review_verdict": null,
      "directness": "direct",
      "round": 2
     }
@@ -27904,15 +27988,15 @@
   {
    "work_key": "doi:10.3389/fninf.2015.00012",
    "bibkey": null,
-   "authors": "",
-   "title": "Reproducibility of neuroimaging analyses across operating systems (Glatard et al.; Frontiers in Neuroinformatics 9:12, 2015)",
-   "year": "",
+   "authors": "Tristan Glatard; Lindsay B. Lewis; Rafael Ferreira da Silva; Reza Adalat; Natacha Beck; Claude Lepage; Pierre Rioux; Marc-Etienne Rousseau; Tarek Sherif; Ewa Deelman; Najmeh Khalili-Mahani; Alan C. Evans",
+   "title": "Reproducibility of neuroimaging analyses across operating systems",
+   "year": 2015,
    "venue": "",
    "venue_type": "other",
    "version": "",
    "doi": "10.3389/fninf.2015.00012",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W1979051296",
    "landing_url": "https://doi.org/10.3389/fninf.2015.00012",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -28099,9 +28183,11 @@
    "cache_file": "doi_10.3389_fpsyg.2014.01036.pdf",
    "cache_root": "docs/lab/pdf",
    "cache_sha256": "21cc2a9b72de41f2ed709de68ef0c5acd427c5e4101b94b2f398cbea3f4d1fe7",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "name-only",
+   "cache_sha256_all": [
+    "21cc2a9b72de41f2ed709de68ef0c5acd427c5e4101b94b2f398cbea3f4d1fe7"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -28495,12 +28581,14 @@
    "license": "cc-by",
    "oa_status": "gold",
    "access": "full_text",
-   "cache_file": "",
-   "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_file": "frai-2020.00014-carnovalini.pdf",
+   "cache_root": "docs/lab/pdf",
+   "cache_sha256": "7a25510cf21cf8855bd7fec8981cf7327cc815a7e5be15585f5f7b0107c9499b",
+   "cache_sha256_all": [
+    "7a25510cf21cf8855bd7fec8981cf7327cc815a7e5be15585f5f7b0107c9499b"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -28794,74 +28882,6 @@
    "compared_system": false
   },
   {
-   "work_key": "doi:10.48550/arxiv.1709.06560",
-   "bibkey": "Henderson2018deep",
-   "authors": "Peter Henderson; Riashat Islam; Philip Bachman; Joelle Pineau; Doina Precup; David Meger",
-   "title": "Deep Reinforcement Learning that Matters",
-   "year": 2018,
-   "venue": "AAAI 2018 (arXiv 1709.06560)",
-   "venue_type": "conference",
-   "version": "preprint (arXiv version of the AAAI paper)",
-   "doi": "10.48550/arxiv.1709.06560",
-   "arxiv": "1709.06560",
-   "openalex": "W2963120839",
-   "landing_url": "https://arxiv.org/abs/1709.06560",
-   "pdf_url": "https://arxiv.org/pdf/1709.06560v3",
-   "pdf_url_method": "cache-match",
-   "pdf_url_none_reason": "",
-   "license": null,
-   "oa_status": "green",
-   "access": "full_text",
-   "cache_file": "arxiv-1709.06560.pdf",
-   "cache_root": "docs/lab/pdf",
-   "cache_sha256": "0fc34bc1fb56746be58c2a4aa3d65b4b6fd7c732886edff368898ea00273e917",
-   "cache_sha256_all": [
-    "0fc34bc1fb56746be58c2a4aa3d65b4b6fd7c732886edff368898ea00273e917"
-   ],
-   "sha_match": true,
-   "cache_status": "hash-verified",
-   "expected_sha256": "0fc34bc1fb56746be58c2a4aa3d65b4b6fd7c732886edff368898ea00273e917",
-   "arxiv_version_check": {
-    "sha": "0fc34bc1fb56746be58c2a4aa3d65b4b6fd7c732886edff368898ea00273e917",
-    "tried": [
-     {
-      "v": 3,
-      "head_size": 9471288
-     },
-     {
-      "v": 3,
-      "sha256": "0fc34bc1fb56746be58c2a4aa3d65b4b6fd7c732886edff368898ea00273e917"
-     }
-    ],
-    "matched": 3,
-    "latest_version": 3,
-    "checked": "2026-12-03"
-   },
-   "source_urls": [
-    "https://arxiv.org/pdf/1709.06560"
-   ],
-   "used_in": [
-    {
-     "claim": "C20",
-     "reason": "C20-R2",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "direct",
-     "round": 2
-    },
-    {
-     "claim": "C20",
-     "reason": "C20-R3",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "direct",
-     "round": 2
-    }
-   ],
-   "round": 2,
-   "compared_system": false
-  },
-  {
    "work_key": "doi:10.48550/arxiv.1810.01520",
    "bibkey": null,
    "authors": "Hamed Zamani; Markus Schedl; Paul Lamere; Ching-Wei Chen",
@@ -28872,7 +28892,7 @@
    "version": "preprint (arXiv v2 of the journal article)",
    "doi": "10.48550/arxiv.1810.01520",
    "arxiv": "1810.01520",
-   "openalex": "",
+   "openalex": "W2974397365",
    "landing_url": "https://arxiv.org/abs/1810.01520",
    "pdf_url": "https://arxiv.org/pdf/1810.01520v2",
    "pdf_url_method": "arxiv",
@@ -28997,142 +29017,6 @@
    "compared_system": false
   },
   {
-   "work_key": "doi:10.48550/arxiv.2010.06230",
-   "bibkey": "Guo2020a",
-   "authors": "Rui Guo; Ivor Simpson; Thor Magnusson; Chris Kiefer; Dorien Herremans",
-   "title": "A variational autoencoder for music generation controlled by tonal tension",
-   "year": 2020,
-   "venue": "Joint Conference on AI Music Creativity 2020 (arXiv/DataCite DOI)",
-   "venue_type": "conference",
-   "version": "preprint (arXiv)",
-   "doi": "10.48550/arxiv.2010.06230",
-   "arxiv": "2010.06230",
-   "openalex": "W3093153364",
-   "landing_url": "https://arxiv.org/abs/2010.06230",
-   "pdf_url": "https://arxiv.org/pdf/2010.06230v2",
-   "pdf_url_method": "cache-match",
-   "pdf_url_none_reason": "",
-   "license": null,
-   "oa_status": "green",
-   "access": "full_text",
-   "cache_file": "arxiv-2010.06230.pdf",
-   "cache_root": "docs/lab/pdf",
-   "cache_sha256": "e79e1b9284ca04d117d10348b82f31c09c40b0955d44fa2bf5d61eae70d6916d",
-   "cache_sha256_all": [
-    "e79e1b9284ca04d117d10348b82f31c09c40b0955d44fa2bf5d61eae70d6916d"
-   ],
-   "sha_match": true,
-   "cache_status": "hash-verified",
-   "expected_sha256": "e79e1b9284ca04d117d10348b82f31c09c40b0955d44fa2bf5d61eae70d6916d",
-   "arxiv_version_check": {
-    "sha": "e79e1b9284ca04d117d10348b82f31c09c40b0955d44fa2bf5d61eae70d6916d",
-    "tried": [
-     {
-      "v": 2,
-      "head_size": 637791
-     },
-     {
-      "v": 2,
-      "sha256": "e79e1b9284ca04d117d10348b82f31c09c40b0955d44fa2bf5d61eae70d6916d"
-     }
-    ],
-    "matched": 2,
-    "latest_version": 2,
-    "checked": "2026-12-03"
-   },
-   "source_urls": [
-    "https://arxiv.org/pdf/2010.06230"
-   ],
-   "used_in": [
-    {
-     "claim": "C03",
-     "reason": "C03-R2",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "direct",
-     "round": 2
-    }
-   ],
-   "round": 2,
-   "compared_system": false
-  },
-  {
-   "work_key": "doi:10.48550/arxiv.2103.03098",
-   "bibkey": "Bouthillier2021accounting",
-   "authors": "Xavier Bouthillier; Pierre Delaunay; Mirko Bronzi; et al.; Gael Varoquaux; Pascal Vincent",
-   "title": "Accounting for Variance in Machine Learning Benchmarks",
-   "year": 2021,
-   "venue": "MLSys 2021 (arXiv 2103.03098)",
-   "venue_type": "preprint",
-   "version": "preprint (arXiv version of the MLSys paper)",
-   "doi": "10.48550/arxiv.2103.03098",
-   "arxiv": "2103.03098",
-   "openalex": "W3135261467",
-   "landing_url": "https://arxiv.org/abs/2103.03098",
-   "pdf_url": "https://arxiv.org/pdf/2103.03098v1",
-   "pdf_url_method": "cache-match",
-   "pdf_url_none_reason": "",
-   "license": "cc-by",
-   "oa_status": "green",
-   "access": "full_text",
-   "cache_file": "2103.03098.pdf",
-   "cache_root": "docs/lab/pdf",
-   "cache_sha256": "1f458f7e606e4db86b207315c049a38b52cacde15ad34def2cc6c29124fc5d4c",
-   "cache_sha256_all": [
-    "1f458f7e606e4db86b207315c049a38b52cacde15ad34def2cc6c29124fc5d4c"
-   ],
-   "sha_match": true,
-   "cache_status": "hash-verified",
-   "expected_sha256": "1f458f7e606e4db86b207315c049a38b52cacde15ad34def2cc6c29124fc5d4c",
-   "arxiv_version_check": {
-    "sha": "1f458f7e606e4db86b207315c049a38b52cacde15ad34def2cc6c29124fc5d4c",
-    "tried": [
-     {
-      "v": 1,
-      "head_size": 1086614
-     },
-     {
-      "v": 1,
-      "sha256": "1f458f7e606e4db86b207315c049a38b52cacde15ad34def2cc6c29124fc5d4c"
-     }
-    ],
-    "matched": 1,
-    "latest_version": 1,
-    "checked": "2026-12-03"
-   },
-   "source_urls": [
-    "https://arxiv.org/pdf/2103.03098"
-   ],
-   "used_in": [
-    {
-     "claim": "C20",
-     "reason": "C20-R1",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": null,
-     "round": 1
-    },
-    {
-     "claim": "C20",
-     "reason": "C20-R2",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "direct",
-     "round": 2
-    },
-    {
-     "claim": "C20",
-     "reason": "C20-R3",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "direct",
-     "round": 2
-    }
-   ],
-   "round": 1,
-   "compared_system": false
-  },
-  {
    "work_key": "doi:10.48550/arxiv.2107.07002",
    "bibkey": null,
    "authors": "Mostafa Dehghani; Yi Tay; Alexey A. Gritsenko; Zhe Zhao; Neil Houlsby; Fernando Diaz; Donald Metzler; Oriol Vinyals",
@@ -29223,51 +29107,6 @@
    "compared_system": false
   },
   {
-   "work_key": "doi:10.48550/arxiv.2210.02829",
-   "bibkey": "Tan2022melody",
-   "authors": "Chih-Pin Tan; Alvin W.Y. Su; Yi‐Hsuan Yang",
-   "title": "Melody Infilling with User-Provided Structural Context",
-   "year": 2022,
-   "venue": "arXiv",
-   "venue_type": "preprint",
-   "version": "preprint",
-   "doi": "10.48550/arxiv.2210.02829",
-   "arxiv": "2210.02829",
-   "openalex": "W4303647705",
-   "landing_url": "https://arxiv.org/abs/2210.02829",
-   "pdf_url": "https://arxiv.org/pdf/2210.02829",
-   "pdf_url_method": "arxiv",
-   "pdf_url_none_reason": "",
-   "license": "cc-by",
-   "oa_status": "green",
-   "access": "full_text",
-   "cache_file": "2210.02829.pdf",
-   "cache_root": "docs/lab/pdf",
-   "cache_sha256": "4442f25c976e7a742aedc2b657213eb25ce975519a9a9a2913460e3776fd0bf5",
-   "cache_sha256_all": [
-    "4442f25c976e7a742aedc2b657213eb25ce975519a9a9a2913460e3776fd0bf5"
-   ],
-   "sha_match": true,
-   "cache_status": "hash-verified",
-   "expected_sha256": "4442f25c976e7a742aedc2b657213eb25ce975519a9a9a2913460e3776fd0bf5",
-   "arxiv_version_check": null,
-   "source_urls": [
-    "https://arxiv.org/pdf/2210.02829"
-   ],
-   "used_in": [
-    {
-     "claim": "C07",
-     "reason": "C07-R4",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "direct",
-     "round": 2
-    }
-   ],
-   "round": 2,
-   "compared_system": false
-  },
-  {
    "work_key": "doi:10.48550/arxiv.2211.10435",
    "bibkey": null,
    "authors": "Luyu Gao; Aman Madaan; Shuyan Zhou; Uri Alon; Pengfei Liu; Yiming Yang; Jamie Callan; Graham Neubig",
@@ -29278,20 +29117,22 @@
    "version": "",
    "doi": "10.48550/arxiv.2211.10435",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W4309591663",
    "landing_url": "https://doi.org/10.48550/arxiv.2211.10435",
    "pdf_url": "",
    "pdf_url_method": "none",
    "pdf_url_none_reason": "DOI not found in OpenAlex",
    "license": null,
    "oa_status": null,
-   "access": "abstract_only",
-   "cache_file": "",
-   "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "access": "full_text",
+   "cache_file": "arxiv-2211.10435.pdf",
+   "cache_root": "docs/lab/pdf",
+   "cache_sha256": "388628b05575ce71a9e8c0dd3a371addcb293f3b4fe31f61d58f7ec99560597b",
+   "cache_sha256_all": [
+    "388628b05575ce71a9e8c0dd3a371addcb293f3b4fe31f61d58f7ec99560597b"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -29447,12 +29288,12 @@
    "year": 2023,
    "venue": "arXiv (cs.SE)",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2310.04269v1",
    "doi": "10.48550/arXiv.2310.04269",
    "arxiv": "2310.04269",
    "openalex": "W4387686888",
    "landing_url": "https://arxiv.org/abs/2310.04269",
-   "pdf_url": "https://arxiv.org/pdf/2310.04269",
+   "pdf_url": "https://arxiv.org/pdf/2310.04269v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -29536,66 +29377,6 @@
    "compared_system": false
   },
   {
-   "work_key": "doi:10.48550/arxiv.2402.08115",
-   "bibkey": "Stechly2025on",
-   "authors": "Stechly, Kaya; Valmeekam, Karthik; Kambhampati, Subbarao",
-   "title": "On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks",
-   "year": 2025,
-   "venue": "Proceedings of ICLR 2025 (published version verified 2026-12-04 via OpenAlex W4391833261; arXiv v2 read, locators are v2 pages)",
-   "venue_type": "conference",
-   "version": "published",
-   "doi": "10.48550/arxiv.2402.08115",
-   "arxiv": "2402.08115",
-   "openalex": "W4391833261",
-   "landing_url": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/f3c5e56274140e0420baa3916c529210-Abstract-Conference.html",
-   "pdf_url": "https://arxiv.org/pdf/2402.08115v2",
-   "pdf_url_method": "cache-match",
-   "pdf_url_none_reason": "",
-   "license": null,
-   "oa_status": "diamond",
-   "access": "full_text",
-   "cache_file": "arxiv-2402.08115.pdf",
-   "cache_root": "docs/lab/pdf",
-   "cache_sha256": "90544a98c961a4c94414d58f8cd39be6f166974e14332abadbdf6a0b41b8e9c4",
-   "cache_sha256_all": [
-    "90544a98c961a4c94414d58f8cd39be6f166974e14332abadbdf6a0b41b8e9c4"
-   ],
-   "sha_match": true,
-   "cache_status": "hash-verified",
-   "expected_sha256": "90544a98c961a4c94414d58f8cd39be6f166974e14332abadbdf6a0b41b8e9c4",
-   "arxiv_version_check": {
-    "sha": "90544a98c961a4c94414d58f8cd39be6f166974e14332abadbdf6a0b41b8e9c4",
-    "tried": [
-     {
-      "v": 2,
-      "head_size": 1090560
-     },
-     {
-      "v": 2,
-      "sha256": "90544a98c961a4c94414d58f8cd39be6f166974e14332abadbdf6a0b41b8e9c4"
-     }
-    ],
-    "matched": 2,
-    "latest_version": 2,
-    "checked": "2026-12-03"
-   },
-   "source_urls": [
-    "https://arxiv.org/pdf/2402.08115"
-   ],
-   "used_in": [
-    {
-     "claim": "C01",
-     "reason": "C01-R3",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "indirect",
-     "round": 2
-    }
-   ],
-   "round": 2,
-   "compared_system": false
-  },
-  {
    "work_key": "doi:10.48550/arxiv.2402.14285",
    "bibkey": null,
    "authors": "Huang, Yujia; Ghatare, Adishree; Liu, Yuanzhe; Hu, Ziniu; Zhang, Qinsheng; Sastry, Chandramouli S; Gururani, Siddharth; Oore, Sageev; Yue, Yisong",
@@ -29639,126 +29420,6 @@
     {
      "claim": "C03",
      "reason": "C03-R1",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "direct",
-     "round": 2
-    }
-   ],
-   "round": 2,
-   "compared_system": false
-  },
-  {
-   "work_key": "doi:10.48550/arxiv.2404.18081",
-   "bibkey": "Deng2024composerx",
-   "authors": "Qixin Deng; Qikai Yang; Ruibin Yuan; Yipeng Huang; et al.",
-   "title": "ComposerX: Multi-Agent Symbolic Music Composition with LLMs",
-   "year": 2024,
-   "venue": "ISMIR 2024 (Proceedings of the 25th ISMIR Conference); read as arXiv 2404.18081 author copy (DataCite DOI)",
-   "venue_type": "conference",
-   "version": "published (ISMIR 2024; read as arXiv author copy)",
-   "doi": "10.48550/arxiv.2404.18081",
-   "arxiv": "2404.18081",
-   "openalex": "W4396819664",
-   "landing_url": "https://arxiv.org/abs/2404.18081",
-   "pdf_url": "https://arxiv.org/pdf/2404.18081v2",
-   "pdf_url_method": "cache-match",
-   "pdf_url_none_reason": "",
-   "license": "cc-by",
-   "oa_status": "green",
-   "access": "full_text",
-   "cache_file": "2404.18081.pdf",
-   "cache_root": "docs/lab/pdf",
-   "cache_sha256": "2d03b3ea2bc44d43915c512b174a131b59dbfd6de9b8178128b76a6a25311e2a",
-   "cache_sha256_all": [
-    "2d03b3ea2bc44d43915c512b174a131b59dbfd6de9b8178128b76a6a25311e2a"
-   ],
-   "sha_match": true,
-   "cache_status": "hash-verified",
-   "expected_sha256": "2d03b3ea2bc44d43915c512b174a131b59dbfd6de9b8178128b76a6a25311e2a",
-   "arxiv_version_check": {
-    "sha": "2d03b3ea2bc44d43915c512b174a131b59dbfd6de9b8178128b76a6a25311e2a",
-    "tried": [
-     {
-      "v": 2,
-      "head_size": 1437472
-     },
-     {
-      "v": 2,
-      "sha256": "2d03b3ea2bc44d43915c512b174a131b59dbfd6de9b8178128b76a6a25311e2a"
-     }
-    ],
-    "matched": 2,
-    "latest_version": 2,
-    "checked": "2026-12-03"
-   },
-   "source_urls": [
-    "https://arxiv.org/pdf/2404.18081"
-   ],
-   "used_in": [
-    {
-     "claim": "C03",
-     "reason": "C03-R3",
-     "verdict": "counted",
-     "review_verdict": "supports",
-     "directness": "indirect",
-     "round": 2
-    }
-   ],
-   "round": 2,
-   "compared_system": "ComposerX"
-  },
-  {
-   "work_key": "doi:10.48550/arxiv.2405.14782",
-   "bibkey": "Biderman2024lessons",
-   "authors": "Stella Biderman; Hailey Schoelkopf; Lintang Sutawika; et al.",
-   "title": "Lessons from the Trenches on Reproducible Evaluation of Language Models",
-   "year": 2024,
-   "venue": "arXiv preprint",
-   "venue_type": "preprint",
-   "version": "preprint",
-   "doi": "10.48550/arxiv.2405.14782",
-   "arxiv": "2405.14782",
-   "openalex": "W4398879428",
-   "landing_url": "https://arxiv.org/abs/2405.14782",
-   "pdf_url": "https://arxiv.org/pdf/2405.14782v3",
-   "pdf_url_method": "cache-match",
-   "pdf_url_none_reason": "",
-   "license": "cc-by-sa",
-   "oa_status": "green",
-   "access": "full_text",
-   "cache_file": "arxiv-2405.14782.pdf",
-   "cache_root": "docs/lab/pdf",
-   "cache_sha256": "6d6d34212ad7ad1853190b0543f7c0d3bd71d96de1cb12eeb372f2450ebe1d9e",
-   "cache_sha256_all": [
-    "6d6d34212ad7ad1853190b0543f7c0d3bd71d96de1cb12eeb372f2450ebe1d9e"
-   ],
-   "sha_match": true,
-   "cache_status": "hash-verified",
-   "expected_sha256": "6d6d34212ad7ad1853190b0543f7c0d3bd71d96de1cb12eeb372f2450ebe1d9e",
-   "arxiv_version_check": {
-    "sha": "6d6d34212ad7ad1853190b0543f7c0d3bd71d96de1cb12eeb372f2450ebe1d9e",
-    "tried": [
-     {
-      "v": 3,
-      "head_size": 1123468
-     },
-     {
-      "v": 3,
-      "sha256": "6d6d34212ad7ad1853190b0543f7c0d3bd71d96de1cb12eeb372f2450ebe1d9e"
-     }
-    ],
-    "matched": 3,
-    "latest_version": 3,
-    "checked": "2026-12-03"
-   },
-   "source_urls": [
-    "https://arxiv.org/pdf/2405.14782"
-   ],
-   "used_in": [
-    {
-     "claim": "C20",
-     "reason": "C20-R2",
      "verdict": "contrary",
      "review_verdict": null,
      "directness": "direct",
@@ -29814,51 +29475,6 @@
      "reason": "C01-R4",
      "verdict": "counted",
      "review_verdict": "supports",
-     "directness": "direct",
-     "round": 2
-    }
-   ],
-   "round": 2,
-   "compared_system": false
-  },
-  {
-   "work_key": "doi:10.48550/arxiv.2407.14364",
-   "bibkey": "BatlleRoca2024towards",
-   "authors": "Roser Batlle-Roca; Wei-Hsiang Liao; Xavier Serra; Yuki Mitsufuji; Emilia Gomez",
-   "title": "Towards Assessing Data Replication in Music Generation with Music Similarity Metrics on Raw Audio",
-   "year": 2024,
-   "venue": "ISMIR 2024 (arXiv 2407.14364)",
-   "venue_type": "conference",
-   "version": "published",
-   "doi": "10.48550/arXiv.2407.14364",
-   "arxiv": "2407.14364",
-   "openalex": "W4402856492",
-   "landing_url": "https://arxiv.org/abs/2407.14364",
-   "pdf_url": "https://arxiv.org/pdf/2407.14364",
-   "pdf_url_method": "arxiv",
-   "pdf_url_none_reason": "",
-   "license": "cc-by",
-   "oa_status": "green",
-   "access": "full_text",
-   "cache_file": "ax-2407.14364.pdf",
-   "cache_root": "docs/lab/pdf",
-   "cache_sha256": "0fcf8241ad4fbe6dc3a5e41499ebfd35874c010dfb7b2ea56b6895b8c5a36c39",
-   "cache_sha256_all": [
-    "0fcf8241ad4fbe6dc3a5e41499ebfd35874c010dfb7b2ea56b6895b8c5a36c39"
-   ],
-   "sha_match": true,
-   "cache_status": "hash-verified",
-   "expected_sha256": "0fcf8241ad4fbe6dc3a5e41499ebfd35874c010dfb7b2ea56b6895b8c5a36c39",
-   "arxiv_version_check": null,
-   "source_urls": [
-    "https://arxiv.org/pdf/2407.14364v2"
-   ],
-   "used_in": [
-    {
-     "claim": "C19",
-     "reason": "C19-R2",
-     "verdict": "contrary",
-     "review_verdict": null,
      "directness": "direct",
      "round": 2
     }
@@ -30071,66 +29687,6 @@
    "compared_system": false
   },
   {
-   "work_key": "doi:10.48550/arxiv.2506.09501",
-   "bibkey": "Yuan2025understanding",
-   "authors": "Jiayi Yuan; Hao Li; Xinheng Ding; Wenya Xie; Yu-Jhe Li; Wentian Zhao; Kun Wan; Jing Shi; Xia Hu; Zirui Liu",
-   "title": "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference (v1 title: Give Me FP32 or Give Me Death?)",
-   "year": 2025,
-   "venue": "Advances in Neural Information Processing Systems 38 (NeurIPS 2025; DOI 10.52202/085713-5653)",
-   "venue_type": "conference",
-   "version": "conference paper (NeurIPS 2025), read as the arXiv copy",
-   "doi": "10.48550/arxiv.2506.09501",
-   "arxiv": "2506.09501",
-   "openalex": "W7196924653",
-   "landing_url": "https://arxiv.org/pdf/2506.09501",
-   "pdf_url": "https://arxiv.org/pdf/2506.09501v2",
-   "pdf_url_method": "cache-match",
-   "pdf_url_none_reason": "",
-   "license": null,
-   "oa_status": "diamond",
-   "access": "full_text",
-   "cache_file": "2506.09501.pdf",
-   "cache_root": "docs/lab/pdf",
-   "cache_sha256": "39822f2798f17bbb1845b3d8e2f0356640771a219be76ac67d5c7b8ed46b2edb",
-   "cache_sha256_all": [
-    "39822f2798f17bbb1845b3d8e2f0356640771a219be76ac67d5c7b8ed46b2edb"
-   ],
-   "sha_match": true,
-   "cache_status": "hash-verified",
-   "expected_sha256": "39822f2798f17bbb1845b3d8e2f0356640771a219be76ac67d5c7b8ed46b2edb",
-   "arxiv_version_check": {
-    "sha": "39822f2798f17bbb1845b3d8e2f0356640771a219be76ac67d5c7b8ed46b2edb",
-    "tried": [
-     {
-      "v": 2,
-      "head_size": 1139148
-     },
-     {
-      "v": 2,
-      "sha256": "39822f2798f17bbb1845b3d8e2f0356640771a219be76ac67d5c7b8ed46b2edb"
-     }
-    ],
-    "matched": 2,
-    "latest_version": 2,
-    "checked": "2026-12-03"
-   },
-   "source_urls": [
-    "https://arxiv.org/pdf/2506.09501"
-   ],
-   "used_in": [
-    {
-     "claim": "C11",
-     "reason": "C11-R1",
-     "verdict": "counted",
-     "review_verdict": "supports",
-     "directness": "direct",
-     "round": 1
-    }
-   ],
-   "round": 1,
-   "compared_system": false
-  },
-  {
    "work_key": "doi:10.48550/arxiv.2506.10488",
    "bibkey": null,
    "authors": "Juan C. Martinez-Sevilla; Joan Cerveto-Serrano; Noelia Luna; Greg Chapman; Craig Sapp; David Rizo; Jorge Calvo-Zaragoza",
@@ -30138,12 +29694,12 @@
    "year": 2025,
    "venue": "arXiv (v3 2026) (DataCite 10.48550/arxiv.2506.10488)",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2506.10488v3",
    "doi": "10.48550/arxiv.2506.10488",
    "arxiv": "2506.10488",
    "openalex": "W4417351608",
    "landing_url": "https://arxiv.org/pdf/2506.10488",
-   "pdf_url": "https://arxiv.org/pdf/2506.10488",
+   "pdf_url": "https://arxiv.org/pdf/2506.10488v3",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -30316,12 +29872,12 @@
    "year": 2026,
    "venue": "arXiv (cs.AI)",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2606.22528v2",
    "doi": "10.48550/arXiv.2606.22528",
    "arxiv": "2606.22528",
    "openalex": "W7165669240",
    "landing_url": "https://arxiv.org/abs/2606.22528",
-   "pdf_url": "https://arxiv.org/pdf/2606.22528",
+   "pdf_url": "https://arxiv.org/pdf/2606.22528v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -30397,98 +29953,6 @@
    "compared_system": false
   },
   {
-   "work_key": "doi:10.48550/arxiv.2607.11334",
-   "bibkey": "Dai2026verifierguided",
-   "authors": "Congren Dai; Danni Zhao; Enyang Liu; Michael Ching Yam; Zhancheng Guo; Siyi Gu; Wentao Yang; Bo Dai; Xiaobing Li; Maosong Sun",
-   "title": "Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation",
-   "year": 2026,
-   "venue": "arXiv",
-   "venue_type": "preprint",
-   "version": "preprint",
-   "doi": "10.48550/arxiv.2607.11334",
-   "arxiv": "2607.11334",
-   "openalex": "W7168327706",
-   "landing_url": "https://arxiv.org/abs/2607.11334",
-   "pdf_url": "https://arxiv.org/pdf/2607.11334v2",
-   "pdf_url_method": "cache-match",
-   "pdf_url_none_reason": "",
-   "license": "cc-by",
-   "oa_status": "green",
-   "access": "full_text",
-   "cache_file": "2607.11334.pdf",
-   "cache_root": "docs/lab/pdf",
-   "cache_sha256": "55b8cfd140588f6313442a079733605ff20c327b92e1f912f21d7f263aa7d762",
-   "cache_sha256_all": [
-    "55b8cfd140588f6313442a079733605ff20c327b92e1f912f21d7f263aa7d762"
-   ],
-   "sha_match": true,
-   "cache_status": "hash-verified",
-   "expected_sha256": "55b8cfd140588f6313442a079733605ff20c327b92e1f912f21d7f263aa7d762",
-   "arxiv_version_check": {
-    "sha": "55b8cfd140588f6313442a079733605ff20c327b92e1f912f21d7f263aa7d762",
-    "tried": [
-     {
-      "v": 2,
-      "head_size": 1867959
-     },
-     {
-      "v": 2,
-      "sha256": "55b8cfd140588f6313442a079733605ff20c327b92e1f912f21d7f263aa7d762"
-     }
-    ],
-    "matched": 2,
-    "latest_version": 2,
-    "checked": "2026-12-03"
-   },
-   "source_urls": [
-    "https://arxiv.org/pdf/2607.11334"
-   ],
-   "used_in": [
-    {
-     "claim": "C01",
-     "reason": "C01-R1",
-     "verdict": "counted",
-     "review_verdict": "supports",
-     "directness": "direct",
-     "round": 2
-    },
-    {
-     "claim": "C01",
-     "reason": "C01-R2",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "direct",
-     "round": 2
-    },
-    {
-     "claim": "C01",
-     "reason": "C01-R3",
-     "verdict": "partial",
-     "review_verdict": "partial",
-     "directness": "direct",
-     "round": 2
-    },
-    {
-     "claim": "C01",
-     "reason": "C01-R3",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "direct",
-     "round": 2
-    },
-    {
-     "claim": "C01",
-     "reason": "C01-R4",
-     "verdict": "counted",
-     "review_verdict": "supports",
-     "directness": "indirect",
-     "round": 2
-    }
-   ],
-   "round": 2,
-   "compared_system": false
-  },
-  {
    "work_key": "doi:10.48550/arxiv.2608.03999",
    "bibkey": null,
    "authors": "Junhao Chen; Mingjin Chen; Jingjia Mao; Lin Chen; Saining Zhang; Minglin Chen; Ruocheng Wu; Liaoyuan Fan; Wenyi Li; Mingju Gao; Henghaofan Zhang; Zhihao Li; Hao Zhao; Yufei Wang; Ruqi Huang",
@@ -30537,12 +30001,12 @@
    "year": 2026,
    "venue": "arXiv preprint (under review at TISMIR) (DataCite 10.48550/arxiv.2608.04511)",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2608.04511v2",
    "doi": "10.48550/arxiv.2608.04511",
    "arxiv": "2608.04511",
    "openalex": "W7196938750",
    "landing_url": "https://arxiv.org/pdf/2608.04511",
-   "pdf_url": "https://arxiv.org/pdf/2608.04511",
+   "pdf_url": "https://arxiv.org/pdf/2608.04511v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -30679,57 +30143,6 @@
    "compared_system": false
   },
   {
-   "work_key": "doi:10.48550/arxiv.2608.21678",
-   "bibkey": null,
-   "authors": "Phillip Long; Hao-Wen Dong; Julian McAuley; Zachary Novack",
-   "title": "MusPyExpress: Extending MusPy with Enhanced Expression Text Support",
-   "year": 2026,
-   "venue": "arXiv preprint (DataCite 10.48550/arxiv.2608.21678)",
-   "venue_type": "preprint",
-   "version": "",
-   "doi": "10.48550/arxiv.2608.21678",
-   "arxiv": "2608.21678",
-   "openalex": "W7204174426",
-   "landing_url": "https://arxiv.org/pdf/2608.21678",
-   "pdf_url": "https://arxiv.org/pdf/2608.21678",
-   "pdf_url_method": "arxiv",
-   "pdf_url_none_reason": "",
-   "license": "cc-by",
-   "oa_status": "green",
-   "access": "full_text",
-   "cache_file": "arxiv-2608.21678.pdf",
-   "cache_root": "docs/lab/pdf",
-   "cache_sha256": "d93f107e2190216d08964667bd70479fe5096b2e1841ce4e8eb8e1ddc5dd62ad",
-   "cache_sha256_all": [
-    "d93f107e2190216d08964667bd70479fe5096b2e1841ce4e8eb8e1ddc5dd62ad"
-   ],
-   "sha_match": true,
-   "cache_status": "hash-verified",
-   "expected_sha256": "d93f107e2190216d08964667bd70479fe5096b2e1841ce4e8eb8e1ddc5dd62ad",
-   "arxiv_version_check": null,
-   "source_urls": [],
-   "used_in": [
-    {
-     "claim": "C08",
-     "reason": "C08-R1",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "direct",
-     "round": 2
-    },
-    {
-     "claim": "C08",
-     "reason": "C08-R3",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "direct",
-     "round": 2
-    }
-   ],
-   "round": 2,
-   "compared_system": false
-  },
-  {
    "work_key": "doi:10.48550/arxiv.2609.00987",
    "bibkey": null,
    "authors": "Roser Batlle-Roca; Woosung Choi; Joan Serrà; Fabio Morreale; Wei-Hsiang Liao; Xavier Serra; Emilia Gómez; Yuki Mitsufuji",
@@ -30815,169 +30228,6 @@
     }
    ],
    "round": 1,
-   "compared_system": false
-  },
-  {
-   "work_key": "doi:10.48550/arxiv.2609.23665",
-   "bibkey": "Liu2026do",
-   "authors": "Haoyue Liu; Xiaoying Tang",
-   "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation",
-   "year": 2026,
-   "venue": "arXiv",
-   "venue_type": "preprint",
-   "version": "preprint",
-   "doi": "10.48550/arxiv.2609.23665",
-   "arxiv": "2609.23665",
-   "openalex": "W7214058364",
-   "landing_url": "https://arxiv.org/abs/2609.23665",
-   "pdf_url": "https://arxiv.org/pdf/2609.23665v3",
-   "pdf_url_method": "arxiv",
-   "pdf_url_none_reason": "",
-   "license": null,
-   "oa_status": "green",
-   "access": "full_text",
-   "cache_file": "2609.23665.pdf",
-   "cache_root": "docs/lab/pdf",
-   "cache_sha256": "85a7f5a5fd581037587c035f57b61ce1a77aad8b97bb2cb1cb53d555725c170d",
-   "cache_sha256_all": [
-    "85a7f5a5fd581037587c035f57b61ce1a77aad8b97bb2cb1cb53d555725c170d"
-   ],
-   "sha_match": true,
-   "cache_status": "hash-verified",
-   "expected_sha256": "85a7f5a5fd581037587c035f57b61ce1a77aad8b97bb2cb1cb53d555725c170d",
-   "arxiv_version_check": null,
-   "source_urls": [
-    "https://arxiv.org/pdf/2609.23665"
-   ],
-   "used_in": [
-    {
-     "claim": "C01",
-     "reason": "C01-R1",
-     "verdict": "counted",
-     "review_verdict": "supports",
-     "directness": "direct",
-     "round": 2
-    },
-    {
-     "claim": "C01",
-     "reason": "C01-R1",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "direct",
-     "round": 2
-    },
-    {
-     "claim": "C01",
-     "reason": "C01-R3",
-     "verdict": "partial",
-     "review_verdict": "partial",
-     "directness": "direct",
-     "round": 2
-    },
-    {
-     "claim": "C01",
-     "reason": "C01-R3",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "direct",
-     "round": 2
-    },
-    {
-     "claim": "C01",
-     "reason": "C01-R4",
-     "verdict": "counted",
-     "review_verdict": "supports",
-     "directness": "direct",
-     "round": 2
-    },
-    {
-     "claim": "C01",
-     "reason": "C01-R4",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "direct",
-     "round": 2
-    },
-    {
-     "claim": "C03",
-     "reason": "C03-R3",
-     "verdict": "counted",
-     "review_verdict": "supports",
-     "directness": "direct",
-     "round": 2
-    },
-    {
-     "claim": "C03",
-     "reason": "C03-R3",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "direct",
-     "round": 2
-    }
-   ],
-   "round": 2,
-   "compared_system": false
-  },
-  {
-   "work_key": "doi:10.48550/arxiv.2609.34994",
-   "bibkey": "Fernandes2026from",
-   "authors": "André Ricardo Ducca Fernandes; Jean-Pierre Briot; Simone Diniz Junqueira Barbosa; Hélio Côrtes Vieira Lopes",
-   "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
-   "year": 2026,
-   "venue": "arXiv",
-   "venue_type": "preprint",
-   "version": "preprint",
-   "doi": "10.48550/arxiv.2609.34994",
-   "arxiv": "2609.34994",
-   "openalex": "W7214754139",
-   "landing_url": "https://arxiv.org/abs/2609.34994",
-   "pdf_url": "https://arxiv.org/pdf/2609.34994",
-   "pdf_url_method": "arxiv",
-   "pdf_url_none_reason": "",
-   "license": "cc-by",
-   "oa_status": "green",
-   "access": "full_text",
-   "cache_file": "2609.34994.pdf",
-   "cache_root": "docs/lab/pdf",
-   "cache_sha256": "320272f3ce531ed02b6c59a259cb0e689e6ff97690be9f5ee4bc948b54db1afc",
-   "cache_sha256_all": [
-    "320272f3ce531ed02b6c59a259cb0e689e6ff97690be9f5ee4bc948b54db1afc"
-   ],
-   "sha_match": true,
-   "cache_status": "hash-verified",
-   "expected_sha256": "320272f3ce531ed02b6c59a259cb0e689e6ff97690be9f5ee4bc948b54db1afc",
-   "arxiv_version_check": null,
-   "source_urls": [
-    "https://arxiv.org/pdf/2609.34994",
-    "https://arxiv.org/pdf/2609.34994v1"
-   ],
-   "used_in": [
-    {
-     "claim": "C01",
-     "reason": "C01-R2",
-     "verdict": "counted",
-     "review_verdict": "supports",
-     "directness": "direct",
-     "round": 2
-    },
-    {
-     "claim": "C05",
-     "reason": "C05-R2",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "indirect",
-     "round": 2
-    },
-    {
-     "claim": "C07",
-     "reason": "C07-R4",
-     "verdict": "counted",
-     "review_verdict": "supports",
-     "directness": "direct",
-     "round": 2
-    }
-   ],
-   "round": 2,
    "compared_system": false
   },
   {
@@ -31078,12 +30328,12 @@
    "year": 2026,
    "venue": "ISMIR 2026 Late-Breaking Demo extended abstract (DataCite 10.48550/arxiv.2610.38545)",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2610.38545v1",
    "doi": "10.48550/arxiv.2610.38545",
    "arxiv": "2610.38545",
    "openalex": "W7224838453",
    "landing_url": "https://arxiv.org/pdf/2610.38545",
-   "pdf_url": "https://arxiv.org/pdf/2610.38545",
+   "pdf_url": "https://arxiv.org/pdf/2610.38545v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -31166,12 +30416,12 @@
    "year": 2026,
    "venue": "arXiv (cs.SE)",
    "venue_type": "preprint",
-   "version": "",
+   "version": "read as arXiv 2611.27090v1",
    "doi": "10.48550/arXiv.2611.27090",
    "arxiv": "2611.27090",
    "openalex": "W7238743799",
    "landing_url": "https://arxiv.org/abs/2611.27090",
-   "pdf_url": "https://arxiv.org/pdf/2611.27090",
+   "pdf_url": "https://arxiv.org/pdf/2611.27090v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -31205,7 +30455,7 @@
    "work_key": "doi:10.52202/068431-0687",
    "bibkey": null,
    "authors": "Joar Skalse; Nikolaus H. R. Howe; Dmitrii Krasheninnikov; David Krueger",
-   "title": "Defining and Characterizing Reward Hacking (Skalse et al., NeurIPS 2022)",
+   "title": "Defining and Characterizing Reward Hacking",
    "year": 2022,
    "venue": "neural information processing systems",
    "venue_type": "conference",
@@ -31219,13 +30469,15 @@
    "pdf_url_none_reason": "OpenAlex: open access without a direct PDF URL (landing https://doi.org/10.52202/068431-0687)",
    "license": null,
    "oa_status": "diamond",
-   "access": "abstract_only",
-   "cache_file": "",
-   "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "access": "full_text",
+   "cache_file": "arxiv-2209.13085.pdf",
+   "cache_root": "docs/lab/pdf",
+   "cache_sha256": "d9a8567f6d5bc9fa23754b93391b02aac7750c29240b86a89c5248b048cbe8fc",
+   "cache_sha256_all": [
+    "d9a8567f6d5bc9fa23754b93391b02aac7750c29240b86a89c5248b048cbe8fc"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -31385,12 +30637,12 @@
    "year": 2023,
    "venue": "NeurIPS 2023",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2305.01210v3",
    "doi": "10.52202/075280-0943",
    "arxiv": "2305.01210",
    "openalex": "W7133198585",
    "landing_url": "https://arxiv.org/abs/2305.01210",
-   "pdf_url": "https://arxiv.org/pdf/2305.01210",
+   "pdf_url": "https://arxiv.org/pdf/2305.01210v3",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -31424,7 +30676,7 @@
    "work_key": "doi:10.52202/075280-1608",
    "bibkey": null,
    "authors": "Aleksandar Petrov; Emanuele La Malfa; Philip Torr; Adel Bibi",
-   "title": "Language Model Tokenizers Introduce Unfairness Between Languages (Petrov et al., NeurIPS 36, 2023)",
+   "title": "Language Model Tokenizers Introduce Unfairness Between Languages",
    "year": 2023,
    "venue": "neural information processing systems",
    "venue_type": "conference",
@@ -31438,13 +30690,15 @@
    "pdf_url_none_reason": "OpenAlex: open access without a direct PDF URL (landing https://doi.org/10.52202/075280-1608)",
    "license": null,
    "oa_status": "diamond",
-   "access": "abstract_only",
-   "cache_file": "",
-   "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "access": "full_text",
+   "cache_file": "arxiv-2305.15425.pdf",
+   "cache_root": "docs/lab/pdf",
+   "cache_sha256": "2a867076a1020580c1072f649f569b1308c6fe0b94f311da105329f49dfd2128",
+   "cache_sha256_all": [
+    "2a867076a1020580c1072f649f569b1308c6fe0b94f311da105329f49dfd2128"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -31567,12 +30821,12 @@
    "year": 2023,
    "venue": "neural information processing systems",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2305.04388v2",
    "doi": "10.52202/075280-3275",
    "arxiv": "2305.04388",
    "openalex": "W7133228402",
    "landing_url": "https://arxiv.org/abs/2305.04388",
-   "pdf_url": "https://arxiv.org/pdf/2305.04388",
+   "pdf_url": "https://arxiv.org/pdf/2305.04388v2",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -31710,12 +30964,12 @@
    "year": 2024,
    "venue": "neural information processing systems",
    "venue_type": "conference",
-   "version": "",
+   "version": "read as arXiv 2404.10198v3",
    "doi": "10.52202/079017-1053",
    "arxiv": "2404.10198",
    "openalex": "W4415797873",
    "landing_url": "https://arxiv.org/abs/2404.10198",
-   "pdf_url": "https://arxiv.org/pdf/2404.10198",
+   "pdf_url": "https://arxiv.org/pdf/2404.10198v3",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": null,
@@ -31899,14 +31153,14 @@
   },
   {
    "work_key": "doi:10.52202/085713-4082",
-   "bibkey": "Cemri2025whyx",
-   "authors": "Mert Cemri; Melissa Z. Pan; Shuyi Yang; Lakshya A Agrawal; Bhavya Chopra; Rishabh Tiwari; Kurt Keutzer; Aditya Parameswaran; Dan Klein; Kannan Ramchandran; Matei Zaharia; Joseph E. Gonzalez; Ion Stoica",
+   "bibkey": "Cemri2025why",
+   "authors": "Cemri, Mert; Pan, Melissa Z.; Yang, Shuyi; Agrawal, Lakshya A.; Chopra, Bhavya; Tiwari, Rishabh; Keutzer, Kurt; Parameswaran, Aditya; Klein, Dan; Ramchandran, Kannan; Zaharia, Matei; Gonzalez, Joseph E.; Stoica, Ion",
    "title": "Why Do Multi-Agent LLM Systems Fail?",
    "year": 2025,
-   "venue": "NeurIPS 2025 Datasets and Benchmarks Track (per arXiv v3 header and OpenAlex)",
-   "venue_type": "preprint",
-   "version": "preprint",
-   "doi": "10.52202/085713-4082",
+   "venue": "NeurIPS 2025 (Datasets and Benchmarks); arXiv v3",
+   "venue_type": "conference",
+   "version": "published",
+   "doi": "10.48550/arXiv.2503.13657",
    "arxiv": "2503.13657",
    "openalex": "W7196981818",
    "landing_url": "https://arxiv.org/abs/2503.13657",
@@ -31941,8 +31195,42 @@
     "latest_version": 3,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2503.13657v3"
+   ],
    "used_in": [
+    {
+     "claim": "C04",
+     "reason": "C04-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": null,
+     "round": 1
+    },
+    {
+     "claim": "C04",
+     "reason": "C04-R3",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    },
+    {
+     "claim": "C05",
+     "reason": "C05-R4",
+     "verdict": "counted",
+     "review_verdict": "supports",
+     "directness": "direct",
+     "round": 2
+    },
+    {
+     "claim": "C11",
+     "reason": "C11-R4",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": null,
+     "round": 1
+    },
     {
      "claim": "C12",
      "reason": "C12-R4",
@@ -32003,13 +31291,13 @@
   {
    "work_key": "doi:10.52202/085713-5653",
    "bibkey": "Yuan2025understanding",
-   "authors": "Jiayi Yuan; Hao Jie Li; Xinheng Ding; Wenya Xie; Yu-Jhe Li; Wentian Zhao; Kun Wan; Jing Shi; Xia Hu; Zirui Liu",
-   "title": "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference (Yuan et al., NeurIPS 2025)",
+   "authors": "Jiayi Yuan; Hao Li; Xinheng Ding; Wenya Xie; Yu-Jhe Li; Wentian Zhao; Kun Wan; Jing Shi; Xia Hu; Zirui Liu",
+   "title": "Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference",
    "year": 2025,
-   "venue": "neural information processing systems",
+   "venue": "Advances in Neural Information Processing Systems 38 (NeurIPS 2025; DOI 10.52202/085713-5653)",
    "venue_type": "conference",
-   "version": "",
-   "doi": "10.52202/085713-5653",
+   "version": "read as arXiv 2506.09501v2",
+   "doi": "10.48550/arxiv.2506.09501",
    "arxiv": "2506.09501",
    "openalex": "W7196924653",
    "landing_url": "https://arxiv.org/abs/2506.09501",
@@ -32055,9 +31343,17 @@
      "review_verdict": null,
      "directness": null,
      "round": 2
+    },
+    {
+     "claim": "C11",
+     "reason": "C11-R1",
+     "verdict": "counted",
+     "review_verdict": "supports",
+     "directness": "direct",
+     "round": 1
     }
    ],
-   "round": 2,
+   "round": 1,
    "compared_system": false
   },
   {
@@ -32202,15 +31498,15 @@
    "compared_system": false
   },
   {
-   "work_key": "doi:10.5281/zenodo.1416969",
+   "work_key": "doi:10.5281/zenodo.1416970",
    "bibkey": null,
    "authors": "Arthur Flexer",
-   "title": "On Inter-rater Agreement in Audio Music Similarity",
+   "title": "On Inter-Rater Agreement in Audio Music Similarity",
    "year": 2014,
-   "venue": "ISMIR 2014",
+   "venue": "Proc. 15th ISMIR, Taipei (Zenodo 10.5281/zenodo.1416970)",
    "venue_type": "conference",
    "version": "published",
-   "doi": "10.5281/zenodo.1416969",
+   "doi": "10.5281/zenodo.1416970",
    "arxiv": "",
    "openalex": "W2293132876",
    "landing_url": "https://zenodo.org/record/1416970",
@@ -32231,52 +31527,8 @@
    "expected_sha256": "5ecdcd59571b9d011a7a6737b54736af49b023c1104430cf7163608af346195a",
    "arxiv_version_check": null,
    "source_urls": [
+    "https://zenodo.org/record/1416970",
     "https://zenodo.org/api/records/1416970/files/Flexer14.pdf/content"
-   ],
-   "used_in": [
-    {
-     "claim": "C19",
-     "reason": "C19-R2",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "direct",
-     "round": 2
-    }
-   ],
-   "round": 2,
-   "compared_system": false
-  },
-  {
-   "work_key": "doi:10.5281/zenodo.1416970",
-   "bibkey": null,
-   "authors": "Arthur Flexer",
-   "title": "On Inter-Rater Agreement in Audio Music Similarity",
-   "year": 2014,
-   "venue": "Proc. 15th ISMIR, Taipei (Zenodo 10.5281/zenodo.1416970)",
-   "venue_type": "conference",
-   "version": "published",
-   "doi": "10.5281/zenodo.1416970",
-   "arxiv": "",
-   "openalex": "",
-   "landing_url": "https://zenodo.org/record/1416970",
-   "pdf_url": "",
-   "pdf_url_method": "none",
-   "pdf_url_none_reason": "DOI not found in OpenAlex",
-   "license": null,
-   "oa_status": null,
-   "access": "full_text",
-   "cache_file": "zenodo-1416970-flexer14.pdf",
-   "cache_root": "docs/lab/pdf",
-   "cache_sha256": "5ecdcd59571b9d011a7a6737b54736af49b023c1104430cf7163608af346195a",
-   "cache_sha256_all": [
-    "5ecdcd59571b9d011a7a6737b54736af49b023c1104430cf7163608af346195a"
-   ],
-   "sha_match": true,
-   "cache_status": "hash-verified",
-   "expected_sha256": null,
-   "arxiv_version_check": null,
-   "source_urls": [
-    "https://zenodo.org/record/1416970"
    ],
    "used_in": [
     {
@@ -32285,6 +31537,14 @@
      "verdict": "contrary",
      "review_verdict": null,
      "directness": "indirect",
+     "round": 2
+    },
+    {
+     "claim": "C19",
+     "reason": "C19-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "direct",
      "round": 2
     }
    ],
@@ -32302,7 +31562,7 @@
    "version": "published",
    "doi": "10.5281/zenodo.1417105",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W2769788077",
    "landing_url": "https://zenodo.org/record/1417105",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -32483,17 +31743,17 @@
   },
   {
    "work_key": "doi:10.5281/zenodo.14877425",
-   "bibkey": "Deng2024composerxx",
-   "authors": "Qixin Deng; Qikai Yang; Ruibin Yuan; Yipeng Huang; Yi Wang; Xubo Liu; Zeyue Tian; Jiahao Pan; Ge Zhang; Hanfeng Lin; Yizhi Li; Yinghao Ma; Jie Fu; Chenghua Lin; Emmanouil Benetos; Wenwu Wang; Guangyu Xia; Wei Xue; Yike Guo",
+   "bibkey": "Deng2024composerx",
+   "authors": "Qixin Deng; Qikai Yang; Ruibin Yuan; Yipeng Huang; et al.",
    "title": "ComposerX: Multi-Agent Symbolic Music Composition with LLMs",
    "year": 2024,
-   "venue": "Proceedings of the 25th International Society for Music Information Retrieval Conference (ISMIR 2024), San Francisco, p. 670 (Zenodo record 14877425)",
+   "venue": "ISMIR 2024 (Proceedings of the 25th ISMIR Conference); read as arXiv 2404.18081 author copy (DataCite DOI)",
    "venue_type": "conference",
-   "version": "published",
-   "doi": "10.5281/zenodo.14877425",
+   "version": "published (ISMIR 2024; read as arXiv author copy)",
+   "doi": "10.48550/arxiv.2404.18081",
    "arxiv": "2404.18081",
    "openalex": "W4396819664",
-   "landing_url": "https://zenodo.org/records/14877425",
+   "landing_url": "https://arxiv.org/abs/2404.18081",
    "pdf_url": "https://arxiv.org/pdf/2404.18081v2",
    "pdf_url_method": "cache-match",
    "pdf_url_none_reason": "",
@@ -32525,8 +31785,19 @@
     "latest_version": 2,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2404.18081",
+    "https://arxiv.org/pdf/2404.18081v2"
+   ],
    "used_in": [
+    {
+     "claim": "C03",
+     "reason": "C03-R3",
+     "verdict": "counted",
+     "review_verdict": "supports",
+     "directness": "indirect",
+     "round": 2
+    },
     {
      "claim": "C04",
      "reason": "C04-R1",
@@ -32537,7 +31808,7 @@
     }
    ],
    "round": 1,
-   "compared_system": false
+   "compared_system": "ComposerX"
   },
   {
    "work_key": "doi:10.5281/zenodo.14877451",
@@ -32752,15 +32023,15 @@
   {
    "work_key": "doi:10.5281/zenodo.23377447",
    "bibkey": null,
-   "authors": "",
-   "title": "Retry Is Not Replay: Exactly-Once Recovery for Streaming LLM Inference (Rajshekar Medipally; Zenodo preprint 2026)",
-   "year": "",
+   "authors": "Rajshekar Medipally",
+   "title": "Retry Is Not Replay: Exactly-Once Recovery for Streaming LLM Inference",
+   "year": 2026,
    "venue": "",
    "venue_type": "other",
    "version": "",
    "doi": "10.5281/zenodo.23377447",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W7221786563",
    "landing_url": "https://doi.org/10.5281/zenodo.23377447",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -32915,7 +32186,7 @@
    "version": "published",
    "doi": "10.5281/zenodo.3527852",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W2989673982",
    "landing_url": "https://zenodo.org/record/3527852",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -33039,16 +32310,16 @@
   },
   {
    "work_key": "doi:10.5281/zenodo.4245389",
-   "bibkey": "Wu2020thex",
+   "bibkey": "Wu2020the",
    "authors": "Shih-Lun Wu; Yi-Hsuan Yang",
    "title": "The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures",
    "year": 2020,
-   "venue": "Proceedings of ISMIR 2020 (Zenodo DOI per OpenAlex W3173531154)",
+   "venue": "Proc. 21st ISMIR Conference 2020",
    "venue_type": "conference",
    "version": "published",
    "doi": "10.5281/zenodo.4245389",
    "arxiv": "2008.01307",
-   "openalex": "W3173531154",
+   "openalex": "W3047325651",
    "landing_url": "https://arxiv.org/abs/2008.01307",
    "pdf_url": "https://arxiv.org/pdf/2008.01307v1",
    "pdf_url_method": "cache-match",
@@ -33081,7 +32352,10 @@
     "latest_version": 1,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2008.01307",
+    "https://arxiv.org/pdf/2008.01307v1"
+   ],
    "used_in": [
     {
      "claim": "C02",
@@ -33090,6 +32364,38 @@
      "review_verdict": null,
      "directness": null,
      "round": 1
+    },
+    {
+     "claim": "C13",
+     "reason": "C13-R1",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": null,
+     "round": 1
+    },
+    {
+     "claim": "C15",
+     "reason": "C15-R3",
+     "verdict": "counted",
+     "review_verdict": "supports",
+     "directness": "direct",
+     "round": 1
+    },
+    {
+     "claim": "C15",
+     "reason": "C15-R3",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": null,
+     "round": 1
+    },
+    {
+     "claim": "C16",
+     "reason": "C16-R1",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "direct",
+     "round": 2
     },
     {
      "claim": "C17",
@@ -33318,7 +32624,7 @@
    "version": "published",
    "doi": "10.5281/zenodo.849479",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W1498174297",
    "landing_url": "https://doi.org/10.5281/zenodo.849479",
    "pdf_url": "https://zenodo.org/records/849479/files/smc_2007_055.pdf",
    "pdf_url_method": "cache-match",
@@ -33451,7 +32757,7 @@
    "version": "published",
    "doi": "10.5281/zenodo.849964",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W6894144410",
    "landing_url": "https://zenodo.org/records/849964",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -33557,10 +32863,12 @@
    "access": "full_text",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "391e8a36b7d553e0f09b0f1015c9122423b23dafead22042fec195a866c7ff75",
+   "cache_sha256_all": [
+    "391e8a36b7d553e0f09b0f1015c9122423b23dafead22042fec195a866c7ff75"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -33606,10 +32914,12 @@
    "access": "full_text",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "1b82768b6869826e9a7f040f8cb9ee6a2775fc73ea974fe70edbdfc915240dc4",
+   "cache_sha256_all": [
+    "1b82768b6869826e9a7f040f8cb9ee6a2775fc73ea974fe70edbdfc915240dc4"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -33688,7 +32998,7 @@
    "version": "",
    "doi": "10.5334/tismir.13",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W2890376498",
    "landing_url": "https://doi.org/10.5334/tismir.13",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -33698,10 +33008,12 @@
    "access": "abstract_only",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "29deda3468c22880a965982b7787dd8d0a0667095de02c6be0148020c7ca4366",
+   "cache_sha256_all": [
+    "29deda3468c22880a965982b7787dd8d0a0667095de02c6be0148020c7ca4366"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -33828,7 +33140,7 @@
    "version": "",
    "doi": "10.5334/tismir.256",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W4413998965",
    "landing_url": "https://doi.org/10.5334/tismir.256",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -33838,10 +33150,12 @@
    "access": "abstract_only",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "2bc0a8687eb76fefcedd9afd32022d249d57f7897dcedeb7698aa6f944f9b623",
+   "cache_sha256_all": [
+    "2bc0a8687eb76fefcedd9afd32022d249d57f7897dcedeb7698aa6f944f9b623"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -33911,12 +33225,12 @@
    "year": 2026,
    "venue": "Transactions of the International Society for Music Information Retrieval 9(1) (Crossref)",
    "venue_type": "journal",
-   "version": "",
+   "version": "read as arXiv 2605.06627v1",
    "doi": "10.5334/tismir.333",
    "arxiv": "2605.06627",
    "openalex": "W7156140413",
    "landing_url": "https://arxiv.org/pdf/2605.06627",
-   "pdf_url": "https://arxiv.org/pdf/2605.06627",
+   "pdf_url": "https://arxiv.org/pdf/2605.06627v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
    "license": "cc-by",
@@ -34118,10 +33432,12 @@
    "access": "full_text",
    "cache_file": "",
    "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
+   "cache_sha256": "15553394b083143a67fe61eb0574f24ed733688192f835ed4c0bc883963cf545",
+   "cache_sha256_all": [
+    "15553394b083143a67fe61eb0574f24ed733688192f835ed4c0bc883963cf545"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -34292,12 +33608,14 @@
    "license": "cc-by",
    "oa_status": "green",
    "access": "full_text",
-   "cache_file": "doi_10.60588_d7ck-vb39.pdf",
+   "cache_file": "doi-10.60588_d7ck-vb39.pdf",
    "cache_root": "docs/lab/pdf",
    "cache_sha256": "1ee42b606751e6d51911db348396e98cb335cbec49f78ff845ae3cdeb23f2b72",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "name-only",
+   "cache_sha256_all": [
+    "1ee42b606751e6d51911db348396e98cb335cbec49f78ff845ae3cdeb23f2b72"
+   ],
+   "sha_match": true,
+   "cache_status": "hash-verified",
    "expected_sha256": null,
    "arxiv_version_check": null,
    "source_urls": [],
@@ -34879,7 +34197,7 @@
    "version": "published",
    "doi": "10.5281/zenodo.1418357",
    "arxiv": "",
-   "openalex": "",
+   "openalex": "W2106922619",
    "landing_url": "https://zenodo.org/records/1418357",
    "pdf_url": "",
    "pdf_url_method": "none",
@@ -35221,9 +34539,9 @@
   {
    "work_key": "openalex:w7241633487",
    "bibkey": null,
-   "authors": "",
-   "title": "Did You Get the Reasoning You Paid For? Reference-Free Effort Auditing for LLM APIs via Pairwise Exchangeability (Zhang, Zhang, Liu; arXiv 2611.35912 preprint)",
-   "year": "",
+   "authors": "Tong Zhang; Ru Zhang; Jianyi Liu",
+   "title": "Did You Get the Reasoning You Paid For? Reference-Free Effort Auditing for LLM APIs via Pairwise Exchangeability",
+   "year": 2026,
    "venue": "",
    "venue_type": "other",
    "version": "",
@@ -35697,9 +35015,9 @@
   {
    "work_key": "url:hal.science/hal-01161037",
    "bibkey": null,
-   "authors": "",
-   "title": "Authenticity Issue in Performing Arts using Live Electronics (Guercio, Barthélemy, Bonardi; SMC 2007)",
-   "year": "",
+   "authors": "Mariella Guercio; Jérôme Barthélemy; Alain Bonardi",
+   "title": "Authenticity Issue in Performing Arts using Live Electronics",
+   "year": 2007,
    "venue": "",
    "venue_type": "other",
    "version": "",
@@ -36005,7 +35323,9 @@
     "latest_version": 4,
     "checked": "2026-12-03"
    },
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2003.12206v4"
+   ],
    "used_in": [
     {
      "claim": "C20",
@@ -36106,51 +35426,6 @@
     {
      "claim": "C14",
      "reason": "C14-R2",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": "indirect",
-     "round": 2
-    }
-   ],
-   "round": 2,
-   "compared_system": false
-  },
-  {
-   "work_key": "url:usenix.org/conference/atc20/presentation/rebello",
-   "bibkey": null,
-   "authors": "Anthony Rebello; Yuvraj Patel; Ramnatthan Alagappan; Andrea C. Arpaci-Dusseau; Remzi H. Arpaci-Dusseau",
-   "title": "Can Applications Recover from fsync Failures?",
-   "year": 2020,
-   "venue": "USENIX ATC 2020",
-   "venue_type": "conference",
-   "version": "published",
-   "doi": "",
-   "arxiv": "",
-   "openalex": "",
-   "landing_url": "https://www.usenix.org/conference/atc20/presentation/rebello",
-   "pdf_url": "https://www.usenix.org/system/files/atc20-rebello.pdf",
-   "pdf_url_method": "cache-match",
-   "pdf_url_none_reason": "",
-   "license": null,
-   "oa_status": null,
-   "access": "full_text",
-   "cache_file": "rebello2020-fsync-atc.pdf",
-   "cache_root": "docs/lab/pdf",
-   "cache_sha256": "81793e13087ca8b5922baa9356cee7c43f51c0c690fe178dc9fedb6f6a1d9c7a",
-   "cache_sha256_all": [
-    "81793e13087ca8b5922baa9356cee7c43f51c0c690fe178dc9fedb6f6a1d9c7a"
-   ],
-   "sha_match": true,
-   "cache_status": "hash-verified",
-   "expected_sha256": "81793e13087ca8b5922baa9356cee7c43f51c0c690fe178dc9fedb6f6a1d9c7a",
-   "arxiv_version_check": null,
-   "source_urls": [
-    "https://www.usenix.org/system/files/atc20-rebello.pdf"
-   ],
-   "used_in": [
-    {
-     "claim": "C09",
-     "reason": "C09-R1",
      "verdict": "contrary",
      "review_verdict": null,
      "directness": "indirect",
@@ -36267,9 +35542,9 @@
   {
    "work_key": "url:usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai",
    "bibkey": null,
-   "authors": "",
-   "title": "Torturing Databases for Fun and Profit (Zheng, Tucek, Huang, Qin, Lillibridge, Yang, Zhao, Singh; OSDI 2014)",
-   "year": "",
+   "authors": "Mai Zheng; Joseph Tucek; Dachuan Huang; Feng Qin; Mark Lillibridge; Elizabeth S. Yang; Bill W. Zhao; Shashank Singh",
+   "title": "Torturing Databases for Fun and Profit",
+   "year": 2014,
    "venue": "",
    "venue_type": "other",
    "version": "",
@@ -36355,9 +35630,9 @@
   {
    "work_key": "url:zenodo.org/records/924191",
    "bibkey": null,
-   "authors": "",
-   "title": "A Hierarchic Diff Algorithm for Collaborative Music Document Editing (Antila, Treviño, Weaver; TENOR 2017)",
-   "year": "",
+   "authors": "Christopher Antila; Jeffrey Treviño; Gabriel Weaver",
+   "title": "A Hierarchic Diff Algorithm for Collaborative Music Document Editing",
+   "year": 2017,
    "venue": "",
    "venue_type": "other",
    "version": "",
@@ -36400,9 +35675,9 @@
   {
    "work_key": "zenodo:1415721",
    "bibkey": null,
-   "authors": "",
-   "title": "Towards Quantifying the \"Album Effect\" in Artist Identification (Kim, Williamson, Pilli, ISMIR 2006)",
-   "year": "",
+   "authors": "Youngmoo E. Kim; Donald S. Williamson; Sridhar Pilli",
+   "title": "Towards Quantifying the \"Album Effect\" in Artist Identification",
+   "year": 2006,
    "venue": "",
    "venue_type": "other",
    "version": "",

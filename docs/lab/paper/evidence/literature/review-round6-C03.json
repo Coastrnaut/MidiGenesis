@@ -6,7 +6,7 @@
  "links": [
   {
    "reason": "C03-R3",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "reviewer": "independent-review-round6-C03",
    "identity": "ok (DataCite arXiv 2609.23665, Liu and Tang 2026, preprint; unchanged from round 5)",
    "locator_checked": "yes (Abstract/Fig. 1 p.1; Sec 5.2 p.6; App. D.20 text and Table 52 p.35)",
@@ -30,7 +30,7 @@
   },
   {
    "reason": "C03-R3",
-   "work_key": "doi:10.48550/arxiv.2404.18081",
+   "work_key": "doi:10.5281/zenodo.14877425",
    "reviewer": "independent-review-round6-C03",
    "identity": "ok (DataCite arXiv 2404.18081; ISMIR 2024 per venue; now labelled published, read as arXiv author copy)",
    "locator_checked": "yes (Sec 4 Discussion p.8: Controllability and Instrumental Note Range Compliance)",
@@ -44,7 +44,7 @@
  "contrary_reviews": [
   {
    "reason": "C03-R3",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "identity": "ok",
    "sha256": "match",
    "locator_checked": "yes (Sec 5.3, Tables 2-3 p.6; Fig. 5 p.7; Sec 6 p.8)",

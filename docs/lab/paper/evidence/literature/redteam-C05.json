@@ -128,7 +128,7 @@
      "title": "ToolBeHonest: A Multi-level Hallucination Diagnostic Benchmark for Tool-Augmented Large Language Models",
      "authors": [
       "Yuxiang Zhang",
-      "Chen Jing",
+      "Jing Chen",
       "Junjie Wang",
       "Yaxin Liu",
       "Cheng Yang",
@@ -189,8 +189,8 @@
       "Xinyun Chen",
       "Kanishka Misra",
       "Nathan Scales",
-      "Dohan, David",
-      "Ed H.",
+      "David Dohan",
+      "Ed Chi",
       "Nathanael Schärli",
       "Denny Zhou"
      ],
@@ -839,7 +839,7 @@
      "work_key": "W7215030391",
      "title": "How Well Do Agent Failure Taxonomies Travel? A Cross-Dataset Empirical Analysis of Failure Labels in Public Agent Trajectory Datasets",
      "authors": [
-      "Abhinav Tharamel",
+      "Abhinav Tharamel Baiju",
       "Tejaswini Viswanath"
      ],
      "year": 2026,

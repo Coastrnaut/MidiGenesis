@@ -30,7 +30,7 @@
   },
   {
    "reason": "C01-R3",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "reviewer": "independent-review-round6-C01",
    "identity": "ok (OpenAlex W7214058364; DataCite)",
    "locator_checked": "yes (Table 3 and Sec 5.3, PDF p.6)",
@@ -78,7 +78,7 @@
   },
   {
    "reason": "C01-R3",
-   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "work_key": "arxiv:2607.11334",
    "reviewer": "independent-review-round6-C01",
    "identity": "ok (OpenAlex W7168327706)",
    "locator_checked": "yes",
@@ -126,7 +126,7 @@
   },
   {
    "reason": "C01-R1",
-   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "work_key": "arxiv:2607.11334",
    "reviewer": "independent-review-round6-C01",
    "identity": "ok (OpenAlex W7168327706)",
    "locator_checked": "yes (App. I, PDF p.15: five raters, 40 judgements per cell, task-clustered CI [.75, .95] adherence, Fleiss' kappa -.13 to .03)",
@@ -138,7 +138,7 @@
   },
   {
    "reason": "C01-R1",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "reviewer": "independent-review-round6-C01",
    "identity": "ok",
    "locator_checked": "yes",
@@ -150,7 +150,7 @@
   },
   {
    "reason": "C01-R2",
-   "work_key": "acl:2024.findings-acl.373",
+   "work_key": "doi:10.18653/v1/2024.findings-acl.373",
    "reviewer": "independent-review-round6-C01",
    "identity": "ok (prior rounds)",
    "locator_checked": "yes (prior rounds)",
@@ -186,7 +186,7 @@
   },
   {
    "reason": "C01-R2",
-   "work_key": "doi:10.48550/arxiv.2609.34994",
+   "work_key": "arxiv:2609.34994",
    "reviewer": "independent-review-round6-C01",
    "identity": "ok (prior rounds)",
    "locator_checked": "yes (prior rounds)",
@@ -222,7 +222,7 @@
   },
   {
    "reason": "C01-R4",
-   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "work_key": "arxiv:2607.11334",
    "reviewer": "independent-review-round6-C01",
    "identity": "ok",
    "locator_checked": "yes (Table 6: row-form/order 27.1 -> 99.4, non-collision 33.5 -> 58.3, texture 69.0 -> 74.6)",
@@ -254,7 +254,7 @@
   },
   {
    "reason": "C01-R3",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "reviewer": "independent-review-round6-C01",
    "identity": "ok",
    "locator_checked": "yes",
@@ -263,7 +263,7 @@
   },
   {
    "reason": "C01-R3",
-   "work_key": "doi:10.48550/arxiv.2607.11334",
+   "work_key": "arxiv:2607.11334",
    "reviewer": "independent-review-round6-C01",
    "identity": "ok",
    "locator_checked": "yes",
@@ -299,7 +299,7 @@
   },
   {
    "reason": "C01-R4",
-   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "work_key": "arxiv:2609.23665",
    "reviewer": "independent-review-round6-C01",
    "identity": "ok",
    "locator_checked": "yes (Fig. 1 p.1; Sec 5.2 p.6: 0.992 -> 0.419 for Direct MusicRLVR)",

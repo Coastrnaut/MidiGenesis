@@ -29,7 +29,7 @@
    "read": "yes: Abstract, Sec 1 (v4, 25 Feb 2026), results tables skimmed"
   },
   {
-   "work_key": "arxiv:2412.04100",
+   "work_key": "doi:10.1609/aies.v9i3.43269",
    "source_url": "https://arxiv.org/pdf/2412.04100",
    "file": "C:/GIT/MidiGenesis/.claude/worktrees/research-paper/out/rp179/verify/ethics/mehta-missing.pdf",
    "sha256": "1be52d4846d0c19b7299ec616a8fd19b1285cbb824a9450339f5d5f2ad59f9ba",
@@ -139,7 +139,7 @@
   },
   {
    "scope": "C03-R1",
-   "work_key": "arxiv:2412.04100",
+   "work_key": "doi:10.1609/aies.v9i3.43269",
    "identity": "mismatch (minor): OpenAlex W4405095107 resolves to the AIES version of record (Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society, 2026, doi:10.1609/aies.v9i3.43269; Mehta, Chauhan, Choudhury); the referee recorded 'conference, 2025'; the text read is arXiv v3 (25 Aug 2025)",
    "locator_checked": "yes (Abstract; Sec 4 'Dominance of Symbolic Music Generation'; Sec 5 'Explicit Genre Disclosure and Model Limitations' and 'Avoid Generation When Uncertain')",
    "finding_accurate": "yes (about 86% of dataset hours and over 93% of researchers on Global North music per the abstract, body says 93% of papers; about 51% of surveyed papers symbolic; recommendations as stated)",
