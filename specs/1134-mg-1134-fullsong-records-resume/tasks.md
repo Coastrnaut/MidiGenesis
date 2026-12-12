@@ -31,7 +31,7 @@ tests/core_standalone/fullsong_records_check.cpp. Builds only through the build 
 
 ## Phase 4: User Story 3 - kept song (P1)
 
-- [x] T009 [US3] Write slot `kept_song` in `t`: `.mid` exists under `songs/<variant>/`, index row sha256 equals the bytes, re-import note count equals the final score's, a second run gets its own folder, a no-commit run writes nothing and records `song_kept` false, an unwritable songs root gives exit 3 `real.song_not_kept` with other files untouched
+- [x] T009 [US3] Write slot `kept_song` in `t`: `.mid` exists under `songs/<variant>/`, index row sha256 equals the bytes, re-import note count equals the final score's, a second run gets its own folder, a no-commit run writes nothing and records `song_kept` false, an unwritable songs root gives exit 3 (`real.record_write` since T034) with other files untouched
 - [x] T010 [US3] In `rv`: call `g_songs.begin` for fullsong and `g_songs.keep(variant, briefId or "fullsong", seed or 0, model, finalScore, accepted answers in window order)` after the workflow when a song was committed (FR-005); map a failed keep to FR-007
 
 ## Phase 5: User Story 4 - qualification (P2)
@@ -104,9 +104,9 @@ unblock MG-1147 and MG-1149, then US7 (MG-1153), US8, US9 and qualification.
 
 ## Phase 15: second reader's findings (2026-12-12)
 
-- [ ] T034 In `rv`: `appendLine` returns a Status, writes through `platform::appendDurable` and starts a new line when needed; every caller handles a failure; nothing is sent when a dispatch line fails; no further request after a failed record; exit 3 naming the files (FR-019, FR-020)
-- [ ] T035 In `rv`: checkpoint lines that cannot be read make the requests they may name uncertain (FR-019)
-- [ ] T036 In `rv`: compare the spend file with its budget journal at the start (FR-021); a paid run needs `--checkpoint` (FR-022); the missing-settings refusal says what to do (FR-002)
-- [ ] T037 In `core` and `rv`: records after a workflow error (FR-011), the request id of a cut-off answer, usage rows from the request log, the renamed earlier `result.json` (FR-023)
-- [ ] T038 Write slot `write_failures` in `t` and the core check of the cut-off answer (planted failures through the durable-append fault switch; written, not run)
-- [ ] T039 One line in docs/guides/privacy-security.md: `snapshot.jsonl` and `supersede.jsonl` are always empty on this route
+- [x] T034 In `rv`: `appendLine` returns a Status, writes through `platform::appendDurable` and starts a new line when needed; every caller handles a failure; nothing is sent when a dispatch line fails; no further request after a failed record; exit 3 naming the files (FR-019, FR-020)
+- [x] T035 In `rv`: checkpoint lines that cannot be read make the requests they may name uncertain (FR-019)
+- [x] T036 In `rv`: compare the spend file with its budget journal at the start (FR-021); a paid run needs `--checkpoint` (FR-022); the missing-settings refusal says what to do (FR-002)
+- [x] T037 In `core` and `rv`: records after a workflow error (FR-011), the request id of a cut-off answer, usage rows from the request log, the renamed earlier `result.json` (FR-023)
+- [x] T038 Write slot `write_failures` in `t` and the core check of the cut-off answer (planted failures through the durable-append fault switch; written, not run)
+- [x] T039 One line in docs/guides/privacy-security.md: `snapshot.jsonl` and `supersede.jsonl` are always empty on this route

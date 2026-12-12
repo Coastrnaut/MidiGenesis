@@ -67,7 +67,8 @@ well as the folder's own copy.
 | `fullsong.fsc_usage_rows` | usage_rows | US7, FR-014 |
 | `fullsong.fsc_pause` | pause | US8, FR-015 |
 | `fullsong.fsc_summary` | summary | US9, FR-016..FR-018 |
-| `fullsong.fsc_write_failures` | write_failures | FR-019..FR-023: planted write failures per file, cut-off checkpoint lines, the start check, renamed result |
+| `fullsong.fsc_write_failures` | write_failures | FR-019, FR-020, FR-023: planted write failures per file, renamed result |
+| `fullsong.fsc_start_check` | start_check | FR-019 cut-off checkpoint lines, FR-021 the start check |
 | `fullsong.fsc_qualify_mock` | qualify_mock | US4 mock, FR-008 |
 | `fullsong.fsc_qualify_local` | qualify_local | US4 local, FR-008 (skip 77 unless `MG1134_LOCAL_QUALIFY=1` and a loopback server answers) |
 
