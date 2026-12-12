@@ -15,6 +15,14 @@ repeats: how often its proposals are rejected, and pass^k, the chance that k ind
 succeed (a strict reliability measure; it is not pass@k, the chance that at least one of k succeeds). Both must be per
 role: pooling roles hides a weak role behind a strong one. Today no tool computes them from run records.
 
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: Do records of a task with fewer than k repeats count towards the role's rejection rate? → A: Yes: the rejection rate uses every record of the role; only pass^k and pass@k leave such tasks out (FR-005, US1 scenario 3).
+- Q: Who decides what "success" means for a repeat? → A: The record producer: `success` is taken as given; the command does not re-derive it from other fields (Assumptions).
+- Q: How are fractional values written? → A: As JSON numbers rounded half-to-even to 6 decimals (so 1/3 is 0.333333), with null for undefined values; the expected fixture report is written with the same rule.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Per-role report from run records (Priority: P1)
@@ -61,7 +69,7 @@ The command runs from files only and refuses records it cannot use instead of gu
 - A role with 0 proposals over all its records: rejection rate null (never 0).
 - Repeats need not be numbered 1..n; only their count matters, duplicates are refused.
 - An empty record file: a report with no roles (exit 0).
-- Roles are listed in byte order of their ids; numbers are rounded to 6 decimals in the report.
+- Roles are listed in byte order of their ids; numbers are rounded to 6 decimals in the report (Clarifications).
 
 ## Requirements *(mandatory)*
 
