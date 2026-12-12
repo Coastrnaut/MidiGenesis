@@ -30,6 +30,9 @@ Autonomous run: recommended defaults, recorded as reversible lead decisions.
   `--timeout`; it is the wall clock of each CLI process (single-turn and tool loop). The turn cap is 1 for single-turn
   cells and the loop turn budget (MG-1215) for loops; the output cap is `--max-tokens` passed through the CLI's output
   token setting.
+- Q: What exit code does a mid-run usage stop give? → A: the same as any other halted run of that command (the halt
+  reason in the result record says `cli.usage_stop` or `cli.usage_unknown`); only the before-start refusal is exit 3 by
+  itself.
 - Q: Is an estimated-USD ceiling enforced? → A: no (owner Q3); the estimate is recorded per cell, never enforced or
   booked.
 
