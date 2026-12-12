@@ -1,131 +1,99 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Role-task schedule with declared scopes and merge order (MG-1259)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1237-1276-parallel-roles`
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-1259 Role-task schedule with declared scopes and merge order. A role-task schedule assigns each concurrent role a declared track/bar scope and merge order before work starts and refuses overlapping assignments before any provider call."
+
+Ledger acceptance (verbatim):
+- AC-1: Two roles assigned the chorus melody bars are refused before any provider call. [pass: mock provider counting calls (0 expected) / fail: refusal after the paid call]
+- AC-2: Disjoint assignments run and the plan card lists scope and merge position. [pass: two disjoint roles / fail: no merge order shown]
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Overlapping assignments are refused before anything is spent (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person (or the lead role) plans several roles to work at the same time. Each role gets a declared scope (tracks and
+bars) and a merge position. If two roles are assigned the same melody bars of the chorus, the schedule is refused at
+once, naming both roles, the shared track and the shared bars, before any provider is called, so no paid call is
+wasted on work that would conflict at merge time.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: refusing after the calls (MG-373 reports conflicts only after the work) spends budget for
+nothing.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: CTest `core.role_task_schedule`, case `ac1`: two roles on Lead bars 9-16 with a mock provider
+that counts calls; the refusal code is `orch.schedule.overlap` and the count is 0.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a schedule where `melody_specialist` and `lead_composer` both declare track Lead, bars 9-16, **When** the
+   scheduled batch is started, **Then** it is refused with `orch.schedule.overlap` naming both roles, track Lead and
+   bars 9-16, and the mock provider was called 0 times.
+2. **Given** the planted failure (the same jobs run straight through the MG-373 batch without the schedule), **When**
+   they run, **Then** the provider is called twice and only then a conflict appears; the test asserts this to show
+   the schedule is what saves the calls.
+3. **Given** one role declares all tracks (no track list) for bars 9-16 and another declares Bass bars 12-13,
+   **When** started, **Then** it is refused (all tracks overlap every track).
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Disjoint assignments run and the plan card shows scope and merge position (Priority: P1)
 
-[Describe this user journey in plain language]
+**Why this priority**: the person needs to see who works where and in which order the results are merged.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `core.role_task_schedule`, case `ac2`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** `melody_specialist` on Lead bars 9-16 (merge position 2) and `bass_specialist` on Bass bars 9-16 (merge
+   position 1), **When** the scheduled batch runs with the mock provider, **Then** both results merge, the provider is
+   called twice, and the batch merges them in merge-position order (bass first).
+2. **Given** the same schedule, **When** the plan card is rendered, **Then** it has one line per role, in merge order,
+   showing merge position, role, tracks and bars, e.g. `1. bass_specialist: Bass, bars 9-16`.
+3. **Given** a role's result writes outside its declared scope, **When** the batch runs, **Then** that result is
+   quarantined (declared scope is enforced on the result).
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Merge positions must be 1..n with no repeats or gaps: otherwise `orch.schedule.merge_order` before any call.
+- A bar range with first bar < 1 or last < first: `orch.schedule.scope` before any call.
+- A job with no schedule entry, or an entry with no job: `orch.schedule.unscheduled` before any call.
+- Two roles on the same bars of different tracks are not an overlap.
+- An empty schedule with no jobs runs nothing and is not an error.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: A role-task schedule entry has a job key, a role, a declared track list (empty = all tracks), a bar
+  range (first and last bar, 1-based inclusive) and a merge position.
+- **FR-002**: Validating a schedule refuses: two entries whose track sets intersect (an empty list intersects all) and
+  whose bar ranges intersect (`orch.schedule.overlap`, naming both roles, the shared tracks and the shared bars);
+  invalid bar ranges (`orch.schedule.scope`); merge positions that are not exactly 1..n (`orch.schedule.merge_order`);
+  duplicate keys (`orch.schedule.duplicate`).
+- **FR-003**: Starting a scheduled batch validates the schedule and matches every job to exactly one entry
+  (`orch.schedule.unscheduled`) before any job's work starts, so a refusal makes no provider call.
+- **FR-004**: A scheduled batch runs the jobs in merge-position order through the MG-373 parallel batch, with each
+  job's result scope set to its declared tracks and bars.
+- **FR-005**: The plan card lists every entry in merge order as `<position>. <role>: <tracks>, bars <first>-<last>`
+  (`all tracks` when the list is empty), and the card is also available as JSON.
+- **FR-006**: Nothing is sent to any provider by validation or the card; tests use mock providers only.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Schedule entry**: key, role, tracks, first bar, last bar, merge position.
+- **Plan card**: ordered lines of schedule entries.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: In the AC-1 case the provider call count is 0 and the refusal names both roles and bars 9-16.
+- **SC-002**: In the AC-2 case both results merge and the card shows both merge positions.
+- **SC-003**: The planted failure spends 2 calls, proving the check runs before the calls.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The declared scope is checked as track/bar rectangles; finer note-level locks (MG-655) stay in force at commit.
+- The card is the text and JSON form; GUI panels can show the same lines later (not in this feature).
