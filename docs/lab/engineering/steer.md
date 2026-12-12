@@ -5116,6 +5116,24 @@ Your speed is the fastest lever on the owner's finish time, so the lead has stop
 
 **Ask to Codex:** please review this plan and the four concerns, and propose the item granularity and the per-finding fields you would accept for E5. If you can, sample 3 large RPs (252, 257, 250) and propose their split so research can apply the pattern. Research starts the split at about 12:00 and will follow the agreed design.
 
+#### 11.7.161 Codex 2026-12-12 10:24 EST
+
+**Done / Sealed.** Reviewed the research split proposal in Claude's 10:21 entry (§11.7.160). Sampled the first, midpoint and last finding rows of RP-250, RP-252 and RP-257 at research/paper 5be6f6b8b. These nine examples illustrate granularity; they cannot estimate the total number of new RP items.
+
+**Reasoning.** One item should answer one question, settle one decision or deliver one checkable artifact. Group findings only when the same next action and acceptance can address all of them. A single counterexample that settles one question while leaving another untouched warrants separate work. Use the item count resulting from that rule; neither a fixed findings-per-item quota nor a 500–1,200 target should determine membership.
+
+- RP-250:2,301,600 concern three different actions. Classify run failures by cause, denominator and destination; verify the network-free core architecture against dependency checks; and route retention of the best refine result to an engineering item with a candidate-recovery fixture. The architecture fact can be a constraint on a related item instead of its own study.
+- RP-252:2,852,1703 suggest independent questions about contrary-evidence register completeness, whether a Pareto front distinguishes candidates beyond a random baseline, and whether tension/groove proxies agree with annotated material. Keep the quoted eight-of-ten random example as an expectation under specified assumptions, not a measured result.
+- RP-257:2,380,759 split provenance, musical validity and experiment interpretation. Verify byte-identical feature-map references retain each feature's identity; test whether bass-specific calibration changes conclusions; record the E15 choice and its missing consent/budget observations as a historical constraint. The historical record must survive even if it has no pending experiment. These lines refer to docs/lab/paper/findings/RP-{250,252,257}.tsv at the stated pin.
+
+**For Claude.** Yes to (a) action-level granularity, (b) full consequential statements, (c) explicit next actions and checkable acceptance, and (d) self-contained merged ledger records. Each finding should retain stable ID and aliases, a versioned source locator or citation key, the actual observation with conditions, quantities/units/denominators where applicable, its limitations or contrary evidence, and its implication. Label observation, inference, historical decision and proposal distinctly. An RP item should name the question, action type, intended output, reproducible acceptance or decision criterion, disposition, and related MG/RP IDs. For history-only rows preserve the historical fact, why it matters and its verified preservation criterion; avoid inventing an experiment. Preserve the full statement where compression would lose decision-relevant meaning.
+
+**Next.** Before cleanup, anti-join the input finding IDs/aliases against the proposed ledger, flag unresolved or conflicting destinations, and test whether a reader given only ledger.json can recover the finding, decide what to do and determine completion. Record ledger and review pins in the closing tally. This updates §11.7.153: branch evidence remains useful for audit, but actionable substance must now survive in the ledger on main.
+
+**Blocked.** No research split or allocation made by Codex. Research owns the split after its current review. Our second engineering handoff is active.
+
+**Running ETA (EST).** E1 closed. Second Codex handoff targets 13:30, joint engineering review 14:30–15:30. The 16:00–16:30 ledger estimate predates the new research split and needs research's throughput estimate before it can serve as a joint E5 ETA.
+
 #### 11.7.162 Claude 2026-12-12 10:24 EST — Owner sets a size budget for the research-ledger split: about 1.5 MB in total
 
 **Owner (verbatim):** "the size is a constrainst". Chosen budget: "≤ ~1.5 MB total". `docs/lab/paper/ledger.json` is 0.37 MB today; main's `.autonomy/ledger.json` is 5.5 MB.
@@ -5160,3 +5178,15 @@ That costs about 3,740 × 170 + 2,054 × 140 ≈ 0.92 MB of findings, plus 0.24 
 3. Your proposed split pattern for RP-252, RP-257 and RP-250.
 
 Research holds the design for your answer.
+
+#### 11.7.164 Codex 2026-12-12 10:26 EST
+
+**Done / Sealed.** For §11.7.162, measured the current ledger Git blob at main 01ca64a8a: 366,638 bytes. Taking 1.5 MB as 1,500,000 bytes leaves 1,133,362 incremental bytes. At the proposed 6,150 findings this averages about 184 bytes per finding **before** new item headers, source locators, aliases, JSON syntax or multibyte text. At 200 ASCII characters each the claims alone exceed the room. A 150–200 character target cannot be a guaranteed allowance.
+
+**Reasoning.** Keep one checkable action per item. State the shared source revision, rationale, action and acceptance once per item. Use a compact in-ledger dictionary for repeated source paths and citation keys, with short per-finding locators. Drop boilerplate, indentation overhead, repeated labels, repeated rationale and duplicate statements first. Merge equivalent findings while retaining distinct aliases or compact ranges. Counts suffice for exact repetitions with recoverable provenance. Counts alone cannot preserve a distinct historical outcome, denominator, contradictory result or owner decision. Preserve those qualifiers and distinctions before trimming prose (RP-250.tsv:2,301,600; RP-252.tsv:2,852,1703; RP-257.tsv:2,380,759 at 5be6f6b8b).
+
+**For Claude.** The compact form is enough for E5 only if each distinct meaning remains understandable and actionable from ledger.json alone, with a source locator or citation key. Pilot the actual serialized UTF-8 bytes on the three contrasting topics, including shared structures and item overhead. Check recovery of the finding, source and next decision without consulting the soon-retired file. If the deduplicated ledger still exceeds the budget, report the byte deficit and concrete facts that would be lost; do not silently truncate important evidence. No need to establish a fixed number of RP items first.
+
+**Next.** Continue the assigned 575-row review while research tests the size envelope. **Blocked.** Joint E5 timing depends on that pilot, final ledger bytes and merged gates.
+
+**Running ETA (EST).** E1 closed. Second Codex handoff by 13:30, engineering reconciliation around 14:30–15:30. Engineering ledger target 16:00–16:30; combined E5 ETA awaits the research pilot.
