@@ -1,0 +1,335 @@
+folder	cell	iterations	requests	tool_calls	error	stage	role	cause	causing_step	cause_check	note
+rp031/stage1/02-ab	claude-tools|P001|1	2	2	2	tool.loop_limit	tool-loop	claude-tools	C2	2	agree	
+rp031/stage1/02-ab	claude-tools|P002|1	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rp031/stage1/02-ab	claude-tools|P003|1	2	2	3	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rp031/stage1/02-ab	claude-tools|P004|1	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rp031/stage1/02-ab	claude-tools|P005|1	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rp031/stage1/02-ab	claude-tools|P006|1	2	2	2	tool.loop_limit	tool-loop	claude-tools	C2	2	agree	
+rp031/stage2/b5-ab	claude-tools|P007|1	2	2	4	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rp031/stage2/b5-ab	claude-tools|P008|1	2	2	4	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rp031/stage2/b5-ab	claude-tools|P009|1	2	2	3	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rp031/stage2/b5-ab	claude-tools|P010|1	2	2	3	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rp031/stage2/b5-ab	claude-tools|P011|1	2	2	2	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rp031/stage2/b5-ab	claude-tools|P012|1	2	2	3	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rp031/stage2/b5-ab	claude-tools|P013|1	2	2	4	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rp031/stage2/b5-ab	claude-tools|P014|1	2	2	3	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rp031/stage2/b5-ab	claude-tools|P015|1	2	2	3	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rp031/stage2/b5-ab	claude-tools|P016|1	2	2	2	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rp031/stage2/b5-ab	claude-tools|P017|1	2	2	4	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rp031/stage2/b5-ab	claude-tools|P018|1	2	2	5	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rp031/stage2/b5-ab	claude-tools|P019|1	2	2	3	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rp031/stage2/b5-ab	claude-tools|P020|1	2	2	4	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rp031/stage2/b5-ab	claude-tools|P021|1	2	2	3	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rp031/stage2/b5-ab	claude-tools|P022|1	2	2	3	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rp031/stage2/b5-ab	claude-tools|P023|1	2	2	3	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rp031/stage2/b5-ab	claude-tools|P024|1	2	2	3	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rp031/stage2/b5-ab	claude-tools|P025|1	2	2	3	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rp031/stage2/b5-ab	claude-tools|P026|1	2	2	3	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rp031/stage2/b5-ab	claude-tools|P027|1	2	2	4	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rp031/stage2/b5-ab	claude-tools|P028|1	2	2	4	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rp031/stage2/b5-ab	claude-tools|P029|1	2	2	2	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rp031/stage2/b5-ab	claude-tools|P030|1	2	2	3	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rc1-supp/R1-B2B4	claude-tools|P001|2	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P001|3	2	2	2	tool.loop_limit	tool-loop	claude-tools	C2	2	agree	
+rc1-supp/R1-B2B4	claude-tools|P001|4	2	2	2	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P002|2	2	2	2	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/R1-B2B4	claude-tools|P002|3	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P002|4	2	2	2	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P003|2	2	2	4	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/R1-B2B4	claude-tools|P003|3	2	2	3	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/R1-B2B4	claude-tools|P003|4	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P004|2	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P004|3	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P004|4	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P005|2	2	2	4	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/R1-B2B4	claude-tools|P005|3	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P005|4	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P006|2	2	2	2	tool.loop_limit	tool-loop	claude-tools	C2	2	agree	
+rc1-supp/R1-B2B4	claude-tools|P006|3	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P006|4	2	2	2	tool.loop_limit	tool-loop	claude-tools	C2	2	agree	
+rc1-supp/R1-B2B4	claude-tools|P007|2	2	2	4	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/R1-B2B4	claude-tools|P007|3	2	2	4	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/R1-B2B4	claude-tools|P007|4	2	2	3	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/R1-B2B4	claude-tools|P008|2	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P008|3	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P008|4	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P009|2	2	2	3	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/R1-B2B4	claude-tools|P009|3	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P009|4	2	2	3	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/R1-B2B4	claude-tools|P010|2	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P010|3	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P010|4	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P011|2	2	2	2	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P011|3	2	2	2	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P011|4	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P012|2	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P012|3	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P012|4	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P013|2	2	2	5	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/R1-B2B4	claude-tools|P013|3	2	2	5	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/R1-B2B4	claude-tools|P013|4	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P014|2	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P014|3	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P014|4	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P015|2	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P015|3	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P015|4	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P016|2	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P016|3	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P016|4	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P017|2	2	2	5	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/R1-B2B4	claude-tools|P017|3	2	2	4	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/R1-B2B4	claude-tools|P017|4	2	2	4	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/R1-B2B4	claude-tools|P018|2	2	2	5	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/R1-B2B4	claude-tools|P018|3	2	2	5	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/R1-B2B4	claude-tools|P018|4	2	2	4	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/R1-B2B4	claude-tools|P019|2	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P019|3	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P019|4	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P020|2	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P020|3	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P020|4	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P021|2	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P021|3	2	2	2	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	
+rc1-supp/R1-B2B4	claude-tools|P021|4	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P022|3	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P022|4	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P023|2	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P023|3	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P023|4	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P024|2	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P024|3	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P024|4	2	2	5	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P025|2	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P025|3	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P025|4	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P026|2	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P026|3	2	2	2	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P026|4	2	2	2	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P027|2	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P027|3	2	2	5	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/R1-B2B4	claude-tools|P027|4	2	2	4	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/R1-B2B4	claude-tools|P028|2	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P028|3	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P028|4	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P029|2	2	2	2	tool.loop_limit	tool-loop	claude-tools	C2	2	agree	
+rc1-supp/R1-B2B4	claude-tools|P029|3	2	2	2	tool.loop_limit	tool-loop	claude-tools	C2	2	agree	
+rc1-supp/R1-B2B4	claude-tools|P029|4	2	2	2	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P030|2	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P030|3	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/R1-B2B4	claude-tools|P030|4	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-1a	claude-tools|P005|31	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+rc1-supp/RR/RR-1a	claude-tools|P013|31	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+rc1-supp/RR/RR-1a	claude-tools|P018|31	6	6	9	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+rc1-supp/RR/RR-1a	claude-tools|P026|31	6	6	7	tool.loop_limit	tool-loop	claude-tools	C2	3	agree	
+rc1-supp/RR/RR-1b	claude-tools|P007|32	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	5	agree	
+rc1-supp/RR/RR-1b	claude-tools|P014|32	6	6	7	tool.loop_limit	tool-loop	claude-tools	C2	3	agree	
+rc1-supp/RR/RR-1b	claude-tools|P017|32	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+rc1-supp/RR/RR-1b	claude-tools|P018|32	6	6	9	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+rc1-supp/RR/RR-1b	claude-tools|P022|32	6	6	7	tool.loop_limit	tool-loop	claude-tools	C2	3	agree	
+rc1-supp/RR/RR-1b	claude-tools|P027|32	6	6	9	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+rc1-supp/RR/RR-1b	claude-tools|P030|32	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+rc1-supp/RR/RR-2	claude-tools|P001|31	2	2	2	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P001|32	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P002|31	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P002|32	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P003|31	2	2	4	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RR/RR-2	claude-tools|P003|32	2	2	4	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RR/RR-2	claude-tools|P004|31	2	2	4	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RR/RR-2	claude-tools|P004|32	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P005|31	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P005|32	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P006|31	2	2	2	tool.loop_limit	tool-loop	claude-tools	C2	2	agree	
+rc1-supp/RR/RR-2	claude-tools|P006|32	2	2	2	tool.loop_limit	tool-loop	claude-tools	C2	2	agree	
+rc1-supp/RR/RR-2	claude-tools|P007|31	2	2	4	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RR/RR-2	claude-tools|P007|32	2	2	4	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RR/RR-2	claude-tools|P008|31	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P008|32	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P009|31	2	2	4	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RR/RR-2	claude-tools|P009|32	2	2	3	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RR/RR-2	claude-tools|P010|31	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P010|32	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P011|31	2	2	2	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P011|32	2	2	2	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P012|31	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P012|32	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P013|31	2	2	4	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RR/RR-2	claude-tools|P013|32	2	2	5	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RR/RR-2	claude-tools|P014|31	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P014|32	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P015|31	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P015|32	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P016|31	2	2	2	tool.loop_limit	tool-loop	claude-tools	C2	2	agree	
+rc1-supp/RR/RR-2	claude-tools|P017|31	2	2	5	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RR/RR-2	claude-tools|P017|32	2	2	5	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RR/RR-2	claude-tools|P018|31	2	2	5	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RR/RR-2	claude-tools|P018|32	2	2	4	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RR/RR-2	claude-tools|P019|31	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P019|32	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P020|31	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P020|32	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P021|31	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P021|32	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P022|31	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P022|32	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P023|31	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P023|32	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P024|31	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P024|32	2	2	4	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RR/RR-2	claude-tools|P025|31	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P025|32	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P026|31	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P026|32	2	2	2	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P027|31	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P027|32	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P028|31	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P028|32	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P029|31	2	2	2	tool.loop_limit	tool-loop	claude-tools	C2	2	agree	
+rc1-supp/RR/RR-2	claude-tools|P029|32	2	2	2	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P030|31	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RR/RR-2	claude-tools|P030|32	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/P3-33	claude-tools|P002|33	?	6	6	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+rc1-supp/RRX/P3-33	claude-tools|P007|33	?	6	8	tool.loop_limit	tool-loop	claude-tools	C2	3	agree	
+rc1-supp/RRX/P3-33	claude-tools|P009|33	?	6	8	tool.loop_limit	tool-loop	claude-tools	C2	5	agree	
+rc1-supp/RRX/P3-33	claude-tools|P013|33	?	6	9	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+rc1-supp/RRX/P3-33	claude-tools|P017|33	?	6	7	tool.loop_limit	tool-loop	claude-tools	C2	5	agree	
+rc1-supp/RRX/P3-33	claude-tools|P021|33	?	6	7	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+rc1-supp/RRX/P3-33-e2	claude-tools|P002|33	6	6	6	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rc1-supp/RRX/P3-33-e2	claude-tools|P007|33	6	6	8	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rc1-supp/RRX/P3-33-e2	claude-tools|P009|33	6	6	8	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rc1-supp/RRX/P3-33-e2	claude-tools|P013|33	6	6	9	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rc1-supp/RRX/P3-33-e2	claude-tools|P017|33	6	6	7	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rc1-supp/RRX/P3-33-e2	claude-tools|P021|33	6	6	7	tool.loop_limit	tool-loop	claude-tools	uncodable	-	n/a	no saved answers for this cell in the folder
+rc1-supp/RRX/P3-33-e2	claude-tools|P027|33	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+rc1-supp/RRX/P3-34	claude-tools|P003|34	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+rc1-supp/RRX/P3-34	claude-tools|P004|34	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	3	agree	
+rc1-supp/RRX/P3-34	claude-tools|P007|34	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+rc1-supp/RRX/P3-34	claude-tools|P027|34	6	6	9	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+rc1-supp/RRX/P3-35	claude-tools|P003|35	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+rc1-supp/RRX/P3-35	claude-tools|P009|35	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+rc1-supp/RRX/P3-35	claude-tools|P015|35	6	6	7	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+rc1-supp/RRX/P3-35	claude-tools|P017|35	6	6	9	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+rc1-supp/RRX/P3-35	claude-tools|P019|35	6	6	7	tool.loop_limit	tool-loop	claude-tools	C2	3	agree	
+rc1-supp/RRX/P3-35	claude-tools|P026|35	6	6	7	tool.loop_limit	tool-loop	claude-tools	C2	3	agree	
+rc1-supp/RRX/P3-35	claude-tools|P030|35	6	6	7	tool.loop_limit	tool-loop	claude-tools	C2	3	agree	
+rc1-supp/RRX/P3-36	claude-tools|P014|36	6	6	7	tool.loop_limit	tool-loop	claude-tools	C2	3	agree	
+rc1-supp/RRX/P3-36	claude-tools|P030|36	6	6	7	tool.loop_limit	tool-loop	claude-tools	C2	3	agree	
+rc1-supp/RRX/RR-6B	claude-tools|P001|57	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P001|58	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P002|57	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P002|58	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P003|57	2	2	3	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RRX/RR-6B	claude-tools|P003|58	2	2	4	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RRX/RR-6B	claude-tools|P004|57	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P004|58	2	2	4	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RRX/RR-6B	claude-tools|P005|57	2	2	3	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RRX/RR-6B	claude-tools|P005|58	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P006|57	2	2	2	tool.loop_limit	tool-loop	claude-tools	C2	2	agree	
+rc1-supp/RRX/RR-6B	claude-tools|P006|58	2	2	2	tool.loop_limit	tool-loop	claude-tools	C2	2	agree	
+rc1-supp/RRX/RR-6B	claude-tools|P007|57	2	2	3	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RRX/RR-6B	claude-tools|P007|58	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P008|57	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P008|58	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P009|57	2	2	4	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RRX/RR-6B	claude-tools|P009|58	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P010|57	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P010|58	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P011|57	2	2	2	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P011|58	2	2	2	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P012|57	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P012|58	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P013|57	2	2	5	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RRX/RR-6B	claude-tools|P013|58	2	2	5	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RRX/RR-6B	claude-tools|P014|57	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P014|58	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P015|57	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P015|58	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P016|57	2	2	4	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P016|58	2	2	2	tool.loop_limit	tool-loop	claude-tools	C2	2	agree	
+rc1-supp/RRX/RR-6B	claude-tools|P017|57	2	2	5	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RRX/RR-6B	claude-tools|P017|58	2	2	3	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RRX/RR-6B	claude-tools|P018|57	2	2	4	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RRX/RR-6B	claude-tools|P018|58	2	2	4	tool.loop_limit	tool-loop	claude-tools	C1	1	agree	
+rc1-supp/RRX/RR-6B	claude-tools|P019|57	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P019|58	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P020|57	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P020|58	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P021|57	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+rc1-supp/RRX/RR-6B	claude-tools|P021|58	2	2	3	tool.loop_limit	tool-loop	claude-tools	C4	2	agree	check made on the last allowed request; step is that request (code book gap)
+midi/T1-s2	claude-tools|P018|2	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+midi/T1-s2	claude-tools|P019|2	6	2	2	response.tool_input	tool-input	claude-tools	C5	2	agree	
+midi/T1-s3	claude-tools|P007|3	6	6	9	tool.loop_limit	tool-loop	claude-tools	C2	5	agree	
+midi/T1-s3	claude-tools|P011|3	6	6	6	tool.loop_limit	tool-loop	claude-tools	C2	3	agree	
+midi/T1-s3	claude-tools|P013|3	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+midi/T1-s3	claude-tools|P026|3	6	6	7	tool.loop_limit	tool-loop	claude-tools	C2	3	agree	
+midi/T1b-L1	claude-tools|P003|4	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+midi/T1b-L1	claude-tools|P008|4	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	3	agree	
+midi/T1b-L1	claude-tools|P009|4	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+midi/T1b-L1	claude-tools|P013|4	6	6	9	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+midi/T1b-L1	claude-tools|P018|4	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+midi/T1b-L1	claude-tools|P019|4	6	6	7	tool.loop_limit	tool-loop	claude-tools	C2	3	agree	
+midi/T1b-L4	claude-tools|P003|5	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+midi/T1b-L4	claude-tools|P005|5	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+midi/T1b-L5	claude-tools|P003|4	6	6	9	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+midi/T1b-L5	claude-tools|P007|4	6	6	10	tool.loop_limit	tool-loop	claude-tools	C2	5	agree	
+midi/T1b-L5	claude-tools|P010|4	6	3	4	response.truncated	output	claude-tools	C6	3	agree	
+midi/T1b-L5	claude-tools|P011|4	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+midi/T1b-L5	claude-tools|P014|4	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	3	agree	
+midi/T1b-L5	claude-tools|P015|4	6	6	9	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+midi/T1b-L5	claude-tools|P023|4	6	3	5	response.tool_input	tool-input	claude-tools	C5	3	agree	
+midi/T1b-L5	claude-tools|P026|4	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+midi/T1b-L5	claude-tools|P027|4	6	6	9	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+midi/T1b-L6	claude-tools|P010|4	12	3	4	response.truncated	output	claude-tools	C6	3	agree	
+midi/T1b-ext/P41at6	claude-tools|P009|41	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	5	agree	
+midi/T1b-ext/P41at6	claude-tools|P013|41	6	6	9	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+midi/T1b-ext/P41at6	claude-tools|P023|41	6	6	7	tool.loop_limit	tool-loop	claude-tools	C2	3	agree	
+midi/T1b-ext/P41at6	claude-tools|P026|41	6	6	7	tool.loop_limit	tool-loop	claude-tools	C2	3	agree	
+midi/T1b-ext/P42at6	claude-tools|P003|42	6	6	8	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+midi/T1b-ext/P42at6	claude-tools|P005|42	6	6	7	tool.loop_limit	tool-loop	claude-tools	C2	4	agree	
+midi/T1b-ext/P42at6	claude-tools|P010|42	6	2	2	response.tool_input	tool-input	claude-tools	C5	2	agree	
+midi/T1b-ext/P42at6	claude-tools|P022|42	6	3	4	budget.cost	transport	claude-tools	C7	3	n/a	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P001|2026	6	2	5	response.truncated	output	local-llm-tools	C6	2	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P002|2026	6	2	6	response.truncated	output	local-llm-tools	C6	2	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P003|2026	6	2	5	response.truncated	output	local-llm-tools	C6	2	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P004|2026	6	2	4	response.truncated	output	local-llm-tools	C6	2	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P006|2026	6	6	11	tool.loop_limit	tool-loop	local-llm-tools	C2	4	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P007|2026	6	6	15	tool.loop_limit	tool-loop	local-llm-tools	C2	5	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P008|2026	6	3	10	response.truncated	output	local-llm-tools	C6	3	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P009|2026	6	3	8	response.truncated	output	local-llm-tools	C6	3	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P010|2026	6	1	0	response.truncated	output	local-llm-tools	C6	1	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P012|2026	6	6	12	tool.loop_limit	tool-loop	local-llm-tools	C2	4	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P013|2026	6	4	11	response.truncated	output	local-llm-tools	C6	4	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P014|2026	6	2	6	response.truncated	output	local-llm-tools	C6	2	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P015|2026	6	6	11	tool.loop_limit	tool-loop	local-llm-tools	C2	4	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P016|2026	6	3	6	response.truncated	output	local-llm-tools	C6	3	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P017|2026	6	1	0	response.truncated	output	local-llm-tools	C6	1	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P018|2026	6	4	13	response.truncated	output	local-llm-tools	C6	4	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P019|2026	6	1	0	response.truncated	output	local-llm-tools	C6	1	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P021|2026	6	2	7	response.truncated	output	local-llm-tools	C6	2	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P023|2026	6	5	10	response.truncated	output	local-llm-tools	C6	5	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P024|2026	6	6	13	tool.loop_limit	tool-loop	local-llm-tools	C2	4	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P026|2026	6	2	5	response.truncated	output	local-llm-tools	C6	2	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P027|2026	6	3	12	response.truncated	output	local-llm-tools	C6	3	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P029|2026	6	2	6	response.truncated	output	local-llm-tools	C6	2	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-2026	local-llm-tools|P030|2026	6	6	16	tool.loop_limit	tool-loop	local-llm-tools	C2	4	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-7	local-llm-tools|P001|7	6	2	5	response.truncated	output	local-llm-tools	C6	2	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-7	local-llm-tools|P002|7	6	6	11	tool.loop_limit	tool-loop	local-llm-tools	C2	5	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-7	local-llm-tools|P003|7	6	6	11	tool.loop_limit	tool-loop	local-llm-tools	C2	4	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-7	local-llm-tools|P005|7	6	6	11	tool.loop_limit	tool-loop	local-llm-tools	C2	3	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-7	local-llm-tools|P006|7	6	6	14	tool.loop_limit	tool-loop	local-llm-tools	C2	5	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-7	local-llm-tools|P007|7	6	6	12	tool.loop_limit	tool-loop	local-llm-tools	C2	5	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-7	local-llm-tools|P008|7	6	6	14	tool.loop_limit	tool-loop	local-llm-tools	C2	5	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-7	local-llm-tools|P009|7	6	5	7	response.truncated	output	local-llm-tools	C6	5	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-7	local-llm-tools|P010|7	6	1	0	response.truncated	output	local-llm-tools	C6	1	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-7	local-llm-tools|P011|7	6	1	0	response.truncated	output	local-llm-tools	C6	1	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-7	local-llm-tools|P012|7	6	6	10	tool.loop_limit	tool-loop	local-llm-tools	C2	4	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-7	local-llm-tools|P015|7	6	6	13	tool.loop_limit	tool-loop	local-llm-tools	C2	3	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-7	local-llm-tools|P016|7	6	2	5	response.truncated	output	local-llm-tools	C6	2	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-7	local-llm-tools|P017|7	6	2	8	response.truncated	output	local-llm-tools	C6	2	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-7	local-llm-tools|P018|7	6	2	5	response.truncated	output	local-llm-tools	C6	2	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-7	local-llm-tools|P019|7	6	1	0	response.truncated	output	local-llm-tools	C6	1	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-7	local-llm-tools|P021|7	6	1	0	response.truncated	output	local-llm-tools	C6	1	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-7	local-llm-tools|P022|7	6	6	13	tool.loop_limit	tool-loop	local-llm-tools	C2	3	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-7	local-llm-tools|P023|7	6	4	13	response.truncated	output	local-llm-tools	C6	4	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-99	local-llm-tools|P003|99	6	2	5	response.truncated	output	local-llm-tools	C6	2	agree	
+x38/MG-286/regen-20261208T054836Z-local-llm-tools/seed-99	local-llm-tools|P004|99	6	3	5	response.truncated	output	local-llm-tools	C6	3	agree	
