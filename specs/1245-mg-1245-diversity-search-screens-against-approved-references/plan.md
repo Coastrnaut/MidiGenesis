@@ -51,7 +51,7 @@ src/cli/studio/studio_core.h, studio_screen.cpp    # loadScreenReferences(path) 
 src/cli/studio/studio_lab.cpp                      # --references, --reference-policy, catalog row
 tests/core_standalone/screen_modes_check.cpp, tests/screen_modes_core.cmake
 tests/cli/studio/screen/screen_modes.cmake, tests/cli/CMakeLists.txt
-tests/fixtures/r6_screen/refs_qd_unrelated.json
+tests/fixtures/screen_modes/refs_qd_unrelated.json
 ```
 
 **Structure Decision**: extend the existing search and lab command; reuse the screen.

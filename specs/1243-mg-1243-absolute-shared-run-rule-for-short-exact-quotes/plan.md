@@ -16,7 +16,7 @@ too. The run's positions are kept for MG-1244 (passage location).
 
 **Language/Version**: C++20.  **Primary Dependencies**: mg_core analysis (`originality_screen`), `TimeMap`.
 **Storage**: none.  **Testing**: `core.screen_shared_run` (case `shared_run`), `cli.screen_shared_run` (case
-`shared_run`, fixtures `tests/fixtures/r6_screen/long_ref.mgl`, `quote_song.mgl`, `refs_long.json`); MG-669 golden
+`shared_run`, fixtures `tests/fixtures/screen_modes/long_ref.mgl`, `quote_song.mgl`, `refs_long.json`); MG-669 golden
 regenerated (adds `run_rule`, `shared_run`, `run_hit`).
 **Target Platform**: Windows x64 of record; Linux/macOS CI.  **Project Type**: library + CLI.
 **Performance Goals**: O(n*m) per pair; a 512-note reference against a 512-note line is about 0.26 M cells.
@@ -43,7 +43,7 @@ include/midigenesis/analysis/originality_screen.h   # kScreenRunMinNotes, kScree
 src/analysis/originality_screen.cpp                 # exact steps, longest run, rows, outcome
 tests/core_standalone/screen_modes_check.cpp        # case shared_run
 tests/cli/studio/screen/screen_modes.cmake          # case shared_run
-tests/fixtures/r6_screen/long_ref.mgl, quote_song.mgl, refs_long.json   # synthetic 64-bar reference and quote
+tests/fixtures/screen_modes/long_ref.mgl, quote_song.mgl, refs_long.json   # synthetic 64-bar reference and quote
 tests/fixtures/r6_screen/golden_screen.json         # regenerated
 ```
 

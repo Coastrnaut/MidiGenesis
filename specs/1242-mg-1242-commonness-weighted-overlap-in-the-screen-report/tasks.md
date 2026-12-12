@@ -24,7 +24,7 @@
 
 - [X] T006 [US3] Without background: `weighting.status` "absent", reason "no background corpus declared", no `weighted_overlap` in any match; outcome and match order equal with and without a corpus; bad background provenance and duplicate label refused
 - [X] T007 [US3] Manifest `background` in src/cli/studio/studio_screen.cpp (same loader as sources; more than 64 -> studio.usage.references; provenance -> studio.validation.source)
-- [X] T008 [US3] Fixtures tests/fixtures/r6_screen/refs_background.json, bg_scale_a.mgl, bg_scale_b.mgl, bg_bad.json and CLI case `weighted` in tests/cli/studio/screen/screen_modes.cmake: identical reruns, status weighted, pieces 2, every match has weighted_overlap; a background entry with provenance `scraped` exits 5
+- [X] T008 [US3] Fixtures tests/fixtures/screen_modes/refs_background.json, bg_scale_a.mgl, bg_scale_b.mgl, bg_bad.json and CLI case `weighted` in tests/cli/studio/screen/screen_modes.cmake: identical reruns, status weighted, pieces 2, every match has weighted_overlap; a background entry with provenance `scraped` exits 5
 
 ## Phase 6: Polish
 

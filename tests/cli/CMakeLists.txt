@@ -570,7 +570,7 @@ endif()
 if(TARGET midigenesis_ws)
     foreach(_case all_voice weighted shared_run passage qd_reference)
         add_test(NAME cli.screen_${_case}
-            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}/r6_screen"
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}/screen_modes"
                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/screen_${_case}" -DCASE=${_case}
                     -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/screen/screen_modes.cmake")
         set_tests_properties(cli.screen_${_case} PROPERTIES PASS_REGULAR_EXPRESSION "screen_modes ${_case}: OK" TIMEOUT 600

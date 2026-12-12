@@ -26,7 +26,7 @@
 
 - [X] T007 [US3] Case `all_voice` part 3: unrelated dev reference has hit false in every entry for both candidates; reports byte-identical on rerun
 - [X] T008 [US3] `--mode` in src/cli/studio/studio_screen.cpp (params schema, `studio.usage.mode` exit 2) and keep each reference song in `ScreenSource::score`
-- [X] T009 [US3] CLI case `all_voice` in tests/cli/studio/screen/screen_modes.cmake registered as `cli.screen_all_voice` in tests/cli/CMakeLists.txt: two identical runs on tests/fixtures/r6_screen, mode all_voice, unrelated clear in every representation, `--mode nosuch` exit 2
+- [X] T009 [US3] CLI case `all_voice` in tests/cli/studio/screen/screen_modes.cmake registered as `cli.screen_all_voice` in tests/cli/CMakeLists.txt: two identical runs on tests/fixtures/screen_modes (the MG-669 song, transposed copy and unrelated line), mode all_voice, unrelated clear in every representation, `--mode nosuch` exit 2
 
 ## Phase 6: Polish
 

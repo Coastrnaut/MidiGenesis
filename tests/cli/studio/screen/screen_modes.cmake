@@ -17,7 +17,7 @@
 #               flags none; without --references there is no reference_screen; a bad policy value (schema check,
 #               params/reference_policy) and a policy without references (studio.usage.reference_policy) exit 2;
 #               refs_qd_bad.json (refused provenance) exits 5.
-# Inputs: -DWS=<midigenesis_ws> -DFIXTURES=<tests/fixtures/r6_screen> -DWORK=<dir> -DCASE=<case>
+# Inputs: -DWS=<midigenesis_ws> -DFIXTURES=<the screen fixture folder> -DWORK=<dir> -DCASE=<case>
 cmake_minimum_required(VERSION 3.25)
 
 set(_failures 0)

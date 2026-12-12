@@ -21,7 +21,7 @@ weights of the reference line's n-grams. A `weighting` block is always written. 
 **Storage**: none.
 
 **Testing**: `core.screen_weighted` (case `weighted` of `screen_modes_check`), `cli.screen_weighted` (case `weighted` of
-`tests/cli/studio/screen/screen_modes.cmake` with a fixture manifest `tests/fixtures/r6_screen/refs_background.json`
+`tests/cli/studio/screen/screen_modes.cmake` with a fixture manifest `tests/fixtures/screen_modes/refs_background.json`
 and synthetic MGL background pieces). The MG-669 golden is regenerated (adds `weighting`).
 
 **Target Platform**: Windows x64 of record; Linux and macOS CI.
@@ -57,7 +57,7 @@ src/analysis/originality_screen.cpp                 # weights, weighted_overlap,
 src/cli/studio/studio_screen.cpp                    # manifest `background`
 tests/core_standalone/screen_modes_check.cpp        # case weighted
 tests/cli/studio/screen/screen_modes.cmake          # case weighted
-tests/fixtures/r6_screen/refs_background.json, bg_scale_*.mgl   # synthetic background
+tests/fixtures/screen_modes/refs_background.json, bg_scale_*.mgl   # synthetic background
 tests/fixtures/r6_screen/golden_screen.json         # regenerated (weighting absent block)
 ```
 

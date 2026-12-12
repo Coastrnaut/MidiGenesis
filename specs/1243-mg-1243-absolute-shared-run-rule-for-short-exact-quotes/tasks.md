@@ -24,7 +24,7 @@
 ## Phase 5: User Story 3 - the rule is visible and on the command line (P2)
 
 - [X] T006 [US3] Write `run_rule` (min_notes, min_beats, exact, version) in every report in src/analysis/originality_screen.cpp and add it to the `studio screen` output schema in src/cli/studio/studio_screen.cpp
-- [X] T007 [P] [US3] Add fixtures tests/fixtures/r6_screen/long_ref.mgl, quote_song.mgl, refs_long.json (synthetic) and a README paragraph
+- [X] T007 [P] [US3] Add fixtures tests/fixtures/screen_modes/long_ref.mgl, quote_song.mgl, refs_long.json (synthetic) and a README paragraph
 - [X] T008 [US3] Add case `shared_run` to tests/cli/studio/screen/screen_modes.cmake and the foreach list in tests/cli/CMakeLists.txt
 
 ## Phase 6: Polish
