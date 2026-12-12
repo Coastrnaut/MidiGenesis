@@ -146,6 +146,7 @@ add_library(mg_evidence_lib STATIC
     kit/records/record.cpp
     kit/records/lineage.cpp
     kit/records/integrity.cpp
+    kit/records/bundle_parts.cpp
     kit/records/sanitize.cpp
     kit/records/replay.cpp
     kit/records/fidelity.cpp
