@@ -1,6 +1,6 @@
 # Cluster drafts 004 (E4): truncated role answers
 
-2 MG feature drafts with 16 acceptance rows, made from research's truncation join and register item 56. No ids are
+2 MG feature drafts with 17 acceptance rows, made from research's truncation join and register item 56. No ids are
 allocated and there are no ledger edits. The owner has decided nothing on either item. The code trace for both is in
 `../tcrit/tcrit-evidence-001.md` (origin/main df11201c3). drafts-004-index.tsv has one line per source and draft.
 
@@ -15,11 +15,14 @@ the failing fixture is a planted wrong behaviour the test must reject.
 
 | draft | title | sources | AC rows |
 |---|---|---|---|
-| DRAFT-T1 | Announce and record a role's offline fallback | 4 | 8 |
+| DRAFT-T1 | Announce and record a role's offline fallback | 5 | 9 |
 | DRAFT-T2 | Report a truncated tool call as truncation, not `response.tool_input` | 4 | 8 |
 
 Revision 2 (steer.md 11.7.77 item 3, adopted in 11.7.79): T1 AC-7/AC-8, T2 AC-6..AC-8, the `boundary-mock` fixture
 and a proposed dispatch policy for a framed tool block followed by cut-off commentary. 16 acceptance rows now.
+
+Revision 3 (steer.md 11.7.88 E4): T1 AC-9, a missing role answer or missing passage is told apart from a successful
+provider answer, with the `absent-mock` fixture. 17 acceptance rows now.
 
 ## DRAFT-T1: Announce and record a role's offline fallback
 
@@ -37,7 +40,9 @@ accepting the song as model-written.
 
 **Artifact.**
 - Per role, a fallback record: `role`, `reason` (`truncation`, `refusal`, `invalid_answer`, `provider_failure`,
-  `budget`), `failure_code`, `stop_reason`, `output_tokens`, `max_tokens`, `calls`.
+  `budget`, `no_answer`), `failure_code`, `stop_reason`, `output_tokens`, `max_tokens`, `calls`.
+- Per role, `answer_status` (`answered` | `partial` | `absent`) and `missing_passages` (the requested passages with
+  no answer block), on every role, including roles that answered (AC-9).
 - A song-level `model_contribution`: `full` | `partial_offline` | `offline`, with the list of fallback roles.
 - The same facts in the coordinator's structured session record, in `result.json` of mg_real_run aisong
   (`generation.role_fallbacks`, `final.model_contribution`), in `studio song --json` and its text report as an
@@ -60,6 +65,7 @@ relabelling the failure code (DRAFT-T2; T1 uses T2's code when present and the s
 | AC-6 | The record is accurate per role, not per session. | `trunc-mock` truncates `harmonic_analyst` and `music_theorist` answers with an ordinary refusal: two records with reasons `truncation` and `refusal`; `rhythmic_analyst` has none. | Both records with the same reason, or a record on `rhythmic_analyst`: the test fails. |
 | AC-7 | A fallback is announced only when one occurred; incomplete commentary is its own field. | `boundary-mock` Case A (below) under DRAFT-T2's dispatch policy: the framed tool action is dispatched and staged, so no fallback record and no fallback warning. The role's record carries `commentary_complete: false` and `stop_reason: max_tokens`, and the report shows "commentary cut off" as a note, not as "offline fallback". | A fallback warning or `partial_offline` marking for Case A, or `commentary_complete` missing or `true`: the test fails. |
 | AC-8 | Warnings belong to their own run; nothing carries over. | The same role (`harmonic_analyst`) runs in two runs of one song: run R1 with `trunc-mock` (fallback, reason `truncation`), run R2 with a normal answer. Reopen offline: one warning keyed `{run_id: R1, role: harmonic_analyst, reason: truncation}`; R2 shows no warning and `model_contribution: full`. Swap the order (R1 normal, R2 truncated): the warning names R2 only. Zero sends on reopen. | A warning keyed by role only, R2 shown as fallback because R1 was, R1's warning lost after R2, or a send on reopen: the test fails. |
+| AC-9 | A missing role answer or a missing passage is never recorded as a successful provider answer. | `absent-mock` (scripted mock): case M1, the `harmonic_analyst` call ends with no answer (zero content blocks, no `stop_reason`, `output_tokens` 0); case M2, the `music_theorist` answer ends `end_turn` but has no block for the requested passage (bars 9-16) while bars 1-8 are answered. The records differ from a successful answer (`rhythmic_analyst`, `answer_status: answered`, `stop_reason: end_turn`, every requested passage present): M1 gives `answer_status: absent` and a fallback record with reason `no_answer`; M2 gives `answer_status: partial` with `missing_passages: [bars 9-16]`; both set `model_contribution: partial_offline` and an announced warning. | A planted reporter that treats an absent answer as success (no fallback record, `answer_status: answered` or no status, `model_contribution: full`) or that counts M2's role as complete because the call ended `end_turn`: the test fails. A record for M1 or M2 whose fields equal the successful role's fields also fails. |
 
 **Fallback evidence versus notice (11.7.77 reasoning, adopted in 11.7.79 as a T-CRIT reporting rule).** The record
 separates four facts: (1) evidence of fallback (the fallback record), (2) durable notice available to the musician (the
@@ -84,6 +90,7 @@ authorship, coordinator.cpp:312-318), MG-585 (announced offline fallback, plan l
 | register item 56 | docs/lab/research-review-audit/rc1-disclosure-register.md:1451-1462 | research |
 | code trace | docs/lab/engineering/idea-inventory/tcrit/tcrit-evidence-001.md §2 | engineering review lane |
 | Codex falsification review | docs/lab/engineering/steer.md 11.7.77 item 3 (review/discovery, 18:03 EST), adopted 11.7.79 | Codex / lead |
+| Codex E4 coverage note | docs/lab/engineering/steer.md 11.7.88 Next E4 (review/discovery, 19:02 EST) | Codex / engineering review lane |
 
 ## DRAFT-T2: Report a truncated tool call as truncation, not `response.tool_input`
 
