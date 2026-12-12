@@ -982,7 +982,7 @@ Totals: 30 of 30 briefs and 510 cells (170 ok, 340 failed). Stage 2's `b5-ab` an
 briefs P001-P006, so stage 1's 28 ok and 50 failed cells are part of these numbers and are not added. Requests and cost
 do add up: requests 1878 (228 + 1650); charged 71.075888 (9.235848 + 61.840040), all billed, 0 booked;
 no uncertain request and no resend. (Corrected 2026-12-12; rulings §183.) Arm R (offline A0, 0 USD) has no folder under `rp031/` in the results repository;
-it is context only, is produced in XC-13 and is counted nowhere (rulings §177). Failures are ITT; a "C" failure is a refused plan with no song and no
+it is context only, was produced offline in XC-13 and is counted nowhere (rulings §177). Failures are ITT; a "C" failure is a refused plan with no song and no
 fallback. Stage 2 bench folders are cumulative (b5 holds all 30 briefs, with earlier answers replayed, not resent).
 
 Per-arm cells, costs, validity and adherence go in `rp031-report-v2.md` tables T1-T7. Qwen stratum: not part of this

@@ -14,7 +14,7 @@ Answer with the number and a letter, for example "1 A, 2 A, 3 A".
   it is met with no margin. A seventh reason (E50) holds only in its own family of tests and is not counted.
 - **First paid study (RP-031, 30 briefs, exploratory).** The score is the share of the key, mode and metre named in the
   brief that the song has. A failed song counts 0.
-  - The longer route (C) scored higher than one direct call (A). (shift 0.500, 95% interval 0.100 to 0.500, adjusted p 0.0006)
+  - The plans of the longer route (C) scored higher than one direct plan with at most one repair (A), because many more of A's plans were refused. (shift 0.500, 95% interval 0.100 to 0.500, adjusted p 0.0006)
   - No higher score could be shown for C than for picking the best ranked of ten plans (D), at roughly similar cost. They
     may still differ. (shift 0.000, 95% interval 0.000 to 0.500, adjusted p 0.117)
   - C scored higher than the tool route (B), but only because B failed all 30 times at its limit of two tool turns.
@@ -22,7 +22,7 @@ Answer with the number and a letter, for example "1 A, 2 A, 3 A".
   - A gave no accepted plan in 17 of 30 briefs, D in 7 and C in 2, and each such brief counts 0. Where both arms had a
     value, the shift was 0.000 for C and A and 0.000 for C and D.
   - C always ran last, so a change at the provider could explain a difference. Only C's plan was compared, not its
-    role comments. Most briefs name only one or two things that can be scored. This says nothing about how the music
+    role comments. In 28 of the 30 briefs the score is in effect one check: is the song in the named key. This says nothing about how the music
     sounds, and it changes no claim grade.
 - Most paid attempts failed: 736 of 1,064 counted cells gave no accepted plan or song.
 - Spend: 934.212748 USD billed. The run logs total 939.321898 USD, which includes 5.109150 USD booked but not billed.

@@ -401,7 +401,7 @@ The final songs of arm C's route had the same median as its plans (1.000). This 
 | R (context) | 30 | 0.500 | 0.000 to 1.000 | 30 | 0.500 | 0.000 to 1.000 |
 
 Adding the tempo hint and scoring the key as one attribute does not change the order of the
-medians. No test was run on this row.
+medians of arms A to D (arm R falls from 1.000 to 0.500). No test was run on this row.
 
 ### T3b. Undefined realised key (sensitivity, ruling dd710290c) (exploratory, owner 2026-12-09; not confirmatory evidence)
 
@@ -428,18 +428,25 @@ No scored song had an undefined key, so the recount changes nothing. Descriptive
 
 Differences are C minus the other arm, per brief. Holm applies to the ITT rows only. These p values are exploratory.
 
-**C against A (one plan from one call).** Counting every brief, adherence was higher for arm C's plans than for arm A's
+**C against A (one plan, at most one repair call).** Counting every brief, adherence was higher for arm C's plans than for arm A's
 (Hodges-Lehmann shift 0.500, 95% bootstrap interval 0.100 to 0.500; one-sided exact Wilcoxon W+ = 157, raw p = 0.0003, Holm-adjusted p = 0.0006, m = 3; 30 briefs, of which 12 had no difference and were dropped by the test). Arm A had no accepted plan in 17 of 30 briefs and arm C in 2. After the five engine seeds, 17 cells of arm A
 and 2 of arm C count as failed. In the 11 briefs where both arms have a value, the shift was 0.000 (95% interval 0.000
 to 0.000; raw p = 1.0000, a sensitivity row outside the Holm family). Where both arms have a value, arm C's shift was not above 0. The difference
 over all briefs therefore comes from failed cells, not from closer following of the brief.
+Post hoc and descriptive: arm C scored higher in 16 briefs, lower in 2 and the same in 12, and in all 16 arm A had no accepted plan.
 
 **C against D (the highest ranked of ten plans, designed to match arm C's median cost).** Counting every brief, the test did not show higher adherence for arm C's plans than for the plan ranked first of
-ten in arm D (Hodges-Lehmann shift 0.000, 95% bootstrap interval 0.000 to 0.500; one-sided exact Wilcoxon W+ = 40.5, raw p = 0.1172, Holm-adjusted p = 0.1172, m = 3; 30 briefs, of which 20 had no difference and were dropped by the test). This does not show that the arms are equal. With 30 briefs the test could detect a standardised shift of about 0.48.
+ten in arm D (Hodges-Lehmann shift 0.000, 95% bootstrap interval 0.000 to 0.500; one-sided exact Wilcoxon W+ = 40.5, raw p = 0.1172, Holm-adjusted p = 0.1172, m = 3; 30 briefs, of which 20 had no difference and were dropped by the test). This does not show that the arms are equal. For 30 briefs the detectable standardised shift was about 0.48 (80% power, one-sided alpha 0.05 before the Holm step).
+That figure depends only on the number of briefs. Only 10 briefs had a difference, so the test was less sensitive than it suggests.
 The measured median cost per brief was 0.579 USD for arm C and 0.682 USD for arm D, so the match is approximate. Arm C's
-cost includes role comments that are not part of its plan. Arm D had no accepted plan among ten in 7 of 30 briefs and arm C none in 2.
+cost includes role comments that are not part of its plan. The six cells of arms C and C2 that stopped at the plan step cost 0.131 to 0.192 USD,
+so for the plan alone arm D probably spent several times more than arm C. Arm D's plans had no repair call; arms A and C could use one.
+The ranking chose among accepted plans only: 9 briefs had one such plan and 14 had two or more. Arm D had no accepted plan among ten in 7 of 30 briefs and arm C none in 2.
 After the five engine seeds, 7 cells of arm D and 2 of arm C count as failed. In the 22 briefs where both arms
 have a value, the shift was 0.000 (95% interval 0.000 to 0.000; raw p = 0.9375, a sensitivity row outside the Holm family).
+Post hoc and descriptive: arm C scored higher in 7 briefs, lower in 3 and the same in 20. In 6 of the 7, arm D had no accepted plan. In the 3, some or all of
+arm C's songs were read as the major key three semitones above the named tonic, which can be an error of the key estimate or of the plan.
+The p rests on few cells: if one more arm D value were 0, the raw p would lie between 0.049 and 0.090, depending on the brief.
 
 **C against B (tool loop, at most two tool turns).** Counting every brief, adherence was higher for arm C's plans than for arm B (Hodges-Lehmann shift 1.000, 95% bootstrap interval 0.600 to 1.000; one-sided exact Wilcoxon W+ = 351, raw p < 0.0001, Holm-adjusted p < 0.0001, m = 3; 30 briefs, of which 4 had no difference and were dropped by the test). Arm B gave no accepted plan in any of
 its 30 cells, because each one stopped at the registered limit of two tool turns. Every arm B value is therefore 0, and the
@@ -449,7 +456,9 @@ result shows only that arm B failed at that limit. It is no evidence against too
 in every block, and the repeat samples C2 and var-A ran last. In R-2 and R-4 the low and high effort cells ran after the medium
 cells. A change at the provider over those hours cannot be told apart from a difference between arms. Arm C's value comes from the
 plan its route kept, so the comparison measures arm C's planning step, not the route with several roles. Each brief has few
-scored attributes: one in 7 briefs, two in 21 and three in 2. A failed cell counts 0, so a difference can come from how many
+scored attributes: one in 7 briefs, two in 21 and three in 2. In every scored song, tonic and mode got the same verdict, because both come from one key estimate.
+So in 28 of the 30 briefs the score is in effect one check, whether the song is in the named key. The estimate is only ever major or minor,
+so the one mixolydian brief (P021) could not score above 1/3. A failed cell counts 0, so a difference can come from how many
 plans were accepted as well as from how well the songs follow the brief. Adherence checks the key, mode and metre that the brief names against the song.
 It does not measure musical quality, and nobody listened to the songs for it.
 
@@ -463,7 +472,7 @@ It does not measure musical quality, and nobody listened to the songs for it.
 
 These zeros are counted 0 by the registered ITT rule; they are not observed model failures. The PP rows are the only
 view without them. Blocks ran A+B, D, C, then C2 and the variance block, so stops near the end of the window fall on arm
-C first, which biases the ITT comparisons C vs A, B and D against C.
+C first, which would bias the ITT comparisons C vs A, B and D against C. No such cell occurred.
 
 ### T5. C2 block (second arm C sample, descriptive) (exploratory, owner 2026-12-09; not confirmatory evidence)
 
@@ -657,7 +666,8 @@ Earlier pins: command lines b42cdd2b0, RV path and Qt check a3c34cad1, RV/W path
    adherence in either direction against untuned prompts.
 7. **One host.** All runs used one Windows machine, one key ring and one provider window.
 8. **No listener evidence.** Adherence is a rule on realised notes. It is not musical quality. No listening was done.
-9. **Ties.** Adherence takes few values, so ties lower the power of the Wilcoxon test. The achieved MDE is reported.
+9. **Ties.** Adherence takes few values (84 of the 90 values from accepted plans in arms A, C, C2 and D are 0 or 1), so ties and zeros lower the power of
+   the Wilcoxon test. The achieved MDE depends only on n = 30 and does not include this loss.
 10. **Qwen stratum not run** in this release.
 11. **Key verdict on no evidence.** On the frozen build the e63 key verdict can pass C major on empty or flat realised
     notes. The notes-only key estimate keeps its legacy C major there (key_estimate.cpp:113-127), and
