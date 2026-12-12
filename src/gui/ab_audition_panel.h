@@ -8,7 +8,7 @@
 // "&Quit preview" (the cancel, Alt+Q, or Escape while the panel has focus: stops and unloads the pair; Alt+T and Alt+N
 // are the Tools and Transport menu-bar access keys, so they are not used here); the state text says
 // "from bar N", the state word (playing, paused, stopped, cleared) and "released K notes" after a switch or stop.
-// MG-1381: "&Keep when switching" (Alt+K) chooses what a switch keeps: the same bar and beat, or the same elapsed time.
+// MG-1381: "Keep when switching" (Alt+Z) chooses what a switch keeps: the same bar and beat, or the same elapsed time.
 // MG-1382: four shortcuts work while the focus is in this panel, each listed and changeable in the keyboard action map:
 // switch (Ctrl+T), play or pause (Ctrl+P), stop (Ctrl+.) and accept the candidate (Ctrl+Shift+A). One line names the
 // current keys. The panel only asks its host to accept (setAcceptHandler) and states the outcome in words.

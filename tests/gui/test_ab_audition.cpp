@@ -483,8 +483,8 @@ private slots:
         QCOMPARE(choice->accessibleName(), QString("Keep when switching"));
         bool labelled = false;
         for (auto* l : panel.findChildren<QLabel*>())
-            if (l->text() == QLatin1String("&Keep when switching") && l->buddy() == choice) labelled = true;
-        QVERIFY2(labelled, "the list has a label with Alt+K");
+            if (l->text() == QLatin1String("Keep when switching (&Z)") && l->buddy() == choice) labelled = true;
+        QVERIFY2(labelled, "the list has a label with Alt+Z");
         const Composition a = longSong(), b = slowerCandidate(a);
         QVERIFY(ab.load(a, b, {}, "tokA", "candB").ok());
         // First the rule of today: the same bar and beat, which is another second in the slower song.

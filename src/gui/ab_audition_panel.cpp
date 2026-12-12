@@ -80,7 +80,7 @@ AbAuditionPanel::AbAuditionPanel(AbAuditionController* controller, QWidget* pare
     alignment_->setAccessibleName(tr("Keep when switching"));
     alignment_->setAccessibleDescription(
         tr("What stays the same when you switch between A and B: the bar and beat, or the time since the start of the song. It applies from the next switch."));
-    startForm->addRow(tr("&Keep when switching"), alignment_);
+    startForm->addRow(tr("Keep when switching (&Z)"), alignment_);
     root->addLayout(startForm);
     state_ = new QLabel(this);
     state_->setObjectName("abAuditionState");
