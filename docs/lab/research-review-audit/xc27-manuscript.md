@@ -16,7 +16,7 @@ reason for E15, and two sets describe the next study and the owner's listening a
 | M1 | 114, 136, 999-1001 | "The paid comparisons are still an empty slot", "paid comparisons still held", and "Slot G, Slot I and Slots K and L are not filled in this version". All are filled or closed. The patch also says in which section each slot stands, because A, B, I, J, K and L are spread over five sections | Slots G, I, K, L in the paper; rulings §200, §201, §205 |
 | M2 | 1863-1864 | "E15's third attempt timed out under load" contradicts Slot H (both full attempts completed every step; the evidence bundle failed) | items 65, 69; rulings §172 |
 | M3 | 11-16, 34-35, 96-98, 1061, 1385, 1464, 1873-1878, 2054, 2064-2066, 2084, 2099-2112, 2152 | The next study is described by its old design (families F1 and F2, a 28 USD pilot, the funding-trigger rule) with a primary "not yet decided". Since 2026-12-10 there is a newer draft with one question (typed musical tools against the same plan-only workflow), and the owner confirmed that the old funding rule does not apply to it. On 2026-12-11 the owner held the study. The paper also calls the same study "H1" in Slot C and item 66 without saying so, and says there that it is "not run", while the abstract says that it comes next | rulings §107, §123, §135; `agents-1210b/b105/part-1-design-v7.1.md` sections 1-3; closing records section 1d; item 66 |
-| M4 | 9, 163, 1484, 1818-1819, 1999, 2050-2051, 2157, 2235-2237 | "The only listening planned is the owner's own blind session", "limited evidence, reported apart". Slot L and Section 8.2 item 16 say that it was not held, that none is planned before the next study, and that a later one is private and not cited | Slot L; rulings §201; `xc28-owner-disposition-packet.md`, "Already decided" |
+| M4 | 9, 163, 1484, 1818-1819, 1999, 2050-2051, 2157, 2237-2239 | "The only listening planned is the owner's own blind session", "limited evidence, reported apart". Slot L and Section 8.2 item 16 say that it was not held, that none is planned before the next study, and that a later one is private and not cited | Slot L; rulings §201; `xc28-owner-disposition-packet.md`, "Already decided" |
 
 **M3, lead's decision.** The patches add a dated status note at the top of Section 10.3 and keep the old design text below it as a
 record. They name the newer draft's question but no threshold, price or sample size. If the lead wants the newer draft
@@ -36,7 +36,7 @@ matches the rulings. `candidate-studies.md` and technical report Section 9.3 may
 | m7 | 1429 | P3 "on key 3"; Section 8.3 item 22 and the Slot K note say two keys |
 | m8 | 511 | "The same evening" has no date. It was 2026-12-09 (technical report, RC1 evidence build) |
 | m9 | 2196 | "35 offline entries with a result"; Slot C counts 25 with a result and 35 with a valid outcome |
-| m10 | 2120 | RC1's sealed prompts are described as if the runs were still to come |
+| m10 | 2116-2117 | RC1's sealed prompts are described as if the runs were still to come |
 | m11 | 1969-1970 | The unexplained spend gap is given as two parts, "too". One sum (8.37 USD, the two printed amounts added) is easier |
 | m12 | 248, 358, 494, 1337, 1360 | Words without a definition: MCP, "item 35", "quiet window", "PM session", lane, key 1-5, frozen ring, room |
 | m13 | README, label table | The manuscript uses seven labels; the README lists six. Row added |
