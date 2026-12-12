@@ -10,6 +10,19 @@
 with "same elapsed time" chosen, switching from A at 10.0 s lands B at 10.0 s, and after switching back to A and
 returning to B the mode is still "same elapsed time".
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Is elapsed time counted from the start of the song or from the chosen start bar? → A: From the start of each song, so
+  "A at 10.0 s" lands on "B at 10.0 s" whatever the start bar is.
+- Q: What does a loop do when the sides have different tempos and "Same elapsed time" is chosen? → A: The loop keeps its
+  bars on each side; a landing outside the looped passage moves to its start and is named (Edge Cases).
+- Q: Is the choice remembered after the studio is closed? → A: No; a new studio starts with "Same bar and beat" (FR-001).
+- Q: Does changing the choice while the music plays move the playback? → A: No; it applies from the next switch (FR-007).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Compare two versions at the same moment in time (Priority: P1)
