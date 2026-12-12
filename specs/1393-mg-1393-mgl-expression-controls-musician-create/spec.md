@@ -12,6 +12,21 @@ measured."
 Words: *channel pressure* is how hard the keys of a whole channel are held; *poly pressure* is the same for one key;
 *MPE* (MIDI Polyphonic Expression) gives each sounding note its own channel, so that each can bend and swell alone.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Resolved with reversible defaults under the standing autonomy rule, no owner question.
+
+- Q: One statement or two for the two kinds of pressure? → A: One, `PRESSURE [key] value AT place`; with a key it is poly
+  pressure, without one channel pressure.
+- Q: Is `PRESSURE` a reserved word? → A: No; names that are already in use stay allowed, and the language revision grows
+  only by an addition.
+- Q: Does MPE need its own statement? → A: No. A zone is announced with the three controller events the MIDI
+  specification defines, and each voice is a track on its own channel; only pressure was missing.
+- Q: Where is it measured? → A: In `midigenesis analyze`, in one extra block that appears only when the song has such
+  events.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Write pressure in a plan (Priority: P1)
