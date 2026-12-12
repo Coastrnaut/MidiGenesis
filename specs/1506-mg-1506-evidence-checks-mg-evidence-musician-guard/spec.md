@@ -87,6 +87,14 @@ A musician checks a song folder whose list is a `SHA256SUMS` file.
 
 - A parts list without a `whole` line, with an unreadable line or with parts out of order: a finding.
 - Parts without a parts list: a finding, the parts are not guessed at.
+- A parts list with a `whole` line and no `part` line: a finding, and the empty text is still compared with the `whole` line.
+- A parts list that names an entry with a sealed name: the line is counted as skipped. Nothing of it is printed, opened or
+  compared, also when it is the `whole` line.
+- An entry with a sealed name that makes the archive unreadable: the finding gives its number in the archive, not its name.
+- A file listed twice, also under another spelling or through a link: a finding.
+- An empty `SHA256SUMS`: a finding. An `index.csv` without rows stays allowed, because a run can end without a file.
+- A listed file, a folder or a bundle part that is a link to a place outside the folder or to a sealed place: refused
+  before any song is opened.
 - Only the small `bundle.zip.sha256` file is there, without bundle or parts: a finding.
 - A list file that does not exist: an error, never a pass.
 - A list row that points outside the folder: refused before any file is opened, as today.
@@ -110,6 +118,9 @@ A musician checks a song folder whose list is a `SHA256SUMS` file.
 - **FR-006**: If `bundle.zip.sha256` or a `bundle-manifest.json` lies beside the bundle, it MUST agree with the bundle.
 - **FR-007**: The check MUST NOT open, list or name a file or folder with a sealed name; it reports how many were
   skipped. A sealed name in an argument MUST be refused before anything is read.
+- **FR-010**: Before a song or a bundle file is opened, its real place, links followed, MUST be known. A place outside the
+  folder of the check, or one with a sealed name in it, MUST be refused. The real place MUST NOT be printed.
+- **FR-011**: A parts list without `part` lines, a file listed twice and an empty `SHA256SUMS` MUST be findings.
 - **FR-008**: Any finding MUST end the check with the validation exit code; a missing list or an unreadable folder MUST
   end it with the input error code.
 - **FR-009**: Results of today's calls MUST stay the same, apart from the added count of skipped entries.

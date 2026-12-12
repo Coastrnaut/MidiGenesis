@@ -41,3 +41,11 @@ T001 first; then the stories in order, because they share integrity.cpp; T008 ->
 ## Phase 6: Convergence
 
 - [X] T010 End the check with an input error when the walk through a song folder stops early, in `tools/evidence/kit/records/integrity.cpp`, per FR-008 (partial)
+
+## Phase 7: Second review
+
+- [ ] T011 [US1] Plant in `tests/evidence/kit/records/plant_bundle.cpp` and check in mode `bundle_parts`: a parts list with only its `whole` line, and one empty part (FR-011).
+- [ ] T012 [US3] Plant with made-up names and check in mode `sealed_names`: a `whole` line, a `part` line and an unreadable archive entry with a sealed name; a folder link that leaves the kit folder, one to a sealed place, and a bundle folder that is such a link (FR-007, FR-010). A link that cannot be made fails the test.
+- [ ] T013 [US2] Check in mode `sha256sums`: a file listed twice and an empty list (FR-011).
+- [ ] T014 Build FR-007, FR-010 and FR-011 in `tools/evidence/kit/records/bundle_parts.cpp`, `integrity.cpp`, `record.h`, `record.cpp` and `tools/evidence/zipstore.cpp`.
+- [ ] T015 Run the tests `evidence.kit_records_*` again with the new cases. Run deferred to the final test run.
