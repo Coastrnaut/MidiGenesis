@@ -183,6 +183,12 @@ CatalogInfo screenCatalog() {
 
 }  // namespace
 
+Result<std::vector<analysis::ScreenSource>> loadScreenReferences(const std::string& path) {
+    auto loaded = loadManifest(path);
+    if (!loaded.ok()) return Result<std::vector<analysis::ScreenSource>>(loaded.error());
+    return std::move(loaded).take().sources;
+}
+
 void addScreenCommand(Registry& r) {
     CommandRow row{"screen", "near-literal originality screen against labelled reference sources (--references FILE [--threshold X] [--mode top|all_voice] --score FILE)",
                    nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdScreen};

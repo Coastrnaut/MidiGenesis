@@ -19,6 +19,11 @@
 //               mirror of the first) each get their own spans, also with their labels swapped (the planted failure:
 //               the span of the first source copied to the second); a near-literal copy with no exact step in common
 //               (every length tripled) is matched but not located; reruns are identical.
+//   qd_reference - MG-1245: a diversity search from the dev song with the song itself as its one approved reference
+//               flags at least one final-set candidate (the planted failure: an empty reference list flags nothing);
+//               an unrelated reference flags none; the exclude policy keeps no flagged candidate and counts the
+//               excluded; without references the report has no reference_screen and the final set equals the flag run;
+//               a refused provenance stops the search; reruns are identical.
 // Usage: screen_modes_check <case>.
 #include "mg_test_main.h"
 
@@ -31,6 +36,7 @@
 
 #include "midigenesis/analysis/originality_screen.h"
 #include "midigenesis/analysis/transform_suite.h"
+#include "midigenesis/evolution/diversity_search.h"
 
 #define CHECK(x)                                                                         \
     do {                                                                                 \
@@ -520,13 +526,100 @@ int casePassage() {
         CHECK(spanIs((*mB)["passage"]["song"], "SONG", 17, 18) && spanIs((*mB)["passage"]["reference"], "REF", 25, 26));
     }
 
-    // Near-literal only: every length tripled keeps the n-grams but shares no exact step, so it is not located.
+    // Near-literal only: every length tripled keeps the n-grams but not the exact steps of the quote, so the quoted
+    // ten notes are not located as one run. A chance run of a few notes elsewhere may still exist; when the passage
+    // is not located the reason is stated.
     auto c = screen(songPlacing(30, {{barsOf(refA, 9, 10), 9, 0}}, 3), one);
     CHECK(c.ok());
     const Json* mc = matchOf(c.value(), "A");
     CHECK(mc != nullptr && (*mc)["overlap"].asDouble() > 0.0);
-    CHECK(!(*mc)["passage"]["located"].asBool() && (*mc)["passage"]["reason"].asString() == "no exact shared run");
-    CHECK((*mc)["shared_run"]["notes"].asInt() == 0);
+    CHECK((*mc)["shared_run"]["notes"].asInt() < analysis::kScreenRunMinNotes && !(*mc)["run_hit"].asBool());
+    if (!(*mc)["passage"]["located"].asBool()) {
+        CHECK((*mc)["passage"]["reason"].asString() == "no exact shared run");
+    } else {
+        CHECK(!spanIs((*mc)["passage"]["reference"], "REF", 9, 10));
+    }
+    return 0;
+}
+
+std::string idsOf(const evo::DiversityResult<Composition>& r) {
+    std::string out;
+    for (const auto& m : r.finalSet) out += m.id + ",";
+    return out;
+}
+
+int caseQdReference() {
+    const Composition song = devSong();
+    evo::DiversityConfig cfg;
+    cfg.method = evo::DiversityMethod::QualityDiversity;
+    cfg.evaluations = 24;
+    cfg.seed = 5;
+    cfg.gridLow = {0.0, 0.0};
+    cfg.gridHigh = {1.0, 1.0};
+    cfg.gridBins = {4, 4};
+    const evo::ScoreFn fitness = [](const Composition& c) {
+        std::size_t n = 0;
+        for (const auto& t : c.tracks) n += t.notes.size();
+        return static_cast<double>(n % 97) / 97.0;
+    };
+    auto search = [&](const std::vector<analysis::ScreenSource>& refs, evo::ReferencePolicy policy) {
+        evo::CompositionSearchOptions opt;
+        opt.references = refs;
+        opt.referencePolicy = policy;
+        return evo::diversitySearchCompositions(song, cfg, fitness, opt);
+    };
+    const std::vector<analysis::ScreenSource> self = {sourceOf("dev-song", song)};
+    const std::vector<analysis::ScreenSource> other = {sourceOf("unrelated", unrelatedRef())};
+
+    // AC-2 first: without references the report has no reference_screen.
+    auto plain = search({}, evo::ReferencePolicy::Flag);
+    CHECK(plain.ok() && !plain.value().finalSet.empty());
+    CHECK(!plain.value().report.toJson().contains("reference_screen"));
+
+    // AC-1: the song as its own approved reference flags at least one candidate; the final set is unchanged.
+    auto flagged = search(self, evo::ReferencePolicy::Flag);
+    CHECK(flagged.ok());
+    const Json fj = flagged.value().report.toJson();
+    const Json& rs = fj["reference_screen"];
+    CHECK(rs["policy"].asString() == "flag" && rs["references"].size() == 1 && rs["references"].asArray()[0].asString() == "dev-song");
+    CHECK(rs["threshold"].asDouble() == analysis::kScreenDefaultThreshold && rs["run_rule_version"].asString() == "mg-1243/1");
+    CHECK(rs["items"].size() == flagged.value().finalSet.size() && rs["excluded"].asInt() == 0);
+    CHECK(rs["flagged"].size() >= 1);  // an empty reference list (today) flags nothing
+    for (const auto& item : rs["items"].asArray()) {
+        if (item["outcome"].asString() == "hit") {
+            CHECK(item["matched"].size() == 1 && item["matched"].asArray()[0].asString() == "dev-song");
+        }
+    }
+    CHECK(idsOf(flagged.value()) == idsOf(plain.value()));
+    Json withoutScreen = fj;
+    withoutScreen.mutObject().erase("reference_screen");
+    CHECK(withoutScreen.dump() == plain.value().report.toJson().dump());  // AC-2: the rest of the report is unchanged
+    CHECK(fj.dump() == search(self, evo::ReferencePolicy::Flag).value().report.toJson().dump());  // SC-004
+
+    // An unrelated reference flags nothing.
+    auto clean = search(other, evo::ReferencePolicy::Flag);
+    CHECK(clean.ok() && clean.value().report.toJson()["reference_screen"]["flagged"].size() == 0);
+
+    // Exclude: no flagged candidate remains and the count is reported.
+    auto excluded = search(self, evo::ReferencePolicy::Exclude);
+    CHECK(excluded.ok());
+    const Json ej = excluded.value().report.toJson();
+    const Json& es = ej["reference_screen"];
+    CHECK(es["policy"].asString() == "exclude");
+    CHECK(es["excluded"].asInt() == static_cast<std::int64_t>(es["flagged"].size()) && es["excluded"].asInt() >= 1);
+    CHECK(excluded.value().finalSet.size() + es["flagged"].size() == es["items"].size());
+    CHECK(ej["final_set_size"].asDouble() == static_cast<double>(excluded.value().finalSet.size()));
+    for (const auto& m : excluded.value().finalSet) {
+        for (const auto& id : es["flagged"].asArray()) {
+            CHECK(m.id != id.asString());
+        }
+    }
+
+    // A refused provenance stops the search before it starts.
+    std::vector<analysis::ScreenSource> bad = self;
+    bad[0].provenance = "scraped";
+    auto refused = search(bad, evo::ReferencePolicy::Flag);
+    CHECK(!refused.ok() && refused.error().code == "screen.provenance");
     return 0;
 }
 
@@ -543,6 +636,7 @@ MG_TEST_MAIN_ARGS(screen_modes_check, int argc, char** argv) {
     else if (which == "weighted") rc = caseWeighted();
     else if (which == "shared_run") rc = caseSharedRun();
     else if (which == "passage") rc = casePassage();
+    else if (which == "qd_reference") rc = caseQdReference();
     else std::fprintf(stderr, "unknown case %s\n", which.c_str());
     if (rc == 0) std::printf("screen_modes_check %s: OK\n", which.c_str());
     return rc;

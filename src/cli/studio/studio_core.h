@@ -17,6 +17,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/analysis/originality_screen.h"
 #include "midigenesis/core/exit_codes.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
@@ -194,7 +195,10 @@ void addAlbumExportCommands(Registry& r);
 void addAlbumRelationsCommand(Registry& r);  // MG-759 (R6-100): album relations (src/cli/studio/studio_album_relations.cpp)
 void addBenchCommand(Registry& r);  // MG-719 (R6-151): bench run (src/cli/studio/studio_bench.cpp)
 void addMetricCardCommand(Registry& r);  // MG-730 (R6-199): metrics card (src/cli/studio/studio_metric_cards.cpp)
-void addScreenCommand(Registry& r);  // MG-669 (R6-008): screen (src/cli/studio/studio_screen.cpp)
+void addScreenCommand(Registry& r);
+// MG-1245: the approved reference sources of an MG-669 references manifest (`sources` only), with the same checks and
+// error codes as `studio screen` (studio.parse/usage/io.reference(s), studio.usage.input_format).
+Result<std::vector<analysis::ScreenSource>> loadScreenReferences(const std::string& path);  // MG-669 (R6-008): screen (src/cli/studio/studio_screen.cpp)
 // MG-690 (R6-068): branch list|create|switch|promote|merge|diff, revision restore|show, history list|search
 // (src/cli/studio/studio_branch.cpp).
 void addBranchCommands(Registry& r);

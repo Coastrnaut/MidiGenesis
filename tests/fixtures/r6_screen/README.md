@@ -12,3 +12,7 @@ background corpus; `refs_background_bad.json` declares a background piece with a
 `long_ref.mgl`, `quote_song.mgl` and `refs_long.json` (MG-1243) are original material written for the absolute
 shared-run rule: a 64-bar reference from a fixed pseudo-random sequence, and a song that holds its bars 9-10 three
 semitones higher between low quarter notes, so the share of the reference is small but the shared run is two bars.
+
+MG-1245 (diversity search screen): `refs_qd_unrelated.json` lists only the unrelated melody, so a search from
+`song.mgl` flags nothing; `refs_qd_bad.json` lists `song.mgl` with the refused provenance `scraped`, so `studio lab qd
+--references` stops with exit 5 before the search. `refs.json` (the song itself approved) flags the near copies.
