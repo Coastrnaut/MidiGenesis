@@ -18,6 +18,12 @@ no model-written part are never marked as AI. Source PG-01; nearest MG-830, MG-1
 - Q: Should exports carry an AI provenance mark by default? → A: "Opt-in, off by default (Recommended)": songs with no
   model-written part are never marked as AI.
 
+### Session 2026-12-12
+
+- Q: What is the exact text of the mark? → A: One line: `MidiGenesis AI provenance: AI-assisted; models=<m1>,<m2>; roles=<r1>,<r2>; app=MidiGenesis <version>; revision=<token>` (labels and roles sorted, unique, commas inside a label replaced by spaces); reversible lead default, autonomous run.
+- Q: What happens for a song opened from a file (`--input`, `--mgl`) rather than a workspace with history? → A: Its history holds only versions by the person or the system, so no mark is written and the result says why (PG-01: never marked as AI without a model-written version).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; the derivation reads stored version records only.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A person chooses to label an AI-assisted export (Priority: P1)
@@ -70,7 +76,7 @@ the setting on and off, then read back; `core.ai_provenance_mark`, `cli.studio_e
   from was written by an assistant role; otherwise no mark is written (PG-01: never mark a song as AI without a
   model-written version).
 - **FR-003**: The mark text MUST state AI involvement and list the distinct model labels, the distinct roles, the
-  MidiGenesis version and the exported revision token, in one fixed documented format.
+  MidiGenesis version and the exported revision token, in the fixed format of the 2026-12-12 clarification.
 - **FR-004**: In a MIDI file the mark MUST be one text meta event (type 0x01) at tick 0 on the first (conductor)
   track; in a package every MIDI file of the bundle carries it.
 - **FR-005**: In a MusicXML score the mark MUST be one miscellaneous field in the identification block, named
