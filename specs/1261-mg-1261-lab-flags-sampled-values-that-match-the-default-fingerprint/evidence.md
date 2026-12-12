@@ -5,3 +5,5 @@
   committed reports points at a candidate with the same fingerprint.
 - Regenerated cycles: noEffect c01 1, c03 2, others 0. Ranking, shortlist, success and fingerprints unchanged (compared
   with the previous committed report.json); `catalog.discovery_lab` and promotions reproduce.
+
+- Converge (2026-12-12): converged; every FR/SC and contract line traced to code and a passing test; tasks.md unchanged.

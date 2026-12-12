@@ -6,3 +6,5 @@
   raw and normalised agree as min(1, raw / N) for every valid candidate; the planted raw-free copy is refused; raw units
   appear exactly on the semitone targets of the eight committed reports.
 - AC "0.375" corrected to the registry pairing 0.3000 = 18/60 (reversible agent decision, spec Assumptions).
+
+- Converge (2026-12-12): converged; every FR/SC and contract line traced to code and a passing test; tasks.md unchanged.

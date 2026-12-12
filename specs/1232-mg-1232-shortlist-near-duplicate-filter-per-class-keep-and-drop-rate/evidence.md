@@ -8,3 +8,5 @@
   near-copy keep_rate 0.333 drop_rate 0.667; distinct keep_rate 1.000 drop_rate 0.000.
 - `catalog.discovery_lab` passed: the lab's shortlist ids are unchanged in all eight cycles (shortlistAdmits gives the
   same decisions as the old inline loop).
+
+- Converge (2026-12-12): converged; every FR/SC and contract line traced to code and a passing test; tasks.md unchanged.
