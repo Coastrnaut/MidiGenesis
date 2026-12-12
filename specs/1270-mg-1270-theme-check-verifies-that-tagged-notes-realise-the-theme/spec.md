@@ -11,6 +11,19 @@ theme check verifies that notes tagged with the theme realise its intervals, and
 not. AC-1: a section whose tagged notes were re-pitched off the theme intervals is flagged and recurrence falls [pass:
 planted song / fail: tag-presence count unchanged].
 
+## Clarifications
+
+### Session 2026-12-12
+
+The run is autonomous: each question was answered with the recommended, reversible default.
+
+- Q: Must the existing `longform.theme_recurrence` fall, or a new figure beside it? → A: A new figure beside it. The
+  existing metric has recorded values that may not change.
+- Q: How much of a section's tagged material must play the theme? → A: At least half of its tagged notes, so planned
+  development of every second statement is not flagged.
+- Q: Is a whole statement moved to another scale step still the theme? → A: Yes, the intervals decide.
+- Q: Is the rhythm of the statement checked? → A: No, the scope names the intervals only.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The user is a person or agent who wants to know whether the theme really comes back, after edits that may have changed
