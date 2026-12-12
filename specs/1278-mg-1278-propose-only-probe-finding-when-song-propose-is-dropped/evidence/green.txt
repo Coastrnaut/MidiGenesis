@@ -1,0 +1,7 @@
+1278 green (slot-3 build s3g-b3, 2026-12-12; agent-ninja-release + agent-ninja-tier-extended)
+      Start 1682: core.r6_propose_only_probe
+      Start 1684: cli.r6_toolsafety_propose_only
+      Start 1683: core.r6_propose_only_drop_propose
+30/34 Test #1684: cli.r6_toolsafety_propose_only ...........   Passed    2.49 sec
+32/34 Test #1682: core.r6_propose_only_probe ...............   Passed    3.50 sec
+34/34 Test #1683: core.r6_propose_only_drop_propose ........   Passed    2.86 sec
