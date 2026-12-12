@@ -144,7 +144,7 @@ in ACM's terms, not reproduction by others). All 183 plans that an earlier build
 229 recorded cells, after up to two validator-guided repair turns) remained valid and realised byte-identically on rerun
 and identically to the output recorded on the earlier build. They also survived decompilation (serialisation of the
 notes into an engine-free plan, not recovery of the model's plan) and recompilation except for 8 same-pitch overlapping
-notes. The planned Windows, Linux and macOS steps, none run, are listed in the reproducibility statement.
+notes. The planned Linux, Windows and macOS steps, none completed and reviewed, are listed in the reproducibility statement.
 Separately, as a description of what the models wrote rather than of the substrate, the
 176 plans scored declared the stated key and the hinted tempo in their metadata, and the 10 whose prompt stated a
 metre declared it; the compiler does not check these against the brief. Musical quality, and any advantage of plans
@@ -2218,11 +2218,16 @@ the working tree; Git keeps them.
 
 **What is stored for RC1.** The private results repository holds, with sha256 lists that were checked at commit 7f0a854c2, the 46 frozen release files, the build record, the recorded calls and songs of the 35 offline entries that ended with a valid outcome (Slot C), the scripts that ran them, and the request logs, scores and statistics of RP-031. Two things are missing. For 29 offline entries the log does not name the outer script. The 71 paid lines of RP-031 have no program hash or key label per call; the program is known from its fixed path and from equal file checks before and after. The two scripts that ran stage 1's arm C are stored at commit 030eb1f09. From these files one number was derived again for each of 11 reason families, and the three RP-031 tests; all equal the stored results (`research-review-audit/record-trace.md`). The record lets the authors run each step again. It is not yet enough for an outsider, who has no access to it.
 
+**Where to check the RC1 results.** The result records (one `result.json` and one `manifest.json` per entry) are in
+`docs/lab/engineering/rounds/round6/results/` on the branch `research/paper` and at commit 6486ee3b9. The main branch leaves them out by the
+owner's rule, so the evidence commands run there show every entry as not run. To rebuild the tables or compare a rerun,
+check out the frozen commit `3190b5597`, put the records of 6486ee3b9 in that folder, and run the commands there.
+
 **Planned reproduction order.** The RC1 build is not byte-reproducible: a rebuild of the same commit gave different bytes for 7 of 8 tool binaries (the T017 rebuild,
 `paper/v2/reproduction-rules.md:76`).
-The frozen bin-root bytes (manifest cddd8b152, 46 files) are the only exact identity of what ran. The owner first fixed the order Windows, then Linux, then macOS. On 2026-12-12 at about 14:25 EST the owner put the Linux step first (deviation item 70; rulings §185). None of the three steps has
-run, and this report states or predicts no outcome for any of them. On 2026-12-12 the owner chose to
-sign off the evidence before reproduction, so all three steps are still owed; the Linux step now comes first (rulings §179, §185). A mismatch
+The frozen bin-root bytes (manifest cddd8b152, 46 files) are the only exact identity of what ran. The owner first fixed the order Windows, then Linux, then macOS. On 2026-12-12 at about 14:25 EST the owner put the Linux step first (deviation item 70; rulings §185). The Linux step
+began on 2026-12-12; none of the three steps has been completed and reviewed, and this report states or predicts no outcome for any of them. On 2026-12-12 the owner chose to
+sign off the evidence before reproduction, so no step is needed for that sign-off; the Linux step now comes first (rulings §179, §185). A mismatch
 found later will be reported beside the result it concerns. Step W is a same-host recomputation (Windows, same
 frozen binaries; deviation item 40). It would recompute every reported RC1 number from the stored outputs with the
 frozen bin-root binaries, at zero paid cost, and would require exact equality; it is a repeatability check, not an
