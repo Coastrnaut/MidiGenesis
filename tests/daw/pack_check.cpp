@@ -179,7 +179,19 @@ int run(const std::string& packDir, const std::string& reportPath) {
         const auto pt = toTick(pos, ppq, off);
         if (pt != 0 || off) origin.lines.push_back(f + ": item starts at " + num(pos) + " (tick " + std::to_string(pt) + ")" +
                                                    (off ? " off grid" : "") + ", pack origin 0");
-        const auto idx = static_cast<std::size_t>(s["index"].i());
+        // MG-1390: a pack exported without its muted tracks has a shorter song file; a kept track stands after the kept ones
+        // before it. Other packs (every track in the song file) keep the project's track number.
+        auto idx = static_cast<std::size_t>(s["index"].i());
+        std::size_t keptAll = 0, keptBefore = 0;
+        for (const JValue& k : pack["stems"].arr) {
+            const bool out = std::any_of(k.obj.begin(), k.obj.end(), [](const auto& kv) {
+                return kv.first == "excluded" && kv.second.kind == JValue::Kind::String && kv.second.str == "muted";
+            });
+            if (out) continue;
+            ++keptAll;
+            if (k["index"].i() < s["index"].i()) ++keptBefore;
+        }
+        if (keptAll < pack["stems"].arr.size() && song.tracks.size() == keptAll + 1) idx = keptBefore + 1;
         if (idx >= song.tracks.size()) {
             origin.lines.push_back(f + ": song file has no track " + std::to_string(idx));
             continue;

@@ -70,6 +70,5 @@ Checked by, date:
 ## Known limitations
 
 - Keyswitch profiles are generic examples; real sample libraries use their own keys (write a user map file).
-- The full song file always includes every track (muted ones too); `--exclude-muted` only drops stems.
 - The independent reader proves the files follow the SMF structure and match `stems.json`; it does not prove any DAW
   interprets them in a particular way.

@@ -353,7 +353,41 @@ private slots:
         QCOMPARE(rm.value().excluded, 2);
         auto meta = rm.value().metadata;
         QCOMPARE(meta["stems"].asArray()[4]["excluded"].asString(), std::string("muted"));
-        QCOMPARE(meta["song"]["tracks"].asInt(), std::int64_t(6));  // the full song keeps every track
+        // MG-1390: the song file leaves the muted track out too (it kept every track before, 6 with the conductor track).
+        QCOMPARE(meta["song"]["tracks"].asInt(), std::int64_t(5));
+        QCOMPARE(meta["stems"].asArray()[3]["excluded"].asString(), std::string("empty"));
+        auto song = [](const ProductionResult& r) {
+            const std::string b = readFile(pathFromUtf8(r.directory) / "same.mid");
+            return midi::readSmf(std::vector<std::uint8_t>(b.begin(), b.end()));
+        };
+        const auto all = song(ra.value());
+        const auto kept = song(rm.value());
+        QVERIFY(all.ok() && kept.ok());
+        QCOMPARE(all.value().tracks.size(), std::size_t(6));
+        QCOMPARE(kept.value().tracks.size(), std::size_t(5));
+        for (std::size_t i = 0; i < 5; ++i) {  // the muted pad is the last track: the others keep their events and end
+            QCOMPARE(kept.value().tracks[i].events.size(), all.value().tracks[i].events.size());
+            QCOMPARE(kept.value().tracks[i].events.back().tick, all.value().tracks[i].events.back().tick);
+        }
+        // A muted track without music carries the reason "muted" with the option and "empty" without it.
+        auto quiet = fixture();
+        quiet.tracks[3].muted = true;
+        const auto on = buildProductionSmf(quiet, o);
+        QVERIFY(on.ok());
+        QCOMPARE(on.value().stems[3].excluded, std::string("muted"));
+        QCOMPARE(songFileSmf(on.value(), o).tracks.size(), std::size_t(4));
+        auto off = o;
+        off.excludeMuted = false;
+        const auto plain = buildProductionSmf(quiet, off);
+        QVERIFY(plain.ok());
+        QCOMPARE(plain.value().stems[3].excluded, std::string("empty"));
+        QCOMPARE(songFileSmf(plain.value(), off).tracks.size(), std::size_t(6));
+        // Every track with music muted: refused, nothing is written.
+        QTemporaryDir silent;
+        auto hush = fixture();
+        for (auto& t : hush.tracks) t.muted = !t.notes.empty();
+        QCOMPARE(exportProductionMidi(hush, silent.path().toStdString(), o).error().code, std::string("production.empty"));
+        QVERIFY(fs::is_empty(pathFromUtf8(silent.path().toStdString())));
         // Failure leaves nothing behind.
         QTemporaryDir f;
         auto bad = fixture();

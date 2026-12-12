@@ -391,10 +391,37 @@ Result<ProductionSmf> buildProductionSmf(const Composition& src, const Productio
             s.firstTick = s.firstTick < 0 ? e.tick : std::min(s.firstTick, e.tick);
             s.lastTick = std::max(s.lastTick, e.tick);
         }
-        if (t.notes.empty() && t.controls.empty()) s.excluded = "empty";
-        else if (opt.excludeMuted && t.muted) s.excluded = "muted";
+        // MG-1390: the option decides first, so every track it leaves out of the song file carries the reason "muted".
+        if (opt.excludeMuted && t.muted) s.excluded = "muted";
+        else if (t.notes.empty() && t.controls.empty()) s.excluded = "empty";
     }
     return out;
+}
+
+midi::SmfFile songFileSmf(const ProductionSmf& p, const ProductionOptions& opt) {
+    if (!opt.excludeMuted) return p.song;
+    midi::SmfFile f = p.song;
+    f.tracks.resize(1);  // the conductor track keeps the project's end
+    for (std::size_t ti = 0; ti < p.stems.size(); ++ti)
+        if (p.stems[ti].excluded != "muted") f.tracks.push_back(p.song.tracks[ti + 1]);
+    return f;
+}
+
+midi::SmfExportReport songFileReport(const ProductionSmf& p, const ProductionOptions& opt) {
+    if (!opt.excludeMuted) return p.midiReport;
+    std::vector<int> place(p.stems.size(), -1);  // project track -> track of the written file, both counted from 0
+    int next = 0;
+    for (std::size_t ti = 0; ti < p.stems.size(); ++ti)
+        if (p.stems[ti].excluded != "muted") place[ti] = next++;
+    midi::SmfExportReport r;
+    r.keyApprox = p.midiReport.keyApprox;
+    for (auto w : p.midiReport.rewrites) {
+        const auto ti = static_cast<std::size_t>(w.track);
+        if (w.track < 0 || ti >= place.size() || place[ti] < 0) continue;
+        w.track = place[ti];
+        r.rewrites.push_back(std::move(w));
+    }
+    return r;
 }
 
 midi::SmfFile stemSmf(const ProductionSmf& p, std::size_t trackIndex) {
@@ -612,14 +639,18 @@ std::string dawImportChecklist(const Json& m) {
         o << "- [ ] Time signature " << t["numerator"].asInt() << "/" << t["denominator"].asInt() << " at tick " << t["tick"].asInt()
           << (t["bar"].isInt() ? " (bar " + std::to_string(t["bar"].asInt()) + ")" : std::string()) << "\n";
     o << "- [ ] Song file `" << m["song"]["file"].asString() << "` imports as " << (m["song"]["tracks"].asInt() - 1)
-      << " MIDI tracks (plus the tempo/marker track) in the order below\n"
-      << "- [ ] Every stem file starts at bar 1 and ends at the same time as the song\n"
+      << " MIDI tracks (plus the tempo/marker track) in the order below\n";
+    auto leftOut = [](const Json& stem) { return stem["excluded"].isString() && stem["excluded"].asString() == "muted"; };
+    const auto& stems = m["stems"].asArray();
+    if (std::any_of(stems.begin(), stems.end(), leftOut))
+        o << "- Tracks marked `excluded: muted` in the table below are in neither the song file nor the stems (`--exclude-muted`).\n";
+    o << "- [ ] Every stem file starts at bar 1 and ends at the same time as the song\n"
       // MG-1039 (R8F12-AC03): host behavior with stems that carry tempo changes is documented, never claimed.
       << "- Tempo and time-signature changes are written to the song file and to the conductor track of every stem. Whether a DAW "
          "applies them when only a stem is imported depends on the DAW; import the song file first to set the project tempo map "
          "(pending human validation).\n\n"
       << "## Tracks\n\n| # | File | Name | Channel | Program | Notes | Pitch range | Keyswitches | Lanes |\n|---|---|---|---|---|---|---|---|---|\n";
-    for (const auto& s : m["stems"].asArray()) {
+    for (const auto& s : stems) {
         std::string range = s["pitch_min"].isNull() ? std::string("-") : keyName(static_cast<int>(s["pitch_min"].asInt()), 4) + ".." + keyName(static_cast<int>(s["pitch_max"].asInt()), 4);
         std::string lanes;
         for (const auto& l : s["lanes"].asArray()) lanes += (lanes.empty() ? "" : ", ") + l["target"].asString() + " (" + std::to_string(l["events"].asInt()) + ")";
@@ -659,9 +690,15 @@ std::string dawImportChecklist(const Json& m) {
     if (!any) o << "- No articulation events are written (profile `none`).\n";
     o << "- Percussion-channel tracks never receive articulation events.\n\n## Controller lanes\n\n";
     if (m["options"]["lanes"].asArray().empty()) o << "- No controller lanes.\n";
-    for (const auto& l : m["options"]["lanes"].asArray())
+    for (const auto& l : m["options"]["lanes"].asArray()) {
+        const auto ti = static_cast<std::size_t>(l["track"].asInt() - 1);
+        if (ti < stems.size() && leftOut(stems[ti])) {
+            o << "- Track " << l["track"].asInt() << ": " << l["target"].asString() << " was not exported (the track is muted and left out)\n";
+            continue;
+        }
         o << "- [ ] Track " << l["track"].asInt() << ": " << l["target"].asString() << " (" << l["interpolation"].asString() << ", " << l["events"].asInt()
           << " events) visible as an envelope / automation lane on the clip\n";
+    }
     o << "\n## Result\n\n- DAW and version:\n- Date and person:\n- Observed differences:\n- Result (passed / failed): pending\n";
     return o.str();
 }
@@ -672,8 +709,15 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     fs::path parent = pathFromUtf8(parentDir);
     if (!fs::is_directory(parent, ec)) return R::fail("production.no_parent", "destination directory does not exist: " + parentDir);
     bool anyEvents = false;
-    for (const auto& t : c.tracks) anyEvents = anyEvents || !t.notes.empty() || !t.controls.empty();
-    if (!anyEvents) return R::fail("production.empty", "the composition has no notes or controller events");
+    bool anyMuted = false;  // a muted track with music that the option leaves out
+    for (const auto& t : c.tracks) {
+        const bool events = !t.notes.empty() || !t.controls.empty();
+        if (opt.excludeMuted && t.muted) anyMuted = anyMuted || events;
+        else anyEvents = anyEvents || events;
+    }
+    if (!anyEvents)
+        return R::fail("production.empty", anyMuted ? "every track with notes or controller events is muted, and muted tracks are left out"
+                                                    : "the composition has no notes or controller events");
     const std::string name = safeFileName(opt.name.empty() ? c.title : opt.name);
     // MG-1040 (FR-007): every clip is resolved and checked before anything is written.
     std::vector<ClipRecord> clips;
@@ -728,11 +772,12 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
         if (st && !opt.failAfterFile.empty() && rel == opt.failAfterFile) return Status::fail("production.io", "simulated write failure after " + rel);
         return st;
     };
-    const auto songBytes = midi::writeSmf(p.song);
+    const midi::SmfFile songOut = songFileSmf(p, opt);  // MG-1390: without muted tracks when the option is on
+    const auto songBytes = midi::writeSmf(songOut);
     const std::string songFile = name + ".mid";
     if (auto st = write(songFile, songBytes); !st) { cleanup(); return st.error(); }
     res.songSha256 = sha256Hex(songBytes);
-    res.midiReport = p.midiReport;
+    res.midiReport = songFileReport(p, opt);
 
     Json meta = Json::object();
     meta["format"] = "mg.stems";
@@ -783,7 +828,7 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     song["file"] = songFile;
     song["sha256"] = res.songSha256;
     song["bytes"] = static_cast<std::int64_t>(songBytes.size());
-    song["tracks"] = static_cast<std::int64_t>(p.song.tracks.size());
+    song["tracks"] = static_cast<std::int64_t>(songOut.tracks.size());
     meta["song"] = song;
 
     Json stems = Json::array();

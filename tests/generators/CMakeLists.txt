@@ -111,6 +111,12 @@ add_test(NAME cli.midi_export_bad_map COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_F
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_negative.cmake")
 set_tests_properties(cli.midi_export_reserved_lane cli.midi_export_bad_profile cli.midi_export_bad_map PROPERTIES
     FIXTURES_REQUIRED production_midi_pkg PASS_REGULAR_EXPRESSION "midi_export_negative: OK")
+# MG-1390: one muted track with music, one without; the song file, the stems, stems.json and the checklist agree.
+add_test(NAME cli.midi_export.exclude_muted_song_file COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DORACLE=$<TARGET_FILE:mg_oracle_smf>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/midi_export_exclude_muted"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_exclude_muted.cmake")
+set_tests_properties(cli.midi_export.exclude_muted_song_file PROPERTIES TIMEOUT 120
+    PASS_REGULAR_EXPRESSION "midi_export_exclude_muted: OK")
 # C++ oracles since MG-861 (R6-286): mg_oracle_smf (independent SMF reader and production oracle, its built-in reader
 # self-test) and the CMake negative-control driver that tampers copies of the reference export (tests/oracles/fileformat).
 add_test(NAME oracle.production_midi COMMAND mg_oracle_smf

@@ -76,7 +76,7 @@ struct ClipRequest {
 struct ProductionOptions {
     ArticulationMap articulation;  // default "none"
     std::vector<ControllerLane> lanes;
-    bool excludeMuted = false;
+    bool excludeMuted = false;  // MG-1390: muted tracks are left out of the song file, the stems and the clips
     std::string name;  // folder / song file stem; empty = composition title
     std::vector<ClipRequest> clips;  // MG-1040: written under clips/<folder>/; empty = no clips (song and stems unchanged)
     // MG-1077 test hook (as BundleOptions::failAfterFile): after writing this relative file the export fails with
@@ -115,6 +115,12 @@ struct ProductionSmf {
     midi::SmfExportReport midiReport;  // MG-830: rewrites and approximated keys of the song file (stems share them)
 };
 Result<ProductionSmf> buildProductionSmf(const Composition& c, const ProductionOptions& opt);
+// MG-1390: the file that is written as the song file. Without opt.excludeMuted it is p.song unchanged; with it, the
+// conductor track (so also the project's end) and every track whose stem is not excluded as "muted", in project order.
+midi::SmfFile songFileSmf(const ProductionSmf& p, const ProductionOptions& opt);
+// The part of p.midiReport that speaks about the written song file: lines of left-out tracks are dropped, the other
+// track numbers follow the written file.
+midi::SmfExportReport songFileReport(const ProductionSmf& p, const ProductionOptions& opt);
 // Conductor track + composition track `trackIndex` of an already built production file.
 midi::SmfFile stemSmf(const ProductionSmf& p, std::size_t trackIndex);
 
