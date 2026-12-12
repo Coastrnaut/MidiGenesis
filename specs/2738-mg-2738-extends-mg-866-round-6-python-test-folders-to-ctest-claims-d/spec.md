@@ -1,131 +1,85 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Retired negative harnesses keep their failure reasons (MG-2738)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1083-2739-python-retire`
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-2738, extends the passed MG-866 (rule 8; source R8-465: R-IDEA-31974, R-IDEA-32068;
+full-review AC-3 from R-IDEA-6008). AC-1: retirement and governance clauses beyond the MG-866 port, traced to their
+neighbouring items. AC-2: final verdict and checksum preservation kept distinct from the tooling guard and the
+test-folder parity. AC-3: property registration exists; coverage of every retired negative harness and its correct
+failure reason is unresolved."
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Every retired negative harness is shown with its failure reason (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A reviewer of MG-866's port (the Round 6 Python test folders moved to C++ checks) wants proof that each retired
+Python check's negative cases still fail for the same reason in C++. `governance.r6_repo_check_batch_parity` now
+fails when an MG-866 check that replaced a harness records no negative case, or when a recorded negative case does not
+record its failure reason (no defect line).
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: a negative test that fails for the wrong reason, or a port that lost all its negatives, passes
+every existing check today.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: the batch-parity self-test runs planted records; the real records pass.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the committed MG-866 records, **When** the check runs, **Then** it passes: 5 checks record negatives
+   with reasons (claims-docs 23, style-band-sources 7, journey-record-hygiene 4 plus known-answers 2,
+   holdout-sealed 41, fixture-manifest 23) and studio-cli is the named check whose retired harness planted none.
+2. **Given** a planted MG-866 record whose check replaces a harness and has only a current-tree case, **When** the
+   check runs, **Then** it fails with "replaces a harness but records no negative case".
+3. **Given** a planted MG-866 negative case with exit 1, 0 defects and the empty digest, **When** the check runs,
+   **Then** it fails with "negative case records no failure reason".
+4. **Given** the same planted record under another feature id, **When** the check runs, **Then** the new rule does not
+   apply (other batches are not in this feature's scope).
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - The neighbouring clauses are traced, not re-implemented (Priority: P2)
 
-[Describe this user journey in plain language]
+A reviewer finds in `trace.md` where the source's other clauses live: retirement of the Round 3-5 audits and R1/R2
+history checks with last verdicts and checksums (MG-867, `governance.r6_retired_checks_recorded`,
+docs/lab/engineering/rounds/round6/retired-checks.md), the tooling guards (MG-868 `governance.r6_tooling_portable`,
+MG-869 `governance.r6_no_python_tooling`) and the test-folder parity (MG-866, batch-parity), each kept distinct.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+**Independent Test**: every test named in trace.md is registered.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- `known-answers` is recorded under `selftest_only` with its own negatives; it is covered like the other checks.
+- studio-cli: the retired `tests/cli/studio/core/studio_cli_check.py` (deleted at 5b7781f10) raised on a mismatch and
+  planted no case; its C++ port's in-process self-test plants 6 invalid envelopes, each with its expected reason. It is
+  the only named exception, with that evidence.
+- Exit 2 (input error) counts as a recorded reason (the parity note records such cases as one `<input error>` line).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
-
-*Example of marking unclear requirements:*
-
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **FR-001**: For parity records of MG-866, every check with a non-empty `replaces` list MUST have at least one case
+  whose old exit is not 0, unless it is a named exception with its evidence.
+- **FR-002**: For those records, every case whose old exit is not 0 MUST have exit 2, or at least 1 defect and a digest
+  other than the empty-lines digest `e3b0c44298fc1c14`.
+- **FR-003**: The batch-parity self-test MUST plant: a clean MG-866 record with a negative; a record without negatives;
+  a negative without reason; the record under another feature id (not subject).
+- **FR-004**: `trace.md` MUST map AC-1 and AC-2 to the owning features and tests, keeping the three concerns apart.
+- **FR-005**: No parity record, registration, CTest name or pass pattern changes.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: the real tree passes: 6 of 6 MG-866 checks covered (5 by recorded negatives, 1 named exception).
+- **SC-002**: 3 of 3 planted failures refused with their message; the other-feature record passes.
+- **SC-003**: AC-1..AC-3 traced in trace.md.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Counts read from tests/repo_check/parity/mg-866-{claims,runs,seal}.json on 2026-12-12.
+- The scope stays MG-866's records (rule 8 extension); 35 other records hold no negatives and r6-276 holds exit-1
+  cases with 0 defects (performance-gate verdict lines); widening the rule is a separate decision.
