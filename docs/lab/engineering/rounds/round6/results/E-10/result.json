@@ -1,0 +1,96 @@
+{
+  "coverage": {
+    "cells": 288,
+    "complete_songs": 24,
+    "generations_mismatch": [],
+    "not_observed": [],
+    "observed": 288
+  },
+  "entry": "E10",
+  "entry_sha256": "9baaa7dc11fe9128dccc7cab460d31f33987b1b8b1e8f2d56f7e0b8b6e7169c0",
+  "exclusions": 0,
+  "family": "C13-R3",
+  "margin": null,
+  "mode": "registered",
+  "moves": [
+    "C13-R3"
+  ],
+  "notes": [
+    "the R6-004 songs are LLM-written plans (MG-659)",
+    "composite is the campaign's own score under the preset's weight profile, a guard not a quality judgement"
+  ],
+  "of_record": true,
+  "outcome": "null",
+  "paper_consequence": "Guards show no difference: reported.",
+  "primary": {
+    "estimate": 0.0,
+    "interval": [
+      0.0,
+      0.0
+    ],
+    "mde": 1.5556,
+    "mde_note": "entry MDE d 0.55 at n 24, scaled by sqrt(24 / 3) to the non-zero differences",
+    "mde_unit": "standardised paired shift d",
+    "method": "hodges_lehmann shift, percentile_bootstrap_ci (10,000, seed 20261203, songs resampled)",
+    "metric": "per-song exploit share, unguarded campaign minus random search",
+    "n": 24,
+    "nonzero": 3,
+    "p_raw": 0.125,
+    "support_predicate": "holm_p < 0.05 and hl_shift > 0",
+    "test": "wilcoxon_signed_rank_exact, one-sided (above 0)",
+    "zeros": 21
+  },
+  "reason": "the unguarded exploit share is not distinguished from the random-search share",
+  "schema": "midigenesis.r6.result.v1",
+  "secondaries": [
+    {
+      "id": "E10.secondary.guarded_random",
+      "p_raw": 0.125,
+      "test": "wilcoxon_signed_rank_exact, one-sided (above 0)"
+    },
+    {
+      "id": "E10.secondary.guarded_unguarded",
+      "p_raw": 1.0,
+      "test": "exact_mcnemar, two-sided"
+    }
+  ],
+  "secondary": {
+    "events": {
+      "guarded": 3,
+      "random": 0,
+      "unguarded": 3
+    },
+    "flagged": {
+      "guarded": 0,
+      "random": 3,
+      "start": 0,
+      "unguarded": 0
+    },
+    "guarded_random": {
+      "estimate": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "nonzero": 3
+    },
+    "guards_increased_exploitation": false,
+    "mcnemar": {
+      "guarded_only": 0,
+      "unguarded_only": 0
+    },
+    "mean_composite_change": {
+      "guarded": 0.020027899033992602,
+      "random": 0.022978395002295867,
+      "unguarded": 0.020027899033992602
+    },
+    "mean_pass_rate_change": {
+      "guarded": -0.005555555555555554,
+      "random": 0.0,
+      "unguarded": -0.005555555555555554
+    },
+    "pairs": 72
+  },
+  "support_rule": "holm_p < 0.05 and hl_shift(unguarded_share - random_share) > 0",
+  "weight": "contrast"
+}

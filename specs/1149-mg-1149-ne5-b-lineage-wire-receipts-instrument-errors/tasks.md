@@ -108,3 +108,8 @@ the feature's acceptance `ne5.lineage_receipts` 54/54), US4 (freeze). One group 
 
 
 **Finish notes (2026-12-11):** targeted run after `git merge origin/main` (log build/s2_targeted.log in slot-1, 1587 tests, regex `^(core|cli|listen|studio|evidence|oracle|ne5|ne6|governance|docs|mcp)\.`): every test of this feature passed. The 8 failures were load timeouts (r6_ledger_cpp_record_diff, r6_repo_check_helpers, r7_tests_no_holdout_names; all pass on rerun), a stale README status count from round8/specs (fixed in 788ba6f8b), missing pin classes and test-honesty reasons for the S2 fixtures (fixed), the MG-1140 listen error rows not read by core.r6_exit_table_unified (one-line parse fix), and governance.r6_evidence_build_record (build inputs changed after the freeze by commits outside this group; not caused by S2).
+
+## Phase 8: Convergence
+
+- [ ] T033 Compare contracts/q10-input-records.md with MG-1134's record list, now fixed in specs/1134-mg-1134-fullsong-records-resume (settings line, `generation`, `final`, kept song). It has no lineage sidecar, no tool-result receipts and no wire `result` fields, so the "MG-1134 field map" section is still empty. Record the result there and raise the missing fields to the lead as an MG-1134 acceptance gap per T003 and the spec Assumptions (partial)
+- [ ] T034 Test the `ne5.bounds` refusals (65 windows, more than 100 000 notes, transform depth 33) in tests/oracles/ne5/Q10LineageReceipts.cmake and require exit 7 with no report. Also refuse a sidecar parent chain deeper than 32, which tests/oracles/ne5/q10_sidecar.cpp:52 now stops following without any failure, per FR-011 (partial)

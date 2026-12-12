@@ -108,7 +108,7 @@ cmake -DKIND=virtual -DOUTPUT_PORT="MG Loop" -DINPUT_PORT="MG Loop" -DROUND_TRIP
 ## DAW import runners (MG-104, MG-295, MG-526)
 
 `cmake/owner/reaper_import.cmake` (REAPER) and `cmake/owner/ableton_import.cmake` (Ableton Live, actions `stage`,
-`wait`, `cleanup`) run the DAW import checks; the steps are in `docs/guides/daw-compatibility.md`. Without the DAW
+`wait`, `cleanup`) run the DAW import checks; the steps are in `docs/lab/reference/guides/daw-compatibility.md`. Without the DAW
 they report `SKIPPED` (exit 4) and start nothing.
 
 ## Shared helpers
