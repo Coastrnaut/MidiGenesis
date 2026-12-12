@@ -89,7 +89,8 @@ shows what the same parts give when they are paired at random.
   and 97.5% points (nearest rank) and `share_at_or_above` (share of draws at or above the value), all on the normalized
   scale, with `draws_counted`.
 - **FR-005**: The report MUST state the null ("shuffled pairing": both steps of FR-003), the seed and the number of
-  shuffles. Default: 200 shuffles, seed 20261212. The same song, seed and number give the same report byte for byte.
+  shuffles. Default: 200 shuffles, seed 20261212. The same song, seed and number give the same report byte for byte. The command always uses the defaults; another
+  seed or number is a setting of the measurement for tests and later callers.
 - **FR-006**: `reference` MUST be the existing documented style range of the song's declared analysis style, marked
   uncalibrated as its basis text says; none is invented.
 - **FR-007**: The report MUST say that it describes coordination between parts and not groove quality.
