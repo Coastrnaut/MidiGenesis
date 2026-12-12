@@ -96,7 +96,8 @@ def sha256(path):
 
 
 def check_hashes(folder):
-    """Every listed file is there and unchanged, and no other file is there. Returns the listed paths."""
+    """Every listed file is there and unchanged, and no score folder holds another file. Returns the listed paths.
+    Loose files at the top (the operator's scripts and console logs) are never read as scores; they are only named."""
     listed = {}
     for line in (folder / HASH_LIST).read_text(encoding="utf-8").splitlines():
         if line.strip():
@@ -109,10 +110,13 @@ def check_hashes(folder):
         dirs[:] = [d for d in dirs if "holdout" not in d.lower()]
         present |= {(Path(top) / n).relative_to(folder).as_posix() for n in names}
     bad = [f"missing: {p}" for p in sorted(set(listed) - present)]
-    bad += [f"not in the hash list: {p}" for p in sorted(present - set(listed) - {HASH_LIST})]
+    extra = sorted(present - set(listed) - {HASH_LIST})
+    bad += [f"not in the hash list: {p}" for p in extra if "/" in p]
     bad += [f"differs: {p}" for p in sorted(set(listed) & present) if sha256(folder / p) != listed[p]]
     if bad:
         raise Stop("\n".join(bad))
+    if extra:
+        print(f"{len(extra)} loose files at the top are not in the hash list and are not read: {', '.join(extra)}")
     return sorted(listed)
 
 
