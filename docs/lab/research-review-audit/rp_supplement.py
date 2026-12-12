@@ -15,7 +15,7 @@ from pathlib import Path
 from statistics import median, stdev
 
 SCORES = "score-e63-20261212T144025"
-CONFIDENCE = "key-confidence-20261212T150307/key-confidence.csv"
+CONFIDENCE = "key-confidence-20261212T145855/key-confidence.csv"
 BRIEFS = [f"P{i:03d}" for i in range(1, 31)]
 BLOCKS = {"R2-A-low": BRIEFS, "R2-A-high": BRIEFS, "R3-C3": BRIEFS, "R4-Clow": BRIEFS, "R4-Chigh": BRIEFS,
           "R5-D2": BRIEFS, "R6-C4": BRIEFS[:15]}
@@ -77,9 +77,10 @@ def block_values(folder, hashes, block, chosen):
 
 def rp031_values(folder):
     """RP-031's cells from values.csv of the checked XC-13 run: {arm: {brief: value or None}}"""
-    text = read_checked(folder, "values.csv", hash_list(folder / "TABLES-FILES.sha256"))
-    rows = list(csv.DictReader(text.splitlines()))
-    return rows
+    values = {}
+    for r in csv.DictReader(read_checked(folder, "values.csv", hash_list(folder / "TABLES-FILES.sha256")).splitlines()):
+        values.setdefault(r["arm"], {})[r["brief"]] = Fraction(r["e63_exact"]) if r["e63_exact"] else None
+    return values
 
 
 def show(x):
@@ -106,6 +107,49 @@ def spread(name, samples, briefs):
             f"{show(median(sds))} | {sum(r == 0 for r in ranges)} | {plan_differs} |")
 
 
+def main(xc13, out, tables):
+    hashes = hash_list(xc13 / "XC13-FILES.sha256")
+    chosen = first_ranked(out / "rc1-supp/R5-D2-rank", hash_list(xc13 / "D1-20261210.sha256"))
+    new = {block: block_values(xc13, hashes, block, chosen) for block in BLOCKS}
+    old = rp031_values(tables)
+    r1 = [{b: None for b in BRIEFS if (b, s) != ("P022", 2)} for s in (2, 3, 4)]  # no arm B cell has a plan
+    first15 = lambda values: {b: values[b] for b in BRIEFS[:15]}
+
+    print("\n| Block | cells | with a value | median, all cells | range | median, cells with a value | range | cells at 1 |")
+    print("|---|---|---|---|---|---|---|---|")
+    print(row("R-1, arm B samples 2 to 4", {(b, s): None for s, sample in enumerate(r1) for b in sample}))
+    print(row("R-2, arm A low effort", new["R2-A-low"]))
+    print(row("R-2, arm A high effort", new["R2-A-high"]))
+    print(row("R-3, arm C sample 3", new["R3-C3"]))
+    print(row("R-4, arm C low effort", new["R4-Clow"]))
+    print(row("R-4, arm C high effort", new["R4-Chigh"]))
+    print(row("R-5, arm D second draw, plan ranked first", new["R5-D2"]))
+    print(row("R-6, arm C sample 4, P001 to P015", new["R6-C4"]))
+    print("\nRP-031's medium-effort samples")
+    for arm in ("A", "A2", "A3", "A4", "C", "C2"):
+        print(row(arm, old[arm]))
+    print("\nP001 to P015 only")
+    for name, values in (("C", old["C"]), ("C2", old["C2"]), ("R-3", new["R3-C3"]), ("R-6", new["R6-C4"])):
+        print(row(name, first15(values)))
+
+    print("\n| Arm | samples | briefs | range, median | range, smallest to largest | SD, median | briefs with range 0 | plan in some samples only |")
+    print("|---|---|---|---|---|---|---|---|")
+    c = [old["C"], old["C2"], new["R3-C3"]]
+    print(spread("B: sample 1 and R-1", [old["B"], *r1], BRIEFS))
+    print(spread("C: samples 1 and 2 and R-3", c, BRIEFS))
+    print(spread("C, P001 to P015: the same and R-6", [*c, new["R6-C4"]], BRIEFS[:15]))
+    print(spread("D: first draw and R-5", [old["D"], new["R5-D2"]], BRIEFS))
+
+    flat = {}
+    for r in csv.DictReader(read_checked(xc13, CONFIDENCE, hashes).splitlines()):
+        flat.setdefault(r["group"], []).append(float(r["realised_key_confidence"]) == 0)
+    print("\nsongs with key confidence 0:", {g: f"{sum(flat[g])} of {len(flat[g])}" for g in BLOCKS if g in flat} or "not in this file")
+
+    print("\n| Brief | " + " | ".join(BLOCKS) + " |\n|---|" + "---|" * len(BLOCKS))
+    for b in BRIEFS:
+        cells = ["" if b not in v else "0" if v[b] is None else show(v[b]) for v in new.values()]
+        print(f"| {b} | " + " | ".join(cells) + " |")
+
+
 if __name__ == "__main__":
-    xc13, out, tables = map(Path, sys.argv[1:4])
-    print(rp031_values(tables)[0].keys())
+    main(*map(Path, sys.argv[1:4]))
