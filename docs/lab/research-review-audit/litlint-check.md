@@ -1,0 +1,52 @@
+# Literature records check (RP-383, 384, 385, 387, 391, 542, 627, 692)
+
+Done 2026-12-12 on branch research/xc-litlint. This note proposes changes; no register, manuscript or ledger file was edited.
+`litlint-defects.tsv` lists each metadata or consistency defect: path, record, field, current value, correct value, where
+the correct value comes from, and what to do. `litlint-links.tsv` lists the verdict for each literature link.
+
+- Correct values come from page 1 of the cached PDF, the Crossref record or the arXiv record (497 of 497 arXiv ids and
+  363 of 370 DOIs answered). Where none of these gives the value, the row says OPEN. Nothing was guessed.
+- "keep" means the difference is real but the record is right, and the row gives the reason.
+- Paths name the hand-edited file (`C01.json` to `C20.json`, `redteam-C??.json`). `sources.*`, `SOURCES.md` and the
+  `redteam-register.*` files are generated from them and follow after regeneration.
+- The PDF archive was not audited as a whole.
+
+## RP-384: register and red-team metadata
+
+715 works and 368 red-team evidence entries checked. 555 rows: 289 to fix, 121 to keep with a reason, 142 open, 3 closed.
+
+| Kind | Rows | Fix | Keep | Open |
+|---|---|---|---|---|
+| Year vs index date | 8 | 4 | 4 | 0 |
+| Type vs published version | 106 | 95 | 11 | 0 |
+| Author or venue text in title | 26 | 26 | 0 | 0 |
+| Authors blank | 21 | 20 | 0 | 1 |
+| Year blank | 21 | 20 | 0 | 1 |
+| Version blank | 119 | 63 | 0 | 56 |
+| OpenAlex id blank | 76 | 33 | 43 | 0 |
+| PDF, DOI or key mismatch | 4 | 2 | 2 | 0 |
+| Wrong arXiv id | 1 | 1 | 0 | 0 |
+| Author mismatch | 12 | 8 | 3 | 1 |
+| Author list truncated | 17 | 17 | 0 | 0 |
+| Repeated sha256 | 58 | 0 | 58 | 0 |
+| Citing data incomplete | 83 | 0 | 0 | 83 |
+
+- **Samuel and Mietchen 2024.** `C20.json` C20-R1 links[3] still has arXiv 2209.04308, which is another paper. Correct:
+  2308.07333, as in `C09.json` and the manuscript. The finding says the file read was that preprint. The C20 record says
+  the PMC XML was read, and its sha256 matches `PMC10783158.xml`. So correct the id and keep the edition as written.
+- **Wrong edition.** Ji et al., ACM Computing Surveys (10.1145/3597493), is recorded with arXiv 2011.06801 and that PDF.
+  The PDF is a 2020 survey with a different title, and neither record links the two. The contrary entry C15-R1 must
+  cite the arXiv survey that was read, or the ACM article must be read. Not cached, so not settled here.
+- **Type.** Most type rows have one cause: `venue_type()` in `tools/build_sources.py` guesses from the venue text. Use the
+  Crossref type first and the guess only without a DOI. Do not edit rows by hand.
+- **redteam-C05.json.** The zenodo numbers 23072906 and 23072657 are a version and its concept DOI, so no mismatch. The
+  author is Abhinav Tharamel Baiju on page 1 of the PDF; line 842 drops the last name. Two more author errors are in C05-R1.
+- **Three C05 works.** The OpenAlex ids are confirmed by the recorded lookup (same id, same title). `argument-nodes/C05.md`
+  still says pending.
+- **Repeated hashes.** All 58 are one paper used under several reasons. No hash is shared by two different works.
+- **Citation tool.** In the archived `citation-health.json`, 5 works have a citing count and an empty list, and the others
+  listed have citing works dated 2027 or without venue or DOI. The tool should flag these. Its 1,161 citing links point to
+  126 hosts; whether each host belongs to the work cannot be told from the file, so that part is open.
+
+Remains: apply the fixes; whoever read the 56 works without a version must state the edition; add the citation-tool flags
+(tool work is with RP-285); confirm one Zenodo author and year, one Zenodo date and one name order.
