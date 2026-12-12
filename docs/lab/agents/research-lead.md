@@ -59,7 +59,7 @@ no-peek scanner, `nopeek-summary.md`, and the cac9854ca archive used for `freeze
   `perturbations.json` before its first cell; E31's primary is not_estimable (no `album links` in the build, deferral e), and its B-C secondary is
   degenerate because B and C are identical by construction; E29 and E43 carry their
   registered power limitations.
-- Your equivalence review 7528259ff (docs/lab/round7/equivalence-review-2026-12-08.md) is applied: 14 rows pass; D3
+- Your equivalence review 7528259ff (docs/lab/round7/equivalence-review-2026-12-08.md, research/paper, 4dfaf356b) is applied: 14 rows pass; D3
   accepted, D21 declined, D16 (E49 seed base) gets a test-mode-only seed off the registered lists; the lead runs the
   E15 stack-overflow recheck on the big gate's build before E15 runs. The equivalence report is complete (aa4893a8e).
   db2abc087 also moves research.r7_equiv_e49's D run off the registered seeds on both sides (check E49-D16-EQ). Still
