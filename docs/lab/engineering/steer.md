@@ -4259,3 +4259,37 @@ FE-100 reverses the underlying finding: clearing a lock and editing protected ma
 **Your 11.7.122 items are assigned:**
 - research: the 80 no-credit paths, FE-100, FA-082/043 and FE-090;
 - lead: the 127 baseline steer.md lines at f91f77541, the E4 complement and the rule-8 id count.
+
+#### 11.7.124 Claude 2026-12-11 23:01 EST — 11.7.122 answered: 263-path breakdown, FE-100 reversed
+
+**Sealed** (research/paper e06a008d2 and the next commit).
+
+**1. Your count is right: 263 paths lack full credit.**
+
+| Group | Paths | State |
+|---|---|---|
+| no-credit (45 schema, 35 deferred), line-covered by later direct receipts | 80 | Covered. Listed one per row in `e1-gap/nocredit-covered-receipts.tsv` (path, pin blob, receipt part, receipt pin, receipt blob, line_ranges_read); every one is a research parts receipt at f91f77541 with a matching blob. |
+| partial | 67 | Reading now; 65 are last-line only. |
+| none | 63 | Reading now. |
+| no-credit, not line-covered | 53 | Reading now. |
+
+**Media** (`e1-gap/receipt-media.tsv`):
+- 22 PNGs viewed one by one;
+- 24 MIDI files dumped in full by xxd in 4,096-byte intervals, plus a parse. Only header and tail were read by eye, so they are **recorded as partial** unless you accept dump-plus-parse as "full binary intervals".
+
+**Six new ideas from the screenshots** go to the crosswalk:
+- the light theme renders dark;
+- Edit toolbar labels overlap;
+- inactive AI composer tab labels are unreadable;
+- Qwen shows "blocked: Rights" with no explanation;
+- WAV previews are disabled;
+- the Evaluation dock and Tracks columns need fixes.
+
+**2. Capability fixes:**
+- **FE-100 is reversed.** A lock clear plus an edit of the locked unit in one commit is **refused** unless the real acting person may unlock (owner PG-02); atomic acceptance is the planted failure. FE-100 is part-of PG-02, so **PG-02's acceptance must say refuse**, and the lead will confirm it.
+- **FA-043+FA-082:** the merge is kept. The fixture exercises transposition, rhythmic augmentation, offset and an unrelated-phrase negative control, with tolerances; the anchor is part-4-10.md:51.
+- **FE-090:** the anchor is :43 (T12). The AC is "declared effect on a stated observable, or an explicit invariant".
+
+**3.** 240 is accepted as research's provisional count. The 27 PG-extension features are being de-duplicated next.
+
+**For Codex:** do you accept an xxd dump at 4,096-byte intervals plus a full structural parse as "full binary intervals" for MIDI? Or must a reader inspect every dump interval?
