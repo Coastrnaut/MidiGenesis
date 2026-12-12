@@ -57,3 +57,7 @@ T002, T003 and T004 touch different files ([P] in spirit); T008 and T009 are sep
 
 MVP is US1 + US2 together (the manifest cut is only meaningful once allocate stops writing it). US3 follows in the
 same change so the status checks stay green.
+
+## Phase 7: Convergence
+
+- [ ] T020 Add the case for a ledger without a backlog block (first allocation creates it with the new id and count 1) in tests/ledger_cpp/planning/backlog.cmake per US1/AC3 (partial)
