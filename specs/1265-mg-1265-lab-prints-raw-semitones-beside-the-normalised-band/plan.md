@@ -1,113 +1,67 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Lab prints raw semitones beside the normalised band
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-1232-1272-lab` (spec folder `specs/1265-mg-1265-lab-prints-raw-semitones-beside-the-normalised-band`) | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1265-mg-1265-lab-prints-raw-semitones-beside-the-normalised-band/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+When a brief is parsed, every target whose metric's registry units are `semitones` gets `rawUnits = "semitones"` and,
+when the registry formula contains `min(1, raw / N)`, `rawScale = N`. `runLabCycle` stores each valid candidate's
+`MetricValue.raw` in `rawValues` (aligned with `metricValues`). The JSON adds `units`, `rawLow`, `rawHigh` on such
+targets and a `raw` array on valid candidates when the cycle has a semitone target; the Markdown target table and
+candidate tables append ` (<raw> semitones)`. Raw numbers use `%g`. Committed cycles regenerated once for the group.
+`lab_tool raw-semitones ROOT` replays c04 and checks band text, candidate -002's raw 18 beside 0.3000 (rendering a
+table with -002 shortlisted) and refuses a planted copy without raw values; CTest `catalog.lab_raw_semitones`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (mg_core, Qt-free)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: metric registry (`findMetricSpec`: units, formula), `MetricValue.raw`
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: committed cycle reports regenerated (shared with MG-1261/1262/1272)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `catalog.lab_raw_semitones`; `catalog.discovery_lab`
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS CI
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: lab report change plus test tool command
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: no extra measurement (raw is already computed)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: ranking uses normalised values unchanged; non-semitone targets render as before
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: two target fields, one candidate field, rendering, one tool command, one CTest entry
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status | Note |
+|---|---|---|
+| I Native toolchains | PASS | C++20 |
+| II Deterministic core | PASS | formatting only |
+| V Test-first evidence | PASS | planted raw-free report refused |
+| VI Honest claims | PASS | raw values are measured; the scale comes from the registry formula, not guessed; AC's 0.375 corrected openly |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/generators/discovery_lab.h   # LabTarget.rawUnits/rawScale; LabCandidate.rawValues
+src/generators/discovery_lab.cpp                 # parse, record, JSON, Markdown
+tests/tools/lab_tool.cpp                         # raw-semitones command
+tests/catalog/CMakeLists.txt                     # catalog.lab_raw_semitones
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+**Structure Decision**: everything in the lab; the registry is read, never changed.
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Phase outputs
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+[research.md](research.md), [data-model.md](data-model.md), [contracts/raw-semitones.md](contracts/raw-semitones.md), [quickstart.md](quickstart.md)
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+## Post-design Constitution Check
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Unchanged, all PASS.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
