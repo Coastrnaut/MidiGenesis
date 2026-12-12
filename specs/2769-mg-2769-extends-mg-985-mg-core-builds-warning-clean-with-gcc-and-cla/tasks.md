@@ -21,7 +21,7 @@
 
 - [X] T005 [US2] Add the `unspecified-order` rule and list reader to `tests/core_standalone/r7_portable_source.h` and the `order` mode with planted cases (unlisted sort, unordered container, comment only, stale row, unknown reason, `open-tie` without id, count too small) to `tests/core_standalone/r7_linux_build_check.cpp`; register `core.unspecified_order` in `tests/core/CMakeLists.txt` (written, not run)
 - [X] T006 [US2] Review every reported site and write `tests/core_standalone/order_sites.tsv` (data-model: reason is `values`, `total`, `not-output` or `open-tie`; count 1 or more; unique file + line) (184 rows; written, not run)
-- [ ] T007 [US2] For each real tie found in T006 use `std::stable_sort` at the site in `src/` only when the note pins and goldens stay equal; otherwise keep it as `open-tie` and report it to the lead for a follow-up id (five sites changed by written reasoning, research.md R7; seven `open-tie` sites wait for a follow-up id from the lead, R8)
+- [ ] T007 [US2] For each real tie found in T006 use `std::stable_sort` at the site in `src/` only when the note pins and goldens stay equal; otherwise keep it as `open-tie` and report it to the lead for a follow-up id (five sites changed by written reasoning, research.md R7; seven `open-tie` sites were listed for the lead on 2026-12-12 and wait for their ids, R8)
 
 ## Phase 4: User Story 3 - Two builds prove the same notes (P2)
 
@@ -35,7 +35,7 @@
 
 - [X] T011 Add the new tests to `tests/governance/dispositions.json` (if it requires their labels) and `tests/test-audit.tsv` (`dispositions.json` needs no row: it lists governance tests only)
 - [ ] T012 Run quickstart.md step 1 and read the branch's linux-ci build log (step 2); save the counts in `specs/2769-*/evidence/linux-core-warnings.txt` (run deferred to the final test run; the Linux build log needs a pushed branch)
-- [ ] T013 Before the merge (a gated spec folder is not edited), compare the three receipts of one commit (quickstart step 3) and save `specs/2769-*/evidence/note-identity-three-platforms.txt`; without three green build jobs record "pending", never "same" (pending: needs the three CI builds of one pushed commit; nothing is claimed as the same)
+- [ ] T013 Before the merge (a gated spec folder is not edited), compare the three receipts of one commit (quickstart step 3) and save `specs/2769-*/evidence/note-identity-three-platforms.txt`; without three green build jobs record "pending", never "same" (pending: the lead pushes after the merge, so the comparison follows the first three CI builds of one pushed commit; nothing is claimed as the same)
 
 ## Dependencies
 
