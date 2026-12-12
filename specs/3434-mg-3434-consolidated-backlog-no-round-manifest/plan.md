@@ -22,7 +22,7 @@ the backlog apart from the last round; README and the generated pages are rewrit
 **Project Type**: CLI tool (repository tooling)
 **Performance Goals**: allocate keeps one load and one write; a 500-row batch stays under 30 s
 **Constraints**: Round 4-6 manifests byte-unchanged; historical ledger records unchanged; Qt-free tooling
-**Scale/Scope**: ~3,400 ledger records, 2,148 backlog records
+**Scale/Scope**: ~3,400 ledger records, 2,148 backlog records when planned (rises with every allocation)
 
 ## Constitution Check
 
@@ -52,7 +52,7 @@ tools/ledger/backlog.cpp      allocate single + batch: backlog block, no manifes
 tools/ledger/ledger.cpp       declaredTotal adds backlog.count
 tools/ledger/validate.cpp     backlog block well-formedness
 tools/ledger/commands.cpp     roundCfg(8): last id capped at MG-1286
-tools/ledger/mgid.h           kRound8Last
+tools/ledger/mgid.h           kFourDigitPlanLast
 tools/repo_check/checks/claims_docs.cpp   readme-status: backlog apart from the last round
 tests/ledger_cpp/planning/{backlog,batch}.cmake   manifest-unchanged cases, backlog block cases
 .autonomy/ledger.json, rounds/round8/ledger-append.json, README.md, generated pages

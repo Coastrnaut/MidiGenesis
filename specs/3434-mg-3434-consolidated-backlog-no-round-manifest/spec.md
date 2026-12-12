@@ -152,7 +152,7 @@ after the generated pages are rewritten.
 ## Assumptions
 
 - Round 8 ends at MG-1286 (owner decision via the PM; AC-2 names MG-1000..MG-1286). MG-1287..MG-3434 are backlog
-  ids (2,148 today including MG-3434 itself).
+  ids (2,148 when MG-3434 was allocated; the count rises with every allocation).
 - The backlog block is a new top-level ledger key; tools that ignore unknown keys are unaffected.
 - The batch commands of the ledger batch chore share this branch and follow the same rule.
 - The ledger records MG-1287 onwards keep their content; only the round8 block, the new backlog block and the Round 8

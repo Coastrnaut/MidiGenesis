@@ -5,13 +5,13 @@
 
 ## Phase 1: Setup
 
-- [X] T001 Add `kRound8Last = 1286` (Round 8 closed, owner decision 2026-12-12) in tools/ledger/mgid.h
+- [X] T001 Add `kFourDigitPlanLast = 1286` (Round 8 closed, owner decision 2026-12-12) in tools/ledger/mgid.h
 
 ## Phase 2: Foundational
 
 - [X] T002 Make the declared total = max over round blocks of (baseline_count + new_count) plus `backlog.count` (integer) in tools/ledger/ledger.cpp `declaredTotal`
 - [X] T003 Report a malformed `backlog` block (first_id not a canonical id, count not an integer >= 0, plan not a string) in tools/ledger/validate.cpp
-- [X] T004 Cap the Round 8 range at `kRound8Last` in `roundCfg(8)` in tools/ledger/commands.cpp so `extend --round 8` stops at MG-1286
+- [X] T004 Cap the Round 8 range at `kFourDigitPlanLast` in `roundCfg(8)` in tools/ledger/commands.cpp so `extend --round 8` stops at MG-1286
 
 ## Phase 3: User Story 1 - allocate leaves the round records alone (P1)
 
@@ -40,6 +40,7 @@
 
 ## Phase 6: Polish
 
+- [X] T019 [US2] Validate cases (FR-003): a ledger with the `backlog` block is valid, the same ledger without it fails the id-range rule, a malformed count is reported, in tests/ledger_cpp/planning/backlog.cmake
 - [ ] T017 Build mg_ledger and mg_repo_check; run ledger_cpp, `^(governance|docs)\.`, governance.ledger_batch, governance.r6_readme_status, governance.owner_review
 - [ ] T018 Check that rounds 4-6 manifests are byte-unchanged against main (`git diff main -- docs/lab/engineering/rounds/round4 docs/lab/engineering/rounds/round5 docs/lab/engineering/rounds/round6`)
 
