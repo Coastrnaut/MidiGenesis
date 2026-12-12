@@ -78,6 +78,7 @@ MG_TEST_MAIN_ARGS(r6_auto_album_loop_check, int argc, char** argv) {
         CHECK(heldStillHolds(r));
         // MG-1111: the stored album
         CHECK(r.album.has_value() && r.album->number == 1);
+        CHECK(r.run == 1 && r.toJson()["run"].asInt() == 1);  // MG-1137: the N of auto-album/run-N
         CHECK(recs.back().step["evaluation"]["album"]["number"].asInt() == 1);
         {
             ws::AlbumService albums(*aw.w.song);
