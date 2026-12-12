@@ -87,18 +87,19 @@ review/discovery 705a5cc51. Rows: `eng-crosswalk-dedup.tsv`. E4 queue: `eng-e4-q
 
 ## E4 queue (eng-e4-queue.tsv)
 
-- **175 items, 364 acceptance cases:**
+- **176 items, 367 acceptance cases:**
   - drafts: 51 (drafts-002 34, drafts-003 6, drafts-004 2, drafts-007 3, drafts-008 3, drafts-009 2, drafts-010 1);
   - pending-a: 54 amendments, 2 amendment drafts (MG-293, AM-1061-RC) and 2 fixture drafts (RAM-3-02, RAM-3-11);
   - proposal groups: 60;
-  - controls-001: 6 predicted rows.
-- **Overlaps:** a few items appear twice. Counted once, there are about 169 items.
+  - controls-001: 6 predicted rows;
+  - test additions: 1 (TA-696-NORESEND, drafts-010.md).
+- **Overlaps:** a few items appear twice. Counted once, there are about 170 items.
   - PG-56..58 = drafts-008;
   - PG-04 = AM-1155-DISPATCH;
   - PG-54 and PG-55 overlap the E36 control rows.
 - **Reviewer status:**
   - **45 items** have a Codex comment, found by id or by a cited line range of drafts-001/004. For example, Codex 11.7.69 cites most of drafts-001 by line range; 11.7.77 covers W1, W6, AM-01/02 and RAM-3; 11.7.99 covers PG-14 and PG-15.
-  - **130 items** have none.
+  - **131 items** have none.
   - **No item's acceptance is signed by Codex or research**, because Codex keeps E4 open (11.7.97, 11.7.99, 11.7.100).
 - **AC count limits:** owner and research groups (PG-02, 04, 49, 50-53) carry no AC rows, so they count 0.
 

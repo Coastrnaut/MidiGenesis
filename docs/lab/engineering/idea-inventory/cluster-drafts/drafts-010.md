@@ -9,6 +9,7 @@ implementation that must fail.
 | draft | source rows | kind | nearest item | AC rows |
 |---|---|---|---|---|
 | DRAFT-PROTECTED-TRACK-DIFF | codex-wave-028:62 (child b of an r pending record; Codex 11.7.105 item 1) | AC addition: to MG-1057 (pending, so amendable) if the owner places it there, otherwise a new id (MG-655, MG-443, MG-829 and MG-217 have passed; cycle-time rule 8) | MG-1057 (pending), MG-655 (pass), MG-443 (pass), MG-829 (pass), MG-217 (pass), MG-113 (pass), MG-500 (pass) | 4 + planted fixtures PF-PT-1, PF-PT-2, PF-PT-3 |
+| TA-696-NORESEND | codex-wave-028:9 (a partial MG-696; Codex 11.7.105 item 1) | test addition to MG-696's tests (passed; new id only if the owner wants it recorded) | MG-696 (pass), MG-685 (pass), MG-662 (pass) | 3 (zero sends on resume, crash variant, abandon control) + 2 planted failures |
 
 ## DRAFT-PROTECTED-TRACK-DIFF: a protected track is diffed against its original events, not judged by the render
 
@@ -77,3 +78,50 @@ record.
 
 **Key (closing-tally README):** `workspace-locks|keep-protected-track-unchanged-during-agent-edit|workspace-commit`
 (unit codex-wave-028:62/child in merged/closing-tally/eng-crosswalk-dedup.tsv).
+
+## TA-696-NORESEND: MG-696 resume after a lost acknowledgement sends nothing (test addition, not a feature)
+
+**Ask (Codex 11.7.105 item 1).** For MG-696, interrupt after upstream acceptance and before the local acknowledgement,
+resume, then assert zero additional sends and the documented exit status. Source clause: docs/lab/round6/prompts.md:4600
+(R6-064 clarify Q4): `--resume` "never resends an uncertain request: the journal marks it and the command exits 7 unless
+`--abandon-uncertain` is given".
+
+**Search (tests/ on origin/main a0b5a15d6).** git grep for uncertain, resume, abandon-uncertain and no-resend under tests/.
+The nearest test exists and covers the interrupt point and the exit status, but not the send count:
+
+- tests/cli/studio/song/song_cli_check.cpp:199-218 (run by `cli.r6_studio_song`, tests/cli/CMakeLists.txt:732), and the
+  same sequence in tests/cli/studio/song/song_flow_check.cpp:488-499 (`core.r6_studio_song_flow`,
+  tests/core/CMakeLists.txt:796).
+- Interrupt point: the `uncertain_delivery` fault fires after the inner provider has consumed its reply
+  (src/ai/provider/fault_injection_provider.cpp:207-209, 254-258), so the request was accepted upstream and the local side
+  never got the answer. The resume refusal is src/cli/studio/studio_song.cpp:396-410.
+- Asserted: first run exit 10 with `studio.provider.uncertain_delivery`; `--resume` exit 7 with `studio.song.uncertain`;
+  `--resume --abandon-uncertain` exit 0 with one abandoned attempt and a new model plan.
+- **Not asserted:** that the `--resume` run made zero provider calls. A wrong implementation that resends and still exits 7
+  passes. No test interrupts the process between the journal's plan-request event and its result event (an attempt with a
+  request and no result reads as Uncertain, include/midigenesis/orchestration/llm_song_plan.h:245, but that path is not
+  exercised from the CLI).
+
+**Status.** The no-resend clause of MG-696 (prompts.md:4600) is **outstanding** for its zero-send part; the exit-status
+part is covered. Crosswalk row codex-wave-028:9 is `a partial: MG-696`. Separate open wording point: Q4 says
+`--abandon-uncertain` "continues without resending", while the code and both tests send a new plan request after
+recording the abandonment ("asks again"). Whether that new request is a resend is an owner or research reading, not
+decided here.
+
+**Draft test addition (predicted failure only; no test was run).**
+
+| part | content |
+|---|---|
+| input | project `uncertain` with mock consent and a 5-request studio budget; brief 01; mock script A (`uncertain_delivery` on call 1, one authored reply) and mock script B (`ok`, one authored reply); a send counter on each mock (replies consumed) |
+| step 1 | `studio song create --until plan --provider mock:A`: the fault fires after A consumes its reply |
+| interrupt point | after upstream acceptance (A's reply consumed, A's counter 1) and before the local acknowledgement (no plan result stored) |
+| step 1b (crash variant) | same, but stop the process after the plan-request journal event is written and before the result event (test hook or a provider that blocks until killed); the attempt must read as Uncertain on reopen |
+| step 2 | `studio song create --until plan --provider mock:B --resume` |
+| oracle | step 2 exit 7, error `studio.song.uncertain`; `result.calls == 0`; mock B counter 0; mock A counter still 1; journal plan-request events still 1; no new attempt; plan step unchanged; the uncertain attempt named in the error result |
+| expected exit status | 10 for step 1; 7 for step 2 (MG-662 exit table: 7 refused) |
+| planted failing implementation | `--resume` resends the stored request to the configured provider and then exits 7 because the stored attempt is still uncertain: B's counter becomes 1 and `calls == 1`, so the test fails; the current assertions (exit 7 and error code only) pass it |
+| second planted failure | `--resume` treats a request-without-result attempt as never sent and sends it again (crash variant): request events become 2 |
+| control | `--resume --abandon-uncertain` exits 0 with `abandoned` listing the attempt; it must not reuse attempt A's id for its new request |
+
+**Placement.** A test addition to MG-696's existing tests (song_cli_check.cpp after :214), not a new feature; MG-696 has
+passed, so under cycle-time rule 8 it needs a new id if the owner wants it recorded. No id allocated.
