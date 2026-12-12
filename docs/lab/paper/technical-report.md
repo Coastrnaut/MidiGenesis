@@ -466,9 +466,9 @@ propose. Tool changes are staged as proposals. No role gets shell, network, file
 inventory (unpinned binary) the MCP server listed 70 tool contracts (65 distinct operations and 5 variants). The README
 states 69. The paper build tree has no MCP server executable. So this count was not re-taken on the pinned build, and
 the discrepancy is unresolved. In exploratory logs, tool use ranged from 0 to 520 calls, depending on settings
-(manuscript Section 5.11). A role answer refused by the provider path, for example one truncated at the token limit, is
-discarded and the role keeps only its offline result; the provenance label records it, but the run records do not count
-it (Section 9.2a, limitation 14).
+(manuscript Section 5.11). A role answer refused by the provider path, for example one truncated at the token limit,
+is discarded and the role keeps only its offline result; the provenance label records it, but the run records do not
+count it (Section 9.2a, limitation 14).
 
 ### 2.6 Song workspace (implemented, tested-repo, tested-X4)
 
@@ -1469,7 +1469,7 @@ without a result; not billed spend); the P1a Claude arm added 1.21 USD.
 The RC1 runs ended on 2026-12-12 at about 13:20 EST, by the owner's declaration, with nothing in flight (deviation
 item 66). This section holds the detail behind manuscript Section 6.2. All results are exploratory. Every number in
 Section 7.1 comes from the entry's `result.json` in the private results repository, at commit 2dcf0545b, under `rc1/offline/<folder>/`.
-The Holm-adjusted values wait for the frozen claim table (XC-12). No reproduction step has run: not step W on
+The Holm-adjusted values come from the frozen claim table (Section 7.2). No reproduction step has run: not step W on
 Windows, not the Linux leg and not the macOS leg.
 
 ### 7.1 Per-entry detail
@@ -1560,7 +1560,7 @@ E07, E11, E34, E36, E41, E48, E49, E60, E64, E65) carry the runner outcome "self
 an interval on plain counts; research ruled that their results stand (rulings §173).
 
 Full hashes, manifests, dates and paid-line detail are in `paper/experiments.md` Sections 5.3, 6.3 and 6.5. Rulings
-are in `research-review-audit/rulings-2026-12-10.md` at 7e93489e2 (branch `research/paper`).
+are in `research-review-audit/rulings-2026-12-10.md` at e906e7cd5 (branch `research/paper`).
 
 ### 7.2 Historical grades under v2/decision-rules.md
 
@@ -1625,12 +1625,15 @@ category.
 that value; Holm-adjusted p across the 17 primaries (m = 17, round-level count only); claim-table status; fallback used; E39 label; E26 identity; rule applied (O-1 to O-6, with M-1 to M-4);
 reason state change; historical grade (G-1, G-2).
 
-**Status of this fill: recomputed by research; waiting for the frozen claim table (XC-12).** The Holm values, claim-table
-statuses and grades below were worked out by research from the 15 result files and the frozen rules, without the R6-242
-family table, which does not exist yet. Inputs, file hashes, and the sorted list are in
-`docs/lab/research-review-audit/xc15-holm-recompute.md`. Every raw p below is a raw p (exploratory, unadjusted). Every
-family value is a Holm-adjusted p (family as named, m as named, exploratory). Every m = 17 value is a Holm-adjusted p
-(m = 17, exploratory) and is used only in the count of rule RL-1. Alpha is 0.05.
+**Status of this fill: matches the frozen claim table (XC-12).** The Holm values and claim-table statuses below are
+those of the frozen tool's unedited output: `family-table.json` (sha256
+7b0847ada0d80a703258cf45f02c958fa7cf6e22a3d5a29438f54ffbaf34bbf9) and `claim-table.json` (sha256
+8265714363c223f1c15fd60ee33d06e9e30cc149a2c9a08feae7e69c06f8bdbe). Their permanent path will follow. Research had
+worked out the same values before from the 15 result files and the frozen rules
+(`docs/lab/research-review-audit/xc15-holm-recompute.md`). The grades are research's, by the frozen rules. Every raw
+p below is a raw p (exploratory, unadjusted). Every family value is a Holm-adjusted p (family as named, m as named,
+exploratory). Every m = 17 value is a Holm-adjusted p (m = 17, exploratory) and is used only in the count of rule
+RL-1. Alpha is 0.05.
 
 **Table 7.2a. Outcomes and Holm values.**
 
@@ -1668,8 +1671,8 @@ Notes:
 
 1. **E03.** Its frozen support predicate names only the p value and the five median rho values, and both parts hold. Its
    frozen falsifier also fails the entry when any dead zone remains, and the result file records `null` for that reason.
-   The recorded outcome decides here (rule O-3). If the XC-12 table evaluates the predicate text alone, it will show
-   C16-R1 as newly backed, which would be a difference to settle.
+   The recorded outcome decides here (rule O-3). The frozen claim table
+   gives C16-R1 as `measured: null` as well.
 2. **E04.** The registered primary is the motif finder, and its recall is a real measurement: a miss was possible.
    It is always stated with the false-positive rates: recall 670 of 670 (0.997 [0.990, 1.0] with the 2 refused
    plantings as misses), false positives 102 of 166 unrelated songs (0.61 [0.54, 0.69]) and 146 of 168 engine-made
@@ -1717,10 +1720,15 @@ The narrowing that decides E59's row is frozen: the composite is removed from qu
 E41 check C13-R1 is narrowed to the components that hold. The manuscript carries both (Section 6.2, Slot E, and Sections
 7.2 and 9), so the grade is C under rule O-4, not D, and claim C13 follows it (rulings §183). No grade rises in this record.
 
-**Count under rule RL-1 (m = 17).** Seven of the 17 members have a Holm-adjusted p (m = 17, exploratory) below 0.05: E02,
-E03, E04, E05, E06, E08 and E47. E03's outcome is `null`, so six reasons count as newly backed: C02-R1, C04-R3, C05-R2,
-C07-R3, C09-R1 and C15-R2. That meets the frozen threshold of six exactly. The results are exploratory, the count has no
-margin, and most of the six are narrow (rulings §184). The threshold statement is never printed without that sentence.
+**Count under rule RL-1 (m = 17).** Seven of the 17 members have a Holm-adjusted p (m = 17, exploratory) below 0.05:
+E02, E03, E04, E05, E06, E08 and E47. E03's outcome is `null`, so six reasons count as newly backed: C02-R1, C04-R3,
+C05-R2, C07-R3, C09-R1 and C15-R2. That meets the frozen threshold of six exactly. The results are exploratory, the
+count has no margin, and most of the six are narrow (rulings §184). The threshold statement is never printed without
+that sentence. The frozen claim table gives the same count, 6 against a threshold of 6, and the same six reasons.
+
+**Seven marked, six counted (rulings §188).** Seven reasons hold in their own family. Six of them also hold across
+all 17 tests, which is the preregistered count. The seventh, C05-R3 (E50), does not (0.0416 against 0.416), and its
+registered falsifier was met as well; it is not counted. C05-R3 gets only the narrow claim of note 4.
 
 Later exploratory studies and the production and cost lanes (P1, P2, P3, P5) are described in manuscript Section 6.4;
 none is an RC1 entry, none is pooled with RC1, and none enters a grade here. P2 (protocol O's arms on new briefs) is
