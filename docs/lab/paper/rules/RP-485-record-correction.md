@@ -69,3 +69,13 @@ review reports and any number quoted in the paper from a run.
   file's committed bytes (line endings LF). The file's Git blob id is a different value, `874881e3...` (SHA-1).
   Rechecked at 130dbf97c: the committed bytes hash to `f3557d99db5e5a4b...` and the blob id is
   `874881e3380e6cb2...`. Read "blob sha256" on that line as "file sha256".
+
+## Spot check of five records, 2026-12-12 (RP-485)
+
+| Record | Rule | Result |
+|---|---|---|
+| `docs/lab/paper/v2/reproduction-rules.md`, line 75 | 1 | Pass. The registered file is unchanged since 01c45bfe0 and the correction stands above. The committed manifest bytes were hashed again: `f3557d99...`, blob id `874881e3...`. A Windows checkout with CRLF line endings hashes differently, so hash the committed bytes, not the working copy. |
+| `docs/lab/research-review-audit/rev04-x8-disclosure.md` | 3 | Pass. Each X8 count carries a label that says how it can be checked, and the counts that came from the lost files are marked as not re-checkable. |
+| `docs/lab/paper/ledger.json`, done items RP-094, RP-105 and RP-132 | 2 | Fail until the prepared text fixes are applied: RP-094 is still titled "same", RP-105 quotes replaced wording and RP-132 keeps a denied claim. The fixes are in `docs/lab/idea-inventory/ledger-updates/apply.py`. |
+| `docs/lab/paper/deviations.md`, items 64 and 65 | 5 | Pass. Each item has its own number and date, and later corrections are appended as dated addenda. Items 66 to 72 were written on main and reach this branch at the next merge (rule 9). |
+| `docs/lab/research-review-audit/agents-1210b/b26-method10-text-fixes.md` with `t1-report.md` | 1 and 7 | Pass. The wrong T1 interval is corrected by a dated note that keeps the old value readable, and the recalculation is committed beside it. |

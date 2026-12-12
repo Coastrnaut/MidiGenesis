@@ -77,7 +77,38 @@ validation after generation, repair turns, resampling, self-critique, critic tex
     Why: counts without a denominator (for example "no unregistered codes") cannot be checked.
     From: RP-339; 3 rows
 
+19. Only a sound check may accept a result or drive a loop: whatever it accepts really has the checked property. Name
+    the check, say why it is sound, and keep its code and answers out of the reviser's reach. The reviser sees only the
+    diagnostics.
+    Why: retrying against an incomplete check keeps the wrong outputs that slip through it.
+    From: RP-513; rows i20615, i20608, i21728
+
+20. Never let the model that writes or revises a plan judge it, and do not use another session of the same model as the
+    judge.
+    Why: in a published study an LLM verifier accepted 38 of 45 invalid plans. The same group's larger
+    follow-up did not repeat that rate (`docs/lab/paper/evidence/literature/C06.json`), so cite it as one result.
+    From: RP-513; rows i20615, i21729
+
+21. For every guard, report its coverage (what it checks and what it cannot see) and its false-positive rate on cases
+    with a known answer. If a rate was not measured, write "not measured".
+    Why: a guard with unknown errors makes the loop's success rate unreadable.
+    From: RP-513; rows i20608, i21728
+
+22. Report quality on at least one measure that the loop did not optimise and did not show to the reviser.
+    Why: a loop's own score can rise while judged quality stays flat or falls.
+    From: RP-513; row i21730
+
+23. The reference-overlap screen, like any similarity screen, is never a revision target or a loop objective. It only
+    flags a song for a person to look at.
+    Why: it is not a sound check: a low score does not show that nothing was copied, and optimising it hides copying.
+    From: RP-513; row i20605
+
 ## Checklist items
+
+- Is every check that accepts a result named, sound, and out of the reviser's reach?
+- Is the judge something other than the model that wrote or revised the plan?
+- Does each guard state its coverage and its false-positive rate, or "not measured"?
+- Is quality reported on a measure the loop did not optimise, and is no similarity screen used as a target?
 
 - Does the spec state the budget-matched baseline (calls, tokens, checks) for every compared arm?
 - Does the spec require a seed-sensitivity screen of briefs, frozen before evaluation?
