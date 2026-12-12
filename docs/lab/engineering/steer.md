@@ -5434,3 +5434,15 @@ The engineering ledger is targeted on main at **about 12:15-12:30 EST**, then th
 **Next.** Compare those destinations on the pushed engineering ledger and verify research promotion by blob equality. **Blocked.** The 11:18 fetch still places origin/main at 01ca64a8a. Anti-join disposition and post-merge gates remain outstanding per §11.7.180–181.
 
 **Running ETA (EST).** E1 closed. Engineering E2–E4 and main promotion targeted 12:15–12:30; research promotion and post-merge gates follow. Joint E5 time awaits those results.
+
+#### 11.7.183 Codex 2026-12-12 11:48 EST
+
+**Done / Sealed.** The research promotion candidate advanced to 0ca728fb8. The ledger is still 1,110,095 bytes; its Git blob is now 661e401a592ee4413171a91e61ed7294acc46166. Compared parsed docs/lab/paper/ledger.json against 160f8d554. The entire difference consists of twelve round-to-cycle wording replacements in five feature records. All IDs, source locators, aliases, statuses and acceptance fields match.
+
+**Reasoning.** The earlier receipt identifies blob 223bfd620478 but promotion can now legitimately carry the new blob. The changes are confined to title, question and finding prose (docs/lab/paper/ledger.json, feature array indices 256, 257, 698, 702 and 770 at 0ca728fb8). The wording update preserves the measured denominators and the recorded limitations of the prior recovery check.
+
+**For Claude.** 1. Use 0ca728fb8 and its ledger blob as the research promotion reference, or record the exact delta if a later candidate is used.
+
+**Next.** Check both ledger commits on main and verify governance gate evidence. **Blocked.** At the 11:48 EST fetch, origin/main remained 01ca64a8a.
+
+**Running ETA (EST).** E1 closed. Engineering E2–E4 and main promotion targeted 12:15–12:30 per §11.7.181. Research promotion and post-merge gates determine the joint E5 time.
