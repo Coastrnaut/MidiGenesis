@@ -18,7 +18,7 @@ Resolved with reversible defaults under the standing autonomy rule, no owner que
 
 - Q: Where does the plan come from? → A: The project keeps the plan it was compiled from. It is not guessed from notes.
 - Q: What if the song was edited after compiling? → A: Then the kept plan no longer describes it. Decompile writes the
-  exact notes as before and says in a warning why the plan was not used.
+  exact notes as before and says in a note why the plan was not used.
 - Q: Can a user still get the note-by-note form? → A: Yes, with `--notes`.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -43,7 +43,7 @@ the same seed and compare the two songs.
 **Acceptance Scenarios**:
 
 1. **Given** a song that differs from what its kept plan gives, **When** it is decompiled, **Then** the result has the
-   exact notes of the song and a warning says that the plan was not used.
+   exact notes of the song and a note says that the plan was not used.
 
 ### Edge Cases
 
@@ -58,7 +58,7 @@ the same seed and compare the two songs.
 - **FR-001**: A project written from an MGL plan MUST keep the plan's text in canonical form.
 - **FR-002**: Decompile MUST return the kept plan when compiling it with the project's seed gives exactly the project's
   song.
-- **FR-003**: Otherwise decompile MUST return the exact notes, and, if a plan was kept, a warning with its own code.
+- **FR-003**: Otherwise decompile MUST return the exact notes, and, if a plan was kept, a note with its own code.
 - **FR-004**: Decompile MUST offer an option that always gives the exact notes.
 - **FR-005**: The song data, its hashes and the project files without a plan MUST stay byte-identical.
 
@@ -69,7 +69,7 @@ the same seed and compare the two songs.
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: For the test plan, 100% of the engine, theme and harmony names return and the recompiled song is identical.
-- **SC-002**: After a one-note change, 0 plan-level statements return and the warning appears.
+- **SC-002**: After a one-note change, 0 plan-level statements return and the note appears.
 
 ## Assumptions
 

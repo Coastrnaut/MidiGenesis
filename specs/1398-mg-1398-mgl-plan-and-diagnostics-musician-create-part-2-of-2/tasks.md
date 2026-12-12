@@ -10,7 +10,7 @@
 
 ## Phase 2: User Story 2 - never a wrong plan (P1)
 
-- [ ] T004 [US2] Exact notes and the warning `mgl.decompile.plan_not_used` on any difference: src/mgl/decompiler.cpp, src/mgl/diagnostic_registry.cpp (FR-003)
+- [ ] T004 [US2] Exact notes and the note `mgl.decompile.plan_not_used` on any difference: src/mgl/decompiler.cpp, src/mgl/diagnostic_registry.cpp (FR-003)
 - [ ] T005 [US2] Option `--notes`, and the existing exact-note test uses it: src/cli/mgl_cli.cpp, tests/mgl/CMakeLists.txt (FR-004)
 
 ## Phase 3: Test and guide

@@ -26,7 +26,7 @@ tests/cli/mgl_plan_level_roundtrip.cmake.
 | Rule | Result |
 |---|---|
 | Core stays free of Qt, network and file access beyond projects | Pass |
-| Nothing silent | Pass: an unused plan gives a warning |
+| Nothing silent | Pass: an unused plan gives a note |
 | Recorded outputs change only with a stated version | Pass: no recorded project is made from a plan; checked by the deferred run |
 | No new dependency, no new Python | Pass |
 
