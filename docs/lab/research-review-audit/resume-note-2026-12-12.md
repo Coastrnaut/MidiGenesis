@@ -1,14 +1,22 @@
-# Research resume note (2026-12-12 13:17 EST, weekly usage near the limit)
+# Research resume note (2026-12-12 13:57 EST, before the owner's reboot)
 
-If the limit stops this session, resume each agent with SendMessage by id (same transcript); start no new agent.
+No research agent is running. Nothing is uncommitted and no merge is open.
 
-| Agent id | Task | Worktree, branch | Step | Next action on resume |
-|---|---|---|---|---|
-
-Lead-side state (research lead, not an agent):
-- research/paper is pushed at the commit that adds this note; every merged agent branch is deleted.
-- clean/research-c1 (b34fca1c4) and clean/research-b1 (0d2306fd6, narrowed) wait for the lead's gate; worktree clb1 stays until b1 merges.
-- The 58 review-chain files restored to b1 leave main only after X06 sign-off.
-- The next ledger update is queued in ledger-updates/pending.tsv (owner decisions 12-12, RP-393 as A).
-- Rulings §174 and §175 have been given. Next X06 steps: XC-12/13 verification (lead runs), XC-15, XC-20..25, XC-27, and the XC-28 owner packet this evening.
-- rv-a2 (one stale-copy commit) and rv-main (ledger-update builder) are idle helpers with no work pending.
+State:
+- research/paper is pushed at the commit that adds this note. Rulings §174-§177 are given, and the end-of-evidence
+  verdict is §175.
+- X06 steps done: XC-04, XC-07, XC-08, XC-09, XC-10, XC-11, XC-14, plus RP-393 A (13 contrary entries, limitation
+  sentence).
+- Waiting on the lead: closeout/records merging to main (governance run), then XC-12 and XC-13 (arm R included). Verify
+  their outputs when the paths arrive.
+- Cleanup batches:
+  - clean/research-c1 (b34fca1c4) and clean/research-b1 (0d2306fd6) are queued in the lead's next batch gate.
+  - b2 is local only: 19623c931 on research/clean-b2, worktree clb2. Push it as clean/research-b2 once c1 or b1
+    merges, then hand it to the lead.
+  - The 58 review-chain files leave main after X06 sign-off.
+  - The 29 trims and 4 merges from Codex's table go in a later batch.
+- Next for the research lead, without agents while the weekly limit holds: XC-15, the XC-28 owner packet draft,
+  XC-20..25 and XC-27.
+- The ledger update is queued in docs/lab/idea-inventory/ledger-updates/pending.tsv (owner decisions 12-12; RP-393
+  done).
+- After the reboot, restart the 30-minute heartbeat.
