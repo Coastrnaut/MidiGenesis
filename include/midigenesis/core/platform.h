@@ -115,6 +115,13 @@ struct SaveOptions {
 };
 mg::Status saveAtomic(const std::filesystem::path& target, std::string_view bytes, const SaveOptions& options = {});
 
+// MG-1282: puts the finished file `tmp` in place of `target` (same folder; the target may exist or not) in one step:
+// flushes `tmp` to the device, then replaces as saveAtomic does. Until the replace the old target is untouched, also
+// when the process is killed in between. Codes: io.flush (nothing replaced), io.rename (nothing replaced),
+// io.folder_flush (POSIX: replaced, but the folder could not be flushed). `tmp` is left for the caller on a failure.
+// Messages name no path. Of the test switches only Flush, Replace and pauseBeforeReplace apply.
+mg::Status replaceFile(const std::filesystem::path& tmp, const std::filesystem::path& target, const SaveOptions& options = {});
+
 // Reads a whole regular file of at most maxBytes. io.not_found (missing, not a regular file or size unknown),
 // io.too_large (no content read), io.open, io.read (short read). An empty file is an empty success; a failure is never
 // returned as "".
@@ -200,9 +207,10 @@ struct BoundedOptions {
     std::optional<std::filesystem::path> stdinFile;
     std::vector<std::pair<std::string, std::string>> env;
     // MG-1151: called once with the child's PID and start time (processStartTime) after it is created. Windows: while
-    // it is still suspended, after job assignment, before it runs any of its own code. POSIX: right after
-    // posix_spawnp returns (posix_spawn offers no suspended start; the child may already be running). Empty (the
-    // default): behaviour byte-identical to MG-1027.
+    // it is still suspended, after job assignment, before it runs any of its own code. POSIX: the same ordering, by a
+    // suspended start on macOS and a start gate before the exec on Linux (there the program is looked up after the
+    // callback, so a program that cannot be started is still reported through it). Empty (the default): behaviour
+    // byte-identical to MG-1027.
     std::function<void(long long pid, const std::string& startTime)> onStarted;
 };
 

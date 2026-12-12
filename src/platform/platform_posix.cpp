@@ -311,6 +311,20 @@ int appendFileDurably(const std::filesystem::path& path, std::string_view bytes,
     return 0;
 }
 
+int flushFileDurably(const std::filesystem::path& path, std::string& sys) {
+    const int fd = ::open(path.c_str(), O_RDONLY | O_CLOEXEC);
+    if (fd < 0 || ::fsync(fd) != 0) {
+        sys = std::generic_category().message(errno);
+        if (fd >= 0) ::close(fd);
+        return 3;
+    }
+    if (::close(fd) != 0) {
+        sys = std::generic_category().message(errno);
+        return 3;
+    }
+    return 0;
+}
+
 int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
     if (std::rename(tmp.c_str(), target.c_str()) != 0) {
         sys = std::generic_category().message(errno);
@@ -409,6 +423,79 @@ void writeStdin(int fd, std::string text) {
     pthread_sigmask(SIG_SETMASK, &old, nullptr);
 }
 
+#if !defined(__APPLE__)
+// MG-1151 T023: the start gate of a run with onStarted. posix_spawn has no suspended start here, so the child is forked
+// and waits for one byte on the gate pipe before it sets up its streams and executes the program; between fork and exec
+// it makes system calls only. The PID and the start time do not change at the exec. When the caller ends before the
+// byte is written the child reads end of file and ends without running the program. A failed step (dup2, chdir, exec)
+// sends its errno on the status pipe, which closes by itself when the exec succeeds.
+struct GatedChild {
+    pid_t pid = -1;
+    int gate[2] = {-1, -1};    // the parent keeps the read end too, so writing to a killed child raises no SIGPIPE
+    int status[2] = {-1, -1};
+    void closeAllEnds() {
+        for (int* p : {gate, status}) {
+            closeFd(p[0]);
+            closeFd(p[1]);
+        }
+    }
+};
+
+// 0, or the errno of the step that failed (no child then).
+int startGated(GatedChild& c, const char* program, char* const* argv, char* const* envp, const char* cwd, int in, int out,
+               int err) {
+    if (!cloexecPipe(c.gate) || !cloexecPipe(c.status)) {
+        const int e = errno;
+        c.closeAllEnds();
+        return e;
+    }
+    c.pid = ::fork();
+    if (c.pid < 0) {
+        const int e = errno;
+        c.closeAllEnds();
+        return e;
+    }
+    if (c.pid == 0) {
+        ::setpgid(0, 0);
+        ::close(c.gate[1]);
+        char go = 0;
+        ssize_t n;
+        do {
+            n = ::read(c.gate[0], &go, 1);
+        } while (n < 0 && errno == EINTR);
+        if (n != 1) ::_exit(127);
+        if (::dup2(in, 0) >= 0 && ::dup2(out, 1) >= 0 && ::dup2(err, 2) >= 0 && (!cwd || ::chdir(cwd) == 0))
+            ::execvpe(program, argv, envp);
+        const int e = errno;
+        const ssize_t sent = ::write(c.status[1], &e, sizeof e);
+        ::_exit(sent == static_cast<ssize_t>(sizeof e) ? 127 : 126);
+    }
+    ::setpgid(c.pid, c.pid);  // also here, so the group exists before the callback runs
+    closeFd(c.status[1]);
+    return 0;
+}
+
+// Lets the child go and waits until its exec has happened or failed. 0, or the errno of the failed step (child reaped).
+int releaseGated(GatedChild& c) {
+    const char go = 1;
+    ssize_t n;
+    do {
+        n = ::write(c.gate[1], &go, 1);
+    } while (n < 0 && errno == EINTR);
+    closeFd(c.gate[1]);
+    int childError = 0;
+    do {
+        n = ::read(c.status[0], &childError, sizeof childError);
+    } while (n < 0 && errno == EINTR);
+    c.closeAllEnds();
+    if (n != static_cast<ssize_t>(sizeof childError)) return 0;
+    int status = 0;
+    while (::waitpid(c.pid, &status, 0) < 0 && errno == EINTR) {
+    }
+    return childError;
+}
+#endif
+
 }  // namespace
 
 BoundedResult runBounded(const std::string& program, const std::vector<std::string>& args,
@@ -479,21 +566,57 @@ BoundedResult runBounded(const std::string& program, const std::vector<std::stri
     }
     posix_spawnattr_t attr;
     posix_spawnattr_init(&attr);
+    const bool gated = static_cast<bool>(options.onStarted);  // MG-1151: the child waits until the callback has returned
+#if defined(__APPLE__)
+    // The child is created stopped, before its first instruction, and SIGCONT below lets it go.
+    posix_spawnattr_setflags(&attr, static_cast<short>(POSIX_SPAWN_SETPGROUP | (gated ? POSIX_SPAWN_START_SUSPENDED : 0)));
+#else
     posix_spawnattr_setflags(&attr, POSIX_SPAWN_SETPGROUP);
+#endif
     posix_spawnattr_setpgroup(&attr, 0);
     pid_t pid = -1;
-    const int rc = posix_spawnp(&pid, program.c_str(), &fa, &attr, argv.data(), envp.data());
+    int rc = 0;
+#if defined(__APPLE__)
+    rc = posix_spawnp(&pid, program.c_str(), &fa, &attr, argv.data(), envp.data());
+#else
+    GatedChild gate;
+    if (gated) {
+        rc = startGated(gate, program.c_str(), argv.data(), envp.data(), options.cwd ? cwd.c_str() : nullptr, in[0], out[1], err[1]);
+        pid = gate.pid;
+    } else {
+        rc = posix_spawnp(&pid, program.c_str(), &fa, &attr, argv.data(), envp.data());
+    }
+#endif
     posix_spawn_file_actions_destroy(&fa);
     posix_spawnattr_destroy(&attr);
     closeFd(in[0]);
     closeFd(out[1]);
     closeFd(err[1]);
+    if (rc == 0 && gated) {
+        try {
+            options.onStarted(static_cast<long long>(pid), processStartTime(pid).value_or(std::string()));
+        } catch (...) {  // the child has run nothing: end it, so it does not wait forever
+            ::kill(pid, SIGKILL);
+            int ended = 0;
+            while (::waitpid(pid, &ended, 0) < 0 && errno == EINTR) {
+            }
+#if !defined(__APPLE__)
+            gate.closeAllEnds();
+#endif
+            closeAll();
+            throw;
+        }
+#if defined(__APPLE__)
+        ::kill(pid, SIGCONT);
+#else
+        rc = releaseGated(gate);
+#endif
+    }
     if (rc != 0) {
         r.message = "cannot start " + program + " (error " + std::to_string(rc) + ": " + std::strerror(rc) + ")";
         closeAll();
         return r;
     }
-    if (options.onStarted) options.onStarted(static_cast<long long>(pid), processStartTime(pid).value_or(std::string()));
 
     std::thread writer;
     if (in[1] >= 0) {
