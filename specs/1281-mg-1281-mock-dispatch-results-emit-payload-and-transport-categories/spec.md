@@ -1,131 +1,107 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Mock dispatch results emit payload and transport categories
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1273-1281-evidence-arms` (group branch; ledger MG-1281)
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "Each mock-provider dispatch result emits payload_categories (derived from the serialised payload), declared_categories, transport_attempts and network_objects. Source group PG-58 (E15, chore C22). Nearest: MG-779, MG-948, MG-292."
+
+## Background
+
+The E15 network-isolation entry checks that a studio CLI run with a mock provider sends nothing beyond what it
+declares and opens no network transport. Its analysis reads four values from each mock unit's result, but the studio
+CLI never wrote them (chore C22 did not land), so every mock unit is reported "unobservable". This feature makes the
+studio's provider dispatch write those values, derived from what the mock provider actually receives.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Mock dispatch reports what it carried (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A researcher runs a studio command with a mock provider. The result states which categories of content the mock
+received (with the text of each), which categories the command declared it would send, how many network transport
+attempts were made and how many network objects were opened.
 
-### User Story 1 - [Brief Title] (Priority: P1)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: `core.r6_studio_mock_categories` (in-process studio `provider send` with a mock script) and
+`research.r6_e15` on a fixture captured from that real studio output.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a recorded consent and open budget, **When** `studio provider send --provider mock:<script>` runs, **Then**
+   the result carries `payload_categories` (system and user_text entries holding the system text and the prompt),
+   `declared_categories` (system, user_text), `transport_attempts` 0 and `network_objects` 0.
+2. **Given** the same send refused before dispatch (no consent, or no budget session), **When** it runs, **Then** the four
+   keys are still present, with `payload_categories` empty because the mock received nothing.
+3. **Given** a captured studio mock result with one of the four keys removed, **When** the E15 analysis reads it,
+   **Then** the unit is reported `unobservable:<key>`, never counted with a default of 0 or [].
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Categories come from the payload, not from the declaration (Priority: P1)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `core.r6_studio_mock_categories` dispatching planted requests.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a request that carries an assistant turn the caller did not declare (planted), **When** it is dispatched to
+   a mock, **Then** `payload_categories` lists assistant_text and `undeclared_categories` reports it.
+2. **Given** a caller that declares tool_results but sends none (planted), **When** it is dispatched, **Then**
+   `absent_categories` reports tool_results.
+3. **Given** any dispatch, **When** the result is compared with the declaration, **Then** `payload_categories` differs
+   from `declared_categories` whenever the payload differs (it is never a copy).
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Offline stays isolated from mock state (Priority: P2)
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `core.r6_studio_mock_categories`.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a project in which a mock send recorded consent and spent one budget attempt, **When** an offline send runs
+   in the same project, **Then** its result has no consent scope, no attempt, `provider_calls` 0, `transport_attempts` 0
+   and `network_objects` 0, and the budget attempt count is unchanged.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A system text or user turn that is empty adds no category entry.
+- Tool definitions, tool calls, tool results and an output schema are their own categories.
+- Replay providers are in-process too and carry the same keys.
+- A dry run (`--dry-run`) sends nothing: payload_categories empty.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: Every dispatch result of a mock or replay provider MUST carry `payload_categories`, `declared_categories`,
+  `transport_attempts`, `network_objects`, `undeclared_categories` and `absent_categories`, on success and on refusal.
+- **FR-002**: `payload_categories` MUST be derived from the request object the provider receives at its send call, as a
+  list of {category, text} in request order, with categories `system`, `user_text`, `assistant_text`, `tool_calls`,
+  `tool_results`, `tool_definitions` and `output_schema`; it is empty when nothing was sent.
+- **FR-003**: `declared_categories` MUST be given by the calling command (`provider send`: system, user_text; the song
+  flow: system, user_text, assistant_text).
+- **FR-004**: `undeclared_categories` MUST list payload categories not declared; `absent_categories` MUST list declared
+  categories not in the payload, but only when a payload was sent.
+- **FR-005**: `transport_attempts` and `network_objects` MUST be 0 with a `transport_source` label stating the studio CLI
+  has no network code and mock and replay providers run in-process; offline results carry the same two values.
+- **FR-006**: The E15 analysis MUST report a mock unit `unobservable:<key>` when any of the four keys is absent.
+- **FR-007**: Offline dispatch MUST NOT read or write consent or budget state, whatever a mock dispatch did before.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Payload category entry**: {category, text}.
+- **Dispatch result (mg.studio.provider_run)**: gains the six keys of FR-001 and `transport_source`.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 100% of mock and replay results in the tests carry the four keys.
+- **SC-002**: Each planted undeclared and absent category is reported (2 of 2).
+- **SC-003**: The E15 test on the captured studio output finds the mock unit observed, and unobservable when a key is
+  removed.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The studio CLI has no network code (offline default; providers are mock and replay only), so 0 transport attempts is
+  a stated fact of the build, labelled with its source; a process-level probe stays E15's job.
+- No real provider is contacted; all tests use in-process mock scripts and planted requests.
