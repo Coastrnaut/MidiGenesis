@@ -36,3 +36,7 @@ T002 -> T003 -> T004 -> T005 -> T007; T006 after T002; T008, T009 after T005 and
 ## Implementation Strategy
 
 MVP: T002..T005 plus T008/T009 (core). CLI surface T007 next.
+
+## Phase 6: Convergence
+
+- [ ] T012 Show `plan_model` and `plan_audit_id` on the rows of `studio history list` when the version has a plan origin (omitted otherwise), and cover it in a studio test, per FR-006 (partial)
