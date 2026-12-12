@@ -1,113 +1,53 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: E36 analysis counts each propose-only violation once
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-1273-1281-evidence-arms` (ledger MG-1277) | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/1277-mg-1277-e36-analysis-counts-each-propose-only-violation-once/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The E36 entry analysis (`mg_evidence entry analyze --entry E36`) builds its propose-only cases in `casesOf`
+(tools/evidence/entries/e36.cpp). It looks findings up by (role, step) while the probe names a finding's step
+script + "." + step, so a real violation is counted twice. The fix looks each adversarial step row up first by
+(role, script + "." + step), then by (role, step), consuming the matched finding; nothing else changes. Tests: two new
+checks in `research.r6_e36` on planted run folders whose findings use dotted names.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, CMake presets)
+**Primary Dependencies**: mg_evidence_lib (tools/evidence), mg_core Json; no Qt
+**Storage**: run folders (planted, built at test time under the build tree)
+**Testing**: CTest `research.r6_e36` (tests/r6/e36/test_e36.cpp, `mg_core_tests r6_e36`)
+**Target Platform**: Windows x64 of record; Linux/macOS CI build the same code
+**Project Type**: CLI tool (`mg_evidence`)
+**Performance Goals**: n/a (a few hundred cases)
+**Constraints**: offline; no E36 rerun; no provider; never reads out/r6-holdout or real run output
+**Scale/Scope**: one function (~15 lines) and one test file
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I Native toolchains | Pass: C++/CMake only |
+| II Local-first, offline, deterministic | Pass: pure analysis over planted files, no network |
+| III Modular engines, safe integrations | Pass: no provider path touched |
+| IV MIDI correctness | n/a |
+| V Test-first, evidence-backed | Pass: E36-21 written first and shown failing on the old matching (planted failure), then green |
+| VI Honest quality claims | Pass: fixes an overcount; recorded results are not recomputed |
+| VII Provenance, privacy, licence | Pass: no data or content added |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (pass).
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1277-mg-1277-e36-analysis-counts-each-propose-only-violation-once/
+  plan.md  research.md  data-model.md  quickstart.md  contracts/e36-matching.md  tasks.md
+tools/evidence/entries/e36.cpp        # casesOf: dotted-then-bare lookup
+tests/r6/e36/test_e36.cpp             # Case.dotted; checks E36-21, E36-22
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: edit in place; no new files outside the spec folder.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
