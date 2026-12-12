@@ -1,113 +1,68 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Shortlist near-duplicate filter per-class keep and drop rates
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-1232-1272-lab` (spec folder `specs/1232-mg-1232-shortlist-near-duplicate-filter-per-class-keep-and-drop-rate`) | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1232-mg-1232-shortlist-near-duplicate-filter-per-class-keep-and-drop-rate/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Move the lab's shortlist near-duplicate decision into one public routine (`shortlistAdmits`) in the Qt-free discovery
+lab, call it from `runLabCycle` (same decisions, so committed cycles are unchanged), and add `lab_tool
+shortlist-classes [--threshold X]`, which builds the planted set (anchor, +12, -12, +5, inversion, retrograde), runs the
+routine in rank order without the size cap and prints per-class kept/dropped counts and rates, per-member decisions and
+the AC-2 verdict lines. Two CTest entries: `catalog.lab_shortlist_classes` (product threshold) and
+`catalog.lab_shortlist_classes_planted` (threshold 1.01, must exit 1 with the inversion failure).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (mg_core, Qt-free)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: MG-253 semantic descriptor and distance (`semantic_diversity.h`), MG-255 discovery lab
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none (planted set built in the test tool)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `catalog.lab_shortlist_classes`, `catalog.lab_shortlist_classes_planted`; `catalog.discovery_lab` unchanged and still passing
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 of record; Linux and macOS CI (core tests in every preset)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library routine plus test tool command
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: under 1 s (six descriptors)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free core; no change to committed cycle reports; deterministic output
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: one routine, one tool command, two CTest entries
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status | Note |
+|---|---|---|
+| I Native toolchains | PASS | C++20, CMake, CTest |
+| II Offline deterministic core | PASS | Qt-free, no I/O in the routine, fixed planted notes |
+| IV Verified MIDI correctness | PASS | planted notes validated by the lab's own span check |
+| V Test-first evidence | PASS | planted defect (drop-everything threshold) must fail |
+| VI Honest claims | PASS | filter misses are stated, not hidden; measurement, not quality |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1232-.../ plan.md, research.md, data-model.md, quickstart.md, contracts/shortlist-classes.md, tasks.md
+include/midigenesis/generators/discovery_lab.h   # shortlistAdmits declaration
+src/generators/discovery_lab.cpp                 # routine; runLabCycle calls it
+tests/tools/lab_tool.cpp                         # shortlist-classes command and planted set
+tests/catalog/CMakeLists.txt                     # two CTest entries
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+**Structure Decision**: the planted set lives in the existing lab test tool (one file), the decision in the product lab.
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Phase outputs
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+[research.md](research.md), [data-model.md](data-model.md), [contracts/shortlist-classes.md](contracts/shortlist-classes.md), [quickstart.md](quickstart.md)
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+## Post-design Constitution Check
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Unchanged, all PASS.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
