@@ -1025,3 +1025,12 @@ foreach(_mg_wn_test IN ITEMS backlog.r8_492.ac01 backlog.r8_493.ac02)
     set_tests_properties(${_mg_wn_test} PROPERTIES LABELS governance TIMEOUT 120
         PASS_REGULAR_EXPRESSION "mg965 wording note: OK \\(4 facts, 5 planted rejected\\)")
 endforeach()
+# MG-2766 (R8-493 AC-1): the five input-builder step scripts (E02, E06, E17, E29, E59) stay readable top to bottom
+# (size, opening description naming the step list, the C++ entry file and `entry analyze`, no private imports) and
+# were the first Round 7 migrations in research's order (MG-930..934; every other entry later). Planted copies under
+# the work folder are refused with their rule. Reads scripts as text; runs no Python.
+add_test(NAME backlog.r8_493.ac01 COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}"
+    "-DWORK=${CMAKE_BINARY_DIR}/governance/backlog.r8_493.ac01"
+    -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/input_builders.cmake")
+set_tests_properties(backlog.r8_493.ac01 PROPERTIES LABELS governance TIMEOUT 120
+    PASS_REGULAR_EXPRESSION "input builders: OK \\(5 builders, [0-9]+ scripts ordered, 7 planted rejected\\)")
