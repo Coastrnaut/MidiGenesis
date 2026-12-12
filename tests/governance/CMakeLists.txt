@@ -1013,6 +1013,27 @@ set_tests_properties(governance.coverage_index_counts PROPERTIES LABELS governan
 # MG-1184/MG-1185: round wording inventory, allow-list and no-growth check (tests/governance/repo_structure/round_wording.cmake).
 include("${CMAKE_CURRENT_LIST_DIR}/repo_structure/round_wording.cmake")
 
+# MG-2765 (R8-492) and MG-2766 (R8-493 AC-2): the wording note on MG-965 amendment 003 (studio.py changed at fa57165b3
+# before MG-769) is in the feature folder and in MG-965's ledger record; planted inputs (the record reverted to its
+# passed state, the note with one fact removed) are refused. Reads two files; runs nothing.
+foreach(_mg_wn_test IN ITEMS backlog.r8_492.ac01 backlog.r8_493.ac02)
+    add_test(NAME ${_mg_wn_test} COMMAND ${CMAKE_COMMAND}
+        "-DNOTE=${PROJECT_SOURCE_DIR}/specs/2765-mg-2765-extends-mg-965-remove-the-duplicated-experiment-python-take/mg-965-wording-note.md"
+        "-DLEDGER=${PROJECT_SOURCE_DIR}/.autonomy/ledger.json" "-DID=MG-965"
+        "-DWORK=${CMAKE_BINARY_DIR}/governance/${_mg_wn_test}"
+        -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/mg965_wording_note.cmake")
+    set_tests_properties(${_mg_wn_test} PROPERTIES LABELS governance TIMEOUT 120
+        PASS_REGULAR_EXPRESSION "mg965 wording note: OK \\(4 facts, 5 planted rejected\\)")
+endforeach()
+# MG-2766 (R8-493 AC-1): the five input-builder step scripts (E02, E06, E17, E29, E59) stay readable top to bottom
+# (size, opening description naming the step list, the C++ entry file and `entry analyze`, no private imports) and
+# were the first Round 7 migrations in research's order (MG-930..934; every other entry later). Planted copies under
+# the work folder are refused with their rule. Reads scripts as text; runs no Python.
+add_test(NAME backlog.r8_493.ac01 COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}"
+    "-DWORK=${CMAKE_BINARY_DIR}/governance/backlog.r8_493.ac01"
+    -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/input_builders.cmake")
+set_tests_properties(backlog.r8_493.ac01 PROPERTIES LABELS governance TIMEOUT 120
+    PASS_REGULAR_EXPRESSION "input builders: OK \\(5 builders, [0-9]+ scripts ordered, 7 planted rejected\\)")
 # MG-1026 (F08-4): no product or tool build compiles an oracle source and no product or tool source includes an oracle
 # header, except the reasoned entries of oracle_contamination_allow.txt; both plantings must be reported on every run.
 add_test(NAME governance.r8_oracle_contamination COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"

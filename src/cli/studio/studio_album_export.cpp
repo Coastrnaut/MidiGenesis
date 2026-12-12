@@ -223,16 +223,14 @@ Result<Json> cmdExport(Invocation& inv) {
         if (inv.dryRun) {
             files.push_back(fileEntry(name, std::nullopt, std::nullopt));
         } else {
-            std::error_code ec;
-            if (fs::exists(target, ec) && !fs::remove(target, ec))
-                return Result<Json>::fail("studio.io.output", "cannot replace the existing archive; nothing was written");
             ws::ArchiveRequest request;  // transcripts and local-only drafts excluded (the studio's only policy)
             request.target = pathToUtf8(target);
+            // MG-1282: --overwrite replaces the old archive only after the new one is written and read back.
+            request.replace = inv.params["overwrite"].asBool();
+            request.siblings = {manifestName};  // MG-1282: the manifest written beside the archive is in the path check
             auto a = ws::exportArchive(*inv.store, request, inv.host->storeOpener);
             if (!a.ok()) return Result<Json>(a.error());
-            auto bytes = readText(pathToUtf8(target), kMaxReadBackBytes);
-            if (!bytes.ok()) return Result<Json>::fail("studio.io.output", "cannot read back the written archive");
-            files.push_back(fileEntry(name, static_cast<std::uint64_t>(bytes->size()), sha256Hex(bytes.value())));
+            files.push_back(fileEntry(name, a->bytes, a->sha256));
         }
     }
 

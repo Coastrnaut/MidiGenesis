@@ -4,7 +4,8 @@
 //               a text reply is accepted with limitReached and finalTurn Answered; an early answer sends no final turn;
 //               limit 1; the option off still ends with tool.loop_limit after N sends (finalTurn NotSent)
 //   invalid     final reply as tool call, max tokens, schema-invalid text, refusal, provider failure: invalid with the
-//               reason (or the provider code), no tool run, exactly N+1 sends
+//               reason (or the provider code), no tool run, exactly N+1 sends; the finished turns and tool results
+//               stay in the result for inspection
 //   journal     beforeSend refusing iteration N+1 (reserve shortfall stub): N sends, Refused, failure = that code; an
 //               accepting journal records the dispatch before the send
 //   resume      journal holding dispatch N+1 without an answer: 0 sends, stops with the journal's uncertain code; a
@@ -156,6 +157,17 @@ void answeredCase() {
     for (const auto& s : off.sent) expect(!s.tools.empty(), "option off: every request offers the tools");
 }
 
+// The work of the 3 finished tool turns is still in a refused result: the task turn, then per turn the call and its result.
+void expectFinishedWork(const ToolLoopResult& r, const std::string& n) {
+    expect(r.log.size() == 3 && r.transcript.size() == 7, n + ": three finished tool turns kept");
+    if (r.log.size() != 3 || r.transcript.size() != 7) return;
+    for (std::size_t i = 0; i < 3; ++i) {
+        const auto& results = r.transcript[2 + 2 * i].toolResults;
+        expect(r.log[i].executed && !r.log[i].isError, n + ": tool run " + std::to_string(i + 1) + " listed");
+        expect(results.size() == 1 && results[0].content == "probe result", n + ": tool result " + std::to_string(i + 1) + " readable");
+    }
+}
+
 void invalidCase() {
     struct C {
         const char* name;
@@ -193,6 +205,7 @@ void invalidCase() {
         expect(r.failure.code == code, n + ": code " + r.failure.code);
         expect(p.sent.size() == 4, n + ": exactly N+1 sends");
         expect(g_toolRuns == 3, n + ": no tool from the final turn runs");
+        expectFinishedWork(r, n);
     }
 }
 
@@ -232,6 +245,7 @@ void journalCase() {
     const auto r = runToolLoop(p, baseRequest(), tools(), opts(3, true, &j));
     expect(p.sent.size() == 3, "reserve shortfall at N+1: N sends");
     expect(!r.ok && r.finalTurn == FinalTurn::Refused && r.failure.code == "budget.over_share", "Refused with the journal's code");
+    expectFinishedWork(r, "refused final send");
     ScriptProvider q;
     q.finalReply = [](const StructuredRequest&, int) { return textReply("{\"answer\":\"final\"}"); };
     Journal k;

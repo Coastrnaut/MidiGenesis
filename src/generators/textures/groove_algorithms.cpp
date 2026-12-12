@@ -1,5 +1,6 @@
 // MG-232 groove algorithms (see groove_algorithms.h). Original implementation.
 #include "midigenesis/generators/groove_algorithms.h"
+#include "midigenesis/core/portable_math.h"  // MG-1246
 
 #include <algorithm>
 #include <cmath>
@@ -103,7 +104,7 @@ Result<V> applyGrooveAlgorithm(const std::string& id, const V& notes, const Stra
         for (const auto& n : notes) onsets.insert(n.start);
         std::map<Tick, Tick> off;
         double sigma = static_cast<double>(B) / 2.0, x = sigma * rng.gaussian();
-        const double innov = std::sqrt(1.0 - kAutocorrelation * kAutocorrelation);
+        const double innov = pmath::sqrt(1.0 - kAutocorrelation * kAutocorrelation);
         bool first = true;
         for (Tick t : onsets) {
             if (!first) x = kAutocorrelation * x + innov * sigma * rng.gaussian();
