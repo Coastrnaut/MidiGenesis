@@ -49,7 +49,7 @@ T001..T003 give listening by key (first usable result); T004..T007 add the accep
 
 ## Phase 7: Review corrections
 
-- [ ] T013 Stop without touching anything when the dock or the panel is gone after the question (`src/gui/compare_dock.cpp`, `src/gui/ab_audition_panel.cpp`)
-- [ ] T014 Make "No" the default and the Escape answer of the question, and test both (FR-004)
-- [ ] T015 Test the closed dock and the changed branch in `keyboardAccept` of `tests/gui/test_ab_audition.cpp`
-- [ ] T016 Compile the touched targets in Release without a warning
+- [x] T013 Stop without touching anything when the dock or the panel is gone after the question (`src/gui/compare_dock.cpp`, `src/gui/ab_audition_panel.cpp`)
+- [x] T014 Make "No" the default and the Escape answer of the question, and test both (FR-004)
+- [x] T015 Test the closed dock and the changed branch in `keyboardAccept` of `tests/gui/test_ab_audition.cpp`
+- [x] T016 Compile the touched targets in Release without a warning
