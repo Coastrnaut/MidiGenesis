@@ -90,4 +90,6 @@ one wherever its loudness level changes, so a reader sees the shape of the music
 - Every exported score changes (each part gains at least one mark): this is an explicit version change of the score
   output; the bundle goldens and journey goldens that record score bytes or report counts are updated with it.
 - Hairpins (crescendo/diminuendo wedges) are out of scope.
+- Evidence: the CTest logs of `core.musicxml_dynamics`, `export.musicxml_xsd`, `core.r6_export_drop_report` and
+  `cli.r6_export_report` from the batch gate prove SC-001..SC-003.
 - No provider contact, no spend.

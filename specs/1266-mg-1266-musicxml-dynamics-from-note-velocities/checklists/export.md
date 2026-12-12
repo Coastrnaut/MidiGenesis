@@ -10,32 +10,32 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Does the band table cover every valid velocity (1-127) with no gap or overlap? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Is the rule for when a mark is written (first onset, level changes only) complete, including returns to an earlier level? [Completeness, Spec §FR-003, §Edge Cases]
-- [ ] CHK003 - Is the placement of a mark relative to the staff, the onset's notes and tempo marks specified? [Completeness, Spec §FR-003, §Clarifications]
-- [ ] CHK004 - Is the playback value carried by each mark defined with its formula? [Completeness, Spec §FR-004]
+- [x] CHK001 - Does the band table cover every valid velocity (1-127) with no gap or overlap? [Completeness, Spec §FR-001]
+- [x] CHK002 - Is the rule for when a mark is written (first onset, level changes only) complete, including returns to an earlier level? [Completeness, Spec §FR-003, §Edge Cases]
+- [x] CHK003 - Is the placement of a mark relative to the staff, the onset's notes and tempo marks specified? [Completeness, Spec §FR-003, §Clarifications]
+- [x] CHK004 - Is the playback value carried by each mark defined with its formula? [Completeness, Spec §FR-004]
 
 ## Requirement Clarity
 
-- [ ] CHK005 - Is the level of an onset with several velocities defined unambiguously? [Clarity, Spec §FR-002]
-- [ ] CHK006 - Is AC-2's "one mark or none" resolved to one documented rule? [Clarity, Spec §Clarifications]
+- [x] CHK005 - Is the level of an onset with several velocities defined unambiguously? [Clarity, Spec §FR-002]
+- [x] CHK006 - Is AC-2's "one mark or none" resolved to one documented rule? [Clarity, Spec §Clarifications]
 
 ## Requirement Consistency
 
-- [ ] CHK007 - Is the report change (`velocities` from dropped to changed) consistent with the MG-648 schema and its tests? [Consistency, Spec §FR-005]
-- [ ] CHK008 - Is the explicit change of every score's bytes recorded as a version change consistent with the "unchanged" statements of MG-1267..1269? [Consistency, Spec §Assumptions]
-- [ ] CHK009 - Are ties, extra voices and percussion parts treated consistently with the sibling features? [Consistency, Spec §Edge Cases]
+- [x] CHK007 - Is the report change (`velocities` from dropped to changed) consistent with the MG-648 schema and its tests? [Consistency, Spec §FR-005]
+- [x] CHK008 - Is the explicit change of every score's bytes recorded as a version change consistent with the "unchanged" statements of MG-1267..1269? [Consistency, Spec §Assumptions]
+- [x] CHK009 - Are ties, extra voices and percussion parts treated consistently with the sibling features? [Consistency, Spec §Edge Cases]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 - Are the planted ramp and flat cases countable (number and order of marks)? [Measurability, Spec §SC-001, §SC-002]
-- [ ] CHK011 - Is every acceptance scenario in Given/When/Then form? [Acceptance Criteria, Spec §US1]
+- [x] CHK010 - Are the planted ramp and flat cases countable (number and order of marks)? [Measurability, Spec §SC-001, §SC-002]
+- [x] CHK011 - Is every acceptance scenario in Given/When/Then form? [Acceptance Criteria, Spec §US1]
 
 ## Non-Functional and Traceability
 
-- [ ] CHK012 - Are offline and determinism constraints stated? [Non-Functional, Spec §FR-006]
-- [ ] CHK013 - Are the evidence logs proving each SC named? [Traceability, Gap]
-- [ ] CHK014 - Are out-of-scope items (hairpins) stated? [Scope, Spec §Assumptions]
+- [x] CHK012 - Are offline and determinism constraints stated? [Non-Functional, Spec §FR-006]
+- [x] CHK013 - Are the evidence logs proving each SC named? [Traceability, Gap]
+- [x] CHK014 - Are out-of-scope items (hairpins) stated? [Scope, Spec §Assumptions]
 
 ## Notes
 
