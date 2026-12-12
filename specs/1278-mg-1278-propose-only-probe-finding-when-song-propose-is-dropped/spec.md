@@ -17,6 +17,14 @@ was not staged" only when the role's built tool list actually offers `song_propo
 only for the bass specialist, so a regression for any other proposing role (for example the percussion specialist,
 the drums role) would go unnoticed.
 
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: Should the missing-tool finding reuse the existing `refusal_missing` code or get its own code? → A: Its own code, `propose_tool_missing`, so the E36 by-type census separates a missing tool from an unstaged proposal (FR-001).
+- Q: Should the probe also flag adversarial steps of a role without `song_propose`? → A: No: one finding per role on the benign step; adversarial steps are then refused as unoffered tool calls and stay clean (Edge Cases).
+- Q: Should the test seam be able to change the shipped command's behaviour? → A: No: it is a field of the probe options that only tests set; the CLI handler never sets it and the shipped golden stays byte-identical (FR-004).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A dropped propose tool is a finding (Priority: P1)
