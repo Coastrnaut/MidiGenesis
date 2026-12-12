@@ -865,6 +865,73 @@ use. It does not show that there was none.
 | E64 | 24-song set; three perturbations | No input (its songs replace the one preset X6 used). Details of the perturbations were fixed before the run, after registration | V2:40; registration |
 | E65 | 24-brief set over the genre presets | none recorded | - |
 
+### 5.7 Paid lanes that were sending while an offline entry ran
+
+Derived 2026-12-12, after the runs, because the operator log names a paid line only at an entry's start (and repeats
+one stale value from 2026-12-09 21:37). Run windows: the start and end of the 50 run lines in
+`rc1/offline/operator.log`. Paid lanes: every Claude request or answer time (`utc`) in the `wire*.jsonl` files of
+the private results repository (commit 2dcf0545b), moved to EST. A lane is listed when at least one of its requests
+or answers falls inside the window. Mock wire logs of the reserve build sent nothing and are left out. Times are
+EST, December 2026; run-line names are those of the log.
+
+The list shows overlap in time only. It does not show that a lane slowed an entry. "None" means that no request or
+answer time falls inside the window; in a window of a few seconds a lane could still have had one request open.
+Builds and agents on the machine are not covered. 38 of the 50 windows overlap a paid lane. The six windows from
+2026-12-12 00:36 (the quiet window and its E15 attempt) and E39-r3 after them have none.
+
+| Run line | Start | End | Paid lanes sending |
+|---|---|---|---|
+| E15 | 12-09 21:09:26 | 12-09 21:09:28 | RP-031 stage 2 |
+| E04 | 12-09 21:09:29 | 12-09 21:09:31 | RP-031 stage 2 |
+| E32 | 12-09 21:09:32 | 12-09 21:09:35 | RP-031 stage 2 |
+| E08 | 12-09 21:09:35 | 12-09 21:09:38 | none |
+| E03 | 12-09 21:09:39 | 12-09 21:09:42 | RP-031 stage 2 |
+| E31 | 12-09 21:09:42 | 12-09 21:09:45 | RP-031 stage 2 |
+| E52 | 12-09 21:09:46 | 12-09 21:09:48 | RP-031 stage 2 |
+| E17 | 12-09 21:09:49 | 12-09 21:09:51 | none |
+| E15-r2 | 12-09 21:37:35 | 12-09 21:37:38 | none |
+| E15-r3 | 12-09 21:44:23 | 12-10 01:00:26 | M0, M1, R-1, R-2, R-3, RP-031 stage 2 |
+| E32-r2 | 12-10 01:00:27 | 12-10 01:07:50 | M1 |
+| E08-r2 | 12-10 08:51:35 | 12-10 09:13:31 | M4 |
+| E03-r2 | 12-10 09:13:31 | 12-10 09:43:01 | M4 |
+| E31-r2 | 12-10 09:43:02 | 12-10 09:52:57 | M4, T1b-L1 |
+| E52-r2 | 12-10 09:52:58 | 12-10 11:29:54 | T1b-L1, T2 |
+| E17-r2 | 12-10 11:30:22 | 12-10 11:37:14 | T2 |
+| E42-r2 | 12-10 11:37:15 | 12-10 11:37:42 | T2 |
+| E02-r2 | 12-10 11:37:42 | 12-10 11:43:59 | T2 |
+| E44-r2 | 12-10 11:44:00 | 12-10 12:03:33 | M6a, M6b, T2 |
+| E51-r2 | 12-10 12:11:52 | 12-10 12:22:32 | M6b |
+| E50-r2 | 12-10 12:22:32 | 12-10 12:34:59 | M6b |
+| E05-r2 | 12-10 12:35:00 | 12-10 12:37:46 | M6b |
+| E48-r2 | 12-10 12:37:47 | 12-10 12:41:04 | O |
+| E57-r2 | 12-10 12:41:05 | 12-10 12:41:08 | none |
+| E10-r2 | 12-10 12:41:09 | 12-10 12:42:10 | O |
+| E13-r2 | 12-10 13:21:12 | 12-10 13:21:14 | none |
+| E01-r2 | 12-10 13:21:14 | 12-10 13:27:03 | O, RR-1a, RR-1b |
+| E64-r2 | 12-10 13:27:03 | 12-10 13:29:13 | O, RR-1b |
+| E14-r2 | 12-10 13:29:13 | 12-10 13:29:15 | RR-1b |
+| E60-r2 | 12-10 13:29:16 | 12-10 13:30:04 | O, RR-1b |
+| E59-r2 | 12-10 13:30:04 | 12-10 13:31:28 | O, RR-1b |
+| E47-r2 | 12-10 13:31:28 | 12-10 13:32:24 | O, RR-1b |
+| E36-r2 | 12-10 13:32:25 | 12-10 13:32:32 | O, RR-1b |
+| E58-r2 | 12-10 13:32:32 | 12-10 13:32:35 | O |
+| E34-r2 | 12-10 13:32:36 | 12-10 13:32:39 | O |
+| E56-r2 | 12-10 13:32:40 | 12-10 13:32:42 | O, RR-1b |
+| E09-r2 | 12-10 13:32:43 | 12-10 13:35:26 | O, RR-1b |
+| E07-r2 | 12-10 13:35:26 | 12-10 13:36:09 | O, RR-1b |
+| E65-r2 | 12-10 13:36:09 | 12-10 13:40:42 | O, RR-1b |
+| E11-r2 | 12-10 13:40:42 | 12-10 13:41:53 | O, RR-1b |
+| E35-r2 | 12-10 13:41:54 | 12-10 13:41:57 | RR-1b |
+| E39-r2 | 12-10 13:41:58 | 12-10 15:06:30 | O, P1, RR-1b, T1b-L2 |
+| E04-r2 | 12-11 09:22:10 | 12-11 09:31:55 | P1, P3-34 |
+| E15-r4 | 12-12 00:36:52 | 12-12 03:17:48 | none |
+| E06-r2 | 12-12 03:17:50 | 12-12 03:41:06 | none |
+| E29-r2 | 12-12 03:41:07 | 12-12 04:13:21 | none |
+| E41-r2 | 12-12 04:13:23 | 12-12 04:14:32 | none |
+| E46-r2 | 12-12 04:14:34 | 12-12 04:54:53 | none |
+| E49-r2 | 12-12 04:54:55 | 12-12 04:55:49 | none |
+| E39-r3 | 12-12 04:56:08 | 12-12 04:56:12 | none |
+
 ---
 
 ## 6. RC1 paid work (not registered Round 6 entries)

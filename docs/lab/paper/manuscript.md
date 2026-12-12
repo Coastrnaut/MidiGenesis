@@ -1774,7 +1774,8 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
     altered what was sent, the caps or the order.
 21. **Stale operator-log fields.** From 2026-12-09 21:37 the operator log's concurrency field repeats one start-time
     value, and early entries name the paid line at their start only. Which paid
-    lines ran beside an entry must be read from the room and MIDI run logs instead; no list per entry has been made.
+    lanes were sending while an entry ran was therefore taken from the request times in the wire logs:
+    `paper/experiments.md` Section 5.7 lists them for all 50 run lines, and 38 of them overlap a paid lane.
     *Inputs seen before:* `paper/experiments.md` Section 5.6 lists, for each of the 42 entries, which inputs an earlier
     study or development had already seen; for 16 entries no earlier use is recorded, which does not show that there was
     none.
