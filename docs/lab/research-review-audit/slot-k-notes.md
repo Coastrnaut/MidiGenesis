@@ -18,7 +18,10 @@ OUT `rc1/offline/E47-r2/E-47/recorded/call-0002.json` to `call-0025.json` (one f
 - The same sentence is now in the manuscript table row and in technical report Section 7.1. The technical report's
   "288 pairs" now reads "288 pairs planned, 283 scored".
 
-## Task 1. Slot K: what each protocol defines (written down before the values were read)
+## Task 1. Slot K: what each protocol defines
+
+Order of work: I read the protocols first and the values second. But this table was written into the notes only after the
+values had been read, not before as the brief asked. No estimate was chosen or dropped because of a value.
 
 | Study | Protocol | Unit | Primary |
 |---|---|---|---|
@@ -27,7 +30,7 @@ OUT `rc1/offline/E47-r2/E-47/recorded/call-0002.json` to `call-0025.json` (one f
 | T1b add-on | rulings §108, §122; item 59 | as T1b, seeds 41-46 | none of its own; one labelled pooled row allowed |
 | T2 | `midi-lane-studies-protocol.md` section 3, A3-A8 | song; block = 4 songs (24) | role-loop failure rate per song; three effects with 90% bootstrap intervals |
 | RR | `rr-replication-protocol.md` sections 3, 4, C2 | cell; pair = prompt and seed (RR-1) | RR-1 only: as T1, lower limit above 0. RR-2 to RR-5: descriptive |
-| RR add-on round | rulings §108, §122 | cell | none |
+| RR add-on lines | rulings §108, §122 | cell | none |
 | P3 | `surplus-options/p3-rr-more-seeds.md` | cell, 60 per seed | RR's analysis, reported beside RR |
 | O, O-min | `../engineering/runs/o-protocol.md` section 5, O1-O8 | song; pair = brief and seed (40) | completed songs, O minus F, 90% interval; O against O-min is a separate pilot estimate |
 | P2 | `../engineering/runs/p2-protocol.md` | song; 75 pairs | O's method for O against O-min, within P2 |
@@ -105,6 +108,15 @@ Check: T1, T1b, add-on, plan16k and M0-M4 sum to 220.139392, the engineering sha
    RR-5 84, O 15, P2 59). What nobody did is trace which role answers were lost. The Slot K sentence now says that. Section 8.2,
    item 19 ("nothing was counted") is unchanged and should get the same correction.
 10. **Ledger gaps** for keys 2 to 5 stay "unreconciled" in the closing records. Slot K uses the wire logs only.
+
+## Where I looked beyond the brief
+
+- The cost check also read the wire logs of the RC1 supplement lines (R-1 to R-6) and of batches M0 to M4, and file names in OUT
+  `evidence/` were listed once. These are outside the named study folders. The listings left out "holdout" paths, and no such
+  path was opened.
+- The O, P1, P2 and P5 protocols were read in `docs/lab/engineering/runs/`, where the closeouts point, not in
+  `engineering/protocol/`.
+- `closing-records-2026-12-12.md` and deviations item 66 were read from `main`; they are not on this branch.
 
 ## Not checked
 
