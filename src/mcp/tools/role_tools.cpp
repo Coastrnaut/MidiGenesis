@@ -164,6 +164,23 @@ void validateOne(const ToolRegistry& registry, const orch::RoleToolSet& set, std
     }
 }
 
+// MG-1227: what song.read and song.history return under the statistics-only scope (see role_tools.h).
+Json withoutNoteHints(const std::string& tool, const Json& result) {
+    auto keep = [](const Json& from, std::initializer_list<const char*> keys) {
+        Json out = Json::object();
+        for (const char* k : keys)
+            if (from.contains(k)) out[k] = from[k];
+        return out;
+    };
+    if (tool == "song.read") return keep(result, {"branch", "revision", "plan_state", "summary"});
+    Json rows = Json::array();
+    for (const auto& r : result["history"]["revisions"].asArray()) rows.push(keep(r, {"id", "sequence", "author", "planState", "createdAt"}));
+    Json out = Json::object();
+    out["history"] = Json::object();
+    out["history"]["revisions"] = rows;
+    return out;
+}
+
 // The strict definition of a registry entry (the caller sets the handler).
 ai::ClientTool registryClientTool(const ToolSpec& spec, const orch::RoleToolEntry& e) {
     ai::ClientTool t;
@@ -241,7 +258,7 @@ std::vector<RoleToolIssue> validateRoleToolSets(const ToolRegistry& registry, co
 }
 
 Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& registry, std::string_view role, ws::WorkspaceService& song,
-                                                         RoleToolRun& run) {
+                                                         RoleToolRun& run, orch::ContentScope scope) {
     const orch::RoleToolSet* set = orch::roleToolSet(role);
     if (!set) return Result<std::vector<ai::ClientTool>>::fail("mcp.roletools.role", "unknown role '" + std::string(role) + "'");
     std::vector<RoleToolIssue> issues;
@@ -272,13 +289,17 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
         return out;
     };
     std::vector<ai::ClientTool> tools;
-    for (const auto& e : orch::roleToolEntries(role, orch::ToolBinding::Workspace)) {
+    for (const auto& listed : orch::roleToolEntries(role, orch::ToolBinding::Workspace)) {
+        const auto scoped = orch::entryUnderScope(listed, scope);  // MG-1227
+        if (!scoped) continue;
+        const orch::RoleToolEntry& e = *scoped;
         const std::string name = e.tool;
         if (e.source == orch::ToolSource::Song) {
             if (!snap) continue;  // the head cannot be read as a project: song tools are not offered
             orch::SongToolTarget target;
             target.snapshot = snap;
             target.role = std::string(role);
+            target.scope = scope;
             const orch::SongToolSpec* songSpec = orch::findSongTool(name);
             ai::ClientTool t = orch::songClientTool(*songSpec, target);
             // MG-1145: core song tools have no registry version; their declared behaviour version is 1.
@@ -298,10 +319,21 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
             t.identity = {"registry", name, spec->version, std::string(orch::toolClassName(e.cls)), readsSong ? "base" : "stateless"};
         }
         const bool propose = e.cls == orch::ToolClass::Propose;
-        t.handler = [&registry, &song, &run, name, propose](const Json& input) -> ai::ToolOutcome {
+        t.handler = [&registry, &song, &run, name, propose, e, scope](const Json& offeredInput) -> ai::ToolOutcome {
             if (run.mainChanged) return {false, "mcp.roletools.main_changed: the main branch changed during this run; no further tool calls"};
             ToolContext ctx;  // fresh deadline per call; bound to the song workspace only
             ctx.songWorkspace = &song;
+            // MG-1227: only the offered optional parameters reach the registry (a withheld parameter is dropped even if a
+            // loop without schema checks passed it through).
+            Json input = offeredInput;
+            if (offeredInput.isObject())
+                for (const auto& [tool, param] : orch::kNoteEventParams)
+                    if (name == tool && offeredInput.contains(param) &&
+                        std::find(e.optional.begin(), e.optional.end(), std::string(param)) == e.optional.end()) {
+                        JsonObject copy = offeredInput.asObject();  // a deep enough copy: the shared input is never changed
+                        copy.erase(param);
+                        input = Json(std::move(copy));
+                    }
             auto out = registry.call(name, input, ctx);  // validates the full registry schema
             if (!out) return {false, "unknown tool"};
             run.calls.push_back(name);
@@ -315,8 +347,15 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
                 run.proposals.push_back({name, s["candidate_revision"].asString(), s["candidate_branch"].asString(), s["candidate_hash"].asString(),
                                          s["base_revision"].asString()});
             }
+            if (scope == orch::ContentScope::StatisticsOnly && (name == "song.read" || name == "song.history"))
+                return out->isError ? ai::ToolOutcome{false, "the song version could not be read"}
+                                    : ai::ToolOutcome{true, withoutNoteHints(name, out->structured).dump()};
             return {!out->isError, out->text.empty() ? out->structured.dump() : out->text};
         };
+        if (scope == orch::ContentScope::StatisticsOnly && name == "song.history")
+            t.definition.description = "Newest-first versions with author and time. This task shares statistics only: the typed reasons are left out. Read only.";
+        if (scope == orch::ContentScope::StatisticsOnly && name == "song.read")
+            t.definition.description = "The current version: revision id, plan state and a track summary (names and note counts). Read only.";
         tools.push_back(std::move(t));
     }
     return tools;

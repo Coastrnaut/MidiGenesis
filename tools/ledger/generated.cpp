@@ -41,7 +41,7 @@ struct Kind {
 };
 
 const Kind kKinds[] = {
-    {"ux-inventory-md", "docs/lab/engineering/rounds/round3/ux/inventory.md",
+    {"ux-inventory-md", "tests/resources/generated/engineering/rounds/round3/ux/inventory.md",
      "cmake -DMODE=generate -DTOOL=<build>/tests/Release/mg_studio_tests.exe -DREPO_CHECK=<build>/Release/mg_repo_check.exe"
      " -DROOT=. -DWORK=<build>/ux -P tests/repo_check/r6-268/ux_inventory_driver.cmake"},
     {"ux-inventory-json", "docs/lab/engineering/rounds/round3/ux/inventory.json",

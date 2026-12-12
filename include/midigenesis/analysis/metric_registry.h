@@ -79,7 +79,7 @@ std::vector<MetricRelationRow> metricRelationRows();
 std::vector<std::string> validateMetricRelationRows(const std::vector<MetricRelationRow>& rows);
 std::string metricRelationsCanonical(const std::vector<MetricRelationRow>& rows);  // id|relation|kind|map|tol|reason LF
 std::string metricRelationsSha256();    // sha256 hex of the canonical text of metricRelationRows()
-std::string metricRelationsMarkdown();  // docs/lab/engineering/rounds/round6/metric-relations.md
+std::string metricRelationsMarkdown();  // tests/resources/generated/engineering/rounds/round6/metric-relations.md
 Json metricRelationsJson(const MetricCard& card);  // [{relation, kind, map, tolerance, reason}]
 
 struct MetricSpec {

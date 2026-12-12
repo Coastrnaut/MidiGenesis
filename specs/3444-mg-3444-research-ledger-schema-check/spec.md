@@ -24,7 +24,7 @@ Autonomous defaults (reversible lead decisions; nobody was asked).
 
 - Q: Does a field the schema does not name fail the check? → A: No, it is printed as a note. A wrong name for a required
   field fails anyway as a missing field, and research can add a field without waiting for a tool change. (Research
-  proposed a failure, check C4; `outcome`, on 22 items, is not in its field table yet.)
+  proposed a failure, check C4. Its field table has `outcome` since 2026-12-12, so that field gives no note.)
 - Q: Does a done item without evidence fail? → A: No; about 130 old items would fail today and AC-2 asks the current file
   to pass. Research owns that clean-up (RP-723 rule W1).
 - Q: What if a parent field names several items? → A: The ids are split at `|` and each must exist.

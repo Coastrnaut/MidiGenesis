@@ -127,7 +127,7 @@ function(_mg_case case_file)
         WORKING_DIRECTORY "${REPO}" RESULT_VARIABLE rc3 OUTPUT_VARIABLE o3 ERROR_VARIABLE e3 TIMEOUT 600)
     set(fp "exit evidence ${rc1}, owner-review ${rc2}, baseline report ${rc3}\n")
     set(cells "")
-    foreach(f feature-evidence.md owner-review.md docs/lab/engineering/rounds/round2/baseline.md
+    foreach(f feature-evidence.md owner-review.md tests/resources/generated/engineering/rounds/round2/baseline.md
               .autonomy/baseline/reconciliation.json)
         _mg_hash("${cpp}/${f}" h)
         string(APPEND fp "file ${f}: sha256 ${h}\n")

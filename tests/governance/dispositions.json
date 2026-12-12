@@ -92,7 +92,7 @@
     },
     {
       "test": "governance.backlog_view",
-      "invariant": "governance.backlog_view (CR-19, living backlog): the generated page docs/lab/engineering/backlog/backlog.md equals what mg_ledger backlog --write renders from the ledger's open features; stale after any ledger change until regenerated",
+      "invariant": "governance.backlog_view (CR-19, living backlog): the generated page tests/resources/generated/engineering/backlog/backlog.md equals what mg_ledger backlog --write renders from the ledger's open features; stale after any ledger change until regenerated",
       "consumers": [
         "gate",
         "ci",
@@ -3467,6 +3467,17 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
     },
     {
+      "test": "governance.r8_citations_rule_parity",
+      "invariant": "MG-1116 (R8F43, F43-D2): the C++ counting rule gives the Python rule's recount on the real paper (per reason, totals, provenance-gated) and no file integrate.py writes changes",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted per-reason difference in tests/r6/paper/citations/rule_parity.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.r8_coverage_denominator_selftest",
       "invariant": "MG-1009: coverage denominator (planted self-test cases of the check)",
       "consumers": [
@@ -3623,6 +3634,28 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.r8_generated_out_of_docs",
+      "invariant": "MG-1112 (R8F43, F43-A): no generated-marker page under docs/ except the named residuals; every moved generated path is gone from the tree and no source, test, tool, CMake, script or CI file names it",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_generated_out_of_docs_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_generated_out_of_docs_selftest",
+      "invariant": "MG-1112 (R8F43, F43-A): planted cases of generated-out-of-docs (marker page fails, prose is not a marker, old path present, new path missing, old-path reader, table input errors)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted cases in tools/repo_check/checks/generated_out_of_docs.cpp (self-test)",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.r8_integration_allowed_paths",
       "invariant": "MG-1002 (R8F04-AC01/AC03/AC05): read-only integration review cmake/integration_review.cmake on disposable repositories built under the build tree (allowed paths, ref drift, authorized cherry-picks).",
       "consumers": [
@@ -3746,6 +3779,28 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
     },
     {
+      "test": "governance.r8_manuscript_markers",
+      "invariant": "MG-1120 (R8F43, F43-D6): no r6:table or r6:num marker under an Appendix heading of docs/lab/paper/manuscript.md (the drift and tables readers find no table source in a moved appendix)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_manuscript_markers_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_manuscript_markers_selftest",
+      "invariant": "MG-1120 (R8F43, F43-D6): planted cases of manuscript-markers (clean, appendix marker, marker in a moved file, missing manuscript)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted cases in tools/repo_check/checks/manuscript_markers.cpp (self-test)",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.r8_mgid_unit",
       "invariant": "passes only when the output matches `mgid_test: all [0-9]+ cases pass`",
       "consumers": [
@@ -3779,6 +3834,28 @@
       "mutation_group": "governance.r8_module_edges_selftest",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_moved_paths_unread",
+      "invariant": "MG-1113 (R8F43, F43-B): every wave-table row is moved with unchanged bytes (sha256 pinned) and no source, test, tool, CMake, script or CI file names its old path",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_moved_paths_unread_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_moved_paths_unread_selftest",
+      "invariant": "MG-1113 (R8F43, F43-B): planted cases of moved-paths-unread (old path present, new path missing, changed bytes, CRLF copy passes, old-path reader, docs prose not a reader, table input errors)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted cases in tools/repo_check/checks/moved_paths_unread.cpp (self-test)",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_musical_baseline",
@@ -4034,6 +4111,28 @@
       "mutation_group": "governance.r8_repo_check_subcommands_selftest",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+    },
+    {
+      "test": "governance.r8_reproduce_rules_readers",
+      "invariant": "MG-1115 (R8F43, F43-D1): no code opens the working-tree reproduction rules; only the pinned git object constants and cite-only lines name the file",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_reproduce_rules_readers_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_reproduce_rules_readers_selftest",
+      "invariant": "MG-1115 (R8F43, F43-D1): planted cases of reproduce-rules-readers (pins and cites pass, an opened path and a joined path fail)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted cases in tools/repo_check/checks/reproduce_rules_readers.cpp (self-test)",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
       "test": "governance.r8_resources_digests",
@@ -4299,6 +4398,17 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.r8_style_band_pinned",
+      "invariant": "MG-1117 (R8F43, F43-D3): style-band-sources reads C13/C15/C16 only from the sha256-pinned copies under tests/fixtures/style-bands/literature/; output equals the recorded base output on the repository and on a copy root without docs/lab/paper; a changed copy exits 2",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted changed byte in tests/repo_check/r8/style_band_pinned.cmake and the planted/lit-pin self-test case",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.r8_test_census",
       "invariant": "MG-1005: test census of every registered test",
       "consumers": [
@@ -4497,6 +4607,39 @@
       "reason": "protects a gate and test-honesty invariant (a missing evidence folder is never a pass); kept by default until a review under MG-1021/MG-1087 says otherwise; its own planted listing without the skip code (D2) and the planted exit-1 case (D3) prove it can fail"
     },
     {
+      "test": "governance.research_ledger_schema",
+      "invariant": "MG-3444: the research ledger has the fields, ids, status words and parents its schema asks for",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.research_records_selftest",
+      "disposition": "keep",
+      "reason": "protects the research records that the paper and its hand-offs to engineering are built on"
+    },
+    {
+      "test": "governance.research_proposals",
+      "invariant": "MG-3447: every wording proposal in the research review files has a place, texts and a target file",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.research_records_selftest",
+      "disposition": "keep",
+      "reason": "protects the research records that the paper and its hand-offs to engineering are built on"
+    },
+    {
+      "test": "governance.research_records_selftest",
+      "invariant": "MG-3444: planted cases of research-records, one bad copy per reason of every part",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.research_records_selftest",
+      "disposition": "keep",
+      "reason": "protects the research records that the paper and its hand-offs to engineering are built on"
+    },
+    {
       "test": "governance.research_register",
       "invariant": "research source register structure (MG-140) (planted self-test cases of the check)",
       "consumers": [
@@ -4506,6 +4649,28 @@
       "mutation_group": "governance.research_register",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.research_registers",
+      "invariant": "MG-3446: the literature and screening registers follow RP-388; known old breaks cannot grow",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.research_records_selftest",
+      "disposition": "keep",
+      "reason": "protects the research records that the paper and its hand-offs to engineering are built on"
+    },
+    {
+      "test": "governance.research_rules_sources",
+      "invariant": "MG-3445: the source notes and file names of the research rules files name existing research items",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.research_records_selftest",
+      "disposition": "keep",
+      "reason": "protects the research records that the paper and its hand-offs to engineering are built on"
     },
     {
       "test": "governance.round2_audit",

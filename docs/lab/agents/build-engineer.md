@@ -63,7 +63,8 @@ after a reuse rebuilds there.
 To switch it on in a build folder, best just before it merges the integration branch:
 
 1. Configure: `cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=ON`
-2. Build through `cmake/build_token.cmake` as usual. It starts the second server if it is not running, outside the
+2. Build through `cmake/build_token.cmake` as usual, in the normal build pool (the quick and test pools do not start
+   the server). It starts the second server if it is not running, outside the
    build, so stopping a build does not stop the server. There is no separate start command. If the server cannot be
    started, the wrapper says so and builds nothing.
 

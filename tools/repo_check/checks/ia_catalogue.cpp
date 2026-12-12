@@ -16,7 +16,7 @@
 // the critical check reads typed data only. The `feature` rule takes the Round 4 feature ids from the ledger
 // (.autonomy/ledger.json, read only: ids MG-n of `features` with round4.baseline_count < n <= round5.baseline_count),
 // no longer from the round4-plan.md headings; the `stale_md` rule (the docs view
-// docs/lab/engineering/rounds/round4/ux/ia-catalogue.md equals the rendering) runs only with --docs-view (CTest
+// tests/resources/generated/engineering/rounds/round4/ux/ia-catalogue.md equals the rendering) runs only with --docs-view (CTest
 // docs.ia_catalogue_view); --write-md re-renders the view before that check. Reads files only, except --write-md.
 #include <algorithm>
 #include <functional>
@@ -33,7 +33,7 @@ namespace mg::repo_check::ux {
 namespace {
 
 const char* kCatalogue = "resources/ux/ia-catalogue.json";
-const char* kRendered = "docs/lab/engineering/rounds/round4/ux/ia-catalogue.md";
+const char* kRendered = "tests/resources/generated/engineering/rounds/round4/ux/ia-catalogue.md";
 const char* kInventory = "docs/lab/engineering/rounds/round3/ux/inventory.json";
 const char* kLedger = ".autonomy/ledger.json";
 // Editorial documents the critical check must not read (MG-1021); the planted editorial cases write them.
@@ -451,7 +451,7 @@ std::string render(const PJ& cat) {
         "# Round 4 IA catalogue (MG-584)", "",
         "Generated from [ia-catalogue.json](ia-catalogue.json) by `mg_repo_check ia-catalogue --write-md`;",
         "do not edit by hand. Design data, not built UI: homes are where Round 4 features MG-585..MG-602 move each item.",
-        "Design document: [information-architecture.md](information-architecture.md). Checked by CTest `governance.ia_catalogue`.",
+        "Design document: [information-architecture.md](../../../../../../../docs/lab/engineering/rounds/round4/ux/information-architecture.md). Checked by CTest `governance.ia_catalogue`.",
         "", "## Studio pages", "", "| Page | Key | Purpose |", "|---|---|---|"};
     for (const auto& p : listOf(cat, "studio_pages"))
         out.push_back("| " + mdCell(getStr(p, "name")) + " | " + mdCell(getStr(p, "key")) + " | " + mdCell(getStr(p, "purpose")) + " |");

@@ -24,7 +24,7 @@ using py::Value;
 
 // Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); the record is read from its tracked byte copy.
 constexpr const char* kRecord = "tests/fixtures/records/MG-606/round4-journeys.json";
-constexpr const char* kDoc = "docs/lab/engineering/rounds/round4/scripted-journeys.md";
+constexpr const char* kDoc = "tests/resources/generated/engineering/rounds/round4/scripted-journeys.md";
 const char* const kRequired[] = {"r4_start_offline", "r4_claude_connect", "r4_local_detect", "r4_fallback",
                                  "r4_ai_song",       "r4_tool_loop",      "r4_tabs",         "r4_review"};
 constexpr const char* kLabelPart = "not a usability result";
