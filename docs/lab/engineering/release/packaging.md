@@ -9,6 +9,11 @@ announcement. The current engineering verdict per area is in the [release readin
 (MG-571); the record of distribution claims and owner decisions is the
 [packaging review](../licenses-review/packaging-review.md) (MG-299).
 
+**2026-12-12: the evidence files named here are lost; the claims must be proven again before any release.** This
+means the packaging evidence of MG-299 and MG-579; there is no backup. The eleven claims that used it, and what would
+prove each one, are in the [claim register](../licenses-review/distribution-claims.json). `mg_repo_check distribution`
+refuses a package until they are proven again, so that command in section 1 fails for now.
+
 ## 1. Building the package
 
 The package is an install tree plus a ZIP made from it (no installer, no code signing). From a Release build:

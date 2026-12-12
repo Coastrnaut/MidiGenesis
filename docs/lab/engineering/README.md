@@ -30,7 +30,7 @@ who use or build MidiGenesis stays in [docs/](../../README.md).
 |---|---|
 | [autocreator.md](autocreator.md) | Active AutoCreator plan: Round 6 plus its amendments; the Round 7 entries are the "Round 7" phases of section 7. Older plans are in `rounds/archive/`. |
 | [benchmarks/](benchmarks/) | Round 1 baseline and audit, Round 2 comparative tuning, performance baseline data. |
-| [licenses-review/](licenses-review/) | Packaging review, license review register, `distribution-claims.json` (read by the distribution check). |
+| [licenses-review/](licenses-review/) | Packaging review, license review register, `distribution-claims.json` (read by the distribution check). 2026-12-12: the packaging evidence files are lost; eleven claims must be proven again before any release. |
 | [metrics-studies/](metrics-studies/) | Metric validity study (data and write-up), baseline audit, Round 2 metric families. |
 | [owner-tools/](owner-tools/) | Owner-only helpers: a Hyper-V clean-VM script and DAW import checks (REAPER script, Ableton check). |
 | [process/](process/) | Regression gates and CI evidence process (MG-570). |

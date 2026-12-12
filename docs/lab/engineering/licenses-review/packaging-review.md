@@ -12,6 +12,13 @@ ship), `open-owner-decision` (listed below), `on-hold` (an owner decision to hol
 refuses any other status, missing evidence, an uncovered dependency, a bundled optional asset, a missing or empty
 license text, a stale notices file, an SBOM gap and a missing LGPL statement (CTest `governance.distribution`).
 
+**2026-12-12: the evidence files named here are lost; the claims must be proven again before any release.** They
+are the seven files under `.autonomy/evidence/MG-299/` and the three under `.autonomy/evidence/MG-579/`; there is no
+backup. Where this page says "verified" or "record", read it as the state on the review date. Claims DC-01 to DC-06,
+DC-12, DC-15, DC-16 and DC-19 now have the status `evidence-lost`, and DC-18 stays `on-hold` with its record lost. The
+claim register says what would prove each one, and `mg_repo_check distribution` refuses a package until that is done. The
+owner's decisions themselves have not changed.
+
 ## 1. Qt (and FFmpeg) LGPL: relinking and corresponding source
 
 Facts:
