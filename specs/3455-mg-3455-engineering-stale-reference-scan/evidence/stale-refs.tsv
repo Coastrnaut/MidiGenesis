@@ -1,0 +1,1191 @@
+class	file	lines	hits	token	reason
+fixed	docs/lab/engineering/protocol/human-study/status.json	17	1	docs/protocol/preregistration-v2.json	now docs/lab/engineering/protocol/preregistration-v2.json
+fixed	docs/lab/engineering/release/offline-regression.md	41	1	tests/scripts/mcp_end_to_end.py	now tests/scripts/mcp_end_to_end.cpp
+fixed	docs/lab/engineering/research/round2-musical-intelligence.md	6	1	scripts/research_check.py	now mg_repo_check research-register
+fixed	docs/lab/engineering/research/round2-musical-intelligence.md	112	1	docs/evolution/mutation-catalog.md	now docs/lab/reference/evolution/mutation-catalog.md
+fixed	docs/lab/engineering/research/round2-musical-intelligence.md	146	1	docs/guides/genre-profiles.md	now docs/lab/reference/guides/genre-profiles.md
+fixed	docs/lab/engineering/research/round2-musical-intelligence.md	164	1	docs/guides/arrangement-templates.md	now docs/lab/reference/guides/arrangement-templates.md
+fixed	docs/lab/engineering/research/round2-musical-intelligence.md	459	1	docs/guides/generator-pipelines.md	now docs/lab/reference/guides/generator-pipelines.md
+fixed	docs/lab/engineering/rounds/round3/evaluation/protocol.md	126	1	docs/guides/provider-privacy-notice.md	now docs/lab/reference/guides/provider-privacy-notice.md
+fixed	docs/lab/engineering/rounds/round6/contracts/analyze-seeds.md	3	1	docs/cli/studio-cli.md	now docs/lab/reference/cli/studio-cli.md
+fixed	docs/lab/engineering/rounds/round6/contracts/auto-cli.md	7	1	src/cli/studio_auto.cpp	now src/cli/studio/studio_auto.cpp
+fixed	docs/lab/engineering/rounds/round6/contracts/theory-checkers.md	4	1	src/cli/studio_theory.cpp	now src/cli/studio/studio_theory.cpp
+fixed	docs/lab/engineering/security/security.md	79	1	docs/guides/provider-operations.md	now docs/lab/reference/guides/provider-operations.md
+fixed	src/cli/studio/studio_toolsafety_inject.cpp	229	1	src/ai/structured.cpp	now src/ai/provider/structured.cpp
+fixed	tests/repo_check/batches/r6-277.cmake	6	1	tools/repo_check/checks/r6_277_jobs.h	now checks/doc_jobs.h
+fixed	tests/repo_check/batches/r6-282.cmake	10	1	tools/repo_check/checks/offline_probe_os.cpp	now offline_probe_os_windows.cpp
+noted	docs/lab/engineering/licenses-review/review-register.md	8	1	scripts/sbom.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/licenses-review/review-register.md	16	1	scripts/sbom.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/licenses-review/review-register.md	17	1	scripts/sbom.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/licenses-review/review-register.md	22	1	tests/scripts/test_sbom.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/licenses-review/review-register.md	65	1	scripts/sbom.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1	170	1	scripts/owner/hyperv-clean-vm.ps1	identity mark of existing test machines, not a pointer
+noted	docs/lab/engineering/release/final-reconciliation-scope.md	3	1	scripts/final_reconcile.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/release/final-reconciliation-scope.md	8	1	scripts/final_reconcile.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/release/final-reconciliation-scope.md	46	1	scripts/ledger.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/release/final-reconciliation-scope.md	47	1	scripts/feature_evidence.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/release/final-reconciliation-scope.md	47	1	scripts/ledger.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/release/final-reconciliation-scope.md	48	1	scripts/release_readiness.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/release/final-reconciliation-scope.md	49	1	scripts/final_reconcile.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/release/final-reconciliation-scope.md	50	1	scripts/final_reconcile.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/release/final-reconciliation-scope.md	51	1	scripts/final_reconcile.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/release/release-readiness.json	22	1	scripts/owner/hyperv-clean-vm.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
+noted	docs/lab/engineering/release/release-readiness.json	96	1	scripts/owner/gpu-console-check.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
+noted	docs/lab/engineering/release/release-readiness.json	239	1	scripts/owner/hyperv-clean-vm.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
+noted	docs/lab/engineering/release/release-readiness.json	368	1	scripts/owner/hyperv-clean-vm.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
+noted	docs/lab/engineering/release/release-readiness.json	386	1	scripts/owner/hyperv-clean-vm.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
+noted	docs/lab/engineering/release/release-readiness.json	392	1	scripts/owner/gpu-console-check.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
+noted	docs/lab/engineering/release/release-readiness.json	404	1	scripts/owner/midi-device-check.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
+noted	docs/lab/engineering/release/release-readiness.json	410	1	scripts/owner/midi-device-check.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
+noted	docs/lab/engineering/release/release-readiness.md	59	1	scripts/owner/hyperv-clean-vm.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
+noted	docs/lab/engineering/release/release-readiness.md	62	1	scripts/owner/hyperv-clean-vm.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
+noted	docs/lab/engineering/release/release-readiness.md	63	1	scripts/owner/gpu-console-check.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
+noted	docs/lab/engineering/release/release-readiness.md	65	1	scripts/owner/midi-device-check.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
+noted	docs/lab/engineering/release/release-readiness.md	66	1	scripts/owner/midi-device-check.ps1	generated from ledger notes; the scripts are now cmake/owner/*.cmake and docs/lab/engineering/owner-tools/; needs a ledger note change
+noted	docs/lab/engineering/rounds/round6/process-rules.md	4	1	scripts/ledger.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/rounds/round6/process-rules.md	4	1	scripts/speckit_feature.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/rounds/round6/process-rules.md	5	1	scripts/feature_evidence.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/rounds/round6/process-rules.md	5	1	scripts/ledger.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/rounds/round6/process-rules.md	6	1	scripts/premerge_check.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/rounds/round6/process-rules.md	34	1	scripts/ledger.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/rounds/round6/process-rules.md	42	1	scripts/speckit_feature.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/rounds/round6/process-rules.md	61	1	scripts/feature_evidence.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/rounds/round6/process-rules.md	62	1	scripts/ledger.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/rounds/round6/process-rules.md	65	1	scripts/premerge_check.py	the status note at the top of the page names the command to use today
+noted	docs/lab/engineering/rounds/round6/process-rules.md	76	1	scripts/premerge_check.py	the status note at the top of the page names the command to use today
+noted	src/cli/studio/studio_core.h	136	1	src/cli/studio_script.cpp	now src/cli/studio/studio_script.cpp; file changed by the documentation-move branch, reported to the lead
+noted	tests/ledger_cpp/ci_evidence.cmake	6	1	scripts/ci_evidence.py	optional parity mode; line 8 says the script was deleted, so the mode cannot run any more; reported to the lead
+noted	tests/r6/critique/splitter/real_recall_check.cpp	7	1	tests/r6/critique/splitter/real-text-recall.json	report written only with --write; not committed today
+record	cmake/GateEvidence.cmake	-	1	-	says which deleted or moved file this code came from
+record	cmake/QualityGate.cmake	-	1	-	says which deleted or moved file this code came from
+record	cmake/check_package.cmake	-	1	-	says which deleted or moved file this code came from
+record	cmake/gate.cmake	-	1	-	says which deleted or moved file this code came from
+record	cmake/goldens_update.cmake	-	1	-	says which deleted or moved file this code came from
+record	cmake/lab_bin_drop.cmake	-	1	-	says which deleted or moved file this code came from
+record	cmake/owner/ableton_import.cmake	-	1	-	says which deleted or moved file this code came from
+record	cmake/owner/gpu_console_check.cmake	-	2	-	says which deleted or moved file this code came from
+record	cmake/owner/midi_device_check.cmake	-	1	-	says which deleted or moved file this code came from
+record	cmake/owner/owner_common.cmake	-	1	-	says which deleted or moved file this code came from
+record	cmake/owner/reaper_import.cmake	-	1	-	says which deleted or moved file this code came from
+record	cmake/qt_attribution.cmake	-	1	-	says which deleted or moved file this code came from
+record	cmake/release_regression.cmake	-	2	-	says which deleted or moved file this code came from
+record	cmake/repin_cause.cmake	-	1	-	says which deleted or moved file this code came from
+record	docs/lab/engineering/README.md	-	30	-	old path column of the move table
+record	docs/lab/engineering/autocreator.md	-	73	-	dated steering or preserved plan text
+record	docs/lab/engineering/backlog.md	-	24	-	plan text: state when written, or files still to be created or moved
+record	docs/lab/engineering/backlog/backlog.md	-	10	-	plan text: state when written, or files still to be created or moved
+record	docs/lab/engineering/backlog/claude-md-proposal.md	-	2	-	plan text: state when written, or files still to be created or moved
+record	docs/lab/engineering/backlog/coverage-index.tsv	-	3	-	plan text: state when written, or files still to be created or moved
+record	docs/lab/engineering/backlog/pg-allocation.tsv	-	3	-	plan text: state when written, or files still to be created or moved
+record	docs/lab/engineering/backlog/plan.md	-	61	-	plan text: state when written, or files still to be created or moved
+record	docs/lab/engineering/benchmarks/round1-audit.md	-	1	-	dated or generated report
+record	docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md	-	3	-	dated or generated report
+record	docs/lab/engineering/licenses-review/distribution-claims.json	-	2	-	dated or generated report
+record	docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1	-	2	-	says where the script moved from
+record	docs/lab/engineering/protocol/preregistration-v1.json	-	2	-	preregistration, never edited
+record	docs/lab/engineering/protocol/preregistration-v2.json	-	3	-	preregistration, never edited
+record	docs/lab/engineering/release/final-reconciliation.json	-	17	-	dated or generated report
+record	docs/lab/engineering/release/final-reconciliation.md	-	19	-	dated or generated report
+record	docs/lab/engineering/release/offline-regression.md	-	2	-	sentence that says what the script was replaced by
+record	docs/lab/engineering/reports/feature-evidence.md	-	163	-	dated or generated report
+record	docs/lab/engineering/reports/final-report.md	-	2	-	dated or generated report
+record	docs/lab/engineering/research/register/feature-map/MG-140.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1000.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1001.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1002.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1003.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1004.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1005.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1006.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1007.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1008.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1009.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1100.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1101.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1102.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1103.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1104.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1105.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1106.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1107.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1108.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1109.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1110.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1111.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1112.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1113.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1114.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1115.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1116.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1117.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1118.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1119.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1120.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1121.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1122.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1123.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1124.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1125.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1126.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1127.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S1128.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S122.json	-	2	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S310.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S313.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S410.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S414.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S430.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S470.json	-	2	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S471.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S472.json	-	2	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S473.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S474.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S475.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S476.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S484.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S530.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S596.json	-	2	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S601.json	-	2	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S605.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S970.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S971.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S972.json	-	2	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S990.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S991.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S992.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S993.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S994.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S995.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S996.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S997.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S998.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/register/sources/S999.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/round2-backlog.json	-	1	-	register or research entry with its verification date
+record	docs/lab/engineering/research/round2-iteration-1.md	-	3	-	register or research entry with its verification date
+record	docs/lab/engineering/research/round2-musical-intelligence.md	-	3	-	register or research entry with its verification date
+record	docs/lab/engineering/research/source-register.md	-	78	-	register or research entry with its verification date
+record	docs/lab/engineering/rounds/archive/autocreator-round1.md	-	9	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/archive/autocreator-round2.md	-	7	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/archive/autocreator-round3.md	-	5	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/archive/autocreator-round4.md	-	16	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/archive/autocreator-round5.md	-	23	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/post-experiments-sweep.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round2/owner-review.md	-	1598	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/adr/0001-workspace.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/handoff.md	-	7	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/migration.md	-	4	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/performance/gate.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/command-palette.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/composer-accessibility.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/context-inspector.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/copy-paste-duplicate.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/cost-and-token-view.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/design-system.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/dock-consolidation.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/drum-lanes.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/error-and-trust-language.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/explicit-multitrack-edit.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/expression-lanes.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/focus-mode.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/ghost-notes.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/global-transport.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/grid-and-snap.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/human-ai-guidelines.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/information-architecture.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/large-score-indexing.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-322-workspace-service-api.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-323-sqlite-adapter.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-324-single-writer-queue.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-325-per-project-locking.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-326-read-models.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-327-document-bridge.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-328-mgl-bridge.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-329-workbench-bridge.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-330-composer-session-bridge.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-331-mcp-bridge.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-336-architecture-integration.md	-	2	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-337-durability-policy.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-338-atomic-revision-commit.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-339-durable-proposal-receipt.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-340-request-intent-journal.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-341-in-flight-uncertainty.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-342-manual-edit-autosave.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-343-periodic-checkpoint.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-344-checkpoint-compaction.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-345-graceful-shutdown.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-346-startup-recovery.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-347-backup-creation.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-348-backup-scheduling.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-349-restore-verification.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-350-disk-failure-handling.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-351-power-loss-testing.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-361-role-context.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-362-structured-result-ingestion.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-364-dependency-invalidation.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-365-conflict-resolution.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-367-guided-mode.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-368-collaborative-mode.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-372-retry-policy.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-377-revision-graph.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-378-revision-metadata.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-379-persistent-undo.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-380-named-versions.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-381-branch-creation.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-382-branch-switch.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-383-version-diff.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-384-selective-merge.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-385-three-way-conflict-ui-contract.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-386-revision-restore.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-387-history-search.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-388-candidate-promotion.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-389-history-storage-budget.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-390-portable-history.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-391-history-integration.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-402-responsive-layout.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-403-theme-tokens.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-404-session-view-restore.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-405-multiple-windows.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-406-shell-integration.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-437-section-editing.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-438-track-management.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-439-harmony-lane.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-440-motif-lane.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-441-energy-curve.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-442-arrangement-templates.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-443-region-locks.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-444-agent-overlay.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-445-timeline-comparison.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-446-arrangement-integration.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-447-natural-language-brief.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-448-quick-start-flow.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-449-prompt-templates.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-450-prompt-history.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-451-plan-card.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-452-plan-editing.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-453-region-instructions.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-454-approval-inbox.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-455-proposal-detail.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-456-inline-correction.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-457-candidate-generation-ui.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-458-milestone-settings.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-459-session-controls.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-460-task-next-action.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-461-provider-handoff-ui.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-467-role-catalog-view.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-468-role-task-cards.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-469-progress-map.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-470-timeline-task-events.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-471-provenance-badges.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-472-agent-findings-view.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-473-agent-handoff-view.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-474-task-conflict-view.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-475-agent-result-summaries.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-476-stage-history.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-477-agent-filters.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-478-task-queue-controls.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-479-per-role-configuration.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-480-reviewer-dashboard.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-481-visualization-integration.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-482-unified-provider-factory.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-483-provider-profile-ids.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-484-role-routing.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-485-provider-budget-ledger.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-486-consent-gate.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-487-payload-inspector.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-488-context-minimization.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-489-provider-response-isolation.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-490-audit-persistence.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-491-optional-encrypted-transcripts.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-492-transcript-controls.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-493-provider-failover-policy.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-494-resume-retry-routing.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-496-provider-integration-gate.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-497-candidate-browser.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-498-before-after-note-diff.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-499-side-by-side-roll.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-500-a-b-playback.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-501-loop-region-audition.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-502-compare-metrics.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-503-candidate-annotations.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-504-preference-feedback.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-505-revision-request.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-506-variant-ranking.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-507-candidate-branch-promotion.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-508-selective-acceptance.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-509-reject-and-retain.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-510-candidate-export.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-511-comparison-journey.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-512-transport-state.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-513-tempo-and-meter-playback.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-514-instrument-preview-selector.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-515-instrument-browser.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-516-track-mixer.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-517-per-track-meters.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-518-playback-cache.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-519-streaming-preview.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-531-accessible-arrangement.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-558-crash-before-dispatch.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-563-disk-full-and-access-failure.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-564-corruption-recovery.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-565-concurrent-edit-race.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-566-provider-consent-and-privacy-race.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-567-archive-portability-test.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mg-571-release-readiness-gate.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/mgl-advanced-panel.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/move-and-resize.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/multi-track-renderer.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/note-creation.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/notifications.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/offline-fallback-choice.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/overlap-selection.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/playhead-synchronization.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/professional-mode.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/project-header.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/proposal-overlay.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/provider-privacy-review.md	-	11	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/render-architecture.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/research-review.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/scale-and-chord-guides.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/section-markers.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/section-range-selection.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/selection-tools.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/shared-presentation-model.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/simple-mode.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/timeline-hierarchy.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/timeline-navigation.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/track-lanes.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/track-layer-model.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/track-palette.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/user-mental-model.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/velocity-lane.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/viewport-coordinates.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/wireframes.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/research/workspace-switcher.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/ux/contrast-audit.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round3/ux/theme-tokens.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round4/accessibility-gate.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round4/handoff.md	-	6	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round4/ledger-append.json	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round4/migration.md	-	9	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round4/research/ai-activity-view.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round4/research/contextual-ai-actions.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round4/research/mg-587-one-step-claude-connect.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round4/research/mg-588-automatic-provider-parameters.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round4/research/mg-589-local-model-auto-detect.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round4/research/onboarding-and-ia.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round4/scripted-journeys.md	-	1	-	id of a build before the 2026-12-05 history change
+record	docs/lab/engineering/rounds/round5/handoff.md	-	4	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round5/ledger-append.json	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round5/migration.md	-	10	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round5/research/genre-presets.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round5/research/prompt-aliases.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round5/research/song-craft-register.md	-	3	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round5/research/song-level-metrics.md	-	2	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round6/amendment-queue.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round6/bootstrap-dry-run.md	-	25	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round6/claim-table-rules.md	-	2	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md	-	3	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round6/evidence-release/citation-integrity.json	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round6/id-map.json	-	459	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round6/ledger-amend-cpptools.json	-	169	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round6/ledger-amend-cpptools2.json	-	6	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round6/ledger-amend-e44family1206.json	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round6/ledger-amend-followups1205.json	-	5	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round6/ledger-amend-followups1206.json	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round6/ledger-amend-followups1206b.json	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round6/ledger-amend-round7pre1206.json	-	10	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round6/ledger-amend-rp178.json	-	12	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round6/ledger-append.json	-	328	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round6/mgl-error-taxonomy.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round6/results/mgl-error-taxonomy.json	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round6/retired-checks-mg869.md	-	3	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round6/retired-checks-mg869.md	-	1	-	git blob id of a deleted file, not a commit id
+record	docs/lab/engineering/rounds/round6/retired-checks.md	-	17	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round6/round6-plan.md	-	50	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/amendments-2026-12-07.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence-report.md	-	18	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e02.md	-	12	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e04.md	-	3	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e05.md	-	2	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e06.md	-	6	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e08.md	-	4	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e09.md	-	2	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e10.md	-	3	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e11.md	-	2	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e13.md	-	2	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e17.md	-	9	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e29.md	-	12	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e31.md	-	4	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e34.md	-	3	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e36.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e39.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e41.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e42.md	-	2	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e43.md	-	8	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e44.md	-	2	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e46.md	-	2	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e47.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e48.md	-	2	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e49.md	-	6	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e50.md	-	8	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e51.md	-	3	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e57.md	-	3	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e58.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e59.md	-	8	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e60.md	-	4	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e63.md	-	3	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e64.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/e65.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/evidence-slim.md	-	16	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/orchestration.md	-	6	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/removal.md	-	3	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/equivalence/runner-slim.md	-	9	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/linux-fix-briefs.md	-	11	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/python-to-cpp-inventory.md	-	8	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/round7-plan.md	-	9	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/track-b-runbook.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round7/wsl-trial-2026-12-07.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/integ-next-report.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/ledger-append.json	-	94	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F02-reachable-spec-history.md	-	2	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F03-governance-retirement.md	-	36	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F05-whole-repo-census.md	-	2	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F07-canonical-resources.md	-	15	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F08-shared-utilities.md	-	17	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F09-capability-layout.md	-	5	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F10-bounded-parsers-privacy.md	-	10	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F11-smf-contract-export-pack.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F13-intent-inspector.md	-	5	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F14-scoped-regeneration.md	-	3	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F15-contextual-regeneration.md	-	3	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F16-motif-phrase-development.md	-	3	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F17-loop-to-song.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F18-groove-expression.md	-	5	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F19-curated-recipes.md	-	4	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F20-audition-alternatives-offline.md	-	4	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F22-producer-pack-daw-qualification.md	-	3	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F23-progressive-controls-accessibility.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F24-test-taxonomy-minimal-fixtures.md	-	8	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F27-speed-first-build-ci-tiers.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F31-hybrid-experiment-disposition.md	-	2	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F33-native-stats-oracle.md	-	12	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F34-native-theory-oracle.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F35-native-python-closure.md	-	2	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F35-python-inventory.tsv	-	20	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F36-offline-citation-source-checks.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F39-consent-nosend-budgets-privacy.md	-	11	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F40-fault-map.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F40-reliability-recovery-security.md	-	2	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F41-qualification-integration-readiness.md	-	3	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F43-final-documentation.md	-	27	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/F46-native-experiment-kit.md	-	1	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/G3-advisory-hook-checks.md	-	2	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/allocation-draft.md	-	20	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/census/test-census.csv	-	1457	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/kept-branches-audit.md	-	7	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/planning/unique-branches-review.md	-	2	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/round8-inventory-draft.md	-	102	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/rounds/round8/round8-plan.md	-	27	-	dated plan, report, research note or ledger copy of a closed campaign
+record	docs/lab/engineering/steer.md	-	6	-	dated steering or preserved plan text
+record	tests/core_standalone/pianoroll_palette_check.cpp	-	2	-	says which deleted or moved file this code came from
+record	tests/evidence/CMakeLists.txt	-	2	-	says which deleted or moved file this code came from
+record	tests/fixtures/r6/README.md	-	1	-	says which deleted or moved file this code came from
+record	tests/governance/CMakeLists.txt	-	5	-	says which deleted or moved file this code came from
+record	tests/governance/repo_structure/family_d_slices.tsv	-	2	-	says which deleted or moved file this code came from
+record	tests/ledger_cpp/CMakeLists.txt	-	3	-	says which deleted or moved file this code came from
+record	tests/ledger_cpp/baseline_negative.cmake	-	1	-	says which deleted or moved file this code came from
+record	tests/ledger_cpp/bind_diff.cmake	-	2	-	says which deleted or moved file this code came from
+record	tests/ledger_cpp/ci_evidence.cmake	-	2	-	says which deleted or moved file this code came from
+record	tests/ledger_cpp/fixtures/README.md	-	1	-	says which deleted or moved file this code came from
+record	tests/ledger_cpp/round_diff.cmake	-	3	-	says which deleted or moved file this code came from
+record	tests/oracles/metric_family/families.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/oracles/stats_methods/PROTOCOL.md	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/corpus/corpus_fixture_tree.h	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/e01/test_e01.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/e01/test_e01_dry_run.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/e03/test_e03.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/e03/test_e03_dry_run.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/e05/test_e05.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/e07/test_e07.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/e07/test_e07_dry_run.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/e08/test_e08.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/e08/test_e08_dry_run.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/e09/test_e09.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/e10/test_e10.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/e11/test_e11.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/e39/test_e39.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/e44/test_e44.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/e44/test_e44_dry_run.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/e64/test_e64.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/e64/test_e64_dry_run.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/experiments.cmake	-	7	-	says which deleted or moved file this code came from
+record	tests/r6/gate_workflow/fixtures/README.md	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/hb/hb_planted_repo.h	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/mgl/taxonomy/taxonomy_fixture.h	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/paper/claims/claim_table_no_instrument_backing.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/paper/claims/claim_table_rules.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/paper/claims/claim_table_weights.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/paper/claims/family_holm_once.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/paper/drift/drift.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/paper/lineage/lineage_chain.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/paper/lineage/lineage_check.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/paper/lineage/lineage_prov_schema.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/pipeline/bundle/bundle_canonical.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/pipeline/bundle/bundle_verify.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/pipeline/bundle/bundle_volatile_split.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/pipeline/cleanroom/cleanroom_compare.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/pipeline/cleanroom/cleanroom_planted_diff.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/pipeline/reproduce/reproduce.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/pipeline/resume/journal_atomic.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/pipeline/resume/journal_kill_points.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/pipeline/resume/journal_resume.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/pipeline/resume/journal_torn_record.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/pipeline/selfcheck/selfcheck_planted.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/pipeline/selfcheck/selfcheck_postflight.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/pipeline/selfcheck/selfcheck_preflight.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/process/generated_files.cmake	-	4	-	says which deleted or moved file this code came from
+record	tests/r6/process/ledger_lint.cmake	-	2	-	says which deleted or moved file this code came from
+record	tests/r6/process/merge_order.cmake	-	2	-	says which deleted or moved file this code came from
+record	tests/r6/process/planted.cmake	-	2	-	says which deleted or moved file this code came from
+record	tests/r6/process/premerge_freshness.cmake	-	2	-	says which deleted or moved file this code came from
+record	tests/r6/process/spec_frozen.cmake	-	2	-	says which deleted or moved file this code came from
+record	tests/r6/process/test_lists_per_area.cmake	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/r7/op_harness.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/r7/pipeline_harness.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/r7/repro_harness.cpp	-	3	-	says which deleted or moved file this code came from
+record	tests/r6/r7/run_harness.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/r6/release/release.cpp	-	1	-	says which deleted or moved file this code came from
+record	tests/repo_check/batches/mg-866-claims.cmake	-	2	-	says which deleted or moved file this code came from
+record	tests/repo_check/batches/mg-866-runs.cmake	-	3	-	says which deleted or moved file this code came from
+record	tests/repo_check/batches/r6-260.cmake	-	3	-	says which deleted or moved file this code came from
+record	tests/repo_check/batches/r6-268.cmake	-	4	-	says which deleted or moved file this code came from
+record	tests/repo_check/batches/r6-269.cmake	-	3	-	says which deleted or moved file this code came from
+record	tests/repo_check/batches/r6-270.cmake	-	5	-	says which deleted or moved file this code came from
+record	tests/repo_check/batches/r6-271.cmake	-	3	-	says which deleted or moved file this code came from
+record	tests/repo_check/batches/r6-272.cmake	-	10	-	says which deleted or moved file this code came from
+record	tests/repo_check/batches/r6-273.cmake	-	3	-	says which deleted or moved file this code came from
+record	tests/repo_check/batches/r6-274.cmake	-	9	-	says which deleted or moved file this code came from
+record	tests/repo_check/batches/r6-275.cmake	-	4	-	says which deleted or moved file this code came from
+record	tests/repo_check/batches/r6-276.cmake	-	7	-	says which deleted or moved file this code came from
+record	tests/repo_check/batches/r6-277.cmake	-	5	-	says which deleted or moved file this code came from
+record	tests/repo_check/batches/r6-278.cmake	-	9	-	says which deleted or moved file this code came from
+record	tests/repo_check/batches/r6-279.cmake	-	6	-	says which deleted or moved file this code came from
+record	tests/repo_check/batches/r6-280.cmake	-	4	-	says which deleted or moved file this code came from
+record	tests/repo_check/batches/r6-281.cmake	-	7	-	says which deleted or moved file this code came from
+record	tests/repo_check/batches/r6-282.cmake	-	6	-	says which deleted or moved file this code came from
+record	tests/repo_check/batches/r6-283.cmake	-	3	-	says which deleted or moved file this code came from
+record	tests/repo_check/batches/r6-284.cmake	-	4	-	says which deleted or moved file this code came from
+record	tests/repo_check/batches/r6-289.cmake	-	2	-	says which deleted or moved file this code came from
+record	tests/repo_check/r6-268/ux_inventory_driver.cmake	-	1	-	says which deleted or moved file this code came from
+record	tests/repo_check/r6-271/screenshot_driver.cmake	-	1	-	says which deleted or moved file this code came from
+record	tests/repo_check/r6-273/song_album_driver.cmake	-	1	-	says which deleted or moved file this code came from
+record	tests/repo_check/r6-278/merge_driver.cmake	-	1	-	says which deleted or moved file this code came from
+record	tests/repo_check/r6-282/offline_probe_driver.cmake	-	1	-	says which deleted or moved file this code came from
+record	tests/repo_check/r6-284/lab_bin_driver.cmake	-	1	-	says which deleted or moved file this code came from
+record	tests/repo_check/r6-284/mcp_structural_driver.cmake	-	1	-	says which deleted or moved file this code came from
+record	tests/repo_check/r6-284/pin_manifest_driver.cmake	-	1	-	says which deleted or moved file this code came from
+record	tests/repo_check/r6-284/repin_cause_driver.cmake	-	1	-	says which deleted or moved file this code came from
+record	tests/repo_check/r6-284/update_goldens_driver.cmake	-	1	-	says which deleted or moved file this code came from
+record	tests/song_album_guide.cmake	-	1	-	says which deleted or moved file this code came from
+record	tests/usability.cmake	-	1	-	says which deleted or moved file this code came from
+record	tools/ledger/CMakeLists.txt	-	1	-	says which deleted or moved file this code came from
+record	tools/ledger/baseline.h	-	1	-	says which deleted or moved file this code came from
+record	tools/ledger/bind.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/ledger/ci_evidence.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/ledger/ci_evidence.h	-	1	-	says which deleted or moved file this code came from
+record	tools/ledger/commands.cpp	-	2	-	says which deleted or moved file this code came from
+record	tools/ledger/commands.h	-	1	-	says which deleted or moved file this code came from
+record	tools/ledger/generated.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/ledger/ledger.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/ledger/ledger.h	-	1	-	says which deleted or moved file this code came from
+record	tools/ledger/main.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/ledger/premerge.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/ledger/reports.h	-	1	-	says which deleted or moved file this code came from
+record	tools/ledger/round.cpp	-	2	-	says which deleted or moved file this code came from
+record	tools/ledger/round.h	-	2	-	says which deleted or moved file this code came from
+record	tools/ledger/ux_render.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/ledger/ux_render.h	-	1	-	says which deleted or moved file this code came from
+record	tools/ledger/validate.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/musicxml_xsd/musicxml_xsd.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/a11y_text.h	-	2	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/accessibility_claims.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/accessibility_review.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/active_scope.cpp	-	2	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/architecture.cpp	-	3	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/artwork.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/audit_fields.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/check_package.cpp	-	2	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/claims_docs.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/daw_reports.cpp	-	2	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/design_tokens.cpp	-	3	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/distribution.cpp	-	2	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/docs_check.cpp	-	3	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/draw_targets.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/draw_targets.h	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/edit_paths.cpp	-	2	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/evaluation_protocol.cpp	-	3	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/fixture_manifest.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/frame_budget.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/gate_evidence.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/goldens.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/guide_audit_facts.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/guide_facts.cpp	-	2	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/handoff.cpp	-	3	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/handoff_record.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/handoff_text.h	-	3	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/human_factors_notes.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/ia_catalogue.cpp	-	3	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/interaction_latency.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/journey_hygiene.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/keyboard_journey.cpp	-	2	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/known_answers.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/lab_bin.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/memory_budget.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/metric_validity_table.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/mgl_grammar_doc.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/migration_audit.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/model_ref_single_source.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/no_python_tooling.cpp	-	6	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/offline_probe.cpp	-	2	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/offline_probe_os.h	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/onboarding_research.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/online_offer_docs.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/owner_scripts.cpp	-	5	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/owner_walkthrough.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/panel_reference.cpp	-	3	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/perf_baseline.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/perf_report.h	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/performance_gate.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/prompt_kit_ab.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/protocol.cpp	-	3	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/provider_privacy.cpp	-	3	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/python_census.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/qt_attribution.cpp	-	2	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/qt_forward_decl.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/qt_free_core.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/quality_gate.cpp	-	3	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/release_docs.cpp	-	2	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/release_readiness.cpp	-	5	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/repin_cause.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/research_register.cpp	-	4	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/research_review.cpp	-	3	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/role_toolsets_doc.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/sbom.cpp	-	2	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/screenshot_inventory.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/song_album_guide.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/songwriter_guide_ab.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/source_register.cpp	-	2	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/startup_resume.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/studio_cli.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/style_band_sources.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/task_analysis.cpp	-	3	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/task_success.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/threat_model.cpp	-	3	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/user_guides.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/ux_baseline.cpp	-	4	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/ux_capability.cpp	-	3	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/ux_glossary.cpp	-	3	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/ux_gui_inventory.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/ux_gui_inventory.h	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/ux_inventory.cpp	-	2	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/ux_trust.cpp	-	3	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/ux_wireframes.cpp	-	3	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/workspace_access.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/workspace_adr.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/checks/workspace_scale.cpp	-	1	-	says which deleted or moved file this code came from
+record	tools/repo_check/helpers/source_register.h	-	1	-	says which deleted or moved file this code came from
+false positive	cmake/MidiGenesisLedger.cmake	-	1	-	placeholder or shortened name
+false positive	cmake/MidiGenesisQt.cmake	-	3	-	name of a build output folder
+false positive	cmake/MidiGenesisWorkspaceSchema.cmake	-	1	-	placeholder or shortened name
+false positive	cmake/OracleIndependence.cmake	-	1	-	planted or example path of a test
+false positive	cmake/agent_slot.cmake	-	2	-	local folder, kept outside git by design
+false positive	cmake/build_token.cmake	-	1	-	local folder, kept outside git by design
+false positive	cmake/gate.cmake	-	3	-	local folder, kept outside git by design
+false positive	cmake/gate_family_parity.cmake	-	1	-	local folder, kept outside git by design
+false positive	cmake/owner/gpu_console_check.cmake	-	2	-	local folder, kept outside git by design
+false positive	cmake/owner/midi_device_check.cmake	-	2	-	local folder, kept outside git by design
+false positive	cmake/owner/owner_common.cmake	-	1	-	local folder, kept outside git by design
+false positive	cmake/pack_recorded.cmake	-	3	-	placeholder or shortened name
+false positive	cmake/perf_gate.cmake	-	1	-	local folder, kept outside git by design
+false positive	cmake/release_regression.cmake	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/README.md	-	2	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/autocreator.md	-	38	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/autocreator.md	-	57	-	placeholder or shortened name
+false positive	docs/lab/engineering/autocreator.md	-	1	-	protocol method or word pair, not a path
+false positive	docs/lab/engineering/autocreator.md	-	4	-	shortened name of a file family
+false positive	docs/lab/engineering/backlog.md	-	2	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/backlog.md	-	2	-	placeholder or shortened name
+false positive	docs/lab/engineering/backlog.md	-	7	-	protocol method or word pair, not a path
+false positive	docs/lab/engineering/backlog.md	-	2	-	shortened name of a file family
+false positive	docs/lab/engineering/backlog.md	-	3	-	word pair, option name or system header, not a repository path
+false positive	docs/lab/engineering/backlog/backlog.md	-	1	-	protocol method or word pair, not a path
+false positive	docs/lab/engineering/backlog/coverage-index.tsv	-	1	-	placeholder or shortened name
+false positive	docs/lab/engineering/backlog/plan.md	-	7	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/backlog/plan.md	-	1	-	placeholder or shortened name
+false positive	docs/lab/engineering/backlog/plan.md	-	3	-	protocol method or word pair, not a path
+false positive	docs/lab/engineering/backlog/plan.md	-	4	-	shortened name of a file family
+false positive	docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md	-	4	-	protocol method or word pair, not a path
+false positive	docs/lab/engineering/licenses-review/distribution-claims.json	-	17	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/licenses-review/packaging-review.md	-	5	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/licenses-review/review-register.md	-	5	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/process/ci-debug-nightly-proposal.md	-	2	-	file proposed by the page
+false positive	docs/lab/engineering/process/regression-and-ci.md	-	1	-	example path of a rule
+false positive	docs/lab/engineering/process/regression-and-ci.md	-	10	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/release/ci-verdicts/verify-MG-461-20261201T165902Z.json	-	8	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/release/final-reconciliation-scope.md	-	1	-	placeholder or shortened name
+false positive	docs/lab/engineering/release/final-reconciliation.json	-	2	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/release/final-reconciliation.md	-	2	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/release/offline-regression.md	-	2	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/release/packaging.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/release/quality-gate.json	-	5	-	owner evidence file that does not exist yet
+false positive	docs/lab/engineering/release/quality-gate.md	-	5	-	owner evidence file that does not exist yet
+false positive	docs/lab/engineering/release/release-readiness.json	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/release/release-readiness.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/reports/feature-evidence.md	-	80	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/reports/feature-evidence.md	-	1	-	protocol method or word pair, not a path
+false positive	docs/lab/engineering/reports/feature-evidence.md	-	4	-	shortened name of a file family
+false positive	docs/lab/engineering/reports/final-report.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/reports/performance.md	-	3	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/research/native-inference.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/research/register/sources/S075.json	-	2	-	protocol method or word pair, not a path
+false positive	docs/lab/engineering/research/register/sources/S122.json	-	1	-	shortened name of a file family
+false positive	docs/lab/engineering/research/register/sources/S200.json	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/research/register/sources/S940.json	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/research/register/sources/S942.json	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/research/round2-iteration-1.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/research/source-register.md	-	3	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/research/source-register.md	-	2	-	protocol method or word pair, not a path
+false positive	docs/lab/engineering/research/source-register.md	-	1	-	shortened name of a file family
+false positive	docs/lab/engineering/rounds/archive/autocreator-round1.md	-	3	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/archive/autocreator-round1.md	-	1	-	protocol method or word pair, not a path
+false positive	docs/lab/engineering/rounds/archive/autocreator-round2.md	-	1	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/archive/autocreator-round2.md	-	10	-	protocol method or word pair, not a path
+false positive	docs/lab/engineering/rounds/post-experiments-sweep.md	-	1	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round2/baseline.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round2/owner-review.md	-	5	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round2/owner-review.md	-	1	-	shortened name of a file family
+false positive	docs/lab/engineering/rounds/round2/owner-review.md	-	1	-	shortened or line-wrapped name of an existing folder
+false positive	docs/lab/engineering/rounds/round3/comparison-journey.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/evaluation/keyboard-journey.md	-	6	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/evaluation/protocol.md	-	1	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round3/evaluation/task-success.md	-	6	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/handoff.md	-	4	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/migration.md	-	11	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/performance/gate-manifest.json	-	6	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/performance/gate.md	-	2	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/async-jobs.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/database-scale.md	-	2	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/frame-budget.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/interaction-latency.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/large-score-indexing.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/memory-budgets.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/mg-336-architecture-integration.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/mg-342-manual-edit-autosave.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/mg-343-periodic-checkpoint.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/mg-344-checkpoint-compaction.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/mg-345-graceful-shutdown.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/mg-346-startup-recovery.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/mg-347-backup-creation.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/mg-348-backup-scheduling.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/mg-349-restore-verification.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/mg-350-disk-failure-handling.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/mg-375-full-song-workflow.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/mg-376-session-integration-gate.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/mg-496-provider-integration-gate.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/mg-530-custom-piano-accessibility.md	-	1	-	shortened or line-wrapped name of an existing folder
+false positive	docs/lab/engineering/rounds/round3/research/mg-535-resizable-text.md	-	1	-	shortened or line-wrapped name of an existing folder
+false positive	docs/lab/engineering/rounds/round3/research/mg-536-reduced-motion.md	-	1	-	shortened or line-wrapped name of an existing folder
+false positive	docs/lab/engineering/rounds/round3/research/mg-537-accessible-alerts.md	-	1	-	shortened or line-wrapped name of an existing folder
+false positive	docs/lab/engineering/rounds/round3/research/mg-538-shortcut-help.md	-	1	-	shortened or line-wrapped name of an existing folder
+false positive	docs/lab/engineering/rounds/round3/research/performance-baseline.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/performance-gate.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/piano-roll-integration-gate.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/proposal-overlay.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/render-fallback.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/rendering-acceleration.md	-	2	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/startup-resume.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/stress-fixtures.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/research/track-palette.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/ux/accessibility-gate.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/ux/dpi-scaling.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/ux/multiple-windows.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/ux/noncolor-cues.md	-	2	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/ux/responsive-layout.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/ux/session-view-restore.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/ux/shell-parity.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round3/ux/theme-tokens.md	-	2	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round4/accessibility-gate.md	-	3	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round4/handoff.md	-	8	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round4/real-connect-check.md	-	4	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round4/screenshots.md	-	2	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round5/handoff.md	-	4	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round5/mg642-real-run.md	-	7	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round5/research/anti-gaming-guards.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round5/research/genre-presets.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round5/research/genre-presets.md	-	1	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round5/research/song-craft-register.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round6/amendment-queue.md	-	1	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round6/bootstrap-dry-run.md	-	2	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md	-	4	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round6/evidence-release/citation-integrity.json	-	2	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round6/evidence-release/citation-integrity.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round6/id-map.json	-	68	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round6/id-map.json	-	1	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round6/id-map.json	-	2	-	planted or example path of a test
+false positive	docs/lab/engineering/rounds/round6/ledger-amend-cpptools.json	-	67	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round6/ledger-amend-cpptools.json	-	1	-	shortened name of a file family
+false positive	docs/lab/engineering/rounds/round6/ledger-amend-cpptools2.json	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round6/ledger-amend-followups1206.json	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round6/ledger-amend-round7pre1206.json	-	50	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round6/ledger-amend-round7pre1206.json	-	1	-	shortened name of a file family
+false positive	docs/lab/engineering/rounds/round6/ledger-amend-rp178.json	-	8	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round6/ledger-append.json	-	29	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round6/ledger-append.json	-	8	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round6/ledger-append.json	-	1	-	planned spec folder: not created yet, or created under another name
+false positive	docs/lab/engineering/rounds/round6/ledger-append.json	-	2	-	planted or example path of a test
+false positive	docs/lab/engineering/rounds/round6/ledger-append.json	-	1	-	protocol method or word pair, not a path
+false positive	docs/lab/engineering/rounds/round6/ledger-append.json	-	1	-	shortened name of a file family
+false positive	docs/lab/engineering/rounds/round6/mgl-error-taxonomy.md	-	14	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round6/operator/desktop-app.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round6/operator/desktop-app.md	-	4	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round6/operator/op-cli.md	-	2	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round6/operator/operator-contract.md	-	1	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round6/operator/studio-client.md	-	2	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round6/process-rules.md	-	3	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round6/redteam/mg-725-dispositions.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round6/results/corpus-census.json	-	22	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round6/results/mgl-error-taxonomy.json	-	14	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round6/retired-checks-mg869.md	-	2	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round6/retired-checks.md	-	19	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round6/round6-plan.md	-	36	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round6/round6-plan.md	-	7	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round6/round6-plan.md	-	1	-	protocol method or word pair, not a path
+false positive	docs/lab/engineering/rounds/round6/round6-plan.md	-	2	-	shortened name of a file family
+false positive	docs/lab/engineering/rounds/round6/x38/run-plan.md	-	3	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round7/amendments-2026-12-07.md	-	1	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round7/amendments-2026-12-07.md	-	3	-	planned spec folder: not created yet, or created under another name
+false positive	docs/lab/engineering/rounds/round7/equivalence-report.md	-	1	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round7/equivalence/e13.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round7/equivalence/e13.md	-	1	-	shortened or line-wrapped name of an existing folder
+false positive	docs/lab/engineering/rounds/round7/equivalence/e14.md	-	1	-	shortened or line-wrapped name of an existing folder
+false positive	docs/lab/engineering/rounds/round7/equivalence/e15.md	-	1	-	shortened or line-wrapped name of an existing folder
+false positive	docs/lab/engineering/rounds/round7/equivalence/e26.md	-	1	-	shortened or line-wrapped name of an existing folder
+false positive	docs/lab/engineering/rounds/round7/equivalence/e29.md	-	1	-	example, optional file, folder made on use, or module name
+false positive	docs/lab/engineering/rounds/round7/equivalence/e56.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round7/equivalence/e58.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round7/equivalence/e59.md	-	1	-	example, optional file, folder made on use, or module name
+false positive	docs/lab/engineering/rounds/round7/equivalence/e60.md	-	1	-	shortened or line-wrapped name of an existing folder
+false positive	docs/lab/engineering/rounds/round7/equivalence/evidence-slim.md	-	1	-	example, optional file, folder made on use, or module name
+false positive	docs/lab/engineering/rounds/round7/equivalence/orchestration.md	-	1	-	example, optional file, folder made on use, or module name
+false positive	docs/lab/engineering/rounds/round7/equivalence/orchestration.md	-	1	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round7/equivalence/removal.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round7/equivalence/removal.md	-	1	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round7/equivalence/runner-slim.md	-	2	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round7/linux-fix-briefs.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round7/python-to-cpp-inventory.md	-	1	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round7/round7-plan.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round7/round7-plan.md	-	52	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round7/round7-plan.md	-	3	-	shortened name of a file family
+false positive	docs/lab/engineering/rounds/round8/integ-next-report.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round8/integ-next-report.md	-	1	-	shortened name of a file family
+false positive	docs/lab/engineering/rounds/round8/ledger-append.json	-	7	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round8/ledger-append.json	-	6	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round8/ledger-append.json	-	2216	-	planned spec folder: not created yet, or created under another name
+false positive	docs/lab/engineering/rounds/round8/ledger-append.json	-	4	-	protocol method or word pair, not a path
+false positive	docs/lab/engineering/rounds/round8/ledger-append.json	-	10	-	shortened name of a file family
+false positive	docs/lab/engineering/rounds/round8/next-gate-checklist.md	-	2	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round8/next-gate-checklist.md	-	1	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round8/planning/F01-authority-integration-hygiene.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round8/planning/F01-authority-integration-hygiene.md	-	1	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round8/planning/F02-reachable-spec-history.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round8/planning/F02-reachable-spec-history.md	-	5	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round8/planning/F02-reachable-spec-history.md	-	1	-	shortened name of a file family
+false positive	docs/lab/engineering/rounds/round8/planning/F03-governance-retirement.md	-	2	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round8/planning/F05-whole-repo-census.md	-	3	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round8/planning/F05-whole-repo-census.md	-	1	-	shortened name of a file family
+false positive	docs/lab/engineering/rounds/round8/planning/F06-engineering-musical-baseline.md	-	4	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round8/planning/F06-engineering-musical-baseline.md	-	1	-	shortened name of a file family
+false positive	docs/lab/engineering/rounds/round8/planning/F08-shared-utilities.md	-	1	-	shortened name of a file family
+false positive	docs/lab/engineering/rounds/round8/planning/F09-capability-layout.md	-	2	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round8/planning/F09-capability-layout.md	-	2	-	protocol method or word pair, not a path
+false positive	docs/lab/engineering/rounds/round8/planning/F09-capability-layout.md	-	2	-	shortened name of a file family
+false positive	docs/lab/engineering/rounds/round8/planning/F19-curated-recipes.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round8/planning/F19-curated-recipes.md	-	1	-	shortened name of a file family
+false positive	docs/lab/engineering/rounds/round8/planning/F20-audition-alternatives-offline.md	-	1	-	shortened name of a file family
+false positive	docs/lab/engineering/rounds/round8/planning/F22-producer-pack-daw-qualification.md	-	2	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round8/planning/F24-test-taxonomy-minimal-fixtures.md	-	3	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round8/planning/F27-speed-first-build-ci-tiers.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round8/planning/F27-speed-first-build-ci-tiers.md	-	1	-	protocol method or word pair, not a path
+false positive	docs/lab/engineering/rounds/round8/planning/F31-hybrid-experiment-disposition.md	-	5	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round8/planning/F33-native-stats-oracle.md	-	1	-	protocol method or word pair, not a path
+false positive	docs/lab/engineering/rounds/round8/planning/F33-native-stats-oracle.md	-	2	-	shortened name of a file family
+false positive	docs/lab/engineering/rounds/round8/planning/F35-native-python-closure.md	-	1	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round8/planning/F35-native-python-closure.md	-	1	-	shortened name of a file family
+false positive	docs/lab/engineering/rounds/round8/planning/F35-python-inventory.tsv	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round8/planning/F35-python-inventory.tsv	-	44	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round8/planning/F41-qualification-integration-readiness.md	-	1	-	protocol method or word pair, not a path
+false positive	docs/lab/engineering/rounds/round8/planning/F43-final-documentation.md	-	2	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round8/planning/allocation-draft.md	-	7	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round8/planning/allocation-draft.md	-	1	-	protocol method or word pair, not a path
+false positive	docs/lab/engineering/rounds/round8/planning/allocation-draft.md	-	6	-	shortened name of a file family
+false positive	docs/lab/engineering/rounds/round8/planning/census/test-census.csv	-	1221	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round8/planning/census/test-census.csv	-	3	-	planted or example path of a test
+false positive	docs/lab/engineering/rounds/round8/planning/kept-branches-audit.md	-	3	-	shortened or line-wrapped name of an existing folder
+false positive	docs/lab/engineering/rounds/round8/planning/unique-branches-review.md	-	1	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round8/round8-inventory-draft.md	-	1	-	example, optional file, folder made on use, or module name
+false positive	docs/lab/engineering/rounds/round8/round8-inventory-draft.md	-	2	-	local folder, kept outside git by design
+false positive	docs/lab/engineering/rounds/round8/round8-inventory-draft.md	-	1	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round8/round8-inventory-draft.md	-	3	-	shortened name of a file family
+false positive	docs/lab/engineering/rounds/round8/round8-plan.md	-	5	-	placeholder or shortened name
+false positive	docs/lab/engineering/rounds/round8/round8-plan.md	-	1	-	protocol method or word pair, not a path
+false positive	docs/lab/engineering/rounds/round8/round8-plan.md	-	6	-	shortened name of a file family
+false positive	docs/lab/engineering/security/threat-model.md	-	1	-	protocol method or word pair, not a path
+false positive	docs/lab/engineering/security/threat-register.json	-	1	-	protocol method or word pair, not a path
+false positive	docs/lab/engineering/steer.md	-	1	-	local folder, kept outside git by design
+false positive	src/cli/studio/studio_toolsafety.h	-	1	-	planned spec folder: not created yet, or created under another name
+false positive	src/generators/genre_profiles.cpp	-	2	-	local folder, kept outside git by design
+false positive	src/qt/llm.cpp	-	1	-	word pair, option name or system header, not a repository path
+false positive	tests/CMakeLists.txt	-	1	-	placeholder or shortened name
+false positive	tests/build.cmake	-	1	-	word pair, option name or system header, not a repository path
+false positive	tests/cli/CMakeLists.txt	-	1	-	local folder, kept outside git by design
+false positive	tests/cli/studio/analyze_outputs/lock_cases_cli.cmake	-	1	-	placeholder or shortened name
+false positive	tests/cli/studio/reproduce/plan_replay_mcp_check.cpp	-	1	-	protocol method or word pair, not a path
+false positive	tests/cli/studio/script/census/README.md	-	1	-	placeholder or shortened name
+false positive	tests/cli/studio/script/kill_census.cpp	-	2	-	placeholder or shortened name
+false positive	tests/cmake/core_only_test.cmake	-	1	-	word pair, option name or system header, not a repository path
+false positive	tests/cmake/mcp_stdio_test.cmake	-	2	-	protocol method or word pair, not a path
+false positive	tests/cmake/option_split_fp_test.cmake	-	1	-	word pair, option name or system header, not a repository path
+false positive	tests/cmake/repo_hygiene_test.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/core/CMakeLists.txt	-	1	-	local folder, kept outside git by design
+false positive	tests/core_standalone/melody_guards_check.cpp	-	1	-	local folder, kept outside git by design
+false positive	tests/core_standalone/prompt_kit_check.cpp	-	2	-	local folder, kept outside git by design
+false positive	tests/core_standalone/r6_transform_suite_check.cpp	-	1	-	placeholder or shortened name
+false positive	tests/core_standalone/round5_journeys_check.cpp	-	1	-	placeholder or shortened name
+false positive	tests/core_standalone/round5_journeys_check.cpp	-	1	-	protocol method or word pair, not a path
+false positive	tests/core_standalone/songwriter_guide_check.cpp	-	1	-	local folder, kept outside git by design
+false positive	tests/docs/jargon/maintained-docs.txt	-	1	-	placeholder or shortened name
+false positive	tests/evidence/entries/CMakeLists.txt	-	1	-	placeholder or shortened name
+false positive	tests/evidence/entries/m3/CMakeLists.txt	-	1	-	placeholder or shortened name
+false positive	tests/evidence/entries/m4/equiv_m4.py	-	3	-	placeholder or shortened name
+false positive	tests/evidence/entries/m8/CMakeLists.txt	-	1	-	placeholder or shortened name
+false positive	tests/evidence/equiv/refuses.cmake	-	1	-	planted or example path of a test
+false positive	tests/fixtures/r6/README.md	-	1	-	local folder, kept outside git by design
+false positive	tests/fixtures/r6_decompile_overlap/x8/SOURCES.md	-	2	-	local folder, kept outside git by design
+false positive	tests/fixtures/runtime-pins/record.cmake	-	2	-	placeholder or shortened name
+false positive	tests/fixtures/runtime-pins/runtime_pins.cmake	-	1	-	placeholder or shortened name
+false positive	tests/governance/CMakeLists.txt	-	2	-	local folder, kept outside git by design
+false positive	tests/governance/CMakeLists.txt	-	2	-	placeholder or shortened name
+false positive	tests/governance/portability/equivalence_report_test.cmake	-	1	-	placeholder or shortened name
+false positive	tests/governance/portability/experiment_scripts_test.cmake	-	1	-	placeholder or shortened name
+false positive	tests/governance/r7_generator_independence.cmake	-	1	-	placeholder or shortened name
+false positive	tests/governance/r8/recorded_history.cmake	-	1	-	placeholder or shortened name
+false positive	tests/governance/r8/serial_locks_b.cmake	-	1	-	placeholder or shortened name
+false positive	tests/governance/repo_structure/module-edges.tsv	-	2	-	placeholder or shortened name
+false positive	tests/governance/repo_structure/module_edges.cmake	-	1	-	placeholder or shortened name
+false positive	tests/governance/repo_structure/round_wording.cmake	-	1	-	planted or example path of a test
+false positive	tests/governance/repo_structure/source_paths.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/governance/repo_structure/source_paths.cmake	-	1	-	placeholder or shortened name
+false positive	tests/governance/repo_structure/source_paths.cmake	-	1	-	planted or example path of a test
+false positive	tests/governance/repo_structure/test_paths.cmake	-	1	-	placeholder or shortened name
+false positive	tests/governance/repo_structure/test_paths.cmake	-	1	-	planted or example path of a test
+false positive	tests/harness/entry_root.h	-	1	-	placeholder or shortened name
+false positive	tests/journeys/journeys.cmake	-	1	-	placeholder or shortened name
+false positive	tests/journeys/journeys.cmake	-	1	-	protocol method or word pair, not a path
+false positive	tests/ledger_cpp/baseline_negative.cmake	-	2	-	local folder, kept outside git by design
+false positive	tests/ledger_cpp/bind_diff.cmake	-	1	-	placeholder or shortened name
+false positive	tests/ledger_cpp/bind_diff.cmake	-	1	-	shortened name of a file family
+false positive	tests/ledger_cpp/cases/_mg838.cmake	-	2	-	local folder, kept outside git by design
+false positive	tests/ledger_cpp/cases/_mg870.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/ledger_cpp/cases/_mg870.cmake	-	1	-	shortened name of a file family
+false positive	tests/ledger_cpp/cases/validate/06-missing-log.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/ledger_cpp/cases/validate/15-check-not-in-manifest.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/ledger_cpp/cases/validate/16-manifest-revision.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/ledger_cpp/cases/validate/17-dirty-manifest.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/ledger_cpp/cases/validate/18-missing-manifest.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/ledger_cpp/cases/validate/41-no-evidence-dir.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/ledger_cpp/ci_evidence.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/ledger_cpp/fixtures/README.md	-	3	-	local folder, kept outside git by design
+false positive	tests/ledger_cpp/round_diff.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/mcp/CMakeLists.txt	-	1	-	local folder, kept outside git by design
+false positive	tests/mcp/CMakeLists.txt	-	1	-	protocol method or word pair, not a path
+false positive	tests/oracles/fileformat/OracleSmfParity.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/oracles/ne5/q10.h	-	1	-	placeholder or shortened name
+false positive	tests/oracles/ne5/q10/README.md	-	1	-	local folder, kept outside git by design
+false positive	tests/oracles/stats/Register.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/oracles/stats_methods/PROTOCOL.md	-	1	-	placeholder or shortened name
+false positive	tests/oracles/stats_methods/PROTOCOL.md	-	2	-	shortened or line-wrapped name of an existing folder
+false positive	tests/oracles/stats_methods/bootstrap.h	-	1	-	placeholder or shortened name
+false positive	tests/oracles/stats_methods/contract/README.md	-	1	-	placeholder or shortened name
+false positive	tests/qt/test_cli_tool_census.cpp	-	2	-	protocol method or word pair, not a path
+false positive	tests/qt/test_hybrid_run.cpp	-	1	-	name of a test program or module; its source file exists
+false positive	tests/qt/test_provider_smoke.cpp	-	1	-	name of a test program or module; its source file exists
+false positive	tests/r6/agent_slot/slot_common.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/r6/autonomy/album_relations/album_fixture.h	-	2	-	placeholder or shortened name
+false positive	tests/r6/autonomy/cli/dependency_direction_check.cpp	-	2	-	placeholder or shortened name
+false positive	tests/r6/autonomy/similarity_repr/README.md	-	1	-	placeholder or shortened name
+false positive	tests/r6/critique/check/critique_check_mcp_check.cpp	-	1	-	protocol method or word pair, not a path
+false positive	tests/r6/e02/test_e02_dry_run.cpp	-	1	-	placeholder or shortened name
+false positive	tests/r6/e05/test_e05.cpp	-	1	-	placeholder or shortened name
+false positive	tests/r6/e06/test_e06_dry_run.cpp	-	1	-	placeholder or shortened name
+false positive	tests/r6/e26/test_e26.cpp	-	1	-	placeholder or shortened name
+false positive	tests/r6/e29/test_e29_dry_run.cpp	-	1	-	placeholder or shortened name
+false positive	tests/r6/e31/test_e31.cpp	-	1	-	placeholder or shortened name
+false positive	tests/r6/e34/test_e34.cpp	-	1	-	placeholder or shortened name
+false positive	tests/r6/e35/test_e35_dry_run.cpp	-	1	-	example, optional file, folder made on use, or module name
+false positive	tests/r6/e39/test_e39.cpp	-	1	-	planned spec folder: not created yet, or created under another name
+false positive	tests/r6/e41/test_e41.cpp	-	1	-	placeholder or shortened name
+false positive	tests/r6/e43/test_e43.cpp	-	1	-	placeholder or shortened name
+false positive	tests/r6/e43/test_e43_dry_run.cpp	-	1	-	placeholder or shortened name
+false positive	tests/r6/e46/test_e46_dry_run.cpp	-	1	-	example, optional file, folder made on use, or module name
+false positive	tests/r6/e56/test_e56.cpp	-	1	-	planned spec folder: not created yet, or created under another name
+false positive	tests/r6/e57/test_e57.cpp	-	1	-	planned spec folder: not created yet, or created under another name
+false positive	tests/r6/e59/test_e59_dry_run.cpp	-	1	-	placeholder or shortened name
+false positive	tests/r6/e59/test_e59_entry.py	-	1	-	example, optional file, folder made on use, or module name
+false positive	tests/r6/e63/test_e63_dry_run.cpp	-	1	-	placeholder or shortened name
+false positive	tests/r6/e65/test_e65_dry_run.cpp	-	1	-	example, optional file, folder made on use, or module name
+false positive	tests/r6/end_user_paths/README.md	-	1	-	local folder, kept outside git by design
+false positive	tests/r6/end_user_paths/test_end_user_failure_paths.cpp	-	1	-	local folder, kept outside git by design
+false positive	tests/r6/evidence_build/evidence_build.cpp	-	2	-	placeholder or shortened name
+false positive	tests/r6/experiments.cmake	-	1	-	name of a test program or module; its source file exists
+false positive	tests/r6/experiments.cmake	-	8	-	placeholder or shortened name
+false positive	tests/r6/experiments.cmake	-	1	-	planned spec folder: not created yet, or created under another name
+false positive	tests/r6/experiments.cmake	-	1	-	shortened name of a file family
+false positive	tests/r6/faults-v2/README.md	-	1	-	placeholder or shortened name
+false positive	tests/r6/faults/README.md	-	1	-	placeholder or shortened name
+false positive	tests/r6/gate_workflow/fixtures/README.md	-	1	-	local folder, kept outside git by design
+false positive	tests/r6/hb/hb_planted_repo.h	-	1	-	shortened or line-wrapped name of an existing folder
+false positive	tests/r6/he/he_entry.h	-	3	-	placeholder or shortened name
+false positive	tests/r6/metamorphic/engines/engines_check.cpp	-	1	-	placeholder or shortened name
+false positive	tests/r6/mgl/cli/mcp_grammar_tool.cmake	-	1	-	protocol method or word pair, not a path
+false positive	tests/r6/mgl/fixits/validate_fix_json.cmake	-	1	-	protocol method or word pair, not a path
+false positive	tests/r6/operator/guide/check_operator_guide.cmake	-	1	-	placeholder or shortened name
+false positive	tests/r6/operator/scaffold/scaffold_common.cmake	-	1	-	example, optional file, folder made on use, or module name
+false positive	tests/r6/pipeline/bundle/bundle_canonical.cpp	-	1	-	name of a test program or module; its source file exists
+false positive	tests/r6/pipeline/bundle/bundle_verify.cpp	-	1	-	name of a test program or module; its source file exists
+false positive	tests/r6/pipeline/cleanroom/cleanroom_planted_diff.cpp	-	1	-	name of a test program or module; its source file exists
+false positive	tests/r6/pipeline/orchestrator/pipeline.cpp	-	2	-	placeholder or shortened name
+false positive	tests/r6/process/fixtures/generated/edge-actionable.md	-	2	-	planted or example path of a test
+false positive	tests/r6/process/fixtures/generated/edge.md	-	2	-	planted or example path of a test
+false positive	tests/r6/process/generated_files.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/r6/process/ledger_lint.cmake	-	1	-	shortened name of a file family
+false positive	tests/r6/process/planted.cmake	-	1	-	placeholder or shortened name
+false positive	tests/r6/process/repath.cmake	-	2	-	example, optional file, folder made on use, or module name
+false positive	tests/r6/process/repath.cmake	-	1	-	planted or example path of a test
+false positive	tests/r6/process/test_lists_per_area.cmake	-	1	-	placeholder or shortened name
+false positive	tests/r6/r7/entry_cases.cmake	-	2	-	placeholder or shortened name
+false positive	tests/r6/r7/entry_cases.cpp	-	1	-	placeholder or shortened name
+false positive	tests/r6/r7/entry_cases.h	-	8	-	placeholder or shortened name
+false positive	tests/r6/r7/equiv_e06.py	-	1	-	protocol method or word pair, not a path
+false positive	tests/r6/r7/equiv_m6.py	-	1	-	placeholder or shortened name
+false positive	tests/r6/r7/recorded_archives.cmake	-	2	-	placeholder or shortened name
+false positive	tests/r6/r7/recorded_archives_check.cmake	-	1	-	placeholder or shortened name
+false positive	tests/r6/r7/residual_template.py	-	3	-	placeholder or shortened name
+false positive	tests/r6/runner/entry_m3.py	-	2	-	placeholder or shortened name
+false positive	tests/r6/runner/entry_m7.py	-	1	-	placeholder or shortened name
+false positive	tests/r6/runner/entry_m8.py	-	1	-	placeholder or shortened name
+false positive	tests/r6/runner/entry_plant.py	-	1	-	placeholder or shortened name
+false positive	tests/r6/runner/fixtures/analyses/_common.py	-	1	-	example, optional file, folder made on use, or module name
+false positive	tests/r6/runner/recorded_inputs_no_peek.cpp	-	7	-	placeholder or shortened name
+false positive	tests/r6/runner/residual_python.cmake	-	2	-	placeholder or shortened name
+false positive	tests/r6/runner/runner_harness.cpp	-	2	-	placeholder or shortened name
+false positive	tests/r6/seams/seam_contract_frozen.cmake	-	1	-	placeholder or shortened name
+false positive	tests/r6/spend_safety/budget_estimate_vs_recorded_check.cpp	-	1	-	local folder, kept outside git by design
+false positive	tests/r6/stats/r7/make_pins.py	-	1	-	placeholder or shortened name
+false positive	tests/r6/stats/r7/r7_stats_check.cpp	-	2	-	placeholder or shortened name
+false positive	tests/r6/stats/r7/stats_cli.cmake	-	2	-	placeholder or shortened name
+false positive	tests/r6/stats/stats_reference.py	-	1	-	placeholder or shortened name
+false positive	tests/r6/stats/test_power.py	-	1	-	placeholder or shortened name
+false positive	tests/r6/stats/test_validation.py	-	1	-	placeholder or shortened name
+false positive	tests/r8/install/install_tree.cmake	-	1	-	planted or example path of a test
+false positive	tests/regression/CMakeLists.txt	-	1	-	shortened name of a file family
+false positive	tests/repo_check/batches/mg-866-seal.cmake	-	2	-	shortened name of a file family
+false positive	tests/repo_check/batches/r6-270.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/repo_check/batches/r6-276.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/repo_check/batches/r6-277.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/repo_check/batches/r6-280.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/repo_check/batches/r6-281.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/repo_check/batches/r6-288.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/repo_check/batches/r6-289.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/repo_check/batches/r6-291.cmake	-	2	-	local folder, kept outside git by design
+false positive	tests/repo_check/drivers/r6-288-perf-runners.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/repo_check/drivers/r6-288-perf-runners.cmake	-	1	-	placeholder or shortened name
+false positive	tests/repo_check/r6-273/song_album_driver.cmake	-	2	-	protocol method or word pair, not a path
+false positive	tests/repo_check/skip/repo_check_skip.cmake	-	1	-	local folder, kept outside git by design
+false positive	tests/scripts/mcp_end_to_end.cpp	-	2	-	protocol method or word pair, not a path
+false positive	tests/scripts/mcp_interactive_check.cpp	-	1	-	protocol method or word pair, not a path
+false positive	tests/scripts/standins/mcp_buffering_standin.cpp	-	6	-	protocol method or word pair, not a path
+false positive	tests/scripts/test_workspace_fault_oracle.py	-	1	-	name of a test program or module; its source file exists
+false positive	tests/scripts/test_workspace_schema.cpp	-	1	-	shortened name of a file family
+false positive	tests/scripts/test_workspace_sqlite_oracle.py	-	1	-	name of a test program or module; its source file exists
+false positive	tests/scripts/test_workspace_sqlite_oracle_native.cpp	-	1	-	placeholder or shortened name
+false positive	tests/song_album_guide.cmake	-	1	-	protocol method or word pair, not a path
+false positive	tests/support/mcp_fuzz.h	-	2	-	protocol method or word pair, not a path
+false positive	tests/support/regression_library.h	-	1	-	shortened name of a file family
+false positive	tests/support/runtime_pins.h	-	1	-	placeholder or shortened name
+false positive	tests/tools/cli_bridge/bridge_protocol.h	-	1	-	protocol method or word pair, not a path
+false positive	tests/tools/cli_bridge/bridge_server.h	-	1	-	protocol method or word pair, not a path
+false positive	tests/tools/cli_bridge/cli_tool_census.h	-	1	-	protocol method or word pair, not a path
+false positive	tests/tools/compare_tool.cpp	-	2	-	name of a test program or module; its source file exists
+false positive	tests/tools/metric_tool.cpp	-	1	-	placeholder or shortened name
+false positive	tests/tools/real_validation.cpp	-	1	-	placeholder or shortened name
+false positive	tests/tools/real_validation.h	-	1	-	local folder, kept outside git by design
+false positive	tests/tools/regression_tool.cpp	-	1	-	shortened name of a file family
+false positive	tests/unit/strategy_test_support.h	-	1	-	placeholder or shortened name
+false positive	tests/unit/test_mcp_host_config.cpp	-	1	-	local folder, kept outside git by design
+false positive	tests/unit/test_mcp_permissions.cpp	-	1	-	protocol method or word pair, not a path
+false positive	tests/unit/test_mcp_server.cpp	-	3	-	protocol method or word pair, not a path
+false positive	tests/unit/test_metric_registry.cpp	-	1	-	placeholder or shortened name
+false positive	tests/unit/test_mgl_ast.cpp	-	1	-	local folder, kept outside git by design
+false positive	tests/unit/test_voice_leading.cpp	-	1	-	local folder, kept outside git by design
+false positive	tests/workspace_qt/test_workspace_lock.cpp	-	1	-	name of a test program or module; its source file exists
+false positive	tools/evidence/entries/e13.cpp	-	1	-	shortened or line-wrapped name of an existing folder
+false positive	tools/evidence/entries/e14.cpp	-	1	-	shortened or line-wrapped name of an existing folder
+false positive	tools/evidence/entries/e15.cpp	-	2	-	shortened or line-wrapped name of an existing folder
+false positive	tools/evidence/entries/e17.cpp	-	1	-	shortened or line-wrapped name of an existing folder
+false positive	tools/evidence/entries/e26.cpp	-	2	-	shortened or line-wrapped name of an existing folder
+false positive	tools/evidence/entries/e60.cpp	-	1	-	shortened or line-wrapped name of an existing folder
+false positive	tools/evidence/entries/entry.h	-	1	-	placeholder or shortened name
+false positive	tools/evidence/entries/m7common.h	-	1	-	shortened or line-wrapped name of an existing folder
+false positive	tools/evidence/fixtures_e32.cpp	-	1	-	placeholder or shortened name
+false positive	tools/evidence/run.h	-	1	-	placeholder or shortened name
+false positive	tools/evidence/run_prereg.cpp	-	1	-	placeholder or shortened name
+false positive	tools/ledger/baseline.cpp	-	1	-	local folder, kept outside git by design
+false positive	tools/ledger/premerge.cpp	-	2	-	placeholder or shortened name
+false positive	tools/ledger/premerge.cpp	-	1	-	word pair, option name or system header, not a repository path
+false positive	tools/ledger/repath.cpp	-	1	-	planted or example path of a test
+false positive	tools/ledger/repath.h	-	2	-	example, optional file, folder made on use, or module name
+false positive	tools/ledger/reports.cpp	-	1	-	local folder, kept outside git by design
+false positive	tools/ledger/spec_history.h	-	1	-	placeholder or shortened name
+false positive	tools/ledger/spec_lifecycle.cpp	-	1	-	placeholder or shortened name
+false positive	tools/ledger/validate.cpp	-	1	-	local folder, kept outside git by design
+false positive	tools/ledger/validate.h	-	1	-	local folder, kept outside git by design
+false positive	tools/repo_check/checks/accessibility_claims.cpp	-	1	-	planted or example path of a test
+false positive	tools/repo_check/checks/daw_reports.cpp	-	2	-	local folder, kept outside git by design
+false positive	tools/repo_check/checks/distribution.cpp	-	1	-	shortened name of a file family
+false positive	tools/repo_check/checks/docs_check.cpp	-	1	-	protocol method or word pair, not a path
+false positive	tools/repo_check/checks/docs_count.cpp	-	1	-	local folder, kept outside git by design
+false positive	tools/repo_check/checks/draw_targets.cpp	-	1	-	placeholder or shortened name
+false positive	tools/repo_check/checks/gate_evidence.cpp	-	2	-	local folder, kept outside git by design
+false positive	tools/repo_check/checks/guide_audit_facts.cpp	-	2	-	local folder, kept outside git by design
+false positive	tools/repo_check/checks/handoff.cpp	-	2	-	local folder, kept outside git by design
+false positive	tools/repo_check/checks/migration_audit.cpp	-	2	-	local folder, kept outside git by design
+false positive	tools/repo_check/checks/no_python_tooling.cpp	-	1	-	example, optional file, folder made on use, or module name
+false positive	tools/repo_check/checks/no_python_tooling.cpp	-	1	-	placeholder or shortened name
+false positive	tools/repo_check/checks/offline_probe_os_posix.cpp	-	1	-	word pair, option name or system header, not a repository path
+false positive	tools/repo_check/checks/owner_scripts.cpp	-	1	-	shortened name of a file family
+false positive	tools/repo_check/checks/perf_report.h	-	1	-	shortened name of a file family
+false positive	tools/repo_check/checks/qt_free_core.cpp	-	1	-	placeholder or shortened name
+false positive	tools/repo_check/checks/regex_census.cpp	-	2	-	planted or example path of a test
+false positive	tools/repo_check/checks/release_docs.cpp	-	1	-	placeholder or shortened name
+false positive	tools/repo_check/checks/release_readiness.cpp	-	2	-	local folder, kept outside git by design
+false positive	tools/repo_check/checks/retired_checks.cpp	-	3	-	local folder, kept outside git by design
+false positive	tools/repo_check/checks/screenshot_inventory.cpp	-	2	-	local folder, kept outside git by design
+false positive	tools/repo_check/checks/scripted_journeys.cpp	-	1	-	local folder, kept outside git by design
+false positive	tools/repo_check/checks/song_album_guide.cpp	-	3	-	protocol method or word pair, not a path
+false positive	tools/repo_check/checks/song_craft_register.cpp	-	1	-	local folder, kept outside git by design
+false positive	tools/repo_check/checks/user_guides.cpp	-	1	-	local folder, kept outside git by design
+false positive	tools/repo_check/checks/ux_inventory.cpp	-	1	-	local folder, kept outside git by design
+false positive	tools/repo_check/repo_check.h	-	1	-	local folder, kept outside git by design
+false positive	tools/repo_check/repo_check.h	-	1	-	placeholder or shortened name
