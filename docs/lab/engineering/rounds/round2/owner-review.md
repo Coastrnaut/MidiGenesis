@@ -2105,5 +2105,6 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-3274 (Review research_a R-IDEA-11927: whole promise: nothing on main): note: full review research_a R-IDEA-11927 (research-a-review-12:112); backlog only, owner-start
 - MG-3275 (Review research_a R-IDEA-13014: the labelling tool is tested on planted legs; the RC1 reproduction its): note: full review research_a R-IDEA-13014 (research-a-review-12:116); backlog only, owner-start
 - MG-3276 (Review research_a R-IDEA-13017: whole promise: no run inventory or checker on main): note: full review research_a R-IDEA-13017 (research-a-review-12:117); backlog only, owner-start
+- MG-3434 (One consolidated backlog: allocate stops writing round manifests): note: Owner decision 2026-12-12 via PM ('Commit now, retire after'): one consolidated backlog, no round copy.
 
-Totals: 3 blocked feature(s), 24 real-validation sub-gate(s) awaiting the owner, 2061 recorded decision(s).
+Totals: 3 blocked feature(s), 24 real-validation sub-gate(s) awaiting the owner, 2062 recorded decision(s).

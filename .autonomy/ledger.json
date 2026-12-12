@@ -169420,9 +169420,35 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3434",
+      "name": "One consolidated backlog: allocate stops writing round manifests",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3434-consolidated-backlog-no-round-manifest",
+      "spec_path": "specs/3434-mg-3434-consolidated-backlog-no-round-manifest",
+      "scope": "tools/ledger allocate (single and --from-tsv); docs/lab/engineering/rounds/round8/ledger-append.json; governance and ledger_cpp tests",
+      "acceptance": "AC-1: mg_ledger allocate, single and --from-tsv, writes new ids only to .autonomy/ledger.json and the consolidated backlog (backlog/plan.md, backlog.md) and writes no round manifest; a test fails if a round manifest changes on allocate. | AC-2: rounds/round8/ledger-append.json holds exactly its real Round 8 ids MG-1000..MG-1286 (287); the 2,147 full-review ids MG-1287..MG-3433 are removed from it in the same change. | AC-3: historical round manifests 4-6 are byte-unchanged. | AC-4: governance and ledger_cpp tests (including r6_readme_status breakdown and owner_review) are updated and pass",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-12T17:22:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Owner decision 2026-12-12 via PM ('Commit now, retire after'): one consolidated backlog, no round copy."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-12T17:09:10+00:00",
+  "updated_utc": "2026-12-12T17:22:07+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -169608,13 +169634,13 @@
   "round8": {
     "baseline_revision": "ceb5804e46eb5aff1e2a21d32af81c0daaaf23b0",
     "baseline_count": 993,
-    "new_count": 2434,
+    "new_count": 2435,
     "baseline_records_sha256": "2326fe64d55ce8f862c2b0c7209749c4a9219c7f43cad62dc9bdeaffdc4041a9",
     "plan": "docs/lab/engineering/rounds/round8/round8-plan.md",
     "historical_plan": "docs/lab/engineering/autocreator.md",
     "append_manifest": "docs/lab/engineering/rounds/round8/ledger-append.json",
     "owner_plan": "docs/lab/engineering/rounds/round8/round8-master-plan.md",
-    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 2434 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
+    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 2435 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
     "first_id": "MG-1000",
     "reserved_ids": "MG-994..MG-999"
   }
