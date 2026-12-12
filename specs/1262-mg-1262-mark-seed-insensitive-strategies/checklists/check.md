@@ -9,8 +9,8 @@
 ## Requirement Completeness
 
 - [x] CHK001 - Are the compared seeds (1 and 2) and the comparison basis (identical notes) stated? [Completeness, Spec §FR-001]
-- [x] CHK003 - Are all three outcomes (true, false, unknown) and their conditions defined? [Completeness, Spec §FR-001, Edge Cases]
-- [x] CHK002 - Is the describe line's exact text and position specified? [Completeness, Spec §FR-002, Clarifications]
+- [x] CHK002 - Are all three outcomes (true, false, unknown) and their conditions defined? [Completeness, Spec §FR-001, Edge Cases]
+- [x] CHK003 - Is the describe line's exact text and position specified? [Completeness, Spec §FR-002, Clarifications]
 - [x] CHK004 - Are the lab report's JSON field and Markdown line specified, including the "none" form? [Completeness, Spec §FR-003, §FR-004]
 - [x] CHK005 - Are the input contexts of both measurements named (catalog fixture for describe, cycle input with defaults for the lab)? [Completeness, Spec §FR-002, §FR-003, Clarifications]
 

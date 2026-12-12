@@ -73,12 +73,12 @@ raw values removed) must be detected.
   aligned with `values` (null for non-semitone targets and unknowns) when the cycle has at least one semitone target.
 - **FR-003**: The Markdown target table MUST show the band as `<low> .. <high> (<rawLow> .. <rawHigh> semitones)` and
   candidate tables MUST show `<value> (<raw> semitones)` for those targets; other targets are unchanged.
-- **FR-004**: Raw numbers MUST be printed with the shortest exact form (`18`, `9.6`), never rounded to a different
-  value.
+- **FR-004**: Raw numbers MUST be printed in the Markdown with at most six significant digits and no trailing zeros
+  (`18`, `9.6`, `45.8`); the JSON keeps the full value.
 - **FR-005**: Committed cycle reports MUST be regenerated in the same change and reproduce byte for byte; promotions
   still reproduce.
 - **FR-006**: A check MUST verify FR-001..FR-003 on the replayed c04 report and refuse a planted report without the raw
-  values.
+  values; it exits 0 when all hold and 1 otherwise, naming the failed expectation.
 
 ### Key Entities
 
