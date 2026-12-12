@@ -14,6 +14,20 @@ fail: command reading the top line only]. AC-2: on a planted album with no share
 interval [pass: planted unrelated songs / fail: rate computed against the bible only]. Earlier request with the same
 command name and output needs: `docs/lab/engineering/rounds/round6/amendment-queue.md` item (e), `studio album links`.
 
+## Clarifications
+
+### Session 2026-12-12
+
+The run is autonomous: each question was answered with the recommended, reversible default.
+
+- Q: What does "held out" mean for an album without a bible? → A: Nothing is declared, so nothing is removed and every
+  figure counts.
+- Q: What is the rate a share of? → A: Of the different figures of each song, pooled over songs. A share of songs or song
+  pairs would be 0 or 1 for small albums and say little.
+- Q: How is chance modelled? → A: By putting the steps of each voice line in random order. Each song keeps its own step
+  vocabulary, so common steps stay common.
+- Q: What is the command called? → A: `studio album links`, the name already requested for the E31 analysis.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The user is a person or agent who wants to know whether the songs of an album share musical material that nobody declared.
