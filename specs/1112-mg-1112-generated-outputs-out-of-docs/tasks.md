@@ -47,3 +47,11 @@ Parallel: T004 with T003; T005, T006, T007 touch disjoint files and may run in p
 ## Implementation strategy
 
 MVP: US1 + US2 for the `catalogs` class (T005, T009-T010), then metric cards, then the rest; the ledger views follow only with amendment (b).
+
+## Second reader fix (2026-12-12)
+
+- E17 writes the strategy catalogue's path into its result and constants, and the committed E-17 record is compared
+  exactly. The recorded old name therefore stays; only the read goes to the new place, then to the old one. Every other
+  file under tools/evidence/entries was checked for all moved paths: E17 is the only case, and no other committed result
+  holds a moved path. The move table has a `recorded` row for each of the three files that may keep the old name; the
+  check fails when such a row is no longer needed, or when another file names the path.

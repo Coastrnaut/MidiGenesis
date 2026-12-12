@@ -59,3 +59,7 @@ MVP: T003 plus the first W1 sub-wave through its gate; then the remaining W1 sub
   they need retirement or a merge into the manual (MG-1100, MG-1125), not a move. The other 37 (SVG, PNG and JSON, mainly
   round3/ux) are not documents. They are interlinked with the round3 pages and the generated UX inventory, so W2 should be
   its own feature. round6/results, round6/evidence-release and the other recorded files are not moved.
+
+- Second reader fix (2026-12-12): in `waves/W1.tsv` the 474 feature-map files and excluded.json are `resource` rows again
+  (their bytes never changed); `living` stays for the sources, header.json and source-register.md. The rows of S883.json
+  and source-register.md have new hashes: base from 7895997f7 (the merge base with integ/build-1000), new from this branch.
