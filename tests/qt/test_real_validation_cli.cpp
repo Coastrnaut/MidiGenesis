@@ -60,6 +60,7 @@ private slots:
     void planOnlyRunsOnTheSingleTurnFake();
     void toolUseRunsOnTheLoopFake();
     void aisongRunsOnBothFakes();
+    void dryRunListsTheCliPlan();
 
 private:
     QTemporaryDir dir_;
@@ -216,6 +217,69 @@ void TestRealValidationCli::aisongRunsOnBothFakes() {
     QCOMPARE(r["loop_turn_budget"].asInt(), std::int64_t(3));
     QCOMPARE(r["turns_counted_by"].asString(), std::string("cli"));
     QVERIFY(r["cli"]["cells"].asInt() >= 1);
+}
+
+// MG-1216 acceptance: the dry plan lists the command lines, the bridge, the tools and the bounds; nothing is started.
+void TestRealValidationCli::dryRunListsTheCliPlan() {
+    const QString record = path("fake-record.jsonl");
+    qputenv("FAKE_CLAUDE_RECORD", record.toUtf8());
+    const QString out = path("dry-plan");
+    const int code = run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--variant", "tool_use",
+                                                 "--windows", "first-window-per-track", "--loop-turn-budget", "4", "--max-tokens", "2000", "--timeout", "120",
+                                                 "--out", out} +
+                                         fakeSingle() + fakeLoop());
+    QCOMPARE(code, 0);
+    const Json d = readJson(QDir(out).filePath("dry-run.json"));
+    const Json& p = d["cli_plan"];
+    QVERIFY(p.isObject());
+    QVERIFY(p["single_turn"]["argv"].asArray().size() > 4);
+    QCOMPARE(p["single_turn"]["argv"].asArray()[0].asString(), QFileInfo(QStringLiteral(MG_FAKE_CLAUDE)).fileName().toStdString());
+    QVERIFY(p["loop"]["argv_template"].asArray().size() > 10);
+    QCOMPARE(p["loop"]["mcp_server"].asString(), std::string("mgcell"));
+    QCOMPARE(p["loop"]["bridge"]["args"].asArray()[0].asString(), std::string("cli_bridge_server"));
+    QCOMPARE(p["estimate_basis"].asString(), std::string("api_prices_worst_case"));
+    QCOMPARE(p["cli_version"].asString(), std::string("0.0.0-fake (test)"));
+    QVERIFY(p["isolation"]["flags"].asArray().size() >= 8);
+    const QByteArray text = readAll(QDir(out).filePath("dry-run.json"));
+    QVERIFY(text.contains("<system prompt: per request"));  // a placeholder, never prompt text
+    QVERIFY(!d["cells"].asArray().empty());
+    for (const auto& c : d["cells"].asArray()) {
+        QCOMPARE(c["max_turns"].asInt(), std::int64_t(4));
+        QCOMPARE(c["output_cap_tokens"].asInt(), std::int64_t(2000));
+        QCOMPARE(c["timeout_seconds"].asInt(), std::int64_t(120));
+        QVERIFY(c["processes"].asInt() >= 1);
+        QVERIFY(c["worst_usd"].asDouble() > 0);
+        QVERIFY(!c["tools"].asArray().empty());
+        QVERIFY(c["tools"].asArray()[0].asString().rfind("mcp__mgcell__", 0) == 0);
+    }
+    QVERIFY(d["caps"]["note"].asString().find("nothing is booked") != std::string::npos);
+    QCOMPARE(d["verdict"].asString(), std::string("accepted"));
+    // nothing was started or written
+    QVERIFY(!QFileInfo::exists(record));
+    for (const char* f : {"wire.jsonl", "cli-cells.jsonl", "checkpoint.jsonl", "result.json"}) QVERIFY2(!QFileInfo::exists(QDir(out).filePath(f)), f);
+    QVERIFY(!QFileInfo::exists(QDir(out).filePath("cli-fake")));
+    const auto spy = mgrv::transportSpy();
+    QCOMPARE(spy.chainBuilds, std::int64_t(0));
+    QCOMPARE(spy.adapterSends, std::int64_t(0));
+    // aisong lists each role's tools
+    const QString ai = path("dry-plan-ai");
+    QCOMPARE(run("aisong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--loop-turn-budget", "3", "--out", ai} +
+                               fakeSingle() + fakeLoop()),
+             0);
+    const Json da = readJson(QDir(ai).filePath("dry-run.json"));
+    QVERIFY(da["cli_plan"]["loop"].isObject());
+    QCOMPARE(da["cells"].asArray()[1]["max_turns"].asInt(), std::int64_t(3));
+    QVERIFY(!da["cells"].asArray()[1]["role_tools"].asArray().empty());
+    QVERIFY(!QFileInfo::exists(record));
+    qunsetenv("FAKE_CLAUDE_RECORD");
+    // the API dry plan has no CLI plan
+    QCOMPARE(run("fullsong", {"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--out", path("dry-plan-api")}), 0);
+    QVERIFY(!readJson(QDir(path("dry-plan-api")).filePath("dry-run.json")).contains("cli_plan"));
+    // a refused CLI dry run writes no plan
+    QCOMPARE(run("fullsong", {"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--share", "research", "--out", path("dry-plan-bad")} +
+                                 fakeSingle()),
+             2);
+    QVERIFY(!QFileInfo::exists(QDir(path("dry-plan-bad")).filePath("dry-run.json")));
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_cli, TestRealValidationCli)

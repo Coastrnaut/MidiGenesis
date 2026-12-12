@@ -24,7 +24,8 @@ Autonomous run: recommended defaults, recorded as reversible lead decisions.
 - Q: How is the system prompt shown in the planned command line, given it differs per request? → A: as the placeholder
   `<system prompt: per request, sha256 recorded at run time>`; no prompt text is in the dry plan.
 - Q: Which tools are listed? → A: per loop cell the allowed CLI tool names (`mcp__mgcell__<tool>`): fullsong tool_use
-  the window tool set of the first window (the MG-374 tools, plus the rich or gen-t set when chosen); aisong each role's
+  the MG-374 critique tool names; when the rich or gen-t set is chosen the cell adds `tools_extra` naming that set (its
+  per-window tools depend on the window's snapshot and are listed at run time in the cell census); aisong each role's
   tool set (the MG-611 role tool table). Single-turn cells list none.
 - Q: Does the dry run refuse when the share is missing? → A: no; the CLI books nothing, so the share checks do not apply
   (`caps.note` says so). It still refuses on the MG-1215 option, preflight and flag checks (exit 2/3 before the plan).

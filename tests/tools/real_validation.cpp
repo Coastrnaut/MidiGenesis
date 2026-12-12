@@ -1425,6 +1425,10 @@ Json limitReport() {
 // Adds the refusal reasons to `reasons`.
 Json dryCaps(const std::string& provider, double runWorst, bool mock, Json& reasons) {
     Json c = Json::object();
+    if (provider == "claude-cli") {  // MG-1216: the CLI books nothing; the estimate is never charged (owner Q3)
+        c["note"] = "Claude Code CLI backend: nothing is booked to a spend file or the key ring; worst_usd is an estimate at API prices";
+        return c;
+    }
     if (provider != "claude") {
         c["note"] = "local model, no price: nothing is charged";
         return c;
@@ -1531,7 +1535,8 @@ int finishDryRun(const QString& outDir, Json j, const Json& cells, double runWor
     for (const auto& c : cells.asArray())
         std::printf("  cell %-40s requests %3lld worst_usd %.6f\n", c["cell"].asString().c_str(), static_cast<long long>(c["requests"].asInt()),
                     c["worst_usd"].asDouble());
-    std::printf("  run worst_usd %.6f\n", runWorst);
+    if (provider == "claude-cli") std::printf("  run worst_estimate_usd %.6f (API prices, not booked)\n", runWorst);  // MG-1216
+    else std::printf("  run worst_usd %.6f\n", runWorst);
     const Json& caps = j["caps"];
     if (caps.contains("cap_usd"))
         std::printf("  cap %.6f USD, committed %.6f, room %.6f%s\n", caps["cap_usd"].asDouble(), caps["committed_usd"].asDouble(), caps["room_usd"].asDouble(),
@@ -1907,6 +1912,84 @@ qt::ClaudeCodeCliConfig cliAdapterConfig(const std::string& model, int maxTokens
     cfg.cliVersion = c.cliVersion;
     cfg.binarySha256 = c.binarySha256;
     return cfg;
+}
+
+// MG-1216: the no-send CLI plan of a dry run: the single-turn command line (MG-1206 builder, the system prompt a
+// placeholder), the loop command template (the MG-1212 runner's order plus the isolation extras), the bridge wiring and
+// the lane's recorded facts. Builds strings only: no chain, no process, no file.
+Json cliDryPlan(const std::string& model, const QString& effort, bool loops, int loopBudget) {
+    const CliBackend& c = *g_cli;
+    static const std::string kPromptPlaceholder = "<system prompt: per request, sha256 recorded at run time>";
+    Json plan = Json::object();
+    ai::CliInvocation inv;
+    inv.model = model;
+    inv.systemPrompt = kPromptPlaceholder;
+    inv.maxTurns = 1;
+    inv.effort = effort.toStdString();
+    inv.support = c.support;
+    const auto built = ai::buildCliArgs(inv);
+    Json st = Json::object();
+    Json argv = Json::array();
+    argv.push(Json(QFileInfo(c.program).fileName().toStdString()));
+    if (built.args) {
+        for (const auto& x : built.args->args) argv.push(Json(x));
+        st["max_turns_control"] = built.args->maxTurnsControl;
+        st["effort_control"] = built.args->effortControl;
+    } else {
+        st["refused"] = built.failure.code;
+    }
+    st["argv"] = argv;
+    plan["single_turn"] = st;
+    if (loops) {
+        Json lp = Json::object();
+        Json t = Json::array();
+        const QString prog = c.loopProgram.isEmpty() ? c.program : c.loopProgram;
+        t.push(Json(QFileInfo(prog).fileName().toStdString()));
+        for (const char* x : {"-p", "--output-format", "stream-json", "--verbose", "--model"}) t.push(Json(x));
+        t.push(Json(model));
+        t.push(Json("--max-turns"));
+        t.push(Json(std::to_string(loopBudget)));
+        t.push(Json("--system-prompt"));
+        t.push(Json(kPromptPlaceholder));
+        t.push(Json("--mcp-config"));
+        t.push(Json("<cell folder>/mcp.json"));
+        t.push(Json("--strict-mcp-config"));
+        t.push(Json("--allowedTools"));
+        t.push(Json("<the cell's tools>"));
+        for (const auto& x : cliLoopExtraArgs()) t.push(Json(x));
+        lp["argv_template"] = t;
+        Json br = Json::object();
+        br["program"] = c.bridgeProgram.isEmpty() ? QFileInfo(QCoreApplication::applicationFilePath()).fileName().toStdString()
+                                                  : QFileInfo(c.bridgeProgram).fileName().toStdString();
+        Json ba = Json::array();
+        if (c.bridgeProgram.isEmpty()) ba.push(Json("tool-bridge"));
+        else
+            for (const auto& x : c.bridgeArgs) ba.push(Json(x.toStdString()));
+        ba.push(Json("--pipe"));
+        ba.push(Json("<per loop>"));
+        br["args"] = ba;
+        lp["bridge"] = br;
+        lp["mcp_server"] = clibridge::kBridgeServerName;
+        plan["loop"] = lp;
+    }
+    plan["isolation"] = cliIsolationJson();
+    plan["preflight"] = c.preflightLine;
+    Json fs = Json::object();
+    fs["source"] = c.supportSource;
+    fs["max_turns"] = c.support.maxTurns;
+    fs["effort"] = c.support.effort;
+    plan["flag_support"] = fs;
+    plan["cli_version"] = c.cliVersion;
+    plan["binary_sha256"] = c.binarySha256;
+    plan["auth_mode"] = c.authMode;
+    plan["estimate_basis"] = "api_prices_worst_case";
+    plan["mock"] = c.mock;
+    return plan;
+}
+Json cliToolNames(const std::vector<std::string>& tools) {
+    Json t = Json::array();
+    for (const auto& x : tools) t.push(Json(clibridge::cliToolName(x)));
+    return t;
 }
 
 // One tool loop as one CLI process (MG-1212 runner, MG-1210 bridge). Wire dispatch/result lines like a request (charged
@@ -3423,7 +3506,19 @@ int cmdFullSong(const Args& a) {
         const int maxTokens = a.num("max-tokens", provider == "local" ? 8192 : 3000);
         const int repairs = a.num("repairs", 2), critique = a.num("critique", 1);
         const bool toolUse = variant == orch::WorkflowVariant::ToolUse;
-        const int requests = (1 + repairs) * (1 + critique) * (toolUse ? ai::ToolLoopOptions{}.maxIterations : 1);
+        // MG-1216: on the CLI backend each request (plan_only) or tool loop (tool_use) is one CLI process of max_turns turns.
+        const int processes = (1 + repairs) * (1 + critique);
+        const int loopBudget = std::clamp(g_loopBudget.value_or(g_cli && gen ? gen->caps.turnBound : ai::ToolLoopOptions{}.maxIterations), 1, 32);
+        const int maxTurns = toolUse ? loopBudget : 1;
+        const int requests = processes * (toolUse ? (g_loopBudget || g_cli ? loopBudget : ai::ToolLoopOptions{}.maxIterations) : 1);
+        Json cellTools = Json::array();
+        if (g_cli && toolUse) {
+            static const Composition kNoScore;
+            std::vector<std::string> names;
+            for (const auto& t : orch::critiqueClientTools(orch::CritiqueToolContext{&kNoScore, nullptr})) names.push_back(t.definition.name);
+            cellTools = cliToolNames(names);
+        }
+        const int timeoutSeconds = a.num("timeout", provider == "local" ? 900 : 300);
         const std::int64_t first = 4000 + 400;  // o.inputTokenEstimate of the run, plus the wire guard's margin
         Json cells = Json::array();
         double runWorst = 0;
@@ -3438,6 +3533,16 @@ int cmdFullSong(const Args& a) {
                 c["requests"] = requests;
                 c["first_input_tokens"] = first;
                 c["worst_usd"] = worst;
+                if (g_cli) {  // MG-1216: the per-cell bounds of the CLI plan
+                    c["processes"] = processes;
+                    c["max_turns"] = maxTurns;
+                    c["output_cap_tokens"] = maxTokens;
+                    c["timeout_seconds"] = timeoutSeconds;
+                    if (toolUse) {
+                        c["tools"] = cellTools;
+                        if (gen || a.get("rich-tools") == "yes") c["tools_extra"] = gen ? "gen-t (listed per window in the run's census)" : "rich (listed per window at run time)";
+                    }
+                }
                 cells.push(c);
             }
         Json j = Json::object();
@@ -3450,9 +3555,10 @@ int cmdFullSong(const Args& a) {
         j["critique"] = critique;
         j["price_source"] = provider == "claude" ? std::string(kPriceSource) : std::string("local model, no price");
         j["backend"] = g_backend;  // MG-1215
+        if (g_cli) j["cli_plan"] = cliDryPlan(model, a.get("effort"), toolUse, loopBudget);  // MG-1216
         announceBackend({});
         if (g_spy.plantDryRunSend) plantedDryRunSend();
-        return finishDryRun(outDir, j, cells, runWorst, reasons, provider, mock);
+        return finishDryRun(outDir, j, cells, runWorst, reasons, g_cli ? std::string("claude-cli") : provider, mock);
     }
 
     // MG-1145: a GEN run never starts in a quiet window or under a protected root (nothing written), and stops before its
@@ -4577,6 +4683,30 @@ int cmdAiSong(const Args& a) {
         rc["first_input_tokens"] = kDryRoleFixedTokens + 400;
         rc["max_tokens"] = maxTokensOpt;
         rc["worst_usd"] = roleWorst;
+        const int aiTimeout = a.num("timeout", provider == "local" ? 900 : 300);
+        const int roleTurns = std::clamp(g_loopBudget.value_or(orch::RoleToolPolicy{}.turns()), 2, 8);
+        if (g_cli) {  // MG-1216: the per-cell bounds of the CLI plan; role loops list each role's tools
+            pc["processes"] = planRequests;
+            pc["max_turns"] = 1;
+            pc["output_cap_tokens"] = planMax;
+            pc["timeout_seconds"] = aiTimeout;
+            rc["processes"] = calls;
+            rc["max_turns"] = roleTurns;
+            rc["output_cap_tokens"] = maxTokensOpt;
+            rc["timeout_seconds"] = aiTimeout;
+            Json roles = Json::array();
+            for (const auto& set : orch::roleToolSets()) {
+                std::vector<std::string> names;
+                for (const auto& e : set.tools) names.push_back(mcp::providerToolName(e.tool));
+                if (names.empty()) continue;
+                Json r = Json::object();
+                r["role"] = set.role;
+                r["tools"] = cliToolNames(names);
+                roles.push(r);
+            }
+            rc["role_tools"] = roles;
+            cells.mutArray()[0] = pc;
+        }
         cells.push(rc);
         Json j = Json::object();
         j["command"] = "aisong";
@@ -4588,8 +4718,9 @@ int cmdAiSong(const Args& a) {
         j["brief_hash"] = composer::briefHash(brief);
         j["price_source"] = provider == "claude" ? std::string(kPriceSource) : std::string("local model, no price");
         j["backend"] = g_backend;  // MG-1215
+        if (g_cli) j["cli_plan"] = cliDryPlan(model, a.get("effort"), true, roleTurns);  // MG-1216
         announceBackend({});
-        return finishDryRun(outDir, j, cells, planWorst + roleWorst, reasons, provider, mock);
+        return finishDryRun(outDir, j, cells, planWorst + roleWorst, reasons, g_cli ? std::string("claude-cli") : provider, mock);
     }
     QDir().mkpath(outDir);
     QDir().mkpath(workDir);
