@@ -14,7 +14,7 @@
 
 **Independent test**: deep case of `cli.archive_deep_path` refuses with the code and leaves nothing.
 
-- [ ] T003 [US1] In exportArchive (src/workspace/archive.cpp) compute the deepest path (target, partial file, staging parent + staging name + depth) before creating anything; when neither staging parent fits, or target/partial reach 259 (Windows only), return `ws.archive.path_too_long` with message "the archive export would write a path of N characters, over the Windows limit of 259, below <folder>; move the project or export to a shorter folder"
+- [ ] T003 [US1] In exportArchive (src/workspace/archive.cpp) compute the deepest path (target, partial file, staging parent + staging name + depth) before creating anything; when neither staging parent fits, or target/partial reach 259 (Windows only), return `ws.archive.path_too_long` with message "the archive export would write a path of N characters, at or over the Windows limit of 259, below <export folder or temporary folder (TEMP)>; move the project or export to a shorter folder"
 - [ ] T004 [US1] In src/cli/studio/studio_album_export.cpp include the manifest file beside the archive in the same bound before calling the export
 - [ ] T005 [US1] Map `ws.archive.path_too_long` to the refusal exit in exitCodeFor (src/cli/studio/studio_core.cpp)
 

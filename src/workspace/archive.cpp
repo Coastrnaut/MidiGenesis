@@ -106,7 +106,7 @@ ExportPlan planExport(const fs::path& folder, const fs::path& target, const fs::
 }
 
 std::string pathTooLongMessage(std::size_t length, bool inTemp) {
-    return "the archive export would write a path of " + std::to_string(length) + " characters, over the Windows limit of " +
+    return "the archive export would write a path of " + std::to_string(length) + " characters, at or over the Windows limit of " +
            std::to_string(kPathLimit) + ", below the " + (inTemp ? "temporary folder (TEMP)" : "export folder") +
            "; move the project or export to a shorter folder";
 }
