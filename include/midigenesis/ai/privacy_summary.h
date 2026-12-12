@@ -3,6 +3,7 @@
 // and the selected provider, never hand-written: every statement is derived from a policy field or a fixed property of
 // the request builder, and the MG-591 tests check each statement against sanitizeRequest/minimalScoreContext output.
 // Part of mg_core: no Qt, no network, no key or prompt text.
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -11,6 +12,15 @@
 #include "midigenesis/ai/provider.h"
 
 namespace mg::ai {
+
+// MG-1196: what `studio critique s5a` sends to a local server on this computer. The numbers are the command's own bounds
+// (orchestration/prompt_kit.h kS5aPlanBound, kS5aMaxFacts, kS5aUserTextBound and kS5aMaxOutputTokens; src/cli/studio/studio_critique_s5a.cpp
+// checks at compile time that they agree). The same sentence is used by the consent dialog, the summary and the command.
+inline constexpr std::size_t kLocalCriticPlanChars = 48000;
+inline constexpr std::size_t kLocalCriticMaxFacts = 12;
+inline constexpr std::size_t kLocalCriticMessageChars = 51698;
+inline constexpr int kLocalCriticMaxOutputTokens = 4096;
+std::string localCriticContentText();
 
 struct PrivacySummaryInput {
     ProviderKind provider = ProviderKind::Offline;
@@ -31,7 +41,7 @@ inline constexpr const char* kStatisticsOnlyStatement =
     "offered to the model.";
 
 struct PrivacyStatement {
-    std::string id;    // stable: recipient, score_context, title, track_names, metadata, redaction, caps, raw_media, credential, local_server_log, retention, transcripts
+    std::string id;    // stable: recipient, score_context, title, track_names, metadata, redaction, caps, raw_media, credential, local_critic (local server on this computer only), local_server_log, retention, transcripts
     std::string text;  // one sentence for the person
     bool sent = false; // true when the statement describes something that leaves this program
 };

@@ -186,7 +186,8 @@ private slots:
         const ProviderEntryPoint others[] = {ProviderEntryPoint::StudioComposeClaude, ProviderEntryPoint::StudioComposeLocal,
                                              ProviderEntryPoint::ComposerSession,     ProviderEntryPoint::ProviderStudioCheck,
                                              ProviderEntryPoint::ModelsConnectionTest, ProviderEntryPoint::SmokeTool,
-                                             ProviderEntryPoint::HybridRunTool,       ProviderEntryPoint::PairwiseJudge};
+                                             ProviderEntryPoint::HybridRunTool,       ProviderEntryPoint::PairwiseJudge,
+                                             ProviderEntryPoint::StudioCliCritic};
         for (auto e : others) {
             auto c = f.build(cliOptions(fakeCli(tmp.filePath("r.json")), e));
             QVERIFY(!c.ok());

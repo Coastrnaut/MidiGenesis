@@ -1,5 +1,6 @@
 // midigenesis_ws (MG-332): workspace-enabled command line. Logic in ws_cli.cpp; this file only converts the Windows
-// command line to UTF-8, creates the Qt application object the storage driver needs and binds the standard streams. No network, no GUI.
+// command line to UTF-8, creates the Qt application object the storage driver needs and binds the standard streams. No GUI.
+// Network: only `studio critique s5a`, to a local model server on this computer (MG-1196, studio_host.cpp).
 #include <cstdio>
 #include <filesystem>
 #include <iostream>

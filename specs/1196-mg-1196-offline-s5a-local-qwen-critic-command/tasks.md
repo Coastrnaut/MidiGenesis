@@ -48,4 +48,5 @@ MVP: Phase 2 and US1 (the facts printer research needs for path B), then US2.
 
 ## Phase 6: Convergence
 
-- [ ] T011 Wire a network-capable host for Host::localModel (a decision on the MG-332 allow-list or a separate host linking the Qt network support), with the name-resolution and redirect refusal and a real loopback stand-in server test, so `critique s5a` completes on a released binary per FR-003, FR-004 and US2/AC1 (partial; parked for the lead and owner: security-relevant architecture choice)
+- [X] T011 Wire a network-capable host for Host::localModel (a decision on the MG-332 allow-list or a separate host linking the Qt network support), with the name-resolution and redirect refusal and a real loopback stand-in server test, so `critique s5a` completes on a released binary per FR-003, FR-004 and US2/AC1 (partial; parked for the lead and owner: security-relevant architecture choice)
+  - Done 2026-12-12 under owner decision option A (link studio to network; ADR 0008 amendment). Run at c8ca10d8b: the feature's targeted tests (28 of 28 passed, including `cli.studio_critique_s5a_loopback`). Full governance, docs, CLI and studio suites: run deferred to the final test run.
