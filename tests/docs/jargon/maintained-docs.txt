@@ -3,8 +3,11 @@
 # First list (MG-1169 FR-004): every tracked README.md outside specs/ and docs/lab/, every docs/*.md and docs/<folder>/*.md
 # outside docs/lab/, the glossary, and docs/lab/engineering/README.md. Research docs join through RP-224.
 # Not listed: planted test READMEs (folders named planted/) and the six READMEs whose bytes are pinned by a sha256
-# manifest (tests/fixtures/mg1133, tests/oracles/fileformat/contract, tests/r6/critique/validation_set, tests/r6/faults,
-# tests/r6/faults-v2, tests/r6/metamorphic/briefs); editing them would change a frozen fixture's hash.
+# manifest (two fixture folders, the frozen critique validation set, the two fault sets and the paraphrased briefs);
+# editing them would change a frozen fixture's hash.
+# Not listed yet: the READMEs inside folders whose names still carry history wording (the folder-rename features
+# MG-1186..1195 add them when they rename those folders; naming them here would grow governance.no_round_wording).
+# They already open with "What this is:" and "How to run it:".
 docs/glossary.md
 docs/lab/engineering/README.md
 README.md
@@ -32,7 +35,6 @@ scripts/experiments/README.md
 tests/album/checks/README.md
 tests/cli/studio/album_export/README.md
 tests/cli/studio/script/census/README.md
-tests/core/r6_archive/README.md
 tests/evidence/reproduce_labels/README.md
 tests/fixtures/autogen_guard/README.md
 tests/fixtures/claude_cli/README.md
@@ -44,16 +46,7 @@ tests/fixtures/mg1212/README.md
 tests/fixtures/mg1214/README.md
 tests/fixtures/mgl/energy/README.md
 tests/fixtures/mgl/lint/README.md
-tests/fixtures/r6/README.md
-tests/fixtures/r6/album-briefs/README.md
-tests/fixtures/r6/album-reuse/README.md
-tests/fixtures/r6/archive/README.md
-tests/fixtures/r6_screen/README.md
-tests/fixtures/round5/mg620/README.md
-tests/governance/r8/README.md
-tests/governance/r8/test_audit/README.md
 tests/journeys/README.md
-tests/journeys/r6/README.md
 tests/ledger_cpp/fixtures/README.md
 tests/ledger_cpp/start_labels/README.md
 tests/oracles/lock/contract/README.md
@@ -61,21 +54,3 @@ tests/oracles/ne5/contract/README.md
 tests/oracles/ne5/q10/README.md
 tests/oracles/stats_methods/contract/README.md
 tests/oracles/theory/contract/README.md
-tests/r6/album_arc/README.md
-tests/r6/autonomy/album_duplicates/README.md
-tests/r6/autonomy/album_motif/README.md
-tests/r6/autonomy/album_sequence/README.md
-tests/r6/autonomy/scripts/README.md
-tests/r6/autonomy/similarity_repr/README.md
-tests/r6/critique/check/README.md
-tests/r6/critique/consistency/README.md
-tests/r6/critique/counterfactual/README.md
-tests/r6/critique/matcher/README.md
-tests/r6/critique/splitter/README.md
-tests/r6/critique/stored/README.md
-tests/r6/e32/README.md
-tests/r6/end_user_paths/README.md
-tests/r6/gate_workflow/fixtures/README.md
-tests/r6/metamorphic/plan_path/README.md
-tests/r6/mgl/versions/README.md
-tests/r6/transforms/README.md

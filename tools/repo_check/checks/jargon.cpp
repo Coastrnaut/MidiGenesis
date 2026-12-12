@@ -78,7 +78,7 @@ std::string abbreviationBase(std::string_view word) {
 }
 
 // An id: capital letters and digits, then one or more dash-separated parts that start with a digit (MG-1169,
-// RP-224, R6-265, MG-869b, MG-1003..1006 is split by the dots before it gets here).
+// RP-224, CR-08, MG-869b, MG-1003..1006 is split by the dots before it gets here).
 bool isId(std::string_view t) {
     const size_t dash = t.find('-');
     if (dash == std::string_view::npos || dash == 0) return false;
@@ -482,7 +482,7 @@ void selfTest(Cases& c, const Context&) {
                               "## build token\n\nA permit to run one build at a time.\nSee: docs/x.md\n");
     t.write(kDefaultAllowed, "# ordinary words\nREADME\nOK\n");
     t.write("a.md", "# Title\n\nThe EBRs and the build token are OK.\n`QZX` in code and [link](QZX.md).\n"
-                    "Use the Musical Grammar Language (MGL) here; MGL again.\nMG-1169 and R6-265 are ids.\n"
+                    "Use the Musical Grammar Language (MGL) here; MGL again.\nMG-1169 and CR-08 are ids.\n"
                     "```\nQQQ in a fence\n```\n<!-- QQQ hidden -->\nsee tests/QQQ/file.txt and https://x.org/QQQ\n"
                     "# ALL CAPS HEADING\nNAME_OF_THING is code.\n");
     t.write("tool/README.md", "# Tool\n\nWhat this is: a tool.\nHow to run it: `ctest --preset x`.\n\n## More\n\n"

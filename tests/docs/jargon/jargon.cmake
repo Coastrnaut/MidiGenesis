@@ -4,21 +4,20 @@
 #                               "What this is:" and "How to run it:" and has no pattern in that first section.
 #   docs.jargon_check_negative  the planted tree planted/: each planted case must fail, naming its file and line.
 #   docs.jargon_check_selftest  the check's own planted cases (mg_repo_check jargon --self-test).
+# Each test is judged by its exit code (no pass pattern): the check exits 1 on findings, the script stops with an
+# error when a planted case is not reported.
 # Script mode (the negative test): cmake -DREPO_CHECK=<mg_repo_check> -DSRC=<repo root> -P jargon.cmake
 cmake_minimum_required(VERSION 3.25)
 
 if(NOT CMAKE_SCRIPT_MODE_FILE)
     add_test(NAME docs.jargon_check COMMAND "$<TARGET_FILE:mg_repo_check>" jargon --root "${PROJECT_SOURCE_DIR}")
-    set_tests_properties(docs.jargon_check PROPERTIES LABELS docs TIMEOUT 60
-        PASS_REGULAR_EXPRESSION "jargon: 0 findings in")
+    set_tests_properties(docs.jargon_check PROPERTIES LABELS docs TIMEOUT 60)
     add_test(NAME docs.jargon_check_negative COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>"
         "-DSRC=${PROJECT_SOURCE_DIR}" -P "${CMAKE_CURRENT_LIST_FILE}")
-    set_tests_properties(docs.jargon_check_negative PROPERTIES LABELS docs TIMEOUT 60
-        PASS_REGULAR_EXPRESSION "jargon negative: OK")
+    set_tests_properties(docs.jargon_check_negative PROPERTIES LABELS docs TIMEOUT 60)
     add_test(NAME docs.jargon_check_selftest COMMAND "$<TARGET_FILE:mg_repo_check>" jargon --self-test
         --root "${PROJECT_SOURCE_DIR}")
-    set_tests_properties(docs.jargon_check_selftest PROPERTIES LABELS docs TIMEOUT 60
-        PASS_REGULAR_EXPRESSION "jargon self-test: OK")
+    set_tests_properties(docs.jargon_check_selftest PROPERTIES LABELS docs TIMEOUT 60)
     return()
 endif()
 
