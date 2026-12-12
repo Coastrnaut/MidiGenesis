@@ -204,10 +204,16 @@ int runCheck(const Context& ctx) {
                     if (!kSrcSuffixes.count(gov::lowerAscii(gov::suffix(f)))) continue;
                     ++files;
                     const auto& lines = linesOf(f);
+                    // MG-1196: "allow_includes" names one file and the exact headers it may include despite the rule.
+                    const Value* allowMap = rule.find("allow_includes");
+                    std::set<std::string> allowed;
+                    if (allowMap)
+                        for (const auto& a : list(*allowMap, relPosix(root, f))) allowed.insert(py::str(a));
                     for (std::size_t n = 0; n < lines.size(); ++n) {
                         std::smatch m;
                         if (!std::regex_search(lines[n], m, includeRe())) continue;
                         const std::string inc = m[1].str();
+                        if (allowed.count(inc)) continue;
                         if (std::any_of(pats.begin(), pats.end(), [&](const std::regex& p) { return std::regex_search(inc, p); }))
                             problems.push_back("ARCH " + id + " " + relPosix(root, f) + ":" + std::to_string(n + 1) + " " + inc);
                     }
@@ -418,9 +424,21 @@ std::vector<gov::Plant> plants() {
                                "target_link_libraries(mg_workspace_qt PUBLIC mg_core Qt6::Core Qt6::Sql Qt6::Network)\n"}})));
     p.push_back(plant("wscli_includes_provider_header", 1, P{"wscli-no-gui-network", "src/cli_ws/c.cpp"},
                       writes({{"src/cli_ws/c.cpp", "#include \"midigenesis/qt/llm.h\"\n"}})));
-    p.push_back(plant("wscli_links_gui_transitively", 1, P{"wscli-links-no-gui-network", "midigenesis_ws"},
-                      writes({{"src/cli_ws/CMakeLists.txt", "target_link_libraries(mg_ws_cli PUBLIC mg_core mg_workspace_qt)\n"
-                                                            "target_link_libraries(midigenesis_ws PRIVATE mg_ws_cli mg_qtsupport)\n"}})));
+    p.push_back(plant("wscli_links_gui_transitively", 1, P{"wscli-links-no-gui", "midigenesis_ws"},
+                      writes({{"src/cli_ws/CMakeLists.txt", "target_link_libraries(mg_ws_cli PUBLIC mg_core mg_workspace_qt mg_gui)\n"
+                                                            "target_link_libraries(midigenesis_ws PRIVATE mg_ws_cli)\n"}})));
+    // MG-1196 T011 (owner decision, option A): midigenesis_ws may reach the service layer through the provider factory in
+    // studio_host.cpp only; the MCP host may not, and raw network headers stay forbidden in the whole layer.
+    p.push_back(plant("wscli_mcp_links_service", 1, P{"wscli-links-no-gui-network", "midigenesis_ws_mcp"},
+                      writes({{"src/cli_ws/CMakeLists.txt", "target_link_libraries(midigenesis_ws_mcp PRIVATE mg_mcp mg_qtsupport)\n"}})));
+    p.push_back(plant("wscli_includes_network", 1, P{"wscli-no-gui-network", "QNetworkAccessManager"},
+                      writes({{"src/cli_ws/n.cpp", "#include <QNetworkAccessManager>\n"}})));
+    p.push_back(plant("wscli_provider_factory_allowed", 0, P{},
+                      writes({{"src/cli_ws/studio_host.cpp", "#include \"midigenesis/qt/provider_factory.h\"\n"}})));
+    p.push_back(plant("wscli_provider_factory_other_file", 1, P{"wscli-no-gui-network", "src/cli_ws/h.cpp"},
+                      writes({{"src/cli_ws/h.cpp", "#include \"midigenesis/qt/provider_factory.h\"\n"}})));
+    p.push_back(plant("wscli_allowed_file_other_header", 1, P{"wscli-no-gui-network", "midigenesis/qt/llm.h"},
+                      writes({{"src/cli_ws/studio_host.cpp", "#include \"midigenesis/qt/llm.h\"\n"}})));
     p.push_back(plant("store_write_outside_service", 1, P{"workspace-writes-service-only", "src/gui/edit.cpp:1"},
                       writes({{"src/gui/edit.cpp", "void f(StoreTransaction& tx){ tx.insertRevision(r); tx->setBranchHead(b, h); }\n"}})));
     p.push_back(plant("store_write_allowed_in_service", 0, P{},

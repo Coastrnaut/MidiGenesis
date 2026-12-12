@@ -66,6 +66,9 @@ void ArrangementTimelineView::rebuild() {
     timeline_.reset();
     scene_.reset();
     markers_.clear();
+    timeTimeline_.reset();
+    timeScene_.reset();
+    timeMarkers_.clear();
     modelError_.clear();
     if (doc_) {
         auto t = mg::tl::Timeline::build(doc_->comp());
@@ -79,6 +82,7 @@ void ArrangementTimelineView::rebuild() {
         } else {
             modelError_ = QString::fromStdString(t.error().message);
         }
+        if (timeline_ && axis_ == Axis::Time) buildTimeCopies();
     }
     if (!focusedKey.empty())
         for (std::size_t i = 0; i < markers_.size(); ++i)
@@ -98,21 +102,63 @@ void ArrangementTimelineView::rebuild() {
         laneStatus_ = lane ? QString::fromStdString(mg::tl::laneCues(*lane, mg::tl::anySolo(*timeline_)).description) : QString();
     }
     if (timeline_ && autoFit_) {
-        vp_ = mg::tl::fitSong(layout_.canvasViewport(vp_), *timeline_).vp;  // overview first (S512)
+        vp_ = mg::tl::fitSong(layout_.canvasViewport(vp_), drawn()).vp;  // overview first (S512)
     } else if (timeline_) {
-        vp_ = mg::tl::clampToSong(layout_.canvasViewport(vp_), *timeline_);
+        vp_ = mg::tl::clampToSong(layout_.canvasViewport(vp_), drawn());
     }
     syncScrollBar();
     updateAccessibility();
     update();
 }
 
+// MG-1386: what is drawn on the time axis. A song that doesn't fit the axis is reported, never drawn on the other one.
+void ArrangementTimelineView::buildTimeCopies() {
+    auto timeline = mg::tl::timeCopy(*timeline_);
+    auto notes = mg::tl::timeCopy(doc_->comp());
+    if (!timeline.ok() || !notes.ok()) {
+        modelError_ = QString::fromStdString((timeline.ok() ? notes.error() : timeline.error()).message);
+        timeline_.reset();
+        scene_.reset();
+        markers_.clear();
+        return;
+    }
+    timeTimeline_ = std::make_unique<mg::tl::Timeline>(std::move(timeline).take());
+    if (auto scene = mg::roll::Scene::build(notes.value()); scene.ok()) timeScene_ = std::make_unique<mg::roll::Scene>(std::move(scene).take());
+    timeMarkers_ = markers_;
+    for (auto& m : timeMarkers_) {
+        const Tick begin = axisPlace(m.begin);
+        m.end = std::max(begin + 1, axisPlace(m.end));
+        m.begin = begin;
+    }
+}
+
+void ArrangementTimelineView::setAxis(Axis axis) {
+    if (axis_ == axis) return;
+    axis_ = axis;
+    rebuild();
+}
+
+Tick ArrangementTimelineView::axisPlace(Tick tick) const {
+    if (axis_ == Axis::Beats || !timeline_) return tick;
+    const auto place = mg::tl::placeOfTick(timeline_->timeMap(), std::max<Tick>(0, tick));
+    return place.ok() ? place.value() : mg::roll::kMaxTick;
+}
+
+Tick ArrangementTimelineView::axisEnd() const { return timeline_ ? drawn().endTick() : 0; }
+
+int ArrangementTimelineView::barAt(std::int64_t canvasX) const {
+    const auto cv = layout_.canvasViewport(vp_);
+    if (axis_ == Axis::Beats) return mg::tl::barAtColumn(*timeline_, cv, canvasX);
+    const Tick tick = mg::tl::tickAtPlace(timeline_->timeMap(), cv.firstTickAtX(std::max<std::int64_t>(canvasX, 0)));
+    return timeline_->timeMap().tickToBar(std::min(tick, mg::roll::kMaxTick)).bar;
+}
+
 mg::roll::DrawList ArrangementTimelineView::currentDrawList() const {
     mg::tl::TimelineFrame f;
-    f.timeline = timeline_.get();
-    f.markers = &markers_;
+    f.timeline = timeline_ ? &drawn() : nullptr;
+    f.markers = &drawnMarkers();
     f.focusedMarker = focused_;
-    f.scene = scene_.get();
+    f.scene = timeTimeline_ ? timeScene_.get() : scene_.get();
     f.palette = &mg::roll::TrackPalette::builtin();
     f.theme = rollTheme_;
     f.layers = layers_;
@@ -122,10 +168,12 @@ mg::roll::DrawList ArrangementTimelineView::currentDrawList() const {
         f.selectedTracks = selection_->tracks();
         range = selection_->range();
     }
-    if (playhead_) f.playhead = playhead_->tick();
+    if (playhead_) f.playhead = axisPlace(playhead_->tick());
     if (range && timeline_) {
-        f.range = &*range;
         f.rangeText = mg::tl::scopeText(*range, *timeline_);
+        range->begin = axisPlace(range->begin);  // only the band moves; the text keeps the bars
+        range->end = axisPlace(range->end);
+        f.range = &*range;
     }
     return mg::tl::buildTimelineDrawList(f, layout_, vp_, theme_);
 }
@@ -159,8 +207,8 @@ void ArrangementTimelineView::resizeEvent(QResizeEvent* e) {
     layout_.height = std::max(1, height() - bh);
     if (scrollBar_) scrollBar_->setGeometry(layout_.headerWidth, layout_.height, std::max(1, width() - layout_.headerWidth), bh);
     if (timeline_) {
-        vp_ = autoFit_ ? mg::tl::fitSong(layout_.canvasViewport(vp_), *timeline_).vp
-                       : mg::tl::clampToSong(layout_.canvasViewport(vp_), *timeline_);
+        vp_ = autoFit_ ? mg::tl::fitSong(layout_.canvasViewport(vp_), drawn()).vp
+                       : mg::tl::clampToSong(layout_.canvasViewport(vp_), drawn());
     }
     syncScrollBar();
     QWidget::resizeEvent(e);
@@ -185,15 +233,15 @@ void ArrangementTimelineView::mousePressEvent(QMouseEvent* e) {
     if (e->button() == Qt::LeftButton && timeline_ && pt.y() < layout_.minimapHeight && pt.x() >= layout_.headerWidth) {
         // MG-436 overview strip: centre the view on the clicked tick (a manual navigation: suspends follow)
         const auto cv = layout_.canvasViewport(vp_);
-        const auto ov = mg::tl::overview(*timeline_, cv, layout_.canvasWidth(), layout_.minimapHeight);
-        setView(mg::tl::overviewJump(ov, cv, *timeline_, pt.x() - layout_.headerWidth), true);
+        const auto ov = mg::tl::overview(drawn(), cv, layout_.canvasWidth(), layout_.minimapHeight);
+        setView(mg::tl::overviewJump(ov, cv, drawn(), pt.x() - layout_.headerWidth), true);
         setFocus(Qt::MouseFocusReason);
         e->accept();
         return;
     }
     if (e->button() == Qt::LeftButton && pt.y() >= my && pt.y() < my + layout_.markerRowHeight && pt.x() >= layout_.headerWidth) {
         const auto cv = layout_.canvasViewport(vp_);
-        if (auto hit = mg::tl::markerAt(markers_, cv, pt.x() - layout_.headerWidth)) {
+        if (auto hit = mg::tl::markerAt(drawnMarkers(), cv, pt.x() - layout_.headerWidth)) {
             focusMarker(hit->section, true);
             anchorBar_ = focusBar_ = -1;
             if (timeline_ && doc_) setScope(mg::tl::selectSectionRange(*timeline_, doc_->comp(), hit->section));  // all tracks
@@ -203,7 +251,7 @@ void ArrangementTimelineView::mousePressEvent(QMouseEvent* e) {
             const bool additive = (e->modifiers() & Qt::ControlModifier) != 0;
             selectLane(*lane, additive);
             if (pt.x() >= layout_.headerWidth && doc_) {  // canvas: bar scope on this lane; shift-click extends
-                const int bar = mg::tl::barAtColumn(*timeline_, layout_.canvasViewport(vp_), pt.x() - layout_.headerWidth);
+                const int bar = barAt(pt.x() - layout_.headerWidth);
                 const bool extend = (e->modifiers() & Qt::ShiftModifier) && anchorBar_ >= 0;
                 if (!extend) anchorBar_ = bar;
                 focusBar_ = bar;
@@ -257,10 +305,10 @@ void ArrangementTimelineView::keyPressEvent(QKeyEvent* e) {
     }
     if (timeline_) {  // MG-436 navigation keys
         const auto cv = layout_.canvasViewport(vp_);
-        const auto [lo, hi] = mg::tl::scrollExtent(cv, *timeline_);
+        const auto [lo, hi] = mg::tl::scrollExtent(cv, drawn());
         std::int64_t anchor = cv.width / 2;
         if (playhead_)
-            if (auto x = mg::tl::playheadX(cv, playhead_->tick())) anchor = *x;
+            if (auto x = mg::tl::playheadX(cv, axisPlace(playhead_->tick()))) anchor = *x;
         switch (e->key()) {
             case Qt::Key_Plus:
             case Qt::Key_Equal: zoomBy(1, anchor); e->accept(); return;
@@ -268,9 +316,9 @@ void ArrangementTimelineView::keyPressEvent(QKeyEvent* e) {
             case Qt::Key_F:
                 if (e->modifiers() & Qt::ShiftModifier) {
                     mg::roll::Viewport v = cv;
-                    if (selection_ && selection_->range()) v = mg::tl::fitRange(cv, selection_->range()->begin, selection_->range()->end).vp;
-                    else if (focused_) v = mg::tl::fitSection(cv, *timeline_, markers_[*focused_].section).vp;
-                    else v = mg::tl::fitSong(cv, *timeline_).vp;
+                    if (selection_ && selection_->range()) v = mg::tl::fitRange(cv, axisPlace(selection_->range()->begin), axisPlace(selection_->range()->end)).vp;
+                    else if (focused_) v = mg::tl::fitSection(cv, drawn(), markers_[*focused_].section).vp;
+                    else v = mg::tl::fitSong(cv, drawn()).vp;
                     autoFit_ = false;
                     followSuspended_ = false;
                     setView(v, false);
@@ -281,8 +329,8 @@ void ArrangementTimelineView::keyPressEvent(QKeyEvent* e) {
                 return;
             case Qt::Key_Home: { auto v = cv; v.scrollX = lo; setView(v, true); e->accept(); return; }
             case Qt::Key_End: { auto v = cv; v.scrollX = hi; setView(v, true); e->accept(); return; }
-            case Qt::Key_PageDown: setView(mg::tl::scrollBy(cv, *timeline_, cv.width), true); e->accept(); return;
-            case Qt::Key_PageUp: setView(mg::tl::scrollBy(cv, *timeline_, -cv.width), true); e->accept(); return;
+            case Qt::Key_PageDown: setView(mg::tl::scrollBy(cv, drawn(), cv.width), true); e->accept(); return;
+            case Qt::Key_PageUp: setView(mg::tl::scrollBy(cv, drawn(), -cv.width), true); e->accept(); return;
             default: break;
         }
     }
@@ -317,7 +365,7 @@ bool ArrangementTimelineView::event(QEvent* e) {
         const int my = layout_.markerRowY();
         if (he->pos().y() >= my && he->pos().y() < my + layout_.markerRowHeight && he->pos().x() >= layout_.headerWidth) {
             const auto cv = layout_.canvasViewport(vp_);
-            if (auto hit = mg::tl::markerAt(markers_, cv, he->pos().x() - layout_.headerWidth)) {
+            if (auto hit = mg::tl::markerAt(drawnMarkers(), cv, he->pos().x() - layout_.headerWidth)) {
                 QToolTip::showText(he->globalPos(), QString::fromStdString(markers_[hit->section].description), this);
                 return true;
             }
@@ -397,7 +445,7 @@ void ArrangementTimelineView::setPlayhead(mg::tl::SharedPlayhead* ph) {
             lastFollow_ = p.follow();
             if (timeline_ && p.follow() && !followSuspended_) {
                 const auto cv = layout_.canvasViewport(vp_);
-                const auto v = mg::tl::followPlayhead(cv, *timeline_, p.tick());
+                const auto v = mg::tl::followPlayhead(cv, drawn(), axisPlace(p.tick()));
                 if (v.scrollX != cv.scrollX) {
                     autoFit_ = false;
                     setView(v, false);  // paging by follow is not a manual scroll
@@ -413,7 +461,7 @@ void ArrangementTimelineView::fitSong() {
     autoFit_ = true;
     followSuspended_ = false;
     if (!timeline_) return;
-    const auto f = mg::tl::fitSong(layout_.canvasViewport(vp_), *timeline_);
+    const auto f = mg::tl::fitSong(layout_.canvasViewport(vp_), drawn());
     syncMessage_ = f.fits ? QString() : tr("The whole song does not fit at the smallest zoom; showing its start");
     setView(f.vp, false);
 }
@@ -426,7 +474,7 @@ void ArrangementTimelineView::wheelEvent(QWheelEvent* e) {
         const std::int64_t ax = std::clamp<std::int64_t>(std::int64_t(e->position().x()) - layout_.headerWidth, 0, cv.width - 1);
         zoomBy(dy > 0 ? 1 : (dy < 0 ? -1 : 0), ax);
     } else if (dy != 0) {
-        setView(mg::tl::scrollBy(cv, *timeline_, dy > 0 ? -cv.width / 8 : cv.width / 8), true);
+        setView(mg::tl::scrollBy(cv, drawn(), dy > 0 ? -cv.width / 8 : cv.width / 8), true);
     }
     e->accept();
 }
@@ -444,7 +492,7 @@ void ArrangementTimelineView::setView(const mg::roll::Viewport& canvasVp, bool m
         followSuspended_ = true;  // Follow yields to manual navigation until fit or re-enable (S510)
         autoFit_ = false;
     }
-    vp_ = timeline_ ? mg::tl::clampToSong(canvasVp, *timeline_) : canvasVp;
+    vp_ = timeline_ ? mg::tl::clampToSong(canvasVp, drawn()) : canvasVp;
     syncScrollBar();
     updateAccessibility();
     update();
@@ -457,7 +505,7 @@ void ArrangementTimelineView::syncScrollBar() {
     syncingBar_ = true;
     if (timeline_) {
         const auto cv = layout_.canvasViewport(vp_);
-        const auto [lo, hi] = mg::tl::scrollExtent(cv, *timeline_);
+        const auto [lo, hi] = mg::tl::scrollExtent(cv, drawn());
         scrollBar_->setRange(int(lo), int(std::min<std::int64_t>(hi, INT_MAX / 2)));
         scrollBar_->setPageStep(std::max(1, cv.width));
         scrollBar_->setSingleStep(std::max(1, cv.width / 8));
@@ -495,8 +543,7 @@ void ArrangementTimelineView::moveBarCursor(int delta, bool extend) {
         std::optional<std::size_t> sec;
         if (focused_ && *focused_ < markers_.size() && markers_[*focused_].section < timeline_->sections().size())
             sec = timeline_->sections()[markers_[*focused_].section].index;
-        const auto cv = layout_.canvasViewport(vp_);
-        const int visible = mg::tl::barAtColumn(*timeline_, cv, 0);
+        const int visible = barAt(0);
         anchorBar_ = focusBar_ = mg::arrange::keyboardStartBar(*timeline_, sec, visible);
         if (extend) focusBar_ = std::clamp(focusBar_ + delta, 0, last);
         scopeTracks_ = laneScopeTracks();

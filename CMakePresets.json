@@ -126,7 +126,7 @@
       "name": "linux-base",
       "hidden": true,
       "displayName": "Linux x64 base (MG-983)",
-      "description": "Common settings of the Linux presets (second platform, owner amendment 2026-12-06): Ninja Multi-Config with Debug and Release, shown only on Linux hosts. Qt 6 for Linux comes from the existing discovery order (CMAKE_PREFIX_PATH or Qt6_DIR, QTDIR or MIDIGENESIS_QT_DIR, system Qt); nothing is downloaded. Warnings are not fatal until the Linux CI job (MG-993) records a clean build (reversible lead decision). Dev fixtures only; the run of record stays on Windows.",
+      "description": "Common settings of the Linux presets (second platform, owner amendment 2026-12-06): Ninja Multi-Config with Debug and Release, shown only on Linux hosts. Qt 6 for Linux comes from the existing discovery order (CMAKE_PREFIX_PATH or Qt6_DIR, QTDIR or MIDIGENESIS_QT_DIR, system Qt); nothing is downloaded. Warnings are fatal in the core library only (MG-2769); tests and tools still warn. Dev fixtures only; the run of record stays on Windows.",
       "generator": "Ninja Multi-Config",
       "binaryDir": "${sourceDir}/build/${presetName}",
       "installDir": "${sourceDir}/out/install/${presetName}",
@@ -135,6 +135,7 @@
         "MIDIGENESIS_BUILD_QT": "ON",
         "MIDIGENESIS_BUILD_TESTS": "ON",
         "MIDIGENESIS_WARNINGS_AS_ERRORS": "OFF",
+        "MIDIGENESIS_CORE_WARNINGS_AS_ERRORS": "ON",
         "CMAKE_SUPPRESS_REGENERATION": "ON"
       },
       "condition": {

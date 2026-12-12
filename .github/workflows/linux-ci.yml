@@ -216,6 +216,7 @@ jobs:
           name: linux-ctest-logs-identity
           path: |
             build/linux-gcc/Testing/Temporary/
+            build/linux-gcc/note_identity/receipt.tsv
             ${{ runner.temp }}/junit-identity.xml
       # The shards need the executables, CTestTestfile.cmake files, CMakeCache.txt and generated files, not the object
       # files or static libraries. Packed also after a build with failed objects (see the layout note at the top).

@@ -7,9 +7,12 @@
 //                   system temp directory, opened there and deleted afterwards; SQLite never opens the project itself,
 //                   so every project file keeps its bytes (refused with ws.cli.in_use while a writer holds the lock)
 // MG-872: the key ring of `studio keys ...`: a Win32 Credential Manager vault (same targets, blob and persistence as the
-// studio's MG-871 CredentialKeyVault; this target may not link the Qt support library, MG-332), the studio's
+// studio's MG-871 CredentialKeyVault, written while this target could not link the Qt support library), the studio's
 // machine-wide key-ring ledger and a clipboard reader that opens no window.
-// No network, no GUI.
+// MG-1196 T011 (owner decision, option A): `studio critique s5a` reaches local:qwen through the Qt support library's
+// guarded OpenAI-compatible client (Host::localModel below), in local-only network mode: loopback hosts only, every
+// resolved address checked before any connection, redirects refused, one request, no retry, no other provider. Nothing
+// else in this host uses the network. No GUI.
 #include "studio_host.h"
 
 #include <algorithm>
@@ -46,6 +49,9 @@
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/fluidsynth.h"
+#include "midigenesis/orchestration/prompt_kit.h"
+#include "midigenesis/qt/provider_factory.h"
+#include "midigenesis/qt/providersettings.h"
 
 namespace mg::wscli {
 
@@ -558,8 +564,8 @@ Result<studio::KeyRingAccess> openKeyRing() {
 }
 
 // MG-1140: the FluidSynth render path of `studio listen packet` (MG-294 approval rules; no search, no download, no
-// fallback). The wscli layer may not include midigenesis/qt (dependency rule wscli-no-gui-network), so the library is
-// opened here with the platform loader from its absolute path; the entry points, version floor and SoundFont approval are
+// fallback). Only the provider factory and provider settings headers of midigenesis/qt may be included in this file
+// (dependency rule wscli-no-gui-network, for `studio critique s5a`), not its FluidSynth loader, so the library is opened here with the platform loader from its absolute path; the entry points, version floor and SoundFont approval are
 // the core's MG-294 checks. Every failure is listen.renderer_unavailable with the reason.
 struct ListenFluidLibrary {
     exporter::FluidApi api;
@@ -626,6 +632,65 @@ Result<studio::ListenRenderer> openListenFluidSynth(const studio::ListenRenderer
     return out;
 }
 
+// MG-1196 T011: one request to the loopback OpenAI-compatible server (LM Studio) for `studio critique s5a`, built as the
+// full-song runner builds its local provider (src/qt providersettings localConfigFrom, local-only network mode, base URL
+// <origin>/v1). The command has already checked the recorded consent and that the endpoint names a loopback host; the
+// guarded transport checks again before any network object exists: a name resolving to any non-loopback address and a
+// redirect are refused (studio.provider.not_loopback). Sent at most once; never retried, never another provider. The outcome
+// says whether the request left this program and whether the privacy filter changed its text, from the exact body sent.
+studio::LocalModelOutcome callLocalModel(const studio::LocalModelCall& c) {
+    using R = Result<studio::LocalModelReply>;
+    studio::LocalModelOutcome out{R(studio::LocalModelReply{}), false, false, {}};
+    const auto fail = [&out](const char* code, const std::string& message) {
+        out.reply = R::fail(code, message + (out.requestSent ? "; the request had been sent" : "; nothing was sent"));
+        return out;
+    };
+    qt::ProviderSettings ps;
+    ps.provider = qt::ProviderChoice::LocalCompatible;
+    ps.localModel = QString::fromStdString(c.request.model);
+    ps.localEndpoint = QString::fromStdString(c.endpoint) + QStringLiteral("/v1");
+    ps.limits.maxOutputTokens = c.request.maxTokens;
+    ps.limits.timeoutSeconds = std::clamp(c.timeoutSeconds, 1, 600);
+    ps.local.timeoutSeconds = std::clamp(c.timeoutSeconds, 1, qt::kMaxLocalTimeoutSeconds);
+    qt::NetworkSettings net;
+    net.mode = qt::NetworkMode::LocalOnly;  // loopback only: no local-network profiles, no allowlisted remote host
+    qt::ProviderChainOptions o;
+    o.entry = qt::ProviderEntryPoint::StudioCliCritic;
+    o.retryOwner = qt::RetryOwner::DurablePolicy;  // exactly one call per send, no automatic retry of any kind
+    // The consent was checked by the command against the studio window's recorded grant before this call.
+    o.local = qt::localConfigFrom(ps, net, [] { return true; });
+    o.local->onTransport = [&out, &c](const QByteArray& body, bool sent) {
+        if (!sent) return;
+        const std::string bytes = body.toStdString();
+        out.requestSent = true;
+        out.requestSha256 = sha256Hex(bytes);
+        // Compare what was sent with what prompt.json records. An unreadable body counts as changed.
+        const auto j = Json::parse(bytes);
+        out.textRedacted = !j.ok() || j.value()["messages"].size() != 2 ||
+                           j.value()["messages"].asArray()[0]["content"].asString() != c.request.system ||
+                           j.value()["messages"].asArray()[1]["content"].asString() != c.request.turns.front().text;
+    };
+    // The default privacy layer cuts a turn at 20000 characters, which would drop the end of a long plan and the facts
+    // behind it. The cap here is the longest text this command builds: the plan limit plus the facts limit, as the consent
+    // text says; the redaction of names, paths and e-mail addresses stays on.
+    ai::PrivacyPolicy privacy = qt::defaultPrivacyPolicy();
+    privacy.maxTurnChars = orch::kS5aUserTextBound;
+    o.privacy = privacy;
+    auto chain = qt::ProviderFactory().build(std::move(o));
+    if (!chain.ok()) return fail("studio.provider.failed", "the local client was not built (" + chain.error().code + ": " + chain.error().message + ")");
+    const auto r = chain.value()->send(c.request);
+    if (!r.ok) {
+        const std::string code = r.failure.code;
+        const std::string why = code + ": " + r.failure.message;
+        if (code == "net.local_only" || code == "net.resolved_private" || code == "net.redirect")
+            return fail("studio.provider.not_loopback", "the local server was refused (" + why + ")");
+        if (r.failure.kind == ai::FailureKind::Timeout) return fail("studio.provider.timeout", "the local server did not answer in time (" + why + ")");
+        return fail("studio.provider.failed", "the local server request failed (" + why + ")");
+    }
+    out.reply = studio::LocalModelReply{r.text, r.stopReason == ai::StopReason::MaxTokens};
+    return out;
+}
+
 }  // namespace
 
 const studio::Host& studioHost() {
@@ -636,6 +701,7 @@ const studio::Host& studioHost() {
         h.storeOpener = sqliteStoreOpener();  // MG-691: portable archive of the project
         h.keyRing = openKeyRing;  // MG-872
         h.fluidSynth = openListenFluidSynth;  // MG-1140
+        h.localModel = callLocalModel;  // MG-1196 T011
         return h;
     }();
     return host;

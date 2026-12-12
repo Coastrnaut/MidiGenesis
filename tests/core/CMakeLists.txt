@@ -1366,7 +1366,7 @@ set_tests_properties(core.r7_linux_build_part2 PROPERTIES PASS_REGULAR_EXPRESSIO
 mg_test_program(mg_core_tests r7_note_identity_check core_standalone/r7_note_identity_check.cpp)
 target_link_libraries(r7_note_identity_check PRIVATE mg_core)
 mg_apply_flags(r7_note_identity_check)
-add_test(NAME core.r7_note_identity COMMAND mg_core_tests r7_note_identity_check "${MG_FIXTURE_DIR}")
+add_test(NAME core.r7_note_identity COMMAND mg_core_tests r7_note_identity_check "${MG_FIXTURE_DIR}" "${CMAKE_BINARY_DIR}/note_identity/receipt.tsv")
 set_tests_properties(core.r7_note_identity PROPERTIES PASS_REGULAR_EXPRESSION "r7_note_identity_check: OK" TIMEOUT 600)
 # MG-1023 (Round 8 F08-1): error registry, canonical exit-code table and its subsets, ASCII string helpers and (when the
 # evidence tool is built) the helper-error boundary mappings of mg_evidence and mg_repo_check. Every preset.
@@ -1445,11 +1445,12 @@ set(MG_UTIL_FILE_IO_WORK "${CMAKE_CURRENT_BINARY_DIR}/util_file_io")
 add_test(NAME core.util_save_atomic_faults COMMAND mg_core_tests util_file_io_check faults "${MG_UTIL_FILE_IO_WORK}/faults")
 add_test(NAME core.util_save_atomic_kill COMMAND mg_core_tests util_file_io_check kill "${MG_UTIL_FILE_IO_WORK}/kill")
 add_test(NAME core.util_replace_file COMMAND mg_core_tests util_file_io_check replace "${MG_UTIL_FILE_IO_WORK}/replace")  # MG-1282
+add_test(NAME core.util_place_new_file COMMAND mg_core_tests util_file_io_check place "${MG_UTIL_FILE_IO_WORK}/place")  # MG-1282
 add_test(NAME core.util_save_atomic_race COMMAND mg_core_tests util_file_io_check race "${MG_UTIL_FILE_IO_WORK}/race")
 add_test(NAME core.util_read_limited COMMAND mg_core_tests util_file_io_check read "${MG_UTIL_FILE_IO_WORK}/read")
 add_test(NAME core.util_paths COMMAND mg_core_tests util_file_io_check paths "${MG_UTIL_FILE_IO_WORK}/paths")
 set_tests_properties(core.util_save_atomic_faults core.util_save_atomic_kill core.util_save_atomic_race
-                     core.util_replace_file core.util_read_limited core.util_paths PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
+                     core.util_replace_file core.util_place_new_file core.util_read_limited core.util_paths PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
 set_tests_properties(core.util_save_atomic_kill core.util_replace_file PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
 # MG-1027 (Round 8 F08-5, AC04): the bounded child run of the platform seam (mg::platform::runBounded) and its JSON
 # form, against a separate test child (standard library only, no product code) so the modes are the same everywhere.
@@ -1491,3 +1492,12 @@ target_link_libraries(final_turn_check PRIVATE mg_core)
 mg_apply_flags(final_turn_check)
 add_test(NAME core.final_turn COMMAND mg_core_tests final_turn_check all)
 set_tests_properties(core.final_turn PROPERTIES PASS_REGULAR_EXPRESSION "final_turn_check: OK")
+# MG-2769: every use of an ordering function or container whose order the standard leaves open, in the mg_core folders of
+# the two portable-source parts, is listed with a reviewed reason in core_standalone/order_sites.tsv (planted cases first);
+# and the comparison of note-identity receipts of two or more platforms on planted receipts. Every preset.
+add_test(NAME core.unspecified_order COMMAND mg_core_tests r7_linux_build_check order "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.unspecified_order PROPERTIES PASS_REGULAR_EXPRESSION "r7_linux_build_check: OK" TIMEOUT 300)
+add_test(NAME core.note_identity_receipts COMMAND ${CMAKE_COMMAND} -DSELF_TEST=ON
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/note_identity_receipts"
+         -P "${PROJECT_SOURCE_DIR}/tests/core_standalone/note_identity_receipts.cmake")
+set_tests_properties(core.note_identity_receipts PROPERTIES PASS_REGULAR_EXPRESSION "note_identity_receipts self-test: OK" TIMEOUT 300)

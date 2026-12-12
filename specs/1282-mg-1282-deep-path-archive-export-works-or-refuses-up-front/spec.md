@@ -94,25 +94,33 @@ left.
 - **FR-007**: With `--overwrite` an existing archive MUST stay byte for byte as it was until the new archive has been
   written beside it and read back; only then is it replaced, in one step. Every refusal or failure before that step,
   and a process killed before it, leaves the old archive in place.
-- **FR-008**: When the archive is in place but its export manifest was not saved (the save failed, or the folder could
-  not be flushed after the replace), the command MUST fail, say that the archive was written but its manifest was not,
+- **FR-008**: When the archive is in place but its export manifest was not saved (the save failed), the command MUST fail, say that the archive was written but its manifest was not,
   and remove an old manifest that describes the replaced archive; if that removal fails the message says so. The old
   manifest is never removed before the replace.
 - **FR-009**: A failed replace MUST carry the system's reason (for example that another program has the file open).
 - **FR-010**: The help text of exit 7 and the contract MUST name the too-long-path refusal.
-- **FR-011**: A save that replaced its file but could not flush the folder (Linux and macOS only) MUST have its own code,
-  distinct from a failed replace, in the shared save routine and in the command's error.
+- **FR-011**: A save that put its file in place but could not flush the folder (Linux and macOS only) MUST have its own
+  code, distinct from a failed replace, in the shared save routines for text and for MIDI files.
 - **FR-012**: The export MUST NOT remove a manifest unless its bytes are those that were there before the export wrote
-  anything. When the new manifest is in place and only the folder flush failed, it stays and the message says that
-  both were written; when the manifest found is not the old one, it stays and the message says so.
+  anything. When the manifest found is not the old one, it stays and the message says so.
 - **FR-013**: The message of FR-008 MUST name the manifest by its file name only, never by a full path, and MUST NOT
   say that the original was preserved.
-- **FR-014**: FR-008, FR-012 and FR-013 MUST hold for every `studio export` format, also when the exported file is in
-  place but its folder was not flushed and when a written package cannot be read back, and for `studio album export`,
+- **FR-014**: FR-008, FR-012 and FR-013 MUST hold for every `studio export` format, also when
+  a written package cannot be read back, and for `studio album export`,
   also when only some of its files were written before a failure (the message then says part of the album).
 - **FR-015**: An archive export without `--overwrite` MUST NOT replace a file, also one that another program writes just
   before the archive gets its name: the check and the naming are one system step. On a disk that has no such step the
   export MUST refuse with a message that says so, and leave nothing behind.
+- **FR-016**: A new archive MUST be flushed to the device before it gets its name, and the naming itself after that, on
+  Windows, Linux and macOS, also without `--overwrite`. When the file cannot be flushed, it gets no name and the export
+  fails.
+- **FR-017**: A folder that cannot be opened or flushed MUST NOT fail a `studio` command whose file is in place, nor stop
+  the files that follow: the export writes its manifest, succeeds, and gives one warning that the files may be missing
+  after a power loss, with the system's reason. The studio window says the same after an archive export.
+- **FR-018**: A disk that does not support a folder flush counts as flushed, without a warning. The system errors that
+  mean this are named one by one: EINVAL, ENOTSUP, EOPNOTSUPP and ENOSYS. Every other error is FR-017.
+- **FR-019**: On a disk that can name a file neither by a rename that never replaces nor by a hard link (FR-015), the
+  export MUST refuse before it builds the archive, and the command's message MUST name `--overwrite` as a way out.
 
 ### Key Entities
 
@@ -133,6 +141,8 @@ left.
   message says it could not be removed, names no folder and does not say that the original was preserved.
 - **SC-006**: A planted file that appears just before the archive gets its name has its own bytes after the command, on a
   disk with and without hard links.
+- **SC-007**: With a planted folder-flush failure on the archive, on a song file, on every album file or on a manifest,
+  the command exits 0 with exactly one warning, and the manifest in the folder lists the new files.
 
 ## Assumptions
 

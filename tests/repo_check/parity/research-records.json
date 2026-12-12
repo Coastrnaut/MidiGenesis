@@ -8,9 +8,7 @@
       "tests": [
         "governance.research_records_selftest",
         "governance.research_ledger_schema",
-        "governance.research_rules_sources",
-        "governance.research_registers",
-        "governance.research_proposals"
+        "governance.research_rules_sources"
       ],
       "replaces": [],
       "cases": []

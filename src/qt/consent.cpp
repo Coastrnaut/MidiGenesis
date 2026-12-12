@@ -6,6 +6,7 @@
 #include <QCryptographicHash>
 #include <QSettings>
 
+#include "midigenesis/ai/privacy_summary.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/utc_time.h"
 
@@ -18,6 +19,12 @@ QStringList defaultDataCategories() {
     return {QStringLiteral("Your request text (prompt)"),
             QStringLiteral("A symbolic summary of the composition (sections, chords, notes; no audio)"),
             QStringLiteral("Names and schemas of the MidiGenesis tools the model may call")};
+}
+
+QStringList localServerDataCategories() {
+    QStringList c = defaultDataCategories();
+    c << QStringLiteral("Also: ") + QString::fromStdString(mg::ai::localCriticContentText());
+    return c;
 }
 
 QString consentKey(const ConsentRequest& r) { return r.providerName + "|" + r.destination + "|" + r.model; }
@@ -77,7 +84,7 @@ ConsentScope ConsentStore::grantFor(const ConsentRequest& r) const {
     const QString key = consentKey(r);
     if (auto it = session_.find(key); it != session_.end()) return it->second;
     const auto p = partsOf(r);
-    auto g = shared_->findProvider(p.provider, p.destination, p.model);
+    auto g = shared_->findProvider(p.provider, p.destination, p.model, r.textVersion);
     return g.ok() && g.value() ? ConsentScope::Persistent : ConsentScope::None;  // a damaged store is not consent
 }
 
@@ -88,7 +95,7 @@ void ConsentStore::grant(const ConsentRequest& r, ConsentScope scope) {
     session_.erase(key);
     const auto p = partsOf(r);
     // only the destination/provider/model identity, never secrets
-    auto st = shared_->recordProvider(p.provider, p.destination, p.model, "studio", mg::ws::utcNow());
+    auto st = shared_->recordProvider(p.provider, p.destination, p.model, "studio", mg::ws::utcNow(), "recorded", {}, r.textVersion);
     lastError_ = st.ok() ? QString() : QString::fromStdString(st.error().code);
 }
 

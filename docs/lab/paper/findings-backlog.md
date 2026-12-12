@@ -26,8 +26,8 @@ engineering. Nothing here allocates an MG id, edits a plan or ledger, or changes
 - `docs/lab/research-review-audit/rev12-metric-validity.md` (research/paper, d00de4d27) ("rev12").
 - `docs/lab/research-review-audit/rev15-fixture-scan.md` (research/paper, d00de4d27) ("rev15").
 - `docs/lab/research-review-audit/directness-disagreements.md` (research/paper, d00de4d27).
-- [../round6/paper-code-mismatches.md](../round6/paper-code-mismatches.md) ("mismatches", items 1-28).
-- [../round7/baseline-readiness-note.md](../round7/baseline-readiness-note.md) ("baseline").
+- `docs/lab/round6/paper-code-mismatches.md` (research/paper, 4dfaf356b) ("mismatches", items 1-28).
+- `docs/lab/round7/baseline-readiness-note.md` (research/paper, 4dfaf356b) ("baseline").
 - [v2/rp031-stage1-commands.md](v2/rp031-stage1-commands.md) and [v2/rp031-report.md](v2/rp031-report.md).
 - E41 and E57: `git grep accent_alignment` and `git grep E57` in docs/lab; the E57 row of
   [v2/deviation-log.md](v2/deviation-log.md) (line 36); `specs/889-mg-889-lab-arm-declared-key-check-declared-key-and/trace.md`;
@@ -819,7 +819,7 @@ Branch `research/paper`, source pinned at f30c9b8d. Paper docs only; no product 
     future work.
   - Update 2026-12-03 (later): the manuscript was then aligned to the 20 argument nodes
     ([argument-nodes/](argument-nodes/), audit [manuscript-node-audit.md](reviews.md#merged-from-docslabpapermanuscript-node-auditmd-rp-223-wave-2-2026-12-10): 52 locations, 16 ok,
-    20 narrowed, 16 concessions added). The combined thesis in [argument-map.md](argument-map.md) is a scoped draft
+    20 narrowed, 16 concessions added). The combined thesis in `docs/lab/paper/argument-map.md` (research/paper, 1a0b945d1) is a scoped draft
     until C13 closes: on the deterministic offline path the substrate can make explicit targets checkable, refuse stale
     or locked edits at the checked granularity, re-execute from a recorded plan and seed on one machine and build, and
     make cost and network boundaries explicit by design; no comparative, quality or listening claim.
@@ -837,8 +837,8 @@ Branch `research/paper`, source pinned at f30c9b8d. Paper docs only; no product 
 - **Scope:** no human participants, listening or ratings; no provider spend; no LM Studio use.
 
 #### 2. Literature (verified counts, regenerated register of 2026-12-03)
-Source files: [validation-report.md](validation-report.md), [claim-evidence-matrix.csv](claim-evidence-matrix.csv),
-[bibliography.bib](bibliography.bib), [counterarguments.md](counterarguments.md) and [novelty-matrix.md](novelty-matrix.md).
+Source files: [validation-report.md](validation-report.md), `docs/lab/paper/claim-evidence-matrix.csv` (research/paper, 1a0b945d1),
+[bibliography.bib](bibliography.bib), `docs/lab/paper/counterarguments.md` (research/paper, 1a0b945d1) and `docs/lab/paper/novelty-matrix.md` (research/paper, 1a0b945d1).
 - **Outline:** 20 claims × 4 reasons = 80 reasons.
 - **Verified links:** 366 of 460 proposed links counted, against a target of 240. A link counts only if its identity
   is checked, it was read in full text, its locator was read, its finding is accurate, it supports the reason, and an

@@ -61,6 +61,7 @@ private slots:
     void migrationIsIdempotent();
     void capabilitiesPerProvider();
     void adapterConfigurations();
+    void localConsentNamesThePlanAndIsAskedAgain();
     void workspaceHeaderOnlyWhenConfigured();
     void invalidWorkspaceRefusedBeforeConnection();
     void noHardcodedModelIdInProductSources();
@@ -370,6 +371,37 @@ void TestProviderSettings::adapterConfigurations() {
     QVERIFY(cr.destination.contains("proxy.example.org"));
     QVERIFY(cr.providerName.startsWith("claude@"));
     QVERIFY(!cr.dataCategories.isEmpty());
+}
+
+// MG-1196: the consent text of a server on this computer names the whole plan that `studio critique s5a` sends. A grant
+// given under the earlier text is not used for it: the window asks again. Claude and approved remote servers keep their text.
+void TestProviderSettings::localConsentNamesThePlanAndIsAskedAgain() {
+    ProviderSettings p;
+    p.provider = ProviderChoice::LocalCompatible;
+    p.localEndpoint = "http://127.0.0.1:1234/v1";
+    p.localModel = "lm";
+    const auto local = consentRequestFor(p);
+    const QString text = describeConsentRequest(local);
+    for (const char* part : {"studio critique s5a", "whole MGL plan", "comments", "track names", "48000"}) QVERIFY2(text.contains(part), part);
+
+    QTemporaryDir d;
+    const QString settings = d.filePath("s.ini");
+    ConsentRequest earlier = local;
+    earlier.textVersion = mg::ws::kConsentTextVersion;
+    ConsentStore(settings).grant(earlier, ConsentScope::Persistent);
+    QCOMPARE(ConsentStore(settings).grantFor(earlier), ConsentScope::Persistent);
+    QCOMPARE(ConsentStore(settings).grantFor(local), ConsentScope::None);
+    ConsentStore(settings).grant(local, ConsentScope::Persistent);
+    QCOMPARE(ConsentStore(settings).grantFor(local), ConsentScope::Persistent);
+    ConsentStore(settings).revoke(local);
+    QCOMPARE(ConsentStore(settings).grantFor(local), ConsentScope::None);
+
+    p.localEndpoint = "https://llm.example.org/v1";
+    QCOMPARE(consentRequestFor(p).dataCategories, defaultDataCategories());
+    p.provider = ProviderChoice::Claude;
+    p.claudeModel = "user-model";
+    QCOMPARE(consentRequestFor(p).dataCategories, defaultDataCategories());
+    QCOMPARE(consentRequestFor(p).textVersion, mg::ws::kConsentTextVersion);
 }
 
 void TestProviderSettings::workspaceHeaderOnlyWhenConfigured() {

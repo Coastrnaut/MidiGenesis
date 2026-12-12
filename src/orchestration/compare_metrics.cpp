@@ -347,4 +347,83 @@ Result<MetricComparison> compareCandidateMetrics(ws::WorkspaceService& song, con
     return out;
 }
 
+// ---------------- MG-1385 section values ----------------
+
+std::string SectionRef::text() const {
+    const std::string shown = name.empty() ? "Section" : name;
+    if (bars <= 1) return shown + ", bar " + std::to_string(startBar + 1);
+    return shown + ", bars " + std::to_string(startBar + 1) + "-" + std::to_string(startBar + bars);
+}
+
+std::string sectionValueText(const analysis::SectionValue& value, const std::string& units) {
+    if (!value.measured) return "unmeasured (" + value.reason + ")";
+    return num(value.raw) + (units.empty() ? "" : " " + units);
+}
+
+Result<SectionMeasures> measureSections(ws::WorkspaceService& song, const MetricComparison& comparison) {
+    // The columns name the exact versions that were compared.
+    std::vector<Composition> music;
+    for (const auto& c : comparison.columns) {
+        if (c.base) {
+            auto b = song.snapshotAt(c.revision);
+            if (!b.ok()) return b.error();
+            music.push_back(b.value().envelope.score);
+        } else {
+            auto l = loadCandidate(song, c.candidate);
+            if (!l.ok()) return l.error();
+            music.push_back(l.value().envelope.score);
+        }
+    }
+    auto refOf = [](const Section& s) { return SectionRef{s.label, s.startBar, s.bars}; };
+    SectionMeasures out;
+    for (const auto& m : music)
+        for (const auto& s : m.sections) {
+            if (s.startBar < 0 || s.bars < 1) continue;
+            const SectionRef ref = refOf(s);
+            if (std::find(out.sections.begin(), out.sections.end(), ref) == out.sections.end()) out.sections.push_back(ref);
+        }
+    std::sort(out.sections.begin(), out.sections.end(), [](const SectionRef& a, const SectionRef& b) {
+        if (a.startBar != b.startBar) return a.startBar < b.startBar;
+        return a.bars != b.bars ? a.bars < b.bars : a.name < b.name;
+    });
+    for (const auto& m : music) {
+        std::vector<std::map<std::string, analysis::SectionValue>> column;
+        for (const auto& ref : out.sections) {
+            const auto it = std::find_if(m.sections.begin(), m.sections.end(), [&](const Section& s) { return refOf(s) == ref; });
+            column.push_back(it == m.sections.end() ? std::map<std::string, analysis::SectionValue>{} : analysis::measureSection(m, *it));
+        }
+        out.values.push_back(std::move(column));
+    }
+    return out;
+}
+
+Result<SectionLines> sectionLines(const SectionMeasures& measures, const std::vector<std::string>& metrics) {
+    SectionLines out;
+    out.sections = measures.sections;
+    for (std::size_t i = 0; i < metrics.size(); ++i) {
+        const analysis::MetricSpec* spec = analysis::findMetricSpec(metrics[i]);
+        if (!symbolic(spec)) return fail("orch.compare.metric", "'" + metrics[i] + "' is not a registered symbolic metric");
+        if (i >= kMaxSectionMetrics) {
+            ++out.leftOut;
+            continue;
+        }
+        for (std::size_t c = 0; c < measures.values.size(); ++c) {
+            SectionLine line;
+            line.metric = metrics[i];
+            line.units = spec->units;
+            line.column = c;
+            for (const auto& section : measures.values[c]) {
+                const auto it = section.find(metrics[i]);
+                analysis::SectionValue v;
+                if (section.empty()) v.reason = kNoSuchSection;
+                else if (it == section.end()) v.reason = "not computed for this version";
+                else v = it->second;
+                line.values.push_back(std::move(v));
+            }
+            out.lines.push_back(std::move(line));
+        }
+    }
+    return out;
+}
+
 }  // namespace mg::orch

@@ -580,7 +580,8 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
     std::string code;
     std::string outcome = "stored";
     std::int64_t requests = 0;
-    std::optional<std::int64_t> tokens = 0;
+    std::int64_t tokens = 0;
+    bool tokensKnown = true;
     const IngestScope scope = scopeFor(p.target, p.role);
     auto keep = [&](const std::string& hash) {
         if (std::find(stored.begin(), stored.end(), hash) == stored.end()) stored.push_back(hash);
@@ -636,10 +637,11 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
         if (!reply.ok()) {
             outcome = "failed";
             code = reply.error().code;
-            tokens.reset();
+            tokensKnown = false;
         } else {
             requests = reply.value().requests;
-            tokens = reply.value().tokens;
+            tokensKnown = reply.value().tokens.has_value();
+            tokens = reply.value().tokens.value_or(0);
             for (const auto& rr : reply.value().roleResults) {
                 IngestResult r = ingestRoleResultJson(base, scope, rr);
                 if (r.outcome == IngestOutcome::Accepted && !instruction.notes.empty())
@@ -680,7 +682,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
     res["candidates"] = cands;
     res["code"] = Json(code);
     res["requests"] = Json(requests);
-    res["tokens"] = tokens ? Json(*tokens) : Json(nullptr);
+    res["tokens"] = tokensKnown ? Json(tokens) : Json(nullptr);
     if (auto s = append(kContextResultEvent, res); !s.ok()) return s.error();
     return load(actionId);
 }

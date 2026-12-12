@@ -330,20 +330,28 @@ int flushFileDurably(const std::filesystem::path& path, std::string& sys) {
     return 0;
 }
 
+int flushNaming(const std::filesystem::path& target, std::string& sys) {
+    const std::filesystem::path dir = target.parent_path().empty() ? std::filesystem::path(".") : target.parent_path();
+    int rc = 0;
+    const int fd = ::open(dir.c_str(), O_RDONLY | O_CLOEXEC);
+    if (fd >= 0) {
+        do {
+            rc = ::fsync(fd);
+        } while (rc != 0 && errno == EINTR);
+    }
+    const int e = fd < 0 || rc != 0 ? errno : 0;
+    if (fd >= 0) ::close(fd);
+    if (e == 0 || (fd >= 0 && folderFlushUnsupported(e))) return 0;
+    sys = std::generic_category().message(e);
+    return 2;
+}
+
 int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
     if (std::rename(tmp.c_str(), target.c_str()) != 0) {
         sys = std::generic_category().message(errno);
         return 1;
     }
-    const std::filesystem::path dir = target.parent_path().empty() ? std::filesystem::path(".") : target.parent_path();
-    const int fd = ::open(dir.c_str(), O_RDONLY | O_CLOEXEC);
-    if (fd < 0 || ::fsync(fd) != 0) {
-        sys = std::generic_category().message(errno);
-        if (fd >= 0) ::close(fd);
-        return 2;
-    }
-    ::close(fd);
-    return 0;
+    return flushNaming(target, sys);
 }
 
 int renameExclusive(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
