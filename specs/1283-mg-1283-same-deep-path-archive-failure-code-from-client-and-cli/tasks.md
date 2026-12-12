@@ -24,3 +24,7 @@
 ## Dependencies
 
 Needs MG-1282 (code and message). T002 -> T003 -> T004 -> T005; T001 can be written first.
+
+## Phase 5: Convergence
+
+- [ ] T006 Make the later-step reclassification reachable and test it, or remove it and narrow US1 scenario 3: `stepFailure` in src/workspace/archive.cpp recomputes the bound that `planExport` already proved to be under 259, so after a passed check it never returns `ws.archive.path_too_long` (it needs the real length of the failing path) per FR-001, US1/AC3 (partial)
