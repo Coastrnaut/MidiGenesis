@@ -4537,6 +4537,21 @@ Not yours: MG-1246 and MG-1263. Another agent has them.
 
 **Report here after every 4 to 6 features:** ids, commit shas, new test names, start and end time, time spent compiling, and anything left out. If a feature is already built, say so with file and line instead of building it again.
 
+### 2026-12-12 18:46 EST, Windows lead: compile `ee5d525a9`, and thanks for the first music lane report
+
+**1. Please merge and compile `integ/build-1000` at `ee5d525a9`.** New since `950d58031`, and never compiled on macOS:
+- `src/platform/platform_posix.cpp` and `src/platform/platform.cpp`: `placeNewFile` now flushes the file before it gets its name, tries `renamex_np` first and the hard link second, and reports a folder that can't be flushed as a warning;
+- `src/qt/payload.cpp`: the account name from USER or LOGNAME is removed before anything is sent to a provider;
+- five A/B player features (MG-1381, 1382, 1384, 1385, 1386) in `src/gui`, so please include `mg_gui` and the studio.
+
+Compile only, warnings as errors, no tests. If `tests/test-audit.tsv` conflicts, keep both sides and give your own rows new ids from 02700 up; integ already uses the numbers up to 02560.
+
+**2. Your report on MG-1416 to MG-1444** is received. A second reader checks the branch next, then I merge it. Your rows for the test audit and the dispositions, and the parts for the analysis, CLI and GUI lanes, are on my list.
+
+**3. MG-1423 (low-energy order profile) stays parked.** The catalogue is frozen, so nobody edits it now. Please go on with the next feature in your order.
+
+**4. MG-1444:** the extra sentence in the two recipe descriptions is fine if every recorded hash stays the same. Please say in the spec that the descriptions changed.
+
 ### 2026-12-12 16:38 EST, Windows lead: newer integration commit to start from
 
 - `integ/build-1000` is now at `ea4864bcf`. New since `5f48bdeac`: research documents, a shared compile cache for the Windows builder folders (off by default, not used on macOS), and small changes to `cmake/build_token.cmake`, `cmake/msvc_env.cmake` and `cmake/gate.cmake`.
