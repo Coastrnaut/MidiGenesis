@@ -1641,7 +1641,7 @@ Beyond the threats above (full list of the earlier limitations in technical repo
     content was not stored, so it is not known whether any was the start of an edit.
     *Scope.* The counts cover these lines only. The same code runs in the MIDI lanes and the later studies, where
     nothing was counted. The pinned build refuses cut answers in the same way (`src/orchestration/role.cpp:400` and
-    `:260` at f30c9b8d). What the exploratory provider runs of Section 5.11 lost was not counted either. X1-X8
+    `src/orchestration/melody_specialist.cpp:218-222` at f30c9b8d). What the exploratory provider runs of Section 5.11 lost was not counted either. X1-X8
     called no model and are unaffected. The comparisons of arm C use its plan, so they are unaffected too. The plan
     validator is a separate path: it refuses an invalid plan and has no silent fallback (Section 3.1).
 20. **Limits that appeared only in the RC1 run outputs (Slot J).**
