@@ -10,6 +10,20 @@
 may offer a prepared re-application onto the head as a staged proposal, or a new alternative branch, with a report; it lands
 only when the person approves it. Overlapping edits get no offer. History links both revisions." AC-6 is merged into AC-4.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Staged proposal or new branch? â†’ A: Staged proposal in the same window; the branch is left out (Assumptions).
+- Q: Does an edit to the hook count as an overlap? â†’ A: Yes, in the bars of the part. The part was made around the hook.
+- Q: What if the person added their own track of the same role? â†’ A: No offer; a second bass or drums track would be a
+  surprise. Making a new proposal says what is missing.
+- Q: How are both versions linked, since a version has one parent here? â†’ A: The parent is the version it was placed on,
+  and the history text names both.
+- Q: Is the offer kept when the song changes again? â†’ A: It is checked again at every song change and again when chosen.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Keep a good part after an unrelated edit (Priority: P1)
