@@ -314,8 +314,8 @@ not implement them again. The tables in `build-ready-1.tsv` give the same verdic
   plan answer was accepted".
 - The item allows renaming or documenting. Document it: a rename breaks the reading of recorded reports such as
   `docs/lab/engineering/benchmarks/round2-comparative-tuning.json`.
-- Change: a comment at both fields and one sentence in the Markdown report text, then regenerate that report's `.md`
-  (checked by `benchmark.comparative_report`). Add test `docs.bench_field_name`, which looks for the sentence.
+- Change: a comment at both fields and one sentence in the hand-written page beside that report
+  (`round2-comparative-tuning.md`; no tool writes it). Add test `docs.bench_field_name`, which looks for the sentence.
 - Must not change: JSON key names, report version, recorded reports.
 - Not this file: `mg.bench.v1` in `rounds/round6/bench/` is a different, speed-only report.
 - The ledger's "owner decision" note is about a rerun from the same source list, not about this field. Size: small.
