@@ -29,7 +29,12 @@ Autonomous defaults (reversible decisions, nobody was asked).
   swung kind in 6/8, so those bars are left alone, and a region with only such bars is reported as not applicable.
 - Q: Do songs that worked before change? → A: No. In x/4 songs with one key every operator gives the same notes as before.
 - Q: Are moves by a sixteenth affected? → A: No. They are grid moves, not accents.
-- Q: How are the changed operators marked? → A: Their version goes from 1 to 2. Names and the catalog name stay.
+- Q: How are the changed operators marked? → A: Their version goes from 1 to 2. Operator names stay. The catalog version,
+  which names the whole set, goes from `mg.mutations.v1` to `mg.mutations.v2` (changed in the second review).
+- Q: Can the first set still be run? → A: No, it is gone, and the reference page says so. Work that was recorded with it is
+  refused when somebody wants to continue or repeat it; songs that are finished stay valid.
+- Q: Does "keep a refinement" ask every caller for the set? → A: Yes. A request without it could be an old one, and the two
+  cannot be told apart. The tool description and the refusal both name the value to give.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -74,17 +79,21 @@ A musician varies the part of a song after a change from C major to A major. The
 
 **Why this priority**: recorded results and tests depend on it.
 
-**Independent Test**: the existing CTest `test_mutation_catalog`, and a comparison case in `test_mutation_meter_key`.
+**Independent Test**: the existing CTest `test_mutation_catalog`, and CTest `test_mutation_recorded_songs`.
 
 **Acceptance Scenarios**:
 
 1. **Given** a 4/4 song with one key, **When** any operator runs with a given seed, **Then** the notes are the same as
    before.
+2. **Given** a staged campaign or a kept refinement from before this feature, **When** somebody continues or repeats it,
+   **Then** it is refused with the reason and the advice to start again.
 
 ### Edge Cases
 
 - A key change to a scale that has no seven steps: an operator that needs seven steps reports "not applicable" if any
   key in its region lacks them.
+- A staged campaign that was started with the first set: it can be neither resumed nor run on. Exporting the songs it has
+  finished still works.
 - Two key changes at the same bar: the later entry counts, as elsewhere in the studio.
 - A note copied into a bar with another key ("sequence"): the copy is fitted to the key of the bar it lands in.
 - A chord moved or copied over a key change: its Roman numeral is written anew for the key at its place.
@@ -105,13 +114,21 @@ A musician varies the part of a song after a change from C major to A major. The
 - **FR-006**: In x/4 songs without key changes every operator MUST give the same result as before for the same seed.
 - **FR-007**: The operators whose behaviour changed MUST carry version 2; all others stay at 1.
 - **FR-008**: The reference page MUST describe the new rule, and the two old limits MUST be removed from it.
+- **FR-010**: The catalog version MUST be recorded in the request that re-creates a kept refinement and in the checkpoint of
+  a staged campaign.
+- **FR-011**: A "keep a refinement" request and a staged campaign checkpoint with another catalog version, or with none,
+  MUST be refused before anything runs. The message MUST say to start again and that songs made so far stay valid.
+- **FR-012**: The reference page MUST say that the first set is gone and that 2/2 songs now vary differently.
+- **FR-013**: FR-006 MUST be checked against hashes recorded with the code before this feature, for ten operators. A missing
+  hash MUST fail the check, never skip it.
 - **FR-009**: Locks, random order and error codes MUST stay as they are.
 
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: In 6/8, 100% of beat accents fall on eighths 1 and 4, and none elsewhere.
 - **SC-002**: After a key change, 100% of notes written by scale operators are in the new key.
-- **SC-003**: For a 4/4 song with one key, 66 of 66 operators give the same song as before.
+- **SC-003**: For a 4/4 song with one key, 10 of 10 sampled operators, all the changed kinds among them, give the recorded
+  song of the code before this feature.
 
 ## Assumptions
 

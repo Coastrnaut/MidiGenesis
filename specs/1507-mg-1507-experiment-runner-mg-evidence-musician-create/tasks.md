@@ -38,3 +38,13 @@ T001 -> T002; T003 -> T004; T005 -> T006; all before T009. MVP: all three storie
 ## Phase 5: Convergence
 
 - [X] T010 Add the planted case of a phrase copied over the key change to `tests/unit/test_mutation_meter_key.cpp` per spec edge case "sequence" (missing)
+
+## Phase 6: Second review
+
+- [ ] T011 [US3] Write the cases: `tests/unit/test_mcp_evolution.cpp` (request with another catalog version, with none, and a replay that carries it) and `tests/unit/test_staged_campaign.cpp` (checkpoint with another version, with none, finished songs still exported) (FR-010, FR-011).
+- [ ] T012 [US3] Raise the catalog version in `include/midigenesis/evolution/mutation_catalog.h` and its expected value in `tests/unit/test_mutation_catalog.cpp`; record and check it in `src/mcp/tools/evolution_tools.cpp` and `src/evolution/staged_campaign.cpp` (FR-010, FR-011).
+- [ ] T013 Say in `docs/lab/reference/evolution/mutation-catalog.md` that the first set is gone, what is refused, and that 2/2 songs vary differently (FR-012).
+- [ ] T014 [US3] Write `tests/unit/test_mutation_recorded_songs.cpp` with ten operators and empty places for their hashes, failing while one is empty (FR-013), and add its row to `tests/test-audit.tsv`.
+- [ ] T015 Record the ten hashes at `c1d3f0447` with the command in the header of `tests/unit/test_mutation_recorded_songs.cpp`. Open: never from the code of this feature.
+- [ ] T016 Regenerate the pages and fingerprints of the tool list that name `evolve.refine_keep`.
+- [ ] T017 Run `test_mcp_evolution`, `test_staged_campaign`, `test_mutation_recorded_songs` and the tests of T009. Run deferred to the final test run.

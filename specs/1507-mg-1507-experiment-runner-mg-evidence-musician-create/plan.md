@@ -21,7 +21,7 @@ The operators ask two small questions, "which beat does this bar have" and "whic
 | III, IV | n/a |
 | V Test-first, evidence-backed | Pass: planted cases first; written, run deferred to the final test run |
 | VI Honest quality claims | Pass: the operators make no claim about quality |
-| VII Provenance, privacy, licence | Pass: no recorded file is changed |
+| VII Provenance, privacy, licence | Pass: no recorded file is changed; old checkpoints are refused, not rewritten |
 
 Post-design re-check: unchanged (pass).
 
@@ -35,6 +35,14 @@ Post-design re-check: unchanged (pass).
 5. Each scale and chord operator asks `keyAt` at the place it writes to. "Needs a scale" and "needs seven steps" must
    hold for every key in the region.
 6. The changed operators get version 2 in the catalog table.
+7. `kMutationCatalogVersion` becomes `mg.mutations.v2`. `evolve.refine_keep` takes it as `operators_version`, checks it and so
+   stores it in the replay request. Refusal `mcp.evolve.operators_version`. The field is not marked required in the schema,
+   because the schema check would then refuse a request without it with a message that explains nothing.
+8. The staged checkpoint gets `operatorsVersion` inside its integrity hash. Run and resume refuse another value or none with
+   `campaign.operators_version`; loading and exporting finished songs do not. A checkpoint without the field keeps the hash it
+   was written with.
+9. `test_mutation_recorded_songs` holds ten note hashes. They are recorded at `c1d3f0447`, the commit before the operators
+   changed, with the command in its file header. The file uses nothing that commit does not have.
 
 ## Project Structure
 
@@ -43,10 +51,13 @@ src/evolution/mutation_catalog.cpp                  # keyAt, beatTicks and the o
 docs/lab/reference/evolution/mutation-catalog.md    # the rule; two limits removed
 tests/unit/test_mutation_meter_key.cpp              # new test, found by the file pattern of the unit tests
 tests/unit/test_mutation_catalog.cpp                # expected versions, per id
+tests/unit/test_mutation_recorded_songs.cpp         # ten hashes from the code before this feature
+src/mcp/tools/evolution_tools.cpp                   # operators_version of evolve.refine_keep
+src/evolution/staged_campaign.cpp                   # operatorsVersion of the checkpoint
 tests/test-audit.tsv                                # + one row
 ```
 
-**Structure Decision**: no contracts/ and no data-model.md: no command, file format or operator name changes.
+**Structure Decision**: no data-model.md. The two new fields and their refusals are in points 7 and 8 above.
 
 ## Complexity Tracking
 
