@@ -474,5 +474,21 @@ foreach(_tb check refusals)
     set_tests_properties(${_tb_name} PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "${_tb_pass}")
 endforeach()
 
+# MG-1274: role-passk on planted records (hand-computed per-role report; input refusals).
+foreach(_rp check refusals)
+    if(_rp STREQUAL "check")
+        set(_rp_name evidence.role_passk)
+        set(_rp_pass "role_passk: OK")
+    else()
+        set(_rp_name evidence.role_passk_refusals)
+        set(_rp_pass "role_passk_refusals: OK")
+    endif()
+    add_test(NAME ${_rp_name}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/role_passk"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/role_passk_${_rp}"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/role_passk/${_rp}.cmake")
+    set_tests_properties(${_rp_name} PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "${_rp_pass}")
+endforeach()
+
 # MG-1220..1224: Claude Code CLI experiment backend, group D (lane switch, backend fields and check, runbook).
 include("${CMAKE_CURRENT_LIST_DIR}/cli_backend/cli_backend.cmake")

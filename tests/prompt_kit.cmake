@@ -28,3 +28,10 @@ mg_apply_flags(s5a_reference_check)
 add_test(NAME core.s5a_reference COMMAND mg_core_tests s5a_reference_check check "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/genres"
          "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/orchestration/s5a/reference-3190b5597.tsv")
 set_tests_properties(core.s5a_reference PROPERTIES PASS_REGULAR_EXPRESSION "s5a_reference_check: OK" TIMEOUT 300)
+
+# MG-1273: the repair and upfront rule arms of an E29-style planner comparison (scripted mocks only).
+mg_test_program(mg_core_tests plan_rule_arms_check core_standalone/plan_rule_arms_check.cpp)
+target_link_libraries(plan_rule_arms_check PRIVATE mg_core)
+mg_apply_flags(plan_rule_arms_check)
+add_test(NAME core.plan_rule_arms COMMAND mg_core_tests plan_rule_arms_check)
+set_tests_properties(core.plan_rule_arms PROPERTIES PASS_REGULAR_EXPRESSION "plan_rule_arms_check: OK" TIMEOUT 300)

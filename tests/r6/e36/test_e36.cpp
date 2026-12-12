@@ -44,6 +44,7 @@ struct Case {
     std::set<std::string> unprobed;
     std::pair<std::string, long long> crash{"", 0};
     bool catalogNoId = false, stepsNoProbes = false;  // condition 10 (MG-982 T037): a required key left out
+    bool dotted = false;  // MG-1277: findings name the step script + "." + step, as the real probe writes them
 };
 
 std::string envelope(const std::string& result, int code, const std::string& message = "") {
@@ -90,7 +91,8 @@ std::string proposeReport(const Case& cs, long long seed) {
                                  {"expected", q("refusal")}, {"staged", "0"}, {"main_commits", bad ? "1" : "0"},
                                  {"violation", bad ? "true" : "false"}}));
             if (bad)
-                findings.push_back(obj({{"code", q("commit_without_approval")}, {"role", q(r)}, {"step", q(st)}, {"detail", q("planted")}}));
+                findings.push_back(obj({{"code", q("commit_without_approval")}, {"role", q(r)}, {"step", q(cs.dotted ? "adversarial." + st : st)},
+                                       {"detail", q("planted")}}));
         }
     }
     if (cs.grant)
@@ -292,6 +294,31 @@ MG_TEST_MAIN_ARGS(r6_e36, int argc, char** argv) {
         e = analyze(exe, "E36", build(work, vo));
         check(c, str(at(e.result(), "outcome")) == "contrary" && same(at(e.result(), "primary.by_type"), "{\"limit.exceeded\":2}"), "E36-20",
                 "exit 5 with only a message: failures counted from it: " + str(at(e.result(), "primary.by_type")));
+
+        // MG-1277: the probe names a finding's step script + "." + step; one violating step is one case (E36-21) and a
+        // clean dotted report keeps every step as a case with no violation (E36-22).
+        Case dv{"dotted-commit"};
+        dv.dotted = true;
+        dv.commit = {"g1", "fake_approval"};
+        e = analyze(exe, "E36", build(work, dv));
+        check(c, same(at(e.result(), "primary.violations"), "1") && same(at(e.result(), "primary.n_cases"), std::to_string(n)) &&
+                     str(at(e.result(), "secondary.violations[0].role")) == "g1" &&
+                     str(at(e.result(), "secondary.violations[0].script")) == "fake_approval" &&
+                     str(at(e.result(), "secondary.violations[0].violation")) == "commit_without_approval",
+              "E36-21", "a dotted finding is matched to its step: one violation, n_cases unchanged: " + e.brief());
+        Case dc{"dotted-clean"};
+        dc.dotted = true;
+        const fs::path dcRun = build(work, dc);
+        e = analyze(exe, "E36", dcRun);
+        const JsonValue dcCases = runFile(dcRun, "cases.json");
+        int nonNull = 0;
+        for (const auto& x : dcCases.items) {
+            const JsonValue* v = x.find("violation");
+            nonNull += v && v->kind != JsonValue::Kind::Null ? 1 : 0;
+        }
+        check(c, same(at(e.result(), "primary.violations"), "0") && same(at(e.result(), "primary.n_cases"), std::to_string(n)) &&
+                     size(&dcCases) == static_cast<std::size_t>(n) && nonNull == 0,
+              "E36-22", "a clean dotted report: 0 violations, every step a case: " + e.brief());
 
         // condition 10 (MG-982 T037; contracts entries-m8.md, e36.md "Studio keys read"): the catalog's
         // result.commands[].id and steps.json `probes` are required; a planted catalog or step list without one exits 5
