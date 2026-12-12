@@ -311,6 +311,20 @@ int appendFileDurably(const std::filesystem::path& path, std::string_view bytes,
     return 0;
 }
 
+int flushFileDurably(const std::filesystem::path& path, std::string& sys) {
+    const int fd = ::open(path.c_str(), O_RDONLY | O_CLOEXEC);
+    if (fd < 0 || ::fsync(fd) != 0) {
+        sys = std::generic_category().message(errno);
+        if (fd >= 0) ::close(fd);
+        return 3;
+    }
+    if (::close(fd) != 0) {
+        sys = std::generic_category().message(errno);
+        return 3;
+    }
+    return 0;
+}
+
 int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
     if (std::rename(tmp.c_str(), target.c_str()) != 0) {
         sys = std::generic_category().message(errno);

@@ -82,7 +82,10 @@ std::string archiveManifestToJson(const ArchiveManifest& m);
 Result<ArchiveManifest> archiveManifestFromJson(std::string_view text);  // ws.archive.manifest
 
 struct ArchiveRequest {
-    std::string target;  // ends with .mgarchive; must not exist; its folder must exist
+    std::string target;  // ends with .mgarchive; must not exist unless `replace`; its folder must exist
+    // MG-1282: true replaces an existing archive file, but only in the last step, after the new archive was written
+    // beside it and read back; on every failure before that, and on a crash, the old file is left as it was.
+    bool replace = false;
     ArchiveTranscripts transcripts = ArchiveTranscripts::Excluded;
     ArchiveLocalDrafts localDrafts = ArchiveLocalDrafts::Excluded;  // MG-624
     bool renders = true;  // MG-676: data-only renders of every branch head (false: the MG-353 layout exactly)
@@ -97,11 +100,12 @@ struct ArchiveReport {
     ArchiveManifest manifest;
     BackupManifest snapshot;
     std::uint64_t bytes = 0;
+    std::string sha256;             // of the whole archive file, taken before it gets its name (MG-1282)
     std::uint64_t renderBytes = 0;  // MG-676: total bytes of the renders/ entries (the measured size cost)
     std::size_t renderedHeads = 0;  // MG-676: distinct head revisions rendered
 };
 // MG-1282/1283: on Windows an export whose deepest path would reach 259 characters is refused before anything is
-// written, and a later step failing at such a depth reports the same code.
+// written.
 inline constexpr const char* kArchivePathTooLong = "ws.archive.path_too_long";
 // Errors: ws.archive.target, ws.archive.exists, ws.archive.asset, ws.archive.io, ws.archive.path_too_long,
 // ws.archive.too_large, the MG-347

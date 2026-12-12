@@ -15,6 +15,7 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/archive_container.h"
 #include "midigenesis/workspace/archive_renders.h"
@@ -299,7 +300,10 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
         return R::fail("ws.archive.target", "the archive name must end with .mgarchive");
     const fs::path folder = target.has_parent_path() ? target.parent_path() : fs::current_path(ec);
     if (!fs::is_directory(folder, ec)) return R::fail("ws.archive.target", "the folder for the archive does not exist");
-    if (fs::exists(target, ec) || fs::is_symlink(target, ec)) return R::fail("ws.archive.exists", "a file with that name already exists; nothing is overwritten");
+    if (fs::exists(target, ec) || fs::is_symlink(target, ec)) {
+        if (!request.replace) return R::fail("ws.archive.exists", "a file with that name already exists; nothing is overwritten");
+        if (!fs::is_regular_file(target, ec)) return R::fail("ws.archive.exists", "the archive name is taken by something that is not a file; nothing is overwritten");
+    }
     // Assets: validated before anything is written.
     if (request.assets.size() > kMaxArchiveAssets) return R::fail("ws.archive.asset", "too many assets");
     std::set<std::string> assetNames;
@@ -401,20 +405,31 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
     auto check = inspectArchive(pathToUtf8(partial), pathToUtf8(staging / "verify"), open);
     if (!check.ok()) return check.error();
     if (!(check->manifest == m)) return R::fail("ws.archive.manifest", "the written archive does not read back as written");
-    // Publish without replacing: a hard link fails when the name exists; where links are unsupported, rename after a
-    // fresh existence check.
-    fs::create_hard_link(partial, target, ec);
-    if (ec) {
-        if (fs::exists(target)) return R::fail("ws.archive.exists", "a file with that name appeared; nothing is overwritten");
-        ec.clear();
-        fs::rename(partial, target, ec);
-        if (ec) return R::fail("ws.archive.io", "the archive could not be given its name");
+    auto whole = sha256File(pathToUtf8(partial));
+    if (!whole.ok()) return R::fail("ws.archive.io", "the written archive cannot be read back");
+    if (request.replace) {
+        // MG-1282: one replace step, the first that touches an existing archive.
+        if (auto s = platform::replaceFile(partial, target); !s.ok())
+            return R::fail("ws.archive.io", s.error().code == "io.folder_flush"
+                                                ? "the archive was replaced, but its folder could not be flushed to the device"
+                                                : "the archive could not be given its name; an existing archive was not changed");
+    } else {
+        // Publish without replacing: a hard link fails when the name exists; where links are unsupported, rename after a
+        // fresh existence check.
+        fs::create_hard_link(partial, target, ec);
+        if (ec) {
+            if (fs::exists(target)) return R::fail("ws.archive.exists", "a file with that name appeared; nothing is overwritten");
+            ec.clear();
+            fs::rename(partial, target, ec);
+            if (ec) return R::fail("ws.archive.io", "the archive could not be given its name");
+        }
     }
     ArchiveReport report;
     report.path = request.target;
     report.manifest = std::move(m);
     report.snapshot = backup->manifest;
-    report.bytes = fs::file_size(target, ec);
+    report.bytes = whole.value().second;
+    report.sha256 = whole.value().first;
     report.renderBytes = renderBytes;
     report.renderedHeads = renderedHeads;
     return report;

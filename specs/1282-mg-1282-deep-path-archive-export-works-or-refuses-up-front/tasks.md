@@ -28,6 +28,13 @@
 
 - [ ] T007 Audit row for `cli.archive_deep_path` in tests/test-audit.tsv; run `archive` and `^(governance|docs)\.` tests (run deferred to the final test run: audit row not written (it needs the ctest listing) and checks not run)
 
+## Phase 6: Review fix - a refused or failed --overwrite keeps the old archive (FR-007)
+
+- [X] T008 Add `platform::replaceFile` (flush, then one replace step) in include/midigenesis/core/platform.h and src/platform/, with the test `core.util_replace_file` (faults at flush and replace, a child killed before the replace) in tests/core/util/file_io_check.cpp (written, not run)
+- [X] T009 Add `ArchiveRequest::replace` and the archive SHA-256 to `ArchiveReport` (archive.h, archive.cpp); the studio command no longer removes the old archive first (studio_album_export.cpp)
+- [X] T010 Add the `--overwrite` cases to tests/cli/archive_deep_path.cmake and the failed-replace case to tests/core_standalone/workspace_archive_check.cpp (written, not run)
+- [ ] T011 Audit row for `core.util_replace_file` and runs of `core.util_replace_file`, `core.workspace_archive_standalone`, `cli.archive_deep_path` (run deferred to the final test run)
+
 ## Dependencies
 
 T002 -> T003/T006 -> T004/T005 -> T001 run -> T007. MVP: Phases 1-3.

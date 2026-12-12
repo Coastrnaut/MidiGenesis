@@ -91,6 +91,10 @@ left.
 - **FR-005**: `ws.archive.path_too_long` MUST map to the refusal exit class of the studio command family.
 - **FR-006**: Exports that succeed today MUST give the same archive content as before (no format change).
 
+- **FR-007**: With `--overwrite` an existing archive MUST stay byte for byte as it was until the new archive has been
+  written beside it and read back; only then is it replaced, in one step. Every refusal or failure before that step,
+  and a process killed before it, leaves the old archive in place.
+
 ### Key Entities
 
 - **Deepest export path**: the longest absolute path among the files an archive export writes.
@@ -103,6 +107,8 @@ left.
 - **SC-002**: Short-path and deep-target-with-short-temporary exports succeed with equal manifest entries.
 - **SC-003**: Over a sweep of working-folder depths, every run either succeeds or refuses up front; 0 midway I/O or
   permission failures.
+- **SC-004**: After a refused `--overwrite` export the old archive and its manifest have their old bytes and the folder
+  has no new entry; after one that fits, the archive is the new one and nothing else is left.
 
 ## Assumptions
 
