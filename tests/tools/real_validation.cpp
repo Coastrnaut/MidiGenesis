@@ -1787,7 +1787,8 @@ struct SongKeeper {
             const QByteArray text = row.toUtf8();
             indexOk = f.write(text) == text.size() && indexOk;
         }
-        if (!f.flush() || !indexOk) {
+        f.close();  // writes the rest; f.error() also holds a failure of the close
+        if (f.error() != QFileDevice::NoError || !indexOk) {
             noteRecordFailure(index, "the songs index could not be written");
             ok = false;
         }
@@ -1812,13 +1813,19 @@ struct SongKeeper {
         const QFileInfo mid(kept.midAbs);
         const QString name = mid.completeBaseName() + ext;
         QFile f(QDir(songsDir()).filePath("index.csv"));
-        if (!writeFile(mid.dir().filePath(name), bytes) || !f.open(QIODevice::WriteOnly | QIODevice::Append)) return false;
+        if (!writeFile(mid.dir().filePath(name), bytes)) return false;
+        if (!f.open(QIODevice::WriteOnly | QIODevice::Append)) {
+            noteRecordFailure(f.fileName(), "the songs index could not be opened");
+            return false;
+        }
         const QString arm = QString::fromStdString(kept.arm);
         const QString row = arm + "/" + name + ",source," + experiment + "," + arm + "," + QString::fromStdString(kept.unit) + "," +
                             QString::number(kept.seed) + "," + QString::fromStdString(kept.model) + "," + QString::fromStdString(sha256Hex(bytes)) + "," +
                             command + "\n";
         const QByteArray text = row.toUtf8();
-        if (f.write(text) == text.size() && f.flush()) return true;
+        const bool written = f.write(text) == text.size();
+        f.close();
+        if (written && f.error() == QFileDevice::NoError) return true;
         noteRecordFailure(f.fileName(), "the songs index could not be written");
         return false;
     }
@@ -1882,7 +1889,9 @@ Result<int> writeKeepCopy(const QString& dir, const std::vector<CopyRow>& rows) 
     const bool fresh = !QFileInfo::exists(index);
     QFile f(index);
     if (!f.open(QIODevice::WriteOnly | QIODevice::Append)) return Result<int>::fail("real.keep_copy", "index.csv cannot be written");
-    if (fresh) f.write((std::string(kKeepCopyHeader) + "\n").c_str());
+    bool written = true;
+    const auto add = [&](const std::string& line) { written = f.write(line.data(), static_cast<qint64>(line.size())) == static_cast<qint64>(line.size()) && written; };
+    if (fresh) add(std::string(kKeepCopyHeader) + "\n");
     int n = 0;
     for (const auto& r : rows) {
         const QString mid = QDir(dir).filePath(r.kept.rel);
@@ -1898,9 +1907,11 @@ Result<int> writeKeepCopy(const QString& dir, const std::vector<CopyRow>& rows) 
         }
         const std::string row = r.kept.rel.toStdString() + "," + r.kept.midSha + "," + r.kept.unit + "," + r.kept.arm + "," + std::to_string(r.kept.seed) +
                                 "," + r.dCandidate + "," + r.kept.model + "," + r.costUsd + "," + planRel.toStdString() + "," + r.kept.mglSha + "\n";
-        f.write(row.c_str());
+        add(row);
         ++n;
     }
+    f.close();
+    if (!written || f.error() != QFileDevice::NoError) return Result<int>::fail("real.keep_copy", "index.csv could not be written");
     return n;
 }
 
@@ -3997,8 +4008,10 @@ struct FullsongRecorder {
                 std::lock_guard<std::mutex> lk(self->m);
                 orch::ToolCallSite here = site;
                 here.order = ++self->toolOrder;
-                if (!orch::appendToolResultRow(self->toolLog, orch::toolResultRow(here, in, out.ok, out.content, self->roles)).ok())
-                    self->toolLogFailed = true;
+                if (!orch::appendToolResultRow(self->toolLog, orch::toolResultRow(here, in, out.ok, out.content, self->roles)).ok()) {
+                    self->toolLogFailed = true;  // FR-020: named at once, and no further request is sent
+                    noteRecordFailure(QString::fromStdWString(self->toolLog.wstring()), "a row could not be written");
+                }
                 return out;
             };
         }
@@ -5230,6 +5243,8 @@ int cmdFullSong(const Args& a) {
     if (study) {  // MG-1133 FR-007: the brief bytes as read, before the store, the chain or any request
         QFile bf(QDir(outDir).filePath("brief.json"));
         if (!bf.open(QIODevice::WriteOnly) || bf.write(study->bytes) != study->bytes.size()) return 4;
+        bf.close();
+        if (bf.error() != QFileDevice::NoError) return 4;
     }
     // MG-1078 T030: --mock yes runs over the scripted adapters (never a transport); --mock-script ok | local_fail.
     const bool mock = fo.mock;
