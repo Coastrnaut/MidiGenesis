@@ -9211,3 +9211,63 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3443 — Residual on MG-609: observed OS contrast theme vs internal theme list
 
 **Dependency:** MG-609. **Spec slug:** mg-3443-residual-mg-609-os-contrast-theme. **Scope:** full review NA-0602 (MG-609, passed). **Acceptance:** AC-1: Internal theme list is distinct from observed Windows contrast theme. (full review NA-0602 on MG-609, Codex handoff-2 row realigned) -- covered by a test assertion that fails when the behaviour is planted out.
+
+#### MG-3444 — Research ledger schema check
+
+**Dependency:** none. **Spec slug:** mg-3444-research-ledger-schema-check. **Scope:** tools/evidence or tools/ledger check; docs/lab/paper/ledger.json (read-only). **Acceptance:** AC-1: a read-only check of docs/lab/paper/ledger.json validates schema fields, unique ids, parent links that resolve and statuses in {pending, in_progress, done, superseded}, per docs/lab/paper/rules/RP-723-ledger-schema.md. | AC-2: it passes on the current file and fails with a named reason on planted bad copies (duplicate id, dangling parent, unknown status, missing field); registered as a governance test.
+
+#### MG-3445 — Lint for source: RP-NNN notes in research rules files
+
+**Dependency:** none. **Spec slug:** mg-3445-research-rules-source-note-lint. **Scope:** docs/lab/paper/rules/*.md check. **Acceptance:** AC-1: a check lints the source: RP-NNN note form in docs/lab/paper/rules files (form, and the RP id exists in docs/lab/paper/ledger.json). | AC-2: passes on main; fails on a planted rules file with a malformed or unknown source note.
+
+#### MG-3446 — Register-builder checks for the literature and screening registers
+
+**Dependency:** none. **Spec slug:** mg-3446-register-builder-literature-screening-checks. **Scope:** register builder (build_sources) checks and fields. **Acceptance:** AC-1: the register builder checks the fields and conventions of the literature and screening registers per docs/lab/paper/rules/RP-388-register-conventions.md (RP-388, RP-385). | AC-2: passes on the current registers; fails on planted rows with a missing field or broken convention, naming the row.
+
+#### MG-3447 — Wording-proposal check
+
+**Dependency:** none. **Spec slug:** mg-3447-wording-proposal-check. **Scope:** research wording proposals check. **Acceptance:** AC-1: a check validates research wording proposals against their rules (as named in specs/rp-723-ledger-hygiene/status.md on research/paper). | AC-2: passes on current proposals; fails on a planted malformed proposal with a named reason.
+
+#### MG-3448 — Tested holdout-pruned repository search helper
+
+**Dependency:** none. **Spec slug:** mg-3448-holdout-pruned-search-helper. **Scope:** cmake or tools helper; tests. **Acceptance:** AC-1: one helper searches the repository (text or names) with every holdout path excluded by construction (out/r6-holdout, any folder named holdout, tests/fixtures/r6/holdout, the holdout prompt file), never by a pathspec that can silently match nothing. | AC-2: a test plants a matching line inside and outside a holdout-named folder and asserts the helper reports only the outside one and never opens the inside path; a test proves a search under a subfolder still returns its files (the ':(exclude,icase)*holdout*' empty-result trap).
+
+#### MG-3449 — Ask the person to confirm they may send imported or third-party tracks
+
+**Dependency:** none. **Spec slug:** mg-3449-send-rights-prompt. **Scope:** consent pipeline before provider send. **Acceptance:** AC-1: before imported or third-party material is sent to a provider, the person confirms they may send it; the confirmation is recorded with the request and is separate from send consent. | AC-2: refusing stops the send with no outbound connection; a mock-provider test fails if imported material is sent without the confirmation.
+
+#### MG-3450 — Flag personal details in the free-text brief before sending
+
+**Dependency:** none. **Spec slug:** mg-3450-brief-personal-data-flag. **Scope:** consent pipeline payload review. **Acceptance:** AC-1: before a send, the free-text brief is scanned for personal details (names, health, places) and each finding is shown with a sanitise suggestion; the person can edit, keep or cancel. | AC-2: offline test fixtures with planted personal details are flagged and a clean brief is not; no detail is logged unredacted.
+
+#### MG-3451 — Independent chord labeller for the chord-only study ask
+
+**Dependency:** none. **Spec slug:** mg-3451-independent-chord-labeller. **Scope:** analysis (Qt-free core), separate from the product chord analysis. **Acceptance:** AC-1: a chord labeller independent of the product's harmony analysis (separate code path and rules) labels chords from notes for the study's chord-only kind. | AC-2: hand fixtures with known labels pass; a test shows it shares no labelling code with the product analysis; agreement with the product analysis is reported, not assumed.
+
+#### MG-3452 — real_validation connect uses the key ring like bench and aisong
+
+**Dependency:** none. **Spec slug:** mg-3452-connect-uses-key-ring. **Scope:** real_validation connect. **Acceptance:** AC-1: real_validation connect without --preflight resolves the key through the key ring as bench and aisong do, instead of failing with keyfile.path_empty. | AC-2: a test with a mock key ring and no key file shows connect resolves the ring key; no key value is printed or logged; no network in the test.
+
+#### MG-3453 — citations.py drops the old docs/pdf fallback
+
+**Dependency:** none. **Spec slug:** mg-3453-citations-pdf-dir-fallback-removal. **Scope:** scripts/experiments/citations.py:30. **Acceptance:** AC-1: DEFAULT_PDF_DIRS keeps only docs/lab/pdf. | AC-2: the MG-1116 citations tests pass; with docs/lab/pdf present the report is byte-identical before and after except pdf_dirs_searched loses docs/pdf; with --pdf-dir given the output is identical.
+
+#### MG-3454 — Owner validation guide points to the moved DAW page
+
+**Dependency:** none. **Spec slug:** mg-3454-owner-validation-daw-link. **Scope:** docs/lab/owner/owner-validation.md:111. **Acceptance:** AC-1: the line names docs/lab/reference/guides/daw-compatibility.md, which exists on main; no other line of the file changes.
+
+#### MG-3455 — Stale-reference scan of engineering docs and code comments
+
+**Dependency:** none. **Spec slug:** mg-3455-engineering-stale-reference-scan. **Scope:** docs/lab/engineering (all files); comments in src, tools, tests, cmake. **Acceptance:** AC-1: a scan (paths not on main, commit ids that are not commits) of the scope produces a classification table with every hit marked fixed, noted, record or false positive. | AC-2: 0 unfixed run-instructions; dated records are left unchanged.
+
+#### MG-3456 — Offline song indexes in the results repository
+
+**Dependency:** none. **Spec slug:** mg-3456-offline-song-indexes. **Scope:** MidiGenesis-out rc1/offline/<entry>/songs/index.csv. **Acceptance:** AC-1: one step writes path,sha256,bytes sorted by path for every .mid under the 12 offline entries listed in offline-song-index.md, with holdout paths pruned; no .mid moved or rewritten; committed in the results repository. | AC-2: 12 files, 33,325 rows; a second run gives identical bytes; every .mid has one row and every hash matches; run outside quiet windows.
+
+#### MG-3457 — Delete the RP-187 commit map
+
+**Dependency:** none. **Spec slug:** mg-3457-rp187-commit-map-removal. **Scope:** RP-187 commit map file. **Acceptance:** AC-1: the RP-187 commit map is deleted from main (git history only) after git grep shows no reader; any reference becomes a plain name marked (git history).
+
+#### MG-3458 — Engineering doc reader of the RP-330 history record
+
+**Dependency:** none. **Spec slug:** mg-3458-rp330-history-reader-move. **Scope:** the engineering doc named in LD-08. **Acceptance:** AC-1: when the RP-330 history record moves, the engineering doc that reads it points to the new path in the same commit; a link check passes.
