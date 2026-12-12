@@ -1,14 +1,15 @@
-reason	index	work_key	verdict	locator	reason_note	fix
-C01-R1	5	doi:10.1145/3839592.3839710	pending			
-C01-R1	6	doi:10.48550/arxiv.2608.03999	pending			
-C04-R1	10	arxiv:2604.25737	pending			
-C04-R1	11	arxiv:2609.04217	pending			
-C05-R1	9	arxiv:2604.15597	pending			
-C05-R1	10	arxiv:2610.29060	pending			
-C05-R2	8	openalex:W7165984335	pending			
-C06-R2	5	doi:10.24963/ijcai.2023/640	pending			
-C06-R4	9	doi:10.1109/access.2026.3751322	pending			
-C13-R3	10	doi:10.1109/access.2026.3751322	pending			
-C20-R1	11	doi:10.21203/rs.3.rs-9096283/v1	pending			
-C20-R1	12	arxiv:2511.07585	pending			
-C20-R1	13	doi:10.1145/3830418.3843901	pending			
+# RP-393 (owner decision A, 2026-12-12 ~13:10 EST): contrary entries added after the REV-08 check (rev08-toulmin.json contrary_checks, 527 rows) and listed now in evidence/literature/C??.json (540). The brief expected 12; the real number is 13 entries on 12 distinct works (the IEEE Access reranking paper sits under both C06-R4 and C13-R3). Matching: (reason id, work_key) with multiplicity; no REV-08 row is missing from the current list. PDFs read from C:/GIT/MG-doc/pdf with pdftotext -layout; REV-08 verdict scale. Counts: accurate 4, overstated 0, inaccurate 0, not in archive 9.
+reason	contrary_index	work_key	work	verdict	page_section	reason_note	fix
+C01-R1	5	doi:10.1145/3839592.3839710	Wu 2026, profile-conditioned composition pilot	not in archive		No copy in MG-doc/pdf; the entry's own locator says only the OpenAlex abstract was read, so its figures are unchecked at the source.	
+C01-R1	6	doi:10.48550/arxiv.2608.03999	Agogic performance-timed music tokens	not in archive		No copy of arXiv 2608.03999 in MG-doc/pdf; the FMD, F1 and key figures are unchecked at the source.	
+C04-R1	10	arxiv:2604.25737	SAFEdit multi-agent code editing	not in archive		No copy of arXiv 2604.25737 in MG-doc/pdf (EditBench, arXiv 2511.04486, is archived but is a different work); 68.6% vs 60.0% unchecked.	
+C04-R1	11	arxiv:2609.04217	At Equal Inference Cost, Multi-Agent Structure Does Not Beat a Single Frozen Agent	accurate	Abstract PDF p.1; Fig. 1 PDF p.2; Sec V setup and Sec VI Finding 1-2, Table III PDF p.4-5; Sec IX Limitations	One frozen Qwen2.5-7B at greedy decoding, team 0.769 vs single 0.754 (McNemar 9-7, p=0.80) at 32.2 vs 18.0 calls, executor carries the gain, WebShop 0.185 vs 0.245 (p=0.12): all as stated. Limitations sit in Sec IX (Conclusion), as the locator says.	
+C05-R1	9	arxiv:2604.15597	LLMs Corrupt Your Documents When You Delegate (DELEGATE-52)	accurate	Abstract PDF p.1; Sec 1 PDF p.2; Sec 4.2 PDF p.6; Tables 3-4 PDF p.8; App. M.1	310 environments, 52 domains incl. music notation, 19 LLMs, about 25% loss after 20 interactions, four GPT models worse with tools (6% on average; GPT 5.4 68.3 vs 71.5), 8-12 tool calls and 2-5x input tokens, the five tools: all confirmed. The paper reports the 6 as a percentage; 'about 6 points' reads it correctly.	
+C05-R1	10	arxiv:2610.29060	Derivation Depth Exposes Reasoning Failures in Tool-Augmented Music Analysis	accurate	Abstract PDF p.1; Sec 2.1 PDF p.2; Sec 3 Findings 1, 2 and 4, Tables 2-4 PDF p.3	Five models, verdict 100 and flipped verdict 0 (Table 2), d1 57-81, d2 0-26, d3 0-1 across no-audio/with-audio, Gemini 2.5 Flash 15 at d2, Gemini 3.6 Flash 86/82, GuitarSet wrong-annotation adoption 33-100 (Table 4): all confirmed. The synthetic battery is small (6 compositions per task); the entry does not overstate it.	
+C05-R2	8	openalex:W7165984335	ScoreSpeak agentic MusicXML editing	not in archive		No copy in MG-doc/pdf; the entry's locator is the abstract only, so 99.60% vs 75.40% is unchecked at the source.	
+C06-R2	5	doi:10.24963/ijcai.2023/640	Evaluating Human-AI Interaction ... MMM-C (Bougueng Tchemeube et al.)	accurate	Sec 4.2 PDF p.3; Sec 6 intro and 6.2 PDF p.4-5; Sec 6.3 and Table 2 PDF p.6-7	Bar selection, one temperature control and Generate (with undo-redo) in Cubase; 18 of 34 onboarded completed a task; SUS 71.43-75.71; ease of control 5.23/10 vs more control wanted 9.54/10; 'Difficulty steering the system' 9/18; repeated generation is a coded theme: all confirmed. Locator drift only: the SUS, controllability and theme figures sit in Sec 6.2-6.3, not Sec 5-6.1.	Locator only (no wording change): read 'Sec 4.2; Sec 6 and 6.2-6.3 (PDF p.3-7)' for 'Sec 4.2; Sec 4.3-4.4; Sec 5-6 and 6.1'.
+C06-R4	9	doi:10.1109/access.2026.3751322	Auditable Constraint-First Reranking (IEEE Access 2026)	not in archive		No copy in MG-doc/pdf; the locator is the OpenAlex abstract only, so the adherence figures and CI are unchecked at the source.	
+C13-R3	10	doi:10.1109/access.2026.3751322	Auditable Constraint-First Reranking (IEEE Access 2026), same work as C06-R4 #9	not in archive		Same work and same finding text as C06-R4 #9; no copy in MG-doc/pdf.	
+C20-R1	11	doi:10.21203/rs.3.rs-9096283/v1	Same Prompt, Different Answer (Research Square preprint)	not in archive		No copy in MG-doc/pdf; the locator is the Crossref abstract only, so 22.1% vs 95.6% is unchecked at the source.	
+C20-R1	12	arxiv:2511.07585	LLM Output Drift: Cross-Provider Validation & Mitigation for Financial Workflows	not in archive		No copy of arXiv 2511.07585 in MG-doc/pdf; the locator is the abstract only; 100% vs 12.5% unchecked at the source.	
+C20-R1	13	doi:10.1145/3830418.3843901	LLM-42: Enabling Determinism in LLM Inference with Verified Speculation	not in archive		No copy (arXiv 2601.17768) in MG-doc/pdf; the 3% and 56% throughput figures are unchecked at the source.	
