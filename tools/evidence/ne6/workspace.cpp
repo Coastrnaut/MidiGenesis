@@ -119,6 +119,9 @@ CellResult runCell(const CellSpec& spec) {
     opt.cwd = ws;
     opt.timeoutSeconds = spec.timeoutSeconds;
     opt.env = {{"MG_CACHE_DIR", cache.string()}, {"XDG_CACHE_HOME", cache.string()}};
+    if (!spec.journalPath.empty()) opt.env.push_back({"MG_NE6_JOURNAL", spec.journalPath});
+    if (!spec.blockReservation.empty()) opt.env.push_back({"MG_NE6_BLOCK_RESERVATION", spec.blockReservation});
+    if (!spec.killAt.empty()) opt.env.push_back({"MG_NE6_KILL_AT", spec.killAt});
     std::vector<std::string> args = spec.args;
     args.insert(args.end(), {"--cell-id", spec.cellId, "--arm", spec.arm});
     // MG-1151: the child is recorded (PID file first, then the cell log and the operator log) before it runs its own
@@ -179,7 +182,8 @@ void recordChild(const fs::path& record, long long pid, const std::string& start
 bool operatorMessageAllowed(const std::string& m) {
     for (const char* prefix : {"child_started pid=", "stopped pid=", "not_alive pid=", "PID reused pid=",
                                "stop failed pid=", "ne6.halt.unknown_children", "run started", "run ended",
-                               "block started", "block ended", "block refused"})
+                               "block started", "block ended", "block refused", "lock_holder_dead pid=",
+                               "journal_replayed entries=", "cell="})
         if (m.rfind(prefix, 0) == 0) return true;
     return false;
 }

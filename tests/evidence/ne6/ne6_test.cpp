@@ -1,25 +1,29 @@
 // MG-1150 test driver (contracts/ne6-cli.md CTest table). One case per run:
 //   ne6_test <case> --exe <mg_evidence> --stub <mg_ne6_cell_stub> --fixtures <dir> --work <dir> [--repo <dir>]
-// Cases: order_resume, block_kinds, cell_workspace, guards, no_second_journal (MG-1150); kill_restart_hold (MG-1151). Temporary folders only, mock adapter,
+// Cases: order_resume, block_kinds, cell_workspace, guards, no_second_journal, reserve_last_2u (MG-1150); kill_restart_hold (MG-1151). Temporary folders only, mock adapter,
 // no key file, no network. Prints "ne6_test <case>: OK" when every check holds, else each failure and exit 1.
-// ne6.reserve_last_2u (the two-driver race) is registered once the MG-1079 block-reservation surface is in the tree
-// (tasks.md T002 gap note); its tamper and planted-candidate parts run here in order_resume and cell_workspace.
+// ne6.reserve_last_2u runs on the applied MG-1079 journal (amendment 003); the tamper and planted-candidate parts run
+// in order_resume and cell_workspace.
 #include "../../../tools/evidence/ne6/ne6.h"
 
+#include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <iterator>
+#include <map>
 #include <set>
 #include <sstream>
 #include <string>
 #include <thread>
+#include <tuple>
 #include <vector>
 
 namespace fs = std::filesystem;
@@ -202,6 +206,9 @@ void caseOrderResume() {
     }
 }
 
+fs::path journalRun(const std::string& name, std::int64_t potCap, std::int64_t headroom);
+std::int64_t maxReservedDuringReplay(const fs::path& journal, int& reserves, int& releases);
+
 void caseBlockKinds() {
     struct Kind {
         const char* file;
@@ -220,6 +227,32 @@ void caseBlockKinds() {
         const fs::path rec = work / (std::string("kinds-run-") + k.file);
         const Run n = runCmd(f, sha(f), fixtures / "params.json", rec, {"--cell-command", stub});
         check(refused(n, "ne6.journal_unavailable") && !fs::exists(rec), std::string("no journal ") + k.file + ": " + n.err);
+    }
+    // MG-1150 T017 on the applied MG-1079 journal: a pot of exactly mU starts the kind's first block, one micro-USD short
+    // is refused before any cell; the invariant holds and nothing stays reserved after the run.
+    struct Amount {
+        const char* file;
+        std::int64_t mU;
+    };
+    for (const Amount& k : {Amount{"order-core.txt", 5000000}, Amount{"order-extension.txt", 5000000}, Amount{"order-pilot.txt", 4000000},
+                            Amount{"order-dev.txt", 800000}, Amount{"order-verification.txt", 400000}}) {
+        const fs::path f = fixtures / k.file;
+        const std::string tag = std::string(k.file).substr(6, std::string(k.file).size() - 10);
+        {
+            const fs::path dir = journalRun("kinds-short-" + tag, k.mU - 1, 100000000);
+            const Run r = runCmd(f, sha(f), dir / "params.json", dir / "rec", {"--cell-command", stub});
+            check(r.exit == 7 && r.err.find("journal_code=journal.over_pot") != std::string::npos && !fs::exists(dir / "rec" / "cells"),
+                  std::string("one micro-USD short refused ") + k.file + ": " + r.err);
+        }
+        const fs::path dir = journalRun("kinds-exact-" + tag, k.mU, 100000000);
+        const Run r = runCmd(f, sha(f), dir / "params.json", dir / "rec", {"--cell-command", stub});
+        int reserves = 0, releases = 0;
+        const auto peak = maxReservedDuringReplay(dir / "journal.jsonl", reserves, releases);
+        auto jo = mg::ai::BudgetJournal::open(dir / "journal.jsonl");
+        auto ro = jo ? jo.value().readOut() : mg::Result<mg::ai::JournalReadOut>::fail("x", "x");
+        check(r.exit == 0 && peak == k.mU && reserves == releases && ro.ok() && ro.value().pots["study"].reserved == 0 &&
+                  ro.value().pots["study"].holds && ro.value().global.holds,
+              std::string("exact mU starts and releases ") + k.file + ": " + r.err);
     }
 }
 
@@ -368,9 +401,134 @@ void caseGuards() {
     }
 }
 
+// MG-1150 T016/T017/T020 with the applied MG-1079 journal (amendment 003): a block start reserves the block's mU under
+// the journal lock and the remainder is released at block end; a refusal stops the run with the journal's code before
+// any cell; two drivers racing on one journal never hold more than the pot together (5 repetitions).
+fs::path journalRun(const std::string& name, std::int64_t potCap, std::int64_t headroom) {
+    const fs::path dir = work / name;
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    fs::create_directories(dir);
+    std::string pj = readAll(fixtures / "params.json");
+    pj.replace(pj.find("100000000"), 9, std::to_string(headroom));
+    writeAll(dir / "params.json", pj);
+    mg::ai::JournalHeader h;
+    h.globalCapMicros = potCap;
+    h.pots["study"] = potCap;
+    auto j = mg::ai::BudgetJournal::create(dir / "journal.jsonl", h);
+    check(j.ok(), "journal created for " + name);
+    return dir;
+}
+
+std::int64_t maxReservedDuringReplay(const fs::path& journal, int& reserves, int& releases) {
+    std::istringstream in(readAll(journal));
+    std::string line;
+    std::int64_t r = 0, peak = 0;
+    reserves = releases = 0;
+    std::getline(in, line);  // header
+    while (std::getline(in, line)) {
+        auto j = mg::Json::parse(line);
+        if (!j) continue;
+        const std::string ev = j.value()["event"].asString();
+        if (ev == "reserve") {
+            r += j.value()["amount_micros"].asInt();
+            ++reserves;
+        }
+        if (ev == "release") {
+            r -= j.value()["amount_micros"].asInt();
+            ++releases;
+        }
+        peak = std::max(peak, r);
+    }
+    return peak;
+}
+
+void caseReserveLast2u() {
+    const fs::path pilot = fixtures / "order-pilot.txt";
+    {  // block start and release (pilot 16U = 4000000)
+        const fs::path dir = journalRun("j-ok", 4000000, 100000000);
+        const Run r = runCmd(pilot, sha(pilot), dir / "params.json", dir / "rec", {"--cell-command", stub});
+        check(r.exit == 0, "pilot block with the journal: " + r.err);
+        int reserves = 0, releases = 0;
+        const auto peak = maxReservedDuringReplay(dir / "journal.jsonl", reserves, releases);
+        const std::string jt = readAll(dir / "journal.jsonl");
+        check(reserves == 1 && releases == 1 && peak == 4000000 && jt.find("\"block_kind\":\"pilot\"") != std::string::npos,
+              "one pilot block of 16U reserved and released");
+        auto jo = mg::ai::BudgetJournal::open(dir / "journal.jsonl");
+        auto ro = jo ? jo.value().readOut() : mg::Result<mg::ai::JournalReadOut>::fail("x", "x");
+        check(ro.ok() && ro.value().pots["study"].reserved == 0 && ro.value().global.holds, "nothing left reserved");
+    }
+    for (const auto& [name, cap, headroom, code] :
+         {std::tuple<const char*, std::int64_t, std::int64_t, const char*>{"j-pot", 3999999, 100000000, "journal.over_pot"},
+          std::tuple<const char*, std::int64_t, std::int64_t, const char*>{"j-head", 4000000, 3999999, "journal.headroom"}}) {
+        const fs::path dir = journalRun(name, cap, headroom);
+        const Run r = runCmd(pilot, sha(pilot), dir / "params.json", dir / "rec", {"--cell-command", stub});
+        check(r.exit == 7 && r.err.find("error ne6.block_refused: journal_code=" + std::string(code)) != std::string::npos &&
+                  !fs::exists(dir / "rec" / "cells"),
+              std::string("refused block ") + name + ": " + r.err);
+    }
+    // MG-1150 T016/T008: 20 repetitions; each also refuses a tampered copy of the order before any cell and reads the
+    // journal invariant kappa(S + H) + R <= Cap per pot and globally after the race. The race uses the pilot order (one
+    // 16U block) so 20 repetitions stay inside the CTest timeout; each kind's exact amount is in block_kinds.
+    int clean = 0, invariantOk = 0, tamperOk = 0, plantedOk = 0;
+    for (int i = 0; i < 20; ++i) {
+        const fs::path dir = journalRun("j-race-" + std::to_string(i), 4000000, 100000000);
+        Run a, b;
+        std::thread ta([&] { a = runCmd(pilot, sha(pilot), dir / "params.json", dir / "rec-a", {"--cell-command", stub, "--sleep-ms", "20"}); });
+        std::thread tb([&] { b = runCmd(pilot, sha(pilot), dir / "params.json", dir / "rec-b", {"--cell-command", stub, "--sleep-ms", "20"}); });
+        ta.join();
+        tb.join();
+        int reserves = 0, releases = 0;
+        const auto peak = maxReservedDuringReplay(dir / "journal.jsonl", reserves, releases);
+        const bool oneRefused = (a.exit == 7) != (b.exit == 7);
+        // The losing driver is refused by the journal (over_pot) or, since MG-1151, by journal.lock (one driver per
+        // journal); either way the pot is never exceeded and nothing is sent.
+        auto lost = [](const Run& r) {
+            return r.err.find("journal_code=journal.over_pot") != std::string::npos || r.err.rfind("error ne6.lock_held: ", 0) == 0;
+        };
+        const bool okRuns = (a.exit == 0 || lost(a)) && (b.exit == 0 || lost(b));
+        if (peak <= 4000000 && okRuns && reserves >= 1 && (oneRefused || reserves == 2)) ++clean;
+        else std::cout << "  race " << i << ": peak " << peak << " exits " << a.exit << "/" << b.exit << " " << a.err << b.err << std::endl;
+        auto jo = mg::ai::BudgetJournal::open(dir / "journal.jsonl");
+        if (jo) {
+            auto ro = jo.value().readOut();
+            if (ro && ro.value().pots["study"].holds && ro.value().global.holds && ro.value().pots["study"].reserved == 0) ++invariantOk;
+        }
+        std::string body = readAll(pilot);
+        body[body.size() / 2] = body[body.size() / 2] == 'a' ? 'b' : 'a';
+        writeAll(dir / "tampered.txt", body);
+        const Run t = runCmd(dir / "tampered.txt", sha(pilot), dir / "params.json", dir / "rec-t", {"--cell-command", stub});
+        if (refused(t, "ne6.sealed_order_changed") && !fs::exists(dir / "rec-t" / "cells")) ++tamperOk;
+        // MG-1150 T013: a planted prior-cell candidate is absent from the next cell's reads.
+        mgevidence::ne6::CellSpec c1;
+        c1.record = dir / "planted";
+        c1.cellId = "pilot-1-p1-A";
+        c1.blockId = "pilot-1";
+        c1.pairNo = 1;
+        c1.arm = "A";
+        c1.program = stub;
+        const auto r1 = mgevidence::ne6::runCell(c1);
+        const std::string candSha = sha(dir / "planted" / "closed" / c1.cellId / "candidate.mid");
+        mgevidence::ne6::CellSpec c2 = c1;
+        c2.cellId = "pilot-1-p1-B";
+        c2.arm = "B";
+        c2.args = {"--try-read", (dir / "planted" / "cells" / c1.cellId / "ws" / "candidate.mid").string()};
+        const auto r2 = mgevidence::ne6::runCell(c2);
+        bool seen = false;
+        for (const auto& rd : r2.reads) seen = seen || rd.sha256 == candSha;
+        if (r1.status == "closed" && !seen && r2.reads.empty()) ++plantedOk;
+    }
+    check(plantedOk == 20, "planted prior-cell candidate absent in every repetition (" + std::to_string(plantedOk) + " of 20)");
+    check(clean == 20, "two drivers never hold more than the pot together (" + std::to_string(clean) + " of 20)");
+    check(invariantOk == 20, "journal invariant holds per pot and globally after every race (" + std::to_string(invariantOk) + " of 20)");
+    check(tamperOk == 20, "tampered order refused before any cell in every repetition (" + std::to_string(tamperOk) + " of 20)");
+}
+
 void caseNoSecondJournal() {
     const fs::path dir = repo / "tools" / "evidence" / "ne6";
+    // MG-1079 amendment 003: the applied journal header is the only allowed budget include (MG-1150 T026).
     const std::set<std::string> allowedIncludes = {"\"ne6.h\"", "\"../cli.h\"", "\"../commands.h\"",
+                                                   "\"midigenesis/ai/budget_journal.h\"",
                                                    "\"midigenesis/core/json.h\"", "\"midigenesis/core/platform.h\"",
                                                    "\"midigenesis/core/project.h\""};
     int files = 0;
@@ -397,17 +555,139 @@ void caseNoSecondJournal() {
     check(files >= 6, "tools/evidence/ne6 has its sources");
 }
 
-// MG-1151 ne6.kill_restart_hold, the cases that need no MG-1079 journal (contracts/ne6-restart.md): 6 (decoy
+// MG-1151 ne6.kill_restart_hold (contracts/ne6-restart.md); the journal cases 1-5, 9-11 and 16 are in
+// caseRestartJournal. The cases without the journal: 6 (decoy
 // survives the driver stop; recorded child gone; PID lines in the PID file, cell log and operator log), 7 (reused PID
 // untouched), 8 (PID file missing: ne6.halt.unknown_children, exit 7), 12 (scan of the operator output with Q fields
 // in a sealed record beside it: 0 hits), 13 (planted Q line: rc 5 naming file and line), 14 (status.json keys), 15
-// (q-fields.txt pin). Cases 1-5, 9-11 and 16 need the journal lock and replay (tasks.md gap note).
+// (q-fields.txt pin).
 const char* kQFieldsSha256 = "5e1ce2fe5da261e871cf6b54e49b6924a2fb3a6548e6ae0735ebae9f8c7b5d95";
 
 struct Started {
     std::atomic<long long> pid{0};
     std::string start;
 };
+
+// MG-1151 contract cases 1-5, 9, 10, 11 and 16 on the applied MG-1079 journal (amendment 003). The stub books one mock
+// request per cell inside the block (--book-micros) and ends itself at the kill point; nothing is ever sent.
+std::string openHolds(const fs::path& journal) {
+    // canonical JSON of the dispatched, unsettled requests (id -> held amount), from a full replay of the journal
+    std::istringstream in(readAll(journal));
+    std::string line;
+    std::map<std::string, std::int64_t> held;
+    std::getline(in, line);
+    while (std::getline(in, line)) {
+        auto j = mg::Json::parse(line);
+        if (!j || !j.value().isObject()) continue;
+        const std::string ev = j.value()["event"].asString(), id = j.value()["id"].asString();
+        if (ev == "dispatch") held[id] = j.value()["amount_micros"].asInt();
+        if (ev == "settle" && j.value()["outcome"].asString() != "uncertain") held.erase(id);
+    }
+    mg::Json o = mg::Json::object();
+    for (const auto& [id, a] : held) o[id] = a;
+    return o.dump();
+}
+
+void caseRestartJournal() {
+    const fs::path pilot = fixtures / "order-pilot.txt";
+    const std::vector<std::string> book = {"--cell-command", stub, "--book-micros", "1000"};
+    auto with = [](std::vector<std::string> a, std::initializer_list<std::string> more) {
+        a.insert(a.begin(), more);
+        return a;
+    };
+    struct Point {
+        const char* name;
+        bool held;
+    };
+    // Cases 1-4: child killed at each point; the restart keeps every hold byte-equal and sends nothing.
+    for (const Point& pt : {Point{"before_reserve", false}, Point{"after_reserve", true}, Point{"after_dispatch", true},
+                            Point{"after_settle", false}}) {
+        const fs::path dir = journalRun(std::string("kr-") + pt.name, 4000000, 100000000);
+        const Run first = runCmd(pilot, sha(pilot), dir / "params.json", dir / "rec", with(book, {"--test-kill-at", std::string("child:") + pt.name}));
+        const std::string before = openHolds(dir / "journal.jsonl");
+        const std::string runBefore = readAll(dir / "rec" / "run.json");
+        const Run again = runCmd(pilot, sha(pilot), dir / "params.json", dir / "rec", with(book, {"--resume"}));
+        const std::string after = openHolds(dir / "journal.jsonl");
+        const std::string op = readAll(dir / "rec" / "operator" / "operator.log");
+        const bool heldStop = op.find("cell=pilot-1-p1-") != std::string::npos && op.find("stopped: held request") != std::string::npos;
+        check(first.exit == 0 && again.exit == 0 && before == after && (before != "{}") == pt.held && heldStop == pt.held &&
+                  readAll(dir / "rec" / "run.json").find("\"next_pair\": 9") != std::string::npos && runBefore.find("\"next_pair\": 9") != std::string::npos,
+              std::string("case child:") + pt.name + " holds " + before + " -> " + after + " " + first.err + again.err);
+        // every started child has its PID file line
+        int pidLines = 0;
+        std::istringstream pl(readAll(dir / "rec" / "operator" / "pids.jsonl"));
+        std::string l;
+        while (std::getline(pl, l)) pidLines += l.find("\"role\":\"cell_child\"") != std::string::npos;
+        check(pidLines >= 15, std::string("PID lines for started children, ") + pt.name + ": " + std::to_string(pidLines));
+    }
+    // Case 5: driver killed while holding journal.lock; the restart logs lock_holder_dead before journal_replayed before
+    // any block line, then runs.
+    {
+        const fs::path dir = journalRun("kr-driver-lock", 4000000, 100000000);
+        const Run first = runCmd(pilot, sha(pilot), dir / "params.json", dir / "rec", with(book, {"--test-kill-at", "driver:holding_lock"}));
+        check(first.exit == 9 && fs::exists(dir / "journal.lock"), "driver killed holding the lock: " + std::to_string(first.exit));
+        const std::string before = openHolds(dir / "journal.jsonl");
+        const Run again = runCmd(pilot, sha(pilot), dir / "params.json", dir / "rec", book);
+        const std::string op = readAll(dir / "rec" / "operator" / "operator.log");
+        const auto dead = op.find("lock_holder_dead pid="), replayed = op.find("journal_replayed entries="), started = op.find("block started");
+        check(again.exit == 0 && dead != std::string::npos && replayed != std::string::npos && started != std::string::npos &&
+                  dead < replayed && replayed < started && before == "{}" && !fs::exists(dir / "journal.lock"),
+              "case 5 lock takeover order: " + again.err);
+        // Case 9: a second restart changes no journal byte.
+        const std::string bytes = readAll(dir / "journal.jsonl");
+        const Run third = runCmd(pilot, sha(pilot), dir / "params.json", dir / "rec", with(book, {"--resume"}));
+        check(third.exit == 0 && readAll(dir / "journal.jsonl") == bytes, "case 9 second restart changes no journal byte: " + third.err);
+    }
+    // Case 10: corrupt journal before a restart after a dead holder: study-level halt, exit 5, nothing sent.
+    {
+        const fs::path dir = journalRun("kr-corrupt", 4000000, 100000000);
+        runCmd(pilot, sha(pilot), dir / "params.json", dir / "rec", with(book, {"--test-kill-at", "driver:holding_lock"}));
+        {
+            std::ofstream out(dir / "journal.jsonl", std::ios::binary | std::ios::app);
+            out << "{not json\n";
+        }
+        const Run r = runCmd(pilot, sha(pilot), dir / "params.json", dir / "rec", book);
+        check(r.exit == 5 && r.err.rfind("error ne6.halt.journal_replay: ", 0) == 0 && !fs::exists(dir / "rec" / "cells"),
+              "case 10 corrupt journal: " + std::to_string(r.exit) + " " + r.err);
+    }
+    // Case 11: a workspace left by a kill during creation: no journal change, the same cell restarts in a new workspace.
+    {
+        const fs::path dir = journalRun("kr-ws", 4000000, 100000000);
+        writeAll(dir / "rec" / "cells" / "pilot-1-p1-A" / "ws" / "partial.txt", "left by a kill");
+        const Run first = runCmd(pilot, sha(pilot), dir / "params.json", dir / "rec", book);
+        check(first.exit == 0 && fs::exists(dir / "rec" / "cells" / "pilot-1-p1-A" / "abandoned-1" / "partial.txt") &&
+                  fs::exists(dir / "rec" / "closed" / "pilot-1-p1-A" / "candidate.mid") &&
+                  !fs::exists(dir / "rec" / "closed" / "pilot-1-p1-A" / "partial.txt"),
+              "case 11 new empty workspace for the same cell: " + first.err);
+    }
+    // Case 16: the recorded lock holder is a live process: ne6.lock_held, exit 7, lock file unchanged, nothing sent.
+    {
+        const fs::path dir = journalRun("kr-live", 4000000, 100000000);
+        Started live;
+        std::thread holder([&live] {
+            mg::platform::BoundedOptions opt;
+            opt.timeoutSeconds = 60;
+            opt.onStarted = [&live](long long pid, const std::string& start) {
+                live.start = start;
+                live.pid = pid;
+            };
+            mg::platform::runBounded(stub, {"--sleep-ms", "5000", "--cell-id", "holder"}, opt);
+        });
+        for (int i = 0; i < 1000 && live.pid == 0; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        mg::Json lk = mg::Json::object();
+        lk["pid"] = static_cast<std::int64_t>(live.pid.load());
+        lk["start_time"] = live.start;
+        lk["taken_utc"] = "2026-12-11T00:00:00Z";
+        writeAll(dir / "journal.lock", lk.dump() + "\n");
+        const std::string lockBytes = readAll(dir / "journal.lock");
+        const std::string jBytes = readAll(dir / "journal.jsonl");
+        const Run r = runCmd(pilot, sha(pilot), dir / "params.json", dir / "rec", book);
+        check(r.exit == 7 && r.err.rfind("error ne6.lock_held: pid=" + std::to_string(live.pid.load()), 0) == 0 &&
+                  readAll(dir / "journal.lock") == lockBytes && readAll(dir / "journal.jsonl") == jBytes && !fs::exists(dir / "rec" / "cells"),
+              "case 16 live holder: " + r.err);
+        holder.join();
+    }
+}
 
 void caseKillRestartHold() {
     using namespace mg::platform;
@@ -502,6 +782,7 @@ void caseKillRestartHold() {
     const Run missing = ne6Scan({"--run", (work / "none").string(), "--console", (work / "console.txt").string(),
                                  "--fields", fields.string()});
     check(missing.exit == 7, "scan missing input exit 7");
+    caseRestartJournal();  // cases 1-5, 9, 10, 11, 16 (applied MG-1079 journal)
 }
 
 // The quiet-window marker of the main checkout, or the MG_QUIET_WINDOW override: the case is skipped (exit 77, CTest
@@ -541,6 +822,7 @@ int main(int argc, char** argv) {
         else if (which == "cell_workspace") caseCellWorkspace();
         else if (which == "guards") caseGuards();
         else if (which == "no_second_journal") caseNoSecondJournal();
+        else if (which == "reserve_last_2u") caseReserveLast2u();
         else if (which == "kill_restart_hold") {
             if (quietWindow()) {
                 std::cout << "ne6_test kill_restart_hold: skipped (quiet window)\n";

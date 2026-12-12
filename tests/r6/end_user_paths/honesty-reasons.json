@@ -492,6 +492,13 @@
       "reason": "MG-1198: governance.r8_serial_locks_b counts its failures and ends with message(FATAL_ERROR) (non-zero exit, no OK line) when a converted test lacks its lock, none is registered or a planted listing is not judged as expected; the OK line, printed last, carries the checked and skipped counts, so the pattern only adds those values to the exit-code check."
     },
     {
+      "id": "mg1079-a3-budget-journal",
+      "programs": [
+        "mg_budget_journal_check.exe"
+      ],
+      "reason": "MG-1079 amendment 003 (one durable budget journal). mg_budget_journal_check runs ten cases, counts failed checks and returns 1 when any check failed; the pass line 'budget_journal_check: OK' is printed only when every case passed, after the 'sends 0' line."
+    },
+    {
       "id": "r8-s2-ne6-token-bound",
       "programs": [
         "mg_ne6_test.exe",

@@ -49,6 +49,7 @@ int runNe6(const std::vector<std::string>& words, std::string& out, std::string&
     } catch (const Refusal& r) {
         out.clear();
         err = "error " + r.code + ": " + r.what() + "\n";
+        if (r.code == "ne6.halt.journal_replay") return 5;  // study-level halt (MG-1151, MG-1023 table)
         return r.code == "ne6.usage" ? kExitUsage : kExitRefused;
     } catch (const std::exception& e) {
         out.clear();

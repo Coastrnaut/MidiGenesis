@@ -46,7 +46,12 @@ Params readParams(const std::filesystem::path& file) {
     p.pot = doc["pot"].asString();
     if (!doc["journal_path"].isString() || doc["journal_path"].asString().empty())
         bad("journal_path must be a non-empty string");
-    p.journalPath = doc["journal_path"].asString();
+    // A relative journal path is read beside the parameter file (MG-1079 amendment 003 wiring), never from the
+    // process's working folder.
+    {
+        const std::filesystem::path jp = std::filesystem::path(doc["journal_path"].asString());
+        p.journalPath = (jp.is_absolute() ? jp : file.parent_path() / jp).generic_string();
+    }
     p.uMicros = micros(doc, "U_micros", true, 0);
     p.uDevMicros = micros(doc, "U_dev_micros", true, 0);
     p.s = micros(doc, "s", false, 8);
