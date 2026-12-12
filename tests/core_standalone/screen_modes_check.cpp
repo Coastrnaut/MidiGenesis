@@ -539,6 +539,20 @@ int casePassage() {
     } else {
         CHECK(!spanIs((*mc)["passage"]["reference"], "REF", 9, 10));
     }
+
+    // FR-003 deterministically: quarters against the same pitches in dotted halves share every n-gram (equal length
+    // ratios) but no exact step (onset distance and length differ), so the match is not located and says why.
+    std::vector<Note> quarters, slow;
+    const int zig[] = {60, 64, 62, 67, 65, 69, 67, 72, 71, 74, 72, 76};
+    for (int i = 0; i < 12; ++i) {
+        quarters.push_back(makeNote(static_cast<StableId>(i + 1), i * 480, 480, zig[i]));
+        slow.push_back(makeNote(static_cast<StableId>(i + 1), i * 1440, 1440, zig[i]));
+    }
+    auto d = screen(oneTrack("SONG", slow), {sourceOf("Q", oneTrack("REF", quarters))});
+    CHECK(d.ok());
+    const Json* md = matchOf(d.value(), "Q");
+    CHECK(md != nullptr && (*md)["overlap"].asDouble() > 0.0 && (*md)["shared_run"]["notes"].asInt() < 2);
+    CHECK(!(*md)["passage"]["located"].asBool() && (*md)["passage"]["reason"].asString() == "no exact shared run");
     return 0;
 }
 
