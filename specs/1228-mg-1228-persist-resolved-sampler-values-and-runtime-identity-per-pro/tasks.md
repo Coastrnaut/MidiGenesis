@@ -1,0 +1,45 @@
+# Tasks: Persist resolved sampler values and runtime identity per provider call (MG-1228)
+
+**Input**: specs/1228-mg-1228-persist-resolved-sampler-values-and-runtime-identity-per-pro/
+**Tests**: requested by the ledger acceptance (AC-1..AC-4): CTest `ai.call_identity`.
+
+## Phase 1: Setup
+
+- [X] T001 Create tests/ai/identity/identity.cmake (program call_identity_check linked to mg_core; CTest `ai.call_identity`, scratch dir in the build tree) and include it from tests/CMakeLists.txt
+
+## Phase 2: Foundational
+
+- [X] T002 Declare the record types in include/midigenesis/ai/call_identity.h: SamplerField (`requested` value | `provider_default`), RuntimeField (`known` value [+ source `file`|`server` for weights] | `unavailable` reason, "reason non-empty iff unavailable"), CallIdentityRecord (schema `mg.provider_call_identity/1`, call >= 1, provider, provider_kind, model, sampler{temperature, top_p, top_k, seed, max_tokens}, runtime{weights_sha256, runtime_name, runtime_version}), toJson/fromJson with the data-model validation ("weights value 64 lowercase hex")
+- [X] T003 Implement them in src/ai/provider/call_identity.cpp
+
+## Phase 3: User Story 1 + 4 - records written before the send, read back unchanged (P1)
+
+- [X] T004 [US1] CallIdentityLog (append via platform::appendDurable, one line; error `identity.write_failed`; readAll with `identity.malformed` and the line number) in src/ai/provider/call_identity.cpp
+- [X] T005 [US4] IdentityRecordingProvider decorator: resolve + append before `inner.send`; append failure returns a failed response (`identity.write_failed`) and never calls the inner provider
+- [X] T006 [US1] resolveCallIdentity(call, name, kind, req, SamplerSettings, RuntimeIdentity) with max_tokens from the request; compatibleSampler(temperature, topP) and claudeSampler() helpers
+- [X] T007 [US1] [US4] call_identity_check.cpp: two runs with changed defaults read back (AC-1); spy asserts the record exists when send runs, no prompt/system/key text in the log, 0 real sends, failing writer -> 0 sends (AC-4)
+
+## Phase 4: User Story 2 - single-field variants (P1)
+
+- [X] T008 [US2] weightsFromFile(path) (sha256File, source file; read failure -> unavailable with the error code) and serverWeights(hash) (64 hex only, else unavailable "server hash is not a SHA-256")
+- [X] T009 [US2] call_identity_check.cpp: 7 single-field variants vs a base (only that field differs); weights hash equals the test's own SHA-256 of the planted file (AC-2)
+
+## Phase 5: User Story 3 - unavailable with reason (P2)
+
+- [X] T010 [US3] cloudRuntime() and a cloud-style mock run: 3 runtime fields unavailable with non-empty reasons, no field missing or empty (AC-3)
+
+## Phase 6: Polish
+
+- [X] T012 [US1] readAll returns the good records and the list of bad lines; a damaged line is kept; recovery check written (review finding 2; not run)
+- [X] T013 [US1] Thread-safe log with a process lock; numbering continues from the file; checks written (review finding 3; not run)
+- [X] T014 [US4] Layer `call_identity` in the shared provider factory, set by the studio window; factory and entry-point checks written (review finding 4; not run)
+- [X] T015 [US4] No provider name or address in a record, names without typed user name and password, the refusal names the file and says what to do, the largest call number is refused; checks in call_identity_check.cpp and test_provider_factory.cpp (second review; written, not run)
+- [ ] T011 Build; run `ai.call_identity` and `^(governance|docs)\.` (run deferred to the final test run)
+
+## Dependencies
+
+T001..T003 -> T004..T006 -> T007; T008 -> T009; T010 after T006. US2/US3 independent of each other.
+
+## Implementation strategy
+
+MVP = US1+US4 (record before send, read back). Then variants and cloud record. One build for the group.

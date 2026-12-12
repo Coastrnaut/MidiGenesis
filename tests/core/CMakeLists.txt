@@ -803,6 +803,17 @@ if(TARGET mg_workspace_qt)
              "${CMAKE_CURRENT_BINARY_DIR}/r6_archive_data_only")
     add_test(NAME core.r6_archive_cross_version COMMAND mg_qt_tests r6_archive_sqlite_check cross_version
              "${_mg_r6_archive_fixture}" "${CMAKE_CURRENT_BINARY_DIR}/r6_archive_cross_version")
+    # MG-1282: replacing an existing archive (exportArchive) and an export manifest that was not saved (studio export).
+    mg_test_program(mg_qt_tests archive_replace_check core/r6_archive/archive_replace_check.cpp)
+    target_link_libraries(archive_replace_check PRIVATE mg_workspace_qt mg_studio_cli mg_core Qt6::Core)
+    mg_apply_flags(archive_replace_check)
+    add_test(NAME core.archive_replace_existing COMMAND mg_qt_tests archive_replace_check replace
+             "${CMAKE_CURRENT_BINARY_DIR}/archive_replace_existing")
+    add_test(NAME core.archive_manifest_not_saved COMMAND mg_qt_tests archive_replace_check manifest
+             "${CMAKE_CURRENT_BINARY_DIR}/archive_manifest_not_saved")
+    set_tests_properties(core.archive_replace_existing core.archive_manifest_not_saved PROPERTIES
+        PASS_REGULAR_EXPRESSION "archive_replace_check: OK" ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     set_tests_properties(core.r6_archive_data_only core.r6_archive_cross_version PROPERTIES ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 else()
@@ -1086,7 +1097,7 @@ mg_apply_flags(r6_metamorphic_inverse_check)
 add_test(NAME core.r6_metamorphic_inverse COMMAND mg_core_tests r6_metamorphic_inverse_check "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/fixtures")
 set_tests_properties(core.r6_metamorphic_inverse PROPERTIES PASS_REGULAR_EXPRESSION "r6_metamorphic_inverse_check: OK")
 # MG-712 (R6-138): Qt-free relation declarations for every registered metric (registry size x 9 rows, planted defects,
-# MG-287 tempo/velocity rows, card field, committed generated table docs/lab/engineering/rounds/round6/metric-relations.md).
+# MG-287 tempo/velocity rows, card field, committed generated table tests/resources/generated/engineering/rounds/round6/metric-relations.md).
 mg_test_program(mg_core_tests r6_metric_relation_declarations_check r6/metamorphic/relation_declarations_check.cpp)
 target_link_libraries(r6_metric_relation_declarations_check PRIVATE mg_core)
 mg_apply_flags(r6_metric_relation_declarations_check)
@@ -1094,7 +1105,7 @@ add_test(NAME core.r6_metric_relation_declarations COMMAND mg_core_tests r6_metr
 set_tests_properties(core.r6_metric_relation_declarations PROPERTIES PASS_REGULAR_EXPRESSION "r6_metric_relation_declarations_check: OK")
 # MG-733 (R6-147): Qt-free metric documentation cards (one complete card per registered metric, untested without a cited
 # result, no quality reading, byte-identical renderings, result-file citations and refusals, committed pages under
-# docs/lab/engineering/rounds/round6/metric-cards/ current).
+# tests/resources/generated/engineering/rounds/round6/metric-cards/ current).
 mg_test_program(mg_core_tests r6_metric_cards_check r6/metric_cards/metric_cards_check.cpp)
 target_link_libraries(r6_metric_cards_check PRIVATE mg_core)
 mg_apply_flags(r6_metric_cards_check)

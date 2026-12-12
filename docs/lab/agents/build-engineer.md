@@ -45,6 +45,14 @@ The lead merges them between gates.
 - Git Bash rewrites `cmd /c` as a path: use `cmd //c`, or set `MSYS_NO_PATHCONV=1`.
 - Never run binaries from the gate worktree or an active slot's build tree. Copy them out first.
 
+## Quiet stretch
+
+Timing runs need the machine to themselves. While the file `.claude/worktrees/build-tokens/QUIET` in the main checkout
+exists, `cmake/build_token.cmake` starts no new build or test in any pool; running ones are not stopped. Whoever runs
+the timing creates the file (first line: who and why), waits until the running builds and tests have ended, runs the
+timing and deletes the file. Nothing deletes it automatically. Gates do not go through the wrapper, so do not start one.
+A build that has waited 30 minutes gives up with exit 3; give `-DMAX_WAIT=<seconds>` for a longer stretch.
+
 ## Shared compiler cache
 
 An option, off by default: Release objects of `src/` and `tools/` are shared between the build folders listed in

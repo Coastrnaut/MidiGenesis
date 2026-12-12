@@ -44,7 +44,7 @@ PayloadPreview previewClaudePayload(const ClaudeConfig& c, const mg::ai::Structu
     const QString url = base + "/v1/messages";
     pv.decision = evaluateEndpoint(url, c.network);
     describeDestination(pv, url);
-    pv.provider = "claude@" + QUrl(c.baseUrl).authority();
+    pv.provider = "claude@" + hostAndPort(c.baseUrl);
     pv.model = c.model.trimmed();
     const auto sanitized = mg::ai::sanitizeRequest(req, p, &pv.report);
     pv.headers = {{"anthropic-version", c.apiVersion.toUtf8()}, {"authorization", "Bearer [REDACTED]"}, {"content-type", "application/json"}};
@@ -63,7 +63,7 @@ PayloadPreview previewCompatiblePayload(const LlmEndpointConfig& c, const mg::ai
     QUrl url = pv.decision.allowed ? pv.decision.url : QUrl(c.baseUrl);
     url.setPath(url.path().endsWith('/') ? url.path() + "chat/completions" : url.path() + "/chat/completions");
     describeDestination(pv, url.toString());
-    pv.provider = "openai-compatible@" + QUrl(c.baseUrl).authority();
+    pv.provider = "openai-compatible@" + hostAndPort(c.baseUrl);
     pv.model = req.model.empty() ? c.model.trimmed() : QString::fromStdString(req.model);
     const auto sanitized = mg::ai::sanitizeRequest(req, p, &pv.report);
     pv.headers = {{"content-type", "application/json"}};

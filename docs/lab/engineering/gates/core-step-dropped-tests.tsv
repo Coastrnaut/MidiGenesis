@@ -1,5 +1,9 @@
 test	reason	in_release_suite
+ai.album_bible_arm	same test, same sources, runs in test-release	yes
+ai.call_identity	same test, same sources, runs in test-release	yes
 ai.capability_fingerprint	same test, same sources, runs in test-release	yes
+ai.content_scope	same test, same sources, runs in test-release	yes
+ai.grammar_decoding	same test, same sources, runs in test-release	yes
 ai.untrusted_text_boundary	same test, same sources, runs in test-release	yes
 benchmark.comparative_reduced	same test, same sources, runs in test-release	yes
 benchmark.comparative_report	same test, same sources, runs in test-release	yes

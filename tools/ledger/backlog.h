@@ -4,7 +4,7 @@
 //       lists the open features of .autonomy/ledger.json (every state but pass), ordered by id number, as tab-separated
 //       rows: id, state, predecessors, open predecessors, group label, start label, name. Read only.
 //   mg_ledger [--root DIR] backlog --write | --check [--out FILE]
-//       writes (or compares, exit 1 when stale) the generated page docs/lab/engineering/backlog/backlog.md
+//       writes (or compares, exit 1 when stale) the generated page tests/resources/generated/engineering/backlog/backlog.md
 //       (CTest governance.backlog_view runs --check).
 //   mg_ledger [--root DIR] backlog --recordable [--open-labels LIST] [--json]
 //       MG-1143 (CR-08): the ids that may be recorded now. Graph closure as premerge (every predecessor passed, every

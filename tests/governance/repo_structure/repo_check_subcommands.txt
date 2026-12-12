@@ -6,6 +6,11 @@
 # MG-1184: round-wording added.
 # MG-1223: cli-auth added.
 # MG-1169: jargon added.
+# MG-1112: generated-out-of-docs added.
+# MG-1120: manuscript-markers added.
+# MG-1113: moved-paths-unread added.
+# MG-1115: reproduce-rules-readers added.
+# MG-3444: research-records added.
 # MG-3448: search added.
 accessibility-claims
 accessibility-review
@@ -38,6 +43,7 @@ fixture-manifest
 frame-budget
 freeze-pass
 gate-evidence
+generated-out-of-docs
 goldens
 guide-audit-facts
 guide-facts
@@ -52,11 +58,13 @@ known-answers
 lab-bin
 linux-dev-only
 loc-census
+manuscript-markers
 memory-budget
 metric-validity-table
 mgl-grammar-diff
 mgl-grammar-doc
 model-ref-single-source
+moved-paths-unread
 musical-baseline
 no-python-tooling
 offline-probe
@@ -80,6 +88,8 @@ release-checklist
 release-docs
 release-readiness
 repin-cause
+reproduce-rules-readers
+research-records
 research-register
 research-review
 retired-checks

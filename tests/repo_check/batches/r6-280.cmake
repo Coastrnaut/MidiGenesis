@@ -1,12 +1,12 @@
 # Batch R6-280 (MG-862): metric validity table, role toolsets doc and DAW report comparers; parity record
 # tests/repo_check/parity/r6-280.json (full lines in .autonomy/evidence/MG-862/parity.md).
-# MG-646 (R6-006): docs/lab/engineering/rounds/round6/metric-validity.md equals the table rendered from
+# MG-646 (R6-006): tests/resources/generated/engineering/rounds/round6/metric-validity.md equals the table rendered from
 # docs/metrics/metric-registry.json, every validity card is complete, seven planted self-checks (was
 # scripts/metric_validity_table.py).
 mg_add_repo_check(NAME governance.r6_metric_validity_table CHECK metric-validity-table ARGS check
     PASS_REGULAR_EXPRESSION "metric validity table: OK")
 set_tests_properties(governance.r6_metric_validity_table PROPERTIES TIMEOUT 120)
-# MG-611: docs/lab/engineering/rounds/round4/role-toolsets.md equals the document generated from the core role tool
+# MG-611: tests/resources/generated/engineering/rounds/round4/role-toolsets.md equals the document generated from the core role tool
 # table (was scripts/role_toolsets_doc.py). The batch driver runs `mg_core_tests role_tool_use_check --json` through
 # execute_process and passes the saved table to the subcommand; the registration joins MG_REPO_CHECK_REGISTRATIONS so
 # governance.r6_repo_check_batch_parity sees it.

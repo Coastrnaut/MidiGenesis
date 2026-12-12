@@ -1,7 +1,9 @@
 // style-band-sources (MG-866, port of tests/r6/style_bands/check_style_band_sources.py of MG-661, R6-049; CTest
 // governance.r6_style_band_sources). Checks the frozen human-reference band file
 // docs/lab/engineering/rounds/round6/style-bands-sources.json against the verified paper literature records
-// (docs/lab/paper/evidence/literature/C13.json, C15.json, C16.json), the metric registry (docs/metrics/metric-registry.json) and the
+// (C13.json, C15.json, C16.json; MG-1117: read from the byte-unchanged copies in tests/fixtures/style-bands/literature/,
+// each checked against the sha256 and source commit in its pins.json, exit 2 on a mismatch or a missing copy, never
+// from docs/lab/paper/evidence/literature/), the metric registry (docs/metrics/metric-registry.json) and the
 // built-in C++ table (src/analysis/metric_style.cpp):
 // - every listed source key exists in the lit records and keys are unique; a band's source must still carry the same
 //   finding (quote) and locator as its lit record (strict); for literature-only sources, quote or locator drift and lit
@@ -22,6 +24,7 @@
 #include <set>
 
 #include "helpers/py_json.h"
+#include "midigenesis/core/project.h"
 #include "repo_check.h"
 
 namespace mg::repo_check {
@@ -59,10 +62,32 @@ Value loadJson(const fs::path& p) {
     return *v;
 }
 
+constexpr const char* kLitDir = "tests/fixtures/style-bands/literature/";
+
+// MG-1117: the pinned copy of one literature record; its bytes must hash to the pin before use.
+Value loadPinnedLit(const fs::path& root, const Value& pins, const std::string& name) {
+    const std::string rel = kLitDir + name;
+    for (const auto& pin : pins["pins"].items()) {
+        if (!pin["name"].isStr() || pin["name"].str() != name) continue;
+        const auto bytes = py::readText(root / pathFromUtf8(rel));
+        if (!bytes) throw InputError("cannot read " + rel + " (pinned copy of " + pin["commit"].str() + ":" + pin["path"].str() + ")");
+        if (mg::sha256Hex(*bytes) != pin["sha256"].str())
+            throw InputError(rel + " sha256 differs from its pin (" + pin["commit"].str() + ":" + pin["path"].str() + ")");
+        std::string err;
+        auto v = py::loads(*bytes, &err);
+        if (!v) throw InputError(rel + " is not JSON: " + err);
+        return *v;
+    }
+    throw InputError(std::string(kLitDir) + "pins.json has no pin for " + name);
+}
+
 Lit loadLit(const fs::path& root) {
     Lit lit;
+    const Value pins = loadJson(root / pathFromUtf8(std::string(kLitDir) + "pins.json"));
+    if (!pins["schema"].isStr() || pins["schema"].str() != "mg.style_band_lit_pins.v1" || pins["pins"].size() != 3)
+        throw InputError(std::string(kLitDir) + "pins.json is not mg.style_band_lit_pins.v1 with 3 pins");
     for (const char* c : {"C13", "C15", "C16"}) {
-        const Value d = loadJson(root / pathFromUtf8(std::string("docs/lab/paper/evidence/literature/") + c + ".json"));
+        const Value d = loadPinnedLit(root, pins, std::string(c) + ".json");
         for (const auto& r : d["reasons"].items()) {
             const Value links = r.get("links", Value::array());
             for (const auto& link : links.items()) {
@@ -410,8 +435,8 @@ void selfTest(Cases& cases, const Context& ctx) {
         Value d = in.doc;
         d.set("schema", Value::string("mg.style_bands_sources.v0"));
         t.write(kFrozen, py::dumps(d));
-        for (const char* c : {"C13", "C15", "C16"}) {
-            const std::string rel = std::string("docs/lab/paper/evidence/literature/") + c + ".json";
+        for (const char* c : {"C13.json", "C15.json", "C16.json", "pins.json"}) {
+            const std::string rel = std::string(kLitDir) + c;
             t.write(rel, *py::readText(ctx.root / pathFromUtf8(rel)));
         }
         t.write(kRegistry, *py::readText(ctx.root / pathFromUtf8(kRegistry)));
@@ -421,6 +446,13 @@ void selfTest(Cases& cases, const Context& ctx) {
         const Outcome o = runCaptured(run, planted);
         cases.expect("planted/schema", o.exit == kExitDefects && o.contains("FAIL schema is not mg.style_bands_sources.v1"),
                      "a wrong schema was not reported");
+        // MG-1117: a changed byte in a pinned literature copy is an input error naming the file and the pin commit.
+        const std::string c13 = std::string(kLitDir) + "C13.json";
+        t.write(c13, *py::readText(ctx.root / pathFromUtf8(c13)) + " ");
+        const Outcome m = runCaptured(run, planted);
+        cases.expect("planted/lit-pin", m.exit == kExitError && m.contains(c13 + " sha256 differs from its pin") &&
+                                            m.contains(":docs/lab/paper/evidence/literature/C13.json"),
+                     "a changed literature copy was not refused");
     } catch (const std::exception& e) {
         cases.expect("inputs", false, e.what());
     }

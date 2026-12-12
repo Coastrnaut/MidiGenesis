@@ -21,6 +21,7 @@
 #include "midigenesis/analysis/originality_screen.h"
 #include "midigenesis/core/exit_codes.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/compiler.h"
@@ -131,6 +132,12 @@ struct Host {
     // host; the host must still refuse, before connecting, a name that resolves to any non-loopback address and any
     // redirect (studio.provider.not_loopback), send at most once and never retry or switch provider. Trailing.
     std::function<Result<LocalModelReply>(const LocalModelCall&)> localModel;
+    // MG-1282: test switches of `studio export` (no product host sets them). Trailing.
+    struct ExportFaults {
+        platform::SaveStep archiveReplace = platform::SaveStep::None;  // fail the archive's replace step here
+        bool manifestSave = false;                                     // fail the save of the export manifest
+    };
+    ExportFaults exportFaults;
 };
 
 // MG-1140: sha256 of the running executable's own bytes ("" when unreadable; src/cli/studio_script.cpp).
@@ -141,7 +148,7 @@ class Invocation;
 using Handler = std::function<Result<Json>(Invocation&)>;
 
 // Catalog record of a command (MG-684, R6-062): what `studio --help --json` prints for it. Contract:
-// docs/lab/reference/cli/command-catalog.md and specs/684-mg-684-machine-readable-command-catalog-from-the-regist/contracts/.
+// tests/resources/generated/reference/cli/command-catalog.md and specs/684-mg-684-machine-readable-command-catalog-from-the-regist/contracts/.
 // Every command fills it in its own registration row; a row without it is listed as incomplete and fails
 // core.r6_studio_catalog_schema. Schemas use the draft 2020-12 subset of mg::mcp::checkSchema.
 struct CatalogExample {

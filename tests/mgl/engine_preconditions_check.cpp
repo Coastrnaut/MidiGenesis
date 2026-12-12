@@ -144,7 +144,7 @@ MG_TEST_MAIN_ARGS(mgl_validate_engine_preconditions_check, int argc, char** argv
     // US2: every guide example that passes the generator-free stages stays ok, keeps its warnings and compiles strictly.
     std::size_t guide = 0;
     std::vector<std::string> texts;
-    for (const char* doc : {"docs/mgl/grammar.md", "docs/lab/reference/mgl/model-reference.md"})
+    for (const char* doc : {"docs/mgl/grammar.md", "tests/resources/generated/reference/mgl/model-reference.md"})
         for (auto& b : mglBlocks(readFile(root / doc))) texts.push_back(std::move(b));
     texts.push_back(readFile(root / "docs/samples/morning_canon.mgl"));
     for (const auto& t : texts) {

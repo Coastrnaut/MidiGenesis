@@ -1,6 +1,6 @@
 #pragma once
 // MCP tool catalog and count target (MG-200). Contract: specs/200-mg-200-tool-count-target/contracts/catalog.md; generated
-// document: docs/mcp/tool-catalog.md (midigenesis_mcp --print-catalog). Counts are reported per kind and never summed: tool
+// document: tests/resources/generated/mcp/tool-catalog.md (midigenesis_mcp --print-catalog). Counts are reported per kind and never summed: tool
 // contracts (registry size), distinct operations (contracts minus variants), and registered strategies obtained from the discovery
 // tools a client uses (engines.search, evolve.operators, arrangement.templates); metrics are reported, not counted. The round-2
 // target (kToolTarget) is checked on generator strategies, each discoverable (engines.search, generator.describe) and callable with

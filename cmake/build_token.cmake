@@ -49,6 +49,13 @@
 # is killed after QUICK_LIMIT seconds of wall time (default and maximum 900; a lower value is allowed) and the wrapper
 # exits 124 with a message, so long runs cannot hide in this pool. The job runner ends the whole process tree.
 #
+# Quiet stretch (2026-12-12): while the file <TOKEN_DIR>/QUIET exists, a timing run needs the machine to itself, so no
+# new command starts in any pool. Wait mode waits (exit 3 after MAX_WAIT, as usual), try mode returns 2, and the message
+# says why and since when. Running commands are not stopped. Whoever runs the quiet stretch:
+#   1. creates QUIET (its first line may say who and why; the message shows it),
+#   2. waits until the running builds and tests have ended,
+#   3. runs the timing, and 4. deletes QUIET. Nothing deletes it automatically.
+#
 # TOKEN_DIR defaults to the MG_BUILD_TOKEN_DIR environment variable, otherwise to .claude/worktrees/build-tokens
 # beside the main checkout (found from the git common directory), so every slot shares the same tokens.
 #
@@ -173,9 +180,34 @@ if(TOKEN_DIR STREQUAL "")
 endif()
 file(MAKE_DIRECTORY "${TOKEN_DIR}")
 
+# Why nothing may start now: a sentence about the QUIET file, or empty when there is none.
+function(_quiet_reason out)
+    set(${out} "" PARENT_SCOPE)
+    set(file "${TOKEN_DIR}/QUIET")
+    file(TIMESTAMP "${file}" since "%Y-%m-%d %H:%M")
+    file(TIMESTAMP "${file}" since_seconds "%s" UTC)
+    if(since STREQUAL "" OR since_seconds STREQUAL "")
+        return()  # no such file, or it was deleted between the two reads: the quiet stretch is over
+    endif()
+    set(reason "quiet stretch since ${since}: no new builds or tests start while ${file} exists")
+    # A separate command reads the note, because the file may be deleted at any moment and file(READ) would then fail.
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E cat "${file}" OUTPUT_VARIABLE note ERROR_QUIET)
+    string(REGEX REPLACE "[\r\n].*" "" note "${note}")
+    if(NOT note STREQUAL "")
+        string(APPEND reason " (${note})")
+    endif()
+    string(TIMESTAMP now "%s" UTC)
+    math(EXPR age "${now} - ${since_seconds}")
+    if(age GREATER 14400)
+        string(APPEND reason ". It is older than 4 hours: ask whoever runs the quiet stretch if it is still needed")
+    endif()
+    set(${out} "${reason}" PARENT_SCOPE)
+endfunction()
+
 set(_token "")
 set(_waited 0)
 while(TRUE)
+    _quiet_reason(_quiet)
     # Chore C12: a running gate holds gate.lock; then agents scan only tokens 1..GATE_SLOTS. The probe takes the lock
     # and releases it at once; holders of a higher token keep it until their command ends (no preemption).
     set(_limit ${SLOTS})
@@ -185,17 +217,27 @@ while(TRUE)
     elseif(GATE_SLOTS LESS SLOTS)
         set(_limit ${GATE_SLOTS})
     endif()
-    foreach(i RANGE 1 ${_limit})
-        file(LOCK "${TOKEN_DIR}/${_file_prefix}-${i}.lock" GUARD PROCESS RESULT_VARIABLE _r TIMEOUT 0)
-        if(_r STREQUAL "0")
-            set(_token ${i})
-            break()
+    if(_quiet STREQUAL "")
+        foreach(i RANGE 1 ${_limit})
+            file(LOCK "${TOKEN_DIR}/${_file_prefix}-${i}.lock" GUARD PROCESS RESULT_VARIABLE _r TIMEOUT 0)
+            if(_r STREQUAL "0")
+                set(_token ${i})
+                break()
+            endif()
+        endforeach()
+        # Look again with the token in hand: whoever created QUIET in between may already have seen every token free.
+        _quiet_reason(_quiet)
+        if(NOT _token STREQUAL "" AND NOT _quiet STREQUAL "")
+            file(LOCK "${TOKEN_DIR}/${_file_prefix}-${_token}.lock" RELEASE)
+            set(_token "")
         endif()
-    endforeach()
+    endif()
     if(NOT _token STREQUAL "")
         break()
     endif()
-    if(_limit LESS SLOTS)
+    if(NOT _quiet STREQUAL "")
+        set(_busy "${_quiet}")
+    elseif(_limit LESS SLOTS)
         set(_busy "gate running: agents limited to ${_limit} ${_noun}s; all ${_limit} are taken")
         # gate.owner (cmake/gate.cmake) names the holder of gate.lock, so a refusal says which gate it is.
         if(EXISTS "${TOKEN_DIR}/gate.owner")
@@ -210,7 +252,7 @@ while(TRUE)
         cmake_language(EXIT 2)
     endif()
     if(_waited GREATER_EQUAL MAX_WAIT)
-        message(STATUS "build_token: no ${_noun} came free in ${MAX_WAIT} s")
+        message(STATUS "build_token: no ${_noun} came free in ${MAX_WAIT} s; last reason: ${_busy}")
         cmake_language(EXIT 3)
     endif()
     math(EXPR _report "${_waited} % 300")

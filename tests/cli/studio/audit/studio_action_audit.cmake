@@ -3,7 +3,7 @@
 #   cmake -DMG_EXE=<midigenesis> -DMG_WS_EXE=<midigenesis_ws> -DRC_EXE=<mg_repo_check> -DROOT=<repo> -DWORK=<dir>
 #         [-DMODE=check|rows|write] -P tests/cli/studio/audit/studio_action_audit.cmake
 # MODE check (default; governance.r6_studio_action_audit) regenerates and compares; rows (docs.r6_studio_action_audit)
-# checks the committed audit's rows and counts; write rewrites docs/lab/reference/cli/studio-action-audit.json and .md.
+# checks the committed audit's rows and counts; write rewrites tests/resources/generated/reference/cli/studio-action-audit.json and .md.
 # Portable: execute_process only. Offline: local programs with --help only.
 cmake_minimum_required(VERSION 3.25)
 foreach(v MG_EXE MG_WS_EXE RC_EXE ROOT WORK)

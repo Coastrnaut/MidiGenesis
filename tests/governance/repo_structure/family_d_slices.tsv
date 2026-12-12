@@ -29,6 +29,9 @@
 # in C++, parts b and c through the residual test_recording_step.py --run); research.r7_helpers stays Python until
 # run_experiment.py retires (MG-1084); planted_e93.py and residual_template.py pending MG-1085; plant.py and
 # oracle_runner.py extended-after-audit (specs/1083c4-mg-1083c4-helpers-recording-family-d-tests-converted/evidence/).
+# MG-1083-I started (2026-12-12): residual_e04.py and residual_e34.py are ported into tests/r6/e04/test_e04.cpp and
+# tests/r6/e34/test_e34.cpp; the Python files stay until specs/1083-*/evidence/residual-parity.cmake has been run (written,
+# not run). One reason per waiting file: specs/1083-*/evidence/waiting-files.md.
 slice	area	tests	assertions	expected	hours
 MG-1083e	tests/r6/stats	governance.r6_stats_*, governance.r6_null_wording, governance.r6_multiplicity_*, governance.r6_construct_stats, governance.r6_mtmm_stats, governance.r6_multiverse	every reference value and refusal; outcome (MG-1083e): every file imports stats.py in-process, so all stay Python under lead rule T4 until governance.r6_stats_parity covers every method (coverage: tests/governance/repo_structure/stats_oracle_coverage.tsv)	published or hand-worked reference values; never the product statistics module	3
 MG-1083f	tests/r6/paper	governance.r6_citations_*, paper claim-table checks	claim-table and citation assertions; outcome (MG-1083f): all stay Python (citations.py's test under lead rule T4; the residual is an in-process stats.holm count that retires with oracle_evidence.py and evidence.py; tmpclean.py has 20 importers)	committed fixtures; citations.py stays an exception	2
