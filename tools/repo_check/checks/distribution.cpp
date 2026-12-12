@@ -13,7 +13,8 @@
 // this machine; with --sbom every package file must be in the SBOM with the same SHA-256 and a concluded license.
 // Lost evidence (2026-12-12): a claim whose evidence file is lost has the status evidence-lost, names the file under
 // 'lost_evidence' with the date 'lost_on', and says under 'prove_again' what would prove it. No claim may cite a lost file
-// as evidence; new evidence gets a new path. Without a package such claims are only reported.
+// as evidence; new evidence gets a new path. Without a package such claims are only reported. DC-01 to DC-04 also cite
+// LICENSE and the licence review register; those two do not show what is in a package, so they prove nothing alone.
 // Exit 0: no problems (open decisions, holds and pending human validation are reported). Exit 1: problems. Exit 2:
 // unreadable input or usage error. Offline; license facts only, not legal advice.
 #include <cctype>
@@ -49,6 +50,9 @@ const std::vector<std::string> kLostFiles = {
     ".autonomy/evidence/MG-579/packaging-follow-up/owner-decisions-2026-12-01.md",
     ".autonomy/evidence/MG-579/packaging-follow-up/package-check.log",
 };
+// The claims about the files of a package, and the cited files that cannot prove them alone.
+const std::set<std::string> kPackageClaims = {"DC-01", "DC-02", "DC-03", "DC-04"};
+const std::set<std::string> kNoPackageProof = {"LICENSE", "docs/lab/engineering/licenses-review/review-register.md"};
 const std::vector<std::string> kDepSections = {"runtime", "optional_not_bundled", "external_services"};
 
 // Headings without the ^...$ anchors: each is matched against one whole line (re.M | re.I in the former tool).
@@ -238,6 +242,20 @@ void checkLostEvidence(const fs::path& root, const std::vector<py::Value>& claim
     }
 }
 
+// A verified claim about the package needs at least one cited file that is there and can prove it.
+void checkPackageClaims(const fs::path& root, const std::vector<py::Value>& claims, std::vector<std::string>& problems) {
+    for (const auto& c : claims) {
+        if (!kPackageClaims.count(S(c, "id")) || !isStr(field(c, "status"), "verified")) continue;
+        bool proven = false;
+        for (const auto& ev : list(field(c, "evidence"))) {
+            std::error_code ec;
+            const std::string path = py::str(ev);
+            if (!kNoPackageProof.count(path) && fs::is_regular_file(root / pathFromUtf8(path), ec)) proven = true;
+        }
+        if (!proven) problems.push_back("claim " + S(c, "id") + ": verified, but no cited file that is there shows what the package holds");
+    }
+}
+
 // A package is checked before a release: every claim must then rest on evidence that is really there.
 void checkReleaseEvidence(const fs::path& root, const std::vector<py::Value>& claims, std::vector<std::string>& problems) {
     for (const auto& c : claims) {
@@ -305,6 +323,7 @@ std::vector<py::Value> checkRegister(const fs::path& root, const py::Value& data
         for (const auto& d : list(field(c, "dependencies", py::Value::array()))) covered.insert(key(d));
     }
     checkLostEvidence(root, claims, problems);
+    checkPackageClaims(root, claims, problems);
     std::set<std::string> known;
     for (const auto& sec : kDepSections)
         for (const auto& d : list(field(deps, sec, py::Value::array()))) {
@@ -931,6 +950,12 @@ std::vector<ReleaseCase> cases() {
                                  c->set("evidence", py::Value::array({rel::str("docs/licenses/dependencies.json")}));
                              },
                              "must be evidence-lost (or on-hold), not verified"));
+    v.push_back(registerCase("package_claim_verified_by_the_review_register",
+                             [](py::Value& d, const fs::path&) {
+                                 claimWhere(d, [](const py::Value& c) { return S(c, "id") == "DC-02"; })
+                                     ->set("evidence", py::Value::array({rel::str("docs/lab/engineering/licenses-review/review-register.md")}));
+                             },
+                             "claim DC-02: verified, but no cited file that is there"));
     for (std::size_t i = 0; i < kLostFiles.size(); ++i)
         v.push_back(registerCase("verified_by_lost_file_" + std::to_string(i + 1),
                                  [i](py::Value& d, const fs::path&) {
