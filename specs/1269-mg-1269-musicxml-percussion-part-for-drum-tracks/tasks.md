@@ -14,7 +14,7 @@ description: "Tasks for MG-1269 MusicXML percussion part for drum tracks"
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write tests/core_standalone/musicxml_percussion_check.cpp: planted drum track (kick 36 on beats 1 and 3, snare 38 on 2 and 4, closed hi-hat 42 eighths) plus one pitched track; read the score text back and assert the percussion clef, no `<key>` in the drum part, 2 kick notes on F4, 2 snare notes on C5, x heads on the hi-hats, each note's `<instrument id>` matching a declared score-instrument, part numbering in track order, and no `percussion_track` item
+- [ ] T002 Write tests/core_standalone/musicxml_percussion_check.cpp: AS1 planted song (one pitched track, one drum track with kick 36 on beats 1 and 3, snare 38 on 2 and 4): two parts, percussion clef and no `<key>` in the drum part, 4 unpitched notes (2 kick on F4, 2 snare on C5) each with an `<instrument id>` declared in its score-part, no `percussion_track` item; AS3 case: MIDI 81 written on E4 and named "Drum 81", closed hi-hat 42 with an x head; drum track before a pitched track renumbers parts in track order; drum-only song gives a score with one percussion part
 
 ## Phase 3: User Story 1 - Drum tracks appear as a percussion part (P1)
 

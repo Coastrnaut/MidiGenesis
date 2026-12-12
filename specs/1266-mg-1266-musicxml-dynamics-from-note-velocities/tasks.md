@@ -14,7 +14,7 @@ description: "Tasks for MG-1266 MusicXML dynamics from note velocities"
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write tests/core_standalone/musicxml_dynamics_check.cpp: planted ramp (velocities 20, 50, 64, 80, 96, 112 on six onsets -> ppp p mp mf f ff, 6 marks in order with `<sound dynamics>` = round(100*v/90)), a flat song (all 80 -> 1 mark), a return to an earlier level (new mark), a chord with velocities 40 and 100 (level f), and the report's `velocities` item as `changed`
+- [ ] T002 Write tests/core_standalone/musicxml_dynamics_check.cpp: planted ramp one level per bar (velocities 30, 50, 64, 80, 96, 112 -> pp p mp mf f ff; exactly 6 marks in that order, each before the first note of its bar, `<sound dynamics>` = round(100*v/90)), a flat song (all 80 -> exactly 1 mark), a return to an earlier level (marked again), a tie across a bar (no mark), a chord with velocities 40 and 100 (level f), and the report's `velocities` item as `changed`
 
 ## Phase 3: User Story 1 - The score shows how loud the notes are (P1)
 
