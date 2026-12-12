@@ -23,7 +23,7 @@ std::string env(const char* name) {
     return v ? std::string(v) : std::string();
 }
 
-std::string quoted(const std::string& s) { return "\"" + s + "\""; }
+std::string inQuotes(const std::string& s) { return "\"" + s + "\""; }
 
 int holdAndAppend(const std::filesystem::path& file, const std::filesystem::path& ready) {
     namespace fs = std::filesystem;
@@ -64,10 +64,10 @@ int main(int argc, char** argv) {
         std::ofstream(counter, std::ios::trunc) << (left - 1) << "\n";
         return static_cast<int>(0xC0000142u);  // the start-failure status of a child that never ran
     }
-    std::string cmd = quoted(python);
-    for (int i = 1; i < argc; ++i) cmd += " " + quoted(argv[i]);
+    std::string cmd = inQuotes(python);
+    for (int i = 1; i < argc; ++i) cmd += " " + inQuotes(argv[i]);
 #ifdef _WIN32
-    cmd = quoted(cmd);  // cmd /c removes the outer quotes of the whole line
+    cmd = inQuotes(cmd);  // cmd /c removes the outer quotes of the whole line
 #endif
     std::fflush(stdout);
     const int rc = std::system(cmd.c_str());  // NOLINT(cert-env33-c): runs the configured test interpreter only
