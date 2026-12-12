@@ -59,6 +59,12 @@ target_link_libraries(workspace_lock_override_actor_check PRIVATE mg_core)
 mg_apply_flags(workspace_lock_override_actor_check)
 add_test(NAME core.workspace_lock_override_actor COMMAND mg_core_tests workspace_lock_override_actor_check)
 set_tests_properties(core.workspace_lock_override_actor PROPERTIES PASS_REGULAR_EXPRESSION "workspace_lock_override_actor_check: OK")
+# MG-1236: Qt-free check that a compiled version records the model label and audit id of the exchange that wrote its plan.
+mg_test_program(mg_core_tests workspace_plan_origin_check core_standalone/workspace_plan_origin_check.cpp)
+target_link_libraries(workspace_plan_origin_check PRIVATE mg_core)
+mg_apply_flags(workspace_plan_origin_check)
+add_test(NAME core.workspace_plan_origin COMMAND mg_core_tests workspace_plan_origin_check)
+set_tests_properties(core.workspace_plan_origin PROPERTIES PASS_REGULAR_EXPRESSION "workspace_plan_origin_check: OK")
 
 # MG-202 FR-006 (Round 5 fix): a locked section protects the notes, controller events and chords in its bar range on
 # every track at commit (lock invariant, workspace service, cli/gui/mcp command contract, agent patches), every preset.

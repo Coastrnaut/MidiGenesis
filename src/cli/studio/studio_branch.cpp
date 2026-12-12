@@ -299,6 +299,10 @@ Result<Json> cmdRevisionShow(Invocation& inv) {
     out["parents"] = parents;
     if (meta->target) out["restore_target"] = meta->target->str();
     if (meta->provider) out["provider"] = providerJson(meta->provider);
+    if (meta->planOrigin) {  // MG-1236: the model and audit row of the exchange that wrote the compiled plan
+        out["plan_model"] = meta->planOrigin->model;
+        out["plan_audit_id"] = Json(meta->planOrigin->auditId);
+    }
     out["created_at"] = formatUtc(r.createdAt);
     std::uint64_t notes = 0;
     for (const auto& t : snap->envelope.score.tracks) notes += t.notes.size();
@@ -373,6 +377,10 @@ Result<Json> cmdHistorySearch(Invocation& inv) {
         j["author"] = e.author;
         j["operation"] = e.operation;
         if (e.provider) j["provider"] = providerJson(e.provider);
+        if (e.planOrigin) {  // MG-1236
+            j["plan_model"] = e.planOrigin->model;
+            j["plan_audit_id"] = Json(e.planOrigin->auditId);
+        }
         j["created_at"] = formatUtc(e.createdAt);
         Json tracks = Json::array();
         for (const auto& t : e.tracks) {
@@ -553,8 +561,8 @@ void addBranchCommands(Registry& r) {
                 "content_hash": {"type": "string"}, "score_hash": {"type": "string"}, "operation": {"type": "string"},
                 "author": {"type": "string"}, "author_type": {"type": "string"}, "role": {"type": "string"}, "reason": {"type": "string"},
                 "parents": {"type": "array", "items": {"type": "string"}}, "restore_target": {"type": "string"},
-                "provider": {"type": "object"}, "created_at": {"type": "string"}, "tracks": {"type": "integer"},
-                "notes": {"type": "integer"}}})",
+                "provider": {"type": "object"}, "plan_model": {"type": "string"}, "plan_audit_id": {"type": "integer"},
+                "created_at": {"type": "string"}, "tracks": {"type": "integer"}, "notes": {"type": "integer"}}})",
              "read", {{{"studio", "revision", "show", "--input", "{song}", "--json"}, 0, "facts of the head of main"}}));
 
     add(r, "history list", "versions of --branch newest first along first parents (--limit 1..1000, default 50)", false, {0, 1, 2, 3, 4, 5, 7},

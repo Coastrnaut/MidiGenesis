@@ -358,6 +358,18 @@ Status validateProviderRef(const ProviderRef& p) {
     return okStatus();
 }
 
+Status validatePlanOrigin(const PlanOrigin& o) {
+    auto bad = [](std::string m) { return Status::fail("ws.service.plan_origin", std::move(m)); };
+    if (o.auditId < 1) return bad("the plan's audit id must be a positive whole number");
+    if (o.model.empty() || o.model.size() > kMaxProviderModelBytes) return bad("the plan's model label must be 1..128 characters");
+    for (char c : o.model) {
+        const auto u = static_cast<unsigned char>(c);
+        if (u <= 0x20 || u >= 0x7f || c == '@' || c == '\\') return bad("the plan's model label allows printable ASCII without spaces, @ or backslash");
+    }
+    if (startsWithKeyPrefix(o.model)) return bad("the plan's model label must not look like a key");
+    return okStatus();
+}
+
 struct WorkspaceService::Prepared {
     BranchRecord branch;
     RevisionRecord head;
@@ -533,6 +545,11 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
         if (req.kind != ChangeKind::AgentPatch && req.kind != ChangeKind::Approval)
             return R::fail("ws.service.provider", "provider details are recorded only for agent proposals and approvals");
         if (auto s = validateProviderRef(*req.provider); !s.ok()) return s.error();
+    }
+    if (req.planOrigin) {  // MG-1236
+        if (req.kind != ChangeKind::MglCompile)
+            return R::fail("ws.service.plan_origin", "a plan origin is recorded only for kind mgl_compile");
+        if (auto st = validatePlanOrigin(*req.planOrigin); !st.ok()) return st.error();
     }
     if (req.restoreTarget && !isRestoreKind(req.kind))
         return R::fail("ws.service.restore", "a restored target is only recorded for restore, undo and redo");
@@ -812,6 +829,14 @@ Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const Ch
     if (decId) {  // only commits that carry a decision name it (existing payloads unchanged)
         Json j = Json::parse(payload).value();
         j["decision"] = decId->str();
+        payload = j.dump();
+    }
+    if (request.planOrigin) {  // MG-1236: only compiles that name their plan's origin carry it (existing payloads unchanged)
+        Json j = Json::parse(payload).value();
+        Json o = Json::object();
+        o["model"] = request.planOrigin->model;
+        o["audit_id"] = Json(request.planOrigin->auditId);
+        j["plan_origin"] = o;
         payload = j.dump();
     }
     EventRecord ev{evtId.value(), "revision.committed", r.id.str(), std::move(payload), t};
@@ -1097,7 +1122,7 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
     // or in one of these values is reported rather than read past.
     static const std::set<std::string, std::less<>> kCommitKeys{
         "actor",     "branch",        "kind",          "revision", "sequence", "meta",    "author_type", "role",
-        "base_revision", "base_hash", "result_hash", "merge_parents", "target", "provider", "history", "decision"};
+        "base_revision", "base_hash", "result_hash", "merge_parents", "target", "provider", "history", "decision", "plan_origin"};
     for (const auto& field : p.asObject())
         if (!kCommitKeys.count(field.first)) return mismatch("unknown field in the commit record");
     for (const char* key : {"actor", "branch", "kind", "revision", "sequence"})
@@ -1141,6 +1166,13 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
         ProviderRef pr{p["provider"]["profile"].asString(), p["provider"]["model"].asString()};
         if (!validateProviderRef(pr).ok()) return mismatch("invalid provider labels");
         m.provider = std::move(pr);
+    }
+    if (p.contains("plan_origin")) {  // MG-1236
+        const Json& o = p["plan_origin"];
+        if (!o.isObject() || o.asObject().size() != 2 || !o["model"].isString() || !o["audit_id"].isNumber()) return mismatch("invalid plan origin");
+        PlanOrigin po{o["model"].asString(), o["audit_id"].asInt()};
+        if (!validatePlanOrigin(po).ok() || m.operation != "mgl_compile") return mismatch("invalid plan origin");
+        m.planOrigin = std::move(po);
     }
     return m;
 }

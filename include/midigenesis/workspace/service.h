@@ -85,6 +85,16 @@ struct ProviderRef {
 };
 Status validateProviderRef(const ProviderRef& p);
 
+// MG-1236: the model label and provider audit id (MG-490 row seq) of the exchange that wrote a compiled MGL plan.
+// Recorded only with kind mgl_compile; the model label follows the ProviderRef model rules; auditId >= 1. Labels and
+// ids only: never prompts, answers, request ids or credentials. Errors: ws.service.plan_origin.
+struct PlanOrigin {
+    std::string model;
+    std::int64_t auditId = 0;
+    bool operator==(const PlanOrigin&) const = default;
+};
+Status validatePlanOrigin(const PlanOrigin& o);
+
 // MG-338: a decision recorded in the same transaction as the version it produced. Only `approve` may name a proposal
 // (which must be pending and becomes approved); `reject` is not a commit decision (it creates no version).
 struct DecisionInput {
@@ -115,6 +125,8 @@ struct ChangeRequest {
     // malformed and ws.service.out_of_scope when a note outside it changes. Absent: whole song (unchanged behaviour).
     // Never stored; `scope` stays the recorded text.
     std::optional<DeclaredScope> declaredScope;
+    // MG-1236: kind mgl_compile only: which model's plan was compiled (ws.service.plan_origin otherwise).
+    std::optional<PlanOrigin> planOrigin;
 };
 
 struct StagedChange {
@@ -164,6 +176,7 @@ struct RevisionMetadata {
     std::optional<RevisionId> target;  // restore, undo, redo
     std::string scope, rationale;
     std::optional<ProviderRef> provider;
+    std::optional<PlanOrigin> planOrigin;  // MG-1236: compiled versions whose plan a provider wrote
     UtcTime createdAt;
     bool recorded = false;  // false: derived from the version record (initial version, or saved before MG-378)
 };

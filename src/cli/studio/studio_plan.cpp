@@ -365,6 +365,12 @@ Result<Json> cmdPlanApply(Invocation& inv) {
     req.seed = seed;
     req.baseToken = bridge->token();
     req.label = "plan apply --mgl " + c->file.name + " (studio cli)";
+    if (inv.params["plan_audit_id"].isString()) {  // MG-1236: the exchange that wrote this plan (never inferred)
+        const std::string& t = inv.params["plan_audit_id"].asString();
+        if (t.empty() || t.size() > 18 || t.find_first_not_of("0123456789") != std::string::npos || t[0] == '0')
+            return Result<Json>::fail("studio.usage.plan_audit_id", "--plan-audit-id must be a positive whole number; nothing was written");
+        req.planAuditId = std::stoll(t);
+    }
     auto committed = ws::compilePlan(bridge.value(), req);
     if (!committed.ok()) return Result<Json>(committed.error());
     auto snap = inv.service.snapshotAt(committed->revision.str());
@@ -382,6 +388,7 @@ Result<Json> cmdPlanApply(Invocation& inv) {
     out["plan_state"] = std::string(ws::planStateName(snap->envelope.planState));
     out["versions"] = Json(committed->sequence - head.revision.sequence);
     out["change"] = changeReport(head.envelope, snap->envelope);
+    if (req.planAuditId) out["plan_audit_id"] = Json(*req.planAuditId);  // MG-1236
     Json warnings = Json::array();
     for (const auto& w : c->warnings) warnings.push(w);
     out["warnings"] = warnings;
@@ -481,13 +488,13 @@ void addPlanCommands(Registry& r) {
         "sequence", "content_hash", "score_hash", "music_hash", "plan_state", "versions", "change", "warnings"], "properties": {
         "file": {"type": "string"}, "sha256": {"type": "string"}, "seed": {"type": "integer"}, "revision": {"type": "string"},
         "token": {"type": "string"}, "sequence": {"type": "integer"}, "content_hash": {"type": "string"}, "score_hash": {"type": "string"},
-        "music_hash": {"type": "string"}, "plan_state": {"type": "string"}, "versions": {"type": "integer"}, "change": )js") +
+        "music_hash": {"type": "string"}, "plan_state": {"type": "string"}, "versions": {"type": "integer"}, "plan_audit_id": {"type": "integer"}, "change": )js") +
                                     changeSchema() + R"js(, "warnings": {"type": "array", "items": {"type": "string"}}}})js";
     add(r, "plan apply",
         "check, compile (--seed) and commit --mgl FILE as the next version (needs --base-revision unless --dry-run; --replace to replace music not "
         "from the current plan)",
         true, cmdPlanApply,
-        info(closed(branch + ", " + mgl + R"js(, "replace": {"type": "boolean", "description": "replace music that did not come from the current plan (--replace)"})js",
+        info(closed(branch + ", " + mgl + R"js(, "replace": {"type": "boolean", "description": "replace music that did not come from the current plan (--replace)"}, "plan_audit_id": {"type": "string", "pattern": "^[1-9][0-9]{0,17}$", "description": "MG-1236: the provider audit row of the exchange that wrote this plan; its model label and id are recorded with the version (--plan-audit-id)"})js",
                     "\"mgl\""),
              applyOutput, "write",
              {{{"studio", "plan", "apply", "--mgl", "{song}", "--input", "{song}", "--replace", "--dry-run", "--json"}, 5,
