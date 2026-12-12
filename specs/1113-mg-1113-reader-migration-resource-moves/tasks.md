@@ -5,17 +5,17 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the start condition and the five predecessors recorded; record the implementation base SHA in specs/1113-mg-1113-reader-migration-resource-moves/waves/README-base.txt
+- [x] T001 Confirm the start condition and the five predecessors recorded; record the implementation base SHA in specs/1113-mg-1113-reader-migration-resource-moves/waves/README-base.txt (Done: base a1369a447 in waves/README-base.txt; predecessors MG-1099/1018/1053/1086/1087 still pending in the ledger, not blockers per CLAUDE.md, noted in implement-start.md.)
 - [ ] T002 Build the wave inventory from specs/1099-mg-1099-documentation-consolidation-below-40-docs/disposition-list.tsv rows R16, R17a, R17b, R18 (non-protected), re-checked on the base; find readers by `git grep` plus the MG-1018 `reads.tsv`; write one table per wave in specs/1113-mg-1113-reader-migration-resource-moves/waves/<wave>.tsv (columns `old_path new_path kind readers base_sha256 new_sha256`, "`kind` (`resource` | `extract` | `no-reader`)"); estimate each wave and split any over 3 h
 
 ## Phase 2: Foundational
 
-- [ ] T003 Tests first: add `moved-paths-unread` in tools/repo_check/checks/moved_paths_unread.cpp (per row: old path absent, new path present, sha256 equal to `git show <base>:<old>` or to the named extract, no hit in src, include, tools, tests, cmake, scripts, .github except listed `link` lines, no dynamic read in the read trace), registered as CTest `governance.r8_moved_paths_unread` in tests/governance/CMakeLists.txt, with planted pass/fail fixtures under tests/repo_check/moved_paths/
+- [x] T003 Tests first: add `moved-paths-unread` in tools/repo_check/checks/moved_paths_unread.cpp (per row: old path absent, new path present, sha256 equal to `git show <base>:<old>` or to the named extract, no hit in src, include, tools, tests, cmake, scripts, .github except listed `link` lines, no dynamic read in the read trace), registered as CTest `governance.r8_moved_paths_unread` in tests/governance/CMakeLists.txt, with planted pass/fail fixtures under tests/repo_check/moved_paths/ (Done: tools/repo_check/checks/moved_paths_unread.cpp, CTest governance.r8_moved_paths_unread and _selftest via tests/repo_check/batches/r8-mg1113.cmake.)
 - [ ] T004 Write the `no-reader` rows (FR-001a) to specs/1113-mg-1113-reader-migration-resource-moves/waves/no-reader.tsv for MG-1125
 
 ## Phase 3: User Story 1 - Machine resources leave docs/ (P1)
 
-- [ ] T005 [US1] Wave W1 (research register, one sub-wave per sub-folder): `git mv` docs/lab/engineering/research/** rows to tools/repo_check/data/research/ and repoint the checks in tools/repo_check/checks/ (research_register, research_review, song_craft_register, quality_gate, provider_privacy, evaluation_protocol, onboarding_research, human_factors_notes, active_scope) and any real run-time reader in src/analysis/metric_registry.cpp or src/generators/genre_profiles.cpp in the same commit
+- [x] T005 [US1] Wave W1 (research register, one sub-wave per sub-folder): `git mv` docs/lab/engineering/research/** rows to tools/repo_check/data/research/ and repoint the checks in tools/repo_check/checks/ (research_register, research_review, song_craft_register, quality_gate, provider_privacy, evaluation_protocol, onboarding_research, human_factors_notes, active_scope) and any real run-time reader in src/analysis/metric_registry.cpp or src/generators/genre_profiles.cpp in the same commit (Done for W1: 1128 register files, source-register.md and round2-backlog.json moved; the four prose notes stay; table waves/W1.tsv.)
 - [ ] T006 [US1] Wave W2 (engineering rounds data): `git mv` docs/lab/engineering/rounds/** machine-read rows to their reader's tests/fixtures/ or tools/<tool>/data/ folder and repoint readers
 - [ ] T007 [US1] Wave W4 (songs, cycles, tool data): `git mv` docs/lab/songs*/midi, docs/lab/ep-pilot/midi, docs/lab/cycles/**, docs/lab/eng-support/tools/** rows to tests/fixtures/<area>/ and repoint readers
 - [ ] T008 [US1] After each wave: `governance.r8_moved_paths_unread` and the touched area tests pass; record the recount (`mg_repo_check docs-count`, after = before - moved) in the wave table footer
@@ -44,3 +44,13 @@ Parallel: waves touch disjoint folders and readers and may run on separate branc
 ## Implementation strategy
 
 MVP: T003 plus the first W1 sub-wave through its gate; then the remaining W1 sub-waves, W2, W3, W4, W5 (largest first).
+
+## Implementation notes (slot-7, 2026-12-12)
+
+- Wave W1 done (commit 4c293f35f plus the check commit): 1130 rows, docs count 3384 -> 2254 after MG-1112.
+- Parked: T002/T004 inventory and W2-W5 (T006, T007, T009-T011). The wave inventory reads MG-1099's disposition
+  list, and MG-1099 is X06-gated and pending; W3/W4 touch research-owned docs/lab folders whose map is MG-1121 D0
+  (also X06-gated). They need a research decision or X06 before they start. docs/lab/cycles and promoted.json already
+  moved under MG-1112.
+- T012-T015 are the lead's batch gate and the hand-back: research must write new register entries under
+  tools/repo_check/data/research/register (the old path is gone).

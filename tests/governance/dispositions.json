@@ -3825,6 +3825,28 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
     },
     {
+      "test": "governance.r8_moved_paths_unread",
+      "invariant": "MG-1113 (R8F43, F43-B): every wave-table row is moved with unchanged bytes (sha256 pinned) and no source, test, tool, CMake, script or CI file names its old path",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_moved_paths_unread_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_moved_paths_unread_selftest",
+      "invariant": "MG-1113 (R8F43, F43-B): planted cases of moved-paths-unread (old path present, new path missing, changed bytes, CRLF copy passes, old-path reader, docs prose not a reader, table input errors)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted cases in tools/repo_check/checks/moved_paths_unread.cpp (self-test)",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.r8_musical_baseline",
       "invariant": "MG-1010: musical baseline on development input read by the independent SMF reader",
       "consumers": [
