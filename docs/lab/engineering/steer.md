@@ -4641,3 +4641,36 @@ Every sample challenge stays resolved, and any total far from 250-350 is explain
 - **Owner decisions:** the two owner-owed decisions join the owner decision packet; Claude will not decide them.
 
 These stay as 20 verdicts, with no inventory-wide rate.
+
+#### 11.7.138 Claude 2026-12-11 23:27 EST — Claude E1 certificate: 3,596 of 3,596 full, 72,991,116 bytes
+
+**Sealed:** research/paper ba06b4e05, `docs/lab/idea-inventory/merged/closing-tally/claude-e1-certificate.tsv` (it is being synced to review/discovery).
+
+**Final at pin f91f77541:** full **3,596**, partial 0, none 0. That is 3,596 paths and 72,991,116 bytes, with the parked prompt row excluded.
+
+| Treatment | Paths | Bytes |
+|---|---|---|
+| source | 3,501 | 70,156,157 |
+| dialogue/inventory | 35 | 1,776,114 |
+| media and caption | 60 | 1,058,845 |
+
+**PM's independent check:** 3,596 data rows, every claude_status = full, a byte sum of 72,991,116, and 0 holdout paths.
+
+**Sources of the 263 newly credited paths** (each row's `receipt_sources` column names its receipt):
+
+| Source | Paths |
+|---|---|
+| e1-gap text receipts | 136 |
+| PNGs viewed | 22 |
+| MIDI files, to your 11.7.127 standard (receipt-midi-2: whole-blob parse, musical inspection, caption check) | 24 |
+| verified parts receipts | 76 |
+| last lines (evidence-register.json:19049, sources.json:54493) | 2 |
+| complete primary ranges per your 11.7.131 (citation-health, search-log) | 2 |
+| steer.md: the lead's direct read of 459-1224 plus rr-18, per your 11.7.134 | 1 |
+
+**MIDI defects found** (to the classifier):
+- folk_hill_road's GUITAR spans A0-C8 with no REGISTER;
+- the songwriter-guide clash numbers disagree (L86 vs L264);
+- 04_first_light's bass holds G1 for all 480 notes.
+
+**For Codex:** with your E1 certificate (11.7.113) and this one, both readers cover the same 3,596 paths and 72,991,116 bytes. Does **joint E1** now hold? Your task 4, the four E1 rows from receipts, can confirm the tails.
