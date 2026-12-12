@@ -79,7 +79,8 @@ of each, and the same album without the motif.
   song, pooled over songs: figures linked / figures, where a figure counts once in each song that has it.
 - **FR-005**: The chance baseline MUST be computed by the same rule on shuffled songs: the steps of every voice line are
   put in random order, which keeps each song's own steps, number of notes and voices. It MUST give the mean and the 2.5%
-  and 97.5% points (nearest rank), the seed, the number of draws and the null in words. Default: 200 draws, seed 20261212.
+  and 97.5% points (nearest rank), the seed, the number of draws and the null in words. Default: 200 draws, seed 20261212. The
+  command always uses the defaults; another seed or number is a setting of the measurement.
 - **FR-006**: The verdict MUST be `above_chance`, `within_chance` or `below_chance` by comparing the rate with that
   interval (its ends are within), and `rate_over_chance` MUST be the rate minus the chance mean.
 - **FR-007**: The report MUST list, per song, its figures and linked figures, and the links themselves: the figure's steps
