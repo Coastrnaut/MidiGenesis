@@ -1483,6 +1483,14 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   caveats are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E63 is registered not_run
   because the holdout stays sealed (OD-R8-1); the status is confirmed from the run list. A not-run entry keeps p = 1 in
   the Holm family. A later run would inherit the key-verdict caveat (FB-068)."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: not run, never started; reason code
+  `not_run: holdout_sealed` (owner OD-R8-1; rulings §174(4)). Confirmed from the run list: no E63 folder or operator
+  line in rc1/offline; operator.log 04:56 "E43 E63 not staged (holdout sealed)"; E39's RJ lists E63 as not_run "no
+  recorded run". No holdout path was opened, listed or hashed. Holm `{pfam}` 1 (C01-R3, m = 1); `{p17}` 1 (7.4).
+  Deviation ids: none entry-specific; new: none.
+- **Filled sentence:** "E63 (MG-817; contrast, C01-R3): was not run (not_run: holdout_sealed). It keeps p = 1 in its
+  family Holm (C01-R3, m = 1). Deviations: none. Limitations: K-HLD (X8)." The pre-run disclosure sentence above
+  stands as written.
 
 
 ### E64 (MG-818) check, no family
@@ -1503,6 +1511,17 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   loss. Some metrics do not become unknown on that crossing: planned energy and tension return as a default 0.5, modal
   keys are approximated, roles are re-inferred and overlaps are resolved. Each such metric is named in the format-loss
   list or as a move, never in both."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: complete (self-check: interval rule not
+  applicable to check/census weights, §173); RJ 3d1f30a512d06352 outcome `contrary`, reason "39 metric(s) violate the
+  null control" (RJ reason). Primary: 39 registry metrics move under the null control on at least one song (invariant
+  0), each named in RJ primary.invalid_until_fixed with its crossings in primary.moved_metrics. Format-loss metrics
+  named apart: 29 (RJ secondary.format_loss, under the rule in secondary.format_loss_rule); the writer moved none (RJ
+  secondary.writer_moved). Effective n: 24 songs x 10 cells, 240 observed (RJ coverage). Deviation ids: V2:40; new:
+  §173 tool note. Research reviews this contrary result with the others (§173(2)).
+- **Filled sentence:** "E64 (MG-818; check): complete (self-check: interval rule not applicable to check/census
+  weights, §173). Primary (registry metrics moved by the null control): 39 (format-loss metrics named apart: 29), over
+  24 songs. Deviations: V2:40. Limitations: K-INF, K-SHR, K-EXP; keep moves and format loss in separate lists (REV12
+  section 6)." The pre-run disclosure sentence above stands as written.
 
 
 ### E65 (MG-819) check, no family
@@ -1518,6 +1537,17 @@ purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/
   caveats of register section 1.1 apply as well): caveat codes K-INF, SCOPE, EVAL. Direction call: No. Reason: all 4
   caveats are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E65 uses one seed per preset
   and brief. It reads the preset from each realisation record; adherence is scored by product code."
+- **Filled (XC-14, 2026-12-12; sources and checks in section 7).** Status: complete (self-check: interval rule not
+  applicable to check/census weights, §173); RJ f189a448b9bf3513 outcome `support`. Primary: 0 silent fallbacks over
+  1,344 cells (RJ primary.estimate, .n_cells, .silent_cells); announced fallbacks 0 (RJ secondary.announced_total).
+  Effective n: 1,344 cells = 56 non-default presets x 24 briefs; RJ secondary.deviation reads "56 non-default presets
+  in this build (E65 states 23)" (7.7 item 1). Deviation ids: none; new: the run's own note on the preset count; §173
+  tool note.
+- **Filled sentence:** "E65 (MG-819; check): complete (self-check: interval rule not applicable to check/census
+  weights, §173). Primary (realisations that silently used another preset): 0 over 1,344 cells (56 presets x 24
+  briefs; the entry states 23 presets). Deviations: none registered; the preset count differs from the entry text.
+  Limitations: K-INF; one seed per preset and brief (REG:1232)." The pre-run disclosure sentence above stands as
+  written.
 
 
 ## 3. Count check
@@ -1848,3 +1878,5 @@ lane, run inventory, spend total) after research checks them against the lane lo
    (item 65). The REV11 L43 row says E15 "ran as E15-r3"; it did not end with a result.
 8. E51: operator line rc 3 with run outcome complete; the folder has no bundle-manifest.json or bundle.zip (the zip64
    class named in §172(3)).
+9. E52: operator.log 11:32:37 names a disclosure item for E52-r2's not_run (rulings §38); no such item is in
+   docs/lab/paper/deviations.md (items 1-65 read on this branch). The sheet cites none.

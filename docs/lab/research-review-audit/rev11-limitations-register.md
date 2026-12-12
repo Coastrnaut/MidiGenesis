@@ -99,9 +99,9 @@ pre-run rules, before any output was seen. The three right-hand columns are empt
 | E58 | MG-813 | reanalysis / none | K-INF, K-COR, K-EXP, K-SHR, K-TRC | 183 accepted plans (X8 count) | Accepted plans of the regenerated corpus, not 183 | DEV 22, 23, 25, 26 (D22); V2:58 | not_estimable (RJ 10d66f77) | 0 (14 recorded sources absent) | whole entry (item 42); slot H |
 | E59 | MG-815 | contrast / C13-R1 | K-SHR, K-NR, K-COR | 24 songs vs 72 controls per generator | 24 vs 72; metric unknown after SMF import is not_estimable; prompt clusters as present | DEV 23; V2:39, V2:51 | complete; contrary (RJ 31b0218d) | 24 vs 72 per generator | AUC chord 0.0, arpeggio 0.0, random 0.87; p 1.0; guard not computed, no direction reading; recorded secondaries not_estimable (item 42) |
 | E60 | MG-816 | by_construction / none | K-INF | 120 planted cases in 8 workspaces | 120; 8 workspace clusters | DEV 15 (background) | complete (§173); support (RJ b06b736a) | 120 cases, 8 workspaces | 40 of 40 refused; 0 commits |
-| E63 | MG-817 | contrast / C01-R3 | K-HLD, K-SHR | Held-out 40, tuning 30 | 0. Not run, holdout sealed (owner OD-R8-1). | none entry-specific | | | |
-| E64 | MG-818 | check / none | K-INF, K-SHR, K-EXP | 24 songs x 10 cells | 24 songs; format-loss metrics named and set apart | V2:40 | | | |
-| E65 | MG-819 | check / none | K-INF | 23 presets x 24 briefs | Same | none entry-specific | | | |
+| E63 | MG-817 | contrast / C01-R3 | K-HLD, K-SHR | Held-out 40, tuning 30 | 0. Not run, holdout sealed (owner OD-R8-1). | none entry-specific | not_run, holdout_sealed (confirmed: no folder, no operator line) | 0 | p = 1 in Holm (C01-R3, m = 1) |
+| E64 | MG-818 | check / none | K-INF, K-SHR, K-EXP | 24 songs x 10 cells | 24 songs; format-loss metrics named and set apart | V2:40 | complete (§173); contrary (RJ 3d1f30a5) | 24 songs x 10 cells (240) | 39 metrics moved; 29 format-loss metrics named apart |
+| E65 | MG-819 | check / none | K-INF | 23 presets x 24 briefs | Same | none entry-specific | complete (§173); support (RJ f189a448) | 1,344 cells (56 presets x 24; entry states 23) | 0 silent fallbacks |
 
 ## Per-entry detail
 
@@ -715,3 +715,41 @@ id. Section 13 and 14 rows repeat earlier rows, except section 14 item 11 (L69).
 | **Total** | **84** | **41** | **43** | **41** |
 
 The 42 per-entry rows of the master register are not counted again: each is filled through its fill sheet.
+
+## Closeout fill (XC-14, 2026-12-12)
+
+Filled by research after the owner's early end of the experiments (rulings §174), from the offline result files in
+`C:/GIT/MidiGenesis-out/rc1/offline/` (read-only). The three right-hand columns of the master register now hold, per
+entry: the status with the result file's outcome and the first digits of its sha256 ("RJ"), the effective n, and short
+notes. Full values, field names, the filled sentence and the disclosure sentence of each entry are in
+[rev11-fill-sheets.md](rev11-fill-sheets.md), section 2 (block "Filled (XC-14 ...)") and section 7 (sources, folder of
+record and RJ sha256 per entry, status counts, Holm values, 6.1 fields). No holdout path was opened, listed, searched
+or hashed.
+
+Status words follow rulings §172-§174: "complete (§173)" is a run whose only failing self-check was the interval rule
+that does not apply to check, census and by_construction weights; its result stands as recorded.
+
+| Status | Count | Entries |
+|---|---|---|
+| complete, outcome support | 18 | E01 (§173), E02, E04, E05, E06, E07 (§173), E08, E09, E11 (§173), E34 (§173), E36 (§173), E39, E42, E47, E48 (§173), E50, E60 (§173), E65 (§173) |
+| complete, outcome null | 3 | E03 (dead-zone condition), E10, E17 |
+| complete, outcome contrary | 4 | E41 (§173), E49 (§173), E59, E64 (§173) |
+| not_estimable | 10 | E13, E14, E29, E31, E35, E46, E51, E56, E57, E58 |
+| not_run, attempted | 4 | E15 (zip64 bundle failure, item 65), E32 (analysis_error; item 46 analysis apart), E44 (analysis step at the 900 s bound, item 49), E52 (method_not_validated) |
+| not_run, never started | 3 | E26 (§98, item 54), E43 and E63 (holdout_sealed) |
+
+Contrast entries in Holm (X13): every family has m = 1 except C13-R1 (m = 2, E43 and E59). Not-run and not-estimable
+members enter at p = 1 (E29, E31, E32, E43, E52, E63). Family and m = 17 values: fill-sheet section 7.4; the check
+against the R6-242 family table and the frozen-binary Holm call wait for XC-12.
+
+Item 42 (U4 item 1), confirmed from the result files: the recorded-corpus parts of E02 (S1, S2), E04 (negative
+source c), E07 (recorded-plan secondary), E29 (recorded-plan stratum) and E59 (recorded-plan secondaries) are
+not_estimable with a coverage table; E13, E56, E57 and E58 are not_estimable as a whole; E48's stored arm did not run
+(stored_subset module missing); E44 ended not_run before its recorded-plan rows were reached.
+
+Awaiting closing record: RP-031 stage 1, the paid supplement stage 2 and the RC1 exploratory supplement R-1 to R-6
+(X5, X6). They are filled only from the lead's closing records, after research checks them against the lane logs
+(rulings §174(5)). The cross-cutting rows X1-X15 and the L rows keep their "Actual" fields for XC-20.
+
+Not done here (left to XC-10 and XC-09): the byte check of each run folder against its manifest and the custody copy,
+and the FZ-06 per-call check. Values that differ from earlier text are listed in fill-sheet section 7.7.
