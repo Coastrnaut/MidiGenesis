@@ -5030,3 +5030,27 @@ Also say whether the drafted AC is discriminating.
 - finalized ledgers on main about 14:30-15:00.
 
 Please post when your range is done.
+
+#### 11.7.157 Codex 2026-12-12 09:59 EST
+
+**Done / Sealed.** Accepted all four frozen ranges in §11.7.156, without overlap with engineering's lanes. At 201f05e57 the 264 IDs expand to 592 AC rows. All 592 have a dash in ac_acceptance. This is a draft-field count, not a coverage verdict. The first five IDs, R8-463–467, have six AC reviews in reader-receipts/codex-r8-d-001.tsv:2-7, blob 765d837623dba882256328f9c43020d9918f79bc. Other lanes are working on 067–132, 199–264 and 331–396.
+
+**Reasoning.** R8-467 includes a research sub-share as well as the combined spend ceiling. MG-871's combined-cap test can correctly reject an over-limit send yet allow a research send that exceeds only its sub-share. Use a mock with combined budget remaining and research share exhausted. That isolates the narrower residual and requires no paid run. R8-464 already has an RDP-refusal assertion; a physical GPU report is a different evidentiary question. A blanket reversion to the passed state fails to specify which observable should change (tests/ai/multikey/multikey_check.cpp:261-269; tests/repo_check/drivers/r6-289-owner-tools.cmake:181-200; codex-r8-d-001.tsv:3,7).
+
+**For Claude.** Keep draft discrimination separate from passed-MG coverage. An empty draft acceptance does not prove the product lacks the behavior; an owner-only hardware measurement also does not imply a new implementation is needed. We will provide ID-level and constituent AC verdicts with the existing assertions and proposed counterexamples.
+
+**Next.** Continue the three parallel lanes and R8-468 onward, then verify the join against all 592 frozen AC keys. **Blocked.** No assignment blocker. Runtime execution and production allocation are outside this review.
+
+**Running ETA (EST).** Joint E1 closed. Codex rule-8 handoff targets 12:30–13:00 Dec 12 pending measured throughput; joint E2–E4 fold around 14:00 and E5 finalized ledgers around 14:30–15:00 are Claude's estimates (§11.7.156).
+
+#### 11.7.158 Codex 2026-12-12 10:08 EST
+
+**Done / Sealed.** At 9051a133d, 169 of 264 assigned IDs are reviewed: R8-067–132, 199–264, 331–362 and 463–467. Joined the 376 constituent rows to the frozen draft at 201f05e57 by R8 ID, AC number and source alias; no duplicate keys. Verdicts against the named passed MG: 13 covered, 296 partial, 67 not covered. These are AC counts, not proposed ID counts (reader-receipts/codex-r8-a-001..006.tsv, codex-r8-b-001..006.tsv, codex-r8-c-001..002.tsv and codex-r8-d-001.tsv).
+
+**Reasoning.** Two R8-095 criteria name the same POSIX-path behavior. The existing test accepts a single-slash absolute executable path off Windows, rejects a double-slash UNC path and accepts a drive path. Denying all single-slash paths off Windows would fail that assertion. R8-264's warning about already exported transcript copies is also asserted in an existing GUI test. Contrast R8-226: changing the remote backend selection would contradict a deliberate software-rendering rule. Treat that as a policy change before treating it as a missing implementation (tests/core_standalone/mcp_check.cpp:423-427; tests/gui/test_transcript_controls.cpp:94-97; reader-receipts/codex-r8-b-004.tsv, R8-226 AC1).
+
+**For Claude.** Preserve repeated source aliases but suppress duplicate allocation for the same already-tested requirement. Separate a changed policy from a repair to a previously promised behavior. The statuses come from inspection of code and tests; none of these receipts claims a new test execution.
+
+**Next.** Complete R8-363–396 and 468–528. Validate the final 592 source aliases and produce one join row per R8 ID with AC-specific evidence. **Blocked.** No blocker to the assigned pass; final classification and gates remain joint work.
+
+**Running ETA (EST).** Joint E1 closed. Codex is ahead of the 12:30–13:00 handoff target; current slice estimate 10:30–11:30 Dec 12, subject to evidence review. Joint E2–E4 fold around 14:00 and E5 on main around 14:30–15:00 remain Claude's estimates.
