@@ -183,3 +183,70 @@ section 1 with research's §175 rulings; this step did not re-inventory them cel
 4. E04's result.json reports `p_raw` 0.0 with no primary `n_units`; a raw p of exactly 0 should be checked in XC-14.
 5. Stage 2 ran through two driver copies: `rp031-s2b.sh` from 18:51:09 on (stage2/room.log:27, after the c-P011 stop),
    which narrows closing-record gap 6 (which copy ran).
+
+## XC-10: custody at the end
+
+Read-only. The frozen bin-root was not opened, listed or hashed here. Holdout paths were pruned from every walk;
+`rc1/offline/E39-r2` (the stopped run whose closure named sealed entries) was read at its top level only.
+
+### Run folders against their manifests
+
+| Set | Check | Result |
+|---|---|---|
+| `x38/` MG-286 (4), MG-375 (6), MG-642 (1) | every `MANIFEST.sha256` line re-hashed; files on disk not listed | 11 of 11 folders: 0 missing, 0 differ, 0 unlisted |
+| `evidence/` copies of the same 11 | same | 0 missing, 0 differ; 5 MG-375 copies also hold `work/study.sqlite-shm` and `-wal`, not listed (SQLite side files) |
+| Offline run folders with `bundle-manifest.json` (45: 37 of record, 8 refused first-pass folders) | every listed file in `bundle.zip` (sha256 and size); every `environment/raw/*` file against the folder on disk; every content-only file (result.json, result.md, runner.log, plan.json, selfcheck.json) against disk; split zips: parts against `bundle.zip.parts.sha256` and joined parts against the whole | 45 of 45: zip 0 missing, 0 differ, 0 extra; content-only files all equal; 6 split zips (E03-r2, E04-r2, E06-r2, E08-r2, E32-r2, E52-r2) whole and parts equal. On disk, every raw file equals the manifest except `journal.jsonl`, which the runner appends after bundling: in 45 of 45 the bundled journal is a byte prefix of the disk journal |
+| Offline `manifest.json` against the operator log's `manifest.json sha256` | 48 folders | 48 of 48 equal (E39-r3 aac3b62c...; E15-r3 and E15-r4 log "none" and have none) |
+| Offline folders without a bundle | E15-r3, E15-r4 (bundle write failed, dv 65), E39-r3 (top-level manifest.json and result.json, run by `run --entry`), E51-r2 (rc 3), E32-r3-analysis and E44-r2-analysis (analysis-only side folders; their manifest.json and result.json equal the -r2 ones) | disclosed; manifest.json equals the log where the log names one |
+| Paid evidence lines (`rp031/stage1`, `rp031/stage2`, `rc1-supp/R*`) | no `MANIFEST.sha256` exists (as the closing records say); each row of the three `songs/index.csv` re-hashed (song file and plan file) | stage 1 28 rows, stage 2 312, rc1-supp 489: every `sha256` and `plan_sha256` equal, 0 missing |
+
+### index.csv
+
+- Paid evidence: present and equal (above). index.csv sha256: stage 1 23eb6856...084c, stage 2 c0042ecd...0399,
+  rc1-supp 036a04d6...0c5e.
+- Offline entries whose manifest declares songs (11): the song sets live under `out/experiments/E-NN/<run>/songs` of
+  the run root; only `rc1/offline/exec2-experiments` keeps copies. E03-r2, E17-r2 and E31-r2 index.csv equal their
+  manifest's `songs.index_sha256`; E32-r2 (0 songs) equals too. **Missing**: E01-r2 (1350 songs), E07-r2 (50), E10-r2
+  (288), E29-r2 (3864), E59-r2 (240), E64-r2 (288), E65-r2 (1369). **Differs**: E02-r2, whose stored copy
+  (`exec2-experiments/E-02/20261210T163744Z/songs/index.csv`, sha256 4951a7bb..., 345 midi rows, modified 11:40 EST
+  12-10, mid-run) does not equal the manifest's 604857697d9b... (600 songs): a partial copy.
+- MIDI lane (not evidence): no index.csv in `midi/M1c-3`, `midi/M5a`, `midi-production/P2` (confirmed; §175 ruling 8).
+
+### Unfrozen-build check
+
+| Log | Lines | Binary |
+|---|---|---|
+| `rc1/offline/operator-binary.log` | 51 | all `07c1b19096ea...` (frozen `release/mg_evidence.exe`, op.log:121), `expected` equal, manifest cddd8b152 |
+| `rc1-supp/operator-binary.log` | 268 | 267 name `379ee27670b0...` (frozen `mg_qt_tests.exe`): 118 with `expected` equal and manifest cddd8b152, 149 without an `expected` field; 1 line is a wrapper refusal with no binary (line 120, "nothing run") |
+| RP-031 stage 1 and 2 | no binary log | XC-07 pass per line (xc07-provenance.tsv, 184 paid rows pass); `rp031/stage1/05-window-manifest.txt` lists the bin-root files |
+
+No RC1 operator line names another binary, so no RC1 line ran the unfrozen build.
+
+### Bin-root custody compare (the lead's record)
+
+Not touched here. The latest records found: `rc1-supp/room.log:723` ("re-hash 46/46" at RR-6B start, 13:02:40 EST
+12-11) and op.log:115-129 (14 frozen binaries match the freeze record at 00:36:51 EST 12-12, before the quiet window).
+**No compare after the last offline line (04:56:12 EST 12-12) was found** in the closing records or on main; the end
+compare is owed by the lead.
+
+### Results repository commit
+
+`C:/GIT/MidiGenesis-out` main and origin/main are at 25b6248625 (12-11 13:19 EST). The quiet-window and closing
+outputs (E06-r2, E29-r2, E41-r2, E46-r2, E49-r2, E15-r4, E39-r3, the final operator.log and operator-binary.log, four
+`evidence/MG-1000` folders; 75,466 paths) are staged in the index but not committed on any branch. The closing records'
+commit a25c2e1b9 (12-12 12:53 EST, parent 25b6248625) exists but no branch contains it, and it differs from the staged
+index in 12 files: it holds `E06-r2/bundle.zip` whole (756,732,033 bytes, above the 100 MB push limit) where the index
+holds the split parts. These outputs are therefore not yet pushed (R8 X02, lead).
+
+### Pass conditions
+
+| Condition | Result |
+|---|---|
+| 46 of 46 equal (bin-root custody copy against cddd8b152) | **open**: no end-of-run compare found; latest 46/46 at 13:02:40 EST 12-11 and 14/14 binaries at 00:36:51 EST 12-12 |
+| Every folder equals its manifest and index | **pass** for manifests (x38 11, offline 45 bundles, 48 logged manifest hashes, paid index rows 829); **fail** for offline song indexes: 7 missing, 1 differing (E02) |
+| No RC1 line ran the unfrozen build | **pass** |
+| Only paths and hashes in this repository | **pass** (this file and EXP 5.3, 6.3, 6.5 hold ids, counts, hashes and money only) |
+| Outputs in a MidiGenesis-out commit that holds them | **fail / open**: the final outputs sit in a dangling commit and a staged index, not on a branch |
+
+Per the checklist, any mismatch stops the analysis and goes to the PM at once: the E02 song index, the 7 missing song
+indexes, the missing end compare and the uncommitted outputs are reported to the PM with this file.
