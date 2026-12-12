@@ -8,8 +8,9 @@ the PM. Answer with the number and a letter, for example "1 A, 2 A".
 
 - 42 registered offline experiments: 25 ran, 10 could not be estimated, 7 did not run. Of the 25 that ran, 18 met
   their registered rule for support, 3 found no effect and 4 went against the claim.
-- "Met the registered rule" is not the same as "the claim is shown". One of the 18 (E04) carries no evidence; see
-  question 2.
+- "Met the registered rule" is not the same as "the claim is shown". Most of the 18 show
+  something narrower than the claim's full wording (support-validity-review.md). For one of them, E50, the result
+  also met the condition registered against it (3 of 83 codes), so the paper makes only a narrow claim from it.
 - Spend: 934.212748 USD billed. The run logs total 939.321898 USD, which includes 5.109150 USD booked but not billed.
   The paid evidence lines cost 160.050544 USD.
 - The results are exploratory. Nothing here is a confirmatory test or a listening result.
@@ -62,6 +63,6 @@ engineering ledger cites only the run on the previous candidate (20261209T185826
 ## Sources
 
 Counts: [xc08-10-checks.md](xc08-10-checks.md), [rev11-limitations-register.md](rev11-limitations-register.md).
-Rulings §174-§178: [rulings-2026-12-10.md](rulings-2026-12-10.md). Ledger citation: `paper/experiments.md`, Track C1
+Rulings §174-§185: [rulings-2026-12-10.md](rulings-2026-12-10.md). Ledger citation: `paper/experiments.md`, Track C1
 part 2.1; origin/main's ledger was searched again on 2026-12-12 and still does not name run 20261209T200610Z. Open
 items: `paper/reviews.md` section 6.
