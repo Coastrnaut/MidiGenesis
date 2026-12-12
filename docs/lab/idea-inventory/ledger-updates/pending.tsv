@@ -5,3 +5,6 @@ RP-497	done		same	research/rp-251 62b77aac0
 RP-498	done	energy: rho >= 0.8 in 0 of 6 is velocity; notes per bar 1 of 6	same	research/rp-251 62b77aac0
 RP-499	done	24/24 and 19/24 count metrics that fell under shuffle, not invariance	same	research/rp-251 62b77aac0
 RP-500	done	deviations 8 and 9 concern X4 and X6/X7, not X1	same	research/rp-251 62b77aac0
+RP-333	blocked	not met: needs ask A (direct-notes bench arm, comparative_benchmark.cpp:411-417 has only MGL-plan arms) and owner Q-A	specs/rp-240-plan-vs-direct-notes/status.md; docs/lab/paper/findings/RP-240-outcomes.tsv	research/rp-240 7da82d5b9
+RP-334	blocked	partly met: recorded full-vs-flat result (exploratory) reopens paper text calling it untested; needs Q-A, Q-B	same	research/rp-240 7da82d5b9
+RP-335	blocked	not met: needs ask C (smf diff --target TRACK:BARS) and owner Q-C	same	research/rp-240 7da82d5b9
