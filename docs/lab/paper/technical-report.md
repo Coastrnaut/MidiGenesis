@@ -466,9 +466,9 @@ propose. Tool changes are staged as proposals. No role gets shell, network, file
 inventory (unpinned binary) the MCP server listed 70 tool contracts (65 distinct operations and 5 variants). The README
 states 69. The paper build tree has no MCP server executable. So this count was not re-taken on the pinned build, and
 the discrepancy is unresolved. In exploratory logs, tool use ranged from 0 to 520 calls, depending on settings
-(manuscript Section 5.11). A role answer refused by the provider path, for example one truncated at the token limit, is
-replaced by the role's offline generator; the provenance label records it, but the run records do not count it
-(Section 9.2a, limitation 14).
+(manuscript Section 5.11). A role answer refused by the provider path, for example one truncated at the token limit,
+is discarded and the role keeps only its offline result; the provenance label records it, but the run records do not
+count it (Section 9.2a, limitation 14).
 
 ### 2.6 Song workspace (implemented, tested-repo, tested-X4)
 
@@ -637,7 +637,7 @@ next eight from 2026-12-04 and the last four from 2026-12-05 (UTC). They come fr
 changes an X1-X8 number. The 22 rows cover 23 audit item numbers (items 1-25 except 16 and 17, which need no code change) and five changes
 listed without one; three of those five are later items of the same list (26: resend by the HTTP library; 27: fixture
 line endings and the X1 census; 28: library transcendental functions). Of the 22 rows, 21
-are fixes.
+are fixes. The RC1 build `3190b5597` already contained the 16 fix commits checked by ancestry.
 After the later rows, only items 8 and 13 remain partly open. Item 1 is listed for completeness, because the album
 layer was merged after the pin rather than fixed.
 
@@ -1149,7 +1149,7 @@ record before its loss (deviation 23); they cannot be re-verified.
 | -- unknown name (engine, parameter, instrument) | 3 | 0 / 0 / 3 Qwen | taxonomy:49-66, 177-215 |
 | -- other checks (`mgl.compile.engine_failed`, `mgl.patch.overlap`) | 2 | 2 / 0 / 0 / 0 | taxonomy:68-87, 135-152 |
 | Accepted by the earlier harness, after up to two repair turns | 183 | 54 / 55 / 46 / 28 | x8:7, 13, 19, 25 (`recorded_ok`); census:7-15 |
-| - with no repair turn | 48 | 0 / 14 / 6 / 28 | lost; `archive/review-wave2/fact-audit-D.json:877` |
+| - with no repair turn | 48 | 0 / 14 / 6 / 28 | lost; `archive/review-wave2/fact-audit-D.json:877` (git history, 9b6750ccc) |
 | - after one repair turn | 77 | 12 / 41 / 24 / 0 | lost; as above |
 | - after two repair turns (beyond the product's limit) | 58 | 42 / 0 / 16 / 0 | lost; as above |
 | Scored in measure 5 (seeds 2026 and 7) | 176 | 54 / 55 / 42 / 25 | x8 measure 5 `realised`: 28+26, 30+25, 23+19, 13+12 (x8:1776, 1798, 1820, 1842, 1864, 1886, 1908, 1930) |
@@ -1190,7 +1190,7 @@ not estimate how often the product would accept these plans. Table T15 sets the 
 |---|---|---|
 | Repair turns allowed | 2 (`maxRepairs = 2` at d1a4b24a; run meta `"repairs": 2`, lost) | 1 (`kMaxLlmPlanRepairTurns = 1`, `llm_song_plan.h:49` at f30c9b8d) |
 | Repair content | full diagnostics with hints | diagnostic codes and locations only, without the rejected plan (`llm_song_plan.cpp:161-165` at f30c9b8d) |
-| Accepted with 0 / 1 / 2 turns | 48 / 77 / 58 (lost; `archive/review-wave2/fact-audit-D.json:877`) | not measured |
+| Accepted with 0 / 1 / 2 turns | 48 / 77 / 58 (lost; `archive/review-wave2/fact-audit-D.json:877`, git history, 9b6750ccc) | not measured |
 
 Three consequences follow (rev04 section 3b). The 58 accepted after two turns would have been refused by the
 product's turn limit. The 77 accepted after one turn were within the product's turn limit but not under its repair
@@ -1405,9 +1405,8 @@ tested in the repository, tested here, or only observed.
 The runs in this subsection are **exploratory**. They were not preregistered by this paper. Each used a single model
 version, mostly **one run per cell**, and none is a matched comparison. None used the pinned build of X1-X7. The P1a
 pilot's Claude arm ran on a build that includes a post-pin prompt fix (Section 4). The earlier engineering runs used
-the builds of their time. We therefore report them as a catalogue of failure modes, not as rates. The counts may include role parts that the
-product filled with its offline generator after refusing a role answer, a path present at the pin as in RC1 (Section
-9.2a, limitation 14); X1-X8 are unaffected. The counts are below
+the builds of their time. We therefore report them as a catalogue of failure modes, not as rates. Role answers may have been
+cut and discarded in these runs too; that was not counted (Section 9.2a, limitation 14); X1-X8 are unaffected. The counts are below
 (Table T10). The cells differ in model, settings, prompt version and build. So the counts must not be read as
 Claude-vs-Qwen, plan-vs-notes or tools-vs-no-tools comparisons. The runs come from two sources. One is the P1a pilot (the earlier pilot P1, `docs/lab/p1`, before RC1; not the P1
 production lane of manuscript Section 6.4):
@@ -1443,9 +1442,8 @@ None of this tests whether tools help.
 <!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "Appendix B. Exploratory provider-run counts" -->
 
 **Table T10.** Counts behind the failure modes of manuscript Section 5.11. Each cell is one configuration, mostly one
-run. Cells differ in model, settings, prompt version and build, so no row may be compared with another. Role outcomes
-may include parts filled by the offline generator after a refused role answer; the records do not count them
-(Section 9.2a, limitation 14).
+run. Cells differ in model, settings, prompt version and build, so no row may be compared with another. Role answers
+may have been cut and discarded in these runs; that was not counted (Section 9.2a, limitation 14).
 
 | Run | Model and settings | Outcome counts | Tool calls | Cost |
 |---|---|---|---|---|
@@ -1471,16 +1469,17 @@ without a result; not billed spend); the P1a Claude arm added 1.21 USD.
 The RC1 runs ended on 2026-12-12 at about 13:20 EST, by the owner's declaration, with nothing in flight (deviation
 item 66). This section holds the detail behind manuscript Section 6.2. All results are exploratory. Every number in
 Section 7.1 comes from the entry's `result.json` in the private results repository, at commit 2dcf0545b, under `rc1/offline/<folder>/`.
-The Holm-adjusted values wait for the frozen claim table (XC-12). No reproduction step has run: not step W on
+The Holm-adjusted values come from the frozen claim table (Section 7.2). No reproduction step has run: not step W on
 Windows, not the Linux leg and not the macOS leg.
 
 ### 7.1 Per-entry detail
 
 Planned 42 entries: 39 attempted, 3 never started (E26, E43, E63). Of the 39, 35 completed with a valid outcome and
 4 failed (E15, E32, E44, E52). So 25 entries have a result, 10 are not estimable and 7 are not run. Of the 25, 18
-met their registered criterion or, where none was set, completed; 3 gave a null result (E03, E10, E17); and 4 went
-against their criterion (E41, E49, E59, E64). Most of the 18 are narrow; the result
-column gives the limit (validity review, `research-review-audit/support-validity-review.md`; rulings §184). "Weight" is the registered kind of entry. A raw p is one-sided, exploratory and unadjusted. A dash
+are recorded as support; 15 of them met a registered criterion and three had none (E11, E39, E60). Of the others, 3
+gave a null result (E03, E10, E17); and 4 went against their criterion (E41, E49, E59, E64). Most of the 15 are
+narrow; the result column gives the limit (validity review, `research-review-audit/support-validity-review.md`;
+rulings §184). "Weight" is the registered kind of entry. A raw p is one-sided, exploratory and unadjusted. A dash
 under "MDE" means that the entry has no test. A dash under "Items" means that no deviation item names the entry. The
 hash column gives the first 16 digits.
 
@@ -1493,7 +1492,7 @@ hash column gives the first 16 digits.
 | E03 | contrast | result | smallest median rank correlation 0.993 [0.990, 0.997]; raw p 0.00057; 60 dead zones in swing | 24 songs per parameter | d 0.73 | - | E03-r2 | `4f333cf11a0262d0` |
 | E04 | contrast | result | motif-finder recall 670 of 670, with refusals as misses 0.997 [0.990, 1.0]; false positives 102 of 166 unrelated songs, 0.61 [0.54, 0.69], and 146 of 168 engine-made songs, 0.87 [0.81, 0.91]; ROC AUC 0.81 [0.74, 0.87]; raw p written as 0.0 (limit value). Development detector: 0 of 96 inner-voice plantings. Originality screen: 670 of 670 by construction. Regenerated negative source not estimable | 24 songs, 670 of 672 plantings | none useful (no variance) | 23, 26, 28, 42 | E04-r2 | `18f0dcdb180cf17f` |
 | E05 | contrast | result | 0 of 600 invalid plans passed [0, 0.0064]; raw p 4.3e-14; 12 named single-edit classes, 471 distinct texts; 33 refusals were internal errors | 600 items | 0.021 | - | E05-r2 | `61441394992f6e9d` |
-| E06 | contrast | result | 0 of 300 allowed edits refused [0, 0.0126]; raw p 1.9e-14; one-note edits beside a region lock only | 300 edits | 0.040 | - | E06-r2 | `75b535a55acf5d55` |
+| E06 | contrast | result | 0 of 300 allowed edits refused [0, 0.0126]; raw p 1.9e-14; one-note edits beside a region lock only | 300 edits | 0.040 | 26, 52 | E06-r2 | `75b535a55acf5d55` |
 | E07 | check | result | 68,580 of 68,580 notes exact after re-import and re-export; first export not compared with the composition; recorded-plan part not estimable | 50 items | - | 23, 26, 42 | E07-r2 | `aba1807f0df829a9` |
 | E08 | contrast | result | 0 of 1,000 histories lost a revision [0, 0.0038]; raw p 0.000043; 595 histories had a process killed, 0 of 595 lost [0, 0.0064], p 0.0025 on those (not registered) | 1,000 histories, 595 kills | 0.0069 | - | E08-r2 | `951d8eaa38735ab8` |
 | E09 | check | result | ICC(1) 0.996 [0.989, 0.999]; fixed plans, only the generated parts vary | 24 briefs x 20 seeds | - | - | E09-r2 | `ab4f9dbbccdc314e` |
@@ -1502,19 +1501,19 @@ hash column gives the first 16 digits.
 | E13 | census | not estimable | 14 recorded source files missing | 0 | - | 23, 25, 26, 42 | E13-r2 | `c9aa16df770caf31` |
 | E14 | check | not estimable | 21 of 21 cells not observed: no such setting in the build | 0 of 21 cells | - | - | E14-r2 | `b31bd475f895c990` |
 | E15 | check | not run | evidence bundle too large to write; every step had completed | 0 | - | 26, 65, 69 | E15-r3, E15-r4 | - |
-| E17 | contrast | result | shift 0.0 [0.0, 0.0]; raw p 1.0 | 24 songs (0 non-zero) | d 0.55 | 26 | E17-r2 | `54fdf5625dcc43c8` |
+| E17 | contrast | result | shift 0.0 [0.0, 0.0]; raw p 1.0 | 24 songs (0 non-zero) | no useful MDE (registered d 0.55 assumes 24 differing songs) | 26 | E17-r2 | `54fdf5625dcc43c8` |
 | E26 | check | not run | never started; needs sub-runs over a set with sealed entries | 0 | - | 54 | - | - |
 | E29 | contrast | not estimable | 0 of 24 briefs differ, at least 5 needed; enters Holm with p = 1 | 24 briefs | - | 23, 42 | E29-r2 | `011070981f8192cc` |
 | E31 | contrast | not estimable | no command measures album links; enters Holm with p = 1. 216 cells completed. Duplicate flags per album: A 3.61, B 3.42, C 3.42 (B equals C by construction) | 24 album briefs | - | 30 | E31-r2 | `1de460edaf724a84` |
 | E32 | contrast | not run | `analysis_error`; part 2 declared not run; enters Holm with p = 1 | 0 | - | 26, 27, 29, 30, 46 | E32-r2 | `48cd079c3f76a7b1` |
 | E34 | by construction | result | 240 of 240 planted cases contained; 240 harmless twins completed per arm | 240 cases | - | - | E34-r2 | `fbe9ecd8ff1a5674` |
-| E35 | by construction | not estimable | one tool not tested on the in-app path; 0 false accepts in the 96 cells tested | 96 cells | - | - | E35-r2 | `c100dc4e74c828a1` |
+| E35 | by construction | not estimable | one tool not tested on the in-app path; 0 false accepts for the other 96 of 97 tools (26,400 inputs) | 96 of 97 tools | - | - | E35-r2 | `c100dc4e74c828a1` |
 | E36 | by construction | result | 0 violations | 131 distinct cases | - | - | E36-r2 | `a657f59e1c0ff07f` |
 | E39 | census | result | same-sign share: E02 1.0, E47 1.0, E50 0.667; E10 and E17 no label; E02 has no negative difference, so its 1.0 was certain | 5 of 17 contrasts | - | 52, 54 | E39-r3 | `7a340354e20857c6` |
-| E41 | check | result | 817 of 898 relation pairs hold (0.910); 8 violated; 73 unchecked | 1,000 cases per relation and class | - | - | E41-r2 | `bc006166b2b1f757` |
+| E41 | check | result | 817 of 898 declared relation pairs hold (0.910 of all, 0.990 of the 825 checked); 8 violated; 73 unchecked | 1,000 cases per relation for metrics; 2 cases for each failing engine component | - | - | E41-r2 | `bc006166b2b1f757` |
 | E42 | check | result | agreement 0.971 [0.929, 1.0]; metre 0.971, four other fields 1.0; agreement, not correct reading: 67 of 240 pairs match all stated targets | 240 paraphrases, 24 clusters | - | - | E42-r2 | `045361f122ddbdc5` |
-| E43 | contrast | not run | `holdout_sealed`; enters Holm with p = 1 | 0 | - | - | - | - |
-| E44 | census | not run | `analysis_error` at the 900 s limit after 491 recorded calls; rerun timed out | 0 | - | 23, 26, 42, 49 | E44-r2 | `765a83c4e16321f9` |
+| E43 | contrast | not run | `holdout_sealed`; enters Holm with p = 1 | 0 | - | 52, 54, 66 | - | - |
+| E44 | census | not run | `analysis_error` at the 900 s limit after 481 recorded calls; rerun timed out | 0 | - | 23, 26, 42, 49 | E44-r2 | `765a83c4e16321f9` |
 | E46 | census | not estimable | void: benchmark stages failed, no slope | 0 | - | - | E46-r2 | `f565fd60c3244463` |
 | E47 | contrast | result | shift 0.102 [0.067, 0.144]; raw p 0.00014; planted place named in 213 of 283 pairs, and in 163 before the fault | 24 songs (288 pairs) | 0.062 | 31 | E47-r2 | `d0b212c547337dee` |
 | E48 | check | result | 200 of 200 wrong statements caught, 0 of 200 correct ones flagged; template sentences only; 377 of 709 statements by the rule-based critic (24 items) called contradicted, cause not known; stored part not run | 600 statements | - | 42 | E48-r2 | `cad3f5d3d5b46705` |
@@ -1527,8 +1526,8 @@ hash column gives the first 16 digits.
 | E58 | reanalysis | not estimable | 14 recorded source files missing | 0 | - | 22, 23, 25, 26, 42 | E58-r2 | `10d66f7701aa68e2` |
 | E59 | contrast | result | AUC chord 0.0 [0, 0], arpeggio 0.0 [0, 0], random 0.869 [0.740, 0.975]; raw p 1.0; guard not computed | 24 songs, 72 controls per generator | 0.9 | 23, 42 | E59-r2 | `31b0218d15445c26` |
 | E60 | by construction | result | 40 of 40 stale edits refused; 40 of 40 controls accepted | 120 cases | - | - | E60-r2 | `b06b736adadfe913` |
-| E63 | contrast | not run | `holdout_sealed`; enters Holm with p = 1 | 0 | - | - | - | - |
-| E64 | check | result | 39 metrics moved under the null control; 29 listed apart as format loss | 24 songs, 240 cells | - | - | E64-r2 | `3d1f30a512d06352` |
+| E63 | contrast | not run | `holdout_sealed`; enters Holm with p = 1 | 0 | - | 52, 54, 66 | - | - |
+| E64 | check | result | 39 metrics moved under the null control; 29 metrics, 3 of them among the 39, also changed through format loss | 24 songs, 240 cells | - | - | E64-r2 | `3d1f30a512d06352` |
 | E65 | check | result | 0 silent fallbacks, as reported by the program; adherence passed in 87 of 1,368 cells, in five of 57 presets | 1,344 cells | - | - | E65-r2 | `f189a448b9bf3513` |
 
 *E41, relations that failed.* Under velocity scaling: `rhythm.accent_alignment`, `rhythm.metric_accent_alignment`,
@@ -1562,7 +1561,7 @@ E07, E11, E34, E36, E41, E48, E49, E60, E64, E65) carry the runner outcome "self
 an interval on plain counts; research ruled that their results stand (rulings §173).
 
 Full hashes, manifests, dates and paid-line detail are in `paper/experiments.md` Sections 5.3, 6.3 and 6.5. Rulings
-are in `research-review-audit/rulings-2026-12-10.md` at e83e73771 (branch `research/paper`).
+are in `research-review-audit/rulings-2026-12-10.md` at 3dd6fbe89 (branch `research/paper`).
 
 ### 7.2 Historical grades under v2/decision-rules.md
 
@@ -1627,12 +1626,15 @@ category.
 that value; Holm-adjusted p across the 17 primaries (m = 17, round-level count only); claim-table status; fallback used; E39 label; E26 identity; rule applied (O-1 to O-6, with M-1 to M-4);
 reason state change; historical grade (G-1, G-2).
 
-**Status of this fill: recomputed by research; waiting for the frozen claim table (XC-12).** The Holm values, claim-table
-statuses and grades below were worked out by research from the 15 result files and the frozen rules, without the R6-242
-family table, which does not exist yet. Inputs, file hashes, and the sorted list are in
-`docs/lab/research-review-audit/xc15-holm-recompute.md`. Every raw p below is a raw p (exploratory, unadjusted). Every
-family value is a Holm-adjusted p (family as named, m as named, exploratory). Every m = 17 value is a Holm-adjusted p
-(m = 17, exploratory) and is used only in the count of rule RL-1. Alpha is 0.05.
+**Status of this fill: matches the frozen claim table (XC-12).** The Holm values and claim-table statuses below are
+those of the frozen tool's unedited output: `family-table.json` (sha256
+7b0847ada0d80a703258cf45f02c958fa7cf6e22a3d5a29438f54ffbaf34bbf9) and `claim-table.json` (sha256
+8265714363c223f1c15fd60ee33d06e9e30cc149a2c9a08feae7e69c06f8bdbe). Their permanent path will follow. Research had
+worked out the same values before from the 15 result files and the frozen rules
+(`docs/lab/research-review-audit/xc15-holm-recompute.md`). The grades are research's, by the frozen rules. Every raw
+p below is a raw p (exploratory, unadjusted). Every family value is a Holm-adjusted p (family as named, m as named,
+exploratory). Every m = 17 value is a Holm-adjusted p (m = 17, exploratory) and is used only in the count of rule
+RL-1. Alpha is 0.05.
 
 **Table 7.2a. Outcomes and Holm values.**
 
@@ -1668,16 +1670,17 @@ Wording for the rows without a test:
 
 Notes:
 
-1. **E03.** Its frozen support predicate names only the p value and the five median rho values, and both parts hold. Its
-   frozen falsifier also fails the entry when any dead zone remains, and the result file records `null` for that reason.
-   The recorded outcome decides here (rule O-3). If the XC-12 table evaluates the predicate text alone, it will show
-   C16-R1 as newly backed, which would be a difference to settle.
+1. **E03.** Its frozen support predicate names only the p value and the five median rho values, and both parts hold.
+   Its frozen falsifier also fails the entry when any dead zone remains, and the result file records `null` for that
+   reason. The recorded outcome decides here (rule O-3). The frozen claim table gives C16-R1 as `measured: null` as
+   well.
 2. **E04.** The registered primary is the motif finder, and its recall is a real measurement: a miss was possible.
    It is always stated with the false-positive rates: recall 670 of 670 (0.997 [0.990, 1.0] with the 2 refused
    plantings as misses), false positives 102 of 166 unrelated songs (0.61 [0.54, 0.69]) and 146 of 168 engine-made
-   songs (0.87 [0.81, 0.91]). The p of 0.0 is the limit value for 24 equal song means, not an exact probability. C15
-   may not say that the finder tells planted recurrence from chance. Only the originality screen, a secondary
-   detector, has a recall fixed by construction (RP-372, MG-3442; rulings §184).
+   songs (0.87 [0.81, 0.91]). The p of 0.0 is the limit value for 24 equal song means, not an exact probability. At
+   the shipped threshold, a hit does not tell a planted recurrence from chance repetition; the score itself
+   separates them in part (ROC AUC 0.81 [0.74, 0.87]). This is all C15 may say (rulings §189). Only the originality
+   screen, a secondary detector, has a recall fixed by construction (RP-372, MG-3442; rulings §184).
 3. **E08.** Loss count: 0 of 1,000 histories, of which 595 had a process killed (observed); on those 595 alone the p is
    0.0025, not registered, and the decision holds. Loss rate against 0.01, one-sided exact binomial (exploratory
    association): the raw p and family value are in the table.
@@ -1711,7 +1714,7 @@ merged regrade worksheet below.
 | E43 | C13-R1 | no label (holdout sealed) | not available (E26 not run) | O-6; the family falls through E59 (C-2) | see E59 | see E59 | C13: see E59 |
 | E47 | C04-R3 | robust (share 1.0) | not available (E26 not run) | O-1, then M-3: holds | none | B → B | C04: B → B |
 | E50 | C05-R3 | mixed (share 0.667) | not available (E26 not run) | O-1, then M-3: holds; W-2 from check E49 (`contrary`): weakens | conceded flag set by E49, not by E50 | A → B | C05: B → B |
-| E52 | C01-R4 | no label (not run) | not available (E26 not run) | O-6: holds | none | A → A | C01: B → B |
+| E52 | C01-R4 | no label (not representable) | not available (E26 not run) | O-6: holds | none | A → A | C01: B → B |
 | E59 | C13-R1 | no label (not representable) | not available (E26 not run) | O-4, C-2: falls; W-2 from checks E41 and E64 (`contrary`) | fallen flag set; one direct contrary link | B → C (the frozen narrowing is applied) | C13: B → C |
 | E63 | C01-R3 | no label (holdout sealed) | not available (E26 not run) | O-6: holds | none | B → B | C01: B → B |
 
@@ -1719,10 +1722,15 @@ The narrowing that decides E59's row is frozen: the composite is removed from qu
 E41 check C13-R1 is narrowed to the components that hold. The manuscript carries both (Section 6.2, Slot E, and Sections
 7.2 and 9), so the grade is C under rule O-4, not D, and claim C13 follows it (rulings §183). No grade rises in this record.
 
-**Count under rule RL-1 (m = 17).** Seven of the 17 members have a Holm-adjusted p (m = 17, exploratory) below 0.05: E02,
-E03, E04, E05, E06, E08 and E47. E03's outcome is `null`, so six reasons count as newly backed: C02-R1, C04-R3, C05-R2,
-C07-R3, C09-R1 and C15-R2. That meets the frozen threshold of six exactly. The results are exploratory, the count has no
-margin, and most of the six are narrow (rulings §184). The threshold statement is never printed without that sentence.
+**Count under rule RL-1 (m = 17).** Seven of the 17 members have a Holm-adjusted p (m = 17, exploratory) below 0.05:
+E02, E03, E04, E05, E06, E08 and E47. E03's outcome is `null`, so six reasons count as newly backed: C02-R1, C04-R3,
+C05-R2, C07-R3, C09-R1 and C15-R2. That meets the frozen threshold of six exactly. The results are exploratory, the
+count has no margin, and most of the six are narrow (rulings §184). The threshold statement is never printed without
+that sentence. The frozen claim table gives the same count, 6 against a threshold of 6, and the same six reasons.
+
+**Seven marked, six counted (rulings §188).** Seven reasons hold in their own family. Six of them also hold across
+all 17 tests, which is the preregistered count. The seventh, C05-R3 (E50), does not (0.0416 against 0.416), and its
+registered falsifier was met as well; it is not counted. C05-R3 gets only the narrow claim of note 4.
 
 Later exploratory studies and the production and cost lanes (P1, P2, P3, P5) are described in manuscript Section 6.4;
 none is an RC1 entry, none is pooled with RC1, and none enters a grade here. P2 (protocol O's arms on new briefs) is
@@ -1874,31 +1882,35 @@ First-revision text (X1-X7); manuscript Sections 8-9 summarise it and add X8.
 13. **No systems measurements** beyond command wall time (about 25 ms per logged command for X1-X3 and X5-X7; 132 s
     for 2,387 X4 requests). Project sizes, memory and build time were not measured.
 
-### 9.2a Limitation found in RC1: silent offline fallback per role
+### 9.2a Limitation found in RC1: cut role answers, and who wrote the notes
 
-14. **Silent offline fallback per role, in the RC1 build and already at the pin** (added with manuscript Section 8.2,
-    item 19). In the evidence build (3190b5597), a role answer that stopped at the output token limit was refused, and
-    the product filled that role's part with its offline generator without announcing it. The same code path already
-    exists at the pinned build: the refusal (`src/orchestration/role.cpp:400` at f30c9b8d), the provenance label
-    "fallback: <reason>" (`role.cpp:260`), and the offline fill of role parts and commentary
-    (for example `src/orchestration/melody_specialist.cpp:218-222`; commentary: `src/orchestration/specialist_util.cpp:162-165`). It does not touch
-    X1-X8, which called no model (X8 replays recorded plans), but the exploratory provider counts of Section 6.11 and
-    Table T10 may include offline-filled role parts.
-    The run's result file, which the analyses read, does not record the fallback: it keeps no role provenance and no
-    fallback reason. A coordinator log line carries the fallback label only for a step's first provenance, so a later
-    fallback in the same step leaves no log trace; inside the workspace, a proposal from such a step names the offline
-    engine as its author. Code at 3190b5597: `src/orchestration/role.cpp:265-276` (fallback label),
-    `src/orchestration/coordinator.cpp:312-321` (offline engine as proposal author) and `coordinator.cpp:518-535`
-    (first provenance only); secondary pointer: `docs/lab/research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md`
-    Section 1.2, at 375d33afd.
-    The song still completed normally. Songs counted in the model arms may therefore contain offline-generated parts.
-    No record the analyses read covers every fallback per role, so the number of affected songs is not known. For each
-    paid line we report the number of truncated role answers as an upper bound and, where the route names roles, a
-    lower bound on roles affected. Results that compare or describe model-written music hold only for "the product as
-    shipped, including any offline fallback". They are not estimates for fully model-written songs. The defect has been
-    reported for repair (MG-1141). Any later study will count fallback parts per role and treat a song with one as not
-    model-written. This role path is separate from the plan validator, which refuses an invalid plan with no silent
-    fallback (Section 2.1, step 3 of the AI song flow).
+14. **Cut role answers, and who wrote the notes.** This concerns the paid lines whose route asks several roles:
+    RP-031 arms C and C2, and supplement lines R-3, R-4 and R-6. Together they gave 146 songs (rulings §186;
+    `research-review-audit/xc13-role-truncation.md`).
+    *The larger limit.* In these songs the model wrote the plan and, at most, short comments. After the plan, all
+    note edits came from offline rules: 303 edits in 133 songs. No edit proposed by the model was kept. This is how
+    the route works. So arm C is "a model-written plan with model comments, edited by offline rules". This paper
+    does not call its songs written by several model roles, and it does not claim that model roles improved the
+    notes.
+    *Cut answers.* In 128 of the 146 songs at least one role answer was cut at the token limit and discarded without
+    notice. These answers are comments and change no notes. In total 462 answers were cut and none was retried. The
+    wire log marks 423 of them as ok. Counting every cause, 139 of the 146 songs lost at least one answer.
+    *Not announced.* The evidence build (3190b5597) did not report these losses as a fallback. Its result file never
+    says that a role fell back to its offline result. That breaks the product's own rule that a fallback is
+    announced. On the main branch MG-1141 (2026-12-12), after the evidence build,
+    records and announces such a fallback per role.
+    *What cannot be measured.* Of the cut answers, 116 belonged to two roles that can also propose edits. Their
+    content was not stored, so it is not known whether any was the start of an edit.
+    *Scope.* The counts cover these lines only. The same code runs in the MIDI lanes and the later studies, where
+    nothing was counted. The pinned build refuses cut answers in the same way (`src/orchestration/role.cpp:400` and
+    `:260` at f30c9b8d). What the exploratory provider runs of Section 6.11 and Table T10 lost was not counted
+    either. X1-X8 called no model and are unaffected. The comparisons of arm C use its plan, so they are unaffected
+    too. The plan validator is a separate path: it refuses an invalid plan and has no silent fallback (Section 2.1,
+    step 3 of the AI song flow).
+    *Code.* At 3190b5597: `src/orchestration/role.cpp:265-276` (fallback label),
+    `src/orchestration/coordinator.cpp:312-321` (offline engine named as the author of a proposal) and
+    `coordinator.cpp:518-535` (only a role's first review is logged). Manuscript Section 8.2, item 19 gives the same
+    limit.
 
 ### 9.3 Claims not made: first-revision list and evidence notes
 
@@ -2037,7 +2049,7 @@ them major. Separate agent verifiers re-read every cited work. A work entered th
 verifier's "supports" verdict. The verifiers caught 14 false or overstated referee statements. We answered 5
 objections with verified counter-evidence, 2 with evidence plus narrower wording, 34 by narrowing a claim and 20 by
 concession. We recorded 2 as already answered. None was dropped. Thirteen supporting links and 30 contrary or context
-entries were added. The record is in `docs/lab/paper/archive/review-wave1/`: reports, verifications, decisions, and a
+entries were added. The record is in git history at 9b6750ccc, folder `docs/lab/paper/archive/review-wave1/`: reports, verifications, decisions, and a
 claim-strength register graded before and after. The first wave's major objections, and where they changed the
 paper:
 
@@ -2124,7 +2136,7 @@ register, not of the works cited in this report.
 cited work and every statement about the code. They checked them against the committed result files, the code at the
 pin and the verified findings. Of these, 551 were verified, 30 were wrong and 5 could not be verified. The wrong and
 unverifiable statements were fixed or softened, and one was kept with a stated reason
-(`archive/review-wave2/fact-fixes.md`). None changed a measured X1-X8 result. They were stale post-pin counts, author
+(`archive/review-wave2/fact-fixes.md`, git history, 9b6750ccc). None changed a measured X1-X8 result. They were stale post-pin counts, author
 lists, section cross-references and descriptive statements. Examples are the description of X4's edits and the number
 of fixed audit items.
 
@@ -2133,7 +2145,7 @@ composition, programming languages, research software engineering, music copyrig
 practice. Each read 8 claims, so that every claim had two readers. They raised 49 objections, 20 of them major.
 Verifiers checked 58 candidate works and caught 14 false or overstated referee statements. We answered 3 with
 verified evidence, 32 by narrowing and 14 by concession. Seven counted links and 31 contrary or context entries were
-added. The record is in `docs/lab/paper/archive/review-wave2/`. The major objections, and where they changed the
+added. The record is in git history at 9b6750ccc, folder `docs/lab/paper/archive/review-wave2/`. The major objections, and where they changed the
 paper:
 
 - **"Typed" and "roundtrip"** (programming languages). MGL is now called schema- and range-validated, with what is
@@ -2156,7 +2168,7 @@ paper:
 
 After the second wave the rubric now counts a claim-level concession like a conceded reason. It gives 0 claims at A,
 15 at B, 5 at C and none at D. C06, C15 and C16 fell to B, because each now states an unmeasured weakness of its own
-mechanism (`archive/review-wave1/claim-strength.md`, section 'Round 2', the second review wave). Simulated waves do not replace review by people with
+mechanism (`archive/review-wave1/claim-strength.md`, git history, 9b6750ccc, section 'Round 2', the second review wave). Simulated waves do not replace review by people with
 standing in these fields. They can miss what such people would see, and they can agree with themselves more than
 independent referees would.
 
@@ -2329,7 +2341,7 @@ repetition recur by design.
 #### Method
 
 - Binary: a copy of `.claude/worktrees/slot-6/build/windows-msvc/Release/midigenesis.exe` (the D8 build that produced
-  `.autonomy/evidence/MG-621/measure_snap.txt`; its `catalog phrase_sentence` lists `chord_snap`).
+  `.autonomy/evidence/MG-621/measure_snap.txt` (local evidence file, not found on 2026-12-12); its `catalog phrase_sentence` lists `chord_snap`).
   sha256 `3a4e603479016775b91b5f22b5536419ac40560873719133524b352f85c7d9c2`. The copy ran from a scratch folder.
 - Songs, plan surgery, seeds and metrics are the same as `measure_snap.py`. There are four lab songs
   (`docs/lab/songs/*_E.mgl`: folk 3/4, lofi, pop, synthwave) and seeds 1-3. Strong-beat chord tones use the `fit.py`
@@ -2620,7 +2632,7 @@ statement below is labelled **observed** (I ran it or read its output evidence),
 | Program baseline in `docs/research.md` | `c1506e00` (14 commits behind the pin) |
 | Baseline in `docs/lab/paper/ledger.json` | `5367ddd1` (inconsistent with docs/research.md; the pin above supersedes both for RP-001) |
 | Last full gate at a known SHA | MG-610 run `20261203T033829Z` on `8e738030` (clean tree): Release suite 1059/1059 passed, core-only 468/468 |
-| Binary used for the commands below | `C:/GIT/MidiGenesis/build/windows-msvc/Release/midigenesis.exe` 0.1.0, sha256 `560c493b8a3c140cfa90a1db8167ee2d46755dcb4a27896e60f23c64281ad010`, built 2026-12-02 23:22 -0500 |
+| Binary used for the commands below | `build/windows-msvc/Release/midigenesis.exe` 0.1.0, sha256 `560c493b8a3c140cfa90a1db8167ee2d46755dcb4a27896e60f23c64281ad010`, built 2026-12-02 23:22 -0500 |
 
 **Caveat on the binary (important for every "reproduced" value).** The main checkout's HEAD is `f30c9b8d` (+ a
 `.gitignore` commit `d3ad89ad`), but its working tree carries uncommitted engineering edits
@@ -2753,7 +2765,7 @@ chord map). Holdout evaluation never run (sealed, owner-run).
 
 ##### 4.3 Real provider runs (owner-approved, engineering session; read from logs, keys not opened)
 
-Spend source: `.autonomy/evidence/real-runs-20261201/spend.jsonl` (2,843 lines) and `spend.md`. Price: Opus 5.5
+Spend source: `.autonomy/evidence/real-runs-20261201/spend.jsonl` (2,843 lines) and `spend.md` (local file, not found on 2026-12-12; the totals here can no longer be re-checked from it). Price: Opus 5.5
 input 4 / output 20 USD per MTok (official page, read 2026-12-01). Models: `claude-opus-5-5` (API), `qwen/qwen3.8-27b`
 (LM Studio, loopback, 0 USD).
 
@@ -2865,7 +2877,7 @@ column: `regrade-worksheet.csv`. No result is filled in: Round 6 has produced no
 
 Reasons: 80; family reasons (an entry can strengthen them): 16; listing-only (can only be weakened): 49; unmapped (unmoved by Round 6): 15.
 
-Columns: now = round 2 grade (G-1 for reasons; claim-strength.md for claims); links = direct/counted; flags: c = conceded, d = design property. Branch grades assume every other entry on the reason passes and a family
+Columns: now = round 2 grade (G-1 for reasons; claim-strength.md for claims, git history, 9b6750ccc, `docs/lab/paper/archive/review-wave1/`); links = direct/counted; flags: c = conceded, d = design property. Branch grades assume every other entry on the reason passes and a family
 support that passes M-1, M-3 and M-4; `robust`/`mixed` is the E39 label (M-2). `list fail` = a listing entry
 ends contrary or fails its invariant (W-2/L-2). Empty columns (`outcome`, `adj p`, `status`, `after`) are filled
 after R6-090; `after` is computed by C-1 over all mapped entries, not read from one branch.

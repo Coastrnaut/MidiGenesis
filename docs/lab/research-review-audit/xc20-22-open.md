@@ -8,13 +8,12 @@ Date: 2026-12-12 (EST). Covers `docs/lab/paper/manuscript.md` and `technical-rep
 
 | Place | Waits for |
 |---|---|
-| Slot E, Holm column | XC-12 (frozen claim table). Research's recompute exists: `xc15-holm-recompute.md` at 85a6ad01b |
-| Count of newly backed reasons (six) | XC-12 must match rulings §178 (E03) and §184 (E04); a table that counts E03 is a mismatch |
 | Slot G, Slot I, Slot K, the arm C against arm D sentence in Section 1 | XC-13 |
-| U and L (truncated role answers per paid line) | XC-13; not computed in any source read |
 | Slot L, Section 8.3 item 9 | the owner's listening session and its packet build |
-| Section 8.3 item 21, which paid lines ran beside each entry | nobody has written it. The list of inputs seen before is written (`experiments.md` Section 5.6) |
 | All reproduction text | XC-19 (Windows), XC-17 (Linux), XC-32 (macOS). None has run; the papers say so |
+
+Settled since (2026-12-12): the Holm columns and the count of six match the frozen claim table (rulings §188); cut role
+answers are counted (§186); paid lanes beside each offline entry are listed (`experiments.md` Section 5.7).
 
 ## 2. Disagreements, all settled on 2026-12-12
 

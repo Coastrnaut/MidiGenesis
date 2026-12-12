@@ -18,7 +18,7 @@ merged here. Into REV-06: `rev06-manuscript-edits.md`. Into REV-09: `rev09-narro
 `rev17-leftover-fixes.md`, `rev17-remaining-checks.md`. Into section 4: `directness-disagreements.md`,
 `uncounted-direct-ratings.md`, `track-c1-record-check.md`, `songwriter-guide-review.md`, `songwriter-guide-edits.md`,
 `c05-c20-manuscript-edits.md`, `manuscript-fix-pass-2026-12-09.md`. Not merged yet: `doc-cut-decision-packet.md`
-(merge last), `consolidation-map-addendum.md` (still in use until the cut). The source files stay until the cut. Log:
+(merge last), `consolidation-map-addendum.md` (still in use until the cut). The source files stay until the cut. Deleted files stay in git history at the commits given in their rows. Log:
 [reviews-merge-log.md](../research-review-audit/reviews-merge-log.md).
 
 ## How to read this record
@@ -338,7 +338,7 @@ Working files are under `docs/lab/research-review-audit/` unless a path is given
   text, "this section" wording, the Appendix B heading, C.1-C.4 headings, mid-line splits, the Section 12 intro and
   map rows needing a reading (choices 2-8) fixed in a60297e8e; no omitted reference found (choice 9); TR §7 left as
   empty RC1 slots (choice 10); identifiers in TR §1 and §12 handled at the split (354e86c4b, "identifiers back to
-  158"). Open: inputs outside the map (choice 12: `novelty-matrix.md`, `baseline.md`, `exp/x8-results.md`, `v2/*`
+  158"). Open: inputs outside the map (choice 12: `novelty-matrix.md`, `baseline.md` (merged into `technical-report.md`; the original is at b3a560b02), `exp/x8-results.md`, `v2/*`
   and others) each need a placement.
 
 ### REV-17: final citation, locator and number recheck (P2)
@@ -1341,7 +1341,7 @@ lead compares their reports.
    pack's printed table.
 2. Every number in the filled text that did not come from a placeholder is a check item too: it must be a frozen
    constant (a threshold, alpha, member count, seed) found in `experiments-r6.md` or `decision-rules.md`, or a round 2
-   grade count from claim-strength.md. Anything else is `unsourced`.
+   grade count from claim-strength.md (git history, 9b6750ccc, `docs/lab/paper/archive/review-wave1/`). Anything else is `unsourced`.
 3. For each entry, the kept branch must match: outcome (support, null, contrary, not_estimable, not_run), the
    predicate on the Holm-adjusted p, the claim-table status, fallback use (deviations.md), the E39 label and the E26
    identity for the entry. A branch that does not match the pack is `wrong_branch`.
@@ -1400,7 +1400,7 @@ independently and do not see each other's output.
 
 - `docs/lab/paper/v2/decision-rules.md`, `regrade-worksheet.*`, `README.md` and `deviation-log.md` (they state the
   grading rationale and expected branches; you judge the text against the evidence, not against the rules).
-- Earlier review answers (`archive/review-wave1/answers-*.md`, `archive/review-wave2/answers-*.md`) and claim-strength.md.
+- Earlier review answers (`answers-*.md` of both review waves, git history, 9b6750ccc) and claim-strength.md (git history, 9b6750ccc, `docs/lab/paper/archive/review-wave1/`).
 - Any other red-team agent's output.
 
 #### Method
