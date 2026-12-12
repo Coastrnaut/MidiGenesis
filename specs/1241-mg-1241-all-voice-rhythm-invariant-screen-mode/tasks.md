@@ -30,7 +30,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T010 Regenerate tests/fixtures/r6_screen/golden_screen.json (adds `mode: "top"`) and run core.r6_screen, cli.r6_studio_screen, mcp.r6_screen, cli.r6_studio_export_originality, core.screen_all_voice, cli.screen_all_voice
+- [ ] T010 (FR-007: also run governance.qt_free_core; the new code adds no include outside mg_core and no network call) Regenerate tests/fixtures/r6_screen/golden_screen.json (adds `mode: "top"`) and run core.r6_screen, cli.r6_studio_screen, mcp.r6_screen, cli.r6_studio_export_originality, core.screen_all_voice, cli.screen_all_voice
 
 ## Dependencies
 
