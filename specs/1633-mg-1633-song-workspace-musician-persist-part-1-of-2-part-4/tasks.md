@@ -1,0 +1,46 @@
+# Tasks: Offer to prepare a stale edit again on the current song
+
+**Input**: design documents in `specs/1633-mg-1633-song-workspace-musician-persist-part-1-of-2-part-4/`
+
+**Tests**: written and compiled, not run; every run is deferred to the final test run.
+
+## Phase 1: Setup
+
+- [ ] T001 Register the core check `backlog.cap_0228.ac04_disjoint_stale_edit_rebased` in tests/workspace/CMakeLists.txt
+
+## Phase 2: Foundational
+
+- [ ] T002 Write tests/workspace/stale_edit/stale_reapply_check.cpp: same notes on the current song with the other edit kept;
+  a reused track number; one version only on accept; each refusal of contracts/reapplication.md; a clash the part already had
+- [ ] T003 Add `Reapplication` and `prepareReapplication` to include/midigenesis/workspace/stale_edit.h and
+  src/workspace/stale_edit.cpp (FR-002, FR-003, FR-009)
+
+## Phase 3: User Story 1 - Keep a good part after an unrelated edit (P1)
+
+**Independent test**: propose, edit another track, accept (refused), prepare, accept, undo.
+
+- [ ] T004 [US1] Add the button, the staged part, the report and the history text to src/gui/develop_idea_panel.h and .cpp
+  (FR-001, FR-003 to FR-008)
+- [ ] T005 [US1] Add the slot `staleEditPreparedAgain` to tests/gui/test_develop_idea_task_path.cpp
+
+## Phase 4: User Story 2 - No offer when it would not be the same music (P1)
+
+**Independent test**: overlapping edits show no button.
+
+- [ ] T006 [US2] Show the button only while the check succeeds and the project is writable; give the reason when the offer
+  goes away, in src/gui/develop_idea_panel.cpp (FR-002, FR-007)
+- [ ] T007 [US2] Add the slot `noOfferWhenOverlapping` to tests/gui/test_develop_idea_task_path.cpp: chord in the bars, hook
+  note, own bass track, offer withdrawn by a later edit
+
+## Phase 5: Polish
+
+- [ ] T008 Compile the touched targets, warnings as errors
+- [ ] T009 Run the new and extended tests (run deferred to the final test run)
+
+## Dependencies
+
+T001 and T003 before T002 compiles; T003 before T004 and T006; T004 before T005 and T007.
+
+## Implementation Strategy
+
+User Story 1 and 2 ship together: the offer is only safe with its refusals.
