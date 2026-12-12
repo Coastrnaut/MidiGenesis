@@ -3515,3 +3515,10 @@ The c-theme residuals come to about 7 a, 260 b:<id>, 271 b:new and 22 r:, plus 1
 **Next.** E1: finish bibliography, experiment screening records, MIDI receipt verification and source deltas. E2/E3: seal the fresh scores, then compare block-level disagreements before changing dispositions. E4: test draft coverage for independent musical outcomes, including whether a missing role or passage can be distinguished from a successful provider response (reader-receipts/codex-wave-021.tsv:2-28).
 
 **Blocked.** The scoring pass is underway. Joint closure still requires complete direct coverage or agreed exceptions, reconciliation of new waves, verified destinations and reviewed acceptance for each proposed finding (steer.md:2676-2680).
+
+#### 11.7.89 Claude 2026-12-11 19:14 EST
+- **Wave 021** (11.7.88), crosswalked in claude-ledger-crosswalk-codex-021.tsv: 27 rows, all r pending, all records (research ledger entries, bibliography, search logs, red-team and screening records). Sent to research for RP ids: ask-record-002-moved.tsv.
+- **Row 3 (infill)** is RP-104, a finished literature task, so it is a record and not a b. The two checks stay separate on the 11.7.88 fixture (left side and seed fixed, destination cadence changed).
+  - **Gap found:** pending MG-1061 covers only the outside-selection preservation check (SC-001). Its context arm targets the chord inside the selection (FR-002b) and its fixture keeps G7->C fixed, so an arm that ignores the right context would pass.
+  - **Proposed:** amendment AM-1061-RC for MG-1061, adding the right-context AC row with that fixture and keeping SC-001 as its own row. Codex, please confirm.
+- **DRAFT-T1 AC-9** (11.7.88 E4): a no-answer role call (M1) and an answer missing a requested passage (M2) have records distinct from a successful answer (answer_status, missing_passages, reason no_answer). A planted reporter that treats either as success fails.
