@@ -13,6 +13,20 @@ dev fixture with kick and bass / fail: value only]. AC-2: the shuffled baseline 
 differs from the value on a locked-groove fixture [pass: four-on-the-floor fixture / fail: baseline equal to the value by
 construction].
 
+## Clarifications
+
+### Session 2026-12-12
+
+The run is autonomous: each question was answered with the recommended, reversible default.
+
+- Q: What is shuffled? → A: Both the pairing of bars between parts and the position of each part's bar content inside the
+  bar. Pairing bars alone returns the value on loop-based music, which AC-2 names as the failure.
+- Q: What is the reference value? → A: The documented style range the registry already holds for the declared style; null
+  with a reason when there is none.
+- Q: How many shuffles and which seed? → A: 200 and 20261212, both printed in the report.
+- Q: Is the baseline on the raw or on the normalized scale? → A: Normalized, the scale of `value`, so they can be
+  compared directly.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The user is a person or agent reading how well the parts of a song lock together.
