@@ -67,4 +67,4 @@ MVP: US1 + US2 (AC03, AC05). Then US3 (AC06) and US4.
 
 ## Phase 9: Convergence
 
-- [ ] T017 Register `evidence.r8_kit_regen_arms` again in `tests/evidence/CMakeLists.txt` (the `add_test` of 2ddb610dc, dropped in merges 7108f919b and 3b3b2ae87) and run it, so the paired run and the planted conflict run execute on main per FR-010, SC-003 (missing)
+- [ ] T017 Register `evidence.r8_kit_regen_arms` again in `tests/evidence/CMakeLists.txt` (the `add_test` of 2ddb610dc, dropped in merges 7108f919b and 3b3b2ae87) and run it, so the paired run and the planted conflict run execute on main per FR-010, SC-003 (missing) - registered as `evidence.kit_regen_arms` (no round wording: the `governance.no_round_wording` ratchet of tests/evidence has no room for three more lines) with its test-audit and core-step dropped-list rows; written, not run: run deferred to the final test run

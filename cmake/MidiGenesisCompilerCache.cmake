@@ -99,3 +99,5 @@ function(mg_configure_compiler_cache)
 endfunction()
 
 mg_configure_compiler_cache()
+
+include("${CMAKE_CURRENT_LIST_DIR}/MidiGenesisSharedCache.cmake")

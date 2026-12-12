@@ -69,10 +69,10 @@ _result(ok "gate posix: 11 linux-gcc presets, no windows-msvc")
 if(CMAKE_HOST_WIN32)
     _run(rc txt "${CMAKE_COMMAND}" -DGATE_ACTION=commands "-DGATE_REPO=${ROOT}" -P "${ROOT}/cmake/gate.cmake")
     string(REGEX REPLACE "-j [0-9]+" "-j N" txt "${txt}")
-    set(_want "configure: cmake --preset windows-msvc
+    set(_want "configure: cmake --preset windows-msvc -DMIDIGENESIS_SCCACHE_SHARED=OFF
 build-release: cmake --build --preset windows-msvc-release -j N
 test-release: ctest --preset windows-msvc-release --repeat until-pass:2 -j N
-core-configure: cmake --preset windows-msvc-core
+core-configure: cmake --preset windows-msvc-core -DMIDIGENESIS_SCCACHE_SHARED=OFF
 core-build-release: cmake --build --preset windows-msvc-core-release -j N
 core-test-release: ctest --preset windows-msvc-core-release --repeat until-pass:2 -j N -R ^(core|unit|regression|policy|perf)\\.|^cli\\.(version|reproduce)$
 ")
@@ -142,10 +142,10 @@ _result(ok "build_token posix: failing command keeps a non-zero exit code")
 _run(rc txt "${CMAKE_COMMAND}" -DGATE_ACTION=commands -DGATE_PRESET_FAMILY=windows-msvc-ninja "-DGATE_REPO=${ROOT}"
      -P "${ROOT}/cmake/gate.cmake")
 string(REGEX REPLACE "-j [0-9]+" "-j N" txt "${txt}")
-set(_want "configure: cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja
+set(_want "configure: cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF
 build-release: cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j N
 test-release: cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j N
-core-configure: cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja-core
+core-configure: cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja-core -DMIDIGENESIS_SCCACHE_SHARED=OFF
 core-build-release: cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-core-release -j N
 core-test-release: cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-core-release --repeat until-pass:2 -j N -R ^(core|unit|regression|policy|perf)\\.|^cli\\.(version|reproduce)$
 ")
@@ -171,7 +171,7 @@ _run(rc a "${CMAKE_COMMAND}" -DGATE_ACTION=commands -DMG_SIMULATE_HOST=windows "
 _run(rc2 b "${CMAKE_COMMAND}" -DGATE_ACTION=commands -DMG_SIMULATE_HOST=windows -DGATE_PRESET_FAMILY=windows-msvc
      "-DGATE_REPO=${ROOT}" -P "${ROOT}/cmake/gate.cmake")
 set(ok OFF)
-if(rc EQUAL 0 AND rc2 EQUAL 0 AND a STREQUAL b AND a MATCHES "^configure: cmake --preset windows-msvc\n" AND NOT a MATCHES "msvc_env|ninja")
+if(rc EQUAL 0 AND rc2 EQUAL 0 AND a STREQUAL b AND a MATCHES "^configure: cmake --preset windows-msvc -DMIDIGENESIS_SCCACHE_SHARED=OFF\n" AND NOT a MATCHES "msvc_env|ninja")
     set(ok ON)
 else()
     message("default:\n${a}\nexplicit windows-msvc:\n${b}")
