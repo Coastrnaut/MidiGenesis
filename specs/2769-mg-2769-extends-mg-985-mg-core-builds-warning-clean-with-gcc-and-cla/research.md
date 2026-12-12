@@ -30,8 +30,8 @@ Source: tracked files at db4cb7b6b and the log of linux-ci run 49010571320 (GCC,
 - **R8 Open ties.** Seven real ties can change a result and equal output cannot be shown for more than 32 elements, so the
   code is unchanged: reversed album motifs (`album_motif_map.cpp`), originality rows (`originality_screen.cpp`), suite label
   notes (`transform_suite.cpp`), the lab's top voice (`lab_commands.cpp`), semantic descriptors (`semantic_diversity.cpp`),
-  and sections and chords of the round-trip projection (`mgl/decompiler.cpp`). Their follow-up id is the lead's to allocate;
-  until then each note says `MG-2769 (follow-up id not allocated yet)`, and T007 stays open.
+  and sections and chords of the round-trip projection (`mgl/decompiler.cpp`). Their follow-up is
+  MG-3466, allocated on 2026-12-12; each note names it.
 - **R9 Sorts that arrive with other branches.** A new sort in a core folder needs its row when the branch is merged. A row
   for a file that is not there yet stays refused: otherwise a deleted file would keep its row, and the list would say less
   than it seems to. Four sorts came with the metrics group: figures in `album_links.cpp` (two, whole numbers) and the rates
