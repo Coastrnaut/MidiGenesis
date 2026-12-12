@@ -15,17 +15,17 @@ Row-to-child map (from the child `findings` lists in the ledger on main):
 
 ## Phase 1: Setup
 
-- [ ] T001 Create O with the header `row_key	outcome	evidence	note` (data-model.md "Outcome line") in docs/lab/paper/findings/RP-241-outcomes.tsv
+- [X] T001 Create O with the header `row_key	outcome	evidence	note` (data-model.md "Outcome line") in docs/lab/paper/findings/RP-241-outcomes.tsv
 
 ## Phase 2: Foundational
 
-- [ ] T002 Confirm the evidence notes in specs/rp-241-constrained-decoding-repair/research.md cover every child's question; add the missing reads (b85r6 part-3, mgl-diagnostic-quality.md, MG-682/782 states) to research.md
+- [X] T002 Confirm the evidence notes in specs/rp-241-constrained-decoding-repair/research.md cover every child's question; add the missing reads (b85r6 part-3, mgl-diagnostic-quality.md, MG-682/782 states) to research.md
 
 ## Phase 3: User Story 1 - every row has one outcome (P1)
 
 Goal: 43 lines in O, same keys and order. Independent test: quickstart.md steps 1-4.
 
-- [ ] T003 [US1] RP-338 and RP-337: write rows 1-25 of O in table order (note starts with the child id; "outcome" one of `closed` | `proposed` | `reopened` | `owner`), then commit in docs/lab/paper/findings/RP-241-outcomes.tsv
+- [X] T003 [US1] RP-338 and RP-337: write rows 1-25 of O in table order (note starts with the child id; "outcome" one of `closed` | `proposed` | `reopened` | `owner`), then commit in docs/lab/paper/findings/RP-241-outcomes.tsv
 - [ ] T004 [US1] RP-336, RP-337, RP-338, RP-339 and dropped rows: write rows 26-43 of O, then commit in docs/lab/paper/findings/RP-241-outcomes.tsv
 - [ ] T005 [US1] Run quickstart.md steps 1-4 on docs/lab/paper/findings/RP-241-outcomes.tsv and fix any line that fails
 

@@ -33,7 +33,20 @@ Evidence gathered so far, for the implement step. Read-only sources; nothing bui
 - Synthetic critic-guided vs random: docs/lab/reference/evolution/mutation-catalog.md:185-190 (3 wins / 5 losses, no
   test); E10-r2 is the recorded random-search comparison.
 
-## Remaining to read
+## Reads added in the implement step (T002)
+
+- Ledger on main: MG-682 pass (located repair and resample strategies), MG-751 pass, MG-636 pass, MG-782 pending
+  (E11), MG-817 pending (it is E63, so the c335 row's MG-817 anchor is a mis-anchor), MG-1101 pending.
+- E06-r2: false refusal of lock-adjacent proposals 0, support. E60-r2: stale non-conflicting refusal rate 1, support.
+  E32-r2: not run (analysis error). E29-r2 stop-rules.json: D vs fixed-8 stop non-inferior (0.0, margin -0.05,
+  n 240); rerun census 24 of 24 reproduced.
+- mgl-diagnostic-quality.md (MG-735): 3575 seed variants and 30 invalid-mode cases; code 3000/3000, locator
+  2900/2925; 'Unregistered codes observed: None' (lines 285-290). Not cited in manuscript.md.
+- manuscript.md:297 cites 126 constructs (101/9/16); :133 and :142 the same-pitch overlaps; :735-745 the 46 failed
+  cells and the 4 (7) bound.
+- b85r6/part-3.md:18 records the 126-construct and overlap facts as established.
+
+## Earlier note: remaining to read (now done)
 
 stats.json rows done; still to spot-check: opportunities-a.md:115-152 (A-03, MG-817 anchor), b84-b70-fix-log.md,
 C20.json:1516-1890, argument-nodes C05/C06, eng rows 33-37 sources, literature rows 10-18. Ledger statuses of
