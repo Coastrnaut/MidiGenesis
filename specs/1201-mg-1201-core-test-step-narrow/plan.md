@@ -4,6 +4,10 @@
 > `^cli\.(version|r6_version_json|reproduce)$` (qt=false build-provenance checks on a real Qt-free binary); 443 dropped,
 > 635 run in the core step. See [amendments/001.md](amendments/001.md); it supersedes the filter and counts below.
 
+> **Amendment 002 (2026-12-11, lead decision; build engineer):** the keeps are cli.version and cli.reproduce only,
+> filter `^(core|unit|regression|policy|perf)\.|^cli\.(version|reproduce)$`, 444 dropped; new core.version_json_qt_flag.
+> See [amendments/002.md](amendments/002.md); it supersedes amendment 001 where they differ.
+
 **Branch**: `feat/mg-1201-core-step-narrow` | **Date**: 2026-12-11 | **Spec**: [spec.md](spec.md)
 
 ## Summary

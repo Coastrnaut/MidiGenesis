@@ -15,7 +15,7 @@ set(REASON "same test, same sources, runs in test-release")
 # Lead amendment 2026-12-11 (build engineer review): explicit keeps outside the prefixes, the only checks of the
 # qt=false build-provenance output on a real Qt-free binary. Each must match the gate's filter, be in the build's
 # inventory and never be in the list.
-set(KEEPS cli.version cli.r6_version_json cli.reproduce)
+set(KEEPS cli.version cli.reproduce)  # amendment 002: two keeps
 set(HEADER "test\treason\tin_release_suite")
 
 foreach(v MODE GATE)

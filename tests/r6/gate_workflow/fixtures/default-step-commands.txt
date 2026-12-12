@@ -3,4 +3,4 @@ build-release: cmake --build --preset windows-msvc-release -j 24
 test-release: ctest --preset windows-msvc-release --repeat until-pass:2 -j 24
 core-configure: cmake --preset windows-msvc-core
 core-build-release: cmake --build --preset windows-msvc-core-release -j 24
-core-test-release: ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24 -R ^(core|unit|regression|policy|perf)\.|^cli\.(version|r6_version_json|reproduce)$
+core-test-release: ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24 -R ^(core|unit|regression|policy|perf)\.|^cli\.(version|reproduce)$

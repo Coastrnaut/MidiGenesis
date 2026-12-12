@@ -2,8 +2,8 @@
 
 Each folder holds `list.tsv` (a dropped list) and `inventory.txt` (the build's inventory: the Release suite for
 `release`, the core preset's tests for `core`). `expect` is `OK` or a text the failure output must contain. A case with its own `gate.cmake` uses that
-filter definition instead of the repository's. Every inventory holds the three explicit keeps (cli.version,
-cli.r6_version_json, cli.reproduce) except keep-missing.
+filter definition instead of the repository's. Every inventory holds the two explicit keeps (cli.version,
+cli.reproduce) except keep-missing.
 
 | case | mode | expect |
 |---|---|---|

@@ -208,6 +208,7 @@ cli.r6_studio_client_smoke	same test, same sources, runs in test-release	yes
 cli.r6_studio_critique	same test, same sources, runs in test-release	yes
 cli.r6_studio_export_originality	same test, same sources, runs in test-release	yes
 cli.r6_studio_repeat_identity	same test, same sources, runs in test-release	yes
+cli.r6_version_json	same test, same sources, runs in test-release	yes
 cli.recipes_compose_bad_tempo	same test, same sources, runs in test-release	yes
 cli.recipes_compose_file	same test, same sources, runs in test-release	yes
 cli.recipes_compose_invalid	same test, same sources, runs in test-release	yes

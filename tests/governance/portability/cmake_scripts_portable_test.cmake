@@ -74,7 +74,7 @@ build-release: cmake --build --preset windows-msvc-release -j N
 test-release: ctest --preset windows-msvc-release --repeat until-pass:2 -j N
 core-configure: cmake --preset windows-msvc-core
 core-build-release: cmake --build --preset windows-msvc-core-release -j N
-core-test-release: ctest --preset windows-msvc-core-release --repeat until-pass:2 -j N -R ^(core|unit|regression|policy|perf)\\.|^cli\\.(version|r6_version_json|reproduce)$
+core-test-release: ctest --preset windows-msvc-core-release --repeat until-pass:2 -j N -R ^(core|unit|regression|policy|perf)\\.|^cli\\.(version|reproduce)$
 ")
     set(ok OFF)
     if(rc EQUAL 0 AND txt STREQUAL _want)
@@ -147,7 +147,7 @@ build-release: cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-m
 test-release: cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-release --repeat until-pass:2 -j N
 core-configure: cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja-core
 core-build-release: cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-core-release -j N
-core-test-release: cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-core-release --repeat until-pass:2 -j N -R ^(core|unit|regression|policy|perf)\\.|^cli\\.(version|r6_version_json|reproduce)$
+core-test-release: cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-core-release --repeat until-pass:2 -j N -R ^(core|unit|regression|policy|perf)\\.|^cli\\.(version|reproduce)$
 ")
 set(ok OFF)
 if(rc EQUAL 0 AND txt STREQUAL _want)

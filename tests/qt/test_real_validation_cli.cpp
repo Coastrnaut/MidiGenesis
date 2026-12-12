@@ -546,7 +546,7 @@ void TestRealValidationCli::midiParityAcrossBackends() {
     // 2. fullsong tool_use: the same window outcome on both backends
     const QStringList fs = {"--provider", "claude", "--mock", "yes", "--variant", "tool_use", "--windows", "first-window-per-track", "--repairs", "0", "--critique", "0",
                             "--loop-turn-budget", "3"};
-    // MG-1127 FR-002 (merged at G-R8-10): fullsong reads no key file; the API mock arm runs on a planted mock key ring
+    // MG-1127 FR-002 (merged with the CLI backend): fullsong reads no key file; the API mock arm runs on a planted mock key ring
     // (labels and caps only, in the temporary folder) with a song cap, as tests/qt/fs/fsa_route.cpp does.
     QString ringLedger;
     {

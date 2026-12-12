@@ -1,5 +1,4 @@
 cli.a
-cli.r6_version_json
 cli.version
 core.x
 evidence.b
