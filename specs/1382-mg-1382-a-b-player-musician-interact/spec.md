@@ -10,6 +10,18 @@
 candidate using only the keyboard; each action has a listed shortcut and an accessible name, and accept asks for
 confirmation before anything changes.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Does accept take the whole candidate or a part? → A: The whole candidate; a part stays in the decisions window.
+- Q: Which version is accepted when side A is another candidate? → A: Always side B, and the question names it.
+- Q: Is the question asked when the result is already known to be unsafe? → A: No; the reasons are shown instead (Edge Cases).
+- Q: May the four keys work in the whole window? → A: No; only with the focus in the A/B panel, so Space and the other
+  studio keys keep their meaning (FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Listen and switch from the keyboard (Priority: P1)
