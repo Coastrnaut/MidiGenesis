@@ -23,7 +23,7 @@ Independent test: outside bytes equal after each one-cell edit, different after 
 
 ## Phase 4: Polish
 
-- [ ] T007 Register `core.mgl_cell_isolation` in tests/generators/CMakeLists.txt; Release build compiles without new warnings
+- [X] T007 Register `core.mgl_cell_isolation` in tests/generators/CMakeLists.txt; Release build compiles without new warnings
 - [ ] T008 Run `core.mgl_cell_isolation` and the MGL golden tests (run deferred to the final test run)
 
 ## Dependencies

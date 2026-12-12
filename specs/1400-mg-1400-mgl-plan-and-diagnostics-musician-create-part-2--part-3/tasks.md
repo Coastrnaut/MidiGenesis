@@ -16,7 +16,7 @@
 ## Phase 3: Test, guide, language revision
 
 - [X] T006 tests/core_standalone/mgl_theme_meter_check.cpp (`mgl.theme.remeter_3_4`) with the planted case without the item (SC-001)
-- [ ] T007 Grammar export, coverage row, docs/mgl/grammar.md, docs/lab/reference/mgl/README.md and the files of language revision 2 / schema revision 4 (FR-006)
+- [X] T007 Grammar export, coverage row, docs/mgl/grammar.md, docs/lab/reference/mgl/README.md and the files of language revision 2 / schema revision 4 (FR-006)
 - [ ] T008 Run the test and the recorded compile hashes (run deferred to the final test run) (SC-002)
 
 ## Dependencies

@@ -20,7 +20,7 @@
 ## Phase 4: User Story 3 - refusals and the command (P1)
 
 - [X] T007 [US3] `midigenesis mgl import` in src/cli/mgl_cli.cpp; nothing is written on a refusal (FR-006)
-- [ ] T008 [US3] Register the three codes in src/mgl/diagnostic_registry.cpp and regenerate resources/mgl/diagnostics.json
+- [X] T008 [US3] Register the three codes in src/mgl/diagnostic_registry.cpp and regenerate resources/mgl/diagnostics.json
 
 ## Phase 5: Tests and reference
 

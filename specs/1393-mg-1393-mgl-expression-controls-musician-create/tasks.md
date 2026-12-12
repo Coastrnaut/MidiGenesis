@@ -16,8 +16,8 @@
 
 ## Phase 3: Language revision
 
-- [ ] T007 Grammar table and revision 2, coverage rows, schema revision 4: src/mgl/grammar_export.cpp, src/mgl/coverage.cpp, include/midigenesis/mgl/schema.h, include/midigenesis/mgl/grammar_export.h
-- [ ] T008 Regenerate docs/mgl and docs/lab/reference/mgl with the command-line tool; frozen grammar copy and a corpus document for the new revision in tests/r6/mgl/versions
+- [X] T007 Grammar table and revision 2, coverage rows, schema revision 4: src/mgl/grammar_export.cpp, src/mgl/coverage.cpp, include/midigenesis/mgl/schema.h, include/midigenesis/mgl/grammar_export.h
+- [X] T008 Regenerate docs/mgl and docs/lab/reference/mgl with the command-line tool; frozen grammar copy and a corpus document for the new revision in tests/r6/mgl/versions
 
 ## Phase 4: Test
 

@@ -7,7 +7,7 @@
 - [X] T001 [US1] Field `genre` in include/midigenesis/mgl/ast.h, read and written in src/mgl/ast_json.cpp, src/mgl/parser.cpp, src/mgl/format.cpp and src/mgl/schema.cpp (FR-001, FR-006)
 - [X] T002 [US1] Check against the genre profiles in src/mgl/semantic.cpp, code in src/mgl/diagnostic_registry.cpp; it is not seeded in the quality census, so the recorded sample stays the same (FR-002)
 - [X] T003 [US1] Record `mgl.genre` in src/mgl/compiler.cpp (FR-003, FR-004)
-- [ ] T004 [US1] Grammar, coverage row and revision with MG-1393: src/mgl/grammar_export.cpp, src/mgl/coverage.cpp
+- [X] T004 [US1] Grammar, coverage row and revision with MG-1393: src/mgl/grammar_export.cpp, src/mgl/coverage.cpp
 
 ## Phase 2: User Story 2 - the comparison (P1)
 
