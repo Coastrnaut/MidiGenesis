@@ -88,7 +88,8 @@ case before n is fixed.
 ### 1.1 Cost per cell against RC1 (R05 section 2, option 3 section 1.1)
 
 RC1 had no scoped arm, no whole-song "keep everything" arm and no context arm. Its cells are whole-song MGL plans,
-the nearest cost analogue only. Only committed stage 1 maxima are cited; the RP-031 median table is still empty. A
+the nearest cost analogue only. Only committed stage 1 maxima are cited; the RP-031 median table is still empty.
+(superseded 2026-12-12: the measured costs of all 30 briefs are in section 1.1.1; the two tables below stay as planned.) A
 cell with no RC1 analogue says "no RC1 measure" (XR-21).
 
 | RC1 measure (RP-031, `claude-opus-5-5`, effort medium) | USD |
@@ -108,6 +109,48 @@ cell with no RC1 analogue says "no RC1 measure" (XR-21).
 
 In-flight reservation: RC1 step 0 reserved about 0.78 USD per cell against a largest actual cell of 0.164776 (about
 4.7x). A block of 10 briefs with 4 paid arms (40 cells) holds about 31 USD in flight.
+
+#### 1.1.1 Measured RC1 cost per unit (XC-24, 2026-12-12)
+
+Provider-billed USD of RP-031 stages 1 and 2, `claude-opus-5-5`, effort medium, 30 tuning briefs. Attempted and valid
+cells are kept apart: "per attempted" is what one try costs, "per valid" is the same total divided by the valid results
+only. Full table with medians and ranges: [v2/rp031-report-v2.md](v2/rp031-report-v2.md) section 7. The largest arm A cell over
+all 30 briefs is 0.191884, above the stage 1 maximum of 0.164776 used in the tables above, so the 0.60 planning price
+for W is about 3.1 times the measured maximum, not 3.6 times. No RC1 outcome is pooled
+with a new study or used as confirmatory evidence. The planning prices above are unchanged.
+
+| RC1 unit | total USD | attempted | valid | failed | refused | per attempted | per valid |
+|---|---|---|---|---|---|---|---|
+| Arm A: whole-song MGL plan, at most 1 repair | 3.567320 | 30 | 13 | 17 | 0 | 0.118911 | 0.274409 |
+| Arm B: plan with read-only tools, 2 iterations | 3.035612 | 30 | 0 | 30 | 0 | 0.101187 | none (0 valid) |
+| Arm C: `aisong` song | 16.954140 | 30 | 28 | 2 | 0 | 0.565138 | 0.605505 |
+| Arm D: one plan, no repair | 20.593260 | 300 | 59 | 241 | 0 | 0.068644 | 0.349038 |
+
+An analogue is a nearest cost, not a measure of the study's own cell.
+
+| Candidate | Paid unit | RC1 cost per attempted / per valid unit (USD) | Status |
+|---|---|---|---|
+| CS-1 | W, whole-song plan | 0.118911 / 0.274409 (arm A) | analogue: RC1 had no "keep everything else" instruction |
+| CS-1 | S, scoped plan | - | no RC1 measure |
+| CS-2 | S and S-nolock | - | no RC1 measure |
+| CS-3 | MGL plan, 1 repair | 0.118911 / 0.274409 (arm A) | measured on the same kind of unit |
+| CS-3 | direct notes | - | no RC1 measure |
+| CS-4 | LLM-written base plan | 0.118911 / 0.274409 (arm A); 0.068644 / 0.349038 (arm D, no repair) | analogue |
+| CS-4 | plan variant of a base | - | no RC1 measure; grammar plans cost 0 |
+| CS-5 | first plan without repair | 0.068644 / 0.349038 (arm D) | analogue |
+| CS-5 | one repair request | 0.058804 per request sent (1.587716 / 27, arm A second requests) | analogue: the route's own repair, inside an arm A cell; no valid count of its own |
+| CS-5 | located against generic repair; best of 2 | - | no RC1 measure: RC1 had no such arms |
+| CS-6 | interactive tools | 0.101187 / none (arm B) | attempted cost only; no arm B cell was valid |
+| CS-6 | no tools; supplied facts | - | no RC1 measure for a fault-locating unit |
+| CS-7 | coordinated roles | 0.565138 / 0.605505 (arm C) | measured on the `aisong` route, no matched budget |
+| CS-7 | single agent; serial arms | - | no RC1 measure |
+| CS-8, CS-9, CS-10 | none (offline, 0 USD) | - | no RC1 measure; none needed |
+| CS-11 | D, contextual scoped plan | - | no RC1 measure; arm A is a sensitivity row only |
+| CS-11 | A, B, C (offline, 0 USD) | - | no RC1 measure; none needed |
+
+Context only, never pooled with the rows above: the exploratory supplement's costs per attempted unit were R-1 (arm B)
+0.094335, R-2 (arm A) low 0.084322 and high 0.136337, R-3 (arm C) 0.562244, R-4 (arm C) low 0.303777 and high 0.641334,
+R-5 (arm D, per plan) 0.067318 and R-6 (arm C) 0.556967. MIDI-lane costs are not evidence and are not given here.
 
 ## 2. Oracle and fidelity prerequisites (S-1..S-12)
 

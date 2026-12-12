@@ -41,7 +41,55 @@ only run ids, paths and sha256 values. No prompt or answer text is committed her
 
 ## 3. Provenance and C2 summary (one row per paid command line)
 
-Empty until the runs end.
+Filled on 2026-12-12 for X06 step XC-07 (C2 provenance, line by line). The per-line rows are in
+[../../research-review-audit/xc07-provenance.tsv](../../research-review-audit/xc07-provenance.tsv). It has 224 rows: 184
+paid command lines and the 40 RC1 offline entries. Its sha256 is
+`fba95e5b20455b15068d7438f1a8e47078b872d74496f27ce45d3b980f0c6357`. The file carries the columns defined below where
+they apply. It also gives the argv evidence and path:lines for every row. Out paths are relative to the MidiGenesis-out
+root; `docs/lab/...` paths are in this repository.
+
+Values were read only from result.json, wire logs, attempt journals, recorded call indexes, manifests and the operator
+logs. No prompt or answer text and no music outcome was read or copied, and no holdout path was opened, listed or hashed.
+
+How each row was checked:
+
+- **Paid lines.**
+  - Every dispatch in the line's wire log requests `claude-opus-5-5`, and so does result.json.
+  - Every result that names a served model names `claude-opus-5-5`.
+  - The effort in result.json equals the registered effort: medium, or low or high where R-2 and R-4 name it.
+  - For R-1 to R-6, `--model`, `--effort` and `--timeout 600` were read from each process's argv in
+    `rc1-supp/operator-binary.log`. The frozen binary hash also matched there.
+  - RP-031 stage 1 and stage 2 ran through `rv.sh`, which logs no argv. For them the timeout rests on the released
+    lines (`rp031-stage1-commands.md` lines 23, 44-46, 125, 160, 179-181, 191 and 198, copied into the run notes).
+    The longest wall time of the 1,878 stage 1 and stage 2 results is 67 s.
+- **Offline entries.**
+  - Every studio call in `recorded/index.jsonl` was checked against the attempt journal: call order 1..N, count,
+    program, configuration, exit code and argv all agree. The count equals the manifest's `studio_calls`.
+  - Every recorded call file matches its sha256.
+  - Every program is in the frozen evidence-build record for its configuration: release only, plus core-release and
+    fp-fast-probe for E01, as registered. The manifest's binary hashes equal that record.
+  - The step list refers only to recorded calls, and plan.json lists only the entry.
+  - The run's `mg_evidence` hash in `rc1/offline/operator-binary.log` matches `cddd8b152`.
+
+| Block | Lines | pass | provenance_mismatch | Requests or studio calls | Notes |
+|---|---|---|---|---|---|
+| RP-031 stage 1 | 10 | 10 | 0 | 228 | Two lines sent nothing and are rows with 0 requests: connect (`keyfile.path_empty`) and the first C P001 try (a usage refusal). |
+| Stage 2 | 63 | 63 | 0 | 1,650 | A+B and D for b2-b5, C P007-P030, C2 P001-P030, var-a. |
+| R-1 | 2 | 2 | 0 | 179 | Two processes wrote into one folder: segment 1 (checked from its copy) and segment 2 (wire lines 256-359). One HTTP 400 key refusal has no served id. |
+| R-2 | 3 | 3 | 0 | 112 | A-low, A-high-n6, A-high. The two dry runs sent nothing and are not rows. |
+| R-3 | 30 | 30 | 0 | 676 | P010 has one HTTP 503 result with no served id. |
+| R-4 | 60 | 60 | 0 | 1,124 | C-high and C-low, P001-P030. The two dry runs are not rows. |
+| R-5 | 1 | 1 | 0 | 300 | D2. |
+| R-6 | 15 | 15 | 0 | 331 | C4, P001-P015. |
+| Offline | 40 | 40 | 0 | 105,030 | E26 made no call (recorded not_run). E56, E57, E58 and E39-r3 make only `mg_evidence` calls. Earlier attempt folders were checked too. |
+
+- **No mismatches.** No line or entry is a provenance mismatch.
+- **Nothing awaits a closing record.** No paid or offline line in this scope was still running at the early end
+  (rulings §174). The last paid line here (R-6 P015) ended on 2026-12-10. The last offline run (E39-r3) ended on
+  2026-12-12 at 04:56 EST.
+- **Six record lines are still missing.** E06, E29, E41, E46, E49 and E39-r3 pass the provenance check, but the lead's
+  record lines for them are not yet in `rc1/offline/operator.log`. Their run status belongs to XC-09.
+  (Dated note, 2026-12-12: the lead added the lines for the five quiet-window entries at 13:29 EST, op.log:156-160.)
 
 | Column | Definition |
 |---|---|
@@ -64,7 +112,25 @@ Empty until the runs end.
 
 | line | run id | out path | rc | requests | requested ids | served ids | C2 | replayed / refused | uncertain | fallback | result.json sha256 | wire log sha256 | checkpoint sha256 | index.csv sha256 | out-repo commit |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| | | | | | | | | | | | | | | | |
+| all 184 paid lines | out path | see TSV | see TSV | 4,600 in all | `claude-opus-5-5` only | `claude-opus-5-5` only | 184 pass, 0 provenance_mismatch | see TSV | see TSV | none on aisong lines | see TSV | see TSV | see TSV | XC-10 (custody) | see TSV |
+
+Committed disclosure line for stages 1 and 2 (XC-23; text id in
+[../../research-review-audit/xc23-24-checks.md](../../research-review-audit/xc23-24-checks.md)):
+
+- **RP1** (runner provenance addendum; covers RP-031 stage 1 and stage 2): "Stages 1 and 2 recorded no per-invocation
+  binary hash. Binary provenance rests on the runner's fixed bin-root path (rv.sh, sha256
+  db1bc9f538e372259a40b2132ebb3d34a15fd0b379ad84ce267199d6285c3633) and on bin-root checks against manifest cddd8b152:
+  the window manifest at 17:32:11 EST (equal to cddd8b152), the executable check at 20:11:17, the whole-bin-root
+  re-hash at 21:03:40 (46/46) and the re-hash at stage 2 close. Stage 1's paid lines (17:32:42-18:14:51) are bracketed
+  by the 17:32:11 manifest and the 20:11:17 check. The no-send records before 17:32 spent nothing."
+  - *Note, 2026-12-12.* The records exist and the committed line stands. In MidiGenesis-out,
+    `rp031/stage1/05-window-manifest.txt` (17:32:11 EST), `rp031/binroot-rehash-20261209T2103.txt` (written 21:03:55
+    EST) and `rp031/binroot-rehash-20261209T2218.txt` (written 22:18:44 EST, after stage 2 closed at 22:18:02) each
+    list 46 files. All 46 sha256 values in each equal bin-root-release-manifest.txt at cddd8b152, with no file missing
+    or extra. stage2/room.log:100 logs the 20:11:17 check.
+
+The disclosure lines for the supplement blocks are in `../experiments.md` section 6.5. Those for the MIDI lane, which is
+not evidence, are in section 6.6.
 
 ## 4. Attempt-ledger summary
 
@@ -308,6 +374,24 @@ C first, which biases the ITT comparisons C vs A, B and D against C.
 Cells hold ITT adherence; a failed cell shows 0 and its class in notes. The truncated columns count role results with
 ok=false or stop_reason max_tokens (ruling fcb838c67). They are descriptive and change no cell value.
 
+Two counts of truncated role answers, per arm or block. The headline is the wider one, and the T7 columns use it.
+
+| Count | Definition | C | C2 | R-3 | R-4 low | R-4 high | R-6 |
+|---|---|---|---|---|---|---|---|
+| Wider (headline) | role results that stopped at max_tokens, whether the wire log marks them ok or not | 90 | 85 | 88 | 2 | 149 | 48 |
+| Narrower | of those, the results the wire log marks ok=false (`response.truncated`) | 3 | 3 | 5 | 1 | 26 | 1 |
+
+Committed disclosure line for truncated role answers (XC-23):
+
+- **I56b** (register item 56, update of 2026-12-11; covers arms C and C2 here, and R-3, R-4 and R-6): "When a role
+  answer was cut at the token limit, that role's model contribution (commentary, critique or proposal) was silently
+  discarded and the role fell back to its offline behaviour; the notes, compiled from the plan, were not replaced."
+  - *Note, 2026-12-12.* All of these results stopped at 400 output tokens. The wire log does not show for each one
+    whether the contribution was discarded; role.cpp:422 refuses a role reply that stopped at max_tokens even when the
+    result is marked ok, so the narrower count must not be read as the number of lost contributions. One R-3 result
+    failed for another reason (HTTP 503) and is in neither count. R-3, R-4 and R-6 are supplement blocks, shown as
+    context and never pooled with C or C2.
+
 ### T8. Qwen stratum (exploratory, owner 2026-12-09; not confirmatory evidence)
 
 Not part of this release (stage 2 ruling 50ee0f937: it needs LM Studio). The table stays empty. It would never be pooled
@@ -315,20 +399,57 @@ with Claude.
 
 ## 7. Cost per cell for Round 7 (exploratory, owner 2026-12-09; not confirmatory evidence)
 
+Measured costs (XC-24, 2026-12-12): provider-billed USD from the `wire.jsonl` files of stages 1 and 2, summed in exact
+decimals and matched to cells through the checkpoints. Every cell's sum equals its recorded cost. Median and range are
+over all attempted cells. This table is the cost table; T7 above is the per-brief adherence table.
+
 | Arm | cost per cell USD, median | range | cells |
 |---|---|---|---|
-| A | | | |
-| B | | | |
-| C | | | |
-| D (per brief) | | | |
+| A | 0.120858 | 0.036108-0.191884 | 30 |
+| B | 0.098036 | 0.050468-0.217532 | 30 |
+| C | 0.579464 | 0.145104-0.769500 | 30 |
+| D (per brief) | 0.681920 | 0.399020-1.086220 | 30 briefs (300 plans) |
+| D (per plan) | 0.067302 | 0.034484-0.177664 | 300 |
+| C2 | 0.578394 | 0.131364-0.724672 | 30 |
+| var-A | 0.119384 | 0.036408-0.291212 | 90 |
+| R | no paid call (0) | - | offline; context only (rulings §177) |
+
+A cost per attempted cell and a cost per valid cell are different numbers. Both divide the same total.
+
+| Arm (unit) | attempted | valid | failed | refused | total USD | total / attempted | total / valid |
+|---|---|---|---|---|---|---|---|
+| A (cell) | 30 | 13 | 17 | 0 | 3.567320 | 0.118911 | 0.274409 |
+| B (cell) | 30 | 0 | 30 | 0 | 3.035612 | 0.101187 | none: 0 valid cells |
+| C (song) | 30 | 28 | 2 | 0 | 16.954140 | 0.565138 | 0.605505 |
+| D (plan) | 300 | 59 | 241 | 0 | 20.593260 | 0.068644 | 0.349038 |
+| D (brief, 10 plans) | 30 | 23 | 7 | 0 | 20.593260 | 0.686442 | 0.895359 |
+| C2 (song) | 30 | 26 | 4 | 0 | 16.138848 | 0.537962 | 0.620725 |
+| var-A (cell) | 90 | 44 | 46 | 0 | 10.786708 | 0.119852 | 0.245152 |
+
+- Valid: the cell status is ok (A, B, D, var-A), or the route kept a song (C, C2). A D brief is valid when at least one of
+  its 10 plans is. Failed: the calls were paid for and gave no valid result. Refused: the provider refused the request.
+  Two attempts that stopped before any send in stage 1 cost nothing and are not cells.
+- Arm B: every cell ended in `tool.loop_limit` at the registered limit of 2 tool iterations. Its cost is that of an
+  attempt under that limit, not of a finished plan made with tools.
+- The totals of A, B, C, D, C2 and var-A add up to 71.075888 USD, which is stage 1 (9.235848) plus stage 2 (61.840040).
+- These are costs only. They are descriptive, and no outcome is pooled or read as confirmatory. Method and files:
+  `docs/lab/research-review-audit/xc23-24-checks.md` section 2.
 
 ## 8. Deviations and rulings
 
-Deviation items 32-35 are in `docs/lab/paper/deviations.md`; each also has a row in v2/deviation-log.md. The log's
-rows carry no numbers in the file, and commit messages number them inconsistently, so this report cites each
-deviation by its deviations.md item number and its append commit only, never by a log row number. Items 32-34 are
-on origin/main. Item 35 (412db032c) is on local main and reaches origin with the MG-769 re-record push.
-Rulings are in `rp031-stage1-commands.md`.
+XC-11 review (research, 2026-12-12; full rows in `docs/lab/research-review-audit/xc11-deviation-review.tsv`, 144 rows):
+1. Deviations are cited by deviations.md item number and append commit, never by a deviation-log row number.
+2. Items 32-65 (34 items, 9 addenda to item 64), R0-R10, 6 command-file notes, BLK rulings 1-5 with the standing GO,
+   its amendment and the key-switch rule, 62 run-changing research rulings and item 26's 13 open D items are listed.
+3. No item was edited after its commit: each text equals its first commit; item 64 only gained appended addenda.
+4. For RP-031 every ruling that changes a call predates it: R1 by 29 s (17:34:08 vs 17:34:37), R2 by 47 s, R5, R6.
+5. R4 (arm B as registered, committed 19:08) changes no call; R10 (truncated answers) follows P014 but sets a column only.
+6. Item 35 was appended after stage 1 (19:01); its ruling R1 predates the first call. R7-R9 await the offline analysis.
+7. Items appended after their first affected call, with the governing ruling or owner words earlier: 53, 55, 60,
+   64 addenda 6 and 7. Post-run disclosures that changed no call: 52, 64 addendum 3, 65.
+8. Research rulings later than their first call: §32 (27 s), §94-§96 (E39-r2 under way), §155 (restart record).
+9. Items 38-40 (reproduction) have no call yet; §174's lane stop times await the lead's closing record.
+10. Item 26's open D items sit beside their entries' runs of record; D5, D20 and D22 cannot close in RC1 (item 42).
 
 | # | What | Where | sha |
 |---|---|---|---|
