@@ -1,131 +1,115 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Keep the plan value per conflicting field in the AI song flow
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-1258-1280-plan`
 
-**Created**: [DATE]
+**Created**: 2026-12-12
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-1280. In the studio AI song flow the musician can choose, per conflicting field, to keep the plan value instead of the brief value. Nearest MG-674 (pass). AC-1: conflict shown with a per-field choice before approval [pass: offscreen Qt test: brief and plan tempo both visible / fail: generic warning only]. AC-2: choosing the plan value adopts it for that field only [pass: adopted revision has plan tempo and brief metre / fail: both or neither change]. AC-3: with no choice the brief value is kept and the decision recorded [pass: adoption event records kept brief / fail: silent switch]. Owner FC-039: unstated tempo and metre left out of the plan prompt. Offline, scripted mock provider."
+
+**Background**: In the studio's "Compose with AI" flow (MG-592/MG-593) a plan whose tempo or metre differs from the brief
+keeps the brief's value; the difference is appended as a sentence to the step status line, and the only way to use the
+plan's value is to type it into the Plan editor. MG-674 added per-field decisions with a recorded source to the planner,
+and MG-1279 offers them on the command line. This feature gives the musician the same per-field choice in the studio.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - See each conflict with its own choice before approving (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A musician writes a brief at 84 BPM in 4/4 and asks for an AI plan. The model proposes 140 BPM in 3/4. In the "Compose
+with AI" step panel, before "Approve plan and generate", the panel lists each conflict on its own line, showing both
+values (for example "Tempo: your brief 84 BPM, the plan 140 BPM") with a choice "Use the plan's value" that is off by
+default.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: AC-1; a generic warning hides which value wins.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: `test_plan_value_choice` (offscreen studio window, scripted mock provider) reaches the review step
+and reads the panel.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the 84/4-4 brief and the 140/3-4 mock plan, **When** the flow reaches plan review, **Then** the panel shows
+   one choice for tempo and one for metre, each naming the brief value and the plan value, both off.
+2. **Given** a plan that agrees with the brief, **When** the flow reaches plan review, **Then** no conflict choice is
+   shown.
+3. **Given** the choices are shown, **When** the plan is approved, **Then** the choices are no longer offered (the
+   decision is made).
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Choosing the plan value changes that field only (Priority: P1)
 
-[Describe this user journey in plain language]
+The musician turns on "Use the plan's value" for tempo only and approves. The adopted plan, and the song generated from
+it, use 140 BPM and 4/4.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: AC-2.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the same test turns on the tempo choice, approves, and reads the adoption record and the
+generation plan.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the tempo choice on and the metre choice off, **When** the plan is approved, **Then** the adopted plan has
+   tempo 140 and metre 4/4, and the adoption record lists `tempo: plan_accepted` and `meter: brief_kept`.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - With no choice the brief wins and the decision is recorded (Priority: P1)
 
-[Describe this user journey in plain language]
+The musician approves without touching the choices. The brief's tempo and metre are used, and the adoption record says
+so for each conflicting field, with the source "default".
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: AC-3; no silent switch to the plan value.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the same test approves with no choice and reads the adoption record.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** both choices off, **When** the plan is approved, **Then** the adopted plan has tempo 84 and metre 4/4, and
+   the adoption record lists both fields with `brief_kept` and source `default`.
+2. **Given** both choices off and the musician had typed the plan's tempo into the Plan editor, **When** the plan is
+   approved, **Then** the brief's tempo is used (the per-field choice decides), and the status says so.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- The flow reopened at review (from the saved work): the conflicts are read from the stored proposal and the choices
+  are shown again, off.
+- An offline fallback plan: it follows the brief, so normally no conflict is shown.
+- A plan value that cannot be applied: the decision is `brief_kept` with source `invalid_plan_value` (planner rule).
+- FC-039 (owner): the plan prompt is unchanged; tempo and metre the brief does not state are not added to it.
+- Accessibility: each choice is a labelled control whose text carries both values (not colour alone) and is reachable by
+  keyboard.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: At plan review the step panel MUST list every plan-versus-brief conflict (tempo, metre) as its own
+  control showing the field, the brief value and the plan value, with "use the plan's value" off by default.
+- **FR-002**: Approval MUST adopt the plan with the plan value for exactly the fields whose choice is on and the brief
+  value for every other conflicting field.
+- **FR-003**: The adoption record MUST list, for every conflict, field, brief value, plan value, decision and source
+  (`accept_plan_value` for a chosen field, `default` otherwise).
+- **FR-004**: The choices MUST be cleared after approval or when a new plan is shown.
+- **FR-005**: Nothing is sent to a provider by showing or changing a choice; the plan prompt is unchanged (FC-039).
+- **FR-006**: Tests are offline: an offscreen studio window and a scripted mock provider.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Conflict choice**: one per conflicting field: field, brief value, plan value, chosen (on/off).
+- **Plan value decision**: the MG-674 record written at adoption.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: For a plan with two conflicts the panel shows 2 choices, each with both values visible.
+- **SC-002**: With one choice on, exactly 1 field takes the plan value in the adopted plan.
+- **SC-003**: With no choice, 0 fields take the plan value and every conflict has a recorded `brief_kept` decision.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The per-field choice replaces typing the value in the Plan editor as the way to take a plan's tempo or metre; the Plan
+  editor still edits every other field.
+- The same decision record as MG-674 and MG-1279 is used, so the CLI and the studio record decisions alike.
