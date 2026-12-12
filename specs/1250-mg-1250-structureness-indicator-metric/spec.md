@@ -50,8 +50,8 @@ and the same 16 bars in a fixed shuffled order, measured through `evaluate.metri
 
 1. **Given** the planted AABA song, **When** it is measured, **Then** `form.structureness_short` is known with value
    2/3 (the 4-bar A segment repeats twice with similarity 1 and covers 8 of 16 bars beyond itself) (AC-2 pass).
-2. **Given** the shuffled-bar version, **When** it is measured, **Then** `form.structureness_short` is lower than for
-   AABA (AC-2 pass).
+2. **Given** the shuffled-bar version, **When** it is measured, **Then** `form.structureness_short` is 2/9 (one 2-bar
+   repetition, coverage 1/8), lower than for AABA (AC-2 pass).
 3. **Given** the AABA song, **When** the existing `form.repeated_block_coverage` value is read, **Then** the SI value
    is not that value, and the SI explanation names the best segment and its repetitions (AC-2 planted failure: an
    implementation that reused repeated block coverage would fail scenario 1).
@@ -102,7 +102,8 @@ and the same 16 bars in a fixed shuffled order, measured through `evaluate.metri
 - **FR-005**: With k accepted repetitions: score = mean similarity of the accepted repetitions, coverage = k * l / N,
   fitness = 2 * score * coverage / (score + coverage), and 0 when k = 0.
 - **FR-006**: SI of a scale MUST be the maximum fitness over every start s and every length l in the scale's range
-  with 2 * l <= N; raw = normalized = SI; confidence = min(1, N / 32).
+  with 2 * l <= N, where N is the number of bars, capped at the first 256 bars (the explanation states the cap when
+  it applies); raw = normalized = SI; confidence = min(1, N / 32).
 - **FR-007**: Unknown, with reason, when the song has no pitched note or N < 2 * (shortest length of the scale).
 - **FR-008**: The explanation MUST name the best segment (start bar, length), the number of repetitions, score and
   coverage.
@@ -123,7 +124,7 @@ and the same 16 bars in a fixed shuffled order, measured through `evaluate.metri
 
 ### Measurable Outcomes
 
-- **SC-001**: On the planted AABA song SI-short is exactly 2/3 and is higher than on the shuffled-bar song.
+- **SC-001**: On the planted AABA song SI-short is exactly 2/3; on the shuffled-bar song it is 2/9.
 - **SC-002**: SI-short of the AABA song differs from its `form.repeated_block_coverage` value.
 - **SC-003**: The catalog golden lists the three metrics with definition and publication; removal fails the check.
 - **SC-004**: Existing metric values are unchanged on the reference fixtures.
