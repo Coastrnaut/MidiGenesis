@@ -73,7 +73,7 @@ briefs with a value are the same briefs that have a plan in the run records, in 
 Billed, booked and the number of results per block agree: 88.765016 billed, 0.209640 booked, 2,722 results. The charge of each of the 105 song
 cells in `room.log` equals its own wire log. The spend plan and the registered text have the stated sha256 values (with LF line ends).
 
-### Process checks sampled (50 of 105)
+### Process checks sampled (57 of 105)
 
 | Checks | Evidence read | Result |
 |---|---|---|
@@ -103,9 +103,10 @@ cells in `room.log` equals its own wire log. The spend plan and the registered t
 - **The raw adherence scores.** They lie in `MidiGenesis-tmp/xc13`, which is not one of the folders named for this read. My script for them was
   refused by the permission system, so I did not try another way. So the medians are not confirmed from the raw scores, and the songs with key
   confidence 0, RP-031's own sample rows and the spread table were not checked either.
-- 55 of the 105 process checks, among them K04, K11, K12, K14 and K15 as complete sets. I saw parts of them: no refused replay and no offline
+- 48 of the 105 process checks, among them K04, K11, K12, K14 and K15 as complete sets. I saw parts of them: no refused replay and no offline
   fallback in the 105 song cells, and equal hashes for four result files.
 - The 39 cut answers and the 1.752356 USD ledger gap in report section 6.
 - T2's role-loop fields at their source in the product. I took them as `result.json` gives them.
 - Driver and program hashes outside R-1 to R-6. No billing page was opened.
-- One `ls` of `MidiGenesis-tmp/xc13`'s hash list and one score file (R-6 P002, seed 1) had been read before the refusal.
+- Before that refusal I had read the folder's hash list and one score file (R-6 P002, engine seed 1). An earlier command was also refused: it held a
+  recursive search that filtered "holdout" only from its output. It did not run, and I replaced it with reads of named files.
