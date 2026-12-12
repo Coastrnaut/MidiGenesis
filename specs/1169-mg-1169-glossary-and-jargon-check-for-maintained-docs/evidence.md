@@ -4,7 +4,7 @@ Slot-1, branch feat/mg-1003-1185-gov, Release Ninja build (agent-ninja-release).
 
 - Real tree (SC-001, SC-002, FR-015): `mg_repo_check jargon` prints `jargon: 0 findings in 46 docs` in about 0.3 s
   (limit 10 s). Notes only: `unused glossary entry: EBR` and `SHA` (kept; a note never fails, FR-014). Before the
-  27 READMEs under history-named folders left the list (no_round_wording growth), the run covered 74 docs with 0
+  28 READMEs under history-named folders left the list (no_round_wording growth), the run covered 74 docs with 0
   findings; those READMEs keep their opening section.
   Before the doc edits the same run found 592 findings (122 missing README openings, 10 pattern lines, the rest
   undefined abbreviations); after the two-capital rule and the glossary, the remaining ones were fixed in the docs by
@@ -19,7 +19,7 @@ Slot-1, branch feat/mg-1003-1185-gov, Release Ninja build (agent-ninja-release).
   allowed words, bad option).
 - First list (FR-004): 46 docs = docs/glossary.md, docs/lab/engineering/README.md, 32 READMEs outside specs/ and
   docs/lab/ and 12 docs/<folder>/*.md pages. Left out, named in the list's comments: planted folders, the six
-  sha256-pinned READMEs and 27 READMEs under history-named folders (added by the rename features). All 60 edited
+  sha256-pinned READMEs and 28 READMEs under history-named folders (added by the rename features). All 60 edited
   READMEs open with `What this is:` and `How to run it:`.
 - Registration: the three tests are judged by exit code (no pass pattern, `governance.r6_test_honesty`), registered
   at the end of tests/repo_check/CMakeLists.txt so no other registration line moves, with three new rows in
