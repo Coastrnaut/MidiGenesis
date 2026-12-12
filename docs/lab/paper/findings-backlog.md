@@ -26,7 +26,7 @@ engineering. Nothing here allocates an MG id, edits a plan or ledger, or changes
 - `docs/lab/research-review-audit/rev12-metric-validity.md` (research/paper, d00de4d27) ("rev12").
 - `docs/lab/research-review-audit/rev15-fixture-scan.md` (research/paper, d00de4d27) ("rev15").
 - `docs/lab/research-review-audit/directness-disagreements.md` (research/paper, d00de4d27).
-- [../round6/paper-code-mismatches.md](../round6/paper-code-mismatches.md) ("mismatches", items 1-28).
+- `docs/lab/round6/paper-code-mismatches.md` (research/paper, 4dfaf356b) ("mismatches", items 1-28).
 - `docs/lab/round7/baseline-readiness-note.md` (research/paper, 4dfaf356b) ("baseline").
 - [v2/rp031-stage1-commands.md](v2/rp031-stage1-commands.md) and [v2/rp031-report.md](v2/rp031-report.md).
 - E41 and E57: `git grep accent_alignment` and `git grep E57` in docs/lab; the E57 row of
