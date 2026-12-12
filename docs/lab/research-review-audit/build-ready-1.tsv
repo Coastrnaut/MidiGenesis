@@ -6,3 +6,10 @@ MG-1020	ready (small residue)	small	tests/r8/install/install_tree.cmake	integ/bu
 MG-1021	already built on main	none	tools/repo_check/checks/ia_catalogue.cpp	MG-1018
 MG-1022	already built on main	none	tools/repo_check/checks/docs_reads.cpp	MG-1018
 MG-1028	already built on main	none	tools/repo_check/checks/*	MG-1023; MG-1024; MG-1025; MG-1026
+MG-1059	built; small follow-up ready	small	tools/evidence/kit/ops/registry.cpp; tools/evidence/kit/ops (new operation); tests/evidence/kit/controls.cmake	integ/build-1000; MG-1054
+MG-1073	already built on main	none	src/gui/ab_audition_*; src/gui/variant_generation_panel.*	MG-1072
+MG-1084	blocked	large	tools/repo_check/checks/python_policy.cpp; tests/*/CMakeLists.txt; CMakeLists.txt; .github/workflows	MG-1083; MG-1085
+MG-1085	blocked (research approval of rows; reproduction)	large	tools/evidence/kit/ops; tools/evidence/entries; scripts/experiments; tests/r6/eNN; tests/evidence	closeout/records merge; Linux reproduction; MG-1082; MG-1046
+MG-1087	already built on main	none	tests/governance/retirement.json	MG-1021; MG-1036; MG-1086
+MG-1099	built; ticks missing	small (docs)	specs/1099-*/tasks.md	integ/build-1000
+MG-1125	blocked; owner decision	large	tools/repo_check; tests/fixtures/r8_waves; docs	MG-1100; MG-1112; MG-1113; closeout

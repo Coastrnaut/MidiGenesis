@@ -90,3 +90,89 @@ not implement them again. The tables in `build-ready-1.tsv` give the same verdic
 - For builders of other items: a new subcommand must be added to
   `tests/governance/repo_structure/repo_check_subcommands.txt` in the same change, or the list check fails.
 - Builder work: none; gate and record after MG-1023..1026. Size: none.
+
+## MG-1059 Regeneration stays inside the approved scope — built on main; one small follow-up
+
+- `regenerateRegion`, `checkScopedResult` and `proposeRegeneration` in `src/generators/edit.cpp`, plus
+  `src/workspace/scoped_accept.cpp`, do this. Tests: `tests/regen_scope.cmake`, `regen_scope_check.cpp`. 30 of 31 tasks are
+  ticked; T031 only needs a targeted test run.
+- Left to build (small): the experiment kit still reports its positive control as `not_run needs_MG-1059`, because no
+  operation named `scoped_regeneration` version 1 is registered. Add it beside `regen_arms.cpp` and list it in
+  `tools/evidence/kit/ops/registry.cpp:26-32`. The expected name is in `tools/evidence/kit/controls/controls.h:25`.
+- In the same change update `tests/evidence/kit/controls.cmake` lines 244 and 346, which expect the "needs" text.
+- Must not change: existing operation versions, kit goldens and engine output hashes.
+- Edge cases for the operation: a note crossing the region edge, a locked note inside it, a provider engine (refuse), an
+  empty region.
+- Added asks in the ledger about what the window shows (preview lists controller, tempo and chord changes; undo names the
+  track) are new interface work, not part of this spec. Note that `MainWindow::regenerateSelection`
+  (`src/gui/mainwindow.cpp:1770`) applies at once, without a preview. MG-3318 holds related asks; keep them there.
+- Order: after `integ/build-1000`, which also changes `tests/evidence/kit`. Same files as MG-1085. Size: small.
+
+## MG-1073 Audition panels — already built on main
+
+- All 18 tasks are ticked. Code: `src/gui/ab_audition_controller.*`, `ab_audition_panel.*`, `compare_dock.*`,
+  `candidate_decisions_panel.cpp`, `variant_generation_panel.*`. Tests: `test_ab_audition`, `test_variant_generation_panel`,
+  `test_candidate_decisions_panel`.
+- Asks added later that the code does not meet: a test that rendered audio is really silent after stop (today only
+  note-off messages are checked), a cue to the changed section, and loudness-matched playback with a peak warning (the
+  audition files contain no gain or peak code). These are features, not cleanup; MG-3349 holds related asks.
+- Builder work: none here; gate and record with MG-1072. Size: none. Clash if the extras are built: MG-1614.
+
+## MG-1084 Build and tests run without Python — blocked
+
+- Started on `integ/build-1000`: the check (`tools/repo_check/checks/python_policy.cpp`), its self-test and the exceptions
+  list. Open there: T001, T005b and T007 to T012.
+- Blocked by MG-1083 and MG-1085: that branch counts 170 Python census rows still pending. Removing Python first would
+  break the tests that still call it.
+- When unblocked: remove `find_package(Python3)` from `tests/core`, `tests/governance` and `tests/mcp`, the
+  `PYTHONDONTWRITEBYTECODE` setting in the root `CMakeLists.txt`, and `setup-python` in the CI files.
+- Must not change: the allowed exceptions (experiment scripts, independent theory reference, `citations.py`, the statistics
+  oracle until parity is complete, the parked documentation tools).
+- Text conflict: the spec names `tests/governance/r8/`; the files are now in `tests/governance/repo_structure/`.
+- Edge case: configure with no Python on PATH must work and must not silently drop a test. Order: last of the Python
+  items. Size: large.
+
+## MG-1085 Retire experiment entries, six kit operations — blocked
+
+- 14 tasks, none done. Blocked by two things in `tests/evidence/entries/crosswalk/entries.tsv`: every row still says
+  approval `pending` (FR-001 allows retirement only for `approved` rows), and E47, E48 and E50 say `research-decides`.
+  Also wait for `closeout/records` to merge and for the Linux reproduction, which runs this code.
+- What a builder can do before that: the six operations in `tools/evidence/kit/ops/` (E03, E07, E26, E32, E59, E65) with
+  their hand-copied expected values, and the kill-and-recover test in `tests/evidence/recovery/`. They remove nothing.
+- What waits: the files under `scripts/experiments/eNN/`, `tools/evidence/entries/`, `tests/r6/eNN/`.
+- Text conflict: the ledger scope names `frozen.json` rows; spec FR-008 and T014 forbid changing that file. Follow the spec.
+- Must not change: registration paths (`tools/ledger/repath.cpp`), recorded evidence, helpers shared with a kept entry.
+- Edge cases: shallow clone reports "not verified", never a pass; an entry listed as `invariant-tests` (E41, for example)
+  stays although the research note R1 does not list all of them.
+- Decision (research): approve or refuse each `retire` row. Recommended: approve the `retire` and `kit-operation` rows
+  after the reproduction. Clash: MG-1059 (`registry.cpp`), MG-1084. Size: large.
+
+## MG-1087 Retire duplicate checks, relabel — already built on main
+
+- 13 of 13 tasks. `tests/governance/retirement.json` with `mg_repo_check retirement` and `governance.r8_retirement`.
+- The title suggests checks were retired. They were not: the file's lists are empty on purpose, and its own note says real
+  retirements wait for the experiment closeout and a named decision on 12 undecided rows in
+  `tests/governance/dispositions.json`.
+- Builder work: none; gate and record after MG-1021, MG-1036 and MG-1086. The 12 rows need their own item if wanted.
+  Size: none.
+
+## MG-1099 Documentation count and consolidation plan — built; ticks missing
+
+- The count record, disposition list, spec-folder list and amendments exist in the spec folder on main;
+  `integ/build-1000` adds the tree map, the theme map and amendment 003. All 19 tasks are still unticked, so the ledger
+  refuses a pass.
+- Work: check each task against the files and tick it. No code.
+- Must not change: the recorded count for commit `597bcf918`; it is a dated record. A fresh count belongs to a later item.
+- Edge case: the list marks 20 lab songs "keep until readers move"; MG-2143 depends on that. Order: after
+  `integ/build-1000`. Size: small.
+
+## MG-1125 Delete and merge documents in waves — blocked; owner decision
+
+- Not started: 0 of its new tools exist on main (`wave-rows`, `tests/fixtures/r8_waves/`).
+- Blocked by: MG-1100 (20 open tasks), the reader moves MG-1112 and MG-1113 (in work on branch
+  `feat/mg-1112-1122-docs-moves`, not merged), and the experiment closeout.
+- Acceptance asks for owner approval per path. Decision: may the owner approve one whole list per wave? Recommended: yes,
+  one list of at most 50 rows (the spec's limit), research confirming its own rows.
+- Safe part to build first: the read-only wave check with planted cases (a path still read by a test, a protected path, a
+  row without approval, 51 rows). It deletes nothing.
+- Must not change: frozen and registered files, hold-list rows, sealed folders. Order: last. Size: large.
