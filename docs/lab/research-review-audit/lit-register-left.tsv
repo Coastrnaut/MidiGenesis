@@ -488,3 +488,10 @@ litlint-links.tsv	-	RP-382, RP-384	7 unreviewed, 58 contrary and 41 sweep candid
 litlint-links.tsv	-	RP-382	RoCo C04-R3, AGDebugger C05-R4, Laban C07-R4	review	read by the lint reader; a recorded verdict would change "links without review" from 10 to 7, needs a ruling
 counts-check.md	-	RP-688	assertionoutline.md, Pinckard wording	revised_text	not among the five accepted wordings
 litlint-defects.tsv	15	RP-384	C08-R1 links[2]; C08-R3 links[1] arxiv:2206.01071	venue	venue already names it
+lit-register-fixes.tsv	214	RP-386	arxiv:2402.17785	cache_sha256	the change is in docs/lab/paper/tools (compared-system table)
+lit-register-fixes.tsv	218	RP-386	arxiv:2412.04100	file	archive repository is read-only here; the local path and hash are recorded instead
+lit-register-fixes.tsv	222	RP-386	arxiv:2509.11183	cache_sha256	the change is in docs/lab/paper/tools (compared-system table)
+lit-register-fixes.tsv	225	RP-386	arxiv:2512.03289	cache_sha256	the change is in docs/lab/paper/tools (compared-system table)
+lit-register-fixes.tsv	241	RP-386	arxiv:2606.22708	cache_sha256	the change is in docs/lab/paper/tools (compared-system table)
+lit-register-fixes.tsv	242	RP-386	arxiv:2607.01849	cache_sha256	the change is in docs/lab/paper/tools (compared-system table)
+lit-register-fixes.tsv	293	RP-386	doi:10.5281/zenodo.8329764	cache_sha256	the change is in docs/lab/paper/tools (compared-system table)
