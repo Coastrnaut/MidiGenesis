@@ -59,6 +59,7 @@ Scrolling, zooming, choosing a section and choosing bars work in the time view a
 - The songs have different time signatures: the beat view lines up quarter notes, as before.
 - One of the songs is missing or can't be shown: the choice still works for the other and the message stays.
 - Two other songs are put into the panel: the chosen axis stays.
+- A section is chosen when the axis changes: it stays chosen and its name, bars and time stay the same in the text.
 - The marks of changed places between the two songs follow the chosen axis.
 - A very long song: the time view fits the longer song in seconds; if it doesn't fit, the existing message says so.
 
