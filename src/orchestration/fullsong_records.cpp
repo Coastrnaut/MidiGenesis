@@ -28,7 +28,7 @@ std::optional<std::string> readFile(const fs::path& p) {
 Status writeFile(const fs::path& p, const std::string& bytes) {
     std::ofstream f(p, std::ios::binary | std::ios::trunc);
     f << bytes;
-    f.flush();
+    f.close();  // writes the rest; the destructor would hide an error here
     if (!f) return Status::fail("real.record_write", "cannot write " + p.filename().string());
     return okStatus();
 }
@@ -117,7 +117,7 @@ std::string keepPrefix(const std::string& text, std::size_t maxBytes) {
 Status appendBytes(const fs::path& path, const std::string& bytes) {
     std::ofstream f(path, std::ios::binary | std::ios::app);
     f << bytes;
-    f.flush();
+    f.close();
     if (!f) return Status::fail("real.record_write", "cannot write " + path.filename().string());
     return okStatus();
 }

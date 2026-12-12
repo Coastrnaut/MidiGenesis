@@ -101,6 +101,12 @@ Result<mg::ws::ReservationRequest> ProviderChain::reservationFor(const mg::ai::S
     return persistentBudget_->reservationFor(req);
 }
 
+std::optional<mg::ws::UnsettledAttempt> ProviderChain::unsettledAttempt() const {
+    return persistentBudget_ ? persistentBudget_->unsettledAttempt() : std::nullopt;
+}
+
+Status ProviderChain::settlePending() { return persistentBudget_ ? persistentBudget_->settlePending() : okStatus(); }
+
 ProviderChain::~ProviderChain() {
     // Destroy outermost first: every decorator holds a reference to the layer inside it.
     while (!owned_.empty()) owned_.pop_back();
@@ -134,6 +140,7 @@ mg::ai::StructuredResponse ProviderChain::send(const mg::ai::StructuredRequest& 
         outcome.ok = r.ok;
         if (r.ok && !r.model.empty()) outcome.model = r.model;
         if (!r.ok) outcome.failure = r.failure;
+        outcome.unsettled = unsettledAttempt();
         outcome_(outcome);
     }
     return r;

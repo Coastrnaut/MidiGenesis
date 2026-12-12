@@ -705,7 +705,8 @@ StructuredResponse KeyRolloverProvider::send(const StructuredRequest& req) {
     } else if (!resp.ok) {
         cost = keyRingCostWithoutUsage(resp.failure);
     }
-    // A write that fails here never loses the answer: the session remembers it and refuses the next request.
+    // A write that fails here never loses the answer: the session remembers it, says so in a notice, keeps the worst case
+    // reserved and refuses the next request (keyring.ledger_unsaved) until the program is started again.
     (void)session_.settle(used, worst, charged, cost == KeyRingCost::Release, cost == KeyRingCost::KeepReserved);
     if (!resp.ok && resp.failure.kind == FailureKind::SpendLimit) (void)session_.creditExhausted(used);
     return resp;

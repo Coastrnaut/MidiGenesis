@@ -3442,6 +3442,7 @@ int cmdResume(const Args& a) {
         out["persistent_audit_failures"] = pa->auditFailures();
         if (auto e = pa->lastAuditError()) out["persistent_audit_error"] = e->code + ": " + e->message;
     }
+    if (const auto u = chain.value()->unsettledAttempt()) out["unsettled_attempt"] = u->id.str() + ": " + u->code;  // FR-030
     out["wire"] = wireSummary(*cb.wire);
     const std::string text = out.dump();
     writeFile(QDir(outDir).filePath("result.json"), text);
@@ -8436,6 +8437,7 @@ int cmdProduction(const Args& a) {
         b.provider = &top;
         b.reservationFor = [&ch](const ai::StructuredRequest& r) { return ch.reservationFor(r); };
         b.adoptReservation = [&ch](const ws::ProviderAttemptId& id) { return ch.adoptReservation(id); };
+        b.settlePending = [&ch] { return ch.settlePending(); };
         return b;
     };
     orch::CampaignLanes lanes;

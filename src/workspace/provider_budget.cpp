@@ -508,6 +508,20 @@ Status PersistentBudgetProvider::adoptReservation(const ProviderAttemptId& id) {
     return okStatus();
 }
 
+Status PersistentBudgetProvider::settlePending() {
+    if (!unsettled_) return okStatus();
+    auto s = port_.settle(unsettled_->id, unsettledSettlement_);
+    if (s.ok() || s.error().code == "ws.budget.state") {  // already settled: an earlier try, or a recovery, reached the workspace
+        unsettled_.reset();
+        return okStatus();
+    }
+    unsettled_->code = s.error().code;
+    return Status::fail("budget.persistent_unsettled",
+                        "the cost of provider attempt " + unsettled_->id.str() + " could not be recorded in the workspace (" + unsettled_->code +
+                            "), so no further request is sent; its worst case stays booked. Make the song's workspace writable again and repeat "
+                            "this step, or start again: the attempt then stays booked at its worst case");
+}
+
 mg::ai::StructuredResponse PersistentBudgetProvider::send(const mg::ai::StructuredRequest& req) {
     using namespace mg::ai;
     last_.reset();
@@ -515,6 +529,11 @@ mg::ai::StructuredResponse PersistentBudgetProvider::send(const mg::ai::Structur
     const ReservationRequest r = reservationFor(req);
     // MG-494: an adopted reservation (single use) replaces the reservation this layer would make.
     const std::optional<ProviderAttemptId> adopted = std::exchange(adopted_, std::nullopt);
+    if (auto s = settlePending(); !s.ok()) {
+        // The adopted reservation was never sent; if this release fails too, it only keeps too much reserved.
+        if (adopted) (void)port_.settle(*adopted, Settlement{SettleOutcome::FailedUnsent, false, 0, 0, std::nullopt, "budget.unsettled"});
+        return failedResponse(inner_, makeFailure(FailureKind::PolicyRefused, s.error().code, s.error().message + "; nothing was sent"));
+    }
     if (adopted) {
         auto d = port_.markDispatched(*adopted);
         if (!d.ok())
@@ -522,6 +541,7 @@ mg::ai::StructuredResponse PersistentBudgetProvider::send(const mg::ai::Structur
                                                       "the reserved provider attempt cannot be used (" + d.error().code +
                                                           "); nothing was sent"));
         if (d.value().role != binding_.role || d.value().providerProfile != binding_.providerProfile) {
+            // Not sent: a failed release only keeps too much reserved.
             (void)port_.settle(*adopted, Settlement{SettleOutcome::FailedUnsent, false, 0, 0, std::nullopt, "budget.adopt_binding"});
             return failedResponse(inner_, makeFailure(FailureKind::PolicyRefused, "budget.adopt_binding",
                                                       "the reserved provider attempt belongs to another role or provider profile; nothing was sent"));
@@ -541,6 +561,7 @@ mg::ai::StructuredResponse PersistentBudgetProvider::send(const mg::ai::Structur
     }
     last_ = reserved->id;
     if (auto d = port_.markDispatched(reserved->id); !d.ok()) {
+        // Not sent: a failed release only keeps too much reserved.
         (void)port_.settle(reserved->id, Settlement{SettleOutcome::FailedUnsent, false, 0, 0, std::nullopt, "budget.unavailable"});
         return failedResponse(inner_, makeFailure(FailureKind::PolicyRefused, "budget.persistent_unavailable",
                                                   "the dispatch could not be recorded in the workspace (" + d.error().code +
@@ -568,7 +589,11 @@ mg::ai::StructuredResponse PersistentBudgetProvider::forward(const mg::ai::Struc
         st.costMicros = costToMicros(estimateCost(resp.usage, prices_, resp.model.empty() ? model : resp.model), false);
     }
     st.failureCode = resp.ok ? std::string() : resp.failure.code.substr(0, 64);
-    (void)port_.settle(attempt, st);  // a failure leaves the attempt dispatched: recovered as uncertain, never under-charged
+    // A failure leaves the attempt dispatched at its worst case. The answer is kept; the next send waits for this record.
+    if (auto s = port_.settle(attempt, st); !s.ok() && s.error().code != "ws.budget.state") {
+        unsettled_ = UnsettledAttempt{attempt, s.error().code};
+        unsettledSettlement_ = st;
+    }
     return resp;
 }
 
@@ -581,7 +606,7 @@ Result<LinkedIntent> recordLinkedIntent(RequestJournal& journal, ProviderBudgetP
     intent.providerAttempt = reserved.value().id;
     auto recorded = journal.recordIntent(intent);
     if (!recorded.ok()) {
-        // Released: never dispatched, no charge.
+        // Released: never dispatched, no charge. A failed release only keeps too much reserved.
         (void)port.settle(reserved.value().id, Settlement{SettleOutcome::FailedUnsent, false, 0, 0, std::nullopt, "journal.refused"});
         return recorded.error();
     }
