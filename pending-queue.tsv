@@ -1,10 +1,10 @@
 build rank	id	lane	ledger predecessors	additional build predecessors	dispatch constraint	feature	prior group	prior task checklist
-1	MG-1246	music			compile only	Remaining generator math through portable_math	Other product work	no tracked checklist found
+1	MG-2992	metrics			compile only; use a leaf implementation where possible	New capability arrangement-structure: form-analysis (eng)	Song creation and editing	no tracked checklist found
 2	MG-1166	integration	MG-1032,MG-1028		compile only	Regex outside src: plain helpers or documented exceptions	Other product work	tasks open (0/15)
 3	MG-1168	integration	MG-1029,MG-1030		compile only	Plain-English comments on public interfaces (from the Round 8 plan, R8F09)	Other product work	tasks open (0/15)
 4	MG-1164	integration	MG-1014,MG-1036		compile only	Named test groups instead of regex selection	Other product work	tasks open (0/15)
-5	MG-3434	integration			lead owns ledger tool; preserve frozen records	One consolidated backlog: allocate stops writing round manifests	Documentation	no tracked checklist found
-6	MG-3441	integration			compile only	agent_slot refuses to reset an existing branch with unmerged commits	Other product work	no tracked checklist found
+5	MG-2988	integration			compile only; use a leaf implementation where possible	New capability arrangement-structure: cli-song-create-output (eng)	Song creation and editing	no tracked checklist found
+6	MG-3002	language			compile only; use a leaf implementation where possible	New capability cli-mcp: mgl-lint (eng)	Tools and interoperability	no tracked checklist found
 7	MG-1099	integration			prior work exists; finish remaining scope only; replace if already implemented at cut	F43-a Documentation consolidation below 40 docs	Documentation	tasks open (0/19)
 8	MG-1112	integration	MG-1099,MG-1018		respect A/B/C/P holds; use existing lead/research work	F43-A Generated outputs out of docs/	Other product work	tasks open (0/15)
 9	MG-1113	integration	MG-1099,MG-1018,MG-1053,MG-1086,MG-1087		respect A/B/C/P holds; use existing lead/research work	F43-B Reader migration and resource moves	Documentation	tasks open (0/15)
@@ -14,18 +14,18 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 13	MG-1119	integration	MG-1099,MG-1113		respect A/B/C/P holds; use existing lead/research work	F43-D5 Corpus census input	Experiments and metrics	tasks open (0/7)
 14	MG-1120	integration	MG-1099		respect A/B/C/P holds; use existing lead/research work	F43-D6 Manuscript readers	Other product work	tasks open (0/10)
 15	MG-1122	integration	MG-1099		respect A/B/C/P holds; use existing lead/research work	F43-D7 Research files outside the paper	Experiments and metrics	tasks open (0/9)
-16	MG-1282	workspace			compile only	Deep-path archive export works or refuses up front	Export and playback	no tracked checklist found
-17	MG-1283	workspace		MG-1282	compile only	Same deep-path archive failure code from client and CLI	Tools and interoperability	no tracked checklist found
-18	MG-1259	provider			compile only	Role-task schedule with declared scopes and merge order	Other product work	no tracked checklist found
-19	MG-1237	provider		MG-1259	compile only	Parallel role merge reports harmonic-context conflicts	Other product work	no tracked checklist found
-20	MG-1240	workspace		MG-1237	compile only	Draft promotion flags harmonic interference	Other product work	no tracked checklist found
-21	MG-1263	music		MG-1246	compile only	Generator density changes note count in the set direction	Other product work	no tracked checklist found
+16	MG-2997	metrics			compile only; use a leaf implementation where possible	New capability evaluation-metrics: metric-details (eng)	Experiments and metrics	no tracked checklist found
+17	MG-2998	metrics			compile only; use a leaf implementation where possible	New capability evaluation-metrics: metric-report (eng)	Experiments and metrics	no tracked checklist found
+18	MG-2980	provider			compile only; use a leaf implementation where possible	New capability budget-cost: per-role-output-budget (pcps)	Other product work	no tracked checklist found
+19	MG-3001	language			compile only; use a leaf implementation where possible	New capability cli-mcp: cli-mgl-validate-output (eng)	Tools and interoperability	no tracked checklist found
+20	MG-2989	studio			compile only; use a leaf implementation where possible	New capability gui-studio: control-slider (eng)	Other product work	no tracked checklist found
+21	MG-2994	metrics			compile only; use a leaf implementation where possible	New capability evaluation-metrics: theory-check-report (eng)	Experiments and metrics	no tracked checklist found
 22	MG-1253	metrics			compile only	Exact section repeat share metric	Experiments and metrics	no tracked checklist found
 23	MG-1264	metrics			compile only	Bar-copy and looping findings for leads	Other product work	no tracked checklist found
 24	MG-1270	metrics			compile only	Theme check verifies that tagged notes realise the theme	Other product work	no tracked checklist found
 25	MG-3436	language			compile only	Plan cell edit recompiles other cells byte-identically	Other product work	no tracked checklist found
 26	MG-3437	io			compile only	smf diff --target TRACK:BARS out-of-scope change count	Other product work	no tracked checklist found
-27	MG-1276	provider		MG-1259	compile only	Concurrent role realisation from one MGL plan	Other product work	no tracked checklist found
+27	MG-2981	provider			compile only; use a leaf implementation where possible	New capability budget-cost: run-record (pcps)	Other product work	no tracked checklist found
 28	MG-1233	metrics			compile only	Groove descriptors with a shuffled-pairing baseline	Other product work	no tracked checklist found
 29	MG-1234	metrics			compile only	Album cross-track motif link rate with a chance baseline	Other product work	no tracked checklist found
 30	MG-1600	language			compile only	song import, musician: create (CAP-0220)	Song creation and editing	no tracked checklist found
@@ -999,6 +999,16 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 998	MG-2222	integration			compile only	CC-007 Planner prompt: tempo, key and metre only as the person set them	Other product work	no tracked checklist found
 999	MG-2264	integration			compile only	experiment runner (mg_evidence), operator: persist (part 1 of 3) (continued 2 of 2, 8-row ceiling)	Experiments and metrics	no tracked checklist found
 1000	MG-2267	integration			compile only	experiment runner (mg_evidence), researcher: present (part 1 of 2) (continued 2 of 2, 8-row ceiling)	Experiments and metrics	no tracked checklist found
+	MG-1246	music			pre-cut slot assignment; uncounted predecessor	Remaining generator math through portable_math	Other product work	no tracked checklist found
+	MG-3434	integration			pre-cut slot assignment; uncounted predecessor	One consolidated backlog: allocate stops writing round manifests	Documentation	no tracked checklist found
+	MG-3441	integration			pre-cut slot assignment; uncounted predecessor	agent_slot refuses to reset an existing branch with unmerged commits	Other product work	no tracked checklist found
+	MG-1282	workspace			pre-cut slot assignment; uncounted predecessor	Deep-path archive export works or refuses up front	Export and playback	no tracked checklist found
+	MG-1283	workspace		MG-1282	pre-cut slot assignment; uncounted predecessor	Same deep-path archive failure code from client and CLI	Tools and interoperability	no tracked checklist found
+	MG-1259	provider			pre-cut slot assignment; uncounted predecessor	Role-task schedule with declared scopes and merge order	Other product work	no tracked checklist found
+	MG-1237	provider		MG-1259	pre-cut slot assignment; uncounted predecessor	Parallel role merge reports harmonic-context conflicts	Other product work	no tracked checklist found
+	MG-1240	workspace		MG-1237	pre-cut slot assignment; uncounted predecessor	Draft promotion flags harmonic interference	Other product work	no tracked checklist found
+	MG-1263	music		MG-1246	pre-cut slot assignment; uncounted predecessor	Generator density changes note count in the set direction	Other product work	no tracked checklist found
+	MG-1276	provider		MG-1259	pre-cut slot assignment; uncounted predecessor	Concurrent role realisation from one MGL plan	Other product work	no tracked checklist found
 	MG-1053		MG-1006		reserve; outside published ranks	F44 Documentation count and link checks	Documentation	fully ticked; verify record readiness (19/19)
 	MG-3444				reserve; outside published ranks	Research ledger schema check	Documentation	no tracked checklist found
 	MG-3445				reserve; outside published ranks	Lint for source: RP-NNN notes in research rules files	Documentation	no tracked checklist found
@@ -1139,12 +1149,12 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 	MG-2876		MG-482		reserve; outside published ranks	Additions to passed MG-482 (pcps): fallback request passes the same destination/consent layers	Data integrity and privacy	no tracked checklist found
 	MG-2900		MG-509		reserve; outside published ranks	Additions to passed MG-509 (pcps): A rejected motif is recoverable later without regeneration	Data integrity and privacy	no tracked checklist found
 	MG-2946		MG-662		reserve; outside published ranks	Additions to passed MG-662 (pcps): new_r8_needed (uncovered part): provider/consent/budget, hea	Data integrity and privacy	no tracked checklist found
-	MG-2979				reserve; outside published ranks	New capability provider-privacy: structured.truncated (pcps)	Data integrity and privacy	no tracked checklist found
-	MG-2983				reserve; outside published ranks	New capability provider-privacy: run-record (pcps)	Data integrity and privacy	no tracked checklist found
+	MG-2979				first available reserve substitute; confirm slot availability	New capability provider-privacy: structured.truncated (pcps)	Data integrity and privacy	no tracked checklist found
+	MG-2983				first available reserve substitute; confirm slot availability	New capability provider-privacy: run-record (pcps)	Data integrity and privacy	no tracked checklist found
 	MG-2984				reserve; outside published ranks	New capability provider-privacy: attempt.failure-class (pcps)	Data integrity and privacy	no tracked checklist found
 	MG-3054				reserve; outside published ranks	New capability workspace-locks: workspace-recovery-report (eng)	Data integrity and privacy	no tracked checklist found
 	MG-1060		MG-1059		reserve; outside published ranks	F14-b Reject and undo restore the exact old revision	Song creation and editing	fully ticked; verify record readiness (16/16)
-	MG-1235				reserve; outside published ranks	Album shared-bible arm passes the bible to each song	Song creation and editing	no tracked checklist found
+	MG-1235				pre-cut slot 2; unavailable as substitute	Album shared-bible arm passes the bible to each song	Song creation and editing	no tracked checklist found
 	MG-1248				reserve; outside published ranks	Onset-count melody chord-tone ratio metric	Song creation and editing	no tracked checklist found
 	MG-1500				reserve; outside published ranks	evaluation: rhythm, musician: measure (part 2: drum map (custom kit))	Song creation and editing	no tracked checklist found
 	MG-1540				reserve; outside published ranks	generation engines, musician: create (part 1 of 2) (part 6: metric beat rules)	Song creation and editing	no tracked checklist found
@@ -1191,8 +1201,6 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 	MG-2888		MG-392		reserve; outside published ranks	Additions to passed MG-392 (pcps): After undo, every view shows the same revision and keeps its	Song creation and editing	no tracked checklist found
 	MG-2905		MG-603		reserve; outside published ranks	Additions to passed MG-603 (pcps): The tour can be skipped or finished with a real song edit	Song creation and editing	no tracked checklist found
 	MG-2985				reserve; outside published ranks	New capability arrangement-structure: cli-album-output (eng)	Song creation and editing	no tracked checklist found
-	MG-2988				reserve; outside published ranks	New capability arrangement-structure: cli-song-create-output (eng)	Song creation and editing	no tracked checklist found
-	MG-2992				reserve; outside published ranks	New capability arrangement-structure: form-analysis (eng)	Song creation and editing	no tracked checklist found
 	MG-2993				reserve; outside published ranks	New capability arrangement-structure: plan.constraints (eng)	Song creation and editing	no tracked checklist found
 	MG-3005				reserve; outside published ranks	New capability arrangement-structure: thematic-thread-record (eng)	Song creation and editing	no tracked checklist found
 	MG-3009				reserve; outside published ranks	New capability arrangement-structure: plan-screen (eng)	Song creation and editing	no tracked checklist found
@@ -1262,7 +1270,7 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 	MG-1135				reserve; outside published ranks	Reserved: steer H2 in-app adapter vs stdio MCP parity (proposed, not allocated)	Tools and interoperability	no tracked checklist found
 	MG-1154		MG-1078		reserve; outside published ranks	Untrusted musical-text and tool-output boundary	Tools and interoperability	tasks open (14/15)
 	MG-1191		MG-1185		reserve; outside published ranks	tools/ledger and tools/evidence without rounds	Tools and interoperability	tasks open (0/17)
-	MG-1227				reserve; outside published ranks	Statistics-only content scope for remote role tools	Tools and interoperability	no tracked checklist found
+	MG-1227				pre-cut slot 2; unavailable as substitute	Statistics-only content scope for remote role tools	Tools and interoperability	no tracked checklist found
 	MG-1791				reserve; outside published ranks	lab tool (studio lab), operator: create	Tools and interoperability	no tracked checklist found
 	MG-1793				reserve; outside published ranks	lab tool (studio lab), operator: guard	Tools and interoperability	no tracked checklist found
 	MG-1795				reserve; outside published ranks	lab tool (studio lab), operator: guard (part 3: product tests (registered songs and seeds))	Tools and interoperability	no tracked checklist found
@@ -1324,8 +1332,6 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 	MG-2961		MG-183		reserve; outside published ranks	Additions to passed MG-183 (eng): registration refused mcp.registry.forbidden_capability, size	Tools and interoperability	no tracked checklist found
 	MG-2987				reserve; outside published ranks	New capability cli-mcp: cli-auto-output (eng)	Tools and interoperability	no tracked checklist found
 	MG-2996				reserve; outside published ranks	New capability evaluation-metrics: cli-evaluate-output (eng)	Tools and interoperability	no tracked checklist found
-	MG-3001				reserve; outside published ranks	New capability cli-mcp: cli-mgl-validate-output (eng)	Tools and interoperability	no tracked checklist found
-	MG-3002				reserve; outside published ranks	New capability cli-mcp: mgl-lint (eng)	Tools and interoperability	no tracked checklist found
 	MG-3019				reserve; outside published ranks	New capability cli-mcp: progress-output (eng)	Tools and interoperability	no tracked checklist found
 	MG-3026				reserve; outside published ranks	New capability cli-mcp: reroll-preview (eng)	Tools and interoperability	no tracked checklist found
 	MG-3069		MG-731		reserve; outside published ranks	Additions to passed MG-731 (eng): no CLI/studio/MCP command runs the critic MGL diff request;	Tools and interoperability	no tracked checklist found
@@ -1384,9 +1390,6 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 	MG-2766		MG-965		reserve; outside published ranks	Extends MG-965 Remove the duplicated experiment Python, take stats.py off the run path and add the script-size check	Experiments and metrics	no tracked checklist found
 	MG-2800		MG-959		reserve; outside published ranks	Extends MG-959 `mg_evidence op new-experiment/freeze` and the reproducibility lint	Experiments and metrics	no tracked checklist found
 	MG-2990				reserve; outside published ranks	New capability evaluation-metrics: finding-screen (eng)	Experiments and metrics	no tracked checklist found
-	MG-2994				reserve; outside published ranks	New capability evaluation-metrics: theory-check-report (eng)	Experiments and metrics	no tracked checklist found
-	MG-2997				reserve; outside published ranks	New capability evaluation-metrics: metric-details (eng)	Experiments and metrics	no tracked checklist found
-	MG-2998				reserve; outside published ranks	New capability evaluation-metrics: metric-report (eng)	Experiments and metrics	no tracked checklist found
 	MG-2999				reserve; outside published ranks	New capability evaluation-metrics: articulation-metric (eng)	Experiments and metrics	no tracked checklist found
 	MG-3000				reserve; outside published ranks	New capability evaluation-metrics: analysis-screen (eng)	Experiments and metrics	no tracked checklist found
 	MG-3003				reserve; outside published ranks	New capability evaluation-metrics: metrics.motif-edit-distance (eng)	Experiments and metrics	no tracked checklist found
@@ -2186,11 +2189,8 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 	MG-2976		MG-951		reserve; outside published ranks	Additions to passed MG-951 (pcps): Compare outputs beyond explicitly allowed changed fields and	Other product work	no tracked checklist found
 	MG-2977		MG-938		reserve; outside published ranks	Additions to passed MG-938 (pcps): Independently compute intersection-union and sign-flip stati	Other product work	no tracked checklist found
 	MG-2978		MG-895		reserve; outside published ranks	Additions to passed MG-895 (pcps): Compare legacy five fields then make E59 refuse absent key a	Other product work	no tracked checklist found
-	MG-2980				reserve; outside published ranks	New capability budget-cost: per-role-output-budget (pcps)	Other product work	no tracked checklist found
-	MG-2981				reserve; outside published ranks	New capability budget-cost: run-record (pcps)	Other product work	no tracked checklist found
 	MG-2982				reserve; outside published ranks	New capability budget-cost: attempt-record (pcps)	Other product work	no tracked checklist found
 	MG-2986				reserve; outside published ranks	New capability workspace-locks: candidate-inbox (pcps)	Other product work	no tracked checklist found
-	MG-2989				reserve; outside published ranks	New capability gui-studio: control-slider (eng)	Other product work	no tracked checklist found
 	MG-3006				reserve; outside published ranks	New capability provenance-audit: section-provenance-screen (eng)	Other product work	no tracked checklist found
 	MG-3007				reserve; outside published ranks	New capability provenance-audit: originality_screen.json (eng)	Other product work	no tracked checklist found
 	MG-3008				reserve; outside published ranks	New capability provenance-audit: album-duplicate-report (eng)	Other product work	no tracked checklist found

@@ -589,3 +589,11 @@ Research checked the groups and moved three more files from A to C: paper/v2/rp0
 - **P:** unchanged.
 
 Every group also waits for research's WSL review and the recorded pin. **For Codex:** please update cleanup-paths.tsv.gz to match. No other change.
+
+## Codex | 2026-12-12 15:11 EST: replacement ranks and POSIX launch review
+
+The ten pre-cut slot assignments remain visible as uncounted dependencies. Their replacement ranks (MG IDs, old -> new) are 1237 -> 3001, 1240 -> 2989, 1259 -> 2980, 1276 -> 2981, 3434 -> 2988, 3441 -> 3002, 1246 -> 2992, 1263 -> 2994, 1282 -> 2997, 1283 -> 2998. MG-2979 and MG-2983 replace the two unavailable reserves, MG-1227 and MG-1235. All twelve are pending on dc32fb42c with no ledger predecessors. Prefer implementation-local diagnostic, budget, display and metric changes; the lead owns allocation and can swap an item if its acceptance actually needs a shared header. MG-1253 remains available. Slots 8 and 1 retain their archive and task-footprint contracts. The ten inherited prerequisites are present per the lead.
+
+The cleanup TSV now matches research's final 10 A / 3 B / 21 C / 5 P, including the three RP-031 documents in C. Every row retains the WSL review and closing-pin condition.
+
+MG-1151 source review: src/platform/platform_posix.cpp:465-480 retries interrupted reads but treats every status read other than exactly sizeof(int) as exec success. A read error or truncated error record therefore follows the same path as clean EOF after exec. Distinguish zero bytes, a complete errno, and malformed/error reads, with cleanup of the child on the error path. This is a source finding, without a runtime reproduction. Specs stay in separate commits under specs/ on integration pending the owner decision. Next check in one hour.
