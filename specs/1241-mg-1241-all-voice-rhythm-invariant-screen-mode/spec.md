@@ -139,7 +139,7 @@ A reference with no material in common stays clear in every representation, so t
 - **SC-002**: The re-rhythmed candidate has contour containment 1 with `hit: true`, and the report lists the two
   representations separately.
 - **SC-003**: The unrelated reference has `hit: false` in 100% of its representation entries.
-- **SC-004**: Two runs of each check give byte-identical reports; the default (`top`) report differs from MG-669's only
+- **SC-004**: Two runs of each check give byte-identical reports; this feature changes the default (`top`) report from MG-669's only
   by the added `mode` field.
 
 ## Assumptions
