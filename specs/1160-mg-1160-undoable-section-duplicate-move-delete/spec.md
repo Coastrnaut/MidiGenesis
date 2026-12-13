@@ -1,6 +1,6 @@
 # Feature Specification: Undoable section duplicate, move and delete
 
-**Feature Branch**: `round8/specs-s45` (spec folder `specs/1160-mg-1160-undoable-section-duplicate-move-delete`)
+**Feature Branch**: `feat/b1000-studio-edit-2` (spec folder `specs/1160-mg-1160-undoable-section-duplicate-move-delete`)
 
 **Created**: 2026-12-10
 
@@ -28,19 +28,28 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
 - Q: Does delete offer a "keep material in place" policy like move and duplicate? → A: No. Delete always removes the
   material owned by the deleted bars (onset-bar rule); to keep material, the person moves it first. This keeps delete
   simple and its undo exact.
-- Q: What happens to meter (time-signature) changes inside deleted bars? → A: They are removed with the bars like tempo
-  changes, later ones move earlier, a notice lists them, and undo restores them exactly; the existing
-  `section.meter_varies` refusal still applies when bar lengths differ from the first affected bar onward.
-- Q: How do the CLI and MCP reach delete? → A: Delete is added as a fourth operation of the existing section-edit command
-  and request (beside move, duplicate, resize and split). Through MCP it follows the existing staged-proposal rule:
-  an agent's delete is a proposal that changes the song only after the person approves it.
+- Q: What happens to meter (time-signature) changes inside deleted bars? → A: Like tempo and key changes (see Session
+  2026-12-12); the existing `section.meter_varies` refusal still applies when bar lengths differ from the first affected
+  bar onward.
 - Q: Does a lock on a track also protect its controller lanes? → A: Yes. Any added, removed or moved controller event on
   a locked track counts as a change to that track and is refused with `section.locked` (MG-437 rule, now also for
   delete).
 
+### Session 2026-12-12
+
+- Q: Which ways into the program offer delete? → A: The Section editing panel of the window. Neither the CLI nor MCP has a section
+  edit command today (only the window calls it), so a route through them is a separate item and out of scope here.
+- Q: A deleted section changed the tempo, the key, an instrument, the volume or the pedal, and the music after it relied on
+  that. What happens? → A: The music after the cut keeps its settings: the last setting of each kind made inside the deleted
+  bars moves to the first bar after the cut, unless that bar sets its own or the setting was already in effect before the section.
+  The summary lists this. When nothing follows, the settings go with the bars.
+- Q: Can a section be moved across a change of metre? → A: No, this stays refused with a plain reason (lead decision).
+- Q: What are the markers and the lyrics of a song here? → A: Its markers are its sections. A song holds no lyrics, so there are
+  none to remove or bring back; if lyrics are added to songs later, they must join the deleted material.
+
 ## User Scenarios & Testing *(mandatory)*
 
-The users are a songwriter arranging a song in the studio (or an agent through the CLI or MCP) who duplicates, moves
+The user is a songwriter arranging a song in the studio who duplicates, moves
 or deletes whole sections and expects one undo to bring back exactly what was there.
 
 ### User Story 1 - Delete a section, and undo it exactly (Priority: P1)
@@ -84,29 +93,31 @@ controller events (CC, pitch bend, aftertouch) owned by the moved or copied bars
 
 ---
 
-### User Story 3 - Same behaviour from studio, CLI and MCP (Priority: P2)
+### User Story 3 - The music after the cut sounds as before (Priority: P1)
 
-The three operations and their undo are available through the one workspace service, so the studio, the CLI and MCP
-give the same result and the same refusals.
+After a delete, the sections that follow still have the tempo, key, instrument, volume and pedal state they had.
 
-**Why this priority**: one durable service is a standing rule; no competing edit paths.
+**Why this priority**: without it, deleting a verse that carries a tempo or instrument change alters every later section.
 
-**Independent Test**: the same request through the CLI and through the service gives identical revision hashes.
+**Independent Test**: delete a section that sets a tempo, an instrument and the pedal; read the state at the first bar after it.
 
 **Acceptance Scenarios**:
 
-1. **Given** the same song and request, **When** run through the CLI and through the service directly, **Then** the
-   resulting revision hashes are identical.
-2. **Given** a stale base revision, **Then** every path refuses with the stale-revision error and changes nothing.
+1. **Given** a verse that sets a new tempo and instrument, **When** it is deleted, **Then** the chorus after it starts with that
+   tempo and instrument and the summary says that settings were kept.
+2. **Given** a pedal pressed before the verse and released in it, **When** the verse is deleted, **Then** the pedal is released at the cut.
+3. **Given** the last section is deleted, **Then** none of its settings stays in the song.
 
 ### Edge Cases
 
 - Deleting the only section: refused (`section.last_section`); a song keeps at least one section.
-- Deleting a section whose bars hold a tempo change: the tempo change is removed with the bars, and later tempo changes
-  move earlier; a notice lists it. Undo restores it exactly.
+- A tempo, metre or key change inside the deleted bars: see User Story 3; later changes move earlier with their bars. Undo restores
+  all of them exactly.
 - Material that starts in the deleted bars but ends after them: removed with its section (ownership by onset bar,
   MG-437 rule); a notice lists the count.
-- Locked section (not only locked track): refused like a locked track.
+- Locked section (not only locked track): refused like a locked track, whether it is the deleted one or a later one that would
+  move. The same holds for locked notes, chords and locked ranges of bars.
+- A note that started before the section and sounds into it ends that much earlier (MG-437 rule for shortened sections).
 - Meter varies from the first affected bar onward: refused (`section.meter_varies`, MG-437 rule).
 - Undo after a save and reopen: undo history follows the workspace's existing persistence rules; the exact-hash
   guarantee holds within the persisted history.
@@ -117,31 +128,33 @@ give the same result and the same refusals.
 
 - **FR-001**: The project MUST add a section delete operation with the MG-437 ownership rule (by onset bar), lock
   rules and stale-preview refusal.
-- **FR-002**: Delete MUST remove the section's bars and owned material (notes, controller events, chords, key changes,
-  tempo changes) and shift later material earlier by the deleted length, with a summary of counts and notices.
+- **FR-002**: Delete MUST remove the section, its bars and the material that starts in them (notes, controller events, chords) and
+  move everything later earlier by the deleted length, with a summary of counts and notices.
 - **FR-003**: Duplicate, move and delete MUST each commit as exactly one revision and one undo step.
 - **FR-004**: Undo of any of the three MUST restore a revision whose hash equals the revision before the operation;
   redo MUST restore the hash after it.
-- **FR-005**: Any operation that would change material on a locked track or a locked section MUST be refused with
+- **FR-005**: Any operation that would change material on a locked track or a locked section, and a delete that would change a locked
+  note, chord or range, MUST be refused with
   `section.locked` and leave the song unchanged.
 - **FR-006**: Deleting the last remaining section MUST be refused with `section.last_section`.
-- **FR-007**: The operations MUST be available through the workspace service to the studio, CLI and MCP with identical
-  results and refusals.
+- **FR-007**: Delete MUST be offered in the Section editing panel beside the existing operations, with preview, commit and refusal text
+  as for them.
 - **FR-008**: `workspace.section_ops_undo` MUST cover: delete+undo, duplicate+undo, move+undo, the three-step chain with
   undo and redo, a locked-track refusal, a locked-section refusal, last-section refusal and stale-revision refusal.
 
 - **FR-009**: "Revision hash" MUST mean the song snapshot content hash at the branch head; after undo it MUST equal the
   hash before the operation, whatever revision id the undo produces.
 - **FR-010**: Delete MUST NOT offer a keep-in-place content policy; owned material is always removed.
-- **FR-011**: Meter changes inside deleted bars MUST be removed with them, later ones shifted, listed in a notice and
-  restored exactly by undo; `section.meter_varies` MUST still apply.
-- **FR-012**: Delete MUST be a fourth operation of the existing section-edit command and request; through MCP it MUST be
-  a staged proposal applied only after the person's approval.
+- **FR-011**: The last tempo, metre, key, instrument, controller, pitch-bend and channel-pressure setting made inside the deleted bars
+  MUST take effect at the first bar after the cut when music follows, that bar does not set its own, and the setting differs
+  from the one in effect before the section; a notice MUST say so. `section.meter_varies` MUST still apply.
+- **FR-012**: Moving or duplicating a section where bars of different length follow MUST stay refused with a message that names the bar
+  of the metre change.
 - **FR-013**: Controller events on a locked track MUST be protected by the lock like notes (`section.locked`).
 
 ### Key Entities
 
-- **Section operation**: kind (duplicate, move, delete), section, destination (move), content policies, base revision.
+- **Section operation**: kind (duplicate, move, delete), section, destination (move), content policies, base song.
 - **Revision hash**: the workspace's content hash of a revision, used to prove exact undo.
 
 ## Success Criteria *(mandatory)*
@@ -150,12 +163,12 @@ give the same result and the same refusals.
 
 - **SC-001**: 100% of operation-then-undo cases restore the exact prior revision hash.
 - **SC-002**: 100% of lock and last-section cases are refused with the song unchanged (hash equal).
-- **SC-003**: CLI and service paths give identical hashes on 100% of the test requests.
+- **SC-003**: After a delete, the settings in effect at the first later bar equal those before it in 100% of the test songs.
 - **SC-004**: Every operation is exactly one undo step (count of undo entries increases by 1).
 
 ## Assumptions
 
 - MG-437's preview/commit model and content policies are reused; delete has no content policy (owned material is
   removed).
-- MG-1061 and MG-1066 have landed, and their audit confirmed no other path edits sections outside the service.
+- One-shot controller messages (reset, all notes off) and key pressure of single notes are not settings and are not carried.
 - The revision hash is the existing workspace content hash; no new hashing is introduced.
