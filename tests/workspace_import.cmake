@@ -44,3 +44,7 @@ target_link_libraries(workspace_health_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_health_core_check)
 add_test(NAME core.workspace_health_standalone COMMAND mg_core_tests workspace_health_core_check)
 set_tests_properties(core.workspace_health_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_health_check: OK")
+# MG-2234: the other commands name the track that became the bass, in the error output. Written and compiled, not run.
+add_test(NAME cli.open_notes COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DWRITER=$<TARGET_FILE:mg_core_tests>"
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/open_notes" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/open_notes.cmake")
+set_tests_properties(cli.open_notes PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "open_notes: OK")

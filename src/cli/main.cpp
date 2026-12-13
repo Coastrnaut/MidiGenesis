@@ -141,6 +141,8 @@ Result<Composition> loadAny(const std::string& path) {
     if (path.size() > 7 && path.substr(path.size() - 7) == ".mgproj") return loadProject(path);
     auto opened = midi::openSongFile(path);
     if (!opened) return opened.error();
+    for (const auto& w : opened->report.warnings)  // MG-2234
+        if (midi::isOpenNote(w.code)) std::cerr << "note: " << w.message << "\n";
     return std::move(opened).take().song;
 }
 
