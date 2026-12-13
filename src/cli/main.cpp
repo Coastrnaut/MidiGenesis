@@ -152,6 +152,27 @@ void printFindings(std::ostream& out, const std::string& what, const std::vector
     if (findings.size() > kShown) out << what << ": " << findings.size() - kShown << " more\n";
 }
 
+// The first findings of every kind in every part, then how many more there are; --json lists all.
+void printByKind(std::ostream& out, const std::string& what, const std::vector<exporter::ScoreFinding>& findings) {
+    constexpr std::size_t kShown = 5;
+    struct Group {
+        std::size_t count = 0;
+        std::string partName;
+    };
+    std::map<std::pair<int, std::string>, Group> groups;  // part and kind
+    for (const auto& f : findings) {
+        Group& group = groups[{f.part, f.kind}];
+        group.partName = f.partName;
+        if (++group.count <= kShown) out << what << " " << f.text() << "\n";
+    }
+    for (const auto& [key, group] : groups) {
+        if (group.count <= kShown) continue;
+        out << what << " ";
+        if (key.first > 0) out << "part " << key.first << " \"" << group.partName << "\": ";
+        out << group.count - kShown << " more of the kind " << key.second << " (--json lists all)\n";
+    }
+}
+
 // A compressed score counts too, so that it is refused as one and not read as a MIDI file.
 bool isScoreFile(const std::string& path) {
     std::string ending = pathToUtf8(pathFromUtf8(path).extension());
@@ -633,8 +654,8 @@ int cmdScoreCheck(const Args& a) {
             return 0;
         }
         std::cout << "score notation=" << score.value().notation.size() << " not_read=" << score.value().notRead.size() << "\n";
-        for (const auto& f : score.value().notation) std::cout << "notation " << f.text() << "\n";
-        for (const auto& f : score.value().notRead) std::cout << "not_read " << f.text() << "\n";
+        printByKind(std::cout, "notation", score.value().notation);
+        printByKind(std::cout, "not_read", score.value().notRead);
         return 0;
     }
     auto song = loadAny(path);
@@ -651,8 +672,8 @@ int cmdScoreCheck(const Args& a) {
         return 0;
     }
     std::cout << "score notes=" << lost.value().notes << " kept=" << lost.value().kept << " f1=" << std::fixed << std::setprecision(4) << lost.value().f1() << "\n";
-    for (const auto& f : notation) std::cout << "notation " << f.text() << "\n";
-    for (const auto& f : lost.value().losses) std::cout << "loss " << f.text() << "\n";
+    printByKind(std::cout, "notation", notation);
+    printByKind(std::cout, "loss", lost.value().losses);
     return 0;
 }
 

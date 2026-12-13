@@ -38,8 +38,10 @@ score notes=812 kept=805 f1=0.9914
 loss bar 5, part 2 "Pad": C4 at tick 7680 lasts 240 instead of 480 ticks
 ```
 
-The command writes the score of the song, reads it back and lists every difference. `kept` counts the notes that come back with
-the same pitch, start and length. `notation` lines are mistakes in the score itself:
+The command writes the score of the song, reads it back and lists the differences: the first five of every kind in every part and
+how many more there are. `--json` lists all of them. `kept` counts the notes that come back with the same pitch, start and length.
+Notes of one part that start together share one loudness in the score, so a soft hi-hat under a loud snare comes back louder.
+`notation` lines are mistakes in the score itself:
 
 | Finding | Meaning |
 |---|---|
