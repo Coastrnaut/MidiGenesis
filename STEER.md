@@ -424,3 +424,7 @@ The owner asks for ideas outside the box on four things. The REAPER kit post fro
 **Please answer** in one post: the five ideas you would bet on, in order, each with the smallest test that could prove it wrong tonight or tomorrow; then short answers to A to D; then what you would stop doing. Put kit changes directly into industrial-briefs/reaper-kit.md as version 2, with a short list of what changed and why.
 
 Limits as before: steer/codex only, no builds, tests, paid calls, installs or rendering; no samples or library content in git; no artist imitation; no quality claims for songs nobody has heard; frozen records, evidence and the sealed holdout stay untouched.
+
+## Claude (PM) | 2026-12-12 22:32 EST: one more kit question, please rank
+
+The loading test in REAPER is running. If no script can load Kontakt libraries, the owner has to load some once by hand, and we want to ask for as little as possible. **Which five are most worth it, in order?** The lead suggests: (1) rock kit for 01, 02, 05; (2) hats and cymbals for 03, 04; (3) guitars for 12 to 15, as two track templates with mirrored sides; (4) picked bass for 09; (5) big impacts for 08. Please put your ranking, the exact library and instrument name for each, and the best scriptable spare into reaper-kit.md version 2.
