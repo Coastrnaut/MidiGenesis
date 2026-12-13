@@ -15,3 +15,7 @@
 
 Constitution issues: none. Unmapped tasks: none. Requirements 6, success criteria 4, tasks 8, coverage 100%, critical 0,
 open findings 0.
+
+Converge, 2026-12-13: FR-001 to FR-006 and SC-001 to SC-004 read against theory/register_window, the planner, findings.cpp and the edge table: no gap,
+only the test run (T008) is open. That run would fail today for three edges added later by other features: midi to analysis (MG-1602), composer to
+export (MG-3542) and ai to mgl (MG-1254). MG-1602 is corrected in its own amendment 003.
