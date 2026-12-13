@@ -12,7 +12,7 @@
 #include "midigenesis/core/text.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/originality_screen.h"
-#include "midigenesis/analysis/song_flags.h"
+#include "midigenesis/mgl/song_flags.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mcp/harmony_view.h"
 #include "midigenesis/mcp/music_tools.h"
@@ -142,7 +142,7 @@ bool activeIn(const Track& t, const Composition& c, const Section& s) {
 // MG-1982: an output schema with the optional list of song flags.
 Json withSongFlags(const char* schema) {
     Json s = parse(schema);
-    s["properties"]["flags"] = parse(analysis::songFlagsSchema());
+    s["properties"]["flags"] = parse(mgl::songFlagsSchema());
     return s;
 }
 
@@ -154,7 +154,7 @@ ToolOutcome summary(const Json& a, ToolContext& ctx) {
     r["revision"] = Json(t.value().revision);
     r["candidate"] = Json(t.value().candidate);
     r["title"] = Json(clip(c.title));
-    if (const auto flags = analysis::songFlags(c); !flags.empty()) r["flags"] = analysis::songFlagsJson(flags);  // MG-1982
+    if (const auto flags = mgl::songFlags(c); !flags.empty()) r["flags"] = mgl::songFlagsJson(flags);  // MG-1982
     Json key = Json::object();
     key["tonic"] = Json(theory::spellPitchClass(c.key.tonic, theory::keyPrefersFlats(c.key.tonic, c.key.scale)));
     key["scale"] = Json(c.key.scale);

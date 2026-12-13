@@ -11,7 +11,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/score.h"
 
-namespace mg::analysis {
+namespace mg::mgl {
 
 inline constexpr const char* kFlagNoNotes = "song.no_notes";
 inline constexpr const char* kFlagEmptySection = "song.empty_section";
@@ -39,4 +39,4 @@ std::vector<SongFlag> songFlagsFromJson(const Json& list);     // an absent or d
 // The output schema of `flags`, shared by the AI tools.
 const char* songFlagsSchema();
 
-}  // namespace mg::analysis
+}  // namespace mg::mgl

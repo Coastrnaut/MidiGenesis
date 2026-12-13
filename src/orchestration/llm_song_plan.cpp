@@ -83,13 +83,13 @@ Json divergencesToJson(const std::vector<PlanDivergence>& ds) {
 
 // MG-1982: each field is written only when it holds something, so records without them keep their bytes.
 void putPlanReports(Json& p, const LlmPlanOutcome& out) {
-    if (!out.flags.empty()) p["flags"] = analysis::songFlagsJson(out.flags);
+    if (!out.flags.empty()) p["flags"] = mgl::songFlagsJson(out.flags);
     if (!out.translation.empty()) p["translation"] = planTranslationJson(out.translation);
     if (!out.repair.empty()) p["repair"] = planRepairJson(out.repair);
 }
 
 void readPlanReports(const Json& p, PlanAttemptView& v) {
-    v.flags = analysis::songFlagsFromJson(p["flags"]);
+    v.flags = mgl::songFlagsFromJson(p["flags"]);
     v.translation = planTranslationFromJson(p["translation"]);
     v.repair = planRepairFromJson(p["repair"]);
 }
