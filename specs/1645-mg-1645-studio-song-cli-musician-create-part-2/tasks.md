@@ -30,7 +30,7 @@ No setup task: the folders, targets and test drivers exist.
 
 - [X] T008 Describe the flags in `docs/cli/README.md`
 - [X] T009 Add rows to `tests/test-audit.tsv`
-- [ ] T010 Compile midigenesis and the test program without warnings
+- [X] T010 Compile midigenesis and the test program without warnings
 - [ ] T011 Run `backlog.cap_0232.ac02_generate_meter_and_duration_flags`, `generators.compound_metre_grouping` (left to the final test run)
 
 ## Dependencies
