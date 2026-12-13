@@ -14714,12 +14714,25 @@ Output schema (`result`):
     "report": {
       "description": "mg.album.duplicates/1",
       "type": "object"
+    },
+    "tracks": {
+      "description": "one row per album track: its branch and the song version compared (both null without a song)",
+      "items": {
+        "required": [
+          "id",
+          "branch",
+          "song_revision"
+        ],
+        "type": "object"
+      },
+      "type": "array"
     }
   },
   "required": [
     "outcome",
     "album",
     "order",
+    "tracks",
     "report",
     "note"
   ],
