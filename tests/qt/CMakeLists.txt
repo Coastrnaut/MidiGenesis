@@ -377,6 +377,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0529.ac01_refuse_drag_on_active_track_change COMMAND mg_studio_tests test_layered_roll_move activeTrackChangeRefusesDrag)
     set_tests_properties(backlog.cap_0529.ac01_refuse_drag_on_active_track_change PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2161 (CAP-0529 AC-1): a refusal of the layered roll is also in the status bar of the window (offscreen).
+    add_test(NAME backlog.cap_0529.ac01_refusal_in_the_status_bar COMMAND mg_studio_tests test_studio_pages rollRefusalInTheStatusBar)
+    set_tests_properties(backlog.cap_0529.ac01_refusal_in_the_status_bar PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1819: the Keyboard shortcuts dialog lists the piano roll's K, J and Ctrl+Shift+D (offscreen).
     add_test(NAME gui.keymap_lists_roll_keys COMMAND mg_studio_tests test_keyboard_action_map rollKeysListed)
     set_tests_properties(gui.keymap_lists_roll_keys PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
