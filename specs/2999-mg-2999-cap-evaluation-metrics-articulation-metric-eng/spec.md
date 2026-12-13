@@ -13,9 +13,9 @@ The playing report of MG-3056 says how long a part is silent. It does not say ho
 ### Session 2026-12-12 (autonomous defaults, reversible)
 
 - Q: What is the gate? → A: The length of a note divided by the distance to the next start in the same track. 1 = tied to the next note, below 1 = shortened, above 1 = overlapping. Notes that start together count once, with the longest of them. The last note has no next start and is not counted.
-- Q: What is an overlap? → A: A note that still sounds when a later note of the same track starts. Notes that start together are a chord, not an overlap. The same pitch struck again while it sounds is counted apart, because many instruments cut or double it.
+- Q: What is an overlap? → A: A note that still sounds when a later note of the same track starts. Notes that start together are a chord, not an overlap; together means within a sixteenth of a quarter note after the first of them, so that a strummed or humanized chord stays one chord. The same pitch struck again while it sounds is counted apart, because many instruments cut or double it.
 - Q: When is the pedal down? → A: From a controller 64 value of 64 or more until the next value below 64, or the end of the song.
-- Q: Which bounds? → A: The report names the limits it uses: pedal 64, gate 0.5 (clearly shortened) and 1 (tied), and that they are conventions.
+- Q: Which bounds? → A: The report names the limits it uses: pedal 64, gate 0.5 (clearly shortened) and 1 (tied), together within 1/16 of a quarter note, and that they are conventions.
 
 ## User Scenarios & Testing
 
@@ -28,7 +28,8 @@ The playing report of MG-3056 says how long a part is silent. It does not say ho
 1. **Given** quarter notes of half length, **When** the song is evaluated, **Then** the lowest, middle and highest gate are 0.5 and no overlap is counted.
 2. **Given** notes that each last a quarter of a beat into the next one, **When** it is evaluated, **Then** every note but the last is an overlap.
 3. **Given** two pedal presses that cover half the song, **When** it is evaluated, **Then** 2 presses and a pedal share of 0.5 are shown.
-4. **Given** any report, **When** it is read, **Then** the bounds stand beside the numbers.
+4. **Given** chords whose notes start a few ticks apart, **When** it is evaluated, **Then** no overlap is counted and the gate is that of the chord.
+5. **Given** any report, **When** it is read, **Then** the bounds stand beside the numbers.
 
 ### Edge Cases
 
