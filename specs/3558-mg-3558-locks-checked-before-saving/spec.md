@@ -27,6 +27,18 @@ Read from the code at 43fe249cd.
 
 Not checked, on purpose: commands that make a new song (`generate`, `batch`, `campaign`, `recipes`, `preview`, `additive-compare`, `reproduce`, `song-from-source`), commands that write an unchanged song (`render`, `export`, `midi-export`, `lanes`, imports and conversions), and the lab commands that make damaged or control copies for experiments.
 
+## Clarifications
+
+### Session 2026-12-13
+
+Questions 1 and 2 were answered by the lead; the others with documented, reversible defaults.
+
+- Q: Does a command keep locked material or refuse? → A: If it can keep it and still do its job, it keeps it and says how much; otherwise it refuses and writes nothing. `beat-feel` keeps; the others refuse.
+- Q: What happens to a change of a whole track that has a locked section in it? → A: It is refused. Half a track is never changed without a word.
+- Q: Which exit code and which diagnostic code does a refusal have? → A: Exit code 5 (not valid), as a locked track has in these commands today, and the code `locks.refused`.
+- Q: Does a lock removed by the change count? → A: Yes, for every kind. A command is no way to unlock something; a person unlocks in the studio or the workspace.
+- Q: What does `beat-feel` do when the region locks cannot be read? → A: It cannot know what to keep, so the shared check refuses.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A locked part is never changed by a command (Priority: P1)
@@ -73,7 +85,7 @@ The musician gives one track a later beat and wants the locked bars to stay as t
 ### Edge Cases
 
 - The stored region locks cannot be read: any change is refused, and the text says why.
-- The change would drop or alter a region lock itself: refused.
+- The change would drop or alter a lock itself: refused.
 - Several locks are touched: the text names up to eight and then says how many more.
 - A dry run of `mgl patch` gives the same refusal as the real run.
 - `pipeline` without `--out` writes nothing, so it only prints its result as before.
@@ -83,7 +95,7 @@ The musician gives one track a later beat and wants the locked bars to stay as t
 ### Functional Requirements
 
 - **FR-001**: Before any file or candidate is written, `beat-feel`, `pipeline`, `mgl compile --base`, `mgl patch` and every MCP tool that stores a candidate MUST compare the result with the song they started from, under one shared rule for locked tracks, notes, chords, sections and region locks.
-- **FR-002**: A refusal MUST name each touched lock, its bars (counted from 1) and, where notes or controller events differ, the tracks; MUST say what to do (unlock it, or leave it out of the change); and MUST write no file and store no candidate.
+- **FR-002**: A refusal MUST name each touched lock, its bars (counted from 1) and, where notes or controller events differ, the tracks; MUST say what to do (unlock it, or leave it out of the change); and MUST write no file and store no candidate. The commands MUST then end with exit code 5 and the code `locks.refused`.
 - **FR-003**: `beat-feel` MUST keep every note that sounds in a locked section, or in a region lock that covers the notes of that track, exactly as it is; MUST NOT move another note into such bars; and MUST print how many notes stayed outside for that reason when there are any.
 - **FR-004**: `pipeline --project --out` MUST refuse when a layer would change locked material, also when it adds a new track that sounds in locked bars.
 - **FR-005**: `mgl patch` MUST check before it writes the plan file or the song file, and its dry run MUST report the same refusal with the same exit code.
