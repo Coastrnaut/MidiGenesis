@@ -48,3 +48,7 @@
 ## Dependencies
 
 The three stories are independent; T006 comes after MG-1519 and T008 after MG-1409. T009 after the code. Story 1 alone is already useful.
+
+## Phase 6: Convergence
+
+- [ ] T012 Add a theme with DEVELOPMENT SEQUENTIAL to the case scale in tests/core_standalone/mgl_heard_words_check.cpp: every note is in the scale per FR-005 (partial)
