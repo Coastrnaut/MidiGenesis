@@ -1,0 +1,17 @@
+# Analysis: A tempo stated in another beat unit
+
+Read-only check of spec, plan and tasks on 2026-12-13.
+
+| Requirement | Tasks |
+|---|---|
+| FR-001 | T001, T002, T003, T004 |
+| FR-002 | T002, T003 |
+| FR-003 | T001, T002 |
+| FR-004 | T002, T003, T004 |
+| FR-005 | T002, T003 |
+
+| Finding | Severity | Result |
+|---|---|---|
+| "Eighth notes at 120 BPM" names a rhythm; a first draft would have halved the tempo | high | Clarification and scenario 3 changed before the plan was used; T002 tests the sentence. |
+
+Coverage 5 of 5 requirements. No constitution conflict. No open critical finding.

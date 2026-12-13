@@ -1,0 +1,21 @@
+# Analysis: Back up, archive and restore a song from the command line
+
+Read-only check of spec, plan and tasks on 2026-12-13.
+
+| Requirement | Tasks |
+|---|---|
+| FR-001 | T001, T002 |
+| FR-002 | T004 |
+| FR-003 | T001, T002, T004 |
+| FR-004 | T001, T002 |
+| FR-005 | T001, T002 |
+| FR-006 | T001, T002 |
+| FR-007 | T001, T002 |
+| FR-008 | T003 |
+| FR-009 | T004 |
+
+| Finding | Severity | Result |
+|---|---|---|
+| A backup opens the original for writing, so lock and side files may change | medium | SC-002 speaks of the restore; the assumption names the rest. |
+
+Coverage 9 of 9 requirements. No constitution conflict. No open critical finding.
