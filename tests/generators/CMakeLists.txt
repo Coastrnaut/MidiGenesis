@@ -129,6 +129,15 @@ add_test(NAME cli.midi_export.creates_folders COMMAND ${CMAKE_COMMAND} "-DCLI=$<
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_creates_folders.cmake")
 set_tests_properties(cli.midi_export.creates_folders PROPERTIES TIMEOUT 120
     PASS_REGULAR_EXPRESSION "midi_export_creates_folders: OK")
+# MG-3539: the DAW lane layouts, their file form and their commands.
+mg_test_program(mg_core_tests daw_layout_check core_standalone/daw_layout_check.cpp)
+target_link_libraries(daw_layout_check PRIVATE mg_core)
+mg_apply_flags(daw_layout_check)
+add_test(NAME core.daw_layout COMMAND mg_core_tests daw_layout_check)
+set_tests_properties(core.daw_layout PROPERTIES PASS_REGULAR_EXPRESSION "daw_layout_check: OK")
+add_test(NAME cli.lanes.layouts COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/lanes_layouts" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/lanes_layouts.cmake")
+set_tests_properties(cli.lanes.layouts PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "lanes_layouts: OK")
 # MG-1387: two versions rendered for an A/B comparison, loudness matched or not.
 mg_test_program(mg_core_tests render_ab_loudness_check core_standalone/render_ab_loudness_check.cpp)
 target_link_libraries(render_ab_loudness_check PRIVATE mg_core)
