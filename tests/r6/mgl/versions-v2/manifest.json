@@ -358,7 +358,7 @@
       "form": "text",
       "id": "r5-example-channels-repeat",
       "origin": {
-        "commit": "PENDING",
+        "commit": "05f1023fa",
         "kind": "example",
         "path": "docs/lab/reference/mgl/README.md"
       },
@@ -469,7 +469,7 @@
     },
     {
       "classification": "additive",
-      "commit": "PENDING",
+      "commit": "5bb039de0",
       "language": "MGL 1",
       "revision": 3,
       "snapshot": "../versions/grammar/mgl-1.r3.grammar.json",

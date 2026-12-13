@@ -406,7 +406,7 @@
     },
     {
       "classification": "additive",
-      "commit": "PENDING",
+      "commit": "5bb039de0",
       "language": "MGL 1",
       "revision": 3,
       "snapshot": "grammar/mgl-1.r3.grammar.json",
