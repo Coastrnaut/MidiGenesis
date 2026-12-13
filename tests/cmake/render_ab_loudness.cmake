@@ -69,12 +69,17 @@ endif()
 
 # Refusals write nothing.
 render(2 out loud.mgproj --ab quiet.mgproj --out refused/a.wav)
+expect("${out}" "--ab needs --out-b; --match-loudness works only with --ab")
 render(2 out loud.mgproj --out refused/a.wav --out-b refused/b.wav)
 render(2 out loud.mgproj --out refused/a.wav --match-loudness)
 render(2 out loud.mgproj --ab quiet.mgproj --out refused/a.wav --out-b refused/A.wav)
 render(2 out loud.mgproj --ab quiet.mgproj --out refused/a.wav --out-b refused/../refused/a.wav)
 render(2 out loud.mgproj --ab quiet.mgproj --out quiet.mgproj --out-b refused/b.wav)
 render(2 out loud.mgproj --ab quiet.mgproj --out refused/a.wav --out-b refused/../loud.mgproj)
+# A plain render onto its own input, also through another spelling (the hashes are compared at the end).
+render(2 out quiet.mgproj --out quiet.mgproj)
+expect("${out}" "--out names the input file")
+render(2 out quiet.mgproj --out refused/../quiet.mgproj)
 render(4 out loud.mgproj --ab missing.mgproj --out refused/a.wav --out-b refused/b.wav)
 expect("${out}" "side B")
 write_song("${WORK}/silent.mgproj" "Silent" "")

@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/legacy_import.h"
@@ -18,12 +19,14 @@ struct MidiReimport {
     std::uint64_t previousSequence = 0;
     BranchRecord branch;
     LegacyRead source;             // file name, SHA-256, dropped content and warnings
+    std::vector<std::string> leftOutTracks;  // tracks of the version before that a file with fewer tracks does not hold
 };
 
 // Reads `path` as MIDI and stores it as the next version of `branch` (name or id), recorded with the author "import",
 // the reason "import midi <file name>" and the scope text of importScope (file name, SHA-256, dropped items). The song's
-// title and constraints stay; an attached plan becomes detached. What a MIDI file cannot hold (track roles,
-// articulations, sections, chord names) is not carried over from the version before.
+// title and constraints stay; an attached plan becomes detached. Markers become sections
+// (label and place only). What a MIDI file cannot hold (track roles, articulations, chord names, mute and solo) is not
+// carried over from the version before.
 // Errors, with nothing stored: ws.import.read (no readable MIDI file), ws.service.branch, ws.reimport.locked (the song
 // has a lock: a MIDI file holds no locks, so an import would clear it), ws.reimport.unchanged (the file holds the same
 // music as this version's own MIDI export), ws.service.*, ws.envelope.*, ws.store.*.

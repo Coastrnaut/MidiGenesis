@@ -156,8 +156,10 @@ midigenesis_ws reimport out/song1 song.mid
 
 The new version's author is `import`; its record holds the file's name and SHA-256, never a folder. The version before it stays in
 the history: `history` lists it, `export --revision ID` writes it out, and Undo in the studio goes back to it. Title and
-constraints stay. A MIDI file cannot hold track roles, articulations, sections or chord names, so the new version has only what
-the file says. Refused with exit 7 and nothing stored: a song with locked material (`ws.reimport.locked`) and a file with the
+constraints stay. Markers come back as sections, with their label and place only. A MIDI file cannot hold track roles,
+articulations, chord names, or which tracks are muted or solo, so the new version does not have them. A file made with
+`midi-export --exclude-muted` gives a version without the muted tracks; the command names them, and the version before keeps
+them. Refused with exit 7 and nothing stored: a song with locked material (`ws.reimport.locked`) and a file with the
 same music as the current version (`ws.reimport.unchanged`).
 
 ### Safety rules

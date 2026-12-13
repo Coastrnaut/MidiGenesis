@@ -61,7 +61,9 @@ bool sameExistingFile(const fs::path& x, const fs::path& y) {
     return !ec && same;
 }
 
+// Windows drops dots and spaces at the end of a file name, so "a.wav.old-part." is the working file "a.wav.old-part".
 bool hasWorkingEnding(std::string name) {
+    while (!name.empty() && (name.back() == '.' || name.back() == ' ')) name.pop_back();
     for (char& c : name)
         if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
     return name.ends_with(kFreshEnding) || name.ends_with(kPreviousEnding);
@@ -87,15 +89,15 @@ Status checkPair(const Staged& a, const Staged& b) {
     if (sameExistingFile(a.target, b.target)) return oneFile();
     if (auto st = checkTarget(a); !st) return st;
     if (auto st = checkTarget(b); !st) return st;
+    // Both names were free above, so whatever lies there now is this check's own file, also after a failed write (the
+    // file can be in place while its folder could not be flushed).
+    Status written = midi::writeFileAtomic(pathToUtf8(a.fresh), {});
+    const bool same = written.ok() && sameExistingFile(a.fresh, b.fresh);
+    if (written.ok() && !same) written = midi::writeFileAtomic(pathToUtf8(b.fresh), {});
     std::error_code ec;
-    if (auto st = midi::writeFileAtomic(pathToUtf8(a.fresh), {}); !st) return st;
-    const bool same = sameExistingFile(a.fresh, b.fresh);
-    Status second = okStatus();
-    if (!same) second = midi::writeFileAtomic(pathToUtf8(b.fresh), {});
     fs::remove(a.fresh, ec);
-    if (same) return oneFile();
     fs::remove(b.fresh, ec);
-    return second;
+    return same ? oneFile() : written;
 }
 
 // Puts the finished file in place. The target is looked at again: rendering takes time.

@@ -438,7 +438,7 @@ std::string twoDecimals(const std::optional<double>& v) {
 
 // MG-1387: render A --ab B --out A.wav --out-b B.wav [--match-loudness].
 int cmdRenderAb(const Args& a) {
-    if (!a.has("ab") || !a.has("out-b")) return fail(2, "--ab FILE, --out-b FILE.wav and --match-loudness belong together with --out FILE.wav");
+    if (!a.has("ab") || !a.has("out-b")) return fail(2, "--ab needs --out-b; --match-loudness works only with --ab");
     const std::string inA = a.positional[0], inB = a.get("ab"), outA = a.get("out"), outB = a.get("out-b");
     if (sameFile(outA, outB)) return fail(2, "--out and --out-b name the same file");
     for (const auto& out : {outA, outB})
@@ -507,6 +507,7 @@ int cmdRender(const Args& a) {
     for (const char* name : {"loop-bars", "lead-in", "lead-out", "passes", "transpose"})
         if (a.has(name)) return cmdRenderLoop(a);
     if (a.has("ab") || a.has("out-b") || a.has("match-loudness")) return cmdRenderAb(a);
+    if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
     auto c = loadAny(a.positional[0]);
     if (!c) return fail(4, c.error().message);
     auto r = exporter::renderWav(c.value(), a.get("out"));
