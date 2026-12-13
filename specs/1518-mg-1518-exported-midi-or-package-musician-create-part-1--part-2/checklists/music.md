@@ -13,3 +13,10 @@
 ## Review 2026-12-13
 
 All seven are met. CHK003 and CHK004 were open after the first draft and are answered in the clarifications.
+
+## Second review 2026-12-13
+
+All items were unticked and read again, against src/mgl/directives.cpp and src/mgl/compiler.cpp as well. All seven are met: the five shapes, the
+roles, the doubles, the range, the hash, the moment of the warning and the order are all in the spec, and the code does the same.
+
+- [x] CHK008 Is it said what happens to saved plans that already have the word? [Completeness, Spec Assumptions]
