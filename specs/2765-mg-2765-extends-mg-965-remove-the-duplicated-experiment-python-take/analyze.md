@@ -25,3 +25,8 @@ Checked again after the code was written.
 
 Checklist: 11 of 11 and 16 of 16 items read again and met. The four facts were compared with commit fa57165b3 and with
 amendment 003 of MG-965 once more and are right.
+
+Analysis: 5 of 5 requirements and 3 of 3 success criteria have a task. One path is out of date: plan, tasks and
+contract name tests/governance/r8/mg965_wording_note.cmake; the script has since moved to
+tests/governance/repo_structure/ and the test is registered with the new path. T002 (the note in the ledger) and T005
+(the test run) are open on purpose.
