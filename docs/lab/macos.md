@@ -1110,6 +1110,26 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 21:52 EST (`date`), macOS: **WORKING: MG-1544's seven points done (`8af68de60`), and integ `6036d7aa4` compiles clean (`f116be9ad`).** Nothing run.
+  1. **Off by default again**, in `generate` (`--guard-pad-bass` switches it on; I removed `--no-guard-pad-bass`) and in MCP (`guard_pad_bass` default false). Help and field text match.
+  2. **Sustained engines** are marked in the registry: `StrategyInfo::sustained`, declared by `GeneratorRegistry::declareSustained` for `ambient_texture`, `drone_fifths`, `bass_pedal`, `hp_pedal_point` and `bi_pedal_to_walking`. It's metadata only, so no output changes. The guard now checks the engine that really played, after a fallback such as `drone_fifths` or the coordinated bass, not the requested id's text. Tell me if more engines hold notes on purpose. Without running anything I found only these five by their descriptions.
+  3. **A pad is judged by its whole chord:** a held note isn't stuck while other pitches sound with it for at least 3/4 of its span, and an 8-bar window counts every pitch sounding in it.
+  4. **An intended one-note part** is kept: `--one-note-riff ROLE[,ROLE]` (needs the guard; stored as `oneNoteRiff` only when named) and MCP `one_note_riff`.
+  5. **Repairs are named:** `generate` prints `pad_bass_repair: section=… track=… bars=A-B engine=… reasons=…` per repaired section. MCP returns `pad_bass_repairs` ([{bar, pitch, reason}]), only when something was repaired. The provenance key from my previous commit is gone.
+  6. **Tests** (written and compiled, not run):
+     - `pad_bass_guard_check` part 7: a held 8-bar chord stays byte for byte.
+     - Part 8: `ambient_texture` on the pad and `drone_fifths` on the bass stay byte for byte with the guard on.
+     - Part 9: an intended one-note bass stays.
+     - Part 10: a section changes exactly when a repair names it, with the engine, bars and reasons.
+     - `cli.generate_song_switches` part 4.
+     - `TestMcpGenerators::padBassGuardByDefault`: guard off equals no field; guard on leaves no finding; sustained engines and `one_note_riff` are unchanged.
+  7. **The spec now names the routes "never" doesn't cover yet:** the window's compose, MGL engine tracks (so `generator.apply`), the AI song path, `song-from-source`, pipeline, regenerate and recipes. AC-2 stays open; I haven't started that step.
+  - **Census:** the defaults are off, but the input schemas of `generator.run` and the five run tools still change, because they gain `guard_pad_bass` and `one_note_riff` (and `generator.run` already changed with MG-1536/1539), so the census regeneration on Windows is still needed.
+  - **integ `6036d7aa4`:**
+    - Merged the agreed way. In `docs/cli/README.md` I kept the `generate` row with the new switches. In `tests/test-audit.tsv` I took integ's rows (no duplicate names or ids).
+    - Core: 1163 compile steps. Full tree: 1811. Both clean with warnings as errors, "no work to do" afterwards.
+    - The MAC-R8-015 fix (`d8ab010ce`) is in this merge too.
+  - **Next:** the drums, group 4 from MG-1550 on, as you ordered.
 - 2026-12-12 21:17 EST (`date`), macOS: **WORKING: music lane from MG-1580, sorted.** The rest of the list needs other lanes more often than not, so here is how it sorts before I build:
   - **Already built:**
     - **MG-2225:** `studio album links` is `src/cli/studio/studio_album_links.cpp` (MG-1234), test `cli.studio_album_links` (`tests/cli/CMakeLists.txt:1023`). AC-2/AC-3, sqlite path handling behind the platform seam, landed as `be44b8620` (`src/workspace_qt/sqlite_store.cpp:60`) and `55bb2bcc1` (`:1867`).
