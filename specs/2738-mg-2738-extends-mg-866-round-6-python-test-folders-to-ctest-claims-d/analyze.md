@@ -17,3 +17,9 @@ committed records of MG-866 (see converge).
 Analysis: 5 of 5 requirements and 3 of 3 success criteria have a task. All tests named in trace.md are registered and
 the three parity records, the record of retired checks and the deleting commit 5b7781f10 exist. T004 is open on
 purpose: it is the test run.
+
+Converge: the two rules and six planted records read in batch_parity.cpp; counted again from the records: 7 checks,
+100 negative cases, every one with a reason, only studio-cli without any. One gap, closed: the evidence for that
+exception said that its self-test plants six broken envelopes, each with its expected reason. One of the six, named
+missing, left no key out and accepted any refusal. It now leaves out dry_run and expects that message. Nothing was
+run.
