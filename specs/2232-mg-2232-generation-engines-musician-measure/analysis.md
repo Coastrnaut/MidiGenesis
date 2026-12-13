@@ -40,3 +40,5 @@ Convergence (`/speckit-converge`, 2026-12-13): the code was compared with every 
 | A7 | Ambiguity | LOW | FR-003 | Bars in which single locked notes stay | Data model |
 
 Coverage as above, checked again: 7 of 7 requirements and A-001 have a task. Constitution: no conflict. Critical: 0.
+
+Convergence of this run: with amendment 001 the code meets every requirement, scenario and edge case; nothing else is open. Tests written and compiled, not run.
