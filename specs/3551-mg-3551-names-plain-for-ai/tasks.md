@@ -60,3 +60,12 @@ T001 before all others.
 - [ ] T021 Run the tests (run deferred to the final test run)
 
 T011 before T012 and T014 to T018; T010 is written first. T013 and T019 stand alone.
+
+## Phase 8: Finding taken over from MG-1518 (lead, 2026-12-13)
+
+The tools for outside assistants that compile a plan or change one region do not pass on the note that VOICING now shapes the chords
+(`mgl.compile.voicing_heard`, `mgl.tx.voicing_region`). The program, the command line and the workbench show it. The answers of these tools
+have fixed forms, so a new field changes their recorded versions.
+
+- [ ] T022 [US3] Pass the notes on in the answers of the compile and region tools in src/mcp/tools, with a new version of their recorded form and a
+  case in tests/core_standalone/mcp_sent_names_check.cpp (MG-1518 FR-007, FR-008)
