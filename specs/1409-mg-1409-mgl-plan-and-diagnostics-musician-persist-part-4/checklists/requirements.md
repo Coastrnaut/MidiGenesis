@@ -31,4 +31,5 @@
 
 ## Notes
 
-- All items met on first review.
+- Second pass 2026-12-13: "testable and unambiguous" and "scope" were not fully met (no range for the steps, nothing said about what is left
+  out). Both are in the spec now; all items are met.

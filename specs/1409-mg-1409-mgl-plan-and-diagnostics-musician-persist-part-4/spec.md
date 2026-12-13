@@ -51,7 +51,8 @@ The lead decided in advance that the documented default is taken where it can be
 
 ### Functional Requirements
 
-- **FR-001**: A plan MUST be able to move a theme, or a theme used in a phrase, by a whole number of scale steps of the plan's key, up or down.
+- **FR-001**: A plan MUST be able to move a theme, or a theme used in a phrase, by a whole number of scale steps of the plan's key, up or
+  down (-127 to 127; 0 changes nothing). Any other value is refused with the reason.
 - **FR-002**: The lengths and rests MUST stay.
 - **FR-003**: When a move by semitones takes notes of the key to notes outside all keys of the plan, a warning MUST name these notes, with the
   theme or phrase. The song is still made, with the same notes as before.
@@ -65,4 +66,5 @@ The lead decided in advance that the documented default is taken where it can be
 
 ## Assumptions
 
+- Out of scope: moving notes of engine tracks, and repairing notes that leave the key.
 - The plan's start key counts for scale steps, also when the key changes later, because a theme is worked out once for the whole song.
