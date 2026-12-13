@@ -13,6 +13,7 @@
 #include "midigenesis/arrange/section_edit.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
+#include "midigenesis/midi/smf.h"
 #include "midigenesis/timeline/hierarchy.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -274,6 +275,128 @@ int checkResizeSplit() {
 }
 
 // MG-1160: deleting B (bars 5-8) or D; which material goes, what is kept for the music after the cut, every refusal.
+// The channel events of `channel` in the exported file, as {tick, status kind, data...}, notes left out.
+std::vector<std::vector<int>> exportedSettings(const Composition& c, int channel) {
+    std::vector<std::vector<int>> out;
+    const auto file = midi::readSmf(midi::writeSmf(midi::compositionToSmf(c)));
+    if (!file.ok()) return out;
+    for (const auto& track : file->tracks)
+        for (const auto& e : track.events) {
+            if (e.isMeta() || e.isSysEx() || e.channel() != channel || e.kind() == 0x90 || e.kind() == 0x80) continue;
+            std::vector<int> row{static_cast<int>(e.tick), e.kind()};
+            for (const auto b : e.data) row.push_back(b);
+            out.push_back(row);
+        }
+    return out;
+}
+
+// Settings that only work in order: bank before program, and the sequences of parameter numbers and data.
+int checkDeleteOrder() {
+    const auto cc = [](Tick t, int a, int b) { return ControlEvent{t, ControlType::ControlChange, a, b}; };
+    const auto program = [](Tick t, int p) { return ControlEvent{t, ControlType::ProgramChange, p, 0}; };
+    const SectionEditRequest b{SectionOp::Delete, 1, 0};  // bars 5 to 8
+    const int cut = static_cast<int>(4 * L);
+    Composition plain = fixture();
+    plain.tracks[0].controls.clear();
+    Composition out;
+
+    // Bank in bar 6, program in bar 7: the bank arrives one tick before the program, also in the file.
+    Composition c = plain;
+    c.tracks[0].controls = {cc(5 * L, 0, 2), cc(5 * L, 32, 1), program(6 * L, 40)};
+    CHECK(roundTrip(c, b, &out) == 0);
+    CHECK((out.tracks[0].controls == std::vector<ControlEvent>{cc(4 * L - 1, 0, 2), cc(4 * L - 1, 32, 1), program(4 * L, 40)}));
+    CHECK((exportedSettings(out, 0) == std::vector<std::vector<int>>{
+        {0, 0xC0, 0}, {cut - 1, 0xB0, 0, 2}, {cut - 1, 0xB0, 32, 1}, {cut, 0xC0, 40}}));
+
+    // The program stands at the bar line after the cut; a bank sent with it belongs to a later program.
+    c.tracks[0].controls = {cc(5 * L, 0, 2), program(8 * L, 40), cc(8 * L, 0, 3)};
+    CHECK(roundTrip(c, b, &out) == 0);
+    CHECK((exportedSettings(out, 0) == std::vector<std::vector<int>>{{0, 0xC0, 0}, {cut - 1, 0xB0, 0, 2}, {cut, 0xC0, 40}, {cut, 0xB0, 0, 3}}));
+
+    // A bank after the last program waits for the next one and does not change the instrument at the cut.
+    c.tracks[0].controls = {program(5 * L, 40), cc(6 * L, 0, 2), program(10 * L, 41)};
+    CHECK(roundTrip(c, b, &out) == 0);
+    CHECK((out.tracks[0].controls == std::vector<ControlEvent>{program(4 * L, 40), cc(4 * L, 0, 2), program(6 * L, 41)}));
+
+    // The first section: the export sends the bank first at tick 0.
+    c.tracks[0].controls = {cc(L, 0, 2), program(2 * L, 40)};
+    CHECK(roundTrip(c, SectionEditRequest{SectionOp::Delete, 0, 0}, &out) == 0);
+    CHECK((exportedSettings(out, 0) == std::vector<std::vector<int>>{{0, 0xB0, 0, 2}, {0, 0xC0, 40}}));
+
+    // A bend range of twelve semitones, closed with the null parameter: the whole sequence, in order.
+    const std::vector<std::pair<int, int>> range = {{101, 0}, {100, 0}, {6, 12}, {101, 127}, {100, 127}};
+    const auto at = [&](Tick t, const std::vector<std::pair<int, int>>& values) {
+        std::vector<ControlEvent> v;
+        for (const auto& [a, value] : values) v.push_back(cc(t, a, value));
+        return v;
+    };
+    c.tracks[0].controls = at(5 * L, range);
+    CHECK(roundTrip(c, b, &out) == 0);
+    CHECK(out.tracks[0].controls == at(4 * L, range));
+    CHECK((exportedSettings(out, 0) == std::vector<std::vector<int>>{{0, 0xC0, 0},
+                                                                     {cut, 0xB0, 101, 0},
+                                                                     {cut, 0xB0, 100, 0},
+                                                                     {cut, 0xB0, 6, 12},
+                                                                     {cut, 0xB0, 101, 127},
+                                                                     {cut, 0xB0, 100, 127}}));
+
+    // Two parameters, bend range and fine tuning, both stay; data the next bar sends comes after them.
+    const std::vector<std::pair<int, int>> two = {{101, 0}, {100, 0}, {6, 12}, {100, 1}, {6, 70}, {38, 5}};
+    c.tracks[0].controls = at(5 * L, {two.begin(), two.begin() + 3});
+    for (const ControlEvent& e : at(6 * L, {two.begin() + 3, two.end()})) c.tracks[0].controls.push_back(e);
+    c.tracks[0].controls.push_back(cc(8 * L, 6, 71));
+    CHECK(roundTrip(c, b, &out) == 0);
+    auto expected = at(4 * L, two);
+    expected.push_back(cc(4 * L, 6, 71));
+    CHECK(out.tracks[0].controls == expected);
+
+    // The same setup again in the deleted bars changes nothing.
+    c.tracks[0].controls = at(0, range);
+    for (const ControlEvent& e : at(5 * L, range)) c.tracks[0].controls.push_back(e);
+    CHECK(roundTrip(c, b, &out) == 0);
+    CHECK(out.tracks[0].controls == at(0, range));
+
+    // A track that only holds controllers for another track on its channel has nothing of its own after the cut.
+    c = plain;
+    Track lane;
+    lane.id = c.allocateId();
+    lane.name = "controllers";
+    lane.controls.push_back(cc(5 * L, 7, 40));
+    c.tracks.push_back(lane);
+    CHECK(roundTrip(c, b, &out) == 0);
+    CHECK((out.tracks.back().controls == std::vector<ControlEvent>{cc(4 * L, 7, 40)}));
+
+    // The first section holds a key change: it becomes the song's own key, also when it stands on the bar line at the cut.
+    for (const int bar : {2, 4}) {
+        c = plain;
+        c.keyDeclared = false;
+        c.keyChanges = {{bar, {9, "minor"}}, {8, {7, "major"}}};
+        CHECK(roundTrip(c, SectionEditRequest{SectionOp::Delete, 0, 0}, &out) == 0);
+        CHECK((out.key == KeySignature{9, "minor"} && out.keyDeclared && out.keyChanges == std::vector<KeyChange>{{4, {7, "major"}}}));
+    }
+
+    // Pickups: a note on the last beat before the section, or before the one after it.
+    const auto noticeWith = [&](std::initializer_list<int> bars) {
+        Composition song = plain;
+        for (const int bar : bars) {
+            song.tracks[1].notes.push_back({song.allocateId(), bar * L - 240, 240, 50, 90});
+            for (Note& n : song.tracks[1].notes) {
+                if (n.start == bar * L + 240) n.start = bar * L;        // the note the pickup leads to
+                if (n.start == (bar - 1) * L + 240) n.duration = 0;     // marked: the bar of the pickup is empty before it
+            }
+            std::erase_if(song.tracks[1].notes, [](const Note& n) { return n.duration == 0; });
+        }
+        song.tracks[1].sortEvents();
+        auto pv = previewSectionEdit(song, b);
+        return pv.ok() ? pv->text() : std::string("refused");
+    };
+    CHECK(noticeWith({}).find("pickup") == std::string::npos);
+    CHECK(noticeWith({4}).find("Note: the pickup into the deleted section stays before the cut\n") != std::string::npos);
+    CHECK(noticeWith({8}).find("Note: the pickup into the next section goes with the deleted bars\n") != std::string::npos);
+    CHECK(noticeWith({4, 8}).find("stays before the cut, and the pickup into the next section goes") != std::string::npos);
+    return 0;
+}
+
 int checkDelete() {
     const Composition c = fixture();
     const SectionEditRequest b{SectionOp::Delete, 1, 0};
@@ -518,6 +641,7 @@ MG_TEST_MAIN(section_edit_check) {
     CHECK(checkDuplicate() == 0);
     CHECK(checkResizeSplit() == 0);
     CHECK(checkDelete() == 0);
+    CHECK(checkDeleteOrder() == 0);
     CHECK(checkLocks() == 0);
     CHECK(checkStaleAndStructure() == 0);
     CHECK(checkPerformance() == 0);

@@ -354,6 +354,7 @@ bool GeneratorBrowserPanel::selectStrategy(const QString& id) {
 }
 
 void GeneratorBrowserPanel::showStrategy(const QString& id) {
+    if (selected_ != id) guardNote_->hide();  // MG-1544: the note was about the preview of another strategy
     selected_ = id;
     preview_.reset();
     if (giveUpPreview()) setStatus(tr("Preview discarded."));

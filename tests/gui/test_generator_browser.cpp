@@ -506,6 +506,12 @@ void TestGeneratorBrowser::guardShowsAndNeverActs() {
     }();
     QVERIFY(buttons.filter("uard").isEmpty());  // it informs only
 
+    QVERIFY(p.selectStrategy("bass_pedal"));  // another strategy: the note was not about it
+    QVERIFY(p.guardNoteText().isEmpty());
+    QVERIFY(p.selectStrategy("bass_root_fifth"));
+    QVERIFY(p.previewNow());
+    QCOMPARE(p.guardNoteText(), note);
+
     gen::StrategyPreview other = stuck;
     other.role = TrackRole::Lead;
     QVERIFY(GeneratorBrowserPanel::guardNote(other, context).isEmpty());

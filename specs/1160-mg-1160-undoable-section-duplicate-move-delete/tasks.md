@@ -19,6 +19,8 @@
 
 - [X] T006 Add the row of the new test to tests/test-audit.tsv
 - [X] T007 Compile mg_core, mg_gui and the touched test programs, warnings as errors
+- [X] T009 Second reader's points: bank before program, whole parameter sequences, settings for another track on the channel, the song's own key, pickup notices, in src/arrange/section_edit.cpp with checkDeleteOrder in tests/core_standalone/section_edit_check.cpp; docked section panel in capability-map.md (FR-011, FR-014)
+- [X] T010 Compile T009, warnings as errors
 - [ ] T008 Run the tests (run deferred to the final test run)
 
 ## Dependencies

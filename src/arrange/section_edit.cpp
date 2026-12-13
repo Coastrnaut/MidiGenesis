@@ -264,37 +264,98 @@ std::pair<int, int> settingKey(const ControlEvent& e) {
     return {static_cast<int>(e.type), e.type == ControlType::ControlChange ? e.a : 0};
 }
 
-// The settings of `track` made in [s, e) that the music from e on still needs, at tick s. `track` is sorted by tick.
-std::vector<ControlEvent> keptSettings(const Track& track, Tick s, Tick e) {
-    const bool later = std::any_of(track.notes.begin(), track.notes.end(), [&](const Note& n) { return n.start >= e; }) ||
-                       std::any_of(track.controls.begin(), track.controls.end(), [&](const ControlEvent& c) { return c.tick >= e; });
-    if (!later) return {};
+// The settings of `track` made in [s, e) that the music from e on still needs. `track` is sorted by tick.
+struct KeptSettings {
+    std::vector<ControlEvent> first;  // at the cut, before the events the later bars have there: parameter numbers and data
+    std::vector<ControlEvent> last;   // after them: every other setting; a bank is one tick before the program that needs it
+    std::size_t size() const { return first.size() + last.size(); }
+};
+
+KeptSettings keptSettings(const Track& track, Tick s, Tick e) {
+    const auto isProgram = [](const ControlEvent& c) { return c.type == ControlType::ProgramChange; };
+    const auto isBank = [&](const ControlEvent& c) { return settingGroup(c) == 1 && !isProgram(c); };
     const ControlEvent program{0, ControlType::ProgramChange, track.program, 0};
     std::map<std::pair<int, int>, ControlEvent> before{{settingKey(program), program}};
-    std::vector<ControlEvent> inside, atCut;  // inside: the last one of each setting, in order
+    std::vector<ControlEvent> inside, atCut;                   // in time order
+    std::vector<std::pair<int, int>> dataBefore, dataInside;  // (controller, value) of the parameter group
     for (const ControlEvent& c : track.controls) {
-        if (settingGroup(c) < 0) continue;
-        if (c.tick < s) {
-            before[settingKey(c)] = c;
-        } else if (c.tick < e) {
-            std::erase_if(inside, [&](const ControlEvent& x) { return settingKey(x) == settingKey(c); });
-            inside.push_back(c);
-        } else if (c.tick == e) {
-            atCut.push_back(c);
-        }
+        if (settingGroup(c) < 0 || c.tick > e) continue;
+        if (c.tick < s) before[settingKey(c)] = c;
+        else (c.tick < e ? inside : atCut).push_back(c);
+        if (settingGroup(c) == 2 && c.tick < e) (c.tick < s ? dataBefore : dataInside).push_back({c.a, c.b});
     }
-    const auto differs = [&](const ControlEvent& c) {
+    const auto setsAtCut = [&](const ControlEvent& c) {
+        return std::any_of(atCut.begin(), atCut.end(), [&](const ControlEvent& x) { return settingKey(x) == settingKey(c); });
+    };
+    const auto changes = [&](const ControlEvent& c) {
         const auto it = before.find(settingKey(c));
         return it == before.end() || it->second.a != c.a || it->second.b != c.b;
     };
-    std::vector<ControlEvent> kept;
-    for (ControlEvent c : inside) {
-        if (std::any_of(atCut.begin(), atCut.end(), [&](const ControlEvent& x) { return settingKey(x) == settingKey(c); })) continue;
-        if (std::none_of(inside.begin(), inside.end(), [&](const ControlEvent& x) { return settingGroup(x) == settingGroup(c) && differs(x); })) continue;
-        c.tick = s;
-        kept.push_back(c);
+    // The last event of each setting in inside[from, to), in order, at tick `at`.
+    const auto lastOfEach = [&](std::size_t from, std::size_t to, Tick at, const auto& wanted) {
+        std::vector<ControlEvent> found;
+        for (std::size_t i = from; i < to; ++i) {
+            if (!wanted(inside[i])) continue;
+            std::erase_if(found, [&](const ControlEvent& x) { return settingKey(x) == settingKey(inside[i]); });
+            found.push_back(inside[i]);
+            found.back().tick = at;
+        }
+        return found;
+    };
+    KeptSettings kept;
+
+    // Parameter numbers and data only mean something in their order, so the whole sequence stays, unless the bars before
+    // the cut end with the same one.
+    if (!dataInside.empty() && !(dataBefore.size() >= dataInside.size() && std::equal(dataInside.rbegin(), dataInside.rend(), dataBefore.rbegin())))
+        for (ControlEvent c : inside)
+            if (settingGroup(c) == 2) {
+                c.tick = s;
+                kept.first.push_back(c);
+            }
+
+    // Instrument: a program takes the bank set before it, and at one tick the program is sent first. So the bank goes one
+    // tick before the cut. At tick 0 the export itself sends the bank first; a bank after the program then waits one tick.
+    std::size_t split = 0;  // the banks before it belong to the program at the cut
+    const bool programAtCut = std::any_of(atCut.begin(), atCut.end(), isProgram);
+    if (programAtCut) split = inside.size();
+    else
+        for (std::size_t i = 0; i < inside.size(); ++i)
+            if (isProgram(inside[i])) split = i + 1;
+    auto banks = lastOfEach(0, split, std::max<Tick>(0, s - 1), isBank);
+    std::erase_if(banks, [&](const ControlEvent& c) { return !changes(c); });
+    if (!programAtCut && split > 0) {
+        ControlEvent last = inside[split - 1];
+        last.tick = s;
+        if (!banks.empty() || changes(last)) kept.last.push_back(last);
     }
+    for (const ControlEvent& c : banks) {
+        kept.last.push_back(c);
+        before[settingKey(c)] = c;
+    }
+    for (const ControlEvent& c : lastOfEach(split, inside.size(), s == 0 && split > 0 ? 1 : s, isBank))
+        if (changes(c) && !setsAtCut(c)) kept.last.push_back(c);
+
+    for (const ControlEvent& c : lastOfEach(0, inside.size(), s, [&](const ControlEvent& x) { return settingGroup(x) > 2; }))
+        if (changes(c) && !setsAtCut(c)) kept.last.push_back(c);
     return kept;
+}
+
+// Tracks with a pickup into bar `bar`: a note starts in the last beat before it, none in the rest of that bar, and one on
+// the bar line.
+int pickupsInto(const Composition& song, int bar) {
+    if (bar <= 0) return 0;
+    const Tick line = song.timeMap.barToTick(bar), barStart = song.timeMap.barToTick(bar - 1);
+    const Tick beat = line - song.timeMap.ticksPerBeat(bar - 1);
+    if (beat <= barStart) return 0;
+    int tracks = 0;
+    for (const Track& t : song.tracks) {
+        if (t.role == TrackRole::Drums || t.channel == kPercussionChannel) continue;
+        const auto startsIn = [&](Tick from, Tick to) {
+            return std::any_of(t.notes.begin(), t.notes.end(), [&](const Note& n) { return n.start >= from && n.start < to; });
+        };
+        if (startsIn(beat, line) && !startsIn(barStart, beat) && startsIn(line, line + 1)) ++tracks;
+    }
+    return tracks;
 }
 
 // What a delete does beyond the shared mapping: kept settings, tempo, metre and key at the cut, and notices.
@@ -306,10 +367,12 @@ void closeGap(const Composition& in, Composition& out, const Mapper& m, int song
     for (std::size_t i = 0; i < in.tracks.size(); ++i) {
         Track sorted = in.tracks[i];
         sorted.sortEvents();
-        const auto keep = keptSettings(sorted, s0, e0);
-        if (!keep.empty()) {
+        // Later music may be on another track: two tracks can share one channel.
+        const auto keep = later ? keptSettings(sorted, s0, e0) : KeptSettings{};
+        if (keep.size() > 0) {
             auto& controls = out.tracks[i].controls;
-            controls.insert(controls.end(), keep.begin(), keep.end());
+            controls.insert(controls.begin(), keep.first.begin(), keep.first.end());
+            controls.insert(controls.end(), keep.last.begin(), keep.last.end());
             out.tracks[i].sortEvents();
             kept += static_cast<int>(keep.size());
         }
@@ -385,7 +448,20 @@ void closeGap(const Composition& in, Composition& out, const Mapper& m, int song
             keyAtCut = true;
         }
     }
-    if (later && key && !keyAtCut && !(*key == before)) {
+    const auto atStart = [&](const KeyChange& k) { return k.bar == 0; };
+    if (later && s == 0 && keyAtCut) {
+        // The song now begins with the change of bar e: it is the song's own key. One of several there: the last, as in keyAtBar.
+        for (const KeyChange& k : out.keyChanges)
+            if (atStart(k)) out.key = k.key;
+        std::erase_if(out.keyChanges, atStart);
+        out.keyDeclared = true;
+    } else if (later && s == 0 && key && !(*key == in.key)) {
+        out.key = *key;
+        out.keyDeclared = true;
+        ++kept;
+        --sum.keyChangesRemoved;
+        ++sum.keyChangesMoved;
+    } else if (later && key && !keyAtCut && !(*key == before)) {
         const auto at = std::find_if(out.keyChanges.begin(), out.keyChanges.end(), [&](const KeyChange& k) { return k.bar >= s; });
         out.keyChanges.insert(at, KeyChange{s, *key});
         ++kept;
@@ -401,6 +477,10 @@ void closeGap(const Composition& in, Composition& out, const Mapper& m, int song
     say(meterGone, "metre change goes with the deleted bars", "metre changes go with the deleted bars");
     say(longNotes, "deleted note sounded past the deleted bars", "deleted notes sounded past the deleted bars");
     say(longChords, "deleted chord lasted past the deleted bars", "deleted chords lasted past the deleted bars");
+    const bool stays = pickupsInto(in, s) > 0, goes = later && pickupsInto(in, e) > 0;
+    if (stays && goes) sum.notices.push_back("the pickup into the deleted section stays before the cut, and the pickup into the next section goes with the deleted bars");
+    else if (stays) sum.notices.push_back("the pickup into the deleted section stays before the cut");
+    else if (goes) sum.notices.push_back("the pickup into the next section goes with the deleted bars");
 }
 
 std::string quoteLabel(const Section& s) { return "'" + s.label + "'"; }

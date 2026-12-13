@@ -147,9 +147,15 @@ After a delete, the sections that follow still have the tempo, key, instrument, 
 - **FR-010**: Delete MUST NOT offer a keep-in-place content policy; owned material is always removed.
 - **FR-011**: The last tempo, metre, key, instrument, controller, pitch-bend and channel-pressure setting made inside the deleted bars
   MUST take effect at the first bar after the cut when music follows, that bar does not set its own, and the setting differs
-  from the one in effect before the section; a notice MUST say so. `section.meter_varies` MUST still apply.
+  from the one in effect before the section; a notice MUST say so. Material on any track counts as music that follows, since tracks can
+  share a channel. Settings that only work in order keep it: a bank that a program at the cut needs comes one tick before the cut (at
+  the start of the song: first at tick 0), and parameter numbers with their data stay as the whole sequence made in the bars. When the
+  first bar goes, the key becomes the song's own key, as the tempo does. `section.meter_varies` MUST still apply.
 - **FR-012**: Moving or duplicating a section where bars of different length follow MUST stay refused with a message that names the bar
   of the metre change.
+- **FR-014**: The preview of a delete MUST say in one sentence when a pickup into the deleted section stays before the cut, or a pickup into
+  the next section goes with the deleted bars. A pickup is a note on the last beat of a bar that is empty before it, followed by a
+  note on the bar line, on a track other than drums.
 - **FR-013**: Controller events on a locked track MUST be protected by the lock like notes (`section.locked`).
 
 ### Key Entities
