@@ -3,6 +3,8 @@
 
 #include <algorithm>
 
+#include "midigenesis/generators/motif_context.h"
+#include "midigenesis/generators/region_context.h"
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/contextual_actions.h"
 
@@ -14,6 +16,10 @@ constexpr const char* kPlainWords = "plain generation";
 
 // The model label of side B's job names the setting, so the stored record says how the candidate was made.
 std::string settingLabel(FairSetting s) { return "native, " + std::string(fairSettingWords(s)); }
+// The label until amendment 001. The notes were made in the same way; only the name was wrong.
+std::string_view oldSettingLabel(FairSetting s) {
+    return s == FairSetting::JoinsBarsMotif ? "native, fits the other tracks and repeats the song's motif" : "native, fits the other tracks";
+}
 
 void readMethod(const VariantJobSpec& spec, CandidateOrigin& out) {
     out.made = SideMethod::Other;
@@ -23,9 +29,9 @@ void readMethod(const VariantJobSpec& spec, CandidateOrigin& out) {
         out.made = SideMethod::Plain;
         out.method = kPlainWords;
     }
-    for (FairSetting s : {FairSetting::FitsTracks, FairSetting::FitsTracksMotif})
-        if (spec.model == settingLabel(s)) {
-            out.made = s == FairSetting::FitsTracks ? SideMethod::FitsTracks : SideMethod::FitsTracksMotif;
+    for (FairSetting s : {FairSetting::JoinsBars, FairSetting::JoinsBarsMotif})
+        if (spec.model == settingLabel(s) || spec.model == oldSettingLabel(s)) {
+            out.made = s == FairSetting::JoinsBars ? SideMethod::JoinsBars : SideMethod::JoinsBarsMotif;
             out.method = std::string(fairSettingWords(s));
         }
 }
@@ -86,14 +92,19 @@ Result<std::vector<CandidateOrigin>> originsOf(ws::WorkspaceService& song, Sessi
     return all;
 }
 
+const Track* trackOf(const Composition& song, StableId id) {
+    const auto t = std::find_if(song.tracks.begin(), song.tracks.end(), [&](const Track& x) { return x.id == id; });
+    return t == song.tracks.end() ? nullptr : &*t;
+}
+
+bool wholeSong(const FairPairRequest& r) { return r.fromBar == 0 && r.toBar == 0; }
+
 bool sameMusic(const CandidateRecord& a, const CandidateRecord& b) { return a.resultHash == b.resultHash || a.candidateHash == b.candidateHash; }
 
 }  // namespace
 
-std::string_view fairSettingName(FairSetting s) { return s == FairSetting::FitsTracksMotif ? "fits-tracks-motif" : "fits-tracks"; }
-
 std::string_view fairSettingWords(FairSetting s) {
-    return s == FairSetting::FitsTracksMotif ? "fits the other tracks and repeats the song's motif" : "fits the other tracks";
+    return s == FairSetting::JoinsBarsMotif ? "joins the bars around it and repeats the motif of the bar before" : "joins the bars around it";
 }
 
 std::string CandidateOrigin::text(std::string_view side) const {
@@ -101,7 +112,10 @@ std::string CandidateOrigin::text(std::string_view side) const {
     if (!recorded) return t + ": no seed recorded";
     t += ": seed " + std::to_string(seed) + (tracks.size() == 1 ? ", track " : ", tracks ");
     for (std::size_t i = 0; i < tracks.size(); ++i) t += (i ? " and " : "") + tracks[i];
-    return t + ", " + barsWords(*this) + ", " + method;
+    t += ", " + barsWords(*this) + ", " + method;
+    // Such a pair is refused now; one that was made earlier is shown as what it was.
+    if (wholeSong && (made == SideMethod::JoinsBars || made == SideMethod::JoinsBarsMotif)) t += " (this changed nothing: the whole song has no bars around it)";
+    return t;
 }
 
 std::string FairVerdict::text() const {
@@ -124,8 +138,8 @@ FairVerdict judgeFairness(const CandidateOrigin& a, const CandidateOrigin& b) {
         if (b.made == SideMethod::Other) v.differences.push_back("B was made in another way (" + b.method + ")");
         if (a.made != SideMethod::Other && b.made != SideMethod::Other) {
             if (a.made == b.made) v.differences.push_back("both sides were made the same way");
-            else if (a.made != SideMethod::FitsTracks && b.made != SideMethod::FitsTracks)
-                v.differences.push_back("two settings differ (fitting the other tracks and repeating the motif)");
+            else if (a.made != SideMethod::JoinsBars && b.made != SideMethod::JoinsBars)
+                v.differences.push_back("two settings differ (joining the bars around it and repeating the motif)");
         }
     }
     v.fair = v.differences.empty();
@@ -149,19 +163,46 @@ Result<std::pair<CandidateOrigin, CandidateOrigin>> pairOrigins(ws::WorkspaceSer
     return std::pair{as.value().front(), bs.value().front()};
 }
 
+Status checkFairRequest(const Composition& song, const FairPairRequest& request) {
+    const Track* track = trackOf(song, request.track);
+    if (!track) return Status::fail("fair_ab.track", "choose a track of the song");
+    if (std::count_if(song.tracks.begin(), song.tracks.end(), [&](const Track& t) { return t.name == track->name; }) > 1)
+        return Status::fail("fair_ab.track_name", "more than one track is called '" + track->name + "'; give this track a name of its own first");
+    const int lastBar = std::max(1, song.totalBars());
+    if (!wholeSong(request) && (request.fromBar < 1 || request.toBar < request.fromBar || request.toBar > lastBar))
+        return Status::fail("fair_ab.bars", "choose bars from 1 to " + std::to_string(lastBar) + ", the first not after the last");
+
+    // What the generator itself will look at (region_context.h), so this says no only where the setting can't do anything.
+    const int from = wholeSong(request) ? 1 : request.fromBar, to = wholeSong(request) ? lastBar : request.toBar;
+    edit::RegenScope scope;
+    scope.tracks = {request.track};
+    scope.begin = song.timeMap.barToTick(from - 1);
+    scope.end = song.timeMap.barToTick(to);
+    const auto around = edit::buildRegionContext(song, scope, request.track);
+    const std::string without = ", or make the track again without this setting";
+    if (around.unavailable()) {
+        if (from == 1 && to == lastBar)
+            return Status::fail("fair_ab.no_bars_around", "the whole song has no bars around it to join; choose bars with a bar before or after them" + without);
+        return Status::fail("fair_ab.no_bars_around",
+                            "there is nothing to join: the bars next to the chosen ones hold no notes and no chords; choose other bars" + without);
+    }
+    if (request.setting != FairSetting::JoinsBarsMotif) return okStatus();
+    const std::string other = " or choose '" + std::string(fairSettingWords(FairSetting::JoinsBars)) + "'";
+    if (from == 1) return Status::fail("fair_ab.no_motif", "there is no bar before bar 1 whose motif could be repeated; start at a later bar" + other);
+    if (edit::motifHook(song, around).size() < 2)
+        return Status::fail("fair_ab.no_motif", "bar " + std::to_string(from - 1) + " has fewer than two notes of the track '" + track->name +
+                                                    "', so there is no motif to repeat; start at another bar" + other);
+    return okStatus();
+}
+
 Result<FairPair> makeFairPair(ws::WorkspaceService& song, SessionService& sessions, std::string_view branch, const FairPairRequest& request,
                               const TaskActor& actor, ws::IdGenerator& ids, VariantJobService::Clock clock) {
     auto head = song.snapshot(branch);
     if (!head.ok()) return head.error();
     const Composition& score = head.value().envelope.score;
-    const auto track = std::find_if(score.tracks.begin(), score.tracks.end(), [&](const Track& t) { return t.id == request.track; });
-    if (track == score.tracks.end()) return Error{"fair_ab.track", "choose a track of the song"};
-    if (std::count_if(score.tracks.begin(), score.tracks.end(), [&](const Track& t) { return t.name == track->name; }) > 1)
-        return Error{"fair_ab.track_name", "more than one track is called '" + track->name + "'; give this track a name of its own first"};
-    const bool whole = request.fromBar == 0 && request.toBar == 0;
-    const int lastBar = std::max(1, score.totalBars());
-    if (!whole && (request.fromBar < 1 || request.toBar < request.fromBar || request.toBar > lastBar))
-        return Error{"fair_ab.bars", "choose bars from 1 to " + std::to_string(lastBar) + ", the first not after the last"};
+    if (const auto possible = checkFairRequest(score, request); !possible.ok()) return possible.error();
+    const Track* track = trackOf(score, request.track);
+    const bool whole = wholeSong(request);
 
     // The plain offline regeneration. It also sets up the task, so every side starts from the same version, track and bars.
     ContextActionRequest plain;
@@ -200,7 +241,7 @@ Result<FairPair> makeFairPair(ws::WorkspaceService& song, SessionService& sessio
         if (!job.ok()) return job.error();
         NativeVariantOptions options;
         options.contextAware = true;
-        options.motif = setting == FairSetting::FitsTracksMotif;
+        options.motif = setting == FairSetting::JoinsBarsMotif;
         auto ran = jobs.run(job.value().id, nativeVariantGenerator(options), actor);
         if (!ran.ok()) return ran.error();
         const auto& row = ran.value().rows.front();
@@ -210,10 +251,10 @@ Result<FairPair> makeFairPair(ws::WorkspaceService& song, SessionService& sessio
     };
     std::string kept = "; side A is kept as an ordinary candidate";
     pair.a = plainHash;
-    if (request.setting == FairSetting::FitsTracksMotif) {
+    if (request.setting == FairSetting::JoinsBarsMotif) {
         pair.plain = plainHash;
         kept = "; the candidates made so far are kept as ordinary ones";
-        auto a = withSetting(FairSetting::FitsTracks);
+        auto a = withSetting(FairSetting::JoinsBars);
         if (!a.ok()) return Error{"fair_ab.side_a", "the version without the motif could not be made: " + a.error().message + kept};
         pair.a = a.value();
     }

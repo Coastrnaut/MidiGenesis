@@ -9,6 +9,8 @@
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QSpinBox>
+#include <QStandardItemModel>
+#include <QStringList>
 #include <QVBoxLayout>
 #include <algorithm>
 #include <limits>
@@ -35,7 +37,6 @@ FairPairPanel::FairPairPanel(QWidget* parent) : QWidget(parent) {
     form->addRow(tr("Track to make again"), track_);
     whole_ = new QCheckBox(tr("Whole song"), this);
     whole_->setObjectName("fairPairWholeSong");
-    whole_->setChecked(true);
     whole_->setAccessibleDescription(tr("Off: only the bars below get new notes"));
     form->addRow(QString(), whole_);
     auto spin = [this](int low, int high, const QString& name, const QString& what) {
@@ -58,11 +59,16 @@ FairPairPanel::FairPairPanel(QWidget* parent) : QWidget(parent) {
     form->addRow(tr("Seed for both sides"), seed_);
     setting_ = new QComboBox(this);
     setting_->setObjectName("fairPairSetting");
-    setting_->addItem(tr("Fits the other tracks"), int(orch::FairSetting::FitsTracks));
-    setting_->addItem(tr("Repeats the song's motif (both sides fit the other tracks)"), int(orch::FairSetting::FitsTracksMotif));
+    setting_->addItem(tr("Joins the bars around it"), int(orch::FairSetting::JoinsBars));
+    setting_->addItem(tr("Repeats the motif of the bar before (both sides join the bars around them)"), int(orch::FairSetting::JoinsBarsMotif));
     setting_->setAccessibleName(tr("What side B does differently"));
     setting_->setAccessibleDescription(tr("Side A is made without it; everything else is the same"));
     form->addRow(tr("What side B does differently"), setting_);
+    reason_ = new QLabel(this);
+    reason_->setObjectName("fairPairReason");
+    reason_->setAccessibleDescription(tr("Why a choice is greyed out"));
+    reason_->setWordWrap(true);
+    form->addRow(reason_);
     root->addLayout(form);
     make_ = new QPushButton(tr("Make a fair pair"), this);
     make_->setObjectName("fairPairMake");
@@ -75,7 +81,10 @@ FairPairPanel::FairPairPanel(QWidget* parent) : QWidget(parent) {
     status_->setWordWrap(true);
     root->addWidget(status_);
     connect(make_, &QPushButton::clicked, this, &FairPairPanel::makeRequested);
-    connect(whole_, &QCheckBox::toggled, this, &FairPairPanel::updateButtons);
+    connect(whole_, &QCheckBox::toggled, this, &FairPairPanel::updateChoices);
+    connect(track_, &QComboBox::currentIndexChanged, this, &FairPairPanel::updateChoices);
+    connect(setting_, &QComboBox::currentIndexChanged, this, &FairPairPanel::updateChoices);
+    for (QSpinBox* bar : {from_, to_}) connect(bar, &QSpinBox::valueChanged, this, &FairPairPanel::updateChoices);
     exposeLabelTextTree(this);
     updateButtons();
 }
@@ -85,7 +94,9 @@ void FairPairPanel::setSong(const Composition* song, const QString& why) {
     const QSignalBlocker block(track_);
     track_->clear();
     anyUnlocked_ = false;
+    song_.reset();
     if (song) {
+        song_ = *song;
         for (const auto& t : song->tracks) anyUnlocked_ = anyUnlocked_ || !t.locked;
         for (const auto& t : song->tracks)
             track_->addItem(t.locked ? tr("%1 (locked)").arg(QString::fromStdString(t.name)) : QString::fromStdString(t.name), qulonglong(t.id));
@@ -101,6 +112,41 @@ void FairPairPanel::setSong(const Composition* song, const QString& why) {
     if (!blocked.isEmpty()) status_->setText(blocked);
     else if (status_->text() == blocked_) status_->clear();  // the last result stays, an old reason doesn't
     blocked_ = blocked;
+    updateChoices();
+}
+
+void FairPairPanel::updateChoices() {
+    // Only the reasons that belong to a setting are told in advance; the others come with the answer to a request.
+    auto why = [this](orch::FairPairRequest r, orch::FairSetting setting) -> QString {
+        r.setting = setting;
+        const Status can = orch::checkFairRequest(*song_, r);
+        if (can.ok() || (can.error().code != "fair_ab.no_bars_around" && can.error().code != "fair_ab.no_motif")) return {};
+        QString text = QString::fromStdString(can.error().message);
+        text[0] = text[0].toUpper();
+        return text + QLatin1Char('.');
+    };
+    QStringList reasons;
+    possible_ = true;
+    bool wholeWorks = !song_;
+    auto* items = qobject_cast<QStandardItemModel*>(setting_->model());
+    const orch::FairPairRequest chosen = request();
+    orch::FairPairRequest whole = chosen;
+    whole.fromBar = whole.toBar = 0;
+    for (int i = 0; i < setting_->count(); ++i) {
+        const auto setting = static_cast<orch::FairSetting>(setting_->itemData(i).toInt());
+        const QString reason = song_ ? why(chosen, setting) : QString(), forWhole = song_ ? why(whole, setting) : QString();
+        wholeWorks = wholeWorks || forWhole.isEmpty();
+        if (items) {
+            items->item(i)->setEnabled(reason.isEmpty());
+            items->item(i)->setToolTip(reason);
+        }
+        if (i == setting_->currentIndex()) possible_ = reason.isEmpty();
+        for (const QString& text : {forWhole, reason})
+            if (!text.isEmpty() && !reasons.contains(text)) reasons.push_back(text);
+    }
+    // The whole song stays a choice once it is chosen, so that it can be taken back.
+    whole_->setEnabled(wholeWorks || whole_->isChecked());
+    reason_->setText(reasons.join(QLatin1Char('\n')));
     updateButtons();
 }
 
@@ -139,7 +185,7 @@ void FairPairPanel::setOrigins(const std::optional<orch::CandidateOrigin>& a, co
 }
 
 void FairPairPanel::updateButtons() {
-    make_->setEnabled(!busy_ && anyUnlocked_);
+    make_->setEnabled(!busy_ && anyUnlocked_ && possible_);
     from_->setEnabled(!whole_->isChecked());
     to_->setEnabled(!whole_->isChecked());
 }
