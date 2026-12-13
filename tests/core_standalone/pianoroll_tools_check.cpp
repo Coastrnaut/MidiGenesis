@@ -168,6 +168,12 @@ int fold() {
         return std::any_of(bars.begin(), bars.end(), [&](const VelocityBar& b) { return b.noteId == hidden; });
     };
     CHECK(barOfHidden(all) && !barOfHidden(vp));
+    // Another song with the same rows: what has no row any more is dropped, also when the rows did not change.
+    Composition gone = c;
+    gone.tracks[0].notes[0].pitch = 60;
+    const Scene scGone = Scene::build(gone).value();
+    (void)g.selectAll(sc);
+    CHECK(g.setShownRows(&scGone, vp.rows) && g.selectedIds() == std::vector<StableId>(seen.begin() + 1, seen.end()));
     // With all rows again everything can be selected.
     (void)g.setShownRows(nullptr, {});
     (void)g.selectAll(sc);

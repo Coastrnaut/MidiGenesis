@@ -257,7 +257,8 @@ void LayeredRollWidget::setScene(std::shared_ptr<const Scene> scene, const mg::T
     order_ = scene_ ? LayerOrder::fromScene(*scene_) : LayerOrder{};
     cancelGesture();  // MG-421: a song change ends a drag (pre-press selection restored)
     gesture_.setSnap(snap_, timeMap_);
-    if (scene_) gesture_.syncSelection(*scene_);
+    // MG-1503: without the folded rows, which may gain one from this song; refreshDrumRows hands over the new ones.
+    (void)gesture_.setShownRows(scene_.get(), {});
     quantizePreview_.clear();  // MG-417: a preview never survives a song change
     reasons_->hide();
     quantizeText_.clear();
@@ -453,7 +454,10 @@ void LayeredRollWidget::refreshDrumRows() {
     std::vector<int> rows;
     if (drumFold_ && scene_ && lanePresentation().kind == LaneMode::DrumLanes)
         rows = usedDrumRows(wholeScene_ ? *wholeScene_ : *scene_, order_, addedDrumRows_);
-    if (rows == vp_.rows) return;
+    if (rows == vp_.rows) {
+        if (gesture_.setShownRows(scene_.get(), rows)) emit selectionChanged();
+        return;
+    }
     if (vp_.rows.empty()) unfolded_ = vp_;
     Viewport v = vp_;
     if (rows.empty() && unfolded_) {

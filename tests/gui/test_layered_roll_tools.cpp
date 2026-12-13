@@ -180,6 +180,19 @@ void TestLayeredRollTools::foldedDrums() {
     QVERIFY(r.note(r.b[0]) != nullptr);
     r.doc.undo();
     QCOMPARE(r.json(), song);
+    // A note moved by key onto a row that was not there yet stays selected, so the next key moves it on.
+    r.view.adoptSelection({r.a[0]});
+    QTest::keyClick(&r.view, Qt::Key_Up);
+    QCOMPARE(r.note(r.a[0])->pitch, 37);
+    QCOMPARE(chosen(r), std::set<StableId>{r.a[0]});
+    QTest::keyClick(&r.view, Qt::Key_Up);
+    QCOMPARE(r.note(r.a[0])->pitch, 38);
+    QCOMPARE(chosen(r), std::set<StableId>{r.a[0]});
+    QTest::keyClick(&r.view, Qt::Key_Up, Qt::ShiftModifier);
+    QCOMPARE(r.note(r.a[0])->pitch, 50);
+    for (int i = 0; i < 3; ++i) r.doc.undo();
+    QCOMPARE(r.json(), song);
+    QCOMPARE(chosen(r), std::set<StableId>{r.a[0]});
     // Folding lets go of a selected note that it hides, and the other views are told.
     fold->trigger();
     QTest::keyClick(&r.view, Qt::Key_A, Qt::ControlModifier);

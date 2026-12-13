@@ -41,7 +41,6 @@ std::vector<StableId> RollGesture::selectedIds() const {
 }
 
 bool RollGesture::setShownRows(const Scene* scene, const std::vector<int>& rows) {
-    if (rows == rows_) return false;
     const std::vector<NoteTarget> before = selection_;
     rows_ = rows;
     if (scene) syncSelection(*scene);
