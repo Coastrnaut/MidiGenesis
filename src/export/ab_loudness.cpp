@@ -189,7 +189,7 @@ Result<AbLoudness> renderAbPair(const Composition& a, const Composition& b, cons
     if (done) done = midi::writeFileAtomic(pathToUtf8(second.fresh), audio::encodeWav16(bufferB.value()));
     if (done) done = place(first);
     if (done && beforeSecond) beforeSecond();
-    if (done && sameExistingFile(first.target, second.target))
+    if (done && isSameFile(first.target, second.target))
         done = Status::fail("audio.ab_same_file", pathA + " and " + pathB + " name the same file");
     if (done) done = place(second);
     if (!done) {

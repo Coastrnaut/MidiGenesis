@@ -831,6 +831,7 @@ int cmdStrategies(const Args& a) {
 // and expression controller (--expression, CC11). Writes a project (.mgproj) or a MIDI file; the input is not changed.
 int cmdShape(const Args& a) {
     if (a.positional.size() != 1 || !a.has("track") || !a.has("strategy") || !a.has("out")) return usage();
+    if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
     std::uint64_t seed = 0;
     if (a.has("seed")) {
         auto s = cli::wholeOption("seed", a.get("seed"), true, nullptr);
@@ -909,6 +910,8 @@ int cmdShape(const Args& a) {
 // other note (MG-1418 AC-2). Writes a project (.mgproj) or a MIDI file and prints the build report.
 int cmdSongFromSource(const Args& a) {
     if (a.positional.size() != 1 || !a.has("plan") || !a.has("out")) return usage();
+    if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the source file: " + a.get("out"));
+    if (sameFile(a.get("out"), a.get("plan"))) return fail(2, "--out names the plan file: " + a.get("out"));
     auto source = loadAny(a.positional[0]);
     if (!source) return fail(4, source.error().message);
     auto text = readText(a.get("plan"), 1u << 20);
