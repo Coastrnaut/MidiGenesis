@@ -22,3 +22,11 @@ Converge, run once more on its own: one gap that the first reading missed. Going
 song, so a musician who had zoomed in before lost that place, although SC-002 asks for the same drawing as before. The
 test switched from the fitted view only and could not see it. Fixed as T011, with a zoom before the switch in the
 test; not run.
+
+Read again on 2026-12-13 with the rule that each half of every MUST has a test of its own. Covered before in
+beatAndTimeViews: FR-001, FR-002 both songs drawn again, FR-003 with one tempo change, FR-004 zooming, FR-005 bars,
+FR-006, FR-007 the drawing after going back, FR-008. Missing until today, all in the new slot
+marksAndChoicesOnBothAxes: FR-002 the marks between the songs; FR-003 more than one tempo change; FR-004 scrolling in
+the time view; FR-005 sections and tracks; FR-007 that the beat axis uses the ticks as they are; and the edge case
+that the axis stays when other versions are put in. The marks are read from the picture of the strip. No fault in the
+code was found. Written, not run.

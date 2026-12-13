@@ -238,6 +238,17 @@ add_test(NAME cli.beat_feel COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigen
     "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/beat_feel" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/beat_feel.cmake")
 set_tests_properties(cli.beat_feel PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "beat_feel: OK")
+# MG-3558: every command that writes a song checks all locks before saving: the shared check with each kind of lock, then the
+# commands (beat-feel keeps; pipeline, mgl patch and mgl compile --base refuse, no file). Written and compiled, not run.
+mg_test_program(mg_core_tests locks_before_saving_check "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/locks_before_saving_check.cpp")
+target_link_libraries(locks_before_saving_check PRIVATE mg_core mg_test_harness)
+target_include_directories(locks_before_saving_check PRIVATE "${MG_TEST_HARNESS_DIR}")
+mg_apply_flags(locks_before_saving_check)
+add_test(NAME cli.locks_before_saving_function COMMAND mg_core_tests locks_before_saving_check function)
+add_test(NAME cli.locks_before_saving_commands COMMAND mg_core_tests locks_before_saving_check commands
+    $<TARGET_FILE:midigenesis> "${CMAKE_CURRENT_BINARY_DIR}/locks_before_saving")
+set_tests_properties(cli.locks_before_saving_function cli.locks_before_saving_commands PROPERTIES
+    TIMEOUT 600 PASS_REGULAR_EXPRESSION "locks_before_saving_check: OK")
 # MG-1469: `midigenesis harmonize` (a chord track under a melody). Written and compiled, not run.
 add_test(NAME cli.harmonize COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
     "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"

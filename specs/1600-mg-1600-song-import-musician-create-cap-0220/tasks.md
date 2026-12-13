@@ -52,3 +52,7 @@ T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007 -> T008 -> T009 -> T010 -> 
 - [X] T021 Read a line that starts with `z:|`, `x:|`, `Z:|` or `y:|` as music, src/mgl/abc_reader.cpp per amendments/001.md point 3 (partial)
 - [X] T022 One case per rule in tests/core_standalone/note_import_check.cpp (written, not run)
 - [X] T023 Corrects T020: a plain `|` does not end a second ending, only `||`, `:|`, `|]`, `[|` or a new first ending; cases for endings of several bars and for `y:|` (written, not run), per amendments/001.md point 2 (contradicts)
+
+## Phase 9: Convergence (a test for each half)
+
+- [x] T024 note_import_check (checkNotation and five more refusals) and cli.mgl_import: the rows of the ABC table that no test used, left-out content with its count, the optional fields of a note list and their defaults, and equal bytes from the same input, per FR-004, FR-005 and FR-007 (partial) (written, not run)

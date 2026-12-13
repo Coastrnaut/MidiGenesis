@@ -18,3 +18,11 @@ pitch as well. A song compiled with --follow-chords, --drum-feel, --engine-mode 
 its plan, which is right, since the plan alone would give another song; but the message told the musician that the
 song had been edited. It now names those options. The changed test was never run; the planted change was tried on a
 made-up text only, not on a real project file.
+
+Read again on 2026-12-13 with the rule that each half of every MUST has a test of its own. Covered before in
+mgl.decompile.plan_level_roundtrip: FR-001 (the kept text equals the formatted plan), FR-002 (same plan back, same
+MIDI file), FR-003 with a changed title, a changed note and an option that no plan keeps, FR-004. That the notes are
+exact is held by test_mgl_decompiler (richRoundtrip, generatedSongsRoundtrip, compileFixturesRoundtrip,
+midiRoundtrip). Missing until today, now added: FR-003 a project without a plan gets no remark, and the edge case of a
+plan that no longer compiles; FR-005 the plan stands in the header line only, and a project without a plan has no such
+entry. The recorded project hashes hold the rest of FR-005. No fault in the code was found. Written, not run.

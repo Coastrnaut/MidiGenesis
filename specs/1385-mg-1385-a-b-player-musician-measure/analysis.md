@@ -22,3 +22,11 @@ Converge, run once more on its own: 7 requirements, 6 scenarios and 7 edge cases
 limit that the first reading did not name: a section in which only a long note from before rings on counts as a
 section without notes, because a section is measured from the notes that start in it (decided in research.md). The
 panel then says "no notes in this section".
+
+Read again on 2026-12-13 with the rule that each half of every MUST has a test of its own (all in
+sectionTrajectoryUnmeasured). Covered before: FR-001, FR-003 (words and no drawn point), FR-004 (both halves), FR-007
+(no event is written by comparing or reading). Missing until today, now added: FR-002 that the changed section really
+differs, so a value of the whole song in every cell would fail; FR-005 that versions are told apart by shape and line,
+said in words, and that the section table and the drawing follow the arrow keys; FR-006 same units and names as the
+upper table and no total, rank or judgement. No fault in the code was found. Two edge cases still have no test: a song
+without sections, and a drawing in which nothing could be measured. Written, not run.

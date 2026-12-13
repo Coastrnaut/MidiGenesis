@@ -49,8 +49,45 @@ endforeach()
 run(0 generate --preset synthwave --form a:8,b:16 --bars 7 --out "${DIR}/form.mid" --project "${DIR}/form.mgproj")
 expect_song(form 7 2 "4/4")
 
-# The saved settings hold the length: the song can be made again from them.
-run(0 export "${DIR}/form.mgproj" --dir "${DIR}" --name Again --no-audio)
+# The sections stay, in order, and keep their share of the length; no section gets less than one bar.
+# expect_sections(NAME label:bars...)
+function(expect_sections name)
+    project_json(project ${name})
+    string(JSON count LENGTH "${project}" sections)
+    set(found "")
+    math(EXPR last "${count} - 1")
+    foreach(i RANGE ${last})
+        string(JSON label GET "${project}" sections ${i} label)
+        string(JSON bars GET "${project}" sections ${i} bars)
+        list(APPEND found "${label}:${bars}")
+    endforeach()
+    if(NOT "${found}" STREQUAL "${ARGN}")
+        message(FATAL_ERROR "${name}: the sections are ${found}, expected ${ARGN}")
+    endif()
+endfunction()
+expect_sections(form a:2 b:5)
+function(expect_fit form bars)
+    run(0 generate --preset synthwave --form ${form} --bars ${bars} --out "${DIR}/fit.mid" --project "${DIR}/fit.mgproj")
+    expect_sections(fit ${ARGN})
+endfunction()
+expect_fit(a:8,b:16 48 a:16 b:32)
+expect_fit(b:8,a:8,c:8 3 b:1 a:1 c:1)      # the shortest length: one bar per section
+expect_fit(a:1,b:30 8 a:4 b:4)             # groups of 4 bars, and the short section stays
+expect_fit(a:8,b:8 2048 a:1024 b:1024)     # the longest length
+
+# The limits of the metre.
+foreach(meter 1/1 7/16 64/64)
+    run(0 generate --preset synthwave --form a:2,b:2 --meter ${meter} --out "${DIR}/metre.mid" --project "${DIR}/metre.mgproj")
+    expect_song(metre 4 2 "${meter}")
+endforeach()
+
+# The saved settings hold the length and the metre: the song can be made again from them.
+run(0 generate --preset synthwave --form a:8,b:16 --bars 7 --meter 5/8 --out "${DIR}/again.mid" --project "${DIR}/again.mgproj")
+run(0 export "${DIR}/again.mgproj" --dir "${DIR}" --name Again --no-audio)
+file(READ "${DIR}/Again/generation_settings.json" settings)
+if(NOT settings MATCHES "\"totalBars\": *7[^0-9]" OR NOT settings MATCHES "\"meter\": *\\[[ \r\n]*5,[ \r\n]*8[ \r\n]*\\]")
+    message(FATAL_ERROR "the saved settings do not hold the length and the metre:\n${settings}")
+endif()
 run(0 reproduce "${DIR}/Again/generation_settings.json")
 
 # Refused before anything is written.
@@ -66,6 +103,8 @@ expect_refused(5 "[song.bad_length]" --bars 2049)
 expect_refused(5 "[song.bad_length]" --form a:4,b:4,c:4 --bars 2)
 expect_refused(5 "[song.bad_meter]" --meter 3/5)
 expect_refused(5 "[song.bad_meter]" --meter 65/4)
+expect_refused(5 "[song.bad_meter]" --meter 0/4)
+expect_refused(5 "[song.bad_meter]" --meter 3/128)
 expect_refused(2 "--bars" --bars many)
 expect_refused(2 "--meter" --meter waltz)
 message(STATUS "generate_length_metre: OK")

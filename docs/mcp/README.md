@@ -110,6 +110,10 @@ per server and per session, results over 256 KiB are refused (not truncated), an
 projects and 32 candidates; `workspace.quota` reports the current limits and usage. The full list of bounds is in the
 [protocol notes](../lab/reference/mcp/protocol.md).
 
+No tool stores a candidate that changes locked material: a locked track, note, chord or section, or a region lock. The
+refusal says `locks.refused` (or the narrower code of the step that found it) with the track, the bars and the lock, and
+`edit.preview` says the same before. `evolve.search` turns such versions down and goes on with others.
+
 ## Workspace server
 
 `midigenesis_ws_mcp --workspace DIR [--grant-propose]` is bound to one song workspace. It offers `song.info`,

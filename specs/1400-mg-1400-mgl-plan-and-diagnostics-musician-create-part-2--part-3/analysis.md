@@ -18,3 +18,11 @@ The fitting itself is right, also for a metre change inside the section, a theme
 bars. One gap, closed: the list of theme statements (MG-1982) called a fitted theme "as written" and never said when
 it was cut at the section end. It now says both. Nothing was run; nobody has listened to a theme whose bars were
 fitted, and a theme in fast notes gets a few very short ones.
+
+Read again on 2026-12-13 with the rule that each half of every MUST has a test of its own (all in
+mgl_theme_meter_check). Covered before: FR-001 both halves, FR-002 the bars and a note over several bars, FR-005 in a
+section of its own metre; the older plans without METER are held by the version corpus (r6_mgl_versions). Missing
+until today, now added: FR-003 the rests, the pitches and their order (only starts and lengths were compared); FR-004
+the checks against the harmony, once with the fitted length and once, as the planted case, without METER; FR-006 the
+JSON form and a decompiled kept plan (only the text form was tested); and a bar that starts with a rest. No fault in
+the code was found. Written, not run.
