@@ -8,6 +8,13 @@
 //   4. A minor: the share holds with the minor grammar;
 //   5. the chord track: every note inside the register and a chord tone of its chord, one note per pitch class;
 //   6. refusals: bad span, unknown scale, unknown grammar.
+// Lead second read 2026-12-13 01:02:
+//   7. played timing: the melody of 1 with every note 20 ticks late has no strong-beat note at tolerance 0 (share 0,
+//      "none found") and all 16 at tolerance 60, with the same chords as 1;
+//   8. a melody that enters late (bars 3-6 of 10) and ends early: melodyBarRange gives bars 3-6 (a note 20 ticks before
+//      bar 3 counts for bar 3 at tolerance 60); merged into one chord per bar over 10 bars, every chord outside bars
+//      3-6 stays, a chord crossing bar 7 keeps its part from bar 7, a protected span (bar 4) keeps its chord, and the
+//      added chords lie in bars 3-6 outside bar 4.
 // Written and compiled; run in the owner's final test run (2026-12-12 direction). Usage: harmonize_check.
 #include "mg_test_main.h"
 
@@ -92,6 +99,47 @@ MG_TEST_MAIN(harmonize_check) {
     HarmonizeOptions bad;
     bad.grammar = "polka";
     CHECK(harmonizeMelody(mel, tm, cMajor, 0, 8, bad).error().code == "harmonize.bad_grammar");
+    // 7. played timing
+    std::vector<Note> late = mel;
+    for (auto& n : late) n.start += 20;
+    HarmonizeReport r7a, r7b;
+    CHECK(harmonizeMelody(late, tm, cMajor, 0, 8, {}, &r7a).ok() && r7a.strongNotes == 0 && r7a.strongShare == 0.0);
+    HarmonizeOptions tol;
+    tol.strongTolerance = 60;
+    auto ch7 = harmonizeMelody(late, tm, cMajor, 0, 8, tol, &r7b);
+    CHECK(ch7.ok() && r7b.strongNotes == 16 && r7b.romans == rep.romans);
+    CHECK(strongBeatNear(tm, 1900, 60) == std::optional<Tick>(1920) && !strongBeatNear(tm, 1800, 60).has_value());
+    // 8. late entry, early end, merge
+    std::vector<Note> mid;
+    for (const auto& n : mel)
+        if (n.start < 4 * 1920) mid.push_back(Note{0, n.start + 3 * 1920, n.duration, n.pitch, n.velocity});
+    mid.front().start -= 20;  // a pickup 20 ticks before bar 4 (0-based 3)
+    CHECK(melodyBarRange(mid, tm, 60) == (std::pair<int, int>{3, 6}));
+    CHECK(melodyBarRange({}, tm, 60).second == -1);
+    std::vector<ChordEvent> existing;
+    for (int b = 0; b < 10; ++b) {
+        ChordEvent c;
+        c.start = b * 1920;
+        c.duration = 1920;
+        c.symbol = "old" + std::to_string(b);
+        c.pitchClasses = {0, 4, 7};
+        existing.push_back(c);
+    }
+    existing[6].duration = 2 * 1920;  // bar 7 (0-based 6) chord held into bar 8: crosses the end of the range
+    existing.erase(existing.begin() + 7);
+    auto gen8 = harmonizeMelody(mid, tm, cMajor, 3, 4, tol);
+    CHECK(gen8.ok());
+    const auto merged = mergeHarmonizedChords(existing, gen8.value(), 3 * 1920, 7 * 1920, {{4 * 1920, 5 * 1920}});
+    auto findSym = [&](const std::string& sym, Tick start, Tick dur) {
+        return std::count_if(merged.chords.begin(), merged.chords.end(), [&](const ChordEvent& c) { return c.symbol == sym && c.start == start && c.duration == dur; }) == 1;
+    };
+    for (int b : {0, 1, 2, 8, 9}) CHECK(findSym("old" + std::to_string(b), b * 1920, 1920));
+    CHECK(findSym("old4", 4 * 1920, 1920));           // protected
+    CHECK(findSym("old6", 7 * 1920, 1920));           // the part after the range
+    CHECK(!findSym("old3", 3 * 1920, 1920) && !findSym("old5", 5 * 1920, 1920));
+    CHECK(merged.replaced == 3);                       // old3, old5 and old6 (in part)
+    for (const auto& c : merged.added) CHECK(c.start >= 3 * 1920 && c.start + c.duration <= 7 * 1920 && (c.start >= 5 * 1920 || c.start + c.duration <= 4 * 1920));
+    for (std::size_t i = 1; i < merged.chords.size(); ++i) CHECK(merged.chords[i - 1].start + merged.chords[i - 1].duration <= merged.chords[i].start);
     std::printf("harmonize_check: OK\n");
     return 0;
 }

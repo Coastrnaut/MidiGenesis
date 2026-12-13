@@ -1,6 +1,9 @@
 # MG-1473 cli.restyle: `midigenesis restyle` restyles bars of one track and keeps the rest.
 #   1. restyle --track lead --bars 1-4 writes a project and prints the summary; the other tracks are unchanged;
-#   2. refusals: --bars 0-2 and --ornament 1.5 exit 5, --bars 2x exits 2, an unknown track exits 5.
+#   2. refusals: --bars 0-2 and --ornament 1.5 exit 5, --bars 2x exits 2, an unknown track exits 5;
+# Lead second read 2026-12-13 01:02:
+#   3. the drum track exits 5; bars past the end of the 8-bar song (7-9) exit 5;
+#   4. every amount 0: the lead comes back exactly.
 # Written, not run (owner direction 2026-12-12). Fixture: tests/fixtures/musicxml/tempo_key_changes.mgproj.
 #   cmake -DEXE=<midigenesis> -DSRC=<fixture.mgproj> -DWORK=<scratch dir> -P restyle.cmake
 cmake_minimum_required(VERSION 3.25)
@@ -58,6 +61,22 @@ execute_process(COMMAND "${EXE}" restyle "${SRC}" --track lead --bars 1-2x --out
 execute_process(COMMAND "${EXE}" restyle "${SRC}" --track nobody --bars 1-2 --out "${WORK}/x.mgproj" OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _rd)
 if(NOT _ra EQUAL 5 OR NOT _rb EQUAL 5 OR NOT _rc EQUAL 2 OR NOT _rd EQUAL 5)
     fail("2: refusals exit ${_ra}/${_rb}/${_rc}/${_rd} (want 5/5/2/5)")
+endif()
+execute_process(COMMAND "${EXE}" restyle "${SRC}" --track drums --bars 1-2 --out "${WORK}/x.mgproj" OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _re)
+execute_process(COMMAND "${EXE}" restyle "${SRC}" --track lead --bars 7-9 --out "${WORK}/x.mgproj" OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _rf)
+if(NOT _re EQUAL 5 OR NOT _rf EQUAL 5)
+    fail("3: drum track / past the end exit ${_re}/${_rf} (want 5/5)")
+endif()
+execute_process(COMMAND "${EXE}" restyle "${SRC}" --track lead --bars 1-4 --ornament 0 --passing 0 --neighbor 0 --syncopation 0 --octave 0
+                --out "${WORK}/z.mgproj" OUTPUT_QUIET ERROR_VARIABLE _ez RESULT_VARIABLE _rz)
+if(NOT _rz EQUAL 0)
+    fail("4: restyle with every amount 0 exit ${_rz}: ${_ez}")
+else()
+    other_notes(_zb "${SRC}" none)
+    other_notes(_za "${WORK}/z.mgproj" none)
+    if(NOT _zb STREQUAL _za)
+        fail("4: with every amount 0 a note changed")
+    endif()
 endif()
 if(_failures GREATER 0)
     message(FATAL_ERROR "restyle: ${_failures} failure(s)")

@@ -2,7 +2,11 @@
 #   1. on the lead of the fixture it writes a project with a "Harmony" track and prints the share and the progression;
 #      the other tracks are unchanged;
 #   2. a second run on the output with the same name is refused (exit 5); an unknown track exits 5; an unknown
-#      grammar exits 5.
+#      grammar exits 5; the drum track as melody exits 5.
+# Lead second read 2026-12-13 01:02:
+#   3. the fixture's lead ends in bar 7 of 8: the summary names bars 1-7, and the old Fmaj7 crossing into bar 8 keeps
+#      its part from bar 8 (start 13440, duration 1920); the summary says no strong-beat note was found or prints a
+#      two-digit share, and names the tolerance; the piano still playing the old chords in those bars is named.
 # Written, not run (owner direction 2026-12-12). Fixture: tests/fixtures/musicxml/tempo_key_changes.mgproj.
 #   cmake -DEXE=<midigenesis> -DSRC=<fixture.mgproj> -DWORK=<scratch dir> -P harmonize.cmake
 cmake_minimum_required(VERSION 3.25)
@@ -38,7 +42,7 @@ execute_process(COMMAND "${EXE}" harmonize "${SRC}" --melody lead --out "${WORK}
 if(NOT _r1 EQUAL 0)
     fail("1: harmonize exits ${_r1}: ${_e1}")
 else()
-    if(NOT _o1 MATCHES "harmonize melody=lead grammar=pop bars=[0-9]+ spans=[0-9]+ strong_notes=[0-9]+ chord_tones=[0-9]+ share=[01]\\.[0-9][0-9] distinct_chords=[0-9]+" OR NOT _o1 MATCHES "progression: [IVXiv]")
+    if(NOT _o1 MATCHES "harmonize melody=lead grammar=pop bars=1-7 spans=[0-9]+ strong_notes=[0-9]+ chord_tones=[0-9]+ share=([01]\\.[0-9][0-9]|none_found) distinct_chords=[0-9]+ tolerance_ticks=60 chords_replaced=[0-9]+ protected_spans=0" OR NOT _o1 MATCHES "progression: [IVXiv]")
         fail("1: unexpected summary: ${_o1}")
     endif()
     track_names(_before "${SRC}")
@@ -46,6 +50,28 @@ else()
     list(FILTER _after EXCLUDE REGEX "^Harmony:")
     if(NOT _before STREQUAL _after)
         fail("1: other tracks changed (${_before} -> ${_after})")
+    endif()
+    # 3. the chord after the lead's last bar keeps its part from bar 8
+    file(READ "${WORK}/h.mgproj" _hall)
+    string(FIND "${_hall}" "\n" _hnl)
+    math(EXPR _hnl "${_hnl} + 1")
+    string(SUBSTRING "${_hall}" ${_hnl} -1 _hbody)
+    string(JSON _hc LENGTH "${_hbody}" chords)
+    set(_tail_kept FALSE)
+    math(EXPR _hcl "${_hc} - 1")
+    foreach(_i RANGE ${_hcl})
+        string(JSON _cs GET "${_hbody}" chords ${_i} start)
+        string(JSON _cd GET "${_hbody}" chords ${_i} duration)
+        string(JSON _cy GET "${_hbody}" chords ${_i} symbol)
+        if(_cs EQUAL 13440 AND _cd EQUAL 1920 AND _cy STREQUAL "Fmaj7")
+            set(_tail_kept TRUE)
+        endif()
+    endforeach()
+    if(NOT _tail_kept)
+        fail("3: the Fmaj7 from bar 8 is gone")
+    endif()
+    if(NOT _o1 MATCHES "note: track 'piano' still plays the chords from before")
+        fail("3: the piano playing the old chords is not named: ${_o1}")
     endif()
     track_names(_all "${WORK}/h.mgproj")
     if(NOT _all MATCHES "Harmony:[1-9]")
@@ -55,8 +81,9 @@ endif()
 execute_process(COMMAND "${EXE}" harmonize "${WORK}/h.mgproj" --melody lead --out "${WORK}/h2.mgproj" OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _r2a)
 execute_process(COMMAND "${EXE}" harmonize "${SRC}" --melody nobody --out "${WORK}/h3.mgproj" OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _r2b)
 execute_process(COMMAND "${EXE}" harmonize "${SRC}" --melody lead --grammar polka --out "${WORK}/h4.mgproj" OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _r2c)
-if(NOT _r2a EQUAL 5 OR NOT _r2b EQUAL 5 OR NOT _r2c EQUAL 5)
-    fail("2: refusals exit ${_r2a}/${_r2b}/${_r2c} (want 5)")
+execute_process(COMMAND "${EXE}" harmonize "${SRC}" --melody drums --out "${WORK}/h5.mgproj" OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _r2d)
+if(NOT _r2a EQUAL 5 OR NOT _r2b EQUAL 5 OR NOT _r2c EQUAL 5 OR NOT _r2d EQUAL 5)
+    fail("2: refusals exit ${_r2a}/${_r2b}/${_r2c}/${_r2d} (want 5)")
 endif()
 if(_failures GREATER 0)
     message(FATAL_ERROR "harmonize: ${_failures} failure(s)")

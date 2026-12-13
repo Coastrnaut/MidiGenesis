@@ -2,6 +2,7 @@
 #include "midigenesis/generators/harmonize.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <limits>
 #include <set>
 
@@ -24,6 +25,32 @@ bool isStrongBeat(const TimeMap& tm, Tick t) {
     const auto m = tm.meterAtBar(pos.bar);
     const Tick bar = tm.ticksPerBar(pos.bar);
     return m.numerator % 2 == 0 && bar % 2 == 0 && pos.tickInBar == bar / 2;
+}
+
+std::optional<Tick> strongBeatNear(const TimeMap& tm, Tick t, Tick tolerance) {
+    if (t < 0) return std::nullopt;
+    if (tolerance <= 0) return isStrongBeat(tm, t) ? std::optional<Tick>(t) : std::nullopt;
+    const int bar = tm.tickToBar(t).bar;
+    std::optional<Tick> best;
+    for (int b = std::max(0, bar - 1); b <= bar + 1; ++b) {
+        const Tick start = tm.barToTick(b), len = tm.ticksPerBar(b);
+        std::vector<Tick> beats{start};
+        if (tm.meterAtBar(b).numerator % 2 == 0 && len % 2 == 0) beats.push_back(start + len / 2);
+        for (Tick x : beats)
+            if (std::abs(x - t) <= tolerance && (!best || std::abs(x - t) < std::abs(*best - t))) best = x;
+    }
+    return best;
+}
+
+std::pair<int, int> melodyBarRange(const std::vector<Note>& melody, const TimeMap& tm, Tick tolerance) {
+    if (melody.empty()) return {0, -1};
+    Tick first = melody.front().start, end = 0;
+    for (const auto& n : melody) {
+        first = std::min(first, n.start);
+        end = std::max(end, n.start + std::max<Tick>(n.duration, 1));
+    }
+    if (auto near = strongBeatNear(tm, first, tolerance)) first = std::max(first, *near);
+    return {tm.tickToBar(std::max<Tick>(0, first)).bar, tm.tickToBar(end - 1).bar};
 }
 
 Result<std::vector<ChordEvent>> harmonizeMelody(const std::vector<Note>& melody, const TimeMap& tm, const KeySignature& key, int startBar, int bars,
@@ -62,9 +89,13 @@ Result<std::vector<ChordEvent>> harmonizeMelody(const std::vector<Note>& melody,
     // Spans.
     struct Span { Tick a, b; std::vector<int> strong, weak; };
     std::vector<Span> spans;
+    // A note within the tolerance of a strong beat counts there (and in that beat's span).
     auto fill = [&](Span& s) {
-        for (const auto& n : melody)
-            if (n.start >= s.a && n.start < s.b) (isStrongBeat(tm, n.start) ? s.strong : s.weak).push_back(n.pitch);
+        for (const auto& n : melody) {
+            const auto beat = strongBeatNear(tm, n.start, options.strongTolerance);
+            const Tick at = beat ? *beat : n.start;
+            if (at >= s.a && at < s.b) (beat ? s.strong : s.weak).push_back(n.pitch);
+        }
     };
     for (int b = startBar; b < startBar + bars; ++b) {
         Span whole{tm.barToTick(b), tm.barToTick(b + 1), {}, {}};
@@ -154,9 +185,65 @@ Result<std::vector<ChordEvent>> harmonizeMelody(const std::vector<Note>& melody,
         out.push_back(std::move(e));
     }
     rep.distinctChords = static_cast<int>(distinct.size());
-    rep.strongShare = rep.strongNotes > 0 ? static_cast<double>(rep.strongChordTones) / rep.strongNotes : 1.0;
+    rep.strongShare = rep.strongNotes > 0 ? static_cast<double>(rep.strongChordTones) / rep.strongNotes : 0.0;
     if (report) *report = rep;
     return out;
+}
+
+namespace {
+// [s, e) minus the sorted, disjoint `cuts`.
+std::vector<std::pair<Tick, Tick>> minus(Tick s, Tick e, const std::vector<std::pair<Tick, Tick>>& cuts) {
+    std::vector<std::pair<Tick, Tick>> out;
+    Tick at = s;
+    for (const auto& [ca, cb] : cuts) {
+        if (cb <= at || ca >= e) continue;
+        if (ca > at) out.push_back({at, ca});
+        at = std::max(at, cb);
+        if (at >= e) break;
+    }
+    if (at < e) out.push_back({at, e});
+    return out;
+}
+// Sorted, merged spans.
+std::vector<std::pair<Tick, Tick>> normalized(std::vector<std::pair<Tick, Tick>> v) {
+    std::stable_sort(v.begin(), v.end());
+    std::vector<std::pair<Tick, Tick>> out;
+    for (const auto& x : v) {
+        if (x.second <= x.first) continue;
+        if (!out.empty() && x.first <= out.back().second) out.back().second = std::max(out.back().second, x.second);
+        else out.push_back(x);
+    }
+    return out;
+}
+}  // namespace
+
+HarmonizeMerge mergeHarmonizedChords(const std::vector<ChordEvent>& existing, const std::vector<ChordEvent>& generated, Tick a, Tick b,
+                                     std::vector<std::pair<Tick, Tick>> protectedSpans) {
+    HarmonizeMerge m;
+    // The span the new chords may fill: [a, b) without the protected spans.
+    const auto prot = normalized(std::move(protectedSpans));
+    const auto open = minus(a, b, prot);
+    for (const auto& c : existing) {
+        const auto kept = minus(c.start, c.start + std::max<Tick>(c.duration, 1), open);
+        if (kept.size() != 1 || kept.front().first != c.start || kept.front().second != c.start + std::max<Tick>(c.duration, 1)) ++m.replaced;
+        for (const auto& [s, e] : kept) {
+            ChordEvent x = c;
+            x.start = s;
+            x.duration = e - s;
+            m.chords.push_back(std::move(x));
+        }
+    }
+    for (const auto& g : generated)
+        for (const auto& [s, e] : minus(g.start, g.start + g.duration, prot)) {
+            if (s < a || e > b) continue;  // generated chords lie in [a, b)
+            ChordEvent x = g;
+            x.start = s;
+            x.duration = e - s;
+            m.added.push_back(x);
+            m.chords.push_back(std::move(x));
+        }
+    std::stable_sort(m.chords.begin(), m.chords.end(), [](const ChordEvent& x, const ChordEvent& y) { return x.start < y.start; });
+    return m;
 }
 
 std::vector<Note> chordTrackNotes(const std::vector<ChordEvent>& chords, int low, int high) {

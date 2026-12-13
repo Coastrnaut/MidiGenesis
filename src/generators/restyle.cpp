@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <optional>
+#include <set>
 
 #include "midigenesis/theory/theory.h"
 
@@ -75,29 +76,57 @@ Result<std::vector<Note>> restyleBars(const std::vector<Note>& notes, const Cont
             ++rep.outsideKept;
         }
     }
+    // Lead 2026-12-13: with every amount 0 nothing is restyled, so the notes come back exactly (held notes uncut).
+    if (options.ornament <= 0 && options.passing <= 0 && options.neighbor <= 0 && options.syncopation <= 0 && options.octave <= 0) {
+        rep.notesOut = rep.notesIn;
+        if (report) *report = rep;
+        return notes;
+    }
     const theory::Scale s = ctx.scale();
     V prevBar;  // the restyled bar before, for chains
     for (int b = firstBar; b <= lastBar; ++b) {
         const Tick ba = tm.barToTick(b), bz = tm.barToTick(b + 1);
         const auto rel = b > firstBar ? barRelation(notes, ctx, b) : std::nullopt;
+        const V src = barNotes(notes, tm, b);
         V made;
         if (rel) {
             rep.relations.push_back({b, *rel});
+            // Lead 2026-12-13: the copy keeps this bar's own velocities (the original note sounding at that offset).
+            auto ownVelocity = [&](Tick offset, int fallback) {
+                int v = src.empty() ? fallback : src.front().velocity;
+                for (const auto& o : src)
+                    if (o.start - ba <= offset) v = o.velocity;
+                return v;
+            };
             for (Note n : prevBar) {
                 n.start += ba - tm.barToTick(b - 1);
                 n.pitch = moveBySteps(n.pitch, *rel, ctx.key.tonic, s);
+                n.velocity = ownVelocity(n.start - ba, n.velocity);
                 n.id = 0;  // new notes: the caller gives ids
                 made.push_back(n);
             }
         } else {
-            const V src = barNotes(notes, tm, b);
             if (!src.empty()) rep.chainHeads.push_back(b);
-            for (Note n : src.empty() ? V{} : vary(src, ctx, options, rng)) {
-                if (n.start < ba || n.start >= bz) continue;  // vary keeps the bar; anything it moved out is dropped
-                n.duration = std::max<Tick>(1, std::min(n.duration, bz - n.start));
+            std::set<StableId> seen;
+            V varied = src.empty() ? V{} : vary(src, ctx, options, rng);
+            for (Note n : varied) {
+                if (n.start < ba || n.start >= bz) continue;  // moved out of the bar: handled below
                 n.locked = false;
-                n.id = 0;
+                // The first note carrying an original id keeps it; added notes (grace, passing, neighbour) get new ids.
+                if (n.id != 0 && !seen.insert(n.id).second) n.id = 0;
                 made.push_back(n);
+            }
+            // Lead 2026-12-13: a note the variation moved out of the bar (an anticipation pushed onto the bar line) is
+            // kept as it was instead of vanishing.
+            // Notes are matched by id, so this needs ids (project notes have them; id-0 notes are not tracked).
+            for (const auto& o : src) {
+                if (o.id == 0) continue;
+                const bool present = std::any_of(made.begin(), made.end(), [&](const Note& m) { return m.id == o.id; });
+                const bool movedOut = std::any_of(varied.begin(), varied.end(), [&](const Note& m) { return m.id == o.id && (m.start < ba || m.start >= bz); });
+                if (!present && movedOut) {
+                    made.push_back(o);
+                    ++rep.keptOriginal;
+                }
             }
         }
         out.insert(out.end(), made.begin(), made.end());

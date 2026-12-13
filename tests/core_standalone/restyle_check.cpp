@@ -7,6 +7,12 @@
 //      three relations and the two chain heads (bars 1 and 4);
 //   2. the same seed gives the same notes;
 //   3. a locked note in the selection is refused; a bad selection is refused.
+// Lead second read 2026-12-13 01:02:
+//   4. bar 5 repeats bar 4 at velocity 60 (bar 4 at 90): after the restyle bar 5 keeps velocity 60;
+//   5. every amount 0: the notes come back exactly, a note held across a bar line included;
+//   6. octave 1 (pitch only) on a note held over the bar line: its duration is not cut;
+//   7. an anticipation a sixteenth before a bar line, pushed onto the bar line by syncopation 1: the original note is
+//      kept (kept_original), nothing vanishes.
 // Written and compiled; run in the owner's final test run (2026-12-12 direction). Usage: restyle_check.
 #include "mg_test_main.h"
 
@@ -60,6 +66,9 @@ MG_TEST_MAIN(restyle_check) {
                    bar(2, {{0, 64}, {1, 65}, {2, 67}, {3, 64}}, 400), bar(3, {{0, 67}, {2, 72}}, 900), bar(4, {{0, 67}, {2, 72}}, 900),
                    bar(5, {{0, 60}, {1, 64}, {2, 67}}, 300)})
         mel.insert(mel.end(), v.begin(), v.end());
+    for (std::size_t i = 0; i < mel.size(); ++i) mel[i].id = 100 + i;  // project notes carry ids
+    for (auto& n : mel)
+        if (n.start >= 4 * 1920 && n.start < 5 * 1920) n.velocity = 60;  // bar 5 (0-based 4) quieter than bar 4
     CHECK(barRelation(mel, ctx, 1) == std::optional<int>(1));
     CHECK(barRelation(mel, ctx, 2) == std::optional<int>(1));
     CHECK(!barRelation(mel, ctx, 3).has_value());
@@ -83,6 +92,7 @@ MG_TEST_MAIN(restyle_check) {
     const auto b4 = inBar(v, 3), b5 = inBar(v, 4);
     CHECK(b4.size() == b5.size());
     for (std::size_t i = 0; i < b4.size(); ++i) CHECK(b4[i].start + 1920 == b5[i].start && b4[i].pitch == b5[i].pitch && b4[i].duration == b5[i].duration);
+    for (const auto& n : b5) CHECK(n.velocity == 60);  // 4. own velocities
     // the selection changed
     bool changed = inBar(v, 0).size() != inBar(mel, 0).size();
     const auto o1 = inBar(mel, 0), n1 = inBar(v, 0);
@@ -100,6 +110,26 @@ MG_TEST_MAIN(restyle_check) {
     RandomStream rng3(9);
     CHECK(restyleBars(locked, ctx, 0, 4, o, rng3).error().code == "restyle.locked");
     CHECK(restyleBars(mel, ctx, 3, 2, o, rng3).error().code == "restyle.bad_bars");
+    // 5. every amount 0: exact
+    std::vector<Note> held = mel;
+    held.push_back(Note{900, 1920 - 480, 960, 67, 80});  // held across the bar line into bar 2
+    RandomStream rz(3);
+    auto zero = restyleBars(held, ctx, 0, 4, VariationOptions{0, 0, 0, 0, 0}, rz);
+    CHECK(zero.ok() && zero.value() == held);
+    // 6. pitch-only restyle: the held note keeps its duration
+    std::vector<Note> one{Note{1, 0, 480, 60, 90}, Note{2, 1440, 960, 64, 90}};
+    RandomStream ro(4);
+    auto oct = restyleBars(one, ctx, 0, 0, VariationOptions{0, 0, 0, 0, 1.0}, ro);
+    CHECK(oct.ok() && oct.value().size() == 2);
+    for (const auto& n : oct.value()) CHECK(n.duration == (n.id == 2 ? 960 : 480));
+    // 7. anticipation
+    std::vector<Note> ant{Note{11, 0, 480, 60, 90}, Note{12, 1920 - 120, 600, 64, 90}};
+    RandomStream ra(5);
+    RestyleReport repA;
+    auto antOut = restyleBars(ant, ctx, 0, 0, VariationOptions{0, 0, 0, 1.0, 0}, ra, &repA);
+    CHECK(antOut.ok());
+    CHECK(std::count_if(antOut.value().begin(), antOut.value().end(), [](const Note& n) { return n.id == 12 && n.start == 1920 - 120 && n.duration == 600; }) == 1);
+    CHECK(repA.keptOriginal == 1);
     std::printf("restyle_check: OK\n");
     return 0;
 }
