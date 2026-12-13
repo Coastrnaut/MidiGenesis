@@ -146,6 +146,10 @@ add_test(NAME cli.presets COMMAND midigenesis presets)
 set_tests_properties(cli.presets PROPERTIES PASS_REGULAR_EXPRESSION "progressive_trance\t[a-z]+\t4/4\t.*historical.*\n[0-9]+ presets")
 add_test(NAME cli.presets_rejects_arguments COMMAND midigenesis presets extra)
 set_tests_properties(cli.presets_rejects_arguments PROPERTIES WILL_FAIL TRUE)
+# MG-1442: the list narrowed by a text and a metre. Written and compiled, not run.
+add_test(NAME cli.presets.search_and_meter_filter COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/presets_search.cmake")
+set_tests_properties(cli.presets.search_and_meter_filter PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "presets_search: OK")
 # MG-634: prompt aliases (list, resolve, announced fallback) and analysis profile source/basis for every preset.
 add_test(NAME cli.aliases COMMAND midigenesis aliases)
 set_tests_properties(cli.aliases PROPERTIES PASS_REGULAR_EXPRESSION "lofi\tlofi_hiphop\tsynonym\n.*\n[0-9]+ aliases")

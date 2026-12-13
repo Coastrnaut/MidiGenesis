@@ -88,7 +88,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"campaign", {{"dir", "max-jobs", "resume", "guard"}, {}}},
         {"reproduce", {{}, {}}},
         {"catalog", {{"control", "values", "declares", "chord-shift"}, {"chord-response"}}},
-        {"presets", {{}, {}}},
+        {"presets", {{"search", "meter"}, {}}},
         {"aliases", {{"resolve"}, {}}},
         {"strategies", {{"search", "category", "role", "seed-policy", "pins"}, {"include-disabled"}}},
         {"preview", {{"param", "seed", "pins", "role", "start-bar", "bars", "manifest", "out"}, {"strict"}}},
@@ -125,7 +125,7 @@ int usage() {
                  "  midigenesis campaign --resume DIR [--max-jobs N]\n"
                  "  midigenesis reproduce generation_settings.json\n"
                  "  midigenesis catalog [ID [--control PARAM [--values A,B,...] [--declares pitch,onset,duration,velocity,count]] [--chord-response [--chord-shift N]]]\n"
-                 "  midigenesis presets   (genre profiles accepted by generate --preset; last line is the total)\n"
+                 "  midigenesis presets [--search TEXT] [--meter N/D]   (genre profiles accepted by generate --preset; last line is the total)\n"
                  "  midigenesis aliases [--resolve TEXT]   (prompt words that select a preset; last line is the total)\n"
                  "  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]\n"
                  "  midigenesis additive-compare --groups A+B+C --with D+E+F [--hats-per-unit 1..4] [--bars N]\n"
@@ -723,14 +723,23 @@ int cmdReproduce(const Args& a) {
 }
 
 // MG-300: list the genre profiles accepted by `generate --preset` (id, family, metre, default tempo, name);
-// the last line is the total, which the documentation checker compares with the documented count.
+// the last line is the total, which the documentation checker compares with the documented count. MG-1442: --search and
+// --meter list only the profiles that fit.
 int cmdPresets(const Args& a) {
-    if (!a.positional.empty() || !a.opts.empty()) return usage();
-    const auto& profiles = gen::genreProfiles();
-    for (const auto& p : profiles)
+    if (!a.positional.empty()) return usage();
+    if (a.has("search") && gen::normalizePromptWords(a.get("search")).empty()) return fail(2, "--search needs a text with a letter or a digit");
+    std::optional<std::pair<int, int>> meter;
+    if (a.has("meter")) {
+        meter = parseMeter(a.get("meter"));
+        if (!meter) return fail(2, "--meter needs N/D, for example 3/4, got '" + a.get("meter") + "'");
+    }
+    const auto ids = gen::findPresetIds(a.get("search"), meter);
+    for (const auto& p : gen::genreProfiles()) {
+        if (std::find(ids.begin(), ids.end(), p.preset.id) == ids.end()) continue;
         std::cout << p.preset.id << "\t" << p.family << "\t" << p.meterNumerator << "/" << p.meterDenominator << "\t"
                   << p.preset.tempoDefault << "\t" << p.preset.name << (p.historical ? "\thistorical" : "") << "\n";
-    std::cout << profiles.size() << " presets\n";
+    }
+    std::cout << ids.size() << " presets\n";
     return 0;
 }
 

@@ -8,20 +8,20 @@ No setup task: the folders, targets and test drivers exist.
 
 ## Phase 2: Foundational
 
-- [ ] T001 Add `findPresetIds` to `include/midigenesis/generators/preset_alias.h` and `src/generators/preset_alias.cpp` (FR-001, FR-002, FR-003, FR-006)
+- [X] T001 Add `findPresetIds` to `include/midigenesis/generators/preset_alias.h` and `src/generators/preset_alias.cpp` (FR-001, FR-002, FR-003, FR-006)
 
 ## Phase 3: User Story 1 - Find a profile without knowing its id (P1)
 
 **Independent test**: the test task of this phase.
 
-- [ ] T002 [US1] Write `tests/cli/presets_search.cmake` and register `cli.presets.search_and_meter_filter` in `tests/cli/CMakeLists.txt`: four spellings, a metre, both, no match, refusals (FR-001 to FR-006)
-- [ ] T003 [US1] Add the options to `cmdPresets`, the option table and the usage text in `src/cli/main.cpp` (FR-001 to FR-005)
+- [X] T002 [US1] Write `tests/cli/presets_search.cmake` and register `cli.presets.search_and_meter_filter` in `tests/cli/CMakeLists.txt`: four spellings, a metre, both, no match, refusals (FR-001 to FR-006)
+- [X] T003 [US1] Add the options to `cmdPresets`, the option table and the usage text in `src/cli/main.cpp` (FR-001 to FR-005)
 
 ## Phase 4: Polish
 
-- [ ] T004 Describe the options in `docs/cli/README.md`
-- [ ] T005 Add rows to `tests/test-audit.tsv`
-- [ ] T006 Compile midigenesis without warnings
+- [X] T004 Describe the options in `docs/cli/README.md`
+- [X] T005 Add rows to `tests/test-audit.tsv`
+- [X] T006 Compile midigenesis without warnings
 - [ ] T007 Run `cli.presets.search_and_meter_filter` (left to the final test run)
 
 ## Dependencies

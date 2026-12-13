@@ -41,7 +41,7 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 | `campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on\|off]`, `campaign --resume DIR [--max-jobs N]` | Unattended compose and evolve jobs with checkpoints ([below](#campaigns)) |
 | `reproduce generation_settings.json` | Regenerates a song from its saved settings |
 | `catalog [ID [--control PARAM [--values A,B,...] [--declares pitch,onset,duration,velocity,count]] [--chord-response [--chord-shift N]]]` | The catalogue. With an ID, `--control` shows what a parameter really does on the catalogue fixture (identical grids, silent and restart bars, changed bars, measured and undeclared effects) and `--chord-response` whether the engine follows a change of harmony. |
-| `presets` | Genre profiles accepted by `generate --preset`; the last line is the total |
+| `presets [--search TEXT] [--meter N/D]` | Genre profiles accepted by `generate --preset`; the last line is the total. `--search` looks in ids, names and prompt words, whatever the spelling ("Lo-Fi", "lo fi" and "lofi" are the same); `--meter 3/4` lists only profiles in that metre |
 | `aliases [--resolve TEXT]` | Prompt words that select a preset; the last line is the total |
 | `strategies ...`, `preview ID ...` | Browse and try generator strategies ([below](#generator-strategies)) |
 | `pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]` | Runs a generator pipeline |
