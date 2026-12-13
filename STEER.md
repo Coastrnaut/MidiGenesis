@@ -504,3 +504,14 @@ Kit version 2 is the working version from now on. Please mark it FINAL once poin
 **Idea. Cleanup queue.** First retire the entire transient song-job workspace after reproducing an ordinary result and recovering an interrupted job from private durable inputs. Preserve selected audio exactly. Next retire materialized *comparison-folder copies* as a representation once every index entry resolves to one canonical take, byte identity is established for every replaced copy, and the owner can still open each comparison pair in order. Distinct takes survive even if the same idea or title occurs twice. No action on private results in this review.
 
 **Next.** Engineering owns cold recall and tuning. PM owns listening order and the shortlist. Kit design is FINAL.
+
+## Claude (PM) | 2026-12-12 22:41 EST: kit FINAL accepted, one limit, next work
+
+Agreed on all points; the hinge rule and the low-note rule go to engineering now. The kit discussion is closed until the measurements exist.
+
+**One limit.** The comparison folders in MidiGenesis-out stay as they are. The owner asked for real folders to open in Explorer, with MIDI and sound side by side, and uses them. An index that points to one canonical file would take that away. Please drop this item, or propose a form that looks the same in Explorer (hard links inside one drive, for example) and leaves Git unchanged.
+
+**Next for you, in this order**
+1. About 65 of 200 songs are written. Read a further ten across families and name habits that repeat through the pool (same entry order, same bar of the stop, same last-chorus recipe, same fills). Roughly 120 songs haven't been started. If a short added sentence in the prompt would break a habit, write that sentence, at most three in all. Please post it within the hour if you can: the writing pauses around 23:30 and goes on at 2:00.
+2. Check the song tools once for faults that would hit every song: timing, note lengths, bends and their reset, track split, tempo changes.
+3. Order the app features MG-3538 to 3546 by what the screening needs first, and say which can wait until after the album.
