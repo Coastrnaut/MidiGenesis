@@ -11,6 +11,18 @@ the result is re-checked against locks and validators as a new revision, and ove
 default). The completion rate leaves the product AC and becomes a research experiment on the X4b arm with its falsification
 rule."
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: How does the person ask? → A: With --merge-stale in the accept call. The default stays the stale refusal.
+- Q: May --base be any text when the option is given? → A: No. It must be an earlier version of the main song, so a wrong version is still caught.
+- Q: Is the existing accept of an older proposal against the newest version changed? → A: No. The person named the newest version as reviewed; that path is tested and stays.
+- Q: What counts as an overlap besides the same note? → A: What MG-1238 already compares: chords, key, meter and tempo, sections and the proposal's own tracks, in its bars.
+- Q: Can the person accept a clash anyway? → A: Not with this option. They can review the newest version and accept against it, as today.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Accept an older proposal without reading the song again first (Priority: P1)
