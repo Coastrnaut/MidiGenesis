@@ -6,7 +6,9 @@
 #   3. --tempo-map --pedal --expression with ex_cadence_ritardando adds tempo changes and CC64/CC11 events, and the
 #      printed summary says so; without them the summary reports 0 tempo changes and 0 controls;
 #   4. an unknown track exits 5, a non-ex strategy exits 5, the input file is unchanged;
-#   5. --out naming the input, also by another spelling, exits 2 and leaves the input as it was (MG-1387).
+#   5. --out naming the input, also by another spelling, exits 2 and leaves the input as it was (MG-1387);
+#   6. (make-up T012, locks) a locked lead track exits 5 with no file; a locked first lead note keeps its velocity,
+#      start and duration while the track is shaped; --tempo-map with a locked section exits 5 with no file.
 #   cmake -DEXE=<midigenesis> -DSRC=<fixture.mgproj> -DWORK=<scratch dir> -P shape_expression.cmake
 cmake_minimum_required(VERSION 3.25)
 foreach(_v EXE SRC WORK)
@@ -125,6 +127,70 @@ foreach(_out own.mgproj ./own.mgproj)
         fail("5: --out ${_out} names the input: exit ${_r9} (want 2, input unchanged): ${_e9}")
     endif()
 endforeach()
+
+# 6. Locks. lock_copy writes DST from SRC with the JSON members at the given path set to true and the content hash
+# renewed (the project body is the text after the first line, hashed without its final newline).
+function(lock_copy dst)
+    file(READ "${SRC}" _all)
+    string(FIND "${_all}" "\n" _nl)
+    math(EXPR _b "${_nl} + 1")
+    string(SUBSTRING "${_all}" 0 ${_nl} _head)
+    string(SUBSTRING "${_all}" ${_b} -1 _body)
+    string(REGEX REPLACE "\n$" "" _body "${_body}")
+    string(JSON _body SET "${_body}" ${ARGN} true)
+    string(SHA256 _h "${_body}")
+    string(REGEX REPLACE "\"contentSha256\":\"[0-9a-f]+\"" "\"contentSha256\":\"${_h}\"" _head "${_head}")
+    file(WRITE "${dst}" "${_head}\n${_body}\n")
+endfunction()
+function(lead_index out path)
+    file(READ "${path}" _all)
+    string(FIND "${_all}" "\n" _nl)
+    math(EXPR _b "${_nl} + 1")
+    string(SUBSTRING "${_all}" ${_b} -1 _body)
+    string(JSON _n LENGTH "${_body}" tracks)
+    math(EXPR _last "${_n} - 1")
+    foreach(_i RANGE ${_last})
+        string(JSON _tn GET "${_body}" tracks ${_i} name)
+        if(_tn STREQUAL "lead")
+            set(${out} ${_i} PARENT_SCOPE)
+            return()
+        endif()
+    endforeach()
+endfunction()
+function(first_lead_note out path)
+    file(READ "${path}" _all)
+    string(FIND "${_all}" "\n" _nl)
+    math(EXPR _b "${_nl} + 1")
+    string(SUBSTRING "${_all}" ${_b} -1 _body)
+    lead_index(_li "${path}")
+    string(JSON _n GET "${_body}" tracks ${_li} notes 0)
+    set(${out} "${_n}" PARENT_SCOPE)
+endfunction()
+lead_index(_lead "${SRC}")
+lock_copy("${WORK}/locked_track.mgproj" tracks ${_lead} locked)
+execute_process(COMMAND "${EXE}" shape "${WORK}/locked_track.mgproj" --track lead --strategy ex_accent_shaping
+                        --out "${WORK}/lt_out.mgproj" OUTPUT_QUIET ERROR_VARIABLE _e10 RESULT_VARIABLE _r10)
+if(NOT _r10 EQUAL 5 OR EXISTS "${WORK}/lt_out.mgproj" OR NOT _e10 MATCHES "shape\\.locked")
+    fail("6: a locked track: exit ${_r10} (want 5, shape.locked, no file): ${_e10}")
+endif()
+lock_copy("${WORK}/locked_note.mgproj" tracks ${_lead} notes 0 6)
+first_lead_note(_before "${WORK}/locked_note.mgproj")
+execute_process(COMMAND "${EXE}" shape "${WORK}/locked_note.mgproj" --track lead --strategy ex_accent_shaping
+                        --out "${WORK}/ln_out.mgproj" OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _r11)
+if(NOT _r11 EQUAL 0)
+    fail("6: a locked note: exit ${_r11} (want 0)")
+else()
+    first_lead_note(_after "${WORK}/ln_out.mgproj")
+    if(NOT _after STREQUAL _before)
+        fail("6: the locked note changed: ${_before} -> ${_after}")
+    endif()
+endif()
+lock_copy("${WORK}/locked_section.mgproj" sections 0 locked)
+execute_process(COMMAND "${EXE}" shape "${WORK}/locked_section.mgproj" --track lead --strategy ex_cadence_ritardando --tempo-map
+                        --out "${WORK}/ls_out.mgproj" OUTPUT_QUIET ERROR_VARIABLE _e12 RESULT_VARIABLE _r12)
+if(NOT _r12 EQUAL 5 OR EXISTS "${WORK}/ls_out.mgproj" OR NOT _e12 MATCHES "shape\\.locked_section")
+    fail("6: --tempo-map with a locked section: exit ${_r12} (want 5, shape.locked_section, no file): ${_e12}")
+endif()
 
 if(_failures GREATER 0)
     message(FATAL_ERROR "shape_expression: ${_failures} failure(s)")

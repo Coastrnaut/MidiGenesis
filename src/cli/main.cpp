@@ -924,8 +924,13 @@ int cmdShape(const Args& a) {
     Composition comp = std::move(loaded).value();
     auto track = std::find_if(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == a.get("track"); });
     if (track == comp.tracks.end()) return fail(5, "no track named '" + a.get("track") + "'");
+    // MG-1536 make-up (amendment 001 FR-008): locks before the change. A locked track is refused; a tempo map changes
+    // how every section sounds, so it is refused while any section is locked; locked notes come back as given.
+    if (track->locked) return fail(5, "[shape.locked] track '" + track->name + "' is locked");
     gen::ex::ExpressionControlOptions o;
     o.tempo = a.has("tempo-map");
+    if (o.tempo && !lockedSectionRegions(comp).empty())
+        return fail(5, "[shape.locked_section] --tempo-map changes the tempo of the whole song and the song has a locked section");
     o.pedal = a.has("pedal");
     o.expression = a.has("expression");
     const bool controlsAsked = o.tempo || o.pedal || o.expression;
@@ -951,7 +956,10 @@ int cmdShape(const Args& a) {
         if (shaped.value()[i].pitch != track->notes[i].pitch) return fail(6, "internal: a pitch changed while shaping");  // never expected
     // With a tempo map the strategy's timing is carried by the tempo, so the notes keep their own timing (no double
     // timing against the other tracks); velocity and articulation still change.
-    track->notes = o.tempo && gen::ex::shapesTime(id) ? gen::ex::keepTiming(shaped.value(), track->notes) : shaped.value();
+    std::vector<Note> result = o.tempo && gen::ex::shapesTime(id) ? gen::ex::keepTiming(shaped.value(), track->notes) : shaped.value();
+    for (std::size_t i = 0; i < result.size(); ++i)
+        if (track->notes[i].locked) result[i] = track->notes[i];  // a locked note is never reshaped
+    track->notes = std::move(result);
     std::size_t tempos = 0, controls = 0;
     if (controlsAsked) {
         auto ec = gen::ex::expressionControls(id, track->notes, in, o);
@@ -969,6 +977,9 @@ int cmdShape(const Args& a) {
     }
     comp.metadata[markerKey] = id + (o.tempo ? ";tempo-map" : "") + (o.pedal ? ";pedal" : "") + (o.expression ? ";expression" : "");
     const std::string out = a.get("out");
+    const std::string inPath = a.positional[0];
+    if (controlsAsked && !(inPath.size() > 7 && inPath.substr(inPath.size() - 7) == ".mgproj"))
+        std::cerr << "note: a MIDI file keeps no record of this run; shape the project to guard against a second run\n";
     if (out.size() > 7 && out.substr(out.size() - 7) == ".mgproj") {
         auto ps = saveProject(out, comp);
         if (!ps) return fail(3, ps.error().message);

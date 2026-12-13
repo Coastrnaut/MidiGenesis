@@ -20,3 +20,5 @@ The spec, plan, tasks and contract of MG-1536 were first written directly, besid
 | M4 | Coverage | LOW | contract | Covers `shapeExpression` only; `expressionControls` and the command's codes live in the amendment | Accepted; the amendment is the contract for them |
 
 MCP `generator.run` with `shape_notes` shapes given notes and returns them without changing the workspace, so M1 applies to the CLI command only. Coverage: FR-001..007 plus FR-008 (new), SC-001..004; FR-008 has no task yet (converge). 1 critical, 0 high.
+
+Converge (2026-12-13): FR-001..007 met; FR-008 (locks) and the MIDI note were missing. Tasks T011-T013 appended and implemented: `cmdShape` refuses a locked track and a tempo map with a locked section, keeps locked notes, and notes the missing run record on MIDI input; `cli.shape_expression` part 6 (written, not run; the script's syntax and its three locked copies were checked with a stand-in executable, no product run).
