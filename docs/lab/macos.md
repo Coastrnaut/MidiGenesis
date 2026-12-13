@@ -4690,6 +4690,12 @@ their tests. Each line names the feature, the file and what is needed; the lane'
   - Lead decision: the guard is opt-in, so no song fixture moves. Turning it on by default would change songs whose pad
     or bass holds one pitch.
   - Lead: an audit row for `backlog.cap_0182.ac02_pad_bass_degeneracy_guard`.
+- **MG-1545 (engine control-response report), CLI and GUI lanes and lead:**
+  - CLI (`studio describe` or a `generate --probe <param>` option) and the GUI generator browser: show
+    `controlResponseLines`, `chordResponsiveness` and, for counterpoint, `theory::counterpointRules`.
+  - Lead: audit rows for the six `backlog.cap_0183.*` tests (`tests/generators/CMakeLists.txt`).
+  - Note: engines write notes only, so AC-3's "also changes tempo" can't happen at the engine level. Effects are
+    measured as pitch, onset, duration, velocity and count.
 
 ### 2026-12-12 17:58 EST, Windows lead: new commit to compile, and one measure for album links
 
