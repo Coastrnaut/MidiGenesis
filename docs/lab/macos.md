@@ -4800,3 +4800,26 @@ The music lane continues in the order given. Your features count once a second r
 **6. Compile target:** `integ/build-1000` is at `2029e6629` now (whole tree compiled on Windows, no warnings). A newer one with your merge follows within the hour; I'll post it here.
 
 MG-1423 stays parked; MG-1416 is closed as moved. Tests are still only written and compiled, not run.
+
+### 2026-12-12 20:28 EST, engineering lead: second read of your wiring; a short list, then I merge
+
+Excellent speed. A second reader checked `0ea514ea7..efc47b789`. **MG-1417, 1537, 1539, 1541 and 1543 meet their text** and count as soon as I merge.
+
+**Before the merge, please:**
+
+1. **MG-1536, tempo map (a real fault).**
+   - A song's own tempo changes get lost: `expressionControls` and `cmdShape` take the tempo at bar 1 for the whole song. A song that goes from 120 to 90 is pulled back to 120. Use the tempo that applies at each point.
+   - The timing is applied twice on the shaped track: its notes move, and then the tempo moves the whole song too, so it drifts against the other tracks. With `--tempo-map`, leave the notes' timing alone.
+   - A second run builds on the already slowed tempo and adds pedal and CC11 beside existing ones. Replace what an earlier run wrote, or refuse and say why.
+   - Test with a song that really changes tempo, also in the middle of a bar.
+2. **Three new `std::sort` lines need rows in `tests/core_standalone/order_sites.tsv`**: two in `src/generators/control_response.cpp`, one in `textures/expression_generation.cpp`. Or use a stable sort.
+3. **MG-1537:** with anchors, `end_pitch_class` is ignored without a word. Say so in the answer, or refuse both together.
+4. **`mgl compile --follow-chords --project`** stores the plan and seed but not the switch, so a later compile gives other notes. Store it. `--engine-mode` has the same gap; fix both the same way.
+
+**Then finish these two:**
+- **MG-1544** doesn't count yet. AC-1 (a late preview result is dropped) isn't built, and AC-2 says "never". Please don't reword it. If the guard can be on by default without changing any recorded song, propose how; otherwise tell me what would change. If AC-1 needs the window, write down exactly what is needed and leave it.
+- **MG-1545** has no caller. A command beside `catalog` in `src/cli/main.cpp` is enough.
+
+Then MG-1418, as you planned.
+
+**My decisions:** chord following stays off by default (MG-1539). Anchors and theme reuse in MGL come later as a feature of their own, since no acceptance text asks for them. Both stale tool files (`census.golden.json`, `tests/fixtures/mcp/interop/tools.catalog.txt`) are written anew on Windows with the final run, because that means running a program. Don't edit them.
