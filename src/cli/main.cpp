@@ -428,10 +428,15 @@ int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::s
     bo.replace = replace;
     auto b = exporter::exportBundle(c, req, dir, name, bo);
     if (!b) {
-        if (b.error().code == "bundle.exists") return fail(6, "[bundle.exists] " + b.error().message + "; pass --replace to replace it");
+        // Only a bundle or an empty folder can be replaced (MG-1041 amendment 002), so only then --replace is a way out.
+        const auto there = exporter::existingBundle(dir, name);
+        const bool replaceable = there == exporter::ExistingBundle::Bundle || there == exporter::ExistingBundle::EmptyFolder;
+        if (b.error().code == "bundle.exists" && replaceable) return fail(6, "[bundle.exists] " + b.error().message + "; pass --replace to replace it");
         return fail(6, "[" + b.error().code + "] " + b.error().message);
     }
     std::cout << "bundle " << b.value().directory << " files=" << b.value().files.size() << "\n";
+    // MG-1041 amendment 001: an earlier interrupted export (old bundle put back, older copy kept); nothing otherwise.
+    for (const auto& n : b.value().notes) std::cout << "bundle_note: " << n << "\n";
     // MusicXML fidelity report (research mismatch item 10): what score.musicxml does not carry, also in quality_report.json.
     for (const auto& u : b.value().musicXmlUnsupported) std::cout << "musicxml_not_exported: " << u << "\n";
     // SMF v2 same-key overlap rewrites in full_composition.mid (research mismatch item 10): listed, never silent.

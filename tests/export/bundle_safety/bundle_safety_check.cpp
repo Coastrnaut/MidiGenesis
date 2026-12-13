@@ -2,6 +2,7 @@
 // repeat-export byte identity. Every case prints one outcome line; the lines are compared with the hand-typed
 // expected.txt (argv[1]) and any difference fails the check. Scratch folder: argv[2] (removed first).
 //   mg_core_tests bundle_safety_check EXPECTED.txt SCRATCH
+// Amendment 001 adds the interrupted-replace and one-revision cases (bundle_interrupted_cases.cpp).
 #include "mg_test_main.h"
 
 #include <algorithm>
@@ -31,6 +32,8 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/generators/song.h"
+
+#include "bundle_interrupted_cases.h"
 
 namespace {
 namespace fs = std::filesystem;
@@ -131,6 +134,7 @@ std::string code(const Result<exporter::BundleResult>& r) { return r ? std::stri
 }  // namespace
 
 MG_TEST_MAIN_ARGS(bundle_safety_check, int argc, char** argv) {
+    if (argc > 1 && std::string(argv[1]) == "--child") return bundle_interrupted::runChild(argc, argv);
     if (argc != 3) {
         std::fprintf(stderr, "usage: bundle_safety_check EXPECTED.txt SCRATCH\n");
         return 2;
@@ -225,6 +229,13 @@ MG_TEST_MAIN_ARGS(bundle_safety_check, int argc, char** argv) {
                 got.push_back(std::string(label) + " " + code(r) + " " + folder + (r && !child ? " not_a_direct_child" : ""));
             }
         }
+        // the same parent folder written with a trailing separator
+        {
+            const fs::path p = root / "slash";
+            fs::create_directories(p);
+            auto r = exporter::exportBundle(a, nullptr, pathToGenericUtf8(p) + "/", "song", quick());
+            got.push_back("name_parent_slash " + code(r) + (fs::exists(p / "song" / "manifest.json") ? " song" : " -"));
+        }
         // US2: traversal refused before anything is written
         {
             const fs::path p = root / "traversal" / "inner";
@@ -282,6 +293,10 @@ MG_TEST_MAIN_ARGS(bundle_safety_check, int argc, char** argv) {
                                   man.find("\"build_dependent\"") != std::string::npos;
             got.push_back(std::string("repeat_identity ok ") + (same && compared > 0 ? "mid_json_musicxml_identical" : "files_differ") +
                           (h1.count("preview.wav") ? " wav_reported_separately" : " no_wav") + (identity ? " identity_block" : " no_identity_block"));
+            std::string paths1, paths2;  // the sorted path lists, so a missing or extra file of any type is a difference
+            for (const auto& [rel, h] : h1) paths1 += rel + "\n";
+            for (const auto& [rel, h] : h2) paths2 += rel + "\n";
+            got.push_back(std::string("repeat_path_lists ") + (paths1 == paths2 && !paths1.empty() ? "same_paths" : "paths_differ"));
             // planted: one MIDI byte changed in the second export must be detected by the same comparison
             const fs::path mid = p2 / "song" / "full_composition.mid";
             std::string bytes = readAll(mid);
@@ -289,6 +304,7 @@ MG_TEST_MAIN_ARGS(bundle_safety_check, int argc, char** argv) {
             writeAll(mid, bytes);
             got.push_back(std::string("planted_byte_change ") + (hashTree(p2 / "song") != h1 ? "detected" : "missed"));
         }
+        bundle_interrupted::runCases(argv[0], root / "interrupted", got);
     } catch (const std::exception& e) {
         std::cout << "bundle_safety_check: exception: " << e.what() << "\n";
         return 1;

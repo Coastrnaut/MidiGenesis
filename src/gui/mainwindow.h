@@ -348,7 +348,7 @@ private:
     ExportAssistantDialog* exportAssistant_ = nullptr;  // MG-524
     int exportAttempts_ = 0;                              // MG-1077
     std::string nextExportFail_;                          // MG-1077 test hook
-    void showExportFailure(const Error& e, const QString& parentDir, const QString& name);  // MG-1077
+    void showExportFailure(const Error& e, const QString& parentDir, const QString& name, bool putBack = false);  // MG-1077; putBack: MG-1041
     TransportStatusLabel* transportStatus_ = nullptr;   // MG-525
     Status loadSongPaused();                            // MG-525
     TakeReviewDialog* takeReview_ = nullptr;           // MG-522
