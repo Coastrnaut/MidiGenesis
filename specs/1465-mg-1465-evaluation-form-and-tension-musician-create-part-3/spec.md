@@ -17,6 +17,9 @@ The lead decided in advance that the documented default is taken where it can be
 - Q: Where is a curve stated? → A: in the block that a track already has for one section, with controller number, start and end value.
 - Q: How fine is a curve? → A: one event for each value that changes, at most eight per quarter note.
 - Q: Is the controller reset after the section? → A: no; the plan sets it again where it wants to.
+- Q: A single exact event (PATCH) at the same beat and controller: which counts? → A: the exact event; it replaces the one of the curve.
+- Q: The next section starts with the value the last one ended with: is the first event left out? → A: no; each section with a curve starts with
+  its own event, so that a part of the song played alone is right.
 
 ## User Scenarios & Testing
 
@@ -35,6 +38,8 @@ The lead decided in advance that the documented default is taken where it can be
 
 ### Edge Cases
 
+- Two tracks on one channel with the same controller: both curves are written and the instrument follows the latest event, as for exact events.
+- A locked track: it stays as it is, without the curve.
 - After the section the controller stays at its last value until the plan sets it again; nothing is reset without being asked.
 - The track is muted in the section: its curve is still written, because a controller can shape notes that still sound.
 - The same controller twice in one section: the plan is refused.
@@ -48,7 +53,7 @@ The lead decided in advance that the documented default is taken where it can be
 - **FR-001**: A track of a plan MUST be able to name, for a section, controllers with a start and an optional end value.
 - **FR-002**: The MIDI export MUST have the matching events on the track's channel, the first at the start of the section with the start value and
   the last inside the section with the end value, along a straight line.
-- **FR-003**: Two events in a row MUST NOT have the same value.
+- **FR-003**: Inside one curve two events in a row MUST NOT have the same value.
 - **FR-004**: A section that is played more than once under the same name MUST have the curve each time.
 - **FR-005**: Controller events that the person wrote exactly (PATCH) MUST stay; a PATCH that clears controls also clears the curve in its bars.
 - **FR-006**: Plans without curves MUST give the same file as before. Notes MUST NOT change by a curve.
