@@ -8,3 +8,6 @@
 | `--meter 6/8`, `9/8`, `12/8` | as before | as before, and the pattern engines count dotted beats |
 
 Lines: `length: 88.9 seconds in 37 bars (asked for 90)`; `notice: --mood changed no note: the offline engines do not read it (kept in the project file)`.
+
+A brief knows the ten historical presets only. With any other profile (`house`, `celtic_jig`) the stored brief has no `genre`; the stored request names
+the profile.

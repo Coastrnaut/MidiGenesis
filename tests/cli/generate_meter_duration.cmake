@@ -122,6 +122,16 @@ foreach(option IN LISTS named)
     endif()
 endforeach()
 
+# A preset of the brief's own list, and a profile that brings its own 6/8: both take a length.
+foreach(preset techno celtic_jig)
+    execute_process(COMMAND "${EXE}" generate --preset ${preset} --duration 60 --mood bright --out "${DIR}/${preset}.mid"
+                    RESULT_VARIABLE rc OUTPUT_VARIABLE OUT ERROR_VARIABLE err)
+    if(NOT rc EQUAL 0)
+        message(FATAL_ERROR "--preset ${preset} --duration 60: exit ${rc}\n${OUT}${err}")
+    endif()
+    expect_text("(asked for 60)")
+endforeach()
+
 function(expect_refused exit_code text)
     execute_process(COMMAND "${EXE}" generate --preset house ${ARGN} --out "${DIR}/no.mid" --project "${DIR}/no.mgproj"
                     RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
