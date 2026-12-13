@@ -5,7 +5,7 @@
 #include <algorithm>
 
 #include "midigenesis/ai/provider.h"
-#include "midigenesis/analysis/song_flags.h"
+#include "midigenesis/mgl/song_flags.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/context_compression.h"
 #include "midigenesis/orchestration/role.h"
@@ -141,11 +141,11 @@ Result<TaskContext> buildTaskContext(const ws::Snapshot& base, const SessionTask
     // are named; they are left out only when the budget has no room for them beside the song summary.
     // A song in which nothing was made yet has no flags.
     const bool begun = !score.tracks.empty() || !score.sections.empty();
-    auto flags = begun ? analysis::songFlags(score) : std::vector<analysis::SongFlag>{};
+    auto flags = begun ? mgl::songFlags(score) : std::vector<mgl::SongFlag>{};
     if (!flags.empty()) {
         const std::size_t total = flags.size();
         if (total > 3) flags.resize(3);
-        std::string text = analysis::songFlagsText(flags);
+        std::string text = mgl::songFlagsText(flags);
         if (total > 3) text += "; " + std::to_string(total - 3) + " more";
         if (used + 2 * text.size() + kMinContextBytes <= options.maxBytes) {
             j["song_flags"] = Json(text);

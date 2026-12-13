@@ -4,11 +4,15 @@
 namespace mg {
 
 StudyEligibility studyEligibility(const Composition& c) {
-    auto src = c.metadata.find(kSourceKey);
-    if (src == c.metadata.end() || (src->second != "smf-import" && src->second != "song-text-import")) return {};
+    if (!readFromFile(c)) return {};
     auto rights = c.metadata.find(kSourceRightsKey);
     if (rights != c.metadata.end() && rights->second == kOwnedShareable) return {};
     return {false, "imported_without_rights"};
+}
+
+bool readFromFile(const Composition& c) {
+    const auto source = c.metadata.find(kSourceKey);
+    return source != c.metadata.end() && (source->second == "smf-import" || source->second == "song-text-import");
 }
 
 }  // namespace mg

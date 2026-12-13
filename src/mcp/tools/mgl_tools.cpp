@@ -53,7 +53,7 @@ const char* kDiagnosticsSchema = R"({"type":"array","maxItems":101,"items":{"typ
 Json validateOutputSchema() {
     Json s = Json::parse(R"({"type":"object","additionalProperties":false,"required":["ok","diagnostics"],"properties":{
         "ok":{"type":"boolean","description":"true when the plan has no error diagnostics"}}})").value();
-    s["properties"]["flags"] = Json::parse(analysis::songFlagsSchema()).value();  // MG-1982
+    s["properties"]["flags"] = Json::parse(mgl::songFlagsSchema()).value();  // MG-1982
     s["properties"]["diagnostics"] = Json::parse(kDiagnosticsSchema).value();
     return s;
 }
@@ -90,7 +90,7 @@ ToolOutcome runValidate(const Json& args, ToolContext&) {
     ToolOutcome o;
     o.structured = Json::object();
     o.structured["ok"] = Json(check.ok());
-    if (!check.flags.empty()) o.structured["flags"] = analysis::songFlagsJson(check.flags);  // MG-1982: accepted, but counted apart
+    if (!check.flags.empty()) o.structured["flags"] = mgl::songFlagsJson(check.flags);  // MG-1982: accepted, but counted apart
     o.structured["diagnostics"] = diagnosticsJson(std::move(check.diagnostics));
     return o;
 }
@@ -110,7 +110,7 @@ Json lintOutputSchema() {
             "theme":{"type":"string"}}}},
         "rulesSkipped":{"type":"array","maxItems":16,"items":{"type":"object","additionalProperties":false,
             "required":["rule","reason"],"properties":{"rule":{"type":"string"},"reason":{"type":"string"}}}}}})").value();
-    s["properties"]["flags"] = Json::parse(analysis::songFlagsSchema()).value();
+    s["properties"]["flags"] = Json::parse(mgl::songFlagsSchema()).value();
     return s;
 }
 
@@ -153,7 +153,7 @@ ToolOutcome runLint(const Json& args, ToolContext&) {
     // MG-1258: the engine stage of validation (engine preconditions, patch overlaps) as error findings, run only when
     // the generator-free stages pass within the limits, so a plan the strict compile refuses never lints ok.
     std::vector<mgl::Diagnostic> engine;
-    std::vector<analysis::SongFlag> flags;  // MG-1982: of the song that stage compiled
+    std::vector<mgl::SongFlag> flags;  // MG-1982: of the song that stage compiled
     if (const auto preview = mgl::previewCompile(*parsed.document); preview.ok && preview.estimate.withinLimits) {
         auto stage = mgl::runEngineStage(*parsed.document);
         engine = std::move(stage.errors);
@@ -182,7 +182,7 @@ ToolOutcome runLint(const Json& args, ToolContext&) {
     o.structured["warnings"] = j["warnings"];
     o.structured["findings"] = findings;
     o.structured["rulesSkipped"] = j["rulesSkipped"];
-    if (!flags.empty()) o.structured["flags"] = analysis::songFlagsJson(flags);
+    if (!flags.empty()) o.structured["flags"] = mgl::songFlagsJson(flags);
     std::string text;
     for (const auto& f : report.findings) text += mgl::formatLintFinding(f) + "\n";
     for (const auto& d : engine) text += "error " + d.code + ": " + d.message + "\n";

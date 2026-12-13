@@ -7,6 +7,7 @@
 #include <set>
 #include <tuple>
 
+#include "midigenesis/core/engine_record.h"
 #include "midigenesis/workspace/merge_conflicts.h"
 
 namespace mg::ws {
@@ -170,6 +171,10 @@ Result<Reapplication> prepareReapplication(const edit::ScopedProposal& stale, co
     if (!placed) return placed.error();
     if (const auto f = newClash(stale.base, stale.result, base, placed.value()))
         return R::fail("ws.proposal.semantic", "the part would clash with the current song (" + f->kind + " in bar " + std::to_string(f->bar) + ")");
+
+    const int firstBar = base.timeMap.tickToBar(moved.scope.begin).bar + 1, lastBar = base.timeMap.tickToBar(moved.scope.end - 1).bar + 1;
+    for (const auto& [id, strategy] : stale.report.strategies)  // MG-2232
+        if (const auto it = idOnHead.find(id); it != idOnHead.end()) noteEngineBars(placed.value(), it->second, firstBar, lastBar, strategy.id);
 
     auto proposal = edit::makeScopedProposal(base, headToken, std::move(placed).take(), moved.scope, stale.extraProtected);
     if (!proposal) return proposal.error();

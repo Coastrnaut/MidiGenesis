@@ -900,6 +900,7 @@ tool-result	mcp:score.summary:out/revision	data-only	mcp-results	-
 tool-result	mcp:score.summary:out/title	data-only	mcp-results	-
 tool-result	mcp:score.summary:out/tracks/*/active_sections/*	data-only	mcp-results	-
 tool-result	mcp:score.summary:out/tracks/*/engine	data-only	mcp-results	-
+tool-result	mcp:score.summary:out/tracks/*/engines/*/engine	data-only	mcp-results	-
 tool-result	mcp:score.summary:out/tracks/*/name	data-only	mcp-results	-
 tool-result	mcp:score.summary:out/tracks/*/role	data-only	mcp-results	-
 tool-result	mcp:workspace.list_projects:out/projects/*/name	data-only	mcp-results	-

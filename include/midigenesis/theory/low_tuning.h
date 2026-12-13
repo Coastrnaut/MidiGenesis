@@ -36,10 +36,22 @@ const LowTuning* tuningOfSong(const Composition& song);  // nullptr = standard t
 // lowest string and keeps its upper end. nullptr = the tuning changes nothing for this track.
 const InstrumentProfile* tunedRange(const LowTuning* tuning, TrackRole role, int program);
 
-// The notes a track of this role may have in its song: tunedRange, else the usual range of the role (MG-3547).
+// MG-3549: the tuning that the notes of basses and guitars (by their programs) need: the fourth lowest note of a part decides,
+// so up to three stray notes change nothing. nullptr: standard tuning is enough.
+const LowTuning* tuningOfNotes(const Composition& song);
+// Gives a song that was just read from a file its tuning. Returns a remark for the person, "" when nothing was set.
+std::string setTuningFromNotes(Composition& song);
+
+inline constexpr const char* kStandardTuning = "standard";
+// The choice of the person: the id of a tuning, or kStandardTuning to remove it. Notes stay as they are.
+// Errors: tuning.unknown, tuning.no_change.
+Status setSongTuning(Composition& song, std::string_view id);
+
+// The notes a track of this role may have in its song: tunedRange, else the usual range of the role (MG-3547). In a song read
+// from a file a synth sound in the role of a bass has no strings and may go down to B0 (MG-3549).
 const InstrumentProfile& roleRangeInSong(const Composition& song, TrackRole role, int program);
 
-// instrumentForTrack, but with tunedRange of the song's tuning.
+// instrumentForTrack, but with the ranges described above.
 ResolvedInstrument instrumentInSong(const Composition& song, TrackRole role, int program);
 
 }  // namespace mg::theory

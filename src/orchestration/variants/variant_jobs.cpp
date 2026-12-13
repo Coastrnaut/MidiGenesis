@@ -8,6 +8,7 @@
 #include <map>
 #include <set>
 
+#include "midigenesis/core/engine_record.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/orchestration/candidate_rejection.h"
 #include "midigenesis/orchestration/candidate_store.h"
@@ -97,6 +98,7 @@ Json resultToJson(const ws::EventId& job, const VariantResult& r) {
     j["created"] = r.created;
     if (r.sameAs) j["sameAs"] = *r.sameAs;
     if (!r.code.empty()) j["code"] = r.code;
+    if (!r.message.empty()) j["message"] = r.message;  // MG-3472
     j["requests"] = r.requests;
     j["tokens"] = r.tokens ? Json(*r.tokens) : Json(nullptr);
     j["countedTokens"] = r.countedTokens;
@@ -126,6 +128,7 @@ Result<VariantResult> resultFromJson(const Json& j) {
     r.created = j["created"].asBool();
     if (j.contains("sameAs")) r.sameAs = static_cast<int>(j["sameAs"].asInt());
     r.code = j["code"].asString();
+    r.message = j["message"].asString();
     r.requests = j["requests"].asInt();
     if (j["tokens"].isInt()) r.tokens = j["tokens"].asInt();
     r.countedTokens = j["countedTokens"].asInt();
@@ -416,6 +419,8 @@ VariantGenerator nativeVariantGenerator(const NativeVariantOptions& options) {
         if (!rep.ok()) return rep.error();
         const NotePatch patch = patchBetween(w.base.envelope.score, copy);
         VariantProduct p;
+        for (StableId id : spec.tracks)
+            if (const auto record = copy.metadata.find(engineRecordKey(id)); record != copy.metadata.end()) p.engineRecords.insert(*record);
         const std::string arm = options.contextAware ? " (native selective regeneration, context arm)." : " (native selective regeneration).";
         p.roleResult = roleResultDocument("Offline variant with seed " + std::to_string(w.seed) + arm, {}, patch);
         p.requests = 0;
@@ -626,6 +631,7 @@ Result<VariantResult> VariantJobService::finish(const VariantWork& work, const R
     if (!product.ok()) {
         r.outcome = VariantOutcome::Failed;
         r.code = product.error().code;
+        if (!spec.providerBacked()) r.message = product.error().message;  // MG-3472: it names the locked track
         // A failed provider variant may still have sent its request: counted conservatively.
         r.requests = spec.providerBacked() ? 1 : 0;
         if (!spec.providerBacked()) r.tokens = 0;
@@ -634,6 +640,8 @@ Result<VariantResult> VariantJobService::finish(const VariantWork& work, const R
         r.requests = p.requests;
         r.tokens = p.tokens;
         auto ir = ingestRoleResultJson(work.base.envelope.score, work.scope, p.roleResult);
+        if (ir.candidate)
+            for (const auto& [key, value] : p.engineRecords) ir.candidate->metadata[key] = value;  // MG-2232
         if (ir.outcome == IngestOutcome::Quarantined) {
             r.outcome = VariantOutcome::Refused;
             r.code = ir.issues.empty() ? "ingest.refused" : ir.issues.front().code;

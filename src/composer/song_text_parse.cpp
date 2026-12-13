@@ -171,7 +171,7 @@ Metre metreOf(std::string_view x) {
 
 // ---------------------------------------------------------------- repetitions
 
-// Writes out every innermost "(A B)x3" once. Between the copies stands `between`.
+// Writes out every innermost "(A B)x3" once; "(A B)" without a number counts once. Between the copies stands `between`.
 std::string repeatOnce(std::string_view s, std::string_view between, std::size_t maxBytes, Work& work) {
     std::string out;
     const auto tooLong = [&] {
@@ -185,18 +185,21 @@ std::string repeatOnce(std::string_view s, std::string_view between, std::size_t
             std::size_t x = close + 1;
             while (x < s.size() && isSpace(s[x])) ++x;
             std::size_t end = x + 1;
+            int times = 1;
             if (x < s.size() && s[x] == 'x' && digitsAt(s, end)) {
                 const auto digits = s.substr(x + 1, end - x - 1);
-                const int times = digits.size() > 3 ? kMostRepeats : std::min(kMostRepeats, wholeNumber(digits));
-                const auto inner = s.substr(i + 1, close - i - 1);
-                for (int n = 0; n < times; ++n) {
-                    if (n > 0) out += between;
-                    out += inner;
-                    if (out.size() > maxBytes) tooLong();
-                }
-                i = end;
-                continue;
+                times = digits.size() > 3 ? kMostRepeats : std::min(kMostRepeats, wholeNumber(digits));
+            } else {
+                end = close + 1;
             }
+            const auto inner = s.substr(i + 1, close - i - 1);
+            for (int n = 0; n < times; ++n) {
+                if (n > 0) out += between;
+                out += inner;
+                if (out.size() > maxBytes) tooLong();
+            }
+            i = end;
+            continue;
         }
         out += s[i++];
         if (out.size() > maxBytes) tooLong();
