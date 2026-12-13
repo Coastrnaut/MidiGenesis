@@ -18,6 +18,8 @@ The lead decided in advance that the documented default is taken where it can be
 - Q: How is intensity measured? → A: 0 to 1 as ENERGY is, 0.5 changes nothing; only velocities change.
 - Q: What does the scale change? → A: the notes the engines use; chord numerals and key changes still use the key.
 - Q: How are the bars counted? → A: from 1 inside the section, as in the rest of the section's statements.
+- Q: A section has ENERGY or a velocity curve (MG-1519), and one of its bars has an intensity: which counts? → A: both, the bar last; the more exact
+  statement may move its bar away from the curve.
 
 ## User Scenarios & Testing
 
@@ -62,6 +64,9 @@ The lead decided in advance that the documented default is taken where it can be
 - A bar outside the section, an empty list of drum notes, a limit below 1 or an unknown scale: the plan is refused with the reason.
 - A drum map on a track that is not a drum or percussion track: refused.
 - A bar named twice in a section: refused.
+- A note held over from the bar before: it is not counted in the polyphony and not cut, because notes of other bars do not change.
+- Exact notes of the person and locked notes: levels do not change them and do not count them; promises are checked on them too.
+- A key change later in the plan: the scale stays the one that is named, as the notes of engines do not follow key changes today either.
 
 ## Requirements
 
