@@ -37,4 +37,4 @@ The document can be written beside the code.
 
 - [x] T008 [US1] Say that nothing is selected in `src/gui/velocity_lane.cpp` (Edge Cases)
 - [x] T009 [US1] Add the case to `crescendoPreview` in `tests/gui/test_layered_roll_tools.cpp`
-- [ ] T010 Compile the window and the window tests
+- [x] T010 Compile the window and the window tests
