@@ -32,6 +32,8 @@ QList<KeyReferenceRow> fixedKeyRows() {
         {"Copy, paste, duplicate", "Ctrl+C, Ctrl+V, Ctrl+Shift+V (into the active track), Ctrl+D"},
         {"Switch the active track", "Alt+Down next, Alt+Up previous visible, editable track (wraps)"},
         {"Zoom, scroll, fit", "Ctrl+= / Ctrl+-, Ctrl+Shift+= / Ctrl+Shift+-, Page Up/Down, Ctrl+Page Up/Down, Z, X"},
+        {"Follow the playback: resume, off, on", "F"},  // MG-1819 amendment 001
+        {"Move the playback position to the note cursor", "G"},
         {"Scale guide on or off", "K"},  // MG-1819
         {"Chord guide on or off", "J"},
         {"Pitch view or drum lanes for percussion tracks", "Ctrl+Shift+D"},
