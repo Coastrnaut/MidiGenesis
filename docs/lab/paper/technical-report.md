@@ -1764,7 +1764,8 @@ registered falsifier was met as well; it is not counted. C05-R3 gets only the na
 
 Later exploratory studies and the production and cost lanes (P1, P2, P3, P5) are described in manuscript Section 6.4;
 none is an RC1 entry, none is pooled with RC1, and none enters a grade here. P2 (protocol O's arms on new briefs) is
-reported apart from O and never pooled into O's primary, except one labelled pooled sensitivity row (rulings §99).
+reported apart from O and never pooled into O's primary, except one labelled pooled sensitivity row (rulings §99). P3 has
+one such row with RR-1. The estimates are in the manuscript's Slot K (rulings §246, §248).
 
 ---
 

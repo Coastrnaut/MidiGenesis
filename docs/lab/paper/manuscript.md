@@ -1412,8 +1412,8 @@ phi numerator; Newcombe 1998) is given, it is recomputed from the same counts ou
 recomputation and placed beside the method-8 row; it does not replace it. Bootstrap intervals of shifts, medians, AUC and ICC use the same code as those of means, but their coverage was not checked. Cost is billed USD from the wire logs, with booked but not
 billed USD beside it.
 
-The list below gives each study's plan. Slot K says which estimates exist: only T1 and T2 have a stored primary result
-(rulings §205).
+The list below gives each study's plan. Slot K gives the estimates: T1 and T2 (rulings §205), and since 2026-12-13 also
+T1b, RR-1, P3, protocol O and P2 (rulings §246, §248).
 
 - **T1** (protocol `research-review-audit/midi-lane-studies-protocol.md` Section 2, frozen at 0568fe356 on 2026-12-09
   with amendments A1 and A2 before the first T1 send; the same file holds T2's protocol, which item 43 cites; T1 has
@@ -1442,8 +1442,8 @@ The list below gives each study's plan. Slot K says which estimates exist: only 
   labelled segments, P1-a and P1-b, never pooled into one rate). P2 extends protocol O (O/O-min pairs, batches 01-03, 75 pairs; key 5; line cap 90.00 USD, item 58, which replaces the two batches and 60 USD first set in rulings §99); it is reported
   apart from O and never pooled into O's primary (one labelled pooled sensitivity row only, §99). P3 ran RR with more seeds, on key 3 until a credit refusal moved one line to key 5 (cap 60 USD). P5 is a 5 USD cost and API
   pilot on key 5, a pricing input only, on the optimised build, so its costs may not hold for the frozen build. All
-  four are exploratory production and cost records, not evidence and not RC1; they test no hypothesis and are never
-  pooled with RC1 or with each other, and never with any study above except P2's one labelled pooled sensitivity row
+  four are exploratory production and cost records, not evidence and not RC1; they set no verdict and are never
+  pooled with RC1 or with each other, and never with any study above except one labelled pooled sensitivity row each for P2 (with O) and P3 (with RR-1)
   with O (rulings §99). Slot K reports per lane only intended, attempted, completed
   and missing songs with reasons, and cost; songs not sent after a lane's key refusal are "not run (funds)".
 
@@ -1457,8 +1457,7 @@ How to read the table:
 - *Completed* means that the unit ended with a recorded outcome. A refused or cut-off plan is an outcome, so it counts as
   completed. The table says how many songs were made where the unit is a song.
 - *Cost* is billed USD from the wire logs. The amount in brackets is booked, not billed.
-- *Not computed in this version* means that the protocol sets an estimate, but no stored result of it was found. We
-  did not compute it while filling this table.
+- A *verdict* is given only where the protocol sets a rule for one.
 
 | Study | Intended | Attempted | Completed | Missing, with reason | Billed USD (booked, not billed) | Primary estimate |
 |---|---|---|---|---|---|---|
@@ -1486,7 +1485,7 @@ How to read the table:
   intervals may be too narrow. The result says which plans the validator accepts, not how the music sounds.
 - **Protocol O and P2 were computed on 2026-12-13** (rulings §247, §248) from the run logs, the result files and the song lists. Every interval includes
   zero, so these studies do not show a difference in completed songs, and they do not show that the arms are equal. O with
-  P2, a labelled sensitivity row: -0.035 over 115 pairs, -0.106 to 0.036. A song fails here when its plan fails, and the plan is made before the
+  P2, a labelled sensitivity row: -0.035 over 115 pairs, -0.106 to 0.036. Build, model, effort and output limits were the same in all 230 rows; the briefs and the driver script differ. A song fails here when its plan fails, and the plan is made before the
   roles are called. So completion says little about offering tools to the roles, which is the difference between O and
   O-min. The O songs cost 1.18 USD per completed song in O and 1.30 in P2, the O-min songs 0.30 and 0.39.
 - **Not computed.** The truncated-send counts need the raw request logs, which were not read. The guards and the metric
