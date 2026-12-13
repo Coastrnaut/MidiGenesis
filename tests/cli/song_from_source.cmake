@@ -4,7 +4,8 @@
 #   1. an 8-bar source from `midigenesis generate --bars 8`, a three-section plan with a fill and a pickup join;
 #   2. the build exits 0, writes a project of 24 bars and says transitions=on; the same build twice is byte-identical;
 #   3. with --no-transitions it exits 0, says transitions=off and names each join left out; the two songs differ;
-#   4. a plan whose bars are not whole sources or a plan file that is not a sections object exits 5.
+#   4. a plan whose bars are not whole sources or a plan file that is not a sections object exits 5;
+#   5. --out naming the source or the plan, also by another spelling, exits 2 and leaves both as they were (MG-1387).
 #   cmake -DEXE=<midigenesis> -DWORK=<scratch dir> -P song_from_source.cmake
 cmake_minimum_required(VERSION 3.25)
 foreach(_v EXE WORK)
@@ -68,6 +69,22 @@ foreach(_bad bad_bars bad_shape)
                     OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _rb)
     if(NOT _rb EQUAL 5 OR EXISTS "${WORK}/${_bad}.mgproj")
         fail("4: ${_bad} exits ${_rb} (want 5, no file)")
+    endif()
+endforeach()
+
+file(SHA256 "${WORK}/source.mgproj" _source_before)
+file(SHA256 "${WORK}/plan.json" _plan_before)
+foreach(_case "source=source.mgproj" "source=./source.mgproj" "plan=plan.json" "plan=./plan.json")
+    string(REPLACE "=" ";" _parts "${_case}")
+    list(GET _parts 0 _what)
+    list(GET _parts 1 _out)
+    execute_process(COMMAND "${EXE}" song-from-source source.mgproj --plan plan.json --out "${_out}" WORKING_DIRECTORY "${WORK}"
+                    OUTPUT_QUIET ERROR_VARIABLE _es RESULT_VARIABLE _rs)
+    file(SHA256 "${WORK}/source.mgproj" _source_after)
+    file(SHA256 "${WORK}/plan.json" _plan_after)
+    if(NOT _rs EQUAL 2 OR NOT _es MATCHES "--out names the ${_what} file" OR NOT _source_after STREQUAL _source_before
+       OR NOT _plan_after STREQUAL _plan_before)
+        fail("5: --out ${_out} names the ${_what}: exit ${_rs} (want 2, both files unchanged): ${_es}")
     endif()
 endforeach()
 

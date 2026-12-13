@@ -31,6 +31,18 @@ bool hasLock(const orch::LockSummary& l) {
     return !l.tracks.empty() || !l.notes.empty() || !l.chords.empty() || !l.sections.empty() || !l.regions.empty();
 }
 
+// Tracks with music in `before` whose name no track of `after` has, when `after` has fewer tracks (a track that was only
+// renamed is no missing track). A file made with --exclude-muted is the usual case.
+std::vector<std::string> leftOut(const Composition& before, const Composition& after) {
+    std::vector<std::string> names;
+    for (const Track& t : before.tracks)
+        if (!t.notes.empty() || !t.controls.empty()) names.push_back(t.name.empty() ? roleName(t.role) : t.name);
+    if (names.size() <= after.tracks.size()) return {};
+    for (const Track& t : after.tracks)
+        if (const auto it = std::find(names.begin(), names.end(), t.name); it != names.end()) names.erase(it);
+    return names;
+}
+
 // The version's own MIDI export, read back by the same reader as the imported file.
 Result<Composition> exportedAndRead(const Composition& score) {
     auto smf = midi::readSmf(midi::writeSmf(midi::compositionToSmf(score)));
@@ -80,6 +92,7 @@ Result<MidiReimport> reimportMidi(WorkspaceService& svc, const std::string& path
     out.previous = head->revision.id;
     out.previousSequence = head->revision.sequence;
     out.branch = head->branch;
+    out.leftOutTracks = leftOut(current.score, read->envelope.score);
     out.source = std::move(read).take();
     return out;
 }

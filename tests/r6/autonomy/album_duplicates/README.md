@@ -18,7 +18,8 @@ How to run it: build the Release preset and run `ctest --preset windows-msvc-rel
   `copy_<track>` for a transplant) with the transforms above.
 - `r6_album_duplicates.cmake` - CTest `cli.r6_album_duplicates`: `midigenesis_ws studio album duplicates` (flagged
   when main-01 appears twice, clear for main-01 and main-04 with the bible motif `RIFF` masked, too_few_songs, refusals,
-  byte-identical rerun)
+  byte-identical rerun; MG-3008: the branch and song version of every album track, and a completeness check that rejects
+  planted alerts without versions, exempted motif uses or the status of a limit)
   and a source check that the guard files name no near-literal mechanism outside comments. Registered only when
   `midigenesis_ws` is built.
 - `fixtures/album-dup.json` - `mg.album/1` album whose bible motif is main-04's `RIFF`; tracks are added by the test.

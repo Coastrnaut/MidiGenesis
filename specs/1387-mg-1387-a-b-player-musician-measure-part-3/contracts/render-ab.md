@@ -14,7 +14,7 @@ loudness_match=on difference_lu=0.01
 | Refusal | Exit |
 |---|---|
 | `--ab` without `--out-b`, or `--out-b` or `--match-loudness` without `--ab` | 2 |
-| an output names the other output or an input, also through another spelling, letter case or a link | 2, before rendering |
+| an output names the other output or an input, also through another spelling or a link, or another letter case where the file system ignores it (amendment 002) | 2, before rendering |
 | an input cannot be read | 4 |
 | `audio.ab_loudness_unmeasurable` (names the side), `audio.ab_loudness_not_reached` | 6, nothing written |
 | `audio.ab_target`: an output exists and is no ordinary file (a folder, a link), or its name ends in a working ending | 6, before rendering, nothing changed |

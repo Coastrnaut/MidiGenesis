@@ -63,3 +63,8 @@ MG-2890	2104e0f75	backlog.mg_2890.ac01_stale_item_after_zoom	yes	written, not ru
 MG-2936	4fabded25	backlog.mg_2936.ac01_duplicate_with_locked_drums, ac01_section_panel_at_1280x720	yes	written, not run; tests only, as its spec asks	yes
 MG-2169	f98931b5c	backlog.cap_0534.ac02_stale_candidate_check, ac02_stale_proposal_merged_when_asked	yes	written, not run; a refusal changes no song but stores one refused event	yes
 MG-3076	360ad79fb	backlog.mg_3076.ac01_planted_rejections, ac01_outside_and_distance	yes	written, not run; the outside-window check is tested directly, not through a role	yes
+MG-2825	b6a0695e0	cli.auto_album_saves_album	yes	written, not run; a test only	yes
+MG-3008	ee89f6056	cli.r6_album_duplicates	yes	written, not run	yes
+MG-3062	c75d3a939	core.r6_auto_album_loop	yes	written, not run; also records the order percentile that was always empty	yes
+MG-3154	16ad47a53; 211efe472	test_real_validation_connect; evidence.r7_run_entry; governance.r6_runner	yes	written, not run; tests only	yes
+MG-1418	4fca7123a; 3179b4d5d	cli.song_from_source	yes	written, not run; the overwrite guard came with 3179b4d5d	yes

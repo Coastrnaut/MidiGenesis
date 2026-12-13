@@ -5,7 +5,8 @@
 #   2. the same command twice gives byte-identical output (seeded);
 #   3. --tempo-map --pedal --expression with ex_cadence_ritardando adds tempo changes and CC64/CC11 events, and the
 #      printed summary says so; without them the summary reports 0 tempo changes and 0 controls;
-#   4. an unknown track exits 5, a non-ex strategy exits 5, the input file is unchanged.
+#   4. an unknown track exits 5, a non-ex strategy exits 5, the input file is unchanged;
+#   5. --out naming the input, also by another spelling, exits 2 and leaves the input as it was (MG-1387).
 #   cmake -DEXE=<midigenesis> -DSRC=<fixture.mgproj> -DWORK=<scratch dir> -P shape_expression.cmake
 cmake_minimum_required(VERSION 3.25)
 foreach(_v EXE SRC WORK)
@@ -113,6 +114,17 @@ execute_process(COMMAND "${EXE}" shape "${WORK}/a.mgproj" --track lead --strateg
 if(NOT _r8 EQUAL 0)
     fail("two runs without controls: exit ${_r8} (want 0)")
 endif()
+
+# 5. On a copy, so that a fault cannot change the fixture.
+file(COPY_FILE "${SRC}" "${WORK}/own.mgproj")
+foreach(_out own.mgproj ./own.mgproj)
+    execute_process(COMMAND "${EXE}" shape own.mgproj --track lead --strategy ex_accent_shaping --out "${_out}" WORKING_DIRECTORY "${WORK}"
+                    OUTPUT_QUIET ERROR_VARIABLE _e9 RESULT_VARIABLE _r9)
+    file(SHA256 "${WORK}/own.mgproj" _own)
+    if(NOT _r9 EQUAL 2 OR NOT _e9 MATCHES "--out names the input file" OR NOT _own STREQUAL _src_hash)
+        fail("5: --out ${_out} names the input: exit ${_r9} (want 2, input unchanged): ${_e9}")
+    endif()
+endforeach()
 
 if(_failures GREATER 0)
     message(FATAL_ERROR "shape_expression: ${_failures} failure(s)")
