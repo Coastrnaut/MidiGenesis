@@ -55,7 +55,10 @@ LayeredRollEditor::LayeredRollEditor(StudioDocument* doc, LayeredRollWidget* vie
         layers_ = fresh.ok() ? std::move(fresh).take() : TrackLayerModel{};
         endWideScope();
         view_->forgetSong();
-        if (shared_) shared_->clearRange();  // a range of bars chosen in the last song would select notes of this one
+        if (shared_) {
+            shared_->clearNotes();  // also those of a track that this roll does not edit
+            shared_->clearRange();  // a range of bars chosen in the last song would select notes of this one
+        }
         refresh();
     };
     connect(doc_, &StudioDocument::projectOpened, this, otherSong);
