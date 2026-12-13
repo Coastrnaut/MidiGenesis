@@ -8,6 +8,7 @@
 // notes without their changed chord, a note on an unselected new track, locked material, a selection with no change, a
 // moved target (stale), a confirmed hash different from the preview, and invalid selections.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <cstdio>
 #include <functional>
 #include <string>

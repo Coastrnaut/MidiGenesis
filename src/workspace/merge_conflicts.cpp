@@ -140,6 +140,23 @@ bool valueKindMatches(MergeItemKind k, const MergeValue& v) {
 }
 }  // namespace
 
+namespace {
+// MG-3559: a note of the other version that came with its whole track and got one more new number is remembered with that one.
+void rememberCopies(StagedMerge& merge, const std::vector<WholeTrackAnswer>& answers, const std::vector<std::pair<StableId, StableId>>& copies) {
+    std::set<StableId> fromIncoming;
+    for (const WholeTrackAnswer& answer : answers)
+        if (answer.value && answer.side == MergeSide::Incoming)
+            for (const Note& n : answer.value->notes) fromIncoming.insert(n.id);
+    for (const auto& [number, copy] : copies) {
+        if (!fromIncoming.count(number)) continue;
+        StableId there = number;  // its number in the other version
+        for (const auto& [from, to] : merge.numbers)
+            if (to == number) there = from;
+        merge.numbers[there] = copy;
+    }
+}
+}  // namespace
+
 Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vector<ConflictResolution>& resolutions) {
     auto bad = [](std::string m) { return Error{"ws.merge.resolution", std::move(m)}; };
     std::map<std::string, const ConflictResolution*> byKey;
@@ -221,7 +238,11 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
         return bad("the answer for note " + std::to_string(wanted.note->id) + " puts it into track '" + name +
                    "', but the answer for that track does not have this note; choose another answer for one of them");
     }
-    for (const auto& pair : placeWholeTracks(result, staged, wholeTracks)) out.renumbered.push_back(pair);
+    const auto copies = placeWholeTracks(result, staged, wholeTracks);
+    out.renumbered = newNumbersIn(result.score, staged);
+    out.renumbered.insert(out.renumbered.end(), copies.begin(), copies.end());
+    rememberCopies(out, wholeTracks, copies);
+    rememberNumbers(result.score, numbersAfterMerge(staged.current.score, staged.incoming.score, out.numbers, out.numbersOf));
     setTrackFacts(result.score, staged, trackAnswers);  // MG-3552, MG-2232
     auto env = envelopeWithScore(staged.current, result.score, "merge with resolved conflicts");
     if (!env.ok()) return env.error();

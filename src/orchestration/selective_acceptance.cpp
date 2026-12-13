@@ -108,17 +108,14 @@ Result<SelectivePreview> previewSelection(ws::WorkspaceService& service, std::st
     // Dependencies of the taken notes.
     auto base = service.snapshotAt(m.baseRevision.str());
     if (!base.ok()) return base.error();
-    const auto inNotes = notesOf(cs);
-    std::set<StableId> renumberedTo;
-    for (const auto& [from, to] : m.renumbered) renumberedTo.insert(to);
+    const auto inNotes = notesOf(m.incoming.score);  // with the numbers of the merged song (MG-3559)
     auto inRegion = [&](Tick t) { return !scope.begin || (t >= *scope.begin && t < *scope.end); };
-    auto trackSelected = [&](StableId id) { return sel.tracks.empty() || std::find(sel.tracks.begin(), sel.tracks.end(), id) != sel.tracks.end(); };
+    auto trackSelected = [&](StableId id) { return m.scope.tracks.empty() || std::find(m.scope.tracks.begin(), m.scope.tracks.end(), id) != m.scope.tracks.end(); };
     std::size_t takenNotes = 0;
     for (const auto& a : m.applied) {
         if (a.rfind("note:", 0) != 0) continue;
         ++takenNotes;
         const StableId id = static_cast<StableId>(std::stoull(a.substr(5)));
-        if (renumberedTo.count(id)) continue;  // an independently created note, taken at its own place
         auto it = inNotes.find(id);
         if (it == inNotes.end()) continue;  // a removal: nothing lands outside the selection
         if (!inRegion(it->second.note.start) || !trackSelected(it->second.track))

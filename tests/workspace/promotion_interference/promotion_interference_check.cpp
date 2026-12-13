@@ -6,6 +6,7 @@
 // no flag for: draft with the same new chords,
 // chords changed only in bars without draft notes, drums, removed-only notes, an untouched main).
 #include "mg_test_main.h"
+#include <algorithm>
 #include <cstdio>
 #include <functional>
 #include <optional>
