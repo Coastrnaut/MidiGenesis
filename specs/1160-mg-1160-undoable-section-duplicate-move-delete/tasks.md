@@ -6,14 +6,14 @@
 
 ## Phase 1: User Stories 1 and 3 (P1)
 
-- [ ] T001 [US1] Add SectionOp::Delete, its name, label, plan and refusals to include/midigenesis/arrange/section_edit.h and src/arrange/section_edit.cpp (FR-001, FR-002, FR-005, FR-006, FR-010, FR-012)
-- [ ] T002 [US3] Carry tempo, metre, key and track settings over the cut in src/arrange/section_edit.cpp (FR-011)
-- [ ] T003 [US1] Extend tests/core_standalone/section_edit_check.cpp with delete: material, edges, settings, every refusal
-- [ ] T004 [US1] Offer "Delete with its bars" in src/gui/section_edit_panel.cpp and extend tests/gui/test_section_edit_panel.cpp (FR-007)
+- [X] T001 [US1] Add SectionOp::Delete, its name, label, plan and refusals to include/midigenesis/arrange/section_edit.h and src/arrange/section_edit.cpp (FR-001, FR-002, FR-005, FR-006, FR-010, FR-012)
+- [X] T002 [US3] Carry tempo, metre, key and track settings over the cut in src/arrange/section_edit.cpp (FR-011)
+- [X] T003 [US1] Extend tests/core_standalone/section_edit_check.cpp with delete: material, edges, settings, every refusal
+- [X] T004 [US1] Offer "Delete with its bars" in src/gui/section_edit_panel.cpp and extend tests/gui/test_section_edit_panel.cpp (FR-007)
 
 ## Phase 2: User Story 2 (P1)
 
-- [ ] T005 [US2] Write tests/core_standalone/section_ops_undo_check.cpp and register workspace.section_ops_undo in tests/arrangement.cmake, with its row in docs/lab/engineering/gates/core-step-dropped-tests.tsv (FR-003, FR-004, FR-008, FR-009, FR-013)
+- [X] T005 [US2] Write tests/core_standalone/section_ops_undo_check.cpp and register workspace.section_ops_undo in tests/arrangement.cmake, with its row in docs/lab/engineering/gates/core-step-dropped-tests.tsv (FR-003, FR-004, FR-008, FR-009, FR-013)
 
 ## Phase 3: Checks
 
