@@ -232,7 +232,11 @@ std::optional<Viewport> ZoomHistory::back(const Viewport& now) {
         past_.pop_back();
         v.width = now.width;
         v.height = now.height;
-        v.rows = now.rows;
+        if (v.rows != now.rows) {  // MG-1503: other rows are shown now, so the old height and place mean nothing
+            v.rows = now.rows;
+            v.rowHeight = now.rowHeight;
+            v.scrollY = now.scrollY;
+        }
         v.clampScroll();
         if (!(v == now)) return v;
     }

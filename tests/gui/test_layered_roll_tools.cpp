@@ -404,6 +404,15 @@ void TestLayeredRollTools::snapSwitch() {
     QCOMPARE(drawnStart(), Tick(1624));
     QCOMPARE(moved(), Tick(480 + 88));
     QCOMPARE(resized(), Tick(240 + 88));
+    // "Move notes to the grid" is asked for, so it works with the switch off too.
+    const QPoint from = r.on(r.a[1]);
+    r.drag(from, from + QPoint(11, 0));
+    r.view.adoptSelection({r.a[1]});
+    emit r.view.quantizeRequested(0);
+    QCOMPARE(int(r.view.quantizePreviewChanges().size()), 1);
+    QCOMPARE(r.view.quantizePreviewChanges().front().newStart, Tick(600));
+    QTest::keyClick(&r.view, Qt::Key_Escape);
+    QCOMPARE(r.note(r.a[1])->start, Tick(568));
     // Changed somewhere else, the button follows.
     r.view.setSnapSettings({true, noteDivision(8)});
     QVERIFY(snap->isChecked());

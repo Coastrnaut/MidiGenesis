@@ -289,6 +289,18 @@ int zoomHistory() {
     wide.height = 240;
     const auto b = h.back(wide);
     CHECK(b && b->width == 1500 && b->height == 240 && b->zoom == start.zoom);
+    // A step from a view that showed only some rows: the time goes back, the rows stay where they are.
+    Viewport folded = start;
+    folded.rows = {46, 42, 38, 36};
+    folded.rowHeight = 32;
+    folded.scrollY = 0;
+    Viewport now = zoomHorizontal(start, 1, 0);
+    now.scrollY = 60 * now.rowHeight;
+    h.clear();
+    h.record(folded, now);
+    const auto f = h.back(now);
+    CHECK(f && f->zoom == start.zoom && f->rows.empty() && f->rowHeight == now.rowHeight && f->scrollY == now.scrollY);
+    h.clear();
     for (std::size_t i = 0; i < ZoomHistory::kCapacity + 20; ++i) h.record(start, wide);
     CHECK(h.size() == ZoomHistory::kCapacity);
     h.clear();
