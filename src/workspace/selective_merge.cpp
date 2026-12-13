@@ -622,27 +622,6 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
         (void)applyMergeValue(R, MergeItemKind::Track, std::to_string(id), MergeValue{});
         out.applied.push_back("track:" + std::to_string(id));
     }
-    // Each answer is tried alone; one that would change locked music is not offered.
-    for (MergeConflict& asked : out.conflicts) {
-        if (!isWholeTrackConflict(asked)) {  // the place of the incoming value was looked at above, the one of the base was not
-            if (asked.base == asked.current || asked.reason == "locked") continue;
-            RevisionEnvelope trial = R;
-            if (asked.kind == MergeItemKind::Note) asked.baseFits = !lockedPlace(asked.base);
-            else if (applyMergeValue(trial, asked.kind, asked.identity, asked.base).ok())
-                asked.baseFits = orch::lockViolations(current.score, trial.score).empty();
-            continue;
-        }
-        for (const MergeSide side : {MergeSide::Incoming, MergeSide::Base}) {
-            std::vector<WholeTrackAnswer> answers;
-            for (const StableId id : wholeTracks)
-                answers.push_back(wholeTrackAnswer(out, id, std::to_string(id) == asked.identity ? side : MergeSide::Current));
-            RevisionEnvelope trial = R;
-            (void)placeWholeTracks(trial, out, answers);
-            const bool fits = orch::lockViolations(current.score, trial.score).empty();
-            (side == MergeSide::Incoming ? asked.incomingFits : asked.baseFits) = fits;
-        }
-        if (!asked.incomingFits) asked.reason = "locked";
-    }
     // 3. Chords and sections in the region.
     if (scope.chords) {
         std::set<Tick> keys;
@@ -673,6 +652,30 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
             const MergeValue b = constraintValue(B, id), c = constraintValue(C, id), i = constraintValue(I, id);
             if (auto s = decide(MergeItemKind::Constraint, id, b, c, i, false); !s.ok()) return s.error();
         }
+    }
+    // Each answer is tried alone; one that would change locked music is not offered.
+    for (MergeConflict& asked : out.conflicts) {
+        if (!isWholeTrackConflict(asked)) {  // the place of the incoming value was looked at above, the one of the base was not
+            if (asked.base == asked.current || asked.reason == "locked") continue;
+            if (asked.kind == MergeItemKind::Note) {
+                asked.baseFits = !lockedPlace(asked.base);
+                continue;
+            }
+            RevisionEnvelope trial = R;
+            if (applyMergeValue(trial, asked.kind, asked.identity, asked.base).ok())
+                asked.baseFits = orch::lockViolations(current.score, trial.score).empty();
+            continue;
+        }
+        for (const MergeSide side : {MergeSide::Incoming, MergeSide::Base}) {
+            std::vector<WholeTrackAnswer> answers;
+            for (const StableId id : wholeTracks)
+                answers.push_back(wholeTrackAnswer(out, id, std::to_string(id) == asked.identity ? side : MergeSide::Current));
+            RevisionEnvelope trial = R;
+            (void)placeWholeTracks(trial, out, answers);
+            const bool fits = orch::lockViolations(current.score, trial.score).empty();
+            (side == MergeSide::Incoming ? asked.incomingFits : asked.baseFits) = fits;
+        }
+        if (!asked.incomingFits) asked.reason = "locked";
     }
     // MG-3552, MG-2232: whether a sound is only for listening, and which engine wrote which bars. A track with an open conflict has the
     // value of the current version so far, so its facts come from there too.
