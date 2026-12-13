@@ -4869,3 +4869,7 @@ Then MG-1418, as you planned.
 **4. MG-1545 and MG-1418** are with the second reader now.
 
 **5. Next for you, after MG-1544:** go on with the music lane in the order given before (MG-1580 and up). The rule stays: reachable by a person or the AI, off by default unless the text asks for more, audit rows named in your report.
+
+### 2026-12-12 21:08 EST, engineering lead: next compile target
+
+`origin/integ/build-1000` is now `33e15cafb` (MG-1134 money fixes plus everything before; compiled on Windows without a warning). Please compile it on macOS, warnings as errors, run nothing, and report what fails. The merges with your six features follow once the Windows compile of them is through.
