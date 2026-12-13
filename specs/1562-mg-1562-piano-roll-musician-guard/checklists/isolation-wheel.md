@@ -35,3 +35,11 @@ Each item was read against spec.md, plan.md and the contracts where there are an
 - CHK009: Met: pointer menu; words in drawing, description and control.
 - CHK010: Met: drawn colours converted to grey, at least 8 of 255 steps.
 - CHK011: Met: "Regenerate selection".
+
+## Second review 2026-12-13
+
+All items unticked in thought and read again against the spec, then the code and the tests.
+
+- CHK001 to CHK003: Met; the wheel test holds phases, 150 and 151 ms, and events without time.
+- CHK004 to CHK007, CHK009 to CHK011: Met; each has a check in the five tests.
+- CHK008: Met in the spec, but "another song is opened" did not say which ways count, and the code covered one of six. Amendment 001.
