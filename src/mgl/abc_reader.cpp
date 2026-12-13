@@ -187,9 +187,10 @@ public:
             }
             row = row.substr(0, row.find('%'));
             if (trimmed(row).empty()) continue;
-            // "G:|" at the start of a line of music is a note and a repeat sign, not a field.
-            const bool noteAndRepeat = inTune && row.size() > 2 && isNoteLetter(row[0]) && (row[2] == '|' || row[2] == ':');
-            if (row.size() > 1 && row[1] == ':' && (isLetter(row[0]) || row[0] == '+') && !noteAndRepeat) {
+            // "G:|" or "z:|" at the start of a line of music is a note or rest and a repeat sign, not a field.
+            const bool musicAndRepeat = inTune && row.size() > 2 && (isNoteLetter(row[0]) || std::string_view("zZxy").find(row[0]) != std::string_view::npos) &&
+                                        (row[2] == '|' || row[2] == ':');
+            if (row.size() > 1 && row[1] == ':' && (isLetter(row[0]) || row[0] == '+') && !musicAndRepeat) {
                 if (!field(row[0], trimmed(row.substr(2)), inTune)) return false;
                 if (row[0] == 'K') inTune = true;
                 continue;
@@ -652,7 +653,8 @@ private:
     }
 
     // Writes the voice out in play order: repeats twice, endings 1 and 2, tied notes joined, bars checked. A ":|" without a
-    // "|:" goes back to the last repeat sign or double bar. A ":|" that closes a second ending repeats nothing.
+    // "|:" goes back to the last repeat sign or double bar (ABC 2.1, section 4.8). A second ending lasts to "||", ":|",
+    // "|]" or "[|" (section 4.10) or to a new first ending, not to a plain "|". A ":|" that closes it repeats nothing.
     bool play(const Voice& v, std::int64_t pickup, std::vector<Played>& out) {
         const std::vector<Symbol>& symbols = v.symbols;
         std::size_t last = 0;  // the last note, chord or rest; the bar after it may be short
@@ -707,8 +709,8 @@ private:
             }
             ++i;
             const bool doubleBar = symbol.line && symbol.maySplitBar;  // repeat signs too
-            if (doubleBar) inSecondEnding = false;
             if (symbol.ending == 2) inSecondEnding = true;
+            else if (doubleBar || symbol.ending == 1) inSecondEnding = false;
             if (symbol.endRepeat || symbol.startRepeat || (doubleBar && !secondTime && !opened)) {
                 secondTime = false;
                 opened = symbol.startRepeat;

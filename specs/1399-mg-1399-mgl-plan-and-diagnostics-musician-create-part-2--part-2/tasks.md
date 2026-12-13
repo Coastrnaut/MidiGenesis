@@ -37,3 +37,4 @@ T001 -> T002 -> T003 -> T004 -> T005 -> T006.
 - [X] T015 Leave form, parts, tempo and key to the preset where the brief states none, so that the project stays the same per amendments/001.md (contradicts)
 - [X] T016 Cases that compose the songs in tests/core_standalone/tempo_beat_unit_check.cpp (written, not run)
 - [X] T017 Name the intended changes in docs/cli/README.md and docs/lab/reference/guides/workspace-cli.md
+- [X] T018 `--tempo` names the real limits, 40..200 BPM; it said 20..400 and left the refusal to the composer, src/cli_ws/ws_cli.cpp; cases in tests/cli/compose_title_from_brief.cmake (written, not run)

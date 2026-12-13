@@ -20,3 +20,7 @@
 ## Dependencies
 
 T001 before T002 before T004; T003 independent.
+
+## Phase 4: Convergence
+
+- [X] T005 Self-test case `deleted-returned-every-name`: all 15 names with the whole line (feature and successor); only 3 names and the start of the line were tested, tools/repo_check/checks/no_python_tooling.cpp per FR-001, FR-002 (partial; written, not run)

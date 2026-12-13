@@ -20,3 +20,7 @@ a second ending closed with a repeat sign was played twice; a line that begins w
 note lost; a spacer with a width (y20) was refused. Known and left: text after a blank line is still read as part of
 the tune, and a rest at the very end of a tune does not lengthen the song. No real ABC file from outside has been
 tried, and nothing was run.
+
+After the second read (amendments/001.md): a new first ending did not end the second ending, so its repeat sign was
+lost; and a line that starts with z:| was still taken for a field. Both are closed, with one case per rule. The compiled
+program imported the fourteen small tunes of the cases by hand and wrote the expected notes in order. No test was run.
