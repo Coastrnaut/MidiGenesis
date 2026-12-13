@@ -187,7 +187,9 @@ public:
             }
             row = row.substr(0, row.find('%'));
             if (trimmed(row).empty()) continue;
-            if (row.size() > 1 && row[1] == ':' && (isLetter(row[0]) || row[0] == '+')) {
+            // "G:|" at the start of a line of music is a note and a repeat sign, not a field.
+            const bool noteAndRepeat = inTune && row.size() > 2 && isNoteLetter(row[0]) && (row[2] == '|' || row[2] == ':');
+            if (row.size() > 1 && row[1] == ':' && (isLetter(row[0]) || row[0] == '+') && !noteAndRepeat) {
                 if (!field(row[0], trimmed(row.substr(2)), inTune)) return false;
                 if (row[0] == 'K') inTune = true;
                 continue;
@@ -406,7 +408,8 @@ private:
             const char c = s[i];
             const char next = i + 1 < s.size() ? s[i + 1] : '\0';
             bool read = true;
-            if (c == ' ' || c == '\t' || c == '\r' || c == '`' || c == 'y' || c == '$' || c == '\\') ++i;  // layout only
+            if (c == ' ' || c == '\t' || c == '\r' || c == '`' || c == '$' || c == '\\') ++i;  // layout only
+            else if (c == 'y') while (++i < s.size() && isDigit(s[i])) {}  // a gap in the printed music, "y" or "y20"
             else if (c == '"') read = skipTo(s, i, '"', "chord name(s) or text(s)");
             else if (c == '!') read = skipTo(s, i, '!', "decoration(s)");
             else if (c == '{') read = skipTo(s, i, '}', "group(s) of grace notes");
@@ -648,7 +651,8 @@ private:
         return 0;
     }
 
-    // Writes the voice out in play order: repeats twice, endings 1 and 2, tied notes joined, bars checked.
+    // Writes the voice out in play order: repeats twice, endings 1 and 2, tied notes joined, bars checked. A ":|" without a
+    // "|:" goes back to the last repeat sign or double bar. A ":|" that closes a second ending repeats nothing.
     bool play(const Voice& v, std::int64_t pickup, std::vector<Played>& out) {
         const std::vector<Symbol>& symbols = v.symbols;
         std::size_t last = 0;  // the last note, chord or rest; the bar after it may be short
@@ -657,7 +661,7 @@ private:
         std::map<int, std::size_t> held;  // pitch -> index in out of a note tied to the next one
         std::int64_t time = 0;
         std::size_t i = 0, repeatStart = 0;
-        bool secondTime = false;
+        bool secondTime = false, opened = false, inSecondEnding = false;
         while (i < symbols.size()) {
             const Symbol& symbol = symbols[i];
             if (!symbol.isBar) {
@@ -686,7 +690,7 @@ private:
             if (symbol.line && !symbol.maySplitBar && time > 0 && (time - pickup) % barLength_ != 0 && i < last)
                 return refuseAt(symbol.place, "the bar before this line does not fill the metre " + std::to_string(table_.meterNumerator) + "/" +
                                                   std::to_string(table_.meterDenominator));
-            if (symbol.endRepeat && !secondTime) {
+            if (symbol.endRepeat && !secondTime && !inSecondEnding) {
                 secondTime = true;
                 i = repeatStart;
                 continue;
@@ -696,12 +700,18 @@ private:
                 while (i < symbols.size() && !symbols[i].endRepeat) ++i;
                 if (i == symbols.size()) return refuseAt(symbol.place, "the first ending has no repeat sign at its end");
                 secondTime = false;
+                inSecondEnding = symbols[i].ending == 2;
+                opened = symbols[i].startRepeat;
                 repeatStart = ++i;
                 continue;
             }
             ++i;
-            if (symbol.endRepeat || symbol.startRepeat) {
+            const bool doubleBar = symbol.line && symbol.maySplitBar;  // repeat signs too
+            if (doubleBar) inSecondEnding = false;
+            if (symbol.ending == 2) inSecondEnding = true;
+            if (symbol.endRepeat || symbol.startRepeat || (doubleBar && !secondTime && !opened)) {
                 secondTime = false;
+                opened = symbol.startRepeat;
                 repeatStart = i;
             }
         }

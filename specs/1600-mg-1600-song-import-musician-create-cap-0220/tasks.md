@@ -38,3 +38,10 @@
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007 -> T008 -> T009 -> T010 -> T011 -> T013 -> T014 -> T015 -> T012. MVP: T001..T004, T009.
+
+## Phase 7: Convergence
+
+- [X] T016 A `:|` without `|:` goes back to the last double bar, as ABC 2.1 says; it went back to the last repeat sign or the start and played too much, src/mgl/abc_reader.cpp per US1/AC2 (contradicts)
+- [X] T017 A `:|` that closes a second ending repeats nothing; it played the second ending twice per US1/AC2 (contradicts)
+- [X] T018 A line of music that starts with a note and a repeat sign (`G:|`) is read as music, not as a field, and the spacer `y20` is skipped per FR-004 (partial)
+- [X] T019 Cases for T016 to T018 in tests/core_standalone/note_import_check.cpp (written, not run)

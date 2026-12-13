@@ -71,6 +71,17 @@ int checkSongs() {
     CHECK(notesOf(*voices.song, 0) == upper);
     CHECK(notesOf(*voices.song, 1) == (std::vector<Expected>{{0, 3840, 72}}));
 
+    // Repeats as they are often written: no "|:" after a double bar, a second ending closed by ":|", a line that starts
+    // with a note and a repeat sign, and a printing gap. One bar each: C, then D twice, then E F E G, then A.
+    const auto repeats = mgl::importSong("X:3\nM:4/4\nL:1/1\nK:C\nC || y20 D :|\n|: E |1 F :|2 G :| A |]\n", ImportFormat::Abc);
+    if (!repeats.ok()) print(repeats);
+    CHECK(repeats.ok());
+    std::vector<int> order;
+    for (const Expected& n : notesOf(*repeats.song, 0)) order.push_back(n.pitch);
+    CHECK(order == (std::vector<int>{60, 62, 62, 64, 65, 64, 67, 69}));
+    const auto lineStart = mgl::importSong("X:4\nM:4/4\nL:1/1\nK:C\n|: C |\nG:|\n", ImportFormat::Abc);
+    CHECK(lineStart.ok() && notesOf(*lineStart.song, 0).size() == 4);
+
     const auto list = mgl::importSong(noteList(R"({"tick":480,"dur":240,"pitch":69})"), ImportFormat::NoteList);
     if (!list.ok()) print(list);
     CHECK(list.ok() && list.song->tracks.size() == 2);
