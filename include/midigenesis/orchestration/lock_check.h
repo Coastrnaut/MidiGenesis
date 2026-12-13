@@ -13,6 +13,7 @@ namespace mg::orch {
 // Ok when `after` keeps everything that is locked in `before`; otherwise the code "locks.refused" and the text of the
 // contract. Not compared: the settings of a track that is not locked itself, and tempo, metre and key outside locked bars,
 // also when a track or a single note is locked there.
-Status checkLocksBeforeSaving(const Composition& before, const Composition& after);
+enum class ControllerSource { Song, PlanOnly };  // PlanOnly: compiling a plan, which keeps no controllers of the song
+Status checkLocksBeforeSaving(const Composition& before, const Composition& after, ControllerSource controllers = ControllerSource::Song);
 
 }  // namespace mg::orch

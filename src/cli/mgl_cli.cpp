@@ -103,8 +103,8 @@ Args parseArgs(int argc, char** argv, int from, const std::set<std::string>& val
 }
 
 // MG-3558: after a change and before the first file is written. Prints which lock is touched and returns 5, or returns 0.
-int refuseLocked(const Composition& before, const Composition& after) {
-    const auto st = orch::checkLocksBeforeSaving(before, after);
+int refuseLocked(const Composition& before, const Composition& after, orch::ControllerSource controllers = orch::ControllerSource::Song) {
+    const auto st = orch::checkLocksBeforeSaving(before, after, controllers);
     if (st.ok()) return 0;
     std::cerr << "error: [" << st.error().code << "] " << st.error().message << "\n";
     return code(CliExit::Validation);
@@ -395,7 +395,7 @@ int cmdCompile(const Args& a) {
     if (!r.ok()) return code(mgl::cliExitCode(r.diagnostics));
     const Composition& c = *r.composition;
     if (base)
-        if (int rc = refuseLocked(*base, c); rc != 0) return rc;  // MG-3558: before the first file
+        if (int rc = refuseLocked(*base, c, orch::ControllerSource::PlanOnly); rc != 0) return rc;  // MG-3558: before the first file
     midi::SmfExportReport midiReport;  // MG-830: the same export report as every MIDI export path (stderr)
     auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport)));
     if (!st) {

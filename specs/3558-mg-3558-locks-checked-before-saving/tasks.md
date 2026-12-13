@@ -68,3 +68,4 @@ The function first, then one command after the other; each is complete by itself
 - [x] T024 Compare controller values, bends, pressure and program changes in force at the start of locked bars in `src/orchestration/lock_check.cpp` (FR-008)
 - [x] T025 Test both, and a one-beat first bar beside a locked section, in `tests/core_standalone/locks_before_saving_check.cpp`; two sections of one name in the workspace in `tests/core_standalone/section_lock_notes_check.cpp` (FR-008, FR-011) (written, not run)
 - [x] T026 List the other places that look a section up by its name in `spec.md`
+- [x] T027 Leave a controller that the locked bars set on their first beat to the comparison of their material, and give compiling a plan its own words (`src/orchestration/lock_check.cpp`, `src/cli/mgl_cli.cpp`, `src/mcp/tools/authoring_tools.cpp`), with tests (FR-008) (written, not run)

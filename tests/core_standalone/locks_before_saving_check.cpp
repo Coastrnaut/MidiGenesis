@@ -100,7 +100,9 @@ std::string refusal(const Composition& before, const std::function<void(Composit
     const auto st = orch::checkLocksBeforeSaving(before, after);
     if (st.ok()) return {};
     check(st.error().code == "locks.refused", "the code of a refusal is " + st.error().code);
-    check(has(st.error().message, "nothing was saved") && has(st.error().message, "Unlock it first, or leave it out of the change: "),
+    const bool entering = has(st.error().message, " would enter bar ");
+    check(has(st.error().message, "nothing was saved") &&
+              has(st.error().message, entering ? "Unlock it first, leave it out of the change, or set the value back before the locked bars: " : "Unlock it first, or leave it out of the change: "),
           "the refusal says what happened and what to do: " + st.error().message);
     return st.error().message;
 }
@@ -170,7 +172,7 @@ void functionCases() {
     {  // controllers in force when locked bars (bars 5-8) begin
         Composition c = song();
         c.sections[1].locked = true;
-        const std::string head = "section 'Chorus' (bars 5-8) is locked (track 'Lead' would enter bar 5 with another ", tail = ", so set it back before the locked bars)";
+        const std::string head = "section 'Chorus' (bars 5-8) is locked (track 'Lead' would enter bar 5 with another ", tail = ")";
         using E = std::vector<ControlEvent>;
         auto add = [](const E& events) { return [=](Composition& x) { for (const auto& e : events) x.tracks[1].controls.push_back(e); }; };
         const auto cc = ControlType::ControlChange;
@@ -185,6 +187,22 @@ void functionCases() {
         refusedWith(refusal(c, add({{0, cc, 74, 64}})), head + "controller 74" + tail, "a controller without an agreed start value");
         check(refusal(c, add({{0, cc, 123, 0}, {0, cc, 120, 0}})).empty(), "'all notes off' is over at once");
         check(refusal(c, add({{8 * kBar, cc, 64, 127}})).empty(), "an event behind the locked bars");
+        // The locked bars set their own value at their first beat: whatever comes before it is not heard there.
+        Composition own = c;
+        own.tracks[1].controls = {{4 * kBar, cc, 64, 127}, {4 * kBar, ControlType::ProgramChange, 40, 0}};
+        check(refusal(own, add({{0, cc, 64, 60}, {0, ControlType::ProgramChange, 12, 0}})).empty(), "an earlier change, when the locked bars set their own value");
+        // An event at the first beat itself is told once, as a change in the bar.
+        const std::string at = refusal(c, add({{4 * kBar, cc, 64, 127}}));
+        refusedWith(at, "section 'Chorus' (bars 5-8) is locked (track 'Lead' would change in bar 5)", "an event at the first locked beat");
+        check(!has(at, "would enter"), "an event at the first locked beat is not told twice: " + at);
+        // Compiling a plan keeps no controllers, so its refusal says something else than "set it back".
+        Composition loud = c, rebuilt = c;
+        loud.tracks[1].controls = {{0, cc, 7, 80}};
+        const auto st = orch::checkLocksBeforeSaving(loud, rebuilt, orch::ControllerSource::PlanOnly);
+        check(!st.ok() && has(st.error().message, "compiling a plan keeps none but those that a PATCH in the plan writes. Unlock it, or change the song with a patch instead: section 'Chorus'") &&
+                  has(st.error().message, "would enter bar 5 with another controller 7") && !has(st.error().message, "set the value back"),
+              "compiling over a song with a volume: " + (st.ok() ? std::string("passes") : st.error().message));
+        check(refusal(c, [](Composition&) {}).empty() && orch::checkLocksBeforeSaving(c, c, orch::ControllerSource::PlanOnly).ok(), "compiling the same song again");
         // Per track: the Bass keeps its own values, and a track that is silent in the locked bars has nothing to protect.
         refusedWith(refusal(c, [](Composition& x) { x.tracks[0].controls.push_back({0, ControlType::ControlChange, 64, 127}); }), "track 'Bass' would enter bar 5", "the other track");
         Composition silent = c;
@@ -496,6 +514,14 @@ void planCases(const Commands& x) {
         // Another seed gives other notes in the locked bars.
         x.refused({"mgl", "compile", "plan.mgl", "--seed", "8", "--base", name, "--out", "other.mid", "--project", "other.mgproj"}, p.words, {"other.mid", "other.mgproj"},
                   std::string("compile --base, other notes, ") + p.name);
+    }
+    {  // a volume before the locked bars: the new song would not have it, and the refusal says what can be done
+        Composition c = base;
+        c.sections.back().locked = true;
+        c.tracks.back().controls.push_back({0, ControlType::ControlChange, 7, 80});
+        check(saveProject(x.file("plan-loud.mgproj"), c).ok(), "save plan-loud");
+        x.refused({"mgl", "compile", "plan.mgl", "--seed", "7", "--base", "plan-loud.mgproj", "--out", "loud.mid", "--project", "loud.mgproj"},
+                  "Unlock it, or change the song with a patch instead: section 'B' (bars 5-8) is locked", {"loud.mid", "loud.mgproj"}, "compile --base over a song with a volume");
     }
     // The same plan in another key. The locked bars would stand in that key, also when every note stayed.
     std::string inG = kPlan;

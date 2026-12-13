@@ -106,7 +106,7 @@ The musician gives one track a later beat and wants the locked bars to stay as t
 - **FR-005**: `mgl patch` MUST check before it writes the plan file or the song file, and its dry run MUST report the same refusal with the same exit code. The MCP tool `edit.preview` MUST say the same as `edit.apply`.
 - **FR-006**: A change of a whole track that holds locked bars (`adjust_track`) MUST be refused; it MUST NOT change only part of the track.
 - **FR-007**: `mgl compile --base` MUST carry the region locks of the base song into the new song, and the shared check MUST refuse a result that lost or altered a region lock. A plan that gives locked bars the same notes as before MUST pass, so that the advice to leave a section out of the change is true.
-- **FR-008**: Controller events, pitch bends, program changes and chords in locked bars MUST be protected like notes. Tempo, metre and key MUST stay in locked bars as they are heard there: what is in force at the start of the bars and every change inside them. A change that lies before the locked bars and still holds in them MUST be refused; one that is taken back before them, or that starts behind them, MUST pass. The same MUST hold for every controller value, pitch bend, pressure and program change on a track that sounds in the locked bars; the refusal MUST then say to set the value back before them.
+- **FR-008**: Controller events, pitch bends, program changes and chords in locked bars MUST be protected like notes. Tempo, metre and key MUST stay in locked bars as they are heard there: what is in force at the start of the bars and every change inside them. A change that lies before the locked bars and still holds in them MUST be refused; one that is taken back before them, or that starts behind them, MUST pass. The same MUST hold for every controller value, pitch bend, pressure and program change on a track that sounds in the locked bars; the refusal MUST then say to set the value back before them. A controller that the locked bars set themselves on their first beat MUST NOT be compared before them. `mgl compile --base` MUST say instead that compiling keeps only the controllers of a `PATCH` in the plan, and to unlock the material or change the song with a patch.
 - **FR-011**: When several sections have one name, only the locked one MUST be protected, and a refusal MUST give the bars of each locked one that would change.
 - **FR-009**: A song without locks MUST come out byte for byte as before, from every command of FR-001; a command that writes an unchanged song MUST never refuse because of a lock.
 - **FR-010**: The user guide MUST say that a song made with `song-from-source` does not carry over the locks of its source.
@@ -123,6 +123,13 @@ What the existing rule does not compare; this feature writes it down and does no
 - Tempo, metre and key for a locked track or a single locked note. Only locked bars (section, region lock) protect them. A locked track would otherwise freeze the tempo of the whole song.
 - Settings of a whole track that only has locked bars in it, not a lock of its own: instrument, channel, volume, pan, mute. (A program change event that still holds in the locked bars does count.) `mgl patch` can therefore still give such a track another instrument. A locked track keeps them all.
 - A plan compiled over a base (`mgl compile --base`) keeps the numbers of equal notes in locked bars only when the plan itself writes them. A plan whose `PATCH` writes notes into bars of a region lock gives them new numbers, so it is refused even when the notes are equal. This errs on the safe side.
+
+- A note that ended before the locked bars and only rings into them through a held pedal counts as silent there, so its controllers are not compared.
+- Controller values are compared per track. Two tracks that share one MIDI channel change each other's values, and this is not seen.
+
+## Finding for another number: compiling drops controllers
+
+`mgl compile PLAN --base SONG` writes the song anew from the plan and keeps only what is locked. The controllers, bends and program changes of every track that is not locked itself are gone, also when nothing in the song is locked, and the command does not say so. Read in the code and seen by hand on 2026-12-13 with a song that had one volume event. Not changed here.
 
 ## Tempo, metre and key
 

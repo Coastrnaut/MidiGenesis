@@ -72,7 +72,8 @@ change. A change of a whole track with a locked section in it is refused, never 
 
 Locked bars keep their notes, controllers, pitch bends, program changes and chords, and the tempo, metre and
 key that hold in them: compiling a plan with another `KEY` over the song is refused too. A pedal, controller, bend or
-program change before the locked bars that still holds when they begin is refused as well; set it back before them. They do not keep the settings of a
+program change before the locked bars that still holds when they begin is refused as well; set it back before them. `mgl compile --base` keeps only the controllers that a `PATCH` in the plan
+writes, so it refuses a song with a locked section that other controllers reach; unlock it or use `mgl patch`. They do not keep the settings of a
 track that is not locked itself (instrument, channel, mute); lock the track for that. Importing, converting and exporting an
 unchanged song is never refused for its locks.
 

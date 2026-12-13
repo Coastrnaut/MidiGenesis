@@ -194,9 +194,11 @@ std::string controllerName(const Controller& c) {
     return c.second == 64 ? "sustain pedal" : "controller " + std::to_string(c.second);
 }
 
-// "track 'Lead' would enter bar 5 with another sustain pedal, so set it back before the locked bars" for every track that
+// "track 'Lead' would enter bar 5 with another sustain pedal" for every track that
 // sounds in the locked bars and has another controller value, bend or program in force when they begin. A change that lies
 // before them and still holds there counts, one that is taken back before them does not: the rule for the tempo, below.
+// A controller with an event exactly where the locked bars begin is left to the comparison of their material: that event
+// decides what is heard, whatever came before it.
 std::vector<std::string> enteringChanges(const Composition& before, const Composition& after, const RegionLock& lock) {
     std::vector<std::string> out;
     if (!(lock.kinds & kRegionControls)) return out;
@@ -209,6 +211,9 @@ std::vector<std::string> enteringChanges(const Composition& before, const Compos
         std::set<Controller> set;
         for (const auto& [which, value] : old) set.insert(which);
         for (const auto& [which, value] : fresh) set.insert(which);
+        for (const Track* t : {&was, now})
+            for (const auto& e : t->controls)
+                if (e.tick == lock.start) set.erase(controllerOf(e));
         std::string names;
         for (const auto& which : set) {
             auto valueIn = [&](const std::map<Controller, int>& values, const Track& t) -> std::optional<int> {
@@ -218,8 +223,7 @@ std::vector<std::string> enteringChanges(const Composition& before, const Compos
             if (valueIn(old, was) != valueIn(fresh, *now)) names += (names.empty() ? "" : ", ") + controllerName(which);
         }
         if (!names.empty())
-            out.push_back("track '" + was.name + "' would enter bar " + std::to_string(before.timeMap.tickToBar(lock.start).bar + 1) + " with another " + names +
-                          ", so set it back before the locked bars");
+            out.push_back("track '" + was.name + "' would enter bar " + std::to_string(before.timeMap.tickToBar(lock.start).bar + 1) + " with another " + names);
     }
     return out;
 }
@@ -295,6 +299,35 @@ bool heardOtherwise(const Composition& before, const Composition& after, const R
     return !enteringChanges(before, after, lock).empty() || !timingChange(before, after, lock).empty();
 }
 
+// The bars of every locked section and region lock, under the name that lockViolations uses for it. Stored region locks that
+// cannot be read protect the whole song.
+std::vector<std::pair<std::string, RegionLock>> lockedBars(const Composition& c) {
+    std::vector<std::pair<std::string, RegionLock>> out;
+    for (auto& section : lockedSectionRegions(c)) {
+        std::string key = "section:" + section.reason;
+        out.emplace_back(std::move(key), std::move(section));
+    }
+    const auto locks = regionLocksOf(c);
+    if (!locks.ok()) out.emplace_back("region:malformed", wholeSong());
+    else
+        for (const auto& l : locks.value()) out.emplace_back("region:" + l.id, l);
+    return out;
+}
+
+// What to do about a refused change. Stands before the list of locks, because the MCP tools cut a long text at its end.
+std::string advice(const Composition& before, const Composition& after, ControllerSource controllers) {
+    bool entering = false, inside = false;  // controllers set before locked bars, and in them
+    for (auto& [key, lock] : lockedBars(before)) {
+        entering = entering || !enteringChanges(before, after, lock).empty();
+        lock.kinds &= kRegionControls;
+        inside = inside || (lock.kinds != 0 && regionMaterialChanged(before, after, lock));
+    }
+    if (controllers == ControllerSource::PlanOnly && (entering || inside))
+        return "It has controllers, and compiling a plan keeps none but those that a PATCH in the plan writes. Unlock it, or change the song with a patch instead: ";
+    if (entering) return "Unlock it first, leave it out of the change, or set the value back before the locked bars: ";
+    return "Unlock it first, or leave it out of the change: ";
+}
+
 std::string sectionPart(const Composition& before, const Composition& after, const std::string& label) {
     // Two locked sections may have one name: each that would change is named with its bars.
     std::string out;
@@ -326,21 +359,6 @@ std::string partOf(const Composition& before, const Composition& after, const st
     return key + " is locked";
 }
 
-// The bars of every locked section and region lock, under the name that lockViolations uses for it. Stored region locks that
-// cannot be read protect the whole song.
-std::vector<std::pair<std::string, RegionLock>> lockedBars(const Composition& c) {
-    std::vector<std::pair<std::string, RegionLock>> out;
-    for (auto& section : lockedSectionRegions(c)) {
-        std::string key = "section:" + section.reason;
-        out.emplace_back(std::move(key), std::move(section));
-    }
-    const auto locks = regionLocksOf(c);
-    if (!locks.ok()) out.emplace_back("region:malformed", wholeSong());
-    else
-        for (const auto& l : locks.value()) out.emplace_back("region:" + l.id, l);
-    return out;
-}
-
 // Region locks that `after` no longer holds as they were. When the stored locks cannot be read, they must stay as stored.
 std::vector<std::string> lostRegionLocks(const Composition& before, const Composition& after) {
     std::vector<std::string> out;
@@ -359,7 +377,7 @@ std::vector<std::string> lostRegionLocks(const Composition& before, const Compos
 
 }  // namespace
 
-Status checkLocksBeforeSaving(const Composition& before, const Composition& after) {
+Status checkLocksBeforeSaving(const Composition& before, const Composition& after, ControllerSource controllers) {
     std::vector<std::string> parts;
     std::set<std::string> seen;
     for (const auto& key : lockViolations(before, after))
@@ -370,7 +388,7 @@ Status checkLocksBeforeSaving(const Composition& before, const Composition& afte
         if (!seen.count(key) && heardOtherwise(before, after, lock) && seen.insert(key).second) parts.push_back(partOf(before, after, key));
     for (auto& lost : lostRegionLocks(before, after)) parts.push_back(std::move(lost));
     if (parts.empty()) return okStatus();
-    std::string text = "the change touches locked material, so nothing was saved. Unlock it first, or leave it out of the change: ";
+    std::string text = "the change touches locked material, so nothing was saved. " + advice(before, after, controllers);
     for (std::size_t i = 0; i < parts.size(); ++i) {
         if (i == kMaxParts) {
             text += " and " + std::to_string(parts.size() - i) + " more";
@@ -379,7 +397,7 @@ Status checkLocksBeforeSaving(const Composition& before, const Composition& afte
         if (i > 0) text += "; ";
         text += parts[i];
     }
-    return Status::fail("locks.refused", text + ".");  // what to do stands first: the MCP tools cut a long text at its end
+    return Status::fail("locks.refused", text + ".");
 }
 
 }  // namespace mg::orch

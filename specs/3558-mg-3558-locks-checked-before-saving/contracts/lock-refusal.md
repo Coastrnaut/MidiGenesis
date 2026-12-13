@@ -15,7 +15,7 @@ What to do stands before the list, because the MCP tools cut a text after 512 ch
 | lost region lock | `region lock rl1 (bars 5-6, reason: approved melody) would be lost` |
 | unreadable | `the region locks stored in the song cannot be read, so nothing in it may change` |
 
-Bars count from 1. When only chords differ, the part says `its chords would change`. Another tempo, metre or key in the locked bars is added in the same way: `its tempo and key would change from bar 9`, where the bar is the first locked one in which it differs. A controller value, bend, pressure or program change set before the locked bars and still in force there reads `track 'Lead' would enter bar 9 with another sustain pedal, so set it back before the locked bars`. Two locked sections with one name are two parts. At most eight parts, then `and N more`.
+Bars count from 1. When only chords differ, the part says `its chords would change`. Another tempo, metre or key in the locked bars is added in the same way: `its tempo and key would change from bar 9`, where the bar is the first locked one in which it differs. A controller value, bend, pressure or program change set before the locked bars and still in force there reads `track 'Lead' would enter bar 9 with another sustain pedal`, and what to do is then `Unlock it first, leave it out of the change, or set the value back before the locked bars: `. When a compiled plan would lose controllers of locked bars it is `It has controllers, and compiling a plan keeps none but those that a PATCH in the plan writes. Unlock it, or change the song with a patch instead: `. Two locked sections with one name are two parts. At most eight parts, then `and N more`.
 
 | Command | Where the text goes | Result |
 |---|---|---|
