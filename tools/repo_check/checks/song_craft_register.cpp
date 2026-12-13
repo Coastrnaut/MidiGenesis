@@ -3,7 +3,7 @@
 //   mg_repo_check round5-research [--root DIR] [--note PATH] [--register PATH] [--self-test]
 //   mg_repo_check round5-research --plant DIR      (writes every planted case for the parity run)
 //   mg_repo_check round5-research --dump-register  (canonical JSON of the loaded register; reader parity only)
-// Checks docs/lab/engineering/rounds/round5/research/song-craft-register.md against the source register:
+// Checks docs/lab/engineering/research/studio-research-notes.md against the source register:
 //   structure, coverage (MG-612..MG-643 exactly once), row, evidence, range (S1100..S1149), lab-index, limits,
 //   fabrication, hygiene. Exit 0 ok, 1 violations, 2 unreadable input. Never touches the network.
 #include <algorithm>
@@ -20,7 +20,7 @@ namespace {
 using notetext::contains;
 using notetext::startsWith;
 
-const char* kNote = "docs/lab/engineering/rounds/round5/research/song-craft-register.md";
+const char* kNote = "docs/lab/engineering/research/studio-research-notes.md";
 const char* kRegister = "tools/repo_check/data/research";
 constexpr long long kLo = 1100, kHi = 1149;
 constexpr int kMinNew = 20, kMinLab = 10, kMinLimits = 3;
@@ -385,7 +385,7 @@ bool load(const Inputs& in, std::string* text, py::Value* reg, std::string* err)
     if (!t) return false;
     auto r = sreg::loadRegister(in.root / in.reg, err);
     if (!r) return false;
-    *text = std::move(*t);
+    *text = notetext::notePart(*t, "MG-613");
     *reg = std::move(*r);
     return true;
 }

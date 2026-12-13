@@ -52,7 +52,7 @@ if(NOT DEFINED NORMALISE_DIALOGS)
 endif()
 
 function(normalise_dialogs live_file)
-    set(baseline_file "${ROOT}/docs/lab/engineering/rounds/round3/ux/inventory.json")
+    set(baseline_file "${ROOT}/tools/repo_check/data/ux/inventory.json")
     if(NOT EXISTS "${baseline_file}")
         return()
     endif()

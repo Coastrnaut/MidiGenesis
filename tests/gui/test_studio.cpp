@@ -326,10 +326,13 @@ private slots:
         w.variations()->useCandidate(1);
         QCOMPARE(w.document()->comp().tracks.size(), source.tracks.size());
         QCOMPARE(w.variations()->candidates()[1].comp.tracks[0].notes, source.tracks[0].notes);  // source untouched
+        settle();
+        QVERIFY(w.quality()->playingText().contains("rests"));  // MG-3056: how the parts are played
         w.document()->undo();
         QCOMPARE(w.document()->comp().tracks.size(), std::size_t(0));
         settle();
         QCOMPARE(w.quality()->metricRows(), int(analysis::metricCatalog().size()));
+        QVERIFY(w.quality()->playingText().isEmpty());
         QVERIFY(w.quality()->unknownWarnings() > 0);  // empty document: warnings, not zeros
         std::vector<evo::Candidate> pool = cands;
         auto notesBefore = pool[0].comp.tracks[0].notes;

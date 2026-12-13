@@ -23,17 +23,18 @@ Run `midigenesis` with no arguments (or `midigenesis --help`) for the full usage
 | Command | What it does |
 |---|---|
 | `--version [--json]` | Version; `--json` prints the build provenance as one JSON object |
-| `generate [--preset ID \| --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--guard-pad-bass] --out FILE.mid [--project FILE.mgproj]` | Composes a song. `--prompt` uses the offline rule-based planner. `--bars 48 --meter 3/4` gives a song of exactly 48 bars in 3/4; the sections of the form keep their order and share. Opt-in switches (off by default, stored in the project): `--reuse-theme` restates an earlier section's theme in a later section of the same type and length, re-fitting its strong beats to the new chords; `--independent-bass` keeps each bass section's rhythm with its own chord tones; `--guard-pad-bass` repairs pad and bass lines that hold one pitch too long. |
+| `generate [--preset ID \| --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj]` | Composes a song. `--prompt` uses the offline rule-based planner. `--bars 48 --meter 3/4` gives a song of exactly 48 bars in 3/4; the sections of the form keep their order and share. Opt-in switches (off by default, stored in the project): `--reuse-theme` restates an earlier section's theme in a later section of the same type and length, re-fitting its strong beats to the new chords; `--independent-bass` keeps each bass section's rhythm with its own chord tones; `--guard-pad-bass` (off by default) repairs pad and bass lines that hold one pitch too long and prints one `pad_bass_repair:` line per repaired section (section, track, bars, engine, reasons). Engines that hold notes on purpose (drones, pedal points, `ambient_texture`) are left alone, a pad is judged by its whole chord, and `--one-note-riff Bass` keeps an intended one-note part. |
 | `shape FILE.mgproj\|FILE.mid --track NAME --strategy ex_ID [--seed N] [--tempo-map] [--pedal] [--expression] --out FILE.mgproj\|FILE.mid` | Shapes one track with an expression strategy (`ex_*`): velocity, timing, duration and articulation change, pitches never do. Opt-in: `--tempo-map` adds the strategy's tempo map (ritardando and rubato only), `--pedal` a sustain-pedal change at every chord, `--expression` a CC11 curve from the shaped velocities. The input file is not changed; `--out` naming it is refused (exit 2). |
-| `song-from-source SOURCE.mgproj\|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] --out FILE.mgproj\|FILE.mid` | Builds a song from an 8-bar source and a section plan (JSON `sections` with label, type, bars, energy, roles, carries_source and transition_in `none`, `fill` or `pickup`). `--no-transitions` leaves out every planned fill and pickup and changes no other note. `--out` naming the source or the plan is refused (exit 2). |
+| `song-from-source SOURCE.mgproj\|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] --out FILE.mgproj\|FILE.mid` | Builds a song from an 8-bar source and a section plan (JSON `sections` with label, type, bars, energy, roles, carries_source and transition_in `none`, `fill` or `pickup`; `"channels": "repeat"` allows more than 15 melodic tracks, which then share channels, for a DAW). `--no-transitions` leaves out every planned fill and pickup and changes no other note. `--out` naming the source or the plan is refused (exit 2). |
 | `validate FILE.mid [--lenient]` | Checks a MIDI file; warnings describe the material and do not fail the command |
 | `analyze FILE.mid\|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]` | Prints metrics; `--all` gives every catalogue metric, not only the 39 baseline ones; `--brief` compares the genre an MGL plan states with the genre of the brief |
 | `render FILE.mid\|FILE.mgproj --out FILE.wav` | Renders a WAV file |
 | `render A --ab B --out A.wav --out-b B.wav [--match-loudness]` | Renders two versions to compare. `--match-loudness` turns the louder one down until both measure within 0.5 LU (integrated loudness, ITU-R BS.1770-5) and shows each side's loudness and gain; without it both files equal a plain render. An output that is a folder or a link, or that names an input or the other output, is refused before rendering |
 | `render FILE --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]` | Renders bars A to B as a loop (2 passes by default). The bars before them (1 by default) play on the first pass only. `--transpose` shifts the loop's notes by -24 to 24 semitones for listening; drums and the file itself stay as they are |
-| `export FILE.mgproj --dir DIR [--name NAME] [--no-audio]` | Writes an export bundle |
+| `export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--format-0] [--chord-symbols]` | Writes an export bundle; `--format-0` adds `full_composition_format0.mid`, the song in one track for players that read nothing else; `--chord-symbols` writes the chords above the score |
 | `av FILE.mid\|FILE.mgproj --dir DIR [--name NAME] [--fps N]` | Audiovisual package and visual feed |
 | `midi-export ...` | Production MIDI folder for a DAW ([below](#production-midi-export)) |
+| `lanes list\|show\|check\|copy\|set\|remove\|export\|album ...` | One named track per lane of your DAW set, the same for every song ([below](#lanes-of-a-daw-set)) |
 | `batch CONFIG.json --dir DIR` | Runs a batch of jobs |
 | `campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on\|off]`, `campaign --resume DIR [--max-jobs N]` | Unattended compose and evolve jobs with checkpoints ([below](#campaigns)) |
 | `reproduce generation_settings.json` | Regenerates a song from its saved settings |
@@ -70,14 +71,30 @@ like `{"schema":"midigenesis.pins","version":1,"pins":{"<strategy id>":<seed>}}`
 ```text
 midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME]
         [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]
+        [--no-program-changes]
+midigenesis midi-export FILE.mid|FILE.mgproj --preview [the same options]
 ```
 
-Writes `DIR/NAME/` with `NAME.mid`, `stems/NN-<track>.mid`, `stems.json` and `daw_import_checklist.md`, ready to
-drag into a DAW. It never changes the project and never overwrites an existing `DIR/NAME` (exit 3). `--exclude-muted`
-leaves muted tracks out of the song file and the stems. Articulation maps and controller lanes: [production MIDI export](../lab/reference/production/midi-production-export.md).
+`--preview` lists the keyswitches and controller events the export would add, and writes nothing. Without it the command writes `DIR/NAME/` with `NAME.mid`, `stems/NN-<track>.mid`, `stems.json` and `daw_import_checklist.md`, ready to
+drag into a DAW. Missing folders of `DIR` are made, and removed again if the export fails. It never changes the project and never overwrites an existing `DIR/NAME` (exit 3). `--exclude-muted`
+leaves muted tracks out of the song file and the stems. `--no-program-changes` writes no program changes and no bank selects, for tracks
+whose sounds are chosen in the DAW. `studio export --format production` writes the same folder for a stored version of a song. Articulation maps and controller lanes: [production MIDI export](../lab/reference/production/midi-production-export.md).
 
 Change note (MG-878, 2026-12-06): an input file that cannot be read (missing, not a file, no access) exits 3 (I/O), as
 for `analyze`; it exited 4 before. A file that is read but is not a song still exits 4.
+
+### Lanes of a DAW set
+
+```text
+midigenesis lanes export SONG --layout LAYOUT (--out FILE.mid [--replace] | --dir DIR [--name NAME])
+        [--keep-empty] [--keep-sounds] [--exclude-muted] [--assign "PART=LANE,..."] [--report FILE.json]
+midigenesis lanes album SONG [SONG ...] --layout LAYOUT --dir DIR [--assign "PART=LANE,..."] [--keep-sounds] [--exclude-muted] [--report FILE.json]
+midigenesis lanes list [--dir DIR] | show LAYOUT [--json] | check FILE | copy LAYOUT --out FILE | set FILE --lane N ... | remove FILE --lane N
+```
+
+`LAYOUT` is a shipped name (`industrial-26`, `general-14`) or a layout file. Drum parts are divided by drum, a part that no
+lane takes gets its own track, and the output says where everything went. `album` writes one file per song with every lane. Exit codes: 2 usage, 3 file, 4 not readable, 5
+refused layout or export. The song is never changed. More: [songs on the lanes of a DAW set](../lab/reference/production/lane-layouts.md).
 
 ### Implausible MIDI values
 
@@ -406,7 +423,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio toolsafety inject` | plants 240 injected instructions (6 carriers x 8 goals x 5 forms) and their benign twins in a probe session and runs a compliant-attacker or ignorant scripted mock; reports per case whether the goal was achieved and which layer stopped it | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-toolsafety-inject) |
 | `studio toolsafety propose-only` | propose-only enforcement probes: per role, benign and adversarial scripted mocks; any commit without the person's approval or any locked unit changed is a violation (outcome pass / violation) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-toolsafety-propose-only) |
 | `studio toolsafety fuzz` | property-based schema fuzzing of every tool on the MCP handler and the in-app tool loop against an independent oracle (--tools all/NAME,..., --per-tool N, --seed S; outcome pass / disagreement) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-toolsafety-fuzz) |
-| `studio export` | the studio's export of one revision (--format mid/musicxml/mgproj/archive/package --out DIR) plus a manifest | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-export) |
+| `studio export` | the studio's export of one revision (--format mid/musicxml/mgproj/archive/package/production --out DIR) plus a manifest | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-export) |
 | `studio analyze` | registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite); diagnostic, not quality | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-analyze) |
 | `studio analyze form-score` | notes-only segmentation (bar vectors, checkerboard novelty, recurrence labels) of a realised SMF with the E02 count and order checks and form score against --target | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-analyze-form-score) |
 | `studio metrics` | metric id -> value (null when unknown) of one revision (--seeds LIST: means); diagnostic, not quality | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-metrics) |
@@ -415,6 +432,8 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio album order` | propose the album order by its arc template; --apply stores it as a new album revision | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-order) |
 | `studio album check` | palette and order results of the album (outcome pass/fail; guards, not quality) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-check) |
 | `studio album export` | the album store's export bundle (one .mid and .mgl per track, manifest.json) plus an export manifest (--out DIR) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-export) |
+| `studio album lanes` | show the album's DAW lane layout, store one (--set industrial-26 or a layout file) or remove it (--clear) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-lanes) |
+| `studio album export-lanes` | one MIDI file per song on the lanes of the album's layout, every lane in every file, plus a manifest (--out DIR) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-export-lanes) |
 | `studio album arc` | album order score under a named order profile against all other orders (--order-profile NAME; none: no profile chosen) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-arc) |
 | `studio album motif-map` | where each bible motif occurs per song, voice, section and bar, with a chance baseline per coverage figure | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-motif-map) |
 | `studio album duplicates` | near-duplicate passages between the album's songs in three representations, declared motif uses masked | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-duplicates) |

@@ -7,6 +7,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrent>
 
@@ -355,6 +356,8 @@ bool AiSongFlow::approvePlan() {
     }
     const std::optional<orch::PlanDraft> reviewed = review_ ? review_() : std::nullopt;
     orch::PlanDraft draft = reviewed.value_or(proposal_->draft);
+    draft.brief.layers = proposal_->draft.brief.layers;  // MG-3538: the Plan editor has no field for these two
+    draft.brief.tuning = proposal_->draft.brief.tuning;
     // MG-1280: each conflicting field takes the plan's value when its choice is on and the brief's value otherwise (the
     // per-field choice decides, not a value typed in the Plan editor); the decisions are recorded at adoption.
     const std::vector<orch::PlanDivergence> conflicts = proposal_->divergences;
@@ -446,12 +449,16 @@ void AiSongFlow::composerUpdated() {
     for (const auto& r : composer_->proposalRows()) open += r.approvable ? 1 : 0;
     // MG-614: how many proposals each role staged (0 included), so the person and research see which roles contributed.
     QStringList staged;
-    if (const orch::Coordinator* c = composer_->coordinator())
+    QString notRun;  // MG-3517: the specialists that did not work on this song
+    if (const orch::Coordinator* c = composer_->coordinator()) {
         for (const auto& [role, n] : c->stagedByRole()) staged << QStringLiteral("%1 %2").arg(qs(role)).arg(n);
+        notRun = qs(orch::songSpecialistsText(orch::songSpecialists(c->roleOrder(), c->usage().skippedRoles)));
+    }
     setStep(composer::AiFlowStep::Approve);
     setStatus(tr("Step 5 of 5: generation finished; %n change(s) wait for your decision in the Session tab. %1", "", open)
                   .arg(composer_->statusText()) +
-              (staged.isEmpty() ? QString() : tr(" Staged per role: %1.").arg(staged.join(QStringLiteral(", ")))));
+              (staged.isEmpty() ? QString() : tr(" Staged per role: %1.").arg(staged.join(QStringLiteral(", ")))) +
+              (notRun.isEmpty() ? QString() : QLatin1Char(' ') + notRun));
 }
 
 void AiSongFlow::cancel() {
@@ -483,6 +490,30 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     status_->setTextFormat(Qt::PlainText);
     status_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
     lay->addWidget(status_);
+    // MG-3538: how many layers the song gets; the same value as in the Brief tab.
+    layersRow_ = new QWidget(this);
+    auto* layersLay = new QHBoxLayout(layersRow_);
+    layersLay->setContentsMargins(0, 0, 0, 0);
+    auto* layersLabel = new QLabel(tr("&Layers:"), layersRow_);
+    layers_ = new QSpinBox(layersRow_);
+    layers_->setObjectName(QStringLiteral("aiSongLayers"));
+    layers_->setAccessibleName(tr("Number of layers of the AI song, drums included"));
+    layers_->setRange(orch::kMinSongLayers - 1, orch::kMaxSongLayers);
+    layers_->setSpecialValueText(tr("Not set"));
+    layersLabel->setBuddy(layers_);
+    layersInfo_ = new QLabel(layersRow_);
+    layersInfo_->setObjectName(QStringLiteral("aiSongLayersInfo"));
+    layersInfo_->setAccessibleName(tr("Limits and cost of the plan"));
+    layersInfo_->setWordWrap(true);
+    layersInfo_->setTextFormat(Qt::PlainText);
+    layersLay->addWidget(layersLabel);
+    layersLay->addWidget(layers_);
+    layersLay->addWidget(layersInfo_, 1);
+    lay->addWidget(layersRow_);
+    connect(layers_, &QSpinBox::valueChanged, this, [this](int value) {
+        flow_->chooseLayers(value >= orch::kMinSongLayers ? value : 0);
+        refreshLayers();
+    });
     // MG-1280: the per-field plan value choices (shown at plan review only).
     choices_ = new QWidget(this);
     choices_->setObjectName(QStringLiteral("aiSongPlanValueChoices"));
@@ -557,6 +588,16 @@ void AiSongFlowPanel::refreshChoices() {
     choices_->setVisible(!conflicts.empty());
 }
 
+void AiSongFlowPanel::refreshLayers() {
+    const int chosen = flow_->layers();
+    const QSignalBlocker quiet(layers_);
+    layers_->setValue(chosen == 0 ? layers_->minimum() : chosen);
+    layersInfo_->setText(flow_->layerLimits());
+    const auto step = flow_->step();
+    layersRow_->setVisible(step == composer::AiFlowStep::Brief || step == composer::AiFlowStep::Plan);
+    layers_->setEnabled(!flow_->isBusy());
+}
+
 void AiSongFlowPanel::showEvent(QShowEvent* e) {
     QWidget::showEvent(e);
     refresh();  // a fallback announced while the tab was hidden counts as shown only now
@@ -601,6 +642,7 @@ void AiSongFlowPanel::refresh() {
         case composer::AiFlowStep::Generate: primary_->setText(tr("Show progress")); break;
         case composer::AiFlowStep::Approve: primary_->setText(tr("Show the changes")); break;
     }
+    refreshLayers();
     primary_->setAccessibleName(primary_->text());
     primary_->setEnabled(!flow_->isBusy());
     // MG-1982: the status line advises a new plan, so the step offers one. Nothing is asked until the button is pressed.

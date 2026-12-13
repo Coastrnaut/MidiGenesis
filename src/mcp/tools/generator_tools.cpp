@@ -13,6 +13,7 @@
 #include "midigenesis/generators/control_response.h"
 #include "midigenesis/generators/expression_generation.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/song.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
@@ -51,6 +52,12 @@ Json runInputSchema(Json strategy, bool strategyRequired, bool withRole) {
     Json s = objectSchema({{"strategy", std::move(strategy)}, {"seed", seedSchema()}, {"params", paramsSchema()}}, {"seed"});
     if (strategyRequired) s["required"].push(Json("strategy"));
     addContextProperties(s, withRole);
+    // MG-1544 (lead 2026-12-12 21:23: off by default): true repairs a stuck pad or bass line; one_note_riff keeps an
+    // intended one-note line.
+    s["properties"]["guard_pad_bass"] = parse(R"js({"type":"boolean","description":
+      "repair a stuck pad or bass line (one pitch held over 4 bars, or one pitch over 8 bars); sustained engines (drones, pedals) are left alone and a pad is judged by its whole chord (MG-1544; default false)"})js");
+    s["properties"]["one_note_riff"] = parse(R"js({"type":"boolean","description":
+      "with guard_pad_bass: this part's one-note line is intended (a riff), so the guard leaves it alone (MG-1544; default false)"})js");
     return s;
 }
 
@@ -69,6 +76,10 @@ Json runOutputSchema() {
     notes["items"] = noteItemSchema();
     s["properties"]["notes"] = std::move(notes);
     s["properties"]["provenance"] = provenanceSchema();
+    // MG-1544: present only when guard_pad_bass repaired the line (1-based bar of each finding, its pitch and code).
+    s["properties"]["pad_bass_repairs"] = parse(R"({"type":"array","maxItems":4096,"items":{"type":"object","required":["bar","pitch","reason"],
+      "properties":{"bar":{"type":"integer","minimum":1},"pitch":{"type":"integer","minimum":0,"maximum":127},
+      "reason":{"type":"string","enum":["pad_bass.long_run","pad_bass.single_pitch_window"]}}}})");
     // MG-1536: present only when generator.run shapes given notes with `controls`.
     s["properties"]["tempo_map"] = parse(R"({"type":"array","maxItems":4096,"items":{"type":"object","required":["tick","micros_per_quarter","bpm"],
       "properties":{"tick":{"type":"integer","minimum":0},"micros_per_quarter":{"type":"integer","minimum":1},"bpm":{"type":"number"}}}})");
@@ -162,6 +173,24 @@ ToolOutcome runStrategy(const std::string& tool, const std::string& id, const Js
         if (!got.ok()) return fail(got.error().code, got.error().message, "/controls");
         ec = std::move(got).value();
     }
+    // MG-1544 (opt-in): the same pad and bass guard as the song builder, for Pad and Bass roles; sustained engines,
+    // shaped notes and an intended one-note riff are left alone; a pad is judged by its whole chord. Each repair is listed.
+    JsonArray padBassRepairs;
+    if (!shaping && a["guard_pad_bass"].asBool(false) && !a["one_note_riff"].asBool(false) &&
+        (bc.input.role == TrackRole::Pad || bc.input.role == TrackRole::Bass) && !s.sustained) {
+        const bool wholeChord = bc.input.role == TrackRole::Pad;
+        const auto found = gen::padBassFindings(notes.value(), bc.input.ctx.timeMap, bc.input.startBar, bc.input.bars, wholeChord);
+        if (!found.empty()) {
+            notes = gen::guardPadBassLine(std::move(notes).value(), bc.input.ctx, bc.input.startBar, bc.input.bars, bc.input.low, bc.input.high, wholeChord);
+            for (const auto& f : found) {
+                Json e = Json::object();
+                e["bar"] = Json(f.bar + 1);
+                e["pitch"] = Json(f.pitch);
+                e["reason"] = Json(f.code);
+                padBassRepairs.push_back(std::move(e));
+            }
+        }
+    }
     if (notes.value().size() > kMaxGeneratedNotes)
         return fail("mcp.generator.too_many_notes", "the strategy produced " + std::to_string(notes.value().size()) + " notes (limit " +
                                                         std::to_string(kMaxGeneratedNotes) + "); request fewer bars");
@@ -183,6 +212,7 @@ ToolOutcome runStrategy(const std::string& tool, const std::string& id, const Js
     if (shaping) prov["shaped_notes"] = Json(static_cast<std::int64_t>(given_notes.size()));
     Json r = Json::object();
     r["notes"] = notesJson(notes.value(), bc.input.ctx.timeMap);
+    if (!padBassRepairs.empty()) r["pad_bass_repairs"] = Json(std::move(padBassRepairs));  // MG-1544: only when repaired
     if (shaping && a.contains("controls")) {
         JsonArray tempo, controls;
         for (const auto& t : ec.tempos) {

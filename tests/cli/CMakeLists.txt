@@ -32,6 +32,15 @@ add_test(NAME export.musicxml_xsd
             "${_mg860_validator_arg}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/musicxml_xsd"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/musicxml_xsd_test.cmake")
 set_tests_properties(export.musicxml_xsd PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_xsd: OK" SKIP_RETURN_CODE 77 TIMEOUT 300)
+# MG-2246: chord symbols in the score; with the schema check when the validator is built.
+set(_mg2246_schema "")
+if(TARGET mg_musicxml_xsd)
+  set(_mg2246_schema "-DVALIDATOR=$<TARGET_FILE:mg_musicxml_xsd>" "-DXSD=${MG_FIXTURE_DIR}/musicxml/xsd-4.0")
+endif()
+add_test(NAME cli.export_chord_symbols
+    COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/export_chord_symbols" ${_mg2246_schema}
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/export_chord_symbols.cmake")
+set_tests_properties(cli.export_chord_symbols PROPERTIES PASS_REGULAR_EXPRESSION "export_chord_symbols: OK" TIMEOUT 120)
 # MG-860: guard that a missing libxml2 makes the two MusicXML schema tests a skip with a reason, never a pass;
 # also scans the validator and drivers for non-portable calls, checks the license records and, when the validator was
 # built, runs it on the planted fixtures under tests/fixtures/musicxml/.
@@ -552,6 +561,16 @@ if(TARGET midigenesis_studio_core)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_export_ai_provenance"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/export/studio_export_ai_provenance.cmake")
     set_tests_properties(cli.studio_export_ai_provenance PROPERTIES PASS_REGULAR_EXPRESSION "studio_export_ai_provenance: OK"
+        TIMEOUT 600 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endif()
+
+# MG-2246: `studio export --format production`, the same folder as `midi-export`.
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_export_production
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DCLI=$<TARGET_FILE:midigenesis>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_export_production"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/export/studio_export_production.cmake")
+    set_tests_properties(cli.studio_export_production PROPERTIES PASS_REGULAR_EXPRESSION "studio_export_production: OK"
         TIMEOUT 600 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
 
@@ -1194,5 +1213,13 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                 "-DREPO=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_lab_control"
                 -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/lab/check/lab_cli.cmake")
     set_tests_properties(cli.r7_lab_control PROPERTIES PASS_REGULAR_EXPRESSION "r7_lab_cli: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-2072 (AC-4): `--drum-feel` on `mgl compile` (cmake -P; exit code). Written and compiled, not run.
+if(TARGET midigenesis)
+    add_test(NAME cli.mgl_drum_feel_flag
+        COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mgl_drum_feel_flag"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/drum_feel_flag.cmake")
+    set_tests_properties(cli.mgl_drum_feel_flag PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mgl_drum_feel_flag: OK"
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

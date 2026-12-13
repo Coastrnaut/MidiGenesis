@@ -1,0 +1,26 @@
+clip chorus folder chorus start_bar 3 bars 2 start 3840 end 7680 length 3840
+file 1 clips/chorus/01-Gtr.mid
+file 2 clips/chorus/02-Bass.mid
+file 3 clips/chorus/03-Lead.mid
+state 1 11 90
+start 1 pitch_bend 200
+start 1 channel_pressure 64
+end Gtr 3840
+tempo Gtr 0 500000
+meter Gtr 0 4 4
+note Gtr 43 0 480 90
+program Gtr 0 30
+bend Gtr 0 200
+pressure Gtr 0 64
+end Bass 3840
+tempo Bass 0 500000
+meter Bass 0 4 4
+note Bass 28 0 960 90
+program Bass 0 33
+end Lead 3840
+tempo Lead 0 500000
+meter Lead 0 4 4
+note Lead 64 480 480 90
+program Lead 0 80
+bend Lead 0 -100
+bend Lead 960 0

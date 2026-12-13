@@ -15,6 +15,7 @@
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/timeline.h"
+#include "midigenesis/theory/low_tuning.h"
 
 namespace mg::gen { class GeneratorRegistry; }
 
@@ -83,8 +84,12 @@ struct ChannelAssignment {
     std::vector<Diagnostic> diagnostics;  // mgl.arr.too_many_tracks (error), mgl.arr.channel_conflict (warning)
 };
 
-// Channels: explicit CHANNEL wins; drum/percussion roles get 10; others the lowest free 1..16 except 10.
+// Channels: explicit CHANNEL wins; drum/percussion roles get 10; others the lowest free 1..16 except 10. With CHANNELS REPEAT
+// (MG-3546) the others then take 1..9 and 11..16 again in turn, and one mgl.arr.channel_conflict says so.
 ChannelAssignment assignChannels(const Document& doc);
+
+// MG-3538: the lowest tuning that an INSTRUMENT of the plan names (drop_d_bass); nullptr = standard tuning.
+const theory::LowTuning* planTuning(const Document& doc);
 
 // Arrangement rules (mgl.arr.* plus engine/parameter rules for overrides); called by validateSemantics.
 std::vector<Diagnostic> checkArrangement(const Document& doc, const gen::GeneratorRegistry& registry);

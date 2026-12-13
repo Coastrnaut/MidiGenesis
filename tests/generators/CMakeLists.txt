@@ -123,6 +123,66 @@ add_test(NAME cli.midi_export.exclude_muted_song_file COMMAND ${CMAKE_COMMAND} "
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_exclude_muted.cmake")
 set_tests_properties(cli.midi_export.exclude_muted_song_file PROPERTIES TIMEOUT 120
     PASS_REGULAR_EXPRESSION "midi_export_exclude_muted: OK")
+# MG-1520: missing folders of --dir are made; a refused export leaves none behind.
+add_test(NAME cli.midi_export.creates_folders COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/midi_export_creates_folders"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_creates_folders.cmake")
+set_tests_properties(cli.midi_export.creates_folders PROPERTIES TIMEOUT 120
+    PASS_REGULAR_EXPRESSION "midi_export_creates_folders: OK")
+# MG-1431: the preview of the articulation events lists what the export writes.
+add_test(NAME cli.midi_export.articulation_preview_matches COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DORACLE=$<TARGET_FILE:mg_oracle_smf>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/midi_export_preview"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_preview.cmake")
+set_tests_properties(cli.midi_export.articulation_preview_matches PROPERTIES TIMEOUT 120
+    PASS_REGULAR_EXPRESSION "midi_export_preview: OK")
+# MG-2246: midi-export without program changes.
+add_test(NAME cli.midi_export.no_program_changes COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DORACLE=$<TARGET_FILE:mg_oracle_smf>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/midi_export_no_program_changes"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_no_program_changes.cmake")
+set_tests_properties(cli.midi_export.no_program_changes PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "midi_export_no_program_changes: OK")
+# MG-1523: the song as one MIDI track.
+mg_test_program(mg_core_tests midi_format0_check core_standalone/midi_format0_check.cpp)
+target_link_libraries(midi_format0_check PRIVATE mg_core)
+mg_apply_flags(midi_format0_check)
+add_test(NAME core.midi_format0 COMMAND mg_core_tests midi_format0_check)
+set_tests_properties(core.midi_format0 PROPERTIES PASS_REGULAR_EXPRESSION "midi_format0_check: OK")
+add_test(NAME cli.export_format0 COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DORACLE=$<TARGET_FILE:mg_oracle_smf>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/export_format0"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/export_format0.cmake")
+set_tests_properties(cli.export_format0 PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "export_format0: OK")
+# MG-3539: the DAW lane layouts, their file form and their commands.
+mg_test_program(mg_core_tests daw_layout_check core_standalone/daw_layout_check.cpp)
+target_link_libraries(daw_layout_check PRIVATE mg_core)
+mg_apply_flags(daw_layout_check)
+add_test(NAME core.daw_layout COMMAND mg_core_tests daw_layout_check)
+set_tests_properties(core.daw_layout PROPERTIES PASS_REGULAR_EXPRESSION "daw_layout_check: OK")
+add_test(NAME cli.lanes.layouts COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/lanes_layouts" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/lanes_layouts.cmake")
+set_tests_properties(cli.lanes.layouts PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "lanes_layouts: OK")
+# MG-3540: a song on the lanes of a layout, as one file and as a folder.
+mg_test_program(mg_core_tests lane_export_check core_standalone/lane_export_check.cpp)
+target_link_libraries(lane_export_check PRIVATE mg_core)
+mg_apply_flags(lane_export_check)
+add_test(NAME core.lane_export COMMAND mg_core_tests lane_export_check)
+set_tests_properties(core.lane_export PROPERTIES PASS_REGULAR_EXPRESSION "lane_export_check: OK")
+add_test(NAME cli.lanes.export COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DORACLE=$<TARGET_FILE:mg_oracle_smf>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/lanes_export" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/lanes_export.cmake")
+set_tests_properties(cli.lanes.export PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "lanes_export: OK")
+# MG-3541: note map, range and key switches of a lane.
+mg_test_program(mg_core_tests lane_note_maps_check core_standalone/lane_note_maps_check.cpp)
+target_link_libraries(lane_note_maps_check PRIVATE mg_core)
+mg_apply_flags(lane_note_maps_check)
+add_test(NAME core.lane_note_maps COMMAND mg_core_tests lane_note_maps_check)
+set_tests_properties(core.lane_note_maps PROPERTIES PASS_REGULAR_EXPRESSION "lane_note_maps_check: OK")
+# MG-3542: the songs of an album on one layout, and the layout an album keeps.
+add_test(NAME cli.lanes.album COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DORACLE=$<TARGET_FILE:mg_oracle_smf>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/lanes_album" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/lanes_album.cmake")
+set_tests_properties(cli.lanes.album PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "lanes_album: OK")
+mg_test_program(mg_core_tests album_lane_layout_check core_standalone/album_lane_layout_check.cpp)
+target_link_libraries(album_lane_layout_check PRIVATE mg_core)
+mg_apply_flags(album_lane_layout_check)
+add_test(NAME core.album_lane_layout COMMAND mg_core_tests album_lane_layout_check "${MG_FIXTURE_DIR}/album")
+set_tests_properties(core.album_lane_layout PROPERTIES PASS_REGULAR_EXPRESSION "album_lane_layout_check: OK")
 # MG-1387: two versions rendered for an A/B comparison, loudness matched or not.
 mg_test_program(mg_core_tests render_ab_loudness_check core_standalone/render_ab_loudness_check.cpp)
 target_link_libraries(render_ab_loudness_check PRIVATE mg_core)
@@ -228,6 +288,14 @@ target_link_libraries(pad_bass_guard_check PRIVATE mg_core)
 mg_apply_flags(pad_bass_guard_check)
 add_test(NAME backlog.cap_0182.ac02_pad_bass_degeneracy_guard COMMAND mg_core_tests pad_bass_guard_check)
 set_tests_properties(backlog.cap_0182.ac02_pad_bass_degeneracy_guard PROPERTIES PASS_REGULAR_EXPRESSION "pad_bass_guard_check: OK" TIMEOUT 300)
+# MG-1550 / MG-1493: drum rules 2 (no closed hat under an open hat; thinner pattern at low energy), opt-in. Written, not run.
+mg_test_program(mg_core_tests drum_rules_check core_standalone/drum_rules_check.cpp)
+target_link_libraries(drum_rules_check PRIVATE mg_core)
+mg_apply_flags(drum_rules_check)
+add_test(NAME backlog.cap_0186.ac01_techno_hihat_no_collision COMMAND mg_core_tests drum_rules_check collision)
+add_test(NAME backlog.cap_0161.ac02_drum_density_below_half_energy COMMAND mg_core_tests drum_rules_check density)
+set_tests_properties(backlog.cap_0186.ac01_techno_hihat_no_collision backlog.cap_0161.ac02_drum_density_below_half_energy
+                     PROPERTIES PASS_REGULAR_EXPRESSION "drum_rules_check: OK" TIMEOUT 300)
 
 # MG-1545: engine control-response report, one section per acceptance item. Written and compiled; run in the owner's
 # final test run.
@@ -305,3 +373,9 @@ target_link_libraries(recipe_tools_check PRIVATE mg_mcp)
 mg_apply_flags(recipe_tools_check)
 add_test(NAME mcp.recipe_tools COMMAND mg_core_tests recipe_tools_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(mcp.recipe_tools PROPERTIES PASS_REGULAR_EXPRESSION "recipe_tools_check: OK" TIMEOUT 300)
+# MG-2072 (AC-4): a feel for each drum by its place in the bar. Qt-free. Written and compiled, not run.
+mg_test_program(mg_core_tests drum_feel_check "${CMAKE_CURRENT_LIST_DIR}/drum_feel/drum_feel_check.cpp")
+target_link_libraries(drum_feel_check PRIVATE mg_core)
+mg_apply_flags(drum_feel_check)
+add_test(NAME engines.drum_feel COMMAND mg_core_tests drum_feel_check)
+set_tests_properties(engines.drum_feel PROPERTIES PASS_REGULAR_EXPRESSION "drum_feel_check: OK" TIMEOUT 300)

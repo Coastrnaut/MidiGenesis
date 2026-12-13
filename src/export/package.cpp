@@ -229,6 +229,70 @@ std::string tempoDirection(double bpm, Tick offset) {
     if (offset != 0) d += "<offset sound=\"yes\">" + std::to_string(offset) + "</offset>";
     return d + "<sound tempo=\"" + std::to_string(t) + "\"/></direction>\n";
 }
+
+// ---------------- MG-2246 chord symbols ----------------
+struct ChordDegree { int value, alter; const char* type; };
+struct ChordKind { const char* quality; const char* kind; std::vector<ChordDegree> degrees; };
+
+// The chord qualities of the theory library as MusicXML 4.0 kinds. Degrees say what the kind leaves open: an added seventh
+// is the minor one, and the 11th and 13th chords of MusicXML hold notes that ours leave out.
+const std::vector<ChordKind>& chordKinds() {
+    static const std::vector<ChordKind> k = {
+        {"", "major", {}}, {"m", "minor", {}}, {"dim", "diminished", {}}, {"aug", "augmented", {}},
+        {"sus2", "suspended-second", {}}, {"sus4", "suspended-fourth", {}}, {"5", "power", {}},
+        {"6", "major-sixth", {}}, {"m6", "minor-sixth", {}}, {"6/9", "major-sixth", {{9, 0, "add"}}},
+        {"7", "dominant", {}}, {"maj7", "major-seventh", {}}, {"m7", "minor-seventh", {}},
+        {"m7b5", "half-diminished", {}}, {"dim7", "diminished-seventh", {}}, {"m(maj7)", "major-minor", {}},
+        {"aug7", "augmented-seventh", {}}, {"7sus4", "suspended-fourth", {{7, 0, "add"}}}, {"7b5", "dominant", {{5, -1, "alter"}}},
+        {"add9", "major", {{9, 0, "add"}}}, {"madd9", "minor", {{9, 0, "add"}}},
+        {"9", "dominant-ninth", {}}, {"maj9", "major-ninth", {}}, {"m9", "minor-ninth", {}},
+        {"11", "dominant-11th", {{3, 0, "subtract"}}}, {"m11", "minor-11th", {}},
+        {"13", "dominant-13th", {{11, 0, "subtract"}}}, {"maj13", "major-13th", {{11, 0, "subtract"}}}, {"m13", "minor-13th", {{11, 0, "subtract"}}},
+        {"7b9", "dominant", {{9, -1, "add"}}}, {"7#9", "dominant", {{9, 1, "add"}}}, {"7#11", "dominant", {{11, 1, "add"}}}};
+    return k;
+}
+
+// The note name at the start of `text` when it names `pitchClass`, else the key's usual spelling. `length` gets the number
+// of characters used, 0 when the text does not name it.
+Pitch chordNoteName(const std::string& text, int pitchClass, bool flats, std::size_t& length) {
+    length = 0;
+    std::size_t n = text.empty() ? 0 : 1;
+    if (n < text.size() && (text[n] == '#' || text[n] == 'b')) ++n;
+    const auto named = theory::pitchClassFromName(text.substr(0, n));
+    if (n == 0 || !named.ok() || named.value() != pc(pitchClass)) return spell(60 + pc(pitchClass), flats);
+    length = n;
+    const char letter = text[0] >= 'a' ? static_cast<char>(text[0] - 'a' + 'A') : text[0];
+    return {letter, n == 1 ? 0 : text[1] == '#' ? 1 : -1, 4};
+}
+
+std::string chordSymbolXml(const ChordEvent& chord, bool flats, Tick offset) {
+    const std::string& text = chord.symbol;
+    const auto parsed = theory::parseChordSymbol(text);
+    std::size_t used = 0;
+    const Pitch root = chordNoteName(text, chord.root, flats, used);
+    // The song's own text behind the root, without the bass note; a text that names another root is shown whole.
+    std::string suffix = text.substr(used);
+    const std::size_t slash = suffix.rfind('/');
+    const std::string bassText = parsed.ok() && parsed->bass >= 0 && slash != std::string::npos ? suffix.substr(slash + 1) : std::string();
+    if (!bassText.empty()) suffix.resize(slash);
+    const ChordKind* kind = nullptr;
+    if (parsed.ok())
+        for (const auto& k : chordKinds())
+            if (parsed->quality.symbol == k.quality) kind = &k;
+    const auto note = [](const char* what, const Pitch& p) {
+        std::string s = std::string("<") + what + "-step>" + p.step + "</" + what + "-step>";
+        if (p.alter) s += std::string("<") + what + "-alter>" + std::to_string(p.alter) + "</" + what + "-alter>";
+        return s;
+    };
+    std::string x = "<harmony><root>" + note("root", root) + "</root><kind text=\"" + xmlEscape(suffix) + "\">" + (kind ? kind->kind : "other") + "</kind>";
+    if (chord.bass >= 0 && pc(chord.bass) != pc(chord.root)) x += "<bass>" + note("bass", chordNoteName(bassText, chord.bass, flats, used)) + "</bass>";
+    if (kind)  // not printed a second time: the text holds them
+        for (const auto& d : kind->degrees)
+            x += "<degree print-object=\"no\"><degree-value>" + std::to_string(d.value) + "</degree-value><degree-alter>" + std::to_string(d.alter) +
+                 "</degree-alter><degree-type>" + d.type + "</degree-type></degree>";
+    if (offset != 0) x += "<offset>" + std::to_string(offset) + "</offset>";
+    return x + "</harmony>\n";
+}
 }  // namespace
 
 namespace {
@@ -284,7 +348,7 @@ const char* dynamicsLevel(int v) {
 }
 }  // namespace
 
-Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* aiProvenance) {
+Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* aiProvenance, const ScoreOptions& options) {
     MusicXmlReport rep;
     // MG-648: every category insert below also records its items (rep.drops) for the export report.
     auto drop = [&rep](std::string kind, std::string disposition, int track, std::string trackName, Tick tick, int pitch, std::string detail) {
@@ -351,6 +415,18 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
           << parts[i]->program + 1 << "</midi-program></midi-instrument></score-part>\n";
     }
     x << "</part-list>\n";
+    std::vector<const ChordEvent*> chords;  // MG-2246: written into the first part, in song order at the same beat
+    if (options.chordSymbols) {
+        for (const auto& ch : c.chords) {
+            const bool late = ch.start >= endOfScore;
+            if (!late && ch.duration > 0 && !parts.empty()) { chords.push_back(&ch); continue; }
+            unsupported.insert("chord symbols after the last measure or without length not exported");
+            drop("chord_symbol", "dropped", -1, "", ch.start, -1, "chord symbol " + ch.symbol + " at tick " + std::to_string(ch.start) +
+                 (late ? " is after the last measure" : parts.empty() ? " has no part to stand above" : " has no length"));
+        }
+        std::stable_sort(chords.begin(), chords.end(), [](const ChordEvent* a, const ChordEvent* b) { return a->start < b->start; });
+    }
+    std::size_t ci = 0;  // next chord symbol to write
     for (std::size_t pi = 0; pi < parts.size(); ++pi) {
         const Track& t = *parts[pi];
         const int tIdx = static_cast<int>(parts[pi] - c.tracks.data());
@@ -446,13 +522,14 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
             }
             if (b == 0 && pi == 0) x << "<direction placement=\"above\"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>" << static_cast<int>(std::lround(c.timeMap.bpmAt(0)))
                                      << "</per-minute></metronome></direction-type><sound tempo=\"" << static_cast<int>(std::lround(c.timeMap.bpmAt(0))) << "\"/></direction>\n";
-            // Tempo changes falling before `until` are written at position `pos` (sounding offset when inside a note).
+            // Tempo changes and chord symbols falling before `until` are written at position `pos` (sounding offset when inside a note).
             auto flushTempi = [&](Tick pos, Tick until) {
                 if (pi != 0) return;
                 while (ti < laterTempi.size() && laterTempi[ti].tick < until) {
                     x << tempoDirection(laterTempi[ti].bpm(), laterTempi[ti].tick - pos);
                     ++ti;
                 }
+                for (; ci < chords.size() && chords[ci]->start < until; ++ci) x << chordSymbolXml(*chords[ci], flats, chords[ci]->start - pos);
             };
             Tick cursor = m0;
             auto emitRest = [&](Tick dur) {
@@ -652,6 +729,11 @@ Json requestJsonImpl(const gen::ComposeRequest& r) {
     if (r.reuseTheme) j["reuseTheme"] = true;
     if (r.independentBass) j["independentBass"] = true;
     if (r.guardPadBass) j["guardPadBass"] = true;
+    if (!r.oneNoteRiff.empty()) {  // MG-1544: intended one-note parts, written only when named
+        Json riff = Json::array();
+        for (auto ro : r.oneNoteRiff) riff.push(roleName(ro));
+        j["oneNoteRiff"] = riff;
+    }
     return j;
 }
 gen::ComposeRequest requestFromImpl(const Json& j) {
@@ -668,6 +750,7 @@ gen::ComposeRequest requestFromImpl(const Json& j) {
     r.reuseTheme = j["reuseTheme"].asBool(false);            // MG-1543
     r.independentBass = j["independentBass"].asBool(false);  // MG-1543
     r.guardPadBass = j["guardPadBass"].asBool(false);        // MG-1544
+    for (const auto& ro : j["oneNoteRiff"].asArray()) { auto x = roleFromName(ro.asString()); if (x) r.oneNoteRiff.push_back(x.value()); }
     return r;
 }
 }  // namespace
@@ -911,7 +994,13 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         if (mark) addToSmf(*mark, f);
         return midi::writeSmf(f);
     };
-    MG_TRY(writeBytes("full_composition.mid", marked(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport))));
+    const midi::SmfFile full = midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport);
+    MG_TRY(writeBytes("full_composition.mid", marked(full)));
+    if (opt.format0Midi) {
+        auto one = midi::joinTracks(full, c.timeMap);
+        if (!one) { cleanup(); return failed(one.error()); }
+        MG_TRY(writeBytes("full_composition_format0.mid", marked(std::move(one.value()))));
+    }
     Json chords = Json::array();
     for (const auto& ch : c.chords) { Json e = Json::object(); e["start"] = static_cast<std::int64_t>(ch.start); e["duration"] = static_cast<std::int64_t>(ch.duration); e["symbol"] = ch.symbol; e["roman"] = ch.roman; chords.push(e); }
     Json chordDoc = Json::object(); chordDoc["key"] = theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale; chordDoc["ppq"] = c.timeMap.ppq(); chordDoc["chords"] = chords;
@@ -959,7 +1048,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     // structure check are written here and returned to the caller, never dropped silently.
     std::optional<MusicXmlReport> musicXml;
     if (opt.includeMusicXml) {
-        auto mx = toMusicXml(c, mark);
+        auto mx = toMusicXml(c, mark, {opt.chordSymbols});
         if (!mx) { cleanup(); return failed(mx.error()); }
         musicXml = std::move(mx).take();
         Json uns = Json::array(); for (auto& u : musicXml->unsupported) uns.push(u);

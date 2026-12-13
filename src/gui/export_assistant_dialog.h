@@ -59,7 +59,7 @@ private:
     exporter::ConfirmReplace confirm_;
     std::function<void()> counted_;
     std::function<std::string()> failAfterFile_;
-    QCheckBox *songMidi_, *trackMidi_, *stemMetadata_, *audioPreviews_;
+    QCheckBox *songMidi_, *trackMidi_, *stemMetadata_, *audioPreviews_, *noProgramChanges_;
     QLineEdit *folder_, *name_;
     QPushButton *browse_, *run_;
     QListWidget* plan_;

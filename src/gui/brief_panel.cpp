@@ -16,6 +16,7 @@
 #include "accessible_naming.h"
 #include "midigenesis/composer/prompt_history.h"
 #include "midigenesis/generators/song.h"
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/workspace/checkpoint_scheduler.h"
 #include "midigenesis/workspace/plan_bridge.h"
 
@@ -97,6 +98,22 @@ BriefPanel::BriefPanel(StudioDocument* doc, QWidget* parent) : QWidget(parent), 
     seconds_->setSpecialValueText(tr("Not set"));
     form->addRow(tr("D&uration (seconds)"), seconds_);
 
+    // MG-3538: the value below the smallest number stands for "not chosen".
+    layers_ = new QSpinBox(this);
+    layers_->setObjectName(QStringLiteral("briefLayers"));
+    layers_->setAccessibleName(tr("Number of layers, drums included"));
+    layers_->setToolTip(tr("How many tracks an AI song has, drums included. Not set: the AI decides."));
+    layers_->setRange(orch::kMinSongLayers - 1, orch::kMaxSongLayers);
+    layers_->setSpecialValueText(tr("Not set"));
+    form->addRow(tr("&Layers"), layers_);
+
+    tuning_ = new QComboBox(this);
+    tuning_->setObjectName(QStringLiteral("briefTuning"));
+    tuning_->setAccessibleName(tr("Tuning of bass and guitars"));
+    tuning_->addItem(tr("Standard (bass from E1)"), QString());
+    for (const auto& t : theory::lowTunings()) tuning_->addItem(qs(t.title), qs(t.id));
+    form->addRow(tr("Tunin&g"), tuning_);
+
     instruments_ = new QPlainTextEdit(this);
     instruments_->setObjectName(QStringLiteral("briefInstruments"));
     instruments_->setAccessibleName(tr("Instruments, one per line"));
@@ -133,6 +150,8 @@ BriefPanel::BriefPanel(StudioDocument* doc, QWidget* parent) : QWidget(parent), 
     connect(meterNum_, &QSpinBox::valueChanged, this, &BriefPanel::edited);
     connect(meterDen_, &QComboBox::currentIndexChanged, this, &BriefPanel::edited);
     connect(seconds_, &QDoubleSpinBox::valueChanged, this, &BriefPanel::edited);
+    connect(layers_, &QSpinBox::valueChanged, this, &BriefPanel::edited);
+    connect(tuning_, &QComboBox::currentIndexChanged, this, &BriefPanel::edited);
     connect(instruments_, &QPlainTextEdit::textChanged, this, &BriefPanel::edited);
     connect(constraints_, &QPlainTextEdit::textChanged, this, &BriefPanel::edited);
     connect(plan_, &QPushButton::clicked, this, [this] { planSong(); });
@@ -149,6 +168,9 @@ composer::SongBrief BriefPanel::brief() const {
     if (tempo_->value() > 0) b.tempo = tempo_->value();
     if (meterNum_->value() > 0) b.meter = composer::Meter{meterNum_->value(), meterDen_->currentData().toInt()};
     if (seconds_->value() > 0) b.durationSeconds = seconds_->value();
+    if (layers_->value() >= orch::kMinSongLayers) b.layers = layers_->value();
+    const QString tuning = tuning_->currentData().toString();
+    if (!tuning.isEmpty()) b.tuning = tuning.toStdString();
     b.instruments = lines(instruments_->toPlainText());
     b.constraints = lines(constraints_->toPlainText());
     return b;
@@ -168,11 +190,15 @@ void BriefPanel::setBrief(const composer::SongBrief& b) {
     meterNum_->setValue(b.meter ? b.meter->numerator : 0);
     if (b.meter) meterDen_->setCurrentText(QString::number(b.meter->denominator));
     seconds_->setValue(b.durationSeconds ? *b.durationSeconds : 0.0);
+    setLayers(b.layers.value_or(0));
+    tuning_->setCurrentIndex(std::max(0, tuning_->findData(qs(b.tuning.value_or(std::string())))));
     instruments_->setPlainText(joined(b.instruments));
     constraints_->setPlainText(joined(b.constraints));
     loading_ = false;
     edited();
 }
+
+void BriefPanel::setLayers(int layers) { layers_->setValue(layers); }
 
 void BriefPanel::reload() {
     status_->clear();

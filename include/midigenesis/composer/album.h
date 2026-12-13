@@ -18,6 +18,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/export/daw_layout.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/midi/smf.h"
 
@@ -33,7 +34,7 @@ inline constexpr double kDefaultMargin = 0.05;
 inline constexpr double kMaxMargin = 0.25;
 inline constexpr std::size_t kMaxTracks = 16;
 inline constexpr std::size_t kMaxMotifs = 8;
-inline constexpr std::size_t kMaxPalette = 16;
+inline constexpr std::size_t kMaxPalette = 32;  // MG-3538: as many as a song may have layers
 inline constexpr std::size_t kMaxKeys = 6;
 inline constexpr std::size_t kMaxTitleBytes = 128;
 inline constexpr std::size_t kMaxConceptBytes = 2000;
@@ -98,13 +99,17 @@ struct Album {
     // without it keep their canonical bytes). validateAlbum checks its shape; the pair count is checked when the
     // relations are measured (so adding a track never makes a stored album invalid).
     std::optional<RelationPlan> relations;
+    // MG-3542: the DAW lane layout of every song (JSON "lane_layout", a full mg.daw_layout document, so a later change of the
+    // file it came from does not reach the album). Written only when set: albums without it keep their canonical bytes.
+    std::optional<exporter::LaneLayout> laneLayout;
     bool operator==(const Album&) const = default;
 };
 
 // ---------------- schema ----------------
 // Errors: ws.album.schema, ws.album.field (unknown or missing field, wrong type, arc_template not an order profile),
 // ws.album.text, ws.album.track, ws.album.bible, ws.album.key, ws.album.size, ws.album.order_profile (MG-695:
-// order_profile not an order profile), ws.album.relations.* (MG-759: the relation plan, see autonomous_album_plan.h).
+// order_profile not an order profile), ws.album.relations.* (MG-759: the relation plan, see autonomous_album_plan.h),
+// ws.album.lane_layout (MG-3542: the stored layout is not valid).
 Status validateAlbum(const Album& a);
 Result<Album> albumFromJson(const Json& j);
 Json albumToJson(const Album& a);

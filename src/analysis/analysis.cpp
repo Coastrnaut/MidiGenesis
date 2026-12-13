@@ -1,6 +1,7 @@
 // MG-077..MG-086 evaluation: hard gate, 39 explained metrics, key estimation, prompt adherence, originality
 // screening and composite scores. Values are heuristics in [0,1]; "unknown" means not enough material.
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/core/call_guard.h"
 #include "midigenesis/analysis/key_estimate.h"
 
@@ -26,13 +27,13 @@ std::string pitchLabel(int p) { return theory::midiPitchName(p) + " (" + std::to
 // MG-618: every out-of-range note of one track (up to the cap, then a summary), naming the instrument range used, where it
 // came from (the track's PROGRAM or the role default) and any REGISTER the plan declared.
 void rangeReasons(const Composition& c, const Track& t, const GateConfig& cfg, std::vector<Diagnostic>& out) {
-    const theory::ResolvedInstrument ri = theory::instrumentForTrack(t.role, t.program);
+    const theory::ResolvedInstrument ri = theory::instrumentInSong(c, t.role, t.program);
     const theory::InstrumentProfile& inst = *ri.profile;
     const std::string prog = "PROGRAM " + std::to_string(t.program);
     std::string range = inst.name + " range " + theory::midiPitchName(inst.low) + ".." + theory::midiPitchName(inst.high) + " (" +
                         std::to_string(inst.low) + ".." + std::to_string(inst.high) + ", " +
-                        (ri.source == theory::RangeSource::Program
-                             ? "from " + prog
+                        (ri.source == theory::RangeSource::Program ? "from " + prog
+                         : ri.source == theory::RangeSource::Tuning ? std::string("from the tuning of the song")
                              : "role default for " + roleName(t.role) + "; " + prog + " is not a catalogued " + roleName(t.role) + " instrument") +
                         ")";
     if (auto it = cfg.declaredRegisters.find(t.name); it != cfg.declaredRegisters.end() && it->second.low <= it->second.high)
@@ -671,7 +672,7 @@ const std::vector<WeightProfile>& genreWeightProfiles() {
         make("piano_solo", with({{"expression.velocity_arc", 2}, {"expression.articulation_variety", 1}, {"harmony.voice_leading_smoothness", 1}}), {});
         make("experimental", with({{"melody.interval_entropy", 2}, {"harmony.chromaticism", 1}, {"rhythm.diversity", 1}}), {});
         // MG-635 popular-song profiles (appended; the ten above are unchanged). Emphases follow the conventions cited in
-        // docs/lab/engineering/rounds/round5/research/genre-presets.md; no point targets (the calibrated bands live in the genre profile).
+        // docs/lab/engineering/research/studio-research-notes.md; no point targets (the calibrated bands live in the genre profile).
         make("pop", with({{"melody.motif_recurrence", 3}, {"arrangement.section_contrast", 2}, {"rhythm.groove_consistency", 1}}), {});
         make("rock", with({{"rhythm.groove_consistency", 2}, {"rhythm.accent_alignment", 1}, {"arrangement.section_contrast", 1}}), {});
         make("lofi_hiphop", with({{"expression.microtiming", 2}, {"rhythm.syncopation", 1}, {"harmony.chromaticism", 1}, {"longform.repetition_balance", 1}}), {});

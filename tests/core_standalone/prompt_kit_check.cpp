@@ -49,6 +49,8 @@ const Pin kPins[] = {
     {"melody.hooks.system", 1, "456d055be199263bd743cb41a4eef4a9aba7fb02cb3802fce8aeb17d856441ba"},
     {"melody.hooks.system", 2, "7963bc861dfca0427617ca0072f4e73d9a1178a161713e8ac587b9cfad31a718"},
     {"melody.hooks.user", 2, "0bfcf911aad532655620961baeb24d49fe344ec50f568d1f35a8f49ad76bf003"},
+    {"plan.channels", 1, "ffe43d9a78dfb7130c91138bb087d70cdcfab3e6c7957b0370878a4a5dd5efde"},
+    {"plan.layers", 1, "adc6c4266a8f849a84aa33f13df0d968a292f69c817b25283de9ae4b8c1a1145"},
     {"plan.repair", 1, "31d64cba3b4c771aed5dc704e213185de5c58856656b486c00c1e955f5ef1edf"},
     {"plan.repair", 2, "dec69b6852861a8af1d4af58bad63cc710cca98c041a7f39d7c166013334980c"},
     {"plan.system", 1, "89179adc288f70af44bec5c387f99a6ceed1a7e37768f8c367db680a3e5b82d9"},
@@ -56,6 +58,7 @@ const Pin kPins[] = {
     // MG-628 songwriter guide entries (new; no earlier pin changed): .autonomy/evidence/MG-628/README.md.
     {"mgl.reference.songwriting", 1, "3037ce480695aaa82e712dee5f4fe6e1a759d290652fe4229d6814e88d3ee552"},
     {"plan.system", 3, "d8d71f15eed309a9f54149f6ab36262041650dc05dc328abed695b501c7c76e3"},
+    {"plan.tuning", 1, "c03fa58385389d49c059620812473e82dd42b2961f2258a7b906c04982df8995"},
     {"role.commentary.system", 1, "4f19ae45f11ab80d8f7500a5a9c14849d2d900e3a41d1c9c07e9a05d9782d1d4"},
     {"role.commentary.system", 2, "e4b135076cffb2594fd1c2bd36fcce832975e89905ccb36b78a6dfc3d3f56304"},
     {"songwriter.guide", 1, "e7b3109021899f937ef478b51b9ae3120f02bba8c1d7f8647d6f9acbc3e04151"},

@@ -203,6 +203,9 @@ std::pair<std::vector<std::string>, int> check(const fs::path& root) {
         if (r.rfind("docs/lab/engineering/rounds/archive/", 0) == 0 || r.find("/fixtures/") != std::string::npos) continue;
         files.emplace_back(p, true);
     }
+    // the interface pages that the checks read live beside the tool; they are held to the same wording
+    for (const char* dir : {"tools/repo_check/data/ux", "tools/repo_check/data/design"})
+        for (const auto& p : gov::globExt(root / pathFromUtf8(dir), ".md")) files.emplace_back(p, true);
     std::error_code ec;
     if (fs::is_regular_file(root / "README.md", ec)) files.emplace_back(root / "README.md", true);
     std::vector<std::pair<std::string, fs::path>> specs;
@@ -243,6 +246,7 @@ const Planted kClaimsCases[] = {
     {"spec claim", "specs/541-mg-541-accessibility-gate/x.md", "The gate passes accessibility.\n"},
     {"ui string", "src/gui/x.cpp", "auto s = tr(\"This studio is accessible to everyone\");\n"},
     {"high contrast", "docs/lab/engineering/rounds/round3/ux/y.md", "High contrast verified on all themes.\n"},
+    {"tool page", "tools/repo_check/data/ux/x.md", "# X\n\nThe studio is WCAG 2.2 compliant.\n"},
 };
 const Planted kAllowed[] = {
     {"negated", "docs/lab/engineering/rounds/round3/ux/ok.md",

@@ -7,7 +7,7 @@ covered here.
 
 Every step names commands as they appear in the current studio. CTest `docs.round4_guide_mg604` (and
 `docs.round3_guide_mg573` for the same file) checks every menu name and key below against the studio's command map
-([keyboard map](../../engineering/rounds/round3/ux/keyboard.md), itself compared with the live window by `test_keyboard_action_map`), every
+([keyboard map](../../../../tools/repo_check/data/ux/keyboard.md), itself compared with the live window by `test_keyboard_action_map`), every
 cited test against the registered tests, the order of the eleven steps, that no retired command is named, and every
 picture: only real captures of the studio are used, and a screen without a matching capture is marked as pending. The MG-609 capture tool
 exists, but its native capture run has not been made yet (it shows windows and waits for the owner).

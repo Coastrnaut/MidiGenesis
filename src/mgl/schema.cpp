@@ -117,6 +117,7 @@ Json buildSchema() {
         {"mgl_version", obj({{"type", "integer"}, {"const", kMglVersion}})},
         {"title", obj({{"type", "string"}, {"minLength", 1}, {"maxLength", 256}})},
         {"genre", refObj("enumWord")},
+        {"channels", enumOf({"repeat"})},
         {"ppq", refObj("int32")},
         {"pickup", refObj("duration")},
         {"key", refObj("key")},

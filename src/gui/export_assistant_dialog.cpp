@@ -52,6 +52,7 @@ ExportAssistantDialog::ExportAssistantDialog(StudioDocument* doc, BackendFn back
     trackMidi_ = box(tr("One MIDI file per &track"), "exportTrackMidi", true);
     stemMetadata_ = box(tr("Stem &metadata and DAW import checklist"), "exportStemMetadata", true);
     audioPreviews_ = box(tr("Audio &previews (song and each track, WAV)"), "exportAudioPreviews", false);
+    noProgramChanges_ = box(tr("&No program changes (the sounds are chosen in the DAW)"), "exportNoProgramChanges", false);
     auto* form = new QFormLayout;
     auto* folderRow = new QHBoxLayout;
     folder_ = new QLineEdit(this);
@@ -104,11 +105,12 @@ void ExportAssistantDialog::setFolder(const QString& folder) { folder_->setText(
 void ExportAssistantDialog::prepare() {
     auto s = openSettings(settingsPath_ ? settingsPath_() : QString());
     if (folder_->text().isEmpty()) folder_->setText(s->value("export/assistant/folder").toString());
-    const QSignalBlocker b1(songMidi_), b2(trackMidi_), b3(stemMetadata_), b4(audioPreviews_);
+    const QSignalBlocker b1(songMidi_), b2(trackMidi_), b3(stemMetadata_), b4(audioPreviews_), b5(noProgramChanges_);
     songMidi_->setChecked(s->value("export/assistant/songMidi", true).toBool());
     trackMidi_->setChecked(s->value("export/assistant/trackMidi", true).toBool());
     stemMetadata_->setChecked(s->value("export/assistant/stemMetadata", true).toBool());
     audioPreviews_->setChecked(s->value("export/assistant/audioPreviews", false).toBool());
+    noProgramChanges_->setChecked(s->value("export/assistant/noProgramChanges", false).toBool());
     if (!nameEdited_) {
         const std::string title = doc_->comp().title;
         name_->setText(QString::fromStdString(exporter::safeFileName(title.empty() ? std::string("Untitled") : title)));
@@ -122,6 +124,7 @@ exporter::AssistantChoice ExportAssistantDialog::choice() const {
     c.trackMidi = trackMidi_->isChecked();
     c.stemMetadata = stemMetadata_->isChecked();
     c.audioPreviews = audioPreviews_->isChecked();
+    c.programChanges = !noProgramChanges_->isChecked();
     c.name = name_->text().trimmed().toStdString();
     return c;
 }
@@ -222,6 +225,7 @@ Result<exporter::AssistantResult> ExportAssistantDialog::run() {
     s->setValue("export/assistant/trackMidi", trackMidi_->isChecked());
     s->setValue("export/assistant/stemMetadata", stemMetadata_->isChecked());
     s->setValue("export/assistant/audioPreviews", audioPreviews_->isChecked());
+    s->setValue("export/assistant/noProgramChanges", noProgramChanges_->isChecked());
     refreshPlan();
     status_->setToolTip(QString());
     status_->setText(tr("Exported %1 files to %2 (%3 replaced)%4")

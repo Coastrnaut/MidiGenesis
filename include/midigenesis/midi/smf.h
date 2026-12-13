@@ -129,6 +129,11 @@ SmfExportVersion smfExportVersionFromInt(int v);  // 1 -> V1, 2 -> V2, anything 
 // Stem and per-track files (version 2): names the tempo/conductor track (track 0) after the part on track 1, so the
 // first track name a DAW sees is the part's. No-op when the file has fewer than two tracks or the part has no name.
 void namePartFile(SmfFile& f);
+// MG-1523: the same song as a format 0 file, for players that read only one track. The part names are left out: one track
+// has one name, the song's title. Refused with midi.format0_overlap when two tracks share a channel and a note of one lies
+// inside a longer note of the same key of the other, because one track could not say which of them ends. `map` gives the bar
+// of the message.
+Result<SmfFile> joinTracks(const SmfFile& f, const TimeMap& map);
 
 struct ImportWarning {
     std::string code;

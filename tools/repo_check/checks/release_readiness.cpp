@@ -39,7 +39,7 @@ const char* const CI_VERDICTS = "docs/lab/engineering/release/ci-verdicts";
 // Gate evidence is local only: a recorded log or real-validation file that is absent here is not checked; a present one
 // is hash-checked.
 const char* const LOCAL_EVIDENCE = ".autonomy/evidence/";
-const char* const PERF_MANIFEST = "docs/lab/engineering/rounds/round3/performance/gate-manifest.json";
+const char* const PERF_MANIFEST = "tools/repo_check/data/performance/gate-manifest.json";
 const char* const WORKFLOWS = ".github/workflows";
 const char* const PACKAGING = "docs/lab/engineering/licenses-review/packaging-review.md";
 const char* const OUT_JSON = "docs/lab/engineering/release/release-readiness.json";

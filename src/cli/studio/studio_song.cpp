@@ -32,6 +32,8 @@
 #include "midigenesis/orchestration/lead_composer.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/orchestration/song_layers.h"
+#include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/plan_bridge.h"
 
@@ -138,6 +140,8 @@ Result<BriefInput> readBriefFile(const Json& params) {
         return RB::fail("studio.parse.brief", std::string("the brief file needs schema ") + composer::kBriefSchema + " or " + kSidecarSchema +
                                                   "; nothing was saved");
     }
+    if (params["layers"].isInt()) in.brief.layers = static_cast<int>(params["layers"].asInt());  // MG-3538: --layers wins over the file
+    if (params["tuning"].isString()) in.brief.tuning = params["tuning"].asString();
     if (in.brief.genre) in.requestedGenre = lower(*in.brief.genre);
     // A sidecar genre is a hint: one that names no genre profile is not refused but announced (genre block, warning).
     if (in.source == "brief_targets" && in.brief.genre) {
@@ -300,6 +304,7 @@ Json planJson(const orch::PlanAttemptView& v, const std::string& source) {
     p["divergences"] = div;
     if (!v.flags.empty()) p["flags"] = analysis::songFlagsJson(v.flags);  // MG-1982: these three only when there is something to say
     if (!v.translation.empty()) p["translation"] = orch::planTranslationJson(v.translation);
+    if (const std::string used = orch::planValuesUsedText(v.translation); !used.empty()) p["from_plan"] = used;  // MG-1280 amendment 001
     if (!v.repair.empty()) p["repair"] = orch::planRepairJson(v.repair);
     return p;
 }
@@ -368,6 +373,7 @@ R cmdSongCreate(Invocation& inv) {
         return fail("studio.usage.accept_plan_value", "the plan of " + draft + " was already adopted with its recorded decisions (see studio song status); "
                                                       "--accept-plan-value cannot change it; nothing was changed");
 
+    const orch::PlanDraft base = baseDraft(in);
     Json out = Json::object();
     out["draft"] = draft;
     out["brief_sha256"] = briefHash;
@@ -376,6 +382,12 @@ R cmdSongCreate(Invocation& inv) {
     out["brief_file"]["sha256"] = in.sha256;
     out["brief_file"]["source"] = in.source;
     out["seed"] = Json(inv.seed.value_or(1));
+    if (base.brief.layers != 0) {  // MG-3538
+        out["layers"] = Json::object();
+        out["layers"]["chosen"] = base.brief.layers;
+        out["layers"]["plan_max_tokens"] = orch::planTokensForLayers(base.brief.layers);
+        out["layers"]["cost"] = "none: this command reaches no paid model";
+    }
     out["resumed"] = reachedBefore >= 0;
     out["calls"] = 0;
     out["fallback"] = Json::object();
@@ -403,7 +415,6 @@ R cmdSongCreate(Invocation& inv) {
 
     ws::IdGenerator& ids = inv.ids ? *inv.ids : ws::processIdGenerator();
     orch::SongSessionPlanner planner(svc, ids, inv.now ? orch::SongSessionPlanner::Clock(inv.now) : orch::SongSessionPlanner::Clock());
-    const orch::PlanDraft base = baseDraft(in);
 
     // ---- 1. brief: saved before anything is asked ----
     if (reachedBefore < 0) {
@@ -446,7 +457,7 @@ R cmdSongCreate(Invocation& inv) {
             const std::string model = prm["model"].isString() ? prm["model"].asString() : std::string(kDefaultRequestModel);
             const std::string session = prm["session"].isString() ? prm["session"].asString() : std::string(kDefaultBudgetSession);
             orch::PlanProviderLabel who = orch::labelOf(*prov.provider, model);
-            auto ask = planner.begin(base, briefHash, who);  // the request is recorded before the send
+            auto ask = planner.begin(base, briefHash, who, orch::planTokensForLayers(base.brief.layers));  // the request is recorded before the send
             if (!ask.ok()) return R(ask.error());
             orch::PlanAsk a = std::move(ask).take();
             rec["attempt"] = a.attempt;
@@ -652,6 +663,7 @@ R cmdSongCreate(Invocation& inv) {
     out["revision"]["id"] = head->revision.id.str();
     out["revision"]["content_hash"] = head->revision.envelopeHash;
     if (const auto flags = analysis::songFlags(head->envelope.score); !flags.empty()) out["flags"] = analysis::songFlagsJson(flags);  // MG-1982: of the finished song
+    out["specialists"] = orch::songSpecialistsJson(orch::songSpecialistsWithoutRoles());  // MG-3517
     if (prm["out"].isString()) {
         const auto smf = midi::writeSmf(midi::compositionToSmf(head->envelope.score));
         auto w = inv.writeOutput(prm["out"].asString(), std::string(smf.begin(), smf.end()), "mid");
@@ -729,6 +741,7 @@ R cmdSongStatus(Invocation& inv) {
     out["revision"]["id"] = head->revision.id.str();
     out["revision"]["content_hash"] = head->revision.envelopeHash;
     out["note"] = snap->note;
+    if (r["revision"].isString()) out["specialists"] = orch::songSpecialistsJson(orch::songSpecialistsWithoutRoles());  // MG-3517
     return out;
 }
 
@@ -740,6 +753,8 @@ Json schemaOf(const char* text) {
 
 const char* kCreateParams = R"js({"type": "object", "additionalProperties": false, "required": ["brief"], "properties": {
     "brief": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "brief file: an R6-004 sidecar (midigenesis.r6.brief_targets.v1) or an mg.composer.brief/1 object"},
+    "layers": {"type": "integer", "minimum": 2, "maximum": 32, "description": "--layers N: how many tracks the AI song has, drums included (2 to 32); without it the AI decides"},
+    "tuning": {"type": "string", "minLength": 1, "maxLength": 32, "description": "--tuning NAME: one of drop_d, drop_c_sharp and drop_c; the bass may then go below E1"},
     "until": {"type": "string", "minLength": 1, "maxLength": 16, "description": "last step to run: brief, plan, review, generate or approve (default; another value exits 2, studio.usage.until)"},
     "approve": {"type": "boolean", "description": "--approve: the person's approval of step 5"},
     "resume": {"type": "boolean", "description": "--resume: continue the flow of this brief from its stored step"},
@@ -758,8 +773,9 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "properties": {"step": {"type": "string", "enum": ["brief", "plan", "review", "generate", "approve"]},
     "outcome": {"type": "string", "enum": ["reached", "awaiting_approval", "approved", "would_send"]},
     "draft": {"type": "string"}, "brief_sha256": {"type": "string"}, "brief_file": {"type": "object"}, "seed": {"type": "integer"},
+    "layers": {"type": "object", "description": "when a number was chosen: chosen, plan_max_tokens (the answer tokens the plan may take), cost"},
     "resumed": {"type": "boolean"}, "calls": {"type": "integer"},
-    "plan": {"type": "object", "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source), translation (what became of each part of the brief); flags (no notes, silent section, ...) and repair (failed checks, changed and dropped statements) when there are any"},
+    "plan": {"type": "object", "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source), translation (what became of each part of the brief); from_plan (the tempo or metre that nobody chose and that the plan decided), flags (no notes, silent section, ...) and repair (failed checks, changed and dropped statements) when there are any"},
     "review": {"type": "object", "description": "restored: the brief fields restored on the reviewed plan"},
     "generation_plan_sha256": {"type": "string"},
     "revision": {"type": "object", "description": "branch, id, content_hash of the draft head"},
@@ -770,15 +786,19 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
         "available": {"type": "array", "items": {"type": "string"}}}},
     "abandoned": {"type": "array", "items": {"type": "string"}},
     "flags": {"type": "array", "items": {"type": "object"}, "description": "from generate on, when the finished song has no notes, a silent section or the like; counts_apart true: not a success"},
+    "specialists": {"type": "array", "items": {"type": "object"}, "description": "once the song is made: role, run and reason of the harmony, percussion, counterpoint and expression specialists"},
     "output": {"type": "object"}, "plan_output": {"type": "object"}}})js";
 
 const char* kStatusParams = R"js({"type": "object", "additionalProperties": false, "properties": {
     "brief": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the brief file whose flow to show"},
+    "layers": {"type": "integer", "minimum": 2, "maximum": 32, "description": "--layers N, when the song was made with it"},
+    "tuning": {"type": "string", "minLength": 1, "maxLength": 32, "description": "--tuning NAME, when the song was made with it"},
     "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "the flow's draft branch (song-<sha12>); default the newest flow"}}})js";
 
 const char* kStatusOutput = R"js({"type": "object", "required": ["draft", "step", "flow_step", "brief_saved", "note"], "properties": {
     "draft": {"type": "string", "description": "empty when the song has no flow"}, "step": {"type": "string", "description": "the last step reached, empty when none"}, "flow_step": {"type": "string"}, "brief_saved": {"type": "boolean"},
-    "approved": {"type": "boolean"}, "plan": {"type": "object"}, "revision": {"type": "object"}, "note": {"type": "string"}}})js";
+    "approved": {"type": "boolean"}, "plan": {"type": "object"}, "revision": {"type": "object"}, "note": {"type": "string"},
+    "specialists": {"type": "array", "items": {"type": "object"}, "description": "once the song is made: role, run and reason of the harmony, percussion, counterpoint and expression specialists"}}})js";
 
 }  // namespace
 

@@ -75,6 +75,12 @@ Status GeneratorRegistry::declareSeedPolicy(const std::string& id, SeedPolicy po
     e->info.seedPolicyReason = std::move(reason);
     return okStatus();
 }
+Status GeneratorRegistry::declareSustained(const std::string& id) {
+    Entry* e = find(id);
+    if (!e) return Status::fail("registry.unknown", "unknown strategy '" + id + "'");
+    e->info.sustained = true;
+    return okStatus();
+}
 std::string seedPolicyName(SeedPolicy p) {
     switch (p) {
         case SeedPolicy::Limited: return "limited";

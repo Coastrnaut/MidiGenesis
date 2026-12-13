@@ -33,6 +33,7 @@
 class QLabel;
 class QPushButton;
 class QCheckBox;
+class QSpinBox;
 
 namespace mg::gui {
 
@@ -60,6 +61,16 @@ public:
 
     void setProviderSource(ProviderSource f) { provider_ = std::move(f); }
     void setBriefSource(BriefSource f) { brief_ = std::move(f); }
+    // MG-3538: writes the chosen number of layers into the brief (0 = none), and tells the limits and cost of such a plan.
+    void setLayersControl(std::function<void(int)> write, std::function<QString(int)> limits) {
+        writeLayers_ = std::move(write);
+        layerLimits_ = std::move(limits);
+    }
+    int layers() const { return brief_ ? brief_().layers.value_or(0) : 0; }
+    void chooseLayers(int layers) {
+        if (writeLayers_) writeLayers_(layers);
+    }
+    QString layerLimits() const { return layerLimits_ && layers() != 0 ? layerLimits_(layers()) : QString(); }
     void setSessionsSource(SessionsSource f) { sessions_ = std::move(f); }
     // The reviewed plan (the plan editor's form); unset = the stored proposal unchanged.
     void setReviewSource(DraftSource f) { review_ = std::move(f); }
@@ -124,6 +135,8 @@ private:
     ComposerSessionService* composer_;
     ProviderSource provider_;
     BriefSource brief_;
+    std::function<void(int)> writeLayers_;
+    std::function<QString(int)> layerLimits_;
     SessionsSource sessions_;
     DraftSource review_;
     composer::AiFlowStep step_ = composer::AiFlowStep::Brief;
@@ -168,7 +181,11 @@ protected:
 private:
     void refresh();
     void refreshChoices();
+    void refreshLayers();
     AiSongFlow* flow_;
+    QWidget* layersRow_ = nullptr;  // MG-3538: shown before the plan is asked for
+    QSpinBox* layers_ = nullptr;
+    QLabel* layersInfo_ = nullptr;
     QWidget* choices_ = nullptr;
     std::vector<QCheckBox*> choiceBoxes_;
     QString choicesKey_;

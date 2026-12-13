@@ -6,7 +6,7 @@
 //   mg_repo_check performance-gate check GATE_JSON [--manifest M]
 //       validate a gate summary (host metadata, every manifest metric present, target claims carry values)
 //   mg_repo_check performance-gate --selftest FIXTURE_DIR [--manifest M]
-// The default manifest is <root>/docs/lab/engineering/rounds/round3/performance/gate-manifest.json.
+// The default manifest is <root>/tools/repo_check/data/performance/gate-manifest.json.
 // Exit codes: 0 ok, 1 violations/regressions (check: violations only), 2 unreadable input.
 // Regression rule: time p95 regresses when value > baseline x 1.5 + 5 ms; memory when value > baseline x 1.25 + 16 MiB.
 // A comparison on a different CPU or memory size is labelled "different host" and never counted as a regression; a run

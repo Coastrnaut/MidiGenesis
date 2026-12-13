@@ -966,6 +966,11 @@ void StudioShell::consolidateDocks() {
         // MG-587..MG-590), adopts through the composer services' session service and reviews
         // the plan editor's form. A stored proposal is shown in the plan card and opened in the plan editor.
         flow->setBriefSource([brief] { return brief->brief(); });
+        flow->setLayersControl([brief](int layers) { brief->setLayers(layers); },
+                               [w = w_](int layers) {
+                                   const StudioAiConnection* c = findStudioAiConnection(w);
+                                   return c ? c->planLimitsText(layers) : QString();
+                               });
         flow->setProviderSource([w = w_]() -> AiSongFlow::Connection {
             // Round 4 integration: the studio's connection (the configured Claude or local profile through the MG-482
             // chain with consent, budget and audit, gated by the MG-585 online offer), not the composer session default.

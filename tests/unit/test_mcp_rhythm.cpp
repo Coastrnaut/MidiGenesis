@@ -170,6 +170,16 @@ void TestMcpRhythm::deterministic() {
         differs = f.call("rhythm.drums", with(a, {{"seed", Json(s)}})).structured["notes"].dump() != f.call("rhythm.drums", a).structured["notes"].dump();
     QVERIFY(differs);
     QCOMPARE(f.call("rhythm.drums", a).structured["provenance"]["seed"].asInt(), std::int64_t{9});
+    // MG-2072: the feel is off by default, named when it is used, and keeps every hit inside its bar.
+    const auto plain = f.call("rhythm.drums", a);
+    QCOMPARE(f.call("rhythm.drums", with(a, {{"feel_percent", Json(0)}})).structured.dump(), plain.structured.dump());
+    const auto feel = f.call("rhythm.drums", with(a, {{"feel_percent", Json(100)}}));
+    QVERIFY2(!feel.isError, feel.text.c_str());
+    QVERIFY(feel.structured["notes"].dump() != plain.structured["notes"].dump());
+    QCOMPARE(feel.structured["notes"].size(), plain.structured["notes"].size());
+    QCOMPARE(feel.structured["preservation"]["bar_changes"].asInt(), std::int64_t{0});
+    QCOMPARE(feel.structured["provenance"]["params"]["feel_values"].asString(), std::string("convention, not measured"));
+    QVERIFY(f.call("rhythm.drums", with(a, {{"feel_percent", Json(101)}})).isError);
 }
 
 void TestMcpRhythm::accentChangesOnlyVelocity() {
