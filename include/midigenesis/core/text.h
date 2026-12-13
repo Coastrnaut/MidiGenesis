@@ -108,4 +108,43 @@ inline std::size_t firstInvalidUtf8(std::string_view s) {
 
 inline bool isValidUtf8(std::string_view s) { return firstInvalidUtf8(s) == std::string_view::npos; }
 
+// The text as it is when it is valid UTF-8, else read as Latin-1 (one byte per letter, as older programs write it).
+inline std::string readableText(std::string_view s) {
+    if (isValidUtf8(s)) return std::string(s);
+    std::string out;
+    for (const char c : s) {
+        const auto b = static_cast<unsigned char>(c);
+        if (b < 0x80) { out.push_back(c); continue; }
+        out.push_back(static_cast<char>(0xC0 | (b >> 6)));
+        out.push_back(static_cast<char>(0x80 | (b & 0x3F)));
+    }
+    return out;
+}
+
+// Control characters and line breaks (also U+0080..U+009F, U+2028 and U+2029) become a blank; valid UTF-8, trimmed.
+inline std::string oneLine(std::string_view raw) {
+    const std::string s = readableText(raw);
+    const auto at = [&s](std::size_t i) { return static_cast<unsigned char>(s[i]); };
+    std::string out;
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        const bool twoByteControl = at(i) == 0xC2 && at(i + 1) < 0xA0;
+        const bool lineSeparator = at(i) == 0xE2 && at(i + 1) == 0x80 && (at(i + 2) == 0xA8 || at(i + 2) == 0xA9);
+        if (at(i) < 0x20 || at(i) == 0x7F || twoByteControl || lineSeparator) {
+            out.push_back(' ');
+            i += lineSeparator ? 2 : twoByteControl ? 1 : 0;
+        } else {
+            out.push_back(s[i]);
+        }
+    }
+    return trim(out);
+}
+
+// At most `maxBytes` of valid UTF-8, cut between two letters.
+inline std::string cutBetweenLetters(std::string s, std::size_t maxBytes) {
+    if (s.size() <= maxBytes) return s;
+    std::size_t end = maxBytes;
+    while (end > 0 && (static_cast<unsigned char>(s[end]) & 0xC0) == 0x80) --end;
+    return trim(std::string_view(s).substr(0, end));
+}
+
 }  // namespace mg::text

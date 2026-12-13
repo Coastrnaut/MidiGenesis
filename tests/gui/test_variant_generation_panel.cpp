@@ -406,6 +406,24 @@ private slots:
         QVERIFY(!panel.tryAnotherSeed());
         QCOMPARE(w.jobs->list(task)->size(), std::size_t(5));
 
+        // A job that ends at the largest seed: the search goes on from 0. Cancel stops after the running try.
+        auto last = w.jobs->list(task)->front().spec;
+        last.count = 2;
+        last.baseSeed = orch::kMaxVariantSeed - 1;
+        QVERIFY(w.jobs->request(last, orch::TaskActor::user()).ok());
+        panel.refresh();
+        panel.selectJob(5);
+        QVERIFY(panel.continueJob());
+        QVERIFY(waitIdle(panel));
+        QCOMPARE(panel.rowText(1, 4), QString("duplicate of variant 1"));
+        table->selectRow(1);
+        seeds.clear();
+        QVERIFY(panel.tryAnotherSeed());
+        panel.cancel();
+        QVERIFY(waitIdle(panel));
+        QCOMPARE(seeds, QList<quint64>({0}));
+        QCOMPARE(w.jobs->list(task)->size(), std::size_t(7));
+
         // A provider engine: the offline job's duplicate is not offered, and one press makes one request.
         panel.findChild<QSpinBox*>("variantMaxRequests")->setValue(5);
         panel.setEngine("mock:claude", "pp_0011223344556677", "mock-model", true, 100, engine);

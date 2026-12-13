@@ -15,6 +15,7 @@
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/exit_codes.h"
 #include "midigenesis/mgl/replay.h"
 #include "midigenesis/midi/smf.h"
@@ -144,7 +145,8 @@ Result<Json> cmdReproduce(Invocation& inv) {
     std::string source;
     std::uint64_t seed = inv.seed.value_or(1);
     const BuildProvenance& now = thisBuild();
-    std::string buildMatch = "unknown";
+    std::optional<ws::RevisionProvenance> recordedWith;  // of a stored song
+    bool marked = true;                                  // MG-1518: the stored song says that its chords follow VOICING
     Json recordedBuild;
 
     if (params["mgl"].isString()) {
@@ -190,7 +192,8 @@ Result<Json> cmdReproduce(Invocation& inv) {
             rec.smf = midi::writeSmf(midi::compositionToSmf(snap->envelope.score, midi::SmfExportVersion::V3));
         const ws::RevisionProvenance p = ws::revisionProvenance(snap->revision);
         recordedBuild = buildJson(p.compiler, p.fpMode, p.buildType, p.engineVersion);
-        buildMatch = mgl::buildMatch(p.compiler, p.fpMode, p.buildType, p.engineVersion, now);
+        recordedWith = p;
+        marked = snap->envelope.score.metadata.count(mgl::kVoicingMetadataKey) > 0;
         out["source"] = std::string("workspace");
         out["revision"] = snap->revision.id.str();
     }
@@ -239,7 +242,11 @@ Result<Json> cmdReproduce(Invocation& inv) {
     out["tracks"] = tracksJson(r.tracks);
     out["build"] = buildJson(now.compiler, now.fpMode, now.buildType, now.engineVersion);
     if (!recordedBuild.isNull()) out["recorded_build"] = recordedBuild;
-    out["build_match"] = buildMatch;
+    const bool otherSound = recordedWith && r.voicingHeard && !marked;  // MG-1518
+    out["build_match"] = recordedWith ? mgl::buildMatch(recordedWith->compiler, recordedWith->fpMode, recordedWith->buildType, recordedWith->engineVersion, now, otherSound)
+                                      : std::string("unknown");
+    if (otherSound) inv.warnings.push_back(std::string(mgl::kVoicingHeardText) + ". This song was made before it.");
+    else if (r.voicingHeard && !recordedWith) inv.warnings.push_back(mgl::kVoicingHeardText);
 
     Json expected = Json::object();
     bool compared = false, reproduced = true;

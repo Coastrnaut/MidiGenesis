@@ -16,9 +16,9 @@ hashes and the 250-strategy floor stay."
 
 Answered with documented, reversible defaults (no owner question needed).
 
-- Q: Does "differentiated" mean changing the strategies? â†’ A: No; hashes must stay. The report shows both descriptions side by side.
-- Q: Are pairs below 0.20 also in the review list? â†’ A: Yes; they fail the check and are listed.
-- Q: Is 0.40 itself listed? â†’ A: No; only distances below it.
+- Q: Does "differentiated" mean changing the strategies? → A: No; hashes must stay. The report shows both descriptions side by side.
+- Q: Are pairs below 0.20 also in the review list? → A: Yes; they fail the check and are listed.
+- Q: Is 0.40 itself listed? → A: No; only distances below it.
 
 ## User Scenarios & Testing *(mandatory)*
 

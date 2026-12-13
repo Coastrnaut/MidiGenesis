@@ -31,6 +31,15 @@ set_tests_properties(backlog.cap_0593.ac01_infer_bass_role_from_register backlog
                      backlog.cap_0220.ac03_import_sections_and_chord_map backlog.mg_3525.ac01_reader_refuses_each_limit
                      PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "song_open_check: [a-z_]+ OK")
 
+# MG-3550: a MIDI file near the event limit becomes a song without hanging; changes set at once equal changes one by one.
+mg_test_program(mg_core_tests import_scale_check core_standalone/import_scale_check.cpp)
+target_link_libraries(import_scale_check PRIVATE mg_core)
+mg_apply_flags(import_scale_check)
+add_test(NAME backlog.mg_3550.ac01_near_event_limit COMMAND mg_core_tests import_scale_check limit)
+add_test(NAME backlog.mg_3550.ac02_same_as_one_by_one COMMAND mg_core_tests import_scale_check same)
+set_tests_properties(backlog.mg_3550.ac01_near_event_limit backlog.mg_3550.ac02_same_as_one_by_one
+                     PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "import_scale_check: [a-z]+ OK")
+
 # MG-334: workspace library index (rebuild by identity, recents, moved/copied/replaced resolution, interrupted sessions).
 mg_test_program(mg_core_tests workspace_library_core_check core_standalone/workspace_library_check.cpp)
 target_link_libraries(workspace_library_core_check PRIVATE mg_core)

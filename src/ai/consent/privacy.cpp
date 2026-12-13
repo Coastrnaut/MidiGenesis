@@ -11,6 +11,7 @@
 
 #include "midigenesis/ai/context_scope.h"
 #include "midigenesis/ai/secret_scan.h"
+#include "midigenesis/core/text.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::ai {
@@ -122,16 +123,21 @@ std::string redactText(std::string_view text, const PrivacyPolicy& p, RedactionR
     return s;
 }
 
+std::string nameForProvider(std::string_view name, const PrivacyPolicy& p, RedactionReport* report) {
+    // Redacted before it is cut, so that no half of a secret is left that the scanner would not know.
+    return text::cutBetweenLetters(redactText(text::oneLine(name), p, report), kMaxNameBytes);
+}
+
 std::string minimalScoreContext(const Composition& c, const PrivacyPolicy& p, RedactionReport* report) {
     RedactionReport r;
     std::ostringstream os;
     const auto meter = c.timeMap.meterAtBar(0);
     os << "tempo: " << fmt(c.timeMap.bpmAt(0), "%g") << " BPM\nmeter: " << meter.numerator << "/" << meter.denominator
        << "\nkey: " << theory::spellPitchClass(c.key.tonic, false) << " " << c.key.scale << "\n";
-    os << "title: " << (p.shareTitle ? redactText(c.title, p, &r) : std::string("(title withheld)")) << "\n";
+    os << "title: " << (p.shareTitle ? nameForProvider(c.title, p, &r) : std::string("(title withheld)")) << "\n";
     os << "sections:\n";
     for (const auto& s : c.sections) {
-        os << "- " << redactText(s.label, p, &r) << " (" << redactText(s.type, p, &r) << ") bars " << s.startBar << "-" << s.startBar + s.bars
+        os << "- " << nameForProvider(s.label, p, &r) << " (" << nameForProvider(s.type, p, &r) << ") bars " << s.startBar << "-" << s.startBar + s.bars
            << " energy " << fmt(s.energy, "%.2f") << " chords:";
         const Tick a = c.timeMap.barToTick(s.startBar), b = c.timeMap.barToTick(s.startBar + s.bars);
         int n = 0;
@@ -147,8 +153,9 @@ std::string minimalScoreContext(const Composition& c, const PrivacyPolicy& p, Re
             lo = std::min(lo, n.pitch);
             hi = std::max(hi, n.pitch);
         }
-        const std::string name = p.shareTrackNames ? redactText(t.name, p, &r) : roleName(t.role) + " " + std::to_string(++perRole[t.role]);
-        os << "- " << name << " [" << roleName(t.role) << "] notes " << t.notes.size();
+        const std::string byRole = roleName(t.role) + " " + std::to_string(++perRole[t.role]);
+        const std::string name = p.shareTrackNames ? nameForProvider(t.name, p, &r) : byRole;
+        os << "- " << (name.empty() ? byRole : name) << " [" << roleName(t.role) << "] notes " << t.notes.size();
         if (!t.notes.empty()) os << " range " << lo << "-" << hi;
         os << "\n";
     }

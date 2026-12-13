@@ -22,6 +22,7 @@
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/production_midi.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/midi/song_open.h"
 #include "option_table.h"
 
 using namespace mg;
@@ -290,12 +291,11 @@ Result<Composition> loadSong(const std::string& path) {
     if (path.size() > 7 && path.substr(path.size() - 7) == ".mgproj") return loadProject(path);
     if (songtext::isSongTextPath(path)) return songtext::loadScore(path, std::cerr);  // MG-3545
     if (exporter::isScorePath(path)) return exporter::loadScoreFile(path, std::cerr);     // MG-1603
-    auto bytes = midi::readFileBytes(path);
-    if (!bytes.ok()) return bytes.error();
-    auto smf = midi::readSmf(bytes.value());
-    if (!smf.ok()) return smf.error();
-    midi::ImportReport report;
-    return midi::smfToComposition(smf.value(), report);
+    auto opened = midi::openSongFile(path);  // MG-2234: roles and title as everywhere a person opens a MIDI file
+    if (!opened.ok()) return opened.error();
+    for (const auto& w : opened->report.warnings)
+        if (midi::isOpenNote(w.code)) std::cerr << "note: " << w.message << "\n";
+    return std::move(opened).take().song;
 }
 
 // Why `path` must not be written, or empty. `read` are the files the export reads (the song, the layout).

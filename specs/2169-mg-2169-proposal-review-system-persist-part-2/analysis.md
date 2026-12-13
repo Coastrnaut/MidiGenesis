@@ -15,3 +15,13 @@
 
 Constitution issues: none. Unmapped tasks: T001, T007, T008, T009 (registration, comments, compile, run). Requirements 8, success
 criteria 3, tasks 9, coverage 100%, critical 0, open findings 0.
+
+## Second analysis 2026-12-13
+
+The first analysis was made before the code and in one go with other steps, so it was made again, with the code at hand.
+
+| Id | Severity | Finding | Result |
+|----|----------|---------|--------|
+| E1 | Medium | FR-003 and User Story 2 name the meter and the tempo, but no test of T006 changes them. | New task. |
+
+8 of 8 requirements have a task. No conflict with the constitution.

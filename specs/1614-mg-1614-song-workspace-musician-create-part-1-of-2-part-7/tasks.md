@@ -36,3 +36,7 @@ T003 before T005; T002 before T004.
 ## Implementation Strategy
 
 Both stories ship together.
+
+## Phase 5: Convergence
+
+- [ ] T008 Plant a cancel during the first try and a job that ends at the largest seed in the slot `tryAnotherSeed` of tests/gui/test_variant_generation_panel.cpp per FR-005, spec Edge Cases (partial: both are in the code, neither was in a test)

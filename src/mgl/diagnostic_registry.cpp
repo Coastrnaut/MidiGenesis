@@ -77,6 +77,7 @@ const Row kRows[] = {
     {"mgl.compile.timeline_mismatch", 'e', 's', "the plan's PPQ, tempo or meter map differs from the base composition's time map", kBase},
     {"mgl.compile.too_large", 'e', 's', "the plan would produce more than {n} notes", kLimit},
     {"mgl.compile.unrealized", 'n', 'n', "", ""},
+    {"mgl.compile.voicing_heard", 'n', 'n', "", ""},
     {"mgl.decompile.chord", 'w', 's', "{n} chord(s) could not be placed as per-bar harmony; the harmony was dropped", kMidi},
     {"mgl.decompile.chord_split", 'n', 's', "{n} chord(s) spanning bar lines were split per bar", kMidi},
     {"mgl.decompile.duplicate_control", 'w', 's', "{n} duplicate controller or pitch-bend event(s) at the same tick were dropped", kMidi},
@@ -275,6 +276,7 @@ const Row kRows[] = {
     {"mgl.tx.unknown_section", 'e', 's', "the plan has no section '{x}'", kTx},
     {"mgl.tx.unknown_theme", 'e', 's', "the plan has no theme '{x}'", kTx},
     {"mgl.tx.unknown_track", 'e', 's', "the composition has no track '{x}'", kTx},
+    {"mgl.tx.voicing_region", 'n', 'a', "VOICING now shapes the chords of the bars made again in track '{x}'; the rest of the song keeps its old chords", kTx},
 };
 // clang-format on
 
@@ -348,6 +350,7 @@ const std::vector<NonDiagnosticKey>& nonDiagnosticKeys() {
         {"mgl.seed", "composition metadata key written by compile (seed)"},
         {"mgl.follow_chords", "composition metadata key written by compile (chord-following switch, MG-1539; only when on)"},
         {"mgl.drum_feel", "composition metadata key written by compile (drum feel in percent, MG-2072; only when not 0)"},
+        {"mgl.voicing", "composition metadata key written by compile (\"heard\" when a chord follows VOICING, MG-1518; only then)"},
         {"mgl.low_tuned", "composition metadata key written by compile (id of the low tuning that a track names, MG-3538; only then)"},
         {"mgl.engine_mode", "composition metadata key written by compile (engine mode, MG-760; only when not default)"},
         {"mgl.source_sha256", "composition metadata key written by compile (canonical source hash)"},

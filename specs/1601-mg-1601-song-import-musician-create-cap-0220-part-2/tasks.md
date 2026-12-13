@@ -12,7 +12,7 @@
 
 ## Phase 2: User Story 2 (P2)
 
-- [X] T004 [US2] Measure the reading of 200,000 notes in the same case (FR-005)
+- [ ] T004 [US2] Measure the reading of 200,000 notes in the same case (FR-005): the check is written and compiled, the measurement is deferred to the final test run
 
 ## Phase 3: Checks
 

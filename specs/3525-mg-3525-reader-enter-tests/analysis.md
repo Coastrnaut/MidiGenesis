@@ -10,3 +10,9 @@ Requirements 4, tasks 5, coverage 100%.
 ## Converge, 2026-12-12
 
 Assessed after the code was compiled on Windows: 0 findings. Open: the test run, and compiling the macOS lines.
+
+## Second analysis 2026-12-13
+
+No new finding. A1 stays open: the four macOS lines are not compiled here. Requirements 4, tasks 5, coverage 100%. Critical issues: 0.
+
+Converge, 2026-12-13: FR-001 to FR-004, SC-001 and SC-002 read against the four lists, the filter for macOS and both tests: no gap; the test run and compiling on macOS (T005) are open.

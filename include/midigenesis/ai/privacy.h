@@ -49,6 +49,10 @@ void clearSessionSecrets();  // tests only
 // gh?_, AKIA and xox?- key formats. Idempotent; the
 // placeholders never match; musical notation such as C/G, V/V or 4/4 is left alone.
 std::string redactText(std::string_view text, const PrivacyPolicy& p, RedactionReport* report = nullptr);
+// A track, section or song name for a provider: one line without control characters, redacted, at most kMaxNameBytes
+// (MG-3551). Names come from files of other people and must not look like further lines of the context.
+inline constexpr std::size_t kMaxNameBytes = 200;
+std::string nameForProvider(std::string_view name, const PrivacyPolicy& p, RedactionReport* report = nullptr);
 // Musical summary for providers: tempo, meter, key, sections (label/type, bars, energy, chords), tracks (role,
 // note count, range). Title/track names only when shared (and redacted); metadata never.
 std::string minimalScoreContext(const Composition& c, const PrivacyPolicy& p, RedactionReport* report = nullptr);

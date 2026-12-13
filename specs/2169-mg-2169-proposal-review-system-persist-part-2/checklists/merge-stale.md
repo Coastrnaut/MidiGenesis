@@ -33,3 +33,9 @@ Each item was read against spec.md, plan.md and the contracts where there are an
 - CHK008: Met: refused as stale.
 - CHK009: Met: the last edge case and a clarification.
 - CHK010: Met: research owns it.
+
+## Second review 2026-12-13
+
+All items were unticked and read again, with src/workspace/stale_edit.cpp, src/cli/studio/studio_proposals.cpp and both tests at hand. All ten
+are met: the option, the default, the list of compared things, the range, the result checks, the state after a refusal, the dry run, the race,
+the newest-version accept and the scope are each stated in the spec, and the program does what they say.

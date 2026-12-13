@@ -33,3 +33,11 @@ Each item was read against spec.md, plan.md and the contracts where there are an
 - CHK008: Met: the window's panel only.
 - CHK009: Met: names the bar.
 - CHK010: Met: markers are sections; songs hold no lyrics.
+
+## Second review 2026-12-13
+
+All items unticked in thought and read again against the spec, then the code and the tests, with amendment 001.
+
+- CHK001 to CHK004, CHK006 to CHK010: Met as before; no song field added since holds bar positions that a delete would miss.
+- CHK005: Met: each of the five lock kinds and a locked controller lane has a refusal case.
+- FR-014 (pickup notices) came after the first review: "pickup" is defined there by beat, bar and track kind. Met.
