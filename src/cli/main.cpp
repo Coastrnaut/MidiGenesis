@@ -76,7 +76,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"validate", {{}, {}}},
         {"analyze", {{"weights", "brief"}, {"all"}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
-        {"export", {{"dir", "name"}, {"no-audio", "replace"}}},
+        {"export", {{"dir", "name"}, {"no-audio", "replace", "format-0"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
         {"midi-export", {{"dir", "name", "articulations", "lanes"}, {"exclude-muted", "preview"}}},
         {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
@@ -111,7 +111,7 @@ int usage() {
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
                  "  midigenesis render A.mgproj --ab B.mgproj --out A.wav --out-b B.wav [--match-loudness]   (two versions to compare; matching turns the louder one down)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]   (a loop; the lead-in plays once, the file is not changed)\n"
-                 "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace]\n"
+                 "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace] [--format-0]\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --preview [--articulations ...] [--lanes LANES.json] [--exclude-muted]\n"
@@ -523,12 +523,9 @@ int cmdRender(const Args& a) {
 }
 
 // MG-1041 (FR-004): an existing bundle is replaced only with --replace (replace = true); otherwise bundle.exists.
-int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::string& dir, const std::string& name, bool audio, bool replace = false) {
+int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::string& dir, const std::string& name, const exporter::BundleOptions& bo) {
     std::error_code ec;
     std::filesystem::create_directories(pathFromUtf8(dir), ec);
-    exporter::BundleOptions bo;
-    bo.renderAudio = audio;
-    bo.replace = replace;
     auto b = exporter::exportBundle(c, req, dir, name, bo);
     if (!b) {
         // Only a bundle or an empty folder can be replaced (MG-1041 amendment 002), so only then --replace is a way out.
@@ -555,16 +552,20 @@ int cmdExport(const Args& a) {
     if (a.positional.size() != 1 || !a.has("dir")) return usage();
     auto c = loadAny(a.positional[0]);
     if (!c) return fail(4, c.error().message);
+    exporter::BundleOptions bo;
+    bo.renderAudio = !a.has("no-audio");
+    bo.replace = a.has("replace");
+    bo.format0Midi = a.has("format-0");  // MG-1523
     // Projects written by `generate` carry their compose request so the bundle is reproducible.
     auto it = c.value().metadata.find("request");
     if (it != c.value().metadata.end()) {
         auto j = Json::parse(it->second);
         if (j) {
             auto req = exporter::requestFromJson(j.value());
-            return exportOne(c.value(), &req, a.get("dir"), a.get("name", c.value().title), !a.has("no-audio"), a.has("replace"));
+            return exportOne(c.value(), &req, a.get("dir"), a.get("name", c.value().title), bo);
         }
     }
-    return exportOne(c.value(), nullptr, a.get("dir"), a.get("name", c.value().title), !a.has("no-audio"), a.has("replace"));
+    return exportOne(c.value(), nullptr, a.get("dir"), a.get("name", c.value().title), bo);
 }
 
 // MG-296: MG-131 audiovisual package plus the versioned visual feed (visual_feed.json) for an external visualiser.
@@ -602,6 +603,8 @@ int cmdBatch(const Args& a) {
     auto j = Json::parse(text.value());
     if (!j || j.value()["schema"].asString() != "midigenesis.batch") return fail(4, "not a midigenesis.batch config");
     int failures = 0, done = 0;
+    exporter::BundleOptions withoutAudio;
+    withoutAudio.renderAudio = false;
     for (const auto& it : j.value()["items"].asArray()) {
         gen::ComposeRequest r;
         r.preset = it["preset"].asString("progressive_trance");
@@ -610,7 +613,7 @@ int cmdBatch(const Args& a) {
         r.title = it["name"].asString("untitled");
         auto c = gen::composeSong(r);
         if (!c) { ++failures; std::cerr << "item '" << r.title << "' failed: " << c.error().message << "\n"; continue; }
-        if (exportOne(c.value(), &r, a.get("dir"), exporter::safeFileName(r.title), false) != 0) ++failures; else ++done;
+        if (exportOne(c.value(), &r, a.get("dir"), exporter::safeFileName(r.title), withoutAudio) != 0) ++failures; else ++done;
     }
     std::cout << "batch done=" << done << " failed=" << failures << "\n";
     return failures ? 6 : 0;

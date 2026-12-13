@@ -115,7 +115,10 @@ struct BundleOptions { bool renderAudio = true; bool includeVariations = true; b
                        std::vector<analysis::ScreenSource> screenSources;
                        // MG-1225: opt-in AI provenance mark (default none: bytes unchanged). When set, every MIDI file and
                        // the score carry the mark and export_report.json lists its text as "aiProvenance".
-                       std::optional<AiProvenanceMark> aiProvenance; };
+                       std::optional<AiProvenanceMark> aiProvenance;
+                       // MG-1523: also write full_composition_format0.mid, one track for players that read no other file.
+                       // Code midi.format0_overlap (nothing written) when one track cannot hold the notes.
+                       bool format0Midi = false; };
 // musicXmlUnsupported: the MusicXML fidelity report (MusicXmlReport::unsupported) of score.musicxml, also written to
 // quality_report.json as musicxmlUnsupported; empty when no MusicXML was written. midiRewritten: SmfExportReport::describe()
 // of full_composition.mid, one line per same-key overlap the SMF v2 writer rewrote (research mismatch item 10, never

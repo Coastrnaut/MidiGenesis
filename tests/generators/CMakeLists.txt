@@ -135,6 +135,16 @@ add_test(NAME cli.midi_export.articulation_preview_matches COMMAND ${CMAKE_COMMA
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_preview.cmake")
 set_tests_properties(cli.midi_export.articulation_preview_matches PROPERTIES TIMEOUT 120
     PASS_REGULAR_EXPRESSION "midi_export_preview: OK")
+# MG-1523: the song as one MIDI track.
+mg_test_program(mg_core_tests midi_format0_check core_standalone/midi_format0_check.cpp)
+target_link_libraries(midi_format0_check PRIVATE mg_core)
+mg_apply_flags(midi_format0_check)
+add_test(NAME core.midi_format0 COMMAND mg_core_tests midi_format0_check)
+set_tests_properties(core.midi_format0 PROPERTIES PASS_REGULAR_EXPRESSION "midi_format0_check: OK")
+add_test(NAME cli.export_format0 COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DORACLE=$<TARGET_FILE:mg_oracle_smf>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/export_format0"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/export_format0.cmake")
+set_tests_properties(cli.export_format0 PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "export_format0: OK")
 # MG-3539: the DAW lane layouts, their file form and their commands.
 mg_test_program(mg_core_tests daw_layout_check core_standalone/daw_layout_check.cpp)
 target_link_libraries(daw_layout_check PRIVATE mg_core)

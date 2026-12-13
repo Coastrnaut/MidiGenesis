@@ -911,7 +911,13 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         if (mark) addToSmf(*mark, f);
         return midi::writeSmf(f);
     };
-    MG_TRY(writeBytes("full_composition.mid", marked(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport))));
+    const midi::SmfFile full = midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport);
+    MG_TRY(writeBytes("full_composition.mid", marked(full)));
+    if (opt.format0Midi) {
+        auto one = midi::joinTracks(full, c.timeMap);
+        if (!one) { cleanup(); return failed(one.error()); }
+        MG_TRY(writeBytes("full_composition_format0.mid", marked(std::move(one.value()))));
+    }
     Json chords = Json::array();
     for (const auto& ch : c.chords) { Json e = Json::object(); e["start"] = static_cast<std::int64_t>(ch.start); e["duration"] = static_cast<std::int64_t>(ch.duration); e["symbol"] = ch.symbol; e["roman"] = ch.roman; chords.push(e); }
     Json chordDoc = Json::object(); chordDoc["key"] = theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale; chordDoc["ppq"] = c.timeMap.ppq(); chordDoc["chords"] = chords;
