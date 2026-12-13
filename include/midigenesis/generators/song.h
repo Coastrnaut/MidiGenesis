@@ -128,16 +128,20 @@ std::vector<Note> restateSection(const std::vector<Note>& notes, const Context& 
 
 struct PadBassFinding {
     std::string code;
-    int bar = 0;    // absolute bar where the run or window starts
-    int pitch = 0;  // the repeated pitch
+    int bar = 0;     // absolute bar where the run or window starts
+    int pitch = 0;   // the repeated pitch
+    int endBar = 0;  // lead 2026-12-12 21:36: the bar after the run's last sounding bar, or the window's end bar
 };
 // wholeChord (pads, lead 2026-12-12): a run is not stuck while other pitches sound with it for at least 3/4 of its
 // span (a held chord), and an 8-bar window counts every pitch sounding in it, not only the new starts.
 std::vector<PadBassFinding> padBassFindings(const std::vector<Note>& notes, const TimeMap& tm, int startBar, int bars, bool wholeChord = false);
 std::string padBassReason(const PadBassFinding& f);  // "<code> bar <1-based bar> pitch <pitch>"
-// Returns `notes` unchanged when there is no finding; otherwise splits notes longer than 2 bars at 2-bar steps, gives a
-// note that continues a same-pitch run already 2 bars old the nearest other chord tone (else scale pitch) inside
-// [low, high], then re-pitches the last start of any single-pitch window left. Starts, durations and velocities kept.
+// Returns `notes` unchanged when there is no finding. Otherwise, only in the bars of the findings ([bar, endBar) of each;
+// lead 2026-12-12: notes starting elsewhere stay exactly as they were, so a good held chord is not struck again), splits
+// notes longer than 2 bars at 2-bar steps, gives a note that continues a same-pitch run already 2 bars old the nearest
+// other chord tone (else scale pitch) inside [low, high], then re-pitches the last start of each found single-pitch
+// window still left single-pitch, counting held notes as the check does (wholeChord). Starts, durations and
+// velocities kept.
 std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, int startBar, int bars, int low, int high,
                                    bool wholeChord = false);
 // MG-2073: the kicks (GM 35/36) of `drums` in bars [startBar, startBar + bars) follow `bass`: in a bar where the bass
