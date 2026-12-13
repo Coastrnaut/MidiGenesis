@@ -252,8 +252,13 @@ ToolOutcome constrained(const Json& a, ToolContext&) {
     }
     // MG-1537: with anchors, the melody keeps every anchor note exactly and is searched on the beat grid around them
     // (gen::search::anchoredMelody); notes_per_beat, end_pitch_class, chord_tones_on_strong_beats and beam_width are not
-    // used then. Without anchors the route is unchanged.
+    // used then, so giving any of them together with anchors is refused (never ignored without a word; lead 2026-12-12).
+    // Without anchors the route is unchanged.
     if (a.contains("anchors")) {
+        for (const char* unused : {"end_pitch_class", "notes_per_beat", "chord_tones_on_strong_beats", "beam_width"})
+            if (a.contains(unused))
+                return fail("mcp.melody.anchors_conflict",
+                            std::string(unused) + " is not used by the anchored search; give anchors or " + unused + ", not both", std::string("/") + unused);
         const Span s = spanOf(bc.input);
         std::vector<gen::search::MelodyAnchor> anchors;
         const auto& list = a["anchors"].asArray();

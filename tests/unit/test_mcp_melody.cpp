@@ -209,6 +209,10 @@ void TestMcpMelody::constrainedAnchors() {
     }
     auto outside = f.call("melody.constrained", with(base(s, 1), {{"anchors", Json(JsonArray{anchor(t0 + 2 * barTicks(s), 480, 65, 100)})}}));
     QVERIFY(outside.isError && outside.text.find("mcp.melody.span") != std::string::npos);
+    // An option the anchored search does not use is refused, never ignored (lead 2026-12-12).
+    auto conflict = f.call("melody.constrained", with(base(s, 1), {{"anchors", Json(JsonArray{anchor(t0, 480, 65, 100)})},
+                                                                   {"end_pitch_class", Json("D")}}));
+    QVERIFY(conflict.isError && conflict.text.find("mcp.melody.anchors_conflict") != std::string::npos);
 }
 
 void TestMcpMelody::counterpointRules() {
