@@ -19,3 +19,5 @@ Assessed after the code was compiled: 0 findings, only the test run is open.
 | B2 | Underspecification | LOW | FR-002 | Bytes without a file name keep "Untitled" | Written in the checklist review |
 
 Requirements 5, tasks 5, coverage 100%. Critical issues: 0.
+
+Converge, 2026-12-13: FR-001 to FR-005, the edge cases, SC-001 and SC-002 read against the opener, its callers and the test: no gap; only the test run (T005) is open.
