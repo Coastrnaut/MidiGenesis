@@ -531,13 +531,16 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
     for (const auto* side : {&B, &C, &I})
         for (const auto& [id, t] : side->tracks) trackIds.insert(id);
     // MG-3557: whether the version that still has the track changed the track itself or a note of it. If the incoming version removed
-    // the track, every note counts, because all of them would go; otherwise the notes in the merged region.
+    // the track, every note counts, because all of them would go; otherwise the notes in the merged region and those that moved away.
     auto changedSinceBase = [&](StableId id, const Side& version, bool allNotes) {
         if (!(trackValue(version, id) == trackValue(B, id))) return true;
         for (const Side* side : {&version, &B})
             for (const auto& [note, place] : side->notes)
-                if (place.second == id && (allNotes || inRegion(scope, place.first.start)) && !(noteValue(version, note) == noteValue(B, note)))
-                    return true;
+                if (place.second == id && !(noteValue(version, note) == noteValue(B, note))) {
+                    const MergeValue now = noteValue(version, note);
+                    const bool movedAway = now.note && now.noteTrack != id;
+                    if (allNotes || movedAway || inRegion(scope, place.first.start)) return true;
+                }
         return false;
     };
     // Whether the track cannot go without a change of locked music: it has some, or the incoming version moved one of its notes there.
