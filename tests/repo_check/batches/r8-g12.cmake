@@ -16,5 +16,5 @@ set_tests_properties(governance.r8_docs_spec_absence_fixture PROPERTIES TIMEOUT 
 # --ratchet-prev is the total of the last count record (specs/1126-.../count-record-2.tsv); it changes only with a record.
 # Judged by its exit code: the totals are printed on a failure too.
 mg_add_repo_check(NAME governance.r8_docs_count_live CHECK docs-count
-    ARGS --live --max-file "${PROJECT_SOURCE_DIR}/tools/repo_check/data/docs-count-max.txt" --ratchet-prev 562
+    ARGS --live --max-file "${PROJECT_SOURCE_DIR}/tools/repo_check/data/docs-count-max.txt" --ratchet-prev 563
          --rules "${PROJECT_SOURCE_DIR}/tools/repo_check/data/docs-count-rules.tsv")

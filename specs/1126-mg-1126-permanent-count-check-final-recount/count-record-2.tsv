@@ -1,5 +1,5 @@
-# Count record 2 (MG-1126), counting rule version 2 (tools/repo_check/data/docs-count-rules.tsv), tree of 6c92b1e75b5745f9b4c2a5b59ce39b703e3965ef plus this commit.
-# Total 562 documents outside specs/; 0 unknown; limit of the owner: fewer than 40 (headroom -523).
+# Count record 2 (MG-1126), counting rule version 2 (tools/repo_check/data/docs-count-rules.tsv), tree of f72bc7676e18deaffb161136c92aa067a535d6c7 plus the commit of this record.
+# Total 563 documents outside specs/; 0 unknown; limit of the owner: fewer than 40 (headroom -524).
 # path	owner	class
 .specify/memory/constitution.md	owner	instructions
 CLAUDE.md	owner	instructions
@@ -412,6 +412,7 @@ docs/lab/reference/metrics/ranking.md	research	lab page
 docs/lab/reference/mgl/README.md	research	lab page
 docs/lab/reference/mgl/grammar.md	research	lab page
 docs/lab/reference/production/daw-import-checklist.md	research	lab page
+docs/lab/reference/production/lane-layouts.md	research	lab page
 docs/lab/reference/production/midi-production-export.md	research	lab page
 docs/lab/reference/root/CONTRIBUTING.md	research	lab page
 docs/lab/reference/root/README.md	research	lab page
