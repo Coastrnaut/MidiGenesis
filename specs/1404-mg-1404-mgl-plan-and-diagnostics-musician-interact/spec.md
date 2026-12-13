@@ -10,6 +10,15 @@ notes the kit has, how far a melody may jump), and to name a scale such as blues
 
 ## Clarifications
 
+### Session 2026-12-13
+
+The lead decided in advance that the documented default is taken where it can be changed later.
+
+- Q: Does a broken promise stop the song? → A: no, it is a warning with the bar; the notes stay.
+- Q: How is intensity measured? → A: 0 to 1 as ENERGY is, 0.5 changes nothing; only velocities change.
+- Q: What does the scale change? → A: the notes the engines use; chord numerals and key changes still use the key.
+- Q: How are the bars counted? → A: from 1 inside the section, as in the rest of the section's statements.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - The plan checks what a track promises (Priority: P1)
