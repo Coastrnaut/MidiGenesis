@@ -72,7 +72,7 @@ like `{"schema":"midigenesis.pins","version":1,"pins":{"<strategy id>":<seed>}}`
 midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME]
         [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]
         [--no-program-changes]
-midigenesis midi-export FILE.mid|FILE.mgproj --preview [the same options]
+midigenesis midi-export FILE.mid|FILE.mgproj --preview [the same options without --dir and --name]
 ```
 
 `--preview` lists the keyswitches and controller events the export would add, and writes nothing. Without it the command writes `DIR/NAME/` with `NAME.mid`, `stems/NN-<track>.mid`, `stems.json` and `daw_import_checklist.md`, ready to
@@ -246,6 +246,10 @@ described here and in the [command catalog](../../tests/resources/generated/refe
 in memory. Request: `{"command": "<words>", "params": {...}, "base_revision": "<id>"}`; with `--json` the response is
 exactly one envelope (`schema` `mg.studio.cli/1`, `ok`, `result` or `error`, `revision`, `content_hash`, `dry_run`,
 `warnings`), described by [studio-envelope.schema.json](schema/studio-envelope.schema.json).
+
+Every parameter in a command's `--help --json` is an option: `_` becomes `-`, a list is given by repeating the option or as one
+JSON list, and a yes/no parameter needs no value. An option that the command does not know is refused with exit 2, and the
+message names the nearest one. Beside `--request FILE` only the program's own options are accepted.
 
 The command groups are `info`, `snapshot`, `do` (one workspace command), `analyze seeds`, `audit export`, `adherence`,
 `branch list|create|switch|diff|merge|promote`, `revision restore|show`, `history list|search`,

@@ -5,10 +5,12 @@
 // core.r6_studio_catalog_schema (the cli layer may not include midigenesis/mcp/ headers: rule cli-core-only, ADR 0006).
 #include "studio_catalog.h"
 
+#include <algorithm>
 #include <cctype>
 #include <set>
 #include <sstream>
 
+#include "../option_table.h"
 #include "midigenesis/ai/structured.h"
 
 namespace mg::studio {
@@ -250,6 +252,74 @@ Status validateParams(const CommandRow& row, const Json& params) {
     if (!issue) return okStatus();
     return Status::fail(kInvalidParamsCode, "params" + issue->path + ": " + issue->message + " (see studio " + row.name +
                                                 " --help --json); nothing was run");
+}
+
+namespace {
+
+std::string withChar(std::string s, char from, char to) {
+    std::replace(s.begin(), s.end(), from, to);
+    return s;
+}
+
+// The values of one option as the parameter's type. What does not fit stays text, and the parameter check refuses it.
+Json optionValue(const Json& schema, const std::vector<std::string>& values) {
+    const std::string type = schema["type"].asString();
+    const std::string& last = values.back();
+    if (type.empty() || type == "string") return Json(last);
+    const auto json = Json::parse(last);
+    if (type == "array") {
+        if (values.size() == 1 && json.ok() && json.value().isArray()) return json.value();
+        Json list = Json::array();
+        const std::string item = schema["items"]["type"].asString();
+        for (const auto& v : values) {
+            const auto one = Json::parse(v);
+            list.push(item != "string" && one.ok() ? one.value() : Json(v));
+        }
+        return list;
+    }
+    return json.ok() && !json.value().isString() ? json.value() : Json(last);
+}
+
+}  // namespace
+
+std::vector<std::string> yesNoOptions(const CommandRow& row) {
+    std::vector<std::string> out;
+    if (!paramsSchemaOk(row.catalog.params) || !row.catalog.params["properties"].isObject()) return out;
+    for (const auto& [name, schema] : row.catalog.params["properties"].asObject())
+        if (schema["type"].asString() == "boolean") out.push_back(withChar(name, '_', '-'));
+    return out;
+}
+
+Status takeOptions(const CommandRow& row, const std::map<std::string, std::vector<std::string>>& options, bool request, Json& params) {
+    // Read by the program for every command. With a request file, base-revision and params belong in the request; the last
+    // six decide how a song file is opened.
+    static const std::set<std::string> kProgram = {"json", "dry-run", "help", "allow-lock-override", "project", "input", "score", "clock", "seed", "request"};
+    static const std::set<std::string> kCommandLine = {"base-revision", "params"};
+    static const std::set<std::string> kOpening = {"spec", "mgl", "engine-mode", "engine-family", "humanize", "groove"};
+    if (!paramsSchemaOk(row.catalog.params)) return okStatus();
+    const Json& schema = row.catalog.params["properties"];
+    cli::OptionTable known;
+    known.valued.insert(kProgram.begin(), kProgram.end());
+    known.valued.insert(kCommandLine.begin(), kCommandLine.end());
+    if (schema.isObject())
+        for (const auto& [name, unused] : schema.asObject())
+            if (name != "args") known.valued.insert(withChar(name, '_', '-'));  // args: the positional words
+
+    for (const auto& [option, values] : options) {
+        if (kProgram.count(option)) continue;
+        if (request) {
+            if (kOpening.count(option)) continue;
+            return Status::fail(kInvalidParamsCode, "option --" + option + " does not go with --request; put it in the request; nothing was run");
+        }
+        if (kCommandLine.count(option)) continue;
+        if (option == "declaration" && schema.contains("declaration_file")) continue;  // stats: names a file, passed on as declaration_file
+        const std::string name = withChar(option, '-', '_');
+        if (!known.valued.count(option) || !schema.contains(name))
+            return Status::fail(kInvalidParamsCode, cli::unknownOptionMessage(option, "studio " + row.name, known) + "; nothing was run");
+        const std::string type = schema[name]["type"].asString();
+        if (!params.contains(name) || (params[name].isString() && !type.empty() && type != "string")) params[name] = optionValue(schema[name], values);
+    }
+    return okStatus();
 }
 
 std::string catalogMarkdown(const Registry& registry) {

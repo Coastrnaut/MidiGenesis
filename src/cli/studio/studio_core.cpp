@@ -428,7 +428,8 @@ struct Parsed {
     }
 };
 
-Parsed parse(const std::vector<std::string>& args, const std::vector<std::string>& extraFlags = {}) {
+// yesNo (MG-3548): options that mean yes when they stand alone and take a value only when it is true or false.
+Parsed parse(const std::vector<std::string>& args, const std::vector<std::string>& extraFlags = {}, const std::vector<std::string>& yesNo = {}) {
     Parsed p;
     for (std::size_t i = 1; i < args.size(); ++i) {
         const std::string& s = args[i];
@@ -437,6 +438,10 @@ Parsed parse(const std::vector<std::string>& args, const std::vector<std::string
             if (p.opts.count(k)) p.repeated.insert(k);
             if (kFlags.count(k) || std::find(extraFlags.begin(), extraFlags.end(), k) != extraFlags.end()) {
                 p.opts[k] = "true";
+            } else if (std::find(yesNo.begin(), yesNo.end(), k) != yesNo.end()) {
+                const bool given = i + 1 < args.size() && (args[i + 1] == "true" || args[i + 1] == "false");
+                p.opts[k] = given ? args[++i] : "true";
+                p.all[k].push_back(p.opts[k]);
             } else if (i + 1 < args.size()) {
                 p.opts[k] = args[++i];
                 p.all[k].push_back(p.opts[k]);
@@ -579,7 +584,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
     // MG-917: a command's own value-less options and its own --input file (CommandRow::flags, inputIsFile).
     std::optional<std::string> fileInput;
     if (const CommandRow* pre = registry.match(p.words)) {
-        if (!pre->flags.empty()) p = parse(args, pre->flags);
+        p = parse(args, pre->flags, yesNoOptions(*pre));
         if (pre->inputIsFile && p.has("input")) {
             fileInput = p.get("input");
             p.opts.erase("input");
@@ -915,6 +920,15 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has("groove")) return fail("studio.usage.groove", "--groove" + why);
             }
         }
+
+        // ---- MG-3548: no option is dropped ----
+        std::map<std::string, std::vector<std::string>> options;
+        for (const auto& [name, value] : p.opts) {
+            const auto it = p.all.find(name);
+            options[name] = it == p.all.end() ? std::vector<std::string>{value} : it->second;
+        }
+        if (fileInput && p.has("request")) return fail(kInvalidParamsCode, "option --input does not go with --request; put it in the request; nothing was run");
+        if (auto v = takeOptions(*row, options, p.has("request"), params); !v.ok()) return fail(v.error().code, v.error().message);
 
         // ---- MG-684: parameters against the command's catalog schema, before anything opens or runs ----
         if (auto v = validateParams(*row, params); !v.ok()) return fail(v.error().code, v.error().message);

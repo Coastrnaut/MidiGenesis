@@ -13,6 +13,12 @@ add_test(NAME core.r6_studio_catalog_schema COMMAND mg_core_tests r6_studio_cata
          "${PROJECT_SOURCE_DIR}/docs/cli/schema/studio-catalog.schema.json" "${MG_FIXTURE_DIR}/mgl/valid/reference_plan.json"
          "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_catalog_schema")
 set_tests_properties(core.r6_studio_catalog_schema PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_catalog_check: OK")
+# MG-3548: every listed option arrives, every other one is refused
+mg_test_program(mg_core_tests studio_options_check "${_mg_r6_cat_dir}/options_check.cpp")
+target_link_libraries(studio_options_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(studio_options_check)
+add_test(NAME core.r6_studio_options COMMAND mg_core_tests studio_options_check "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_options")
+set_tests_properties(core.r6_studio_options PROPERTIES PASS_REGULAR_EXPRESSION "studio_options_check: OK")
 
 # Generated page and experiment coverage (build-independent governance checks; excluded from the core-only presets).
 add_test(NAME governance.r6_studio_catalog_docs COMMAND mg_core_tests r6_studio_catalog_check docs
