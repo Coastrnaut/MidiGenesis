@@ -13,6 +13,7 @@
 #include "midigenesis/analysis/originality_screen.h"
 #include "midigenesis/export/ai_provenance.h"
 #include "midigenesis/export/audio.h"
+#include "midigenesis/export/musicxml_import.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/midi/smf.h"
 
@@ -62,7 +63,7 @@ std::string safeFileName(const std::string& raw);  // no path separators, reserv
 struct ExportDrop {
     std::string target;       // "full_composition.mid", "variations/<name>.mid" or "score.musicxml"
     std::string kind;         // tempo_change, key_change, same_pitch_overlap, overlap_truncated, percussion_track,
-                              // microtiming, controllers, velocities, legato, chord_symbol (chord_duration and duplicate_pitch are no
+                              // microtiming, controllers, velocities, legato, chord_symbol, muted_track (chord_duration and duplicate_pitch are no
                               // longer produced: MG-1267/MG-1268 write such notes in further voices)
     std::string disposition;  // dropped, changed, fixed
     int track = -1;
@@ -122,7 +123,13 @@ struct BundleOptions { bool renderAudio = true; bool includeVariations = true; b
                        // MG-1523: also write full_composition_format0.mid, one track for players that read no other file.
                        // Code midi.format0_overlap (nothing written) when one track cannot hold the notes.
                        bool format0Midi = false;
-                       bool chordSymbols = false; };  // MG-2246: ScoreOptions::chordSymbols for score.musicxml
+                       bool chordSymbols = false;  // MG-2246: ScoreOptions::chordSymbols for score.musicxml
+                       // MG-1529: leave muted tracks out of every MIDI file, the score and the audio. The JSON files still
+                       // describe the whole song; each left-out track with music is an item (muted_track) of the report.
+                       // Code bundle.all_muted (nothing written) when no track with music would remain.
+                       bool excludeMuted = false;
+                       bool songMarks = false;  // MG-1532: midi::addSongMarks for the song file and its format 0 copy
+                       Json revision; };  // MG-1532: the version of the song, written as "revision" to export_report.json; null = not
 // musicXmlUnsupported: the MusicXML fidelity report (MusicXmlReport::unsupported) of score.musicxml, also written to
 // quality_report.json as musicxmlUnsupported; empty when no MusicXML was written. midiRewritten: SmfExportReport::describe()
 // of full_composition.mid, one line per same-key overlap the SMF v2 writer rewrote (research mismatch item 10, never
@@ -132,7 +139,8 @@ struct BundleResult { std::string directory; std::vector<std::string> files; std
                       ExportDropReport dropReport;  // MG-648: also written to export_report.json in the bundle
                       // MG-1041 amendment 001: sentences about an earlier interrupted export (old bundle put back, older
                       // copy kept). Empty for a normal export; callers show them.
-                      std::vector<std::string> notes; };
+                      std::vector<std::string> notes;
+                      std::vector<ScoreFinding> notation; };  // MG-1529: ScoreImport::notation of score.musicxml
 // MG-648: merges the score items, the MIDI rewrites and key approximations of each written MIDI file (target name, report)
 // and the structure check of the score (when `score` is given) into one sorted report.
 ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::vector<std::pair<std::string, midi::SmfExportReport>>& midiFiles);
@@ -152,6 +160,13 @@ enum class ExistingBundle { None, Bundle, EmptyFolder, Other };
 ExistingBundle existingBundle(const std::string& parentDir, const std::string& name);
 // The names of those kept folders, quoted and separated by commas, for a message about bundle.interrupted; may be empty.
 std::string keptBundleCopies(const std::string& parentDir, const std::string& name);
+// MG-1529: the notation mistakes of a written score (readMusicXml); empty when it has none or cannot be read.
+std::vector<ScoreFinding> scoreNotation(const std::string& xml);
+// The song without its muted tracks. Code bundle.all_muted when it has music and all of it is muted.
+Result<Composition> withoutMutedTracks(const Composition& song);
+// For the report of files that were written from withoutMutedTracks(song): gives its items the track numbers of `song` and
+// adds one item (muted_track) for `target` per left-out track with music.
+void reportMutedTracks(ExportDropReport& report, const Composition& song, const std::string& target);
 // MG-830 (R6-254): the export report of one written MIDI file as every MIDI export path shows it (contracts in
 // specs/830-.../contracts/export-report.md). Lines: "midi_rewritten: <SmfExportReport::describe() line>" per rewrite,
 // "midi_key_approximated: <the bundle's export_report.json detail>" per key approximation, then

@@ -26,7 +26,8 @@ constexpr std::array kEntries{
     Entry{"bundle.exists", RecoveryFocus::Command},    Entry{"bundle.io", RecoveryFocus::Command},
     Entry{"bundle.swap", RecoveryFocus::Command},      Entry{"bundle.cancelled", RecoveryFocus::Command},
     Entry{"bundle.injected", RecoveryFocus::Command},  Entry{"bundle.interrupted", RecoveryFocus::Command},
-    Entry{"bundle.busy", RecoveryFocus::Command},
+    Entry{"bundle.busy", RecoveryFocus::Command},      Entry{"bundle.all_muted", RecoveryFocus::Command},
+    Entry{"export.target_changed", RecoveryFocus::Command},
     // quick-start wizard refusals
     Entry{"composer.brief.empty", RecoveryFocus::BriefField}, Entry{"composer.brief.limit", RecoveryFocus::BriefField},
     Entry{"composer.brief.artist_reference", RecoveryFocus::BriefField}, Entry{"composer.quickstart.title", RecoveryFocus::BriefField},
@@ -105,6 +106,10 @@ RecoveryMessage recoveryMessage(std::string_view code, const RecoveryFacts& f) {
     // in a read-only folder on a POSIX host; it is the same write failure, so it shows the same io sentences.
     else if (code == "production.io" || code == "bundle.io" || code == "bundle.injected" || code == "export.io")
         set(io, ioAction);
+    else if (code == "export.target_changed")
+        set("The files in the chosen folder changed after they were listed, so nothing was written.", "Look at the new list, then export again.");
+    else if (code == "bundle.all_muted")
+        set("Every track with music is muted, so nothing would be left to export.", "Unmute a track, or export the muted tracks too.");
     else if (code == "production.clip_range")
         set("A clip of the song lies outside the song's bars.", "Fix that clip and export again.");
     else if (code == "bundle.unsafe_name")

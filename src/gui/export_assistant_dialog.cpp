@@ -52,7 +52,8 @@ ExportAssistantDialog::ExportAssistantDialog(StudioDocument* doc, BackendFn back
     trackMidi_ = box(tr("One MIDI file per &track"), "exportTrackMidi", true);
     stemMetadata_ = box(tr("Stem &metadata and DAW import checklist"), "exportStemMetadata", true);
     audioPreviews_ = box(tr("Audio &previews (song and each track, WAV)"), "exportAudioPreviews", false);
-    noProgramChanges_ = box(tr("&No program changes (the sounds are chosen in the DAW)"), "exportNoProgramChanges", false);
+    noProgramChanges_ = box(tr("N&o program changes (the sounds are chosen in the DAW)"), "exportNoProgramChanges", false);
+    excludeMuted_ = box(tr("&Leave out muted tracks"), "exportExcludeMuted", false);
     auto* form = new QFormLayout;
     auto* folderRow = new QHBoxLayout;
     folder_ = new QLineEdit(this);
@@ -105,12 +106,13 @@ void ExportAssistantDialog::setFolder(const QString& folder) { folder_->setText(
 void ExportAssistantDialog::prepare() {
     auto s = openSettings(settingsPath_ ? settingsPath_() : QString());
     if (folder_->text().isEmpty()) folder_->setText(s->value("export/assistant/folder").toString());
-    const QSignalBlocker b1(songMidi_), b2(trackMidi_), b3(stemMetadata_), b4(audioPreviews_), b5(noProgramChanges_);
+    const QSignalBlocker b1(songMidi_), b2(trackMidi_), b3(stemMetadata_), b4(audioPreviews_), b5(noProgramChanges_), b6(excludeMuted_);
     songMidi_->setChecked(s->value("export/assistant/songMidi", true).toBool());
     trackMidi_->setChecked(s->value("export/assistant/trackMidi", true).toBool());
     stemMetadata_->setChecked(s->value("export/assistant/stemMetadata", true).toBool());
     audioPreviews_->setChecked(s->value("export/assistant/audioPreviews", false).toBool());
     noProgramChanges_->setChecked(s->value("export/assistant/noProgramChanges", false).toBool());
+    excludeMuted_->setChecked(s->value("export/assistant/excludeMuted", false).toBool());
     if (!nameEdited_) {
         const std::string title = doc_->comp().title;
         name_->setText(QString::fromStdString(exporter::safeFileName(title.empty() ? std::string("Untitled") : title)));
@@ -125,6 +127,7 @@ exporter::AssistantChoice ExportAssistantDialog::choice() const {
     c.stemMetadata = stemMetadata_->isChecked();
     c.audioPreviews = audioPreviews_->isChecked();
     c.programChanges = !noProgramChanges_->isChecked();
+    c.excludeMuted = excludeMuted_->isChecked();
     c.name = name_->text().trimmed().toStdString();
     return c;
 }
@@ -137,6 +140,7 @@ QString ExportAssistantDialog::planText() const {
 
 void ExportAssistantDialog::refreshPlan() {
     plan_->clear();
+    shown_.reset();
     auto setStatus = [this](const QString& text) {
         if (status_->text() == text) return;
         status_->setText(text);
@@ -167,6 +171,7 @@ void ExportAssistantDialog::refreshPlan() {
         if (f.exists) line += tr(" (exists: will be replaced)");
         plan_->addItem(line);
     }
+    shown_ = plan.value();
     const auto existing = plan.value().existing();
     setStatus(tr("%1 files will be written to %2%3")
                   .arg(plan.value().files.size())
@@ -210,8 +215,9 @@ Result<exporter::AssistantResult> ExportAssistantDialog::run() {
     if (failAfterFile_) ch.failAfterFile = failAfterFile_();
     auto r = exporter::runAssistantExport(doc_->comp(), folder.toStdString(), ch,
                                           [this](const std::vector<std::string>& existing) { return askReplace(existing); },
-                                          backend_ ? backend_() : nullptr);
+                                          backend_ ? backend_() : nullptr, shown_ ? &*shown_ : nullptr);
     if (!r) {
+        if (r.error().code == "export.target_changed") refreshPlan();  // MG-1529: the person looks at the new list first
         status_->setText(recoveryStatus(r.error().code, r.error().message, folder));
         return r;
     }
@@ -226,6 +232,7 @@ Result<exporter::AssistantResult> ExportAssistantDialog::run() {
     s->setValue("export/assistant/stemMetadata", stemMetadata_->isChecked());
     s->setValue("export/assistant/audioPreviews", audioPreviews_->isChecked());
     s->setValue("export/assistant/noProgramChanges", noProgramChanges_->isChecked());
+    s->setValue("export/assistant/excludeMuted", excludeMuted_->isChecked());
     refreshPlan();
     status_->setToolTip(QString());
     status_->setText(tr("Exported %1 files to %2 (%3 replaced)%4")

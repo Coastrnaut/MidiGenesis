@@ -3,6 +3,7 @@
 #include <cctype>
 #include <cstdio>
 #include <filesystem>
+#include <iomanip>
 #include <iostream>
 #include <algorithm>
 #include <cctype>
@@ -33,6 +34,7 @@
 #include "midigenesis/evolution/campaign.h"
 #include "midigenesis/export/ab_loudness.h"
 #include "midigenesis/export/loop_audition.h"
+#include "midigenesis/export/musicxml_import.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/production_midi.h"
 #include "midigenesis/generators/genre_profiles.h"
@@ -76,10 +78,11 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"validate", {{}, {}}},
         {"analyze", {{"weights", "brief"}, {"all"}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
-        {"export", {{"dir", "name"}, {"no-audio", "replace", "format-0", "chord-symbols"}}},
+        {"export", {{"dir", "name"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
-        {"midi-export", {{"dir", "name", "articulations", "lanes"}, {"exclude-muted", "preview", "no-program-changes"}}},
+        {"midi-export", {{"dir", "name", "articulations", "lanes"}, {"exclude-muted", "preview", "no-program-changes", "song-marks"}}},
         {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
+        {"score-check", {{}, {"json"}}},
         {"song-from-source", {{"plan", "preset", "seed", "out"}, {"no-transitions"}}},
         {"batch", {{"dir"}, {}}},
         {"campaign", {{"dir", "max-jobs", "resume", "guard"}, {}}},
@@ -103,7 +106,7 @@ int fail(int code, const std::string& msg) { std::cerr << "error: " << msg << "\
 
 int usage() {
     std::cout << "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
-                 "usage:\n"
+                 "usage:   (a song file may also be a MusicXML score: .musicxml or .xml)\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
                  "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj]\n"
                  "  midigenesis validate FILE.mid\n"
@@ -111,10 +114,11 @@ int usage() {
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
                  "  midigenesis render A.mgproj --ab B.mgproj --out A.wav --out-b B.wav [--match-loudness]   (two versions to compare; matching turns the louder one down)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]   (a loop; the lead-in plays once, the file is not changed)\n"
-                 "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace] [--format-0] [--chord-symbols]\n"
+                 "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace] [--format-0] [--chord-symbols] [--exclude-muted] [--song-marks]\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
-                 "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes]\n"
+                 "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--song-marks]\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --preview [--articulations ...] [--lanes LANES.json] [--exclude-muted] [--no-program-changes]   (lists what would be added; writes nothing)\n"
+                 "  midigenesis score-check FILE.mid|FILE.mgproj|FILE.musicxml [--json]   (what the song's MusicXML score would not say, and mistakes in its notation; writes nothing)\n"
                  "  midigenesis lanes list|show|check|copy|set|remove|export ...   (one named track per lane of a DAW set; run: midigenesis lanes)\n"
                  "  midigenesis batch CONFIG.json --dir DIR\n"
                  "  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on|off]\n"
@@ -135,10 +139,29 @@ int usage() {
     return 2;
 }
 
+// One line per finding, at most 20, then how many more there are.
+void printFindings(std::ostream& out, const std::string& what, const std::vector<exporter::ScoreFinding>& findings) {
+    constexpr std::size_t kShown = 20;
+    for (std::size_t i = 0; i < findings.size() && i < kShown; ++i) out << what << ": " << findings[i].text() << "\n";
+    if (findings.size() > kShown) out << what << ": " << findings.size() - kShown << " more\n";
+}
+
+bool isScoreFile(const std::string& path) {
+    std::string ending = pathToUtf8(pathFromUtf8(path).extension());
+    for (char& ch : ending) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    return ending == ".musicxml" || ending == ".xml";
+}
+
 Result<Composition> loadAny(const std::string& path) {
     if (path.size() > 7 && path.substr(path.size() - 7) == ".mgproj") return loadProject(path);
     auto bytes = midi::readFileBytes(path);
     if (!bytes) return bytes.error();
+    if (isScoreFile(path)) {  // MG-1603
+        auto score = exporter::readMusicXml(std::string(bytes.value().begin(), bytes.value().end()));
+        if (!score) return score.error();
+        printFindings(std::cerr, "score_not_read", score.value().notRead);
+        return std::move(score.value().song);
+    }
     auto smf = midi::readSmf(bytes.value());
     if (!smf) return smf.error();
     midi::ImportReport rep;
@@ -564,6 +587,51 @@ int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::s
     const auto& dr = b.value().dropReport;
     std::cout << "export_report: " << b.value().directory << "/export_report.json items=" << dr.items.size() << "\n";
     for (const auto& [kind, n] : dr.counts()) std::cout << "export_drop: " << kind << "=" << n << "\n";
+    printFindings(std::cout, "score_notation", b.value().notation);  // MG-1529
+    return 0;
+}
+
+// MG-2117: the score of a song, made in memory and read back: its notation mistakes and everything it lost. A score file has
+// no song to compare with, so its notation mistakes and the markings that are not read are listed.
+int cmdScoreCheck(const Args& a) {
+    if (a.positional.size() != 1) return usage();
+    const std::string& path = a.positional[0];
+    const auto loadError = [](const Error& e) { return fail(e.code.rfind("io.", 0) == 0 ? 3 : 4, "[" + e.code + "] " + e.message); };
+    Json out = Json::object();
+    out["schema"] = "midigenesis.score_check";
+    out["version"] = 1;
+    if (isScoreFile(path)) {
+        auto bytes = midi::readFileBytes(path);
+        if (!bytes) return loadError(bytes.error());
+        auto score = exporter::readMusicXml(std::string(bytes.value().begin(), bytes.value().end()));
+        if (!score) return loadError(score.error());
+        if (a.has("json")) {
+            out["notation"] = exporter::scoreFindingsJson(score.value().notation);
+            out["not_read"] = exporter::scoreFindingsJson(score.value().notRead);
+            std::cout << out.dump(1) << "\n";
+            return 0;
+        }
+        std::cout << "score notation=" << score.value().notation.size() << " not_read=" << score.value().notRead.size() << "\n";
+        for (const auto& f : score.value().notation) std::cout << "notation " << f.text() << "\n";
+        for (const auto& f : score.value().notRead) std::cout << "not_read " << f.text() << "\n";
+        return 0;
+    }
+    auto song = loadAny(path);
+    if (!song) return loadError(song.error());
+    auto score = exporter::toMusicXml(song.value());
+    if (!score) return fail(6, "[" + score.error().code + "] " + score.error().message);
+    const auto notation = exporter::scoreNotation(score.value().xml);
+    auto lost = exporter::musicXmlLosses(song.value(), score.value().xml);
+    if (!lost) return fail(6, "[" + lost.error().code + "] " + lost.error().message);
+    if (a.has("json")) {
+        out["notation"] = exporter::scoreFindingsJson(notation);
+        out["score"] = lost.value().toJson();
+        std::cout << out.dump(1) << "\n";
+        return 0;
+    }
+    std::cout << "score notes=" << lost.value().notes << " kept=" << lost.value().kept << " f1=" << std::fixed << std::setprecision(4) << lost.value().f1() << "\n";
+    for (const auto& f : notation) std::cout << "notation " << f.text() << "\n";
+    for (const auto& f : lost.value().losses) std::cout << "loss " << f.text() << "\n";
     return 0;
 }
 
@@ -576,6 +644,8 @@ int cmdExport(const Args& a) {
     bo.replace = a.has("replace");
     bo.format0Midi = a.has("format-0");  // MG-1523
     bo.chordSymbols = a.has("chord-symbols");  // MG-2246
+    bo.excludeMuted = a.has("exclude-muted");  // MG-1529
+    bo.songMarks = a.has("song-marks");        // MG-1532
     // Projects written by `generate` carry their compose request so the bundle is reproducible.
     auto it = c.value().metadata.find("request");
     if (it != c.value().metadata.end()) {
@@ -1027,6 +1097,7 @@ int cmdMidiExport(const Args& a) {
     }
     o.excludeMuted = a.has("exclude-muted");
     o.programChanges = !a.has("no-program-changes");  // MG-2246
+    o.songMarks = a.has("song-marks");                // MG-1527
     o.createFolders = true;  // MG-1520: as `export` does
     o.name = a.get("name");
     if (a.has("preview")) {  // MG-1431: the same checks, no file
@@ -1261,6 +1332,7 @@ int main(int argc, char** argv) {
         if (cmd == "analyze") return cmdAnalyze(a);
         if (cmd == "render") return cmdRender(a);
         if (cmd == "export") return cmdExport(a);
+        if (cmd == "score-check") return cmdScoreCheck(a);
         if (cmd == "av") return cmdAv(a);
         if (cmd == "midi-export") return cmdMidiExport(a);
         if (cmd == "shape") return cmdShape(a);

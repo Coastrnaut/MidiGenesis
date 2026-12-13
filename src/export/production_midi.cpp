@@ -12,6 +12,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/midi/song_marks.h"
 
 namespace mg::exporter {
 namespace fs = std::filesystem;
@@ -363,6 +364,18 @@ Result<ProductionSmf> buildProductionSmf(const Composition& src, const Productio
         t.controls.insert(t.controls.end(), artControls.begin(), artControls.end());
         out.keyswitches += s.keyswitchCount;
     }
+    // MG-1532: a score stores program changes before controllers of the same time, but a bank select only counts for the
+    // program change that follows it.
+    if (!map.isNone()) {
+        const auto rank = [](const ControlEvent& e) {
+            if (e.type == ControlType::ControlChange && (e.a == 0 || e.a == 32)) return 0;
+            return e.type == ControlType::ProgramChange ? 1 : 2;
+        };
+        for (auto& t : c.tracks)
+            std::stable_sort(t.controls.begin(), t.controls.end(), [&](const ControlEvent& a, const ControlEvent& b) {
+                return a.tick != b.tick ? a.tick < b.tick : rank(a) < rank(b);
+            });
+    }
     out.song = midi::compositionToSmf(c, midi::SmfExportVersion::V3, &out.midiReport);
     // Keyswitch notes go before the first note event of each track so that, at equal ticks, the keyswitch note-on
     // precedes the musical note-on (the writer's ordering is stable within a rank).
@@ -384,6 +397,7 @@ Result<ProductionSmf> buildProductionSmf(const Composition& src, const Productio
                 if (e.isMeta() || e.isSysEx()) return false;
                 return e.kind() == 0xC0 || (e.kind() == 0xB0 && !e.data.empty() && (e.data[0] == 0 || e.data[0] == 32));
             });
+    if (opt.songMarks) midi::addSongMarks(src, out.song);
     out.endTick = 0;
     for (const auto& e : out.song.tracks[0].events) out.endTick = std::max(out.endTick, e.tick);
     for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {

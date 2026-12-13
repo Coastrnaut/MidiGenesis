@@ -408,7 +408,7 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                        "simulate",        // MG-905: stats validate --simulate
                                        "originality-screen",  // MG-893: export --originality-screen
                                        "ai-provenance",       // MG-1225: export --ai-provenance
-                                       "chord-symbols", "no-program-changes",  // MG-2246: export
+                                       "chord-symbols", "no-program-changes", "song-marks", "export-report",  // MG-2246, MG-1532: export
                                        "batch",           // MG-928: theory key --batch
                                        "composite",       // MG-895: studio analyze --composite
                                        "no-regenerate", "self-test",  // MG-926: theory fixtures check
@@ -687,7 +687,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("originality-screen")) params["originality_screen"] = true;  // MG-893: export
             if (p.has("ai-provenance")) params["ai_provenance"] = true;  // MG-1225: export
             for (const auto& [opt, key] : {std::pair<const char*, const char*>{"chord-symbols", "chord_symbols"}, {"no-program-changes", "no_program_changes"},
-                                           {"exclude-muted", "exclude_muted"}, {"keep-sounds", "keep_sounds"}, {"clear", "clear"}})  // MG-2246: export; MG-3542: album lanes
+                                           {"exclude-muted", "exclude_muted"}, {"song-marks", "song_marks"}, {"export-report", "export_report"}, {"keep-sounds", "keep_sounds"}, {"clear", "clear"}})  // MG-2246: export; MG-3542: album lanes
                 if (p.has(opt)) params[key] = true;
             for (const char* k : {"articulations", "assign"})  // MG-2246: export; MG-3542: album export-lanes
                 if (p.has(k)) params[k] = p.get(k);

@@ -1,0 +1,231 @@
+// MG-1603, MG-1529, MG-2117: MusicXML scores read back. The notes are compared here, not by the code under test. Modes:
+//   round_trip  a song with ties, chords of different lengths, drums, a metre, key and tempo change comes back
+//   foreign     a hand-written score of another program: divisions, upbeat, transposition, what is not read is named
+//   bad_files   damaged and hostile files are refused with their code and line
+//   lint        one wrong spelling, one bar that is too long and one broken tie are listed, and nothing in the clean score
+//   losses      planted losses are listed; a simple song loses nothing
+#include "mg_test_main.h"
+#include <algorithm>
+#include <cstdio>
+#include <string>
+#include <tuple>
+#include <vector>
+
+#include "midigenesis/export/musicxml_import.h"
+#include "midigenesis/export/package.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+namespace {
+using namespace mg;
+using namespace mg::exporter;
+
+struct Plain { Tick start, length; int pitch; int velocity = 90; };
+void addPart(Composition& c, const std::string& name, TrackRole role, int channel, const std::vector<Plain>& notes) {
+    Track t;
+    t.id = c.allocateId();
+    t.name = name;
+    t.role = role;
+    t.channel = channel;
+    for (const auto& n : notes) t.notes.push_back({c.allocateId(), n.start, n.length, n.pitch, n.velocity});
+    c.tracks.push_back(t);
+}
+
+// F1 of the notes of two songs with the same division of the beat: part, pitch, start and length must agree.
+double noteF1(const Composition& a, const Composition& b) {
+    using Key = std::tuple<std::size_t, int, Tick, Tick>;
+    const auto keys = [](const Composition& c) {
+        std::vector<Key> k;
+        for (std::size_t i = 0; i < c.tracks.size(); ++i)
+            for (const auto& n : c.tracks[i].notes) k.emplace_back(i, n.pitch, n.start, n.duration);
+        std::sort(k.begin(), k.end());
+        return k;
+    };
+    const auto x = keys(a), y = keys(b);
+    std::vector<Key> both;
+    std::set_intersection(x.begin(), x.end(), y.begin(), y.end(), std::back_inserter(both));
+    return 2.0 * static_cast<double>(both.size()) / static_cast<double>(x.size() + y.size());
+}
+
+Composition gridSong() {
+    Composition c;
+    c.title = "Grid & <song>";
+    c.key = {2, "minor"};
+    c.timeMap.setTempo(0, 120);
+    c.timeMap.setMeter(4, 3, 4);
+    c.timeMap.setTempo(c.timeMap.barToTick(4) + 480, 90);
+    c.keyChanges = {{4, {7, "major"}}};
+    c.sections = {{"a", "a", 0, 4, 0.5, 0.5, false}, {"b", "b", 4, 4, 0.5, 0.5, false}};
+    const Tick late = c.timeMap.barToTick(4);
+    addPart(c, "Lead", TrackRole::Lead, 0, {{0, 60, 62}, {60, 420, 65}, {480, 3 * 1920, 69, 60}, {late, 720, 67}, {late + 720, 3 * 1440, 71, 110}});
+    addPart(c, "Chords", TrackRole::Chords, 2, {{0, 1920, 50}, {0, 960, 57}, {0, 480, 62}, {0, 480, 62}, {1920, 2400, 53}, {1920, 1920, 57}});
+    addPart(c, "Drums", TrackRole::Drums, 9, {{0, 120, 36}, {0, 120, 42}, {480, 120, 38}, {1920, 240, 36}, {2400, 60, 51}});
+    c.tracks[0].notes[1].articulation = Articulation::Staccato;
+    return c;
+}
+
+int roundTrip() {
+    const Composition c = gridSong();
+    const auto score = toMusicXml(c, nullptr, {});
+    CHECK(score.ok());
+    const auto read = readMusicXml(score.value().xml);
+    CHECK(read.ok());
+    const Composition& back = read.value().song;
+    CHECK(back.timeMap.ppq() == c.timeMap.ppq());
+    CHECK(back.tracks.size() == 3 && noteF1(c, back) >= 0.99);
+    for (std::size_t i = 0; i < 3; ++i) {
+        CHECK(back.tracks[i].notes.size() == c.tracks[i].notes.size());  // no tied note is read as two
+        CHECK(back.tracks[i].name == c.tracks[i].name && back.tracks[i].channel == c.tracks[i].channel && back.tracks[i].role == c.tracks[i].role);
+    }
+    CHECK(back.title == c.title && back.key == c.key && back.keyChanges == c.keyChanges);
+    CHECK(back.timeMap.barToTick(8) == c.timeMap.barToTick(8));
+    CHECK(back.timeMap.bpmAt(0) == 120 && back.timeMap.bpmAt(c.timeMap.barToTick(4) + 480) == 90 && back.timeMap.bpmAt(c.timeMap.barToTick(4)) == 120);
+    CHECK(back.tracks[0].notes[1].articulation == Articulation::Staccato);
+    CHECK(read.value().notation.empty());
+
+    // A planted fault: without its tie the long note is in pieces, and the comparison sees it.
+    std::string cut = score.value().xml;
+    for (std::size_t at; (at = cut.find("<tie type=\"stop\"/>")) != std::string::npos;) cut.erase(at, 18);
+    const auto damaged = readMusicXml(cut);
+    CHECK(damaged.ok() && noteF1(c, damaged.value().song) < 0.99);
+
+    Composition named = c;
+    AiProvenanceMark mark;
+    mark.models = {"a model"};
+    mark.appVersion = "1";
+    const auto marked = toMusicXml(named, &mark, {});
+    CHECK(marked.ok());
+    const auto markedBack = readMusicXml(marked.value().xml);
+    CHECK(markedBack.ok() && markedBack.value().song.metadata.at("ai_provenance") == mark.text());
+    return 0;
+}
+
+// A score of one part from the inside of its measures.
+std::string scoreOf(const std::vector<std::string>& measures, const std::string& head = "<part-name>Horn</part-name>") {
+    std::string s = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE score-partwise PUBLIC \"-//Recordare//DTD MusicXML 4.0 Partwise//EN\" "
+                    "\"http://www.musicxml.org/dtds/partwise.dtd\">\n<score-partwise version=\"4.0\"><part-list><score-part id=\"P1\">" +
+                    head + "</score-part></part-list>\n<part id=\"P1\">\n";
+    for (std::size_t i = 0; i < measures.size(); ++i) s += "<measure number=\"" + std::to_string(i) + "\">" + measures[i] + "</measure>\n";
+    return s + "</part></score-partwise>\n";
+}
+std::string note(const std::string& pitch, int duration, const std::string& more = "") {
+    const bool altered = pitch.size() == 3;
+    return "<note><pitch><step>" + pitch.substr(0, 1) + "</step>" + (altered ? std::string("<alter>") + (pitch[1] == '#' ? "1" : "-1") + "</alter>" : "") + "<octave>" +
+           pitch.substr(pitch.size() - 1) + "</octave></pitch><duration>" + std::to_string(duration) + "</duration>" + more + "</note>";
+}
+const std::string kTieStart = "<tie type=\"start\"/>", kTieStop = "<tie type=\"stop\"/>";
+int count(const std::vector<ScoreFinding>& list, const std::string& kind, int bar = -1) {
+    return static_cast<int>(std::count_if(list.begin(), list.end(), [&](const ScoreFinding& f) { return f.kind == kind && (bar < 0 || f.bar == bar); }));
+}
+
+int foreign() {
+    const std::string attributes = "<attributes><divisions>3</divisions><key><fifths>-1</fifths></key><time><beats>2</beats><beat-type>4</beat-type></time>"
+                                   "<transpose><chromatic>-12</chromatic></transpose></attributes>";
+    const auto read = readMusicXml(scoreOf({attributes + note("C5", 3),  // an upbeat of one quarter note
+                                            "<direction><direction-type><dynamics><p/></dynamics></direction-type></direction>" + note("F5", 1) + note("A5", 2) +
+                                                "<note><grace/><pitch><step>G</step><octave>5</octave></pitch></note>" + note("Bb4", 3, "<lyric><text>la</text></lyric>"),
+                                            "<barline location=\"right\"><repeat direction=\"backward\"/></barline>" + note("F4", 6, "<notations><slur type=\"start\"/></notations>")}));
+    CHECK(read.ok());
+    const Composition& c = read.value().song;
+    CHECK(c.tracks.size() == 1 && c.tracks[0].notes.size() == 5 && c.tracks[0].name == "Horn");
+    const Tick q = c.timeMap.ppq();
+    CHECK(q % 3 == 0);
+    const std::vector<std::tuple<Tick, Tick, int>> want = {{q, q, 60}, {2 * q, q / 3, 65}, {2 * q + q / 3, 2 * q / 3, 69}, {3 * q, q, 58}, {4 * q, 2 * q, 53}};
+    for (std::size_t i = 0; i < want.size(); ++i) CHECK((std::tuple{c.tracks[0].notes[i].start, c.tracks[0].notes[i].duration, c.tracks[0].notes[i].pitch}) == want[i]);
+    CHECK(c.tracks[0].notes[0].velocity == 80 && c.tracks[0].notes[1].velocity == 48);
+    CHECK(c.timeMap.meterAtBar(0).numerator == 2);
+    CHECK(count(read.value().notRead, "grace_note", 2) == 1 && count(read.value().notRead, "repeat", 3) == 1);
+    const auto names = [&](const std::string& what) {
+        return std::any_of(read.value().notRead.begin(), read.value().notRead.end(), [&](const ScoreFinding& f) { return f.kind == "not_read" && f.detail.find(what) != std::string::npos; });
+    };
+    CHECK(names("lyric") && names("slur"));
+    return 0;
+}
+
+int badFiles() {
+    const std::string good = scoreOf({note("C5", 1)});
+    CHECK(readMusicXml(good).ok());
+    const auto with = [&](const std::string& from, const std::string& to) {
+        std::string s = good;
+        s.replace(s.find(from), from.size(), to);
+        return s;
+    };
+    std::string deep;
+    for (int i = 0; i < 100; ++i) deep += "<a>";
+    const struct { std::string text, code, line; } bad[] = {
+        {"", "musicxml.syntax", "line 1"},
+        {good.substr(0, good.size() / 2), "musicxml.syntax", "line"},
+        {with("</measure>", "</part>"), "musicxml.syntax", "line 5"},
+        {with("UTF-8", "UTF-16"), "musicxml.encoding", "line 1"},
+        {with("partwise.dtd\">", "partwise.dtd\" [<!ENTITY a SYSTEM \"file:///secret\">]>"), "musicxml.doctype", "line 2"},
+        {with("Horn", "&a;"), "musicxml.entity", "line 3"},
+        {with("Horn", deep), "musicxml.too_deep", "line 3"},
+        {"<score-timewise></score-timewise>", "musicxml.not_partwise", ""},
+        {"<html></html>", "musicxml.not_partwise", ""},
+        {scoreOf({"<note><rest/><duration>4</duration></note>"}), "musicxml.no_notes", ""},
+    };
+    for (const auto& b : bad) {
+        const auto r = readMusicXml(b.text);
+        if (!r.ok() && r.error().code == b.code && r.error().message.find(b.line) != std::string::npos) continue;
+        std::fprintf(stderr, "expected %s, got %s\n", b.code.c_str(), r.ok() ? "a song" : (r.error().code + " " + r.error().message).c_str());
+        return 1;
+    }
+    return 0;
+}
+
+int lint() {
+    const std::string head = "<attributes><divisions>1</divisions><key><fifths>6</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time></attributes>";
+    const auto clean = readMusicXml(scoreOf({head + note("F#4", 2) + note("E#4", 2), note("G4", 2) + note("B4", 2, kTieStart), note("B4", 4, kTieStop)}));  // G is outside the key
+    CHECK(clean.ok() && clean.value().notation.empty());
+    const auto wrong = readMusicXml(scoreOf({head + note("F#4", 2) + note("F4", 2), note("B4", 5), note("B4", 4, kTieStart), note("C#5", 4)}));
+    CHECK(wrong.ok());
+    const auto& list = wrong.value().notation;
+    CHECK(list.size() == 3 && count(list, "spelling", 1) == 1 && count(list, "overfull_bar", 2) == 1 && count(list, "broken_tie", 3) == 1);
+    for (const auto& f : list) CHECK(f.part == 1 && f.partName == "Horn" && f.text().rfind("bar ", 0) == 0);
+    CHECK(std::any_of(list.begin(), list.end(), [](const ScoreFinding& f) { return f.text() == "bar 1, part 1 \"Horn\": 1 note written as F instead of E#"; }));
+    CHECK(scoreNotation(scoreOf({head + note("F#4", 4)})).empty() && scoreNotation("no score").empty());
+    return 0;
+}
+
+int losses() {
+    Composition simple;
+    simple.timeMap.setTempo(0, 120);
+    simple.sections = {{"a", "a", 0, 2, 0.5, 0.5, false}};
+    addPart(simple, "Lead", TrackRole::Lead, 0, {{0, 480, 60}, {480, 480, 62}, {960, 1920, 64}});
+    const auto xml = toMusicXml(simple);
+    CHECK(xml.ok());
+    const auto none = musicXmlLosses(simple, xml.value().xml);
+    CHECK(none.ok() && none.value().losses.empty() && none.value().kept == 3 && none.value().f1() == 1.0);
+
+    std::string shorter = xml.value().xml;  // one note becomes a rest
+    const std::string note62 = "<pitch><step>D</step><octave>4</octave></pitch>";
+    CHECK(shorter.find(note62) != std::string::npos);
+    shorter.replace(shorter.find(note62), note62.size(), "<rest/>");
+    const auto missing = musicXmlLosses(simple, shorter);
+    CHECK(missing.ok() && missing.value().kept == 2 && count(missing.value().losses, "note_missing", 1) == 1 && missing.value().losses.size() == 1);
+    CHECK(missing.value().losses[0].detail == "D4 at tick 480 is not in the score");
+
+    Composition c = simple;
+    c.timeMap.setTempo(0, 123.4);
+    c.tracks[0].notes = {{1, 0, 480, 60, 90}, {2, 240, 240, 64, 91}, {3, 1920 + 10, 470, 67, 90, Articulation::Legato}};
+    c.tracks[0].controls = {{0, ControlType::ControlChange, 1, 10}};
+    const auto score = toMusicXml(c);
+    CHECK(score.ok());
+    const auto lost = musicXmlLosses(c, score.value().xml);
+    CHECK(lost.ok());
+    const auto& r = lost.value();
+    CHECK(r.notes == 3 && r.kept == 1 && r.f1() < 1);
+    CHECK(count(r.losses, "note_length", 1) == 1 && count(r.losses, "note_start", 2) == 1 && count(r.losses, "dynamics") == 1);
+    CHECK(count(r.losses, "tempo", 1) == 1 && count(r.losses, "articulation") == 1 && count(r.losses, "controllers") == 1);
+    CHECK(std::any_of(r.losses.begin(), r.losses.end(), [](const ScoreFinding& f) { return f.detail == "C4 at tick 0 lasts 240 instead of 480 ticks"; }));
+    CHECK(r.toJson()["losses"].size() == r.losses.size());
+    return 0;
+}
+}  // namespace
+
+MG_TEST_MAIN_ARGS(musicxml_import_check, int argc, char** argv) {
+    const std::string mode = argc > 1 ? argv[1] : "";
+    const int failed = mode == "round_trip" ? roundTrip() : mode == "foreign" ? foreign() : mode == "bad_files" ? badFiles() : mode == "lint" ? lint() : mode == "losses" ? losses() : 2;
+    if (failed == 0) std::printf("musicxml_import_check %s: OK\n", mode.c_str());
+    return failed;
+}

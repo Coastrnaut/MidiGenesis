@@ -10,6 +10,7 @@
 // (exporter::runAssistantExport). The song is never changed.
 #include <QDialog>
 #include <functional>
+#include <optional>
 
 #include "document.h"
 #include "midigenesis/export/export_assistant.h"
@@ -59,12 +60,13 @@ private:
     exporter::ConfirmReplace confirm_;
     std::function<void()> counted_;
     std::function<std::string()> failAfterFile_;
-    QCheckBox *songMidi_, *trackMidi_, *stemMetadata_, *audioPreviews_, *noProgramChanges_;
+    QCheckBox *songMidi_, *trackMidi_, *stemMetadata_, *audioPreviews_, *noProgramChanges_, *excludeMuted_;
     QLineEdit *folder_, *name_;
     QPushButton *browse_, *run_;
     QListWidget* plan_;
     QLabel* status_;
     bool nameEdited_ = false;
+    std::optional<exporter::AssistantPlan> shown_;  // MG-1529: the list on screen
 };
 
 }  // namespace mg::gui

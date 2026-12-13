@@ -20,6 +20,17 @@ mg_apply_flags(studio_options_check)
 add_test(NAME core.r6_studio_options COMMAND mg_core_tests studio_options_check "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_options")
 set_tests_properties(core.r6_studio_options PROPERTIES PASS_REGULAR_EXPRESSION "studio_options_check: OK")
 
+# MG-1532: the report of a studio export, with the version of the song.
+mg_test_program(mg_core_tests export_report_check "${_mg_r6_cat_dir}/export_report_check.cpp")
+target_link_libraries(export_report_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(export_report_check)
+add_test(NAME backlog.cap_0177.ac05_plain_mid_export_report COMMAND mg_core_tests export_report_check
+         "${CMAKE_CURRENT_BINARY_DIR}/export_report" report)
+add_test(NAME backlog.cap_0177.ac06_export_report_names_revision COMMAND mg_core_tests export_report_check
+         "${CMAKE_CURRENT_BINARY_DIR}/export_report_revision" revision)
+set_tests_properties(backlog.cap_0177.ac05_plain_mid_export_report backlog.cap_0177.ac06_export_report_names_revision
+                     PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "export_report_check (report|revision): OK")
+
 # Generated page and experiment coverage (build-independent governance checks; excluded from the core-only presets).
 add_test(NAME governance.r6_studio_catalog_docs COMMAND mg_core_tests r6_studio_catalog_check docs
          "${PROJECT_SOURCE_DIR}/tests/resources/generated/reference/cli/command-catalog.md")

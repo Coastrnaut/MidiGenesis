@@ -20,6 +20,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/midi/song_marks.h"
 
 #include "bundle_recovery.h"
 
@@ -893,6 +894,12 @@ void printMidiExportReport(std::ostream& out, const std::string& target, const m
     for (const auto& l : lines) out << l << '\n';
 }
 
+namespace {
+bool byPlace(const ExportDrop& a, const ExportDrop& b) {
+    return std::tie(a.target, a.track, a.tick, a.pitch, a.kind, a.detail) < std::tie(b.target, b.track, b.tick, b.pitch, b.kind, b.detail);
+}
+}  // namespace
+
 ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::vector<std::pair<std::string, midi::SmfExportReport>>& midiFiles) {
     ExportDropReport r;
     for (const auto& [target, m] : midiFiles) {
@@ -909,10 +916,42 @@ ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::ve
         r.musicxmlStructureChecked = true;
         r.musicxmlStructureIssues = checkMusicXmlStructure(score->xml);
     }
-    std::sort(r.items.begin(), r.items.end(), [](const ExportDrop& a, const ExportDrop& b) {
-        return std::tie(a.target, a.track, a.tick, a.pitch, a.kind, a.detail) < std::tie(b.target, b.track, b.tick, b.pitch, b.kind, b.detail);
-    });
+    std::sort(r.items.begin(), r.items.end(), byPlace);
     return r;
+}
+
+std::vector<ScoreFinding> scoreNotation(const std::string& xml) {
+    auto read = readMusicXml(xml);
+    return read ? std::move(read.value().notation) : std::vector<ScoreFinding>{};
+}
+
+// ---------------- MG-1529 muted tracks ----------------
+namespace {
+bool hasMusic(const Track& t) { return !t.notes.empty() || !t.controls.empty(); }
+}  // namespace
+
+void reportMutedTracks(ExportDropReport& report, const Composition& song, const std::string& target) {
+    std::vector<int> numbers;  // of the tracks that were kept
+    std::vector<ExportDrop> muted;
+    for (std::size_t i = 0; i < song.tracks.size(); ++i) {
+        const Track& t = song.tracks[i];
+        if (!t.muted) numbers.push_back(static_cast<int>(i));
+        else if (hasMusic(t))
+            muted.push_back({target, "muted_track", "dropped", static_cast<int>(i), t.name.empty() ? roleName(t.role) : t.name, -1, -1,
+                             "muted track left out with its " + std::to_string(t.notes.size()) + " notes"});
+    }
+    for (auto& d : report.items)
+        if (d.track >= 0 && static_cast<std::size_t>(d.track) < numbers.size()) d.track = numbers[static_cast<std::size_t>(d.track)];
+    report.items.insert(report.items.end(), muted.begin(), muted.end());
+    std::stable_sort(report.items.begin(), report.items.end(), byPlace);
+}
+
+Result<Composition> withoutMutedTracks(const Composition& song) {
+    Composition heard = song;
+    heard.tracks.erase(std::remove_if(heard.tracks.begin(), heard.tracks.end(), [](const Track& t) { return t.muted; }), heard.tracks.end());
+    if (std::any_of(song.tracks.begin(), song.tracks.end(), hasMusic) && std::none_of(heard.tracks.begin(), heard.tracks.end(), hasMusic))
+        return Result<Composition>::fail("bundle.all_muted", "every track with music is muted, so nothing would be left to export");
+    return heard;
 }
 
 // ---------------- MG-103 ----------------
@@ -940,6 +979,14 @@ std::string helperToken() {
 Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeRequest* request, const std::string& parentDir, const std::string& name, const BundleOptions& opt) {
     const auto target = detail::bundleTarget(parentDir, name);
     if (!target) return target.error();
+    // MG-1529: `heard` is what is listened to or read as notes; `c` stays the whole song.
+    std::optional<Composition> audible;
+    if (opt.excludeMuted) {
+        auto rest = withoutMutedTracks(c);
+        if (!rest) return rest.error();
+        audible = std::move(rest.value());
+    }
+    const Composition& heard = audible ? *audible : c;
     const std::string& safe = target.value().safe;
     const fs::path& parent = target.value().parent;
     const fs::path& finalDir = target.value().folder;
@@ -994,7 +1041,8 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         if (mark) addToSmf(*mark, f);
         return midi::writeSmf(f);
     };
-    const midi::SmfFile full = midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport);
+    midi::SmfFile full = midi::compositionToSmf(heard, midi::SmfExportVersion::V3, &midiReport);
+    if (opt.songMarks) midi::addSongMarks(heard, full);
     MG_TRY(writeBytes("full_composition.mid", marked(full)));
     if (opt.format0Midi) {
         auto one = midi::joinTracks(full, c.timeMap);
@@ -1007,13 +1055,14 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     MG_TRY(writeText("chord_progression.json", chordDoc.dump(1) + "\n"));
     MG_TRY(writeText("composition.json", toJson(c).dump(1) + "\n"));
     for (std::size_t i = 0; i < c.tracks.size(); ++i) {
+        if (opt.excludeMuted && c.tracks[i].muted) continue;  // the other files keep their numbers
         char idx[24]; std::snprintf(idx, sizeof idx, "%02zu", i + 1);
         MG_TRY(writeBytes("tracks/" + std::string(idx) + "_" + safeFileName(c.tracks[i].name.empty() ? roleName(c.tracks[i].role) : c.tracks[i].name) + ".mid", trackFile(c, i, mark)));
     }
     std::vector<std::pair<std::string, midi::SmfExportReport>> midiReports{{"full_composition.mid", midiReport}};  // MG-648
     if (opt.includeVariations)
         for (const auto& v : defaultVariations()) {
-            auto var = makeVariation(c, v, opt.variationSeed);
+            auto var = makeVariation(heard, v, opt.variationSeed);
             if (!var) continue;  // role absent or locked: skipped (recorded below)
         {
             midi::SmfExportReport vr;
@@ -1048,7 +1097,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     // structure check are written here and returned to the caller, never dropped silently.
     std::optional<MusicXmlReport> musicXml;
     if (opt.includeMusicXml) {
-        auto mx = toMusicXml(c, mark, {opt.chordSymbols});
+        auto mx = toMusicXml(heard, mark, {opt.chordSymbols});
         if (!mx) { cleanup(); return failed(mx.error()); }
         musicXml = std::move(mx).take();
         Json uns = Json::array(); for (auto& u : musicXml->unsupported) uns.push(u);
@@ -1059,7 +1108,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     MG_TRY(writeText("quality_report.json", q.dump(1) + "\n"));
     Json audioInfo = Json::object();
     if (opt.renderAudio) {
-        auto buf = opt.audioBackend ? opt.audioBackend->render(c, opt.audio) : audio::render(c, opt.audio);
+        auto buf = opt.audioBackend ? opt.audioBackend->render(heard, opt.audio) : audio::render(heard, opt.audio);
         if (!buf) { cleanup(); return failed(buf.error()); }
         MG_TRY(writeBytes("preview.wav", audio::encodeWav16(buf.value())));
         audioInfo["sampleRate"] = buf.value().sampleRate;
@@ -1069,9 +1118,11 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     if (musicXml) MG_TRY(writeText("score.musicxml", musicXml->xml));
     // MG-648 (R6-027): one export report sidecar listing every dropped, changed or fixed detail (never silent).
     ExportDropReport dropReport = makeExportDropReport(musicXml ? &*musicXml : nullptr, midiReports);
+    if (opt.excludeMuted) reportMutedTracks(dropReport, c, "full_composition.mid");
     {
         Json rj = dropReport.toJson();
         if (mark) rj["aiProvenance"] = mark->text();  // MG-1225: listed only when a mark was written
+        if (!opt.revision.isNull()) rj["revision"] = opt.revision;  // MG-1532
         MG_TRY(writeText("export_report.json", rj.dump(1) + "\n"));
     }
     // MG-669 (R6-008): opt-in near-literal screen report (the GUI export sets it).
@@ -1081,7 +1132,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         MG_TRY(writeText("originality_screen.json", screen.value().dump(1) + "\n"));
     }
     std::size_t notes = 0;
-    for (auto& t : c.tracks) notes += t.notes.size();
+    for (auto& t : heard.tracks) notes += t.notes.size();
     Json manifest = Json::object();
     manifest["schema"] = "midigenesis.bundle";
     manifest["midiExportVersion"] = midi::kSmfExportVersion;
@@ -1090,6 +1141,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     manifest["tempoBpm"] = c.timeMap.bpmAt(0);
     manifest["noteCount"] = static_cast<std::int64_t>(notes);
     manifest["audio"] = audioInfo;
+    if (opt.excludeMuted) manifest["excludeMuted"] = true;
     manifest["files"] = files;
     // MG-1041 (FR-006, Clarifications answer 5): the repeat-export identity contract of this bundle.
     {
@@ -1163,7 +1215,8 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     }
     if (std::string kept = detail::keptCopiesNote(target.value(), notRemoved); !kept.empty()) aboutEarlier.push_back(std::move(kept));
     written.push_back("manifest.json");
-    return BundleResult{pathToUtf8(finalDir), written, sha256Hex(manText), musicXml ? musicXml->unsupported : std::vector<std::string>{}, midiReport.describe(), std::move(dropReport), std::move(aboutEarlier)};
+    return BundleResult{pathToUtf8(finalDir), written, sha256Hex(manText), musicXml ? musicXml->unsupported : std::vector<std::string>{}, midiReport.describe(), std::move(dropReport), std::move(aboutEarlier),
+                        musicXml ? scoreNotation(musicXml->xml) : std::vector<ScoreFinding>{}};
 }
 
 }  // namespace mg::exporter
