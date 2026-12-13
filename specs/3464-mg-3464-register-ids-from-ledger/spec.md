@@ -16,6 +16,19 @@ doesn't know. It works out the last known id from a fixed number and an old map 
 MG-993. The ledger now holds 3,531 features up to MG-3537. A true entry for a later feature is therefore refused, and the
 source for MG-1140 has waited outside the register because of it.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run: each question was answered with the recommended option; the lead can reverse it.
+
+- Q: Does the state of a feature (pending, passed, blocked) matter? → A: No. Every id of the ledger counts, because a
+  source is usually registered while its feature is still open.
+- Q: What happens to the environment variable that points the check at another map of the old planning round? → A: It goes
+  with the map. Nothing sets it for this check.
+- Q: Which ledger is used when the check is pointed at another register file? → A: The ledger of the repository root, the
+  same as without that option.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A source can name any feature of the ledger (Priority: P1)
@@ -67,8 +80,10 @@ An engineer adds a source that informs a recent feature. The check accepts it be
 
 ### Functional Requirements
 
-- **FR-001**: The allowed feature ids MUST be exactly the ids in the ledger from MG-137 on.
-- **FR-002**: No last id and no size of a planning round may be written into the check for this purpose.
+- **FR-001**: The allowed feature ids MUST be exactly the ids in the ledger of the repository root from MG-137 on,
+  whatever the state of the feature.
+- **FR-002**: No last id and no size of a planning round may be written into the check for this purpose, and the
+  check MUST NOT read the old map of the planning round any more.
 - **FR-003**: An id that isn't allowed MUST fail the check, in a source as well as in the feature map, and the message
   MUST name the id and say that it isn't in the ledger.
 - **FR-004**: A missing, unreadable or empty ledger MUST end the check with the result for unreadable input, and the
