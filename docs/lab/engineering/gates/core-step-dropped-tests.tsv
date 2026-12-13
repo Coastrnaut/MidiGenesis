@@ -294,6 +294,7 @@ cli.recipes_validate_ok	same test, same sources, runs in test-release	yes
 cli.render	same test, same sources, runs in test-release	yes
 cli.render.ab_loudness_match	same test, same sources, runs in test-release	yes
 cli.render.loop_audition	same test, same sources, runs in test-release	yes
+cli.score_check	same test, same sources, runs in test-release	yes
 cli.strategies_bad_policy	same test, same sources, runs in test-release	yes
 cli.strategies_filters	same test, same sources, runs in test-release	yes
 cli.strategies_pins	same test, same sources, runs in test-release	yes
