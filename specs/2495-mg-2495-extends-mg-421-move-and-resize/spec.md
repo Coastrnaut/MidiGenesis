@@ -9,6 +9,17 @@
 **Input**: MG-2495 (ledger AC-1): "resize note click only @ piano-roll-screen". AC-2: "Compare stable note IDs and history
 length, not just final displayed pitch."
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Does a click change both edges? → A: No, four separate buttons: one edge and one direction each.
+- Q: How far does one click go? → A: One grid step, or one beat without snapping, as the keyboard resize does.
+- Q: Do the buttons also act on the single-track roll? → A: No; they are hidden while it is in front.
+- Q: Where does the reason for a refusal appear? → A: In the status line of the layered roll, where refused drags already appear.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Change a note's length without dragging (Priority: P1)
