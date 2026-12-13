@@ -30,6 +30,11 @@ file(SHA256 "${WORK}/one/song/full_composition_format0.mid" _hash)
 file(READ "${WORK}/one/song/manifest.json" _manifest)
 string(FIND "${_manifest}" "${_hash}" _at)
 ps_check("the manifest does not list the file with its hash" _at GREATER 0)
+# The manifests are the same, too, apart from the line of the added file.
+file(READ "${WORK}/plain/song/manifest.json" _plain_manifest)
+string(JSON _without ERROR_VARIABLE _err REMOVE "${_manifest}" files full_composition_format0.mid)
+string(JSON _same ERROR_VARIABLE _err EQUAL "${_without}" "${_plain_manifest}")
+ps_check("the manifest differs in more than the added file: ${_err}" _same)
 
 # The header bytes: format 0, one track; the same resolution as the usual file.
 file(READ "${WORK}/one/song/full_composition_format0.mid" _hex LIMIT 14 HEX)
