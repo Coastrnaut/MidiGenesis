@@ -72,7 +72,7 @@ int checkOwnValues() {
     for (const DrumRow& drum : drums)
         for (const PlaceRow& place : places) {
             const Tick bar = fine.ticksPerBar(0);  // the second bar, so that the start of the song is not in the way
-            Tick earliest = largest, latest = -largest;
+            Tick earliest = 480, latest = -480;
             int softest = 127, loudest = 0;
             for (std::uint64_t seed = 1; seed <= 2000; ++seed) {
                 const Note felt = gen::applyDrumFeel({hit(drum.pitch, bar + place.at)}, fine, true, 100, seed)[0];
