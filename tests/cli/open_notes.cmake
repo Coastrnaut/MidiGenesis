@@ -14,4 +14,12 @@ string(FIND "${out}" "note: " mixed)
 if(named EQUAL -1 OR NOT mixed EQUAL -1)
     message(FATAL_ERROR "open_notes: the note belongs in the error output: ${err}")
 endif()
+# The lane export opens the file in the same way and says so too.
+file(REMOVE "${WORK}/lanes.mid")
+execute_process(COMMAND "${EXE}" lanes export "${WORK}/low_keys.mid" --layout general-14 --out "${WORK}/lanes.mid"
+    RESULT_VARIABLE code OUTPUT_VARIABLE out ERROR_VARIABLE err)
+string(FIND "${err}" "note: track 'Keys low' plays one low note at a time" named)
+if(NOT code EQUAL 0 OR named EQUAL -1)
+    message(FATAL_ERROR "open_notes: lanes export ended with ${code}: ${err}")
+endif()
 message(STATUS "open_notes: OK")
