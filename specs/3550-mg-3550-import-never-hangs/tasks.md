@@ -26,3 +26,7 @@
 ## Dependencies
 
 T001 before all others.
+
+## Phase 5: Convergence
+
+- [X] T008 Add one million notes that are open at once and key texts that agree with their signature to the case limit in tests/core_standalone/import_scale_check.cpp per SC-001 (partial)
