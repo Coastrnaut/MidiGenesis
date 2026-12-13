@@ -1,0 +1,44 @@
+# Tasks: Album layout
+
+**Input**: design documents in this folder. **Tests**: written and compiled, not run in this build phase.
+
+## Phase 1: Setup
+
+No setup task: new source files are found by the build.
+
+## Phase 2: Foundational
+
+None: it builds on the lane export.
+
+## Phase 3: User Story 1 - Export the album
+
+**Independent test**: the first task of this phase.
+
+- [ ] T001 [US1] Write `tests/cmake/lanes_album.cmake` (`cli.lanes.album`): three songs, same lanes, names, an unreadable song, existing files (FR-001, FR-002, FR-005, FR-006)
+- [ ] T002 [US1] Implement `lanes album` in `src/cli/lanes_cli.cpp` (FR-001, FR-002, FR-005, FR-006)
+
+## Phase 4: User Story 2 - The album remembers its layout
+
+**Independent test**: the first task of this phase.
+
+- [ ] T003 [US2] Write `tests/core_standalone/album_lane_layout_check.cpp` (`core.album_lane_layout`): stored, removed, invalid, bytes without it (FR-003, FR-004)
+- [ ] T004 [US2] Add the optional field in `include/midigenesis/composer/album.h` and `src/composer/album.cpp`, and the two album commands in `src/cli/studio/studio_album_export.cpp` (FR-003, FR-004)
+
+## Phase 5: Polish
+
+- [ ] T005 Describe it in `docs/cli/README.md` and `docs/lab/reference/production/lane-layouts.md`
+- [ ] T006 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
+- [ ] T007 Compile `midigenesis`, `mg_core_tests` without warnings
+- [ ] T008 Run the new tests (left to the final test run)
+
+## Dependencies
+
+The stories follow in order. Within a story the test is written before the code. It needs MG-3540.
+
+## Parallel example
+
+The document can be written beside the code.
+
+## Implementation strategy
+
+User Story 1 is useful alone and comes first.
