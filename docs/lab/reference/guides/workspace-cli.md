@@ -20,7 +20,7 @@ and the restore procedure are in the [workspace format guide](workspace-format.m
 | `midigenesis_ws backup DIR [--label TEXT] [--into FOLDER]` | Makes a checked copy of the whole song in `DIR/backups`, or in FOLDER; stored AI transcripts are left out | no |
 | `midigenesis_ws restore BACKUP_FOLDER\|FILE.mgarchive --into NEWDIR` | Makes a new song folder from a backup or an archive | creates a new one |
 | `midigenesis_ws command DIR --request FILE\|-` | Runs one `mg.workspace.command/1` request as you (the person) | only for write commands |
-| `midigenesis_ws compose DIR [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]` | Composes a full song offline with critique/revision rounds as draft proposals ([below](#composing-a-song-with-revision-rounds)) | draft branches only; main unchanged |
+| `midigenesis_ws compose DIR [--brief TEXT\|BRIEF.json] [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]` | Composes a full song offline with critique/revision rounds as draft proposals ([below](#composing-a-song-with-revision-rounds)) | draft branches only; main unchanged |
 | `midigenesis_ws merge DIR --from SOURCE --into BRANCH [--base TOKEN --apply]` | Merges a branch, revision or named version into the branch you name, like the studio's Merge from branch ([below](#merging-and-promoting-from-the-command-line)) | only with `--apply` |
 | `midigenesis_ws promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply]` | Promotes an assistant's candidate into the branch you name, like the studio's Promote candidate | only with `--apply` |
 | `midigenesis_ws reimport DIR FILE.mid [--branch NAME\|ID]` | Brings a MIDI file that was changed in another program back as the next version of this song, with the author `import` and the file's name and SHA-256; the version before it stays ([details](../../../cli/README.md#from-the-daw-back-into-the-song)) | yes, one new version |
@@ -178,9 +178,10 @@ without adding findings, and every kept round is stored as a candidate on its ow
 deterministic seeded regeneration (generate and test), not a hand-written note repair.
 
 Without song options it composes the reference study (five minutes, seven tracks, D minor, 128 BPM). `--preset`,
-`--seed`, `--tempo`, `--key`, `--form` (a template id or `label:bars,...`) and `--title` choose another song. Without
-`--title` the song keeps the reference study's title ("Five-minute seven-track study"), so pass one. `compose` needs
-an existing workspace: create it first (on a folder without a workspace it stops with `ws.service.no_workspace` and
+`--seed`, `--tempo`, `--key`, `--form` (a template id or `label:bars,...`) and `--title` choose another song. `--brief`
+describes one in words (or names an `mg.composer.brief/1` file): genre, tempo, key, metre and length are read from it, and
+the options above win over it. Without `--title` the song is named after the brief, else after its preset. `compose`
+needs an existing workspace: create it first (on a folder without a workspace it stops with `ws.service.no_workspace` and
 leaves `workspace.sqlite` and `workspace.lock` behind; delete that folder and run `create`).
 
 ```

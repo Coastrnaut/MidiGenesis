@@ -1,15 +1,18 @@
 // Natural-language song brief (MG-447). Contract: specs/447-mg-447-natural-language-brief/contracts/brief.md.
 #include "midigenesis/composer/brief.h"
 
+#include <algorithm>
 #include <cctype>
 #include <cmath>
 #include <cstdlib>
+#include <optional>
 #include <set>
 
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/ai/beat_unit.h"
 #include "midigenesis/core/file_names.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/orchestration/genre_specialist.h"
@@ -516,20 +519,27 @@ std::string briefTitle(std::string_view text) {
     return title;
 }
 
-Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t seed) {
+Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t seed, const std::string& preset) {
     if (briefIsEmpty(b)) return err("composer.brief.empty", "Describe the song or set at least one musical field first.");
     if (auto st = validateBrief(b); !st.ok()) return st.error();
     if (auto ref = briefArtistReference(b))
         return err("composer.brief.artist_reference", "The brief asks to imitate an artist or a work ('" + ref->substr(0, 80) + "').");
     ai::ConstraintSet c = ai::compilePrompt(b.prompt);
     if (b.genre) c.genre = lowerAscii(*b.genre);
+    if (!preset.empty()) c.genre = preset;
     if (b.tempo) c.tempo = b.tempo;
     if (b.meter) c.meter = std::make_pair(b.meter->numerator, b.meter->denominator);
     if (b.mood) c.mood = b.mood;
     if (b.durationSeconds) c.durationSeconds = b.durationSeconds;
+    if (!c.meter && c.genre)
+        if (const auto g = gen::findGenreProfile(*c.genre); g.ok()) c.meter = std::make_pair(g.value().meterNumerator, g.value().meterDenominator);
+    // The planner stops at 40 and 200 BPM; a tempo the brief states outside keeps its value, and the song its stated length.
+    const std::optional<double> stated = c.tempo && *c.tempo >= 20 && *c.tempo <= 300 ? c.tempo : std::nullopt;
+    if (stated && c.durationSeconds) *c.durationSeconds *= *stated / std::clamp(*stated, 40.0, 200.0);
     auto plan = ai::planFromConstraints(c, seed);
     if (!plan.ok()) return plan.error();
     gen::ComposeRequest r = ai::requestFromPlan(plan.value(), seed);
+    if (stated) r.tempo = stated;
     std::string title = briefTitle(b.prompt);
     if (title.empty()) title = briefTitle(b.genre.value_or(b.mood.value_or("Song")) + " " + briefHash(b).substr(0, 6));
     r.title = title;

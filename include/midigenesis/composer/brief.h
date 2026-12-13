@@ -92,8 +92,10 @@ orch::CompositionBrief toCompositionBrief(const SongBrief& b);
 std::string briefTitle(std::string_view text);
 // MG-1399: the offline song request of a brief: the planner's reading of the text (ai::planFromConstraints), with the
 // structured genre, tempo, meter, mood and duration of the brief in front of it, and briefTitle as the title. No model is
-// contacted. Errors: the first briefIssues() entry, composer.brief.empty, composer.brief.artist_reference.
-Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t seed);
+// contacted. A brief that names no metre gets the one of its genre (a jig runs in 6/8). A non-empty `preset` replaces the
+// genre of the brief and leaves everything else it states. Errors: the first briefIssues() entry, composer.brief.empty,
+// composer.brief.artist_reference, song.unknown_preset.
+Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t seed, const std::string& preset = {});
 // EP-25 (2026-12-03): a tempo or metre written only in the prose. tempoFromText finds the first "<n> BPM", "<n>bpm" or
 // "BPM: <n>" (case-insensitive, whole word, 20..300); MG-886 adds "<n> beats per minute", "<n> beats a minute" and
 // "tempo <n>" ("tempo: <n>", "tempo of <n>"); MG-1408 adds a note value ("dotted quarter = 60" is 90; the forms are in

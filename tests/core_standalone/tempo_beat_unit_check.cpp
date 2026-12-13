@@ -80,6 +80,21 @@ MG_TEST_MAIN(tempo_beat_unit_check) {
     const auto fromField = composer::requestFromBrief(brief, 1);
     check(fromField.ok() && fromField.value().tempo && std::abs(*fromField.value().tempo - 100) < 1e-9, "the tempo field wins");
 
+    // MG-1399: a brief without a metre takes the one of its genre; a preset replaces the genre only; a fast tempo is kept.
+    brief.tempo.reset();
+    const auto jig = composer::requestFromBrief(brief, 1);
+    check(jig.ok() && jig.value().meterNumerator == 6 && jig.value().meterDenominator == 8, "the song of a jig runs in 6/8");
+    brief.prompt = "a rock song in 3/4 at 220 bpm, 2 minutes";
+    const auto waltz = composer::requestFromBrief(brief, 1, "pop");
+    int bars = 0;
+    if (waltz.ok())
+        for (const auto& s : waltz.value().sections) bars += s.bars;
+    check(waltz.ok() && waltz.value().preset == "pop" && waltz.value().meterNumerator == 3 && waltz.value().tempo &&
+              std::abs(*waltz.value().tempo - 220) < 1e-9,
+          "a preset keeps the metre and the tempo of the brief");
+    check(std::abs(bars - 147) <= 1, "2 minutes at 220 in 3/4 are 147 bars, got " + std::to_string(bars));
+    check(!composer::requestFromBrief(brief, 1, "no_such_preset").ok(), "an unknown preset is refused");
+
     // The tempo note shows the words as written and the converted value.
     ai::FallbackReport report;
     const auto plan = ai::planWithFallback(nullptr, "techno, dotted quarter = 60", 1, 1, &report);

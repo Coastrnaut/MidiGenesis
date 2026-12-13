@@ -22,3 +22,11 @@
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005 -> T006.
+
+## Phase 4: Convergence
+
+- [X] T009 Keep the tempo, key, metre and length of the brief when `--preset` is given as well; the preset wiped all four per FR-001 and contracts/compose.md (contradicts)
+- [X] T010 Give a brief that names no metre the metre of its genre; a jig came out in 4/4 per FR-001 (partial)
+- [X] T011 Keep a stated tempo above 200 or below 40 BPM and the stated length with it; the planner cut it without a word per FR-001 (partial)
+- [X] T012 Cases for T009 to T011 in tests/core_standalone/tempo_beat_unit_check.cpp (written, not run)
+- [X] T013 Correct docs/lab/reference/guides/workspace-cli.md, which still said that a song without `--title` keeps the reference title per FR-004 (contradicts)

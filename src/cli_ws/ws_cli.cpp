@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <filesystem>
 #include <istream>
 #include <iterator>
@@ -1648,7 +1649,10 @@ int cmdCompose(Ctx& c, const Args& a) {
     if (a.has("brief")) {
         auto brief = briefOption(a.get("brief"));
         if (!brief.ok()) return refuse(c, brief.error(), kExitUsage);
-        auto request = composer::requestFromBrief(brief.value(), req.seed);
+        // --preset and --tempo win over the brief, but keep what else it states; the tempo also sets how many bars its length takes.
+        if (a.has("tempo"))
+            if (const double t = std::strtod(a.get("tempo").c_str(), nullptr); t >= 20 && t <= 300) brief.value().tempo = t;
+        auto request = composer::requestFromBrief(brief.value(), req.seed, a.has("preset") ? a.get("preset") : std::string());
         if (!request.ok()) return refuse(c, request.error(), kExitUsage);
         req = std::move(request).take();
         title = req.title;
@@ -1656,11 +1660,10 @@ int cmdCompose(Ctx& c, const Args& a) {
         if (auto p = gen::findPreset(a.has("preset") ? a.get("preset") : req.preset); p.ok()) title = p.value().name + " song";
     }
     try {
-        if (a.has("preset")) {
+        if (a.has("preset") && !a.has("brief")) {
             req.preset = a.get("preset");
             if (!gen::findPreset(req.preset)) return refuse(c, {"ws.cli.usage", "unknown preset '" + req.preset + "' (see: midigenesis presets)"}, kExitUsage);
             req.roles.clear();
-            req.sections.clear();  // set by --brief only
             req.strategyOverride.clear();
             req.tempo.reset();
             req.key.reset();
