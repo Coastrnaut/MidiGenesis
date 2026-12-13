@@ -1,9 +1,11 @@
-// The part `registers` of research-records (MG-3446, governance.research_registers): the literature records follow the
+// The part `registers` of research-records (MG-3446): the literature records follow the
 // conventions research wrote down in RP-388. Read are the claim records (C01.json ...), the screening file beside each
 // (screening-C01.csv ...) and claim-evidence-matrix.csv. Nine rules; each break belongs to one rule and one claim.
 // Old breaks are known: a table names every row that breaks a rule today. A broken row that is not in it fails, and so
 // does a line whose row is no longer broken, so the table gets shorter in the same commit as the repair. `missing-field`
-// can never be known. A person edits the table; --print-known only shows today's breaks in its form.
+// can never be known. The records are on branch research/paper only, so research runs this part there by hand; the head
+// of the table shows the command. Its planted cases run in governance.research_records_selftest.
+// A person edits the table; --print-known only shows today's breaks in its form.
 #include <algorithm>
 #include <array>
 #include <iostream>
