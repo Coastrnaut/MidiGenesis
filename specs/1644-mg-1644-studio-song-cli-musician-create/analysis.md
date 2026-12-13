@@ -28,3 +28,8 @@ Coverage 9 of 9 requirements. No constitution conflict. No open critical finding
 | The identity of a restored song was not stated | medium | Stated in the clarifications; the command prints it. |
 
 Every requirement has a task. No constitution conflict. No open critical finding.
+
+Checked again after the code was written (2026-12-13).
+
+Converge: every requirement is met by the code. Tried by hand: backup, archive, restore of both, every refusal of the spec; the original file kept its bytes. One low finding stays: when the disk fails in the middle of a restore into a folder whose parent did not exist, the empty parent folder stays.
+The automated tests are written and compiled, not run.

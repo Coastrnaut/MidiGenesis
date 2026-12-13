@@ -23,3 +23,8 @@ Coverage 5 of 5 requirements. No constitution conflict. No open critical finding
 | Two tempos in one text: the two readers answer differently, and nothing checked it | medium | Stated in the edge cases; a case for each reader added. |
 
 Every requirement has a task. No constitution conflict. No open critical finding.
+
+Checked again after the code was written (2026-12-13).
+
+Converge: every requirement is met by the code; nothing to add. Tried by hand: 90 for "dotted quarter = 60", 140 for "half note at 70 bpm", 120 for "the second half at 120 bpm", no tempo for "half = 16 bars".
+The automated tests are written and compiled, not run.

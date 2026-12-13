@@ -398,7 +398,7 @@ int cmdGenerate(const Args& a) {
         const int bars = c.value().totalBars();
         char made[32];
         std::snprintf(made, sizeof made, "%.1f", c.value().timeMap.tickToSeconds(c.value().timeMap.barToTick(bars)));
-        std::cout << "length: " << made << " seconds in " << bars << " bars (asked for " << cli::numberText(*brief.brief.durationSeconds) << ")\n";
+        std::cout << "length: " << made << " seconds in " << bars << " bars (asked for " << a.get("duration") << ")\n";
     }
     for (const auto& option : brief.unused)
         std::cout << "notice: " << option << " changed no note: the offline engines do not read it"
