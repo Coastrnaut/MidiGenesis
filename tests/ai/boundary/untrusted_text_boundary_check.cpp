@@ -1,7 +1,9 @@
 // MG-1154: untrusted musical-text and tool-output boundary (CTest ai.untrusted_text_boundary). Contract:
 // specs/1154-mg-1154-untrusted-musical-text-and-tool-output-boundary/contracts/free-text-list.md.
 //
-//   mg_core_tests untrusted_text_boundary_check <list.tsv> <fixtures dir> <schema dir> [<scratch dir>] [--print-walk]
+//   mg_core_tests untrusted_text_boundary_check <list.tsv> <fixtures dir> <schema dir> <record schemas.json> [<scratch dir>]
+//       [--print-walk]
+// <record schemas.json> is tools/evidence/record-schemas.json: the schemas of the records that mg_evidence writes, one per line.
 //
 // 1. Coverage walk: every free-text position that can enter from outside (MCP tool input and result schemas, the
 //    studio schemas of docs/cli/schema, the composition record, the provider reply shape, the MGL grammar's String
@@ -399,7 +401,29 @@ const mg::mcp::ToolRegistry& registry() {
     return r;
 }
 
-std::vector<Walked> walkAll(const fs::path& schemaDir, std::vector<std::string>& evidenceSchemas) {
+// The names in the record schema file (MG-3459). The file holds one schema per line, names strictly ascending.
+std::vector<std::string> recordSchemaNames(const fs::path& file) {
+    std::vector<std::string> names;
+    const std::string text = readText(file);
+    const auto all = Json::parse(text);
+    if (!all.ok() || !all.value().isObject() || all.value().size() == 0) {
+        fail("record schema file missing, empty or not an object: " + file.filename().string());
+        return names;
+    }
+    std::istringstream in(text);
+    std::string line;
+    while (std::getline(in, line)) {
+        if (line.rfind("  \"", 0) != 0) continue;
+        const std::string name = line.substr(3, line.find('"', 3) - 3);
+        if (!names.empty() && name <= names.back()) fail("record schemas out of order or doubled at " + name);
+        if (name.rfind("evidence-", 0) != 0 || !all.value()[name].isObject()) fail("not a record schema: " + name);
+        names.push_back(name);
+    }
+    if (names.size() != all.value().size()) fail("the record schema file does not hold one schema per line");
+    return names;
+}
+
+std::vector<Walked> walkAll(const fs::path& schemaDir) {
     std::vector<Walked> w;
     for (const auto* t : registry().tools()) {
         std::set<std::string> in, out;
@@ -415,7 +439,7 @@ std::vector<Walked> walkAll(const fs::path& schemaDir, std::vector<std::string>&
     for (const auto& f : files) {
         const std::string name = f.filename().string();
         if (name.rfind("evidence-", 0) == 0) {
-            evidenceSchemas.push_back(name);
+            fail("record schema in the folder of the studio schemas, it belongs in tools/evidence/record-schemas.json: " + name);
             continue;
         }
         auto j = Json::parse(readText(f));
@@ -882,18 +906,18 @@ MG_TEST_MAIN_ARGS(untrusted_text_boundary_check, int argc, char** argv) {
         if (a == "--print-walk") printWalk = true;
         else pos.push_back(a);
     }
-    if (pos.size() < 3) {
-        std::fprintf(stderr, "usage: untrusted_text_boundary_check <list.tsv> <fixtures dir> <schema dir> [<scratch dir>] [--print-walk]\n");
+    if (pos.size() < 4) {
+        std::fprintf(stderr, "usage: untrusted_text_boundary_check <list.tsv> <fixtures dir> <schema dir> <record schemas.json> [<scratch dir>] [--print-walk]\n");
         return 2;
     }
-    Ctx cx{pos[1], pos[2], pos.size() > 3 ? fs::path(pos[3]) : fs::path()};
+    Ctx cx{pos[1], pos[2], pos.size() > 4 ? fs::path(pos[4]) : fs::path()};
     if (!cx.scratch.empty()) {
         std::error_code ec;
         fs::remove_all(cx.scratch, ec);
         fs::create_directories(cx.scratch, ec);
     }
-    std::vector<std::string> evidenceSchemas;
-    const auto walked = walkAll(cx.schemaDir, evidenceSchemas);
+    const std::vector<std::string> evidenceSchemas = recordSchemaNames(pos[3]);
+    const auto walked = walkAll(cx.schemaDir);
     if (printWalk) {
         for (const auto& w : walked) std::printf("%s\t%s\n", w.source.c_str(), w.field.c_str());
         for (const auto& e : evidenceSchemas) std::printf("schema\t%s\n", e.c_str());
