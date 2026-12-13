@@ -9,6 +9,14 @@ mg_apply_flags(section_edit_check)
 add_test(NAME core.section_edit COMMAND mg_core_tests section_edit_check)
 set_tests_properties(core.section_edit PROPERTIES PASS_REGULAR_EXPRESSION "section_edit_check: OK" TIMEOUT 300)
 
+# MG-1160: delete, duplicate and move through the workspace service: undo and redo restore the exact content hash, one by
+# one and as a chain of three; refusals (locks, only section, stale) write nothing.
+mg_test_program(mg_core_tests section_ops_undo_check core_standalone/section_ops_undo_check.cpp)
+target_link_libraries(section_ops_undo_check PRIVATE mg_core)
+mg_apply_flags(section_ops_undo_check)
+add_test(NAME workspace.section_ops_undo COMMAND mg_core_tests section_ops_undo_check)
+set_tests_properties(workspace.section_ops_undo PROPERTIES PASS_REGULAR_EXPRESSION "section_ops_undo_check: OK" TIMEOUT 300)
+
 
 # MG-438: track management - identities, exact undo, confirmation-bound removal, locks, channel choice, group
 # persistence (byte-identical songs without groups) and contrast-checked layer colours.

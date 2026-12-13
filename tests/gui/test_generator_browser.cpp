@@ -12,6 +12,8 @@
 #include <QDockWidget>
 #include <QFile>
 #include <QLineEdit>
+#include <QScopeGuard>
+#include <QSemaphore>
 #include <QSettings>
 #include <QSpinBox>
 #include <QTableView>
@@ -19,6 +21,11 @@
 #include <QTextBrowser>
 #include <QScrollArea>
 #include <QtTest>
+
+#include <atomic>
+#include <chrono>
+#include <memory>
+#include <thread>
 
 #include "generator_browser.h"
 #include "mainwindow.h"
@@ -74,6 +81,27 @@ private slots:
     void lockedTargetRefusedAndExport();
     void pinnedSeedsPersist();
     void accessibleNamesAndDock();
+    void cancelledPreviewResultDropped();
+    void closeDuringPreview();
+    void guardShowsAndNeverActs();
+};
+
+// MG-1544: an engine that stands still at seed 1 until the test lets it go; every other seed is computed at once.
+struct SlowEngine {
+    QSemaphore begun, mayFinish;
+    std::atomic<int> calls{0};
+    std::atomic<bool> inWindow{false};
+    GeneratorBrowserPanel::PreviewFunction function() {
+        return [this](const gen::PreviewRequest& r, const gen::Context& c) {
+            ++calls;
+            if (QThread::currentThread() == QCoreApplication::instance()->thread()) inWindow = true;
+            if (r.seed == 1) {
+                begun.release();
+                mayFinish.acquire();
+            }
+            return gen::previewStrategy(r, c);
+        };
+    }
 };
 
 void TestGeneratorBrowser::searchAndFiltersMatchHeadlessQuery() {
@@ -161,7 +189,7 @@ void TestGeneratorBrowser::keyboardPreviewCompareApplyUndo() {
     QCOMPARE(p.selectedStrategy(), QString("contour_arch"));
     seed->setValue(3);
     QTest::keyClick(table, Qt::Key_Return);
-    QVERIFY(p.currentPreview().has_value());
+    QTRY_VERIFY(p.currentPreview().has_value());  // MG-1544: computed beside the window
     QCOMPARE(dump(doc.comp()), original);  // preview never changes the document
     // Oracle: the same request headlessly.
     const gen::PreviewRequest req = p.currentRequest();
@@ -175,6 +203,7 @@ void TestGeneratorBrowser::keyboardPreviewCompareApplyUndo() {
     QVERIFY2(p.statusText().contains("candidate A"), qPrintable(p.statusText()));
     seed->setValue(4);
     QTest::keyClick(&p, Qt::Key_P, Qt::AltModifier);
+    QTRY_VERIFY(p.currentPreview().has_value());
     QVERIFY(p.currentPreview()->fingerprint != headless.value().fingerprint);
     QTest::keyClick(&p, Qt::Key_B, Qt::AltModifier);
     QVERIFY(p.compareModel()->rowCount() > 0);
@@ -332,6 +361,172 @@ void TestGeneratorBrowser::accessibleNamesAndDock() {
     QVERIFY(w.generatorBrowser() != nullptr);
     QCOMPARE(qobject_cast<QScrollArea*>(dock->widget())->widget(), static_cast<QWidget*>(w.generatorBrowser()));  // MG-534: panels sit in a scroll area
     QVERIFY(!dock->accessibleName().isEmpty());
+}
+
+// MG-1544 AC-1: Stop, another strategy or a newer preview while a slow one runs. Its late result is never shown.
+void TestGeneratorBrowser::cancelledPreviewResultDropped() {
+    enum class Way { Stop, OtherStrategy, NewPreview };
+    for (const Way way : {Way::Stop, Way::OtherStrategy, Way::NewPreview}) {
+        QTemporaryDir d;
+        StudioDocument doc;
+        doc.setComposition(fixture(), "fixture");
+        const std::string original = dump(doc.comp());
+        SlowEngine engine;
+        GeneratorBrowserPanel p(&doc, d.filePath("settings.ini"));
+        p.setPreviewFunction(engine.function());
+        const auto letGo = qScopeGuard([&engine] { engine.mayFinish.release(3); });  // a failed check must not leave the panel waiting
+        auto* preview = p.findChild<QAbstractButton*>("generatorPreview");
+        auto* stop = p.findChild<QAbstractButton*>("generatorStop");
+        auto* apply = p.findChild<QAbstractButton*>("generatorApply");
+        auto* seed = p.findChild<QSpinBox*>("generatorSeed");
+        QVERIFY(preview && stop && apply && seed);
+        QVERIFY(!stop->accessibleName().isEmpty() && (stop->focusPolicy() & Qt::TabFocus));
+        QVERIFY(p.selectStrategy("contour_arch"));
+        seed->setValue(1);
+        QVERIFY(!stop->isEnabled());
+        preview->click();  // returns although the engine stands still
+        QVERIFY(engine.begun.tryAcquire(1, 10000));
+        QVERIFY(p.previewRunning() && stop->isEnabled() && !apply->isEnabled());
+        QVERIFY2(p.statusText().contains("Previewing contour_arch"), qPrintable(p.statusText()));
+
+        if (way == Way::Stop) stop->click();
+        if (way == Way::OtherStrategy) QVERIFY(p.selectStrategy("contour_wave"));
+        if (way == Way::NewPreview) {
+            seed->setValue(2);
+            preview->click();
+        } else {
+            QVERIFY2(p.statusText().contains("Preview discarded"), qPrintable(p.statusText()));
+            QVERIFY(!p.previewRunning() && !stop->isEnabled());
+        }
+        const QString said = p.statusText();
+        engine.mayFinish.release();
+        if (way == Way::NewPreview) {
+            QTRY_VERIFY(p.currentPreview().has_value());
+            QCOMPARE(p.currentPreview()->request.seed, std::uint64_t(2));
+        }
+        QTest::qWait(300);  // time for the late result to arrive
+        if (way == Way::NewPreview) {
+            QCOMPARE(p.currentPreview()->request.seed, std::uint64_t(2));
+        } else {
+            QVERIFY(!p.currentPreview().has_value());
+            QCOMPARE(p.statusText(), said);
+            QVERIFY(!apply->isEnabled());
+            // The worker computes one preview after another, so this one is done after the late result was handed over.
+            seed->setValue(3);
+            QVERIFY(p.previewNow());
+            QCOMPARE(p.currentPreview()->request.seed, std::uint64_t(3));
+            QCOMPARE(p.currentPreview()->request.strategy, p.selectedStrategy().toStdString());
+            QVERIFY(apply->isEnabled());
+        }
+        QCOMPARE(engine.calls.load(), 2);
+        QVERIFY(!engine.inWindow.load());
+        QCOMPARE(dump(doc.comp()), original);
+    }
+    // A preview that was given up before the engine began it is not computed.
+    StudioDocument doc;
+    doc.setComposition(fixture(), "fixture");
+    QTemporaryDir d;
+    SlowEngine engine;
+    GeneratorBrowserPanel p(&doc, d.filePath("settings.ini"));
+    p.setPreviewFunction(engine.function());
+    const auto letGo = qScopeGuard([&engine] { engine.mayFinish.release(3); });  // a failed check must not leave the panel waiting
+    QVERIFY(p.selectStrategy("contour_arch"));
+    auto* seed = p.findChild<QSpinBox*>("generatorSeed");
+    seed->setValue(1);
+    QVERIFY(p.startPreview());
+    QVERIFY(engine.begun.tryAcquire(1, 10000));
+    seed->setValue(2);
+    QVERIFY(p.startPreview());
+    seed->setValue(3);
+    QVERIFY(p.startPreview());
+    engine.mayFinish.release();
+    QTRY_VERIFY(p.currentPreview().has_value());
+    QCOMPARE(p.currentPreview()->request.seed, std::uint64_t(3));
+    QCOMPARE(engine.calls.load(), 2);  // seeds 1 and 3
+}
+
+// MG-1544: the panel is closed while the engine works and another preview waits.
+void TestGeneratorBrowser::closeDuringPreview() {
+    QTemporaryDir d;
+    StudioDocument doc;
+    doc.setComposition(fixture(), "fixture");
+    const std::string original = dump(doc.comp());
+    SlowEngine engine;
+    auto p = std::make_unique<GeneratorBrowserPanel>(&doc, d.filePath("settings.ini"));
+    p->setPreviewFunction(engine.function());
+    const auto letGo = qScopeGuard([&engine] { engine.mayFinish.release(3); });  // a failed check must not leave the panel waiting
+    QVERIFY(p->selectStrategy("contour_arch"));
+    p->findChild<QSpinBox*>("generatorSeed")->setValue(1);
+    QVERIFY(p->startPreview());
+    QVERIFY(engine.begun.tryAcquire(1, 10000));
+    p->findChild<QSpinBox*>("generatorSeed")->setValue(2);
+    QVERIFY(p->startPreview());
+    std::thread later([&] {  // closing waits for the engine, so another thread lets it go
+        std::this_thread::sleep_for(std::chrono::milliseconds(200));
+        engine.mayFinish.release();
+    });
+    p.reset();
+    later.join();
+    QTest::qWait(100);  // a result handed over while closing must not reach the closed panel
+    QCOMPARE(engine.calls.load(), 1);
+    QCOMPARE(dump(doc.comp()), original);
+}
+
+// MG-1544 W-008: a stuck bass line is named with the reason and the change; preview, document and applied notes stay as
+// the engine made them. A moving line, another role and an engine that holds its note on purpose get no note.
+void TestGeneratorBrowser::guardShowsAndNeverActs() {
+    QTemporaryDir d;
+    StudioDocument doc;
+    Composition c = fixture();
+    c.tracks[1].locked = false;
+    doc.setComposition(c, "fixture");
+    const std::string original = dump(doc.comp());
+    GeneratorBrowserPanel p(&doc, d.filePath("settings.ini"));
+    const gen::Context context = gen::contextFromComposition(doc.comp());
+    gen::PreviewRequest request;
+    request.strategy = "bass_root_fifth";
+    request.role = TrackRole::Bass;
+    const auto made = gen::previewStrategy(request, context);
+    QVERIFY(made.ok());
+    gen::StrategyPreview stuck = made.value();
+    for (Note& n : stuck.notes) n.pitch = 38;  // D2 in all 8 bars
+
+    p.setPreviewFunction([stuck](const gen::PreviewRequest&, const gen::Context&) { return Result<gen::StrategyPreview>(stuck); });
+    QVERIFY(p.selectStrategy("bass_root_fifth"));
+    QVERIFY(p.previewNow());
+    const QString note = p.guardNoteText();
+    QVERIFY2(note.contains("nothing was changed") && note.contains("from bar 1 it stays on D2 for more than 4 bars"), qPrintable(note));
+    QVERIFY2(note.contains("bar 3: D2 becomes"), qPrintable(note));
+    QVERIFY(p.currentPreview()->notes == stuck.notes);
+    QCOMPARE(dump(doc.comp()), original);
+    const QStringList buttons = [&] {
+        QStringList names;
+        for (auto* b : p.findChildren<QAbstractButton*>()) names << b->objectName();
+        return names;
+    }();
+    QVERIFY(buttons.filter("uard").isEmpty());  // it informs only
+
+    QVERIFY(p.selectStrategy("bass_pedal"));  // another strategy: the note was not about it
+    QVERIFY(p.guardNoteText().isEmpty());
+    QVERIFY(p.selectStrategy("bass_root_fifth"));
+    QVERIFY(p.previewNow());
+    QCOMPARE(p.guardNoteText(), note);
+
+    gen::StrategyPreview other = stuck;
+    other.role = TrackRole::Lead;
+    QVERIFY(GeneratorBrowserPanel::guardNote(other, context).isEmpty());
+    other = stuck;
+    other.request.strategy = "bass_pedal";
+    QVERIFY(GeneratorBrowserPanel::guardNote(other, context).isEmpty());
+    other = stuck;
+    for (std::size_t i = 0; i < other.notes.size(); ++i) other.notes[i].pitch = i % 2 ? 38 : 45;
+    QVERIFY(GeneratorBrowserPanel::guardNote(other, context).isEmpty());
+
+    // The next preview without a finding takes the note away.
+    p.setPreviewFunction([other](const gen::PreviewRequest&, const gen::Context&) { return Result<gen::StrategyPreview>(other); });
+    QVERIFY(p.previewNow());
+    QVERIFY(p.guardNoteText().isEmpty());
+    QCOMPARE(dump(doc.comp()), original);
 }
 
 MG_QTEST_MAIN(test_generator_browser, TestGeneratorBrowser)

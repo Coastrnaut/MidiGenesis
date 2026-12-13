@@ -1,5 +1,5 @@
 #pragma once
-// The two note checks of the revision role (MG-217) as functions, so that a test can give them planted notes (MG-3076).
+// The note checks of the revision role (MG-217) as functions, so that a test can give them planted notes (MG-3076).
 // Private to src/ and the tests: not installed, not part of the public API.
 #include <algorithm>
 #include <cstddef>
@@ -24,6 +24,12 @@ inline double jaccardDistance(const std::vector<Note>& a, const std::vector<Note
     std::size_t inter = 0;
     for (const auto& x : ea) inter += eb.count(x);
     return 1.0 - static_cast<double>(inter) / static_cast<double>(u.size());
+}
+
+// True when two windows are less than `limit` apart. Nine equal events of ten give a hair less than 0.1 in computer arithmetic
+// and count as 0.1, so the limit itself is far enough (specs/3076-mg-3076-additions-mg-217-eng/amendments/001.md).
+inline bool tooClose(const std::vector<Note>& a, const std::vector<Note>& b, double limit) {
+    return jaccardDistance(a, b) < limit - 1e-9;
 }
 
 // True when the two songs have the same notes everywhere except in track `track` from tick `start` up to `end` (a note

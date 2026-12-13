@@ -8,6 +8,13 @@
 //   5. song: pop with bass_pedal on bass is left alone even with the guard on; with the guard on and the default bass,
 //      no Pad or Bass section has a finding; with it off the song equals a second plain request (deterministic);
 //   6. an empty line has no finding.
+// Lead second read 2026-12-12 21:23:
+//   7. a held 8-bar chord is not a stuck pad (wholeChord): no finding, returned byte for byte; judged as a line it is;
+//   8. ambient_texture on Pad and drone_fifths on Bass are declared sustained: with the guard on those tracks are byte
+//      for byte the guard-off tracks, and no repair names them;
+//   9. an intended one-note bass (oneNoteRiff = {Bass}) is left alone: the Bass track equals the guard-off one;
+//  10. every repair is named: a Pad or Bass section changes between guard on and off exactly when padBassRepairs has
+//      an entry for it, and each entry names the engine, the bars inside the song and at least one reason.
 // Written and compiled; run in the owner's final test run (2026-12-12 direction). Usage: pad_bass_guard_check.
 #include "mg_test_main.h"
 
@@ -75,7 +82,7 @@ MG_TEST_MAIN(pad_bass_guard_check) {
     CHECK(padBassFindings(split, ctx.timeMap, 0, 8).empty());
 
     // 5. songs.
-    auto request = [](bool guard, const std::string& bass) {
+    auto request = [](bool guard, const std::string& bass, const std::string& pad = std::string()) {
         ComposeRequest r;
         r.title = "Guard";
         r.preset = "pop";
@@ -84,6 +91,7 @@ MG_TEST_MAIN(pad_bass_guard_check) {
         r.humanize = false;
         r.guardPadBass = guard;
         if (!bass.empty()) r.strategyOverride[TrackRole::Bass] = bass;
+        if (!pad.empty()) r.strategyOverride[TrackRole::Pad] = pad;
         return r;
     };
     ComposeReport rep;
@@ -98,9 +106,10 @@ MG_TEST_MAIN(pad_bass_guard_check) {
             const Tick a = g.timeMap.barToTick(s.startBar), b = g.timeMap.barToTick(s.startBar + s.bars);
             for (const auto& n : t.notes)
                 if (n.start >= a && n.start < b) in.push_back(n);
-            if (!padBassFindings(in, g.timeMap, s.startBar, s.bars).empty())
+            const bool wholeChord = t.role == TrackRole::Pad;
+            if (!padBassFindings(in, g.timeMap, s.startBar, s.bars, wholeChord).empty())
                 std::fprintf(stderr, "%s in %s still degenerate\n", t.name.c_str(), s.label.c_str());
-            CHECK(padBassFindings(in, g.timeMap, s.startBar, s.bars).empty());
+            CHECK(padBassFindings(in, g.timeMap, s.startBar, s.bars, wholeChord).empty());
         }
     }
     ComposeReport pedalRep;
@@ -121,6 +130,85 @@ MG_TEST_MAIN(pad_bass_guard_check) {
 
     // 6. empty.
     CHECK(padBassFindings({}, ctx.timeMap, 0, 8).empty());
+
+    // 7. a held chord is not a stuck pad.
+    const std::vector<Note> chord{{0, ctx.barTick(0), 8 * bar, 50, 70}, {0, ctx.barTick(0), 8 * bar, 53, 70}, {0, ctx.barTick(0), 8 * bar, 57, 70}};
+    CHECK(padBassFindings(chord, ctx.timeMap, 0, 8, true).empty());
+    CHECK(!padBassFindings(chord, ctx.timeMap, 0, 8, false).empty());  // as single lines each note is held too long
+    const auto keptChord = guardPadBassLine(chord, ctx, 0, 8, 36, 96, true);
+    CHECK(keptChord.size() == chord.size());
+    for (std::size_t i = 0; i < chord.size(); ++i)
+        CHECK(keptChord[i].start == chord[i].start && keptChord[i].duration == chord[i].duration && keptChord[i].pitch == chord[i].pitch);
+
+    // Per-track, per-section notes of a song, for the comparisons below.
+    auto sectionNotes = [](const Composition& c, const Track& t, const Section& s) {
+        std::vector<Note> in;
+        const Tick a = c.timeMap.barToTick(s.startBar), b = c.timeMap.barToTick(s.startBar + s.bars);
+        for (const auto& n : t.notes)
+            if (n.start >= a && n.start < b) in.push_back(n);
+        return in;
+    };
+    auto sameNotes = [](const std::vector<Note>& x, const std::vector<Note>& y) {
+        if (x.size() != y.size()) return false;
+        for (std::size_t k = 0; k < x.size(); ++k)
+            if (x[k].start != y[k].start || x[k].duration != y[k].duration || x[k].pitch != y[k].pitch || x[k].velocity != y[k].velocity) return false;
+        return true;
+    };
+    auto trackOf = [](const Composition& c, TrackRole role) -> const Track* {
+        for (const auto& t : c.tracks)
+            if (t.role == role) return &t;
+        return nullptr;
+    };
+
+    // 8. sustained engines.
+    CHECK(GeneratorRegistry::builtin().info("ambient_texture").value().sustained);
+    CHECK(GeneratorRegistry::builtin().info("drone_fifths").value().sustained);
+    CHECK(!GeneratorRegistry::builtin().info("contour_arch").value().sustained);
+    ComposeReport droneRep;
+    auto droneOn = composeSong(request(true, "drone_fifths", "ambient_texture"), &droneRep);
+    auto droneOff = composeSong(request(false, "drone_fifths", "ambient_texture"));
+    CHECK(droneOn.ok() && droneOff.ok());
+    for (TrackRole role : {TrackRole::Pad, TrackRole::Bass}) {
+        const Track* on = trackOf(droneOn.value(), role);
+        const Track* off = trackOf(droneOff.value(), role);
+        CHECK((on == nullptr) == (off == nullptr));
+        if (on) {
+            CHECK(sameNotes(on->notes, off->notes));
+            CHECK(std::none_of(droneRep.padBassRepairs.begin(), droneRep.padBassRepairs.end(),
+                               [&](const ComposeReport::PadBassRepair& r) { return r.track == on->name; }));
+        }
+    }
+
+    // 9. an intended one-note bass.
+    ComposeRequest riff = request(true, "");
+    riff.oneNoteRiff = {TrackRole::Bass};
+    auto riffOn = composeSong(riff);
+    CHECK(riffOn.ok() && plain.ok());
+    {
+        const Track* on = trackOf(riffOn.value(), TrackRole::Bass);
+        const Track* off = trackOf(plain.value(), TrackRole::Bass);
+        CHECK(on && off && sameNotes(on->notes, off->notes));
+    }
+
+    // 10. every repair is named.
+    for (const auto& t : g.tracks) {
+        if (t.role != TrackRole::Pad && t.role != TrackRole::Bass) continue;
+        const Track* off = nullptr;
+        for (const auto& u : plain.value().tracks)
+            if (u.name == t.name) off = &u;
+        CHECK(off != nullptr);
+        for (const auto& s : g.sections) {
+            const bool changed = !sameNotes(sectionNotes(g, t, s), sectionNotes(plain.value(), *off, s));
+            const auto it = std::find_if(rep.padBassRepairs.begin(), rep.padBassRepairs.end(),
+                                         [&](const ComposeReport::PadBassRepair& r) { return r.track == t.name && r.section == s.label; });
+            CHECK(changed == (it != rep.padBassRepairs.end()));
+            if (it != rep.padBassRepairs.end()) {
+                CHECK(!it->engine.empty() && !it->reasons.empty());
+                CHECK(it->startBar == s.startBar && it->bars == s.bars);
+                for (const auto& why : it->reasons) CHECK(why.rfind("pad_bass.", 0) == 0 && why.find(" bar ") != std::string::npos);
+            }
+        }
+    }
 
     std::printf("pad_bass_guard_check: OK\n");
     return 0;

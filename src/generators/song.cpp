@@ -170,34 +170,56 @@ std::vector<Note> restateSection(const std::vector<Note>& notes, const Context& 
 }
 
 // ---------------- MG-1544 pad and bass guard ----------------
-std::vector<PadBassFinding> padBassFindings(const std::vector<Note>& notes, const TimeMap& tm, int startBar, int bars) {
+std::vector<PadBassFinding> padBassFindings(const std::vector<Note>& notes, const TimeMap& tm, int startBar, int bars, bool wholeChord) {
     std::vector<PadBassFinding> out;
     std::vector<Note> v = notes;
     std::stable_sort(v.begin(), v.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch < b.pitch; });
+    // Ticks of [a, b) during which some note of another pitch than `pitch` sounds (the union of their overlaps).
+    auto accompanied = [&](int pitch, Tick a, Tick b) {
+        std::vector<std::pair<Tick, Tick>> spans;
+        for (const auto& n : v)
+            if (n.pitch != pitch && n.start < b && n.end() > a) spans.push_back({std::max(a, n.start), std::min(b, n.end())});
+        std::stable_sort(spans.begin(), spans.end());
+        Tick covered = 0, reach = a;
+        for (const auto& [s, e] : spans) {
+            const Tick from = std::max(s, reach);
+            if (e > from) covered += e - from;
+            reach = std::max(reach, e);
+        }
+        return covered;
+    };
     for (std::size_t i = 0; i < v.size();) {
         std::size_t j = i;
         Tick end = v[i].end();
         while (j + 1 < v.size() && v[j + 1].pitch == v[i].pitch) end = std::max(end, v[++j].end());
         const int bar = tm.tickToBar(v[i].start).bar;
-        if (end - v[i].start > tm.barToTick(bar + 4) - tm.barToTick(bar)) out.push_back({"pad_bass.long_run", bar, v[i].pitch});
+        const bool chord = wholeChord && 4 * accompanied(v[i].pitch, v[i].start, end) >= 3 * (end - v[i].start);
+        if (!chord && end - v[i].start > tm.barToTick(bar + 4) - tm.barToTick(bar)) out.push_back({"pad_bass.long_run", bar, v[i].pitch});
         i = j + 1;
     }
     for (int k = startBar; k + 8 <= startBar + bars; ++k) {
         const Tick a = tm.barToTick(k), b = tm.barToTick(k + 8);
         int starts = 0;
         std::set<int> pitches;
-        for (const auto& n : v)
+        for (const auto& n : v) {
             if (n.start >= a && n.start < b) {
                 ++starts;
                 pitches.insert(n.pitch);
+            } else if (wholeChord && n.start < b && n.end() > a) {
+                pitches.insert(n.pitch);  // a chord held into the window counts with all its pitches
             }
+        }
         if (starts >= 2 && pitches.size() == 1) out.push_back({"pad_bass.single_pitch_window", k, *pitches.begin()});
     }
     return out;
 }
 
-std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, int startBar, int bars, int low, int high) {
-    if (padBassFindings(notes, ctx.timeMap, startBar, bars).empty()) return notes;
+std::string padBassReason(const PadBassFinding& f) {
+    return f.code + " bar " + std::to_string(f.bar + 1) + " pitch " + std::to_string(f.pitch);
+}
+
+std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, int startBar, int bars, int low, int high, bool wholeChord) {
+    if (padBassFindings(notes, ctx.timeMap, startBar, bars, wholeChord).empty()) return notes;
     const TimeMap& tm = ctx.timeMap;
     auto twoBars = [&](Tick t) {
         const int bar = tm.tickToBar(t).bar;
@@ -462,12 +484,25 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
                     rep.notes.push_back("section " + s.label + ": " + t.name + " independent bass line (rhythm kept, own chord tones)");
                 }
             }
-            // MG-1544 (only with req.guardPadBass): no stuck pad or bass line unless the engine is a pedal or drone.
+            // MG-1544 (only with req.guardPadBass): no stuck pad or bass line, judged on the engine that really played the
+            // section (after a fallback or the coordinated bass); sustained engines and intended one-note riffs are left
+            // alone, and a pad is judged by its whole chord. Each repair is listed with its reasons.
             if (req.guardPadBass && (rs.role == TrackRole::Pad || rs.role == TrackRole::Bass) &&
-                rs.strategy.find("pedal") == std::string::npos && rs.strategy.find("drone") == std::string::npos &&
-                !padBassFindings(sectionNotes, c.timeMap, s.startBar, s.bars).empty()) {
-                sectionNotes = guardPadBassLine(std::move(sectionNotes), ctx, s.startBar, s.bars, low, high);
-                rep.notes.push_back("section " + s.label + ": " + t.name + " degenerate line repaired (pad and bass guard)");
+                std::find(req.oneNoteRiff.begin(), req.oneNoteRiff.end(), rs.role) == req.oneNoteRiff.end()) {
+                const std::string played = guided ? std::string("bi_kick_guided") : run.fallback ? run.fallback->used : rs.strategy;
+                const auto playedInfo = reg.info(played);
+                const bool sustained = playedInfo.ok() && playedInfo.value().sustained;
+                const bool wholeChord = rs.role == TrackRole::Pad;
+                if (!played.empty() && !sustained) {
+                    const auto found = padBassFindings(sectionNotes, c.timeMap, s.startBar, s.bars, wholeChord);
+                    if (!found.empty()) {
+                        sectionNotes = guardPadBassLine(std::move(sectionNotes), ctx, s.startBar, s.bars, low, high, wholeChord);
+                        ComposeReport::PadBassRepair pr{t.name, s.label, played, s.startBar, s.bars, {}};
+                        for (const auto& f : found) pr.reasons.push_back(padBassReason(f));
+                        rep.padBassRepairs.push_back(pr);
+                        rep.notes.push_back("section " + s.label + ": " + t.name + " degenerate line repaired (pad and bass guard)");
+                    }
+                }
             }
             if (req.coordinatedKickBass && rs.role == TrackRole::Drums)
                 drumsBySection[si].insert(drumsBySection[si].end(), sectionNotes.begin(), sectionNotes.end());

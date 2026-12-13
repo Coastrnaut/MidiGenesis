@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <limits>
+#include <utility>
 
 namespace mg::roll {
 
@@ -94,9 +95,16 @@ WheelAction wheelAction(bool ctrl, bool shift, bool alt) {
 }
 
 Viewport WheelNavigator::apply(const Viewport& vp, int angleDx, int angleDy, bool ctrl, bool shift, bool alt,
-                               std::int64_t anchorX, std::int64_t anchorY) {
+                               std::int64_t anchorX, std::int64_t anchorY, bool continuesScroll) {
     Viewport v = vp;
-    const WheelAction a = wheelAction(ctrl, shift, alt);
+    WheelAction a = wheelAction(ctrl, shift, alt);
+    const bool zoom = a == WheelAction::ZoomHorizontal || a == WheelAction::ZoomVertical;
+    if (zoom && continuesScroll && lastScroll_) {  // MG-1562: what is left of a scroll never becomes a zoom
+        a = *lastScroll_;
+        if (alt && angleDy == 0) std::swap(angleDx, angleDy);  // Alt turns the axis on Windows; turn it back
+    }
+    lastScroll_.reset();
+    if (a == WheelAction::ScrollVertical || a == WheelAction::ScrollHorizontal) lastScroll_ = a;
     // Qt reports Alt+wheel on Windows as a horizontal delta; treat the larger axis as the wheel for zoom actions.
     const int primary = (angleDy != 0) ? angleDy : angleDx;
     switch (a) {
