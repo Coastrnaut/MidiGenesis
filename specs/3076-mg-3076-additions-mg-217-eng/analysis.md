@@ -19,3 +19,5 @@ critical 0, open findings 0.
 The first analysis was made before the code and in one go with other steps, so it was made again, with the code and amendment 001 at hand. One low
 finding: FR-007 of the amendment has no line in tasks.md; its code is commit ff0923906 and its test is the slot of T004. Nothing to change.
 7 of 7 requirements have code and a written test, FR-004 at the level of the function only (amendment 001).
+
+Converge, 2026-12-13: FR-001 to FR-007, SC-001 and SC-002 (as corrected) read against the role, its checks and the two slots: no gap, only the test run (T006) is open.
