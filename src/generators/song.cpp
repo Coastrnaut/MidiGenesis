@@ -219,9 +219,10 @@ std::string padBassReason(const PadBassFinding& f) {
     return f.code + " bar " + std::to_string(f.bar + 1) + " pitch " + std::to_string(f.pitch);
 }
 
-std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, int startBar, int bars, int low, int high, bool wholeChord) {
-    const auto found = padBassFindings(notes, ctx.timeMap, startBar, bars, wholeChord);
-    if (found.empty()) return notes;
+namespace {
+// One repair round of guardPadBassLine for the findings `found` (see song.h).
+std::vector<Note> repairPadBassOnce(const std::vector<Note>& notes, const Context& ctx, int startBar, int bars, int low, int high, bool wholeChord,
+                                    const std::vector<PadBassFinding>& found) {
     const TimeMap& tm = ctx.timeMap;
     // Lead 2026-12-12 21:36: only the bars of the findings are repaired; every note starting elsewhere stays as it was.
     std::vector<std::pair<Tick, Tick>> ranges;
@@ -238,13 +239,15 @@ std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, 
         return tm.barToTick(bar + 2) - tm.barToTick(bar);
     };
     // Another pitch for a note at `t`: the nearest other chord tone inside the register, else the nearest scale pitch.
+    // MG-1544 follow-up (lead 2026-12-13 00:53): never the pitch `avoid` of the note that follows, so the repair does not
+    // join the repaired bars to an untouched same-pitch line after them (38 x 8 bars then 41 x 4 must not end on 41).
     const Scale scale = ctx.scale();
-    auto otherPitch = [&](int pitch, Tick t) {
+    auto otherPitch = [&](int pitch, Tick t, int avoid) {
         const ChordEvent* ch = ctx.chordAt(t);
         int best = -1;
         for (int pass = 0; pass < 2 && best < 0; ++pass)
             for (int p = std::max(0, low); p <= std::min(127, high); ++p) {
-                if (p == pitch) continue;
+                if (p == pitch || p == avoid) continue;
                 const bool ok = pass == 0 ? (ch && std::any_of(ch->pitchClasses.begin(), ch->pitchClasses.end(), [&](int c) { return ((c % 12) + 12) % 12 == p % 12; }))
                                           : theory::inScale(p, ctx.key.tonic, scale);
                 if (ok && (best < 0 || std::abs(p - pitch) < std::abs(best - pitch))) best = p;
@@ -274,6 +277,12 @@ std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, 
         }
     }
     std::stable_sort(v.begin(), v.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch < b.pitch; });
+    // The pitch of the first note starting after `t` (-1: none).
+    auto nextPitch = [&](Tick t) {
+        for (const auto& n : v)
+            if (n.start > t) return n.pitch;
+        return -1;
+    };
     int runPitch = -1;
     Tick runStart = 0;
     for (auto& n : v) {
@@ -283,7 +292,7 @@ std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, 
             continue;
         }
         if (n.start - runStart < twoBars(runStart) || !inFound(n.start)) continue;
-        n.pitch = otherPitch(n.pitch, n.start);
+        n.pitch = otherPitch(n.pitch, n.start, nextPitch(n.start));
         runPitch = n.pitch;
         runStart = n.start;
     }
@@ -302,9 +311,25 @@ std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, 
                 pitches.insert(n.pitch);  // lead 2026-12-12: a held note counts as in padBassFindings
             }
         }
-        if (starts >= 2 && pitches.size() == 1) last->pitch = otherPitch(last->pitch, last->start);
+        if (starts >= 2 && pitches.size() == 1) {
+            const Tick at = last->start;
+            last->pitch = otherPitch(last->pitch, at, nextPitch(at));
+        }
     }
     return v;
+}
+}  // namespace
+
+std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, int startBar, int bars, int low, int high, bool wholeChord) {
+    // MG-1544 follow-up (lead 2026-12-13 00:53): look for findings again after each repair, at most 4 rounds, so a stuck
+    // line the repair left or made beside the repaired bars is repaired too. Without findings the notes come back as
+    // they were.
+    for (int round = 0; round < 4; ++round) {
+        const auto found = padBassFindings(notes, ctx.timeMap, startBar, bars, wholeChord);
+        if (found.empty()) break;
+        notes = repairPadBassOnce(notes, ctx, startBar, bars, low, high, wholeChord, found);
+    }
+    return notes;
 }
 
 std::vector<Note> kicksFollowBass(std::vector<Note> drums, const std::vector<Note>& bass, const TimeMap& tm, int startBar, int bars, int* changed) {
@@ -541,7 +566,9 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
                         why = g.error().code;
                     }
                 }
-                if (!guided) rep.notes.push_back("section " + s.label + ": coordinated bass fell back to " + rs.strategy + " (" + why + ")");
+                if (!guided)
+                    rep.notes.push_back("section " + s.label + ": coordinated bass fell back to " + rs.strategy + " (" + why + ")" +
+                                        (req.kickBassBudget > 0 ? "; the bass budget " + std::to_string(req.kickBassBudget) + " does not apply here" : std::string()));
             }
             auto run = guided ? *guided : runWithFallback(reg, rs.strategy, in, root.substream(t.name + "#" + std::to_string(si)));
             if (run.fallback) {
