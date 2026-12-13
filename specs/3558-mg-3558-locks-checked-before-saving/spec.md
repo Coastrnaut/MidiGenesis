@@ -1,0 +1,122 @@
+# Feature Specification: Every command that writes a song checks all locks before saving
+
+**Feature Branch**: `feat/b1000-commands`
+
+**Created**: 2026-12-13
+
+**Status**: Draft
+
+**Input**: A second reader found commands that change notes inside locked sections and that never look at region locks. The rule itself exists and the workspace uses it; some commands write songs without it. Lead, 2026-12-13: one shared check before any file or candidate is written, with a refusal that names track, bars and lock.
+
+## The commands today
+
+Read from the code at 43fe249cd.
+
+| Command | Track | Note | Section | Region lock | This feature |
+|---|---|---|---|---|---|
+| `beat-feel` | refuses | keeps | keeps notes that start in it; not notes that sound into it or are moved into it | ignores | keeps all and says how many |
+| `pipeline --project --out` | refuses | keeps | ignores | ignores | refuses |
+| `mgl compile --base` | keeps | keeps | keeps its name and length, not its notes | ignores, and drops the lock | refuses |
+| `mgl patch` | refuses | keeps | refuses for a region; `adjust_track` ignores it | ignores | refuses |
+| MCP `candidate.create`, every `*.apply` tool, `evolve.search` | refuses | keeps | as `mgl patch` | ignores | refuses |
+| MCP `mgl.compile_candidate`, `evolve.refine` | keeps or refuses | same | refuses | refuses | unchanged, but the text names bars too |
+| `shape` | ignores | ignores | ignores | ignores | listed only, done on the Mac |
+| `restyle` | refuses | not read | refuses | ignores | listed only, done on the Mac |
+| `harmonize` | not changed | not changed | keeps chords; its new track may sound in it | as section | listed only, done on the Mac |
+| workspace and studio commands, MCP song tools | refuses | refuses | refuses | refuses | unchanged |
+
+Not checked, on purpose: commands that make a new song (`generate`, `batch`, `campaign`, `recipes`, `preview`, `additive-compare`, `reproduce`, `song-from-source`), commands that write an unchanged song (`render`, `export`, `midi-export`, `lanes`, imports and conversions), and the lab commands that make damaged or control copies for experiments.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A locked part is never changed by a command (Priority: P1)
+
+A musician locked the chorus of a song and works on with the commands.
+
+**Why this priority**: a lock is a promise. Today a command can break it without a word.
+
+**Independent Test**: one song with one lock of each kind; run each command so that it would touch the lock.
+
+**Acceptance Scenarios**:
+
+1. **Given** a song with a locked section, **When** `mgl patch` transposes a track that plays in it, **Then** the command refuses, names the track, the bars and the section, and neither the plan file nor the song file is written.
+2. **Given** a song with a region lock, **When** `pipeline --project --out` writes notes there, **Then** it refuses, names the lock with its reason, and writes nothing.
+3. **Given** a song with a locked section, **When** `pipeline` would add a new track that sounds in it, **Then** it refuses.
+4. **Given** a song with a locked section, **When** `mgl compile --base` would write other notes there, **Then** it refuses and says what to do: unlock it, or leave it out of the change.
+5. **Given** an assistant that asks an MCP tool to change a track with a locked section in it, **When** the tool runs, **Then** it refuses and stores no candidate.
+
+### User Story 2 - A feel around the locked part (Priority: P1)
+
+The musician gives one track a later beat and wants the locked bars to stay as they are.
+
+**Why this priority**: `beat-feel` can do its work outside the locked bars, so a refusal would take away more than needed.
+
+**Independent Test**: a track with notes before, in and after a locked section and a region lock.
+
+**Acceptance Scenarios**:
+
+1. **Given** a note that starts before a locked section and sounds into it, **When** the feel is applied, **Then** the note stays.
+2. **Given** a note outside the locked bars that would move into them, **When** the feel is applied, **Then** it stays where it was, and the command says how many notes stayed for this reason.
+3. **Given** a region lock on another track only, **When** the feel is applied, **Then** this track changes as if there were no lock.
+
+### User Story 3 - Songs without locks are as before (Priority: P1)
+
+**Why this priority**: most songs have no locks; nothing may change for them.
+
+**Independent Test**: ten songs, each command, old and new program, files compared byte by byte.
+
+**Acceptance Scenarios**:
+
+1. **Given** a song without locks, **When** any of the commands writes it, **Then** the file is byte for byte the one from before.
+2. **Given** a song with locks, **When** it is imported, converted or exported unchanged, **Then** nothing is refused.
+
+### Edge Cases
+
+- The stored region locks cannot be read: any change is refused, and the text says why.
+- The change would drop or alter a region lock itself: refused.
+- Several locks are touched: the text names up to eight and then says how many more.
+- A dry run of `mgl patch` gives the same refusal as the real run.
+- `pipeline` without `--out` writes nothing, so it only prints its result as before.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: Before any file or candidate is written, `beat-feel`, `pipeline`, `mgl compile --base`, `mgl patch` and every MCP tool that stores a candidate MUST compare the result with the song they started from, under one shared rule for locked tracks, notes, chords, sections and region locks.
+- **FR-002**: A refusal MUST name each touched lock, its bars (counted from 1) and, where notes or controller events differ, the tracks; MUST say what to do (unlock it, or leave it out of the change); and MUST write no file and store no candidate.
+- **FR-003**: `beat-feel` MUST keep every note that sounds in a locked section, or in a region lock that covers the notes of that track, exactly as it is; MUST NOT move another note into such bars; and MUST print how many notes stayed outside for that reason when there are any.
+- **FR-004**: `pipeline --project --out` MUST refuse when a layer would change locked material, also when it adds a new track that sounds in locked bars.
+- **FR-005**: `mgl patch` MUST check before it writes the plan file or the song file, and its dry run MUST report the same refusal with the same exit code.
+- **FR-006**: A change of a whole track that holds locked bars (`adjust_track`) MUST be refused; it MUST NOT change only part of the track.
+- **FR-007**: `mgl compile --base` MUST carry the region locks of the base song into the new song, and the shared check MUST refuse a result that lost or altered a region lock.
+- **FR-008**: Controller events, pitch bends, program changes and chords in locked bars MUST be protected like notes. Tempo and metre MUST stay as they are in every command of FR-001; the rule does not compare them (see Limits).
+- **FR-009**: A song without locks MUST come out byte for byte as before, from every command of FR-001; a command that writes an unchanged song MUST never refuse because of a lock.
+- **FR-010**: The user guide MUST say that a song made with `song-from-source` does not carry over the locks of its source.
+
+### Key Entities
+
+- **Lock**: a locked track, note, chord or section, or a region lock (bars, tracks, what it protects, reason).
+- **Refusal**: the touched locks with tracks, bars and reason, and what to do.
+
+## Limits
+
+What the existing rule does not compare; this feature writes it down and does not change it:
+
+- Tempo, metre and key inside locked bars. None of the five commands changes the tempo or metre of an existing song: `beat-feel`, `pipeline` and `mgl patch` do not touch them, and `mgl compile --base` already refuses another tempo or metre map. `shape` writes tempo and needs its own care (Mac).
+- Settings of a whole track that only has locked bars in it, not a lock of its own: instrument, channel, volume, pan, mute. `mgl patch` can therefore still give such a track another instrument. A locked track keeps them all.
+- The key of the song. A plan with another key can be compiled over a base; the notes and chords in locked bars must still be the same.
+
+## Success Criteria *(mandatory)*
+
+- **SC-001**: For each command of FR-001 and each kind of lock (track, note, section, region), one planted change is refused or kept, with no file or candidate left behind.
+- **SC-002**: Ten songs without locks give the same bytes from the program before and after this feature, for each command that writes files.
+- **SC-003**: A person reads from the refusal alone which bars of which track are locked and what to do.
+
+## Tests whose expectation changes
+
+None found. Read on 2026-12-13: all tests that name "locked" in the MCP, pipeline, plan and command tests, and all that use `adjust_track`. Those that lock a track, a chord or a section are refused by the older, narrower check first, with the same code as before. If the one full test run shows another, it is named here with its old and new expectation in an amendment.
+
+## Assumptions
+
+- The check compares two songs in memory; it takes no noticeable time next to writing the file.
+- The Mac's three commands call the same check with one line each, in their own feature.
