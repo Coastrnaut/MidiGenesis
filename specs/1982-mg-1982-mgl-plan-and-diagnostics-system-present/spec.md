@@ -162,7 +162,8 @@ tools say so with the reason, and a benchmark counts the result apart from its s
   the studio's song flow note, and to the AI by `mgl.validate`, `mgl.lint`, `mgl.compile_candidate`, `score.summary` and the song
   context of every AI role.
 - **FR-004**: The comparative benchmark MUST keep a flagged cell, write its flags, count it as "flagged" apart from "ok", and
-  name the number in the limitations.
+  name the number in the limitations. The paid-run client MUST write the flags of a plan and of a finished song, and its
+  fullsong summary MUST count a flagged song apart from the qualified ones. Records without flags keep their bytes.
 - **FR-005**: The tool descriptions and the command help MUST say that a missing flag is no proof of a good song.
 - **FR-006**: A pitched drum that sounds together with a bass note at a unison, octave or harmonic of it MUST be flagged as a
   hint with bar, track and interval.

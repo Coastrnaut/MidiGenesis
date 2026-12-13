@@ -22,6 +22,9 @@ Lists hold at most 32 flags of one code; the last one then names the total.
 | `mgl validate --json`, `mgl.validate`, `mgl.lint`, `mgl.compile_candidate`, `score.summary` | `flags` |
 | `mgl validate`, `mgl compile` | one line `flag: CODE: message` each; exit code unchanged |
 | stored plan result event, `studio song create` and `status` (`plan`) | `flags`, `translation`, `repair` |
+| Studio, Compose with AI, step Review | the status line: the first three messages of each kind and what the person can do; button "Ask for a new plan" while a flag counts apart |
+| `aisong` result (`plan`, `final`), `fullsong` result (`final`) | `flags`, and `flagged` true when one of them counts apart; `plan.real_path` does not change |
+| `fullsong-summary` cell / route | `flagged` true / number of completed, kept and checked songs that are flagged (then `qualified` does not include them) |
 | context of an AI role | `song_flags` (one text with the first three flags and the number of the others) |
 | benchmark cell / arm summary | `flags` / `flagged` (then `ok` does not include them) |
 | `mgl.compile_candidate` | `motif_occurrences` (at most 200, with `motif_occurrences_total`) |

@@ -48,10 +48,13 @@ The code was compared with spec.md, plan.md and contracts/flags.md. Found and do
 - [x] T015 List the new text fields of the AI tools in `tests/ai/boundary/free-text-fields.tsv`.
 - [x] T016 Refresh `tests/resources/generated/reference/cli/command-catalog.md` for `studio song create`.
 
-Open, in files of other lanes (reported to the lead; FR-003 is complete for the command line and the AI tools, not yet for
-the window):
+The window and the paid-run client (2026-12-12, after the other lanes had finished with the files):
 
-- [ ] T017 `src/gui/ai_song_flow.cpp`, step Review: add the note of `flowSnapshot` to the status text; after a new plan (where the
-  divergences are added) add the flags too. Until then the Studio window does not show the flag.
-- [ ] T018 `tests/tools/real_validation.cpp`, command aisong: write `plan.flags` beside `plan.real_path`, and report a run whose
-  plan counts apart as `flagged`, not `ok`.
+- [x] T017 [US1] `src/gui/ai_song_flow.cpp`, step Review: show `planReviewNote` in the status line after a new plan and when the
+  song is opened again, in words that say what the person can do; offer the button "Ask for a new plan" while the plan counts
+  apart, because the step had no way to ask again. Case `planWithoutNotesIsExplained` in `tests/gui/test_ai_song_flow.cpp`.
+- [x] T018 [US1] `tests/tools/real_validation.cpp`: aisong writes `flags` and `flagged` in `plan` and `final`, fullsong in
+  `final`; `fullsong-summary` counts a flagged song as `flagged` and not as `qualified`. bench already writes the flags of a cell.
+  Cases `aisongFlaggedPlan` in `tests/qt/test_real_validation_connect.cpp` and the summary part of
+  `tests/core_standalone/fullsong_records_check.cpp`.
+- [ ] T019 Run the three tests of T017 and T018 (quickstart.md). Run deferred to the final test run.
