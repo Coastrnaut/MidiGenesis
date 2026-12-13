@@ -535,8 +535,7 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
     for (const auto* side : {&B, &C, &I})
         for (const auto& [id, n] : side->notes) noteIds.insert(id);
     for (StableId id : noteIds) {
-        MergeValue b = noteValue(B, id);
-        const MergeValue c = noteValue(C, id), i = noteValue(I, id);
+        const MergeValue b = noteValue(B, id), c = noteValue(C, id), i = noteValue(I, id);
         bool in = false;
         for (const MergeValue* v : {&b, &c, &i})
             if (v->note && trackInScope(scope, v->noteTrack) && inRegion(scope, v->note->start)) in = true;
@@ -550,7 +549,12 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
         if (b.note && wholeTracks.count(b.noteTrack)) {
             const bool removedInIncoming = !I.tracks.count(b.noteTrack);
             if (removedInIncoming && !i.note) continue;
-            if (!removedInIncoming && !c.note) b = MergeValue{};
+            if (!removedInIncoming && !c.note) {
+                const bool locked = i.note && (locks.trackLocked(i.noteTrack) || locks.regionCovers(i.noteTrack, i.note->start, kRegionNotes) ||
+                                               noteInLockedSection(locks.sections, *i.note));
+                if (auto s = decide(MergeItemKind::Note, std::to_string(id), MergeValue{}, c, i, locked); !s.ok()) return s.error();
+                continue;
+            }
         }
         // Independently created notes that share an id after the fork: the incoming one gets a new id.
         if (!b.note && c.note && i.note && !(c == i)) {
