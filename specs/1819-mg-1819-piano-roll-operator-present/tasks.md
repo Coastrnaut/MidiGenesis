@@ -11,7 +11,7 @@
 - [X] T003 [US1] Append the fixed rows, read-only, to the Keyboard shortcuts dialog in src/gui/keymap.cpp; Assign and Clear on them say the key is fixed (FR-002, FR-006)
 - [X] T004 [US1] Write slot rollKeysListed in tests/gui/test_keyboard_action_map.cpp and update shortcutsDialog's row count; set rollRowsMatchKeyboardDoc in tests/gui/test_shortcut_help.cpp to 15 rows (FR-005)
 - [X] T005 [US1] Register gui.keymap_lists_roll_keys in tests/qt/CMakeLists.txt with a row in tests/test-audit.tsv
-- [ ] T006 Compile mg_gui, test_keyboard_action_map and test_shortcut_help, warnings as errors
+- [X] T006 Compile mg_gui, test_keyboard_action_map and test_shortcut_help, warnings as errors
 - [ ] T007 Run the tests (run deferred to the final test run)
 
 ## Dependencies
