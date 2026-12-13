@@ -132,7 +132,7 @@ Measure the compiled song and read the numbers as alarms:
   `song.section_contrast`, `song.energy_curve_fit` and `longform.theme_recurrence` (unknown, not 0, when no theme
   notes are tagged).
 - How each pitched part is played: `midigenesis analyze` and `evaluate.metrics` give `playing`, the shares of the time that a
-  part sounds, rests or only plays shortened notes. The border between the two kinds of silence is a convention.
+  part sounds, rests or only plays shortened notes, then pedal presses, gate and overlaps. The border between the two kinds of silence is a convention.
 - Over MCP: `evaluate.metrics` (with a track or section scope), `evaluate.diagnose` (bar and track slices),
   `score.summary` (which track plays in which section) and `metrics.styles` (the styles and their bands).
 - Register collisions between tracks: `midigenesis mgl registers PLAN.mgl` suggests a register per track and prints

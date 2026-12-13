@@ -1,4 +1,4 @@
-// MG-3056: rests and shortened notes are reported apart. One case for each CTest entry; the parts are made up for this test.
+// MG-3056: rests and shortened notes are reported apart. MG-2999: pedal, gate and overlap are counted. One case for each CTest entry; the parts are made up for this test.
 #include "mg_test_main.h"
 
 #include <cmath>
@@ -93,12 +93,59 @@ int restsAndShortenedNotes() {
     return 0;
 }
 
+// MG-2999
+int pedalGateAndOverlap() {
+    const auto half = measured(songOf(everyBeat(kBeat / 2)));
+    PR_CHECK(half.gate && near(half.gate->lowest, 0.5) && near(half.gate->middle, 0.5) && near(half.gate->highest, 0.5));
+    PR_CHECK(half.shortGates == 0 && half.overlaps == 0 && half.pedalPresses == 0 && near(half.pedalShare, 0.0));
+    PR_CHECK(measured(songOf(everyBeat(kBeat / 4))).shortGates == 31);  // the last note has no next one
+
+    // Every note runs a quarter of a beat into the next one; the pitches differ, then they are all the same.
+    const auto smeared = measured(songOf(everyBeat(kBeat + kBeat / 4)));
+    PR_CHECK(smeared.overlaps == 31 && smeared.samePitchOverlaps == 0 && near(smeared.gate->middle, 1.25));
+    auto samePitch = everyBeat(kBeat + kBeat / 4);
+    for (auto& n : samePitch) n.pitch = 60;
+    PR_CHECK(measured(songOf(samePitch)).samePitchOverlaps == 31);
+
+    // A chord is no overlap, and its longest note makes the gate.
+    auto chords = everyBeat(kBeat);
+    for (int i = 0; i < 32; ++i) chords.push_back(noteAt(i * kBeat, kBeat / 2, 72));
+    const auto chordal = measured(songOf(chords));
+    PR_CHECK(chordal.overlaps == 0 && near(chordal.gate->lowest, 1.0) && near(chordal.gate->highest, 1.0));
+
+    for (std::size_t i = 32; i < chords.size(); ++i) chords[i].start += 12;  // strummed: the upper note comes a little later
+    const auto strummed = measured(songOf(chords));
+    PR_CHECK(strummed.overlaps == 0 && near(strummed.gate->highest, 1.0));
+
+    // Two presses of eight beats each; a repeated value is no new press.
+    Composition pedalled = songOf(everyBeat(kBeat));
+    const auto pedalAt = [&](Tick beat, int value) { pedalled.tracks[0].controls.push_back({beat * kBeat, ControlType::ControlChange, 64, value}); };
+    pedalAt(0, 127);
+    pedalAt(4, 100);
+    pedalAt(8, 0);
+    pedalAt(16, 64);
+    pedalAt(24, 63);
+    const auto pressed = measured(pedalled);
+    PR_CHECK(pressed.pedalPresses == 2 && near(pressed.pedalShare, 0.5));
+    pedalled.tracks[0].controls.pop_back();  // never released: down to the end
+    PR_CHECK(near(measured(pedalled).pedalShare, 0.75));
+
+    PR_CHECK(!measured(songOf({noteAt(0, kBeat)})).gate);  // unknown, not 0
+    const Json alone = analysis::playingReportToJson(analysis::playingReport(songOf({noteAt(0, kBeat)})));
+    PR_CHECK(!alone["tracks"].asArray().at(0).contains("gate"));
+    PR_CHECK(alone["bounds"]["short_gate_below"].asDouble() == 0.5 && alone["bounds"]["tied_gate"].asDouble() == 1.0);
+    const std::string text = analysis::playingReportText(analysis::playingReport(pedalled));
+    PR_CHECK(text.find("Pedal: 2 times, 75% of the time") != std::string::npos && text.find("controller value 64") != std::string::npos);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(playing_report_check, int argc, char** argv) {
     const std::string wanted = argc > 1 ? argv[1] : "";
     int failed = 2;
     if (wanted == "playing_report") failed = restsAndShortenedNotes();
+    if (wanted == "playing_articulation") failed = pedalGateAndOverlap();
     if (failed == 0) std::printf("playing_report_check %s: OK\n", wanted.c_str());
     return failed;
 }

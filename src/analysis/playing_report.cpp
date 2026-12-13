@@ -11,11 +11,15 @@ namespace {
 // Conventions, not measured with listeners.
 constexpr double kRestBeats = 1.0;       // silence this long is a rest
 constexpr double kShortRestBeats = 0.5;  // and from here on, when it is also longer than the note before it
+constexpr double kShortGate = 0.5;       // a note below this share of its place is clearly shortened
+constexpr double kTiedGate = 1.0;
+constexpr double kTogetherQuarters = 1.0 / 16;  // starts this close are one chord, so a strummed chord stays a chord
 constexpr int kPedalController = 64;
 constexpr int kPedalDown = 64;
 
 struct Span {
     Tick from = 0, to = 0;
+    int pitch = 0;
     Tick length() const { return to - from; }
 };
 
@@ -23,7 +27,7 @@ struct Span {
 std::vector<Span> soundingNotes(const Track& track, const Span& range) {
     std::vector<Span> notes;
     for (const auto& n : track.notes) {
-        const Span cut{std::max(n.start, range.from), std::min(n.end(), range.to)};
+        const Span cut{std::max(n.start, range.from), std::min(n.end(), range.to), n.pitch};
         if (cut.length() > 0) notes.push_back(cut);
     }
     std::stable_sort(notes.begin(), notes.end(), [](const Span& a, const Span& b) { return a.from < b.from; });
@@ -40,7 +44,7 @@ std::vector<Span> pedalTimes(const Track& track, Tick songEnd) {
     bool down = false;
     for (const auto& e : events) {
         const bool now = e.b >= kPedalDown;
-        if (now && !down) out.push_back({e.tick, songEnd});
+        if (now && !down) out.push_back({e.tick, songEnd, 0});
         if (!now && down) out.back().to = e.tick;
         down = now;
     }
@@ -56,6 +60,40 @@ Tick sharedTime(const std::vector<Span>& times, const Span& with) {
 double beatsAt(const Composition& song, Tick at, Tick length) {
     const Tick beat = song.timeMap.ticksPerBeat(song.timeMap.tickToBar(at).bar);
     return beat > 0 ? static_cast<double>(length) / static_cast<double>(beat) : 0.0;
+}
+
+// MG-2999: one gate for each start, taken from the longest note that starts there; the last start has none.
+void countGates(const std::vector<Span>& notes, Tick together, PlayingTrack& out) {
+    std::vector<double> gates;
+    for (std::size_t i = 0; i < notes.size();) {
+        Tick longest = 0;
+        std::size_t next = i;
+        for (; next < notes.size() && notes[next].from - notes[i].from <= together; ++next) longest = std::max(longest, notes[next].length());
+        if (next == notes.size()) break;
+        gates.push_back(static_cast<double>(longest) / static_cast<double>(notes[next].from - notes[i].from));
+        i = next;
+    }
+    if (gates.empty()) return;
+    std::sort(gates.begin(), gates.end());
+    const std::size_t half = gates.size() / 2;
+    const double middle = gates.size() % 2 == 1 ? gates[half] : (gates[half - 1] + gates[half]) / 2;
+    out.gate = PlayingGate{gates.front(), middle, gates.back()};
+    for (const double g : gates)
+        if (g < kShortGate) ++out.shortGates;
+}
+
+// MG-2999: notes that still sound when a later note starts. Notes that start together are a chord and do not count.
+void countOverlaps(const std::vector<Span>& notes, Tick together, PlayingTrack& out) {
+    for (std::size_t i = 0; i < notes.size(); ++i) {
+        bool any = false, samePitch = false;
+        for (std::size_t k = i + 1; k < notes.size() && notes[k].from < notes[i].to; ++k) {
+            if (notes[k].from - notes[i].from <= together) continue;
+            any = true;
+            samePitch = samePitch || notes[k].pitch == notes[i].pitch;
+        }
+        if (any) ++out.overlaps;
+        if (samePitch) ++out.samePitchOverlaps;
+    }
 }
 
 PlayingTrack measure(const Composition& song, const Track& track, const Span& range) {
@@ -79,7 +117,7 @@ PlayingTrack measure(const Composition& song, const Track& track, const Span& ra
     Tick soundsUntil = range.from;  // the end of the note that sounds longest so far
     Tick lengthBefore = 0;          // the length of that note
     for (const auto& note : notes) {
-        const Span gap{soundsUntil, note.from};
+        const Span gap{soundsUntil, note.from, 0};
         if (gap.length() > 0) {
             const double beats = beatsAt(song, gap.from, gap.length());
             const bool beforeFirst = lengthBefore == 0;
@@ -97,9 +135,15 @@ PlayingTrack measure(const Composition& song, const Track& track, const Span& ra
             lengthBefore = note.length();
         }
     }
-    if (soundsUntil < range.to) addRest({soundsUntil, range.to});
+    if (soundsUntil < range.to) addRest({soundsUntil, range.to, 0});
 
     const auto all = static_cast<double>(range.length());
+    for (const auto& p : pedal)
+        if (sharedTime({p}, range) > 0) ++out.pedalPresses;
+    out.pedalShare = static_cast<double>(sharedTime(pedal, range)) / all;
+    const Tick together = static_cast<Tick>(std::floor(song.timeMap.ppq() * kTogetherQuarters));
+    countGates(notes, together, out);
+    countOverlaps(notes, together, out);
     out.pedalHeld = static_cast<double>(held) / all;
     out.shortened = static_cast<double>(shortened) / all;
     out.rest = static_cast<double>(rest) / all;
@@ -114,7 +158,7 @@ std::string percent(double share) { return std::to_string(static_cast<int>(std::
 PlayingReport playingReport(const Composition& song, const PlayingScope& scope) {
     PlayingReport out;
     const Tick end = song.endTick();
-    const Span range{std::max<Tick>(0, scope.from), scope.to < 0 ? end : std::min(scope.to, end)};
+    const Span range{std::max<Tick>(0, scope.from), scope.to < 0 ? end : std::min(scope.to, end), 0};
     if (range.length() <= 0) return out;
     for (std::size_t i = 0; i < song.tracks.size(); ++i) {
         if (scope.track >= 0 && static_cast<std::size_t>(scope.track) != i) continue;
@@ -140,6 +184,18 @@ Json playingReportToJson(const PlayingReport& report) {
         o["rests"] = Json(t.rests);
         o["shortened_notes"] = Json(t.shortenedNotes);
         o["longest_rest_beats"] = Json(t.longestRestBeats);
+        o["pedal_presses"] = Json(t.pedalPresses);
+        o["pedal_share"] = Json(t.pedalShare);
+        if (t.gate) {
+            Json gate = Json::object();
+            gate["lowest"] = Json(t.gate->lowest);
+            gate["middle"] = Json(t.gate->middle);
+            gate["highest"] = Json(t.gate->highest);
+            o["gate"] = gate;
+        }
+        o["short_gates"] = Json(t.shortGates);
+        o["overlaps"] = Json(t.overlaps);
+        o["same_pitch_overlaps"] = Json(t.samePitchOverlaps);
         tracks.push(o);
     }
     j["tracks"] = tracks;
@@ -150,6 +206,9 @@ Json playingReportToJson(const PlayingReport& report) {
     bounds["rest_from_beats"] = Json(kRestBeats);
     bounds["short_rest_from_beats"] = Json(kShortRestBeats);
     bounds["pedal_down_from"] = Json(kPedalDown);
+    bounds["short_gate_below"] = Json(kShortGate);
+    bounds["tied_gate"] = Json(kTiedGate);
+    bounds["together_within_quarters"] = Json(kTogetherQuarters);
     bounds["kind"] = Json("convention, not measured");
     j["bounds"] = bounds;
     return j;
@@ -161,14 +220,21 @@ std::string playingReportText(const PlayingReport& report) {
     for (const auto& t : report.tracks) {
         out += t.track + ": sounds " + percent(t.sounding) + ", rests " + percent(t.rest) + ", shortened notes " + percent(t.shortened);
         if (t.pedalHeld > 0) out += ", held by the pedal " + percent(t.pedalHeld);
-        out += ".\n";
+        out += ".";
+        if (t.gate)
+            out += " Notes fill " + percent(t.gate->middle) + " of their place (" + percent(t.gate->lowest) + " to " + percent(t.gate->highest) + "), " +
+                   std::to_string(t.shortGates) + " less than half.";
+        out += " Overlaps: " + std::to_string(t.overlaps) + " (same pitch: " + std::to_string(t.samePitchOverlaps) + "). Pedal: " +
+               std::to_string(t.pedalPresses) + " times, " + percent(t.pedalShare) + " of the time.\n";
     }
     if (!report.leftOut.empty()) {
         out += "Left out (drums): ";
         for (std::size_t i = 0; i < report.leftOut.size(); ++i) out += (i == 0 ? "" : ", ") + report.leftOut[i];
         out += ".\n";
     }
-    return out + "Silence of a beat or more is a rest, from half a beat on when it is longer than the note before it. A convention, not a judgement.";
+    return out + "Silence of a beat or more is a rest, from half a beat on when it is longer than the note before it. "
+                 "The place of a note ends where the next one starts: 100% is tied, more overlaps. The pedal is down from controller value 64. "
+                 "Conventions, not a judgement.";
 }
 
 }  // namespace mg::analysis

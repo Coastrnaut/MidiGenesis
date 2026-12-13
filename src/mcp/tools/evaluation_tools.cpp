@@ -256,10 +256,14 @@ Json playingSchema() {
       "tracks":{"type":"array","items":{"type":"object","required":["track","role","notes","sounding","pedal_held","shortened","rest"],"properties":{
         "track":{"type":"string"},"role":{"type":"string"},"notes":{"type":"integer","minimum":0},
         "sounding":{"type":"number"},"pedal_held":{"type":"number"},"shortened":{"type":"number"},"rest":{"type":"number"},
-        "rests":{"type":"integer","minimum":0},"shortened_notes":{"type":"integer","minimum":0},"longest_rest_beats":{"type":"number"}}}},
+        "rests":{"type":"integer","minimum":0},"shortened_notes":{"type":"integer","minimum":0},"longest_rest_beats":{"type":"number"},
+        "pedal_presses":{"type":"integer","minimum":0},"pedal_share":{"type":"number"},
+        "gate":{"type":"object","required":["lowest","middle","highest"],"properties":{"lowest":{"type":"number"},"middle":{"type":"number"},"highest":{"type":"number"}}},
+        "short_gates":{"type":"integer","minimum":0},"overlaps":{"type":"integer","minimum":0},"same_pitch_overlaps":{"type":"integer","minimum":0}}}},
       "left_out":{"type":"array","items":{"type":"string"}},
       "bounds":{"type":"object","required":["kind"],"properties":{"rest_from_beats":{"type":"number"},"short_rest_from_beats":{"type":"number"},
-        "pedal_down_from":{"type":"integer"},"kind":{"type":"string"}}}}})");
+        "pedal_down_from":{"type":"integer"},"short_gate_below":{"type":"number"},"tied_gate":{"type":"number"},
+        "together_within_quarters":{"type":"number"},"kind":{"type":"string"}}}}})");
 }
 
 ToolOutcome metrics(const Json& a, ToolContext& ctx) {
@@ -691,7 +695,8 @@ void registerEvaluationTools(ToolRegistry& r) {
                         "Optional scope: track (name) and section or from_bar/to_bar measure only those notes (scope in the result). "
                         "compact keeps id, value, confidence, unknown and the fit (descriptors, prose and, with a style, the advisory range "
                         "are omitted). The first page without family and ids also has `playing`: for each pitched track the shares of the time that "
-                        "it sounds, is held by the pedal, is only shortened notes and is rest, with the bounds used.") + measuring,
+                        "it sounds, is held by the pedal, is only shortened notes and is rest, then its pedal presses, the gate (note length "
+                        "divided by the distance to the next start) and overlaps, with the bounds used.") + measuring,
             std::move(mschema),
             pageOutputSchema(parse(R"({"type":"object","required":["id","confidence","unknown"],"properties":{
               "band_degenerate":{"type":"boolean"},
