@@ -8,6 +8,18 @@ MG-3558 made the commands that write files refuse a change that lets locked bars
 
 "Locked bars" means the bars of a locked section and the bars of a region lock. "Heard differently" means what MG-3558 says: another tempo, metre or key in force in these bars, or a track that sounds there and enters them with another controller value, bend or instrument.
 
+## Clarifications
+
+### Session 2026-12-13
+
+The lead named five points to settle. Answered from the code and the lead's order, without asking further:
+
+- Q: Is a merge an old state or a new change? → A: A new change. Only undo, redo and restore go back to a state the person already had.
+- Q: Does the text of a refusal that exists today change? → A: No. A change of locked notes, chords or events is refused with the words it has now. The new words come only where today nothing is said.
+- Q: What does a compiled plan in the workspace do with controllers? → A: It keeps none, as in the commands, so its refusal has the words of MG-3558 for that.
+- Q: How is "unlock one of two" stored, when the stored list of locks holds names only? → A: The stored list keeps its form, so stored fingerprints stay. Which of the two changed is read from the two versions: same name, same first bar, same length.
+- Q: Does importing an old project count as a new change? → A: The first version of an import has no locked bars before it, so nothing can be refused.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A new change can't alter how locked bars are heard (Priority: P1)
@@ -77,7 +89,8 @@ A song has two sections called "Chorus". Locking, unlocking, showing and guardin
 - **FR-001**: The workspace MUST refuse every new change after which locked bars of the version it builds on are heard differently. New changes are: an edit by a person, a compiled plan, a proposal of a role, an approval, a merge, a change of constraints and a lock change, on every branch.
 - **FR-002**: The refusal MUST come before a version, proposal, candidate or draft branch is stored, also where a place checks locks ahead of the workspace: role results, proposals and candidates, plain and resolved merges, recorded takes, workbench drafts, repairs, templates and AI tools with a song workspace.
 - **FR-003**: Undo, redo and restore MUST NOT be refused by this rule. Opening, checking and exporting a stored project MUST NOT apply it.
-- **FR-004**: The text of a refusal MUST name the lock, its bars, what would be heard differently and from which bar, and what can be done: unlock it, change and lock again; or give the old value back where the locked bars begin, when the change begins before them.
+- **FR-004**: The text of a refusal MUST name the lock, its bars, what would be heard differently and from which bar, and what can be done: unlock it, change and lock again (this is three steps); or give the old value back where the locked bars begin, when the change begins before them.
+- **FR-004a**: A refusal that exists today MUST keep its words and its code.
 - **FR-005**: The rule, its bars and its words MUST come from one shared function, used by the workspace and by the commands of MG-3558. What is in force at a bar (key, tempo, metre, controller) MUST mean the same for a change on the harmony lane that begins before the locked bars.
 - **FR-006**: A lock change MUST stay free of content: when it unlocks bars and lets them be heard differently in one step, it MUST be refused with "unlock first, then edit".
 - **FR-007**: Where a section is named to lock, unlock or guard it and the name fits several, nothing MUST be changed, and the refusal MUST list each one as "NAME, bar N". The form "NAME, bar N" MUST be accepted there. Bars in this form count from 1. This holds for the lock edit of roles and the orchestrator, `studio lock add` and `studio lock remove` with `--section`, and the guarded sections of `evolve.refine`.
