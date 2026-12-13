@@ -220,6 +220,7 @@ note operation has a key; each press is at most one edit through the same lock a
 | Chord guide on or off | J | MG-425 |
 | Pitch view or drum lanes for percussion tracks | Ctrl+Shift+D | MG-426 |
 | Make the time range longer or shorter by one grid step | Ctrl+Alt+Shift+Right, Ctrl+Alt+Shift+Left | MG-1560 |
+| Loop the time range or the selection, clear the loop | L, Shift+L | MG-428, MG-1560 |
 | Back one zoom step | U | MG-1566 |
 | Earlier selection | Shift+U | MG-1575 |
 | Velocity lane: straight ramp by time, by the order of the notes | R, Shift+R | MG-423, MG-1560 |

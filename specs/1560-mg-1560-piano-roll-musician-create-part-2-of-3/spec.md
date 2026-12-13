@@ -15,7 +15,7 @@
 Answered with documented, reversible defaults (no owner question needed).
 
 - Q: Which keys? → A: Shift with an arrow moves notes today and stays so. Ctrl+Alt+Shift with Left or Right, which is free, moves the end of the time range; the menu has the same two commands.
-- Q: What does the time range do? → A: It selects the notes that start in it, limits swing to it, and is what Ctrl+L loops. Escape clears it with the selection.
+- Q: What does the time range do? → A: It selects the notes that start in it, limits swing to it, and is what L loops. Escape clears it with the selection.
 - Q: Which length does a new note take? → A: That of the note whose length or place was changed last in this view. Until then the grid step, as today. The channel is always that of the track.
 - Q: Does a moved note sound by default? → A: No, because it would stop a running playback. The menu switches it on.
 

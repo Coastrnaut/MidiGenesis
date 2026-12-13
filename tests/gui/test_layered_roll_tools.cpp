@@ -232,9 +232,9 @@ void TestLayeredRollTools::timeRangeKeys() {
     QCOMPARE(r.view.gesture().timeRange().end, Tick(720 + 39 * 120));
     r.action("rollRangeLonger")->trigger();
     QCOMPARE(r.view.gesture().timeRange().end, Tick(720 + 40 * 120));
-    // Ctrl+L loops what is shown. The keys with fewer modifiers keep their meaning.
+    // L loops what is shown. The keys with fewer modifiers keep their meaning.
     QSignalSpy loop(&r.view, &gui::LayeredRollWidget::loopRequested);
-    QTest::keyClick(&r.view, Qt::Key_L, Qt::ControlModifier);
+    QTest::keyClick(&r.view, Qt::Key_L);
     QCOMPARE(loop.count(), 1);
     QVERIFY(loop.at(0).at(0).value<TickRange>() == r.view.gesture().timeRange());
     QCOMPARE(r.json(), song);

@@ -179,8 +179,8 @@ public:
     // MG-428 playhead, follow, loop band and seek (view state; the MG-512 transport owns position and loop, see
     // RollTransportBridge). setPlayhead is display-only at any rate: it may page the view (follow) and repaints, and
     // never touches the gesture, the edit sink or the song. A manual horizontal scroll/zoom/page/fit while playing
-    // suspends follow; F resumes (or toggles it off/on), a seek or a new playback start resumes it. Ctrl+L asks the
-    // transport to loop the selection's time span, Ctrl+Shift+L clears the loop, G seeks to the note cursor (or the
+    // suspends follow; F resumes (or toggles it off/on), a seek or a new playback start resumes it. L asks the
+    // transport to loop the time range or the selection's time span, Shift+L clears the loop, G seeks to the note cursor (or the
     // view's left edge), Shift+double-click seeks to the pointer (snapped when snapping is on).
     void setPlayhead(const mg::roll::PlayheadView& p);
     const mg::roll::PlayheadView& playhead() const { return playhead_; }

@@ -1329,7 +1329,8 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
         }
         if (!ctrl && k == Qt::Key_Z) { fitSelection(); return; }
         if (!ctrl && k == Qt::Key_X) { fitSong(); return; }
-        // MG-428: F follow (resume / off / on), G seek to the note cursor, Ctrl+L loop the selection, Ctrl+Shift+L clear.
+        // MG-428: F follow (resume / off / on), G seek to the note cursor, L loop the time range or the selection,
+        // Shift+L clear (not with Ctrl: the window uses those keys for Loop and Professional level).
         if (!ctrl && !shift && k == Qt::Key_F) {
             follow_.pressF();
             Viewport v = vp_;
@@ -1345,7 +1346,7 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
             requestSeek(t);
             return;
         }
-        if (ctrl && k == Qt::Key_L) {
+        if (!ctrl && k == Qt::Key_L) {
             if (shift) {
                 emit loopClearRequested();
                 return;

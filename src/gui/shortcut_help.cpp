@@ -36,6 +36,7 @@ QList<KeyReferenceRow> fixedKeyRows() {
         {"Chord guide on or off", "J"},
         {"Pitch view or drum lanes for percussion tracks", "Ctrl+Shift+D"},
         {"Make the time range longer or shorter by one grid step", "Ctrl+Alt+Shift+Right, Ctrl+Alt+Shift+Left"},  // MG-1560
+        {"Loop the time range or the selection, clear the loop", "L, Shift+L"},
         {"Back one zoom step", "U"},  // MG-1566
         {"Earlier selection", "Shift+U"},  // MG-1575
         {"Velocity lane: straight ramp by time, by the order of the notes", "R, Shift+R"},

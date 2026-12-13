@@ -14,7 +14,8 @@ can draw on it. Switching it off, or making another instrument active, shows all
 
 Hold Alt and drag over an empty place to set a time range. Ctrl+Alt+Shift+Right and Ctrl+Alt+Shift+Left move its end by one
 grid step, also through empty bars (by one beat when snapping is off). Without a range they start from the selected notes.
-The notes that start in the range are selected. Ctrl+L plays the range in a loop. Escape removes it. Jumping to another
+The notes that start in the range are selected. L plays the range in a loop, or the selected notes when there is no
+range; Shift+L ends the loop. Escape removes it. Jumping to another
 place and moving the playhead never change the range.
 
 ## Moving notes to the grid, with swing

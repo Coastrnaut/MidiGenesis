@@ -36,7 +36,7 @@ None.
 
 - [x] T008 Describe it in `docs/lab/reference/production/piano-roll-tools.md` and `src/gui/shortcut_help.cpp`
 - [x] T009 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
-- [ ] T010 Compile the window, the core tests and the window tests without warnings
+- [x] T010 Compile the window, the core tests and the window tests without warnings
 - [ ] T011 Run the new tests (left to the final test run)
 
 ## Dependencies
