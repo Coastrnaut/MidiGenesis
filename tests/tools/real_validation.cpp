@@ -6765,7 +6765,7 @@ int cmdAiSong(const Args& a) {
                      modelOutputLimit, provider.c_str());
         return 2;
     }
-    const std::string unstated = a.get("unstated-values", "program");
+    const std::string unstated = a.get("unstated-values", "program").toStdString();
     if (unstated != "program" && unstated != "plan") {
         std::fprintf(stderr, "real.unstated_values: --unstated-values must be program or plan; nothing was sent\n");
         return 2;
