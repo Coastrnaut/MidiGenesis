@@ -1,0 +1,97 @@
+// MG-1469 core.harmony.harmonize_melody: a chord track written under a given melody.
+//   1. a C major melody of 8 bars whose strong-beat notes outline changing harmony: at least 80% of its strong-beat
+//      notes are chord tones of the chord sounding there, the progression is not one fixed I-IV-V loop and uses at
+//      least 3 chords, and it ends on the grammar's final chord;
+//   2. a different melody gives a different progression (the chords follow the melody); the same melody twice gives
+//      the same chords (no random draws);
+//   3. a bar whose two strong notes no single chord holds is split in two halves; with splitBars off it is not;
+//   4. A minor: the share holds with the minor grammar;
+//   5. the chord track: every note inside the register and a chord tone of its chord, one note per pitch class;
+//   6. refusals: bad span, unknown scale, unknown grammar.
+// Written and compiled; run in the owner's final test run (2026-12-12 direction). Usage: harmonize_check.
+#include "mg_test_main.h"
+
+#include <algorithm>
+#include <cstdio>
+#include <string>
+#include <vector>
+
+#include "midigenesis/generators/harmonize.h"
+#include "midigenesis/theory/theory.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+using namespace mg;
+using namespace mg::gen;
+
+namespace {
+// One bar per entry: pitches on beats 1, 2, 3, 4 (quarter notes) of a 4/4 bar.
+std::vector<Note> melodyOf(const std::vector<std::vector<int>>& bars) {
+    std::vector<Note> v;
+    for (std::size_t b = 0; b < bars.size(); ++b)
+        for (std::size_t q = 0; q < bars[b].size(); ++q) v.push_back(Note{0, static_cast<Tick>(b * 1920 + q * 480), 440, bars[b][q], 90});
+    return v;
+}
+}  // namespace
+
+MG_TEST_MAIN(harmonize_check) {
+    TimeMap tm(480);
+    const KeySignature cMajor{0, "major"};
+    // 1. C E G E | A C E C | F A C A | D F A F | G B D B | E G B G | F A D F | C E G C
+    const auto mel = melodyOf({{72, 76, 79, 76}, {69, 72, 76, 72}, {65, 69, 72, 69}, {62, 65, 69, 65},
+                               {67, 71, 74, 71}, {64, 67, 71, 67}, {65, 69, 62, 65}, {72, 76, 79, 72}});
+    HarmonizeReport rep;
+    auto ch = harmonizeMelody(mel, tm, cMajor, 0, 8, {}, &rep);
+    CHECK(ch.ok());
+    CHECK(rep.strongNotes == 16);
+    if (rep.strongShare < 0.8) std::fprintf(stderr, "share %.2f\n", rep.strongShare);
+    CHECK(5 * rep.strongChordTones >= 4 * rep.strongNotes);
+    CHECK(rep.distinctChords >= 3);
+    const std::vector<std::string> loop{"I", "IV", "V", "I", "IV", "V", "I", "IV"};
+    CHECK(rep.romans != loop);
+    CHECK(rep.romans.back() == "I");
+    for (const auto& c : ch.value()) CHECK(c.duration > 0 && !c.pitchClasses.empty() && !c.symbol.empty());
+    // 2. another melody, other chords; the same melody, the same chords
+    const auto other = melodyOf({{67, 71, 74, 71}, {72, 76, 79, 76}, {62, 65, 69, 65}, {67, 71, 74, 67},
+                                 {69, 72, 76, 72}, {65, 69, 72, 69}, {67, 71, 74, 71}, {72, 76, 79, 72}});
+    HarmonizeReport rep2;
+    auto ch2 = harmonizeMelody(other, tm, cMajor, 0, 8, {}, &rep2);
+    CHECK(ch2.ok() && rep2.romans != rep.romans);
+    auto again = harmonizeMelody(mel, tm, cMajor, 0, 8);
+    CHECK(again.ok() && again.value() == ch.value());
+    // 3. a bar with C on beat 1 and B on beat 3: no triad of the vocabulary holds both, so the bar is split
+    const auto clash = melodyOf({{72, 74, 71, 74}});
+    HarmonizeReport r3, r3n;
+    CHECK(harmonizeMelody(clash, tm, cMajor, 0, 1, {}, &r3).ok() && r3.spans == 2 && r3.strongChordTones == 2);
+    HarmonizeOptions noSplit;
+    noSplit.splitBars = false;
+    CHECK(harmonizeMelody(clash, tm, cMajor, 0, 1, noSplit, &r3n).ok() && r3n.spans == 1);
+    // 4. A minor
+    const KeySignature aMinor{9, "minor"};
+    const auto minorMel = melodyOf({{69, 72, 76, 72}, {65, 69, 72, 69}, {64, 68, 71, 68}, {69, 72, 76, 69}});
+    HarmonizeReport r4;
+    CHECK(harmonizeMelody(minorMel, tm, aMinor, 0, 4, {}, &r4).ok());
+    CHECK(5 * r4.strongChordTones >= 4 * r4.strongNotes);
+    // 5. chord track
+    const auto notes = chordTrackNotes(ch.value(), 48, 67);
+    CHECK(!notes.empty());
+    for (const auto& c : ch.value()) {
+        std::vector<int> pcs;
+        for (const auto& n : notes)
+            if (n.start == c.start) {
+                CHECK(n.pitch >= 48 && n.pitch <= 67 && n.duration == c.duration);
+                CHECK(std::find(c.pitchClasses.begin(), c.pitchClasses.end(), theory::pc(n.pitch)) != c.pitchClasses.end());
+                CHECK(std::find(pcs.begin(), pcs.end(), theory::pc(n.pitch)) == pcs.end());
+                pcs.push_back(theory::pc(n.pitch));
+            }
+        CHECK(pcs.size() == c.pitchClasses.size());
+    }
+    // 6. refusals
+    CHECK(harmonizeMelody(mel, tm, cMajor, 0, 0).error().code == "harmonize.bad_span");
+    CHECK(harmonizeMelody(mel, tm, KeySignature{0, "no-such-scale"}, 0, 8).error().code == "harmonize.bad_key");
+    HarmonizeOptions bad;
+    bad.grammar = "polka";
+    CHECK(harmonizeMelody(mel, tm, cMajor, 0, 8, bad).error().code == "harmonize.bad_grammar");
+    std::printf("harmonize_check: OK\n");
+    return 0;
+}

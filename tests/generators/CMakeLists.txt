@@ -396,3 +396,9 @@ add_test(NAME generators.additive_counts_from_notes COMMAND mg_core_tests additi
 add_test(NAME generators.additive_hats_rewrite_keeps_kicks COMMAND mg_core_tests additive_groupings_check hats)
 set_tests_properties(generators.additive_groupings_by_role generators.additive_counts_from_notes generators.additive_hats_rewrite_keeps_kicks
                      PROPERTIES PASS_REGULAR_EXPRESSION "additive_groupings_check: OK" TIMEOUT 300)
+# MG-1469: a chord track under a given melody. Written, not run.
+mg_test_program(mg_core_tests harmonize_check core_standalone/harmonize_check.cpp)
+target_link_libraries(harmonize_check PRIVATE mg_core)
+mg_apply_flags(harmonize_check)
+add_test(NAME core.harmony.harmonize_melody COMMAND mg_core_tests harmonize_check)
+set_tests_properties(core.harmony.harmonize_melody PROPERTIES PASS_REGULAR_EXPRESSION "harmonize_check: OK" TIMEOUT 300)

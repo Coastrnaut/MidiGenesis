@@ -38,6 +38,7 @@
 #include "midigenesis/export/loop_audition.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/production_midi.h"
+#include "midigenesis/generators/harmonize.h"
 #include "midigenesis/generators/rhythm_guide.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/preset_alias.h"
@@ -80,6 +81,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
                       {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "drums-follow-bass", "kick-bass"}}},
         {"beat-feel", {{"track", "delay-beats", "delay-ms", "swing", "regions", "out"}, {}}},
         {"bass-lag", {{"bass", "drums", "window"}, {}}},
+        {"harmonize", {{"melody", "grammar", "name", "out"}, {"no-split"}}},
         {"validate", {{}, {}}},
         {"analyze", {{"weights", "brief"}, {"all"}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
@@ -141,6 +143,7 @@ int usage() {
                  "  midigenesis shape FILE.mgproj|FILE.mid --track NAME --strategy ex_ID [--seed N] [--tempo-map] [--pedal] [--expression] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis beat-feel FILE.mgproj|FILE.mid --track NAME [--delay-beats B[,B]] [--delay-ms MS] [--swing R | --regions A-B:R[,...]] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis bass-lag FILE.mgproj|FILE.mid --bass NAME --drums NAME [--window TICKS]\n"
+                 "  midigenesis harmonize FILE.mgproj|FILE.mid --melody NAME [--grammar pop|classical|jazz|trance|ambient|modal] [--name TRACK] [--no-split] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis song-from-source SOURCE.mgproj|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT)   (brief adherence JSON)\n";
     return 2;
@@ -1084,6 +1087,59 @@ int cmdBassLag(const Args& a) {
     return 0;
 }
 
+// MG-1469: a chord track written under a melody. The song's chord list becomes the new chords over the melody's bars
+// and a chord track (role Chords, default name "Harmony") is added; every other track is unchanged.
+int cmdHarmonize(const Args& a) {
+    if (a.positional.size() != 1 || !a.has("melody") || !a.has("out")) return usage();
+    if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
+    auto loaded = loadAny(a.positional[0]);
+    if (!loaded) return fail(4, loaded.error().message);
+    Composition comp = std::move(loaded).value();
+    auto mel = std::find_if(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == a.get("melody"); });
+    if (mel == comp.tracks.end()) return fail(5, "no track named '" + a.get("melody") + "'");
+    if (mel->notes.empty()) return fail(5, "[harmonize.empty] track '" + mel->name + "' has no notes");
+    const std::string name = a.has("name") ? a.get("name") : "Harmony";
+    if (std::any_of(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == name; }))
+        return fail(5, "[harmonize.name_taken] a track named '" + name + "' already exists; pass --name");
+    if (std::any_of(comp.chords.begin(), comp.chords.end(), [](const ChordEvent& c) { return c.locked; }))
+        return fail(5, "[harmonize.locked_chords] the song has locked chords; unlock them first");
+    gen::HarmonizeOptions o;
+    if (a.has("grammar")) o.grammar = a.get("grammar");
+    o.splitBars = !a.has("no-split");
+    Tick end = 0;
+    for (const auto& n : mel->notes) end = std::max(end, n.start + 1);
+    const int bars = comp.timeMap.tickToBar(end - 1).bar + 1;
+    gen::HarmonizeReport rep;
+    auto chords = gen::harmonizeMelody(mel->notes, comp.timeMap, comp.key, 0, bars, o, &rep);
+    if (!chords) return fail(5, "[" + chords.error().code + "] " + chords.error().message);
+    comp.chords = chords.value();
+    Track t;
+    t.name = name;
+    t.role = TrackRole::Chords;
+    std::set<int> used;
+    for (const auto& x : comp.tracks) used.insert(x.channel);
+    for (int ch = 0; ch < 16; ++ch)
+        if (ch != 9 && !used.count(ch)) {
+            t.channel = ch;
+            break;
+        }
+    t.program = 0;
+    t.engine = "harmonize";
+    t.notes = gen::chordTrackNotes(chords.value(), o.low, o.high);
+    t.id = comp.allocateId();
+    for (auto& n : t.notes) n.id = comp.allocateId();
+    comp.tracks.push_back(std::move(t));
+    if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
+    char share[16];
+    std::snprintf(share, sizeof share, "%.2f", rep.strongShare);
+    std::cout << "harmonize melody=" << mel->name << " grammar=" << o.grammar << " bars=" << bars << " spans=" << rep.spans
+              << " strong_notes=" << rep.strongNotes << " chord_tones=" << rep.strongChordTones << " share=" << share
+              << " distinct_chords=" << rep.distinctChords << "\nprogression:";
+    for (const auto& r : rep.romans) std::cout << " " << r;
+    std::cout << "\n";
+    return 0;
+}
+
 // MG-1066/MG-1418: builds a song from an 8-bar source (project or MIDI file) and a section plan (JSON):
 //   {"sections": [{"label": "intro", "type": "intro", "bars": 8, "energy": 0.4, "roles": ["Drums", "Bass"],
 //                  "carries_source": true, "transition_in": "none|fill|pickup"}, ...], "preset": "synthwave", "seed": 1,
@@ -1534,6 +1590,7 @@ int main(int argc, char** argv) {
         if (cmd == "shape") return cmdShape(a);
         if (cmd == "beat-feel") return cmdBeatFeel(a);
         if (cmd == "bass-lag") return cmdBassLag(a);
+        if (cmd == "harmonize") return cmdHarmonize(a);
         if (cmd == "song-from-source") return cmdSongFromSource(a);
         if (cmd == "batch") return cmdBatch(a);
         if (cmd == "campaign") return cmdCampaign(a);
