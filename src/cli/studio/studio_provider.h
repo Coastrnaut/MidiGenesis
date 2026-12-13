@@ -25,7 +25,6 @@ inline constexpr const char* kConsentPreferenceScope = "studio.consent";
 inline constexpr const char* kDefaultBudgetSession = "studio";
 inline constexpr const char* kDefaultRequestModel = "studio-cli";
 inline constexpr int kDefaultMaxTokens = 256;
-inline constexpr int kMaxMaxTokens = 4096;
 
 // The deterministic request `provider send` and `budget check` build (and tests record replay audits from): the fixed
 // studio system text, one user turn holding the prompt, the model label and max_tokens.

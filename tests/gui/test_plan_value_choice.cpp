@@ -78,7 +78,7 @@ struct AtReview {
     std::shared_ptr<ai::ScriptedModelProvider> mock;
 };
 
-bool toReview(AtReview& r, QTemporaryDir& d, const QString& folder, const std::string& plan) {
+bool toReview(AtReview& r, QTemporaryDir& d, const QString& folder, const std::string& plan, bool withValues = true) {
     r.w = std::make_unique<MainWindow>(opts(d, folder));
     r.w->show();
     if (!QTest::qWaitForWindowExposed(r.w.get())) return false;
@@ -90,8 +90,10 @@ bool toReview(AtReview& r, QTemporaryDir& d, const QString& folder, const std::s
     settle();
     composer::SongBrief brief;
     brief.prompt = "A calm piece for piano and bass in A minor.";
-    brief.tempo = 84;
-    brief.meter = composer::Meter{4, 4};
+    if (withValues) {
+        brief.tempo = 84;
+        brief.meter = composer::Meter{4, 4};
+    }
     auto* briefTab = qobject_cast<BriefPanel*>(tab(*r.w, "brief"));
     if (!briefTab) return false;
     briefTab->setBrief(brief);
@@ -138,7 +140,26 @@ private slots:
     void choicesShownPerConflict();
     void chosenFieldOnly();
     void noChoiceKeepsBrief();
+    void nobodyChoseTakesThePlan();
 };
+
+// MG-1280 amendment 001: the brief has no tempo and no metre, so the plan's are used, without a box.
+void TestPlanValueChoice::nobodyChoseTakesThePlan() {
+    QTemporaryDir d;
+    QVERIFY(d.isValid());
+    AtReview r;
+    QVERIFY(toReview(r, d, "free.mgworkspace", planText("140", "3/4"), false));
+    QVERIFY(r.panel->planValueChoices().empty());
+    QVERIFY2(r.flow->statusText().contains(QStringLiteral("Tempo 140 BPM and metre 3/4 from the plan.")), qPrintable(r.flow->statusText()));
+    QVERIFY(r.panel->triggerPrimary());
+    r.flow->waitForIdle();
+    settle();
+    const Adopted a = adoptedOf(r);
+    QVERIFY(a.ok);
+    QCOMPARE(a.draft.brief.tempoBpm, 140);
+    QCOMPARE(a.draft.brief.meterNumerator, 3);
+    QVERIFY(a.decisions.empty());
+}
 
 void TestPlanValueChoice::choicesShownPerConflict() {
     QTemporaryDir d;

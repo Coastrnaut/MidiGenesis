@@ -105,8 +105,8 @@ Counts are reported per kind and never summed.
 | `recipe.list` | List the curated recipes | read_only | catalog.read | - | - |
 | `recipe.validate` | Validate a recipe | read_only | catalog.read | recipe | - |
 | `rhythm.accent` | Accent a line | read_only | catalog.read | notes, pattern | amount, bars, bpm, medium, meter, pulses, rotation, start_bar, steps, strong, weak |
-| `rhythm.apply` | Regenerate a drum region as a candidate | candidate_write | candidate.write, score.read | base_revision, project_id, seed, session_id, strategy, track | candidate_id, from_bar, section, to_bar |
-| `rhythm.drums` | Generate a drum part | read_only | catalog.read | seed | bars, bpm, energy, fill_at_end, ghost_notes, meter, start_bar, style |
+| `rhythm.apply` | Regenerate a drum region as a candidate | candidate_write | candidate.write, score.read | base_revision, project_id, seed, session_id, strategy, track | candidate_id, fill_before, from_bar, section, to_bar |
+| `rhythm.drums` | Generate a drum part | read_only | catalog.read | seed | bars, bpm, energy, feel_percent, fill_at_end, ghost_notes, meter, start_bar, style |
 | `rhythm.fill` | Generate a drum fill | read_only | catalog.read | - | bars, bpm, meter, start_bar, window_beats |
 | `rhythm.groove` | Apply a groove to a line | read_only | catalog.read | notes, seed | amount, bars, bpm, chords, feel, high, key, low, meter, start_bar, template |
 | `rhythm.polyrhythm` | Generate a polyrhythm | read_only | catalog.read | ratios | bars, bpm, cycle_bars, gate, meter, pitches, start_bar |

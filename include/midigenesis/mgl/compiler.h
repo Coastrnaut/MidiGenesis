@@ -61,6 +61,9 @@ struct CompileOptions {
     // gen::runFollowingChords). A section written by a fallback engine is left as written. Off (and no option) leaves
     // every output byte-identical.
     bool followChords = false;
+    // MG-2072 drum feel: 1..100 moves the hits of drum and percussion tracks a little and changes their loudness, for each
+    // drum and place in the bar (gen::applyDrumFeel, drawn from the seed). 0 leaves every output byte-identical.
+    int drumFeelPercent = 0;
 };
 
 // Chore C19 (E44 census): one ENGINE cell whose realising engine failed in its section (the MG-636 fallback wrote it).

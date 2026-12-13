@@ -20,6 +20,7 @@
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/expression_report.h"
+#include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/registry_report.h"
 #include "midigenesis/analysis/seam_metrics.h"
@@ -72,7 +73,7 @@ struct Args {
 const std::map<std::string, cli::OptionTable>& commandOptions() {
     static const std::map<std::string, cli::OptionTable> t = {
         {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title", "one-note-riff"},
-                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass"}}},
+                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "drums-follow-bass"}}},
         {"validate", {{}, {}}},
         {"analyze", {{"weights", "brief"}, {"all"}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
@@ -105,7 +106,7 @@ int usage() {
     std::cout << "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
                  "usage:\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj]\n"
                  "  midigenesis validate FILE.mid\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -224,6 +225,7 @@ Result<gen::ComposeRequest> requestFrom(const Args& a) {
     }
     r.reuseTheme = a.has("reuse-theme");            // MG-1543 (off by default)
     r.independentBass = a.has("independent-bass");  // MG-1543 (off by default)
+    r.drumsFollowBass = a.has("drums-follow-bass");  // MG-2073 (off by default)
     // MG-1544 (lead 2026-12-12 21:23: off by default again): --guard-pad-bass switches the pad and bass guard on;
     // --one-note-riff names the roles whose one-note line is intended (left alone by the guard).
     r.guardPadBass = a.has("guard-pad-bass");
@@ -264,6 +266,10 @@ int cmdGenerate(const Args& a) {
     if (!c) return fail(6, c.error().message);
     for (const auto& f : report.fallbacks) std::cout << "fallback: " << gen::describeFallback(f.detail, f.track, f.section) << "\n";  // MG-636
     // MG-1544: every section the pad and bass guard repaired, with its bars, the engine that played and the reasons.
+    // MG-2073: only with --drums-follow-bass, one line per section whose kicks moved (other notes stay unprinted).
+    if (req.value().drumsFollowBass)
+        for (const auto& n : report.notes)
+            if (n.find(" kicks follow the bass (") != std::string::npos) std::cout << "note: " << n << "\n";
     for (const auto& r : report.padBassRepairs) {
         std::cout << "pad_bass_repair: section=" << r.section << " track=" << r.track << " bars=" << (r.startBar + 1) << "-"
                   << (r.startBar + r.bars) << " engine=" << r.engine << " reasons=";
@@ -421,6 +427,8 @@ int cmdAnalyze(const Args& a) {
     }
     if (const auto expression = analysis::expressionReport(c.value()); !expression.empty())  // MG-1393
         out["expression"] = analysis::expressionReportToJson(expression);
+    if (const auto playing = analysis::playingReport(c.value()); !all && !playing.empty())  // MG-3056
+        out["playing"] = analysis::playingReportToJson(playing);
     const auto statedGenre = c.value().metadata.find("mgl.genre");  // MG-1396: GENRE of the MGL plan
     const bool stated = statedGenre != c.value().metadata.end();
     if (stated || a.has("brief"))
@@ -932,6 +940,7 @@ int cmdShape(const Args& a) {
 // MG-1066/MG-1418: builds a song from an 8-bar source (project or MIDI file) and a section plan (JSON):
 //   {"sections": [{"label": "intro", "type": "intro", "bars": 8, "energy": 0.4, "roles": ["Drums", "Bass"],
 //                  "carries_source": true, "transition_in": "none|fill|pickup"}, ...], "preset": "synthwave", "seed": 1}
+// "channels": "repeat" allows more than 15 melodic tracks, which then share channels (MG-3546, for a DAW).
 // --preset and --seed override the plan's; --no-transitions leaves out every planned fill and pickup and changes no
 // other note (MG-1418 AC-2). Writes a project (.mgproj) or a MIDI file and prints the build report.
 int cmdSongFromSource(const Args& a) {
@@ -950,6 +959,10 @@ int cmdSongFromSource(const Args& a) {
     const Json& p = plan.value();
     req.preset = p["preset"].asString(req.preset);
     req.seed = static_cast<std::uint64_t>(p["seed"].asInt(static_cast<std::int64_t>(req.seed)));
+    if (p.contains("channels")) {
+        if (p["channels"].asString() != "repeat") return fail(5, "[song_from_source.bad_plan] \"channels\" can only be \"repeat\"");
+        req.repeatChannels = true;
+    }
     for (const auto& s : p["sections"].asArray()) {
         arrange::SourceSection sec;
         sec.label = s["label"].asString();

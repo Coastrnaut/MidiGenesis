@@ -28,6 +28,20 @@ bool isSpecialistRole(std::string_view role);
 // The AI song flow's generation roles: defaultSessionRoles() plus specialistRoles(), in the coordinator's run order.
 std::vector<std::string> aiSongSessionRoles();
 
+// MG-3517: the specialists that the AI song flow does not use today (harmony, percussion, counterpoint, expression). A song's
+// result lists each as run or not run, so nobody believes that one of them worked on it. Computed from the session's roles.
+struct SongSpecialist {
+    std::string role;
+    bool run = false;
+    std::string reason;  // only when it did not run
+};
+std::vector<SongSpecialist> songSpecialists(const std::vector<std::string>& roleOrder, const std::vector<std::string>& skippedRoles);
+// The same list for a command that makes the song from the plan and runs no role.
+std::vector<SongSpecialist> songSpecialistsWithoutRoles();
+// "Not run for this song: harmony specialist (...), ..."; "" when all four ran.
+std::string songSpecialistsText(const std::vector<SongSpecialist>& specialists);
+Json songSpecialistsJson(const std::vector<SongSpecialist>& specialists);
+
 struct SpecialistAssignment {
     std::string role;
     std::string track;    // score track name; empty when no track fits

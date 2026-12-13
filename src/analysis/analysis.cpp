@@ -1,6 +1,7 @@
 // MG-077..MG-086 evaluation: hard gate, 39 explained metrics, key estimation, prompt adherence, originality
 // screening and composite scores. Values are heuristics in [0,1]; "unknown" means not enough material.
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/core/call_guard.h"
 #include "midigenesis/analysis/key_estimate.h"
 
@@ -26,13 +27,13 @@ std::string pitchLabel(int p) { return theory::midiPitchName(p) + " (" + std::to
 // MG-618: every out-of-range note of one track (up to the cap, then a summary), naming the instrument range used, where it
 // came from (the track's PROGRAM or the role default) and any REGISTER the plan declared.
 void rangeReasons(const Composition& c, const Track& t, const GateConfig& cfg, std::vector<Diagnostic>& out) {
-    const theory::ResolvedInstrument ri = theory::instrumentForTrack(t.role, t.program);
+    const theory::ResolvedInstrument ri = theory::instrumentInSong(c, t.role, t.program);
     const theory::InstrumentProfile& inst = *ri.profile;
     const std::string prog = "PROGRAM " + std::to_string(t.program);
     std::string range = inst.name + " range " + theory::midiPitchName(inst.low) + ".." + theory::midiPitchName(inst.high) + " (" +
                         std::to_string(inst.low) + ".." + std::to_string(inst.high) + ", " +
-                        (ri.source == theory::RangeSource::Program
-                             ? "from " + prog
+                        (ri.source == theory::RangeSource::Program ? "from " + prog
+                         : ri.source == theory::RangeSource::Tuning ? std::string("from the tuning of the song")
                              : "role default for " + roleName(t.role) + "; " + prog + " is not a catalogued " + roleName(t.role) + " instrument") +
                         ")";
     if (auto it = cfg.declaredRegisters.find(t.name); it != cfg.declaredRegisters.end() && it->second.low <= it->second.high)

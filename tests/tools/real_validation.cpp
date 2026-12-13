@@ -6767,6 +6767,12 @@ int cmdAiSong(const Args& a) {
                      modelOutputLimit, provider.c_str());
         return 2;
     }
+    const std::string unstated = a.get("unstated-values", "program").toStdString();
+    if (unstated != "program" && unstated != "plan") {
+        std::fprintf(stderr, "real.unstated_values: --unstated-values must be program or plan; nothing was sent\n");
+        return 2;
+    }
+    const bool planDecides = unstated == "plan";  // MG-1280 amendment 001
     const bool planContinuation = !g_cli;  // MG-1128: the CLI backend sends single-turn plan requests (no continuation)
     if (opt.dryRun) {
         // chore C33: the plan requests (MG-593 planner: the first request and at most one repair) and every coordinator
@@ -6964,7 +6970,11 @@ int cmdAiSong(const Args& a) {
 
     // 2. LLM plan through the MG-593 planner (at most one repair turn; never the offline planner here).
     orch::SongSessionPlanner planner(song, ids);
-    const orch::PlanDraft base = composer::planDraftFromBrief(brief);
+    // MG-1280 amendment 001: the registered runs keep the program's tempo and metre when nobody chose one; with
+    // --unstated-values plan the plan decides, as in the studio.
+    orch::PlanDraft base = composer::planDraftFromBrief(brief);
+    base.defaults.planDecides = planDecides;
+    if (planDecides) out["unstated_values"] = "plan";
     if (planContinuation) {
         // MG-1128: one continuation of a cut plan; its worst case (input with margin and the plan limit at the output
         // price) must fit the share cap and the run allowance before it is recorded and sent (the wire guard then
@@ -7434,7 +7444,9 @@ orch::PlanDraft planBase(const Settings& st, const std::string& spec) {
     composer::SongBrief b;
     b.prompt = st.brief + "\n\nApproved song spec (JSON): " + bounded(spec, kSpecBound);
     b.durationSeconds = st.durationSeconds;
-    return composer::planDraftFromBrief(b);
+    orch::PlanDraft base = composer::planDraftFromBrief(b);
+    base.defaults.planDecides = false;  // MG-1280 amendment 001: the registered campaign keeps its rule
+    return base;
 }
 
 // Repair reasons travel through the campaign as bounded strings "code | where | message".
@@ -9228,7 +9240,7 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
                    "target", "timeout", "tool-iterations"}},
         {"connect", {"claude", "key-file", "local", "local-url", "pin-model"}},
         {"aisong", {"brief", "brief-id", "checkpoint", "cli-bridge-args", "cli-bridge-program", "cli-help", "cli-loop-program", "cli-loop-program-args", "cli-program", "cli-program-args", "cli-version", "cell-time-cap", "usage-file", "usage-start", "loop-turn-budget", "attempt",  "duration", "effort", "hints", "keep-copy", "key-file", "local-url", "max-calls", "max-tokens",
-                    "mock-script", "plan-max-tokens", "repo", "seed", "target", "timeout", "work"}},
+                    "mock-script", "plan-max-tokens", "repo", "seed", "target", "timeout", "unstated-values", "work"}},
         {"production", {"acknowledge-duplicate-charge", "album", "brief", "budget", "choice", "claude-model", "duration", "effort", "key-file", "label",
                         "local-timeout", "local-url", "mock-claude-limit-usd", "mock-script", "qwen-model", "resolve", "seeds", "stop-at", "target",
                         "timeout", "work"}},

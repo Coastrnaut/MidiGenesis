@@ -729,6 +729,7 @@ Json requestJsonImpl(const gen::ComposeRequest& r) {
     if (r.reuseTheme) j["reuseTheme"] = true;
     if (r.independentBass) j["independentBass"] = true;
     if (r.guardPadBass) j["guardPadBass"] = true;
+    if (r.drumsFollowBass) j["drumsFollowBass"] = true;  // MG-2073: written only when on
     if (!r.oneNoteRiff.empty()) {  // MG-1544: intended one-note parts, written only when named
         Json riff = Json::array();
         for (auto ro : r.oneNoteRiff) riff.push(roleName(ro));
@@ -750,6 +751,7 @@ gen::ComposeRequest requestFromImpl(const Json& j) {
     r.reuseTheme = j["reuseTheme"].asBool(false);            // MG-1543
     r.independentBass = j["independentBass"].asBool(false);  // MG-1543
     r.guardPadBass = j["guardPadBass"].asBool(false);        // MG-1544
+    r.drumsFollowBass = j["drumsFollowBass"].asBool(false);  // MG-2073
     for (const auto& ro : j["oneNoteRiff"].asArray()) { auto x = roleFromName(ro.asString()); if (x) r.oneNoteRiff.push_back(x.value()); }
     return r;
 }

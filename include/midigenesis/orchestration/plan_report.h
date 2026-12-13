@@ -19,6 +19,7 @@ inline constexpr const char* kPartDropped = "dropped";
 inline constexpr const char* kPartBriefUsed = "brief_used";    // the plan is silent; the brief's value is used
 inline constexpr const char* kPartNotChecked = "not_checked";  // free text: no program can check it
 inline constexpr const char* kPartDefault = "default";         // nobody chose the brief's value (PlanDraft::defaults)
+inline constexpr const char* kPartPlanUsed = "plan_used";      // nobody chose a value, so the plan's is used (MG-1280 amendment 001)
 
 struct PlanPart {
     std::string part;   // key, tempo, metre, length, "instrument bass", "section Verse", genre, mood, "wish 1"
@@ -31,6 +32,8 @@ struct PlanPart {
 // The length counts as kept within 10 percent. An instrument counts as kept when a track's name, role or instrument names it.
 std::vector<PlanPart> planTranslation(const PlanDraft& brief, const mgl::Document& plan);
 std::string planTranslationText(const std::vector<PlanPart>& parts);  // the changed and dropped parts only; "" when none
+// "Tempo 96 BPM and metre 3/4 from the plan."; "" when no part has the result plan_used.
+std::string planValuesUsedText(const std::vector<PlanPart>& parts);
 Json planTranslationJson(const std::vector<PlanPart>& parts);
 std::vector<PlanPart> planTranslationFromJson(const Json& list);
 

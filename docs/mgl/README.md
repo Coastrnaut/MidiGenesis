@@ -8,7 +8,7 @@ below.
 MGL (MidiGenesis Language) is a small, deterministic plan language: a plan states the form, harmony, themes and
 tracks of a piece, and the compiler turns it into notes with the product's own engines. Plans are what language
 models and the MCP tools exchange with MidiGenesis; they never contain URLs, paths or code. MGL 1 has
-<!--count:mgl-constructs-->132 constructs (aliases not counted).
+<!--count:mgl-constructs-->133 constructs (aliases not counted).
 
 ## A minimal plan
 

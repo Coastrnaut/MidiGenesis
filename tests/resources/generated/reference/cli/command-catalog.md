@@ -12219,6 +12219,12 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "layers": {
+      "description": "--layers N: how many tracks the AI song has, drums included (2 to 32); without it the AI decides",
+      "maximum": 32,
+      "minimum": 2,
+      "type": "integer"
+    },
     "model": {
       "description": "model label of the plan request",
       "maxLength": 128,
@@ -12254,6 +12260,12 @@ Parameter schema:
     "session": {
       "description": "budget session label, default studio",
       "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "tuning": {
+      "description": "--tuning NAME: one of drop_d, drop_c_sharp and drop_c; the bass may then go below E1",
+      "maxLength": 32,
       "minLength": 1,
       "type": "string"
     },
@@ -12345,6 +12357,10 @@ Output schema (`result`):
       ],
       "type": "object"
     },
+    "layers": {
+      "description": "when a number was chosen: chosen, plan_max_tokens (the answer tokens the plan may take), cost",
+      "type": "object"
+    },
     "outcome": {
       "enum": [
         "reached",
@@ -12358,7 +12374,7 @@ Output schema (`result`):
       "type": "object"
     },
     "plan": {
-      "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source), translation (what became of each part of the brief); flags (no notes, silent section, ...) and repair (failed checks, changed and dropped statements) when there are any",
+      "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source), translation (what became of each part of the brief); from_plan (the tempo or metre that nobody chose and that the plan decided), flags (no notes, silent section, ...) and repair (failed checks, changed and dropped statements) when there are any",
       "type": "object"
     },
     "plan_output": {
@@ -12381,6 +12397,13 @@ Output schema (`result`):
     },
     "seed": {
       "type": "integer"
+    },
+    "specialists": {
+      "description": "once the song is made: role, run and reason of the harmony, percussion, counterpoint and expression specialists",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     },
     "step": {
       "enum": [
@@ -12437,6 +12460,18 @@ Parameter schema:
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
+    },
+    "layers": {
+      "description": "--layers N, when the song was made with it",
+      "maximum": 32,
+      "minimum": 2,
+      "type": "integer"
+    },
+    "tuning": {
+      "description": "--tuning NAME, when the song was made with it",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
     }
   },
   "type": "object"
@@ -12469,6 +12504,13 @@ Output schema (`result`):
     },
     "revision": {
       "type": "object"
+    },
+    "specialists": {
+      "description": "once the song is made: role, run and reason of the harmony, percussion, counterpoint and expression specialists",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     },
     "step": {
       "description": "the last step reached, empty when none",
