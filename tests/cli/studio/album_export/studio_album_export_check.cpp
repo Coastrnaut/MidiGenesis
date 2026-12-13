@@ -20,6 +20,7 @@
 #include "midigenesis/composer/album_metrics.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/export/daw_layout.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/workspace/album_store.h"
@@ -394,6 +395,45 @@ int modeAlbum(const fs::path& songsDir, const fs::path& work) {
         EXPECT(errCode(r) == "studio.io.output" && !fs::exists(albumManifest), "album manifest not saved: the old one is removed");
         EXPECT(message(r).find("original preserved") == std::string::npos, "no preserved original claimed: " + message(r));
         host.exportFaults = {};
+    }
+
+    // MG-3542: the album keeps a lane layout and exports every song with it, all files or none.
+    {
+        using mg::platform::SaveStep;
+        const fs::path lanesOut = work / "album-lanes", layoutFile = work / "set.json";
+        fs::create_directories(lanesOut);
+        const auto lanes = [&](std::vector<std::string> more) {
+            std::vector<std::string> v = cmd({"album", "lanes"}, proj.dir);
+            v.insert(v.end(), more.begin(), more.end());
+            return runStudio(v, host);
+        };
+        const auto exportLanes = [&] { return runStudio(cmd({"album", "export-lanes", "--out", lanesOut.generic_string()}, proj.dir), host); };
+        EXPECT(exportLanes().code == 5 && errCode(exportLanes()) == "ws.album.lane_layout", "no layout stored: refused (5)");
+        EXPECT(lanes({}).env["result"]["lane_layout"].isNull(), "no layout to show");
+        EXPECT(lanes({"--clear"}).code == 5, "nothing to clear (5)");
+        EXPECT(lanes({"--set", "nothing"}).code == 5, "an unknown layout is refused (5)");
+        EXPECT(lanes({"--set", "general-14", "--clear"}).code == 2, "--set with --clear is refused (2)");
+
+        std::ofstream(layoutFile, std::ios::binary) << mg::exporter::layoutText(mg::exporter::shippedLayout("general-14").value());
+        auto set = lanes({"--set", layoutFile.generic_string()});
+        EXPECT(set.code == 0 && set.env["result"]["outcome"].asString() == "set", "a layout file is stored: " + set.err);
+        std::ofstream(layoutFile, std::ios::binary) << "changed later";
+        EXPECT(lanes({}).env["result"]["lane_layout"]["name"].asString() == "general-14", "the album has its own copy");
+
+        host.exportFaults.manifestSave = SaveStep::Write;
+        EXPECT(exportLanes().code != 0 && fs::is_empty(lanesOut), "a failed export leaves no file");
+        host.exportFaults = {};
+        auto done = exportLanes();
+        EXPECT(done.code == 0 && done.env["result"]["files"].size() == 3, "three songs exported: " + done.err);
+        for (const auto& f : done.env["result"]["files"].asArray()) {
+            const std::string bytes = readFile(lanesOut / f["name"].asString());
+            EXPECT(!bytes.empty() && mg::sha256Hex(bytes) == f["sha256"].asString(), "hash of " + f["name"].asString());
+        }
+        for (const auto& s : done.env["result"]["lanes"]["songs"].asArray())
+            EXPECT(s["export"]["lanes"].size() >= 14 && s["export"]["layout"].asString() == "general-14", "every lane in " + s["file"].asString());
+        EXPECT(exportLanes().code == 7 && errCode(exportLanes()) == "studio.output.exists", "existing files are never replaced (7)");
+        auto cleared = lanes({"--clear"});
+        EXPECT(cleared.code == 0 && cleared.env["result"]["lane_layout"].isNull(), "the layout is removed: " + cleared.err);
     }
 
     // Planted palette failure: a second workspace whose palette misses the first program of song one.

@@ -78,4 +78,22 @@ Json laneReportJson(const LaneSong& s);                   // schema mg.lane_expo
 // What needs attention: parts on a track of their own, notes out of range and the notes. `all` adds every part and lane.
 std::vector<std::string> laneReportLines(const LaneSong& s, bool all);
 
+// MG-3542: the songs of an album on one layout, in memory. Every file has every lane of the layout, also the empty ones, so
+// that one DAW set fits them all.
+struct LaneAlbumSong {
+    std::string title;
+    const Composition* song = nullptr;
+};
+struct LaneAlbumFile {
+    std::string name;  // "01 Title.mid": the song's number in the album and its title
+    LaneSong lanes;
+    std::vector<std::uint8_t> bytes;
+    std::string sha256;
+    midi::SmfExportReport midiReport;
+};
+// opt.keepEmpty is always on here. Refusals: lanes.album (no song, or more than 99) and those of buildLaneSong, with the song's
+// number; then there is no file at all.
+Result<std::vector<LaneAlbumFile>> buildLaneAlbum(const std::vector<LaneAlbumSong>& songs, const LaneLayout& layout, LaneOptions opt = {});
+Json laneAlbumReportJson(const LaneLayout& layout, const std::vector<LaneAlbumFile>& files);  // schema mg.lane_album version 1
+
 }  // namespace mg::exporter

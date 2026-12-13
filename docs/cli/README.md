@@ -34,7 +34,7 @@ Run `midigenesis` with no arguments (or `midigenesis --help`) for the full usage
 | `export FILE.mgproj --dir DIR [--name NAME] [--no-audio]` | Writes an export bundle |
 | `av FILE.mid\|FILE.mgproj --dir DIR [--name NAME] [--fps N]` | Audiovisual package and visual feed |
 | `midi-export ...` | Production MIDI folder for a DAW ([below](#production-midi-export)) |
-| `lanes list\|show\|check\|copy\|set\|remove\|export ...` | One named track per lane of your DAW set, the same for every song ([below](#lanes-of-a-daw-set)) |
+| `lanes list\|show\|check\|copy\|set\|remove\|export\|album ...` | One named track per lane of your DAW set, the same for every song ([below](#lanes-of-a-daw-set)) |
 | `batch CONFIG.json --dir DIR` | Runs a batch of jobs |
 | `campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on\|off]`, `campaign --resume DIR [--max-jobs N]` | Unattended compose and evolve jobs with checkpoints ([below](#campaigns)) |
 | `reproduce generation_settings.json` | Regenerates a song from its saved settings |
@@ -85,11 +85,12 @@ for `analyze`; it exited 4 before. A file that is read but is not a song still e
 ```text
 midigenesis lanes export SONG --layout LAYOUT (--out FILE.mid [--replace] | --dir DIR [--name NAME])
         [--keep-empty] [--keep-sounds] [--exclude-muted] [--assign "PART=LANE,..."] [--report FILE.json]
+midigenesis lanes album SONG [SONG ...] --layout LAYOUT --dir DIR [--keep-sounds] [--exclude-muted] [--report FILE.json]
 midigenesis lanes list [--dir DIR] | show LAYOUT [--json] | check FILE | copy LAYOUT --out FILE | set FILE --lane N ... | remove FILE --lane N
 ```
 
 `LAYOUT` is a shipped name (`industrial-26`, `general-14`) or a layout file. Drum parts are divided by drum, a part that no
-lane takes gets its own track, and the output says where everything went. Exit codes: 2 usage, 3 file, 4 not readable, 5
+lane takes gets its own track, and the output says where everything went. `album` writes one file per song with every lane. Exit codes: 2 usage, 3 file, 4 not readable, 5
 refused layout or export. The song is never changed. More: [songs on the lanes of a DAW set](../lab/reference/production/lane-layouts.md).
 
 ### Implausible MIDI values
@@ -409,6 +410,8 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio album order` | propose the album order by its arc template; --apply stores it as a new album revision | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-order) |
 | `studio album check` | palette and order results of the album (outcome pass/fail; guards, not quality) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-check) |
 | `studio album export` | the album store's export bundle (one .mid and .mgl per track, manifest.json) plus an export manifest (--out DIR) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-export) |
+| `studio album lanes` | show the album's DAW lane layout, store one (--set industrial-26 or a layout file) or remove it (--clear) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-lanes) |
+| `studio album export-lanes` | one MIDI file per song on the lanes of the album's layout, every lane in every file, plus a manifest (--out DIR) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-export-lanes) |
 | `studio album arc` | album order score under a named order profile against all other orders (--order-profile NAME; none: no profile chosen) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-arc) |
 | `studio album motif-map` | where each bible motif occurs per song, voice, section and bar, with a chance baseline per coverage figure | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-motif-map) |
 | `studio album duplicates` | near-duplicate passages between the album's songs in three representations, declared motif uses masked | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-duplicates) |

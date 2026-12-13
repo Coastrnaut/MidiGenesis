@@ -60,6 +60,19 @@ A MIDI file holds no track colour; `color` in a layout is for you. No DAW is sta
 Live takes its tempo from, and whether every tempo change survives the import, is untested: compare the last tempo of the
 checklist with your set.
 
+## A whole album
+
+```text
+midigenesis lanes album 01.mgproj 02.mgproj 03.mgproj --layout my-set.json --dir out/album --report out/album/lanes.json
+```
+
+writes `01 Title.mid`, `02 Title.mid` and so on. Every file has every lane, also the empty ones, so one DAW set with your
+instruments fits all songs. Either every song is written or none; existing files are never replaced.
+
+A song workspace with an album can keep the layout: `studio album lanes --set my-set.json` stores a copy,
+`studio album export-lanes --out DIR` exports every song with it, and `--clear` removes it. Changing the file later does not
+change the album.
+
 ## Changing a layout
 
 ```text

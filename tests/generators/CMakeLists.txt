@@ -153,6 +153,15 @@ target_link_libraries(lane_note_maps_check PRIVATE mg_core)
 mg_apply_flags(lane_note_maps_check)
 add_test(NAME core.lane_note_maps COMMAND mg_core_tests lane_note_maps_check)
 set_tests_properties(core.lane_note_maps PROPERTIES PASS_REGULAR_EXPRESSION "lane_note_maps_check: OK")
+# MG-3542: the songs of an album on one layout, and the layout an album keeps.
+add_test(NAME cli.lanes.album COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DORACLE=$<TARGET_FILE:mg_oracle_smf>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/lanes_album" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/lanes_album.cmake")
+set_tests_properties(cli.lanes.album PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "lanes_album: OK")
+mg_test_program(mg_core_tests album_lane_layout_check core_standalone/album_lane_layout_check.cpp)
+target_link_libraries(album_lane_layout_check PRIVATE mg_core)
+mg_apply_flags(album_lane_layout_check)
+add_test(NAME core.album_lane_layout COMMAND mg_core_tests album_lane_layout_check "${MG_FIXTURE_DIR}/album")
+set_tests_properties(core.album_lane_layout PROPERTIES PASS_REGULAR_EXPRESSION "album_lane_layout_check: OK")
 # MG-1387: two versions rendered for an A/B comparison, loudness matched or not.
 mg_test_program(mg_core_tests render_ab_loudness_check core_standalone/render_ab_loudness_check.cpp)
 target_link_libraries(render_ab_loudness_check PRIVATE mg_core)

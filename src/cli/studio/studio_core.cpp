@@ -397,6 +397,7 @@ namespace {
 const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override", "promote",
                                       "replace", "all", "i-agree", "owner-override", "clear-exhausted", "events", "apply",  // MG-690: promote; MG-686: replace; MG-730 and MG-691: all; MG-685: i-agree; MG-688: events; MG-691: album order --apply
                                       "accept-semantic",                     // MG-745: accept-semantic
+                                      "clear", "keep-sounds", "exclude-muted",  // MG-3542: album lanes, album export-lanes
                                       "merge-stale",                         // MG-2169: proposals accept
                                       "of-record",                           // MG-1140: listen unblind
                                       "atomic", "continue-on-error",  // MG-697: studio run

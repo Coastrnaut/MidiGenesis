@@ -8,6 +8,10 @@
 #include <set>
 #include <tuple>
 
+#include "midigenesis/core/project.h"
+#include "midigenesis/export/package.h"
+#include "midigenesis/midi/smf.h"
+
 namespace mg::exporter {
 
 namespace {
@@ -628,6 +632,47 @@ std::vector<std::string> laneReportLines(const LaneSong& s, bool all) {
     }
     for (const auto& n : s.notes) out.push_back("note: " + n);
     return out;
+}
+
+Result<std::vector<LaneAlbumFile>> buildLaneAlbum(const std::vector<LaneAlbumSong>& songs, const LaneLayout& layout, LaneOptions opt) {
+    using R = Result<std::vector<LaneAlbumFile>>;
+    if (songs.empty() || songs.size() > 99) return R::fail("lanes.album", "an album export takes 1 to 99 songs");
+    opt.keepEmpty = true;
+    std::vector<LaneAlbumFile> out;
+    for (std::size_t i = 0; i < songs.size(); ++i) {
+        const std::string number = (i < 9 ? "0" : "") + std::to_string(i + 1);
+        const auto refuse = [&](const Error& e) { return R::fail(e.code, "song " + number + " \"" + songs[i].title + "\": " + e.message); };
+        if (!songs[i].song) return refuse(Error{"lanes.album", "there is no music yet"});
+        auto lanes = buildLaneSong(*songs[i].song, layout, opt);
+        if (!lanes.ok()) return refuse(lanes.error());
+        auto built = buildProductionSmf(lanes.value().song, laneProductionOptions(lanes.value()));
+        if (!built.ok()) return refuse(built.error());
+        LaneAlbumFile f;
+        f.name = number + " " + safeFileName(songs[i].title) + ".mid";
+        f.bytes = midi::writeSmf(built.value().song);
+        f.sha256 = sha256Hex(f.bytes);
+        f.midiReport = built.value().midiReport;
+        f.lanes = std::move(lanes.value());
+        out.push_back(std::move(f));
+    }
+    return out;
+}
+
+Json laneAlbumReportJson(const LaneLayout& layout, const std::vector<LaneAlbumFile>& files) {
+    Json j = Json::object();
+    j["schema"] = Json("mg.lane_album");
+    j["version"] = Json(1);
+    j["layout"] = layoutToJson(layout);
+    Json songs = Json::array();
+    for (const auto& f : files) {
+        Json e = Json::object();
+        e["file"] = Json(f.name);
+        e["sha256"] = Json(f.sha256);
+        e["export"] = laneReportJson(f.lanes);
+        songs.push(std::move(e));
+    }
+    j["songs"] = std::move(songs);
+    return j;
 }
 
 }  // namespace mg::exporter

@@ -1,6 +1,7 @@
 // midigenesis lanes: list, show, check, copy and change DAW lane layouts (MG-3539) and export a song onto the lanes of one
 // (MG-3540). Offline; no command changes a song. Contracts: specs/3539-mg-3539-daw-lane-layout/contracts/layout-commands.md
-// and specs/3540-mg-3540-lane-export/contracts/lane-export.md. Exit codes (core/exit_codes.h): 0 ok, 2 usage,
+// and specs/3540-mg-3540-lane-export/contracts/lane-export.md; the album form (MG-3542):
+// specs/3542-mg-3542-album-layout/contracts/album-lanes.md. Exit codes (core/exit_codes.h): 0 ok, 2 usage,
 // 3 file problem, 4 not JSON, 5 refused layout.
 #include <algorithm>
 #include <cstdint>
@@ -38,6 +39,8 @@ int lanesUsage() {
                  "  midigenesis lanes export SONG --layout LAYOUT (--out FILE.mid [--replace] | --dir DIR [--name NAME]) [--keep-empty] [--keep-sounds]\n"
                  "                                  [--exclude-muted] [--assign \"PART=LANE,...\"] [--report FILE.json] [--verbose]\n"
                  "      (one named track per lane. --out: one MIDI file; --dir: a folder with that file, one file per lane and tempo.mid. PART is a name or a number)\n"
+                 "  midigenesis lanes album SONG [SONG ...] --layout LAYOUT --dir DIR [--keep-sounds] [--exclude-muted] [--report FILE.json] [--verbose]\n"
+                 "      (one MIDI file per song, \"01 Title.mid\", with every lane of the layout; all songs or none)\n"
                  "  A layout names the lanes of one DAW set, so that every song arrives on the same tracks. Keys are numbers or names; middle C is C4.\n";
     return exitcode::kUsage;
 }
@@ -345,11 +348,13 @@ int writeLaneFolder(const exporter::LaneSong& lanes, const std::string& dir, con
     return exitcode::kOk;
 }
 
+std::string optionValue(const cli::ParsedOptions& p, const char* option) {
+    const auto it = p.values.find(option);
+    return it == p.values.end() ? std::string() : it->second;
+}
+
 int cmdExport(const cli::ParsedOptions& p) {
-    const auto value = [&p](const char* option) {
-        const auto it = p.values.find(option);
-        return it == p.values.end() ? std::string() : it->second;
-    };
+    const auto value = [&p](const char* option) { return optionValue(p, option); };
     std::string out = value("out");
     const std::string dir = value("dir");
     if (p.positional.size() != 1 || value("layout").empty() || out.empty() == dir.empty())
@@ -409,6 +414,65 @@ int cmdExport(const cli::ParsedOptions& p) {
     return exitcode::kOk;
 }
 
+int cmdAlbum(const cli::ParsedOptions& p) {
+    const std::string dir = optionValue(p, "dir"), report = optionValue(p, "report"), layoutName = optionValue(p, "layout");
+    if (p.positional.empty() || layoutName.empty() || dir.empty()) return lanesFail(exitcode::kUsage, "album needs the songs in album order, --layout and --dir DIR");
+    const auto layout = loadLayout(layoutName);
+    if (!layout.ok()) return lanesFail(layout.error());
+    std::vector<Composition> songs;
+    std::vector<exporter::LaneAlbumSong> list;
+    songs.reserve(p.positional.size());
+    for (const auto& path : p.positional) {
+        auto song = loadSong(path);
+        if (!song.ok()) return lanesFail(song.error().code.rfind("io.", 0) == 0 ? exitcode::kIo : exitcode::kParse, path + ": " + song.error().message);
+        songs.push_back(std::move(song.value()));
+        list.push_back({songs.back().title.empty() ? pathToUtf8(pathFromUtf8(path).stem()) : songs.back().title, &songs.back()});
+    }
+    exporter::LaneOptions options;
+    options.keepSounds = p.flags.count("keep-sounds") > 0;
+    options.excludeMuted = p.flags.count("exclude-muted") > 0;
+    const auto files = exporter::buildLaneAlbum(list, layout.value(), options);
+    if (!files.ok()) return lanesFail(files.error());
+
+    // From here on every failure takes back what this command has made.
+    std::error_code ec;
+    const fs::path folder = pathFromUtf8(dir);
+    const bool made = fs::create_directory(folder, ec);
+    if (!fs::is_directory(folder, ec)) return lanesFail(exitcode::kIo, dir + " is no folder and cannot be made");
+    std::vector<std::string> written;
+    const auto undo = [&](const std::string& why) {
+        std::error_code ignored;
+        for (const auto& w : written) fs::remove(pathFromUtf8(w), ignored);
+        if (made) fs::remove(folder, ignored);
+        return lanesFail(exitcode::kIo, why + "; no file was written");
+    };
+    std::vector<std::string> read = p.positional, paths;
+    if (layoutName.find_first_of("./\\") != std::string::npos) read.push_back(layoutName);
+    for (const auto& f : files.value()) paths.push_back(pathToUtf8(folder / pathFromUtf8(f.name)));
+    if (!report.empty())
+        for (const auto& path : paths)
+            if (isSameFile(pathFromUtf8(path), pathFromUtf8(report))) return undo("--report names a song of the album");
+    if (!report.empty()) paths.push_back(report);
+    for (const auto& path : paths)
+        if (const std::string problem = pathProblem(path, read, false); !problem.empty()) return undo(problem);
+    for (std::size_t i = 0; i < files.value().size(); ++i) {
+        if (auto st = midi::writeFileAtomic(paths[i], files.value()[i].bytes); !st.ok()) return undo(st.error().message);
+        written.push_back(paths[i]);
+    }
+    if (!report.empty())
+        if (auto st = writeText(report, exporter::laneAlbumReportJson(layout.value(), files.value()).dump(1) + "\n"); !st.ok()) return undo(st.error().message);
+
+    for (const auto& f : files.value()) {
+        exporter::printMidiExportReport(std::cerr, f.name, f.midiReport);
+        const auto extra = std::count_if(f.lanes.lanes.begin(), f.lanes.lanes.end(), [](const exporter::LaneTrack& l) { return l.extra; });
+        std::cout << f.name << " tracks=" << f.lanes.song.tracks.size() << " extra=" << extra << " notes=" << f.lanes.notesOut << " doubled=" << f.lanes.doubled
+                  << " sha256=" << f.sha256 << "\n";
+        for (const auto& line : exporter::laneReportLines(f.lanes, p.flags.count("verbose") > 0)) std::cout << "  " << line << "\n";
+    }
+    std::cout << "lanes-album " << dir << " layout=" << layout.value().name << " songs=" << files.value().size() << " lanes=" << layout.value().lanes.size() << "\n";
+    return exitcode::kOk;
+}
+
 }  // namespace
 
 int runLanesCommand(int argc, char** argv) {
@@ -422,6 +486,7 @@ int runLanesCommand(int argc, char** argv) {
         {"set", {{"lane", "name", "description", "roles", "drums", "words", "color", "range", "map", "switches"}, {}}},
         {"remove", {{"lane"}, {}}},
         {"export", {{"layout", "out", "dir", "name", "assign", "report"}, {"keep-empty", "keep-sounds", "exclude-muted", "replace", "verbose"}}},
+        {"album", {{"layout", "dir", "report"}, {"keep-sounds", "exclude-muted", "verbose"}}},
     };
     const auto t = tables.find(sub);
     if (t == tables.end()) return sub == "--help" || sub == "help" ? lanesUsage() : lanesFail(exitcode::kUsage, "unknown lanes subcommand '" + sub + "' (run midigenesis lanes for the list)");
@@ -434,5 +499,6 @@ int runLanesCommand(int argc, char** argv) {
     if (sub == "copy") return cmdCopy(p);
     if (sub == "set") return cmdSet(p);
     if (sub == "export") return cmdExport(p);
+    if (sub == "album") return cmdAlbum(p);
     return cmdRemove(p);
 }
