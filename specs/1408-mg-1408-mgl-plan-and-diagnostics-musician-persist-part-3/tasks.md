@@ -21,8 +21,8 @@ No setup task: the folders, targets and test drivers exist.
 ## Phase 4: Polish
 
 - [X] T005 Describe the forms in `docs/cli/README.md`
-- [X] T006 Add rows to `tests/test-audit.tsv`
-- [X] T007 Compile midigenesis and the test program without warnings
+- [ ] T006 Add rows to `tests/test-audit.tsv`
+- [ ] T007 Compile midigenesis and the test program without warnings
 - [ ] T008 Run `core.brief.tempo_beat_unit`, `prompt_tempo_check`, `composer_brief_check` (left to the final test run)
 
 ## Dependencies
