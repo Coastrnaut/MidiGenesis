@@ -36,6 +36,7 @@ inline constexpr std::size_t kMaxPlanFieldBytes = 64;      // genre, mood, key
 inline constexpr std::size_t kMaxPlanListItems = 32;       // instruments, constraints
 inline constexpr std::size_t kMaxPlanConstraintBytes = 500;
 inline constexpr std::size_t kMaxPlanRationaleBytes = 2000;
+inline constexpr int kMinSongLayers = 2, kMaxSongLayers = 32;  // MG-3538
 inline constexpr int kMinPlanTempo = 20;
 inline constexpr int kMaxPlanTempo = 300;
 inline constexpr int kMaxPlanTargetSeconds = 3600;
@@ -50,6 +51,7 @@ struct PlanBrief {
     int targetSeconds = 0;  // 0 = unspecified
     std::vector<std::string> instruments;
     std::vector<std::string> constraints;
+    int layers = 0;  // MG-3538: the number of TRACKs the person chose; 0 = none chosen (not written to the stored draft)
     bool operator==(const PlanBrief&) const = default;
 };
 

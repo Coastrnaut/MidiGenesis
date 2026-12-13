@@ -31,6 +31,7 @@ public:
     void setBrief(const composer::SongBrief& b);  // fills the controls and marks the draft dirty
     // Reloads the controls from the document's current draft (after attaching or switching branch).
     void reload();
+    void setLayers(int layers);  // MG-3538: 0 = not chosen
     // Plan song: returns true when a ticket was emitted.
     bool planSong();
     // While the host runs a dispatch the Plan song action is disabled (one dispatch per press).
@@ -55,6 +56,7 @@ private:
     QSpinBox* meterNum_ = nullptr;
     QComboBox* meterDen_ = nullptr;
     QDoubleSpinBox* seconds_ = nullptr;
+    QSpinBox* layers_ = nullptr;
     QPlainTextEdit* instruments_ = nullptr;
     QPlainTextEdit* constraints_ = nullptr;
     QLabel* issues_ = nullptr;

@@ -98,6 +98,7 @@ private slots:
     void journey();
     void fallbackIsAnnouncedBeforeOffline();
     void planWithoutNotesIsExplained();
+    void layersAreChosenBeforeAsking();
 };
 
 void TestAiSongFlow::journey() {
@@ -253,6 +254,41 @@ void TestAiSongFlow::journey() {
     }
     qInfo("ai song flow: brief saved, request recorded, plan stored before display, adopted (edited), generated through the roles, "
           "one approval; reopen sent nothing. Provider: scripted mock (not a real model); network requests: 0");
+}
+
+// MG-3538: the number is chosen in the AI start step or in the Brief tab, with its limits shown while nothing is sent.
+void TestAiSongFlow::layersAreChosenBeforeAsking() {
+    QTemporaryDir d;
+    QVERIFY(d.isValid());
+    MainWindow w(opts(d, "layers.mgworkspace"));
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    AiSongFlow* flow = w.studioShell()->aiSongFlow();
+    QVERIFY(flow);
+    auto mock = mockProvider(exampleMgl());
+    flow->setProviderSource([mock] { return AiSongFlow::Connection{mock, {}, {}}; });
+    QVERIFY(w.composeWithAi());
+    settle();
+    auto* panel = qobject_cast<AiSongFlowPanel*>(tab(w, "ai_song"));
+    auto* briefTab = qobject_cast<BriefPanel*>(tab(w, "brief"));
+    QVERIFY(panel && briefTab);
+    auto* layers = panel->findChild<QSpinBox*>("aiSongLayers");
+    auto* info = panel->findChild<QLabel*>("aiSongLayersInfo");
+    QVERIFY(layers && info);
+    QVERIFY(!briefTab->brief().layers && info->text().isEmpty());
+    composer::SongBrief brief;
+    brief.prompt = "A wide night piece.";
+    briefTab->setBrief(brief);
+    layers->setValue(24);
+    QVERIFY(briefTab->brief().layers == 24);
+    QVERIFY2(info->text().contains(QStringLiteral("24 layers")), qPrintable(info->text()));
+    QCOMPARE(mock->calls(), 0);
+    QVERIFY(panel->triggerPrimary());
+    flow->waitForIdle();
+    settle();
+    QVERIFY(flow->proposal().has_value());
+    QCOMPARE(flow->proposal()->draft.brief.layers, 24);
+    QVERIFY(!layers->isVisibleTo(panel));  // the plan is there, so the number is decided
 }
 
 void TestAiSongFlow::fallbackIsAnnouncedBeforeOffline() {

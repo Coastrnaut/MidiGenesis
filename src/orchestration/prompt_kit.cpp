@@ -55,6 +55,22 @@ const char* kPlanSystemV2 =
     "9. No URLs, paths, code or copied music.\n"
     "Use only the constructs of the reference below.";
 
+// MG-3538: added after the plan prompt only when the person chose a number of layers.
+const char* kPlanLayersV1 =
+    "The person wants a large song with many layers. Write original music with exactly {{LAYERS}} TRACK statements, drums "
+    "and percussion included. Where a rule above speaks of the number of parts or of shared bands, these rules win:\n"
+    "- Give each track one job that no other track has: for example main riff, second guitar in answer to it, sub bass, "
+    "upper bass line, chords, high pad, pulse, lead, second voice, drum kit, hand percussion, noise hits.\n"
+    "- Name each track after its instrument and its job (GUITAR_RHYTHM_LEFT, GUITAR_LEAD, BASS_SUB, SYNTH_PULSE, PERC_METAL). "
+    "Never tell two tracks apart by a number only.\n"
+    "- If the brief lists instruments, write one track for each of them and use exactly that name, in capital letters and "
+    "with _ for each space.\n"
+    "- Not every layer plays all the time. Decide for each section which layers enter and which rest, and write IN <SECTION> "
+    "{ MUTE } for those that rest. Bring in a few new layers with each new part of the song.\n"
+    "- Every verse has clearly fewer playing layers than every chorus; the last chorus has the most.\n"
+    "- Only one low part holds long notes at a time. Other parts below C3 play short notes, rest or move up.\n"
+    "- Spread the tracks over low, middle and high ranges. Two tracks in the same range play different rhythms or take turns.";
+
 const char* kPlanRepairV1 = "Your previous reply was rejected:\n{{FAILED_CODES}}\nReply with a corrected, complete MGL plan only.";
 
 const char* kPlanRepairV2 =
@@ -322,6 +338,7 @@ std::vector<PromptEntry> buildCatalogue() {
         {"melody.hooks.system", 1, "melody hooks as scale degrees (historical)", "MG-202", kMelodySystemV1},
         {"melody.hooks.system", 2, "melody hooks with chords per beat and the K5 melody rules", "docs/lab/prompt-kit/05-s2-hook-themes.md", kMelodySystemV2},
         {"melody.hooks.user", 2, "melody hooks user turn with chords per beat", "docs/lab/prompt-kit/05-s2-hook-themes.md", kMelodyUserV2},
+        {"plan.layers", 1, "added to the plan prompt when the person chose a number of layers", "MG-3538", kPlanLayersV1},
         {"plan.repair", 1, "plan repair turn naming reason codes (historical)", "MG-593", kPlanRepairV1},
         {"plan.repair", 2, "plan repair turn: check, where, found, required, plus the lint report", kLabPlan, kPlanRepairV2},
         {"plan.system", 1, "song session plan (historical)", "MG-593", kPlanSystemV1},

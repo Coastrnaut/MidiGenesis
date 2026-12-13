@@ -96,7 +96,7 @@ Result<double> numberField(const Json& v, const char* name) {
 
 bool briefIsEmpty(const SongBrief& b) {
     const bool blank = b.prompt.find_first_not_of(" \t\r\n") == std::string::npos;
-    return blank && !b.genre && !b.mood && !b.tempo && !b.meter && !b.durationSeconds && b.instruments.empty() && b.constraints.empty();
+    return blank && !b.genre && !b.mood && !b.tempo && !b.meter && !b.durationSeconds && b.instruments.empty() && b.constraints.empty() && !b.layers;
 }
 
 Json briefToJson(const SongBrief& b) {
@@ -119,6 +119,7 @@ Json briefToJson(const SongBrief& b) {
     Json con = Json::array();
     for (const auto& s : b.constraints) con.push(s);
     j["constraints"] = con;
+    if (b.layers) j["layers"] = *b.layers;
     return j;
 }
 
@@ -136,7 +137,7 @@ Result<SongBrief> parseBrief(std::string_view text) {
     if (!j["schema"].isString() || j["schema"].asString() != kBriefSchema)
         return err("composer.brief.schema", std::string("not a brief of schema ") + kBriefSchema);
     static const std::set<std::string, std::less<>> known = {"schema", "prompt", "genre", "mood", "tempo", "meter",
-                                                              "duration_seconds", "instruments", "constraints"};
+                                                              "duration_seconds", "instruments", "constraints", "layers"};
     for (const auto& [k, v] : j.asObject()) {
         (void)v;
         if (!known.count(k)) return err("composer.brief.unknown", "unknown brief field '" + k.substr(0, 64) + "'");
@@ -174,8 +175,15 @@ Result<SongBrief> parseBrief(std::string_view text) {
         if (!t.ok()) return t.error();
         b.durationSeconds = t.value();
     }
+    if (j.contains("layers")) {
+        const Json& n = j["layers"];
+        if (!n.isInt()) return err("composer.brief.field", "field 'layers' must be a whole number");
+        if (n.asInt() < orch::kMinSongLayers || n.asInt() > orch::kMaxSongLayers)
+            return err("composer.brief.layers", "field 'layers' must be between 2 and 32");
+        b.layers = static_cast<int>(n.asInt());
+    }
     if (j.contains("instruments")) {
-        auto l = listField(j["instruments"], "instruments", kMaxInstruments, kMaxInstrumentBytes);
+        auto l = listField(j["instruments"], "instruments", b.layers ? kMaxInstrumentsWithLayers : kMaxInstruments, kMaxInstrumentBytes);
         if (!l.ok()) return l.error();
         b.instruments = std::move(l).take();
     }
@@ -226,7 +234,8 @@ std::vector<BriefIssue> briefIssues(const SongBrief& b) {
             }
         }
     };
-    checkList("instruments", b.instruments, kMaxInstruments, kMaxInstrumentBytes, "instruments");
+    if (b.layers && (*b.layers < orch::kMinSongLayers || *b.layers > orch::kMaxSongLayers)) add("layers", "The number of layers must be between 2 and 32.");
+    checkList("instruments", b.instruments, b.layers ? kMaxInstrumentsWithLayers : kMaxInstruments, kMaxInstrumentBytes, "instruments");
     checkList("constraints", b.constraints, kMaxConstraints, kMaxConstraintBytes, "constraints");
     return out;
 }
@@ -537,6 +546,7 @@ orch::PlanBrief toPlanBrief(const SongBrief& b, orch::PlanBrief base) {
     if (b.durationSeconds && std::isfinite(*b.durationSeconds)) base.targetSeconds = static_cast<int>(std::lround(*b.durationSeconds));
     if (!b.instruments.empty()) base.instruments = b.instruments;
     if (!b.constraints.empty()) base.constraints = b.constraints;
+    if (b.layers) base.layers = *b.layers;
     return base;
 }
 

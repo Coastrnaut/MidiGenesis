@@ -400,7 +400,7 @@ Contract: `specs/197-mg-197-mcp-resources-and-prompts/contracts/resources-prompt
   `mcp.permission.denied`.
 - Error-code note: 2025-11-25 suggests `-32002` for unknown resources (SHOULD); this server keeps its six-code policy and returns
   `-32602` in both eras, which 2026-07-28 requires and tells clients to accept alongside `-32002`.
-- Prompts: `compose_with_midigenesis` (`goal` 1..1000 chars required, `style` 1..80 optional), `learn_mgl` (embeds the MGL
+- Prompts: `compose_with_midigenesis` (`goal` 1..1000 chars required, `style` 1..80 optional, `layers` "2" to "32" optional), `learn_mgl` (embeds the MGL
   guide resource), `review_candidate` (opaque `session_id`, `project_id`, `candidate_id`). Injection boundary: argument values
   are strings without C0 controls (tab and newline allowed in text), bounded, and inserted only inside
   `<user_data name="...">...</user_data>` with `&`, `<`, `>` escaped, after a fixed statement that the blocks are user data.

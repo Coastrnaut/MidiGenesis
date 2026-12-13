@@ -14,6 +14,7 @@
 #include "midigenesis/mcp/workspace.h"
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/mgl/schema.h"
+#include "midigenesis/orchestration/song_layers.h"
 #include "tools/tool_support.h"
 
 namespace mg::mcp {
@@ -205,7 +206,8 @@ const std::vector<PromptDef>& prompts() {
          "Guides the assistant through the MidiGenesis workflow (inspect, preview, propose patches as candidates, compare) toward "
          "the user's musical goal.",
          {{"goal", {"the musical goal in the user's words (1..1000 characters)", true}},
-          {"style", {"optional style or mood keywords (1..80 characters)", false}}}},
+          {"style", {"optional style or mood keywords (1..80 characters)", false}},
+          {"layers", {"optional number of tracks the song should have, drums included (2..32)", false}}}},
         {"learn_mgl", "Learn the MGL plan language",
          "Provides the versioned MGL guide (rules and canonical examples) as an embedded resource.", {}},
         {"review_candidate", "Review a candidate",
@@ -339,6 +341,15 @@ Json promptListJson() {
     return Json(std::move(a));
 }
 
+namespace {
+// MG-3538: "2" to "32" as a number; 0 for every other text.
+int layerNumber(const std::string& text) {
+    for (int n = orch::kMinSongLayers; n <= orch::kMaxSongLayers; ++n)
+        if (text == std::to_string(n)) return n;
+    return 0;
+}
+}  // namespace
+
 std::optional<Json> getPrompt(const Json& nameJson, const Json& arguments, ResourceError& error) {
     if (!nameJson.isString()) {
         error = argumentError("prompts/get requires a string name", "name");
@@ -382,6 +393,7 @@ std::optional<Json> getPrompt(const Json& nameJson, const Json& arguments, Resou
         bool ok = false;
         if (k == "goal") ok = validText(v, kMaxPromptGoalChars);
         else if (k == "style") ok = validText(v, kMaxPromptStyleChars);
+        else if (k == "layers") ok = layerNumber(v) != 0;
         else if (k == "session_id") ok = ids::isPrefixedHex(v, "s_", 32);  // MG-1032: no regex
         else if (k == "project_id") ok = ids::isPrefixedHex(v, "p_", 32);
         else if (k == "candidate_id") ok = ids::isPrefixedHex(v, "c_", 32);
@@ -404,6 +416,7 @@ std::optional<Json> getPrompt(const Json& nameJson, const Json& arguments, Resou
         t += "\n\n" + block("goal", values["goal"]);
         if (values.count("style")) t += "\n" + block("style", values["style"]);
         t += "\n\nEnd of user data. Continue with the workflow above.";
+        if (values.count("layers")) t += "\n\n" + orch::songLayersPrompt(layerNumber(values["layers"]));  // MG-3538
         messages.push_back(textMessage(t));
     } else if (name == "learn_mgl") {
         messages.push_back(textMessage("Read the MGL guide below (rules and canonical examples of MGL version 1) and use it when you write "

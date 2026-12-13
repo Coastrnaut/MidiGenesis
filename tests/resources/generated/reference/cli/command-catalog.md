@@ -12219,6 +12219,12 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "layers": {
+      "description": "--layers N: how many tracks the AI song has, drums included (2 to 32); without it the AI decides",
+      "maximum": 32,
+      "minimum": 2,
+      "type": "integer"
+    },
     "model": {
       "description": "model label of the plan request",
       "maxLength": 128,
@@ -12345,6 +12351,10 @@ Output schema (`result`):
       ],
       "type": "object"
     },
+    "layers": {
+      "description": "when a number was chosen: chosen, plan_max_tokens (the answer tokens the plan may take), cost",
+      "type": "object"
+    },
     "outcome": {
       "enum": [
         "reached",
@@ -12444,6 +12454,12 @@ Parameter schema:
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
+    },
+    "layers": {
+      "description": "--layers N, when the song was made with it",
+      "maximum": 32,
+      "minimum": 2,
+      "type": "integer"
     }
   },
   "type": "object"

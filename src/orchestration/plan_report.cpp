@@ -162,6 +162,7 @@ std::vector<PlanPart> planTranslation(const PlanDraft& draft, const mgl::Documen
         const bool near = std::abs(seconds - brief.targetSeconds) <= kLengthTolerance * brief.targetSeconds;
         out.push_back({"length", std::to_string(brief.targetSeconds) + " s", std::to_string(static_cast<int>(seconds + 0.5)) + " s", near ? kPartKept : kPartChanged});
     }
+    if (brief.layers != 0) out.push_back(compared("layers", std::to_string(brief.layers), std::to_string(plan.tracks.size())));  // MG-3538
     for (const auto& i : brief.instruments) {
         const std::string track = trackPlaying(plan, i);
         out.push_back({"instrument " + i, i, track.empty() ? std::string() : "track " + track, track.empty() ? kPartDropped : kPartKept});

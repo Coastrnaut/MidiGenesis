@@ -17,6 +17,7 @@
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/lead_composer.h"
 #include "midigenesis/orchestration/prompt_kit.h"
+#include "midigenesis/orchestration/song_layers.h"
 #include "midigenesis/workspace/content_hash.h"
 
 namespace mg::orch {
@@ -329,7 +330,8 @@ ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& m
     ai::StructuredRequest r;
     r.model = model;
     r.system = systemPrompt(version);
-    r.maxTokens = maxTokens > 0 ? maxTokens : kDefaultLlmPlanMaxTokens;
+    if (base.brief.layers != 0) r.system += "\n\n" + songLayersPrompt(base.brief.layers);  // MG-3538
+    r.maxTokens = maxTokens > 0 ? maxTokens : planTokensForLayers(base.brief.layers);
     r.reasoning = ai::validReasoningSetting(options.reasoning) ? options.reasoning : std::string(kDefaultPlanReasoning);
     std::string user = "Brief for the song session:\n" + planBriefText(base) + "\n\nReply with the MGL plan for this song only.";
     if (!repairReasons.empty()) {
@@ -555,6 +557,8 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
         kit = kitFindings(*check.document);
         for (const auto& k : kit)
             if (out.advisories.size() < kMaxLlmPlanReasons) out.advisories.push_back(k);
+        if (base.brief.layers != 0)
+            for (const auto& f : songLayerFindings(*check.document)) addReason(out.advisories, f.code, f.where, f.message, f.hint);
     }
     const auto addPolicy = [&]() {
         if (options.lintErrorsRefuse)

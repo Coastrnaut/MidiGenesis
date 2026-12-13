@@ -6,6 +6,6 @@
 - Answer tokens: `planTokensForLayers(n)` = 4096 up to 8 layers, then 320 more for each.
 - Plan translation row: part `layers`, brief "24", plan "20", result `changed` or `kept`.
 - Advisories: `plan.layers.verse_full`, `plan.layers.low_held`, `plan.layers.names`.
-- `studio song create --layers N`: result field `layers` {`chosen`, `plan_max_tokens`}; also on a dry run (`would_send`). `studio song status --brief FILE --layers N` finds the same song.
+- `studio song create --layers N`: result field `layers` {`chosen`, `plan_max_tokens`, `cost`}; also on a dry run (`would_send`). `studio song status --brief FILE --layers N` finds the same song.
 - MCP prompt `compose_with_midigenesis`: argument `layers` ("2" to "32").
 - Window: `briefLayers` (Brief tab), `aiSongLayers` (AI start step; same value), `aiSongLayersInfo` (limits and cost).

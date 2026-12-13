@@ -229,3 +229,9 @@ set_tests_properties(ai.plan_value_nobody_chose PROPERTIES PASS_REGULAR_EXPRESSI
 # MG-3517: the specialists that an AI song does not use. Written and compiled, not run.
 add_test(NAME ai.song_specialists_said COMMAND mg_core_tests plan_honesty_check song_specialists_said)
 set_tests_properties(ai.song_specialists_said PROPERTIES PASS_REGULAR_EXPRESSION "plan_honesty_check song_specialists_said: OK" TIMEOUT 300)
+# MG-3538: the person chooses how many layers an AI song has. Qt-free. Written and compiled, not run.
+mg_test_program(mg_core_tests song_layers_check "${CMAKE_CURRENT_LIST_DIR}/song_layers_check.cpp")
+target_link_libraries(song_layers_check PRIVATE mg_core)
+mg_apply_flags(song_layers_check)
+add_test(NAME ai.song_layers COMMAND mg_core_tests song_layers_check)
+set_tests_properties(ai.song_layers PROPERTIES PASS_REGULAR_EXPRESSION "song_layers_check: OK" TIMEOUT 300)

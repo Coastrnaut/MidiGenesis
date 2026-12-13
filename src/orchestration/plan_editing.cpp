@@ -301,6 +301,8 @@ std::vector<PlanDiagnostic> validatePlanDraft(const PlanDraft& d) {
         add(out, "plan.meter", "brief.meterDenominator", "The beat unit must be 1, 2, 4, 8, 16 or 32");
     if (b.targetSeconds < 0 || b.targetSeconds > kMaxPlanTargetSeconds)
         add(out, "plan.duration", "brief.targetSeconds", "The target duration must be unspecified (0) or 1 to 3600 seconds");
+    if (b.layers != 0 && (b.layers < kMinSongLayers || b.layers > kMaxSongLayers))
+        add(out, "plan.layers", "brief.layers", "The number of layers must be between 2 and 32, or not chosen");
     if (d.sections.empty()) add(out, "plan.sections", "sections", "A plan needs at least one section");
     std::set<std::string> labels;
     for (std::size_t i = 0; i < d.sections.size() && i < kMaxPlanSections; ++i) {
@@ -463,6 +465,7 @@ Json planDraftToJson(const PlanDraft& d) {
     b["targetSeconds"] = Json(d.brief.targetSeconds);
     b["instruments"] = listJson(d.brief.instruments);
     b["constraints"] = listJson(d.brief.constraints);
+    if (d.brief.layers != 0) b["layers"] = Json(d.brief.layers);  // MG-3538: older drafts keep their bytes
     j["brief"] = b;
     Json secs = Json::array();
     for (const auto& s : d.sections) {
@@ -498,6 +501,10 @@ Result<PlanDraft> planDraftFromJson(const Json& j) {
     d.brief.meterNumerator = toInt(b["meterNumerator"]);
     d.brief.meterDenominator = toInt(b["meterDenominator"]);
     d.brief.targetSeconds = toInt(b["targetSeconds"]);
+    if (b.contains("layers")) {
+        if (!b["layers"].isInt()) return R::fail("orch.plan.record", "brief.layers is not an integer");
+        d.brief.layers = toInt(b["layers"]);
+    }
     for (const char* f : {"instruments", "constraints"}) {
         if (!b[f].isArray()) return R::fail("orch.plan.record", std::string("brief.") + f + " is not a list");
         for (const auto& v : b[f].asArray()) {
