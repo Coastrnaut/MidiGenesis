@@ -128,6 +128,58 @@ private slots:
         QCOMPARE(QString::fromStdString(doc.comp().sections[0].label), QString("chorus"));
     }
 
+    // MG-2936: only the drums are locked; a duplicate would move their later notes.
+    void duplicateWithLockedDrums() {
+        Composition c = song();
+        Track drums;
+        drums.id = c.allocateId();
+        drums.name = "Kit";
+        drums.role = TrackRole::Drums;
+        drums.channel = 9;
+        for (int b = 0; b < 6; ++b) drums.notes.push_back({c.allocateId(), Tick(b) * 1920, 240, 36, 100});
+        drums.locked = true;
+        c.tracks.push_back(drums);
+        {
+            StudioDocument doc;
+            doc.setComposition(c, "load");
+            const int depth = undoDepth(doc);
+            SectionEditPanel panel(&doc);
+            panel.findChild<QComboBox*>("sectionEditOperation")->setCurrentIndex(1);  // duplicate after itself
+            panel.setSection(1);
+            QVERIFY(!panel.preview());
+            QVERIFY(!panel.hasValidPreview());
+            QVERIFY(panel.summaryText().contains("section.locked"));
+            QVERIFY2(panel.summaryText().contains("'Kit'"), qPrintable(panel.summaryText()));
+            QVERIFY2(!panel.summaryText().contains("'lead'"), qPrintable(panel.summaryText()));
+            QVERIFY(!panel.findChild<QPushButton*>("sectionEditCommit")->isEnabled());
+            QVERIFY(!panel.commit());
+            QVERIFY(same(doc.comp(), c));
+            // Notes stay in place: allowed, and no note of any track changes.
+            panel.findChild<QComboBox*>("sectionEditNotePolicy")->setCurrentIndex(1);
+            QVERIFY(panel.preview());
+            QVERIFY(same(doc.comp(), c));
+            QVERIFY(panel.commit());
+            QVERIFY(doc.comp().tracks == c.tracks);
+            QCOMPARE(doc.comp().sections.size(), std::size_t(4));
+            QCOMPARE(undoDepth(doc), depth + 1);  // the refused preview and the refused commit added nothing
+        }
+        // Without the lock: the preview changes nothing until Commit, which is one undo step.
+        c.tracks[1].locked = false;
+        StudioDocument doc;
+        doc.setComposition(c, "load");
+        const int depth = undoDepth(doc);
+        const QString revision = doc.revisionToken();
+        SectionEditPanel panel(&doc);
+        panel.findChild<QComboBox*>("sectionEditOperation")->setCurrentIndex(1);
+        panel.setSection(1);
+        QVERIFY(panel.preview());
+        QVERIFY(same(doc.comp(), c));
+        QCOMPARE(doc.revisionToken(), revision);
+        QVERIFY(panel.commit());
+        QCOMPARE(doc.comp().tracks[1].notes.size(), c.tracks[1].notes.size() + 2);  // the two bars of the section again
+        QCOMPARE(undoDepth(doc), depth + 1);
+    }
+
     void resizeAndSplitUseBars() {
         StudioDocument doc;
         doc.setComposition(song(), "load");

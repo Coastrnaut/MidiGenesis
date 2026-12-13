@@ -142,4 +142,4 @@ reference. Switching level changes visibility only; every capability exists in b
 | Stable object names for panels and layouts | S383 |
 | Colour never the only cue for draft/accepted and status | S388 |
 
-Research notes: [../research/information-architecture.md](../research/information-architecture.md).
+Research: [the feature's research page](../../../../../../specs/309-mg-309-information-architecture/research.md).

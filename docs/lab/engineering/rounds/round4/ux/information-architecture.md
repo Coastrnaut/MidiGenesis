@@ -24,7 +24,7 @@ The panel reference is generated as [panel-reference.md](../../../../../../tests
 `docs.panel_reference`).
 
 Builds on the Round 3 design: [MG-309 information architecture](../../round3/ux/information-architecture.md) and its
-[capability map](../../round3/ux/capability-map.md), [MG-399 dock consolidation](../../round3/research/dock-consolidation.md)
+[capability map](../../round3/ux/capability-map.md), [MG-399 dock consolidation](../../../../../../specs/399-mg-399-dock-consolidation/research.md)
 and [MG-406 shell parity](../../round3/ux/shell-parity.md).
 
 ## 1. What is wrong today

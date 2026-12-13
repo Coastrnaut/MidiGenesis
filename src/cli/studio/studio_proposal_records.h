@@ -17,7 +17,8 @@ inline constexpr const char* kProposalSchema = "mg.studio.proposal/1";
 inline constexpr const char* kProposalStagedEvent = "studio.proposal.staged";
 inline constexpr const char* kProposalAcceptedEvent = "studio.proposal.accepted";
 inline constexpr const char* kProposalRejectedEvent = "studio.proposal.rejected";
-// MG-1260: an accept refused as stale (ws.service.stale) or locked (ws.merge.locked). The proposal stays staged (the
+// MG-1260: an accept refused as stale (ws.service.stale) or locked (ws.merge.locked); MG-2169: with --merge-stale any refusal
+// of the merge (also ws.merge.conflicts, ws.proposal.context_stale, ws.proposal.semantic). The proposal stays staged (the
 // state reader ignores this kind); budget show lists the spend of proposals whose latest decision is a refusal.
 inline constexpr const char* kProposalRefusedEvent = "studio.proposal.refused";
 inline constexpr std::size_t kMaxTaskBytes = 2000;
@@ -39,7 +40,7 @@ struct ProposalRecord {
     // written only when set, so uncharged records are unchanged).
     std::string budgetSession;
     std::vector<std::string> providerAttempts;
-    std::string refusal;      // refusal events only: ws.service.stale | ws.merge.locked
+    std::string refusal;      // refusal events only: the refusal code (kProposalRefusedEvent)
     std::string refusedBase;  // refusal events only: the --base given
 };
 

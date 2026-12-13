@@ -7,7 +7,7 @@ rates, satisfaction or learnability.
 
 Tool: `task_success_harness` (tests/tools/task_harness), checker `mg_repo_check task-success`, contract
 [specs/552-mg-552-task-success-harness/contracts/task-success-report.md](../../../../../../specs/552-mg-552-task-success-harness/contracts/task-success-report.md),
-research notes [task-success-harness.md](../research/task-success-harness.md) (S930, S931; S430, S431, S432 reused).
+[research page](../../../../../../specs/552-mg-552-task-success-harness/research.md) (S930, S931; S430, S431, S432 reused).
 
 ## Method
 

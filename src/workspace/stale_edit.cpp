@@ -1,4 +1,5 @@
-// MG-1623 warning for a part prepared against older harmony, MG-1633 the same part on the current song (see stale_edit.h).
+// MG-1623 warning for a part prepared against older harmony, MG-1633 the same part on the current song, MG-2169 the check of an
+// older whole-song proposal (see stale_edit.h).
 #include "midigenesis/workspace/stale_edit.h"
 
 #include <algorithm>
@@ -32,6 +33,28 @@ std::vector<SemanticFinding> addedClashes(const Composition& before, const Compo
     staged.current.score = before;
     staged.proposed.score = after;
     return semanticFindings(staged);
+}
+
+// The first clash of `placed` that neither `head` nor the part on its first base (`prepared` against `base`) had.
+std::optional<SemanticFinding> newClash(const Composition& base, const Composition& prepared, const Composition& head,
+                                        const Composition& placed) {
+    std::set<Clash> known;
+    for (const auto& f : addedClashes(base, prepared)) known.insert(clashOf(f));
+    for (auto& f : addedClashes(head, placed))
+        if (!known.count(clashOf(f))) return std::move(f);
+    return std::nullopt;
+}
+
+// The song without its notes and without what is not music: two songs with the same text differ in notes only.
+std::string withoutNotes(Composition c) {
+    for (auto& t : c.tracks) {
+        t.notes.clear();
+        t.engine.clear();
+    }
+    c.metadata.clear();
+    c.seed = 0;
+    c.nextId = 1;
+    return toJson(c).dump();
 }
 
 // describeFindings() in the words of the studio: 'chords bars 3; sections bars 5; track "Lead" bars 2'.
@@ -145,11 +168,8 @@ Result<Reapplication> prepareReapplication(const edit::ScopedProposal& stale, co
 
     auto placed = placeOnHead(base, moved);
     if (!placed) return placed.error();
-    std::set<Clash> known;  // what the part already had when it was first proposed
-    for (const auto& f : addedClashes(stale.base, stale.result)) known.insert(clashOf(f));
-    for (const auto& f : addedClashes(base, placed.value()))
-        if (!known.count(clashOf(f)))
-            return R::fail("ws.proposal.semantic", "the part would clash with the current song (" + f.kind + " in bar " + std::to_string(f.bar) + ")");
+    if (const auto f = newClash(stale.base, stale.result, base, placed.value()))
+        return R::fail("ws.proposal.semantic", "the part would clash with the current song (" + f->kind + " in bar " + std::to_string(f->bar) + ")");
 
     auto proposal = edit::makeScopedProposal(base, headToken, std::move(placed).take(), moved.scope, stale.extraProtected);
     if (!proposal) return proposal.error();
@@ -166,6 +186,38 @@ Result<Reapplication> prepareReapplication(const edit::ScopedProposal& stale, co
     for (const auto& [id, strategy] : stale.report.strategies)
         if (const auto it = idOnHead.find(id); it != idOnHead.end()) out.proposal.report.strategies.emplace_back(it->second, strategy);
     return out;
+}
+
+Status checkStaleCandidate(const Composition& base, const Composition& candidate, const Composition& head, const Composition& merged) {
+    ProposalContext read;
+    Composition common = candidate;  // without the tracks the candidate adds
+    std::erase_if(common.tracks, [&](const Track& t) { return !trackOf(base, t.id); });
+    const auto range = changedRange(base, candidate);
+    if (range && withoutNotes(base) == withoutNotes(common)) {
+        read.begin = range->first;
+        read.end = range->second;
+        for (const auto& t : common.tracks)
+            if (trackOf(base, t.id)->notes != t.notes) read.scopeTracks.push_back(t.id);
+    } else {
+        read.end = std::max({base.endTick(), candidate.endTick(), head.endTick(), Tick(1)});
+        for (const auto& t : base.tracks) read.scopeTracks.push_back(t.id);
+    }
+    std::sort(read.scopeTracks.begin(), read.scopeTracks.end());
+    if (const auto changed = contextFindings(base, head, read); !changed.empty())
+        return Error{"ws.proposal.context_stale", "the proposal was made around material that changed: " + describeForPerson(changed, base)};
+    for (const auto& added : candidate.tracks) {
+        if (trackOf(base, added.id)) continue;
+        for (const auto& t : head.tracks)
+            if (t.role == added.role && !trackOf(base, t.id))
+                return Error{"ws.proposal.context_stale", "the song now has another new track for the part of " + added.name + ": " + t.name};
+    }
+    if (const auto f = newClash(base, candidate, head, merged)) {
+        std::string names;
+        for (const auto& n : f->trackNames) names += (names.empty() ? "" : ", ") + n;
+        return Error{"ws.proposal.semantic",
+                     "the proposal would clash with the current song (" + f->kind + " in bar " + std::to_string(f->bar) + ": " + names + ")"};
+    }
+    return okStatus();
 }
 
 }  // namespace mg::ws

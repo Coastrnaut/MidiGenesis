@@ -293,6 +293,12 @@ target_link_libraries(stale_reapply_check PRIVATE mg_core)
 mg_apply_flags(stale_reapply_check)
 add_test(NAME backlog.cap_0228.ac04_disjoint_stale_edit_rebased COMMAND mg_core_tests stale_reapply_check)
 set_tests_properties(backlog.cap_0228.ac04_disjoint_stale_edit_rebased PROPERTIES PASS_REGULAR_EXPRESSION "stale_reapply_check: OK")
+# MG-2169 (CAP-0534 AC-2): an older whole-song proposal against the newer song: disjoint or refused.
+mg_test_program(mg_core_tests stale_candidate_check workspace/stale_edit/stale_candidate_check.cpp)
+target_link_libraries(stale_candidate_check PRIVATE mg_core)
+mg_apply_flags(stale_candidate_check)
+add_test(NAME backlog.cap_0534.ac02_stale_candidate_check COMMAND mg_core_tests stale_candidate_check)
+set_tests_properties(backlog.cap_0534.ac02_stale_candidate_check PROPERTIES PASS_REGULAR_EXPRESSION "stale_candidate_check: OK")
 
 # MG-1237: harmonic-context conflicts in parallel role batches (ac1 bars 5-8 named, planted footprint-only merge, ac2
 # no false positives). Qt-free, mock work functions only.
