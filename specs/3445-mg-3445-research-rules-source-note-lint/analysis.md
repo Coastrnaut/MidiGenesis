@@ -14,3 +14,16 @@ script: 101 `From:` lines, 0 failures. No line of those files starts with `sourc
 Constitution: no conflict. Unmapped tasks: none. Dependency: MG-3444 T001.
 Metrics: 9 FR, 2 SC, 4 tasks, coverage 100%, ambiguities 0, duplications 0, critical 0.
 Next: implement.
+
+## Second analysis (2026-12-13)
+
+Checked again after the code was written, with `/speckit-analyze` over spec.md, plan.md, tasks.md and amendment 001.
+
+| ID | Category | Severity | Location | Summary | Result |
+|---|---|---|---|---|---|
+| C1 | Conflict | MEDIUM | tasks T006, spec Clarifications | The rules files are on main, but the test still passes without any | A-001, task A004 |
+| U1 | Underspecified | LOW | spec FR-004 | Letter case of `From:` not said; a note `from: RP-99999` was skipped in silence | A-002, tasks A002, A003 |
+| U2 | Underspecified | LOW | spec FR-003 | "Exactly the form" leaves open whether text may follow the id | amendment 001, task A002 |
+
+Requirements: 9 FR, 2 SC, 2 of the amendment; all have a task. Constitution: no conflict. Unmapped tasks, duplications, critical: 0.
+Open until the final test run: T002 and T004 (their tests), A005.
