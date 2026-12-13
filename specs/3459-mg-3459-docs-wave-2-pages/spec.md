@@ -20,7 +20,7 @@ The folder `docs/` holds 1,234 files. Three groups of them help nobody in their 
   named only by spec texts and an old inventory.
 - **Measurement pages.** Eight of these notes hold recorded measurements that exist nowhere else. They belong together.
 - **Record schemas.** 31 small files describe the records that the evidence tool writes. No program checks a record
-  against them; one test reads their names.
+  against them; one test reads their names. That is why one of them could hold a text that no reader accepts.
 
 The 85 pages that programs, tests or the count record name were decided earlier and are on the integration branch (table
 `specs/1113-mg-1113-reader-migration-resource-moves/w2-pages.tsv`: 7 merged, 3 retired, 75 kept). This feature does not decide them again.
@@ -129,6 +129,8 @@ A maintainer who names a retired page in a program, or whose merge brings one ba
 - **FR-004**: The eight measurement pages MUST become one page without a lost line; only heading levels, line ends and link
   paths may change.
 - **FR-005**: The 31 schemas MUST become one file outside `docs/`, sorted by name, data and field order unchanged.
+  One exception: `evidence-transcript.schema.json` was never readable as JSON (a single backslash in a pattern); the packed schema has the
+  backslash doubled, which gives the pattern that was meant.
 - **FR-006**: The four schemas of the studio commands MUST stay where they are, because the product's own help text names their path.
 - **FR-007**: The text-boundary test MUST read the record schemas from the one file and stay as strict: an unlisted
   schema and a stale list row both fail, a missing or empty file fails, and a record
@@ -155,7 +157,7 @@ A maintainer who names a retired page in a program, or whose merge brings one ba
 - **SC-002**: The table has 306 rows, and no row is without a place or a reason.
 - **SC-003**: 0 readers of a removed path remain outside spec folders, the old inventories, recorded reports and pinned records.
 - **SC-004**: 0 lines of the eight measurement pages and 0 of the observed results are missing from the results page.
-- **SC-005**: All 31 schemas rebuilt from the one file equal the old ones.
+- **SC-005**: All 31 schemas rebuilt from the one file equal the old ones, the corrected pattern of one of them apart.
 - **SC-006**: 0 changed paths are on the hold list, the registration list or the pin list.
 
 ## Assumptions

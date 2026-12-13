@@ -28,6 +28,8 @@
 
 - **Decision**: one JSON object, name to schema, one schema per line, sorted by name.
 - **Rationale**: a change to one schema is one changed line; the core reader can read it; names stay those of the free-text list.
+- **Found while packing**: `evidence-transcript.schema.json` was not valid JSON: the pattern `^op\.(chain|schema)\.[A-Za-z_]+$` stood with
+  single backslashes. The packed copy has them doubled. The other 30 are equal, field order included.
 - **Alternatives**: delete them (they are the only description of the records); one file per group (no gain).
 
 ## D5: Old schema paths in records
