@@ -18,3 +18,12 @@ Analysis: 12 of 12 requirements and 6 of 6 success criteria have a task; every n
 describes the first group only; the later amendments took more pages away and amendments 009 and 010 hold the later
 counts. There is no amendment 002, as 003 says. T013, A004, A006 and the other open items are test runs, and A003 of
 008 and 009 waits for the owner.
+
+Converge, with a named test for each half of every MUST. Compared again with the base commits: 573 rows of the six
+page tables, every removed file has the recorded hash and none is back; the 31 schemas rebuilt are equal apart from
+the round words and the one corrected pattern; of 377 lines of the eight measurement pages only the eight page titles
+read differently (they lost the words Research notes), which FR-004 does not name. Two gaps, both closed. The eight
+measurement pages were not in the list of retired pages, so one that came back would have passed (T014). The
+text-boundary test had the rules of FR-007 but a planted fault for none of them (T015, compiled). FR-008: the cases
+retired-page-back-fails, program-names-retired-page-fails and docs-may-name-a-retired-page. FR-001 to FR-003, FR-010
+and FR-012 have no test; they describe this one change and were compared by hand. No test was run.
