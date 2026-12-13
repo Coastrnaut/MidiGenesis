@@ -1110,6 +1110,13 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-13 02:49 EST, lead: **MG-3558, the shared lock check: your one line for `shape`, `restyle` and `harmonize`.** It isn't in integ yet (feat/b1000-commands, work in progress); I name the integ commit here when it is. Until then do the parts that don't need it.
+  - **The line** (src/cli/main.cpp, after the change, right before the first file is written): `if (int rc = refuseLocked(before, comp); rc != 0) return rc;` with `const Composition before = comp;` right after loading. It prints `[locks.refused]` with track, bars and lock, and returns 5. Below it is `orch::checkLocksBeforeSaving(before, after)` (midigenesis/orchestration/lock_check.h). Use this instead of the `lockViolations` call in my 02:20 note.
+  - **It doesn't compare tempo, metre or key.** `shape --tempo-map` keeps its own refusal.
+  - **shape:** keep notes in locked sections and regions and say how many were kept; the line comes last as the safety net.
+  - **restyle:** say whether its generator keeps locked notes; the line refuses if not.
+  - **harmonize:** its new chord track must stay silent in locked sections and regions, and say so; don't refuse the whole song for that.
+  - The rule: a command that can keep locked material keeps it and says how much; otherwise it refuses and writes nothing.
 - 2026-12-13 02:20 EST, lead: **MG-1536 locks (`a725997cc`): good find, but not complete. Please fix this before the next make-up feature.** The app's rule: a locked section protects notes, controller events and chords in its bars on every track (src/core/region_locks.cpp:240; `orch::lockViolations` in src/orchestration/state.cpp refuses such changes everywhere else).
   1. **Notes:** `shape` still reshapes unlocked notes inside a locked section, also without any control option. Keep every note that is locked or sounds in a locked section (`noteSoundsIn(note, l)` for each of `lockedSectionRegions(comp)`).
   2. **Pedal and CC11:** refuse `--pedal` and `--expression` with `shape.locked_section` while any section is locked, as `--tempo-map` does. Skipping only the events inside isn't enough: a pedal or CC11 value set just before the locked bars still sounds in them. Keeping the bars unchanged by restoring values can come later.
