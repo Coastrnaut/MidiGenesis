@@ -168,6 +168,10 @@ set_tests_properties(core.lane_export PROPERTIES PASS_REGULAR_EXPRESSION "lane_e
 add_test(NAME cli.lanes.export COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DORACLE=$<TARGET_FILE:mg_oracle_smf>"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/lanes_export" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/lanes_export.cmake")
 set_tests_properties(cli.lanes.export PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "lanes_export: OK")
+# MG-2117: what the score of a song lost, on the command line.
+add_test(NAME cli.score_check COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/score_check"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/score_check.cmake")
+set_tests_properties(cli.score_check PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "score_check: OK")
 # MG-3541: note map, range and key switches of a lane.
 mg_test_program(mg_core_tests lane_note_maps_check core_standalone/lane_note_maps_check.cpp)
 target_link_libraries(lane_note_maps_check PRIVATE mg_core)
