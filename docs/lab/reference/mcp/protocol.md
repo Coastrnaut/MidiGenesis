@@ -236,7 +236,7 @@ Contract: `specs/189-mg-189-melody-tools/contracts/melody-tools.md`.
 Contract: `specs/190-mg-190-rhythm-tools/contracts/rhythm-tools.md`.
 
 - Read-only (`catalog.read`) over a passage = ticks [start of `start_bar`, start of `start_bar + bars`) in the stated meter
-  (MG-187 `meter`, `bpm`, `start_bar`, `bars`): `rhythm.drums` (drum style, `energy`, `ghost_notes`, `fill_at_end`; seeded),
+  (MG-187 `meter`, `bpm`, `start_bar`, `bars`): `rhythm.drums` (drum style, `energy`, `ghost_notes`, `fill_at_end`, and from MG-2072 `feel_percent`, off by default; seeded),
   `rhythm.groove` (a given line with exactly one of `template` — groove templates, every note stays in its bar — or `feel` — the
   `gv_*` feel transformations, input pitches and durations kept, ghost notes may be added; `amount`; seeded), `rhythm.accent`
   (velocity only: `metric`, `backbeat` or `euclidean` with `pulses`/`steps`/`rotation`), `rhythm.polyrhythm` (2..4 `ratios` over
@@ -400,7 +400,7 @@ Contract: `specs/197-mg-197-mcp-resources-and-prompts/contracts/resources-prompt
   `mcp.permission.denied`.
 - Error-code note: 2025-11-25 suggests `-32002` for unknown resources (SHOULD); this server keeps its six-code policy and returns
   `-32602` in both eras, which 2026-07-28 requires and tells clients to accept alongside `-32002`.
-- Prompts: `compose_with_midigenesis` (`goal` 1..1000 chars required, `style` 1..80 optional), `learn_mgl` (embeds the MGL
+- Prompts: `compose_with_midigenesis` (`goal` 1..1000 chars required, `style` 1..80 optional, `layers` "2" to "32" optional, `tuning` optional), `learn_mgl` (embeds the MGL
   guide resource), `review_candidate` (opaque `session_id`, `project_id`, `candidate_id`). Injection boundary: argument values
   are strings without C0 controls (tab and newline allowed in text), bounded, and inserted only inside
   `<user_data name="...">...</user_data>` with `&`, `<`, `>` escaped, after a fixed statement that the blocks are user data.

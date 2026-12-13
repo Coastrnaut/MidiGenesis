@@ -8,6 +8,7 @@
 #include <string>
 #include <set>
 
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::theory {
@@ -299,6 +300,7 @@ const std::vector<InstrumentProfile>& instruments() {
 Result<InstrumentProfile> findInstrument(const std::string& name) {
     for (const auto& i : instruments())
         if (i.name == name) return i;
+    if (const LowTuning* t = tuningOfInstrument(name)) return t->bass.name == name ? t->bass : t->guitar;  // MG-3538
     return Result<InstrumentProfile>::fail("theory.unknown_instrument", "unknown instrument '" + name + "'");
 }
 

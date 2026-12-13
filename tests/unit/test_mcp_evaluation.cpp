@@ -18,6 +18,7 @@
 #include "midigenesis/analysis/evaluation_view.h"
 #include "midigenesis/analysis/localization.h"
 #include "midigenesis/analysis/ranking.h"
+#include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/transaction.h"
@@ -198,6 +199,13 @@ void TestMcpEvaluation::metricVectorMatchesLibrary() {
     }
     QCOMPARE(seen, static_cast<std::int64_t>(lib.size()));
     QVERIFY(seen >= 100);
+    // MG-3056: how the parts are played, with the whole evaluation and in its scope, not with a choice of metrics
+    const auto whole = f.call("evaluate.metrics", target(o));
+    QCOMPARE(whole.structured["playing"].dump(), analysis::playingReportToJson(analysis::playingReport(score)).dump());
+    const std::string part = whole.structured["playing"]["tracks"].asArray().at(0)["track"].asString();
+    const auto scoped = f.call("evaluate.metrics", with(target(o), {{"track", Json(part)}, {"from_bar", Json(1)}, {"to_bar", Json(2)}}));
+    QCOMPARE(scoped.structured["playing"]["tracks"].size(), std::size_t{1});
+    QVERIFY(!f.call("evaluate.metrics", with(target(o), {{"family", Json("pitch")}})).structured.contains("playing"));
     // filters and style interpretation
     const std::string id = lib.front().id;
     auto one = f.call("evaluate.metrics", with(target(o), {{"ids", Json(JsonArray{Json(id)})}, {"style", Json(analysis::styleNames().front())}}));

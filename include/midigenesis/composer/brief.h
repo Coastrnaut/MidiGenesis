@@ -30,6 +30,7 @@ inline constexpr std::size_t kMaxPromptBytes = 16384;  // same as the durable se
 inline constexpr std::size_t kMaxGenreBytes = 64;
 inline constexpr std::size_t kMaxMoodBytes = 128;
 inline constexpr std::size_t kMaxInstruments = 16;
+inline constexpr std::size_t kMaxInstrumentsWithLayers = 32;  // MG-3538: one name for each layer, when a number is chosen
 inline constexpr std::size_t kMaxInstrumentBytes = 64;
 inline constexpr std::size_t kMaxConstraints = 32;
 inline constexpr std::size_t kMaxConstraintBytes = 300;
@@ -49,8 +50,10 @@ struct SongBrief {
     std::optional<double> tempo;            // BPM 20..300
     std::optional<Meter> meter;             // 1..32 / 1,2,4,8,16,32
     std::optional<double> durationSeconds;  // 2..1200
-    std::vector<std::string> instruments;   // <= 16, each 1..64 bytes
+    std::vector<std::string> instruments;   // <= 16 (32 with layers), each 1..64 bytes
     std::vector<std::string> constraints;   // <= 32, each 1..300 bytes
+    std::optional<int> layers;              // MG-3538: 2..32 TRACKs, drums included; written only when chosen
+    std::optional<std::string> tuning;      // MG-3538: theory::lowTunings() id; written only when chosen
     bool operator==(const SongBrief&) const = default;
 };
 

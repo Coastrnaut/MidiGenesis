@@ -60,7 +60,9 @@ int usage(const std::string& why = {}) {
                  "      validate and compile print 'flag:' lines for a song without notes and the like; no flag is no proof of a good song\n"
                  "  midigenesis mgl format PLAN [--json] [--out FILE] [--check]\n"
                  "  midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]\n"
-                 "      [--engine-mode default|boundary-aware] [--follow-chords]\n"
+                 "      [--engine-mode default|boundary-aware] [--follow-chords] [--drum-feel PERCENT]\n"
+                 "      --drum-feel (0..100, default 0) moves each drum a little and changes its loudness, by its place in the bar;\n"
+                 "      the same seed gives the same feel. Its values are a convention, not measured\n"
                  "  midigenesis mgl inspect PLAN [--base FILE.mgproj]\n"
                  "  midigenesis mgl revision PLAN PROJECT.mgproj\n"
                  "  midigenesis mgl patch PLAN PROJECT.mgproj PATCH.json (--dry-run | --out-plan FILE --out-project FILE.mgproj)\n"
@@ -364,6 +366,11 @@ int cmdCompile(const Args& a) {
         o.engineMode = *m;
     }
     o.followChords = a.has("follow-chords");  // MG-1539: lead engines follow the chords (off by default)
+    if (a.has("drum-feel")) {  // MG-2072
+        const auto percent = parseSeed(a.get("drum-feel"));
+        if (!percent || *percent > 100) return usage("--drum-feel must be a whole percentage, 0..100");
+        o.drumFeelPercent = static_cast<int>(*percent);
+    }
     int ec = 0;
     std::optional<Composition> base;
     if (a.has("base")) {
@@ -734,7 +741,7 @@ int runMglCommand(int argc, char** argv) {
         if (!i.error.empty()) return usage(i.error);
         return cmdImport(i);
     }
-    const std::set<std::string> valued = {"out", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode"};
+    const std::set<std::string> valued = {"out", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode", "drum-feel"};
     const std::set<std::string> boolean = {"json", "check", "dry-run", "lint", "value-ranges", "follow-chords"};
     Args a = parseArgs(argc, argv, 3, valued, boolean);
     if (!a.error.empty()) return usage(a.error);

@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/generators/drum_feel.h"
 #include "midigenesis/generators/groove_algorithms.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mcp/music_tools.h"
@@ -165,6 +166,14 @@ ToolOutcome drums(const Json& a, ToolContext&) {
     if (auto e = tooMany(notes.value().size())) return *e;
     Preservation pr;
     pr.notesIn = static_cast<std::int64_t>(notes.value().size());
+    const int feel = static_cast<int>(a["feel_percent"].asInt(0));  // MG-2072
+    if (feel > 0) {
+        auto moved = gen::applyDrumFeel(notes.value(), bc.input.ctx.timeMap, true, feel, static_cast<std::uint64_t>(seed));
+        compareLines(notes.value(), moved, bc.input.ctx.timeMap, pr);
+        return ok(rhythmResult("rhythm.drums", std::move(moved), bc, pr, seed,
+                               {{"style", Json(s.style)}, {"energy", Json(s.energy)}, {"ghost_notes", Json(s.ghostNotes)}, {"fill_at_end", Json(s.fillAtEnd)},
+                                {"feel_percent", Json(feel)}, {"feel_values", Json(gen::kDrumFeelValuesLabel)}}));
+    }
     return ok(rhythmResult("rhythm.drums", notes.value(), bc, pr, seed,
                            {{"style", Json(s.style)}, {"energy", Json(s.energy)}, {"ghost_notes", Json(s.ghostNotes)}, {"fill_at_end", Json(s.fillAtEnd)}}));
 }
@@ -513,7 +522,8 @@ void registerRhythmTools(ToolRegistry& r) {
                         "in the last bar; deterministic from the seed.") + passageText,
             passageInput({{"seed", seedSchema()}, {"style", enumSchema(gen::drumStyles(), "drum style (default four_on_floor)")},
                           {"energy", numberSchema(0, 1, "energy 0..1 (default 0.7)")}, {"ghost_notes", numberSchema(0, 1, "ghost-note amount 0..1 (default 0.2)")},
-                          {"fill_at_end", parse(R"J({"type":"boolean","description":"fill in the second half of the last bar (default true)"})J")}},
+                          {"fill_at_end", parse(R"J({"type":"boolean","description":"fill in the second half of the last bar (default true)"})J")},
+                          {"feel_percent", parse(R"J({"type":"integer","minimum":0,"maximum":100,"description":"small shift and loudness change for each drum by its place in the bar, the same in every bar; values by convention, not measured (default 0: off)"})J")}},
                          {"seed"}),
             rhythmOutput(), {"catalog.read"}, SideEffect::ReadOnly, drums);
     addTool(r, "rhythm.groove", "Apply a groove to a line",

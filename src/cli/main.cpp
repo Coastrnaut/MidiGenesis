@@ -20,6 +20,7 @@
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/expression_report.h"
+#include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/registry_report.h"
 #include "midigenesis/analysis/seam_metrics.h"
@@ -421,6 +422,8 @@ int cmdAnalyze(const Args& a) {
     }
     if (const auto expression = analysis::expressionReport(c.value()); !expression.empty())  // MG-1393
         out["expression"] = analysis::expressionReportToJson(expression);
+    if (const auto playing = analysis::playingReport(c.value()); !all && !playing.empty())  // MG-3056
+        out["playing"] = analysis::playingReportToJson(playing);
     const auto statedGenre = c.value().metadata.find("mgl.genre");  // MG-1396: GENRE of the MGL plan
     const bool stated = statedGenre != c.value().metadata.end();
     if (stated || a.has("brief"))
@@ -932,6 +935,7 @@ int cmdShape(const Args& a) {
 // MG-1066/MG-1418: builds a song from an 8-bar source (project or MIDI file) and a section plan (JSON):
 //   {"sections": [{"label": "intro", "type": "intro", "bars": 8, "energy": 0.4, "roles": ["Drums", "Bass"],
 //                  "carries_source": true, "transition_in": "none|fill|pickup"}, ...], "preset": "synthwave", "seed": 1}
+// "channels": "repeat" allows more than 15 melodic tracks, which then share channels (MG-3546, for a DAW).
 // --preset and --seed override the plan's; --no-transitions leaves out every planned fill and pickup and changes no
 // other note (MG-1418 AC-2). Writes a project (.mgproj) or a MIDI file and prints the build report.
 int cmdSongFromSource(const Args& a) {
@@ -950,6 +954,10 @@ int cmdSongFromSource(const Args& a) {
     const Json& p = plan.value();
     req.preset = p["preset"].asString(req.preset);
     req.seed = static_cast<std::uint64_t>(p["seed"].asInt(static_cast<std::int64_t>(req.seed)));
+    if (p.contains("channels")) {
+        if (p["channels"].asString() != "repeat") return fail(5, "[song_from_source.bad_plan] \"channels\" can only be \"repeat\"");
+        req.repeatChannels = true;
+    }
     for (const auto& s : p["sections"].asArray()) {
         arrange::SourceSection sec;
         sec.label = s["label"].asString();

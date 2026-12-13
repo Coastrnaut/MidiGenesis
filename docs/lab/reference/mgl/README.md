@@ -12,7 +12,7 @@ models and the MCP tools exchange with MidiGenesis; they never contain URLs, pat
 | [mgl-1.schema.json](../../../mgl/mgl-1.schema.json) | JSON Schema of the JSON form of MGL 1 | `midigenesis mgl schema` |
 
 The last three pages are generated; the documentation checker regenerates them with the built tool and fails when a
-committed copy is stale. MGL 1 has <!--count:mgl-constructs-->132 constructs (aliases not counted).
+committed copy is stale. MGL 1 has <!--count:mgl-constructs-->133 constructs (aliases not counted).
 
 model-reference.md is the short quick reference given to models and is regenerated from the product, so it is
 not edited by hand; it states the rules for `BPM`, `TENSION`, harmony `LOCK` and patch `CLEAR` in one line each.
@@ -151,6 +151,15 @@ statement. Without `METER` the theme keeps its durations and runs across the bar
 id is `mgl.sem.unknown_genre`. The statement changes no note. A project saved by `mgl compile --project` keeps it, and
 `midigenesis analyze song.mgproj --brief brief.json` reports the stated genre, the genre the brief asks for and whether
 they match. `GENRE` is not a reserved word.
+
+## More than 15 melodic tracks (MG-3546)
+
+A MIDI file has 16 channels, and channel 10 is for drums. A plan with more than 15 melodic tracks is therefore refused
+(`mgl.arr.too_many_tracks`), because one synthesizer could not give each track its own sound. In a DAW each track has its
+own instrument, so the channel does not matter there. `CHANNELS REPEAT` above the tracks says that the file is for a DAW:
+the free channels are used first, then the other tracks take channels 1 to 9 and 11 to 16 again in turn, and one warning
+`mgl.arr.channel_conflict` says so. A written `CHANNEL` stays. The section plan of `midigenesis song-from-source` accepts
+`"channels": "repeat"` for the same purpose. `CHANNELS` is not a reserved word.
 
 ## Pressure and MPE (MG-1393)
 

@@ -495,6 +495,11 @@ tool-result	mcp:evaluate.metrics:out/items/*/family	data-only	mcp-results	-
 tool-result	mcp:evaluate.metrics:out/items/*/id	data-only	mcp-results	-
 tool-result	mcp:evaluate.metrics:out/items/*/kind	data-only	mcp-results	-
 tool-result	mcp:evaluate.metrics:out/items/*/units	data-only	mcp-results	-
+tool-result	mcp:evaluate.metrics:out/playing/about	data-only	mcp-results	-
+tool-result	mcp:evaluate.metrics:out/playing/bounds/kind	data-only	mcp-results	-
+tool-result	mcp:evaluate.metrics:out/playing/left_out/*	data-only	mcp-results	-
+tool-result	mcp:evaluate.metrics:out/playing/tracks/*/role	data-only	mcp-results	-
+tool-result	mcp:evaluate.metrics:out/playing/tracks/*/track	data-only	mcp-results	-
 tool-result	mcp:evaluate.metrics:out/revision	data-only	mcp-results	-
 tool-result	mcp:evaluate.metrics:out/scope/section	data-only	mcp-results	-
 tool-result	mcp:evaluate.metrics:out/scope/track	data-only	mcp-results	-
