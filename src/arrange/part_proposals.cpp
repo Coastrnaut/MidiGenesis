@@ -170,7 +170,7 @@ Result<Alternatives> composeAlternatives(const Composition& song, const Alternat
     }
     if (out.versions.empty()) return R::fail("part.nothing_written", "the engine wrote no notes for these bars");
     if (static_cast<int>(out.versions.size()) < request.count)
-        out.remark = "only " + std::to_string(out.versions.size()) + " different versions: the engine gives the same notes for the other seeds";
+        out.remark = "different versions found: " + std::to_string(out.versions.size()) + " of " + std::to_string(request.count) + "; the engine gives the same notes for the other seeds, so choose another engine for more";
     return out;
 }
 
