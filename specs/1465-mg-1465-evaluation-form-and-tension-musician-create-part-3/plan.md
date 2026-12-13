@@ -22,5 +22,10 @@ C++20, Qt-free core library `mg_core`. No new dependency, no random numbers. Cos
 - Language: include/midigenesis/mgl/ast.h, src/mgl/parser.cpp, src/mgl/ast_json.cpp, src/mgl/schema.cpp, src/mgl/format.cpp,
   src/mgl/grammar_export.cpp, src/mgl/coverage.cpp. The new words of MG-1409, 1478, 1519, 1465 and 1404 share one new grammar revision (4).
   No word becomes reserved, so old names stay allowed.
+- The rule: positions on a grid of an eighth of a quarter note from the section's start; the value at each is the rounded straight line from the start
+  to the end value over the positions inside the section; an event is written when the value differs from the one before. The last position
+  always has the end value. A section shorter than two positions has only the end value's event at its start.
+- Step 7 of the compiler puts exact notes and events in afterwards: an exact event at the same beat replaces the one of the curve, and a PATCH
+  that clears controls clears the curve in its bars. Making a region again replaces notes only and leaves controller events.
 - src/mgl/directives.cpp: `controllerCurve`. src/mgl/compiler.cpp: the call before the patches, not for locked tracks. src/mgl/arrangement.cpp: the checks.
 - tests: tests/core_standalone/mgl_heard_words_check.cpp, registered in tests/mgl/CMakeLists.txt.

@@ -40,6 +40,7 @@ The lead decided in advance that the documented default is taken where it can be
 
 - Two tracks on one channel with the same controller: both curves are written and the instrument follows the latest event, as for exact events.
 - A locked track: it stays as it is, without the curve.
+- A section too short for two events: it has one event, with the end value, at its start.
 - After the section the controller stays at its last value until the plan sets it again; nothing is reset without being asked.
 - The track is muted in the section: its curve is still written, because a controller can shape notes that still sound.
 - The same controller twice in one section: the plan is refused.
