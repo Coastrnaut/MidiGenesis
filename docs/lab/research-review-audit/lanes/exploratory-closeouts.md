@@ -1,5 +1,8 @@
 # Exploratory lane closeout reports (RP-207): shells
 
+**Update 2026-12-13.** The paired estimates of T1b, RR-1 and P3 (rulings §245, §246) and of protocol O and P2 (§247, §248) are now computed.
+They are in Slot K of `docs/lab/paper/manuscript.md`. Statements below that an estimate is not computed describe the state before.
+
 Written 2026-12-10 ~20:15 EST by a research agent, outcome blind: no run folder, MidiGenesis-out content, cells file,
 lane-log result field, ledger CSV or rulings-2026-12-10.md was read; no holdout path was searched or opened. No money,
 provider call, build or token. Spec: `specs/rp-207-exploratory-lane-closeout-reports/`.
