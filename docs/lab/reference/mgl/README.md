@@ -105,7 +105,8 @@ ok back.mgl ...
 
 A project written by `mgl compile --project` (or `mgl import --project`) also keeps the plan it comes from. As long as
 the song has not been changed since, `decompile` returns that plan, with its engines, themes and harmonies, and
-compiling it with the same seed gives the same file. `--notes` asks for the exact-note plan instead; a changed song
+compiling it with the same seed gives the same file. `--notes` asks for the exact-note plan instead. A changed song, or
+one compiled with `--follow-chords`, `--drum-feel`, `--engine-mode` or `--base` (a plan does not keep these options),
 always gives the exact-note plan, with the note `mgl.decompile.plan_not_used`.
 
 A file that is not a plan is refused with a located diagnostic and a non-zero exit code (5 here; see the exit codes
