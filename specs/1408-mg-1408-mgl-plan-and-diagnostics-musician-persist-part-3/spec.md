@@ -17,8 +17,8 @@ Answered with documented, reversible defaults (no owner question needed).
 
 - Q: Which note values? → A: Whole, half, quarter, eighth and sixteenth, each also dotted; the British names semibreve, minim, crotchet, quaver and semiquaver; and
   the signs ♩ and ♪, each also with a dot.
-- Q: Which forms? → A: `UNIT = N`, also with "BPM" after the number, and `UNIT at N BPM`. For the form with "at" the unit must be dotted or be followed by "note",
-  because "the second half at 120 BPM" names a part of the song.
+- Q: Which forms? → A: `UNIT = N`, also with "BPM" after the number, and `UNIT at N BPM`. The form with "at" needs one dotted
+  value or the word "note": "the second half at 120 BPM" names a part of the song, and "eighth notes at 120 BPM" names a rhythm.
 - Q: Which number is stored? → A: Quarter notes per minute, as everywhere in the program.
 - Q: Does the metre change the conversion? → A: No. The note value alone decides. "6/8 at 60 BPM" without a note value keeps its reading of today.
 
@@ -36,11 +36,12 @@ A musician writes "a slow jig in 6/8, dotted quarter = 60". The song must run at
 
 1. **Given** "dotted quarter = 60 in 6/8", **When** the brief and the prompt are read, **Then** both give 90 BPM, and the tempo note shows "dotted quarter = 60" and 90.
 2. **Given** "half note = 70", "eighth = 180" and "quarter = 96", **When** they are read, **Then** the tempo is 140, 90 and 96.
-3. **Given** "the second half at 120 BPM", **When** it is read, **Then** the tempo is 120.
+3. **Given** "the second half at 120 BPM" or "driving eighth notes at 120 BPM", **When** it is read, **Then** the tempo is 120.
 4. **Given** a text that the program reads today, **When** it is read again, **Then** the tempo is the same.
 
 ### Edge Cases
 
+- "Half = 16 bars" and "half = 50%" state no tempo.
 - A range ("dotted quarter = 60-66") is read as its middle and then converted.
 - A converted tempo outside the range of a brief or of the planner is treated like any other tempo outside that range.
 - The tempo field of a brief always wins over the text.

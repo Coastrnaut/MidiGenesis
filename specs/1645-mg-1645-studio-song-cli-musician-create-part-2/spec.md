@@ -19,7 +19,8 @@ Answered with documented, reversible defaults (no owner question needed).
 - Q: Which fields are the brief's constraints? → A: The fields of a composer brief: genre (`--preset`), mood, tempo, metre, duration, instruments,
   constraints, layers and tuning.
 - Q: Can the offline engines act on all of them? → A: No. Genre, tempo, metre, duration and instruments change the song. Mood, constraints, layers and
-  tuning are read by AI songs only. `generate` accepts and checks them, keeps them in the project file, and says in one line each that they changed no note.
+  tuning are read by AI songs only. `generate` accepts and checks them, keeps them in the project file when `--project` is given, and says in one line each
+  that they changed no note.
   Nothing is dropped silently.
 - Q: How exact is the duration? → A: A song has whole bars, so it is the nearest whole number of bars. The command prints the length it made beside the length
   asked for.
@@ -58,7 +59,7 @@ A musician has a brief (mood, instruments, rules) and types it as options instea
 
 1. **Given** every flag that the help text of `generate` names, **When** it is given, **Then** the command knows it.
 2. **Given** `--instruments piano,flute`, **When** the song is made, **Then** it has a piano and a flute part.
-3. **Given** `--mood calm`, **When** the song is made, **Then** one line says that the mood is kept in the project and changed no note, and the notes are the
+3. **Given** `--mood calm`, **When** the song is made, **Then** one line says that the mood changed no note, and the notes are the
    same as without it.
 
 ### Edge Cases
@@ -84,7 +85,8 @@ A musician has a brief (mood, instruments, rules) and types it as options instea
   `--constraints` (separated by `;`), `--layers`, `--tuning`. A new brief field without a flag MUST fail the test.
 - **FR-007**: `--instruments` MUST choose the parts by the same rule as instruments named in a prompt: the named ones, with the drums, bass, lead and pad of the
   profile.
-- **FR-008**: For mood, constraints, layers and tuning the command MUST print one line each that says the value is kept in the project and changed no note. The values
+- **FR-008**: For mood, constraints, layers and tuning the command MUST print one line each that says the value changed no note, and keep it in the project file when
+  one is written. The values
   MUST be checked by the rules of a brief.
 - **FR-009**: A refusal MUST write no file. Nothing MUST be sent anywhere.
 
