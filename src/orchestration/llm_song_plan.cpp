@@ -170,6 +170,21 @@ int harmonyBars(const std::vector<mgl::HarmonyBar>& bars) {
 
 std::string at(const mgl::SourceLocation& l) { return l.known() ? std::to_string(l.line) + ":" + std::to_string(l.column) : std::string(); }
 
+// MG-3553: what is required when a plan uses a harmony that it does not declare: the hint of the checker, then the names that
+// exist. The list ends where a hint would become too long.
+std::string undeclaredHarmonyHint(const std::string& hint, const mgl::Document& doc) {
+    constexpr std::size_t kListBytes = 150;
+    std::string names;
+    std::size_t shown = 0;
+    for (const auto& h : doc.harmonies) {
+        if (!names.empty() && names.size() + h.name.size() > kListBytes) break;
+        names += (names.empty() ? "" : ", ") + clip(h.name, 64);
+        ++shown;
+    }
+    if (shown < doc.harmonies.size()) names += " and " + std::to_string(doc.harmonies.size() - shown) + " more";
+    return "a name is declared before it is used; harmonies declared in this plan: " + (names.empty() ? "none declared" : names) + (hint.empty() ? "" : "; " + hint);
+}
+
 // The kit rules (lab K4 guards) over a loaded plan; every finding names the rule, where, what was found and the fix.
 std::vector<PlanReason> kitFindings(const mgl::Document& doc, const theory::LowTuning* tuning) {
     std::vector<PlanReason> out;
@@ -337,7 +352,9 @@ ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& m
     r.maxTokens = maxTokens > 0 ? maxTokens : planTokensForLayers(base.brief.layers);
     r.reasoning = ai::validReasoningSetting(options.reasoning) ? options.reasoning : std::string(kDefaultPlanReasoning);
     const std::string names = layerNamesText(base.brief);  // MG-3538
-    std::string user = "Brief for the song session:\n" + planBriefText(base) + (names.empty() ? names : "\n\n" + names) + "\n\nReply with the MGL plan for this song only.";
+    std::string user = "Brief for the song session:\n" + planBriefText(base) + (names.empty() ? names : "\n\n" + names);
+    if (version != kPlanPromptVersionMg593 && base.defaults.planDecides) user += "\n\n" + render("plan.names.user", 1, {});  // MG-3553
+    user += "\n\nReply with the MGL plan for this song only.";
     if (!repairReasons.empty()) {
         if (version == kPlanPromptVersionMg593) {
             std::string codes;
@@ -555,7 +572,9 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
     for (const auto& d : check.diagnostics) {
         if (d.severity != mgl::Severity::Error) continue;
         std::string where = d.location.known() ? std::to_string(d.location.line) + ":" + std::to_string(d.location.column) : d.path;
-        addReason(out.reasons, d.code, where, d.message, d.hint);
+        const bool undeclaredHarmony = d.code == "mgl.sem.unknown_reference" && d.message.rfind("unknown harmony ", 0) == 0;
+        const bool listNames = undeclaredHarmony && check.document && base.defaults.planDecides;  // MG-3553: not in the registered runs
+        addReason(out.reasons, d.code, where, d.message, listNames ? undeclaredHarmonyHint(d.hint, *check.document) : d.hint);
     }
     // MG-625: the MG-619 lint report of every plan that loaded, and the kit rule findings.
     std::vector<PlanReason> lintErrors, kit;
