@@ -10,6 +10,16 @@ MG-1601, and no test says that nothing is imported. Four lists of the Studio do 
 the tree of the Panels tab, the recent songs of the start screen and the results of the settings search. Only the start screen has a test for it. On macOS lists
 do not report Enter by themselves; five other views were fixed there, these four were not.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Which Enter keys count? → A: Return and the Enter key of the number pad
+- Q: What does "nothing is imported" mean for a test? → A: No song comes back from any of the three ways to open a file
+- Q: Is macOS part of this item? → A: Yes, the four lists get the same small fix as the five before
+
 ## User Scenarios & Testing
 
 ### User Story 1 - A broken file never gets in (Priority: P1)
