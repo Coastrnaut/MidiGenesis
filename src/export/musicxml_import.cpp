@@ -410,25 +410,58 @@ private:
         return static_cast<int>(common < 96 ? common * ((480 + common - 1) / common) : common);
     }
 
+    struct Meter {
+        int beats = 0, type = 0;  // 0: not a time signature that a song holds
+        std::string text;
+    };
+    static Meter meterOf(const Element& time) {
+        const auto pairs = std::count_if(time.children.begin(), time.children.end(), [](const Element& e) { return e.name == "beats"; });
+        Meter m;
+        m.text = shown(time.childText("beats")) + "/" + shown(time.childText("beat-type")) + (pairs > 1 ? " + ..." : "");
+        if (pairs != 1) return m;
+        m.beats = wholeOr(time.childText("beats"), 0, 1, 64);
+        m.type = wholeOr(time.childText("beat-type"), 0, 1, 64);
+        return m;
+    }
+    void withoutMetre(int bar) {
+        const MeterChange m = out_.song.timeMap.meterAtBar(bar);
+        find(out_.notRead, "meter", bar + 1, "bars without a metre start here; they are read in " + std::to_string(m.numerator) + "/" + std::to_string(m.denominator));
+    }
+
     // The time signatures of the first part hold for the whole song.
     void readMeters(const Element& part) {
         int bar = 0;
+        bool any = false;
         for (const auto& m : part.children) {
             if (m.name != "measure") continue;
             for (const auto& a : m.children) {
                 const Element* time = a.name == "attributes" ? a.child("time") : nullptr;
-                if (!time || time->child("senza-misura")) continue;
-                const int beats = wholeOr(time->childText("beats"), 0, 1, 255), type = wholeOr(time->childText("beat-type"), 0, 1, 64);
-                bool read = beats > 0 && type > 0;
+                if (!time) continue;
+                any = true;
+                if (time->child("senza-misura")) {
+                    withoutMetre(bar);
+                    continue;
+                }
+                const Meter meter = meterOf(*time);
+                bool read = meter.beats > 0 && meter.type > 0;
                 try {
-                    if (read) out_.song.timeMap.setMeter(bar, beats, type);
+                    if (read) out_.song.timeMap.setMeter(bar, meter.beats, meter.type);
                 } catch (const std::exception&) {
                     read = false;
                 }
-                if (!read) find(out_.notRead, "meter", bar + 1, "the time signature " + time->childText("beats") + "/" + time->childText("beat-type") + " is not read");
+                if (!read) find(out_.notRead, "meter", bar + 1, "the time signature " + meter.text + " is not read");
             }
             ++bar;
         }
+        if (!any) withoutMetre(0);
+    }
+    // A song has one metre at a time, so another one in a later part is only named.
+    void compareMeter(const Element& time, int bar) {
+        if (time.child("senza-misura")) return withoutMetre(bar);
+        const Meter meter = meterOf(time);
+        const MeterChange used = out_.song.timeMap.meterAtBar(bar);
+        if (meter.beats == used.numerator && meter.type == used.denominator) return;
+        find(out_.notRead, "meter", bar + 1, "the time signature " + meter.text + " is not used; the first part has " + std::to_string(used.numerator) + "/" + std::to_string(used.denominator));
     }
 
     // The length in ticks; nothing when it is missing, no number, negative or longer than the longest bar.
@@ -537,7 +570,8 @@ private:
                 const std::string voice = e.childText("voice");
                 find(out_.notation, "overfull_bar", bar + 1, "voice " + (voice.empty() ? std::string("1") : voice) + " is longer than the bar");
             }
-            if (!e.child("rest") && !e.child("cue")) readNote(e, head, bar, chordStart, length);
+            if (e.child("cue")) countUnread("cue note", bar);
+            else if (!e.child("rest")) readNote(e, head, bar, chordStart, length);
         }
     }
 
@@ -558,6 +592,7 @@ private:
         divisions_ = wholeOr(a.childText("divisions"), divisions_, 1, kMaxDivisions);
         if (const Element* t = a.child("transpose"))
             transpose_ = wholeOr(t->childText("chromatic"), 0, -127, 127) + 12 * wholeOr(t->childText("octave-change"), 0, -10, 10);
+        if (const Element* time = a.child("time"); time && part_ > 1) compareMeter(*time, bar);
         const Element* key = a.child("key");
         if (!key) return;
         const int fifths = wholeOr(key->childText("fifths"), 99, -7, 7);
@@ -586,14 +621,20 @@ private:
         const std::string writtenTempo = sound ? sound->attribute("tempo") : std::string();
         std::optional<double> tempo = number(writtenTempo);
         if (!tempo && !writtenTempo.empty()) find(out_.notRead, "tempo", bar + 1, "the tempo '" + shown(writtenTempo) + "' is not read");
-        std::optional<double> level = number(sound ? sound->attribute("dynamics") : std::string());
+        const std::string writtenLevel = sound ? sound->attribute("dynamics") : std::string();
+        std::optional<double> level = number(writtenLevel);
+        if (level ? *level <= 0 : !writtenLevel.empty()) countUnread("dynamics " + shown(writtenLevel), bar);
         for (const auto& type : d.children) {
             if (type.name != "direction-type") continue;
             for (const auto& mark : type.children) {
                 if (mark.name == "metronome") {
-                    if (!tempo) tempo = metronome(mark);
+                    if (tempo) continue;
+                    tempo = metronome(mark);
+                    if (!tempo) countUnread("metronome", bar);
                 } else if (mark.name == "dynamics") {
-                    if (!level) level = dynamicsLevel(mark);
+                    if (level) continue;
+                    level = dynamicsLevel(mark);
+                    if (!level) countUnread("dynamics" + (mark.children.empty() ? std::string() : " " + shown(mark.children.front().name)), bar);
                 } else {
                     countUnread(mark.name, bar);
                 }

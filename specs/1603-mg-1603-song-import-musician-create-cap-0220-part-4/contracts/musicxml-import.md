@@ -17,4 +17,7 @@ Named and left out: a note, rest or step whose length is missing, zero, negative
 its bar, and a note without a readable octave. A step back ends at the start of its bar. A tempo outside 10 to 1000 BPM is named
 and kept; one that a MIDI file cannot hold is named and moved to the limit.
 
+Also named: cue notes, metronome marks and dynamics that are not known, bars without a metre, and a time signature of a later
+part that differs from the first part's, which holds for the song.
+
 `midigenesis score-check FILE` lists what was not taken over.

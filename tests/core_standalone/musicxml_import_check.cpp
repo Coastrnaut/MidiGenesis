@@ -140,6 +140,25 @@ int foreign() {
         return std::any_of(read.value().notRead.begin(), read.value().notRead.end(), [&](const ScoreFinding& f) { return f.kind == "not_read" && f.detail.find(what) != std::string::npos; });
     };
     CHECK(names("lyric") && names("slur"));
+
+    // Nothing is left out without a word.
+    const std::string first = "<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>";
+    const auto direction = [](const std::string& inside) { return "<direction><direction-type>" + inside + "</direction-type></direction>"; };
+    std::string two = scoreOf({first + direction("<metronome><beat-unit>quarter</beat-unit><per-minute>ca. 120</per-minute></metronome>") + direction("<dynamics><sfpp/></dynamics>") +
+                                   "<note><cue/><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration></note>" + note("C5", 3),
+                               "<attributes><time><senza-misura/></time></attributes>" + note("C5", 4),
+                               "<attributes><time><beats>3</beats><beat-type>8</beat-type><beats>2</beats><beat-type>4</beat-type></time></attributes>" + note("C5", 4)});
+    const std::string end = "</score-partwise>";
+    two.replace(two.find(end), end.size(), "<part id=\"P2\"><measure><attributes><divisions>1</divisions><time><beats>3</beats><beat-type>4</beat-type></time></attributes>" + note("E4", 4) + "</measure></part>" + end);
+    const auto left = readMusicXml(two);
+    CHECK(left.ok() && left.value().song.tracks.size() == 2 && left.value().song.tracks[0].notes.size() == 3);
+    const auto& list = left.value().notRead;
+    const auto says = [&](int part, int bar, const std::string& what) {
+        return std::any_of(list.begin(), list.end(), [&](const ScoreFinding& f) { return f.part == part && f.bar == bar && f.detail.find(what) != std::string::npos; });
+    };
+    CHECK(says(1, 1, "metronome") && says(1, 1, "dynamics sfpp") && says(1, 1, "cue note"));
+    CHECK(says(0, 2, "bars without a metre start here; they are read in 4/4") && says(0, 3, "the time signature 3/8 + ... is not read"));
+    CHECK(says(2, 1, "the time signature 3/4 is not used; the first part has 4/4"));
     return 0;
 }
 
