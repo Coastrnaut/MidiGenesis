@@ -8,3 +8,9 @@ Spec, plan and tasks read against each other and against the constitution. No fi
 
 Coverage: FR-001 T002, FR-002 T003, FR-003 T003, FR-004 T002, FR-005 T004; SC-001 T004, SC-002 T003, SC-003 T004. 5 of 5
 requirements, 5 tasks, none unmapped, 0 critical.
+
+## 2026-12-13
+
+Checked again after the code was written.
+
+Checklist: 7 of 7 and 16 of 16 items read again against the spec, plan and research; all met.
