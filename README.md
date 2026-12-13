@@ -47,7 +47,7 @@ round is <!--status:round-->Round 8 and the ledger holds <!--status:records-->34
 [release and packaging](docs/lab/engineering/release/packaging.md),
 [release readiness](tests/resources/generated/engineering/release/release-readiness.md). Metrics are explained estimates, not
 judgements of quality; no listening study was run. What is not done or not verified is listed in the
-[full project overview](docs/lab/reference/root/README.md#status).
+[full project overview](docs/lab/reference/README.md#status).
 
 ## Quick start
 

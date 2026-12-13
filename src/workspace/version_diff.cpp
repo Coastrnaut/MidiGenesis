@@ -78,6 +78,7 @@ std::vector<std::string> chordFields(const ChordEvent& a, const ChordEvent& b) {
     std::vector<std::string> f;
     if (a.bass != b.bass) f.push_back("bass");
     if (a.duration != b.duration) f.push_back("duration");
+    if (a.estimated != b.estimated) f.push_back("estimated");
     if (a.pitchClasses != b.pitchClasses) f.push_back("pitch_classes");
     if (a.roman != b.roman) f.push_back("roman");
     if (a.root != b.root) f.push_back("root");

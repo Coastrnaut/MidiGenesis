@@ -29,6 +29,8 @@
 #include "provider_parameters_panel.h"
 #include "role_views_host.h"
 
+#include "mac_enter_activates.h"  // MAC-RUN-011
+
 namespace mg::gui {
 
 namespace st = mg::shell::settings;
@@ -183,6 +185,9 @@ void SettingsWindow::build() {
     connect(search_, &QLineEdit::returnPressed, this, [this] {
         if (results_->count() > 0) (void)openEntry(results_->item(0)->data(Qt::UserRole).toString());
     });
+#ifdef Q_OS_MACOS
+    enterActivates(results_);  // MAC-RUN-011
+#endif
     connect(results_, &QListWidget::itemActivated, this, [this](QListWidgetItem* it) { (void)openEntry(it->data(Qt::UserRole).toString()); });
     auto* find = new QShortcut(QKeySequence::Find, this);
     connect(find, &QShortcut::activated, this, [this] {

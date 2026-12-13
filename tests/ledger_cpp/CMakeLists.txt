@@ -194,7 +194,7 @@ foreach(_lt "ledger_roundtrip;roundtrip_old" "ledger_stale;stale" "status_accoun
     set_tests_properties(governance.r8_${_lt_test} PROPERTIES
         PASS_REGULAR_EXPRESSION "${_lt_driver}.cmake: all [0-9]+ cases ok" TIMEOUT 1800 LABELS "governance;ledger_cpp")
 endforeach()
-# Batch ledger edits chore (docs/lab/engineering/chores/ledger-batch-amend.md): allocate --from-tsv, amend-acceptance
+# Batch ledger edits chore (docs/lab/engineering/rounds/closed-notes.md): allocate --from-tsv, amend-acceptance
 # and note --from-tsv on copies under the build tree
 add_test(NAME governance.ledger_batch
     COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DREPO=${PROJECT_SOURCE_DIR}"

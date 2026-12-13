@@ -165,7 +165,7 @@ Narrow the choice to two versions, then listen blind:
 
 1. Optionally let a judge compare the top versions. `midigenesis judge flip --set SET.json --mock all --text`
    shows how the two-order judge works with test judges; a real judge asks every pair in both orders and a
-   disagreement becomes a tie ([pairwise judge](pairwise-judge.md)).
+   disagreement becomes a tie ([pairwise judge](../metrics/README.md#two-order-pairwise-judge-mg-631)).
 2. Render the candidates with `midigenesis render song.mid --out song.wav`, build a blind package with
    `midigenesis listen package --variants VARIANTS.json --out out/listen/song1 --key out/listen-keys/song1.json`
    and keep the key away from the listening folder.
@@ -316,7 +316,7 @@ the driver `tests/repo_check/r6-273/song_album_driver.cmake`
 
 - [Quickstart](../../../guides/quickstart.md), [AI composer guide](../../../guides/ai-composer.md), [MGL guide](../../../mgl/README.md),
   [MCP protocol](../mcp/protocol.md), [workspace command line](workspace-cli.md),
-  [pairwise judge](pairwise-judge.md), [listening loop](../../owner/listening-loop.md), [prompt aliases](prompt-aliases.md),
-  [genre profiles](genre-profiles.md).
+  [pairwise judge](../metrics/README.md#two-order-pairwise-judge-mg-631), [listening loop](../../owner/listening-loop.md), [prompt aliases](prompt-aliases.md),
+  [genre profiles](engines.md#genre-profiles-mg-250).
 - Research: `docs/lab/production-strategy.md` and `docs/lab/engineering-plan.md`.
 - Specification: `specs/640-mg-640-song-and-album-guide/`.

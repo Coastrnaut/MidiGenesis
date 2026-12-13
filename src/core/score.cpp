@@ -149,6 +149,7 @@ Json toJson(const Composition& c) {
         e["pitchClasses"] = intArray(ch.pitchClasses);
         e["bass"] = ch.bass;
         e["locked"] = ch.locked;
+        if (ch.estimated) e["estimated"] = true;
         chords.push(e);
     }
     j["chords"] = chords;
@@ -328,6 +329,7 @@ Result<Composition> compositionFromJson(const Json& raw) {
         for (const auto& pc : ch["pitchClasses"].asArray()) e.pitchClasses.push_back(static_cast<int>(pc.asInt()));
         e.bass = static_cast<int>(ch["bass"].asInt(-1));
         e.locked = ch["locked"].asBool();
+        e.estimated = ch["estimated"].asBool();
         c.chords.push_back(e);
     }
     for (const auto& m : j["motifs"].asArray()) {

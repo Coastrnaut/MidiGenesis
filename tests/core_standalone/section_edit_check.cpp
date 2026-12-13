@@ -261,6 +261,33 @@ int checkResizeSplit() {
     CHECK(out.chords[1].duration == 3 * L && pv->summary.chordsShortened == 1 && out.chords[2].start == 7 * L);
     CHECK(out.keyChanges[0].bar == 7);
 
+    // MG-1160 amendment 001: settings made in the removed bar that C relies on stay at the cut; the tempo stays where it was.
+    Composition set = c;
+    set.timeMap.setTempo(7 * L + L / 2, 90.0);
+    set.keyChanges = {{7, {2, "minor"}}, {12, {7, "major"}}};
+    set.tracks[0].controls.push_back({7 * L + 10, ControlType::ProgramChange, 40, 0});
+    set.tracks[0].controls.push_back({7 * L + 20, ControlType::ControlChange, 11, 80});
+    set.tracks[0].sortEvents();
+    const SectionEditRequest shorter{SectionOp::Resize, 1, 3};
+    CHECK(roundTrip(set, shorter, &out) == 0);
+    CHECK((out.tracks[0].controls == std::vector<ControlEvent>{{0, ControlType::ControlChange, 7, 100},
+                                                               {7 * L, ControlType::ProgramChange, 40, 0},
+                                                               {7 * L, ControlType::ControlChange, 64, 127},
+                                                               {7 * L, ControlType::ControlChange, 11, 80}}));
+    CHECK((out.keyChanges == std::vector<KeyChange>{{7, {2, "minor"}}, {11, {7, "major"}}}));
+    CHECK(out.timeMap.tempos().size() == 2 && out.timeMap.tempos()[1].tick == 7 * L + L / 2 && out.timeMap.microsAt(8 * L) == set.timeMap.microsAt(8 * L));
+    pv = previewSectionEdit(set, shorter);
+    CHECK(pv.ok() && pv->text().find("3 settings made in the removed bars stay for the music after them") != std::string::npos);
+    SectionEditRequest notesStay = shorter;
+    notesStay.notes = ContentPolicy::StayInPlace;
+    CHECK(roundTrip(set, notesStay, &out) == 0);
+    CHECK(out.tracks == set.tracks && out.keyChanges.size() == 2 && out.keyChanges[0].bar == 7);
+    Composition tail = c;  // the same in the last section goes with the bar
+    tail.keyChanges.push_back({15, {2, "minor"}});
+    tail.tracks[0].controls.push_back({15 * L, ControlType::ProgramChange, 40, 0});
+    CHECK(roundTrip(tail, SectionEditRequest{SectionOp::Resize, 3, 3}, &out) == 0);
+    CHECK(out.keyChanges == c.keyChanges && out.tracks[0].controls == c.tracks[0].controls);
+
     // Split B after 1 bar: content identical.
     CHECK(roundTrip(c, SectionEditRequest{SectionOp::Split, 1, 1}, &out) == 0);
     CHECK((labelsOf(out) == std::vector<std::string>{"A@0+4", "B@4+1", "B (2)@5+3", "C@8+4", "D@12+4"}));

@@ -578,6 +578,7 @@ int checkRoman() {
     for (const auto& c : sc(hr)["items"].asArray()) {
         romans.push_back(c["roman"].asString());
         CHECK(c["roman_source"].asString() == "derived" || c["roman_source"].asString() == "score");
+        CHECK(!c.contains("estimated"));  // MG-1602: only for a chord guessed at the import
     }
     // INTRO (2 bars) then VERSE (4 bars) over C | F | G7 | Am in C major
     CHECK((romans == std::vector<std::string>{"I", "IV", "I", "IV", "V7", "vi"}));

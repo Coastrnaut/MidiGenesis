@@ -86,7 +86,7 @@ captured separately (`tests/cmake/mcp_stdio_test.cmake`, fixtures `tests/fixture
 | 16 | Legacy client then modern request on the same process | modern request served statelessly | tested: `test_mcp_server::modernVersionErrors` |
 | 17 | Modern 2026-07-28 client using resources and prompts: discover, `resources/list`, `resources/templates/list`, `resources/read` (workflow, `file:` URI, unknown summary), `prompts/list`, `prompts/get` (injection attempt, missing argument, unknown prompt), `resources/subscribe`, cursor | 12 responses golden-equal; capabilities announced; caching hints; `-32602`/`-32601` refusals; injected marker escaped | tested: `mcp.stdio_resources`, `test_mcp_resources` (MG-197) |
 | 18 | Legacy 2025-11-25 client using resources and prompts after `initialize` | same methods and shapes without `resultType` or caching hints; unknown resource `-32602` (deviation from the legacy SHOULD `-32002`, see Resources and prompts) | tested: `mcp.stdio_legacy` (`resources/list`), `test_mcp_resources::capabilitiesAnnouncedInBothEras` (MG-197) |
-| 19 | Scripted host, both eras on one process, stdin kept open: compose, analyze, revise, export (MG-201) | 19 tool calls answered in turn; exports as content; workspace unchanged; exit 0 at end of input | tested: `mcp.end_to_end` ([end-to-end.md](end-to-end.md)) |
+| 19 | Scripted host, both eras on one process, stdin kept open: compose, analyze, revise, export (MG-201) | 19 tool calls answered in turn; exports as content; workspace unchanged; exit 0 at end of input | tested: `mcp.end_to_end` ([MCP end-to-end: compose, analyze, revise and export through the server](host-configuration.md#mcp-end-to-end-compose-analyze-revise-and-export-through-the-server)) |
 
 ## Running the server (MG-184)
 
@@ -471,7 +471,7 @@ and parameter ranges, is listed by `engines.search` and `generator.describe`, an
 
 ## End-to-end session (MG-201)
 
-See [end-to-end.md](end-to-end.md): scripted-host CTest `mcp.end_to_end` (both eras, compose-analyze-revise-export, offline) kept apart from the real Claude Code evidence, plus manual recipes for Claude Code and Claude Desktop.
+See [MCP end-to-end: compose, analyze, revise and export through the server](host-configuration.md#mcp-end-to-end-compose-analyze-revise-and-export-through-the-server): scripted-host CTest `mcp.end_to_end` (both eras, compose-analyze-revise-export, offline) kept apart from the real Claude Code evidence, plus manual recipes for Claude Code and Claude Desktop.
 
 ## Authoring and keeping work (MG-626)
 

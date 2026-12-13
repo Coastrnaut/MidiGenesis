@@ -22,6 +22,8 @@
 #include "review_hub.h"
 #include "studio_shell.h"
 
+#include "mac_enter_activates.h"  // MAC-RUN-011
+
 namespace mg::gui {
 
 namespace {
@@ -129,6 +131,9 @@ void PanelsTab::buildUi() {
         }
         (void)open(id);
     });
+#ifdef Q_OS_MACOS
+    enterActivates(tree_);  // MAC-RUN-011
+#endif
     connect(tree_, &QTreeWidget::itemActivated, this, [this](QTreeWidgetItem* it, int) {
         const QString id = it ? it->data(0, kIdRole).toString() : QString();
         if (!id.isEmpty() && open(id) && held_) focusFirstIn(held_);
