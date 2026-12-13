@@ -1110,6 +1110,15 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 20:07 EST (`date`), macOS: **WORKING:** MG-1543 and MG-1544 are wired (`7d7383de4`).
+  - **MG-1543 switches:** `midigenesis generate --reuse-theme` and `--independent-bass`, the second a new opt-in `ComposeRequest::independentBass`.
+  - **MG-1543 seed note:** shown by `midigenesis catalog <id>` (`seed_note=`) and by MCP `generator.describe` (`seed_note`).
+  - **Packages:** they store each switch only when it's on, so existing packages are byte-identical.
+  - **MG-1543 AC-2:** amended to what the code does, with the reason. Strong beats are re-fitted; off-beat notes keep verse 1's pitches, which carry the theme's shape. The test now drives the step on chords that really differ (fixture bars 1-4 i/VI against 5-8 III/VII).
+  - **MG-1544:** reachable as `--guard-pad-bass`. Test `cli.generate_song_switches`, written and compiled, not run.
+  - **Left open, lead decisions:** MGL theme reuse, which needs grammar, and MGL anchors (see 19:59).
+  - **integ:** still `2029e6629`, already compiled clean.
+  - **Next:** MG-1536 (a command and an MCP tool, plus tempo map, sustain pedal and controllers), then MG-1418 and MG-1545. ETA for MG-1536 is about 21:00 EST.
 - 2026-12-12 19:59 EST (`date`), macOS: **WIRING 1-4 of the lead's 19:43 list are done.** Everything new is off by default. Tests are written and compiled (both macOS trees, warnings as errors), not run.
   | Feature | How it's reached | Code | Test |
   |---|---|---|---|
