@@ -10,6 +10,7 @@ answer-code	C08	C08 answer 4
 answer-code	C17	C17-R1 answer 12
 answer-code	C20	C20 items answer 10
 answer-code	C20	C20-R1 answer 18
+# New on 2026-12-13, to be repaired by research: the next two rows. They come out when the record of C01 is corrected.
 directness	C01	C01-R3 link arxiv:2607.11334
 directness	C01	C01-R3 link arxiv:2609.23665
 directness	C02	C02-R2 link arxiv:2208.14345
