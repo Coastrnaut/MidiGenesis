@@ -418,7 +418,7 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
           << parts[i]->program + 1 << "</midi-program></midi-instrument></score-part>\n";
     }
     x << "</part-list>\n";
-    std::vector<const ChordEvent*> chords;  // MG-2246: written into the first part, in song order at the same beat
+    std::vector<const ChordEvent*> chords;  // MG-2246: written into one part, in song order at the same beat
     if (options.chordSymbols) {
         for (const auto& ch : c.chords) {
             const bool late = ch.start >= endOfScore;
@@ -430,6 +430,9 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
         std::stable_sort(chords.begin(), chords.end(), [](const ChordEvent* a, const ChordEvent* b) { return a->start < b->start; });
     }
     std::size_t ci = 0;  // next chord symbol to write
+    std::size_t chordPart = 0;  // the first part that is not drums; the first part of a song with drums only
+    while (chordPart < parts.size() && isDrumRole(parts[chordPart]->role)) ++chordPart;
+    if (chordPart == parts.size()) chordPart = 0;
     for (std::size_t pi = 0; pi < parts.size(); ++pi) {
         const Track& t = *parts[pi];
         const int tIdx = static_cast<int>(parts[pi] - c.tracks.data());
@@ -527,11 +530,11 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
                                      << "</per-minute></metronome></direction-type><sound tempo=\"" << static_cast<int>(std::lround(c.timeMap.bpmAt(0))) << "\"/></direction>\n";
             // Tempo changes and chord symbols falling before `until` are written at position `pos` (sounding offset when inside a note).
             auto flushTempi = [&](Tick pos, Tick until) {
-                if (pi != 0) return;
-                while (ti < laterTempi.size() && laterTempi[ti].tick < until) {
+                while (pi == 0 && ti < laterTempi.size() && laterTempi[ti].tick < until) {
                     x << tempoDirection(laterTempi[ti].bpm(), laterTempi[ti].tick - pos);
                     ++ti;
                 }
+                if (pi != chordPart) return;
                 for (; ci < chords.size() && chords[ci]->start < until; ++ci) x << chordSymbolXml(*chords[ci], flats, chords[ci]->start - pos);
             };
             Tick cursor = m0;

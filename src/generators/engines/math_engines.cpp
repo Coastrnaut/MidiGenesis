@@ -113,6 +113,8 @@ Result<std::vector<Note>> GeneratorRegistry::run(const std::string& id, Strategy
     }
     for (const auto& p : e->info.params) in.params.emplace(p.name, p.def);
     if (in.bars <= 0 || in.low >= in.high) return R::fail("registry.bad_input", "bars must be positive and low < high");
+    for (auto& chord : in.ctx.chords)  // the engines pick tones by position: a stored chord without any has at least its root
+        if (chord.pitchClasses.empty()) chord.pitchClasses = {chord.root};
     RandomStream rng = substreamById ? seedStream.substream(id) : seedStream;
     auto out = e->fn(in, rng);
     if (!out) return out;
