@@ -60,7 +60,7 @@ struct MergeConflict {
     std::string identity;  // note/track id, chord start tick, section start bar, constraint id, "plan"
     std::string reason;    // both_changed | delete_modify | add_add | locked | plan_not_merged | missing_track
     MergeValue base, current, incoming;
-    // MG-3557 amendment 001, whole tracks only: whether this answer leaves the locked music of the current version as it is.
+    // MG-3557 amendment 001: whether this answer leaves the locked music of the current version as it is.
     bool incomingFits = true, baseFits = true;
     bool operator==(const MergeConflict&) const = default;
 };

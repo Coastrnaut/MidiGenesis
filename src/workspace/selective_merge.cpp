@@ -540,12 +540,13 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
                     return true;
         return false;
     };
-    // Whether the incoming version moved a note of this track into locked music, where it cannot go.
-    auto movedIntoLock = [&](StableId id) {
-        for (const auto& [note, place] : B.notes) {
-            const MergeValue moved = noteValue(I, note);
-            if (place.second == id && moved.note && lockedPlace(moved)) return true;
-        }
+    // Whether the track cannot go without a change of locked music: it has some, or the incoming version moved one of its notes there.
+    auto lockedMusicInTheWay = [&](StableId id) {
+        if (locks.trackLocked(id)) return true;
+        for (const auto& [note, place] : C.notes)
+            if (place.second == id && locks.noteLocked(noteValue(C, note))) return true;
+        for (const auto& [note, place] : B.notes)
+            if (place.second == id && lockedPlace(noteValue(I, note))) return true;
         return false;
     };
     std::set<StableId> wholeTracks;  // one question each, and none about their notes
@@ -554,7 +555,7 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
         if (!trackInScope(scope, id)) continue;
         const MergeValue b = trackValue(B, id), c = trackValue(C, id), i = trackValue(I, id);
         if (b.track && c.track.has_value() != i.track.has_value() &&
-            (changedSinceBase(id, c.track ? C : I, c.track.has_value()) || (c.track && movedIntoLock(id)))) {
+            (changedSinceBase(id, c.track ? C : I, c.track.has_value()) || (c.track && lockedMusicInTheWay(id)))) {
             wholeTracks.insert(id);
             out.conflicts.push_back(MergeConflict{MergeItemKind::Track, std::to_string(id), "delete_modify", b, c, i});
             continue;
@@ -616,27 +617,21 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
         const bool locked = locks.noteLocked(c) || lockedPlace(i);
         if (auto s = decide(MergeItemKind::Note, std::to_string(id), b, c, i, locked); !s.ok()) return s.error();
     }
-    // Track removals: a track whose notes are all gone or unchanged from the base.
+    // Track removals. Nothing in these tracks was changed here, and nothing is locked; otherwise there is a question.
     for (StableId id : removeTracks) {
-        const Track* t = R.score.findTrack(id);
-        bool keptWork = false;
-        if (t)
-            for (const auto& n : t->notes) {
-                auto* bn = find(B.notes, n.id);
-                if (!bn || !(bn->first == n)) keptWork = true;
-            }
-        const MergeValue b = trackValue(B, id), c = trackValue(C, id), i = trackValue(I, id);
-        if (keptWork || (c.track && c.track->locked)) {
-            wholeTracks.insert(id);
-            out.conflicts.push_back(MergeConflict{MergeItemKind::Track, std::to_string(id), c.track && c.track->locked ? "locked" : "delete_modify", b, c, i});
-            continue;
-        }
         (void)applyMergeValue(R, MergeItemKind::Track, std::to_string(id), MergeValue{});
         out.applied.push_back("track:" + std::to_string(id));
     }
-    // Each answer about a whole track is tried alone; one that would change locked music is not offered.
+    // Each answer is tried alone; one that would change locked music is not offered.
     for (MergeConflict& asked : out.conflicts) {
-        if (!isWholeTrackConflict(asked)) continue;
+        if (!isWholeTrackConflict(asked)) {  // the place of the incoming value was looked at above, the one of the base was not
+            if (asked.base == asked.current || asked.reason == "locked") continue;
+            RevisionEnvelope trial = R;
+            if (asked.kind == MergeItemKind::Note) asked.baseFits = !lockedPlace(asked.base);
+            else if (applyMergeValue(trial, asked.kind, asked.identity, asked.base).ok())
+                asked.baseFits = orch::lockViolations(current.score, trial.score).empty();
+            continue;
+        }
         for (const MergeSide side : {MergeSide::Incoming, MergeSide::Base}) {
             std::vector<WholeTrackAnswer> answers;
             for (const StableId id : wholeTracks)

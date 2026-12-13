@@ -111,12 +111,12 @@ std::vector<ConflictRow> conflictRows(const StagedMerge& staged) {
             r.incomingText = withNoteCount(r.incomingText, staged.incoming.score, c.identity);
         }
         r.options = {ConflictChoice::KeepCurrent};
-        if (isWholeTrackConflict(c)) {  // MG-3557 amendment 001: the answers that leave locked music as it is
+        if (isWholeTrackConflict(c) || (!keepOnly(c.kind) && c.reason != "locked")) {
+            // MG-3557 amendment 001: only the answers that leave locked music as it is
             if (c.incomingFits) r.options.push_back(ConflictChoice::TakeIncoming);
             if (c.baseFits) r.options.push_back(ConflictChoice::TakeBase);
             if (c.incomingFits && c.baseFits) r.options.push_back(ConflictChoice::Manual);
-        } else if (!keepOnly(c.kind) && c.reason != "locked")
-            r.options.insert(r.options.end(), {ConflictChoice::TakeIncoming, ConflictChoice::TakeBase, ConflictChoice::Manual});
+        }
         rows.push_back(std::move(r));
     }
     return rows;
