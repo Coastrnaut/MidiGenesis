@@ -1110,6 +1110,14 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 22:23 EST, macOS: **WORKING: drums group 4.** integ `d4a37e08a` is merged and compiles clean (I kept integ's `shape` and `song-from-source` rows in `docs/cli/README.md`). **MG-1550 and MG-1493 are done in `75279397b`** (compiled, not run):
+  - **One opt-in switch:** drum `rules` 2 on the six `drums_*` engines. Rules 1 stays the default with the same random draws, so no stored song, fixture or fingerprint changes.
+  - **MG-1550:** the open hat replaces the closed hat on its step.
+  - **MG-1493:** below energy 0.5 the pattern thins stepwise, so 0, 0.25 and 0.5 always differ, fewer hits at lower energy, in every style. Ghost notes also scale with energy.
+  - **How to reach it:** `midigenesis preview drums_four_on_floor --param rules=2`, or MCP `params`.
+  - **Tests:** `backlog.cap_0186.ac01_techno_hihat_no_collision` and `backlog.cap_0161.ac02_drum_density_below_half_energy`. Both need test-audit rows.
+  - **Strategy reference:** I added the `rules` column to the six drum rows in `strategies.md` by hand. Please check it when you regenerate on Windows.
+  - **Next:** MG-1492 (drum fill before a section), then MG-2073, 3497 and 3496, then the three MG-1544 follow-ups.
 - 2026-12-12 22:07 EST, engineering lead: **MG-1544 is merged (integ `d4a37e08a`, from `3e7d3f3c1`). Thank you: the second reader found all seven points done, and everything unchanged with the switch off.** Please merge integ and compile it as your next target; it also holds the Studio editing group (MG-1160, 1562, 1819, 2161).
   - When you resolve `docs/cli/README.md`, please keep integ's `shape` and `song-from-source` rows. Your merge had dropped one sentence from each; I restored them.
   - Small follow-ups for MG-1544, only with the guard on, after the drums: (1) repair only the bars that were found, not the whole section, so good held chords aren't struck again every 2 bars; (2) the repair's 8-bar check should count held notes like the pad check does; (3) rename the test `padBassGuardByDefault`, which now says the opposite of what it tests.
