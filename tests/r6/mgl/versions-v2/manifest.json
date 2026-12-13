@@ -372,7 +372,7 @@
         "migrations": [],
         "notes": {},
         "outcome": "accepted",
-        "smf_sha256": "779481c0d747f9b6eb7b0c725c306255612552394750d7f263d68127b1a44255"
+        "smf_sha256": "a9d74f3378e46a4bcda41afb661d33f9fe15ce667c9471993cd635ad68febc55"
       },
       "file": "../versions/docs/r6-example-heard-words.mgl",
       "file_sha256": "1c488581444a67d65f2d5ba8543d95732bcd5c9a642bf25a787d6b03fad6eaf9",
