@@ -73,4 +73,4 @@ Autonomous run: each answer is the recommended reversible default (no blocking q
 
 ## Dependencies
 
-- Song engine (`src/generators/song.cpp`); a new `src/generators/pad_bass_guard.cpp`.
+- Song engine (`src/generators/song.cpp`, `include/midigenesis/generators/song.h`).
