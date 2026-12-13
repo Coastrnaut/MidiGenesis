@@ -4,7 +4,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Compare the options in catalog examples, tests, guides and `scripts/experiments` with the parameter lists (FR-005)
+- [x] T001 Compare the options in catalog examples, tests, guides and `scripts/experiments` with the parameter lists (FR-005)
 
 ## Phase 2: Foundational
 
@@ -14,21 +14,21 @@ None.
 
 **Independent test**: the first task of this phase.
 
-- [ ] T002 [US1] Write `tests/cli/studio/catalog/options_check.cpp` (`core.r6_studio_options`): every parameter of every command is taken as an option, types, repeated values, aliases (FR-001)
-- [ ] T003 [US1] Add `takeOptions` in `src/cli/studio/studio_catalog.cpp` and yes/no parameters in the parser of `src/cli/studio/studio_core.cpp` (FR-001)
+- [x] T002 [US1] Write `tests/cli/studio/catalog/options_check.cpp` (`core.r6_studio_options`): every parameter of every command is taken as an option, types, repeated values, aliases (FR-001)
+- [x] T003 [US1] Add `takeOptions` in `src/cli/studio/studio_catalog.cpp` and yes/no parameters in the parser of `src/cli/studio/studio_core.cpp` (FR-001)
 
 ## Phase 4: User Story 2 - A wrong option is refused
 
 **Independent test**: the first task of this phase.
 
-- [ ] T004 [US2] Extend the test: unknown option, nearest name, request with other options, nothing written (FR-002, FR-003, FR-004)
-- [ ] T005 [US2] Refuse them in `takeOptions` (FR-002, FR-003, FR-004)
+- [x] T004 [US2] Extend the test: unknown option, nearest name, request with other options, nothing written (FR-002, FR-003, FR-004)
+- [x] T005 [US2] Refuse them in `takeOptions` (FR-002, FR-003, FR-004)
 
 ## Phase 5: Polish
 
-- [ ] T006 Describe it in `docs/cli/README.md`
-- [ ] T007 Add rows to `tests/test-audit.tsv`
-- [ ] T008 Compile `midigenesis_studio_core`, `midigenesis_ws`, `mg_core_tests` without warnings
+- [x] T006 Describe it in `docs/cli/README.md`
+- [x] T007 Add rows to `tests/test-audit.tsv`
+- [x] T008 Compile `midigenesis_studio_core`, `midigenesis_ws`, `mg_core_tests` without warnings
 - [ ] T009 Run the new test (left to the final test run)
 
 ## Dependencies
