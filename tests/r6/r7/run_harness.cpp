@@ -448,24 +448,28 @@ std::map<std::string, std::string> songRow(const std::string& index, const std::
 
 // MG-3154: two different songs under one arm, unit and seed are both kept and listed, and a second run at the same
 // time leaves every file of the first as it was. RE-024..RE-027 are new here (the converted script had no such check).
-void checkKeptSongs(const Planted& pl, const Tree& first) {
+// `side` names the runner: "old" is the older Python version, "new" the subject.
+void checkKeptSongs(const Planted& pl, const std::string& side, const Tree& first) {
+    const std::string label = "routes, " + side + " runner: ";
     const std::string run = "experiments/E-93/20261201T000000Z";
     const std::string one = get(first, run + "/songs/A/u1_s7.mid"), two = get(first, run + "/songs/A/u1_s7_2.mid");
     expect(startsWith(one, "MThd") && two == one + std::string(1, '\0'), "RE-024",
-           "routes: the second song of one name changed the first, or is not kept as it was");
+           label + "the second song of one name changed the first, or is not kept as it was");
     const std::string index = get(first, run + "/songs/index.csv");
     struct Want { const char* file; const std::string& bytes; const char* model; };
     for (const Want& w : {Want{"A/u1_s7.mid", one, "m"}, Want{"A/u1_s7_2.mid", two, ""}}) {
         auto row = songRow(index, w.file);
         expect(row["kind"] == "midi" && row["experiment"] == "E93" && row["arm"] == "A" && row["unit"] == "u1" &&
                    row["seed"] == "7" && row["model"] == w.model && row["sha256"] == mgh::sha256Hex(w.bytes),
-               "RE-025", std::string("routes: songs index row of ") + w.file + ": " + index);
+               "RE-025", label + "songs index row of " + w.file + ": " + index);
     }
     // the first run's output back in place, then the same command at the same time
-    copyTree(pl.tmp / "new-routes", pl.root / "out");
+    mgh::plant::removeTree(pl.root / "out");
+    copyTree(pl.tmp / (side + "-routes"), pl.root / "out");
     const Tree before = tree(pl.root / "out" / "experiments");
-    const auto again = runNew(pl.root, cat({"E93"}, dev()), pl.tmp);
-    expect(again.exitCode == 0, "RE-026", "routes: the second run: exit " + std::to_string(again.exitCode) + ": " + tail(again.err, 600));
+    const auto args = cat({"E93"}, dev());
+    const auto again = side == "old" ? runOld(pl.root, args, pl.tmp) : runNew(pl.root, args, pl.tmp);
+    expect(again.exitCode == 0, "RE-026", label + "the second run: exit " + std::to_string(again.exitCode) + ": " + tail(again.err, 600));
     const Tree after = tree(pl.root / "out" / "experiments");
     const std::string firstRun = "E-93/20261201T000000Z/", secondRun = "E-93/20261201T000000Z-2/";
     std::size_t firstFiles = 0, secondFiles = 0;
@@ -478,7 +482,7 @@ void checkKeptSongs(const Planted& pl, const Tree& first) {
         same = same && old != before.end() && old->second == v;
     }
     expect(same && firstFiles > 0 && firstFiles == before.size() && secondFiles == firstFiles, "RE-027",
-           "routes: the second run changed the first run's songs: " + std::to_string(before.size()) + " files before, " +
+           label + "the second run changed the first run's songs: " + std::to_string(before.size()) + " files before, " +
                std::to_string(firstFiles) + " after, " + std::to_string(secondFiles) + " of the second run");
 }
 
@@ -529,7 +533,8 @@ void caseRunEntry() {
         mgh::writeBytes(bad / key, planted[key]);
         const std::string v = equivVerdict(pl.tmp / "old-routes/r6-dry/E-93", bad / "r6-dry/E-93", {});
         expect(v != "identical", "RE-011", "planted difference: equiv compare reported identical");
-        checkKeptSongs(pl, p.tNew);
+        checkKeptSongs(pl, "old", p.tOld);
+        checkKeptSongs(pl, "new", p.tNew);
     }
     // 2. planted fixture entries, preflight and result faults, an analysis exception
     {
