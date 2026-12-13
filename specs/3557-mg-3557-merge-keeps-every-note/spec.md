@@ -133,5 +133,5 @@ I removed a track. The other version renamed or changed it. I take the other ver
 - The wording of the three answers, the merge window and the commands stay as they are. A merge by command still reports the question and
   writes nothing until it is answered in the app.
 - Two versions that both add a new track are not part of this feature.
-- Evidence: `core.workspace_selective_merge` and `core.workspace_merge_conflicts` (both extended). Written, not run; the run is
+- Evidence: `core.workspace_selective_merge_standalone` (extended). Written, not run; the run is
   deferred to the final test run. The hand trial is recorded in quickstart.md.
