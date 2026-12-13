@@ -25,7 +25,7 @@
 ## Phase 4: Polish
 
 - [x] T008 Describe the line in `docs/mgl/grammar.md` and `docs/lab/reference/mgl/README.md` (the lane layout page is on the branch of MG-3539)
-- [x] T009 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
+- [x] T009 Add the row to `tests/test-audit.tsv` (a `core.` test stays in the core step, so it needs no row in the list of dropped tests)
 - [x] T010 Compile `midigenesis`, `mg_mcp` and the objects of the changed tests without warnings
 - [ ] T011 Run the new test and the recorded plans (left to the final test run)
 
