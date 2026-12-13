@@ -69,3 +69,8 @@ have fixed forms, so a new field changes their recorded versions.
 
 - [ ] T022 [US3] Pass the notes on in the answers of the compile and region tools in src/mcp/tools, with a new version of their recorded form and a
   case in tests/core_standalone/mcp_sent_names_check.cpp (MG-1518 FR-007, FR-008)
+
+## Phase 9: Convergence
+
+- [ ] T023 Compare the requests of a plain song and of a song whose names come out the same once they are cleaned, letter for letter, in tests/core_standalone/sent_names_check.cpp per FR-009 (partial)
+- [ ] T024 Pass the notes on in generator.apply, rhythm.apply and evolve.search too, which also make bars again, in src/mcp/tools, with a case in tests/core_standalone/mcp_sent_names_check.cpp per MG-1518 FR-007 (partial)
