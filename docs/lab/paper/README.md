@@ -140,7 +140,7 @@ None of these changes a registered result. Each is disclosed in the papers or in
 - Three steps of the closing pipeline did not run: MG-823, MG-826 and MG-827 (rulings §193).
 - The governance and docs tests were not run on this branch after the last edits. The owner moved all tests to one run at the end of the current engineering work.
 - For 71 RP-031 run folders no command line was recorded, so the 600 s timeout rests on the run notes and drivers (rulings §221).
-- Counted literature was not checked again for retractions or newer versions, and web links in the papers were not opened (rulings §211).
+- The source register was checked once for retractions and corrections, on 2026-12-12 (rulings §243: none retracted, two corrected). Newer versions were not read, and web links in the papers were not opened (rulings §211).
 - Per-attempt cost figures from the request logs were not made (RP-238, rulings §211).
 - The papers were reviewed with AI help. No second person has read the filled papers closely.
 
