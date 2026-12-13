@@ -29,8 +29,8 @@ No setup task: new source files are found by the build.
 ## Phase 5: Polish
 
 - [X] T008 Describe it in `docs/cli/README.md` and `docs/lab/reference/production/lane-layouts.md`
-- [ ] T009 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
-- [ ] T010 Compile `midigenesis`, `mg_core_tests` without warnings
+- [X] T009 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
+- [X] T010 Compile `midigenesis`, `mg_core_tests` without warnings
 - [ ] T011 Run the new tests (left to the final test run)
 
 ## Dependencies

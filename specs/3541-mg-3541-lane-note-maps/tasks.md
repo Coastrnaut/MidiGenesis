@@ -14,20 +14,20 @@ None: it builds on the lane export.
 
 **Independent test**: the first task of this phase.
 
-- [ ] T001 [US1] Write `tests/core_standalone/lane_note_maps_check.cpp` (`core.lane_note_maps`): map, joined keys, range counted and written, song unchanged, same bytes without settings (FR-001, FR-002, FR-004, FR-005, FR-006)
-- [ ] T002 [US1] Apply map and range in `src/export/lane_export.cpp` (FR-001, FR-002, FR-004)
+- [X] T001 [US1] Write `tests/core_standalone/lane_note_maps_check.cpp` (`core.lane_note_maps`): map, joined keys, range counted and written, song unchanged, same bytes without settings (FR-001, FR-002, FR-004, FR-005, FR-006)
+- [X] T002 [US1] Apply map and range in `src/export/lane_export.cpp` (FR-001, FR-002, FR-004)
 
 ## Phase 4: User Story 2 - Key switches
 
 **Independent test**: the first task of this phase.
 
-- [ ] T003 [US2] Extend the test: switch by word and by articulation, at changes only, at the song's start (FR-003, FR-004)
-- [ ] T004 [US2] Write the key switches in `src/export/lane_export.cpp` (FR-003, FR-004)
+- [X] T003 [US2] Extend the test: switch by word and by articulation, at changes only, at the song's start (FR-003, FR-004)
+- [X] T004 [US2] Write the key switches in `src/export/lane_export.cpp` (FR-003, FR-004)
 
 ## Phase 5: Polish
 
-- [ ] T005 Describe it in `docs/cli/README.md` and `docs/lab/reference/production/lane-layouts.md`
-- [ ] T006 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
+- [X] T005 Describe it in `docs/cli/README.md` and `docs/lab/reference/production/lane-layouts.md`
+- [X] T006 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
 - [ ] T007 Compile `midigenesis`, `mg_core_tests` without warnings
 - [ ] T008 Run the new tests (left to the final test run)
 
