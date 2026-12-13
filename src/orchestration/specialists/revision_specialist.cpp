@@ -202,11 +202,11 @@ RevisionResult proposeRevisions(const Snapshot& snapshot, const CriticReport& cr
                 continue;
             }
             const auto win = windowNotes(rc);
-            if (detail::jaccardDistance(win, current) < kMinRevisionDistance) {
+            if (detail::tooClose(win, current, kMinRevisionDistance)) {
                 out.rejected.push_back({f.id, tag, "the window is (almost) unchanged"});
                 continue;
             }
-            if (std::any_of(kept.begin(), kept.end(), [&](const std::vector<Note>& o) { return detail::jaccardDistance(win, o) < kMinRevisionDistance; })) {
+            if (std::any_of(kept.begin(), kept.end(), [&](const std::vector<Note>& o) { return detail::tooClose(win, o, kMinRevisionDistance); })) {
                 out.rejected.push_back({f.id, tag, "too close to an accepted variant"});
                 continue;
             }

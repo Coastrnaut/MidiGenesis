@@ -22,6 +22,7 @@ QList<KeyReferenceRow> fixedKeyRows() {
         {"Move the note cursor (selects it)", "Ctrl+Right, Ctrl+Left; Ctrl+Up, Ctrl+Down within a chord"},
         {"Extend or toggle the selection", "Ctrl+Shift+arrows, Ctrl+Shift+Home, Ctrl+Shift+End, Ctrl+Space; Ctrl+A selects all"},
         {"Clear the selection, cancel a gesture", "Esc"},
+        {"Isolate the tracks or the bars of the selection, end it", "I, Shift+I, Esc"},  // MG-1562
         {"Create a note after the cursor", "Ctrl+Enter (B toggles the draw tool for the pointer)"},
         {"Move pitch", "Up, Down (Shift: one octave)"},
         {"Move in time", "Right, Left (one grid step with snap, else one beat)"},
@@ -31,6 +32,9 @@ QList<KeyReferenceRow> fixedKeyRows() {
         {"Copy, paste, duplicate", "Ctrl+C, Ctrl+V, Ctrl+Shift+V (into the active track), Ctrl+D"},
         {"Switch the active track", "Alt+Down next, Alt+Up previous visible, editable track (wraps)"},
         {"Zoom, scroll, fit", "Ctrl+= / Ctrl+-, Ctrl+Shift+= / Ctrl+Shift+-, Page Up/Down, Ctrl+Page Up/Down, Z, X"},
+        {"Scale guide on or off", "K"},  // MG-1819
+        {"Chord guide on or off", "J"},
+        {"Pitch view or drum lanes for percussion tracks", "Ctrl+Shift+D"},
     };
     QList<KeyReferenceRow> rows;
     for (const auto& r : kRoll) rows.push_back({roll, QObject::tr(r[0]), QString::fromLatin1(r[1]), {}, {}});

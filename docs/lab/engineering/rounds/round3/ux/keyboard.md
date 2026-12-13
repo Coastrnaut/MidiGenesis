@@ -7,7 +7,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 - Windows conventions (S490, S491, S495): Ctrl+N/O/S/Z/Y, Alt+letter access keys that are unique in each menu and in the menu bar, F6/Shift+F6 for moving between panes (MG-528, see Focus regions), and F10 to activate the menu bar.
 - Scopes: `window` commands work everywhere in the studio. A `panel:<dock>` shortcut works only while focus is inside that panel. A panel key must not equal a window key or Alt plus a menu-bar access key. The same key may be used in two different panels.
 - Reserved keys, refused in the editor: Tab, Shift+Tab, Esc, F6, Shift+F6, F10, Alt+F4, Ctrl+Tab and Ctrl+Shift+Tab. The one exception is F6 or Shift+F6, which can be given back to the pane command that owns it by default. Alt plus any menu-bar access key is refused as well.
-- Editing: Tools > Keyboard shortcuts (Alt+T, K) shows every command and lets you assign a key, clear it or reset all keys. A conflicting key is refused, and the message names the other command. Clearing a key always leaves the menu path. Changes are stored per user, as overrides only, in the settings group `keymap/`. They are never stored in a song.
+- Editing: Tools > Keyboard shortcuts (Alt+T, K) shows every command and lets you assign a key, clear it or reset all keys. After the commands it lists the fixed keys of the piano roll and for focus, which cannot be changed (MG-1819). A conflicting key is refused, and the message names the other command. Clearing a key always leaves the menu path. Changes are stored per user, as overrides only, in the settings group `keymap/`. They are never stored in a song.
 - Fixed baseline conflicts: Transport moved from Alt+T, which it shared with Tools, to Alt+N. The Generators export shortcut moved from Alt+E, which hid the Edit menu, to Alt+X. Twelve panels gained View > Panels commands. Quit gained Ctrl+Q, because Windows defines no standard Quit key.
 - Command palette (MG-401): Ctrl+K opens it in both shells. Type a command name, a music term (loop, bounce, regen)
   or a menu path; Up/Down, Page Up/Page Down, Home/End (empty query) and Ctrl+Home/Ctrl+End move; Enter runs the selected command exactly as
@@ -206,6 +206,7 @@ note operation has a key; each press is at most one edit through the same lock a
 | Move the note cursor (selects it) | Ctrl+Right, Ctrl+Left; Ctrl+Up, Ctrl+Down within a chord | MG-419 |
 | Extend or toggle the selection | Ctrl+Shift+arrows, Ctrl+Shift+Home, Ctrl+Shift+End, Ctrl+Space; Ctrl+A selects all | MG-419, MG-414 |
 | Clear the selection, cancel a gesture | Esc | MG-419, MG-421 |
+| Isolate the tracks or the bars of the selection, end it | I, Shift+I, Esc | MG-1562 |
 | Create a note after the cursor | Ctrl+Enter (B toggles the draw tool for the pointer) | MG-420 |
 | Move pitch | Up, Down (Shift: one octave) | MG-413 |
 | Move in time | Right, Left (one grid step with snap, else one beat) | MG-413, MG-417 |
@@ -215,6 +216,9 @@ note operation has a key; each press is at most one edit through the same lock a
 | Copy, paste, duplicate | Ctrl+C, Ctrl+V, Ctrl+Shift+V (into the active track), Ctrl+D | MG-422 |
 | Switch the active track | Alt+Down next, Alt+Up previous visible, editable track (wraps) | MG-530 |
 | Zoom, scroll, fit | Ctrl+= / Ctrl+-, Ctrl+Shift+= / Ctrl+Shift+-, Page Up/Down, Ctrl+Page Up/Down, Z, X | MG-418 |
+| Scale guide on or off | K | MG-425 |
+| Chord guide on or off | J | MG-425 |
+| Pitch view or drum lanes for percussion tracks | Ctrl+Shift+D | MG-426 |
 
 Screen readers: the roll is a list. Each note in view is a list item named with its pitch name and number, bar and
 beat, length in beats and ticks, velocity, track number and name, and its states (note cursor, selected, locked,

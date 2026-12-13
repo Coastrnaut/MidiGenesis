@@ -472,10 +472,11 @@ void TestOrchRevision::outsideAndDistance() {
     shorter.front().duration = 12;
     shorter.front().velocity = 1;
     QCOMPARE(orch::detail::jaccardDistance(line(10), shorter), 0.0);
-    QVERIFY(orch::detail::jaccardDistance(line(8), line(9)) >= orch::kMinRevisionDistance);   // 1/9: far enough
-    QVERIFY(orch::detail::jaccardDistance(line(10), line(11)) < orch::kMinRevisionDistance);  // 1/11: too close
-    // 1/10 is the limit itself. 1 - 9/10 is a little less than 0.1 in computer arithmetic, so it counts as too close.
-    QVERIFY(orch::detail::jaccardDistance(line(9), line(10)) < orch::kMinRevisionDistance);
+    const auto tooClose = [](const std::vector<Note>& a, const std::vector<Note>& b) { return orch::detail::tooClose(a, b, orch::kMinRevisionDistance); };
+    QVERIFY(!tooClose(line(8), line(9)));   // 1/9
+    QVERIFY(!tooClose(line(9), line(10)));  // 1/10, the limit itself, although the computed value is a hair less than 0.1
+    QVERIFY(tooClose(line(10), line(11)));  // 1/11
+    QVERIFY(tooClose(line(19), line(20)));  // 1/20
 }
 
 MG_QTEST_GUILESS_MAIN(test_orch_revision, TestOrchRevision)
