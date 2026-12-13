@@ -1467,6 +1467,32 @@ int checkMergeAgain() {
     return 0;
 }
 
+// After a merge in both directions the organ of the idea has the number that the strings have in the main version. Choosing the organ
+// takes the organ only.
+int checkChosenTrackAfterTwoMerges() {
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "chosen").take();
+    auto main = DocumentBridge::attach(svc).take();
+    CHECK(main.edit(song(), "seed").ok());
+    CHECK(svc.createBranch("idea", BranchKind::Alternative, "main", Actor::user()).ok());
+    auto idea = DocumentBridge::attach(svc, "idea").take();
+    Composition m = main.score(), i = idea.score();
+    addTrack(m, "Strings", 8, 48, 4);
+    addTrack(i, "Organ", 6, 60, 5);
+    CHECK(main.edit(m, "strings").ok() && idea.edit(i, "organ").ok());
+    CHECK(mergeInto(main, svc, "main", "idea").ok() && mergeInto(idea, svc, "idea", "main").ok());
+    Composition both = idea.score();
+    MergeScope organ;
+    for (mg::Track& t : both.tracks) {
+        if (t.name == "Organ") organ.tracks = {t.id};
+        if (t.name == "Organ" || t.name == "Strings") t.notes[0].pitch = 99;
+    }
+    CHECK(organ.tracks == std::vector<StableId>{named(main.score(), "Strings")->id});
+    CHECK(idea.edit(both, "both changed").ok() && mergeInto(main, svc, "main", "idea", organ).ok());
+    CHECK(named(main.score(), "Organ")->notes[0].pitch == 99 && *named(main.score(), "Strings") == m.tracks[2]);
+    return 0;
+}
+
 // Without the remembered numbers, or when they cannot be read, a merge still works and has every number once.
 int checkUnreadableNumbers() {
     MemoryWorkspaceStore store;
@@ -1540,7 +1566,7 @@ MG_TEST_MAIN(workspace_selective_merge_core_check) {
     if (checkNewNumbersAreFollowed() || checkRememberedNumbersText()) return 1;
     if (checkBothAddedATrack() || checkTrackMeetsNote() || checkChannelsOfAddedTracks() || checkOneSidedAdditionsStayAsTheyWere()) return 1;
     if (checkAddedTrackOfAPartialMerge() || checkSameTrackInBoth() || checkAdditionsAgainstOracle()) return 1;
-    if (checkMergeAgain() || checkUnreadableNumbers()) return 1;
+    if (checkMergeAgain() || checkChosenTrackAfterTwoMerges() || checkUnreadableNumbers()) return 1;
     std::puts("workspace_selective_merge_check: OK");
     return 0;
 }
