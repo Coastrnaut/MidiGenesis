@@ -10,6 +10,7 @@
 #include "midigenesis/ai/structured.h"
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/preview.h"
@@ -78,8 +79,8 @@ std::vector<SongToolSpec> buildSpecs() {
         {"song.metrics", C::Read, A::Both,
          "Measure the symbolic metrics of one family on the current song version (value 0..1, raw value, units, confidence; unknown "
          "values are never zero). Unknown families list the available ones. Estimates of measurable properties, not quality "
-         "judgements. Read only.",
-         strictObject({{"family", typed("string", "metric family, e.g. pitch, interval, harmony.ext, baseline.harmony, baseline.rhythm")}})},
+         "judgements. Family playing tells for each pitched part how long it sounds, rests or only plays shortened notes. Read only.",
+         strictObject({{"family", typed("string", "metric family, e.g. pitch, interval, harmony.ext, baseline.harmony, baseline.rhythm, playing")}})},
         {"song.check_draft", C::Read, A::Both,
          "Check a draft before you give it, with the same rules the session applies: kind 'transaction' (an MGL patch object with "
          "ops replace_motif, revise_chord, regenerate_phrase, adjust_track) or 'plan' (a complete MGL plan text) gets the MGL dry "
@@ -290,15 +291,23 @@ Json metricRow(const analysis::MetricValue& v) {
     return x;
 }
 
+constexpr const char* kPlayingFamily = "playing";
+
 ai::ToolOutcome metrics(const Json& in, const Composition& c) {
     const std::string family = in["family"].asString();
-    const auto all = analysis::computeSymbolicMetrics(c);
-    const auto vals = familyValues(all, family);
     Json j = Json::object();
     j["family"] = Json(family);
+    if (family == kPlayingFamily) {  // MG-3056: a report of its own, not a registered metric
+        j["playing"] = analysis::playingReportToJson(analysis::playingReport(c));
+        j["aesthetic_judgement"] = Json(false);
+        return ok(j);
+    }
+    const auto all = analysis::computeSymbolicMetrics(c);
+    const auto vals = familyValues(all, family);
     if (vals.empty()) {
         j["metrics"] = Json::array();
         j["available_families"] = familiesOf(all);
+        j["available_families"].push(Json(kPlayingFamily));
         return {false, "orch.songtool.family: unknown metric family '" + family + "'; available: " + j["available_families"].dump()};
     }
     Json rows = Json::array();

@@ -19,6 +19,7 @@
 #include "midigenesis/analysis/evaluation_view.h"
 #include "midigenesis/analysis/localization.h"
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/analysis/ranking.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/mcp/music_tools.h"
@@ -249,6 +250,18 @@ ToolOutcome gate(const Json& a, ToolContext& ctx) {
 
 // ---------------- evaluate.metrics ----------------
 
+// MG-3056: the fields of analysis::playingReportToJson.
+Json playingSchema() {
+    return parse(R"({"type":"object","required":["tracks","left_out","bounds"],"properties":{
+      "tracks":{"type":"array","items":{"type":"object","required":["track","role","notes","sounding","pedal_held","shortened","rest"],"properties":{
+        "track":{"type":"string"},"role":{"type":"string"},"notes":{"type":"integer","minimum":0},
+        "sounding":{"type":"number"},"pedal_held":{"type":"number"},"shortened":{"type":"number"},"rest":{"type":"number"},
+        "rests":{"type":"integer","minimum":0},"shortened_notes":{"type":"integer","minimum":0},"longest_rest_beats":{"type":"number"}}}},
+      "left_out":{"type":"array","items":{"type":"string"}},
+      "bounds":{"type":"object","required":["kind"],"properties":{"rest_from_beats":{"type":"number"},"short_rest_from_beats":{"type":"number"},
+        "pedal_down_from":{"type":"integer"},"kind":{"type":"string"}}}}})");
+}
+
 ToolOutcome metrics(const Json& a, ToolContext& ctx) {
     auto t = targetOf(a, ctx);
     if (!t.ok()) return fail(t.error());
@@ -331,6 +344,18 @@ ToolOutcome metrics(const Json& a, ToolContext& ctx) {
     r["summary"] = std::move(s);
     r["scope"] = scopeJson(scope.value());
     r["compact"] = Json(compact);
+    if (family.empty() && !a.contains("ids") && first == 0) {  // MG-3056: once, with the first page of the whole evaluation
+        analysis::PlayingScope part;
+        part.track = static_cast<int>(scope.value().trackIndex);
+        if (scope.value().fromBar > 0) {
+            part.from = c.timeMap.barToTick(static_cast<int>(scope.value().fromBar - 1));
+            part.to = c.timeMap.barToTick(static_cast<int>(scope.value().toBar));
+        }
+        analysis::PlayingReport played = analysis::playingReport(c, part);
+        for (auto& row : played.tracks) row.track = clip(row.track, 64);
+        for (auto& name : played.leftOut) name = clip(name, 64);
+        r["playing"] = analysis::playingReportToJson(played);
+    }
     r["assessment"] = assessment();
     return ok(std::move(r));
 }
@@ -665,7 +690,8 @@ void registerEvaluationTools(ToolRegistry& r) {
                         "or advisory band (a degenerate calibrated band, band_degenerate, is read against the advisory range; see metrics.styles). "
                         "Optional scope: track (name) and section or from_bar/to_bar measure only those notes (scope in the result). "
                         "compact keeps id, value, confidence, unknown and the fit (descriptors, prose and, with a style, the advisory range "
-                        "are omitted).") + measuring,
+                        "are omitted). The first page without family and ids also has `playing`: for each pitched track the shares of the time that "
+                        "it sounds, is held by the pedal, is only shortened notes and is rest, with the bounds used.") + measuring,
             std::move(mschema),
             pageOutputSchema(parse(R"({"type":"object","required":["id","confidence","unknown"],"properties":{
               "band_degenerate":{"type":"boolean"},
@@ -679,6 +705,7 @@ void registerEvaluationTools(ToolRegistry& r) {
                                 "whole_song":{"type":"boolean"},"track":{"type":"string"},"track_index":{"type":"integer","minimum":-1},"section":{"type":"string"},
                                 "from_bar":{"type":"integer","minimum":-1},"to_bar":{"type":"integer","minimum":-1},"notes":{"type":"integer","minimum":0}}})")},
                               {"compact", parse(R"({"type":"boolean"})")},
+                              {"playing", playingSchema()},
                               {"assessment", assessmentSchema()}}),
             {"score.read"}, SideEffect::ReadOnly, metrics);
 

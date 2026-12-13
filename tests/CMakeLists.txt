@@ -108,6 +108,9 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/mgl/CMakeLists.txt")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/regression/CMakeLists.txt")
 
+# MG-3056, MG-2999: how the parts are played.
+include("${CMAKE_CURRENT_SOURCE_DIR}/analysis/CMakeLists.txt")
+
 include("${CMAKE_CURRENT_SOURCE_DIR}/fluidsynth/CMakeLists.txt")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/listen/listen.cmake")  # MG-1140
 

@@ -20,6 +20,7 @@
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/expression_report.h"
+#include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/registry_report.h"
 #include "midigenesis/analysis/seam_metrics.h"
@@ -399,6 +400,8 @@ int cmdAnalyze(const Args& a) {
     }
     if (const auto expression = analysis::expressionReport(c.value()); !expression.empty())  // MG-1393
         out["expression"] = analysis::expressionReportToJson(expression);
+    if (const auto playing = analysis::playingReport(c.value()); !all && !playing.empty())  // MG-3056
+        out["playing"] = analysis::playingReportToJson(playing);
     const auto statedGenre = c.value().metadata.find("mgl.genre");  // MG-1396: GENRE of the MGL plan
     const bool stated = statedGenre != c.value().metadata.end();
     if (stated || a.has("brief"))

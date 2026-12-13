@@ -1,0 +1,104 @@
+// MG-3056: rests and shortened notes are reported apart. One case for each CTest entry; the parts are made up for this test.
+#include "mg_test_main.h"
+
+#include <cmath>
+#include <cstdio>
+#include <string>
+#include <vector>
+
+#include "midigenesis/analysis/playing_report.h"
+
+using namespace mg;
+
+#define PR_CHECK(x) do { if (!(x)) { std::printf("playing_report_check: FAIL %s (line %d)\n", #x, __LINE__); return 1; } } while (0)
+
+namespace {
+
+constexpr Tick kBeat = 480;
+
+// Eight bars of 4/4 with one part.
+Composition songOf(const std::vector<Note>& notes) {
+    Composition c;
+    c.sections.push_back({"A", "verse", 0, 8});
+    Track t;
+    t.name = "GUITAR";
+    t.role = TrackRole::Guitar;
+    t.notes = notes;
+    c.tracks.push_back(t);
+    return c;
+}
+
+Note noteAt(Tick start, Tick length, int pitch = 60) {
+    Note n;
+    n.start = start;
+    n.duration = length;
+    n.pitch = pitch;
+    return n;
+}
+
+// One note on each of the 32 beats.
+std::vector<Note> everyBeat(Tick length) {
+    std::vector<Note> notes;
+    for (int i = 0; i < 32; ++i) notes.push_back(noteAt(i * kBeat, length, 60 + i % 5));
+    return notes;
+}
+
+bool near(double a, double b) { return std::fabs(a - b) < 0.001; }
+analysis::PlayingTrack measured(const Composition& c) { return analysis::playingReport(c).tracks.at(0); }
+bool wholeTime(const analysis::PlayingTrack& t) { return near(t.sounding + t.pedalHeld + t.shortened + t.rest, 1.0); }
+
+int restsAndShortenedNotes() {
+    // Short notes on every beat: no rest between them; the half beat after the last note is rest.
+    const auto staccato = measured(songOf(everyBeat(kBeat / 2)));
+    PR_CHECK(near(staccato.sounding, 0.5) && near(staccato.shortened, 31.0 / 64) && near(staccato.rest, 1.0 / 64));
+    PR_CHECK(staccato.shortenedNotes == 31 && staccato.rests == 1 && wholeTime(staccato));
+
+    // A bar of tied notes and a silent bar in turn: the same share of silence, and all of it is rest.
+    std::vector<Note> phrases;
+    for (const auto& n : everyBeat(kBeat))
+        if ((n.start / (4 * kBeat)) % 2 == 0) phrases.push_back(n);
+    const auto pausing = measured(songOf(phrases));
+    PR_CHECK(near(pausing.sounding, 0.5) && near(pausing.rest, 0.5) && near(pausing.shortened, 0.0));
+    PR_CHECK(pausing.rests == 4 && pausing.shortenedNotes == 0 && near(pausing.longestRestBeats, 4.0) && wholeTime(pausing));
+    // A report that swaps the two groups, or puts them together, cannot give both results above.
+    PR_CHECK(staccato.shortened > staccato.rest && pausing.rest > pausing.shortened);
+
+    // The border: three quarters of a beat of silence after a quarter of sound is a rest, after equal length it is not.
+    const auto shortThenSilent = measured(songOf(everyBeat(kBeat / 4)));
+    PR_CHECK(near(shortThenSilent.shortened, 0.0) && shortThenSilent.rests == 32);
+
+    // A held pedal fills the silence.
+    Composition pedalled = songOf(everyBeat(kBeat / 2));
+    pedalled.tracks[0].controls.push_back({0, ControlType::ControlChange, 64, 127});
+    const auto held = measured(pedalled);
+    PR_CHECK(near(held.pedalHeld, 0.5) && near(held.shortened, 0.0) && near(held.rest, 0.0) && held.rests == 0 && wholeTime(held));
+
+    // Nothing to play is all rest; a song without length has no shares; drums are named as left out.
+    PR_CHECK(near(measured(songOf({})).rest, 1.0));
+    PR_CHECK(analysis::playingReport(Composition{}).empty());
+    Composition drums = songOf(everyBeat(kBeat));
+    drums.tracks[0].role = TrackRole::Drums;
+    PR_CHECK(analysis::playingReport(drums).tracks.empty() && analysis::playingReport(drums).leftOut == std::vector<std::string>{"GUITAR"});
+
+    // A range counts only its own time: bar 2 of the pausing part is silent.
+    analysis::PlayingScope bar2;
+    bar2.from = 4 * kBeat;
+    bar2.to = 8 * kBeat;
+    PR_CHECK(near(analysis::playingReport(songOf(phrases), bar2).tracks.at(0).rest, 1.0));
+
+    const Json j = analysis::playingReportToJson(analysis::playingReport(songOf(phrases)));
+    PR_CHECK(j["bounds"]["rest_from_beats"].asDouble() == 1.0 && j["bounds"]["kind"].asString() == "convention, not measured");
+    PR_CHECK(near(j["tracks"].asArray().at(0)["rest"].asDouble(), 0.5));
+    PR_CHECK(analysis::playingReportText(analysis::playingReport(songOf(phrases))).find("GUITAR: sounds 50%, rests 50%, shortened notes 0%") == 0);
+    return 0;
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(playing_report_check, int argc, char** argv) {
+    const std::string wanted = argc > 1 ? argv[1] : "";
+    int failed = 2;
+    if (wanted == "playing_report") failed = restsAndShortenedNotes();
+    if (failed == 0) std::printf("playing_report_check %s: OK\n", wanted.c_str());
+    return failed;
+}

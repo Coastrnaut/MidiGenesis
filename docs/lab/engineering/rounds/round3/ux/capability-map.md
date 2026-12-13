@@ -902,6 +902,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `reviewerDashboardStatus` | control | Studio 2.0 shell, Roles dock (reviewer dashboard panel, MG-480) | Analyze | Both | View > Roles > Review coverage | 2 | MG-480 status |
 | `providerTimeout` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `qualityDashboard` | control | Quality dock content | Analyze | Both | Analyze workspace (default) | 1 |  |
+| `qualityPlaying` | status | Quality dock content | Analyze | Both | Analyze workspace (default) | 1 | MG-3056 how long each part sounds, rests or plays shortened notes |
 | `removeApiKey` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `removeLocalProfile` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `removeProvider` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
