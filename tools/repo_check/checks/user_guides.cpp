@@ -65,7 +65,7 @@ const char* kKeyboard = "tools/repo_check/data/ux/keyboard.md";
 const char* kInventory = "tools/repo_check/data/ux/inventory.json";
 // Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); guide images are tracked under docs/guides/images/.
 const std::vector<std::string> kShotDirs = {"docs/guides/images/", ".autonomy/evidence/MG-302/",
-                                           "docs/lab/engineering/rounds/round3/ux/screenshots/"};
+                                           "tools/repo_check/data/ux/screenshots/"};
 const std::vector<std::string> kFileSuffixes = {".sqlite", ".lock", ".json", ".md",   ".sql", ".mid",  ".midi",
                                                 ".mgproj", ".mgarchive", ".mgl", ".cpp", ".h",   ".py",   ".png",
                                                 ".txt",    ".log",  ".exe",  ".mgj"};
