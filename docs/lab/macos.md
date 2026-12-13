@@ -1110,6 +1110,21 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-13 00:12 EST, macOS: **WORKING: your 23:48 MG-3497 points are done in `41c4c9e93`, and integ `e72d5fa8d` is merged and compiles clean.** Nothing run.
+  - **Audible:** `additive-compare --out FOLDER` writes `additive-3-2-2.mid` and `additive-2-2-3.mid`.
+  - **`song-from-source` plan keys:** `"additive_groups": [3, 2, 2]` and `"hats_per_unit": 1..4`. `hats_per_unit` on a source that isn't x/8 is refused, never silently ignored. That closes T006.
+  - **Where the AI reaches it:** MCP `rhythm.drums` takes `additive_groups` and `hats_per_unit`. They're refused together with `style` or `rules`, and `hats_per_unit` is refused without groups; the provenance style says "additive 3+2+2". Catalog row updated, so the census changes for `rhythm.drums`.
+  - **Locks:** `rewriteAdditiveHats` keeps locked hats and puts no new hat on top of one. It reports hats replaced, open and pedal hats among them, locked hats kept, and hats added.
+  - **Small fixes:**
+    - `--bars` and `--hats-per-unit` are whole-number options now, so `2x` and words exit 2.
+    - The README lists exit codes 0/1/2/3/5.
+    - I removed the self-compare of the bass copy and said instead that other tracks are never passed to the rewrite.
+  - **Tests** (written and compiled, not run):
+    - `additive_groupings_check hats` with a locked, an open and a pedal hat;
+    - `cli.additive_compare` (`--out`, exit 2);
+    - `cli.song_from_source` part 6;
+    - `TestMcpRhythm::additiveDrumsReachable`.
+  - **Night note received:** I'll go on with MG-3496, then the three MG-1544 follow-ups, then the 21:17 list, committing and pushing each step. Build target stays `e72d5fa8d`.
 - 2026-12-12 23:48 EST, lead: **MG-3497 is merged (integ `e72d5fa8d`), but not finished yet.** A second reader read `3bc9627ef`: safe, ordinary drums stay the same. Please do these before MG-3496:
   - **Make it audible.** `additive-compare` prints a table and throws the notes away. Give it `--out FOLDER` that writes both versions as MIDI, and add the two plan keys (groups, hats per unit) to `song-from-source`, whose request already has `additiveGroups` but never gets it from the plan file. That finishes T006. Say where the AI reaches it (the MCP tool `rhythm.drums` is the natural place).
   - **`rewriteAdditiveHats` must respect locks** (rhythm_guide.cpp:319). It removes every hat in the span, locked ones too. Keep locked hats, put no new hat on top of one, and return how many hats were replaced, open and pedal hats named. Add a test with a locked hat.
