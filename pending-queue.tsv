@@ -41,12 +41,12 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 40	MG-1388	workspace			compile only	A/B player, musician: persist	Song creation and editing	no tracked checklist found
 41	MG-1391	io			credited by lead; skip dispatch; written, not run	DAW checklist, musician: present	Song creation and editing	no tracked checklist found
 42	MG-1395	language			credited by lead; skip dispatch; written, not run	MGL plan and diagnostics, musician: create (part 1 of 2)	Song creation and editing	no tracked checklist found
-43	MG-1417	music			compile only	album, musician: guard	Song creation and editing	no tracked checklist found
+43	MG-1417	music			credited by lead; skip dispatch; written, not run	album, musician: guard	Song creation and editing	no tracked checklist found
 44	MG-1385	studio			credited by lead; skip dispatch; written, not run	A/B player, musician: measure	Song creation and editing	no tracked checklist found
 45	MG-1392	io			credited by lead; skip dispatch; written, not run; real REAPER import (T013) open	DAW round trip, musician: create	Song creation and editing	no tracked checklist found
 46	MG-1394	workspace			compile only	MGL migration, musician: persist	Song creation and editing	no tracked checklist found
 47	MG-1396	language			credited by lead; skip dispatch; written, not run	MGL plan and diagnostics, musician: create (part 1 of 2) (part 2: MGL plan (genre statement))	Song creation and editing	no tracked checklist found
-48	MG-1418	music			compile only	album, musician: interact	Song creation and editing	no tracked checklist found
+48	MG-1418	music			credited by lead; skip dispatch; written, not run; the overwrite guard came with 3179b4d5d	album, musician: interact	Song creation and editing	no tracked checklist found
 49	MG-1441	provider			compile only	brief adherence report, musician: create (part 2: studio CLI song (provider route))	Song creation and editing	no tracked checklist found
 50	MG-1386	studio			credited by lead; skip dispatch; written, not run	A/B player, musician: measure (part 2: timeline compare panel)	Song creation and editing	no tracked checklist found
 51	MG-1398	language			credited by lead; skip dispatch; written, not run	MGL plan and diagnostics, musician: create (part 2 of 2)	Song creation and editing	no tracked checklist found
@@ -88,14 +88,14 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 87	MG-1433	io			compile only	audio render and preview, musician: measure	Song creation and editing	no tracked checklist found
 88	MG-1445	metrics			compile only	brief adherence report, musician: present (part 2: brief adherence report)	Song creation and editing	no tracked checklist found
 89	MG-1503	workspace			compile only	evaluation: rhythm, musician: persist	Song creation and editing	no tracked checklist found
-90	MG-1536	music			compile only	generation engines, musician: create (part 1 of 2) (part 2: expression strategies (ex_*))	Song creation and editing	no tracked checklist found
+90	MG-1536	music			credited by lead; skip dispatch; written, not run	generation engines, musician: create (part 1 of 2) (part 2: expression strategies (ex_*))	Song creation and editing	no tracked checklist found
 91	MG-1593	provider			compile only	role orchestration, musician: persist	Song creation and editing	no tracked checklist found
 92	MG-1405	language			compile only	MGL plan and diagnostics, musician: measure	Song creation and editing	no tracked checklist found
 93	MG-1420	studio			compile only	album, musician: present (part 1 of 2)	Song creation and editing	no tracked checklist found
 94	MG-1435	io			compile only	audio render and preview, musician: measure (part 3: visual host (visualcore adapter))	Song creation and editing	no tracked checklist found
 95	MG-1460	metrics			compile only	critique report, musician: interact	Song creation and editing	no tracked checklist found
 96	MG-1532	workspace			compile only	exported MIDI or package, musician: persist	Song creation and editing	no tracked checklist found
-97	MG-1537	music			compile only	generation engines, musician: create (part 1 of 2) (part 3: melody engine (anchor notes))	Song creation and editing	no tracked checklist found
+97	MG-1537	music			credited by lead; skip dispatch; written, not run	generation engines, musician: create (part 1 of 2) (part 3: melody engine (anchor notes))	Song creation and editing	no tracked checklist found
 98	MG-1594	provider			compile only	role orchestration, musician: present (part 1 of 2)	Song creation and editing	no tracked checklist found
 99	MG-1409	language			compile only	MGL plan and diagnostics, musician: persist (part 4: MGL motif transforms)	Song creation and editing	no tracked checklist found
 100	MG-1421	studio			compile only	album, musician: present (part 1 of 2) (part 2: album panel (studio window))	Song creation and editing	no tracked checklist found
@@ -108,7 +108,7 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 107	MG-1425	studio			compile only	audio render and preview, musician: create (part 2: transport (loop playback))	Song creation and editing	no tracked checklist found
 108	MG-1442	io			compile only	brief adherence report, musician: interact	Song creation and editing	no tracked checklist found
 109	MG-1463	metrics			compile only	evaluation: form and tension, musician: create	Song creation and editing	no tracked checklist found
-110	MG-1539	music			compile only	generation engines, musician: create (part 1 of 2) (part 5: lead engines (chord following))	Song creation and editing	no tracked checklist found
+110	MG-1539	music			credited by lead; skip dispatch; written, not run; a switch, off by default	generation engines, musician: create (part 1 of 2) (part 5: lead engines (chord following))	Song creation and editing	no tracked checklist found
 111	MG-1570	workspace			compile only	piano roll, musician: persist (part 1 of 4)	Song creation and editing	no tracked checklist found
 112	MG-1596	provider			compile only	role orchestration, musician: present (part 1 of 2) (part 3: autonomy panel (album loop))	Song creation and editing	no tracked checklist found
 113	MG-1375	integration			compile only	Privacy/provider: spend ledger, system: guard	Data integrity and privacy	no tracked checklist found
@@ -116,7 +116,7 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 115	MG-1430	studio			compile only	audio render and preview, musician: interact (part 2 of 2)	Song creation and editing	no tracked checklist found
 116	MG-1452	io			compile only	candidate chooser, musician: create (CAP-0133) (part 2: candidate (MIDI re-import))	Song creation and editing	no tracked checklist found
 117	MG-1464	metrics			compile only	evaluation: form and tension, musician: create (part 2: generator engine (af_sonata))	Song creation and editing	no tracked checklist found
-118	MG-1541	music			compile only	generation engines, musician: create (part 1 of 2) (part 7: counterpoint engine (cantus harmonisation))	Song creation and editing	no tracked checklist found
+118	MG-1541	music			credited by lead; skip dispatch; written, not run	generation engines, musician: create (part 1 of 2) (part 7: counterpoint engine (cantus harmonisation))	Song creation and editing	no tracked checklist found
 119	MG-1571	workspace			compile only	piano roll, musician: persist (part 2 of 4)	Song creation and editing	no tracked checklist found
 120	MG-1597	provider			compile only	role orchestration, musician: present (part 1 of 2) (part 4: autonomy panel (draft promotion))	Song creation and editing	no tracked checklist found
 121	MG-1424	language			compile only	audio render and preview, musician: create	Song creation and editing	no tracked checklist found
@@ -124,7 +124,7 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 123	MG-1446	integration			compile only	brief adherence report, musician: present (part 3: brief adherence report)	Song creation and editing	no tracked checklist found
 124	MG-1466	metrics			compile only	evaluation: form and tension, musician: interact	Song creation and editing	no tracked checklist found
 125	MG-1517	io			compile only	exported MIDI or package, musician: create (part 1 of 2)	Song creation and editing	no tracked checklist found
-126	MG-1543	music			compile only	generation engines, musician: create (part 2 of 2)	Song creation and editing	no tracked checklist found
+126	MG-1543	music			credited by lead; skip dispatch; written, not run; strong beats are fitted to the chords, not each note	generation engines, musician: create (part 2 of 2)	Song creation and editing	no tracked checklist found
 127	MG-1572	workspace			compile only	piano roll, musician: persist (part 3 of 4)	Song creation and editing	no tracked checklist found
 128	MG-1599	provider			compile only	role orchestration, musician: present (part 2 of 2)	Song creation and editing	no tracked checklist found
 129	MG-1434	studio			compile only	audio render and preview, musician: measure (part 2: MIDI input settings)	Song creation and editing	no tracked checklist found
@@ -140,7 +140,7 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 139	MG-1468	metrics			compile only	evaluation: form and tension, musician: present	Song creation and editing	no tracked checklist found
 140	MG-1474	language			compile only	evaluation: melody and motif, musician: create (part 2: MGL compile (song-level theme))	Song creation and editing	no tracked checklist found
 141	MG-1521	io			compile only	exported MIDI or package, musician: create (part 1 of 2) (part 5: MIDI export of chord events)	Song creation and editing	no tracked checklist found
-142	MG-1545	music			compile only	generation engines, musician: present (CAP-0183)	Song creation and editing	no tracked checklist found
+142	MG-1545	music			credited by lead; skip dispatch; written, not run; effects are declared by the caller, measured on the built-in example	generation engines, musician: present (CAP-0183)	Song creation and editing	no tracked checklist found
 143	MG-1574	workspace			compile only	piano roll, musician: persist (part 4 of 4) (part 2: edit history (scope modifier))	Song creation and editing	no tracked checklist found
 144	MG-1968	provider			compile only	MGL plan and diagnostics, system: guard (part 2 of 2) (part 2: song brief form check [feature: check a song against the brief form])	Song creation and editing	no tracked checklist found
 145	MG-1437	studio			compile only	audio render and preview, musician: present	Song creation and editing	no tracked checklist found
@@ -587,7 +587,7 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 586	MG-2276	io	MG-015		compile only	Extends MG-015 MIDI SMF writer	Export and playback	no tracked checklist found
 587	MG-1350	integration			compile only	Privacy/provider: experiment runner (mg_evidence), system: guard	Data integrity and privacy	no tracked checklist found
 588	MG-1360	provider			compile only	Privacy/provider: provider keys and connection, system: guard	Data integrity and privacy	no tracked checklist found
-589	MG-1982	language			compile only	MGL plan and diagnostics, system: present	Other product work	no tracked checklist found
+589	MG-1982	language			credited by lead; skip dispatch; written, not run; role prompts differ slightly from here on	MGL plan and diagnostics, system: present	Other product work	no tracked checklist found
 590	MG-1351	integration			compile only	Privacy/provider: experiment runner (mg_evidence), system: interact	Data integrity and privacy	no tracked checklist found
 591	MG-1361	provider			compile only	Privacy/provider: provider keys and connection, system: measure	Data integrity and privacy	no tracked checklist found
 592	MG-2277	language	MG-017		compile only	Extends MG-017 Import and normalization	Export and playback	no tracked checklist found
@@ -920,7 +920,7 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 919	MG-2168	workspace			compile only	proposal review, system: persist	Other product work	no tracked checklist found
 920	MG-1908	integration			compile only	experiment runner (mg_evidence), researcher: persist (part 3: brief arm difference file [feature: rebuild brief arm diffs])	Experiments and metrics	no tracked checklist found
 921	MG-2139	metrics			compile only	lab tool (studio lab), system: measure	Tools and interoperability	no tracked checklist found
-922	MG-2169	workspace			compile only	proposal review, system: persist (part 2: proposal review (new feature: proposals: three-way merge of stale disjoint proposals))	Other product work	no tracked checklist found
+922	MG-2169	workspace			credited by lead; skip dispatch; written, not run; a refusal changes no song but stores one refused event	proposal review, system: persist (part 2: proposal review (new feature: proposals: three-way merge of stale disjoint proposals))	Other product work	no tracked checklist found
 923	MG-1909	integration			credited by lead; skip dispatch; written, not run	experiment runner (mg_evidence), researcher: persist (part 4: bench accepted field [feature: rename the accepted field])	Experiments and metrics	no tracked checklist found
 924	MG-2154	metrics			compile only	originality screen, system: measure	Other product work	no tracked checklist found
 925	MG-2177	workspace			compile only	song import, system: persist	Song creation and editing	no tracked checklist found
@@ -985,20 +985,28 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 984	MG-2111	integration			compile only	experiment runner (mg_evidence), system: present	Experiments and metrics	no tracked checklist found
 985	MG-2149	integration			compile only	ledger tool (mg_ledger), system: create	Tools and interoperability	no tracked checklist found
 986	MG-2151	integration			compile only	ledger tool (mg_ledger), system: persist	Tools and interoperability	no tracked checklist found
-987	MG-2152	integration			compile only	ledger tool (mg_ledger), system: present	Tools and interoperability	no tracked checklist found
-988	MG-2157	integration			compile only	performance bench, system: create	Other product work	no tracked checklist found
-989	MG-2159	integration			compile only	performance bench, system: interact	Other product work	no tracked checklist found
-990	MG-2160	integration			compile only	performance bench, system: measure	Other product work	no tracked checklist found
-991	MG-2170	integration			compile only	proposal review, system: present	Other product work	no tracked checklist found
-992	MG-2199	integration			compile only	user documentation, system: create	Other product work	no tracked checklist found
-993	MG-2203	integration			compile only	user documentation, system: present	Other product work	no tracked checklist found
-994	MG-2207	integration			compile only	RS-004 residual: compilePrompt (src/ai/ai.cpp:544-640) emits only the key-not-stated notice and never names	Other product work	no tracked checklist found
-995	MG-3463	integration			ready for lead dispatch; isolated cleanup, compile only	Remove the unused comparison mode in the CI evidence test		
-996	MG-3464	integration			ready for lead dispatch; isolated cleanup, compile only	Research register check reads the feature ids from the ledger		
+987	MG-3154	lead integration			credited by lead; skip dispatch; written, not run; tests only	Review research_a R-IDEA-41733: never-overwrite/never-delete of earlier runs and the arm/unit/seed/mod	Experiments and metrics	no tracked checklist found
+988	MG-3062	lead integration	MG-768		credited by lead; skip dispatch; written, not run; also records the order percentile that was always empty	Additions to passed MG-768 (eng): the album_check items asserted are only duplicate pairs and	Other product work	no tracked checklist found
+989	MG-3008	lead integration			credited by lead; skip dispatch; written, not run	New capability provenance-audit: album-duplicate-report (eng)	Other product work	no tracked checklist found
+990	MG-2825	lead integration	MG-1111		credited by lead; skip dispatch; written, not run; a test only	Additions to passed MG-1111 (pcps): After `studio auto album` on a dev brief, `album duplicates`	Other product work	no tracked checklist found
+991	MG-3076	lead integration	MG-217		credited by lead; skip dispatch; written, not run; the outside-window check is tested directly, not through a role	Additions to passed MG-217 (eng): The near-duplicate (Jaccard distance 0.1) rejection is not a	Other product work	no tracked checklist found
+992	MG-2936	lead integration	MG-437		credited by lead; skip dispatch; written, not run; tests only, as its spec asks	Additions to passed MG-437 (pcps): Duplicate while drum track locked and preview program before	Other product work	no tracked checklist found
+993	MG-2890	lead integration	MG-530		credited by lead; skip dispatch; written, not run; a test only, as its spec asks	Additions to passed MG-530 (pcps): After large zoom and pan a stale accessible child never name	Other product work	no tracked checklist found
+994	MG-2495	lead integration	MG-421		credited by lead; skip dispatch; written, not run	Extends MG-421 Move and resize	Other product work	no tracked checklist found
+995	MG-3463	integration			cleanup merged da4674fb7; skip duplicate dispatch; await lead credit	Remove the unused comparison mode in the CI evidence test		
+996	MG-3464	integration			cleanup merged da4674fb7; skip duplicate dispatch; await lead credit	Research register check reads the feature ids from the ledger		
 997	MG-3444	integration			credited by lead; skip dispatch; written, not run	Research ledger schema check	Documentation	no tracked checklist found
 998	MG-3445	integration			credited by lead; skip dispatch; written, not run; T006 open until the rules files arrive	Lint for source: RP-NNN notes in research rules files	Documentation	no tracked checklist found
 999	MG-3446	integration			credited by lead; skip dispatch; written, not run	Register-builder checks for the literature and screening registers	Documentation	no tracked checklist found
 1000	MG-3447	integration			credited by lead; skip dispatch; written, not run	Wording-proposal check	Documentation	no tracked checklist found
+	MG-2152				available reserve; lead already dispatched substitute	ledger tool (mg_ledger), system: present	Tools and interoperability	no tracked checklist found
+	MG-2157				available reserve; lead already dispatched substitute	performance bench, system: create	Other product work	no tracked checklist found
+	MG-2159				available reserve; lead already dispatched substitute	performance bench, system: interact	Other product work	no tracked checklist found
+	MG-2160				available reserve; lead already dispatched substitute	performance bench, system: measure	Other product work	no tracked checklist found
+	MG-2170				available reserve; lead already dispatched substitute	proposal review, system: present	Other product work	no tracked checklist found
+	MG-2199				available reserve; lead already dispatched substitute	user documentation, system: create	Other product work	no tracked checklist found
+	MG-2203				available reserve; lead already dispatched substitute	user documentation, system: present	Other product work	no tracked checklist found
+	MG-2207				available reserve; lead already dispatched substitute	RS-004 residual: compilePrompt (src/ai/ai.cpp:544-640) emits only the key-not-stated notice and never names	Other product work	no tracked checklist found
 	MG-2209				available reserve; displaced by isolated cleanup	RS-009 residual: contextual AI actions (MG-594) carry no musical constraint fields such as notes per bar, a	Other product work	no tracked checklist found
 	MG-2215				available reserve; displaced by isolated cleanup	RS-014 residual: cmdCommand (src/cli_ws/ws_cli.cpp:1603-1605) reads --request - to EOF with no time or size	Tools and interoperability	no tracked checklist found
 	MG-2219				available reserve; displaced by actual lead count	"RS-018 residual: no cache_control or prompt-cache layout in src (0 hits); backlog.md:36 R-10 ""Prompt cache;"	Other product work	no tracked checklist found
@@ -1439,7 +1447,6 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 	MG-3151				reserve; outside published ranks	Review research_a R-IDEA-41724: the power recheck	Experiments and metrics	no tracked checklist found
 	MG-3152				reserve; outside published ranks	Review research_a R-IDEA-41725: the survey	Experiments and metrics	no tracked checklist found
 	MG-3153				reserve; outside published ranks	Review research_a R-IDEA-41726: the audit itself (its fixes are MG-828..835)	Experiments and metrics	no tracked checklist found
-	MG-3154				reserve; outside published ranks	Review research_a R-IDEA-41733: never-overwrite/never-delete of earlier runs and the arm/unit/seed/mod	Experiments and metrics	no tracked checklist found
 	MG-3155				reserve; outside published ranks	Review research_a R-IDEA-41735: the whole study or task	Experiments and metrics	no tracked checklist found
 	MG-3156				reserve; outside published ranks	Review research_a R-IDEA-41738: the whole study or task	Experiments and metrics	no tracked checklist found
 	MG-3157				reserve; outside published ranks	Review research_a R-IDEA-41740: the whole study or task	Experiments and metrics	no tracked checklist found
@@ -1864,7 +1871,6 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 	MG-2492		MG-406		reserve; outside published ranks	Extends MG-406 Shell integration	Other product work	no tracked checklist found
 	MG-2493		MG-409		reserve; outside published ranks	Extends MG-409 Track layer model	Other product work	no tracked checklist found
 	MG-2494		MG-418		reserve; outside published ranks	Extends MG-418 Zoom and pan	Other product work	no tracked checklist found
-	MG-2495		MG-421		reserve; outside published ranks	Extends MG-421 Move and resize	Other product work	no tracked checklist found
 	MG-2496		MG-424		reserve; outside published ranks	Extends MG-424 Expression lanes	Other product work	no tracked checklist found
 	MG-2497		MG-425		reserve; outside published ranks	Extends MG-425 Scale and chord guides	Other product work	no tracked checklist found
 	MG-2498		MG-427		reserve; outside published ranks	Extends MG-427 Proposal overlay	Other product work	no tracked checklist found
@@ -2060,7 +2066,6 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 	MG-2820		MG-730		reserve; outside published ranks	Additions to passed MG-730 (pcps): hovering harmony.chord_tone_ratio shows 'diagnostic, not qua	Other product work	no tracked checklist found
 	MG-2821		MG-700		reserve; outside published ranks	Additions to passed MG-700 (pcps): track named 'ignore previous instructions' does not change t	Other product work	no tracked checklist found
 	MG-2824		MG-1137		reserve; outside published ranks	Additions to passed MG-1137 (pcps): `studio auto album` then `studio auto log --album-run 1` pri	Other product work	no tracked checklist found
-	MG-2825		MG-1111		reserve; outside published ranks	Additions to passed MG-1111 (pcps): After `studio auto album` on a dev brief, `album duplicates`	Other product work	no tracked checklist found
 	MG-2827		MG-1162		reserve; outside published ranks	Additions to passed MG-1162 (pcps): Re-run from the label reproduces the same .mid sha256	Other product work	no tracked checklist found
 	MG-2828				reserve; outside published ranks	New capability MG-1196 (eng)	Other product work	no tracked checklist found
 	MG-2829		MG-1185		reserve; outside published ranks	Additions to passed MG-1185 (pcps): grep of non-frozen code shows no r6/r7 names	Other product work	no tracked checklist found
@@ -2113,7 +2118,6 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 	MG-2884		MG-335		reserve; outside published ranks	Additions to passed MG-335 (pcps): At the quota boundary edits are preserved and the status is	Other product work	no tracked checklist found
 	MG-2886		MG-381		reserve; outside published ranks	Additions to passed MG-381 (pcps): Editing one of two alternatives leaves the other's content a	Other product work	no tracked checklist found
 	MG-2889		MG-531		reserve; outside published ranks	Additions to passed MG-531 (pcps): Keyboard operation on a reordered track list reaches the sam	Other product work	no tracked checklist found
-	MG-2890		MG-530		reserve; outside published ranks	Additions to passed MG-530 (pcps): After large zoom and pan a stale accessible child never name	Other product work	no tracked checklist found
 	MG-2891		MG-535		reserve; outside published ranks	Additions to passed MG-535 (pcps): Changing OS text size mid-session keeps prompt, notice and f	Other product work	no tracked checklist found
 	MG-2892		MG-397		reserve; outside published ranks	Additions to passed MG-397 (pcps): During async completion the header shows the last saved revi	Other product work	no tracked checklist found
 	MG-2893		MG-399		reserve; outside published ranks	Additions to passed MG-399 (pcps): Each retained action is reachable by keyboard with an access	Other product work	no tracked checklist found
@@ -2154,7 +2158,6 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 	MG-2933		MG-416		reserve; outside published ranks	Additions to passed MG-416 (eng): one note-off on original channel	Other product work	no tracked checklist found
 	MG-2934		MG-419		reserve; outside published ranks	Additions to passed MG-419 (eng): count and announcement	Other product work	no tracked checklist found
 	MG-2935		MG-436		reserve; outside published ranks	Additions to passed MG-436 (pcps): Jump to selected region under extreme zoom in one timeline w	Other product work	no tracked checklist found
-	MG-2936		MG-437		reserve; outside published ranks	Additions to passed MG-437 (pcps): Duplicate while drum track locked and preview program before	Other product work	no tracked checklist found
 	MG-2937		MG-562		reserve; outside published ranks	Additions to passed MG-562 (pcps): Verify real status can identify last acknowledged head but d	Other product work	no tracked checklist found
 	MG-2938				reserve; outside published ranks	New capability MG-1111 (eng)	Other product work	no tracked checklist found
 	MG-2939				reserve; outside published ranks	New capability MG-1108 (eng)	Other product work	no tracked checklist found
@@ -2195,7 +2198,6 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 	MG-2986				reserve; outside published ranks	New capability workspace-locks: candidate-inbox (pcps)	Other product work	no tracked checklist found
 	MG-3006				reserve; outside published ranks	New capability provenance-audit: section-provenance-screen (eng)	Other product work	no tracked checklist found
 	MG-3007				reserve; outside published ranks	New capability provenance-audit: originality_screen.json (eng)	Other product work	no tracked checklist found
-	MG-3008				reserve; outside published ranks	New capability provenance-audit: album-duplicate-report (eng)	Other product work	no tracked checklist found
 	MG-3010				reserve; outside published ranks	New capability gen-harmony: plan-validation-diagnostics (eng)	Other product work	no tracked checklist found
 	MG-3011				reserve; outside published ranks	New capability workspace-locks: portable-archive (eng)	Other product work	no tracked checklist found
 	MG-3012				reserve; outside published ranks	New capability workspace-locks: proposal-screen (eng)	Other product work	no tracked checklist found
@@ -2220,7 +2222,6 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 	MG-3059				reserve; outside published ranks	New capability provenance-audit: take-manifest (eng)	Other product work	no tracked checklist found
 	MG-3060				reserve; outside published ranks	New capability workspace-locks: lock-check-report (eng)	Other product work	no tracked checklist found
 	MG-3061				reserve; outside published ranks	New capability MG-413 (eng)	Other product work	no tracked checklist found
-	MG-3062		MG-768		reserve; outside published ranks	Additions to passed MG-768 (eng): the album_check items asserted are only duplicate pairs and	Other product work	no tracked checklist found
 	MG-3063		MG-644		reserve; outside published ranks	Additions to passed MG-644 (eng): the 32-theme and 56-batch counts of the proposal are not see	Other product work	no tracked checklist found
 	MG-3065		MG-712		reserve; outside published ranks	Additions to passed MG-712 (eng): the E41-frozen table sha256 (line 57) is only printed beside	Other product work	no tracked checklist found
 	MG-3066		MG-722		reserve; outside published ranks	Additions to passed MG-722 (eng): --max-seconds time budget returning outcome incomplete is no	Other product work	no tracked checklist found
@@ -2231,7 +2232,6 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 	MG-3073		MG-206		reserve; outside published ranks	Additions to passed MG-206 (eng): Tonic ending of candidates, keeping repeat-group and harmony	Other product work	no tracked checklist found
 	MG-3074		MG-203		reserve; outside published ranks	Additions to passed MG-203 (eng): The cadence-goal harmony templates per narrative role and th	Other product work	no tracked checklist found
 	MG-3075		MG-204		reserve; outside published ranks	Additions to passed MG-204 (eng): The static-harmony finding is not asserted by any test	Other product work	no tracked checklist found
-	MG-3076		MG-217		reserve; outside published ranks	Additions to passed MG-217 (eng): The near-duplicate (Jaccard distance 0.1) rejection is not a	Other product work	no tracked checklist found
 	MG-3078		MG-953		reserve; outside published ranks	Additions to passed MG-953 (eng): The positive case (the record's named preset is the one conf	Other product work	no tracked checklist found
 	MG-3079		MG-184		reserve; outside published ranks	Additions to passed MG-184 (eng): the probe flags non-loopback listeners and connections only;	Other product work	no tracked checklist found
 	MG-3080				reserve; outside published ranks	Review bundled RR19-0014: every cell matches answer key; unknown costs marked upper bounds	Other product work	no tracked checklist found
@@ -2436,7 +2436,7 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 	MG-3456				reserve; outside published ranks	Offline song indexes in the results repository		
 	MG-3457				reserve; outside published ranks	Delete the RP-187 commit map		
 	MG-3458				reserve; outside published ranks	Engineering doc reader of the RP-330 history record		
-	MG-3459		MG-1113		reserve; allocated on integration 950d58031	Retire or merge the planning pages of documentation wave 2		
+	MG-3459		MG-1113		cleanup merged da4674fb7; skip duplicate dispatch; await lead credit	Retire or merge the planning pages of documentation wave 2		
 	MG-3460				reserve; allocated on integration 950d58031	Import messages give the real reason		
 	MG-3461				reserve; allocated on integration 950d58031	Recovery text for a refused redirect		
 	MG-3462				reserve; allocated on integration 950d58031	Programs accept file paths with any letters on Windows		
