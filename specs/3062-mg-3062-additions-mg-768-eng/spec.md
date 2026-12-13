@@ -10,6 +10,17 @@
 the palette and the order percentile are not. Reading the code for this feature showed that the recorded percentile is always
 empty, so it is also corrected.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: The order report names two percentiles, of the best order and of the album's own. Which one is recorded? -> A: The album's own order, because the loop checks
+  the album as it is and doesn't reorder it.
+- Q: Does an empty percentile remain possible? -> A: Yes, with fewer than two measured songs. The record then stays empty as today.
+- Q: Is a new record version needed? -> A: No. The field, its name and its meaning stay; only its value is now filled.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An album that keeps its plan is called satisfied (Priority: P1)
