@@ -15,3 +15,5 @@ SC-001 T003; SC-002 T008; SC-003 T010. Constitution: no conflict. Critical issue
 | B1 | Underspecification | MEDIUM | Edge Cases, T004 | "Another song is opened" did not name the ways; five of six were not covered and none was tested | W-001, W-002 in amendment 001 |
 
 Requirements 11 + W-001 and W-002, all with a task. Plan, spec and tasks name the same files. Critical issues: 0.
+
+Converge, 2026-12-13: FR-001 to FR-011, the edge cases, W-001 and W-002 read against the navigator, the roll, the editor, the resize bar and the window: no further gap; W3 (compile) and T014, W4 (test run) are open.
