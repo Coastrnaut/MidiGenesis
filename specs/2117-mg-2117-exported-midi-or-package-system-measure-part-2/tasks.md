@@ -1,0 +1,34 @@
+# Tasks: What a MusicXML score lost
+
+**Input**: design documents in this folder. **Tests**: written and compiled, not run in this build phase.
+
+## Phase 1: Setup
+
+None.
+
+## Phase 2: Foundational
+
+None.
+
+## Phase 3: User Story 1 - What did the score lose?
+
+**Independent test**: the first task of this phase.
+
+- [ ] T001 [US1] Extend `tests/core_standalone/musicxml_import_check.cpp`, mode `losses` (FR-001, FR-002, FR-003)
+- [ ] T002 [US1] Add the comparison in `src/export/musicxml_import.cpp` (FR-001, FR-002)
+- [ ] T003 [US1] Add `score-check` in `src/cli/main.cpp` (FR-001, FR-003)
+
+## Phase 4: Polish
+
+- [ ] T004 Describe it in `docs/cli/README.md` and `docs/lab/reference/production/round-trip.md`
+- [ ] T005 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
+- [ ] T006 Compile the core tests and the command lines without warnings
+- [ ] T007 Run the new tests (left to the final test run)
+
+## Dependencies
+
+The stories follow in order. Within a story the test is written before the code.
+
+## Parallel example
+
+The documents can be written beside the code.

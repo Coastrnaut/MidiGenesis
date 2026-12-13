@@ -1,0 +1,47 @@
+# Tasks: A safe export: muted tracks, notation, changed target
+
+**Input**: design documents in this folder. **Tests**: written and compiled, not run in this build phase.
+
+## Phase 1: Setup
+
+None.
+
+## Phase 2: Foundational
+
+None.
+
+## Phase 3: User Story 1 - Muted tracks stay out
+
+**Independent test**: the first task of this phase.
+
+- [ ] T001 [US1] Write `tests/core_standalone/export_guard_check.cpp`, mode `exclude_muted` (FR-001, FR-002, FR-003, FR-006)
+- [ ] T002 [US1] Add the option to `src/export/package.cpp`, `src/cli/main.cpp` and `src/cli/studio/studio_album_export.cpp` (FR-001, FR-002, FR-003)
+
+## Phase 4: User Story 2 - The score is checked
+
+**Independent test**: the first task of this phase.
+
+- [ ] T003 [US2] Write `tests/core_standalone/musicxml_import_check.cpp`, mode `lint` (FR-004)
+- [ ] T004 [US2] List the findings in `src/export/package.cpp` and print them in `src/cli/main.cpp` (FR-004)
+
+## Phase 5: User Story 3 - Nothing new is overwritten
+
+**Independent test**: the first task of this phase.
+
+- [ ] T005 [US3] Extend `tests/core_standalone/export_guard_check.cpp`, mode `target` (FR-005)
+- [ ] T006 [US3] Compare the lists in `src/export/export_assistant.cpp` and `src/gui/export_assistant_dialog.cpp` (FR-005)
+
+## Phase 6: Polish
+
+- [ ] T007 Describe it in `docs/cli/README.md` and `docs/lab/reference/production/round-trip.md`
+- [ ] T008 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
+- [ ] T009 Compile the core tests and the command lines without warnings
+- [ ] T010 Run the new tests (left to the final test run)
+
+## Dependencies
+
+The stories follow in order. Within a story the test is written before the code.
+
+## Parallel example
+
+The documents can be written beside the code.

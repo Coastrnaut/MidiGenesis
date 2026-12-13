@@ -1,0 +1,41 @@
+# Tasks: Open a MusicXML score as a song
+
+**Input**: design documents in this folder. **Tests**: written and compiled, not run in this build phase.
+
+## Phase 1: Setup
+
+None.
+
+## Phase 2: Foundational
+
+None.
+
+## Phase 3: User Story 1 - My score becomes a song
+
+**Independent test**: the first task of this phase.
+
+- [ ] T001 [US1] Extend `tests/core_standalone/musicxml_import_check.cpp`, modes `round_trip` and `foreign` (FR-001, FR-002, FR-003)
+- [ ] T002 [US1] Add `include/midigenesis/export/musicxml_import.h` and `src/export/musicxml_import.cpp` (FR-001, FR-002, FR-003)
+- [ ] T003 [US1] Accept the endings in `src/cli/main.cpp` (FR-005)
+
+## Phase 4: User Story 2 - A bad file does no harm
+
+**Independent test**: the first task of this phase.
+
+- [ ] T004 [US2] Extend `tests/core_standalone/musicxml_import_check.cpp`, mode `bad_files` (FR-004)
+- [ ] T005 [US2] Refuse them in `src/export/musicxml_import.cpp` (FR-004)
+
+## Phase 5: Polish
+
+- [ ] T006 Describe it in `docs/cli/README.md` and `docs/lab/reference/production/round-trip.md`
+- [ ] T007 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
+- [ ] T008 Compile the core tests and the command lines without warnings
+- [ ] T009 Run the new tests (left to the final test run)
+
+## Dependencies
+
+The stories follow in order. Within a story the test is written before the code.
+
+## Parallel example
+
+The documents can be written beside the code.
