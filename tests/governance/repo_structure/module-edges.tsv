@@ -2,175 +2,175 @@
 # a new edge is a reviewed change to this table (module_edges.cmake)
 # note cycle marks both rows of a cycle
 # from	to	files	note
-ai	core	24	
-ai	generators	1	
+ai	core	40	
+ai	generators	3	
 ai	mgl	1	MG-1254: the local model gets the MGL grammar; reviewed by the lead
-ai	theory	2	
+ai	theory	3	
 analysis	ai	3	
 analysis	composer	2	cycle
-analysis	core	76	
+analysis	core	106	
 analysis	evolution	1	cycle
 analysis	export	2	cycle
-analysis	generators	3	cycle
-analysis	mgl	5	
+analysis	generators	5	cycle
+analysis	mgl	6	
 analysis	midi	5	
-analysis	theory	9	cycle
-arrange	analysis	1	
-arrange	core	14	
-arrange	generators	2	
+analysis	theory	15	cycle
+arrange	analysis	2	
+arrange	core	20	
+arrange	generators	5	
 arrange	midi	1	MG-1066 song_from_source: SMF hash of the compared arms
 arrange	orchestration	1	
 arrange	pianoroll	1	
-arrange	theory	3	
+arrange	theory	6	
 arrange	timeline	9	
 arrange	workspace	5	
-cli	ai	11	
-cli	analysis	32	
-cli	arrange	1	
-cli	composer	9	
-cli	core	44	
+cli	ai	13	
+cli	analysis	35	
+cli	arrange	3	
+cli	composer	12	
+cli	core	50	
 cli	evolution	2	
-cli	export	4	
-cli	generators	7	
+cli	export	7	
+cli	generators	8	
 cli	mgl	13	
-cli	midi	10	
-cli	orchestration	11	
+cli	midi	13	
+cli	orchestration	13	
 cli	pianoroll	1	
-cli	shell	1	
-cli	theory	2	
-cli	workspace	26	
+cli	shell	3	
+cli	theory	4	
+cli	workspace	29	
 cli_ws	ai	1	
 cli_ws	composer	1	
 cli_ws	core	5	
-cli_ws	export	1	
+cli_ws	export	2	
 cli_ws	generators	1	
 cli_ws	mcp	1	
 cli_ws	midi	1	
-cli_ws	orchestration	1	
+cli_ws	orchestration	2	
 cli_ws	qt	1	
 cli_ws	theory	1	
 cli_ws	workspace	3	
 cli_ws	workspace_qt	3	
-composer	ai	1	
-composer	analysis	2	cycle
-composer	core	15	
+composer	ai	4	
+composer	analysis	3	cycle
+composer	core	19	
 composer	generators	2	
-composer	mgl	10	
-composer	midi	2	
+composer	mgl	12	
+composer	midi	4	
 composer	orchestration	7	
-composer	theory	1	
-composer	workspace	9	cycle
+composer	theory	3	
+composer	workspace	10	cycle
 evolution	ai	3	
-evolution	analysis	12	cycle
-evolution	core	18	
+evolution	analysis	13	cycle
+evolution	core	21	
 evolution	export	2	
-evolution	generators	4	
-evolution	mgl	2	
+evolution	generators	5	
+evolution	mgl	4	
 evolution	midi	4	
-evolution	orchestration	1	cycle
-evolution	theory	2	
+evolution	orchestration	2	cycle
+evolution	theory	3	
 evolution	workspace	1	
 export	analysis	1	cycle
-export	core	19	
-export	generators	1	
-export	midi	7	
+export	core	29	
+export	generators	3	
+export	midi	12	
 export	theory	1	
-generators	analysis	1	cycle
-generators	core	11	
+generators	analysis	3	cycle
+generators	core	29	
 generators	midi	1	cycle
-generators	theory	5	
+generators	theory	8	
 gui	ai	23	
-gui	analysis	5	
-gui	arrange	13	
-gui	composer	8	
-gui	core	11	
+gui	analysis	6	
+gui	arrange	14	
+gui	composer	9	
+gui	core	15	
 gui	evolution	1	
-gui	export	12	
-gui	generators	7	
+gui	export	15	
+gui	generators	9	
 gui	mcp	3	
 gui	mgl	5	
-gui	midi	3	
-gui	orchestration	66	
+gui	midi	5	
+gui	orchestration	67	
 gui	pianoroll	23	
 gui	qt	28	
-gui	shell	29	
-gui	theory	1	
+gui	shell	33	
+gui	theory	4	
 gui	timeline	9	
-gui	workspace	28	
+gui	workspace	31	
 gui	workspace_qt	3	
 mcp	ai	7	
 mcp	analysis	3	
 mcp	core	24	
 mcp	evolution	1	
 mcp	export	2	
-mcp	generators	9	
-mcp	mgl	14	
+mcp	generators	10	
+mcp	mgl	15	
 mcp	midi	2	
-mcp	orchestration	12	
-mcp	theory	6	
-mcp	workspace	5	
+mcp	orchestration	13	
+mcp	theory	7	
+mcp	workspace	6	
 mgl	arrange	1	
-mgl	core	45	
-mgl	generators	12	
-mgl	midi	4	
-mgl	theory	12	
-midi	core	5	
+mgl	core	51	
+mgl	generators	13	
+mgl	midi	5	
+mgl	theory	14	
+midi	core	7	
 midi	generators	1	cycle
 midi	orchestration	1	cycle
 midi	theory	1	
-orchestration	ai	27	
-orchestration	analysis	30	
-orchestration	core	134	
+orchestration	ai	32	
+orchestration	analysis	33	
+orchestration	core	157	
 orchestration	evolution	2	cycle
 orchestration	export	2	
 orchestration	generators	13	
-orchestration	mgl	43	
-orchestration	midi	1	cycle
+orchestration	mgl	52	
+orchestration	midi	2	cycle
 orchestration	pianoroll	3	
-orchestration	theory	9	
+orchestration	theory	13	
 orchestration	timeline	1	cycle
-orchestration	workspace	90	cycle
+orchestration	workspace	93	cycle
 pianoroll	core	18	
 pianoroll	export	1	
 pianoroll	theory	1	
 pianoroll	workspace	1	
 platform	core	10	
-qt	ai	25	
-qt	core	26	
+qt	ai	27	
+qt	core	27	
 qt	export	6	
 qt	midi	3	
 qt	orchestration	1	
-qt	workspace	2	
+qt	workspace	4	
 shell	ai	3	
-shell	analysis	1	MG-1055 inspector findings and repair preview (findings_repair.h names the analysis finding record) (integ-next record)
+shell	analysis	2	MG-1055 inspector findings and repair preview (findings_repair.h names the analysis finding record) (integ-next record)
 shell	arrange	1	
-shell	core	13	
+shell	core	15	
 shell	export	1	
-shell	generators	1	
+shell	generators	2	
 shell	midi	1	MG-1055 inspector findings: SMF track index of a finding (midi/smf.h) (integ-next record)
-shell	orchestration	1	
+shell	orchestration	2	
 shell	pianoroll	4	
 shell	theory	2	
 shell	timeline	1	
 shell	workspace	1	
 theory	analysis	1	cycle
-theory	core	6	
-timeline	core	6	
+theory	core	10	
+timeline	core	7	
 timeline	orchestration	1	cycle
-timeline	pianoroll	8	
+timeline	pianoroll	9	
 visualhost	core	1	
 visualhost	export	1	
 visualhost	midi	1	
 visualhost	qt	1	
 workspace	ai	10	
 workspace	analysis	1	
-workspace	composer	1	cycle
-workspace	core	83	
+workspace	composer	2	cycle
+workspace	core	88	
 workspace	export	1	MG-1225 the AI provenance mark (export::AiProvenanceMark) is derived from the revision history
-workspace	generators	1	
-workspace	mgl	7	
-workspace	midi	2	
-workspace	orchestration	11	cycle
-workspace	theory	1	
+workspace	generators	3	
+workspace	mgl	8	
+workspace	midi	4	
+workspace	orchestration	13	cycle
+workspace	theory	2	
 workspace_qt	core	4	
 workspace_qt	workspace	4	
