@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "midigenesis/generators/generators.h"
+#include "midigenesis/generators/melody_search.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
@@ -249,6 +250,29 @@ ToolOutcome constrained(const Json& a, ToolContext&) {
         if (!pc.ok()) return fail("mcp.melody.bad_pitch_class", "unknown pitch class", "/end_pitch_class");
         c.endPitchClass = pc.value();
     }
+    // MG-1537: with anchors, the melody keeps every anchor note exactly and is searched on the beat grid around them
+    // (gen::search::anchoredMelody); notes_per_beat, end_pitch_class, chord_tones_on_strong_beats and beam_width are not
+    // used then. Without anchors the route is unchanged.
+    if (a.contains("anchors")) {
+        const Span s = spanOf(bc.input);
+        std::vector<gen::search::MelodyAnchor> anchors;
+        const auto& list = a["anchors"].asArray();
+        for (std::size_t i = 0; i < list.size(); ++i) {
+            gen::search::MelodyAnchor an;
+            an.start = list[i]["start"].asInt();
+            an.duration = list[i]["duration"].asInt();
+            an.pitch = static_cast<int>(list[i]["pitch"].asInt());
+            an.velocity = static_cast<int>(list[i]["velocity"].asInt(96));
+            if (an.start < s.t0 || an.start + an.duration > s.t1)
+                return fail("mcp.melody.span", "anchor " + std::to_string(i) + " lies outside the bar span", "/anchors/" + std::to_string(i));
+            anchors.push_back(an);
+        }
+        auto anchored = gen::search::anchoredMelody(bc.input, anchors, c.maxLeap, rng);
+        if (!anchored.ok()) return fail(anchored.error());
+        if (auto e = tooMany(anchored.value().size())) return *e;
+        return ok(melodyResult("melody.constrained", anchored.value(), bc, seed,
+                               {{"max_leap", Json(c.maxLeap)}, {"anchors", Json(static_cast<std::int64_t>(anchors.size()))}}));
+    }
     auto notes = gen::constrainedMelody(c, bc.input.ctx, rng);
     if (!notes.ok()) return fail(notes.error());
     if (auto e = tooMany(notes.value().size())) return *e;
@@ -436,17 +460,27 @@ void registerMelodyTools(ToolRegistry& r) {
             melodyOutput({{"first_generated", parse(R"({"type":"integer","minimum":0})")}, {"first_end_degree", parse(R"({"type":"integer"})")},
                           {"second_end_degree", parse(R"({"type":"integer"})")}}),
             {"catalog.read"}, SideEffect::ReadOnly, phrase);
-    addTool(r, "melody.constrained", "Generate a constrained melody",
-            std::string("Searches for a melody over the chords that keeps to the register, never leaps more than max_leap semitones, ends on "
-                        "the requested pitch class (default the tonic) and, by default, puts chord tones on strong beats.") + spanText,
-            melodyInput({{"notes_per_beat", intSchema(1, 4, "grid density (default 1)")}, {"max_leap", intSchema(1, 12, "largest leap in semitones (default 7)")},
-                         {"end_pitch_class", stringSchema(1, 2, "final pitch class, e.g. D or F#", "^[A-G](#|b)?$")},
-                         {"chord_tones_on_strong_beats", parse(R"({"type":"boolean"})")}, {"beam_width", intSchema(1, 256, "search width (default 32)")}},
-                        {}),
-            melodyOutput({}), {"catalog.read"}, SideEffect::ReadOnly, constrained);
     Json noteIn = objectSchema({{"start", intSchema(0, 1000000000, "start tick (PPQ 480)")}, {"duration", intSchema(1, 1000000000, "duration in ticks")},
                                 {"pitch", intSchema(0, 127, "MIDI pitch")}, {"velocity", intSchema(1, 127, "velocity (default 90)")}},
                                {"start", "duration", "pitch"});
+    // MG-1537: anchor notes the constrained melody must keep (start, duration, pitch exactly; velocity default 96).
+    Json anchorsIn = Json::object();
+    anchorsIn["type"] = Json("array");
+    anchorsIn["minItems"] = Json(1);
+    anchorsIn["maxItems"] = Json(64);
+    anchorsIn["items"] = objectSchema({{"start", intSchema(0, 1000000000, "start tick (PPQ 480)")}, {"duration", intSchema(1, 1000000000, "duration in ticks")},
+                                       {"pitch", intSchema(0, 127, "MIDI pitch")}, {"velocity", intSchema(1, 127, "velocity (default 96)")}},
+                                      {"start", "duration", "pitch"});
+    addTool(r, "melody.constrained", "Generate a constrained melody",
+            std::string("Searches for a melody over the chords that keeps to the register, never leaps more than max_leap semitones, ends on "
+                        "the requested pitch class (default the tonic) and, by default, puts chord tones on strong beats. With anchors, every "
+                        "anchor note is kept exactly and the melody is searched on the beat grid around them.") + spanText,
+            melodyInput({{"notes_per_beat", intSchema(1, 4, "grid density (default 1)")}, {"max_leap", intSchema(1, 12, "largest leap in semitones (default 7)")},
+                         {"end_pitch_class", stringSchema(1, 2, "final pitch class, e.g. D or F#", "^[A-G](#|b)?$")},
+                         {"chord_tones_on_strong_beats", parse(R"({"type":"boolean"})")}, {"beam_width", intSchema(1, 256, "search width (default 32)")},
+                         {"anchors", anchorsIn}},
+                        {}),
+            melodyOutput({}), {"catalog.read"}, SideEffect::ReadOnly, constrained);
     Json notesIn = Json::object();
     notesIn["type"] = Json("array");
     notesIn["minItems"] = Json(1);

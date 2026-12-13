@@ -110,6 +110,7 @@ private slots:
     void exactSpansAndRange();
     void deterministicSeeds();
     void constrainedRules();
+    void constrainedAnchors();
     void counterpointRules();
     void narrowRegisterReportsDrops();
     void inputRefusals();
@@ -178,6 +179,34 @@ void TestMcpMelody::constrainedRules() {
                 QCOMPARE(n.back()["pitch"].asInt() % 12, std::int64_t{std::string(end) == "D" ? 2 : 9});
                 QCOMPARE(r.structured["adjustments"]["folded"].asInt() + r.structured["adjustments"]["dropped"].asInt(), std::int64_t{0});
             }
+}
+
+// MG-1537: melody.constrained keeps anchor notes exactly (start, duration, pitch, velocity) inside the span; an anchor
+// outside the span is refused. Written and compiled, not run (owner direction 2026-12-12).
+void TestMcpMelody::constrainedAnchors() {
+    mgtest::McpWorkspaceFixture f({});
+    const Setting& s = kSettings[0];  // 4/4, bars 1-2, register 60-84
+    const std::int64_t t0 = (s.startBar - 1) * barTicks(s);
+    auto anchor = [](std::int64_t start, std::int64_t dur, int pitch, int vel) {
+        return args({{"start", Json(start)}, {"duration", Json(dur)}, {"pitch", Json(pitch)}, {"velocity", Json(vel)}});
+    };
+    const Json anchors(JsonArray{anchor(t0 + 480, 480, 65, 100), anchor(t0 + 1920, 960, 69, 110)});
+    for (int seed = 1; seed <= 3; ++seed) {
+        auto r = f.call("melody.constrained", with(base(s, seed), {{"max_leap", Json(7)}, {"anchors", anchors}}));
+        QVERIFY2(!r.isError, r.text.c_str());
+        QVERIFY(checkSpan(r, s, s.bars, "anchored") > 2);
+        const auto& n = r.structured["notes"].asArray();
+        for (const auto& want : anchors.asArray()) {
+            bool kept = false;
+            for (const auto& x : n)
+                kept = kept || (x["start"].asInt() == want["start"].asInt() && x["duration"].asInt() == want["duration"].asInt() &&
+                                x["pitch"].asInt() == want["pitch"].asInt() && x["velocity"].asInt() == want["velocity"].asInt());
+            QVERIFY2(kept, want.dump().c_str());
+        }
+        for (std::size_t i = 1; i < n.size(); ++i) QVERIFY(std::llabs(n[i]["pitch"].asInt() - n[i - 1]["pitch"].asInt()) <= 7);
+    }
+    auto outside = f.call("melody.constrained", with(base(s, 1), {{"anchors", Json(JsonArray{anchor(t0 + 2 * barTicks(s), 480, 65, 100)})}}));
+    QVERIFY(outside.isError && outside.text.find("mcp.melody.span") != std::string::npos);
 }
 
 void TestMcpMelody::counterpointRules() {
