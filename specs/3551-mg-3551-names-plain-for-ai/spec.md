@@ -75,4 +75,6 @@ A musician opens a file from the internet and asks the AI about the song.
 ## Assumptions
 
 - Answers of the musical tools are JSON, where a line break inside a name cannot end a line; they already have their own length limit.
+- A request for a chosen region is JSON as well. Its track names stay exactly as in the song, because the answer of the AI names the tracks by
+  them; the person's own words are a field of their own.
 - A cleaned name still holds its words. That the AI may take words in a name for a wish is not solved here.

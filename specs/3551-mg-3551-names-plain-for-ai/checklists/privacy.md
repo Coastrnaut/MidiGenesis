@@ -22,3 +22,12 @@ Each item was read against spec.md and plan.md.
 
 - CHK001: Met: overview, chosen part, critic's summary; the tools' JSON is excluded with a reason. CHK002: Met: 200 bytes. CHK003: Met
 - CHK004: Met. CHK005: Met: role and number. CHK006: Met. CHK007: Met: letter for letter
+
+## Second review 2026-12-13
+
+All items were unticked and read again, against every place in src/ai and src/orchestration where a name of a song enters a request.
+
+- [X] CHK008 Is stated why names in a request for a region are left as they are? [Completeness, Spec Assumptions]
+
+Found: CHK001 was not met. The request for a region (src/orchestration/region_instructions.cpp) was not named in the spec; it is an assumption
+now. The other items are met.
