@@ -2,8 +2,11 @@
 // the seed. The planted part that moves all drums alike must be rejected. Made-up notes; offline.
 #include "mg_test_main.h"
 
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <random>
 #include <string>
 #include <vector>
 
@@ -54,9 +57,126 @@ std::vector<Note> notesOf(const Composition& song, const std::string& track) {
     return {};
 }
 
+// The table of the contract (convention, not measured): percent of the largest shift, and MIDI velocity.
+struct DrumRow { int pitch; double lean, spread, velocitySpread; };
+struct PlaceRow { Tick at; double share, velocity; };
+
+// Every drum and every place has its own values. Over many seeds the shifts and velocities fill the whole range of the table and no
+// more; with another row of the table the range would be another one.
+int checkOwnValues() {
+    const TimeMap fine(9600);  // fine ticks, so that rounding does not hide a difference
+    const double largest = static_cast<double>(gen::drumFeelMaxShift(fine));
+    DF_CHECK(largest == 480);
+    const std::vector<DrumRow> drums{{36, 0, 30, 5}, {38, 25, 25, 6}, {42, -10, 40, 10}, {49, 0, 35, 8}, {45, 10, 35, 7}, {56, 0, 40, 8}};
+    const std::vector<PlaceRow> places{{0, 0.25, 4}, {9600, 0.6, 1}, {4800, 1.0, -3}, {2400, 1.0, -6}};
+    for (const DrumRow& drum : drums)
+        for (const PlaceRow& place : places) {
+            const Tick bar = fine.ticksPerBar(0);  // the second bar, so that the start of the song is not in the way
+            Tick earliest = largest, latest = -largest;
+            int softest = 127, loudest = 0;
+            for (std::uint64_t seed = 1; seed <= 2000; ++seed) {
+                const Note felt = gen::applyDrumFeel({hit(drum.pitch, bar + place.at)}, fine, true, 100, seed)[0];
+                earliest = std::min(earliest, felt.start - bar - place.at);
+                latest = std::max(latest, felt.start - bar - place.at);
+                softest = std::min(softest, felt.velocity);
+                loudest = std::max(loudest, felt.velocity);
+            }
+            const double unit = largest * place.share / 100;
+            const double wantEarliest = place.at == 0 ? 0 : (drum.lean - drum.spread) * unit;  // not before the bar line
+            DF_CHECK(std::abs(static_cast<double>(earliest) - wantEarliest) <= 6);
+            DF_CHECK(std::abs(static_cast<double>(latest) - (drum.lean + drum.spread) * unit) <= 6);
+            DF_CHECK(std::abs(softest - (90 + place.velocity - drum.velocitySpread)) <= 1);
+            DF_CHECK(std::abs(loudest - (90 + place.velocity + drum.velocitySpread)) <= 1);
+        }
+    return 0;
+}
+
+int checkProportion() {
+    const TimeMap fine(9600);
+    const Tick start = 4 * 9600 + 4800;
+    bool moved = false;
+    for (std::uint64_t seed = 1; seed <= 50; ++seed) {
+        const Note full = gen::applyDrumFeel({hit(kHat, start)}, fine, true, 100, seed)[0];
+        for (const int percent : {1, 25, 50, 80}) {
+            const Note less = gen::applyDrumFeel({hit(kHat, start)}, fine, true, percent, seed)[0];
+            DF_CHECK(std::abs(static_cast<double>(less.start - start) - static_cast<double>(full.start - start) * percent / 100) <= 1);
+            DF_CHECK(std::abs((less.velocity - 90) - (full.velocity - 90) * percent / 100.0) <= 1);
+            moved = moved || less.start != start;
+        }
+    }
+    DF_CHECK(moved);
+    return 0;
+}
+
+// The last hit of a bar stays in it and does not ring into the next one, the first does not come before it, and loud and soft hits
+// stay within 1 to 127.
+int checkEndOfBar() {
+    const TimeMap time;
+    for (std::uint64_t seed = 1; seed <= 100; ++seed) {
+        std::vector<Note> notes{hit(kSnare, 0), hit(kSnare, 1919), hit(kSnare, 1920), hit(kHat, 1915), hit(kKick, 3835)};
+        notes[1].duration = 1;
+        notes[3].duration = notes[4].duration = 5;
+        notes[0].velocity = 127;
+        notes[3].velocity = 1;
+        const auto felt = gen::applyDrumFeel(notes, time, true, 100, seed);
+        for (std::size_t i = 0; i < notes.size(); ++i) {
+            const int bar = time.tickToBar(notes[i].start).bar;
+            DF_CHECK(felt[i].start >= time.barToTick(bar) && felt[i].end() <= time.barToTick(bar + 1));
+            DF_CHECK(felt[i].velocity >= 1 && felt[i].velocity <= 127 && felt[i].duration >= 1);
+        }
+    }
+    return 0;
+}
+
+// 3/4, then 4/4, then 6/8: the places are those of the bar that the hit is in.
+int checkChangingMetre() {
+    TimeMap time;
+    time.setMeter(0, 3, 4);
+    time.setMeter(1, 4, 4);
+    time.setMeter(2, 6, 8);
+    DF_CHECK(gen::barPlaceOf(960, time) == gen::BarPlace::Beat);
+    DF_CHECK(gen::barPlaceOf(1440, time) == gen::BarPlace::FirstBeat);  // beat 4 in 4/4, beat 1 of bar 2 here
+    DF_CHECK(gen::barPlaceOf(1440 + 1440, time) == gen::BarPlace::Beat);
+    DF_CHECK(gen::barPlaceOf(1440 + 1920, time) == gen::BarPlace::FirstBeat);
+    DF_CHECK(gen::barPlaceOf(1440 + 1920 + 240, time) == gen::BarPlace::Beat);  // the eighth is the beat of 6/8
+    DF_CHECK(gen::barPlaceOf(1440 + 1920 + 120, time) == gen::BarPlace::HalfBeat);
+    for (std::uint64_t seed = 1; seed <= 20; ++seed) {
+        // The same place, beat 2, in three bars of three metres: 480 ticks after the bar line in the first two.
+        const auto felt = gen::applyDrumFeel({hit(kSnare, 480), hit(kSnare, 1440 + 480)}, time, true, 100, seed);
+        DF_CHECK(felt[1].start - felt[0].start == 1440 && felt[0].velocity == felt[1].velocity);
+    }
+    return 0;
+}
+
+// Hits of one drum that are closer together than the largest shift, some of them locked: what did not touch does not touch.
+int checkCloseHits() {
+    const TimeMap time;
+    std::mt19937 rng(2072);
+    const auto touch = [](const Note& a, const Note& b) { return a.start < b.end() && b.start < a.end(); };
+    for (int round = 0; round < 2000; ++round) {
+        std::vector<Note> notes;
+        Tick at = static_cast<Tick>(rng() % 400);
+        for (int k = 0; k < 12; ++k) {
+            Note n = hit(kHat, at);
+            n.duration = 1 + static_cast<Tick>(rng() % 12);
+            n.locked = rng() % 4 == 0;
+            notes.push_back(n);
+            at += n.duration + static_cast<Tick>(rng() % 20);
+        }
+        const auto felt = gen::applyDrumFeel(notes, time, true, 100, rng());
+        for (std::size_t i = 0; i < notes.size(); ++i) {
+            DF_CHECK(!notes[i].locked || felt[i] == notes[i]);
+            DF_CHECK(felt[i].duration >= 1);
+            for (std::size_t k = i + 1; k < notes.size(); ++k) DF_CHECK(!touch(felt[i], felt[k]));
+        }
+    }
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(drum_feel_check) {
+    if (checkOwnValues() || checkProportion() || checkEndOfBar() || checkChangingMetre() || checkCloseHits()) return 1;
     const TimeMap time;  // 4/4, 480 ticks per quarter
     const Tick largest = gen::drumFeelMaxShift(time);
     DF_CHECK(largest == 24);

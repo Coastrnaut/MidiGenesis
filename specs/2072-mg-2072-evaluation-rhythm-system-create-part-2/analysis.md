@@ -45,7 +45,7 @@ Coverage, a test for each half of every MUST (`engines.drum_feel` unless named):
 | FR-007 | command | `cli.mgl_drum_feel_flag` |
 | FR-007 | AI tool | `test_mcp_rhythm`, `deterministic` |
 | FR-008 | stored | `cli.mgl_drum_feel_flag`, case 2; end of `drum_feel_check` |
-| FR-008, A-005 | reproduce uses and names it | was missing: `storedDrumFeel` in `r6_studio_reproduce` |
+| FR-008, A-005 | reproduce uses and names it | was missing: `storedDrumFeel` in `r6_studio_branch_check` |
 | FR-009 | label in the help | was missing: `cli.mgl_drum_feel_flag`, case 4 |
 | FR-009 | label in the tool | provenance: `test_mcp_rhythm`; the description was missing: the same test |
 | SC-001, SC-002, SC-003 | | `drum_feel_check`; `cli.mgl_drum_feel_flag` |
