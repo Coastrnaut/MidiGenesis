@@ -869,6 +869,11 @@ int checkBarsAndMovedNotes() {
     const auto take = answered(asked, ConflictChoice::TakeIncoming);
     CHECK(take.ok() && trackIn(take.value(), id)->notes.size() == 7 && trackIn(take.value(), other)->notes.size() == 9);
     CHECK(findNote(take->proposed.score, x.id));
+    // The same when the other version did nothing else with the track.
+    const StagedMerge onlyMoved = mergeOf(base, withoutTrack(base, 1), movedNote(base, 1, 6, 2), bar);
+    CHECK(onlyMoved.conflicts.size() == 1 && conflictRows(onlyMoved)[0].key == trackKey(id));
+    const auto there2 = answered(onlyMoved, ConflictChoice::TakeIncoming);
+    CHECK(there2.ok() && trackIn(there2.value(), id)->notes.size() == 7 && trackIn(there2.value(), other)->notes.size() == 9);
     const StagedMerge silent = mergeOf(base, base, withoutTrack(there, 1), bar);
     CHECK(silent.clean() && !trackIn(silent, id) && trackIn(silent, other)->notes.size() == 9 && findNote(silent.proposed.score, x.id));
     // A note that moved between two other tracks outside the bars stays where it is.
