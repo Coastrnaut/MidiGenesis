@@ -21,13 +21,15 @@ using namespace mg;
 
 namespace {
 
-mgl::CompileResult play(const std::string& plan) {
+mgl::CompileResult play(const std::string& plan, const Composition* base = nullptr) {
     const auto parsed = mgl::parseText(plan);
     if (!parsed.ok()) {
         for (const auto& d : parsed.diagnostics) std::fprintf(stderr, "%s\n", formatDiagnostic(d).c_str());
         return {};
     }
-    auto r = mgl::compile(*parsed.document);
+    mgl::CompileOptions options;
+    options.base = base;
+    auto r = mgl::compile(*parsed.document, options);
     if (!r.ok())
         for (const auto& d : r.diagnostics) std::fprintf(stderr, "%s\n", formatDiagnostic(d).c_str());
     return r;
@@ -108,6 +110,27 @@ int voicing() {
         expected[1] -= 12;
         std::sort(expected.rbegin(), expected.rend());
         CHECK(dropVoices.at(start) == expected);
+    }
+
+    // Locked notes win: the first chord is locked in its close position and stays when the song is made again with DROP2.
+    Composition base = *close.composition;
+    std::vector<Note> locked;
+    for (auto& n : base.tracks[0].notes)
+        if (n.start == base.tracks[0].notes.front().start) {
+            n.locked = true;
+            locked.push_back(n);
+        }
+    const auto again = play(head + "HARMONY { C | Am | F | G; VOICING DROP2 }\n" + pad, &base);
+    CHECK(again.ok() && locked.size() >= 3);
+    for (const Note& n : locked) {
+        const auto& notes = again.composition->tracks[0].notes;
+        CHECK(std::find(notes.begin(), notes.end(), n) != notes.end());
+    }
+    // The goal of a cadence wins: it is met with the voicing as without it.
+    for (const std::string voicingWord : {"", "VOICING DROP2; "}) {
+        const auto r = play(head + "HARMONY { C | F | G | C; " + voicingWord + "CADENCE AUTHENTIC }\n" + pad);
+        CHECK(r.ok());
+        for (const auto& x : r.diagnostics) CHECK(x.severity != mgl::Severity::Warning || x.path.find("/cadences") == std::string::npos);
     }
 
     // The word does nothing: no chord track, and a range without room.

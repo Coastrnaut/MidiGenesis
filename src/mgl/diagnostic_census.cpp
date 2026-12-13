@@ -215,7 +215,7 @@ std::vector<DiagnosticSeed> buildSeeds() {
           {"LEADX", "SOLO", "TOP"}, {}, "-");
     }
     S("lint.directive.no_effect", "plan",
-      lintSong(kLintSections, "HARMONY loop { C | Am | F | G; <<VOICING>> {v} }\n", kLintTheme, kLintPad), {"OPEN", "CLOSE"}, {}, "-");
+      lintSong(kLintSections, "HARMONY loop { C | Am | F | G; <<VOICING>> {v} }\n", kLintTheme, "TRACK LEAD { ROLE LEAD; THEME HOOK; PROGRAM 81 }\n"), {"OPEN", "CLOSE"}, {}, "-");
     S("lint.names.duplicate", "plan", lintSong(std::string(kLintSections) + "SECTION <<{v}>> 8 BARS { TYPE VERSE; HARMONY loop }\n", kLintHarmony, kLintTheme, kLintPad),
       {"VERSE", "CHORUS"});
     S("lint.range.role_gate", "plan", lintSong(kLintSections, kLintHarmony, kLintTheme, std::string(kLintPad) + "TRACK <<{v}>> { ENGINE bass_octave; ROLE BASS; REGISTER C1..E2; PROGRAM 33 }"),
