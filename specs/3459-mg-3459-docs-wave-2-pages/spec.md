@@ -129,7 +129,8 @@ A maintainer who names a retired page in a program, or whose merge brings one ba
 - **FR-004**: The eight measurement pages MUST become one page without a lost line; only heading levels, line ends and link
   paths may change.
 - **FR-005**: The 31 schemas MUST become one file outside `docs/`, sorted by name, data and field order unchanged.
-  One exception: `evidence-transcript.schema.json` was never readable as JSON (a single backslash in a pattern); the packed schema has the
+  Two exceptions. The titles lose the words ", Round 7" or ", Round 8" after the feature id, because active files outside `docs/` name no round.
+  And `evidence-transcript.schema.json` was never readable as JSON (a single backslash in a pattern); the packed schema has the
   backslash doubled, which gives the pattern that was meant.
 - **FR-006**: The four schemas of the studio commands MUST stay where they are, because the product's own help text names their path.
 - **FR-007**: The text-boundary test MUST read the record schemas from the one file and stay as strict: an unlisted
@@ -157,7 +158,7 @@ A maintainer who names a retired page in a program, or whose merge brings one ba
 - **SC-002**: The table has 306 rows, and no row is without a place or a reason.
 - **SC-003**: 0 readers of a removed path remain outside spec folders, the old inventories, recorded reports and pinned records.
 - **SC-004**: 0 lines of the eight measurement pages and 0 of the observed results are missing from the results page.
-- **SC-005**: All 31 schemas rebuilt from the one file equal the old ones, the corrected pattern of one of them apart.
+- **SC-005**: All 31 schemas rebuilt from the one file equal the old ones, the round words in the titles and the corrected pattern of one of them apart.
 - **SC-006**: 0 changed paths are on the hold list, the registration list or the pin list.
 
 ## Assumptions

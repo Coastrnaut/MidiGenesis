@@ -47,3 +47,17 @@ pinned file. The text-boundary test guards them instead: an evidence schema that
 - Old paths outside `specs/` are left only in the two dated inventories of `docs/lab/process/cleanup-2026-12/`. Nine links in spec pages
   of passed features lead to removed notes and stay, because those pages are closed; no check reads links in `specs/`.
 - `docs/`: 1,234 files before, 957 after.
+
+## Open point: the MG-965 table
+
+`tests/governance/r8/mg965_reconciliation.tsv` lists in its column `consumers` every file that names certain Python modules, and
+`governance.r8_python_census` compares that column with the tree. The table is NOT changed here; the lead decides. Differences found by
+repeating the search by hand:
+
+- From this feature: row T009 loses `docs/cli/schema/evidence-freeze.schema.json` and row T018 loses the schemas `evidence-deviation-summary`,
+  `evidence-deviations`, `evidence-preflight`, `evidence-run` and `evidence-transcript` of that folder; both gain `tools/evidence/record-schemas.json`.
+- From earlier moves out of `docs/`: T007 and T008 lack `tests/resources/generated/reference/cli/command-catalog.md`; T008 also lacks
+  `tools/repo_check/data/research/register/sources.jsonl` and `tools/repo_check/data/research/source-register.md`; T009 also lacks
+  `tests/resources/generated/engineering/backlog/backlog.md`.
+
+Until the table is corrected, that check is expected to fail.
