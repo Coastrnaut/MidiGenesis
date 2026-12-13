@@ -29,3 +29,5 @@ Checked again after the code was written (2026-12-13).
 
 Converge: every requirement is met by the code; nothing to add. Tried by hand: four spellings, 3/4, both together, no match, two refusals.
 The automated tests are written and compiled, not run.
+
+Older ticks read again: all confirmed against the spec and the hand trial.

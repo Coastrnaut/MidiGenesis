@@ -51,6 +51,8 @@ tests/core_standalone/compound_metre_check.cpp
 docs/cli/README.md
 ```
 
+A brief field without an option does not compile: `readBriefOptions` names every field of `SongBrief` (FR-006).
+
 ## Complexity Tracking
 
 No violation.

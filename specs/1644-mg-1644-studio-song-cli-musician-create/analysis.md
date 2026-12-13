@@ -31,5 +31,7 @@ Every requirement has a task. No constitution conflict. No open critical finding
 
 Checked again after the code was written (2026-12-13).
 
-Converge: every requirement is met by the code. Tried by hand: backup, archive, restore of both, every refusal of the spec; the original file kept its bytes. One low finding stays: when the disk fails in the middle of a restore into a folder whose parent did not exist, the empty parent folder stays.
+Converge: every requirement is met by the code. Tried by hand: backup, archive, restore of both, every refusal of the spec; the original file kept its bytes. One gap was found and fixed: when a restore failed after it had made the parent folders of the target, these stayed.
 The automated tests are written and compiled, not run.
+
+Older ticks read again: CHK004 (state after a failed restore) was not true of the program and is ticked again after the fix in `restore.cpp`; the other ticks are confirmed. Parent folders are now named in the edge cases. The fix is compiled; a disk failure was not tried.

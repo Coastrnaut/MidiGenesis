@@ -34,3 +34,5 @@ Checked again after the code was written (2026-12-13).
 
 Converge: no note that is made for an existing song is left without its counting; an MGL plan does not carry it (Assumptions). Tried by hand: songs in 4/4, 3/4, 5/4, 6/4, 3/8, 7/8, 6/8, 9/8 and 12/8 without `--beats` are byte for byte those of the program before this feature (147 pairs). With `--beats dotted` every clap of house is on the second beat, also in bars made later by a pipeline. Found and fixed: the length line printed "asked for 9e+01"; it now repeats what was typed.
 The automated tests are written and compiled, not run.
+
+Older ticks read again: "No implementation details leak into specification" did not hold, because FR-006 spoke of the build. The requirement now says what must not happen; the plan says how. The other ticks are confirmed.

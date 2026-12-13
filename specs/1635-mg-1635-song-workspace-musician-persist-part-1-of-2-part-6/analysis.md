@@ -29,3 +29,5 @@ Checked again after the code was written (2026-12-13).
 
 Converge: every requirement is met by the code. Tried by hand: a cut library file is reported, kept byte for byte and rebuilt; with a write-protected library file the error names the copy (FR-007). FR-007 has no automated test, because write protection works differently on each system.
 The automated tests are written and compiled, not run.
+
+Older ticks read again: all confirmed. FR-007 is confirmed by hand on Windows only.

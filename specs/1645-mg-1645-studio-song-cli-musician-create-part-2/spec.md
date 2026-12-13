@@ -99,7 +99,7 @@ A musician has a brief (mood, instruments, rules) and types it as options instea
 - **FR-010**: The song itself MUST keep the choice, only when it is on, and every note that the program makes for it later MUST count in the same way: bars made
   again, variations, pipelines, evolved phrases, proposed chords, proposed new parts, and songs built from it.
 - **FR-006**: `generate` MUST have a flag for every field of a composer brief: `--preset`, `--mood`, `--tempo`, `--meter`, `--duration`, `--instruments`,
-  `--constraints` (separated by `;`), `--layers`, `--tuning`. A new brief field without a flag MUST stop the build.
+  `--constraints` (separated by `;`), `--layers`, `--tuning`. A brief field that is added later MUST NOT reach a release without its flag.
 - **FR-007**: `--instruments` MUST choose the parts by whole words: the named parts, with the drums, bass, lead and pad of the profile. The command MUST print the chosen
   parts and those that the profile keeps. An unknown word MUST be refused (exit 5) with the list of known words.
 - **FR-008**: For mood, constraints, layers and tuning the command MUST print one line each that says the value changed no note, and keep it in the project file when

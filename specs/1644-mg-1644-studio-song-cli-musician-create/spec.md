@@ -64,6 +64,8 @@ A musician writes the whole song into one file, takes it to another computer and
 - A file that is neither a backup folder nor an archive: refused with a sentence that names both.
 - A restore into the backup folder it reads from, or anywhere inside the folder of a song: refused (exit 7).
 - An archive inside the song's own folder: refused, as every export.
+- A target whose parent folder does not exist: a backup is restored and the parent folders are made (and taken away again when it fails); an archive is refused
+  (exit 3). Both follow the Studio.
 - `--label` longer than 120 bytes or with control characters: refused.
 
 ## Requirements *(mandatory)*

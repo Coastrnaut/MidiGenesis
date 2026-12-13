@@ -35,6 +35,8 @@ None.
 
 - [X] T009 Print what is left out and refuse targets inside a song's folder in `src/cli_ws/ws_cli.cpp`, with cases in `tests/workspace_qt/test_ws_cli_backup.cpp` and both documents (FR-010, FR-011)
 
+- [X] T010 Take away the parent folders made for a restore that fails, in `src/workspace/restore.cpp` (FR-004)
+
 ## Dependencies
 
 Phase 2 first. Within a story the test is written before the code. The last tasks follow in order.

@@ -112,6 +112,8 @@ private slots:
         const Out damaged = runCli({"restore", u8(backup), "--into", u8(at("from-damaged")), "--json"});
         QVERIFY2(damaged.code == mg::wscli::kExitValidation, damaged.out.c_str());
         QCOMPARE(damaged.json()["error"]["code"].asString(), std::string("ws.backup.hash"));
+        QVERIFY(runCli({"restore", u8(backup), "--into", u8(at("no/parent/song"))}).code != 0);
+        QVERIFY(!QFileInfo::exists(at("no")));
         QVERIFY(nothingMade("from-damaged"));
         QCOMPARE(songFile(), before);
     }

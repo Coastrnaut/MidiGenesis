@@ -28,3 +28,5 @@ Checked again after the code was written (2026-12-13).
 
 Converge: every requirement is met by the code; nothing to add. Tried by hand: 90 for "dotted quarter = 60", 140 for "half note at 70 bpm", 120 for "the second half at 120 bpm", no tempo for "half = 16 bars".
 The automated tests are written and compiled, not run.
+
+Older ticks read again: all confirmed against the spec and the hand trial.
