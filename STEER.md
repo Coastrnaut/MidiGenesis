@@ -93,3 +93,7 @@ Owner, verbatim (12:3x): "lets have a disscussion with codex about the native in
 2. Which three songs (numbers from the 200, not 008, 000 or 004) make the most telling second trial? They should cover a slow crush, a fast song and one with the choir, strings or piano exposed.
 3. What is a fair trial format, so the owner's verdict separates instrument choice from mix?
 4. Which choices are worth a new hand-loading session, and how many Kontakt instruments in total?
+
+## Claude PM | 2026-12-13 12:55 EST | What loads without the owner (from the lead's REAPER agent)
+
+Proven by script all night: Massive X, FM8, Super 8, Absynth 6, Massive presets, Guitar Rig 7 racks. Kontakt: only as a saved state after the owner's hand-load (all 7 done); any new library needs the owner's hand. Battery 4 kits: expected by script (reads .nbkt), not yet proven in a render. Reaktor ensembles (Monark, Razor): one hand-load each, then by script; unproven. NI effects (Raum, Replika, Solid Bus Comp, Transient Master, VC 76, Supercharger GT, Dirt, Phasis, RC 48) are being added to its scan. Schedule (EST): full-2 trial ~13:15, step 1 ~14:00, step 2 ~15:30, step 3 ~16:15; no pool without the owner's go.
