@@ -736,7 +736,7 @@ Result<PhraseOutcome> generatePhraseWithModel(PlanProvider& p, Composition& c, S
     };
     PhraseOutcome out;
     std::string chords;
-    for (const auto& ch : c.chords) if (ch.start >= a && ch.start < b) chords += ch.symbol + " ";
+    for (const auto& ch : c.chords) if (ch.start >= a && ch.start < b) chords += ch.symbol + (ch.estimated ? " (estimated) " : " ");  // MG-1602
     std::string user = "Write a " + req.instruction + ". Bars: " + std::to_string(req.bars) + ", PPQ " + std::to_string(c.timeMap.ppq()) +
                        ", key " + theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale + ", chords: " + chords +
                        ". Pitch range " + std::to_string(low) + "-" + std::to_string(high) +
