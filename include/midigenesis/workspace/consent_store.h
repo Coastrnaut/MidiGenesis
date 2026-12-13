@@ -32,6 +32,11 @@ inline constexpr const char* kConsentStoreFileName = "consent-store.json";
 // The song's view preference scope that holds the consent anchor (and, written by older builds, version 1 rows).
 inline constexpr const char* kSongConsentScope = "studio.consent";
 inline constexpr const char* kSongConsentAnchorKey = "anchor";
+// MG-1196: the version of the consent text a provider grant was given under. Local servers on this computer: version 2
+// names the whole plan that `studio critique s5a` sends; a grant without a version (1) was given under the earlier text,
+// does not cover that content and is asked for again. Every other destination stays at version 1.
+inline constexpr int kConsentTextVersion = 1;
+inline constexpr int kLocalConsentTextVersion = 2;
 inline constexpr const char* kLegacySongConsentFormat = "mg.studio.consent";
 
 struct ConsentGrant {
@@ -44,6 +49,7 @@ struct ConsentGrant {
     std::string provider;
     std::string destination;
     std::string model;
+    int textVersion = kConsentTextVersion;  // written to the file only when above 1
     // both
     std::string actor;       // cli | studio
     std::string recordedAt;  // UTC text
@@ -82,10 +88,12 @@ public:
     // Errors: ws.consent.store_damaged (file untouched), ws.consent.store_busy, ws.consent.store_io, or change's error.
     Status update(const std::function<Status(ConsentSnapshot&)>& change);
 
-    // Provider grants (studio window).
-    Result<std::optional<ConsentGrant>> findProvider(std::string_view provider, std::string_view destination, std::string_view model) const;
+    // Provider grants (studio window). A grant given under an older consent text than `textVersion` is not found.
+    Result<std::optional<ConsentGrant>> findProvider(std::string_view provider, std::string_view destination, std::string_view model,
+                                                     int textVersion = kConsentTextVersion) const;
     Status recordProvider(std::string_view provider, std::string_view destination, std::string_view model, std::string_view actor,
-                          UtcTime at, std::string_view source = "recorded", std::string_view importMarker = {});
+                          UtcTime at, std::string_view source = "recorded", std::string_view importMarker = {},
+                          int textVersion = kConsentTextVersion);
     Status revokeProvider(std::string_view provider, std::string_view destination, std::string_view model);
     Status revokeAll();  // every grant; markers stay
     Result<std::vector<ConsentGrant>> providerGrants() const;  // sorted by provider, destination, model

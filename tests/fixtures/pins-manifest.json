@@ -10556,7 +10556,7 @@
     {
       "path": "tests/r6/mgl/versions-v2/manifest.json",
       "class": "determinism",
-      "count": 35,
+      "count": 40,
       "values": [
         "00522b2e2815c56aa535da6aced6aef7201f08b0dfd70e3cc03257f4e64ea054",
         "049ce3f83de8fc3436054c1e6b4b2077bfde8c51e27116a0b509c6edd02bdb10",
@@ -10568,6 +10568,7 @@
         "31a074eafc6a83d78b2493c3feb43ae8c9b281264e214fdf77439fe8d7141d9b",
         "3cc1fda217c7b4caa060306c94cbc67a04c12409232b6749064aa31bb3edf3a2",
         "3e657d8fd7431d28c1c08a665ce0155fd65cd60346c5bdcfdf18fe9173ae3ee6",
+        "3fb87e37ba0bc89a4889c7687c15163e03a907220a3be81e2129de778e3e67d8",
         "44ad7fb447b99dac4681d292c2258e77690bf6a1f21f73ba9effb9dfb2c0bcd0",
         "496c4898a7977df0fae7fd7770811ebc995d24091ae5f7f533bc7a97110a6f7e",
         "4b6e594503579a39010d7e9b566acfdb9f0c66f7cb8390e29951ef1a0d0f2aed",
@@ -10577,19 +10578,23 @@
         "5d6dcfb7ea700fb60d6af3f7424bc150e4146a53a5b9454b4d08d44f27739341",
         "64b8eb0405adb9b74d56c6e86992667d6c30a548dc3012564cde7d87555fa91e",
         "71d9a9b919c34bec68ae5a378b224b47c6f9aa42a1c4910a647a4758e073d492",
+        "7936e887d10a260f6a9c9b72f670fa0d2e14588cefe8fd66733f70e0c9dad08b",
         "7d2b64ea795fb87cc578030ca65411a77a01deb4e4c462a735e308eb362d0759",
         "84bda9f423d57abe944cd58cdb4f1a5e768630a2f09f68d17d025002a989d63c",
         "8e1304ff774e8f89b3f223893639e527197270e20520b11cf00f0cb91b38d17a",
+        "9690f1fcc67e491f67f2d6f9dc8340b13936ce6d8c5ed0b2ea2a4e5859d22654",
         "9c301c76335291b4ac708ee0cbe0b5280cedafedc1cad454810c6024e1926d97",
         "a9882a05ec99c4b0daf3ae0838fcf87b65fcda7b6ac788fc195885134735d18d",
         "aef03c2fe13582b027bda7aa1ddd507fccdd54835c8dcc8a17d9a0ef503c1424",
         "c10f3611e2142c27e361f3c7ccf9d0610d196743c92af2e1f1d2c6d57a845698",
         "c15a79618cb2fedb88d0d67bc09a008204a83963e5b47aaff81aafaea27b0f51",
+        "c566a09577d71a14d8f1e3ae7a99009d01da056ce2e6d788656a08ddd3fdb7d0",
         "cdf7527eb815951dbd3816c8e7ca96b5321e56810a4da71fb7266720768651fe",
         "ce4ba72f8d36e221e3b4a3769f688f1de978b4ec1965eeacec6b2ca64485beb6",
         "d75de02b27555227b79f8603cb2a0ba3d6b982aac94daf02d6b31cdbeb486928",
         "df3aae67b6b7b3cc1261b3e37df6c085a0b8b050dad9616ef3692a214f8961ea",
         "e3a35045d87c76d53631f0ad9f27273bdd78a64b84291024213d41cd1f2fceb0",
+        "e4a8303f1d115abc06cfa2c10503b812211231a6989d5d00d0c9b92410b22f27",
         "f3c3f31fbfc723ed72b628e97f50af48f057432f305a09322c9c79b4687e5bd4",
         "f7bf432454791671c78f1a8a291ae8de6ff610db31d71f46fd3124bb42113a42",
         "fe170a3c7319c6bca84c164433fb2fdaf5ecbc0042e03620e2710e0fc4b10053"
@@ -10606,9 +10611,18 @@
       "why": "MG-727: frozen copy of each MGL grammar revision (its table_sha256 as exported at that revision); never edited, a new revision adds a new copy"
     },
     {
+      "path": "tests/r6/mgl/versions/grammar/mgl-1.r2.grammar.json",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "b83d7a80e51572f8785d40a060f257628bfff9afe57e4a34577991a0800bb655"
+      ],
+      "why": "MG-727: frozen copy of each MGL grammar revision (its table_sha256 as exported at that revision); never edited, a new revision adds a new copy"
+    },
+    {
       "path": "tests/r6/mgl/versions/manifest.json",
       "class": "determinism",
-      "count": 35,
+      "count": 36,
       "values": [
         "00522b2e2815c56aa535da6aced6aef7201f08b0dfd70e3cc03257f4e64ea054",
         "049ce3f83de8fc3436054c1e6b4b2077bfde8c51e27116a0b509c6edd02bdb10",
@@ -10620,6 +10634,7 @@
         "31a074eafc6a83d78b2493c3feb43ae8c9b281264e214fdf77439fe8d7141d9b",
         "3cc1fda217c7b4caa060306c94cbc67a04c12409232b6749064aa31bb3edf3a2",
         "3f25f949a6883c7cdf56741a9eec287867c77c84bb2363db0ed905c995774e4e",
+        "3fb87e37ba0bc89a4889c7687c15163e03a907220a3be81e2129de778e3e67d8",
         "42a60b5714b4f8e9d30e3430bc523c7583cdbc8548d4b8261658bf0f201fc933",
         "44ad7fb447b99dac4681d292c2258e77690bf6a1f21f73ba9effb9dfb2c0bcd0",
         "496c4898a7977df0fae7fd7770811ebc995d24091ae5f7f533bc7a97110a6f7e",

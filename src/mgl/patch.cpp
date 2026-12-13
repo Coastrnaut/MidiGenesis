@@ -27,6 +27,7 @@ bool argsFor(const std::string& op, Args& required, Args& allowed) {
     if (op == "articulation") { required.articulation = allowed.articulation = true; return true; }
     if (op == "cc") { required.controller = required.value = required.at = true; allowed = required; return true; }
     if (op == "bend") { required.value = required.at = true; allowed = required; return true; }
+    if (op == "pressure") { required.value = required.at = true; allowed = required; allowed.pitch = true; return true; }  // MG-1393
     return false;
 }
 
@@ -57,7 +58,7 @@ std::vector<Diagnostic> checkPatches(const Document& doc) {
             const std::string op = opPath(i, k);
             Args req, allow;
             if (!argsFor(o.op, req, allow)) {
-                sink.error("mgl.patch.argument", "unknown patch operation '" + o.op + "'", op, ps.loc, "use clear, note, velocity, articulation, cc or bend");
+                sink.error("mgl.patch.argument", "unknown patch operation '" + o.op + "'", op, ps.loc, "use clear, note, velocity, articulation, cc, bend or pressure");
                 continue;
             }
             const bool have[] = {o.target.has_value(), o.pitch.has_value(), o.at.has_value(), o.length.has_value(), o.velocity.has_value(),
@@ -85,7 +86,7 @@ std::vector<Diagnostic> checkPatches(const Document& doc) {
             if (o.controller) range("controller", "controller", *o.controller, 0, 127);
             if (o.value) {
                 if (o.op == "bend") range("value", "pitch bend", *o.value, -8192, 8191);
-                else range("value", "controller value", *o.value, 0, 127);
+                else range("value", o.op == "pressure" ? "pressure" : "controller value", *o.value, 0, 127);
             }
         }
     }
@@ -202,7 +203,7 @@ PatchResult applyPatches(Composition& c, const Document& doc, const MusicalTimel
                 }
                 continue;
             }
-            // cc / bend
+            // cc / bend / pressure
             auto t0 = tl.positionToTick(*o.at);
             if (!t0.ok()) return fail(t0.error().code, t0.error().message, op + "/at", ps.loc, "use a position inside the region");
             const Tick tick = t0.value();
@@ -212,9 +213,11 @@ PatchResult applyPatches(Composition& c, const Document& doc, const MusicalTimel
             ControlEvent e;
             e.tick = tick;
             if (o.op == "cc") { e.type = ControlType::ControlChange; e.a = *o.controller; e.b = *o.value; }
-            else { e.type = ControlType::PitchBend; e.a = 0; e.b = *o.value; }
+            else if (o.op == "bend") { e.type = ControlType::PitchBend; e.a = 0; e.b = *o.value; }
+            else if (o.pitch) { e.type = ControlType::PolyPressure; e.a = pitchToMidi(*o.pitch).value(); e.b = *o.value; }
+            else { e.type = ControlType::ChannelPressure; e.a = 0; e.b = *o.value; }
             auto same = std::find_if(track.controls.begin(), track.controls.end(), [&](const ControlEvent& x) {
-                return x.tick == e.tick && x.type == e.type && (e.type == ControlType::PitchBend || x.a == e.a);
+                return x.tick == e.tick && x.type == e.type && (e.type == ControlType::PitchBend || e.type == ControlType::ChannelPressure || x.a == e.a);
             });
             if (same != track.controls.end()) { *same = e; ++out.report.controlsReplaced; }
             else { track.controls.push_back(e); ++out.report.controlsAdded; }

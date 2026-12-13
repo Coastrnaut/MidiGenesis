@@ -10,7 +10,7 @@ not been measured for music yet. MidiGenesis therefore never asks a judge only o
 - any other combination is a **flip** and becomes a **tie** (default) or, with the escalate policy, an
   **escalation** that names who decides next (the owner by default). An escalation never sends anything by itself;
 - a reply that is not the verdict object (`mg.lab.judge/1`, see the prompt kit K7 in
-  `docs/lab/prompt-kit/07-pairwise-judge.md`) is counted as **invalid**, becomes a tie (or escalation) and is never
+  `docs/lab/prompt-kit/07-pairwise-judge.md` (research/paper, 4dfaf356b)) is counted as **invalid**, becomes a tie (or escalation) and is never
   repaired by guessing.
 
 The judge only sees precomputed facts about each version, never the notes, and is told it has not heard them. It

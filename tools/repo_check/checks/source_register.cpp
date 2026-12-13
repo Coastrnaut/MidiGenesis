@@ -1,16 +1,18 @@
-// source-register (CTest governance.source_register_duplicates, governance.source_register_negative; RP-174; batch
-// R6-278, MG-854): the duplicate-id and union-merge-damage validator of the research source register, ported from
-// scripts/source_register_check.py with the same rules, messages, output streams and exit codes. Its 23 built-in
-// fixtures and the non-git cases of tests/scripts/test_source_register_check.py are the self-test; the two temporary
-// git repository cases run in tests/repo_check/r6-278/merge_driver.cmake (this program starts no process).
+// source-register (CTest governance.source_register_duplicates, governance.source_register_negative; RP-174, MG-854;
+// record files since MG-1113 amendment 001): finds doubled, misplaced and damaged records in the research source
+// register and merge damage in its Markdown view. The register is read by helpers/source_register.h; this check prints
+// every problem that reader finds and adds its own: doubled DOI or arXiv number, similar titles, stray files, no header.
 //   mg_repo_check source-register [--register PATH] [--markdown PATH] [--format text|json] [--strict] [--root DIR]
+//   mg_repo_check source-register --unpack DIR [--register PATH]
 //   mg_repo_check source-register --self-test | --plant DIR
-//   --register PATH  register/ folder (default tools/repo_check/data/research/register), or one file: a legacy
-//                    sources.json or a JSON Lines sources.jsonl (told apart by content)
+//   --register PATH  register/ folder (default tools/repo_check/data/research/register), or a single sources.json
 //   --markdown PATH  source-register.md (default tools/repo_check/data/research/source-register.md; union-merged view)
+//   --unpack DIR     writes every record as its own indented file, sources/S001.json and feature-map/MG-137.json (the
+//                    layout until the commit that header.json names), to read one record or to compare with that commit
 // Output: one line per finding "<SEVERITY> <rule>: <detail>", then "source register: <E> errors, <W> warnings".
 // Exit 0 no errors (warnings allowed unless --strict), 1 findings, 2 usage or I/O error ("ERROR usage: ..." or
 // "ERROR io: ..." on stderr). Markdown-versus-JSON id drift is research-register's rule.
+// The two temporary git repository cases run in tests/repo_check/r6-278/merge_driver.cmake (this program starts no process).
 #include <fstream>
 #include <functional>
 #include <iostream>
@@ -142,105 +144,31 @@ std::string normTitle(const py::Value* t) {
 }
 
 // ---------------------------------------------------------------- records
+// Where a record is: a line of the file given with --register, or a file of the register folder and, in the record
+// files, its line.
 struct Loc {
-    bool isLine = true;
+    std::string file;
     long long line = 0;
-    std::string path;
 };
-std::string where(const Loc& l) { return l.isLine ? "line " + std::to_string(l.line) : l.path; }
-std::string locStr(const Loc& l) { return l.isLine ? std::to_string(l.line) : l.path; }
-std::string pairStr(const Loc& a, const Loc& b) {
-    if (a.isLine && b.isLine) return "at lines " + std::to_string(a.line) + " and " + std::to_string(b.line);
-    return "at " + where(a) + " and " + where(b);
+std::string where(const Loc& l) {
+    if (l.file.empty()) return "line " + std::to_string(l.line);
+    return l.line ? l.file + " line " + std::to_string(l.line) : l.file;
 }
 
+// The records this check looks at: the header and the sources. (Doubled features are the reader's finding.)
 struct Record {
     Loc loc;
-    std::string kind;
-    py::Value obj;  // {"kind": ..., **entry}
+    bool header = false;
+    py::Value obj;
 };
-
-py::Value withKind(const std::string& kind, const py::Value* entry, const std::string* feature = nullptr) {
-    py::Value v = py::Value::object();
-    v.set("kind", py::Value::string(kind));
-    if (feature) v.set("feature", py::Value::string(*feature));
-    if (entry && entry->isObj())
-        for (std::size_t i = 0; i < entry->keys().size(); ++i) v.set(entry->keys()[i], entry->values()[i]);
-    return v;
-}
-
-Record makeRecord(Loc loc, py::Value obj) {
-    const py::Value* k = obj.find("kind");
-    return Record{std::move(loc), k && k->isStr() ? k->str() : std::string(), std::move(obj)};
-}
-
-const std::regex& markers() {
-    static const std::regex re(R"(^(<{7}|={7}|>{7}|\|{7})( |$))");
-    return re;
-}
-
-// "MSG: line L column C (char P)" -> (MSG, L, C)
-struct JsonErr {
-    std::string msg;
-    long long line = 0, col = 0;
-};
-JsonErr splitJsonErr(const std::string& e) {
-    JsonErr j;
-    const auto p = e.rfind(": line ");
-    if (p == std::string::npos) {
-        j.msg = e;
-        return j;
-    }
-    j.msg = e.substr(0, p);
-    std::istringstream in(e.substr(p + 7));
-    std::string word;
-    in >> j.line >> word >> j.col;
-    return j;
-}
-
-std::vector<Record> recordsFromJsonl(const std::string& text, Report& rep, const std::string& name) {
-    std::vector<Record> out;
-    long long n = 0;
-    for (const auto& raw : splitLines(text)) {
-        ++n;
-        const std::string line = notetext::rstripChars(raw, "\r");
-        if (py::strip(line).empty()) {
-            rep.add("ERROR", "sources.blank_line", name + " line " + std::to_string(n));
-            continue;
-        }
-        if (std::regex_search(line, markers())) {
-            rep.add("ERROR", "sources.conflict_marker", name + " line " + std::to_string(n));
-            continue;
-        }
-        std::string err;
-        auto rec = py::loads(line, &err);
-        if (!rec) {
-            const auto j = splitJsonErr(err);
-            rep.add("ERROR", "sources.parse_error",
-                    name + " line " + std::to_string(n) + ": " + j.msg + " at column " + std::to_string(j.col));
-            continue;
-        }
-        const py::Value* k = rec->isObj() ? rec->find("kind") : nullptr;
-        const std::string kind = k && k->isStr() ? k->str() : std::string();
-        if (!(kind == "header" || kind == "source" || kind == "feature_map" || kind == "excluded")) {
-            rep.add("ERROR", "sources.bad_record",
-                    name + " line " + std::to_string(n) + ": expected an object with kind header|source|feature_map|excluded");
-            continue;
-        }
-        out.push_back(makeRecord(Loc{true, n, {}}, std::move(*rec)));
-    }
-    if (!text.empty() && text.back() != '\n')
-        rep.add("ERROR", "sources.no_final_newline", name + " ends without a newline (a union merge would join two records)");
-    return out;
-}
 
 std::vector<Record> recordsFromLegacy(const std::string& text, Report& rep, const std::string& name) {
     std::string err;
     auto data = py::loads(text, &err);
     if (!data) {
-        const auto j = splitJsonErr(err);
+        const auto j = sreg::splitJsonError(err);
         rep.add("ERROR", "sources.parse_error",
-                name + " line " + std::to_string(j.line) + ": " + j.msg + " at column " + std::to_string(j.col));
+                name + " line " + std::to_string(j.line) + ": " + j.msg + " at column " + std::to_string(j.column));
         return {};
     }
     std::map<std::string, std::vector<long long>> idLines;
@@ -252,14 +180,7 @@ std::vector<Record> recordsFromLegacy(const std::string& text, Report& rep, cons
         if (std::regex_search(l, m, idLine)) idLines[m[1].str()].push_back(n);
     }
     std::vector<Record> out;
-    py::Value head = py::Value::object();
-    head.set("kind", py::Value::string("header"));
-    if (data->isObj())
-        for (std::size_t i = 0; i < data->keys().size(); ++i) {
-            const auto& k = data->keys()[i];
-            if (k != "sources" && k != "feature_map" && k != "excluded") head.set(k, data->values()[i]);
-        }
-    out.push_back(makeRecord(Loc{true, 1, {}}, std::move(head)));
+    out.push_back({Loc{{}, 1}, true, py::Value::object()});
     std::map<std::string, std::size_t> seen;
     if (const py::Value* s = data->find("sources"); s && s->isArr())
         for (const auto& e : s->items()) {
@@ -267,53 +188,23 @@ std::vector<Record> recordsFromLegacy(const std::string& text, Report& rep, cons
             const std::string key = idv && idv->isStr() ? idv->str() : std::string("\x01");
             const std::size_t k = seen[key]++;
             std::vector<long long> ln = idLines.count(key) ? idLines[key] : std::vector<long long>{0};
-            out.push_back(makeRecord(Loc{true, ln[std::min(k, ln.size() - 1)], {}}, withKind("source", &e)));
+            out.push_back({Loc{{}, ln[std::min(k, ln.size() - 1)]}, false, e});
         }
-    if (const py::Value* fm = data->find("feature_map"); fm && fm->truthy() && fm->isObj())
-        for (std::size_t i = 0; i < fm->keys().size(); ++i)
-            out.push_back(makeRecord(Loc{true, 0, {}}, withKind("feature_map", &fm->values()[i], &fm->keys()[i])));
-    if (const py::Value* ex = data->find("excluded"); ex && ex->isArr())
-        for (const auto& x : ex->items()) out.push_back(makeRecord(Loc{true, 0, {}}, withKind("excluded", &x)));
     return out;
 }
 
-std::string utf8Error(const std::string& raw) {
-    for (std::size_t i = 0; i < raw.size();) {
-        const unsigned char c = static_cast<unsigned char>(raw[i]);
-        const int n = c < 0x80 ? 0 : (c >> 5) == 0x6 && c >= 0xC2 ? 1 : (c >> 4) == 0xE ? 2 : (c >> 3) == 0x1E && c <= 0xF4 ? 3 : -1;
-        if (n < 0) {
-            static const char* hex = "0123456789abcdef";
-            return std::string("'utf-8' codec can't decode byte 0x") + hex[c >> 4] + hex[c & 15] + " in position " +
-                   std::to_string(i) + ": invalid start byte";
-        }
-        for (int k = 1; k <= n; ++k)
-            if (i + static_cast<std::size_t>(k) >= raw.size() ||
-                (static_cast<unsigned char>(raw[i + static_cast<std::size_t>(k)]) >> 6) != 2) {
-                static const char* hex = "0123456789abcdef";
-                return std::string("'utf-8' codec can't decode byte 0x") + hex[c >> 4] + hex[c & 15] + " in position " +
-                       std::to_string(i) + (i + static_cast<std::size_t>(k) >= raw.size() ? ": unexpected end of data"
-                                                                                          : ": invalid continuation byte");
-            }
-        i += static_cast<std::size_t>(n) + 1;
-    }
-    return {};
-}
-
-using Files = std::map<std::string, std::string>;  // relative posix path -> raw bytes (sorted like sorted(files))
-
-std::vector<Record> recordsFromFiles(const Files& files, Report& rep) {
-    static const std::regex fileSource(R"(sources/(S\d{3,4})\.json)"), fileFeature(R"(feature-map/(MG-(?:\d{3}|[1-9]\d{3}))\.json)");  // four digits: chore 2026-12-09
+std::vector<Record> recordsFromFiles(const sreg::Files& files, Report& rep) {
     std::vector<Record> out;
     for (const auto& [path, raw] : files) {
-        std::smatch ms, mf;
-        const bool isS = std::regex_match(path, ms, fileSource), isF = std::regex_match(path, mf, fileFeature);
-        if (path == ".gitattributes") continue;
-        if (!(isS || isF || path == "header.json" || path == "excluded.json")) {
+        const bool record = path == sreg::kSources.name || path == sreg::kFeatures.name;
+        const bool old = startsWith(path, sreg::kSources.oldFolder) || startsWith(path, sreg::kFeatures.oldFolder);
+        if (record || old || path == ".gitattributes") continue;  // the reader's part
+        if (path != "header.json" && path != "excluded.json") {
             rep.add("ERROR", "sources.bad_file",
-                    path + " (expected header.json, excluded.json, sources/S<3-4 digits>.json or feature-map/MG-<3 digits>.json)");
+                    path + " (expected header.json, excluded.json, sources.jsonl and feature-map.jsonl)");
             continue;
         }
-        if (const std::string u = utf8Error(raw); !u.empty()) {
+        if (const std::string u = sreg::utf8Error(raw); !u.empty()) {
             rep.add("ERROR", "sources.parse_error", path + ": " + u);
             continue;
         }
@@ -322,57 +213,25 @@ std::vector<Record> recordsFromFiles(const Files& files, Report& rep) {
         std::string err;
         auto obj = py::loads(body, &err);
         if (!obj) {
-            rep.add("ERROR", "sources.parse_error", path + ": " + splitJsonErr(err).msg);
+            rep.add("ERROR", "sources.parse_error", path + ": " + sreg::splitJsonError(err).msg);
             continue;
         }
-        if (path == "header.json") {
-            out.push_back(makeRecord(Loc{false, 0, path}, withKind("header", &*obj)));
-        } else if (path == "excluded.json") {
-            if (obj->isArr())
-                for (const auto& x : obj->items()) out.push_back(makeRecord(Loc{false, 0, path}, withKind("excluded", &x)));
-        } else if (isS) {
-            const py::Value* id = obj->isObj() ? obj->find("id") : nullptr;
-            if (!(id && id->isStr() && id->str() == ms[1].str()))
-                rep.add("ERROR", "sources.id_mismatch", path + " holds id " + (id ? py::repr(*id) : std::string("None")));
-            out.push_back(makeRecord(Loc{false, 0, path}, withKind("source", &*obj)));
-        } else {
-            const std::string f = mf[1].str();
-            out.push_back(makeRecord(Loc{false, 0, path}, withKind("feature_map", &*obj, &f)));
-        }
+        if (path == "header.json") out.push_back({Loc{path, 0}, true, std::move(*obj)});
     }
+    sreg::Records records = sreg::readRecords(files);
+    for (const auto& p : records.problems) rep.add("ERROR", p.rule, p.detail);
+    for (auto& r : records.sources) out.push_back({Loc{sreg::kSources.name, r.line}, false, std::move(r.value)});
     return out;
 }
 
 void checkRecords(const std::vector<Record>& recs, Report& rep) {
-    std::vector<Loc> headers;
-    for (const auto& r : recs)
-        if (r.kind == "header") headers.push_back(r.loc);
-    if (headers.size() != 1) {
-        std::string detail = std::to_string(headers.size()) + " header records";
-        if (!headers.empty()) {
-            bool allLines = true;
-            std::string locs;
-            for (const auto& h : headers) {
-                allLines = allLines && h.isLine;
-                locs += (locs.empty() ? "" : ", ") + locStr(h);
-            }
-            detail += " at " + std::string(allLines ? "lines " : "") + locs;
-        }
-        rep.add("ERROR", "sources.header_count", detail);
-    }
+    const auto headers = std::count_if(recs.begin(), recs.end(), [](const Record& r) { return r.header; });
+    if (headers != 1) rep.add("ERROR", "sources.header_count", std::to_string(headers) + " header records");
     static const std::regex sidRe(R"(S\d{3,4})");
-    std::map<std::string, Loc> byId, byFeat;
+    std::map<std::string, Loc> byId;
     std::map<std::string, std::pair<std::string, Loc>> byDoi, byArx, byTitle;
     for (const auto& r : recs) {
-        if (r.kind == "feature_map") {
-            const py::Value* f = r.obj.find("feature");
-            const std::string fk = f && f->isStr() ? f->str() : "\x01" + (f ? py::repr(*f) : std::string("None"));
-            const std::string fs = f ? py::str(*f) : std::string("None");
-            if (byFeat.count(fk)) rep.add("ERROR", "sources.duplicate_feature", fs + " " + pairStr(byFeat[fk], r.loc));
-            else byFeat[fk] = r.loc;
-            continue;
-        }
-        if (r.kind != "source") continue;
+        if (r.header) continue;
         const py::Value* idv = r.obj.find("id");
         if (!(idv && idv->isStr() && std::regex_match(idv->str(), sidRe))) {
             rep.add("ERROR", "sources.bad_id",
@@ -381,7 +240,7 @@ void checkRecords(const std::vector<Record>& recs, Report& rep) {
         }
         const std::string sid = idv->str();
         if (byId.count(sid)) {
-            rep.add("ERROR", "sources.duplicate_id", sid + " " + pairStr(byId[sid], r.loc));
+            rep.add("ERROR", "sources.duplicate_id", sid + " at lines " + std::to_string(byId[sid].line) + " and " + std::to_string(r.loc.line));
             continue;
         }
         byId[sid] = r.loc;
@@ -419,7 +278,7 @@ void checkRecords(const std::vector<Record>& recs, Report& rep) {
     }
 }
 
-void validateRegisterFiles(const Files& files, Report& rep) { checkRecords(recordsFromFiles(files, rep), rep); }
+void validateRegisterFiles(const sreg::Files& files, Report& rep) { checkRecords(recordsFromFiles(files, rep), rep); }
 
 std::string lstripBom(const std::string& s) {
     std::string_view v = s;
@@ -427,17 +286,9 @@ std::string lstripBom(const std::string& s) {
     return std::string(v);
 }
 
-void validateRegisterText(const std::string& text, Report& rep, const std::string* name) {
-    const std::string stripped = lstripBom(text);
-    const std::string lead = notetext::lstrip(stripped);
-    bool legacy = false;
-    if (startsWith(lead, "{") && stripped.find('\n') != std::string::npos) {
-        const auto ls = splitLines(stripped);
-        const std::string first = ls.empty() ? std::string() : notetext::rstripChars(ls[0], " \t\n\r\x0b\x0c");
-        legacy = !(!first.empty() && first.back() == '}');
-    }
-    if (legacy) checkRecords(recordsFromLegacy(stripped, rep, name ? *name : "sources.json"), rep);
-    else checkRecords(recordsFromJsonl(stripped, rep, name ? *name : "sources.jsonl"), rep);
+// A single sources.json: the form the planted trees of other checks use.
+void validateRegisterText(const std::string& text, Report& rep, const std::string& name) {
+    checkRecords(recordsFromLegacy(lstripBom(text), rep, name), rep);
 }
 
 // ---------------------------------------------------------------- markdown view
@@ -458,7 +309,7 @@ void validateMarkdownText(const std::string& text, Report& rep) {
             continue;
         }
         if (inCode) continue;
-        if (std::regex_search(line, markers())) {
+        if (sreg::isMergeMarker(line)) {
             rep.add("ERROR", "register.conflict_marker", "line " + std::to_string(n));
             continue;
         }
@@ -536,18 +387,6 @@ void validateMarkdownText(const std::string& text, Report& rep) {
 }
 
 // ---------------------------------------------------------------- main
-Files readRegisterDir(const fs::path& root) {
-    Files out;
-    std::error_code ec;
-    for (fs::recursive_directory_iterator it(root, ec), end; !ec && it != end; it.increment(ec)) {
-        if (!it->is_regular_file(ec)) continue;
-        std::ifstream in(it->path(), std::ios::binary);
-        std::string raw((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-        out[relPosix(root, it->path())] = std::move(raw);
-    }
-    return out;
-}
-
 std::string nameOf(const fs::path& p) {
     fs::path q = p;
     if (!q.has_filename()) q = q.parent_path();
@@ -579,7 +418,7 @@ std::optional<std::string> readForIo(const fs::path& p, std::string* why) {
     }
     std::ifstream in(p, std::ios::binary);
     const std::string raw((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-    if (const std::string u = utf8Error(raw); !u.empty()) {
+    if (const std::string u = sreg::utf8Error(raw); !u.empty()) {
         *why = u;
         return std::nullopt;
     }
@@ -635,7 +474,7 @@ int validate(const Context& ctx, std::ostream& out, std::ostream& err) {
         if (fs::exists(legacy, ec))
             rep.add("ERROR", "sources.legacy_file_present",
                     asPosix(legacy) + " exists beside " + nameOf(r) + "/ (remove it after migration)");
-        validateRegisterFiles(readRegisterDir(r), rep);
+        validateRegisterFiles(sreg::readFiles(r), rep);
     } else if (reg) {
         std::string why;
         auto t = readForIo(*reg, &why);
@@ -644,7 +483,7 @@ int validate(const Context& ctx, std::ostream& out, std::ostream& err) {
             return kExitError;
         }
         const std::string name = nameOf(*reg);
-        validateRegisterText(*t, rep, &name);
+        validateRegisterText(*t, rep, name);
     }
     if (md) {
         std::string why;
@@ -690,9 +529,8 @@ py::Value strList(std::initializer_list<const char*> xs) {
     return v;
 }
 
-py::Value srcEntry(const std::string& id, std::initializer_list<std::pair<const char*, std::string>> kw, bool kind) {
+py::Value srcEntry(const std::string& id, std::initializer_list<std::pair<const char*, std::string>> kw) {
     py::Value e = py::Value::object();
-    if (kind) e.set("kind", S("source"));
     e.set("id", S(id));
     e.set("title", S("Title " + id));
     e.set("year", S("2020"));
@@ -701,118 +539,119 @@ py::Value srcEntry(const std::string& id, std::initializer_list<std::pair<const 
     for (const auto& [k, v] : kw) e.set(k, S(v));
     return e;
 }
+// One line of sources.jsonl and of feature-map.jsonl.
 std::string srcLine(const std::string& id, std::initializer_list<std::pair<const char*, std::string>> kw = {}) {
-    return py::dumps(srcEntry(id, kw, true), -1, false);
+    return py::dumps(srcEntry(id, kw), -1, false) + "\n";
 }
-std::string srcFile(const std::string& id, std::initializer_list<std::pair<const char*, std::string>> kw = {}) {
-    return py::dumps(srcEntry(id, kw, false), 2, false) + "\n";
-}
-std::string hdr(const std::string& date = "2026-11-30") {
-    return py::dumps(obj({{"kind", S("header")}, {"schema_version", py::Value::integer(2)}, {"access_date", S(date)}}), -1, false);
-}
-std::string lines(std::initializer_list<std::string> xs) {
-    std::string out;
-    bool first = true;
-    for (const auto& x : xs) {
-        out += (first ? "" : "\n") + x;
-        first = false;
-    }
-    return out + "\n";
+std::string featLine(const std::string& id) {
+    return py::dumps(obj({{"id", S(id)}, {"sources", strList({"S001"})}, {"rationale", S("")}}), -1, false) + "\n";
 }
 
 struct Fixture {
-    std::string name;
-    bool markdown = false;
-    std::string text;
+    std::string name, text;
     std::vector<std::string> want;
-    bool prefixOnly = false;  // neg_joined: one line starting with want[0]
 };
 
 std::vector<Fixture> fixtures() {
     std::vector<Fixture> f;
-    f.push_back({"pos_clean", false,
-                 lines({hdr(), srcLine("S001", {{"doi", "10.1/a"}}), srcLine("S002", {{"url", "https://arxiv.org/abs/2101.00001v2"}}),
-                        py::dumps(obj({{"kind", S("feature_map")}, {"feature", S("MG-1")}, {"sources", strList({"S001"})},
-                                       {"rationale", S("")}}), -1, false)}),
-                 {}});
-    f.push_back({"neg_dup_id", false, lines({hdr(), srcLine("S001"), srcLine("S001", {{"title", "Other"}})}),
-                 {"ERROR sources.duplicate_id: S001 at lines 2 and 3"}});
-    f.push_back({"neg_dup_doi", false,
-                 lines({hdr(), srcLine("S001", {{"doi", "10.1525/MP.2001.19.1.1"}}),
-                        srcLine("S002", {{"doi", "https://doi.org/10.1525/mp.2001.19.1.1"}})}),
-                 {"ERROR sources.duplicate_doi: 10.1525/mp.2001.19.1.1 in S001 (line 2) and S002 (line 3)"}});
-    f.push_back({"neg_dup_arxiv", false,
-                 lines({hdr(), srcLine("S001", {{"url", "https://arxiv.org/abs/2008.01951v1"}}),
-                        srcLine("S002", {{"doi", "10.48550/arXiv.2008.01951"}})}),
-                 {"ERROR sources.duplicate_arxiv: 2008.01951 in S001 (line 2) and S002 (line 3)"}});
-    f.push_back({"warn_title", false,
-                 lines({hdr(), srcLine("S001", {{"title", "Tonal Pitch Space"}}), srcLine("S002", {{"title", "Tonal pitch-space"}})}),
-                 {"WARNING sources.similar_title: \"tonal pitch space\" (2020) in S001 (line 2) and S002 (line 3)"}});
-    f.push_back({"neg_joined", false, hdr() + "\n" + srcLine("S001") + srcLine("S002") + "\n",
-                 {"ERROR sources.parse_error: sources.jsonl line 2: Extra data"}, true});
-    f.push_back({"neg_two_headers", false, lines({hdr(), hdr("2026-12-01"), srcLine("S001")}),
-                 {"ERROR sources.header_count: 2 header records at lines 1, 2"}});
-    f.push_back({"neg_dup_feature", false,
-                 lines({hdr(), py::dumps(obj({{"kind", S("feature_map")}, {"feature", S("MG-9")}, {"sources", py::Value::array()}}), -1, false),
-                        py::dumps(obj({{"kind", S("feature_map")}, {"feature", S("MG-9")}, {"sources", strList({"S001"})}}), -1, false)}),
-                 {"ERROR sources.duplicate_feature: MG-9 at lines 2 and 3"}});
-    f.push_back({"pos_md", true,
+    f.push_back({"pos_md",
                  "# R\n\n## A\n\n**S001** X.\n\n- Claim: a\n- Decision: b\n\n**S002** Y.\n\n- Claim: c\n\n| Feature | Sources |\n|---|---|\n| MG-1 | S001 |\n| MG-2 | S002 |\n",
                  {}});
-    f.push_back({"neg_md_dup_entry", true, "**S001** X.\n\n**S001** X again.\n", {"ERROR register.duplicate_entry: S001 at lines 1 and 3"}});
-    f.push_back({"neg_md_dup_row", true, "| Feature | Sources |\n|---|---|\n| MG-1 | S001 |\n| MG-1 | S001 |\n",
+    f.push_back({"neg_md_dup_entry", "**S001** X.\n\n**S001** X again.\n", {"ERROR register.duplicate_entry: S001 at lines 1 and 3"}});
+    f.push_back({"neg_md_dup_row", "| Feature | Sources |\n|---|---|\n| MG-1 | S001 |\n| MG-1 | S001 |\n",
                  {"ERROR register.duplicate_row: line 4 repeats line 3"}});
-    f.push_back({"neg_md_row_key", true, "| Feature | Sources |\n|---|---|\n| MG-1 | S001 |\n| MG-1 | S001, S002 |\n",
+    f.push_back({"neg_md_row_key", "| Feature | Sources |\n|---|---|\n| MG-1 | S001 |\n| MG-1 | S001, S002 |\n",
                  {"ERROR register.duplicate_row_key: MG-1 at lines 3 and 4 (table at line 1)"}});
-    f.push_back({"neg_md_broken", true, "| Feature | Sources |\n|---|---|\n| MG-1 | S001 | S002 |\n",
+    f.push_back({"neg_md_broken", "| Feature | Sources |\n|---|---|\n| MG-1 | S001 | S002 |\n",
                  {"ERROR register.broken_row: line 3 has 3 cells, header at line 1 has 2"}});
-    f.push_back({"neg_md_field", true, "**S001** X.\n\n- Decision: a\n- Decision: b\n",
+    f.push_back({"neg_md_field", "**S001** X.\n\n- Decision: a\n- Decision: b\n",
                  {"ERROR register.duplicate_field: S001 field \"Decision\" at lines 3 and 4"}});
-    f.push_back({"neg_md_heading", true, "## Totals\n\n## Totals\n", {"ERROR register.duplicate_heading: \"Totals\" at lines 1 and 3"}});
+    f.push_back({"neg_md_heading", "## Totals\n\n## Totals\n", {"ERROR register.duplicate_heading: \"Totals\" at lines 1 and 3"}});
     return f;
 }
 
+// A register folder. Files not named have the clean content of cleanFiles(); an empty text removes the file.
 struct DirFixture {
     std::string name;
-    Files files;
+    sreg::Files files;
     std::vector<std::string> want;
-    bool parseError = false;  // one line starting with "ERROR sources.parse_error: sources/S001.json: "
+    bool refused = true;      // loadRegister() refuses it too
+    bool prefixOnly = false;  // one finding that starts with want[0]
 };
 
+sreg::Files cleanFiles() {
+    return {{"header.json", "{\"schema_version\": 2, \"access_date\": \"2026-11-30\"}\n"},
+            {"excluded.json", "[]\n"},
+            {"sources.jsonl", srcLine("S001") + srcLine("S002")},
+            {"feature-map.jsonl", featLine("MG-612") + featLine("MG-613")}};
+}
+
 std::vector<DirFixture> dirFixtures() {
-    const std::string header = "{\"schema_version\": 2, \"access_date\": \"2026-11-30\"}\n";
-    auto H = [&](Files f) {
-        f["header.json"] = header;
-        return f;
-    };
     std::vector<DirFixture> d;
-    d.push_back({"dir_pos_clean",
-                 H({{"sources/S001.json", srcFile("S001", {{"doi", "10.1/a"}})},
-                    {"sources/S002.json", srcFile("S002", {{"url", "https://arxiv.org/abs/2101.00001v2"}})},
-                    {"feature-map/MG-612.json", "{\"sources\": [\"S001\"], \"rationale\": \"\"}\n"},
-                    {"excluded.json", "[]\n"}}),
-                 {}});
-    d.push_back({"dir_neg_dup_id", H({{"sources/S001.json", srcFile("S001")}, {"sources/S002.json", srcFile("S001", {{"title", "Copied"}})}}),
-                 {"ERROR sources.id_mismatch: sources/S002.json holds id 'S001'",
-                  "ERROR sources.duplicate_id: S001 at sources/S001.json and sources/S002.json"}});
-    d.push_back({"dir_neg_dup_doi",
-                 H({{"sources/S001.json", srcFile("S001", {{"doi", "10.1525/MP.2001.19.1.1"}})},
-                    {"sources/S002.json", srcFile("S002", {{"doi", "https://doi.org/10.1525/mp.2001.19.1.1"}})}}),
-                 {"ERROR sources.duplicate_doi: 10.1525/mp.2001.19.1.1 in S001 (sources/S001.json) and S002 (sources/S002.json)"}});
-    d.push_back({"dir_neg_dup_arxiv",
-                 H({{"sources/S001.json", srcFile("S001", {{"url", "https://arxiv.org/abs/2008.01951v1"}})},
-                    {"sources/S002.json", srcFile("S002", {{"doi", "10.48550/arXiv.2008.01951"}})}}),
-                 {"ERROR sources.duplicate_arxiv: 2008.01951 in S001 (sources/S001.json) and S002 (sources/S002.json)"}});
-    d.push_back({"dir_warn_title",
-                 H({{"sources/S001.json", srcFile("S001", {{"title", "Tonal Pitch Space"}})},
-                    {"sources/S002.json", srcFile("S002", {{"title", "Tonal pitch-space"}})}}),
-                 {"WARNING sources.similar_title: \"tonal pitch space\" (2020) in S001 (sources/S001.json) and S002 (sources/S002.json)"}});
-    d.push_back({"dir_neg_bad_file", H({{"sources/s003.json", srcFile("S003")}}),
-                 {"ERROR sources.bad_file: sources/s003.json (expected header.json, excluded.json, sources/S<3-4 digits>.json or "
-                  "feature-map/MG-<3 digits>.json)"}});
-    d.push_back({"dir_neg_parse", H({{"sources/S001.json", "{\"id\": \"S001\",\n<<<<<<< ours\n"}}), {}, true});
-    d.push_back({"dir_neg_no_header", Files{{"sources/S001.json", srcFile("S001")}}, {"ERROR sources.header_count: 0 header records"}});
+    auto add = [&](const char* name, const sreg::Files& changed, std::vector<std::string> want, bool refused, bool prefixOnly = false) {
+        DirFixture f{name, cleanFiles(), std::move(want), refused, prefixOnly};
+        for (const auto& [path, text] : changed) {
+            if (text.empty()) f.files.erase(path);
+            else f.files[path] = text;
+        }
+        d.push_back(std::move(f));
+    };
+    const std::string s1 = srcLine("S001"), s2 = srcLine("S002"), s3 = srcLine("S003");
+    // accepted
+    add("dir_pos_clean", {}, {}, false);
+    add("dir_pos_order_by_number",
+        {{"sources.jsonl", srcLine("S999") + srcLine("S1000")}, {"feature-map.jsonl", featLine("MG-999") + featLine("MG-1000")}}, {}, false);
+    add("dir_pos_crlf", {{"sources.jsonl", notetext::replaceAll(s1 + s2, "\n", "\r\n")}}, {}, false);
+    // refused by the reader, so by every check that uses the register
+    add("dir_neg_dup_id", {{"sources.jsonl", s1 + srcLine("S001", {{"title", "Other"}}) + s2}},
+        {"ERROR sources.duplicate_id: S001 at sources.jsonl lines 1 and 2"}, true);
+    add("dir_neg_dup_feature", {{"feature-map.jsonl", featLine("MG-612") + featLine("MG-613") + featLine("MG-612")}},
+        {"ERROR sources.duplicate_id: MG-612 at feature-map.jsonl lines 1 and 3"}, true);
+    add("dir_neg_order", {{"sources.jsonl", s1 + s3 + s2}},
+        {"ERROR sources.wrong_order: sources.jsonl line 3: S002 comes after S003 (records are sorted by number)"}, true);
+    add("dir_neg_feature_order", {{"feature-map.jsonl", featLine("MG-1000") + featLine("MG-999")}},
+        {"ERROR sources.wrong_order: feature-map.jsonl line 2: MG-999 comes after MG-1000 (records are sorted by number)"}, true);
+    add("dir_neg_parse", {{"sources.jsonl", s1 + "{\"id\": \"S002\",\n" + s3}}, {"ERROR sources.parse_error: sources.jsonl line 2: "},
+        true, true);
+    add("dir_neg_joined", {{"sources.jsonl", notetext::replaceAll(s1, "\n", "") + s2}},
+        {"ERROR sources.parse_error: sources.jsonl line 1: Extra data"}, true, true);
+    add("dir_neg_not_utf8", {{"sources.jsonl", s1 + "{\"id\": \"S002\", \"title\": \"\xFF\"}\n"}},
+        {"ERROR sources.parse_error: sources.jsonl line 2: 'utf-8' codec can't decode byte 0xff in position 25: invalid start byte"}, true);
+    add("dir_neg_marker", {{"sources.jsonl", s1 + "=======\n" + s2}}, {"ERROR sources.conflict_marker: sources.jsonl line 2"}, true);
+    add("dir_neg_blank_line", {{"sources.jsonl", s1 + "\n" + s2}}, {"ERROR sources.blank_line: sources.jsonl line 2"}, true);
+    add("dir_neg_bad_id", {{"sources.jsonl", s1 + srcLine("S12")}},
+        {"ERROR sources.bad_record: sources.jsonl line 2: expected an object whose \"id\" is S and 3 or 4 digits"}, true);
+    add("dir_neg_feature_bad_id", {{"feature-map.jsonl", "[]\n"}},
+        {"ERROR sources.bad_record: feature-map.jsonl line 1: expected an object whose \"id\" is MG- and 3 or 4 digits"}, true);
+    add("dir_neg_no_final_newline", {{"sources.jsonl", s1 + notetext::replaceAll(s2, "\n", "")}},
+        {"ERROR sources.no_final_newline: sources.jsonl ends without a line end (the next record would join the last one)"}, true);
+    add("dir_neg_old_sources", {{"sources/S003.json", s3}},
+        {"ERROR sources.old_folder: sources/ holds files again (sources/S003.json); its records belong in sources.jsonl"}, true);
+    add("dir_neg_old_feature_map", {{"feature-map/MG-614.json", "{\"sources\": []}\n"}},
+        {"ERROR sources.old_folder: feature-map/ holds files again (feature-map/MG-614.json); its records belong in feature-map.jsonl"}, true);
+    add("dir_neg_missing_file", {{"feature-map.jsonl", ""}}, {"ERROR sources.missing_file: feature-map.jsonl is missing"}, true);
+    add("dir_neg_no_header", {{"header.json", ""}}, {"ERROR sources.header_count: 0 header records"}, true);
+    // found by this check only
+    add("dir_neg_dup_doi",
+        {{"sources.jsonl", srcLine("S001", {{"doi", "10.1525/MP.2001.19.1.1"}}) +
+                               srcLine("S002", {{"doi", "https://doi.org/10.1525/mp.2001.19.1.1"}})}},
+        {"ERROR sources.duplicate_doi: 10.1525/mp.2001.19.1.1 in S001 (sources.jsonl line 1) and S002 (sources.jsonl line 2)"}, false);
+    add("dir_neg_dup_arxiv",
+        {{"sources.jsonl", srcLine("S001", {{"url", "https://arxiv.org/abs/2008.01951v1"}}) +
+                               srcLine("S002", {{"doi", "10.48550/arXiv.2008.01951"}})}},
+        {"ERROR sources.duplicate_arxiv: 2008.01951 in S001 (sources.jsonl line 1) and S002 (sources.jsonl line 2)"}, false);
+    add("dir_warn_title",
+        {{"sources.jsonl", srcLine("S001", {{"title", "Tonal Pitch Space"}}) + srcLine("S002", {{"title", "Tonal pitch-space"}})}},
+        {"WARNING sources.similar_title: \"tonal pitch space\" (2020) in S001 (sources.jsonl line 1) and S002 (sources.jsonl line 2)"}, false);
+    add("dir_neg_bad_file", {{"S003.json", s3}},
+        {"ERROR sources.bad_file: S003.json (expected header.json, excluded.json, sources.jsonl and feature-map.jsonl)"}, false);
     return d;
+}
+
+sreg::Files dirFiles(const std::string& name) {
+    for (const auto& d : dirFixtures())
+        if (d.name == name) return d.files;
+    throw std::logic_error("no fixture " + name);
 }
 
 bool linesOk(const std::vector<std::string>& got, const std::vector<std::string>& want, bool prefixOnly) {
@@ -844,8 +683,47 @@ Run runArgs(const fs::path& root, std::vector<std::string> args) {
     return r;
 }
 
-void writeFiles(const fs::path& dir, const Files& files) {
+void writeFiles(const fs::path& dir, const sreg::Files& files) {
     for (const auto& [rel, b] : files) notetext::writeFile(dir, rel, b);
+}
+
+int unpack(const Context& ctx, const fs::path& out) {
+    const auto reg = notetext::option(ctx.args, "--register");
+    const sreg::Records records = sreg::readRecords(sreg::readFiles(reg ? pathFromUtf8(*reg) : ctx.root / pathFromUtf8(kRegisterRel)));
+    for (const auto& p : records.problems) std::cerr << "ERROR " << p.rule << ": " << p.detail << "\n";
+    if (!records.problems.empty()) return kExitDefects;
+    auto write = [&](const char* folder, const std::string& id, const py::Value& v) {
+        notetext::writeFile(out, folder + id + ".json", py::dumps(v, 2, false) + "\n");
+    };
+    for (const auto& r : records.sources) write(sreg::kSources.oldFolder, r.id, r.value);
+    for (const auto& r : records.features) {
+        py::Value v = r.value;
+        v.erase("id");  // the old file name held it
+        write(sreg::kFeatures.oldFolder, r.id, v);
+    }
+    std::cout << "source register unpack: " << records.sources.size() << " sources, " << records.features.size() << " features\n";
+    return kExitOk;
+}
+
+// The four files of a loaded register in their one form: two indented files, two with one record per line.
+sreg::Files canonicalFiles(const py::Value& reg) {
+    sreg::Files out;
+    py::Value head = py::Value::object();
+    for (std::size_t i = 0; i < reg.keys().size(); ++i) {
+        const auto& k = reg.keys()[i];
+        if (k != "sources" && k != "feature_map" && k != "excluded") head.set(k, reg.values()[i]);
+    }
+    out["header.json"] = py::dumps(head, 2, false) + "\n";
+    out["excluded.json"] = py::dumps(*reg.find("excluded"), 2, false) + "\n";
+    for (const auto& s : reg.find("sources")->items()) out[sreg::kSources.name] += py::dumps(s, -1, false) + "\n";
+    const py::Value& fm = *reg.find("feature_map");
+    for (std::size_t i = 0; i < fm.keys().size(); ++i) {
+        py::Value rec = py::Value::object();
+        rec.set("id", S(fm.keys()[i]));
+        for (std::size_t k = 0; k < fm.values()[i].keys().size(); ++k) rec.set(fm.values()[i].keys()[k], fm.values()[i].values()[k]);
+        out[sreg::kFeatures.name] += py::dumps(rec, -1, false) + "\n";
+    }
+    return out;
 }
 
 int plant(const Context& ctx, const fs::path& out) {
@@ -856,21 +734,20 @@ int plant(const Context& ctx, const fs::path& out) {
     };
     for (const auto& f : fixtures()) {
         const fs::path dir = out / f.name;
-        notetext::writeFile(dir, f.markdown ? "source-register.md" : "sources.jsonl", f.text);
-        args(dir, f.markdown ? R"(["--markdown", "{case}/source-register.md"])" : R"(["--register", "{case}/sources.jsonl"])");
+        notetext::writeFile(dir, "source-register.md", f.text);
+        args(dir, R"(["--markdown", "{case}/source-register.md"])");
     }
     for (const auto& d : dirFixtures()) {
         const fs::path dir = out / d.name;
         writeFiles(dir / "register", d.files);
         args(dir, R"(["--register", "{case}/register"])");
     }
-    const Files clean = dirFixtures()[0].files;
-    writeFiles(out / "dir_warn_title_strict" / "register", dirFixtures()[4].files);
+    writeFiles(out / "dir_warn_title_strict" / "register", dirFiles("dir_warn_title"));
     args(out / "dir_warn_title_strict", R"(["--register", "{case}/register", "--strict"])");
-    writeFiles(out / "dir_legacy_beside" / "register", clean);
+    writeFiles(out / "dir_legacy_beside" / "register", cleanFiles());
     notetext::writeFile(out / "dir_legacy_beside", "sources.json", "{}\n");
     args(out / "dir_legacy_beside", R"(["--register", "{case}/register"])");
-    writeFiles(out / "dir_json_format" / "register", dirFixtures()[2].files);
+    writeFiles(out / "dir_json_format" / "register", dirFiles("dir_neg_dup_doi"));
     args(out / "dir_json_format", R"(["--register", "{case}/register", "--format", "json"])");
     for (const auto& f : fixtures())
         if (f.name == "pos_md") {
@@ -896,6 +773,7 @@ int plant(const Context& ctx, const fs::path& out) {
 
 int run(const Context& ctx) {
     if (auto out = notetext::option(ctx.args, "--plant")) return plant(ctx, pathFromUtf8(*out));
+    if (auto out = notetext::option(ctx.args, "--unpack")) return unpack(ctx, pathFromUtf8(*out));
     return validate(ctx, std::cout, std::cerr);
 }
 
@@ -907,20 +785,22 @@ void selfTest(Cases& cs, const Context& ctx) {
         cs.expect(name, ok, why);
     };
     auto show = [](const std::vector<std::string>& v) { return notetext::join(v, " | "); };
-    // the 23 built-in fixtures
     for (const auto& f : fixtures()) {
         Report rep;
-        if (f.markdown) validateMarkdownText(f.text, rep);
-        else validateRegisterText(f.text, rep, nullptr);
-        record("fixture " + f.name, linesOk(rep.lines(), f.want, f.prefixOnly), "got " + show(rep.lines()));
+        validateMarkdownText(f.text, rep);
+        record("fixture " + f.name, rep.lines() == f.want, "got " + show(rep.lines()));
     }
     for (const auto& d : dirFixtures()) {
         Report rep;
         validateRegisterFiles(d.files, rep);
-        const auto got = rep.lines();
-        const bool ok = d.parseError ? got.size() == 1 && startsWith(got[0], "ERROR sources.parse_error: sources/S001.json: ")
-                                     : got == d.want;
-        record("fixture " + d.name, ok, "got " + show(got));
+        record("fixture " + d.name, linesOk(rep.lines(), d.want, d.prefixOnly), "got " + show(rep.lines()));
+    }
+    {
+        py::Value reg = obj({{"schema_version", py::Value::integer(2)}, {"sources", py::Value::array({srcEntry("S001", {}), srcEntry("S001", {})})}});
+        Report rep;
+        validateRegisterText(py::dumps(reg, 2, false), rep, "sources.json");
+        record("single file doubled id", rep.lines() == std::vector<std::string>{"ERROR sources.duplicate_id: S001 at lines 5 and 12"},
+               "got " + show(rep.lines()));
     }
     // live register (RealRegister)
     {
@@ -936,11 +816,11 @@ void selfTest(Cases& cs, const Context& ctx) {
         writeFiles(t.root() / "register", d.files);
         const Run r = runArgs(ctx.root, {"--register", utf8(t.root() / "register")});
         const auto got = r.findings();
-        const bool linesGood = d.parseError ? got.size() == 1 && startsWith(got[0], "ERROR sources.parse_error: sources/S001.json: ")
-                                            : got == d.want;
-        const int wantExit = d.want.empty() && !d.parseError ? kExitOk
-                             : (!d.parseError && d.want.size() == 1 && startsWith(d.want[0], "WARNING")) ? kExitOk
-                                                                                                         : kExitDefects;
+        const bool linesGood = linesOk(got, d.want, d.prefixOnly);
+        const int wantExit = d.want.empty() || startsWith(d.want[0], "WARNING") ? kExitOk : kExitDefects;
+        std::string why;
+        const bool refused = !sreg::loadRegister(t.root(), &why);
+        record("other checks " + d.name, refused == d.refused && (!refused || !why.empty()), "loadRegister says: " + why);
         record("cli " + d.name, linesGood && r.exit == wantExit, "exit " + std::to_string(r.exit) + ", got " + show(got));
         if (d.name == "dir_warn_title") {
             const Run s = runArgs(ctx.root, {"--register", utf8(t.root() / "register"), "--strict"});
@@ -958,7 +838,7 @@ void selfTest(Cases& cs, const Context& ctx) {
     }
     {
         TempTree t("srleg");
-        writeFiles(t.root() / "register", dirFixtures()[0].files);
+        writeFiles(t.root() / "register", cleanFiles());
         t.write("sources.json", "{}\n");
         const Run r = runArgs(ctx.root, {"--register", utf8(t.root() / "register")});
         static const std::regex want(R"(^ERROR sources\.legacy_file_present: .*/sources\.json exists beside register/ \(remove it after migration\)$)");
@@ -967,7 +847,6 @@ void selfTest(Cases& cs, const Context& ctx) {
     }
     // Markdown rules through files (Markdown)
     for (const auto& f : fixtures()) {
-        if (!f.markdown) continue;
         TempTree t("srmd");
         t.write("x.md", f.text);
         const Run r = runArgs(ctx.root, {"--markdown", utf8(t.root() / "x.md")});
@@ -1015,49 +894,32 @@ void selfTest(Cases& cs, const Context& ctx) {
             for (const auto& s : (*viaDir)["sources"].items()) nums.push_back(std::stoll(s["id"].str().substr(1)));
             record("reader order numeric", nums.size() >= 650 && std::is_sorted(nums.begin(), nums.end()),
                    std::to_string(nums.size()) + " sources");
-            // migration round trip: register -> files (schema 2) -> register
+            // written out again and read back, the register is the same
+            const sreg::Files canonFiles = canonicalFiles(*viaDir);
             TempTree rt("srrt");
-            py::Value head = py::Value::object();
-            for (std::size_t i = 0; i < viaDir->keys().size(); ++i) {
-                const auto& k = viaDir->keys()[i];
-                if (k != "sources" && k != "feature_map" && k != "excluded") head.set(k, viaDir->values()[i]);
-            }
-            auto dumpB = [](const py::Value& v) { return py::dumps(v, 2, false) + "\n"; };
-            Files canonFiles;
-            canonFiles["header.json"] = dumpB(head);
-            canonFiles["excluded.json"] = dumpB(viaDir->find("excluded") ? (*viaDir)["excluded"] : py::Value::array());
-            for (const auto& s : (*viaDir)["sources"].items()) canonFiles["sources/" + s["id"].str() + ".json"] = dumpB(s);
-            const py::Value& fm = (*viaDir)["feature_map"];
-            for (std::size_t i = 0; i < fm.keys().size(); ++i) canonFiles["feature-map/" + fm.keys()[i] + ".json"] = dumpB(fm.values()[i]);
-            py::Value bumped = head;
-            if (bumped.find("schema_version")) bumped.set("schema_version", py::Value::integer(2));
-            Files moved = canonFiles;
-            moved["header.json"] = dumpB(bumped);
-            writeFiles(rt.root() / "register", moved);
-            auto back = sreg::loadRegister(rt.root() / "register", &err);
-            bool roundTrip = false;
-            if (back && py::eq((*back)["schema_version"], py::Value::integer(2))) {
-                py::Value b = *back;
-                b.set("schema_version", (*viaDir)["schema_version"]);
-                roundTrip = py::dumps(b, 2, false) == canon;
-            }
-            record("migration round trip", roundTrip, "register -> files -> register differs");
-            // committed files are canonical (indent 2, final newline; CRLF tolerated)
-            Files onDisk;
-            for (const auto& [rel, p] : sreg::jsonFiles(research / "register")) {
-                std::ifstream in(p, std::ios::binary);
-                onDisk[rel] = notetext::replaceAll(std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>()),
-                                               "\r\n", "\n");
-            }
+            writeFiles(rt.root() / "register", canonFiles);
+            record("written register reads back", same(sreg::loadRegister(rt.root() / "register", &err)), "the register differs: " + err);
+            // unpacked, every record is one file that holds it
+            TempTree ut("srun");
+            Context c;
+            c.root = ctx.root;
+            c.args = {"--register", utf8(research / "register"), "--unpack", utf8(ut.root())};
+            const int unpacked = unpack(c, ut.root());
+            const sreg::Files single = sreg::readFiles(ut.root());
+            const py::Value& first = (*viaDir)["sources"].items()[0];
+            const auto one = single.find("sources/" + first.find("id")->str() + ".json");
+            record("unpack writes one file per record",
+                   unpacked == kExitOk && single.size() == (*viaDir)["sources"].items().size() + (*viaDir)["feature_map"].keys().size() &&
+                       one != single.end() && one->second == py::dumps(first, 2, false) + "\n",
+                   std::to_string(single.size()) + " files");
+            // committed files are in that one form (CRLF in a working copy tolerated)
             std::vector<std::string> bad;
-            bool sameNames = onDisk.size() == canonFiles.size();
+            const sreg::Files onDisk = sreg::readFiles(research / "register");
             for (const auto& [rel, b] : canonFiles) {
-                auto it = onDisk.find(rel);
-                if (it == onDisk.end()) sameNames = false;
-                else if (it->second != b) bad.push_back(rel);
+                const auto it = onDisk.find(rel);
+                if (it == onDisk.end() || notetext::replaceAll(it->second, "\r\n", "\n") != b) bad.push_back(rel);
             }
-            record("committed files are canonical", sameNames && bad.empty(),
-                   bad.empty() ? "file names differ" : "not canonical: " + bad[0]);
+            record("committed files are canonical", bad.empty(), "not canonical: " + show(bad));
         }
     }
     std::cout << "source register selftest: " << passed << "/" << total << " cases passed\n";

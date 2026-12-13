@@ -283,7 +283,7 @@ Result<DrawResult> drawPacket(const std::vector<PairRow>& pairs, const std::vect
     std::set<std::string> codes;
     const std::function<std::uint64_t(std::uint64_t)> orderBelow = [&o](std::uint64_t n) { return o.below(n); };
     auto newCode = [&]() { return drawCode(orderBelow, codes); };
-    char num[8];
+    char num[24];  // a letter, up to 20 digits and the end mark: no number is ever cut
     for (std::size_t i = 0; i < trials.size(); ++i) {
         const auto* r = trials[i].first;
         std::snprintf(num, sizeof num, "A%02zu", i + 1);

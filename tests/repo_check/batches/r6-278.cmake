@@ -7,13 +7,13 @@
 # tests/scripts/test_research_check.py.
 mg_add_repo_check(NAME governance.research_register CHECK research-register ARGS --self-test
     PASS_REGULAR_EXPRESSION "research register selftest: [0-9]+/[0-9]+ cases passed")
-# RP-174: one-file-per-entry source register, duplicate and union-merge damage validator (was
-# scripts/source_register_check.py). The register is LF-only; the Markdown view merges by union.
+# RP-174: doubled, misplaced and damaged records of the source register (one record per line since MG-1113 amendment 001)
+# and union-merge damage of its Markdown view. The register is LF-only; the Markdown view merges by union.
 mg_add_repo_check(NAME governance.source_register_duplicates CHECK source-register
     PASS_REGULAR_EXPRESSION "source register: 0 errors, [0-9]+ warnings")
 set_tests_properties(governance.source_register_duplicates PROPERTIES LABELS governance)
-# The former tests/scripts/test_source_register_check.py: the validator self-test, then union-merge damage and an
-# add/add conflict in temporary git repositories (local git only) by tests/repo_check/r6-278/merge_driver.cmake.
+# The former tests/scripts/test_source_register_check.py: the validator self-test, then union-merge damage and two
+# branches that add the same record, in temporary git repositories (local git only) by tests/repo_check/r6-278/merge_driver.cmake.
 add_test(NAME governance.source_register_negative
     COMMAND ${CMAKE_COMMAND}
         "-DEXE=$<TARGET_FILE:mg_repo_check>"

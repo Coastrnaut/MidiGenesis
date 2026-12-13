@@ -1,5 +1,6 @@
 {
   "schema_version": 2,
   "access_date": "2026-11-30",
-  "description": "MG-140 research source register. Every entry was verified by live retrieval on the access date; claims are paraphrased and limited to the recorded verification level. Human-readable view: tools/repo_check/data/research/source-register.md. Validate: mg_repo_check research-register"
+  "description": "MG-140 research source register. Every entry was verified by live retrieval on the access date; claims are paraphrased and limited to the recorded verification level. Human-readable view: tools/repo_check/data/research/source-register.md. Validate: mg_repo_check research-register",
+  "last_commit_with_one_file_per_record": "61cc9f8e5275a33a89e9281b2910a54edde764d6"
 }

@@ -1796,10 +1796,14 @@ QString MainWindow::exportArchive(const QString& target) {
     if (!r.ok())
         return tr("The archive was not written (%1): %2 The open song is unchanged.")
             .arg(QString::fromStdString(r.error().code), QString::fromStdString(r.error().message));
-    return tr("Exported the song with %1 versions into one verified portable archive (%2 bytes; transcripts excluded). "
-              "The open song is unchanged.")
-        .arg(static_cast<qulonglong>(r.value().snapshot.snapshot.revisions.size()))
-        .arg(static_cast<qulonglong>(r.value().bytes));
+    QString text = tr("Exported the song with %1 versions into one verified portable archive (%2 bytes; transcripts excluded). "
+                      "The open song is unchanged.")
+                       .arg(static_cast<qulonglong>(r.value().snapshot.snapshot.revisions.size()))
+                       .arg(static_cast<qulonglong>(r.value().bytes));
+    if (!r.value().folderNotFlushed.empty())  // MG-1282
+        text += tr(" Its folder could not be flushed to the disk, so the archive may be missing after a power loss (%1).")
+                    .arg(QString::fromStdString(r.value().folderNotFlushed));
+    return text;
 }
 
 QString MainWindow::importArchive(const QString& archive, const QString& target) {

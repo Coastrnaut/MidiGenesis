@@ -169,7 +169,7 @@ Observed failures only. Counts are from the unmodified A03/A05 logs. Linux brief
 
 | Id | Diagnostic | Count | Status |
 |---|---|---|---|
-| MAC-WARN-001 | `-Wmissing-field-initializers` on aggregates that rely on default member initializers | 401 | Off for Clang only (`MidiGenesisCompilerFlags.cmake`). GCC keeps it, MSVC has no such warning. A code-wide fix would touch hundreds of designated initializers for no behaviour change |
+| MAC-WARN-001 | `-Wmissing-field-initializers` on aggregates that rely on default member initializers | 401 | Off for Clang and, since MG-2769, for GCC (`MidiGenesisCompilerFlags.cmake`). MSVC has no such warning. A code-wide fix would touch hundreds of designated initializers for no behaviour change |
 | MAC-WARN-002 | `-Wunused-private-field`, `-Wunused-function`, `-Wunused-variable`, `-Wunused-const-variable` | 23 + 8 + more | fixed: `[[maybe_unused]]` or removal |
 | MAC-WARN-003 | `-Wrange-loop-construct` (copy in a range loop) | 7 core + about 12 Qt | fixed: `const T&` |
 | MAC-WARN-004 | `-Wtautological-overlap-compare` in `src/generators/tension.cpp` | 2 | fixed: `std::isnan` (same result for every input) |

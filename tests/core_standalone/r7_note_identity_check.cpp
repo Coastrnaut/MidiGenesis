@@ -5,7 +5,10 @@
 // reproduction-rules.md allows no tolerance for notes, so every platform must give exactly these hashes. A mismatch
 // names the cell; its cause is fixed in its own scoped feature (MG-994..MG-999), never by changing a Windows pin.
 // A planted one-note change runs first and must be caught. The Linux side is first run by the Linux CI job (MG-993).
-// Usage: r7_note_identity_check <fixture dir>     Exit 0 OK, 1 a failed check, 2 usage error or unreadable fixture.
+// MG-2769: an optional receipt file gets the platform, the compiler, the source commit and every computed hash, also when
+// a hash differs from its pin; tests/core_standalone/note_identity_receipts.cmake compares the receipts of two platforms.
+// Usage: r7_note_identity_check <fixture dir> [<receipt file>]
+// Exit 0 OK, 1 a failed check, 2 usage error, unreadable fixture or unwritable receipt.
 #include "mg_test_main.h"
 
 #include <cstdint>
@@ -17,10 +20,12 @@
 #include <optional>
 #include <sstream>
 #include <string>
+#include <system_error>
 #include <utility>
 #include <vector>
 
 #include "midigenesis/analysis/seam_metrics.h"
+#include "midigenesis/core/build_provenance.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
@@ -142,11 +147,37 @@ bool planted(Composition c, const std::string& cell) {
     return false;
 }
 
+const char* platformName() {
+#if defined(_WIN32) && defined(_M_X64)
+    return "windows-x64";
+#elif defined(__linux__) && defined(__x86_64__)
+    return "linux-x64";
+#elif defined(__APPLE__) && defined(__aarch64__)
+    return "macos-arm64";
+#else
+    return "unknown";
+#endif
+}
+
+// One tab-separated line each: platform, compiler, commit, then cell, kind and hash, sorted. `got` keys are <cell>~<kind>.
+bool writeReceipt(const fs::path& file, const std::map<std::string, std::string>& got) {
+    std::error_code ec;
+    fs::create_directories(file.parent_path(), ec);
+    std::ofstream out(file, std::ios::binary | std::ios::trunc);
+    out << "platform\t" << platformName() << "\ncompiler\t" << thisBuild().compiler << "\ncommit\t" << thisBuild().sourceCommit << "\n";
+    for (const auto& [key, hash] : got) {
+        const std::size_t mark = key.rfind('~');
+        out << key.substr(0, mark) << "\t" << key.substr(mark + 1) << "\t" << hash << "\n";
+    }
+    out.close();
+    return !out.fail();
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r7_note_identity_check, int argc, char** argv) {
     if (argc < 2) {
-        std::cerr << "usage: r7_note_identity_check <fixture dir>\n";
+        std::cerr << "usage: r7_note_identity_check <fixture dir> [<receipt file>]\n";
         return 2;
     }
     const fs::path dir = fs::path(argv[1]) / "mgl" / "genres";
@@ -178,6 +209,10 @@ MG_TEST_MAIN_ARGS(r7_note_identity_check, int argc, char** argv) {
                 got[cell + "~identity"] = r.scoredIdentitySha256;
             }
     ok = ok && plantedOk;
+    if (argc > 2 && !writeReceipt(fs::path(argv[2]), got)) {
+        std::cout << "FAIL cannot write the receipt\n";
+        return 2;
+    }
 
     int matched = 0;
     for (const auto& [key, hash] : got) {

@@ -259,6 +259,14 @@ jobs:
           name: macos-core-test-logs
           path: build/ci/Testing/Temporary/
           if-no-files-found: ignore
+      # MG-2769: kept also on success; tests/core_standalone/note_identity_receipts.cmake compares the three platforms.
+      - name: Upload the note-identity receipt
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: note-identity-receipt-macos
+          path: build/ci/note_identity/receipt.tsv
+          if-no-files-found: ignore
 
   qt:
     name: macOS arm64 full tree with Qt 6.8.3 (AppleClang)

@@ -146,10 +146,13 @@ Edit (Alt+I); Ranking Variety (Alt+I). Candidate decisions... (Alt+D) opens the 
 | Alt+O, Alt+R | Candidates: Open detail, Refresh | Candidates |
 | Alt+P | Side by side: Promote candidate... (opens the Candidate decisions window) | Side by side |
 | Alt+P, Alt+A, Alt+B, Alt+W | A/B: Play / pause, Hear A, Hear B, Switch A/B | A/B |
-| Ctrl+T | A/B: Switch A/B | A/B |
+| Ctrl+T, Ctrl+P, Ctrl+., Ctrl+Shift+A | A/B: Switch A/B, Play or pause, Stop, Accept the candidate (asks first) | A/B |
 | Alt+M, Alt+R, Alt+I, Alt+O, Alt+L, Alt+C | A/B: Loop from bar, Loop to bar, Lead-in, Lead-out, Loop these bars, Clear loop | A/B |
 | Alt+U, Alt+S, Alt+Q (or Escape) | A/B: Start at bar number, Stop (all notes off, back to the start bar), Quit preview (cancel: stop and unload) | A/B |
+| Alt+Z | A/B: Keep when switching (the same bar and beat, or the same elapsed time) | A/B |
+| Tab, then Space or the arrow keys | A/B: Track, Whole song, First bar, Last bar, Seed, What side B does differently, Make a fair pair | A/B |
 | Alt+B, Alt+R, Alt+M | Metrics: Base version as reference, Changed rows only, Compare | Metrics |
+| Shift+Up, Shift+Down in the metric table | Metrics: choose the metrics shown by section | Metrics |
 | Alt+N, Alt+O, Alt+A, Alt+S, Alt+L, Alt+Y | Notes: Note, Favourite, Tags, Save, Clear, Favourites only | Notes |
 | Alt+I, Alt+S, Alt+R, Alt+P, Alt+O, Alt+N, Alt+C | Preferences: First, Second, Reason, Prefer first, Prefer second, No preference, Reset choices | Preferences |
 | Alt+W, Alt+B, Alt+K, Alt+O, Alt+I, Alt+P, Alt+M, Alt+N, Alt+R, Alt+A | Revision: What to change, Bars, Tracks, How, Edit, Provider profile, Model, Include note, Include reasons, Save and apply or send | Revision |
@@ -306,6 +309,9 @@ and the header To start button.
 | `actionConnectAi` | File > Connect AI... | window | none | Alt+F, E |
 | `actionGuidedTour` | Help > Guided tour... | window | none | Alt+H, G |
 | `compare.abToggle` | Compare dock A/B: Switch A/B | panel:dockCompare | Ctrl+T | Ctrl+T |
+| `compare.abPlay` | Compare dock A/B: Play or pause | panel:dockCompare | Ctrl+P | Ctrl+P |
+| `compare.abStop` | Compare dock A/B: Stop | panel:dockCompare | Ctrl+. | Ctrl+. |
+| `compare.abAccept` | Compare dock A/B: Accept the candidate | panel:dockCompare | Ctrl+Shift+A | Ctrl+Shift+A |
 | `compose.export` | Compose page: Export MIDI (MG-1074) | panel:composePage | Alt+X | Alt+X |
 
 The top-level tabs Studio | Panels (MG-597, owner decision 2026-12-02) sit left of the page tabs: Ctrl+Tab switches

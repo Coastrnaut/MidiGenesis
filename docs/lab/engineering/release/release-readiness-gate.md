@@ -78,8 +78,9 @@ pending, else go.
 ## Owner decisions reflected
 
 From [packaging-review.md](../licenses-review/packaging-review.md): OD-1 written source offer for Qt and FFmpeg, requested by
-an issue in the GitHub repository; OD-2 Visual C++ runtime verified, then shipped; OD-3 Qt third-party attribution
-completeness (open); OD-4 hold; OD-5 Qwen named as the tested local model. Other owner decisions relayed by the lead
+an issue in the GitHub repository; OD-2 Visual C++ runtime: verify, then ship; OD-3 Qt third-party attribution: generate
+the full page (decided 2026-12-01); OD-4 hold; OD-5 Qwen named as the tested local model. The evidence behind OD-1, OD-2,
+OD-3 and OD-5 was found lost on 2026-12-12. It must be made again before any release. Other owner decisions relayed by the lead
 and recorded in the ledger notes: real provider runs approved up to a 30 USD cap; REAPER installed (MG-104/MG-295 DAW
 import observed); no human-participant study (human-only gates not applicable or owner-pending, never simulated).
 

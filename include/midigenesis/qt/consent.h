@@ -28,10 +28,13 @@ struct ConsentRequest {
     int maxRequestsPerSession = 0;  // 0 = no limit
     QString costNote;           // e.g. "Billed by the provider per token to your account; estimate unknown"
     QString localServerLogNote; // local server only: LM Studio may keep its own prompt log (not part of the consent key)
+    int textVersion = mg::ws::kConsentTextVersion;  // MG-1196: a persistent grant given under an older text is asked for again
 };
 
 // The categories MidiGenesis sends to a model provider (never audio, files, keys or personal data).
 QStringList defaultDataCategories();
+// MG-1196: the same for a server on this computer, plus the whole plan that `studio critique s5a` sends there.
+QStringList localServerDataCategories();
 // Stable key: provider|destination|model (consent is per destination and model).
 QString consentKey(const ConsentRequest& r);
 // Human-readable summary used by the consent dialog and logs (no secrets).

@@ -99,3 +99,10 @@ add_test(NAME build.song_index
          COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_song_index"
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/song_index_test.cmake")
 set_tests_properties(build.song_index PROPERTIES TIMEOUT 120) # judged by its exit code
+# MG-2769: a warning in the core library stops a GCC or Clang build when MIDIGENESIS_CORE_WARNINGS_AS_ERRORS is ON (the Linux
+# presets), shown on a planted project with the real flag functions.
+add_test(NAME build.core_warnings_fatal
+         COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_core_warnings_fatal"
+                 "-DCXX=${CMAKE_CXX_COMPILER}" "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}" "-DGENERATOR=${CMAKE_GENERATOR}"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/core_warnings_fatal_test.cmake")
+set_tests_properties(build.core_warnings_fatal PROPERTIES PASS_REGULAR_EXPRESSION "core_warnings_fatal: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)

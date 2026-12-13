@@ -205,7 +205,7 @@ int checkAllReviews(Session& session) {
         const std::string name = utf8(it->path().filename());
         if (name.rfind("review", 0) == 0 && pySuffix(name) == ".json") files.push_back(it->path());
     }
-    if (ec) return stop("cannot list " + session.literatureDir);
+    if (ec) return stop("cannot list " + session.literatureDir + kLiteratureHome);
     if (files.empty()) return stop("no review files in " + session.literatureDir);
     std::sort(files.begin(), files.end());
 
@@ -328,6 +328,10 @@ void selfTestProposals(Cases& cases, const Context&) {
     expectUnreadable(cases, "proposals/broken-json", tree, formArgs, "research proposals: malformed JSON in ");
     tree.remove(review);
     expectUnreadable(cases, "proposals/named-file-missing", tree, textArgs, "research proposals: cannot read ");
+    TempTree noFolder("research_proposals");
+    noFolder.write(node, "# Node\n");
+    expectUnreadable(cases, "proposals/no-folder", noFolder, formArgs,
+                     std::string("research proposals: cannot list ") + kLiteratureDir + kLiteratureHome);
 }
 
 }  // namespace mg::repo_check::research

@@ -9,6 +9,11 @@ Status 2026-12-07: `scripts/sbom.py` and its harness were ported to `mg_repo_che
 output; MG-856), still run by CTest `governance.sbom`. The commands below are recorded as they were run on the review
 date.
 
+**2026-12-12: the evidence files named here are lost; the claims must be proven again before any release.** This
+means the files of MG-299 and MG-579; there is no backup. The files of MG-098 and MG-133 named here were not found in
+`.autonomy/evidence` on that day either. The current state of each claim, and what would prove it, is in
+[distribution-claims.json](distribution-claims.json).
+
 ## Method and evidence
 
 | Step | Evidence |

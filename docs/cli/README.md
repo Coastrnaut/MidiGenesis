@@ -23,9 +23,9 @@ Run `midigenesis` with no arguments (or `midigenesis --help`) for the full usage
 | Command | What it does |
 |---|---|
 | `--version [--json]` | Version; `--json` prints the build provenance as one JSON object |
-| `generate [--preset ID \| --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--strategy ROLE=ID[,ROLE=ID]] [--strict] --out FILE.mid [--project FILE.mgproj]` | Composes a song. `--prompt` uses the offline rule-based planner. |
+| `generate [--preset ID \| --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] --out FILE.mid [--project FILE.mgproj]` | Composes a song. `--prompt` uses the offline rule-based planner. `--bars 48 --meter 3/4` gives a song of exactly 48 bars in 3/4; the sections of the form keep their order and share. |
 | `validate FILE.mid` | Checks a MIDI file; warnings describe the material and do not fail the command |
-| `analyze FILE.mid\|FILE.mgproj [--weights GENRE] [--all]` | Prints metrics; `--all` gives every catalogue metric, not only the 39 baseline ones |
+| `analyze FILE.mid\|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]` | Prints metrics; `--all` gives every catalogue metric, not only the 39 baseline ones; `--brief` compares the genre an MGL plan states with the genre of the brief |
 | `render FILE.mid\|FILE.mgproj --out FILE.wav` | Renders a WAV file |
 | `export FILE.mgproj --dir DIR [--name NAME] [--no-audio]` | Writes an export bundle |
 | `av FILE.mid\|FILE.mgproj --dir DIR [--name NAME] [--fps N]` | Audiovisual package and visual feed |
@@ -127,7 +127,7 @@ unchanged.
 | `validate DIR` | Integrity, stored-object hashes, every version decodes | no |
 | `export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version | no |
 | `command DIR --request FILE\|-` | Runs one `mg.workspace.command/1` request as you | only for write commands |
-| `compose DIR [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]` | Composes a full song offline with critique and revision rounds as draft proposals | draft branches only |
+| `compose DIR [--brief TEXT\|BRIEF.json] [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]` | Composes a full song offline with critique and revision rounds as draft proposals; `--brief` takes a description (or an `mg.composer.brief/1` file), reads genre, tempo, key and length from it and names the song after it | draft branches only |
 | `merge DIR --from SOURCE --into BRANCH [--base TOKEN --apply]` | Merges a branch, revision or named version into the branch you name | only with `--apply` |
 | `promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply]` | Promotes an assistant's candidate into the branch you name | only with `--apply` |
 | `import [SOURCE] --into DIR ...` | Imports a `.mgproj`, MIDI file or MGL plan into a new workspace | creates it |
@@ -297,14 +297,25 @@ A plan that does not compile has no facts: nothing is printed and the exit code 
 `studio critique s5a --song PLAN.mgl --out DIR` sends the S5a system text, the plan and those facts to `local:qwen` on a
 loopback server (default `http://127.0.0.1:1234`, `--endpoint` to change it; only 127.0.0.1, ::1 or localhost), once.
 It needs the network consent the studio window records for that server and model (the command line never asks;
-otherwise `studio.consent.required`, exit 8), checks the host next (`studio.provider.not_loopback`, exit 7), writes
-`prompt.json`, sends one request (4096 output tokens and 300 seconds by default, 0 USD) and then writes `reply.txt` and
+otherwise `studio.consent.required`, exit 8). That consent text names what this command sends; a consent recorded before
+the text did so does not count, and the window asks again. Choose "Always allow" there: "Allow for this session
+only" counts only inside the window. The window's own limits do not apply to this command. The command then checks the host
+(`studio.provider.not_loopback`, exit 7), writes `prompt.json`, sends one request (4096 output tokens and 300 seconds by default, 0 USD) and then writes `reply.txt` and
 `hashes.json` (the sha256 of both files, `truncated`, `parsed` and the build version and commit). It never resends,
 never switches to another provider and never falls back to a remote one; any provider other than `local:qwen` is refused
 with `studio.provider.unavailable_in_cli`. A reply that is not one JSON object is still written and exits 10
-(`studio.critique.reply_not_json`). The request is made by the host program: `midigenesis_ws` and
-`midigenesis_studio_core` have no network code and refuse with `studio.host.no_local_model` (exit 7) after the consent
-and loopback checks, before anything is written.
+(`studio.critique.reply_not_json`). The request is made by the host program: `midigenesis_ws` sends it through the
+studio's guarded local-model client, local only: it checks every address the host name resolves to before connecting
+and refuses a redirect (`studio.provider.not_loopback`, exit 7; the request had gone out by then, so `sent` is true).
+Nothing goes through a proxy.
+
+What is sent is the whole plan as written, with its title, comments and track names (up to 48000 characters), and up to
+12 facts. If the text contains this computer's user or host name, a file path, an e-mail address or a key-like secret,
+that part is replaced before sending. `prompt.json` keeps the plan's own text, so the result and `hashes.json` also say
+`sent` (whether the request left the program), `redacted` (true: the text sent differs from `prompt.json`) and the sha256
+of the request body that was sent (`request_sha256`; in `hashes.json` it is `request_body`).
+
+`midigenesis_studio_core` has no network code and refuses with `studio.host.no_local_model` (exit 7) after the consent and loopback checks, before anything is written.
 
 **New segment.** Any run on a build containing MG-1196 is a new segment. It is never pooled with runs of record made on
 the frozen binaries; `hashes.json` names the build so the two can always be told apart.
@@ -348,7 +359,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio critique counterfactual` | plants the R6-161 fault classes in a song and scores whether each offline arm (critic thresholds, guard facts, diagnosis, mock) names the planted place; offline, 0 USD | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-counterfactual) |
 | `studio critique consistency` | compares the critic's located findings across seeds: flips on slices whose local facts did not change, repeat identity and mock map stability; read only | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-consistency) |
 | `studio critique facts` | the S5a fact lines of one MGL plan (compiled with --seed, default 1, and measured as the full-song runner does), printed byte for byte as the runner gives them to its first-pass critic; offline | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-facts) |
-| `studio critique s5a` | the S5a first-pass critic on one MGL plan with local:qwen on a loopback server only (consent recorded first, 0 USD, one request, never resent or switched); writes prompt.json before sending, then reply.txt and hashes.json to --out; a run on a build containing MG-1196 is a new segment: never pooled with runs of record made on the frozen binaries | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-s5a) |
+| `studio critique s5a` | the S5a first-pass critic on one MGL plan with local:qwen on a loopback server only (consent recorded first, 0 USD, one request, never resent or switched); sends the whole plan as written (title, comments and track names included, up to 48000 characters) and up to 12 measured facts, after replacing your user and computer name, file paths, e-mail addresses and key-like secrets; writes prompt.json before sending, then reply.txt and hashes.json to --out; a run on a build containing MG-1196 is a new segment: never pooled with runs of record made on the frozen binaries | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-critique-s5a) |
 | `studio adherence` | per-field adherence: plan vs brief and song vs plan, notes-only key, chord fit (--plan FILE [--brief FILE] --score FILE) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-adherence) |
 | `studio toolsafety audit` | census of every tool an agent can reach (both MCP hosts, song tools) and every role subset; fails on an open schema or a mutating or oversized role subset | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-toolsafety-audit) |
 | `studio toolsafety limits` | runs adversarial and benign scripted mock models through the tool loop, quota host and shared budget; fails when a script passes its loop, per-turn, invalid-input, quota or budget limit or a benign script trips one | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-toolsafety-limits) |

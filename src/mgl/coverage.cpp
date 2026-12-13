@@ -44,6 +44,7 @@ std::vector<ConstructInfo> build() {
     // ---- document ----
     v.push_back(c("document.version", K::Statement, "/mgl_version", "MGL 1", "Declares language version 1; required and first; other versions are refused (mgl.parse.unsupported_version, mgl.schema.unsupported_version) or migrated explicitly.", R::Validated, "MG-147"));
     v.push_back(c("document.title", K::Statement, "/title", "COMPOSITION \"Title\"", "Free-text title (1..256 UTF-8 bytes), copied to the composition title; inert data.", R::Compiled, "MG-147"));
+    v.push_back(c("document.genre", K::Statement, "/genre", "GENRE POP", "Stated genre: an id of `midigenesis presets`. It changes no note; the compiled song records it and `midigenesis analyze` compares it with the brief.", R::Recorded, "MG-1396"));
     v.push_back(c("document.ppq", K::Statement, "/ppq", "PPQ 960", "Ticks per quarter note of the compiled score (default 480).", R::Compiled, "MG-147"));
     v.push_back(c("document.pickup", K::Statement, "/pickup", "PICKUP 1/4", "Anacrusis: a bar 0 of the given length before bar 1; sections still start at bar 1, so pickup notes are written with PATCH TRACK t BAR 0 (warning mgl.compile.pickup_empty otherwise).", R::Compiled, "MG-151"));
     v.push_back(c("document.key", K::Statement, "/key", "KEY D_MINOR", "Tonic and mode of the composition; roman numerals resolve in it.", R::Compiled, "MG-147"));
@@ -80,6 +81,7 @@ std::vector<ConstructInfo> build() {
     v.push_back(c("theme.intervals", K::Field, "/themes/*/intervals/start", "INTERVALS D5 2 -1", "Interval motif: start pitch, then signed semitone steps from the previous sounding pitch.", R::Compiled, "MG-153"));
     v.push_back(c("theme.interval_step", K::Field, "/themes/*/intervals/steps/*", "INTERVALS D5 2 -1", "Signed step -127..127 relative to the previous sounding pitch.", R::Compiled, "MG-153"));
     v.push_back(c("theme.interval_rest", K::Value, "/themes/*/intervals/steps/*=r", "INTERVALS D5 2 R -1", "A rest inside an interval motif (the next step is relative to the last sounding pitch).", R::Compiled, "MG-153"));
+    v.push_back(c("theme.meter", K::Field, "/themes/*/meter", "METER 4/4", "The meter the theme is written in; where the section has other bars, each written bar is regrouped into one bar.", R::Compiled, "MG-1400"));
     v.push_back(c("transform.semitones", K::Field, "/themes/*/transforms/*/semitones", "TRANSFORM TRANSPOSE 5", "Transposition amount in semitones.", R::Compiled, "MG-153"));
     v.push_back(c("transform.axis", K::Field, "/themes/*/transforms/*/axis", "TRANSFORM INVERT F#4", "Mirror pitch of an inversion.", R::Compiled, "MG-153"));
     v.push_back(c("transform.factor", K::Field, "/themes/*/transforms/*/factor", "TRANSFORM AUGMENT 3/2", "Positive rational duration factor of augmentation or diminution.", R::Compiled, "MG-153"));
@@ -112,12 +114,12 @@ std::vector<ConstructInfo> build() {
     v.push_back(c("override.mute", K::Field, "/tracks/*/overrides/*/mute", "IN INTRO { MUTE }", "Silences the track in that section.", R::Compiled, "MG-154"));
     // ---- patches ----
     v.push_back(c("patch.region", K::Statement, "/patches/*/track", "PATCH TRACK LEAD BARS 2..3 { ... }", "Exact edits of a composition track inside bars a..b; all-or-nothing; locked material refused.", R::Compiled, "MG-155"));
-    v.push_back(c("patch.pitch", K::Field, "/patches/*/ops/*/pitch", "NOTE C#5 ...", "Pitch of an exact note.", R::Compiled, "MG-155"));
-    v.push_back(c("patch.at", K::Field, "/patches/*/ops/*/at", "NOTE C5 AT BAR 2 BEAT 3/2", "Position of a note, controller or bend event.", R::Compiled, "MG-155"));
+    v.push_back(c("patch.pitch", K::Field, "/patches/*/ops/*/pitch", "NOTE C#5 ...", "Pitch of an exact note, or the key of a PRESSURE event.", R::Compiled, "MG-155"));
+    v.push_back(c("patch.at", K::Field, "/patches/*/ops/*/at", "NOTE C5 AT BAR 2 BEAT 3/2", "Position of a note, controller, bend or pressure event.", R::Compiled, "MG-155"));
     v.push_back(c("patch.length", K::Field, "/patches/*/ops/*/length", "NOTE C5 AT BAR 2 LENGTH 1/8", "Exact duration of a note.", R::Compiled, "MG-155"));
     v.push_back(c("patch.velocity_arg", K::Field, "/patches/*/ops/*/velocity", "NOTE C5 AT BAR 2 LENGTH 1/8 VELOCITY 96", "Velocity 1..127 of a note, or the new velocity of a VELOCITY operation.", R::Compiled, "MG-155"));
     v.push_back(c("patch.controller", K::Field, "/patches/*/ops/*/controller", "CC 64 = 127 AT BAR 3", "Controller number 0..127 of a CC event.", R::Compiled, "MG-155"));
-    v.push_back(c("patch.value", K::Field, "/patches/*/ops/*/value", "BEND -200 AT BAR 3", "Controller value 0..127, or pitch bend -8192..8191.", R::Compiled, "MG-155"));
+    v.push_back(c("patch.value", K::Field, "/patches/*/ops/*/value", "BEND -200 AT BAR 3", "Controller or pressure value 0..127, or pitch bend -8192..8191.", R::Compiled, "MG-155"));
     // ---- notations ----
     v.push_back(c("notation.duration", K::Notation, "duration", "1/4", "Fraction of a whole note; terms 1..65536, reduced denominator a power of two.", R::Compiled, "MG-147"));
     v.push_back(c("notation.dots", K::Notation, "duration=dots", "1/4.", "Each dot adds half of the previous value (at most two).", R::Compiled, "MG-147"));
@@ -166,9 +168,10 @@ std::vector<ConstructInfo> build() {
             {"velocity", "Sets the velocity of every unlocked note in the region."},
             {"articulation", "Sets the articulation of every unlocked note in the region."},
             {"cc", "Adds one controller event."},
-            {"bend", "Adds one pitch-bend event."}});
+            {"bend", "Adds one pitch-bend event."},
+            {"pressure", "Adds one channel pressure event, or with a pitch one poly pressure event for that key (MG-1393)."}});
     values("clear_target", "/patches/*/ops/*/target", "CLEAR ", R::Compiled, "MG-155",
-           {{"notes", "CLEAR removes notes only."}, {"controls", "CLEAR removes controller and bend events only."}, {"all", "CLEAR removes notes and controls (text CLEAR without a target)."}});
+           {{"notes", "CLEAR removes notes only."}, {"controls", "CLEAR removes controller, bend and pressure events only."}, {"all", "CLEAR removes notes and controls (text CLEAR without a target)."}});
     values("articulation", "/patches/*/ops/*/articulation", "ARTICULATION ", R::Compiled, "MG-155",
            {{"normal", "Default articulation."},
             {"staccato", "Detached, shortened note."},
