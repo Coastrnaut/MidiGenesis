@@ -585,6 +585,24 @@ int modeProfile(const fs::path& songsDir, const fs::path& work) {
     std::ofstream(bad, std::ios::binary) << R"({"schema": "mg.album.order_profile/1", "name": "bad", "bands": {"loudness": [0, 1]}})";
     auto b = runStudio(cmd({"album", "sequence", "--profile-file", bad.generic_string()}, proj.dir), host);
     EXPECT(b.code != 0 && b.env["error"]["code"].asString() == "ws.album.order_profile_file", "an unknown band is refused");
+    // MG-1418 make-up coverage (amendment 001 AC-3 refusals): the other kinds of bad file, each refused the same way.
+    const std::pair<const char*, const char*> badFiles[] = {
+        {"schema", R"({"schema": "mg.album.order_profile/2", "name": "x", "bands": {"energy_step": [0, 1]}})"},
+        {"name", R"({"schema": "mg.album.order_profile/1", "name": "", "bands": {"energy_step": [0, 1]}})"},
+        {"bands", R"({"schema": "mg.album.order_profile/1", "name": "x"})"},
+        {"order", R"({"schema": "mg.album.order_profile/1", "name": "x", "bands": {"energy_step": [1, 0]}})"},
+        {"shape", R"({"schema": "mg.album.order_profile/1", "name": "x", "bands": {"energy_step": [0]}})"},
+        {"none", R"({"schema": "mg.album.order_profile/1", "name": "x", "bands": {}})"},
+        {"json", R"({"schema": )"},
+    };
+    for (const auto& [what, text] : badFiles) {
+        const fs::path f = work / (std::string("bad_") + what + ".json");
+        std::ofstream(f, std::ios::binary) << text;
+        auto r = runStudio(cmd({"album", "sequence", "--profile-file", f.generic_string()}, proj.dir), host);
+        EXPECT(r.code != 0 && r.env["error"]["code"].asString() == "ws.album.order_profile_file", std::string("a bad profile file (") + what + ") is refused");
+    }
+    auto gone = runStudio(cmd({"album", "sequence", "--profile-file", (work / "no_such_profile.json").generic_string()}, proj.dir), host);
+    EXPECT(gone.code != 0 && gone.env["error"]["code"].asString() == "studio.io.album", "a profile file that cannot be read is refused (studio.io.album)");
     auto both = runStudio(cmd({"album", "sequence", "--profile-file", rising, "--order-profile", "rise-v1"}, proj.dir), host);
     EXPECT(both.code != 0 && both.env["error"]["code"].asString() == "ws.album.order_profile", "two profiles are refused");
     if (g_failures) return std::fprintf(stderr, "%d failure(s)\n", g_failures), 1;

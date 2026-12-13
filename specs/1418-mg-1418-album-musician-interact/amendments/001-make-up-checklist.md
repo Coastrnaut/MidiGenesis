@@ -11,7 +11,8 @@ adds to it.
   replaced by this.
 - **FR-006/FR-007 (CHK008)**: "analysis and CLI lanes: requested" is superseded by the 2026-12-12 amendment: the report
   label, the user profile and `song-from-source` were built in this feature (tasks T013-T015).
-- **AC-3 refusals (CHK005)**: `ws.album.order_profile_file` refuses a file that cannot be read or parsed, a schema
+- **AC-3 refusals (CHK005)**: a file that cannot be read, or is larger than 64 KiB, is refused with `studio.io.album`;
+  `ws.album.order_profile_file` refuses a file that is not valid JSON, a schema
   other than `mg.album.order_profile/1`, a name outside 1..64 characters, a missing `bands` object, a band name other
   than `energy_step`, `tempo_ratio`, `key_distance`, a band that is not `[low, high]` of finite numbers with
   low <= high, and a profile with no band.

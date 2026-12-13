@@ -65,7 +65,7 @@ Written and compiled, not run.
 | | `studio lab seam-table` byte-identical | missing (the seam table does not read the plan's mark; added to the requests for the lead's studio tests) |
 | FR-007 (amendment 001) user profile | ranks orders, meeting every band when an order can | UP (chosen_meets_bands, core cross-check) |
 | | none meets: fewest breaks, breaks listed | UP (unmeetable profile, 2 breaks) |
-| | bad file refused (`ws.album.order_profile_file`) | UP (unknown band); other refusal kinds: missing |
+| | bad file refused (`ws.album.order_profile_file`; unreadable: `studio.io.album`) | UP (unknown band; schema, name, no bands, low > high, not a pair, no band, not JSON; a missing file), added 2026-12-13 |
 | | with `--order-profile` refused (`ws.album.order_profile`) | UP |
 | AC-2 (amendment 2026-12-12) `song-from-source` | builds; same build twice byte-identical | SFS 2 |
 | | malformed plan refused, exit 5 | SFS 4 (bad bars, not a sections object, unknown role) |
