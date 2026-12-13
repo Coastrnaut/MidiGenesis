@@ -41,6 +41,7 @@ struct SongFromSourceRequest {
     // MG-1067 (all optional; the defaults keep the MG-1066 output byte-identical).
     std::optional<std::pair<int, int>> targetMeter;  // (numerator, denominator); refused when it differs from the source
     std::vector<int> additiveGroups;    // x/8 drum grouping (positive, summing to the numerator); default 5: 2+3, 7: 2+2+3, 9: 2+2+2+3
+    int additiveHatsPerUnit = 1;        // MG-3497: closed hats per eighth in x/8 drums, 1..4 (1 = unchanged)
     Tick pickupTicks = 0;               // 0..one source bar: source notes starting in the last pickupTicks of bar 8
     std::string pickupPolicy = "repeat";  // repeat | into_next
     std::optional<jobs::CancelToken> cancel;

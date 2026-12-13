@@ -7,7 +7,8 @@
 //          from the notes (a planted list gives its own counts); 3 divides the unit of 240 and is accepted, 5 is
 //          refused (rhythm.bad_hats);
 //   hats   (AC-3): rewriting the hats of a pattern with hatsPerUnit 2 keeps every kick, snare and tom note exactly
-//          and notes outside the span; a bass part is untouched (separate track).
+//          and notes outside the span; a locked hat stays, gets no new hat on top, and the report counts replaced,
+//          open, pedal, locked and added hats. (Other tracks are never passed to the rewrite, so the bass cannot change.)
 // Written and compiled; run in the owner's final test run (2026-12-12 direction). Usage: additive_groupings_check [part].
 #include "mg_test_main.h"
 
@@ -115,9 +116,20 @@ int partHats() {
     CHECK(nonHats(drums) == nonHats(out.value()));
     const auto hats = std::count_if(out.value().begin(), out.value().end(), [](const Note& n) { return n.pitch == 42; });
     CHECK(hats == 28);
-    const auto bass = bassPart();
-    const auto bassCopy = bass;  // the rewrite takes the drum track only; the bass track is another vector
-    CHECK(bass.size() == bassCopy.size());
+    // lead 2026-12-12 23:48: locked hats stay, no new hat on top of one, and the report counts what was replaced.
+    std::vector<Note> withLocks = drums;
+    for (auto& n : withLocks)
+        if (n.pitch == 42 && n.start == 240) n.locked = true;  // one locked closed hat (eighth 2 of bar 1)
+    withLocks.push_back(Note{0, 480, 60, 46, 75});            // an unlocked open hat
+    withLocks.push_back(Note{0, 1680 + 480, 60, 44, 60});     // an unlocked pedal hat in bar 2
+    AdditiveHatRewrite rep;
+    auto locked = rewriteAdditiveHats(withLocks, denser, tm, &rep);
+    CHECK(locked.ok());
+    CHECK(std::count_if(locked.value().begin(), locked.value().end(), [](const Note& n) { return n.locked && n.pitch == 42 && n.start == 240; }) == 1);
+    CHECK(std::count_if(locked.value().begin(), locked.value().end(), [](const Note& n) { return n.start == 240 && n.pitch == 42; }) == 1);
+    CHECK(rep.keptLocked == 1 && rep.openReplaced == 1 && rep.pedalReplaced == 1);
+    CHECK(rep.replaced == 13 + 2 && rep.added == 27);  // 14 closed hats less the locked one, plus the open and the pedal hat
+    CHECK(nonHats(withLocks) == nonHats(locked.value()));  // kicks, snares and the tom exactly as before
     return 0;
 }
 

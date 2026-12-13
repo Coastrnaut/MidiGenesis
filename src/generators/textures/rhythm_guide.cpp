@@ -316,15 +316,34 @@ Result<AdditiveHitCount> countAdditiveHits(const std::vector<Note>& notes, const
     return c;
 }
 
-Result<std::vector<Note>> rewriteAdditiveHats(const std::vector<Note>& drums, const AdditiveDrumSpec& spec, const TimeMap& tm) {
+Result<std::vector<Note>> rewriteAdditiveHats(const std::vector<Note>& drums, const AdditiveDrumSpec& spec, const TimeMap& tm,
+                                              AdditiveHatRewrite* report) {
     auto pat = additiveDrumPattern(spec, tm);
     if (!pat) return pat;
     const Tick a = tm.barToTick(spec.startBar), z = tm.barToTick(spec.startBar + spec.bars);
+    AdditiveHatRewrite rep;
     std::vector<Note> out;
-    for (const auto& n : drums)
-        if (!(isHatPitch(n.pitch) && n.start >= a && n.start < z)) out.push_back(n);
+    std::vector<Tick> lockedAt;
+    for (const auto& n : drums) {
+        const bool inSpanHat = isHatPitch(n.pitch) && n.start >= a && n.start < z;
+        if (inSpanHat && n.locked) {
+            ++rep.keptLocked;
+            lockedAt.push_back(n.start);
+        }
+        if (inSpanHat && !n.locked) {
+            ++rep.replaced;
+            rep.openReplaced += n.pitch == 46 ? 1 : 0;
+            rep.pedalReplaced += n.pitch == 44 ? 1 : 0;
+            continue;
+        }
+        out.push_back(n);
+    }
     for (const auto& n : pat.value())
-        if (isHatPitch(n.pitch)) out.push_back(n);
+        if (isHatPitch(n.pitch) && std::find(lockedAt.begin(), lockedAt.end(), n.start) == lockedAt.end()) {
+            out.push_back(n);
+            ++rep.added;
+        }
+    if (report) *report = rep;
     std::stable_sort(out.begin(), out.end(), [](const Note& x, const Note& y) { return x.start != y.start ? x.start < y.start : x.pitch < y.pitch; });
     return out;
 }

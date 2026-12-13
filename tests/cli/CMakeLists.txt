@@ -215,7 +215,8 @@ add_test(NAME cli.generate_song_switches COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/generate_song_switches" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/generate_song_switches.cmake")
 set_tests_properties(cli.generate_song_switches PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "generate_song_switches: OK")
 # MG-3497: `midigenesis additive-compare` (two additive groupings role by role). Written and compiled, not run.
-add_test(NAME cli.additive_compare COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/additive_compare.cmake")
+add_test(NAME cli.additive_compare COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/additive_compare" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/additive_compare.cmake")
 set_tests_properties(cli.additive_compare PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "additive_compare: OK")
 # MG-1536: `midigenesis shape` (ex_* strategies on an existing track; opt-in tempo map, pedal, CC11). Written and
 # compiled, not run.

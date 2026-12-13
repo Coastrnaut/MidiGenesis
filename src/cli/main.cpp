@@ -92,7 +92,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"aliases", {{"resolve"}, {}}},
         {"strategies", {{"search", "category", "role", "seed-policy", "pins"}, {"include-disabled"}}},
         {"preview", {{"param", "seed", "pins", "role", "start-bar", "bars", "manifest", "out"}, {"strict"}}},
-        {"additive-compare", {{"groups", "with", "hats-per-unit", "bars"}, {}}},
+        {"additive-compare", {{"groups", "with", "hats-per-unit", "bars", "out"}, {}}},
         {"pipeline", {{"seed", "project", "out"}, {"json"}}},
     };
     return t;
@@ -128,7 +128,7 @@ int usage() {
                  "  midigenesis presets   (genre profiles accepted by generate --preset; last line is the total)\n"
                  "  midigenesis aliases [--resolve TEXT]   (prompt words that select a preset; last line is the total)\n"
                  "  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]\n"
-                 "  midigenesis additive-compare --groups A+B+C --with D+E+F [--hats-per-unit 1..4] [--bars N]\n"
+                 "  midigenesis additive-compare --groups A+B+C --with D+E+F [--hats-per-unit 1..4] [--bars N] [--out FOLDER]\n"
                  "  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--strict] [--manifest FILE.json] [--out FILE.mid]\n"
                  "  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]\n"
                  "  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile|registers ...   (run: midigenesis mgl)\n"
@@ -950,7 +950,8 @@ int cmdShape(const Args& a) {
 
 // MG-1066/MG-1418: builds a song from an 8-bar source (project or MIDI file) and a section plan (JSON):
 //   {"sections": [{"label": "intro", "type": "intro", "bars": 8, "energy": 0.4, "roles": ["Drums", "Bass"],
-//                  "carries_source": true, "transition_in": "none|fill|pickup"}, ...], "preset": "synthwave", "seed": 1}
+//                  "carries_source": true, "transition_in": "none|fill|pickup"}, ...], "preset": "synthwave", "seed": 1,
+//    "additive_groups": [3, 2, 2], "hats_per_unit": 2}   (both optional; MG-3497, x/8 sources only)
 // "channels": "repeat" allows more than 15 melodic tracks, which then share channels (MG-3546, for a DAW).
 // --preset and --seed override the plan's; --no-transitions leaves out every planned fill and pickup and changes no
 // other note (MG-1418 AC-2). Writes a project (.mgproj) or a MIDI file and prints the build report.
@@ -973,6 +974,21 @@ int cmdSongFromSource(const Args& a) {
     if (p.contains("channels")) {
         if (p["channels"].asString() != "repeat") return fail(5, "[song_from_source.bad_plan] \"channels\" can only be \"repeat\"");
         req.repeatChannels = true;
+    }
+    // MG-3497: "additive_groups" ([3, 2, 2], the x/8 drum grouping) and "hats_per_unit" (1..4) reach the request.
+    if (p.contains("additive_groups")) {
+        if (!p["additive_groups"].isArray()) return fail(5, "[song_from_source.bad_plan] \"additive_groups\" must be an array of whole numbers");
+        for (const auto& g : p["additive_groups"].asArray()) {
+            if (!g.isNumber() || g.asDouble() != std::floor(g.asDouble()) || g.asDouble() < 1 || g.asDouble() > 16)
+                return fail(5, "[song_from_source.bad_plan] \"additive_groups\" holds whole numbers 1..16");
+            req.additiveGroups.push_back(static_cast<int>(g.asInt()));
+        }
+    }
+    if (p.contains("hats_per_unit")) {
+        const double h = p["hats_per_unit"].asDouble(0);
+        if (!p["hats_per_unit"].isNumber() || h != std::floor(h) || h < 1 || h > 4)
+            return fail(5, "[song_from_source.bad_plan] \"hats_per_unit\" must be 1, 2, 3 or 4");
+        req.additiveHatsPerUnit = static_cast<int>(h);
     }
     for (const auto& s : p["sections"].asArray()) {
         arrange::SourceSection sec;
@@ -1094,9 +1110,14 @@ int cmdAdditiveCompare(const Args& a) {
     if (sa != sb || sa < 2 || sa > 32) return fail(5, "[additive.bad_groups] both groupings must fill the same bar (2..32 eighths)");
     gen::AdditiveDrumSpec base;
     base.unit = 240;  // an eighth note at 480 ticks per quarter
-    base.bars = a.has("bars") ? std::stoi(a.get("bars")) : 1;
-    base.hatsPerUnit = a.has("hats-per-unit") ? std::stoi(a.get("hats-per-unit")) : 1;
+    for (const auto& [opt, target] : {std::pair<const char*, int*>{"bars", &base.bars}, {"hats-per-unit", &base.hatsPerUnit}}) {
+        if (!a.has(opt)) continue;
+        auto v = cli::wholeOption(opt, a.get(opt), true, nullptr);  // "2x" or a word: exit 2; "1.5": exit 5
+        if (auto* f = std::get_if<cli::ParseFailure>(&v)) return fail(f->exitCode, f->message);
+        *target = static_cast<int>(std::clamp<long long>(std::get<long long>(v), -1, 1000));
+    }
     if (base.bars < 1 || base.bars > 64) return fail(5, "[additive.bad_bars] --bars must be 1..64");
+    if (base.hatsPerUnit < 1 || base.hatsPerUnit > 4) return fail(5, "[rhythm.bad_hats] --hats-per-unit must be 1..4");
     TimeMap tm(480);
     tm.setMeter(0, sa, 8);
     auto cmp = gen::compareAdditiveGroupings(base, *ga, *gb, tm);
@@ -1120,6 +1141,39 @@ int cmdAdditiveCompare(const Args& a) {
     std::string d;
     for (const auto& r : cmp.value().differ) d += (d.empty() ? "" : ",") + r;
     std::cout << "differ: " << (d.empty() ? std::string("none") : d) << "\n";
+    // --out FOLDER: both versions as General MIDI files (drums on channel 10), so they can be heard side by side.
+    if (a.has("out")) {
+        const auto dir = pathFromUtf8(a.get("out"));
+        std::error_code ec;
+        std::filesystem::create_directories(dir, ec);
+        if (ec) return fail(3, "cannot create " + a.get("out") + ": " + ec.message());
+        for (const auto* g : {&cmp.value().groupsA, &cmp.value().groupsB}) {
+            gen::AdditiveDrumSpec spec = base;
+            spec.groups = *g;
+            auto notes = gen::additiveDrumPattern(spec, tm);
+            if (!notes) return fail(5, "[" + notes.error().code + "] " + notes.error().message);
+            std::string name;
+            for (int x : *g) name += (name.empty() ? "" : "-") + std::to_string(x);
+            Composition c;
+            c.title = "additive " + name;
+            c.timeMap = tm;
+            Track t;
+            t.name = "Drums " + name;
+            t.role = TrackRole::Drums;
+            t.channel = 9;
+            t.notes = notes.value();
+            c.tracks.push_back(std::move(t));
+            for (auto& tr : c.tracks) {
+                tr.id = c.allocateId();
+                for (auto& n : tr.notes) n.id = c.allocateId();
+            }
+            const auto file = dir / pathFromUtf8("additive-" + name + ".mid");
+            midi::SmfExportReport midiReport;
+            auto st = midi::writeFileAtomic(pathToUtf8(file), midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport)));
+            if (!st) return fail(3, st.error().message);
+            std::cout << "wrote " << pathToUtf8(file) << "\n";
+        }
+    }
     for (const auto* roles : {&cmp.value().a, &cmp.value().b})
         for (const auto& r : *roles)
             if (!r.atStatedPlaces) return 1;

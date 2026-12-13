@@ -115,10 +115,19 @@ struct AdditiveHitCount {
 };
 Result<AdditiveHitCount> countAdditiveHits(const std::vector<Note>& notes, const std::vector<int>& groups, Tick unit, const TimeMap& tm);
 
-// MG-3497 AC-3: the hats (42/44/46) of `drums` in the spec's bars are replaced by the spec's hats; every other note
-// (kicks, snares, toms, anything outside the span) is kept exactly, so writing the hats again never moves a kick, and
-// other tracks (bass) are untouched by construction. Same refusals as additiveDrumPattern.
-Result<std::vector<Note>> rewriteAdditiveHats(const std::vector<Note>& drums, const AdditiveDrumSpec& spec, const TimeMap& tm);
+// MG-3497 AC-3: the unlocked hats (42/44/46) of `drums` in the spec's bars are replaced by the spec's closed hats;
+// every other note (kicks, snares, toms, locked hats, anything outside the span) is kept exactly, so writing the hats
+// again never moves a kick, and no new hat is put on a tick that holds a locked hat. The function sees only the drum
+// part; other tracks (bass) are not passed in and cannot change. Same refusals as additiveDrumPattern.
+struct AdditiveHatRewrite {
+    int replaced = 0;       // unlocked hats removed
+    int openReplaced = 0;   // of them open hats (46)
+    int pedalReplaced = 0;  // of them pedal hats (44)
+    int keptLocked = 0;     // locked hats kept in the span
+    int added = 0;          // closed hats written
+};
+Result<std::vector<Note>> rewriteAdditiveHats(const std::vector<Note>& drums, const AdditiveDrumSpec& spec, const TimeMap& tm,
+                                              AdditiveHatRewrite* report = nullptr);
 
 // MG-3497 AC-1: one request (`base`: unit, span, hats per unit, plus optional other parts) under two groupings. Per
 // grouping and role (kick, snare, hats, and each named part accented with applyAdditiveAccents) the report gives the
