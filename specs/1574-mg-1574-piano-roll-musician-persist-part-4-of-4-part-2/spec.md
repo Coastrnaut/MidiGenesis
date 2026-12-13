@@ -15,7 +15,7 @@
 Answered with documented, reversible defaults (no owner question needed).
 
 - Q: Which key? → A: None. A button in the bar above the roll, so no present key changes.
-- Q: How is it let go? → A: Held with mouse or Space: on release. A short click keeps it until one edit is done, the button is clicked again or Escape is pressed, because a mouse cannot hold the button and drag a note.
+- Q: How is it let go? → A: Held with mouse or Space for at least 400 ms: on release. A shorter click keeps it until one edit is done, the button is clicked again or Escape is pressed, because a mouse cannot hold the button and drag a note.
 - Q: How wide is it? → A: All visible tracks that may be edited and are not locked. Editing several tracks at once still asks for Enter first, as today.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -37,6 +37,10 @@ A musician holds the button, corrects a note of the bass while the piano is acti
 
 - The scope is changed by another command meanwhile: that choice stays and the moment ends.
 - A refused edit does not end a clicked scope, so the musician can try again.
+- A curve drawn in the controller lane counts as an edit. Undo and redo do not.
+- Another song is opened: the moment ends.
+- Another track becomes active meanwhile: the moment goes on, and afterwards only that track can be edited.
+- Tracks or bars are isolated: what is hidden by that stays out as well.
 - Notes of other tracks leave the selection when the scope ends.
 
 ## Requirements *(mandatory)*

@@ -32,3 +32,9 @@ The stories follow in order. Within a story the test is written before the code.
 ## Parallel example
 
 The document can be written beside the code.
+
+## Phase 5: Second pass of checklist, analysis and convergence (2026-12-13)
+
+- [x] T008 [US1] End a clicked moment after a curve in the controller lane as well, in `src/gui/pianoroll_edit.cpp` (FR-001, FR-002)
+- [x] T009 [US1] Add the curve and another song to `momentaryScope` in `tests/gui/test_layered_roll_tools.cpp` (FR-001, FR-002)
+- [ ] T010 Compile the window and the window tests

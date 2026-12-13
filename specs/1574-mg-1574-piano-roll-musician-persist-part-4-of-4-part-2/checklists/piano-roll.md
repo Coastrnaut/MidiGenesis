@@ -15,6 +15,13 @@
 - [X] CHK004 Can the first success criterion be counted? [Measurability, Spec §SC-001]
 - [X] CHK005 Is it stated what must not change in the song? [Completeness, Spec §Requirements]
 
+## Second pass against the program (2026-12-13)
+
+- [X] CHK006 Is the difference between holding and clicking given as a number? [Clarity, Spec §Clarifications]
+- [X] CHK007 Is it defined which actions count as the one edit? [Gap, Spec §Edge Cases]
+- [X] CHK008 Are another song, another active track and isolated tracks covered? [Gap, Spec §Edge Cases]
+
 ## Notes
 
 - Questions that were open while reading are answered in the clarifications.
+- Second pass, 2026-12-13: every mark was removed and set again after reading spec, code and tests. CHK006 to CHK008 were not met; the spec now answers them.
