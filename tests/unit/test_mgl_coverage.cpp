@@ -98,7 +98,14 @@ std::map<std::string, Case> cases() {
     m["document.title"] = {P("COMPOSITION \"A\"\n" + S1), P("COMPOSITION \"B\"\n" + S1)};
     m["document.ppq"] = {P("PPQ 960\n" + S1), P(S1)};
     m["document.pickup"] = {P("PICKUP 1/4\n" + S1 + themeTrack("MOTIF C5")), P(S1 + themeTrack("MOTIF C5"))};
-    m["document.scale"] = {P("KEY C_MAJOR\nSCALE BLUES\n" + S1), P("KEY C_MAJOR\n" + S1)};
+    m["document.scale"] = {P("KEY C_MAJOR\nSCALE BLUES\n" + S1 + themeTrack("MOTIF C5 E5; TRANSFORM DIATONIC 1")),
+                           P("KEY C_MAJOR\n" + S1 + themeTrack("MOTIF C5 E5; TRANSFORM DIATONIC 1"))};
+    const auto leads = [](int n) {
+        std::string out;
+        for (int i = 1; i <= n; ++i) out += "TRACK T" + std::to_string(i) + " { ROLE LEAD }\n";
+        return out;
+    };
+    m["document.channels"] = {P("CHANNELS REPEAT\n" + S1 + leads(16)), P(S1 + leads(15))};  // 16 without CHANNELS is refused
     m["document.key"] = {P("KEY D_MINOR\n" + S1), P("KEY C_MAJOR\n" + S1)};
     m["tempo.bpm"] = {P("TEMPO 128\n" + S1), P("TEMPO 100\n" + S1)};
     m["tempo.at"] = {P("TEMPO 100\nTEMPO 140 AT BAR 2\n" + S2), P("TEMPO 100\n" + S2)};
@@ -147,6 +154,7 @@ std::map<std::string, Case> cases() {
     m["theme.interval_step"] = {P(S1 + themeTrack("INTERVALS C5 2")), P(S1 + themeTrack("INTERVALS C5 3"))};
     m["theme.interval_rest"] = {P(S1 + themeTrack("INTERVALS C5 R 2")), P(S1 + themeTrack("INTERVALS C5 0 2"))};
     m["transform.semitones"] = {P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM TRANSPOSE 2")), P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM TRANSPOSE 5"))};
+    m["theme.meter"] = {P("METER 3/4\n" + S2 + themeTrack("MOTIF C5 D5 E5 F5; METER 4/4")), P("METER 3/4\n" + S2 + themeTrack("MOTIF C5 D5 E5 F5"))};
     m["theme.pickup"] = {P("PICKUP 1/4\n" + S1 + themeTrack("MOTIF G4 C5 E5 G5; PICKUP 1/4")), P("PICKUP 1/4\n" + S1 + themeTrack("MOTIF G4 C5 E5 G5"))};
     m["transform.steps"] = {P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM DIATONIC 1")), P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM DIATONIC 2"))};
     m["transform.axis"] = {P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM INVERT C5")), P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM INVERT D5"))};
@@ -211,12 +219,11 @@ std::map<std::string, Case> cases() {
     // enumerated values
     for (const char* d : {"none", "sequential", "inversion", "retrograde", "retrograde_inversion", "augmentation", "diminution", "fragmentation"})
         m[std::string("development.") + d] = {P(S1 + themeTrack("MOTIF C5 E5; DEVELOPMENT " + up(d))), P(S1 + themeTrack("MOTIF C5 E5")), "", "", "/themes/0/development"};
-    for (const char* v : {"close", "open", "drop2", "drop3", "spread"})
-        {
-            const std::string pad = "TRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C2..C7 }\n", other = std::string(v) == "close" ? "OPEN" : "CLOSE";
-            m[std::string("voicing.") + v] = {P(S1 + "HARMONY { C; VOICING " + up(v) + " }\n" + pad), P(S1 + "HARMONY { C; VOICING " + other + " }\n" + pad), "", "",
-                                              "/harmonies/0/voicing"};
-        }
+    for (const char* v : {"close", "open", "drop2", "drop3", "spread"}) {
+        const std::string chords = "TRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C2..C7 }\n", other = std::string(v) == "close" ? "OPEN" : "CLOSE";
+        m[std::string("voicing.") + v] = {P(S1 + "HARMONY { C; VOICING " + up(v) + " }\n" + chords), P(S1 + "HARMONY { C; VOICING " + other + " }\n" + chords), "", "",
+                                          "/harmonies/0/voicing"};
+    }
     const std::map<std::string, std::string> cadenceOk = {{"authentic", "V | I"}, {"half", "I | V"}, {"plagal", "IV | I"}, {"deceptive", "V | vi"}};
     for (const auto& [type, bars] : cadenceOk)
         m["cadence." + type] = {P("KEY C_MAJOR\n" + S2 + "HARMONY { " + bars + "; CADENCE " + up(type) + " }\n"), P("KEY C_MAJOR\n" + S2 + "HARMONY { " + bars + " }\n"),
@@ -231,6 +238,7 @@ std::map<std::string, Case> cases() {
     m["patch_op.articulation"] = {P(S1 + enginePatch("ARTICULATION STACCATO")), P(S1 + kEngineTrack)};
     m["patch_op.cc"] = {P(S1 + patchTrack("CC 1 = 10 AT BAR 1")), P(S1 + "TRACK T { ROLE LEAD }\n")};
     m["patch_op.bend"] = {P(S1 + patchTrack("BEND 100 AT BAR 1")), P(S1 + "TRACK T { ROLE LEAD }\n")};
+    m["patch_op.pressure"] = {P(S1 + patchTrack("PRESSURE 80 AT BAR 1")), P(S1 + "TRACK T { ROLE LEAD }\n")};
     m["clear_target.notes"] = {P(S1 + enginePatch("CLEAR NOTES")), P(S1 + enginePatch("CLEAR CONTROLS"))};
     m["clear_target.controls"] = {P(S1 + enginePatch("CLEAR CONTROLS")), P(S1 + enginePatch("CLEAR NOTES"))};
     m["clear_target.all"] = {P(S1 + enginePatch("CLEAR ALL")), P(S1 + enginePatch("CLEAR CONTROLS"))};
