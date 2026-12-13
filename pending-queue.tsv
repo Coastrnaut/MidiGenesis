@@ -31,19 +31,19 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 30	MG-1600	language			credited by lead; skip dispatch; written, not run	song import, musician: create (CAP-0220)	Song creation and editing	no tracked checklist found
 31	MG-1381	studio			credited by lead; skip dispatch; written, not run	A/B player, musician: create	Song creation and editing	no tracked checklist found
 32	MG-1382	studio			credited by lead; skip dispatch; written, not run	A/B player, musician: interact	Song creation and editing	no tracked checklist found
-33	MG-1387	io			compile only	A/B player, musician: measure (part 3: audio render (A/B preview))	Song creation and editing	no tracked checklist found
+33	MG-1387	io			credited by lead; skip dispatch; written, not run	A/B player, musician: measure (part 3: audio render (A/B preview))	Song creation and editing	no tracked checklist found
 34	MG-1383	studio		MG-1381	compile only	A/B player, musician: interact (part 2: candidate chooser)	Song creation and editing	no tracked checklist found
-35	MG-1390	io			compile only	DAW checklist, musician: guard	Song creation and editing	no tracked checklist found
+35	MG-1390	io			credited by lead; skip dispatch; written, not run	DAW checklist, musician: guard	Song creation and editing	no tracked checklist found
 36	MG-1393	language			credited by lead; skip dispatch; written, not run	MGL expression controls, musician: create	Song creation and editing	no tracked checklist found
 37	MG-1416	music			compile only	album, musician: create (CAP-0113) (part 4: -)	Song creation and editing	no tracked checklist found
 38	MG-1370	provider			compile only	Privacy/provider: role orchestration, system: guard	Data integrity and privacy	no tracked checklist found
 39	MG-1384	studio			credited by lead; skip dispatch; written, not run	A/B player, musician: interact (part 3: candidate generation request)	Song creation and editing	no tracked checklist found
 40	MG-1388	workspace			compile only	A/B player, musician: persist	Song creation and editing	no tracked checklist found
-41	MG-1391	io			compile only	DAW checklist, musician: present	Song creation and editing	no tracked checklist found
+41	MG-1391	io			credited by lead; skip dispatch; written, not run	DAW checklist, musician: present	Song creation and editing	no tracked checklist found
 42	MG-1395	language			credited by lead; skip dispatch; written, not run	MGL plan and diagnostics, musician: create (part 1 of 2)	Song creation and editing	no tracked checklist found
 43	MG-1417	music			compile only	album, musician: guard	Song creation and editing	no tracked checklist found
 44	MG-1385	studio			credited by lead; skip dispatch; written, not run	A/B player, musician: measure	Song creation and editing	no tracked checklist found
-45	MG-1392	io			compile only	DAW round trip, musician: create	Song creation and editing	no tracked checklist found
+45	MG-1392	io			credited by lead; skip dispatch; written, not run; real REAPER import (T013) open	DAW round trip, musician: create	Song creation and editing	no tracked checklist found
 46	MG-1394	workspace			compile only	MGL migration, musician: persist	Song creation and editing	no tracked checklist found
 47	MG-1396	language			credited by lead; skip dispatch; written, not run	MGL plan and diagnostics, musician: create (part 1 of 2) (part 2: MGL plan (genre statement))	Song creation and editing	no tracked checklist found
 48	MG-1418	music			compile only	album, musician: interact	Song creation and editing	no tracked checklist found
@@ -60,7 +60,7 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 59	MG-1407	workspace			compile only	MGL plan and diagnostics, musician: persist (part 2: diagnostic report)	Song creation and editing	no tracked checklist found
 60	MG-1415	metrics			compile only	album, musician: create (CAP-0113) (part 3: album motif analysis)	Song creation and editing	no tracked checklist found
 61	MG-1423	music			compile only	album, musician: present (part 2 of 2) (part 2: album sequence (order profile))	Song creation and editing	no tracked checklist found
-62	MG-1427	io			compile only	audio render and preview, musician: interact (part 1 of 2)	Song creation and editing	no tracked checklist found
+62	MG-1427	io			credited by lead; skip dispatch; written, not run	audio render and preview, musician: interact (part 1 of 2)	Song creation and editing	no tracked checklist found
 63	MG-1589	provider			compile only	role orchestration, musician: create (part 2: AI song flow (role profiles))	Song creation and editing	no tracked checklist found
 64	MG-1397	studio			compile only	MGL plan and diagnostics, musician: create (part 1 of 2) (part 3: MGL editor (studio))	Song creation and editing	no tracked checklist found
 65	MG-1400	language			credited by lead; skip dispatch; written, not run	MGL plan and diagnostics, musician: create (part 2 of 2) (part 3: MGL theme placement)	Song creation and editing	no tracked checklist found
@@ -161,7 +161,7 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 160	MG-2173	provider			compile only	role orchestration, system: guard	Other product work	no tracked checklist found
 161	MG-1453	studio			compile only	candidate chooser, musician: create (CAP-0133) (part 3: candidate (section reorder))	Song creation and editing	no tracked checklist found
 162	MG-1471	metrics			compile only	evaluation: harmony, musician: measure	Song creation and editing	no tracked checklist found
-163	MG-1506	integration			compile only	evidence checks (mg_evidence), musician: guard	Song creation and editing	no tracked checklist found
+163	MG-1506	integration			credited by lead; skip dispatch; written, not run	evidence checks (mg_evidence), musician: guard	Song creation and editing	no tracked checklist found
 164	MG-1519	language			compile only	exported MIDI or package, musician: create (part 1 of 2) (part 3: MGL realisation (velocity curve))	Song creation and editing	no tracked checklist found
 165	MG-1524	io			compile only	exported MIDI or package, musician: create (part 2 of 2) (part 3: midigenesis export (LilyPond and ABC))	Song creation and editing	no tracked checklist found
 166	MG-1577	workspace			compile only	piano roll, musician: persist (part 4 of 4) (part 5: keyboard guide overlay)	Song creation and editing	no tracked checklist found
@@ -169,7 +169,7 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 168	MG-2224	provider			compile only	MCP and role tools, musician: create	Song creation and editing	no tracked checklist found
 169	MG-1454	studio			compile only	candidate chooser, musician: create (CAP-0133) (part 4: approval inbox)	Song creation and editing	no tracked checklist found
 170	MG-1472	metrics			compile only	evaluation: harmony, musician: present	Song creation and editing	no tracked checklist found
-171	MG-1507	integration			compile only	experiment runner (mg_evidence), musician: create	Song creation and editing	no tracked checklist found
+171	MG-1507	integration			credited by lead; skip dispatch; written, not run; ten hashes to record first (T015)	experiment runner (mg_evidence), musician: create	Song creation and editing	no tracked checklist found
 172	MG-1525	io			compile only	exported MIDI or package, musician: create (part 2 of 2) (part 4: export drop report)	Song creation and editing	no tracked checklist found
 173	MG-1584	workspace			compile only	proposal review, musician: persist	Song creation and editing	no tracked checklist found
 174	MG-1601	language			compile only	song import, musician: create (CAP-0220) (part 2: song import (large files))	Song creation and editing	no tracked checklist found
@@ -190,7 +190,7 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 189	MG-2231	music			compile only	generation engines, musician: interact	Song creation and editing	no tracked checklist found
 190	MG-1457	studio			compile only	candidate chooser, musician: persist	Song creation and editing	no tracked checklist found
 191	MG-1476	metrics			compile only	evaluation: melody and motif, musician: interact	Song creation and editing	no tracked checklist found
-192	MG-1510	integration			compile only	experiment runner (mg_evidence), musician: measure (part 2: harmonisation comparison (method families))	Song creation and editing	no tracked checklist found
+192	MG-1510	integration			credited by lead; skip dispatch; written, not run	experiment runner (mg_evidence), musician: measure (part 2: harmonisation comparison (method families))	Song creation and editing	no tracked checklist found
 193	MG-1528	io			compile only	exported MIDI or package, musician: create (part 2 of 2) (part 7: guided export CLI)	Song creation and editing	no tracked checklist found
 194	MG-1604	language			compile only	song import, musician: create (CAP-0220) (part 5: song import (lenient MIDI))	Song creation and editing	no tracked checklist found
 195	MG-1608	workspace			compile only	song workspace, musician: create (part 1 of 2)	Song creation and editing	no tracked checklist found
@@ -231,7 +231,7 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 230	MG-1516	integration			compile only	experiment runner (mg_evidence), musician: present (part 3: workspace maintenance (cleanup))	Song creation and editing	no tracked checklist found
 231	MG-1542	io			compile only	generation engines, musician: create (part 1 of 2) (part 8: plan rendering (alternative generators))	Song creation and editing	no tracked checklist found
 232	MG-1549	studio			compile only	lab tool (studio lab), musician: interact	Song creation and editing	no tracked checklist found
-233	MG-1614	workspace			compile only	song workspace, musician: create (part 1 of 2) (part 7: studio take list (duplicate takes))	Song creation and editing	no tracked checklist found
+233	MG-1614	workspace			credited by lead; skip dispatch; written, not run	song workspace, musician: create (part 1 of 2) (part 7: studio take list (duplicate takes))	Song creation and editing	no tracked checklist found
 234	MG-1969	language			compile only	MGL plan and diagnostics, system: guard (part 2 of 2) (part 3: approval timestamp lint (governance) [feature: approval quoted after commit])	Other product work	no tracked checklist found
 235	MG-1486	metrics			compile only	evaluation: metric catalog and calibration, musician: guard	Song creation and editing	no tracked checklist found
 236	MG-1551	studio			compile only	lab tool (studio lab), musician: present	Song creation and editing	no tracked checklist found
@@ -277,7 +277,7 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 276	MG-2269	language			compile only	MGL plan and diagnostics, system: guard (part 1 of 2) (continued 2 of 2, 8-row ceiling)	Other product work	no tracked checklist found
 277	MG-1493	metrics			compile only	evaluation: rhythm, musician: create (part 2: drum track (drum generator energy))	Song creation and editing	no tracked checklist found
 278	MG-1563	studio			compile only	piano roll, musician: interact (part 1 of 4)	Song creation and editing	no tracked checklist found
-279	MG-1623	workspace			compile only	song workspace, musician: guard (part 5: song workspace (stale harmony))	Song creation and editing	no tracked checklist found
+279	MG-1623	workspace			credited by lead; skip dispatch; written, not run	song workspace, musician: guard (part 5: song workspace (stale harmony))	Song creation and editing	no tracked checklist found
 280	MG-2005	integration			compile only	build, gate and release, system: guard (part 2: architecture checker [feature: detect indirect forbidden dependencies])	Platform and release	no tracked checklist found
 281	MG-2113	io			compile only	exported MIDI or package, system: guard	Export and playback	no tracked checklist found
 282	MG-1494	metrics			compile only	evaluation: rhythm, musician: create (part 3: analysis metrics (metric beat rules))	Song creation and editing	no tracked checklist found
@@ -320,7 +320,7 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 319	MG-1647	studio			compile only	studio song CLI, musician: guard	Song creation and editing	no tracked checklist found
 320	MG-2153	integration			compile only	originality screen, system: guard	Other product work	no tracked checklist found
 321	MG-1505	metrics			compile only	evaluation: voice leading, musician: present	Song creation and editing	no tracked checklist found
-322	MG-1633	workspace			compile only	song workspace, musician: persist (part 1 of 2) (part 4: song workspace (stale edit))	Song creation and editing	no tracked checklist found
+322	MG-1633	workspace			credited by lead; skip dispatch; written, not run	song workspace, musician: persist (part 1 of 2) (part 4: song workspace (stale edit))	Song creation and editing	no tracked checklist found
 323	MG-1652	studio			compile only	studio song CLI, musician: present (part 1 of 2)	Song creation and editing	no tracked checklist found
 324	MG-2158	integration			compile only	performance bench, system: guard	Other product work	no tracked checklist found
 325	MG-1552	metrics			compile only	originality screen, musician: measure	Song creation and editing	no tracked checklist found
@@ -885,7 +885,7 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 884	MG-2265	studio			compile only	studio song CLI, operator: present (continued 2 of 2, 8-row ceiling)	Song creation and editing	no tracked checklist found
 885	MG-1897	integration			compile only	experiment runner (mg_evidence), researcher: create (part 2: paper artifact manifest (mg_evidence) [feature: generate the paper artifact manifest])	Experiments and metrics	no tracked checklist found
 886	MG-2072	metrics			compile only	evaluation: rhythm, system: create (part 2: drum and percussion parts (new feature: generator: per-role timing and velocity offsets))	Other product work	no tracked checklist found
-887	MG-2142	workspace			compile only	lab tool (studio lab), system: persist (part 1 of 2) (part 3: strategy catalog (new feature: catalog: near-duplicate strategies))	Tools and interoperability	no tracked checklist found
+887	MG-2142	workspace			credited by lead; skip dispatch; written, not run	lab tool (studio lab), system: persist (part 1 of 2) (part 3: strategy catalog (new feature: catalog: near-duplicate strategies))	Tools and interoperability	no tracked checklist found
 888	MG-2268	studio			compile only	lab tool (studio lab), researcher: create (continued 2 of 2, 8-row ceiling)	Tools and interoperability	no tracked checklist found
 889	MG-1898	integration			compile only	experiment runner (mg_evidence), researcher: guard	Experiments and metrics	no tracked checklist found
 890	MG-2073	metrics			compile only	evaluation: rhythm, system: create (part 3: drum track (new feature: generator: drums conditioned on other tracks))	Other product work	no tracked checklist found
@@ -921,7 +921,7 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 920	MG-1908	integration			compile only	experiment runner (mg_evidence), researcher: persist (part 3: brief arm difference file [feature: rebuild brief arm diffs])	Experiments and metrics	no tracked checklist found
 921	MG-2139	metrics			compile only	lab tool (studio lab), system: measure	Tools and interoperability	no tracked checklist found
 922	MG-2169	workspace			compile only	proposal review, system: persist (part 2: proposal review (new feature: proposals: three-way merge of stale disjoint proposals))	Other product work	no tracked checklist found
-923	MG-1909	integration			compile only	experiment runner (mg_evidence), researcher: persist (part 4: bench accepted field [feature: rename the accepted field])	Experiments and metrics	no tracked checklist found
+923	MG-1909	integration			credited by lead; skip dispatch; written, not run	experiment runner (mg_evidence), researcher: persist (part 4: bench accepted field [feature: rename the accepted field])	Experiments and metrics	no tracked checklist found
 924	MG-2154	metrics			compile only	originality screen, system: measure	Other product work	no tracked checklist found
 925	MG-2177	workspace			compile only	song import, system: persist	Song creation and editing	no tracked checklist found
 926	MG-1910	integration			compile only	experiment runner (mg_evidence), researcher: present (part 1 of 2)	Experiments and metrics	no tracked checklist found
@@ -959,7 +959,7 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 958	MG-2211	workspace			compile only	RS-007 residual: Same gap as R-B-0020's view-history residual: no back/forward view history in src (git gre	Other product work	no tracked checklist found
 959	MG-2008	integration			compile only	build, gate and release, system: persist	Platform and release	no tracked checklist found
 960	MG-2212	workspace			compile only	RS-011 residual: src/gui/main.cpp parses --smoke-test, --smoke-offer-pending, --workspace, --shell only; no	Other product work	no tracked checklist found
-961	MG-2009	integration			compile only	build, gate and release, system: persist (part 2: include graph [feature: remove the arrange-analysis include cycle])	Song creation and editing	no tracked checklist found
+961	MG-2009	integration			credited by lead; skip dispatch; written, not run	build, gate and release, system: persist (part 2: include graph [feature: remove the arrange-analysis include cycle])	Song creation and editing	no tracked checklist found
 962	MG-2213	workspace			compile only	RS-012 residual: no lock warning on tempo or key edits in src/workspace or src/orchestration; product decis	Other product work	no tracked checklist found
 963	MG-2015	integration			compile only	critique report, system: create	Other product work	no tracked checklist found
 964	MG-2214	workspace			compile only	RS-013 residual: LibraryEntry (include/midigenesis/workspace/library_index.h:50-62) keeps one versions/bran	Export and playback	no tracked checklist found

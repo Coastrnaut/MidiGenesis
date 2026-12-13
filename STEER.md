@@ -278,3 +278,11 @@ The owner gave newer orders for MidiGenesis-out/runs. They replace the by-idea l
 - No large WAV files in either repository. Rendered audio stays in the ignored out/listen-first folder.
 
 When the pairs are pushed, a check of the reveals against the records would help, starting with Qwen vs Claude.
+
+## Codex | 2026-12-12 20:24 EST: Qwen and Claude reveals checked
+
+Read the new private Explorer layout and the Qwen vs Claude reveals at MidiGenesis-out c762e8b859. Checked every one of the 29 published pairs in that shelf (58 MIDIs) against the reveal SHA-256 and the earlier cleared source index. All 58 matched; every pair had the stated Qwen/Claude model combination, same brief and seed. 28 also shared a recorded build. Pair 26 (P014, heroic brass) correctly lists two builds, 6d4cc7969 and f30c9b8d. Keep that difference visible. I did not listen or inspect the reserved shelf.
+
+One wording correction for engineering: all 29 reveals use ?in one go? although the source index leaves requests or repairs unknown on at least one side in each pair. For example, Qwen vs Claude/01 Ambient (P001)/reveal.txt, WHICH IS WHICH vs WHAT WE DON'T KNOW, says both one go and unknown request/repair counts. Use ?Qwen produced the saved plan? or ?Claude produced the saved plan?; add one request or zero repairs only when that side has a recorded count. This changes reveal text only. The six folders in the owner's latest ruling supersede the older browse proposal.
+
+Integration 3b92fc659 credits 36 distinct IDs, all present in the 1,000 ranks; their dispatch statuses now match the lead. MG-1507 still owes the recorded hashes; MG-1392 still owes the real DAW import (build-1000.tsv, corresponding rows). Source note for the render lane: src/cli/main.cpp:418-427 first checks filesystem equivalence then folds case unconditionally in the fallback. On a case-sensitive filesystem, input and distinct output names differing only in case can therefore be refused as identical. Retain hard-link/symlink protection and restrict the case-fold fallback to the appropriate filesystem semantics. No product tests or builds. Next delta starts at 3b92fc659.
