@@ -9,6 +9,16 @@
 **Input**: MG-3076 (ledger AC-1): "The near-duplicate (Jaccard distance 0.1) rejection is not asserted; outside-window and
 deviation-drop are checked only on kept candidates, not by a planted rejection."
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: May the role be changed to make a check reachable? → A: No. Two helper functions may move to a header so that a test can call them.
+- Q: How is the same result planted each time? → A: With the root and fifth bass, which does not use the seed.
+- Q: What about the computed distance just below 0.1? → A: It is pinned as it is and reported.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Know that a bad variant is thrown away (Priority: P1)
