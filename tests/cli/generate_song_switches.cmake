@@ -1,5 +1,5 @@
 # MG-1543/MG-1544 cli.generate_song_switches: `midigenesis generate` opt-in switches --reuse-theme, --independent-bass
-# and --guard-pad-bass (on by default since 2026-12-12; --no-guard-pad-bass switches it off, part 4), and the seed note of `midigenesis catalog <id>`. Exit code decides (FATAL_ERROR on failure).
+# and --guard-pad-bass (off by default; --one-note-riff, part 4), and the seed note of `midigenesis catalog <id>`. Exit code decides (FATAL_ERROR on failure).
 # Written, not run (owner direction 2026-12-12).
 #   1. each switch alone and all three together exit 0 and write a file; the project file stores them;
 #   2. without switches two runs are byte-identical, and the project file names none of them;
@@ -36,17 +36,12 @@ else()
         fail("2: two plain runs differ")
     endif()
     file(READ "${WORK}/plain_a.mgproj" _proj)
-    foreach(_k reuseTheme independentBass)
+    foreach(_k reuseTheme independentBass guardPadBass oneNoteRiff)
         string(FIND "${_proj}" "${_k}" _at)
         if(NOT _at EQUAL -1)
             fail("2: the plain project names ${_k}")
         endif()
     endforeach()
-    # MG-1544 (lead decision 2026-12-12 20:48): the pad and bass guard is on by default for generate and stored.
-    string(FIND "${_proj}" "guardPadBass" _at)
-    if(_at EQUAL -1)
-        fail("4: the plain project does not store the default guardPadBass")
-    endif()
 endif()
 foreach(_pair "reuse-theme=reuseTheme" "independent-bass=independentBass" "guard-pad-bass=guardPadBass")
     string(REPLACE "=" ";" _p "${_pair}")
@@ -67,21 +62,22 @@ generate(_rc_all all --reuse-theme --independent-bass --guard-pad-bass)
 if(NOT _rc_all EQUAL 0)
     fail("1: all switches exit ${_rc_all} (want 0)")
 endif()
-# MG-1544: --no-guard-pad-bass switches it off (nothing stored, as in a package written before the default changed);
-# both switches together are refused.
-generate(_rc_off off --no-guard-pad-bass)
-if(NOT _rc_off EQUAL 0)
-    fail("4: --no-guard-pad-bass exit ${_rc_off} (want 0)")
-elseif(EXISTS "${WORK}/off.mgproj")
-    file(READ "${WORK}/off.mgproj" _proj)
-    string(FIND "${_proj}" "guardPadBass" _at)
-    if(NOT _at EQUAL -1)
-        fail("4: the --no-guard-pad-bass project stores guardPadBass")
+# MG-1544 (lead 2026-12-12 21:23, off by default): --one-note-riff names intended one-note parts, needs the guard and
+# is stored; without the guard it is refused; an unknown role is refused.
+generate(_rc_riff riff --guard-pad-bass --one-note-riff Bass)
+if(NOT _rc_riff EQUAL 0)
+    fail("4: --guard-pad-bass --one-note-riff Bass exit ${_rc_riff} (want 0)")
+elseif(EXISTS "${WORK}/riff.mgproj")
+    file(READ "${WORK}/riff.mgproj" _proj)
+    string(FIND "${_proj}" "oneNoteRiff" _at)
+    if(_at EQUAL -1)
+        fail("4: the --one-note-riff project does not store oneNoteRiff")
     endif()
 endif()
-generate(_rc_both both --guard-pad-bass --no-guard-pad-bass)
-if(_rc_both EQUAL 0)
-    fail("4: --guard-pad-bass with --no-guard-pad-bass was accepted")
+generate(_rc_riff_alone riff_alone --one-note-riff Bass)
+generate(_rc_riff_bad riff_bad --guard-pad-bass --one-note-riff Kazoo)
+if(_rc_riff_alone EQUAL 0 OR _rc_riff_bad EQUAL 0)
+    fail("4: --one-note-riff without the guard or with an unknown role was accepted (${_rc_riff_alone}/${_rc_riff_bad})")
 endif()
 
 execute_process(COMMAND "${EXE}" catalog catalan_contour OUTPUT_VARIABLE _c1 RESULT_VARIABLE _r1)

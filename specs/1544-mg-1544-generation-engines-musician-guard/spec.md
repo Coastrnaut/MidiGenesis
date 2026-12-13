@@ -16,18 +16,22 @@
 Lane rules (lead, 2026-12-12 15:15 EST): code only in src/generators, src/arrange, src/composer, src/theory and their
 tests; tests written and compiled, not run.
 
-## Amendment 2026-12-12 (lead decision 20:48 EST, reversible)
+## Amendment 2026-12-12 (lead 21:23 EST: the 20:48 default is taken back)
 
-- AC-2 default: `midigenesis generate` turns the guard on by default; `--no-guard-pad-bass` switches it off
-  (`--guard-pad-bass` is still accepted and names the default; both together are refused). A package or project without
-  the `guardPadBass` key stays off, so every stored song rebuilds byte for byte; a new package stores the key whenever
-  the guard is on.
-- AC-2 for the AI: MCP `generator.run` and the run tools built on it apply the same guard to Pad and Bass roles (never
-  to pedal or drone engines, never to shaped notes), on by default, `guard_pad_bass: false` switches it off; the
-  provenance names `pad_bass_guard: "repaired"` only when the line changed.
-- Kept off (the request default stays off, so their outputs do not change): `midigenesis batch`, `studio bench`, the
-  AI song path (`src/ai/ai.cpp`), the Qt library, and the evolution lab and comparative benchmark.
-- No golden is edited here: the final run lists the goldens that differ, and each must name a repair in its report.
+- **Off by default** for `midigenesis generate` (`--guard-pad-bass` switches it on) and MCP `generator.run` and its run
+  tools (`guard_pad_bass`, default false). No stored song, package or golden changes.
+- **Sustained engines** are marked in the registry (`StrategyInfo::sustained`: `ambient_texture`, `drone_fifths`,
+  `bass_pedal`, `hp_pedal_point`, `bi_pedal_to_walking`), and the guard checks the engine that really played the
+  section (after a fallback, or the coordinated bass), not the requested id.
+- **A pad is judged by its whole chord:** a held note is not stuck while other pitches sound with it for at least 3/4
+  of its span, and an 8-bar window counts every pitch sounding in it.
+- **An intended one-note part** survives: `--one-note-riff ROLE[,ROLE]` (stored as `oneNoteRiff`), MCP
+  `one_note_riff`.
+- **Every repair is named:** `generate` prints `pad_bass_repair: section=... track=... bars=A-B engine=... reasons=...`;
+  MCP returns `pad_bass_repairs` ([{bar, pitch, reason}]).
+- **What "never" does not cover yet** (AC-2 stays open until these routes have the guard, with the setting stored; a
+  later step together with the default question, not started now): the window's compose, engine tracks in MGL plans
+  (so MCP `generator.apply`), the AI song path, `song-from-source`, pipeline, regenerate and recipes.
 - AC-1 (cancelled preview) belongs to the window lane; the lead gives it to a Windows agent.
 
 ## Clarifications

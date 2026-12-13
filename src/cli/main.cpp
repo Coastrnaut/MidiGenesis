@@ -69,8 +69,8 @@ struct Args {
 // error (exit 2) naming the option, never read as "true" or ignored.
 const std::map<std::string, cli::OptionTable>& commandOptions() {
     static const std::map<std::string, cli::OptionTable> t = {
-        {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title"},
-                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "no-guard-pad-bass"}}},
+        {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title", "one-note-riff"},
+                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass"}}},
         {"validate", {{}, {}}},
         {"analyze", {{"weights", "brief"}, {"all"}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
@@ -103,7 +103,7 @@ int usage() {
     std::cout << "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
                  "usage:\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--no-guard-pad-bass] --out FILE.mid [--project FILE.mgproj]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj]\n"
                  "  midigenesis validate FILE.mid\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -220,11 +220,19 @@ Result<gen::ComposeRequest> requestFrom(const Args& a) {
     }
     r.reuseTheme = a.has("reuse-theme");            // MG-1543 (off by default)
     r.independentBass = a.has("independent-bass");  // MG-1543 (off by default)
-    // MG-1544 (lead decision 2026-12-12 20:48): on by default for `generate`; --no-guard-pad-bass switches it off.
-    // --guard-pad-bass is still accepted (it names the default). Other commands keep the request default (off).
-    if (a.has("guard-pad-bass") && a.has("no-guard-pad-bass"))
-        return R::fail("cli.guard_pad_bass", "give --guard-pad-bass or --no-guard-pad-bass, not both");
-    r.guardPadBass = !a.has("no-guard-pad-bass");
+    // MG-1544 (lead 2026-12-12 21:23: off by default again): --guard-pad-bass switches the pad and bass guard on;
+    // --one-note-riff names the roles whose one-note line is intended (left alone by the guard).
+    r.guardPadBass = a.has("guard-pad-bass");
+    if (a.has("one-note-riff")) {
+        if (!r.guardPadBass) return R::fail("cli.one_note_riff", "--one-note-riff needs --guard-pad-bass");
+        std::stringstream ss(a.get("one-note-riff"));
+        std::string item;
+        while (std::getline(ss, item, ',')) {
+            auto role = roleFromName(item);
+            if (!role) return R::fail("cli.one_note_riff", "unknown role '" + item + "'");
+            if (std::find(r.oneNoteRiff.begin(), r.oneNoteRiff.end(), role.value()) == r.oneNoteRiff.end()) r.oneNoteRiff.push_back(role.value());
+        }
+    }
     r.seed = seed;
     return r;
 }
@@ -251,6 +259,13 @@ int cmdGenerate(const Args& a) {
     if (!c && (c.error().code == "song.bad_length" || c.error().code == "song.bad_meter")) return fail(5, "[" + c.error().code + "] " + c.error().message);
     if (!c) return fail(6, c.error().message);
     for (const auto& f : report.fallbacks) std::cout << "fallback: " << gen::describeFallback(f.detail, f.track, f.section) << "\n";  // MG-636
+    // MG-1544: every section the pad and bass guard repaired, with its bars, the engine that played and the reasons.
+    for (const auto& r : report.padBassRepairs) {
+        std::cout << "pad_bass_repair: section=" << r.section << " track=" << r.track << " bars=" << (r.startBar + 1) << "-"
+                  << (r.startBar + r.bars) << " engine=" << r.engine << " reasons=";
+        for (std::size_t i = 0; i < r.reasons.size(); ++i) std::cout << (i ? "; " : "") << r.reasons[i];
+        std::cout << "\n";
+    }
     midi::SmfExportReport midiReport;  // MG-830: the same export report as every MIDI export path (stderr)
     auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c.value(), midi::SmfExportVersion::V3, &midiReport)));
     if (!st) return fail(3, st.error().message);
