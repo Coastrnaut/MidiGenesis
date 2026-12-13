@@ -126,6 +126,7 @@ Result<Json> cmdReproduce(Invocation& inv) {
     }
 
     gen::EngineMode engineMode = gen::EngineMode::Default;  // MG-760 (R6-200)
+    bool followChords = false;                               // MG-1539: from the stored song (mgl.follow_chords)
     if (params["engine_mode"].isString()) {
         auto m = gen::engineModeFromName(params["engine_mode"].asString());
         if (!m) return Result<Json>::fail("studio.usage.engine_mode", std::string("--engine-mode must be one of ") + gen::kEngineModeValues);
@@ -163,6 +164,12 @@ Result<Json> cmdReproduce(Invocation& inv) {
             return Result<Json>::fail("studio.usage.plan", "nothing to replay: give --mgl FILE, or a song whose version holds an attached plan (plan state " +
                                                                std::string(ws::planStateName(v.state)) + ")");
         source = v.planText;
+        {  // MG-1539 / MG-760: the compile switches stored with the song (an explicit --engine-mode wins)
+            const auto& md = snap->envelope.score.metadata;
+            if (auto it = md.find("mgl.follow_chords"); it != md.end()) followChords = it->second == "on";
+            if (auto it = md.find("mgl.engine_mode"); it != md.end() && !params["engine_mode"].isString())
+                if (auto m = gen::engineModeFromName(it->second)) engineMode = *m;
+        }
         if (!inv.seed) {
             const auto& md = snap->envelope.score.metadata;
             if (auto it = md.find("mgl.seed"); it != md.end()) {
@@ -196,7 +203,7 @@ Result<Json> cmdReproduce(Invocation& inv) {
         rec.recordedName = fileName(path);
     }
 
-    const mgl::Replay r = mgl::replayPlan(source, seed, engineMode, engineFamily.value_or(gen::EngineFamily::Declared));
+    const mgl::Replay r = mgl::replayPlan(source, seed, engineMode, engineFamily.value_or(gen::EngineFamily::Declared), followChords);
     if (!r.ok()) {
         Json report = Json::object();
         report["plan_sha256"] = r.planSha256;
@@ -212,6 +219,7 @@ Result<Json> cmdReproduce(Invocation& inv) {
     out["seed"] = Json(seed);
     out["smf_sha256"] = r.smfSha256;
     out["engine_mode"] = gen::engineModeName(engineMode);
+    if (followChords) out["follow_chords"] = true;  // MG-1539: named only when the stored song asks for it
     if (engineFamily) {  // MG-897: named, with its cell counts, only when the option is given (otherwise unchanged)
         Json f = Json::object();
         f["name"] = gen::engineFamilyName(*engineFamily);

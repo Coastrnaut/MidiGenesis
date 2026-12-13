@@ -749,6 +749,10 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     c.metadata["mgl.compiler"] = kCompilerId;
     if (doc.genre) c.metadata["mgl.genre"] = *doc.genre;  // MG-1396: `analyze` compares it with the brief
     c.metadata["mgl.seed"] = std::to_string(options.seed);
+    // MG-1539 / MG-760: the compile switches that change the notes are stored with the song (only when not the
+    // default, so every existing song keeps its bytes), so a later replay of the stored plan gives the same notes.
+    if (options.followChords) c.metadata["mgl.follow_chords"] = "on";
+    if (options.engineMode != gen::EngineMode::Default) c.metadata["mgl.engine_mode"] = gen::engineModeName(options.engineMode);
     c.metadata["mgl.source_sha256"] = sha256Hex(dumpCanonical(doc));
 
     // 9. source map

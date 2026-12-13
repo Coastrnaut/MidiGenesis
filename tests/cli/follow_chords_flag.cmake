@@ -2,7 +2,9 @@
 # off by default). Exit code decides (FATAL_ERROR on failure). Written, not run (owner direction 2026-12-12).
 #   1. with the flag the compile exits 0 and writes the file;
 #   2. without the flag two compiles are byte-identical (the default route is untouched);
-#   3. a value after the flag is not taken as the flag's value (the flag is boolean: `--follow-chords=1` is refused, 2).
+#   3. a value after the flag is not taken as the flag's value (the flag is boolean: `--follow-chords=1` is refused, 2);
+#   4. (lead 2026-12-12) with --project the switches are stored with the song: mgl.follow_chords with --follow-chords,
+#      mgl.engine_mode with --engine-mode boundary-aware, and neither key without them.
 #   cmake -DMG=<midigenesis> -DSONG=<song with a lead ENGINE track> -DWORK=<scratch dir> -P follow_chords_flag.cmake
 cmake_minimum_required(VERSION 3.25)
 
@@ -42,6 +44,30 @@ endif()
 compile(_rc_bad "${WORK}/bad.mid" --follow-chords=1)
 if(_rc_bad EQUAL 0)
     fail("3: --follow-chords=1 was accepted")
+endif()
+
+compile(_rc_p0 "${WORK}/p0.mid" --project "${WORK}/p0.mgproj")
+compile(_rc_p1 "${WORK}/p1.mid" --follow-chords --project "${WORK}/p1.mgproj")
+compile(_rc_p2 "${WORK}/p2.mid" --engine-mode boundary-aware --project "${WORK}/p2.mgproj")
+if(NOT _rc_p0 EQUAL 0 OR NOT _rc_p1 EQUAL 0 OR NOT _rc_p2 EQUAL 0)
+    fail("4: compiles with --project exit ${_rc_p0}/${_rc_p1}/${_rc_p2}")
+else()
+    file(READ "${WORK}/p0.mgproj" _p0)
+    file(READ "${WORK}/p1.mgproj" _p1)
+    file(READ "${WORK}/p2.mgproj" _p2)
+    string(FIND "${_p0}" "mgl.follow_chords" _a0)
+    string(FIND "${_p0}" "mgl.engine_mode" _b0)
+    string(FIND "${_p1}" "mgl.follow_chords" _a1)
+    string(FIND "${_p2}" "mgl.engine_mode" _b2)
+    if(NOT _a0 EQUAL -1 OR NOT _b0 EQUAL -1)
+        fail("4: a plain project names a switch")
+    endif()
+    if(_a1 EQUAL -1)
+        fail("4: --follow-chords is not stored in the project")
+    endif()
+    if(_b2 EQUAL -1)
+        fail("4: --engine-mode is not stored in the project")
+    endif()
 endif()
 
 if(_failures GREATER 0)
