@@ -12,7 +12,7 @@ analysis	evolution	1	cycle
 analysis	export	2	cycle
 analysis	generators	3	cycle
 analysis	mgl	5	cycle
-analysis	midi	5	
+analysis	midi	5	cycle
 analysis	theory	9	cycle
 arrange	analysis	1	
 arrange	core	14	
@@ -114,6 +114,7 @@ mgl	core	45
 mgl	generators	12	
 mgl	midi	4	
 mgl	theory	12	
+midi	analysis	1	cycle
 midi	core	5	
 midi	generators	1	cycle
 midi	orchestration	1	cycle
