@@ -1,14 +1,19 @@
 // Natural-language song brief (MG-447). Contract: specs/447-mg-447-natural-language-brief/contracts/brief.md.
 #include "midigenesis/composer/brief.h"
 
+#include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
+#include <optional>
 #include <set>
 
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/ai/beat_unit.h"
 #include "midigenesis/core/file_names.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/orchestration/genre_specialist.h"
@@ -375,11 +380,17 @@ struct FoundTempo {
     bool earlierForm = false;
 };
 
+// MG-1408: a phrase with a note value ("dotted quarter = 60") comes first and is converted to quarter notes.
 // Every tempo-like phrase of the text in order (MG-886): "<n> <unit>", "bpm <n>" and "tempo [:|=|of] <n> [<unit>]";
 // a phrase is consumed whole, so "tempo 124 BPM" is one phrase.
 std::vector<FoundTempo> tempoPhrases(std::string_view t) {
     std::vector<FoundTempo> out;
     for (std::size_t i = 0; i < t.size();) {
+        if (const auto beat = ai::beatUnitTempoAt(t, i)) {
+            out.push_back(FoundTempo{TempoPhrase{std::string(t.substr(i, beat->end - i)), beat->bpm}, beat->bpmWord});
+            i = beat->end;
+            continue;
+        }
         std::optional<std::pair<double, std::size_t>> num;
         std::size_t end = 0;
         bool bpm = false;
@@ -509,20 +520,43 @@ std::string briefTitle(std::string_view text) {
     return title;
 }
 
-Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t seed) {
+static std::string showTempo(double bpm) {
+    char text[32];
+    std::snprintf(text, sizeof text, "%g", bpm);
+    return text;
+}
+
+Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t seed, const std::string& preset, std::string* tempoNote) {
+    if (tempoNote) tempoNote->clear();
     if (briefIsEmpty(b)) return err("composer.brief.empty", "Describe the song or set at least one musical field first.");
     if (auto st = validateBrief(b); !st.ok()) return st.error();
     if (auto ref = briefArtistReference(b))
         return err("composer.brief.artist_reference", "The brief asks to imitate an artist or a work ('" + ref->substr(0, 80) + "').");
     ai::ConstraintSet c = ai::compilePrompt(b.prompt);
     if (b.genre) c.genre = lowerAscii(*b.genre);
+    if (!preset.empty()) c.genre = preset;
     if (b.tempo) c.tempo = b.tempo;
     if (b.meter) c.meter = std::make_pair(b.meter->numerator, b.meter->denominator);
     if (b.mood) c.mood = b.mood;
     if (b.durationSeconds) c.durationSeconds = b.durationSeconds;
+    if (!c.meter && c.genre)
+        if (const auto g = gen::findGenreProfile(*c.genre); g.ok()) c.meter = std::make_pair(g.value().meterNumerator, g.value().meterDenominator);
     auto plan = ai::planFromConstraints(c, seed);
     if (!plan.ok()) return plan.error();
     gen::ComposeRequest r = ai::requestFromPlan(plan.value(), seed);
+    if (tempoNote && c.tempo && std::abs(*c.tempo - plan.value().tempo) > 1e-9) {
+        const std::string limit = showTempo(plan.value().tempo);
+        *tempoNote = "the brief asks for " + showTempo(*c.tempo) + " BPM, the composer's limit is " + limit + "; the song runs at " + limit + " BPM";
+    }
+    if (!preset.empty()) {  // the preset's own form, parts, tempo and key where the brief states none
+        if (!c.durationSeconds) r.sections.clear();
+        if (c.instruments.empty()) {
+            r.roles.clear();
+            r.strategyOverride.clear();
+        }
+        if (!c.tempo) r.tempo.reset();
+        if (!c.key) r.key.reset();
+    }
     std::string title = briefTitle(b.prompt);
     if (title.empty()) title = briefTitle(b.genre.value_or(b.mood.value_or("Song")) + " " + briefHash(b).substr(0, 6));
     r.title = title;

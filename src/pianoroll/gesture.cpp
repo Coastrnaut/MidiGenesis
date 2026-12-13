@@ -123,6 +123,7 @@ GestureResult RollGesture::press(const Scene& scene, const LayerOrder& order, co
         }
         // Empty space (MG-419): start a lasso, or a time range with Alt. A plain press clears the selection first (as
         // before MG-419); Shift adds and Ctrl toggles what the lasso covers on release.
+        preSelection_ = selection_;  // MG-2161: comes back when the lasso is given up, as after a given-up drag
         const bool cleared = !additive && !shift_ && !selection_.empty();
         if (cleared) selection_.clear();
         if (!additive && !shift_) timeRange_ = {};
@@ -337,9 +338,9 @@ void RollGesture::reset() {
 }
 
 bool RollGesture::cancel() {
-    // MG-421: a cancelled note press or drag leaves the selection as it was before the press.
+    // MG-421: a cancelled note press, drag or lasso leaves the selection as it was before the press.
     bool restored = false;
-    if ((state_ == State::Pressed || state_ == State::Dragging) && selection_ != preSelection_) {
+    if ((state_ == State::Pressed || state_ == State::Dragging || state_ == State::Marquee) && selection_ != preSelection_) {
         selection_ = preSelection_;
         restored = true;
     }

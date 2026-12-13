@@ -5,6 +5,7 @@
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/midi/smf.h"
 
@@ -83,6 +84,7 @@ Replay replayPlan(std::string_view source, std::uint64_t seed, gen::EngineMode e
     r.familyCounts = c.familyCounts;
     r.diagnostics.insert(r.diagnostics.end(), c.diagnostics.begin(), c.diagnostics.end());
     if (!c.ok()) return r;
+    r.voicingHeard = c.composition->metadata.count(kVoicingMetadataKey) > 0;
     r.smf = midi::writeSmf(midi::compositionToSmf(*c.composition, midi::SmfExportVersion::V3));
     r.smfSha256 = sha256Hex(r.smf);
     r.tracks = smfTrackHashes(r.smf);
@@ -135,11 +137,11 @@ std::vector<TrackMismatch> compareTracks(const std::vector<ReplayTrack>& recorde
 }
 
 std::string buildMatch(std::string_view compiler, std::string_view fpMode, std::string_view buildType, std::string_view engineVersion,
-                       const BuildProvenance& now) {
+                       const BuildProvenance& now, bool otherSound) {
     for (std::string_view v : {compiler, fpMode, buildType, engineVersion})
         if (v.empty() || v == "unknown") return "unknown";
     const bool same = compiler == now.compiler && fpMode == now.fpMode && buildType == now.buildType && engineVersion == now.engineVersion;
-    return same ? "same" : "different";
+    return same && !otherSound ? "same" : "different";
 }
 
 }  // namespace mg::mgl

@@ -51,6 +51,41 @@ Result<SessionView> sessionOf(ws::WorkspaceService& song, SessionService& sessio
     return sessions.load(*id);
 }
 
+// Every job record that names the candidate, oldest first; one entry with recorded = false when there is none.
+Result<std::vector<CandidateOrigin>> originsOf(ws::WorkspaceService& song, SessionService& sessions, std::string_view recordHash) {
+    auto c = loadCandidate(song, recordHash);
+    if (!c.ok()) return c.error();
+    CandidateOrigin none;
+    none.baseRevision = c.value().record.baseRevision.str();
+    std::vector<CandidateOrigin> all;
+    const ws::TaskId task = c.value().record.task;
+    bool found = false;
+    auto session = sessionOf(song, sessions, task, found);
+    if (!session.ok()) return session.error();
+    if (!found) return std::vector<CandidateOrigin>{none};  // stored without a session: no job can have made it
+    VariantJobService jobs(song, sessions);
+    auto listed = jobs.list(task);
+    if (!listed.ok()) return listed.error();
+    for (const auto& job : listed.value())
+        for (const auto& row : job.rows) {
+            if (!row.result || row.result->outcome != VariantOutcome::Stored || row.result->candidate != recordHash) continue;
+            CandidateOrigin out = none;
+            out.recorded = true;
+            out.seed = row.result->seed;
+            out.tracks = job.spec.tracks;
+            readMethod(job.spec, out);
+            const auto* t = session.value().task(task);
+            out.wholeSong = !t || t->region.song;
+            if (!out.wholeSong) {
+                out.fromBar = t->region.fromBar;
+                out.toBar = t->region.toBar;
+            }
+            all.push_back(std::move(out));
+        }
+    if (all.empty()) all.push_back(none);
+    return all;
+}
+
 bool sameMusic(const CandidateRecord& a, const CandidateRecord& b) { return a.resultHash == b.resultHash || a.candidateHash == b.candidateHash; }
 
 }  // namespace
@@ -98,34 +133,20 @@ FairVerdict judgeFairness(const CandidateOrigin& a, const CandidateOrigin& b) {
 }
 
 Result<CandidateOrigin> candidateOrigin(ws::WorkspaceService& song, SessionService& sessions, std::string_view recordHash) {
-    auto c = loadCandidate(song, recordHash);
-    if (!c.ok()) return c.error();
-    CandidateOrigin out;
-    out.baseRevision = c.value().record.baseRevision.str();
-    const ws::TaskId task = c.value().record.task;
-    bool found = false;
-    auto session = sessionOf(song, sessions, task, found);
-    if (!session.ok()) return session.error();
-    if (!found) return out;  // stored without a session: no job can have made it
-    VariantJobService jobs(song, sessions);
-    auto listed = jobs.list(task);
-    if (!listed.ok()) return listed.error();
-    for (const auto& job : listed.value())
-        for (const auto& row : job.rows) {
-            if (!row.result || row.result->outcome != VariantOutcome::Stored || row.result->candidate != recordHash) continue;
-            out.recorded = true;
-            out.seed = row.result->seed;
-            out.tracks = job.spec.tracks;
-            readMethod(job.spec, out);
-            const auto* t = session.value().task(task);
-            out.wholeSong = !t || t->region.song;
-            if (!out.wholeSong) {
-                out.fromBar = t->region.fromBar;
-                out.toBar = t->region.toBar;
-            }
-            return out;
-        }
-    return out;
+    auto all = originsOf(song, sessions, recordHash);
+    if (!all.ok()) return all.error();
+    return all.value().front();
+}
+
+Result<std::pair<CandidateOrigin, CandidateOrigin>> pairOrigins(ws::WorkspaceService& song, SessionService& sessions, std::string_view recordA,
+                                                                std::string_view recordB) {
+    auto as = originsOf(song, sessions, recordA), bs = originsOf(song, sessions, recordB);
+    if (!as.ok()) return as.error();
+    if (!bs.ok()) return bs.error();
+    for (const auto& a : as.value())
+        for (const auto& b : bs.value())
+            if (judgeFairness(a, b).fair) return std::pair{a, b};
+    return std::pair{as.value().front(), bs.value().front()};
 }
 
 Result<FairPair> makeFairPair(ws::WorkspaceService& song, SessionService& sessions, std::string_view branch, const FairPairRequest& request,
@@ -201,11 +222,11 @@ Result<FairPair> makeFairPair(ws::WorkspaceService& song, SessionService& sessio
     pair.b = sideB.value();
 
     // The claim is read back from the records.
-    auto a = candidateOrigin(song, sessions, pair.a), b = candidateOrigin(song, sessions, pair.b);
-    if (!a.ok()) return a.error();
-    if (!b.ok()) return b.error();
-    if (const auto verdict = judgeFairness(a.value(), b.value()); !verdict.fair) return Error{"fair_ab.side_b", verdict.text() + kept};
-    pair.seed = a.value().seed;
+    auto read = pairOrigins(song, sessions, pair.a, pair.b);
+    if (!read.ok()) return read.error();
+    const auto& [a, b] = read.value();
+    if (const auto verdict = judgeFairness(a, b); !verdict.fair) return Error{"fair_ab.side_b", verdict.text() + kept};
+    pair.seed = a.seed;
     auto ca = loadCandidate(song, pair.a), cb = loadCandidate(song, pair.b);
     if (!ca.ok()) return ca.error();
     if (!cb.ok()) return cb.error();

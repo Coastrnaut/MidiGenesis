@@ -395,7 +395,7 @@ void TestMglCompiler::noteLimit() {
 void TestMglCompiler::unrealizedHarmonyIntents() {
     auto r = mgl::compile(parseOk("MGL 1\nKEY C_MAJOR\nSECTION S 4 BARS\nHARMONY { I | IV | V | I; VOICING OPEN; MODULATE G_MAJOR AT BAR 3; CADENCE AUTHENTIC }\n"));
     QVERIFY2(r.ok(), describe(r.diagnostics).c_str());
-    // MG-637: VOICING and CADENCE are no-effect warnings. Research mismatch item 10: MODULATE is realized as a score
+    // MG-637: VOICING and CADENCE are no-effect warnings here (no track plays the harmony). Research mismatch item 10: MODULATE is realized as a score
     // key change, so it is no longer an unrealized note.
     QVERIFY(hasDiag(r.diagnostics, "mgl.compile.no_effect", "/harmonies/0/voicing"));
     QVERIFY(!hasDiag(r.diagnostics, "mgl.compile.unrealized", "/harmonies/0/modulations"));

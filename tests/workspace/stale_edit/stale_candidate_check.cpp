@@ -81,6 +81,15 @@ int notesOnly() {
     head.key.tonic = (head.key.tonic + 2) % 12;
     REFUSED(check(base, candidate, head), "ws.proposal.context_stale", "key bars");
     head = base;
+    head.timeMap.setMeter(1, 3, 4);
+    REFUSED(check(base, candidate, head), "ws.proposal.context_stale", "meter");
+    head = base;
+    head.timeMap.setTempo(head.timeMap.barToTick(1) + 480, 90);  // inside the bar of the changed note
+    REFUSED(check(base, candidate, head), "ws.proposal.context_stale", "bars 2");
+    head = base;
+    head.timeMap.setTempo(head.timeMap.barToTick(3), 90);  // after the proposal
+    CHECK(check(base, candidate, head).ok());
+    head = base;
     head.sections.push_back({"verse", "verse", 1, 2, 0.5, 0.5, false});
     REFUSED(check(base, candidate, head), "ws.proposal.context_stale", "sections bars 2");
     head = base;

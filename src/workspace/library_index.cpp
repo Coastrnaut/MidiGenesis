@@ -173,6 +173,32 @@ Status saveLibrary(const std::string& path, const LibraryIndex& idx) {
     return writeTextAtomic(path, libraryToJson(idx).dump(1) + "\n", false);
 }
 
+Result<std::string> keepDamagedLibrary(const std::string& path, UtcTime now) {
+    namespace fs = std::filesystem;
+    using R = Result<std::string>;
+    const std::string t = formatUtc(now);  // 2026-12-13T05:06:24.000Z
+    const std::string base = path + ".damaged-" + t.substr(0, 4) + t.substr(5, 2) + t.substr(8, 2) + "-" + t.substr(11, 2) + t.substr(14, 2) +
+                             t.substr(17, 2);
+    const fs::path from = pathFromUtf8(path);
+    for (int n = 1; n <= 99; ++n) {
+        const std::string copy = n == 1 ? base : base + "-" + std::to_string(n);
+        const fs::path to = pathFromUtf8(copy);
+        std::error_code ec;
+        if (fs::exists(to, ec)) continue;
+        // Without an overwrite option the copy fails when the name is taken in the meantime.
+        if (!fs::copy_file(from, to, fs::copy_options::none, ec) || ec) {
+            if (ec == std::errc::file_exists) continue;
+            return R::fail("ws.library.keep_failed", "the damaged library file could not be copied (" + ec.message() + "); it was not changed");
+        }
+        std::error_code fromError, toError;
+        const auto wanted = fs::file_size(from, fromError), copied = fs::file_size(to, toError);
+        if (!fromError && !toError && wanted == copied) return R(copy);
+        fs::remove(to, ec);
+        return R::fail("ws.library.keep_failed", "the copy of the damaged library file is not complete; the library file was not changed");
+    }
+    return R::fail("ws.library.keep_failed", "there are already 99 copies of this second; the library file was not changed");
+}
+
 LibraryIndex rebuildLibrary(const std::vector<WorkspaceSighting>& sightings, const std::vector<UnreadableLocation>& unreadable,
                             const std::optional<LibraryIndex>& previous, UtcTime now) {
     LibraryIndex idx;

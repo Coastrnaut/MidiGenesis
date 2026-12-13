@@ -24,3 +24,7 @@
 ## Dependencies
 
 T001 -> T002 -> T004; T003 independent.
+
+## Phase 4: Convergence
+
+- [X] T005 The case "missing" of the studio-cli self-test added a key instead of leaving one out and accepted any refusal; it now leaves out `dry_run` and expects `$: missing dry_run`, so the exception's evidence "each with its expected reason" is true, tools/repo_check/checks/studio_cli.cpp (written, not run) per US1 (contradicts)

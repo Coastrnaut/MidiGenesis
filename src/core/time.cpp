@@ -27,48 +27,81 @@ TimeMap::TimeMap(int ppq) : ppq_(ppq) {
     if (ppq <= 0 || ppq > 32767) throw std::invalid_argument("PPQ must be in 1..32767");
     tempos_.push_back({0, 500000});
     meters_.push_back({0, 4, 4});
+    meterStarts_.push_back(0);
 }
 
 void TimeMap::setTempo(Tick tick, double bpm) { setTempoMicros(tick, TempoChange::microsFromBpm(bpm)); }
 
-void TimeMap::setTempoMicros(Tick tick, std::uint32_t micros) {
+static void checkTempo(Tick tick, std::uint32_t micros) {
     if (tick < 0) throw std::invalid_argument("tempo tick negative");
     if (micros == 0 || micros > 16'777'215u) throw std::out_of_range("tempo micros outside MIDI range");
-    auto it = std::find_if(tempos_.begin(), tempos_.end(), [&](const TempoChange& t) { return t.tick == tick; });
-    if (it != tempos_.end()) { it->microsPerQuarter = micros; return; }
-    tempos_.push_back({tick, micros});
-    std::sort(tempos_.begin(), tempos_.end(), [](const TempoChange& a, const TempoChange& b) { return a.tick < b.tick; });
+}
+
+// Puts `changes` behind `list`, orders by `place` and keeps the last one of each place. `changes` is a copy: it may be the list itself.
+template <class Change, class Place>
+static void mergeChanges(std::vector<Change>& list, const std::vector<Change> changes, Place Change::*place) {
+    list.insert(list.end(), changes.begin(), changes.end());
+    std::stable_sort(list.begin(), list.end(), [place](const Change& a, const Change& b) { return a.*place < b.*place; });
+    std::size_t kept = 0;
+    for (std::size_t i = 0; i < list.size(); ++i)
+        if (i + 1 == list.size() || list[i].*place != list[i + 1].*place) list[kept++] = list[i];
+    list.resize(kept);
+}
+
+void TimeMap::setTempoMicros(Tick tick, std::uint32_t micros) {
+    checkTempo(tick, micros);
+    const auto at = std::lower_bound(tempos_.begin(), tempos_.end(), tick, [](const TempoChange& t, Tick place) { return t.tick < place; });
+    if (at != tempos_.end() && at->tick == tick) at->microsPerQuarter = micros;
+    else tempos_.insert(at, {tick, micros});
+}
+
+void TimeMap::setTempos(const std::vector<TempoChange>& changes) {
+    for (const TempoChange& t : changes) checkTempo(t.tick, t.microsPerQuarter);
+    mergeChanges(tempos_, changes, &TempoChange::tick);
 }
 
 std::uint32_t TimeMap::microsAt(Tick tick) const {
-    std::uint32_t m = tempos_.front().microsPerQuarter;
-    for (const auto& t : tempos_) {
-        if (t.tick <= tick) m = t.microsPerQuarter; else break;
-    }
-    return m;
+    const auto after = std::upper_bound(tempos_.begin(), tempos_.end(), tick, [](Tick place, const TempoChange& t) { return place < t.tick; });
+    return after == tempos_.begin() ? after->microsPerQuarter : std::prev(after)->microsPerQuarter;
 }
 double TimeMap::bpmAt(Tick tick) const { return 60'000'000.0 / static_cast<double>(microsAt(tick)); }
 
 static bool isPow2(int v) { return v > 0 && (v & (v - 1)) == 0; }
 
-void TimeMap::setMeter(int bar, int numerator, int denominator) {
-    if (bar < 0) throw std::invalid_argument("meter bar negative");
-    if (numerator < 1 || numerator > 64) throw std::invalid_argument("meter numerator out of range");
-    if (!isPow2(denominator) || denominator > 64) throw std::invalid_argument("meter denominator must be power of two <= 64");
-    if ((static_cast<Tick>(ppq_) * 4) % denominator != 0) throw std::invalid_argument("PPQ not divisible for meter denominator");
-    auto it = std::find_if(meters_.begin(), meters_.end(), [&](const MeterChange& m) { return m.bar == bar; });
-    if (it != meters_.end()) { it->numerator = numerator; it->denominator = denominator; return; }
-    meters_.push_back({bar, numerator, denominator});
-    std::sort(meters_.begin(), meters_.end(), [](const MeterChange& a, const MeterChange& b) { return a.bar < b.bar; });
+void TimeMap::checkMeter(const MeterChange& m) const {
+    if (m.bar < 0) throw std::invalid_argument("meter bar negative");
+    if (m.numerator < 1 || m.numerator > 64) throw std::invalid_argument("meter numerator out of range");
+    if (!isPow2(m.denominator) || m.denominator > 64) throw std::invalid_argument("meter denominator must be power of two <= 64");
+    if ((static_cast<Tick>(ppq_) * 4) % m.denominator != 0) throw std::invalid_argument("PPQ not divisible for meter denominator");
 }
 
-MeterChange TimeMap::meterAtBar(int bar) const {
-    MeterChange m = meters_.front();
-    for (const auto& x : meters_) {
-        if (x.bar <= bar) m = x; else break;
-    }
-    return m;
+void TimeMap::updateMeterStarts(std::size_t from) {
+    meterStarts_.resize(meters_.size());
+    for (std::size_t i = std::max<std::size_t>(from, 1); i < meters_.size(); ++i)
+        meterStarts_[i] = meterStarts_[i - 1] + barLength(meters_[i - 1]) * (meters_[i].bar - meters_[i - 1].bar);
 }
+
+void TimeMap::setMeter(int bar, int numerator, int denominator) {
+    const MeterChange change{bar, numerator, denominator};
+    checkMeter(change);
+    auto at = std::lower_bound(meters_.begin(), meters_.end(), bar, [](const MeterChange& m, int place) { return m.bar < place; });
+    if (at != meters_.end() && at->bar == bar) *at = change;
+    else at = meters_.insert(at, change);
+    updateMeterStarts(static_cast<std::size_t>(at - meters_.begin()));
+}
+
+void TimeMap::setMeters(const std::vector<MeterChange>& changes) {
+    for (const MeterChange& m : changes) checkMeter(m);
+    mergeChanges(meters_, changes, &MeterChange::bar);
+    updateMeterStarts(0);
+}
+
+std::size_t TimeMap::meterIndexAtBar(int bar) const {
+    const auto after = std::upper_bound(meters_.begin(), meters_.end(), bar, [](int place, const MeterChange& m) { return place < m.bar; });
+    return after == meters_.begin() ? 0 : static_cast<std::size_t>(after - meters_.begin()) - 1;
+}
+
+MeterChange TimeMap::meterAtBar(int bar) const { return meters_[meterIndexAtBar(bar)]; }
 
 Tick TimeMap::ticksPerBeat(int bar) const {
     MeterChange m = meterAtBar(bar);
@@ -78,37 +111,18 @@ Tick TimeMap::ticksPerBar(int bar) const { return ticksPerBeat(bar) * meterAtBar
 
 Tick TimeMap::barToTick(int bar) const {
     if (bar < 0) throw std::invalid_argument("bar negative");
-    Tick t = 0;
-    for (std::size_t i = 0; i < meters_.size(); ++i) {
-        int segStart = meters_[i].bar;
-        int segEnd = (i + 1 < meters_.size()) ? meters_[i + 1].bar : bar;
-        if (segStart >= bar) break;
-        int end = std::min(segEnd, bar);
-        Tick tpb = static_cast<Tick>(ppq_) * 4 / meters_[i].denominator * meters_[i].numerator;
-        t += tpb * (end - segStart);
-    }
-    return t;
+    const std::size_t i = meterIndexAtBar(bar);
+    return meterStarts_[i] + barLength(meters_[i]) * (bar - meters_[i].bar);
 }
 
 BarPosition TimeMap::tickToBar(Tick tick) const {
     if (tick < 0) throw std::invalid_argument("tick negative");
-    Tick t = 0;
-    for (std::size_t i = 0; i < meters_.size(); ++i) {
-        Tick tpb = static_cast<Tick>(ppq_) * 4 / meters_[i].denominator * meters_[i].numerator;
-        bool last = i + 1 == meters_.size();
-        if (!last) {
-            Tick segTicks = tpb * (meters_[i + 1].bar - meters_[i].bar);
-            if (tick < t + segTicks) {
-                Tick off = tick - t;
-                return {meters_[i].bar + static_cast<int>(off / tpb), off % tpb};
-            }
-            t += segTicks;
-        } else {
-            Tick off = tick - t;
-            return {meters_[i].bar + static_cast<int>(off / tpb), off % tpb};
-        }
-    }
-    return {0, tick};
+    const auto after = std::upper_bound(meterStarts_.begin(), meterStarts_.end(), tick);
+    const std::size_t i = static_cast<std::size_t>(after - meterStarts_.begin()) - 1;
+    const Tick length = barLength(meters_[i]);
+    const Tick offset = tick - meterStarts_[i];
+    const Tick last = std::max<Tick>(kLastBar, meters_[i].bar);
+    return {static_cast<int>(std::min(meters_[i].bar + offset / length, last)), offset % length};
 }
 
 double TimeMap::tickToSeconds(Tick tick) const {

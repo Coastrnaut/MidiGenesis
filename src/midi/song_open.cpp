@@ -51,19 +51,6 @@ bool fileNamesTrack(const SmfFile& file, const std::string& name) {
     return false;
 }
 
-// The text as it is when it is valid UTF-8, else read as Latin-1 (one byte per letter, as older programs write it).
-std::string readableText(const std::string& s) {
-    if (text::isValidUtf8(s)) return s;
-    std::string out;
-    for (const char c : s) {
-        const auto b = static_cast<unsigned char>(c);
-        if (b < 0x80) { out.push_back(c); continue; }
-        out.push_back(static_cast<char>(0xC0 | (b >> 6)));
-        out.push_back(static_cast<char>(0x80 | (b & 0x3F)));
-    }
-    return out;
-}
-
 // MG-1532: the file says itself which part plays which role, so nothing is guessed.
 bool marksRoles(const SmfFile& file) {
     for (const RawTrack& t : file.tracks)
@@ -73,15 +60,7 @@ bool marksRoles(const SmfFile& file) {
 }
 
 std::string titleText(const std::string& raw) {
-    std::string out;
-    for (const char c : readableText(raw))
-        if (static_cast<unsigned char>(c) >= 0x20 && c != 0x7F) out.push_back(c);
-    out = text::trim(out);
-    if (out.size() > kMaxTitleBytes) {
-        std::size_t end = kMaxTitleBytes;
-        while (end > 0 && (static_cast<unsigned char>(out[end]) & 0xC0) == 0x80) --end;  // not inside a letter
-        out = text::trim(out.substr(0, end));
-    }
+    std::string out = text::cutBetweenLetters(text::oneLine(raw), kMaxTitleBytes);
     return text::asciiLower(out) == "untitled" ? std::string() : out;
 }
 
@@ -154,10 +133,10 @@ Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::s
                                  std::to_string(open) + (open == 1 ? " note has no end; it was closed with its track" : " notes have no end; they were closed with their tracks"),
                                  -1, 0, static_cast<std::size_t>(open)});
     opened.song.title = titleFromFile(file.value(), path);
-    for (Track& t : opened.song.tracks) t.name = readableText(t.name);
+    for (Track& t : opened.song.tracks) t.name = text::readableText(t.name);
     for (Section& s : opened.song.sections) {
-        s.label = readableText(s.label);
-        s.type = readableText(s.type);
+        s.label = text::readableText(s.label);
+        s.type = text::readableText(s.type);
     }
     if (const std::size_t n = file->tracksLeftOut; n > 0)
         note(kTracksLeftOut, "the file has " + std::to_string(n) + (n == 1 ? " more track" : " more tracks") +

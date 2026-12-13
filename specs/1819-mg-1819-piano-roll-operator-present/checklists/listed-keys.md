@@ -29,3 +29,11 @@ Each item was read against spec.md, plan.md and the contracts where there are an
 - CHK006: Met: a missing row fails the test.
 - CHK007: Met: F, G, Ctrl+L, Ctrl+Shift+L are an open point.
 - CHK008: Met.
+
+## Second review 2026-12-13
+
+Every item was unticked and read again against spec.md, amendment 001, the two lists, the key handler of the roll and the tests.
+
+- CHK001, CHK002, CHK004 to CHK008: met as written. CHK007 is closed by amendment 001 (F and G have rows; Ctrl+L and Ctrl+Shift+L are explained there).
+- CHK003: not met at first. SC-002 said that no changeable key changes when Reset all is pressed on a fixed row. Reset all belongs to the whole list: it
+  does put the changeable keys back. The edge case says it rightly (the fixed rows stay). Corrected in amendment 002; ticked after that.

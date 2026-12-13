@@ -134,6 +134,14 @@ int refusals() {
     head.key.tonic = (head.key.tonic + 2) % 12;
     CODE(again(p, head), "ws.proposal.context_stale");
     head = base;
+    head.timeMap.setTempo(head.timeMap.barToTick(2), 90.0);
+    CODE(again(p, head), "ws.proposal.context_stale");
+    CHECK(again(p, head).error().message.ends_with("changed: meter or tempo bars 3-4"));
+    head = base;
+    head.timeMap.setMeter(3, 3, 4);
+    CODE(again(p, head), "ws.proposal.context_stale");
+    CHECK(again(p, head).error().message.find("meter or tempo bars 4") != std::string::npos);
+    head = base;
     head.tracks[0].notes[1].pitch += 1;  // the lead the part was made around
     CODE(again(p, head), "ws.proposal.context_stale");
     CHECK(again(p, head).error().message.ends_with("changed: track \"Lead\" bars 2"));

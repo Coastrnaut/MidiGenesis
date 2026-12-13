@@ -1,6 +1,7 @@
 // MG-087..MG-091 batch candidates, selection, mutation, crossover and refinement.
 #include "midigenesis/evolution/evolution.h"
 #include "midigenesis/core/preview_sound.h"
+#include "midigenesis/generators/pipeline.h"
 #include "midigenesis/theory/low_tuning.h"
 
 #include <algorithm>
@@ -142,7 +143,7 @@ MutationResult mutate(Composition& c, Mutation m, RandomStream& rng) {
     switch (m) {
         case Mutation::Phrase: {
             gen::StrategyInput in;
-            in.ctx.timeMap = c.timeMap; in.ctx.key = c.key; in.ctx.chords = c.chords;
+            in.ctx = gen::contextFromComposition(c);
             in.role = t.role;
             in.startBar = sec < 0 ? 0 : c.sections[static_cast<std::size_t>(sec)].startBar;
             in.bars = sec < 0 ? std::max(1, c.totalBars()) : c.sections[static_cast<std::size_t>(sec)].bars;

@@ -208,6 +208,17 @@ int checkCellEdges() {
     CHECK(base.ok());
     CHECK(file(2100, 64, 80).value() != base.value());  // the held-over note's end moved
     CHECK(file(2000, 65, 81).value() == base.value());  // only the cell's own note changed
+
+    // A cell after the end of the song holds nothing: no refusal, and every change is an outside change.
+    midi::SmfFile song;
+    song.division = 480;
+    song.tracks.emplace_back();
+    song.tracks[0].events = {{0, 0xFF, 0x03, {'T'}}, {0, 0x90, 0, {60, 80}}, {480, 0x80, 0, {60, 64}}};
+    auto changed = song;
+    changed.tracks[0].events[1].data[1] = 81;
+    const midi::doc::BarScope late{"T", 500, 600};
+    const auto a = midi::doc::outsideBytes(midi::writeSmf(song), late), b = midi::doc::outsideBytes(midi::writeSmf(changed), late);
+    CHECK(a.ok() && b.ok() && a.value() != b.value());
     return 0;
 }
 

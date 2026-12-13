@@ -45,3 +45,7 @@ Phase 2 before 3 and 4.
 ## Implementation Strategy
 
 One commit; User Story 1 alone would be unsafe, so both stories ship together.
+
+## Phase 6: Convergence
+
+- [X] T010 Add newer edits of the meter and the tempo to tests/workspace/stale_edit/stale_candidate_check.cpp per FR-003 (partial)

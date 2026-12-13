@@ -34,6 +34,7 @@ struct Replay {
     std::string smfSha256;
     std::vector<ReplayTrack> tracks;
     FamilyCounts familyCounts;  // MG-897
+    bool voicingHeard = false;  // MG-1518: a chord follows VOICING (the mark mgl.voicing of the song)
     bool ok() const { return !smf.empty(); }
 };
 
@@ -61,8 +62,9 @@ struct TrackMismatch {
 std::vector<TrackMismatch> compareTracks(const std::vector<ReplayTrack>& recorded, const std::vector<ReplayTrack>& replayed);
 
 // "same" when compiler, /fp mode, build type and engine version of the recording equal `now`'s; "unknown" when any
-// recorded value is empty or "unknown"; "different" otherwise.
+// recorded value is empty or "unknown"; "different" otherwise. MG-1518: `otherSound` (the recording was made before VOICING was heard)
+// turns "same" into "different": the version text of both builds may be equal.
 std::string buildMatch(std::string_view compiler, std::string_view fpMode, std::string_view buildType, std::string_view engineVersion,
-                       const BuildProvenance& now);
+                       const BuildProvenance& now, bool otherSound = false);
 
 }  // namespace mg::mgl

@@ -59,6 +59,14 @@ int body() {
     CHECK(*remetered == expected);
     CHECK(fitsBars(*remetered, 3 * kQ, 12 * kQ));
 
+    // The list of theme statements says that the bars were fitted, and only then.
+    const auto operation = [](const std::string& text) {
+        const auto song = mgl::compile(*mgl::parseText(text).document);
+        return song.motifOccurrences.empty() ? std::string() : song.motifOccurrences[0].operation;
+    };
+    CHECK(operation(plan(three, "METER 4/4; ")) == "as written, its bars fitted to the metre of the section");
+    CHECK(operation(plan(four, "METER 4/4; ")) == "as written");
+
     // Planted: the theme without METER keeps the 4/4 grouping and crosses the bar lines.
     const auto plain = notes(plan(three, ""));
     CHECK(plain && !fitsBars(*plain, 3 * kQ, 12 * kQ));

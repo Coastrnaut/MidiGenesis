@@ -49,3 +49,8 @@ T001 and T003 before T002 compiles; T003 before T004 and T006; T004 before T005 
 ## Implementation Strategy
 
 User Story 1 and 2 ship together: the offer is only safe with its refusals.
+
+## Phase 6: Convergence
+
+- [ ] T012 Call a changed meter or tempo "meter or tempo" in the reasons of src/workspace/stale_edit.cpp; a tempo edit was called "meter" per FR-007 (partial)
+- [ ] T013 Plant a tempo change and a meter change in the part's bars in tests/workspace/stale_edit/stale_reapply_check.cpp per SC-003, US2/AC1 (partial)

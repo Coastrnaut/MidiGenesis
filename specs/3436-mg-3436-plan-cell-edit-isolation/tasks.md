@@ -29,3 +29,7 @@ Independent test: outside bytes equal after each one-cell edit, different after 
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007 -> T008. MVP: T001..T005.
+
+## Phase 5: Convergence
+
+- [X] T009 Say what a cell after the end of the song means (amendments/001.md) and add the case to tests/core_standalone/mgl_cell_isolation_check.cpp (written, not run) per FR-002 (partial)

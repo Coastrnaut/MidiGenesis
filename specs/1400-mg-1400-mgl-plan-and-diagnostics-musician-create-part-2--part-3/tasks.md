@@ -22,3 +22,7 @@
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007.
+
+## Phase 4: Convergence
+
+- [X] T009 Say in the list of theme statements that the bars were fitted to the section, and that a statement was cut at the section end; a fitted theme was listed "as written" per Constitution, nothing silent (partial)

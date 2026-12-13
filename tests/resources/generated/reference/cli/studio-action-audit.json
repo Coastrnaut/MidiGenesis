@@ -1446,6 +1446,12 @@
       "value": "R6-069"
     },
     {
+      "command": "backup",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
       "command": "command",
       "coverage": "studio",
       "program": "midigenesis_ws",
@@ -1537,6 +1543,12 @@
     },
     {
       "command": "reimport",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
+      "command": "restore",
       "coverage": "legacy",
       "program": "midigenesis_ws",
       "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
@@ -2061,7 +2073,7 @@
         "studio": 25
       },
       "legacy": {
-        "legacy": 28,
+        "legacy": 30,
         "planned": 13,
         "studio": 12
       },
@@ -2073,7 +2085,7 @@
     },
     "experiments": 18,
     "ia": 135,
-    "legacy": 53,
+    "legacy": 55,
     "mcp": 83,
     "unmapped": 0,
     "violations": 0

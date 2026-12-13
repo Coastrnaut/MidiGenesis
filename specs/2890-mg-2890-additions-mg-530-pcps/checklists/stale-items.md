@@ -27,3 +27,12 @@ Each item was read against spec.md, plan.md and the contracts where there are an
 - CHK005: Met.
 - CHK006: Met.
 - CHK007: Met: the program changes only if the test shows a fault when it is run.
+
+## Second review 2026-12-13
+
+All items were unticked and read again, with tests/gui/test_layered_roll_accessibility.cpp and src/gui/pianoroll_accessible.cpp at hand. CHK001 to
+CHK007 are met by the spec.
+
+- [x] CHK008 Do the scenarios and the clarifications agree about an item that comes back? [Conflict, Spec US1 scenario 2, amendment 001]
+
+Found: scenario 2 was stricter than the clarification; amendment 001 settles it.

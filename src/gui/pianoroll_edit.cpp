@@ -52,6 +52,7 @@ LayeredRollEditor::LayeredRollEditor(StudioDocument* doc, LayeredRollWidget* vie
         endWideScope();
         view_->forgetSong();
     });
+    connect(doc_, &StudioDocument::songLoaded, this, &LayeredRollEditor::endIsolation);
     refresh();
 }
 

@@ -15,11 +15,11 @@ deleted from the allow list."
 
 Answered with documented, reversible defaults (no owner question needed).
 
-- Q: Which check proves the loop is gone, since the test named in the ledger scans a made-up project? â†’ A: The module edge
+- Q: Which check proves the loop is gone, since the test named in the ledger scans a made-up project? → A: The module edge
   check that reads the recorded table (`governance.r8_module_edges`); the ledger's name is kept only as a reference.
-- Q: Which shared module holds the moved definitions? â†’ A: The theory module. Both sides already depend on it, and the band
+- Q: Which shared module holds the moved definitions? → A: The theory module. Both sides already depend on it, and the band
   text needs its note names. The core module is refused, because it would gain a dependency on theory.
-- Q: Must the longer path through the song language module go too? â†’ A: No. The record names the recorded edge between the
+- Q: Must the longer path through the song language module go too? → A: No. The record names the recorded edge between the
   two modules only; the longer path is listed under Assumptions as separate work.
 
 ## User Scenarios & Testing *(mandatory)*

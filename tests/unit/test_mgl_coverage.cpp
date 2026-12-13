@@ -189,7 +189,11 @@ std::map<std::string, Case> cases() {
     for (const char* d : {"none", "sequential", "inversion", "retrograde", "retrograde_inversion", "augmentation", "diminution", "fragmentation"})
         m[std::string("development.") + d] = {P(S1 + themeTrack("MOTIF C5 E5; DEVELOPMENT " + up(d))), P(S1 + themeTrack("MOTIF C5 E5")), "", "", "/themes/0/development"};
     for (const char* v : {"close", "open", "drop2", "drop3", "spread"})
-        m[std::string("voicing.") + v] = {P(S1 + "HARMONY { C; VOICING " + up(v) + " }\n"), P(S1 + "HARMONY { C }\n"), "", "", "/harmonies/0/voicing"};
+        {
+            const std::string pad = "TRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C2..C7 }\n", other = std::string(v) == "close" ? "OPEN" : "CLOSE";
+            m[std::string("voicing.") + v] = {P(S1 + "HARMONY { C; VOICING " + up(v) + " }\n" + pad), P(S1 + "HARMONY { C; VOICING " + other + " }\n" + pad), "", "",
+                                              "/harmonies/0/voicing"};
+        }
     const std::map<std::string, std::string> cadenceOk = {{"authentic", "V | I"}, {"half", "I | V"}, {"plagal", "IV | I"}, {"deceptive", "V | vi"}};
     for (const auto& [type, bars] : cadenceOk)
         m["cadence." + type] = {P("KEY C_MAJOR\n" + S2 + "HARMONY { " + bars + "; CADENCE " + up(type) + " }\n"), P("KEY C_MAJOR\n" + S2 + "HARMONY { " + bars + " }\n"),
@@ -310,7 +314,7 @@ void TestMglCoverage::everyConstructHasAPassingConformanceCase() {
             QVERIFY2(hasIdentity(mgl::toJson(*parsed.document), e.json), (e.id + " identity " + e.json + " not in its plan").c_str());
         const bool differs = scoreOf(*with.composition) != scoreOf(*alt.composition);
         bool unrealized = false;
-        for (const auto& d : with.diagnostics)  // MG-637: or the no-effect warning (VOICING, DEVELOPMENT NONE)
+        for (const auto& d : with.diagnostics)  // MG-637: or the no-effect warning (DEVELOPMENT NONE)
             unrealized = unrealized || ((d.code == "mgl.compile.unrealized" || (d.code == "mgl.compile.no_effect" && d.severity == mgl::Severity::Warning)) &&
                                         !k.path.empty() && d.path.rfind(k.path, 0) == 0);
         switch (e.realization) {
