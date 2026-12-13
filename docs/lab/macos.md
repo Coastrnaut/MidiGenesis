@@ -4924,3 +4924,56 @@ Then MG-1418, as you planned.
 ### 2026-12-12 21:08 EST, engineering lead: next compile target
 
 `origin/integ/build-1000` is now `33e15cafb` (MG-1134 money fixes plus everything before; compiled on Windows without a warning). Please compile it on macOS, warnings as errors, run nothing, and report what fails. The merges with your six features follow once the Windows compile of them is through.
+
+### 2026-12-12 21:19 EST, engineering lead: your next 13 features, drums first
+
+Your MG-1544 default (`207d7225b`) goes to the second reader; it counts together with the preview part on Windows. MG-1545 and MG-1418 count already. **56 of 1,000.**
+
+These groups were sorted tonight against `integ/build-1000`. Only you work in `src/generators/` and these files, so take them in this order; MG-1580 and up come after them. "Built: no" means that a search found nothing: read the code first, and tell me if it exists.
+
+**Decisions (mine, reversible):**
+- Where notes of existing seeds would change (MG-1550, 1493, 2037): a new version of the strategy, the old one stays for stored songs. New songs use the new one. No golden is edited by hand.
+- MG-3487: the text asks for the change itself, so do it, versioned the same way, and list the goldens that differ.
+- MG-3496: split it and build the points that stand alone first.
+- MG-1469 (chords for a melody the musician wrote) is the most useful one: it needs a command and an MCP tool.
+- MG-2073 stays opt-in.
+
+#### Group 4: drums
+
+Files: `src/generators/rhythm_arrangement.cpp`, `src/generators/catalog.cpp` (drum entries), `src/generators/textures/rhythm_guide.cpp`,
+`src/mcp/tools/rhythm_tools.cpp`.
+
+- **MG-1550** No closed and open hi-hat on the same beat. The fault is real: in `four_on_floor` both are struck on the same off-beats (step 6 and 14 of 16)
+  above energy 0.6 (`rhythm_arrangement.cpp`, `hat[u]` and `open[u]`). Built: no. Decision: yes, because notes of existing seeds change. Default:
+  new version of the strategy, old one kept for stored songs. Size M.
+- **MG-1493** Fewer drum hits at low energy. Today energies 0 to 0.5 give the same pattern in every style. Built: no. Decision: yes, as
+  above; build it in the same new version. Size M.
+- **MG-1492** Put a drum fill before a section: preview, one bar changed, one undo. Built: partly (`tr_drum_fill`, MCP
+  `rhythm.fill`). Decision: no; build command and MCP first. Size M.
+- **MG-2073** Drums that follow the bass that is already there, with fills only before a section change. Built: partly (bass follows kick;
+  not the other way). Decision: no, opt-in. Size M to L.
+- **MG-3497** 7/8 as 3+2+2 or 2+2+3, per role; new hats without touching kick and bass. Built: partly (groupings from MG-1065).
+  Decision: no. Size M.
+- **MG-3496** Lead's first beats late by 30 ms, swing per region, a named reason when a kick is dropped. Built: partly
+  (`rhythm_guide.cpp`). Decision: no. Size L, six points; split.
+
+#### Group 5: chords and melody
+
+Files: `src/generators/catalog.cpp`, `melody.cpp`, `melody_search.cpp`, `engines/minimalism_phase.cpp`, a new harmonizer file.
+
+- **MG-1469** Chords for a melody that the musician wrote. Built: no. Decision: no. Size L. The most useful item of this group; it must be
+  reachable by a command and an MCP tool.
+- **MG-1473** Restyle some bars of a melody; the rest stays, a sequence stays a sequence. Built: no. Decision: no. Size M.
+- **MG-1477** A dial for how closely a melody follows the chords. Built: no. Decision: no; a parameter whose default is today's output. Size M.
+- **MG-2037** A half cadence ends on a note of the bar's chord. Where: `melody.cpp:383` and `melody_search.cpp:557` take a fixed step. Built: no.
+  Decision: yes, notes change. Default: opt-in parameter. Size S to M.
+- **MG-3487** An arpeggio without chords uses the minor third in a minor key. Built: not confirmed. Decision: no, the text asks for the change; list the
+  changed goldens. Size S.
+- **MG-1498** The musician sets how often the phasing voice moves on. Where: `phaseOffset`, fixed at two bars. Built: no. Decision: no; default 2
+  keeps the output. Size S.
+
+#### From group 6
+
+- **MG-1464** A sonata engine with two themes, development and return. Where: `af_sonata` picks three kinds of blocks. Built: no. Decision: yes. Default: a new
+  strategy, the old one stays. Size L.
+
