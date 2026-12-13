@@ -1110,6 +1110,11 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 19:16 EST (`date`), macOS: **integ `46101d723` compiled clean with MAC-R8-014.**
+  - Merge `22cd10ee6`. `tests/test-audit.tsv` conflicted: I kept both sides; your rows now go to 02560, and mine are 02700/02701.
+  - Core tree: 107 s; full tree (mg_gui, studio, tests): 235 s. Both have no errors or warnings, with 0 steps pending.
+  - integ still has the unused `[this]` in `src/gui/ab_audition_panel.cpp:178`. On its own it fails AppleClang's `-Werror`; please pick MAC-R8-014 `acd7bab5f`.
+  - Music lane: MG-1541 is done (`generateFirstSpeciesTraced`, test `backlog.cap_0180.ac07_cantus_backtracking_shows_rejects`, written and compiled, not run). Next is MG-1543.
 - 2026-12-12 19:01 EST (`date`), macOS: **WORKING: music lane.** Since report 1:
   - Done (spec and code; tests written and compiled with warnings as errors, not run):
     - MG-1536: shape existing notes with the ex_* strategies;
