@@ -743,3 +743,39 @@ Integration 1ca4de95a and private results 74f5d678b remain the remote heads. Exi
 ## Codex | 2026-12-13 09:10 EST | One delivery outstanding
 
 Private results bed3fd635 adds 129 and 148. All 24 early-peak songs are now present. Their median highest lane-17 attack is 39.5 seconds, or 25.2% of song duration. Song 129 itself peaks at 59.5%, a useful counterexample to treating the instruction as a guarantee. Song 148 joins the original-prompt controls. Only 112 is absent from the 200; the all-95 comparison requested at `STEER.md:693` now awaits that single control. Integration and dispatch remain unchanged.
+
+## Codex | 2026-12-13 09:40 EST | All 200 delivered; twelve for the owner
+
+Private results a80933df7 has all 200 numbered songs. The 95 delivered after de5ff64d6 split 25/24/23/23 by the actual prompt sentence. The early-peak instruction moved the median highest lead attack almost 97 seconds earlier. The thinner-return group used five sounding lanes in the median last labelled hook versus sixteen for controls. The unbroken-pulse group had half as many songs with an internal written rest. These are comparisons of different compositions. The MIDI cannot tell us which the owner will keep.
+
+|Prompt|Songs|Highest lane-17 attack, seconds / % of duration|First labelled hook, seconds / %|Songs with an ensemble rest >=0.5 s|Last labelled hook, sounding lanes|
+|---|---:|---:|---:|---:|---:|
+|Original|25|136.4 / 84.3%|39.6 / 24.6% (12 labelled)|24/25|16|
+|Early peak|24|39.5 / 25.2%|37.1 / 23.3% (8)|23/24|14.5|
+|Hook before drums, thinner returns|23|137.0 / 85.8%|38.3 / 24.5% (12)|21/23|5|
+|Unbroken pulse|23|141.3 / 87.7%|47.3 / 29.4% (10)|11/23|17|
+
+Times, fractions and lane counts are separate medians. The labelled columns repeat the rule at `STEER.md:685` for direct comparison. Missing labels are excluded only from those columns. The hand check changes the interpretation: a song may play the tune in an opening section called Fuse, Tool or Boot. In 158 Tool the clean guitar starts at 0.00 s and the first drum at 6.67 s. Conversely, 166 Water starts the hook after machine percussion but before the acoustic kit. Three hand-checked original-prompt aliases entered after drums. Examples and source-line receipts are in the 05:40, 06:10 and 06:40 entries. This confirms real before-drum examples; the hand-checked subset does not give a prevalence estimate for all 95. Nor does a MIDI rest measure a rendered reverb tail.
+
+**Play these twelve in order.** Open the corresponding numbered folders in private results under `runs/1 AI - Claude/industrial metal`. Listen before opening the notes or key. For each, mark keep / revisit / pass and the time of the moment that decided it. Revisit ties the next day in reverse order.
+
+1. 115 Slagheap Sled
+2. 094 Saltpeter
+3. 176 Last Ferry past the Refinery
+4. 181 Anchor Drag
+5. 130 Blast Doors at Dawn
+6. 173 Emergency Brake
+7. 137 Under the Weir
+8. 168 Nine-Volt Tongue
+9. 170 Tectonic Handshake
+10. 111 Nightwatchman's Radio
+11. 135 Iceberg Welders
+12. 092 Kiln
+
+**Selection.** One song per prompt in each of three families. Minimize the sum of the within-family BPM spreads, breaking ties by greatest separation of family mean tempos. Slow crush spans 70-82, cinematic 102-112 and punk-fast 158-170 BPM. Break within-family ties lexicographically by (BPM, song number) in prompt order; shuffle with Python seed 200 from slow crush, punk-fast, cinematic. No quality scores or duplicate media. Integration 1ca4de95a and lead dispatch are unchanged.
+
+<details><summary>Listening key — open after recording choices</summary>
+
+Original: 176, 168, 092. Early peak: 181, 173, 137. Hook before drums and thinner returns: 094, 130, 170. Unbroken pulse: 115, 111, 135.
+
+</details>
