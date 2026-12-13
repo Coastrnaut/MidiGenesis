@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "midigenesis/arrange/part_proposals.h"
+#include "midigenesis/core/engine_record.h"
 
 using namespace mg;
 
@@ -126,7 +127,17 @@ int theNewPartFollowsTheSong() {
     PP_CHECK(arrange::composeNewPart(song, request).error().code == "part.name_taken");
     request.name.clear();
     request.engine = "no_such_engine";
-    PP_CHECK(arrange::composeNewPart(song, request).error().code == "part.unknown_engine");
+    const auto noEngine = arrange::composeNewPart(song, request);
+    PP_CHECK(noEngine.error().code == "part.unknown_engine" && noEngine.error().message.find("the usual ones for the role") != std::string::npos);
+
+    // MG-2232: in a song with a plan the new part says which bars its engine wrote.
+    Composition planned = song;
+    planned.metadata[kPlanCompilerMetadata] = "test";
+    request.engine.clear();
+    request.sections = {"chorus"};
+    const auto recorded = arrange::composeNewPart(planned, request);
+    PP_CHECK(recorded.ok() && recorded->song.metadata.at(engineRecordKey(recorded->track)) == "5-8=" + recorded->engine);
+    PP_CHECK(chorus->song.metadata.count(engineRecordKey(chorus->track)) == 0);
     return 0;
 }
 

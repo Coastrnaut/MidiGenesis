@@ -21,6 +21,12 @@ constexpr const char* kAuthor = "arranger";  // the candidates are made by the a
 
 std::string text(const Json& params, const char* key) { return params[key].isString() ? params[key].asString() : std::string(); }
 
+std::string allRoles() {
+    std::string names;
+    for (int r = 0; r <= static_cast<int>(TrackRole::Other); ++r) names += (r == 0 ? "" : ", ") + roleName(static_cast<TrackRole>(r));
+    return names;
+}
+
 Error wrong(std::string message) { return Error{"studio.validation.part", std::move(message) + "; nothing was written"}; }
 
 // Refusals of the core keep their words; locks keep their own code and exit.
@@ -70,7 +76,7 @@ Result<Json> propose(Invocation& inv, const ws::Snapshot& head, const Compositio
 
 Result<Json> cmdPartAdd(Invocation& inv) {
     auto role = roleFromName(text(inv.params, "role"));
-    if (!role.ok()) return wrong("--role must be a role, such as pad, bass, lead, strings or drums");
+    if (!role.ok()) return wrong("--role must be one of: " + allRoles());
     auto head = reviewedHead(inv);
     if (!head.ok()) return head.error();
     arrange::NewPartRequest request;

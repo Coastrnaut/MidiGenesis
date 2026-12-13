@@ -4,6 +4,7 @@
 #include <algorithm>
 
 #include "midigenesis/arrange/track_ops.h"
+#include "midigenesis/core/engine_record.h"
 #include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/random.h"
@@ -30,6 +31,12 @@ std::string freeName(const Composition& song, TrackRole role) {
     std::string name = base;
     for (int n = 2; nameTaken(song, name); ++n) name = base + " " + std::to_string(n);
     return name;
+}
+
+std::string unknownEngine(const std::string& engine, TrackRole role, const std::vector<std::string>& usual) {
+    std::string choices;
+    for (const std::string& id : usual) choices += (choices.empty() ? "" : ", ") + id;
+    return "unknown engine '" + engine + "'" + (choices.empty() ? "" : " (the usual ones for the role " + roleName(role) + ": " + choices + ")");
 }
 
 // The sound that parts of this role have in the song already, else the usual one.
@@ -94,7 +101,7 @@ Result<NewPart> composeNewPart(const Composition& song, const NewPartRequest& re
     const std::vector<std::string>& usual = gen::fallbackChain(request.role);
     if (request.engine.empty() && usual.empty()) return R::fail("part.unknown_engine", "name an engine: the app has no usual one for the role " + roleName(request.role));
     const std::string engine = request.engine.empty() ? usual.front() : request.engine;
-    if (!engines.contains(engine) || !engines.enabled(engine)) return R::fail("part.unknown_engine", "unknown engine '" + engine + "'");
+    if (!engines.contains(engine) || !engines.enabled(engine)) return R::fail("part.unknown_engine", unknownEngine(engine, request.role, usual));
     auto sections = chosenSections(song, request.sections);
     if (!sections.ok()) return sections.error();
 
@@ -113,6 +120,7 @@ Result<NewPart> composeNewPart(const Composition& song, const NewPartRequest& re
     const RandomStream random(request.seed);
     edit::RegenReport collisions;  // only counts, not reported
     std::vector<Note> notes;
+    std::vector<EngineBars> written;  // MG-2232
     for (std::size_t i = 0; i < sections->size(); ++i) {
         const Section& section = sections.value()[i];
         gen::StrategyInput in;
@@ -137,7 +145,9 @@ Result<NewPart> composeNewPart(const Composition& song, const NewPartRequest& re
         }
         const std::size_t before = notes.size();
         for (const Note& n : edit::resolveFreshNotes(notes, std::move(fresh), begin, end, collisions)) notes.push_back(n);
-        if (notes.size() > before) part.sections.push_back(section.label);
+        if (notes.size() == before) continue;
+        part.sections.push_back(section.label);
+        appendEngineBars(written, {run.fallback ? run.fallback->used : engine, section.startBar + 1, section.startBar + section.bars});
     }
     if (notes.empty())
         return R::fail("part.nothing_written", part.leftOutForLocks > 0 ? "every note would sound in locked bars; unlock them or choose other sections"
@@ -149,12 +159,15 @@ Result<NewPart> composeNewPart(const Composition& song, const NewPartRequest& re
     track.sortEvents();
     // MG-3552: in a song that leaves the sounds to the DAW, the new part does so too.
     if (std::any_of(song.tracks.begin(), song.tracks.end(), [&](const Track& t) { return hasOnlyPreviewSound(song, t); })) markPreviewSound(part.song, track);
+    // MG-2232: the plan of the song does not know this part, so it gets a record of its own.
+    if (song.metadata.count(kPlanCompilerMetadata)) part.song.metadata[engineRecordKey(part.track)] = engineRecordText({false, written});
     part.name = track.name;
     part.notes = static_cast<int>(track.notes.size());
 
     // Without the new part it must be the song as it was.
     Composition rest = part.song;
     forgetPreviewSound(rest, rest.tracks.back());
+    rest.metadata.erase(engineRecordKey(part.track));
     rest.tracks.pop_back();
     rest.nextId = song.nextId;
     if (projectText(rest) != projectText(song)) return R::fail("part.other_changed", "something outside the new part changed; nothing was kept");

@@ -147,6 +147,14 @@ int songsKeepTheirEngines() {
     std::swap(moved.sections[0].label, moved.sections[1].label);
     EC_CHECK(!mgl::engineListJson(outside.plan, moved, *trackNamed(moved, "BASS")));
 
+    // The part got another name without the plan: its record needs the plan, so there is no list; a full record needs none.
+    Composition otherName = outside.score;
+    for (Track& t : otherName.tracks)
+        if (t.id == bassId) t.name = "Low end";
+    EC_CHECK(mgl::engineListJson(outside.plan, otherName, *trackNamed(otherName, "Low end")));
+    otherName.metadata[engineRecordKey(bassId)] = "plan;5-8=bass_walking";
+    EC_CHECK(!mgl::engineListJson(outside.plan, otherName, *trackNamed(otherName, "Low end")));
+
     // A record that cannot be read gives no list, and is left alone.
     for (const char* damaged : {"1-4", "4-1=a", "1-4=a;3-8=b", "x-4=a", "1-4=", "1-4=a;;"}) {
         p.score.metadata[engineRecordKey(bassId)] = damaged;
