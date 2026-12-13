@@ -9,6 +9,17 @@ The MIDI reader refuses a whole file for one wrong chunk length, although all no
 writing, or a tool counted wrongly. A note without an end is already closed at the end of its track and reported as
 `import.dangling_note_on`.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Where does a track end when its length is wrong? → A: At its end mark, or before the next track header
+- Q: Does the mode repair the file? → A: No; the file is only read, and the song is a new one
+- Q: Does the Studio ask for every file? → A: No; only when the strict reader refuses and notes can be read
+- Q: Which commands take the option? → A: validate and the import into a song folder; the others stay strict
+
 ## User Scenarios & Testing
 
 ### User Story 1 - Rescue the notes (Priority: P1)
