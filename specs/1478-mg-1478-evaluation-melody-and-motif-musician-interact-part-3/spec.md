@@ -17,6 +17,9 @@ The lead decided in advance that the documented default is taken where it can be
 - Q: Where is the upbeat stated? → A: in the theme, with the word PICKUP and a length, the same word the plan uses for its pickup bar.
 - Q: What happens when the first upbeat has no room? → A: it is left out, the downbeat stays on the bar line, and a warning says so.
 - Q: Can a theme have both an upbeat and its own meter? → A: no, this is refused with a reason.
+- Q: Does the warning also come when the theme only enters in a later section? → A: no; there the theme starts on its downbeat by rule, and the
+  warning is only for a theme that starts in bar 1. It comes once per theme.
+- Q: What if the plan's pickup is longer than the upbeat? → A: the upbeat sounds right before bar 1, the time before it stays silent.
 
 ## User Scenarios & Testing
 
@@ -46,6 +49,7 @@ The lead decided in advance that the documented default is taken where it can be
 
 - The theme enters later than bar 1: its first upbeat would fall into the section before, so it is left out; the downbeat is on the first bar of the
   section.
+- A track that plays the theme in bar 1 is muted there: nothing sounds in bar 0 either, and the warning about a silent pickup stays.
 - The stated upbeat does not end at the end of a note, or is as long as the whole theme: the plan is refused with the reason.
 - A theme with an upbeat and its own meter (METER): refused, because each rule places the bars in its own way.
 - A theme made FROM another, and phrases: they have no upbeat unless the theme itself states one.
