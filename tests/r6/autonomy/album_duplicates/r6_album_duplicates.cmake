@@ -8,6 +8,7 @@
 #    version differs; two tracks on one branch name one version; a track without a song has null values. `alert_gaps`
 #    lists what an alert lacks (versions, exempted motif uses, limit status): none for the real one, at least one for each
 #    planted copy from which one part was removed.
+#    An older album revision lists its own tracks and versions, and the report equals the recorded one of before.
 #  - no album -> ws.album.none (exit 7); unknown --album token -> ws.album.token (exit 2); the Qt-free host refuses;
 #  - source check: the guard files name no near-literal detector mechanism outside comments (FR-012).
 # Inputs: -DWS= -DCORE= -DFIXTURES= (tests/fixtures) -DHERE= (tests/r6/autonomy/album_duplicates) -DROOT= -DWORK=
@@ -167,6 +168,7 @@ macro(make_album dir)
         endif()
         string(JSON _branch_${_i} ERROR_VARIABLE _e GET "${o}" result branch_id)
         string(JSON _version_${_i} ERROR_VARIABLE _e GET "${o}" result song_revision)
+        string(JSON _token_${_i} ERROR_VARIABLE _e GET "${o}" result album token)
     endforeach()
 endmacro()
 
@@ -256,6 +258,37 @@ else()
     string(JSON _x ERROR_VARIABLE _e REMOVE "${d1}" result report pairs ${_flagged_pair} flags 0 threshold_status)
     expect_rejected("${_x}" "a flag without its limit's status")
 endif()
+
+# ---- MG-3008: the report is the one from before the track list was added ----
+# Recorded from the program of 2026-12-12 14:05 for this album; text of the member "report" without its closing brace.
+# Only on Windows, the platform of the record: other C libraries may differ in the last digit of a number.
+string(FIND "${d1}" "\n  \"report\": {\n" _from)
+if(_from EQUAL -1)
+    fail("the result has no report")
+elseif(CMAKE_HOST_WIN32)
+    string(SUBSTRING "${d1}" ${_from} -1 _report)
+    string(FIND "${_report}" "\n  }" _to)
+    string(SUBSTRING "${_report}" 0 ${_to} _report)
+    string(SHA256 _got "${_report}")
+    if(NOT _got STREQUAL "a4ffdc890fc868c15b90dea0edb70e034dbea139d56fa6b0a484021e5ba10cb1")
+        fail("the report differs from the recorded one: ${_got}")
+    endif()
+endif()
+
+# ---- MG-3008: an older album revision, from before the third track ----
+run("${WS}" e1 rc studio album duplicates --project "${_p}" --album "${_token_2}" --json)
+if(NOT rc EQUAL 0)
+    fail("older album revision exit ${rc}: ${e1}")
+endif()
+expect_json("${e1}" "${_token_2}" "the older revision is the one that is checked" result album token)
+expect_json("${e1}" "clear" "older revision outcome" result outcome)
+expect_complete("${e1}" "older revision")
+string(JSON _nt ERROR_VARIABLE _e LENGTH "${e1}" result tracks)
+if(NOT _nt STREQUAL "2")
+    fail("the older revision has ${_nt} track rows, want 2")
+endif()
+expect_json("${e1}" "${_version_1}" "older revision: version of t1" result tracks 0 song_revision)
+expect_json("${e1}" "${_version_2}" "older revision: version of t2" result tracks 1 song_revision)
 
 # ---- clear, with RIFF masked ----
 set(_c "${WORK}/clear")
