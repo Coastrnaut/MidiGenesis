@@ -157,4 +157,30 @@ SelectionSummary selectionSummary(const std::vector<NoteTarget>& selection) {
     return s;
 }
 
+void SelectionHistory::record(const std::vector<NoteTarget>& now) {
+    if (now == now_) return;
+    if (past_.size() == kCapacity) past_.erase(past_.begin());
+    past_.push_back(std::move(now_));
+    now_ = now;
+}
+
+std::optional<std::vector<NoteTarget>> SelectionHistory::back(const Scene& scene, const EditScope& scope) {
+    while (!past_.empty()) {
+        const std::vector<NoteTarget> was = std::move(past_.back());
+        past_.pop_back();
+        std::vector<StableId> ids;
+        for (const NoteTarget& t : was) ids.push_back(t.noteId);
+        std::vector<NoteTarget> left = resolveIds(scene, scope, ids).selected;
+        if (left.empty() || left == now_) continue;
+        now_ = left;
+        return left;
+    }
+    return std::nullopt;
+}
+
+void SelectionHistory::clear() {
+    now_.clear();
+    past_.clear();
+}
+
 }  // namespace mg::roll

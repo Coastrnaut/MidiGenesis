@@ -8,6 +8,7 @@ GridCacheKey gridCacheKey(const Viewport& vp, const RenderTheme& theme, const Ti
     k.width = vp.width;
     k.height = vp.height;
     k.rowHeight = vp.rowHeight;
+    k.rows = vp.rows;
     k.scrollX = vp.scrollX;
     k.scrollY = vp.scrollY;
     k.zoomNum = vp.zoom.num;

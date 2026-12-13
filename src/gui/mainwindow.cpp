@@ -1682,6 +1682,8 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     // MG-1041 amendment 001: an earlier interrupted export, or an older copy that was kept (empty for a normal export).
     QString leftovers = putBack ? QStringLiteral("; ") + tr("a copy left by an earlier export was put back and then replaced") : QString();
     for (const auto& n : r.value().notes) leftovers += QStringLiteral("; ") + QString::fromStdString(n);
+    if (const int mistakes = static_cast<int>(r.value().notation.size()))  // MG-1529
+        leftovers += tr("; %n mistake(s) in the notation of the score, first: ", nullptr, mistakes) + QString::fromStdString(r.value().notation.front().text());
     statusBar()->showMessage(tr("Exported to %1%2%3%4").arg(dir, req ? tr(" (compose request recorded for reproduction)") : tr(" (no compose request: not reproducible)"), fidelity, drops) +
                              leftovers);
     return okStatus();

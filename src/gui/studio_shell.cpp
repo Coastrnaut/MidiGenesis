@@ -300,6 +300,7 @@ StudioShell::~StudioShell() {
         tl->setLayerModel(nullptr);
     }
     if (keys_) keys_->setAuditionOutput(nullptr);
+    if (roll_) roll_->setAuditionOutput(nullptr);
     if (inspector_) inspector_->detachSelection();  // MG-398: the dock may outlive the shell's shared selection
     if (velocity_) velocity_->setAuditionOutput(nullptr);
     rollEditor_.reset();
@@ -435,6 +436,7 @@ QWidget* StudioShell::buildEditPage(QWidget* legacyEditors) {
     keys_->attachRoll(roll_);
     audition_ = std::make_unique<TransportAuditionOutput>(w_->keyAuditioner());
     keys_->setAuditionOutput(audition_.get());
+    roll_->setAuditionOutput(audition_.get());  // MG-1560: heard only when switched on
     rollRow->addWidget(keys_);
     rollRow->addWidget(roll_, 1);
     editSplitter_->addWidget(rollHost);
@@ -1880,7 +1882,7 @@ shell::ViewSession StudioShell::captureViewSession() const {
     v.workspace = workspace();
     v.level = level();
     if (roll_) {
-        const roll::Viewport& vp = roll_->viewport();
+        const roll::Viewport vp = roll_->unfoldedViewport();  // MG-1503: the folded rows are not stored
         v.zoomNum = vp.zoom.num;
         v.zoomDen = vp.zoom.den;
         v.rowHeight = vp.rowHeight;
@@ -1915,13 +1917,13 @@ void StudioShell::applyViewSession(shell::ViewSession v) {
         rollEditor_->setLayers(layers);
     }
     if (roll_) {
-        roll::Viewport vp = roll_->viewport();
+        roll::Viewport vp = roll_->unfoldedViewport();
         vp.zoom = roll::Zoom{v.zoomNum, v.zoomDen};
         vp.rowHeight = v.rowHeight;
         vp.scrollX = v.scrollX;
         vp.scrollY = v.scrollY;
         vp.clampScroll();
-        if (vp.validate().ok()) roll_->setViewport(vp);
+        if (vp.validate().ok()) roll_->restoreUnfoldedViewport(vp);
     }
     if (auto* insp = w_->findChild<QDockWidget*>(QStringLiteral("dockInspector"))) {
         if (v.inspectorVisible) {

@@ -36,6 +36,22 @@ LayeredRollEditor::LayeredRollEditor(StudioDocument* doc, LayeredRollWidget* vie
     connect(view_, &LayeredRollWidget::isolateBarsRequested, this, &LayeredRollEditor::toggleBarIsolation);
     connect(view_, &LayeredRollWidget::isolationEndRequested, this, &LayeredRollEditor::endIsolation);
     connect(doc_, &StudioDocument::projectOpened, this, &LayeredRollEditor::endIsolation);  // never carried to another song
+    connect(view_, &LayeredRollWidget::quantizeRequested, this, &LayeredRollEditor::quantizeFromView);
+    connect(view_, &LayeredRollWidget::quantizeApplyRequested, this, [this] {
+        const QString what = preview_ ? QString::fromStdString(preview_->summary()) : QString();
+        if (Status st = applyQuantize(); st.ok()) view_->showStatus(tr("Quantized: %1.").arg(what));
+        else view_->showRefusal(st.error());
+    });
+    connect(view_, &LayeredRollWidget::quantizeCancelRequested, this, [this] {
+        cancelQuantize();
+        view_->showStatus(tr("Nothing was changed."));
+    });
+    connect(view_, &LayeredRollWidget::wideScopeRequested, this, &LayeredRollEditor::wideButton);
+    connect(view_, &LayeredRollWidget::wideScopeEndRequested, this, &LayeredRollEditor::endWideScope);
+    connect(doc_, &StudioDocument::projectOpened, this, [this] {
+        endWideScope();
+        view_->forgetSong();
+    });
     refresh();
 }
 
@@ -95,12 +111,14 @@ EditScope LayeredRollEditor::currentScope() const {
 }
 
 void LayeredRollEditor::setFocusMode() {
+    keepScope();
     mode_ = EditMode::Focus;
     isolatedTracks_.clear();  // MG-1562
     refresh();
 }
 
 void LayeredRollEditor::setMultiTrack(std::vector<StableId> chosen) {
+    keepScope();
     std::sort(chosen.begin(), chosen.end());
     chosen.erase(std::unique(chosen.begin(), chosen.end()), chosen.end());
     mode_ = EditMode::MultiTrack;
@@ -122,6 +140,49 @@ QString LayeredRollEditor::scopeDescription() const {
         s += confirmed_ == scope.token() ? tr(" Scope confirmed.")
                                          : tr(" Press Enter to confirm this scope before editing several tracks at once.");
     return s;
+}
+
+// MG-1574 a wider scope for a moment -----------------------------------------------------------------------------------
+
+void LayeredRollEditor::beginWideScope() {
+    if (narrow_) return;
+    narrow_ = Narrow{mode_, chosen_, confirmed_};
+    mode_ = EditMode::MultiTrack;
+    chosen_.clear();
+    for (const Track& t : doc_->comp().tracks) chosen_.push_back(t.id);  // the scope leaves hidden and locked ones out
+    std::sort(chosen_.begin(), chosen_.end());
+    wideEdited_ = false;
+    refresh();
+    view_->setWideScope(true);
+}
+
+void LayeredRollEditor::endWideScope() {
+    if (!narrow_) return;
+    mode_ = narrow_->mode;
+    chosen_ = std::move(narrow_->chosen);
+    confirmed_ = std::move(narrow_->confirmed);
+    keepScope();
+    refresh();
+}
+
+void LayeredRollEditor::keepScope() {
+    if (!narrow_) return;
+    narrow_.reset();
+    wideHeld_ = false;
+    view_->setWideScope(false);
+}
+
+void LayeredRollEditor::wideButton(bool down) {
+    constexpr qint64 kHoldMs = 400;  // a shorter press is a click
+    if (down) {
+        if (narrow_) return endWideScope();  // clicked before: the second click ends it
+        beginWideScope();
+        wideHeld_ = true;
+        wideSince_.start();
+    } else if (wideHeld_) {
+        wideHeld_ = false;
+        if (wideEdited_ || wideSince_.elapsed() >= kHoldMs) endWideScope();
+    }
 }
 
 // MG-1562 isolation --------------------------------------------------------------------------------------------------
@@ -277,6 +338,7 @@ Status LayeredRollEditor::submitExpression(const ExpressionEdit& edit, const Edi
     const bool ok = doc_->apply(QString::fromStdString(edit.label()),
                                 [&](Composition& c) { return applyExpressionEdit(c, edit, scope); }, &error);
     if (!ok) return Status::fail("pianoroll.apply_failed", error.toStdString());
+    wideEditDone();
     return okStatus();
 }
 
@@ -291,7 +353,26 @@ Status LayeredRollEditor::submit(const NoteEdit& edit, const EditScope&) {
     const bool ok = doc_->apply(QString::fromStdString(describeEdit(doc_->comp(), edit)),
                                 [&](Composition& c) { return applyEdit(c, edit, scope); }, &error);
     if (!ok) return Status::fail("pianoroll.apply_failed", error.toStdString());
+    wideEditDone();
     return okStatus();
+}
+
+void LayeredRollEditor::wideEditDone() {
+    wideEdited_ = true;  // a clicked moment ends with its edit, a held one with the release
+    if (!wideHeld_) endWideScope();
+}
+
+void LayeredRollEditor::quantizeFromView(int swingPercent) {
+    QuantizeOptions o;
+    o.division = view_->snapSettings().division;
+    o.swingPercent = swingPercent;
+    o.window = view_->gesture().timeRange();
+    const auto p = previewQuantize(o);
+    if (!p.ok()) return view_->showRefusal(p.error());
+    const QString summary = QString::fromStdString(p.value().summary());
+    if (!p.value().changes.empty()) return view_->showStatus(tr("%1. Enter applies it, Escape drops it.").arg(summary));
+    cancelQuantize();
+    view_->showStatus(tr("Nothing to move: %1.").arg(summary));
 }
 
 Result<QuantizePreview> LayeredRollEditor::previewQuantize(const QuantizeOptions& options) {
@@ -302,9 +383,12 @@ Result<QuantizePreview> LayeredRollEditor::previewQuantize(const QuantizeOptions
     auto p = quantizePreview(doc_->comp(), sel, options);
     if (!p.ok()) return p;
     preview_ = p.value();
+    QStringList reasons;
+    for (const std::string& r : quantizeReasons(*preview_, doc_->comp(), options)) reasons << QString::fromStdString(r);
     view_->setQuantizePreview(preview_->changes,
                               tr("quantize to %1: %2")
-                                  .arg(QString::fromStdString(options.division.label()), QString::fromStdString(preview_->summary())));
+                                  .arg(QString::fromStdString(options.division.label()), QString::fromStdString(preview_->summary())),
+                              reasons);
     return p;
 }
 

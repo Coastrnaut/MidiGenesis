@@ -391,6 +391,31 @@ if(MIDIGENESIS_BUILD_QT)
         backlog.cap_0195.ac05_lock_refusal_same_from_all_entries
         PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1503, MG-1556, MG-1560, MG-1566, MG-1574, MG-1575: tools of the layered piano roll (offscreen; written, not run).
+    add_test(NAME backlog.cap_0164.ac01_fold_drum_lane_used_rows COMMAND mg_studio_tests test_layered_roll_tools foldedDrums)
+    add_test(NAME backlog.cap_0192.ac01_crescendo_preview_single_undo COMMAND mg_studio_tests test_layered_roll_tools crescendoPreview)
+    add_test(NAME backlog.cap_0193.ac01_shift_arrow_extends_over_empty_bars COMMAND mg_studio_tests test_layered_roll_tools timeRangeKeys)
+    add_test(NAME backlog.cap_0193.ac02_swing_quantise_window COMMAND mg_studio_tests test_layered_roll_tools swingInRange)
+    add_test(NAME backlog.cap_0193.ac08_moved_note_uses_track_timbre COMMAND mg_studio_tests test_layered_roll_tools movedNoteSounds)
+    add_test(NAME backlog.cap_0199.ac01_extend_vs_section_jump_distinct COMMAND mg_studio_tests test_layered_roll_tools rangeAndJumpAreDistinct)
+    add_test(NAME backlog.cap_0199.ac02_overlap_picker_cancel_no_change COMMAND mg_studio_tests test_layered_roll_tools pickerCancel)
+    add_test(NAME backlog.cap_0199.ac03_set_selection_velocity_value COMMAND mg_studio_tests test_layered_roll_tools setVelocity)
+    add_test(NAME backlog.cap_0199.ac05_snap_switch_off_for_all_gestures COMMAND mg_studio_tests test_layered_roll_tools snapSwitch)
+    add_test(NAME backlog.cap_0204.ac02_scope_reverts_on_release COMMAND mg_studio_tests test_layered_roll_tools momentaryScope)
+    add_test(NAME backlog.cap_0204.ac03_undo_selection_change COMMAND mg_studio_tests test_layered_roll_tools earlierSelection)
+    set_tests_properties(backlog.cap_0164.ac01_fold_drum_lane_used_rows
+        backlog.cap_0192.ac01_crescendo_preview_single_undo
+        backlog.cap_0193.ac01_shift_arrow_extends_over_empty_bars
+        backlog.cap_0193.ac02_swing_quantise_window
+        backlog.cap_0193.ac08_moved_note_uses_track_timbre
+        backlog.cap_0199.ac01_extend_vs_section_jump_distinct
+        backlog.cap_0199.ac02_overlap_picker_cancel_no_change
+        backlog.cap_0199.ac03_set_selection_velocity_value
+        backlog.cap_0199.ac05_snap_switch_off_for_all_gestures
+        backlog.cap_0204.ac02_scope_reverts_on_release
+        backlog.cap_0204.ac03_undo_selection_change
+        PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1604: the Studio asks before it opens a damaged MIDI file (offscreen).
     add_test(NAME backlog.mg_1604.studio_asks_before_opening_damaged_file COMMAND mg_studio_tests test_import_damaged asksBeforeOpening refusesWithoutNotes)
     set_tests_properties(backlog.mg_1604.studio_asks_before_opening_damaged_file PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT

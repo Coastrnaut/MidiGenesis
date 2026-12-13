@@ -17,3 +17,5 @@ Read-only check of spec, plan and tasks on 2026-12-12.
 | A lane word that is too general ("bass") could take parts meant for another lane | medium | The fit with most words wins and ties go to the lower lane; the test places the names of real songs. |
 
 Coverage 7 of 7 requirements. No constitution conflict. No open critical finding.
+
+The documents were first written by script in one pass, and checked again on 2026-12-13; the result is in [amendments/001.md](amendments/001.md).

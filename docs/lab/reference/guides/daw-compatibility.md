@@ -188,7 +188,7 @@ applied only to the exported copy.
 
 ```
 midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME]
-        [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes]
+        [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes] [--song-marks]
 ```
 
 Output: `DIR/NAME/` with `NAME.mid`, `stems/NN-<track>.mid`, `stems.json`, `daw_import_checklist.md`. An existing

@@ -147,6 +147,15 @@ MG_TEST_MAIN(musicxml_chord_symbols_check) {
     const auto drums = score(song(TrackRole::Drums, {chord(0, 1920, "C", 0)}));
     CHECK(drums.ok() && blocks(drums.value().xml, "<harmony>", "</harmony>").size() == 1);
 
+    // Drums first, then a melody: the symbols stand in the melody's part, at the same beats.
+    Composition drumsFirst = c;
+    drumsFirst.tracks[0].role = TrackRole::Drums;
+    const auto melody = score(drumsFirst);
+    CHECK(melody.ok());
+    const std::string& two = melody.value().xml;
+    CHECK(blocks(two.substr(0, two.find("<part id=\"P2\">")), "<harmony>", "</harmony>").empty());
+    CHECK(blocks(two.substr(two.find("<part id=\"P2\">")), "<harmony>", "</harmony>") == h);
+
     // Off by default, and nothing else changes: without the symbols the score is the usual one.
     const auto plain = exporter::toMusicXml(c);
     CHECK(plain.ok() && plain.value().xml.find("<harmony>") == std::string::npos);

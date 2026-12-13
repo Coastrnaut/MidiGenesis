@@ -15,6 +15,7 @@
 #include "midigenesis/analysis/findings.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/export/musicxml_import.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/shell/inspector.h"
 
@@ -35,9 +36,10 @@ int adherenceFail(int code, const std::string& msg) {
     return code;
 }
 
-// `report` is set for a MIDI input (the import report), left empty for a project.
+// `report` is set for a MIDI input (the import report), left empty for a project or a score.
 Result<Composition> loadPiece(const std::string& path, std::optional<midi::ImportReport>& report) {
     if (path.size() > 7 && path.substr(path.size() - 7) == ".mgproj") return loadProject(path);
+    if (exporter::isScorePath(path)) return exporter::loadScoreFile(path, std::cerr);  // MG-1603
     auto bytes = midi::readFileBytes(path);
     if (!bytes) return bytes.error();
     auto smf = midi::readSmf(bytes.value());

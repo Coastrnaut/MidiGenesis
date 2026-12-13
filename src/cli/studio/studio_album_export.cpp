@@ -35,6 +35,7 @@
 #include "midigenesis/export/package.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/midi/song_marks.h"
 #include "midigenesis/workspace/ai_provenance.h"
 #include "midigenesis/workspace/album_store.h"
 #include "midigenesis/workspace/archive.h"
@@ -214,26 +215,51 @@ Result<Json> cmdExport(Invocation& inv) {
     if (chordSymbols && format != "musicxml" && format != "package")
         return Result<Json>::fail("studio.usage.chord_symbols", "--chord-symbols is valid only with --format musicxml or package");
     const std::string articulations = str(inv.params, "articulations");
-    if (format != "production" && (given("exclude_muted") || given("no_program_changes") || !articulations.empty()))
-        return Result<Json>::fail("studio.usage.production_option", "--articulations, --exclude-muted and --no-program-changes are valid only with --format production");
+    if (format != "production" && (given("no_program_changes") || !articulations.empty()))
+        return Result<Json>::fail("studio.usage.production_option", "--articulations and --no-program-changes are valid only with --format production");
+    const bool excludeMuted = given("exclude_muted"), songMarks = given("song_marks"), exportReport = given("export_report");
+    if (excludeMuted && (format == "mgproj" || format == "archive"))  // MG-1529
+        return Result<Json>::fail("studio.usage.exclude_muted", "--exclude-muted is valid only with --format mid, musicxml, package or production");
+    if (songMarks && format != "mid" && format != "package")  // MG-1532
+        return Result<Json>::fail("studio.usage.song_marks", "--song-marks is valid only with --format mid or package");
+    if (exportReport && format != "mid" && format != "musicxml" && format != "package")
+        return Result<Json>::fail("studio.usage.export_report", "--export-report is valid only with --format mid, musicxml or package");
     auto dir = outFolder(inv);
     if (!dir.ok()) return Result<Json>(dir.error());
     auto snap = addressed(inv);
     if (!snap.ok()) return Result<Json>(snap.error());
-    const Composition& score = snap->envelope.score;
+    const Composition& whole = snap->envelope.score;
+    std::optional<Composition> audible;  // MG-1529: the song without its muted tracks
+    if (excludeMuted && (format == "mid" || format == "musicxml")) {
+        auto rest = exporter::withoutMutedTracks(whole);
+        if (!rest.ok()) return Result<Json>::fail("studio.export.all_muted", rest.error().message);
+        audible = std::move(rest).take();
+    }
+    const Composition& score = audible ? *audible : whole;
+    Json versionOf = Json::object();  // MG-1532: the version an export report speaks about
+    versionOf["id"] = snap->revision.id.str();
+    versionOf["token"] = snap->token.str();
     // PG-01: a song with no model-written version is never marked (the result says why).
     const std::optional<exporter::AiProvenanceMark> aiMark = aiRequested ? ws::aiProvenanceMark(inv.service, snap.value()) : std::nullopt;
     const std::string manifestName = std::string(kSongStem) + "." + format + ".manifest.json";
     const ManifestPlace place = manifestPlace(inv, dir.value(), manifestName);
     std::vector<Json> files;
     Json bundleNotes = Json::array();  // MG-1041 amendment 001: BundleResult::notes of a package; MG-2246: chords left out, rewritten notes
+    const auto noteMuted = [&bundleNotes](const exporter::ExportDropReport& report) {  // MG-1529: also without --export-report
+        for (const auto& d : report.items)
+            if (d.kind == "muted_track") bundleNotes.push("track " + std::to_string(d.track + 1) + " \"" + d.trackName + "\": " + d.detail);
+    };
     bool written = !inv.dryRun;
 
     if (format == "mid" || format == "musicxml" || format == "mgproj") {
         std::string bytes;
         std::string ext;
+        exporter::ExportDropReport report;  // MG-1532: written with --export-report only
         if (format == "mid") {
-            auto file = midi::compositionToSmf(score);  // the studio's song MIDI (production song file)
+            midi::SmfExportReport changes;
+            auto file = midi::compositionToSmf(score, midi::SmfExportVersion::V3, &changes);  // the studio's song MIDI (production song file)
+            if (songMarks) midi::addSongMarks(score, file);
+            report = exporter::makeExportDropReport(nullptr, {{"song.mid", changes}});
             if (aiMark) exporter::addToSmf(*aiMark, file);
             const auto smf = midi::writeSmf(file);
             bytes.assign(smf.begin(), smf.end());
@@ -244,6 +270,9 @@ Result<Json> cmdExport(Invocation& inv) {
             bytes = mx->xml;
             for (const auto& d : mx->drops)
                 if (d.kind == "chord_symbol") bundleNotes.push(d.detail);
+            for (const auto& f : exporter::scoreNotation(bytes)) bundleNotes.push("score notation: " + f.text());  // MG-1529
+            for (auto& d : mx->drops) d.target = "song.musicxml";
+            report = exporter::makeExportDropReport(&mx.value(), {});
             ext = ".musicxml";
         } else {
             bytes = projectText(score);  // the studio's project save
@@ -251,12 +280,25 @@ Result<Json> cmdExport(Invocation& inv) {
         }
         if (bytes.empty()) return Result<Json>::fail("studio.export.empty", "the realised output is empty; nothing was written");
         const std::string name = std::string(kSongStem) + ext;
-        if (auto s = checkTargets(inv, dir.value(), {name, manifestName}); !s.ok()) return Result<Json>(s.error());
+        const std::string reportName = name + ".export_report.json";
+        std::vector<std::string> targets = {name, manifestName};
+        if (exportReport) targets.push_back(reportName);
+        if (auto s = checkTargets(inv, dir.value(), targets); !s.ok()) return Result<Json>(s.error());
+        if (excludeMuted) exporter::reportMutedTracks(report, whole, name);
+        noteMuted(report);
         OutputSave save;
         if (inv.host) save.failAt = inv.host->exportFaults.outputSave;
         auto w = inv.writeOutput(pathToUtf8(dir.value() / pathFromUtf8(name)), bytes, format, &save);
         if (!w.ok()) return w;
         files.push_back(fileEntry(name, static_cast<std::uint64_t>(bytes.size()), w.value()["sha256"].asString()));
+        if (exportReport) {
+            Json doc = report.toJson();
+            doc["revision"] = versionOf;
+            const std::string text = doc.dump(1) + "\n";
+            auto r = inv.writeOutput(pathToUtf8(dir.value() / pathFromUtf8(reportName)), text, "json");
+            if (!r.ok()) return manifestNotSaved(place, "export", r.error().code, r.error().message);
+            files.push_back(fileEntry(reportName, static_cast<std::uint64_t>(text.size()), r.value()["sha256"].asString()));
+        }
     } else if (format == "package") {
         const std::string folder = kSongStem;
         // MG-1041 amendment 002: refused in a dry run too, and --overwrite is no way out.
@@ -273,11 +315,16 @@ Result<Json> cmdExport(Invocation& inv) {
             opt.originalityScreen = originalityScreen;
             opt.aiProvenance = aiMark;
             opt.chordSymbols = chordSymbols;
+            opt.excludeMuted = excludeMuted;
+            opt.songMarks = songMarks;
+            if (exportReport) opt.revision = versionOf;
             // MG-1041: --overwrite is the person's explicit replace choice (checkTargets already refused without it).
             opt.replace = inv.params["overwrite"].asBool();
             auto b = exporter::exportBundle(score, nullptr, pathToUtf8(dir.value()), folder, opt);
             if (!b.ok()) return Result<Json>::fail("studio.export.package", "[" + b.error().code + "] " + b.error().message);
             for (const auto& n : b->notes) bundleNotes.push(n);
+            noteMuted(b->dropReport);
+            for (const auto& f : b->notation) bundleNotes.push("score notation: " + f.text());
             for (const auto& rel : b->files) {
                 auto bytes = readText(pathToUtf8(dir.value() / pathFromUtf8(folder) / pathFromUtf8(rel)), kMaxReadBackBytes);
                 if (!bytes.ok()) return manifestNotSaved(place, "export", "studio.io.output", "cannot read back the written bundle file " + rel);
@@ -292,7 +339,7 @@ Result<Json> cmdExport(Invocation& inv) {
         if (auto s = checkTargets(inv, dir.value(), {manifestName}); !s.ok()) return Result<Json>(s.error());
         exporter::ProductionOptions opt;
         opt.name = folder;
-        opt.excludeMuted = given("exclude_muted");
+        opt.excludeMuted = excludeMuted;
         opt.programChanges = !given("no_program_changes");
         auto map = exporter::builtinArticulationMap(articulations.empty() ? "none" : articulations, score.timeMap.ppq());
         if (!map.ok()) return Result<Json>::fail("studio.usage.production_option", map.error().message);
@@ -305,6 +352,11 @@ Result<Json> cmdExport(Invocation& inv) {
             auto p = exporter::exportProductionMidi(score, pathToUtf8(dir.value()), opt);
             if (!p.ok()) return Result<Json>::fail("studio.export.production", "[" + p.error().code + "] " + p.error().message);
             for (const auto& n : p->midiReport.describe()) bundleNotes.push(n);
+            if (excludeMuted) {
+                exporter::ExportDropReport muted;
+                exporter::reportMutedTracks(muted, whole, folder);
+                noteMuted(muted);
+            }
             for (const auto& rel : p->files) {
                 auto bytes = readText(pathToUtf8(dir.value() / pathFromUtf8(folder) / pathFromUtf8(rel)), kMaxReadBackBytes);
                 if (!bytes.ok()) return manifestNotSaved(place, "export", "studio.io.output", "cannot read back the written file " + rel);
@@ -1024,7 +1076,9 @@ CatalogInfo exportCatalog() {
         "format": {"type": "string", "enum": ["mid", "musicxml", "mgproj", "archive", "package", "production"], "description": "what to export; production: the MIDI folder for a DAW that midi-export writes"},
         "chord_symbols": {"type": "boolean", "description": "musicxml and package: write the song's chords above the first part (off by default)"},
         "articulations": {"type": "string", "enum": ["none", "keyswitch-basic", "cc-basic"], "description": "production only: the articulation map (default none)"},
-        "exclude_muted": {"type": "boolean", "description": "production only: leave muted tracks out"},
+        "exclude_muted": {"type": "boolean", "description": "mid, musicxml, package and production: leave muted tracks out (off by default)"},
+        "song_marks": {"type": "boolean", "description": "mid and package: write the chords and the role of each part as text events that a later import reads back (off by default)"},
+        "export_report": {"type": "boolean", "description": "mid and musicxml: also write song.<format>.export_report.json, which lists what the file says differently and names the version; package: name the version in export_report.json"},
         "no_program_changes": {"type": "boolean", "description": "production only: no program changes and no bank selects; the sounds are chosen in the DAW"},
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "existing output folder outside the project"},
         "overwrite": {"type": "boolean", "description": "replace existing outputs"},
@@ -1057,7 +1111,9 @@ CatalogInfo exportCatalog() {
                   {{"studio", "export", "--input", "{song}", "--format", "mgproj", "--ai-provenance", "--out", "{outdir}", "--json"}, 2,
                    "--ai-provenance is for mid, musicxml and package only (studio.usage.ai_provenance)"},
                   {{"studio", "export", "--input", "{song}", "--format", "production", "--no-program-changes", "--out", "{outdir}", "--json"}, 0,
-                   "the song and its stems as MIDI files for a DAW, without sound changes"}};
+                   "the song and its stems as MIDI files for a DAW, without sound changes"},
+                  {{"studio", "export", "--input", "{song}", "--format", "mid", "--song-marks", "--export-report", "--out", "{outdir}", "--json"}, 0,
+                   "the song's MIDI file with its chords and part roles, and the report of what the file says differently"}};
     return c;
 }
 

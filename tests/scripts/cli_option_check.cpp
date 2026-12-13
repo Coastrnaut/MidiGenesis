@@ -198,6 +198,16 @@ struct Unknown {
     const char* id;
 };
 
+// --name=VALUE is refused with the name only: the value may be a key.
+void secretStaysOut(const std::string& exe, const fs::path& work, const std::vector<std::string>& args, const char* id) {
+    const CaseScope scope(id);
+    const Out r = run(exe, args, work);
+    const std::string said = r.out + r.err;
+    const std::string option = args.back().substr(0, args.back().find('='));
+    check(r.code == 2 && said.find(option) != std::string::npos, id, "refused, naming " + option + ": rc=" + std::to_string(r.code));
+    check(said.find("sk-secret") == std::string::npos, id, "the value of " + option + " is not shown");
+}
+
 void legacy(const std::string& exe, const fs::path& work, const std::string& mode) {
     const std::string song = text(work / "song.mid");
     const std::string proj = text(work / "song.mgproj");
@@ -256,6 +266,10 @@ void legacy(const std::string& exe, const fs::path& work, const std::string& mod
     for (const auto& c : cases) {
         refused(exe, work, c.args, "unknown option " + c.name, c.hint, c.id);
     }
+    secretStaysOut(exe, work, {"generate", "--out", x, "--api-key=sk-secret"}, "OPT-LUN-19");
+    secretStaysOut(exe, work, {"generate", "--out", x, "--seed=sk-secret"}, "OPT-LUN-20");
+    secretStaysOut(exe, work, {"judge", "flip", "--token=sk-secret"}, "OPT-LUN-21");
+    secretStaysOut(exe, work, {"mgl", "validate", "--token=sk-secret"}, "OPT-LUN-22");
     // Documented forms keep working: a flag before the file, and the same flag after it.
     ok(exe, work, {"analyze", "--all", proj}, "flag before the file", "OPT-LOK-1");
     ok(exe, work, {"analyze", proj, "--all"}, "flag after the file", "OPT-LOK-2");
@@ -313,6 +327,8 @@ void ws(const std::string& exe, const fs::path& work, const std::string& mode) {
     for (const auto& c : cases) {
         refused(exe, work, c.args, "unknown option " + c.name, c.hint, c.id);
     }
+    secretStaysOut(exe, work, {"info", w, "--api-key=sk-secret"}, "OPT-WUN-15");
+    secretStaysOut(exe, work, {"studio", "info", "--project", w, "--token=sk-secret"}, "OPT-WUN-16");
     check(!fs::exists(work / "w4", ec) && !fs::exists(work / "w5", ec), "OPT-009",
           "refused create/import made no workspace");
     ok(exe, work, {"info", "--json", w}, "flag before the directory", "OPT-WOK-1");

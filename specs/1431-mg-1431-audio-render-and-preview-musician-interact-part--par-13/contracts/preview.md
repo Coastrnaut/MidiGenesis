@@ -1,6 +1,6 @@
 # Contract: `midigenesis midi-export FILE --preview [options]`
 
-Exit 0 and text on standard output; nothing is written; `--dir` may be left out and is not used. Form:
+Exit 0 and text on standard output; nothing is written; `--dir` and `--name` beside it are refused (exit 2). Form:
 
 ```text
 preview map=keyswitch-basic written=no
@@ -15,4 +15,4 @@ total keyswitches=1 articulation_controllers=1
 
 Key names use middle C = C4. Ticks count from the start of the song. A track without counted controllers has no `count` line.
 
-Refusals: the same codes and exit codes as without `--preview`.
+Other refusals: the same codes and exit codes as without `--preview`.

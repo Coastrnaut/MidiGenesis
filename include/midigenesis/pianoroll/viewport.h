@@ -3,6 +3,7 @@
 // Musical positions are integer ticks and pitch rows; drawing positions are integer device-independent pixels
 // relative to the viewport's top-left corner. Zoom is a rational number of pixels per tick (num/den).
 #include <cstdint>
+#include <vector>
 
 #include "midigenesis/core/time.h"
 #include "midigenesis/pianoroll/scene.h"
@@ -38,11 +39,18 @@ struct Viewport {
     std::int64_t scrollY = 0;      // absolute pixel at the viewport's top edge (row of pitch 127 starts at 0)
     int rowHeight = 8;             // pixels per pitch row
     Zoom zoom{};
+    // MG-1503: the pitch rows shown, highest pitch first; empty = all 128. A pitch without a row lies far outside the view.
+    std::vector<int> rows{};
+
+    int rowCount() const { return rows.empty() ? kMaxPitch + 1 : int(rows.size()); }
+    std::int64_t rowOfPitch(int pitch) const;                  // row index from the top; -1 when the pitch has no row
+    int shownPitch(int pitch, bool upwards) const;             // the pitch, or the nearest one with a row that way (else the other way)
 
     std::int64_t absX(Tick t) const;                  // floor(clamp(t, -kMaxTick, kMaxTick) * num / den)
     std::int64_t xOfTick(Tick t) const { return absX(t) - scrollX; }
-    std::int64_t yOfPitch(int pitch) const { return std::int64_t(kMaxPitch - pitch) * rowHeight - scrollY; }
+    std::int64_t yOfPitch(int pitch) const;
     int pitchAtY(std::int64_t y) const;               // may fall outside 0..127 above/below the keyboard
+    int dragPitchAtY(std::int64_t y) const;           // as pitchAtY; with chosen rows, the first or last of them outside
     Tick firstTickAtX(std::int64_t x) const;          // smallest t with xOfTick(t) >= x
     PixelRect noteRect(const NoteItem& n) const;      // x0 = x(start), w = max(1, x(end) - x0), h = max(1, rowHeight-1)
     // Tick range guaranteed to contain every note whose rectangle intersects columns [x0, x1) (a superset;
@@ -59,7 +67,7 @@ struct Viewport {
     std::int64_t minScrollX() const { return -kMaxViewportExtent; }
     std::int64_t maxScrollX() const { return absX(kMaxTick); }
     std::int64_t minScrollY() const { return -kMaxViewportExtent; }
-    std::int64_t maxScrollY() const { return std::int64_t(kMaxPitch + 1) * rowHeight; }
+    std::int64_t maxScrollY() const { return std::int64_t(rowCount()) * rowHeight; }
     // Errors: pianoroll.viewport_size, pianoroll.row_height, pianoroll.zoom_out_of_range, pianoroll.scroll_out_of_range.
     Status validate() const;
     void clampScroll();

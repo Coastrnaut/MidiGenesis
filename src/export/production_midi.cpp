@@ -6,18 +6,19 @@
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
+#include <optional>
 #include <set>
 #include <sstream>
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/midi/song_marks.h"
 
 namespace mg::exporter {
 namespace fs = std::filesystem;
 
 namespace {
-const char* const kArtNames[kArticulationCount] = {"normal", "staccato", "legato", "accent", "tenuto", "marcato"};
 
 Tick defaultLead(int ppq) { return std::max<Tick>(1, ppq / 16); }
 
@@ -71,7 +72,6 @@ bool ArticulationMap::isNone() const {
     return true;
 }
 
-std::string articulationName(Articulation a) { return kArtNames[static_cast<int>(a)]; }
 std::vector<std::string> builtinArticulationProfiles() { return {"none", "keyswitch-basic", "cc-basic"}; }
 
 bool isReservedController(int c) { return c == 0 || c == 32 || c == 6 || c == 38 || (c >= 96 && c <= 101) || c >= 120; }
@@ -124,7 +124,7 @@ Result<ArticulationMap> parseArticulationMap(const std::string& text, int ppq) {
     for (const auto& [key, v] : d["articulations"].asObject()) {
         int idx = -1;
         for (int i = 0; i < kArticulationCount; ++i)
-            if (key == kArtNames[i]) idx = i;
+            if (key == kArticulationNames[i]) idx = i;
         if (idx < 0) return R::fail("artmap.unknown_articulation", "unknown articulation '" + key + "'");
         if (!v.isObject()) return R::fail("artmap.format", "mapping for '" + key + "' must be an object");
         std::string mode = v["mode"].asString();
@@ -363,6 +363,18 @@ Result<ProductionSmf> buildProductionSmf(const Composition& src, const Productio
         t.controls.insert(t.controls.end(), artControls.begin(), artControls.end());
         out.keyswitches += s.keyswitchCount;
     }
+    // MG-1532: a score stores program changes before controllers of the same time, but a bank select only counts for the
+    // program change that follows it.
+    if (!map.isNone()) {
+        const auto rank = [](const ControlEvent& e) {
+            if (e.type == ControlType::ControlChange && (e.a == 0 || e.a == 32)) return 0;
+            return e.type == ControlType::ProgramChange ? 1 : 2;
+        };
+        for (auto& t : c.tracks)
+            std::stable_sort(t.controls.begin(), t.controls.end(), [&](const ControlEvent& a, const ControlEvent& b) {
+                return a.tick != b.tick ? a.tick < b.tick : rank(a) < rank(b);
+            });
+    }
     out.song = midi::compositionToSmf(c, midi::SmfExportVersion::V3, &out.midiReport);
     // Keyswitch notes go before the first note event of each track so that, at equal ticks, the keyswitch note-on
     // precedes the musical note-on (the writer's ordering is stable within a rank).
@@ -384,6 +396,7 @@ Result<ProductionSmf> buildProductionSmf(const Composition& src, const Productio
                 if (e.isMeta() || e.isSysEx()) return false;
                 return e.kind() == 0xC0 || (e.kind() == 0xB0 && !e.data.empty() && (e.data[0] == 0 || e.data[0] == 32));
             });
+    if (opt.songMarks) midi::addSongMarks(src, out.song);
     out.endTick = 0;
     for (const auto& e : out.song.tracks[0].events) out.endTick = std::max(out.endTick, e.tick);
     for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
@@ -632,12 +645,6 @@ std::string gmProgramName(int program) {
     return program >= 0 && program < 128 ? kNames[program] : "unknown";
 }
 
-std::string keyName(int pitch, int middleCOctave) {
-    static const char* const kPc[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
-    const int p = std::clamp(pitch, 0, 127);
-    return std::string(kPc[p % 12]) + std::to_string(p / 12 - 5 + middleCOctave);
-}
-
 // ---------------- metadata, checklist, export ----------------
 namespace {
 Json mapJson(const ArticulationMap& m) {
@@ -653,7 +660,7 @@ Json mapJson(const ArticulationMap& m) {
         if (e.mode == ArticulationMode::None) x["mode"] = "none";
         else if (e.mode == ArticulationMode::Keyswitch) { x["mode"] = "keyswitch"; x["pitch"] = e.pitch; }
         else { x["mode"] = "cc"; x["controller"] = e.controller; x["value"] = e.value; }
-        entries[kArtNames[i]] = x;
+        entries[kArticulationNames[i]] = x;
     }
     j["entries"] = entries;
     return j;
@@ -872,7 +879,7 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     if (!fs::is_directory(parent, ec)) {
         if (!opt.createFolders) return R::fail("production.no_parent", "destination directory does not exist: " + parentDir);
         if (!missingFolders(parent, missing) || missing.empty())
-            return R::fail("production.no_parent", "the destination folder cannot be made, a part of the path is not a folder: " + parentDir);
+            return R::fail("production.no_parent", "the destination folder cannot be made, a part of the path is a file or the drive does not exist: " + parentDir);
     }
     if (auto st = hasMusic(c, opt); !st) return st.error();
     const std::string name = safeFileName(opt.name.empty() ? c.title : opt.name);
@@ -924,8 +931,8 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
         if (ec) return R::fail("production.io", "cannot make the destination folder: " + ec.message());
     }
     fs::create_directories(staging / "stems", ec);
-    if (ec) return R::fail("production.io", "cannot create staging folder: " + ec.message());
     auto cleanup = [&] { std::error_code e2; fs::remove_all(staging, e2); };
+    if (ec) { cleanup(); return R::fail("production.io", "cannot create staging folder: " + ec.message()); }
 
     ProductionResult res;
     auto write = [&](const std::string& rel, const std::vector<std::uint8_t>& bytes) -> Status {
@@ -1129,6 +1136,37 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     res.metadata = meta;
     res.clips = clips;
     return res;
+}
+
+Status writeReportThenMusic(const std::string& report, const std::string& text, const std::function<Status()>& music, const FileWriter& write) {
+    const FileWriter put = write ? write : FileWriter(midi::writeFileAtomic);
+    const fs::path file = pathFromUtf8(report);
+    std::error_code ec;
+    std::optional<std::vector<std::uint8_t>> before;
+    if (fs::exists(file, ec)) {
+        auto old = midi::readFileBytes(report);
+        if (!old) return old.error();
+        before = std::move(old).take();
+    }
+    const auto failed = [&](const Error& why) {
+        std::error_code e;
+        std::string left;
+        if (before) {
+            const auto now = midi::readFileBytes(report);
+            if (!now || now.value() != *before)
+                if (const auto st = put(report, *before); !st)
+                    left = report + " no longer holds what it held, but the report of this failed export, and could not be put back: " + st.error().message;
+        } else if (!fs::remove(file, e) && fs::exists(file, e)) {
+            left = report + " holds the report of this failed export and could not be removed";
+        }
+        return Status::fail(why.code, why.message + "; " + (left.empty() ? "no file was changed" : left + "; no other file was changed"));
+    };
+    if (const auto st = put(report, {text.begin(), text.end()}); !st) return failed(st.error());
+    if (const auto st = music(); !st) {
+        if (st.error().code == "io.folder_flush") return st;  // the music is in place, so its report stays
+        return failed(st.error());
+    }
+    return okStatus();
 }
 
 }  // namespace mg::exporter

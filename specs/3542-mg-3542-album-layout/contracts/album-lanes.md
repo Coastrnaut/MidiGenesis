@@ -6,7 +6,7 @@ midigenesis lanes album SONG [SONG ...] --layout LAYOUT --dir DIR [--assign "PAR
 
 Takes 1 to 999 songs. A part name on different lanes gets one line, also in the report field `different_lanes`:
 `"Glow": lane 17 in song 01, own track in song 03`. `--assign` takes part names only and holds for every song that has the part;
-a name that no song has is refused (`lanes.assign`).
+a name that no song has is refused (`lanes.assign`). A name may hold a comma: an entry ends at the comma after its number.
 
 Writes `DIR/01 <title>.mid`, `DIR/02 <title>.mid`, ... with every lane. `DIR` is made when its parent exists. Any problem with any song, a path or an existing
 file: nothing is written, and a folder made for the album is removed. Exit codes: 2 usage, 3 file, 4 not readable, 5 refused layout or song; the refusal names

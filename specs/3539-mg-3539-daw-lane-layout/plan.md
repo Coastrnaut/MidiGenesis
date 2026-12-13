@@ -40,7 +40,7 @@ Re-checked after design: no violation.
 ## Project Structure
 
 ```text
-include/midigenesis/export/daw_layout.h, src/export/daw_layout.cpp        # format, check, shipped layouts
+include/midigenesis/core/daw_layout.h, src/core/daw_layout.cpp            # format, check, shipped layouts
 src/cli/lanes_cli.cpp                                                    # the commands
 src/cli/main.cpp                                                         # one dispatch entry
 ```

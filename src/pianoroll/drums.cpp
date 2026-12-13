@@ -2,7 +2,10 @@
 // lane layout. Qt-free.
 #include "midigenesis/pianoroll/drums.h"
 
+#include <algorithm>
 #include <array>
+#include <functional>
+#include <set>
 
 #include "midigenesis/pianoroll/keyboard.h"
 
@@ -88,11 +91,23 @@ DrumLaneLayout drumLaneLayout(const Viewport& vp) {
         r.h = k.h;
         r.named = !gmPercussionName(k.pitch).empty();
         r.labelled = l.labelsShown;
-        if (r.labelled) r.label = laneLabel(k.pitch);
+        if (r.labelled) r.label = vp.rows.empty() || !r.named ? laneLabel(k.pitch) : std::to_string(k.pitch) + " " + laneLabel(k.pitch);
         r.description = laneDescription(k.pitch);
         l.rows.push_back(std::move(r));
     }
     return l;
+}
+
+std::vector<int> usedDrumRows(const Scene& scene, const LayerOrder& order, const std::vector<int>& added) {
+    std::set<int, std::greater<>> rows;
+    for (int p : added)
+        if (inRange(p)) rows.insert(p);
+    for (const TrackItems& t : scene.tracks()) {
+        const LayerView* l = order.find(t.trackId);
+        if (!l || !l->visible || !isPercussionChannel(t.channel)) continue;
+        for (const NoteItem& n : t.items) rows.insert(n.pitch);
+    }
+    return {rows.begin(), rows.end()};
 }
 
 }  // namespace mg::roll
