@@ -22,6 +22,7 @@
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/registry_report.h"
 #include "midigenesis/analysis/seam_metrics.h"
+#include "midigenesis/arrange/song_from_source.h"
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/loop_region.h"
@@ -75,6 +76,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"av", {{"dir", "name", "fps"}, {}}},
         {"midi-export", {{"dir", "name", "articulations", "lanes"}, {"exclude-muted"}}},
         {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
+        {"song-from-source", {{"plan", "preset", "seed", "out"}, {"no-transitions"}}},
         {"batch", {{"dir"}, {}}},
         {"campaign", {{"dir", "max-jobs", "resume", "guard"}, {}}},
         {"reproduce", {{}, {}}},
@@ -122,6 +124,7 @@ int usage() {
                  "  midigenesis judge flip --set SET.json (--mock KIND[,KIND] | --verdicts FILE.jsonl) [--policy tie|escalate] [--text]   (run: midigenesis judge)\n"
                  "  midigenesis listen package|rank ...   (blind A/B listening loop; run: midigenesis listen)\n"
                  "  midigenesis shape FILE.mgproj|FILE.mid --track NAME --strategy ex_ID [--seed N] [--tempo-map] [--pedal] [--expression] --out FILE.mgproj|FILE.mid\n"
+                 "  midigenesis song-from-source SOURCE.mgproj|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT)   (brief adherence JSON)\n";
     return 2;
 }
@@ -850,6 +853,70 @@ int cmdShape(const Args& a) {
     return 0;
 }
 
+// MG-1066/MG-1418: builds a song from an 8-bar source (project or MIDI file) and a section plan (JSON):
+//   {"sections": [{"label": "intro", "type": "intro", "bars": 8, "energy": 0.4, "roles": ["Drums", "Bass"],
+//                  "carries_source": true, "transition_in": "none|fill|pickup"}, ...], "preset": "synthwave", "seed": 1}
+// --preset and --seed override the plan's; --no-transitions leaves out every planned fill and pickup and changes no
+// other note (MG-1418 AC-2). Writes a project (.mgproj) or a MIDI file and prints the build report.
+int cmdSongFromSource(const Args& a) {
+    if (a.positional.size() != 1 || !a.has("plan") || !a.has("out")) return usage();
+    auto source = loadAny(a.positional[0]);
+    if (!source) return fail(4, source.error().message);
+    auto text = readText(a.get("plan"), 1u << 20);
+    if (!text) return fail(4, text.error().message);
+    auto plan = Json::parse(text.value());
+    if (!plan || !plan.value().isObject() || !plan.value()["sections"].isArray())
+        return fail(5, "[song_from_source.bad_plan] the plan must be a JSON object with a \"sections\" array");
+    arrange::SongFromSourceRequest req;
+    req.source = std::move(source).value();
+    const Json& p = plan.value();
+    req.preset = p["preset"].asString(req.preset);
+    req.seed = static_cast<std::uint64_t>(p["seed"].asInt(static_cast<std::int64_t>(req.seed)));
+    for (const auto& s : p["sections"].asArray()) {
+        arrange::SourceSection sec;
+        sec.label = s["label"].asString();
+        sec.type = s["type"].asString(sec.type);
+        sec.bars = static_cast<int>(s["bars"].asInt(sec.bars));
+        sec.energy = s["energy"].asDouble(sec.energy);
+        for (const auto& r : s["roles"].asArray()) {
+            auto role = roleFromName(r.asString());
+            if (!role) return fail(5, "[song_from_source.bad_plan] unknown role '" + r.asString() + "' in section " + sec.label);
+            sec.roles.push_back(role.value());
+        }
+        sec.carriesSource = s["carries_source"].asBool(sec.carriesSource);
+        sec.transitionIn = s["transition_in"].asString(sec.transitionIn);
+        req.requestedBars += sec.bars;
+        req.sections.push_back(std::move(sec));
+    }
+    if (a.has("preset")) req.preset = a.get("preset");
+    if (a.has("seed")) {
+        auto s = cli::wholeOption("seed", a.get("seed"), true, nullptr);
+        if (auto* f = std::get_if<cli::ParseFailure>(&s)) return fail(f->exitCode, f->message);
+        if (std::get<long long>(s) < 0) return fail(2, "--seed needs a whole number >= 0");
+        req.seed = static_cast<std::uint64_t>(std::get<long long>(s));
+    }
+    req.transitions = !a.has("no-transitions");
+    arrange::SongFromSourceReport report;
+    auto song = arrange::songFromSource(req, &report);
+    if (!song) return fail(5, "[" + song.error().code + "] " + song.error().message);
+    const std::string out = a.get("out");
+    if (out.size() > 7 && out.substr(out.size() - 7) == ".mgproj") {
+        auto ps = saveProject(out, song.value());
+        if (!ps) return fail(3, ps.error().message);
+    } else {
+        midi::SmfExportReport midiReport;
+        auto st = midi::writeFileAtomic(out, midi::writeSmf(midi::compositionToSmf(song.value(), midi::SmfExportVersion::V3, &midiReport)));
+        if (!st) return fail(3, st.error().message);
+        exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(out).filename()), midiReport);
+    }
+    for (const auto& n : report.notes) std::cout << "note: " << n << "\n";
+    std::size_t notes = 0;
+    for (const auto& t : song.value().tracks) notes += t.notes.size();
+    std::cout << "wrote " << out << " bars=" << song.value().totalBars() << " tracks=" << song.value().tracks.size() << " notes=" << notes
+              << " transitions=" << (req.transitions ? "on" : "off") << "\n";
+    return 0;
+}
+
 int cmdMidiExport(const Args& a) {
     if (a.positional.size() != 1 || !a.has("dir")) return usage();
     for (const char* k : {"name", "articulations", "lanes"})
@@ -1103,6 +1170,7 @@ int main(int argc, char** argv) {
         if (cmd == "av") return cmdAv(a);
         if (cmd == "midi-export") return cmdMidiExport(a);
         if (cmd == "shape") return cmdShape(a);
+        if (cmd == "song-from-source") return cmdSongFromSource(a);
         if (cmd == "batch") return cmdBatch(a);
         if (cmd == "campaign") return cmdCampaign(a);
         if (cmd == "reproduce") return cmdReproduce(a);
