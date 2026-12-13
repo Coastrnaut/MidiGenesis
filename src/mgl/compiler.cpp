@@ -16,6 +16,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/random.h"
 #include "midigenesis/core/validate.h"
+#include "midigenesis/generators/drum_feel.h"
 #include "midigenesis/generators/engine_limits.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/generators/transition_generation.h"
@@ -707,6 +708,20 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
         }
     }
 
+    // 5b. MG-2072: the feel of the drums, over the whole track so that locked hits are seen (they do not move)
+    for (std::size_t ti = 0; ti < c.tracks.size() && options.drumFeelPercent > 0; ++ti) {
+        const bool drums = c.tracks[ti].role == TrackRole::Drums || c.tracks[ti].role == TrackRole::Percussion;
+        if (!drums || lockedTrack[ti]) continue;
+        std::vector<Note> hits;
+        for (const auto& x : cells)
+            if (x.track == ti) hits.insert(hits.end(), x.notes.begin(), x.notes.end());
+        hits = gen::applyDrumFeel(std::move(hits), c.timeMap, c.tracks[ti].channel == kPercussionChannel, options.drumFeelPercent, options.seed);
+        auto nextHit = hits.begin();
+        for (auto& x : cells)
+            if (x.track == ti)
+                for (auto& n : x.notes) n = *nextHit++;
+    }
+
     // 6. ids: tracks (base ids kept), then generated notes per track in (start, pitch, duration, velocity) order
     for (std::size_t ti = 0; ti < c.tracks.size(); ++ti)
         if (baseTrackId[ti] == 0) c.tracks[ti].id = next++;
@@ -771,6 +786,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     // MG-1539 / MG-760: the compile switches that change the notes are stored with the song (only when not the
     // default, so every existing song keeps its bytes), so a later replay of the stored plan gives the same notes.
     if (options.followChords) c.metadata["mgl.follow_chords"] = "on";
+    if (options.drumFeelPercent > 0) c.metadata["mgl.drum_feel"] = std::to_string(options.drumFeelPercent);  // MG-2072
     if (options.engineMode != gen::EngineMode::Default) c.metadata["mgl.engine_mode"] = gen::engineModeName(options.engineMode);
     c.metadata["mgl.source_sha256"] = sha256Hex(dumpCanonical(doc));
 

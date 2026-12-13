@@ -102,8 +102,8 @@ A person compiles a plan with a feel of 60 percent. The drums move a little; eve
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: In the planted part, the bass drum, snare and hi-hat on one beat have three different shifts at 100 percent for the
-  seeds of the test, and no shift is larger than one fifth of a sixteenth.
+- **SC-001**: In the planted part, the bass drum, snare and hi-hat on one beat have three different shifts at 100 percent for more
+  than half of the 20 seeds of the test (two of them can fall on the same tick by chance), and no shift is larger than one fifth of a sixteenth.
 - **SC-002**: A planted version with one shift for all drums is rejected by the test's check.
 - **SC-003**: Without the setting, two compiles have the same bytes, and the stored song does not name the setting.
 
