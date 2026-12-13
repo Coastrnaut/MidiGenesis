@@ -9,6 +9,16 @@
 **Input**: MG-2825: one fixture album shows the whole handoff on the command line: the automatic run stores an album, the duplicate check reads that
 album and reports every pair of tracks, and the export writes that same album's files.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Does the order of the two names in a pair matter? -> A: No. A pair counts in either order, but only one of the two orders may appear.
+- Q: Must the verdicts of the pairs be "clear"? -> A: No. The test asks for a verdict on each pair; which verdict a pair gets is checked elsewhere.
+- Q: Which of the repeated runs is exported twice? -> A: The first one, right after the check, so check and export read the same album revision.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Trust the duplicate check after an automatic run (Priority: P1)
