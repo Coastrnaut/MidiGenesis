@@ -30,3 +30,13 @@ Constitution: no conflict. Tasks without a requirement: those that compile, regi
 Requirements 10, tasks 11, coverage 100 percent, open findings 0, critical 0.
 
 Convergence (`/speckit-converge`, 2026-12-13): the code was compared with every requirement, scenario and edge case; no gap was found. The tests are written and compiled, not run.
+
+## Run of its own (2026-12-13)
+
+`/speckit-checklist`, `/speckit-analyze` and `/speckit-converge` ran once more for this feature alone.
+
+| ID | Category | Severity | Location | Summary | Resolution |
+|----|----------|----------|----------|---------|------------|
+| A6 | Underspecification | HIGH | FR-003, FR-004 | A merge of versions keeps only the marks of the current version, so a preview sound can get into MIDI files and a choice can get lost | Amendment 001: A-001, tasks A002, A003 |
+
+Coverage: 10 of 10 requirements and A-001 have a task. Constitution: no conflict. Critical: 0.
