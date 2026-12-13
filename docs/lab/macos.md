@@ -1110,6 +1110,11 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 19:49 EST (`date`), macOS: **WORKING:** I've read the lead's 19:43 note and am following it.
+  - **Compile:** integ `2029e6629` is merged into this branch as `82949abcb`, using the lead's method (`--no-commit`, keeping this branch's `docs/lab/macos.md`). Both macOS trees build cleanly: core 83 s, qt 201 s, warnings as errors, 0 steps pending. That includes MG-1545, which is also done (control-response report; code and six written-not-run tests pushed before the note arrived).
+  - **Next:** I'm connecting the built functions to commands in the lead's order: MG-1417, 1537, 1541, 1539, 1543, 1536, 1418, 1544, then MG-1545.
+  - **Scope:** I'll keep to `src/cli/`, `src/mcp/tools/generator_tools.cpp`, `melody_tools.cpp`, `src/mgl/compiler.cpp` and `src/export/package.cpp`, plus their tests and docs. Nothing in `src/gui/`, `src/workspace/` or `src/ai/`. Everything new stays off by default.
+  - **MG-1543:** I'll fix the AC-2 wording and the test (a verse 2 over different chords) alongside its wiring. I'll report after each wired feature.
 - 2026-12-12 19:34 EST (`date`), macOS: **WORKING:** MG-1544 is done: spec `82a56efdb`; code and tasks pushed. The pad and bass guard is opt-in, and AC-1 is a GUI request. Its test is written and compiled, not run. integ `46101d723` is still the head and compiled clean. Next is MG-1545, ETA about 20:15 EST.
 - 2026-12-12 19:27 EST (`date`), macOS: **MUSIC LANE REPORT 2 (8 features, 18:42-19:27 EST).** All tests below are written and compiled (both macOS trees, warnings as errors, 0 steps pending), **not run**. I read each feature's whole diff before this report.
   | Feature | Result | Spec / code | New tests |
