@@ -157,6 +157,31 @@ bool buildCase(const std::string& name, Composition& c) {
         Track l = track(10, "Lead", TrackRole::Lead, 0, 80);
         l.notes = {note(1, 0, 7680, 60, 90), note(2, 7680, 1920, 62, 90), note(3, 9600, 1440, 64, 90), note(4, 11040, 1440, 65, 90)};
         c.tracks = {l};
+    } else if (name == "clips_bend") {
+        // MG-3481: 4 bars, the clip is the chorus in bars 3-4 (ticks 3840..7680). Gtr: bend +200, pressure 64 and CC11 90 are
+        // in force at the clip start. Bass: its bend went back to 0 before. Lead: bend 300 before, -100 on the first tick.
+        c.timeMap = TimeMap(480);
+        Section intro;
+        intro.label = "intro";
+        intro.type = "intro";
+        intro.startBar = 0;
+        intro.bars = 2;
+        Section chorus = intro;
+        chorus.label = "chorus";
+        chorus.type = "chorus";
+        chorus.startBar = 2;
+        c.sections = {intro, chorus};
+        Track g = track(10, "Gtr", TrackRole::Guitar, 0, 30);
+        g.notes = {note(1, 0, 960, 40, 90), note(2, 3840, 480, 43, 90)};
+        g.controls = {{0, ControlType::ControlChange, 11, 90}, {0, ControlType::PitchBend, 0, 0},
+                      {1920, ControlType::PitchBend, 0, 200},  {2400, ControlType::ChannelPressure, 0, 64}};
+        Track b = track(11, "Bass", TrackRole::Bass, 1, 33);
+        b.notes = {note(3, 3840, 960, 28, 90)};
+        b.controls = {{960, ControlType::PitchBend, 0, 500}, {1440, ControlType::PitchBend, 0, 0}};
+        Track l = track(12, "Lead", TrackRole::Lead, 2, 80);
+        l.notes = {note(4, 4320, 480, 64, 90)};
+        l.controls = {{1920, ControlType::PitchBend, 0, 300}, {3840, ControlType::PitchBend, 0, -100}, {4800, ControlType::PitchBend, 0, 0}};
+        c.tracks = {g, b, l};
     } else {
         return false;
     }

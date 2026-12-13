@@ -396,6 +396,19 @@ private slots:
         QVERIFY(!rf.ok());
         QVERIFY(fs::is_empty(pathFromUtf8(f.path().toStdString())));
         QCOMPARE(exportProductionMidi(c, (fs::path(pathFromUtf8(f.path().toStdString())) / "missing").string(), {}).error().code, std::string("production.no_parent"));
+        // MG-1520: with createFolders a failed write removes the folders it made and no other one.
+        const fs::path base = pathFromUtf8(f.path().toStdString());
+        fs::create_directory(base / "mine");
+        ProductionOptions make;
+        make.createFolders = true;
+        make.failAfterFile = "stems.json";
+        QCOMPARE(exportProductionMidi(c, (base / "mine" / "a" / "b").string(), make).error().code, std::string("production.io"));
+        QVERIFY(fs::exists(base / "mine"));
+        QVERIFY(fs::is_empty(base / "mine"));
+        make.failAfterFile.clear();
+        QVERIFY(exportProductionMidi(c, (base / "mine" / "a" / "b").string(), make).ok());
+        QVERIFY(fs::exists(base / "mine" / "a" / "b"));
+        fs::remove_all(base / "mine");
         Composition none;
         QCOMPARE(exportProductionMidi(none, f.path().toStdString(), {}).error().code, std::string("production.empty"));
     }

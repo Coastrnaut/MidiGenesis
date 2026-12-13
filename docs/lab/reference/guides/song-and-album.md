@@ -173,8 +173,8 @@ Narrow the choice to two versions, then listen blind:
 ### S8 Export
 
 Save and export. `midigenesis mgl compile` already wrote the `.mid` and the `.mgproj`; `midigenesis render` writes a
-WAV preview; `midigenesis midi-export song.mid --dir out/song1` writes one file per track into `out/song1`, which must
-already exist (create it first; unlike `export`, `midi-export` does not create it). In the studio use
+WAV preview; `midigenesis midi-export song.mid --dir out/song1` writes one file per track into `out/song1` and makes
+that folder if it is missing. In the studio use
 **File > Guided export...**. Over MCP, `song.export` returns an approved candidate as MGL text and MIDI (base64)
 only after you approved it in the studio; no MCP tool writes a file.
 

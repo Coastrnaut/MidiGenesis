@@ -194,6 +194,11 @@ schema	mcp:evolve.search:in/session_id	data-only	mcp-args	-
 schema	mcp:export.audio_preview:in/candidate_id	data-only	mcp-args	-
 schema	mcp:export.audio_preview:in/project_id	data-only	mcp-args	-
 schema	mcp:export.audio_preview:in/session_id	data-only	mcp-args	-
+schema	mcp:export.lanes:in/assign/*/part	data-only	mcp-args	-
+schema	mcp:export.lanes:in/candidate_id	data-only	mcp-args	-
+schema	mcp:export.lanes:in/layout	data-only	mcp-args	-
+schema	mcp:export.lanes:in/project_id	data-only	mcp-args	-
+schema	mcp:export.lanes:in/session_id	data-only	mcp-args	-
 schema	mcp:export.midi:in/candidate_id	data-only	mcp-args	-
 schema	mcp:export.midi:in/project_id	data-only	mcp-args	-
 schema	mcp:export.midi:in/session_id	data-only	mcp-args	-
@@ -588,6 +593,11 @@ tool-result	mcp:export.audio_preview:out/renderer	data-only	mcp-results	-
 tool-result	mcp:export.audio_preview:out/wav/base64	data-only	mcp-results	-
 tool-result	mcp:export.audio_preview:out/wav/mime_type	data-only	mcp-results	-
 tool-result	mcp:export.audio_preview:out/wav/sha256	data-only	mcp-results	-
+tool-result	mcp:export.lanes:out/base64	data-only	mcp-results	-
+tool-result	mcp:export.lanes:out/export_report/lines/*	data-only	mcp-results	-
+tool-result	mcp:export.lanes:out/mime_type	data-only	mcp-results	-
+tool-result	mcp:export.lanes:out/provenance/revision	data-only	mcp-results	-
+tool-result	mcp:export.lanes:out/sha256	data-only	mcp-results	-
 tool-result	mcp:export.midi:out/base64	data-only	mcp-results	-
 tool-result	mcp:export.midi:out/export_report/lines/*	data-only	mcp-results	-
 tool-result	mcp:export.midi:out/mime_type	data-only	mcp-results	-
