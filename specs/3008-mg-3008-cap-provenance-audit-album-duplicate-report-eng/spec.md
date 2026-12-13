@@ -9,6 +9,17 @@
 **Input**: MG-3008: the alert about near-duplicate songs in an album names the track revision, the exempted reuses and the threshold status. The test
 accepts an alert that does, and rejects a planted one that does not.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Where do the versions go, inside the comparison report or beside it? → A: Beside it. Recorded reports and their readers stay valid, and the
+  comparison itself knows songs, not stored versions.
+- Q: Are tracks listed when there are too few songs to compare? → A: Yes. The reader sees which tracks lack a song.
+- Q: Does each flag repeat the versions? → A: No. A flag's pair names two track ids, and the list gives each id's version once.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Know which versions an alert is about (Priority: P1)
