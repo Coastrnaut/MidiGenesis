@@ -149,7 +149,8 @@ void functionCases() {
         for (const ControlType type : {ControlType::ControlChange, ControlType::PitchBend, ControlType::ProgramChange}) {
             auto at = [&](Tick tick) { return [=](Composition& x) { x.tracks[1].controls.push_back({tick, type, 11, 90}); }; };
             refusedWith(refusal(c, at(4 * kBar)), head + "track 'Lead' would change in bar 5)", "locked section, controller kind " + std::to_string(static_cast<int>(type)));
-            check(refusal(c, at(4 * kBar - 1)).empty(), "locked section: a controller event before it may be added");
+            refusedWith(refusal(c, at(4 * kBar - 1)), head + "track 'Lead' would enter bar 5 with another ",
+                        "locked section: an event just before it still holds in it, kind " + std::to_string(static_cast<int>(type)));
         }
         refusedWith(refusal(c, [](Composition& x) { x.chords[5].symbol = "Am"; }), head + "its chords would change)", "locked section, chord");
         refusedWith(refusal(c, [](Composition& x) {
@@ -165,6 +166,97 @@ void functionCases() {
                         x.tracks.push_back(t);
                     }), head + "track 'Pad' would change in bar 6)", "locked section, new track");
         refusedWith(refusal(c, [](Composition& x) { x.sections[1].energy = 0.9; }), head + "its own entry would change)", "locked section, its entry");
+    }
+    {  // controllers in force when locked bars (bars 5-8) begin
+        Composition c = song();
+        c.sections[1].locked = true;
+        const std::string head = "section 'Chorus' (bars 5-8) is locked (track 'Lead' would enter bar 5 with another ", tail = ", so set it back before the locked bars)";
+        using E = std::vector<ControlEvent>;
+        auto add = [](const E& events) { return [=](Composition& x) { for (const auto& e : events) x.tracks[1].controls.push_back(e); }; };
+        const auto cc = ControlType::ControlChange;
+        refusedWith(refusal(c, add({{2 * kBar, cc, 64, 127}})), head + "sustain pedal" + tail, "a pedal pressed in bar 3 and never released");
+        check(refusal(c, add({{2 * kBar, cc, 64, 127}, {3 * kBar, cc, 64, 0}})).empty(), "a pedal released before the locked bars");
+        refusedWith(refusal(c, add({{0, ControlType::PitchBend, 0, 500}})), head + "pitch bend" + tail, "a bend from bar 1 on");
+        check(refusal(c, add({{0, ControlType::PitchBend, 0, 500}, {kBar, ControlType::PitchBend, 0, 0}})).empty(), "a bend taken back");
+        refusedWith(refusal(c, add({{0, ControlType::ProgramChange, 40, 0}})), head + "instrument" + tail, "a program change in bar 1");
+        check(refusal(c, add({{0, ControlType::ProgramChange, 40, 0}, {kBar, ControlType::ProgramChange, c.tracks[1].program, 0}})).empty(), "the track's own instrument again");
+        refusedWith(refusal(c, add({{0, cc, 11, 90}, {0, cc, 74, 20}})), head + "controller 11, controller 74" + tail, "two controllers");
+        check(refusal(c, add({{0, cc, 11, 90}, {kBar, cc, 11, 127}})).empty(), "a controller put back to its start value");
+        refusedWith(refusal(c, add({{0, cc, 74, 64}})), head + "controller 74" + tail, "a controller without an agreed start value");
+        check(refusal(c, add({{0, cc, 123, 0}, {0, cc, 120, 0}})).empty(), "'all notes off' is over at once");
+        check(refusal(c, add({{8 * kBar, cc, 64, 127}})).empty(), "an event behind the locked bars");
+        // Per track: the Bass keeps its own values, and a track that is silent in the locked bars has nothing to protect.
+        refusedWith(refusal(c, [](Composition& x) { x.tracks[0].controls.push_back({0, ControlType::ControlChange, 64, 127}); }), "track 'Bass' would enter bar 5", "the other track");
+        Composition silent = c;
+        std::erase_if(silent.tracks[1].notes, [](const Note& n) { return n.start >= 4 * kBar; });
+        check(refusal(silent, add({{0, cc, 64, 127}})).empty(), "a track that is silent in the locked bars");
+        // The song already has a value there.
+        Composition held = c;
+        held.tracks[1].controls = {{0, cc, 11, 90}};
+        refusedWith(refusal(held, [](Composition& x) { x.tracks[1].controls.clear(); }), head + "controller 11" + tail, "the value in force is taken away");
+        refusedWith(refusal(held, [](Composition& x) { x.tracks[1].controls[0].b = 80; }), head + "controller 11" + tail, "the value in force is altered");
+        check(refusal(held, add({{2 * kBar, cc, 11, 30}, {3 * kBar, cc, 11, 90}})).empty(), "another value in between, then the old one");
+        // Region locks: one that protects controllers does so too, one on notes only does not.
+        for (const bool controls : {true, false}) {
+            Composition r = song();
+            check(setRegionLocks(r, {region("rl1", 4 * kBar, 6 * kBar, {r.tracks[1].id}, controls ? kRegionControls : kRegionNotes)}).ok(), "the region lock is valid");
+            const std::string text = refusal(r, add({{0, cc, 64, 127}}));
+            if (controls) refusedWith(text, "region lock rl1 (bars 5-6, reason: approved melody) is set (track 'Lead' would enter bar 5 with another sustain pedal", "region lock on controllers");
+            else check(text.empty(), "region lock on notes: a pedal before it");
+        }
+    }
+    for (const bool second : {true, false}) {  // Verse, Chorus, Verse, Chorus of two bars each; one Chorus is locked
+        Composition c = song();
+        c.sections.clear();
+        for (int s = 0; s < 4; ++s) {
+            Section sec;
+            sec.label = s % 2 ? "Chorus" : "Verse";
+            sec.startBar = s * 2;
+            sec.bars = 2;
+            c.sections.push_back(sec);
+        }
+        c.sections[second ? 3 : 1].locked = true;
+        const std::string which = second ? "second Chorus locked" : "first Chorus locked";
+        const std::size_t inside = second ? 24 : 8, inOther = second ? 8 : 24;
+        check(refusal(c, [](Composition&) {}).empty(), which + ": an unchanged song passes");
+        check(refusal(c, raise(0, 0)).empty(), which + ": a change in bar 1 passes");
+        check(refusal(c, raise(0, inOther)).empty(), which + ": a change in the other Chorus passes");
+        const std::string bars = second ? "section 'Chorus' (bars 7-8) is locked (" : "section 'Chorus' (bars 3-4) is locked (";
+        refusedWith(refusal(c, raise(0, inside)), bars + "track 'Bass' would change in bar " + (second ? "7" : "3"), which + ": a change in it");
+        refusedWith(refusal(c, [&](Composition& x) { x.sections[second ? 3 : 1].energy = 0.9; }), bars + "its own entry would change)", which + ": its entry");
+        check(refusal(c, [&](Composition& x) { x.sections[second ? 1 : 3].energy = 0.9; }).empty(), which + ": the entry of the other Chorus");
+        c.sections[1].locked = c.sections[3].locked = true;
+        const std::string both = refusal(c, [](Composition& x) { x.tracks[0].notes[8].pitch += 1; x.tracks[0].notes[24].pitch += 1; });
+        refusedWith(both, "section 'Chorus' (bars 3-4) is locked (", "both locked: the first");
+        refusedWith(both, "section 'Chorus' (bars 7-8) is locked (", "both locked: the second");
+    }
+    {  // a pickup: bar 1 is one beat long, the locked section begins in bar 2
+        Composition c = song();
+        c.timeMap.setMeter(0, 1, 4);
+        c.timeMap.setMeter(1, 4, 4);
+        c.sections.resize(1);
+        c.sections[0].startBar = 1;
+        c.sections[0].bars = 2;
+        c.sections[0].locked = true;  // ticks 480 to 4320
+        const std::string head = "section 'Verse' (bars 2-3) is locked (";
+        check(refusal(c, [](Composition&) {}).empty(), "pickup: an unchanged song passes");
+        check(refusal(c, raise(1, 0)).empty(), "pickup: its own note may change");
+        check(refusal(c, [](Composition& x) { x.tracks[1].notes[0].duration = 480; }).empty(), "pickup: its note may end where the locked bars begin");
+        refusedWith(refusal(c, [](Composition& x) { x.tracks[1].notes[0].duration = 481; }), head + "track 'Lead' would change in bar 2)", "pickup: its note is held into the locked bars");
+        refusedWith(refusal(c, raise(1, 1)), head + "track 'Lead' would change in bar 2)", "pickup: the first locked note");
+        refusedWith(refusal(c, raise(1, 8)), head + "track 'Lead' would change in bar 3)", "pickup: the last locked note");
+        check(refusal(c, raise(1, 9)).empty(), "pickup: the first note behind the locked bars");
+        refusedWith(refusal(c, [](Composition& x) { x.timeMap.setTempo(0, 90); }), head + "its tempo would change from bar 2)", "pickup: a tempo from bar 1 on");
+        refusedWith(refusal(c, [](Composition& x) { x.tracks[1].controls.push_back({0, ControlType::ControlChange, 64, 127}); }),
+                    head + "track 'Lead' would enter bar 2 with another sustain pedal", "pickup: a pedal in it");
+        check(refusal(c, [](Composition& x) {
+                  const double usual = x.timeMap.bpmAt(0);
+                  x.timeMap.setTempo(0, 90);
+                  x.timeMap.setTempo(480, usual);
+                  x.tracks[1].controls.push_back({0, ControlType::ControlChange, 64, 127});
+                  x.tracks[1].controls.push_back({479, ControlType::ControlChange, 64, 0});
+              }).empty(), "pickup: tempo and pedal taken back before the locked bars");
+        refusedWith(refusal(c, [](Composition& x) { x.timeMap.setMeter(0, 2, 4); }), "its metre would change", "pickup: made longer");
     }
     {  // region lock: only its track, its bars and what it protects
         Composition c = song();

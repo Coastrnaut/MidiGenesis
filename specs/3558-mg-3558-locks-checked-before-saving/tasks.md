@@ -61,3 +61,10 @@ The function first, then one command after the other; each is complete by itself
 - [x] T020 Use the shared check in `evolve.refine` before it stores its result (`src/mcp/tools/evolution_tools.cpp`) per FR-001, FR-008 (partial)
 - [x] T021 Test `mgl.compile_candidate` on a session song with a locked section and with a region lock in `tests/unit/test_mcp_edit.cpp` per SC-001 (partial) (written, not run)
 - [x] T022 Put what to do before the list of locks, so that a cut MCP answer still says it (`src/orchestration/lock_check.cpp`) per FR-002 (partial)
+
+## Phase 8: After the second read
+
+- [x] T023 Compare a locked section with any equal section, not with the first of that name, in `src/orchestration/state.cpp`; name every locked one that changes in `src/orchestration/lock_check.cpp` (FR-011)
+- [x] T024 Compare controller values, bends, pressure and program changes in force at the start of locked bars in `src/orchestration/lock_check.cpp` (FR-008)
+- [x] T025 Test both, and a one-beat first bar beside a locked section, in `tests/core_standalone/locks_before_saving_check.cpp`; two sections of one name in the workspace in `tests/core_standalone/section_lock_notes_check.cpp` (FR-008, FR-011) (written, not run)
+- [x] T026 List the other places that look a section up by its name in `spec.md`

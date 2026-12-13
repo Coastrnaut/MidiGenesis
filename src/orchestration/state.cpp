@@ -448,8 +448,8 @@ std::vector<std::string> lockViolations(const Composition& before, const Composi
     for (const auto& sec : before.sections) {
         const std::string k = "section:" + sec.label;
         if (!sec.locked || isExempt(k)) continue;
-        auto it = std::find_if(after.sections.begin(), after.sections.end(), [&](const Section& x) { return x.label == sec.label; });
-        if (it == after.sections.end() || !(*it == sec)) {
+        // Any equal section counts, not the first of that name: a song may have two called "Chorus" (MG-3558).
+        if (std::find(after.sections.begin(), after.sections.end(), sec) == after.sections.end()) {
             out.push_back(k);
             continue;
         }

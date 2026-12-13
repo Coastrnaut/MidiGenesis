@@ -2,7 +2,8 @@
 // The lock check before saving (MG-3558). Contract: specs/3558-mg-3558-locks-checked-before-saving/contracts/lock-refusal.md.
 // Every command that changes a song calls this once, after its change and before it writes its first file or stores a
 // candidate. The rule is orch::lockViolations (state.h); this function adds that a region lock itself must not be lost and
-// that tempo, metre and key in locked bars stay as they are heard there, and says in plain words which track, which bars and
+// that locked bars are heard as before: the same controller values, bend and program in force when they begin, and the same
+// tempo, metre and key. It says in plain words which track, which bars and
 // which lock. Part of mg_core: no Qt, no files, no network.
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"

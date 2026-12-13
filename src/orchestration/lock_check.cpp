@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <tuple>
@@ -151,6 +152,78 @@ std::string timingChange(const Composition& before, const Composition& after, co
     return out + " would change from bar " + std::to_string(before.timeMap.tickToBar(first).bar + 1);
 }
 
+// What a controller has when nothing in the song sets it: the General MIDI start values. Others have none that is agreed.
+std::optional<int> startValue(ControlType type, int controller) {
+    if (type != ControlType::ControlChange) return 0;  // bend and pressure
+    if (controller == 7) return 100;
+    if (controller == 10) return 64;
+    if (controller == 11) return 127;
+    if (controller == 1 || (controller >= 64 && controller <= 69)) return 0;
+    return std::nullopt;
+}
+
+using Controller = std::pair<ControlType, int>;  // the number is 0 for a program change, a bend and channel pressure
+
+Controller controllerOf(const ControlEvent& e) {
+    return {e.type, e.type == ControlType::ControlChange || e.type == ControlType::PolyPressure ? e.a : 0};
+}
+
+// The last value that each controller of the track was given at or before `tick`.
+std::map<Controller, int> valuesInForce(const Track& t, Tick tick) {
+    std::map<Controller, std::pair<Tick, int>> latest;
+    for (const auto& e : t.controls) {
+        if (e.tick > tick) continue;
+        if (e.type == ControlType::ControlChange && (e.a == 120 || e.a == 123)) continue;  // "all sound off", "all notes off": over at once
+        const int value = e.type == ControlType::ProgramChange ? e.a : e.b;
+        const auto [at, isNew] = latest.try_emplace(controllerOf(e), e.tick, value);
+        if (!isNew && e.tick >= at->second.first) at->second = {e.tick, value};
+    }
+    std::map<Controller, int> out;
+    for (const auto& [which, value] : latest) out[which] = value.second;
+    return out;
+}
+
+std::string controllerName(const Controller& c) {
+    switch (c.first) {
+        case ControlType::ProgramChange: return "instrument";
+        case ControlType::PitchBend: return "pitch bend";
+        case ControlType::ChannelPressure: return "channel pressure";
+        case ControlType::PolyPressure: return "pressure of key " + std::to_string(c.second);
+        case ControlType::ControlChange: break;
+    }
+    return c.second == 64 ? "sustain pedal" : "controller " + std::to_string(c.second);
+}
+
+// "track 'Lead' would enter bar 5 with another sustain pedal, so set it back before the locked bars" for every track that
+// sounds in the locked bars and has another controller value, bend or program in force when they begin. A change that lies
+// before them and still holds there counts, one that is taken back before them does not: the rule for the tempo, below.
+std::vector<std::string> enteringChanges(const Composition& before, const Composition& after, const RegionLock& lock) {
+    std::vector<std::string> out;
+    if (!(lock.kinds & kRegionControls)) return out;
+    for (std::size_t i = 0; i < before.tracks.size(); ++i) {
+        const Track& was = before.tracks[i];
+        const Track* now = sameTrack(before, i, after);
+        if (!now || !regionLockCovers(lock, was.id)) continue;  // a lost track is found by its notes
+        if (std::none_of(was.notes.begin(), was.notes.end(), [&](const Note& n) { return noteSoundsIn(n, lock); })) continue;
+        const auto old = valuesInForce(was, lock.start), fresh = valuesInForce(*now, lock.start);
+        std::set<Controller> set;
+        for (const auto& [which, value] : old) set.insert(which);
+        for (const auto& [which, value] : fresh) set.insert(which);
+        std::string names;
+        for (const auto& which : set) {
+            auto valueIn = [&](const std::map<Controller, int>& values, const Track& t) -> std::optional<int> {
+                if (const auto it = values.find(which); it != values.end()) return it->second;
+                return which.first == ControlType::ProgramChange ? t.program : startValue(which.first, which.second);
+            };
+            if (valueIn(old, was) != valueIn(fresh, *now)) names += (names.empty() ? "" : ", ") + controllerName(which);
+        }
+        if (!names.empty())
+            out.push_back("track '" + was.name + "' would enter bar " + std::to_string(before.timeMap.tickToBar(lock.start).bar + 1) + " with another " + names +
+                          ", so set it back before the locked bars");
+    }
+    return out;
+}
+
 // "track 'Bass' would change in bars 9, 11-12 and track 'Lead' would change in bar 9", "its chords would change",
 // "its tempo would change from bar 9" or (none of them) "its own entry would change".
 std::string whatChanges(const Composition& before, const Composition& after, const RegionLock& lock) {
@@ -173,6 +246,7 @@ std::string whatChanges(const Composition& before, const Composition& after, con
     RegionLock chords = lock;
     chords.kinds = lock.kinds & kRegionChords;
     if (chords.kinds != 0 && regionMaterialChanged(before, after, chords)) parts.push_back("its chords would change");
+    for (auto& entering : enteringChanges(before, after, lock)) parts.push_back(std::move(entering));
     if (const std::string timing = timingChange(before, after, lock); !timing.empty()) parts.push_back(timing);
     if (parts.empty()) return "its own entry would change";
     std::string out;
@@ -216,20 +290,24 @@ std::string chordPart(const Composition& before, const std::string& key) {
     return key + " is locked";
 }
 
+// Locked bars that keep their own notes, events and chords but are heard with another controller, tempo, metre or key.
+bool heardOtherwise(const Composition& before, const Composition& after, const RegionLock& lock) {
+    return !enteringChanges(before, after, lock).empty() || !timingChange(before, after, lock).empty();
+}
+
 std::string sectionPart(const Composition& before, const Composition& after, const std::string& label) {
-    // Two locked sections may have one name; the first whose material differs is named, otherwise the first.
-    const auto regions = lockedSectionRegions(before);
-    const RegionLock* found = nullptr;
-    for (const auto& r : regions) {
+    // Two locked sections may have one name: each that would change is named with its bars.
+    std::string out;
+    for (const auto& r : lockedSectionRegions(before)) {
         if (r.reason != label) continue;
-        if (!found) found = &r;
-        if (regionMaterialChanged(before, after, r) || !timingChange(before, after, r).empty()) {
-            found = &r;
-            break;
-        }
+        const bool entryKept = std::any_of(before.sections.begin(), before.sections.end(), [&](const Section& s) {
+            return s.locked && s.label == label && before.timeMap.barToTick(s.startBar) == r.start &&
+                   std::find(after.sections.begin(), after.sections.end(), s) != after.sections.end();
+        });
+        if (entryKept && !regionMaterialChanged(before, after, r) && !heardOtherwise(before, after, r)) continue;
+        out += (out.empty() ? "" : "; ") + ("section '" + label + "' (" + barsOf(before.timeMap, r.start, r.end) + ") is locked (" + whatChanges(before, after, r) + ")");
     }
-    if (!found) return "section '" + label + "' is locked";
-    return "section '" + label + "' (" + barsOf(before.timeMap, found->start, found->end) + ") is locked (" + whatChanges(before, after, *found) + ")";
+    return out.empty() ? "section '" + label + "' is locked" : out;
 }
 
 std::string regionName(const Composition& before, const RegionLock& l) {
@@ -286,9 +364,10 @@ Status checkLocksBeforeSaving(const Composition& before, const Composition& afte
     std::set<std::string> seen;
     for (const auto& key : lockViolations(before, after))
         if (seen.insert(key).second) parts.push_back(partOf(before, after, key));
-    // Locked bars in which only the tempo, the metre or the key differs: the rule above does not look at these.
+    // Locked bars that only sound otherwise, through a controller, the tempo, the metre or the key: the rule above does not
+    // look at these.
     for (const auto& [key, lock] : lockedBars(before))
-        if (!seen.count(key) && !timingChange(before, after, lock).empty() && seen.insert(key).second) parts.push_back(partOf(before, after, key));
+        if (!seen.count(key) && heardOtherwise(before, after, lock) && seen.insert(key).second) parts.push_back(partOf(before, after, key));
     for (auto& lost : lostRegionLocks(before, after)) parts.push_back(std::move(lost));
     if (parts.empty()) return okStatus();
     std::string text = "the change touches locked material, so nothing was saved. Unlock it first, or leave it out of the change: ";
