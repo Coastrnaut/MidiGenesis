@@ -398,6 +398,17 @@ Status checkRegenReport(const Composition& before, const Composition& after, con
     return okStatus();
 }
 
+KeySignature keyInBar(const Composition& song, int bar) {
+    KeySignature key = song.key;
+    int from = -1;
+    for (const KeyChange& change : song.keyChanges)
+        if (change.bar <= bar && change.bar >= from) {
+            key = change.key;
+            from = change.bar;
+        }
+    return key;
+}
+
 Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec) {
     return regenerateRegion(c, spec, gen::GeneratorRegistry::builtin());
 }
@@ -439,7 +450,7 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
     rep.scope.begin = a;
     rep.scope.end = b;
     gen::Context ctx;
-    ctx.timeMap = c.timeMap; ctx.key = c.key; ctx.chords = c.chords;
+    ctx.timeMap = c.timeMap; ctx.key = keyInBar(c, spec.startBar); ctx.chords = c.chords;  // MG-1663: the key of these bars
     RandomStream root(spec.seed);
     Composition next = c;  // FR-005: built on a copy, assigned only after the post-check
     for (std::size_t k = 0; k < tracks.size(); ++k) {

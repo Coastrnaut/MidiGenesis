@@ -186,6 +186,22 @@ int versionsDifferInsideTheBars() {
         const auto again = arrange::composeAlternatives(song, one);
         PP_CHECK(again.ok() && again->versions.size() == 1 && again->versions[0].report.eventHash == version.report.eventHash);
     }
+    // Without chords and after a key change: the same notes as in a song that is in that key from the start.
+    Composition sharp = song, moved = song;
+    sharp.chords.clear();
+    sharp.key = {6, "major"};
+    moved.chords.clear();
+    moved.keyChanges = {{4, {6, "major"}}};
+    arrange::AlternativesRequest later = request;
+    later.startBar = 4;
+    later.endBar = 8;
+    const auto inNewKey = arrange::composeAlternatives(sharp, later), afterChange = arrange::composeAlternatives(moved, later);
+    moved.keyChanges.clear();
+    const auto without = arrange::composeAlternatives(moved, later);
+    PP_CHECK(inNewKey.ok() && afterChange.ok() && without.ok());
+    PP_CHECK(afterChange->versions[0].song.tracks[0].notes == inNewKey->versions[0].song.tracks[0].notes);
+    PP_CHECK(afterChange->versions[0].song.tracks[0].notes != without->versions[0].song.tracks[0].notes);
+
     // The notes that are there already are no alternative: asked again after the first version was accepted, with the same seed.
     arrange::AlternativesRequest same = request;
     same.count = 1;
