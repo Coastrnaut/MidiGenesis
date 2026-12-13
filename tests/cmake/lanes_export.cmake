@@ -31,7 +31,7 @@ function(count out path what)
 endfunction()
 
 # One file: four lanes, the layered chug written once, no program change, the late lead in its place.
-lanes(0 "tracks=4 lanes=4 extra=0 notes=5 doubled=1" export song.mgproj --layout industrial-26 --out one.mid --report one.json)
+lanes(0 "tracks=4 lanes=4 extra=0 notes=5 doubled=1" export song.mgproj --layout industrial-26 --out one.mid --report one.json --verbose)
 string(FIND "${out}" "lane 12 \"Guitar left chug\" part notes=2 parts=2 doubled=1" _at)
 ps_check("the lane line is missing:\n${out}" NOT _at EQUAL -1)
 count(_n "${WORK}/one.mid" "kind=program")
@@ -47,12 +47,18 @@ string(JSON _in GET "${_report}" notes_in)
 string(JSON _lanes LENGTH "${_report}" lanes)
 ps_check("the report is wrong: ${_schema} ${_in} ${_lanes}" _schema STREQUAL "mg.lane_export" AND _in EQUAL 6 AND _lanes EQUAL 26)
 
+# The short output names only what needs attention.
+lanes(0 "every part and lane: --verbose" export song.mgproj --layout industrial-26 --out short.mid)
+string(FIND "${out}" "part 1 " _at)
+ps_check("the short output lists every part:\n${out}" _at EQUAL -1)
+ps_check("the short output does not say which playing style stayed:\n${out}" out MATCHES "1 as \"GTR L OPEN\"")
+
 # All lanes of the layout, and the sounds on request.
 lanes(0 "tracks=26 lanes=26" export song.mgproj --layout industrial-26 --out all.mid --keep-empty)
 lanes(0 "tracks=4" export song.mgproj --layout industrial-26 --out sounds.mid --keep-sounds)
 count(_n "${WORK}/sounds.mid" "kind=program")
 ps_check("the sounds were not kept" _n GREATER 0)
-lanes(0 "part 3 \"Lead\" -> 25 \"Drone\" notes=1 (assigned)" export song.mgproj --layout industrial-26 --out assigned.mid --assign "lead=25, 4=6")
+lanes(0 "part 3 \"Lead\" -> 25 \"Drone\" notes=1 (assigned)" export song.mgproj --layout industrial-26 --out assigned.mid --assign "lead=25, 4=6" --verbose)
 
 # The folder: the same song file, one file per lane without a tempo, and one tempo file.
 lanes(0 "lanes-export" export song.mgproj --layout industrial-26 --dir packs/new --name album)

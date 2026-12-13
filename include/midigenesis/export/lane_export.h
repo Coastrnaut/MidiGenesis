@@ -35,7 +35,7 @@ struct LanePart {
     std::string name;
     bool muted = false;
     int notes = 0;
-    std::string reason;  // assigned | words | drum group | role | none (own track) | left out
+    std::string reason;  // assigned | words | drum group | sound | role | none (own track) | left out
     std::vector<std::pair<int, int>> lanes;  // lane number, notes
 };
 
@@ -75,6 +75,7 @@ Result<LaneSong> buildLaneSong(const Composition& c, const LaneLayout& layout, c
 // The options with which the production export writes a lane song.
 ProductionOptions laneProductionOptions(const LaneSong& s);
 Json laneReportJson(const LaneSong& s);                   // schema mg.lane_export version 1
-std::vector<std::string> laneReportLines(const LaneSong& s);
+// What needs attention: parts on a track of their own, notes out of range and the notes. `all` adds every part and lane.
+std::vector<std::string> laneReportLines(const LaneSong& s, bool all);
 
 }  // namespace mg::exporter

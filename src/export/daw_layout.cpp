@@ -146,10 +146,11 @@ Status checkLane(const Lane& lane) {
     }
     if (lane.range && (!isKey(lane.range->first) || !isKey(lane.range->second) || lane.range->first > lane.range->second))
         return refuse(lane, "range", "two keys from 0 to 127 are needed, the lower one first");
-    std::set<int> from;
-    for (const auto& [a, b] : lane.noteMap) {
-        if (!isKey(a) || !isKey(b)) return refuse(lane, "note_map", "keys run from 0 to 127");
-        if (!from.insert(a).second) return refuse(lane, "note_map", "key " + std::to_string(a) + " is mapped twice");
+    std::set<std::pair<int, std::string>> from;
+    for (const auto& m : lane.noteMap) {
+        if (!isKey(m.from) || !isKey(m.to)) return refuse(lane, "note_map", "keys run from 0 to 127");
+        if (!m.word.empty() && nameWords(m.word).empty()) return refuse(lane, "note_map", "the word of key " + std::to_string(m.from) + " has no letter or digit");
+        if (!from.insert({m.from, m.word}).second) return refuse(lane, "note_map", "key " + std::to_string(m.from) + " is mapped twice");
     }
     return checkKeySwitches(lane);
 }
@@ -247,7 +248,7 @@ Result<Lane> laneFromJson(const Json& j, std::size_t index) {
     for (const auto& m : f.list("note_map")) {
         Fields pair(m, where + ".note_map");
         const int from = pair.number("from"), to = pair.number("to");
-        lane.noteMap.emplace_back(from, to);
+        lane.noteMap.push_back({from, to, pair.text("word", false)});
         if (auto st = pair.done(); !st.ok()) return st.error();
     }
     for (const auto& s : f.list("key_switches")) {
@@ -278,10 +279,11 @@ Json laneToJson(const Lane& lane) {
     for (const TrackRole r : lane.roles) roles.push(Json(roleName(r)));
     for (const auto& d : lane.drums) drums.push(Json(d));
     for (const auto& w : lane.words) words.push(Json(w));
-    for (const auto& [from, to] : lane.noteMap) {
+    for (const auto& k : lane.noteMap) {
         Json m = Json::object();
-        m["from"] = Json(from);
-        m["to"] = Json(to);
+        m["from"] = Json(k.from);
+        m["to"] = Json(k.to);
+        if (!k.word.empty()) m["word"] = Json(k.word);
         map.push(std::move(m));
     }
     for (const auto& k : lane.keySwitches) {
@@ -457,16 +459,19 @@ std::vector<std::string> nameWords(const std::string& text) {
     return out;
 }
 
-bool phraseFits(const std::string& phrase, const std::string& name) {
-    const auto have = nameWords(name), need = nameWords(phrase);
-    return !need.empty() && std::all_of(need.begin(), need.end(), [&](const std::string& w) { return std::find(have.begin(), have.end(), w) != have.end(); });
+bool sameWord(const std::string& a, const std::string& b) {
+    const auto singular = [](const std::string& w) {
+        const bool plural = w.size() > 3 && w.back() == 's' && w[w.size() - 2] != 's';  // not "bass", "brass", "glass"
+        return plural ? w.substr(0, w.size() - 1) : w;
+    };
+    return singular(a) == singular(b);
 }
 
-int wordFit(const Lane& lane, const std::string& name) {
-    int best = 0;
-    for (const auto& phrase : lane.words)
-        if (phraseFits(phrase, name)) best = std::max(best, static_cast<int>(nameWords(phrase).size()));
-    return best;
+bool phraseFits(const std::string& phrase, const std::string& name) {
+    const auto have = nameWords(name), need = nameWords(phrase);
+    return !need.empty() && std::all_of(need.begin(), need.end(), [&](const std::string& w) {
+        return std::any_of(have.begin(), have.end(), [&](const std::string& h) { return sameWord(w, h); });
+    });
 }
 
 std::string laneTrackName(int number, const std::string& name) { return (number < 10 ? "0" : "") + std::to_string(number) + " " + name; }

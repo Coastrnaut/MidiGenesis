@@ -32,10 +32,10 @@ int lanesUsage() {
                  "  midigenesis lanes check FILE.json\n"
                  "  midigenesis lanes copy LAYOUT --out FILE.json [--name NAME] [--title TEXT] [--replace]\n"
                  "  midigenesis lanes set FILE.json --lane N [--name TEXT] [--description TEXT] [--roles A,B] [--drums A,B] [--words \"A,B\"] [--color #RRGGBB] [--range C1-E5]\n"
-                 "                                  [--map 36=24,38=26] [--switches \"KEY:ARTICULATION:NAME:WORD,...\"]   (a new number adds a lane; none empties a value)\n"
+                 "                                  [--map 36=24,40=28:WORD] [--switches \"KEY:ARTICULATION:NAME:WORD,...\"]   (a new number adds a lane; none empties a value)\n"
                  "  midigenesis lanes remove FILE.json --lane N\n"
                  "  midigenesis lanes export SONG --layout LAYOUT (--out FILE.mid [--replace] | --dir DIR [--name NAME]) [--keep-empty] [--keep-sounds]\n"
-                 "                                  [--exclude-muted] [--assign \"PART=LANE,...\"] [--report FILE.json]\n"
+                 "                                  [--exclude-muted] [--assign \"PART=LANE,...\"] [--report FILE.json] [--verbose]\n"
                  "      (one named track per lane. --out: one MIDI file; --dir: a folder with that file, one file per lane and tempo.mid. PART is a name or a number)\n"
                  "  A layout names the lanes of one DAW set, so that every song arrives on the same tracks. Keys are numbers or names; middle C is C4.\n";
     return exitcode::kUsage;
@@ -91,7 +91,7 @@ void printLane(const exporter::Lane& lane) {
     std::cout << exporter::laneTrackName(lane.number, lane.name);
     std::vector<std::string> roles, map, switches;
     for (const TrackRole r : lane.roles) roles.push_back(roleName(r));
-    for (const auto& [from, to] : lane.noteMap) map.push_back(std::to_string(from) + "=" + std::to_string(to));
+    for (const auto& m : lane.noteMap) map.push_back(std::to_string(m.from) + "=" + std::to_string(m.to) + (m.word.empty() ? "" : " (word " + m.word + ")"));
     for (const auto& k : lane.keySwitches)
         switches.push_back(exporter::keyName(k.key, 4) + " " + k.name + " (" + (k.articulation ? exporter::articulationName(*k.articulation) : "word " + k.word) + ")");
     const auto show = [](const char* label, const std::string& value) { if (!value.empty()) std::cout << " | " << label << ": " << value; };
@@ -222,10 +222,11 @@ Status applyOptions(const cli::ParsedOptions& p, exporter::Lane& lane) {
     if (const auto* v = given("map")) {
         lane.noteMap.clear();
         for (const auto& item : items(*v)) {
-            const auto pair = splitList(item, '=');
+            const auto wordAt = std::min(item.find(':'), item.size());
+            const auto pair = splitList(item.substr(0, wordAt), '=');
             const auto from = exporter::parseKey(pair.front()), to = exporter::parseKey(pair.back());
-            if (pair.size() != 2 || !from || !to) return badValue("map", item, "a pair of keys such as 36=24");
-            lane.noteMap.emplace_back(*from, *to);
+            if (pair.size() != 2 || !from || !to) return badValue("map", item, "a pair of keys such as 36=24, or 40=28:mute for parts with that word");
+            lane.noteMap.push_back({*from, *to, wordAt < item.size() ? item.substr(wordAt + 1) : std::string()});
         }
     }
     if (const auto* v = given("switches")) {
@@ -364,9 +365,10 @@ int cmdExport(const cli::ParsedOptions& p) {
     const int rc = out.empty() ? writeLaneFolder(lanes.value(), dir, value("name"), out, sha)
                                : writeLaneFile(lanes.value(), p.positional[0], out, p.flags.count("replace") > 0, sha);
     if (rc != exitcode::kOk) return rc;
-    for (const auto& line : exporter::laneReportLines(lanes.value())) std::cout << line << "\n";
+    for (const auto& line : exporter::laneReportLines(lanes.value(), p.flags.count("verbose") > 0)) std::cout << line << "\n";
     if (p.values.count("report"))
         if (auto st = writeText(value("report"), exporter::laneReportJson(lanes.value()).dump(1) + "\n"); !st.ok()) return lanesFail(exitcode::kIo, st.error().message);
+    if (!p.flags.count("verbose") && !p.values.count("report")) std::cout << "every part and lane: --verbose, or --report FILE.json\n";
     int extra = 0;
     for (const auto& l : lanes.value().lanes) extra += l.extra ? 1 : 0;
     const int tracks = static_cast<int>(lanes.value().song.tracks.size());
@@ -387,7 +389,7 @@ int runLanesCommand(int argc, char** argv) {
         {"copy", {{"out", "name", "title"}, {"replace"}}},
         {"set", {{"lane", "name", "description", "roles", "drums", "words", "color", "range", "map", "switches"}, {}}},
         {"remove", {{"lane"}, {}}},
-        {"export", {{"layout", "out", "dir", "name", "assign", "report"}, {"keep-empty", "keep-sounds", "exclude-muted", "replace"}}},
+        {"export", {{"layout", "out", "dir", "name", "assign", "report"}, {"keep-empty", "keep-sounds", "exclude-muted", "replace", "verbose"}}},
     };
     const auto t = tables.find(sub);
     if (t == tables.end()) return sub == "--help" || sub == "help" ? lanesUsage() : lanesFail(exitcode::kUsage, "unknown lanes subcommand '" + sub + "' (run midigenesis lanes for the list)");

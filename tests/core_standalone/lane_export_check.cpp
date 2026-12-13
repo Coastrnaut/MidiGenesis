@@ -79,6 +79,26 @@ int albumSong() {
     return 0;
 }
 
+// The sound decides between two names that fit equally, and finds a free lane when no name fits.
+int soundHints() {
+    Composition c = emptySong();
+    add(c, "STEAM AND VIBES", TrackRole::Other, 0, {{0, 100, 60}}).program = 121;
+    add(c, "BELL", TrackRole::Other, 1, {{0, 100, 61}}).program = 14;
+    add(c, "Ooh", TrackRole::Other, 2, {{0, 100, 62}}).program = 53;
+    add(c, "Swell", TrackRole::Lead, 3, {{0, 100, 63}}).program = 89;
+    add(c, "Swell 2", TrackRole::Other, 4, {{0, 100, 64}}).program = 89;
+    add(c, "Arps", TrackRole::Other, 5, {{0, 100, 65}});
+    const auto r = buildLaneSong(c, shippedLayout("industrial-26").value());
+    CHECK(r.ok());
+    const LaneSong& s = r.value();
+    CHECK(laneOf(s, 0) == 26 && laneOf(s, 1) == 24 && s.parts[1].reason == "words");
+    CHECK(laneOf(s, 2) == 22 && s.parts[2].reason == "sound" && laneOf(s, 3) == 21 && s.parts[3].reason == "sound");
+    CHECK(laneOf(s, 4) == 27 && laneOf(s, 5) == 19);  // the pad lane is taken; "Arps" is "arp"
+    // The short report names the part with its own track and no other part.
+    CHECK(anyHas(laneReportLines(s, false), "\"Swell 2\"") && !anyHas(laneReportLines(s, false), "\"BELL\"") && anyHas(laneReportLines(s, true), "\"BELL\""));
+    return 0;
+}
+
 int joinedNotes() {
     Composition c = emptySong();
     // The open guitar doubles one chug a little late and longer, and has a note of its own.
@@ -89,6 +109,7 @@ int joinedNotes() {
     const auto& notes = trackOf(r.value(), 12).notes;
     CHECK(notes.size() == 4 && r.value().doubled == 1 && r.value().notesIn == 5);
     CHECK(notes[0].start == 0 && notes[0].end() == 420 && notes[0].velocity == 81);
+    CHECK(anyHas(r.value().notes, "1 notes are played by several parts at once and written once, in the playing style of the louder part: 1 as \"GTR L OPEN\""));
     CHECK(notes[1].start == 240 && notes[2].start == 250);  // two notes of one part stay two
     return 0;
 }
@@ -171,7 +192,7 @@ int assignmentsAndDoubles() {
     CHECK(r.value().parts[3].reason == "left out" && anyHas(r.value().notes, "\"Silent\" is left out: it has no notes"));
     const Json j = laneReportJson(r.value());
     CHECK(j["schema"].asString() == "mg.lane_export" && j["parts"].size() == 5 && j["lanes"].asArray()[12]["double_of"].asInt() == 12);
-    CHECK(anyHas(laneReportLines(r.value()), "lane 13 \"Guitar right chug\" double of lane 12"));
+    CHECK(anyHas(laneReportLines(r.value(), true), "lane 13 \"Guitar right chug\" double of lane 12"));
 
     o.excludeMuted = true;
     o.assign.clear();
@@ -191,7 +212,7 @@ int assignmentsAndDoubles() {
 }  // namespace
 
 MG_TEST_MAIN(lane_export_check) {
-    if (albumSong() || joinedNotes() || manyParts() || controllersAndSounds() || assignmentsAndDoubles()) return 1;
+    if (albumSong() || soundHints() || joinedNotes() || manyParts() || controllersAndSounds() || assignmentsAndDoubles()) return 1;
     std::printf("lane_export_check: OK\n");
     return 0;
 }

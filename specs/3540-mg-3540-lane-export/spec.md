@@ -89,11 +89,14 @@ A song plan for a DAW may name 20 or 30 tracks; channel numbers then repeat.
 - **FR-001**: The export MUST offer two forms with the same music: one type 1 MIDI file with the tempo, metre, key and section markers and then one track per lane, in the order
   and with the number and name of the layout; and a folder with that file and one file per lane with music. Every file MUST start at bar 1 with its silence kept.
   In the folder only the song file and `tempo.mid` may hold tempo and metre.
-- **FR-002**: A part MUST be placed by, in this order: an assignment of the musician; the words of a lane that are in the part's name, most words first; the drum group of each note for drum parts; a lane of the same role that has no part yet.
+- **FR-002**: A part MUST be placed by, in this order: an assignment of the musician; the words of a lane that are in the part's name, most words first; the drum group of each note for drum parts; a free lane whose
+  words name the family of the part's program (the sound); a lane of the same role that has no part yet. Singular and plural words are the same, and the sound decides between two
+  lanes whose words fit equally well.
 - **FR-003**: A part or drum group without a lane MUST be written on a track of its own after the lanes.
 - **FR-004**: Every note of the exported parts MUST be written, except that a note doubled by another part on the same lane MUST be written once; the report MUST count these.
 - **FR-005**: The report MUST say for every lane whether it holds a part, a split of a drum kit, a double of another lane or nothing; a lane whose notes equal those of another
-  lane MUST be named as its double. It MUST also say for every part where it went and why, for every lane how many notes it has, and everything that was not written.
+  lane MUST be named as its double. It MUST say whose playing style notes have that several parts play
+  together. The command MUST show only what needs attention unless the full list is asked for. It MUST also say for every part where it went and why, for every lane how many notes it has, and everything that was not written.
 - **FR-006**: Empty lanes MUST be left out by default and kept on request; a lane's number MUST stay the same either way.
 - **FR-007**: The number of lanes with music MUST NOT be limited to 16; channels MUST repeat only between tracks of a file that is meant for a DAW, and the report MUST say so.
 - **FR-008**: Program changes and bank selects MUST be left out by default, because the instruments are chosen in the DAW; on request they MUST be kept, and then every lane that is no drum lane MUST have a channel

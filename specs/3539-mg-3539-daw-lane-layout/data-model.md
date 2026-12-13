@@ -14,5 +14,5 @@
 | lane.words | up to 24 phrases of 1 to 48 characters |
 | lane.color | `#RRGGBB` or absent |
 | lane.range | low and high, 0 to 127, low not above high |
-| lane.note_map | pairs from, to; each `from` once |
+| lane.note_map | from, to and optionally a word of the part's name; each `from` once per word |
 | lane.key_switches | key, name, and an articulation or a word |

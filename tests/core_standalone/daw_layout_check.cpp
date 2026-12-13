@@ -66,7 +66,7 @@ int refusals() {
         {"layout.words", "letter", [](LaneLayout& l) { l.lanes[0].words = {"--"}; }},
         {"layout.color", "#12345", [](LaneLayout& l) { l.lanes[0].color = "#12345"; }},
         {"layout.range", "lower", [](LaneLayout& l) { l.lanes[0].range = std::pair{60, 40}; }},
-        {"layout.note_map", "36", [](LaneLayout& l) { l.lanes[0].noteMap = {{36, 24}, {36, 25}}; }},
+        {"layout.note_map", "36", [](LaneLayout& l) { l.lanes[0].noteMap = {{36, 24}, {36, 24, "mute"}, {36, 25}}; }},
         {"layout.key_switches", "Mute", [](LaneLayout& l) { l.lanes[0].keySwitches = {{24, "Mute", std::nullopt, ""}}; }},
         {"layout.key_switches", "mute", [](LaneLayout& l) { l.lanes[0].keySwitches = {{24, "A", std::nullopt, "mute"}, {25, "B", std::nullopt, "mute"}}; }},
     };
@@ -99,7 +99,7 @@ int valuesAndKeys() {
     auto l = shippedLayout("industrial-26").value();
     Lane& guitar = l.lanes[11];
     guitar.range = std::pair{24, 76};
-    guitar.noteMap = {{40, 28}};
+    guitar.noteMap = {{40, 28}, {40, 16, "mute"}};
     guitar.keySwitches = {{12, "Palm mute", std::nullopt, "mute"}, {30, "Short", Articulation::Staccato, ""}};
     CHECK(checkLayout(l).ok());
     CHECK(layoutWarnings(l).size() == 1 && has(layoutWarnings(l)[0], "Short"));
@@ -111,7 +111,7 @@ int valuesAndKeys() {
     CHECK(!parseKeyRange("C1") && !parseKeyRange("C1-"));
 
     CHECK(drumGroup(36) == "kick" && drumGroup(38) == "snare" && drumGroup(42) == "hats" && drumGroup(49) == "cymbals" && drumGroup(45) == "toms" && drumGroup(56) == "percussion");
-    CHECK(phraseFits("lead guitar", "LEAD 2 GUITAR") && !phraseFits("bass", "Bassoon") && phraseFits("gtr l", "gtr_l-mute"));
+    CHECK(phraseFits("lead guitar", "LEAD 2 GUITAR") && !phraseFits("bass", "Bassoon") && phraseFits("bell", "BELLS") && phraseFits("toms", "Tom 2") && !phraseFits("bas", "bass") && phraseFits("gtr l", "gtr_l-mute"));
     CHECK(laneTrackName(9, "Picked bass") == "09 Picked bass" && laneTrackName(26, "Choir") == "26 Choir");
     return 0;
 }

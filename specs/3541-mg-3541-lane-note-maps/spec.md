@@ -57,7 +57,7 @@ A lane names the key that switches its instrument to muted notes or to staccato.
 
 ### Functional Requirements
 
-- **FR-001**: A lane's note map MUST change the key of each note of that lane in the exported file only.
+- **FR-001**: A lane's note map MUST change the key of each note of that lane in the exported file only. An entry MAY count only for parts with a word in their name.
 - **FR-002**: Notes outside a lane's range MUST be counted and named in the report, and MUST be written unchanged. The range of a lane MUST be used instead of a standard range.
 - **FR-003**: A key switch MUST be written before the first note it applies to and again when the playing style changes; it MUST be chosen by the note's articulation or by a word in the part's name.
 - **FR-004**: The report MUST count mapped notes, notes out of range and key switches per lane.

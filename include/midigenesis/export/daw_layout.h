@@ -32,6 +32,14 @@ struct LaneKeySwitch {
     bool operator==(const LaneKeySwitch&) const = default;
 };
 
+// One key of the song and the key the instrument has it on. With a word the entry counts only for parts whose name holds
+// it, before the entries without one: muted notes may have their own keys.
+struct LaneKeyMap {
+    int from = 0, to = 0;
+    std::string word = {};
+    bool operator==(const LaneKeyMap&) const = default;
+};
+
 struct Lane {
     int number = 0;                            // 1..99, unique
     std::string name;                          // 1..48 bytes, unique
@@ -41,7 +49,7 @@ struct Lane {
     std::vector<std::string> words;            // phrases that recognise a part by its name
     std::string color;                         // "#RRGGBB" or empty; for the person, a MIDI file holds no colour
     std::optional<std::pair<int, int>> range;  // lowest and highest key of the instrument
-    std::vector<std::pair<int, int>> noteMap;  // key in the song -> key in the file
+    std::vector<LaneKeyMap> noteMap;
     std::vector<LaneKeySwitch> keySwitches;
     bool operator==(const Lane&) const = default;
 };
@@ -76,9 +84,8 @@ std::optional<int> parseKey(const std::string& text);
 // "C1-E5", "28-76".
 std::optional<std::pair<int, int>> parseKeyRange(const std::string& text);
 std::vector<std::string> nameWords(const std::string& text);  // lower-case words of letters and digits
+bool sameWord(const std::string& a, const std::string& b);  // two words of nameWords; "bell" and "bells" are the same
 bool phraseFits(const std::string& phrase, const std::string& name);  // all words of the phrase are in the name
-// The number of words of the longest phrase of the lane that fits `name`; 0 = none fits.
-int wordFit(const Lane& lane, const std::string& name);
 std::string laneTrackName(int number, const std::string& name);  // "09 Picked bass"
 
 }  // namespace mg::exporter

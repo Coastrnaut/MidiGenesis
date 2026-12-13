@@ -22,6 +22,27 @@ bool isDrumPart(const Track& t) {
     return t.role == TrackRole::Drums || t.role == TrackRole::Percussion || (t.channel & 0x0F) == kPercussionChannel;
 }
 
+// What a General MIDI program sounds like, as the layouts' phrases call it. Empty: it says too little about a lane.
+std::string soundPhrase(int program) {
+    struct Family { int last; const char* phrase; };
+    static constexpr Family kFamilies[] = {
+        {7, "piano"}, {15, "bells"}, {23, "organ"}, {25, "acoustic guitar"}, {27, "clean guitar"}, {31, ""}, {37, "bass"}, {39, "synth bass"},
+        {47, "strings"}, {51, "strings"}, {54, "choir"}, {55, "stabs"}, {63, "brass"}, {79, "winds"}, {87, "lead"}, {95, "pad"}, {103, "effects"},
+        {111, ""}, {112, "bells"}, {115, "percussion"}, {116, "impacts"}, {117, "toms"}, {118, "percussion"}, {119, "reverse"}, {127, "effects"}};
+    for (const auto& f : kFamilies)
+        if (program <= f.last) return f.phrase;
+    return {};
+}
+// Program 0 is also what a part without any program has, so it is a hint for piano parts only.
+bool soundFits(const Lane& lane, const Track& t) {
+    const auto sound = nameWords(soundPhrase(t.program));
+    if (sound.empty() || (t.program == 0 && t.role != TrackRole::Piano)) return false;
+    return std::any_of(lane.words.begin(), lane.words.end(), [&](const std::string& phrase) {
+        const auto words = nameWords(phrase);
+        return std::equal(words.begin(), words.end(), sound.begin(), sound.end(), sameWord);
+    });
+}
+
 // The notes that one part brings to one lane.
 struct Share {
     std::size_t part = 0;  // index into Composition::tracks
@@ -73,8 +94,8 @@ public:
         put(part, targets.back(), std::move(notes), "none", split);
     }
 
-    // The lane whose phrase has the most words of the part's name. A lane that another phrase has filled is taken: two
-    // different parts do not share an instrument by chance.
+    // The lane whose phrase has the most words of the part's name; of two equal ones the lane that fits the sound too. A
+    // lane that another phrase has filled is taken: two different parts do not share an instrument by chance.
     bool byWords(std::size_t part) {
         const std::string name = partName(c_.tracks[part]);
         std::size_t best = 0;
@@ -82,15 +103,15 @@ public:
         std::string phrase;
         for (const auto& l : layout_.lanes)
             for (const auto& w : l.words)
-                if (phraseFits(w, name) && nameWords(w).size() > best) {
-                    best = nameWords(w).size();
+                if (const std::size_t fit = 2 * nameWords(w).size() + (soundFits(l, c_.tracks[part]) ? 1 : 0); phraseFits(w, name) && fit > best) {
+                    best = fit;
                     lane = &l;
                     phrase = w;
                 }
         if (!lane) return false;
         Target& t = *target(lane->number);
-        if (!t.shares.empty() && !t.phrases.count(phrase)) putOnOwnTrack(part, c_.tracks[part].notes, false);
-        else put(part, t, c_.tracks[part].notes, "words");
+        if (!t.shares.empty() && !t.phrases.count(phrase)) return false;  // the later rules may find a free lane
+        put(part, t, c_.tracks[part].notes, "words");
         t.phrases.insert(phrase);
         return true;
     }
@@ -108,6 +129,16 @@ public:
         }
         for (auto& [number, notes] : perLane) put(part, *target(number), std::move(notes), "drum group", true);
         if (!rest.empty()) putOnOwnTrack(part, std::move(rest), !perLane.empty());
+    }
+    // A free lane whose phrases name the sound of the part's program.
+    bool bySound(std::size_t part) {
+        for (const auto& l : layout_.lanes) {
+            Target& lane = *target(l.number);
+            if (!lane.shares.empty() || !soundFits(l, c_.tracks[part])) continue;
+            put(part, lane, c_.tracks[part].notes, "sound");
+            return true;
+        }
+        return false;
     }
     void byRole(std::size_t part) {
         const Track& t = c_.tracks[part];
@@ -140,10 +171,15 @@ std::vector<std::size_t> assignedParts(const Composition& c, const std::string& 
 }
 
 // ---------------- joining the parts of one lane ----------------
-// Two parts that play the same key at the same moment (a layered guitar) give one note: as long and as loud as the longer
-// and the louder one. Starts up to a 64th note apart count as the same moment. Notes of one part are never joined.
-// `partOf` gets the part of every written note.
-std::vector<Note> joinNotes(const std::vector<Share>& shares, int ppq, int& doubled, std::vector<std::size_t>& partOf) {
+struct Joined {
+    std::vector<Note> notes;
+    std::vector<std::size_t> partOf;  // the part whose playing style each note has
+    std::vector<bool> several;        // whether several parts play the note
+};
+// Two parts that play the same key at the same moment (a layered guitar) give one note. It is as long as the longer one and
+// has the loudness and the playing style of the louder one. Starts up to a 64th note apart count as the same moment. Notes of
+// one part are never joined.
+Joined joinNotes(const std::vector<Share>& shares, int ppq, int& doubled) {
     struct From { Note note; std::size_t part; };
     std::vector<From> all;
     for (const auto& s : shares)
@@ -153,36 +189,64 @@ std::vector<Note> joinNotes(const std::vector<Share>& shares, int ppq, int& doub
     });
     struct Kept { std::size_t at; std::set<std::size_t> parts; };
     std::map<int, Kept> last;  // key -> the last written note of that key
-    std::vector<Note> out;
+    Joined j;
+    auto& out = j.notes;
     for (const auto& x : all) {
         const auto it = last.find(x.note.pitch);
         if (it != last.end() && x.note.start - out[it->second.at].start <= ppq / 16 && !it->second.parts.count(x.part)) {
             Note& kept = out[it->second.at];
             kept.duration = std::max(kept.end(), x.note.end()) - kept.start;
-            kept.velocity = std::max(kept.velocity, x.note.velocity);
+            if (x.note.velocity > kept.velocity) {
+                kept.velocity = x.note.velocity;
+                kept.articulation = x.note.articulation;
+                j.partOf[it->second.at] = x.part;
+            }
+            j.several[it->second.at] = true;
             it->second.parts.insert(x.part);
             ++doubled;
             continue;
         }
         last[x.note.pitch] = {out.size(), {x.part}};
         out.push_back(x.note);
-        partOf.push_back(x.part);
+        j.partOf.push_back(x.part);
+        j.several.push_back(false);
     }
-    return out;
+    return j;
+}
+
+// Says whose playing style the joined notes of a lane have: an open chord may have won over a muted one.
+void reportStyles(const Composition& c, const LaneTrack& lane, const Joined& j, std::vector<std::string>& lines) {
+    std::map<std::size_t, int> kept;  // part -> joined notes with its style
+    int several = 0;
+    for (std::size_t i = 0; i < j.notes.size(); ++i)
+        if (j.several[i]) {
+            ++kept[j.partOf[i]];
+            ++several;
+        }
+    if (several == 0) return;
+    std::string line = "lane " + std::to_string(lane.number) + " " + quoted(lane.name) + ": " + std::to_string(several) +
+                       " notes are played by several parts at once and written once, in the playing style of the louder part:";
+    for (const auto& [part, n] : kept) line += (line.back() == ':' ? " " : ", ") + std::to_string(n) + " as " + quoted(partName(c.tracks[part]));
+    lines.push_back(line);
 }
 
 // ---------------- the instrument of a lane (MG-3541) ----------------
 // Moves keys as the lane's note map says. Before joining, so that two keys sent to one key are joined as well.
-void mapKeys(const Lane& lane, std::vector<Share>& shares, LaneTrack& report) {
+void mapKeys(const Composition& c, const Lane& lane, std::vector<Share>& shares, LaneTrack& report) {
     if (lane.noteMap.empty()) return;
-    const std::map<int, int> to(lane.noteMap.begin(), lane.noteMap.end());
     report.mapped = 0;
-    for (auto& s : shares)
+    for (auto& s : shares) {
+        std::map<int, int> to;  // an entry with a word of this part's name comes first, so it stays
+        for (const auto& m : lane.noteMap)
+            if (!m.word.empty() && phraseFits(m.word, partName(c.tracks[s.part]))) to.emplace(m.from, m.to);
+        for (const auto& m : lane.noteMap)
+            if (m.word.empty()) to.emplace(m.from, m.to);
         for (auto& n : s.notes)
             if (const auto it = to.find(n.pitch); it != to.end()) {
                 n.pitch = it->second;
                 ++*report.mapped;
             }
+    }
 }
 
 void countRange(const Lane& lane, const std::vector<Note>& notes, LaneTrack& report) {
@@ -349,7 +413,7 @@ Result<LaneSong> buildLaneSong(const Composition& c, const LaneLayout& layout, c
     }
     if (open.empty()) return R::fail("lanes.empty", "the song has no part with notes to export");
 
-    // Assignments, then names, then drum groups, then roles; a role takes a free lane only, so it comes last.
+    // Assignments, then names, then drum groups, then sounds, then roles; the last two take free lanes only.
     std::erase_if(open, [&](std::size_t i) {
         if (assigned[i] == 0) return false;
         place.put(i, *place.target(assigned[i]), c.tracks[i].notes, "assigned");
@@ -361,6 +425,7 @@ Result<LaneSong> buildLaneSong(const Composition& c, const LaneLayout& layout, c
         place.byDrumGroup(i);
         return true;
     });
+    std::erase_if(open, [&](std::size_t i) { return place.bySound(i); });
     for (const std::size_t i : open) place.byRole(i);
 
     out.song = c;
@@ -384,12 +449,13 @@ Result<LaneSong> buildLaneSong(const Composition& c, const LaneLayout& layout, c
             track.role = first.role;
             track.program = first.program;
             drums = isDrumPart(first);
-            std::vector<std::size_t> partOf;
-            if (from) mapKeys(*from, t.shares, lane);
-            track.notes = joinNotes(t.shares, c.timeMap.ppq(), lane.doubled, partOf);
+            if (from) mapKeys(c, *from, t.shares, lane);
+            Joined joined = joinNotes(t.shares, c.timeMap.ppq(), lane.doubled);
+            reportStyles(c, lane, joined, out.notes);
+            track.notes = std::move(joined.notes);
             if (from) {
                 countRange(*from, track.notes, lane);
-                switches[out.song.tracks.size()] = keySwitchNotes(c, *from, track.notes, partOf, lane, out.notes);
+                switches[out.song.tracks.size()] = keySwitchNotes(c, *from, track.notes, joined.partOf, lane, out.notes);
             }
             track.controls = joinControls(c, t, out.notes);
             lane.kind = std::all_of(t.shares.begin(), t.shares.end(), [](const Share& s) { return s.split; }) ? LaneKind::DrumSplit : LaneKind::Part;
@@ -505,14 +571,18 @@ Json laneReportJson(const LaneSong& s) {
     return j;
 }
 
-std::vector<std::string> laneReportLines(const LaneSong& s) {
+std::vector<std::string> laneReportLines(const LaneSong& s, bool all) {
     std::vector<std::string> out;
     const auto nameOf = [&s](int number) {
         for (const auto& l : s.lanes)
             if (l.number == number) return l.name;
         return std::string();
     };
+    const auto isExtra = [&s](int number) {
+        return std::any_of(s.lanes.begin(), s.lanes.end(), [&](const LaneTrack& l) { return l.number == number && l.extra; });
+    };
     for (const auto& p : s.parts) {
+        if (!all && std::none_of(p.lanes.begin(), p.lanes.end(), [&](const auto& l) { return isExtra(l.first); })) continue;
         std::string line = "part " + std::to_string(p.number) + " " + quoted(p.name) + " -> ";
         for (std::size_t i = 0; i < p.lanes.size(); ++i)
             line += (i ? ", " : "") + std::to_string(p.lanes[i].first) + " " + quoted(nameOf(p.lanes[i].first)) + " notes=" + std::to_string(p.lanes[i].second);
@@ -521,6 +591,7 @@ std::vector<std::string> laneReportLines(const LaneSong& s) {
         out.push_back(line + (p.muted ? " muted in the song" : ""));
     }
     for (const auto& l : s.lanes) {
+        if (!all && l.outOfRange == 0) continue;
         std::string line = "lane " + std::to_string(l.number) + " " + quoted(l.name) + " ";
         line += l.kind == LaneKind::Double ? "double of lane " + std::to_string(l.doubleOf) : laneKindName(l.kind);
         if (l.kind == LaneKind::Empty) line += l.track < 0 ? " (no track)" : " (empty track)";

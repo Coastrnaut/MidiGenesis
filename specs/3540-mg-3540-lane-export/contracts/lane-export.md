@@ -2,10 +2,11 @@
 
 ```text
 midigenesis lanes export SONG --layout LAYOUT (--out FILE.mid | --dir DIR [--name NAME]) [--keep-empty] [--keep-sounds] [--exclude-muted]
-                         [--assign "PART=LANE,PART=LANE"] [--report FILE.json] [--replace]
+                         [--assign "PART=LANE,PART=LANE"] [--report FILE.json] [--replace] [--verbose]
 ```
 
-`PART` is the part's name or its number in the song. Output: one line per part, one per lane, one per thing that was not written, and a last line
+`PART` is the part's name or its number in the song. Output with `--verbose`: one line per part, one per lane, one per
+note, and a last line. Without it: only the parts on a track of their own, the lanes with notes out of range, the notes and the last line
 
 ```text
 part 1 "GTR L MUTE" -> 12 "Guitar left chug" notes=412 (words)

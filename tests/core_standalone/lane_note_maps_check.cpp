@@ -60,7 +60,7 @@ MG_TEST_MAIN(lane_note_maps_check) {
 
     // The low C is counted and kept.
     CHECK(lane(s, 12).outOfRange == 1 && lane(s, 12).lowest == 24 && lane(s, 12).highest == 47);
-    CHECK(anyHas(laneReportLines(s), "out_of_range=1 lowest=C1 highest=B2 allowed=D1-E5"));
+    CHECK(anyHas(laneReportLines(s, false), "out_of_range=1 lowest=C1 highest=B2 allowed=D1-E5"));
 
     // Mute before the first note (not before the song), open a 32nd before the chord, nothing for the last note.
     std::vector<Note> switches;
@@ -79,6 +79,17 @@ MG_TEST_MAIN(lane_note_maps_check) {
     layout.lanes[11].keySwitches.pop_back();
     const auto half = buildLaneSong(c, layout);
     CHECK(half.ok() && lane(half.value(), 12).keySwitches == 1 && anyHas(half.value().notes, "2 notes or chords have no key switch of their own"));
+
+    // Muted notes with keys of their own: a mute and an open note played together are both written.
+    Composition both = song();
+    both.tracks[2].notes[0].start = 0;
+    both.tracks[2].notes[0].pitch = 24;
+    CHECK(buildLaneSong(both, plain).value().doubled == 1);
+    layout = plain;
+    layout.lanes[11].noteMap = {{24, 12, "mute"}};
+    const auto own = buildLaneSong(both, layout);
+    CHECK(own.ok() && own.value().doubled == 0 && lane(own.value(), 12).mapped == 1);
+    CHECK(notes(own.value(), 12)[0].pitch == 12 && notes(own.value(), 12)[1].pitch == 24);
 
     // The song is the same as before, and a layout without these settings gives the same tracks as before.
     CHECK(c.tracks == song().tracks);

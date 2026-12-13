@@ -23,15 +23,19 @@ They name lanes and roles only. Which instrument sits on a lane is your choice, 
 The first rule that fits decides:
 
 1. `--assign "VOICE LINE=18,3=9"`: the part with this name, or with this number in the song, goes to this lane.
-2. **Words.** A phrase of a lane occurs in the part's name ("gtr l" in "GTR L MUTE"). The phrase with the most words wins.
-   Parts recognised by the same phrase share the lane; a part that another phrase brings to a taken lane gets its own track.
+2. **Words.** A phrase of a lane occurs in the part's name ("gtr l" in "GTR L MUTE"). The phrase with the most words wins;
+   of two equal ones, the lane that fits the part's sound. "bell" and "bells" are the same word.
+   Parts recognised by the same phrase share the lane; a part that another phrase brings to a taken lane goes on to the next rules.
 3. **Drums.** The notes of a drum part are divided: kick, snare, hats, cymbals, toms, percussion.
-4. **Role.** The first lane of the part's role (bass, pad, lead, ...) that is still free.
-5. Otherwise the part gets its own track after the layout's lanes.
+4. **Sound.** A free lane whose words name the family of the part's program: bells, choir, pad, strings, bass, effects.
+5. **Role.** The first lane of the part's role (bass, pad, lead, ...) that is still free.
+6. Otherwise the part gets its own track after the layout's lanes.
 
-No part is dropped silently. The report lists every part with its lane, every lane, and everything that was not written;
-`--report FILE.json` saves it. For each lane it says what is really on it: a `part`, a `drum split`, a `double` of another
-lane (the same notes) or `empty`. Where two parts of one lane play the same key together, the note is written once.
+No part is dropped silently. The command prints what needs attention: parts on their own track, notes out of range, and what
+is not written. `--verbose` prints every part and every lane, and `--report FILE.json` saves all of it. For each lane it says what is really on it: a `part`, a `drum split`, a `double` of another
+lane (the same notes) or `empty`. Where two parts of one lane play the same key together, the note is written once, as long as the longer
+one and in the playing style of the louder one; the report counts whose style stayed. To keep both a muted and an open note,
+give the muted ones keys of their own (below).
 
 ## What is in the files
 
@@ -71,7 +75,8 @@ midigenesis lanes set my-set.json --lane 12 --switches "C0::Palm mute:mute,D0:no
 ```
 
 - `--map` moves keys: the kick on key 36 is written on key 24. The shipped layouts use the General MIDI drum keys; look up
-  the keys of your library and fill them in.
+  the keys of your library and fill them in. `40=28:mute` counts only for parts with "mute" in their name, so muted notes can
+  go to the keys where your instrument has them.
 - `--range` names the keys the instrument can play. Notes outside it are counted in the report and still written. This helps
   with low tunings.
 - `--switches` names the keys that change the way of playing, as `KEY:ARTICULATION:NAME:WORD` with either an articulation

@@ -53,7 +53,7 @@ foreach(_i RANGE 25)
 endforeach()
 
 # Maps and key switches, a new lane, a removed lane.
-lanes(0 "changed lane 1" set my.json --lane 1 --map 36=24,35=24)
+lanes(0 "changed lane 1" set my.json --lane 1 --map 36=24,35=24,36=12:mute)
 lanes(0 "lies inside" set my.json --lane 12 --switches "C0:staccato:Short,C2::Palm mute:mute")
 lanes(0 "added lane 27" set my.json --lane 27 --name "Voice guide" --words "voice line,vox")
 lanes(0 "lanes=26" remove my.json --lane 25)
