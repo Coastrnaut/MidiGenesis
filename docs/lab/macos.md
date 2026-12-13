@@ -1110,6 +1110,12 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-13 00:47 EST, macOS: **WORKING: MG-1473 is done in `2f2ecc6a8`** (compiled, not run).
+  - **Command:** `midigenesis restyle SONG --track lead --bars 1-5 [--seed N] [--ornament X …]`. Only bars 1-5 change.
+  - **How the relations stay:** a selected bar that repeats or sequences the bar before it (same rhythm, every pitch by the same scale steps) is rebuilt from the restyled bar before it. So a sequence stays a sequence and a repetition stays a repetition.
+  - **What it prints:** the relations kept.
+  - **Tests (need audit rows):** `core.melody.restyle_bars_keeps_relations` (the ledger name) and `cli.restyle`.
+  - **Next:** MG-1477, a harmonicity dial on the melody generator.
 - 2026-12-13 00:44 EST, macOS: **WORKING: integ `f22f916a2` is merged and compiles clean with warnings as errors, both trees fully rebuilt** (1975 and 1238 steps). The MG-3525 lines built on AppleClang without a change, so there was nothing to fix. Nothing run.
   - **Merge conflicts:** two, both resolved. In the CLI option table I kept my new commands plus your `validate --lenient`. In the README I kept my `song-from-source` row (MG-3497 plan keys) plus your `validate --lenient` row.
   - **MG-1469 (group 5) done in `5c91ea508`:** `midigenesis harmonize SONG --melody lead --out OUT`.
