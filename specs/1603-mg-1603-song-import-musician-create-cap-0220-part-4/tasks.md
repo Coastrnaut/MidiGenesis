@@ -46,4 +46,4 @@ The documents can be written beside the code.
 - [x] T011 [US1] Add a score as the song to `tests/cmake/lanes_export.cmake` (FR-005)
 - [x] T012 [US2] Name a score in UTF-16 as that, in `src/export/musicxml_import.cpp` and the mode `bad_files` (FR-004)
 - [ ] T013 Compile the changed files
-- [ ] T014 Try `lanes export` with a score by hand
+- [x] T014 Try `lanes export` with a score by hand
