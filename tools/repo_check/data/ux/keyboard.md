@@ -1,6 +1,6 @@
 # Keyboard action map (MG-527)
 
-Reference for every keyboard-bound command of the studio window. Default keys are in portable text, so they are the same on every platform. The keyboard path lists the command's key, then its access-key path through the menus. CTest `test_keyboard_action_map` (referenceTableMatchesLiveMap) compares this table with the live window and fails on any difference. Feature notes and sources: [specs/527-mg-527-keyboard-action-map](../../../../../../specs/527-mg-527-keyboard-action-map/spec.md), [research page](../../../../../../specs/527-mg-527-keyboard-action-map/research.md).
+Reference for every keyboard-bound command of the studio window. Default keys are in portable text, so they are the same on every platform. The keyboard path lists the command's key, then its access-key path through the menus. CTest `test_keyboard_action_map` (referenceTableMatchesLiveMap) compares this table with the live window and fails on any difference. Feature notes and sources: [specs/527-mg-527-keyboard-action-map](../../../../specs/527-mg-527-keyboard-action-map/spec.md), [research page](../../../../specs/527-mg-527-keyboard-action-map/research.md).
 
 ## Conventions
 
@@ -194,7 +194,7 @@ Automated evidence only: a Narrator walkthrough of these keys is owner-pending (
 
 ## Spoken names (MG-529)
 
-Every control that the keyboard reaches has a spoken name: the name Qt passes to screen readers. Each name is at least 2 characters long and contains a letter. It does not end with its control type, and no two buttons in the same panel share it. Every table names its columns. Status texts are read with their current content, and their caption is the description. Each row in the Tracks panel is read as its number, name, colour in words, pattern, role, and mute, solo and lock state. The row also shows the palette colour as a swatch. CTest `test_accessible_naming` scans the window and the studio dialogs. Rules: [research page](../../../../../../specs/529-mg-529-accessible-naming/research.md); results: [measured-results.md](../performance/measured-results.md).
+Every control that the keyboard reaches has a spoken name: the name Qt passes to screen readers. Each name is at least 2 characters long and contains a letter. It does not end with its control type, and no two buttons in the same panel share it. Every table names its columns. Status texts are read with their current content, and their caption is the description. Each row in the Tracks panel is read as its number, name, colour in words, pattern, role, and mute, solo and lock state. The row also shows the palette colour as a swatch. CTest `test_accessible_naming` scans the window and the studio dialogs. Rules: [research page](../../../../specs/529-mg-529-accessible-naming/research.md); results: [measured-results.md](../../../../docs/lab/engineering/rounds/round3/performance/measured-results.md).
 
 ## Layered piano roll (MG-530)
 
@@ -255,7 +255,7 @@ Automated evidence only. The table shows that the key paths exist and work in Qt
 The Studio 2.0 shell (MG-393 onward; the default since the MG-406 parity gate, with the classic studio behind
 `--shell=classic`) has every binding of the table above, unchanged, plus the commands below. Key overrides are one map
 for both shells (`keymap/` settings); CTest `test_shell_parity` compares every classic menu command's keys, default
-and overridden, with the Studio 2.0 window (docs/lab/engineering/rounds/round3/ux/shell-parity.md). CTest `test_keyboard_action_map` (studio2TableMatchesLiveMap)
+and overridden, with the Studio 2.0 window (docs/lab/engineering/rounds/round3/performance/measured-results.md). CTest `test_keyboard_action_map` (studio2TableMatchesLiveMap)
 compares the whole file with a studio2 window. Workspace switches change only what is shown: the song, selection and
 transport stay as they are.
 

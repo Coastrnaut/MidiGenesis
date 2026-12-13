@@ -590,7 +590,7 @@ std::vector<gov::Plant> plants(const fs::path& repo) {
          edit(H, "Read CLAUDE.md", std::string("Co-") + "Authored-" + "By: x\nRead CLAUDE.md")},
         {"prompt_without_ledger", "H3", edit(H, ".autonomy/ledger.json (current", "the ledger (current")},
         {"limitation_path_missing", "H6",
-         edit(H, "`docs/lab/engineering/rounds/round3/performance/gate.md`",
+         edit(H, "`docs/lab/engineering/rounds/round3/performance/measured-results.md`",
               "`docs/lab/engineering/rounds/round3/performance/none.md`")},
         {"limitation_topic_missing", "H6", [](const fs::path& r) { removeLineStartingWith(r, "| Undocked"); }},
         {"backlog_too_short", "H7",

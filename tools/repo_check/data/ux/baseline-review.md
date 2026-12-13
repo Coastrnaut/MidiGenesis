@@ -1,7 +1,7 @@
 # MG-302 Baseline UX review: workflows, duplicate controls and known gaps
 
 Baseline: the studio as it stands on main after Round 2. Inventory data, generated from the live window:
-[inventory.md](../../../../../../tests/resources/generated/engineering/rounds/round3/ux/inventory.md) and [inventory.json](inventory.json). Research: [MG-302 research page](../../../../../../specs/302-mg-302-baseline-ux-inventory/research.md).
+[inventory.md](../../../../tests/resources/generated/engineering/rounds/round3/ux/inventory.md) and [inventory.json](inventory.json). Research: [MG-302 research page](../../../../specs/302-mg-302-baseline-ux-inventory/research.md).
 Every backticked identifier below is an inventory id. CTest `ux.inventory_drift` fails if any of them stops
 resolving. This is an automated structural review by the engineering agent. It is not user research, no
 participant saw the UI, and no claim about usability is made.
@@ -15,6 +15,8 @@ Platform plugin `windows`, style `windows11`. The OS colour scheme on the captur
 colour scheme. **No conceptual drawing appears in MG-302.** Wireframes from MG-311 onward will carry a
 "conceptual" label.
 
+Ten of the 17 captures left the tree on 2026-12-12 (marked "version control" below; `git show da4674fb7:docs/lab/engineering/rounds/round3/ux/screenshots/<file>`); seven stay because planned features name them.
+
 Limitations: the `windows11` style follows the OS dark scheme even when the application "light"
 palette is applied, so the light capture looks dark. Fonts and DPI are those of the capture host. The
 `offscreen` platform renders no glyphs on Windows (checked: text appears as boxes), so captures from it
@@ -22,23 +24,23 @@ are not committed. Regenerate with `cmake -DMODE=screenshots -DTOOL=<mg_studio_t
 
 | Subject | File | App theme |
 |---|---|---|
-| Main window | [window-light-windows.png](screenshots/window-light-windows.png) | light |
-| Main window | [window-dark-windows.png](screenshots/window-dark-windows.png) | dark |
-| Main window | [window-high-contrast-windows.png](screenshots/window-high-contrast-windows.png) | high contrast |
-| `dock:dockTracks` | [dock-dockTracks-windows.png](screenshots/dock-dockTracks-windows.png) | light |
-| `dock:dockChords` | [dock-dockChords-windows.png](screenshots/dock-dockChords-windows.png) | light |
-| `dock:dockQuality` | [dock-dockQuality-windows.png](screenshots/dock-dockQuality-windows.png) | light |
-| `dock:dockVariations` | [dock-dockVariations-windows.png](screenshots/dock-dockVariations-windows.png) | light |
-| `dock:dockJobs` | [dock-dockJobs-windows.png](screenshots/dock-dockJobs-windows.png) | light |
-| `dock:dockEvaluation` | [dock-dockEvaluation-windows.png](screenshots/dock-dockEvaluation-windows.png) | light |
-| `dock:instrumentPreviewDock` | [dock-instrumentPreviewDock-windows.png](screenshots/dock-instrumentPreviewDock-windows.png) | light |
-| `dock:dockModels` | [dock-dockModels-windows.png](screenshots/dock-dockModels-windows.png) | light |
-| `dock:dockLibrary` | [dock-dockLibrary-windows.png](screenshots/dock-dockLibrary-windows.png) | light |
-| `dock:dockMgl` | [dock-dockMgl-windows.png](screenshots/dock-dockMgl-windows.png) | light |
-| `dock:dockGenerators` | [dock-dockGenerators-windows.png](screenshots/dock-dockGenerators-windows.png) | light |
-| `dock:dockComposerSession` | [dock-dockComposerSession-windows.png](screenshots/dock-dockComposerSession-windows.png) | light |
-| `dock:dockProviderStudio` | [dock-dockProviderStudio-windows.png](screenshots/dock-dockProviderStudio-windows.png) | light |
-| `dock:dockComposerWorkbench` | [dock-dockComposerWorkbench-windows.png](screenshots/dock-dockComposerWorkbench-windows.png) | light |
+| Main window | window-light-windows.png (version control) | light |
+| Main window | window-dark-windows.png (version control) | dark |
+| Main window | [window-high-contrast-windows.png](../../../../docs/lab/engineering/rounds/round3/ux/screenshots/window-high-contrast-windows.png) | high contrast |
+| `dock:dockTracks` | [dock-dockTracks-windows.png](../../../../docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockTracks-windows.png) | light |
+| `dock:dockChords` | [dock-dockChords-windows.png](../../../../docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockChords-windows.png) | light |
+| `dock:dockQuality` | dock-dockQuality-windows.png (version control) | light |
+| `dock:dockVariations` | [dock-dockVariations-windows.png](../../../../docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockVariations-windows.png) | light |
+| `dock:dockJobs` | dock-dockJobs-windows.png (version control) | light |
+| `dock:dockEvaluation` | [dock-dockEvaluation-windows.png](../../../../docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockEvaluation-windows.png) | light |
+| `dock:instrumentPreviewDock` | dock-instrumentPreviewDock-windows.png (version control) | light |
+| `dock:dockModels` | [dock-dockModels-windows.png](../../../../docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockModels-windows.png) | light |
+| `dock:dockLibrary` | dock-dockLibrary-windows.png (version control) | light |
+| `dock:dockMgl` | dock-dockMgl-windows.png (version control) | light |
+| `dock:dockGenerators` | dock-dockGenerators-windows.png (version control) | light |
+| `dock:dockComposerSession` | [dock-dockComposerSession-windows.png](../../../../docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockComposerSession-windows.png) | light |
+| `dock:dockProviderStudio` | dock-dockProviderStudio-windows.png (version control) | light |
+| `dock:dockComposerWorkbench` | dock-dockComposerWorkbench-windows.png (version control) | light |
 
 ## Layout at a glance
 
@@ -84,7 +86,7 @@ are not committed. Regenerate with `cmake -DMODE=screenshots -DTOOL=<mg_studio_t
 
 ## Known gaps
 
-Gaps G1..G5 are computed automatically into [inventory.md](../../../../../../tests/resources/generated/engineering/rounds/round3/ux/inventory.md#computed-gaps), so the counts stay current.
+Gaps G1..G5 are computed automatically into [inventory.md](../../../../tests/resources/generated/engineering/rounds/round3/ux/inventory.md#computed-gaps), so the counts stay current.
 
 - **G1 Hidden docks are unreachable once closed.** 12 of 14 docks have no menu action, including `dock:dockModels`, `dock:dockProviderStudio`, `dock:dockComposerSession`, `dock:dockMgl`, `dock:dockGenerators` and `dock:dockLibrary`. Only `action:actionInstrumentPreview` and `action:actionComposerWorkbench` can reopen a dock. Every dock is closable. *Resolved by MG-527:* View > Panels reopens the other 12 (for example `action:actionShowLibrary`).
 - **G2 Mnemonic conflicts.** `menu:Tools` and `menu:Transport` both use Alt+T. Inside `dock:dockGenerators`, the local Alt+E export shortcut shadows the Alt+E mnemonic of `menu:Edit` while that panel has focus. The View menu actions have no mnemonics. *Resolved by MG-527:* Transport now uses Alt+N, the export shortcut is now `shortcut:dock:dockGenerators/Alt+X`, and every View command has an access key ([keyboard.md](keyboard.md)).

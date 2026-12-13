@@ -37,7 +37,7 @@ constexpr bool kOptimized = true;
 constexpr bool kOptimized = false;
 #endif
 
-// The documented bounds (docs/lab/engineering/rounds/round3/migration.md): 256 MiB file and JSON text, depth 128, 12,000,000 elements.
+// The documented bounds (docs/lab/engineering/rounds/migrations.md): 256 MiB file and JSON text, depth 128, 12,000,000 elements.
 static_assert(kMaxProjectFileBytes == 256u * 1024u * 1024u);
 static_assert(kMaxProjectJsonElements == 12'000'000u);
 

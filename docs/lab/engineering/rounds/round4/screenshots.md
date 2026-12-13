@@ -34,7 +34,7 @@ The same run contains the MG-302 passes and the Round 4 pass:
 
 The manifest maps each shot to one of the 18 Round 4 surface ids of the MG-608 gate (`r4_surface`) and, where one
 exists, to an IA catalogue id (`catalogue_id`). Coverage is cross-checked against both
-[the Round 3 inventory](../round3/ux/inventory.json) and [the Round 4 IA catalogue](ux/ia-catalogue.json). Each
+[the Round 3 inventory](../../../../../tools/repo_check/data/ux/inventory.json) and [the Round 4 IA catalogue](ux/ia-catalogue.json). Each
 Studio 2.0 page, tab, panel, dock and dialog of the catalogue is either captured or listed with a recorded reason.
 Examples of reasons: File > New song needs a window without a song workspace; the take review needs a MIDI recording;
 the provider handoff dialog has no menu entry; the Round 3 dialog reasons are unchanged. Menus and areas are part of

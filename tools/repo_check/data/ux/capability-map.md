@@ -6,7 +6,7 @@ discovery path. Companion document: [information-architecture.md](information-ar
 
 MG-406: the Studio 2.0 shell is the default (classic behind `--shell=classic`). CTest `test_shell_parity` checks on
 the live windows that every named classic menu command and panel in this map is reachable in Studio 2.0 with the same
-keys; see [shell-parity.md](shell-parity.md).
+keys; see [shell-parity.md](../../../../docs/lab/engineering/rounds/round3/performance/measured-results.md#shell-parity-and-default-shell-mg-406).
 
 Checker: `mg_repo_check ux-capability` (CTest `ux.capability_map`; MG-844 ported it from Python) extracts named
 objects with its static src/gui scan (`mg_repo_check ux-gui-inventory`) and fails on any orphan (object without a row),

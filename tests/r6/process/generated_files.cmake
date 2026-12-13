@@ -21,15 +21,15 @@ if(DEFINED PYTHON AND NOT "${PYTHON}" STREQUAL "" AND NOT PYTHON MATCHES "NOTFOU
    AND EXISTS "${REPO}/scripts/generated_files.py")
     set(_py ON)
 endif()
-set(UX "docs/lab/engineering/rounds/round3/ux")
+set(UX "tools/repo_check/data/ux")  # inventory.json
+set(UXMD "tests/resources/generated/engineering/rounds/round3/ux")  # inventory.md
 set(COPY "${SCRATCH}/copy")
 file(REMOVE_RECURSE "${SCRATCH}")
-file(MAKE_DIRECTORY "${COPY}/${UX}")
+file(MAKE_DIRECTORY "${COPY}/${UX}" "${COPY}/${UXMD}")
 
 function(_restore)
-    foreach(n inventory.json inventory.md)
-        file(COPY_FILE "${REPO}/${UX}/${n}" "${COPY}/${UX}/${n}")
-    endforeach()
+    file(COPY_FILE "${REPO}/${UX}/inventory.json" "${COPY}/${UX}/inventory.json")
+    file(COPY_FILE "${REPO}/${UXMD}/inventory.md" "${COPY}/${UXMD}/inventory.md")
 endfunction()
 _restore()
 
@@ -121,11 +121,11 @@ _case(repository_check 0 "generated_files check: OK" check)
 _case(copy_check 0 "generated_files check: OK" check --root "${COPY}")
 
 # 3. test_hand_edit_fails_and_regeneration_passes: first "|" -> "| " plus a hand-resolved line.
-file(READ "${COPY}/${UX}/inventory.md" md0)
+file(READ "${COPY}/${UXMD}/inventory.md" md0)
 string(FIND "${md0}" "|" bar)
 string(SUBSTRING "${md0}" 0 ${bar} head)
 string(SUBSTRING "${md0}" ${bar} -1 tail)
-file(WRITE "${COPY}/${UX}/inventory.md" "${head}| ${tail}\nhand-resolved line\n")
+file(WRITE "${COPY}/${UXMD}/inventory.md" "${head}| ${tail}\nhand-resolved line\n")
 _case(hand_edit_drift 1 "GENERATED-DRIFT tests/resources/generated/engineering/rounds/round3/ux/inventory.md" check --root "${COPY}")
 # regenerated: the committed Markdown is the rendering (case 1); with Python the reference renderer writes it.
 _restore()
@@ -157,7 +157,7 @@ _case(json_edit_drift 1 "GENERATED-DRIFT tests/resources/generated/engineering/r
 
 # 5. test_missing_file_is_usage_error (Markdown; the JSON as well)
 _restore()
-file(REMOVE "${COPY}/${UX}/inventory.md")
+file(REMOVE "${COPY}/${UXMD}/inventory.md")
 _case(missing_md 2 "generated_files: ERROR missing " check --root "${COPY}")
 _restore()
 file(REMOVE "${COPY}/${UX}/inventory.json")
@@ -207,7 +207,7 @@ _case(check_all ANY "generated_files check: " check --all)
 #    same bytes, so its check passes on each pair.
 foreach(f edge edge-actionable)
     file(COPY_FILE "${CMAKE_CURRENT_LIST_DIR}/fixtures/generated/${f}.json" "${COPY}/${UX}/inventory.json")
-    file(COPY_FILE "${CMAKE_CURRENT_LIST_DIR}/fixtures/generated/${f}.md" "${COPY}/${UX}/inventory.md")
+    file(COPY_FILE "${CMAKE_CURRENT_LIST_DIR}/fixtures/generated/${f}.md" "${COPY}/${UXMD}/inventory.md")
     _case(golden_render_${f} 0 "generated_files check: OK" check --root "${COPY}")
 endforeach()
 _restore()

@@ -37,7 +37,7 @@ who use or build MidiGenesis stays in [docs/](../../README.md).
 | [protocol/](protocol/) | Preregistrations v1/v2, protocol index, prompt sets (tuning and holdout), blind-listening procedure, human-study status (not run). |
 | [release/](release/) | Release readiness, quality gate, final reconciliation (scope, record, JSON), offline regression, packaging, CI verdicts. Release is on hold. |
 | [reports/](reports/) | Generated feature evidence index, Round 1 final report, measured performance record. |
-| [research/](research/) | Source register: [source-register.md](../../../tools/repo_check/data/research/source-register.md) (readable) and `register/` (one line per source in `register/sources.jsonl`, one per feature in `register/feature-map.jsonl`; keep the feature lines, tools read them), Round 2 research and backlog, research-session runbook. Older notes that name `research/sources.json`, `register/sources/` or `register/feature-map/` mean these two files; `register/header.json` names the last commit with one file per record. |
+| [research/](research/) | Source register: [source-register.md](../../../tools/repo_check/data/research/source-register.md) (readable) and `register/` (one line per source in `register/sources.jsonl`, one per feature in `register/feature-map.jsonl`; keep the feature lines, tools read them), Round 2 research and backlog, research-session runbook, and [the notes behind the studio and the song tools](research/studio-research-notes.md) (28 former pages of rounds 3 to 5; checks read their part). Older notes that name `research/sources.json`, `register/sources/` or `register/feature-map/` mean these two files; `register/header.json` names the last commit with one file per record. |
 | [rounds/](rounds/) | One folder per round (below). |
 | [security/](security/) | Security trust summary, threat model (generated from `threat-register.json`), threat register. |
 
@@ -46,10 +46,11 @@ who use or build MidiGenesis stays in [docs/](../../README.md).
 | Path | What it holds |
 |---|---|
 | [rounds/archive/](rounds/archive/) | Archived AutoCreator plans for Rounds 1-5 and the retired Round 1 model candidates. Frozen as written: their links use the pre-move paths. |
-| [rounds/round2/](rounds/round2/) | Round 2 activation record, generated Round 1 baseline reconciliation and generated owner review (the owner review covers every round). |
-| [rounds/round3/](rounds/round3/) | Studio 2.0: ADR, architecture, design system and icons, evaluation records, performance gate, about 260 UX and HCI research notes, UX records, handoff, ledger append. |
-| [rounds/round4/](rounds/round4/) | AI-first studio: [round4-plan.md](rounds/round4/round4-plan.md), accessibility gate, panel reference, role toolsets, scripted journeys, research notes, UX catalogue, handoff. |
-| [rounds/round5/](rounds/round5/) | [round5-plan.md](rounds/round5/round5-plan.md), MG-642 real run, song-craft research notes, handoff, ledger append. |
+| [rounds/round2/](rounds/round2/) | Generated Round 1 baseline reconciliation and generated owner review (the owner review covers every round). |
+| [rounds/migrations.md](rounds/migrations.md) | What rounds 2 to 5 changed in running the repository, one section per round (project size limits, follow-up notes). |
+| [rounds/round3/](rounds/round3/) | Studio 2.0: ADR, evaluation protocol and walkthroughs, [recorded measurements and gates of rounds 3 to 5](rounds/round3/performance/measured-results.md), seven screenshots, handoff, ledger append. The interface pages that checks read (capability map, glossary, keyboard, wireframes, inventory and more) are in [tools/repo_check/data/ux](../../../tools/repo_check/data/ux/), the design system in [tools/repo_check/data/design](../../../tools/repo_check/data/design/design-system.md), the list of edit paths in [edit-paths.md](../../../tools/repo_check/data/edit-paths.md). |
+| [rounds/round4/](rounds/round4/) | AI-first studio: [round4-plan.md](rounds/round4/round4-plan.md), accessibility gate, screenshots list, page structure of the studio, handoff. |
+| [rounds/round5/](rounds/round5/) | [round5-plan.md](rounds/round5/round5-plan.md), handoff, ledger append. |
 | [rounds/round6/](rounds/round6/) | Paper v2 evidence pack: [round6-plan.md](rounds/round6/round6-plan.md) (generated), `ledger-append.json` and `ledger-amend-*.json` (data the ledger tool reads), `id-map.json`, contracts (theory, metrics, CLI; `*.frozen.json` are frozen), metric cards (generated), operator guides, red-team dispositions, results, evidence release, bench schema, claim-table rules (frozen), process rules, amendment queue. |
 | [rounds/round7/](rounds/round7/) | [round7-plan.md](rounds/round7/round7-plan.md), the Python-to-C++ inventory, the Track B (Linux/WSL reproduction) runbook and the research-opportunity backlog. |
 
@@ -98,7 +99,7 @@ artifacts under `specs/` were left as written; they name the old paths as they w
 | `autocreator.md` | `docs/lab/engineering/autocreator.md` | Active AutoCreator plan (steering) |
 | `docs/archive/` (6) | `docs/lab/engineering/rounds/archive/` | Archived round plans and retired model candidates |
 | `docs/round2-owner-review.md` | `docs/lab/engineering/rounds/round2/owner-review.md` | Generated owner review (`ledger.py owner-review --write`) |
-| `docs/round2-migration.md` | `docs/lab/engineering/rounds/round2/migration.md` | Round 2 activation record |
+| `docs/round2-migration.md` | `docs/lab/engineering/rounds/migrations.md` | Round 2 activation record |
 | `docs/round2-baseline.md` | `docs/lab/engineering/rounds/round2/baseline.md` | Generated Round 1 baseline reconciliation (`mg_ledger baseline report`) |
 | `docs/round3/` (351) | `docs/lab/engineering/rounds/round3/` | Round 3 plan records, UX research, evaluation records, handoff |
 | `docs/round4/` (23) | `docs/lab/engineering/rounds/round4/` | Round 4 plan, ledger-append manifest, handoff, UX catalogue |

@@ -1,7 +1,7 @@
 # Studio 2.0 design system (MG-312)
 
 Status: design artifact; the GUI does not use these tokens yet (a later Round 3 feature loads
-[tokens.json](tokens.json)). Contrast ratios below are computed by `mg_repo_check design-tokens` (CTest
+[tokens.json](../../../../resources/design/tokens.json)). Contrast ratios below are computed by `mg_repo_check design-tokens` (CTest
 `design.tokens`) and are design targets, not a claim that the built application conforms to WCAG. No testing with
 people (including colour-blind people) was performed; colour-vision simulation is a heuristic screen.
 
@@ -71,7 +71,7 @@ Labels are the MG-310 glossary labels; message wording for these states is defin
 
 ## Icons
 
-16 original icons in [icons/](icons/): 16x16 viewBox, hand-written path data, `currentColor` only, a title, no
+16 original icons in [icons/](../../../../resources/design/icons/): 16x16 viewBox, hand-written path data, `currentColor` only, a title, no
 raster images, fonts or external references. They inherit the theme text colour, so they meet the same contrast
 as text. Inventory and meanings: `icons` in tokens.json.
 

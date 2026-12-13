@@ -6,7 +6,7 @@
 //                              [--plant DIR]
 // The catalogue resources/ux/ia-catalogue.json is the single source (hand-edited). The
 // inventory it must cover is the union of: menus, actions, docks and dialogs of
-// docs/lab/engineering/rounds/round3/ux/inventory.json (MG-302 enumeration); actions and docks of the static scan
+// tools/repo_check/data/ux/inventory.json (MG-302 enumeration); actions and docks of the static scan
 // (ux-gui-inventory; --gui-inventory gives a JSON file instead); and the Studio 2.0 dock tabs read from the source
 // tables. Inventory controls and local shortcuts must belong to a covered owner. Rules (contract:
 // specs/584-mg-584-information-architecture/contracts/ia-catalogue-format.md): orphan, owner, duplicate, missing, home,
@@ -34,7 +34,7 @@ namespace {
 
 const char* kCatalogue = "resources/ux/ia-catalogue.json";
 const char* kRendered = "tests/resources/generated/engineering/rounds/round4/ux/ia-catalogue.md";
-const char* kInventory = "docs/lab/engineering/rounds/round3/ux/inventory.json";
+const char* kInventory = "tools/repo_check/data/ux/inventory.json";
 const char* kLedger = ".autonomy/ledger.json";
 // Editorial documents the critical check must not read (MG-1021); the planted editorial cases write them.
 const char* kPlan = "docs/lab/engineering/rounds/round4/round4-plan.md";
