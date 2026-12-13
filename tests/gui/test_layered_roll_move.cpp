@@ -274,6 +274,16 @@ void TestLayeredRollMove::clickResizeMatchesSnappedDrag() {
         QCOMPARE(r.note(r.n1)->duration, Tick(440));
         QCOMPARE(undoSteps(r.doc), steps + 1);
     }
+    // Snapping off: one click is one beat.
+    {
+        Rig r(false, false);
+        gui::RollResizeBar bar(&r.view);
+        QTest::mouseClick(&r.view, Qt::LeftButton, {}, r.body(r.n0));
+        QTest::mouseClick(bar.findChild<QToolButton*>(QStringLiteral("rollEndLater")), Qt::LeftButton);
+        QCOMPARE(r.note(r.n0)->start, Tick(960));
+        QCOMPARE(r.note(r.n0)->duration, Tick(960));
+        QCOMPARE(undoSteps(r.doc), steps + 1);
+    }
     // A locked note cannot be selected, so the buttons stay off.
     {
         Rig r(true, true);
