@@ -31,7 +31,7 @@ struct Spec {
 
 const Spec& mg583() {
     static const Spec s{
-        "docs/lab/engineering/rounds/round4/research/onboarding-and-ia.md",
+        "docs/lab/engineering/research/studio-research-notes.md",
         {{"T1", "First-run onboarding"},
          {"T2", "AI connection from key to model"},
          {"T3", "Tabbed and workspace layouts"},
@@ -346,6 +346,7 @@ int runFeature(const Context& ctx, const std::string& fid) {
     const Spec& spec = mg583();
     std::string err;
     auto text = notetext::readUtf8(notetext::joinPath(ctx.root, spec.doc), &err);
+    if (text) *text = notetext::notePart(*text, "MG-583");
     if (!text) {
         std::cout << "ERROR input: " << err << "\n";
         return kExitError;
@@ -367,7 +368,7 @@ bool loadReal(const fs::path& root, std::string* note, py::Value* reg) {
     auto t = notetext::readUtf8(notetext::joinPath(root, mg583().doc), &err);
     auto r = sreg::loadRegister(notetext::joinPath(root, kRegisterParent), &err);
     if (!t || !r) return false;
-    *note = std::move(*t);
+    *note = notetext::notePart(*t, "MG-583");
     *reg = std::move(*r);
     return true;
 }

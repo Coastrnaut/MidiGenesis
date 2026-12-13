@@ -49,7 +49,7 @@ compare-and-commit path:
 **No competing authority.** Two construct rules keep it that way: `workspace-writes-service-only` (only the service and
 the storage implementations call the store's write operations) and `workspace-open-hosts-only` (only the storage
 adapter, the studio document and the workspace command line open workspace databases or project locks). Every edit
-path is listed in the [edit-path inventory](../../engineering/rounds/round3/architecture/edit-paths.md) and checked against the tree by
+path is listed in the [edit-path inventory](../../../../tools/repo_check/data/edit-paths.md) and checked against the tree by
 `mg_repo_check edit-paths` (CTest `governance.edit_paths`). Legacy paths that do not write workspace songs remain:
 the `midigenesis` command line with `.mgproj` files, the in-memory MCP sessions of the stdio tool server, and the older
 in-memory composer session panel. A new front end calls the service, directly or through the shared command contract.
@@ -169,7 +169,7 @@ Every rule of `docs/architecture/dependency-rules.json`, with the ADR that decid
 
 ## Related documents
 
-- [Architecture boundaries](../architecture/boundaries.md) and [edit-path inventory](../../engineering/rounds/round3/architecture/edit-paths.md).
+- [Architecture boundaries](../architecture/boundaries.md) and [edit-path inventory](../../../../tools/repo_check/data/edit-paths.md).
 - [AI composer guide](../../../guides/ai-composer.md) and [privacy and security guide](../../../guides/privacy-security.md).
 - [Build guide](../../../guides/build.md) and [workspace command line](workspace-cli.md).
 

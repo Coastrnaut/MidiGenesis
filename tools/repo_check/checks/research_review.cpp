@@ -4,7 +4,7 @@
 //   mg_repo_check research-review [--sources PATH] [--review PATH] [--plan PATH] [--root DIR]
 //   mg_repo_check research-review --self-test | --plant DIR
 // Checks the Round 3 part of the source register (ids S300 and above) against
-// docs/lab/engineering/rounds/round3/research/research-review.md and the section-3 evidence table of the archived Round 3
+// docs/lab/engineering/research/studio-research-notes.md and the section-3 evidence table of the archived Round 3
 // plan: count, fields, inventory, cocreation, plan-source, decision, sections, clearance (see the former docstring).
 // Exit 0 ok, 1 violations (one 'ERROR <rule>: ...' line each), 2 unreadable input.
 #include <functional>
@@ -22,7 +22,7 @@ using notetext::startsWith;
 using regutil::Ordered;
 
 const char* kSourcesRel = "tools/repo_check/data/research";
-const char* kReviewRel = "docs/lab/engineering/rounds/round3/research/research-review.md";
+const char* kReviewRel = "docs/lab/engineering/research/studio-research-notes.md";
 const char* kPlanRel = "docs/lab/engineering/rounds/archive/autocreator-round3.md";
 constexpr std::size_t kMinVerified = 40;
 constexpr std::size_t kMinCocreation = 5;
@@ -324,7 +324,7 @@ std::optional<Inputs> load(const fs::path& sources, const fs::path& review, cons
     if (!r) return std::nullopt;
     auto p = notetext::readUtf8(plan, err);
     if (!p) return std::nullopt;
-    in.review = std::move(*r);
+    in.review = notetext::notePart(*r, "MG-316");
     in.plan = std::move(*p);
     return in;
 }

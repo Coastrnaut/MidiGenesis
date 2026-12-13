@@ -671,7 +671,7 @@ const std::vector<WeightProfile>& genreWeightProfiles() {
         make("piano_solo", with({{"expression.velocity_arc", 2}, {"expression.articulation_variety", 1}, {"harmony.voice_leading_smoothness", 1}}), {});
         make("experimental", with({{"melody.interval_entropy", 2}, {"harmony.chromaticism", 1}, {"rhythm.diversity", 1}}), {});
         // MG-635 popular-song profiles (appended; the ten above are unchanged). Emphases follow the conventions cited in
-        // docs/lab/engineering/rounds/round5/research/genre-presets.md; no point targets (the calibrated bands live in the genre profile).
+        // docs/lab/engineering/research/studio-research-notes.md; no point targets (the calibrated bands live in the genre profile).
         make("pop", with({{"melody.motif_recurrence", 3}, {"arrangement.section_contrast", 2}, {"rhythm.groove_consistency", 1}}), {});
         make("rock", with({{"rhythm.groove_consistency", 2}, {"rhythm.accent_alignment", 1}, {"arrangement.section_contrast", 1}}), {});
         make("lofi_hiphop", with({{"expression.microtiming", 2}, {"rhythm.syncopation", 1}, {"harmony.chromaticism", 1}, {"longform.repetition_balance", 1}}), {});

@@ -57,7 +57,8 @@ int featureNumber(const std::string& id) {
 }
 
 // The numbers of all features of the ledger from kFirstFeature on (MG-3464). Nothing plus *error when the ledger
-// cannot be read or holds none.
+// cannot be read or holds none. A malformed id between valid ones is skipped without a message: this reader only
+// answers whether a feature is in the ledger. Checking the ledger's own rows is the job of mg_ledger validate.
 std::optional<std::set<int>> readLedgerFeatures(const fs::path& root, std::string* error) {
     const auto content = py::readText(root / pathFromUtf8(kLedgerRel));
     if (!content) {
