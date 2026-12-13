@@ -52,8 +52,8 @@
 #include "midigenesis/generators/strategy_browser.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_open.h"
-#include "brief_options.h"
 #include "midigenesis/theory/opened_song.h"
+#include "brief_options.h"
 #include "option_table.h"
 #include "param_parse.h"
 

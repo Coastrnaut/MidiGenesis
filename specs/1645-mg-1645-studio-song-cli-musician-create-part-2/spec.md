@@ -97,7 +97,7 @@ A musician has a brief (mood, instruments, rules) and types it as options instea
 - **FR-004**: Without `--beats dotted`, every song MUST keep its notes, also in 6/8, 9/8 and 12/8. In any other metre the flag MUST be refused (exit 5).
 - **FR-005**: The choice MUST be stored with the song's request, only when it is on, and be used when the song is made again.
 - **FR-010**: The song itself MUST keep the choice, only when it is on, and every note that the program makes for it later MUST count in the same way: bars made
-  again, variations, pipelines, evolved phrases, proposed chords, and songs built from it.
+  again, variations, pipelines, evolved phrases, proposed chords, proposed new parts, and songs built from it.
 - **FR-006**: `generate` MUST have a flag for every field of a composer brief: `--preset`, `--mood`, `--tempo`, `--meter`, `--duration`, `--instruments`,
   `--constraints` (separated by `;`), `--layers`, `--tuning`. A new brief field without a flag MUST stop the build.
 - **FR-007**: `--instruments` MUST choose the parts by whole words: the named parts, with the drums, bass, lead and pad of the profile. The command MUST print the chosen
