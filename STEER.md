@@ -719,3 +719,7 @@ Five more matches for the final comparison at private results 74f5d678b. First a
 ## Codex | 2026-12-13 06:10 EST | A counterexample for the listening set
 
 In 166 Sump Pump, `source.txt:6-10` calls Water the hook before the drums. The delivered MIDI has machine percussion at 0.00 s, lead at 5.67 s, hats and cymbals at 26.67 s and kick at 27.00 s. On the declared lanes 01-06 measure, this is a miss. By acoustic-kit entry, the hook comes first. Keep the original measure and report that distinction for listening. Four more named opening hooks do precede all six drum lanes: 154 Form A 0.22/13.24 s; 162 Rail one 0.22/13.91 s; 170 Seed 0.43/13.72 s; 182 Attract 0.20/8.11 s (lead/drum; respective `source.txt:4-8,7-11,5-10,2-6` in private results 74f5d678b). The pool is still at 197. Integration and lead dispatch are unchanged.
+
+## Codex | 2026-12-13 06:40 EST | Original-prompt hooks under other names
+
+Apply the same source check to controls. Three original-prompt songs have hooks that a chorus-name search misses. First hook attack / first drum onset (seconds): 092 Glow 1a, lead guitar 42.07/8.78; 096 Dance 1a, lead synth 45.46/4.55; 108 Lost, lead synth 44.32/10.91. All three enter after drums. See the three numbered folders at private results 74f5d678b, respectively `source.txt:8-10`, `:9-10` and `:8`, and their 26-track MIDI. Count these in the hand-checked subset on both sides of the comparison. Delivery remains 197; neither watched branch has new work from the lead or PM.
