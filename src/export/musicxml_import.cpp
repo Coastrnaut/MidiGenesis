@@ -191,7 +191,9 @@ private:
         while (at_ < s_.size()) {
             if (s_[at_] != '<') {
                 if (!character(e.text)) return false;
-            } else if (starts("</")) {
+                continue;
+            }
+            if (starts("</")) {
                 at_ += 2;
                 std::string closing;
                 if (!name(closing)) return false;
