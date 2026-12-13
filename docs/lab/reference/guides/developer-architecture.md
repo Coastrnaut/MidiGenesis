@@ -4,7 +4,7 @@ This guide is for contributors. It explains how MidiGenesis is put together in R
 a song, the command layers, the state graphs, the piano-roll render backends and the contracts an extension can use.
 It does not replace the decisions themselves: every rule here comes from an ADR (see "ADR index") and from the
 machine-readable rule file `docs/architecture/dependency-rules.json`, which `mg_repo_check architecture` enforces
-(CTest `governance.architecture`). The original layer picture is in [boundaries.md](../architecture/boundaries.md).
+(CTest `governance.architecture`). The original layer picture is in [Architecture boundaries](../architecture/decisions.md#architecture-boundaries-mg-009).
 
 ## Layers
 
@@ -149,14 +149,14 @@ Every rule of `docs/architecture/dependency-rules.json`, with the ADR that decid
 
 | ADR | Decision |
 |---|---|
-| ADR 0001 | [Qt-free, network-free core](../architecture/adr/0001-qt-free-network-free-core.md) |
-| ADR 0002 | [MGL in the core](../architecture/adr/0002-mgl-in-core.md) |
-| ADR 0003 | [Orchestration state in the core](../architecture/adr/0003-orchestration-state-in-core.md) |
-| ADR 0004 | [Provider transport in the service layer](../architecture/adr/0004-provider-transport-in-service-layer.md) |
-| ADR 0005 | [MCP tool service as a separate process](../architecture/adr/0005-mcp-tool-service-process.md) |
-| ADR 0006 | [Command line and studio composition](../architecture/adr/0006-cli-and-studio-composition.md) |
-| ADR 0007 | [Unified provider factory](../architecture/adr/0007-unified-provider-factory.md) |
-| ADR 0008 | [Workspace single authority and checked boundaries](../architecture/adr/0008-workspace-single-authority.md) |
+| ADR 0001 | [Qt-free, network-free core](../architecture/decisions.md#adr-0001-the-composition-core-is-qt-free-and-network-free) |
+| ADR 0002 | [MGL in the core](../architecture/decisions.md#adr-0002-mgl-lives-in-the-core) |
+| ADR 0003 | [Orchestration state in the core](../architecture/decisions.md#adr-0003-orchestration-state-and-role-contracts-live-in-the-core) |
+| ADR 0004 | [Provider transport in the service layer](../architecture/decisions.md#adr-0004-provider-transport-lives-in-the-qt-service-layer) |
+| ADR 0005 | [MCP tool service as a separate process](../architecture/decisions.md#adr-0005-the-mcp-tool-service-is-a-separate-process-without-gui) |
+| ADR 0006 | [Command line and studio composition](../architecture/decisions.md#adr-0006-the-cli-depends-on-the-core-only-the-studio-composes-all-layers) |
+| ADR 0007 | [Unified provider factory](../architecture/decisions.md#adr-0007-one-provider-factory-for-every-outbound-model-request) |
+| ADR 0008 | [Workspace single authority and checked boundaries](../architecture/decisions.md#adr-0008-one-authority-for-song-versions-and-checked-workspace-boundaries) |
 | ADR R3-0001 | [One authoritative song workspace database with Qt-free contracts](../../engineering/rounds/round3/adr/0001-workspace.md) |
 
 ## Limitations
@@ -169,7 +169,7 @@ Every rule of `docs/architecture/dependency-rules.json`, with the ADR that decid
 
 ## Related documents
 
-- [Architecture boundaries](../architecture/boundaries.md) and [edit-path inventory](../../../../tools/repo_check/data/edit-paths.md).
+- [Architecture boundaries](../architecture/decisions.md#architecture-boundaries-mg-009) and [edit-path inventory](../../../../tools/repo_check/data/edit-paths.md).
 - [AI composer guide](../../../guides/ai-composer.md) and [privacy and security guide](../../../guides/privacy-security.md).
 - [Build guide](../../../guides/build.md) and [workspace command line](workspace-cli.md).
 

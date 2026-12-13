@@ -19,7 +19,7 @@ notes. Real owner questions go through the PM, with options and your recommendat
    `build/windows-msvc/Release/mg_ledger.exe validate`.
 5. `git log --oneline -30 origin/main`, `git log origin/main..main`, the newest `.claude/worktrees/gate-*.log` and
    `gh run list --branch main -L 6`.
-6. [post-experiments-sweep.md](../engineering/rounds/post-experiments-sweep.md): the deferred items, started only
+6. [Post-experiments sweep (queued 2026-12-08)](../engineering/backlog.md#post-experiments-sweep-queued-2026-12-08): the deferred items, started only
    after Sat Dec 12 23:59 EST.
 
 ## How the work runs

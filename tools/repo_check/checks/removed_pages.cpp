@@ -29,7 +29,8 @@ const std::vector<Table> kTables = {
     {kCleanup + "amendments/003-pages.tsv", -1, 4},
     {kCleanup + "amendments/004-pages.tsv", -1, 4},
     {kCleanup + "amendments/006-pages.tsv", 1, 3},
-    {"specs/1099-mg-1099-documentation-consolidation-below-40-docs/removed-lab-files.tsv", 7, 3}};
+    {"specs/1099-mg-1099-documentation-consolidation-below-40-docs/removed-lab-files.tsv", 7, 3},
+    {kCleanup + "amendments/008-pages.tsv", -1, 4}};
 
 struct Page {
     std::string table;
@@ -137,6 +138,7 @@ void selfTest(Cases& c, const Context&) {
     t.write(kTables[0].path, head + "docs/a.md\tMG-1\tretire\tgone\tsum\t" + blob + "\ndocs/b.md\t-\tkeep\tstays\t-\t-\n");
     for (std::size_t i = 1; i < 4; ++i) t.write(kTables[i].path, head);
     t.write(kTables[4].path, "# pages\ndocs/c.md\t" + other + "\tsum\t" + blob2 + "\n");
+    t.write(kTables[6].path, head);
     t.write(kTables[5].path, "path\tgroup\tone\ttwo\tsame\tcommit\tlast\tuse\n");
     auto runWith = [&](std::vector<std::string> args) {
         Context k;

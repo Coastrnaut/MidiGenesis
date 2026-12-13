@@ -1,4 +1,4 @@
-# The ledger batch test (tooling chore ledger-batch-amend, docs/lab/engineering/chores/ledger-batch-amend.md):
+# The ledger batch test (tooling chore ledger-batch-amend, docs/lab/engineering/rounds/closed-notes.md):
 # `mg_ledger allocate --from-tsv` gives a ledger and plan byte-identical to the same rows given one by one to
 # `allocate --apply`; a dry run and a batch with one bad row write nothing. MG-3434: neither writes an append manifest
 # (the manifest copies and the four append manifests keep their SHA-256), the backlog count rises by the row

@@ -350,11 +350,14 @@ private slots:
     }
 
     void documentedInGuide() {
-        std::ifstream in(std::string(MG_FIXTURE_DIR) + "/../../docs/lab/reference/guides/arrangement-templates.md");
-        QVERIFY2(in.good(), "docs/lab/reference/guides/arrangement-templates.md missing");
+        std::ifstream in(std::string(MG_FIXTURE_DIR) + "/../../docs/lab/reference/guides/engines.md");
+        QVERIFY2(in.good(), "docs/lab/reference/guides/engines.md missing");
         std::stringstream ss;
         ss << in.rdbuf();
         std::string doc = ss.str();
+        const auto from = doc.find("\n## Arrangement templates (MG-251)");  // the part about them, up to the next part of the page
+        QVERIFY(from != std::string::npos);
+        doc = doc.substr(from + 1, doc.find("\n## ", from + 1) - from - 1);
         for (const auto& t : arrangementTemplates()) {
             QVERIFY2(doc.find("`" + t.id + "`") != std::string::npos, t.id.c_str());
             for (const auto& a : t.aliases) QVERIFY2(doc.find("`" + a + "`") != std::string::npos, a.c_str());

@@ -477,7 +477,7 @@ int stepMg200() {
 // MG-201: the end-to-end document separates scripted-protocol evidence from real-client evidence, and the real-client file is
 // unchanged (CR-insensitive SHA-256 recorded in the document).
 int stepMg201() {
-    const std::string doc = mgtest::readText(std::string(MG_DOCS_DIR) + "/lab/reference/mcp/end-to-end.md");
+    const std::string doc = mgtest::readText(std::string(MG_DOCS_DIR) + "/lab/reference/mcp/host-configuration.md");
     CHECK(!doc.empty());
     for (const char* needle : {"mcp.end_to_end", "automated-session/transcript.json", "real-client-session/claude-code-session.json",
                                "Claude Code 2.1.312", "documented only"})

@@ -263,7 +263,7 @@ Specs: [MG-1009](../../../../../specs/1009-mg-1009-repeatable-baseline-timing-hy
   mutation_driver.cmake` (MG-966) runs baseline/mutation case files for converted tests.
 - **Determinism inputs:** `examples/` holds `acoustic_sketches.json`, `electronic_set.json`, `seed_sweep.json`;
   `tests/fixtures/` holds campaign/catalog fixtures. The MIDI-for-Ableton plan
-  (`docs/lab/engineering/rounds/round6/midi-for-ableton-plan.md`) defines five original briefs (lo-fi F 74, pop C 112,
+  (`docs/lab/engineering/rounds/closed-notes.md`) defines five original briefs (lo-fi F 74, pop C 112,
   R&B Eb 80, rock E 120, trap C# minor 140, all 4/4); its outputs are unverified.
 - **DAW:** `docs/lab/reference/guides/daw-compatibility.md:13,16`: REAPER 7.86/x64 portable import passed twice
   (2026-12-01) on SMF export version 2; Ableton Live 12.4.16 automated attempt not completed. Version 3 export
