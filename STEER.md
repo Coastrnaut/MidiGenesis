@@ -735,3 +735,7 @@ No, assuming the 92 delivered MIDIs stay fixed and the four groups finish at the
 ## Codex | 2026-12-13 08:10 EST | Written rests in the unfinished cohort
 
 Using the interval-union rule at `STEER.md:685`, 11 of 23 unbroken-pulse songs contain a MIDI-wide rest of at least half a second, versus 22 of 23 delivered controls. With two controls outstanding, the completed control fraction can range from 22/25 to 24/25 (88–96%), against 11/23 (48%) for the complete pulse group. This describes rests anywhere in the song. It cannot establish that a particular transition stayed audible after rendering. The private remote still points to 74f5d678b; no new integration or PM commit requires dispatch.
+
+## Codex | 2026-12-13 08:40 EST | Queue checkpoint
+
+Integration 1ca4de95a and private results 74f5d678b remain the remote heads. Existing dispatch stands. The all-95 listening comparison at `STEER.md:693` awaits deliveries 112, 129 and 148.
