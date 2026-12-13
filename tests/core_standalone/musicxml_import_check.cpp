@@ -2,6 +2,7 @@
 //   round_trip  a song with ties, chords of different lengths, drums, a metre, key and tempo change comes back
 //   foreign     a hand-written score of another program: divisions, upbeat, transposition, what is not read is named
 //   bad_files   damaged and hostile files are refused with their code and line
+//   limits      wrong lengths, divisions, octaves and tempos are named or refused and never move a note before the start
 //   lint        one wrong spelling, one bar that is too long and one broken tie are listed, and nothing in the clean score
 //   losses      planted losses are listed; a simple song loses nothing
 #include "mg_test_main.h"
@@ -173,6 +174,46 @@ int badFiles() {
     return 0;
 }
 
+int limits() {
+    const auto timed = [](const std::string& divisions) { return "<attributes><divisions>" + divisions + "</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>"; };
+    const auto step = [](const std::string& kind, const std::string& duration) { return "<" + kind + "><duration>" + duration + "</duration></" + kind + ">"; };
+    for (const std::string wrong : {"0", "-4", "32768", "1.5", "many", ""}) {
+        const auto r = readMusicXml(scoreOf({note("C5", 1), timed(wrong) + note("C5", 1)}));
+        CHECK(!r.ok() && r.error().code == "musicxml.divisions" && r.error().message.find("bar 2, part 1") != std::string::npos);
+    }
+
+    const auto odd = readMusicXml(scoreOf({timed("1") + note("C5", 1) + step("forward", "-8") + step("backup", "-8") + step("forward", "1000000000") + note("D5", 1000000000) + note("E5", -2) +
+                                               note("G5", 0) + note("F5", 1),
+                                           step("backup", "3") + note("C5", 4)}));
+    CHECK(odd.ok());
+    const Composition& c = odd.value().song;
+    const Tick q = c.timeMap.ppq();
+    CHECK(c.tracks.size() == 1 && c.tracks[0].notes.size() == 3);
+    const std::vector<std::tuple<Tick, Tick, int>> want = {{2 * q, q, 72}, {3 * q, q, 77}, {4 * q, 4 * q, 72}};  // a short first bar is an upbeat
+    for (std::size_t i = 0; i < want.size(); ++i) CHECK((std::tuple{c.tracks[0].notes[i].start, c.tracks[0].notes[i].duration, c.tracks[0].notes[i].pitch}) == want[i]);
+    CHECK(count(odd.value().notRead, "length", 1) == 6 && count(odd.value().notRead, "length", 2) == 1);
+
+    const std::string highest = "<note><pitch><step>C</step><octave>high</octave></pitch><duration>1</duration></note>";
+    const auto octave = readMusicXml(scoreOf({timed("1") + highest + note("C5", 3)}));
+    CHECK(octave.ok() && octave.value().song.tracks[0].notes.size() == 1 && octave.value().song.tracks[0].notes[0].pitch == 72 && count(octave.value().notRead, "pitch", 1) == 1);
+
+    const auto tempo = [](const std::string& bpm) { return "<sound tempo=\"" + bpm + "\"/>"; };
+    const auto tempi = readMusicXml(scoreOf({timed("1") + tempo("0.5") + note("C5", 4), tempo("5") + note("C5", 4), tempo("99999999") + note("C5", 4), tempo("fast") + note("C5", 4), tempo("90") + note("C5", 4)}));
+    CHECK(tempi.ok());
+    const TimeMap& map = tempi.value().song.timeMap;
+    const auto close = [](double a, double b) { return a > b * 0.999 && a < b * 1.001; };
+    CHECK(close(map.bpmAt(0), 3.5763) && close(map.bpmAt(map.barToTick(1)), 5) && close(map.bpmAt(map.barToTick(3)), 6e7) && close(map.bpmAt(map.barToTick(4)), 90));
+    CHECK(count(tempi.value().notRead, "tempo") == 4);
+
+    const auto tooMany = readMusicXml(scoreOf(std::vector<std::string>(10'001)));
+    CHECK(!tooMany.ok() && tooMany.error().code == "musicxml.too_large");
+    std::vector<std::string> wide(1000);
+    wide[0] = "<attributes><divisions>1</divisions><time><beats>64</beats><beat-type>1</beat-type></time></attributes>" + note("C5", 4);
+    const auto tooLong = readMusicXml(scoreOf(wide));
+    CHECK(!tooLong.ok() && tooLong.error().code == "musicxml.too_large");
+    return 0;
+}
+
 int lint() {
     const std::string head = "<attributes><divisions>1</divisions><key><fifths>6</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time></attributes>";
     const auto clean = readMusicXml(scoreOf({head + note("F#4", 2) + note("E#4", 2), note("G4", 2) + note("B4", 2, kTieStart), note("B4", 4, kTieStop)}));  // G is outside the key
@@ -227,7 +268,7 @@ int losses() {
 
 MG_TEST_MAIN_ARGS(musicxml_import_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
-    const int failed = mode == "round_trip" ? roundTrip() : mode == "foreign" ? foreign() : mode == "bad_files" ? badFiles() : mode == "lint" ? lint() : mode == "losses" ? losses() : 2;
+    const int failed = mode == "round_trip" ? roundTrip() : mode == "foreign" ? foreign() : mode == "bad_files" ? badFiles() : mode == "limits" ? limits() : mode == "lint" ? lint() : mode == "losses" ? losses() : 2;
     if (failed == 0) std::printf("musicxml_import_check %s: OK\n", mode.c_str());
     return failed;
 }

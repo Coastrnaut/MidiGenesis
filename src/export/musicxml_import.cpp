@@ -11,6 +11,7 @@
 #include <set>
 #include <stdexcept>
 
+#include "midigenesis/midi/smf.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::exporter {
@@ -41,6 +42,10 @@ struct Element {
 constexpr std::size_t kMaxBytes = 64u * 1024u * 1024u;
 constexpr std::size_t kMaxElements = 2'000'000;
 constexpr int kMaxDepth = 64;
+constexpr int kMaxMeasures = 10'000;
+constexpr int kMaxSongQuarters = 100'000;   // almost 14 hours at 120 BPM
+constexpr int kMaxMeasureQuarters = 256;    // a bar of 64/1, the longest one a song holds
+constexpr int kMaxDivisions = 32767;        // ticks per quarter note of a song
 
 std::string trimmed(const std::string& s) {
     const auto a = s.find_first_not_of(" \t\r\n");
@@ -238,6 +243,13 @@ int wholeOr(const std::string& text, int otherwise, int lowest, int highest) {
     const auto v = number(text);
     return v && *v == std::floor(*v) && *v >= lowest && *v <= highest ? static_cast<int>(*v) : otherwise;
 }
+// A text of the file in a message: at most 24 letters of plain ASCII.
+std::string shown(const std::string& text) {
+    std::string out = text.substr(0, 24);
+    for (auto& c : out)
+        if (static_cast<unsigned char>(c) < 0x20 || static_cast<unsigned char>(c) > 0x7E) c = '?';
+    return text.size() > 24 ? out + "..." : out;
+}
 int letterPitchClass(char step) {
     static const int classes[7] = {9, 11, 0, 2, 4, 5, 7};  // A to G
     return step >= 'A' && step <= 'G' ? classes[step - 'A'] : -1;
@@ -308,12 +320,15 @@ public:
             if (e.name == "part") parts.push_back(&e);
         c.keyDeclared = false;
         c.tempoDeclared = false;
+        if (auto s = checkBars(parts); !s.ok()) return s.error();
         c.timeMap = TimeMap(ticksPerQuarter(parts));
         if (!parts.empty()) readMeters(*parts.front());
+        if (auto s = placeBars(parts); !s.ok()) return s.error();
         for (std::size_t i = 0; i < parts.size(); ++i) readPart(*parts[i], static_cast<int>(i) + 1);
         if (c.tracks.empty()) return Result<ScoreImport>::fail("musicxml.no_notes", "the score has no notes");
         placeChords();
         for (const auto& [tick, bpm] : tempi_) {
+            if (tick > 0 && TempoChange::microsFromBpm(bpm) == c.timeMap.microsAt(tick)) continue;  // every part repeats the tempo
             c.timeMap.setTempo(tick, bpm);
             if (tick == 0) c.tempoDeclared = true;
         }
@@ -341,16 +356,53 @@ private:
         }
     }
 
+    // Not too many bars, and every division of the beat is usable: a wrong one would make all lengths after it wrong.
+    static Status checkBars(const std::vector<const Element*>& parts) {
+        for (std::size_t p = 0; p < parts.size(); ++p) {
+            int bar = 0;
+            for (const auto& m : parts[p]->children) {
+                if (m.name != "measure") continue;
+                if (++bar > kMaxMeasures) return Status::fail("musicxml.too_large", "the score has more than " + std::to_string(kMaxMeasures) + " bars");
+                for (const auto& a : m.children) {
+                    const Element* divisions = a.name == "attributes" ? a.child("divisions") : nullptr;
+                    if (divisions && wholeOr(divisions->text, 0, 1, kMaxDivisions) == 0)
+                        return Status::fail("musicxml.divisions", "bar " + std::to_string(bar) + ", part " + std::to_string(p + 1) + ": the division of the beat '" + shown(divisions->text) +
+                                                                      "' is no whole number from 1 to " + std::to_string(kMaxDivisions));
+                }
+            }
+        }
+        return okStatus();
+    }
+
+    // Where each bar starts, and the end of the last one.
+    Status placeBars(const std::vector<const Element*>& parts) {
+        std::ptrdiff_t bars = 0;
+        for (const Element* part : parts)
+            bars = std::max(bars, std::count_if(part->children.begin(), part->children.end(), [](const Element& m) { return m.name == "measure"; }));
+        const TimeMap& map = out_.song.timeMap;
+        const auto& meters = map.meters();
+        Tick at = 0;
+        barStarts_.assign(1, 0);
+        for (std::size_t bar = 0, m = 0; bar < static_cast<std::size_t>(bars); ++bar) {
+            while (m + 1 < meters.size() && meters[m + 1].bar <= static_cast<int>(bar)) ++m;
+            at += static_cast<Tick>(map.ppq()) * 4 / meters[m].denominator * meters[m].numerator;
+            barStarts_.push_back(at);
+        }
+        if (at > static_cast<Tick>(kMaxSongQuarters) * map.ppq())
+            return Status::fail("musicxml.too_large", "the score is longer than " + std::to_string(kMaxSongQuarters) + " quarter notes");
+        return okStatus();
+    }
+
     // A number of ticks that holds every division of the score exactly, when there is one.
     int ticksPerQuarter(const std::vector<const Element*>& parts) {
         long long common = 1;
         for (const Element* part : parts)
             for (const auto& m : part->children)
                 for (const auto& a : m.children) {
-                    const int divisions = a.name == "attributes" ? wholeOr(a.childText("divisions"), 0, 1, 32767) : 0;
+                    const int divisions = a.name == "attributes" ? wholeOr(a.childText("divisions"), 0, 1, kMaxDivisions) : 0;
                     if (divisions == 0) continue;
                     common = std::lcm(common, static_cast<long long>(divisions));
-                    if (common > 32767) {
+                    if (common > kMaxDivisions) {
                         find(out_.notRead, "rounded", 0, "the parts divide the beat too differently; starts and lengths are rounded to 1/960 of a quarter note");
                         return 960;
                     }
@@ -379,10 +431,23 @@ private:
         }
     }
 
-    Tick ticks(const std::string& duration) const {
+    // The length in ticks; nothing when it is missing, no number, negative or longer than the longest bar.
+    std::optional<Tick> ticks(const std::string& duration) const {
         const auto d = number(duration);
-        if (!d || std::abs(*d) > 1e9) return 0;
+        if (!d || *d < 0 || *d > static_cast<double>(kMaxMeasureQuarters) * divisions_) return std::nullopt;
         return static_cast<Tick>(std::llround(*d * out_.song.timeMap.ppq() / divisions_));
+    }
+    // The same for an <offset>, which may point back; a place outside the song moves to its start or end.
+    Tick placeWithOffset(Tick cursor, const Element& e, int bar) {
+        const std::string text = e.childText("offset");
+        if (text.empty()) return cursor;
+        const bool back = text.front() == '-';
+        const auto distance = ticks(back ? text.substr(1) : text);
+        if (!distance) badLength("the offset", text, bar, "it is not used");
+        return std::clamp<Tick>(cursor + (back ? -1 : 1) * distance.value_or(0), 0, barStarts_.back());
+    }
+    void badLength(const std::string& what, const std::string& text, int bar, const std::string& then) {
+        find(out_.notRead, "length", bar + 1, what + " has the length '" + shown(text) + "'; " + then);
     }
 
     void readPart(const Element& part, int index) {
@@ -431,7 +496,8 @@ private:
     }
 
     void readMeasure(const Element& m, const PartHead& head, int bar) {
-        const Tick start = out_.song.timeMap.barToTick(bar), full = out_.song.timeMap.barToTick(bar + 1) - start;
+        const Tick start = barStarts_[static_cast<std::size_t>(bar)], full = barStarts_[static_cast<std::size_t>(bar) + 1] - start;
+        const Tick latest = start + static_cast<Tick>(kMaxMeasureQuarters) * out_.song.timeMap.ppq();
         Tick cursor = start, chordStart = start;
         if (bar == 0) {  // a first measure shorter than its bar is an upbeat and ends where the bar ends
             const Tick length = measureLength(m);
@@ -440,8 +506,14 @@ private:
         bool overfull = false;
         for (const auto& e : m.children) {
             if (e.name == "attributes") readAttributes(e, bar);
-            else if (e.name == "backup") cursor = std::max(start, cursor - ticks(e.childText("duration")));
-            else if (e.name == "forward") cursor += ticks(e.childText("duration"));
+            else if (e.name == "backup" || e.name == "forward") {
+                const std::string text = e.childText("duration");
+                const auto length = ticks(text);
+                const Tick to = cursor + (e.name == "backup" ? -1 : 1) * length.value_or(0);
+                if (!length || to > latest) badLength("a step " + std::string(e.name == "backup" ? "back" : "forward"), text, bar, "it is left out");
+                else if (to < start) badLength("a step back", text, bar, "it ends at the start of the bar");
+                if (length && to <= latest) cursor = std::max(start, to);
+            }
             else if (e.name == "direction" || e.name == "sound") readDirection(e, cursor, bar);
             else if (e.name == "harmony") readHarmony(e, cursor, bar);
             else if (e.name == "barline" && (e.child("repeat") || e.child("ending"))) find(out_.notRead, "repeat", bar + 1, "a repeat is written; the bars are read once");
@@ -450,7 +522,12 @@ private:
                 find(out_.notRead, "grace_note", bar + 1, "a grace note is left out");
                 continue;
             }
-            const Tick length = ticks(e.childText("duration"));
+            const std::string text = e.childText("duration");
+            const Tick length = ticks(text).value_or(0);
+            if (length <= 0 || (e.child("chord") ? chordStart : cursor) + length > latest) {
+                badLength(e.child("rest") ? "a rest" : "a note", text, bar, "it is left out");
+                continue;
+            }
             if (!e.child("chord")) {
                 chordStart = cursor;
                 cursor += length;
@@ -468,9 +545,9 @@ private:
         const int before = divisions_;
         Tick at = 0, longest = 0;
         for (const auto& e : m.children) {
-            if (e.name == "attributes") divisions_ = wholeOr(e.childText("divisions"), divisions_, 1, 32767);
-            else if (e.name == "backup") at -= ticks(e.childText("duration"));
-            else if (e.name == "forward" || (e.name == "note" && !e.child("chord") && !e.child("grace"))) at += ticks(e.childText("duration"));
+            if (e.name == "attributes") divisions_ = wholeOr(e.childText("divisions"), divisions_, 1, kMaxDivisions);
+            else if (e.name == "backup") at = std::max<Tick>(0, at - ticks(e.childText("duration")).value_or(0));
+            else if (e.name == "forward" || (e.name == "note" && !e.child("chord") && !e.child("grace"))) at += ticks(e.childText("duration")).value_or(0);
             longest = std::max(longest, at);
         }
         divisions_ = before;
@@ -478,7 +555,7 @@ private:
     }
 
     void readAttributes(const Element& a, int bar) {
-        divisions_ = wholeOr(a.childText("divisions"), divisions_, 1, 32767);
+        divisions_ = wholeOr(a.childText("divisions"), divisions_, 1, kMaxDivisions);
         if (const Element* t = a.child("transpose"))
             transpose_ = wholeOr(t->childText("chromatic"), 0, -127, 127) + 12 * wholeOr(t->childText("octave-change"), 0, -10, 10);
         const Element* key = a.child("key");
@@ -504,9 +581,11 @@ private:
     }
 
     void readDirection(const Element& d, Tick cursor, int bar) {
-        const Tick at = std::max<Tick>(0, cursor + ticks(d.childText("offset")));
+        const Tick at = placeWithOffset(cursor, d, bar);
         const Element* sound = d.name == "sound" ? &d : d.child("sound");
-        std::optional<double> tempo = number(sound ? sound->attribute("tempo") : std::string());
+        const std::string writtenTempo = sound ? sound->attribute("tempo") : std::string();
+        std::optional<double> tempo = number(writtenTempo);
+        if (!tempo && !writtenTempo.empty()) find(out_.notRead, "tempo", bar + 1, "the tempo '" + shown(writtenTempo) + "' is not read");
         std::optional<double> level = number(sound ? sound->attribute("dynamics") : std::string());
         for (const auto& type : d.children) {
             if (type.name != "direction-type") continue;
@@ -520,8 +599,18 @@ private:
                 }
             }
         }
-        if (tempo && *tempo >= 1 && *tempo <= 10000) tempi_[at] = *tempo;
+        if (tempo) tempi_[at] = usableTempo(*tempo, bar);
         if (level && *level > 0) dynamics_[at] = static_cast<int>(std::clamp(std::round(*level * 0.9), 1.0, 127.0));  // 100 percent is velocity 90
+    }
+    // As with a MIDI file: a strange tempo is named and kept, one that a song cannot hold is named and moved to the limit.
+    double usableTempo(double bpm, int bar) {
+        constexpr double slowest = 60'000'000.0 / 16'777'215.0, fastest = 60'000'000.0;
+        if (bpm >= midi::kPlausibleMinBpm && bpm <= midi::kPlausibleMaxBpm) return bpm;
+        const double used = std::clamp(bpm, slowest, fastest);
+        char text[160];
+        std::snprintf(text, sizeof text, "the tempo %.6g BPM is outside %d to %d BPM; %.6g BPM is used", bpm, midi::kPlausibleMinBpm, midi::kPlausibleMaxBpm, used);
+        find(out_.notRead, "tempo", bar + 1, text);
+        return used;
     }
     static std::optional<double> metronome(const Element& m) {
         static const std::map<std::string, double> quarters = {{"whole", 4}, {"half", 2}, {"quarter", 1}, {"eighth", 0.5}, {"16th", 0.25}};
@@ -551,7 +640,7 @@ private:
         std::optional<std::string> ending;
         if (kind) ending = kind->attributes.count("text") ? std::optional<std::string>(kind->attribute("text")) : kindEnding(kind->text);
         ChordEvent c;
-        c.start = std::max<Tick>(0, cursor + ticks(h.childText("offset")));
+        c.start = placeWithOffset(cursor, h, bar);
         c.symbol = root + ending.value_or("") + (bass.empty() ? "" : "/" + bass);
         const auto chord = theory::parseChordSymbol(c.symbol);
         if (root.empty() || !ending || !chord.ok()) {
@@ -587,9 +676,14 @@ private:
                 countUnread("pitch", bar);
                 return;
             }
+            const int octave = wholeOr(p->childText("octave"), -9, -1, 10);
+            if (octave == -9) {
+                find(out_.notRead, "pitch", bar + 1, "a note with the octave '" + shown(p->childText("octave")) + "' is left out");
+                return;
+            }
             const int semitones = static_cast<int>(std::lround(*alter));
             if (*alter != semitones) find(out_.notRead, "microtone", bar + 1, "a quarter tone is read as the nearest half tone");
-            n.pitch = 12 * (wholeOr(p->childText("octave"), 4, -1, 10) + 1) + letterPitchClass(step[0]) + semitones + transpose_;
+            n.pitch = 12 * (octave + 1) + letterPitchClass(step[0]) + semitones + transpose_;
             checkSpelling(step[0], semitones, bar);
         } else {
             percussion_ = true;
@@ -682,6 +776,7 @@ private:
     }
 
     ScoreImport out_;
+    std::vector<Tick> barStarts_;  // of every bar, and the end of the last one
     std::map<std::string, PartHead> heads_;
     std::map<Tick, double> tempi_;
     std::set<int> keyRead_;  // bars whose key is known
