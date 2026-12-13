@@ -166,6 +166,20 @@ void TestClaudeMessages::usageNeedsBothCounts() {
     QVERIFY(!reported({{"input_tokens", "25"}, {"output_tokens", 9}}));
     QVERIFY(!reported({{"input_tokens", 25}, {"output_tokens", 9.5}}));
     QVERIFY(!reported({{"input_tokens", -1}, {"output_tokens", 9}}));
+    // A cache count left out or null is 0; one that is there but unusable is not.
+    const auto cached = [&](const QString& name, const QJsonValue& value) {
+        return reported({{"input_tokens", 25}, {"output_tokens", 9}, {name, value}});
+    };
+    for (const char* name : {"cache_creation_input_tokens", "cache_read_input_tokens"}) {
+        QVERIFY(cached(name, 3));
+        QVERIFY(cached(name, QJsonValue::Null));
+        QVERIFY(!cached(name, "3"));
+        QVERIFY(!cached(name, -3));
+    }
+    QVERIFY(cached("cache_creation", QJsonObject{{"ephemeral_1h_input_tokens", 2}}));
+    QVERIFY(cached("cache_creation", QJsonValue::Null));
+    QVERIFY(!cached("cache_creation", QJsonObject{{"ephemeral_1h_input_tokens", 1.5}}));
+    QVERIFY(!cached("cache_creation", "x"));
 }
 
 void TestClaudeMessages::successParsing() {

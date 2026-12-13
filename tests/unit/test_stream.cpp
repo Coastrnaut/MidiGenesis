@@ -192,7 +192,16 @@ void TestStream::usageNeedsBothCounts() {
                           {"{\"input_tokens\":25}", "{}", false},
                           {"{\"input_tokens\":\"25\",\"output_tokens\":1}", "{\"output_tokens\":15}", false},
                           {"{\"input_tokens\":25,\"output_tokens\":1}", "{\"output_tokens\":null}", false},
-                          {"{\"input_tokens\":-25,\"output_tokens\":1}", "{\"output_tokens\":15}", false}};
+                          {"{\"input_tokens\":-25,\"output_tokens\":1}", "{\"output_tokens\":15}", false},
+                          // the output count of the opening message is a first value, never the final one
+                          {"{\"input_tokens\":25,\"output_tokens\":1}", "{}", false},
+                          // a cache count left out or null is 0; one that is there but unusable is not
+                          {"{\"input_tokens\":25,\"cache_read_input_tokens\":null,\"cache_creation\":null}", "{\"output_tokens\":15}", true},
+                          {"{\"input_tokens\":25,\"cache_creation_input_tokens\":\"3\"}", "{\"output_tokens\":15}", false},
+                          {"{\"input_tokens\":25,\"cache_read_input_tokens\":-4}", "{\"output_tokens\":15}", false},
+                          {"{\"input_tokens\":25,\"cache_creation\":{\"ephemeral_1h_input_tokens\":1.5}}", "{\"output_tokens\":15}", false},
+                          {"{\"input_tokens\":25,\"cache_creation\":7}", "{\"output_tokens\":15}", false},
+                          {"{\"input_tokens\":25}", "{\"output_tokens\":15,\"cache_read_input_tokens\":\"4\"}", false}};
     for (const auto& c : cases) {
         std::string s = textStream();
         const auto swap = [&s](const std::string& from, const std::string& to) {

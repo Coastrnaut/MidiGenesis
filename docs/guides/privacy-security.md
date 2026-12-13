@@ -156,6 +156,8 @@ When the two differ, for example after a power cut, the next paid run stops with
 requests. `real_validation spend-total --spend-file FILE --reconcile-spend REQUEST` then books the higher amount of that
 one request in both files. It only adds lines, sends nothing, and is never run for you.
 
+Do not add, remove or change keys in the app or with `studio keys` while a paid run is going.
+
 ## Limitations
 
 - MidiGenesis cannot see what a local server forwards or what a provider keeps.

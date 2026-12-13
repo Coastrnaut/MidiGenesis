@@ -88,16 +88,24 @@ bool MessageStreamAccumulator::fail(FailureKind k, const std::string& code, cons
     return false;
 }
 
-// The usage is reported only when both counts arrived as integers of 0 or more; an unusable later value ends that.
-void MessageStreamAccumulator::readTokenCounts(const Json& usage) {
-    auto read = [&usage](const char* name, std::int64_t& count, bool& known) {
-        if (!usage.contains(name)) return;
-        known = usage[name].isInt() && usage[name].asInt() >= 0;
-        count = known ? usage[name].asInt() : 0;
+// The counts of one message; those of a later message replace the earlier ones. The usage is reported only when every
+// count is an integer of 0 or more (MG-1134 FR-027). A count left out or null changes nothing: a cache count then stays
+// 0. The output count is final only in the closing message (message_delta), so the first value is not read.
+void MessageStreamAccumulator::readUsage(const Json& usage, bool closing) {
+    const auto read = [](const Json& value, std::int64_t& count, bool& ok) {
+        if (value.isNull()) return;
+        ok = value.isInt() && value.asInt() >= 0;
+        count = ok ? value.asInt() : 0;
     };
-    read("input_tokens", usage_.inputTokens, inputKnown_);
-    read("output_tokens", usage_.outputTokens, outputKnown_);
-    usage_.reported = inputKnown_ && outputKnown_;
+    read(usage["input_tokens"], usage_.inputTokens, inputKnown_);
+    if (closing) read(usage["output_tokens"], usage_.outputTokens, outputKnown_);
+    read(usage["cache_creation_input_tokens"], usage_.cacheCreationInputTokens, cacheWriteOk_);
+    read(usage["cache_read_input_tokens"], usage_.cacheReadInputTokens, cacheReadOk_);
+    if (const Json& detail = usage["cache_creation"]; detail.isObject())
+        read(detail["ephemeral_1h_input_tokens"], usage_.cacheCreation1hInputTokens, cacheHourOk_);
+    else if (!detail.isNull())
+        cacheHourOk_ = false;
+    usage_.reported = inputKnown_ && outputKnown_ && cacheWriteOk_ && cacheReadOk_ && cacheHourOk_;
 }
 
 bool MessageStreamAccumulator::onEvent(const SseEvent& e) {
@@ -134,10 +142,7 @@ bool MessageStreamAccumulator::onEvent(const SseEvent& e) {
         id_ = m["id"].asString();
         const Json& u = m["usage"];
         if (u.isObject()) {
-            readTokenCounts(u);
-            usage_.cacheCreationInputTokens = u["cache_creation_input_tokens"].asInt();
-            usage_.cacheReadInputTokens = u["cache_read_input_tokens"].asInt();
-            usage_.cacheCreation1hInputTokens = u["cache_creation"]["ephemeral_1h_input_tokens"].asInt();
+            readUsage(u, false);
             usage_.serviceTier = knownServiceTier(u["service_tier"].asString());
         }
         state_ = State::InMessage;
@@ -215,12 +220,7 @@ bool MessageStreamAccumulator::onEvent(const SseEvent& e) {
         const Json& delta = d["delta"];
         if (delta["stop_reason"].isString()) stopRaw_ = delta["stop_reason"].asString();
         if (delta["stop_details"].isObject()) stopCategory_ = delta["stop_details"]["category"].asString();
-        const Json& u = d["usage"];  // documented as cumulative: replace, never add
-        if (u.isObject()) {
-            readTokenCounts(u);
-            if (u.contains("cache_creation_input_tokens")) usage_.cacheCreationInputTokens = u["cache_creation_input_tokens"].asInt();
-            if (u.contains("cache_read_input_tokens")) usage_.cacheReadInputTokens = u["cache_read_input_tokens"].asInt();
-        }
+        if (const Json& u = d["usage"]; u.isObject()) readUsage(u, true);  // documented as cumulative: replace, never add
         return true;
     }
     // message_stop

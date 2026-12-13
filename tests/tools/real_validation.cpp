@@ -359,11 +359,19 @@ std::string failedRecordFiles() {
     for (const auto& n : g_recordFailures.files) names += (names.empty() ? "" : ", ") + n;
     return names;
 }
+// MG-1134 FR-032: what the person can do next.
+constexpr const char* kRecordNextStep = "free disk space or make the file writable, then repeat the same command with the same checkpoint";
 // The refusal of a request when a record is missing on disk.
 ai::ProviderFailure recordRefusal() {
     return ai::makeFailure(ai::FailureKind::LimitExceeded, "real.record_write",
-                           "these records could not be written: " + failedRecordFiles() + "; this request was not sent");
+                           "these records could not be written: " + failedRecordFiles() + "; this request was not sent; " + kRecordNextStep);
 }
+// A refusal whose message also goes to the screen (the run's records keep only the code).
+ai::ProviderFailure shownRefusal(const char* code, const std::string& message) {
+    std::fprintf(stderr, "%s: %s\n", code, message.c_str());
+    return ai::makeFailure(ai::FailureKind::LimitExceeded, code, message);
+}
+constexpr const char* kUncertainNextStep = "it stays without an answer; asking again needs a new checkpoint and costs again";
 
 // Tests only (testing::plantRecordFault): the next write to a file whose name contains `file`, of a line with this
 // event ("" = any write), fails through the switch of the durable append. It fires once.
@@ -928,6 +936,12 @@ int spendRecordsGate() {
 // first, so that after a failed write the same command finds the same difference again.
 int reconcileSpend(const QString& spendFile, const std::string& request) {
     const SpendLock lock;
+    if (!QFileInfo::exists(spendFile + ".journal")) {
+        std::fprintf(stderr, "budget.reconcile_no_match: %s; nothing was changed\n",
+                     QFileInfo::exists(spendFile) ? "there is no budget journal beside the spend file; the next paid run starts a new one from the spend file's sum"
+                                                  : "neither the spend file nor its budget journal exists; check the path");
+        return 3;
+    }
     const SpendComparison c = compareSpendRecords(spendFile);
     const auto d = std::find_if(c.differences.begin(), c.differences.end(), [&](const SpendDifference& x) { return x.request == request; });
     if (d == c.differences.end()) {
@@ -1012,9 +1026,10 @@ public:
                 if (const std::int64_t limit = s_->price->maxPromptTokens, prompt = ai::estimateInputTokensUpperBound(req); limit > 0 && prompt > limit) {
                     s_->halted = true;  // MG-1134 FR-028: the price above this size is not known
                     s_->haltReason = "real.prompt_over_price_limit";
-                    return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.prompt_over_price_limit",
-                                                                     "the prompt may hold up to " + std::to_string(prompt) + " tokens (upper estimate); the price of " +
-                                                                         s_->model + " holds up to " + std::to_string(limit) + "; nothing was sent"));
+                    return ai::failedResponse(*this, shownRefusal("real.prompt_over_price_limit",
+                                                                  "the prompt may hold up to " + std::to_string(prompt) + " tokens (upper estimate); the price of " +
+                                                                      s_->model + " holds up to " + std::to_string(limit) +
+                                                                      "; nothing was sent; shorten the prompt or choose another model"));
                 }
                 worst = wireWorstUsd(*s_->price, req);
                 worstMicros = worstMicrosOf(worst);
@@ -1593,8 +1608,8 @@ public:
                 n["key"] = key;
                 n["utc"] = nowUtc();
                 recordLine(wire_->wireLog, n);
-                return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "real.uncertain",
-                                                                 "an earlier process dispatched this request without a saved answer; not resent"));
+                return ai::failedResponse(*this, shownRefusal("real.uncertain", "an earlier process dispatched " + base +
+                                                                                    " without a saved answer; not resent; " + kUncertainNextStep));
             }
             // MG-1134 FR-015: a window that already sent in this process may finish; no other window starts after the
             // pause. Nothing is recorded as dispatched, so the next run starts this window.
@@ -2866,8 +2881,8 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
             ++cp->loopsUncertain;
             note("uncertain_not_resent");
             halted.ok = false;
-            halted.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, "real.uncertain",
-                                             "an earlier process started this CLI loop without a saved answer; not restarted");
+            halted.failure = shownRefusal("real.uncertain", std::string("an earlier process started this CLI loop without a saved answer; not restarted; ") +
+                                                                kUncertainNextStep);
             return halted;
         }
     }
@@ -4915,6 +4930,18 @@ std::vector<std::pair<std::string, Json>> fullsongSettings(const Args& a, const 
 }
 constexpr const char* kCheckpointSchema = "mg.fullsong_checkpoint/1";
 
+// MG-1134 FR-022: a run that can pay for answers keeps them in a checkpoint; without one a restart would pay again.
+// 0 = go on, 2 = refused.
+int paidCheckpointGate(const Args& a, const QString& cmd) {
+    if (cmd != "fullsong" && cmd != "bench" && cmd != "aisong") return 0;
+    const bool unpaid = a.get("mock") == "yes" || a.get("dry-run") == "yes" || a.get("preflight") == "yes" || g_cli ||
+                      (cmd == "fullsong" && a.get("variant") == "offline");
+    if (unpaid || a.get("provider") != "claude" || !a.get("checkpoint").isEmpty()) return 0;
+    std::fprintf(stderr, "usage: a paid %s run needs --checkpoint FILE, which keeps a request from being sent twice; nothing was done\n",
+                 cmd.toUtf8().constData());
+    return 2;
+}
+
 // MG-1134 FR-002: an existing checkpoint belongs to one set of settings. Runs before the authorization, the share, the
 // ledger, any chain and any file of the run; the checkpoint is only read. 0 = go on, 2 = refused.
 int fullsongCheckpointGate(const Args& a) {
@@ -5377,11 +5404,6 @@ int cmdFullSong(const Args& a) {
         return 3;
     }
 
-    if (claudeRun && !mock && !g_cli && a.get("checkpoint").isEmpty()) {  // MG-1134 FR-022
-        std::fprintf(stderr, "usage: a paid fullsong run needs --checkpoint FILE, which keeps a request from being sent twice; nothing was done\n");
-        return 2;
-    }
-
     // MG-1145: a GEN run never starts in a quiet window or under a protected root (nothing written), and stops before its
     // first send when its own census breaks a cap (FR-006: exit 7, no retry, no narrowed set).
     Json genRecord;
@@ -5417,7 +5439,7 @@ int cmdFullSong(const Args& a) {
             genRecord["failed_conditions"] = census["failed_conditions"];
             out["gen"] = genRecord;
             if (!orch::rotateExisting(std::filesystem::path(outDir.toStdWString()) / "result.json").ok()) {
-                std::fprintf(stderr, "real.record_write: the earlier result.json cannot be renamed; nothing was sent\n");
+                std::fprintf(stderr, "real.record_write: the earlier result.json cannot be renamed; nothing was sent; %s\n", kRecordNextStep);
                 return 4;
             }
             writeFile(QDir(outDir).filePath("result.json"), out.dump());
@@ -5441,7 +5463,7 @@ int cmdFullSong(const Args& a) {
     const std::filesystem::path runFolder(outDir.toStdWString());
     for (const char* earlier : {orch::kToolResultLog, "result.json"})
         if (!orch::rotateExisting(runFolder / earlier).ok()) {
-            std::fprintf(stderr, "real.record_write: the earlier %s cannot be renamed; nothing was sent\n", earlier);
+            std::fprintf(stderr, "real.record_write: the earlier %s cannot be renamed; nothing was sent; %s\n", earlier, kRecordNextStep);
             return 4;
         }
     const auto checkpoint = makeCheckpoint(a);
@@ -5481,7 +5503,7 @@ int cmdFullSong(const Args& a) {
         cb.wire->usageFile = runFolder / orch::kUsageFile;
         cb.wire->usageLane = g_songs.experiment.toStdString();
         if (!addOutstandingUsageRows(*cb.wire)) {
-            std::fprintf(stderr, "real.record_write: the usage rows cannot be written; nothing was sent\n");
+            std::fprintf(stderr, "real.record_write: the usage rows cannot be written; nothing was sent; %s\n", kRecordNextStep);
             return 4;
         }
     }
@@ -9272,6 +9294,7 @@ int run(const QStringList& args) {
     if (cmd == "gen-replay") return cmdGenReplay(a);  // MG-1147: no authorization, share, key or chain  // MG-1145: no authorization, share, key or chain; writes one file
     if (cmd == "fullsong-summary") return cmdFullsongSummary(a);  // MG-1134: reads run folders, writes one file
     if (const int code = parseBackend(a, command); code != 0) return code;  // MG-1215: --backend and the CLI options
+    if (const int code = paidCheckpointGate(a, cmd); code != 0) return code;
     if (cmd == "fullsong")  // MG-1134: a checkpoint of other settings is refused before the authorization and the share
         if (const int code = fullsongCheckpointGate(a); code != 0) return code;
     if (const int code = authorizationGate(a, cmd); code != 0) return code;
@@ -9298,7 +9321,8 @@ int run(const QStringList& args) {
     else return 2;
     stampRecords(a.get("out"), started);
     if (recordFailed()) {  // MG-1134 FR-020, whatever else the command reports
-        std::fprintf(stderr, "real.record_write: not written: %s; no further request was sent after that\n", failedRecordFiles().c_str());
+        std::fprintf(stderr, "real.record_write: not written: %s; no further request was sent after that; %s\n", failedRecordFiles().c_str(),
+                     kRecordNextStep);
         return 3;
     }
     return code;

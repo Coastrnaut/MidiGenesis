@@ -14,6 +14,7 @@
 
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
 
 namespace mg::ai {
 
@@ -344,10 +345,12 @@ Status saveKeyRingLedger(const std::string& pathUtf8, const KeyRingLedger& l) {
         out.close();
         if (!out) return bad("keyring.ledger_write", "the key-ring ledger " + name + " could not be written");
     }
-    fs::rename(tmp, p, ec);
-    if (ec) {
+    // On the disk first, then under the ledger's name: a power cut leaves the old or the new ledger (amendment 001, FR-A05).
+    if (const Status s = platform::replaceFile(tmp, p); !s.ok()) {
+        const bool replaced = s.error().code == "io.folder_flush";
         fs::remove(tmp, ec);
-        return bad("keyring.ledger_write", "the key-ring ledger " + name + " could not be replaced");
+        return bad("keyring.ledger_write", "the key-ring ledger " + name +
+                                               (replaced ? " was replaced, but the disk did not confirm it" : " could not be replaced"));
     }
     return okStatus();
 }

@@ -987,7 +987,20 @@ void TestFscRecords::reconcile() {
     QVERIFY(moreJournal.ok() && moreJournal.value().bookMore("share", 700).ok());
     check(more, {"unlinked"}, base + 700);
 
-    // 5. Both values are needed, and the option belongs to this command only.
+    // 5. No journal file: nothing to settle and nothing written; the next run starts a new one from the spend file's sum.
+    const QString bare = ring(), bareSpend = spendOf(bare);
+    QCOMPARE(paid(bare), 0);
+    const std::int64_t known = mgrv::testing::spendTotalMicrosOf(bareSpend);
+    const QByteArray bareBytes = readBytes(bareSpend);
+    QVERIFY(known > 0 && QFile::remove(bareSpend + ".journal"));
+    QCOMPARE(book(bareSpend, "unlinked"), 3);
+    QCOMPARE(readBytes(bareSpend), bareBytes);
+    QVERIFY(!QFileInfo::exists(bareSpend + ".journal"));
+    QCOMPARE(paid(bare), 0);
+    QCOMPARE(journalMicros(bareSpend), mgrv::testing::spendTotalMicrosOf(bareSpend));
+    QVERIFY(journalMicros(bareSpend) > known);
+
+    // 6. Both values are needed, and the option belongs to this command only.
     QCOMPARE(run({"--mock", "yes", "--reconcile-spend", "planted#1"}, "spend-total"), 2);
     QCOMPARE(run(ringMock(more, fresh("other"), "window_ok", oneKey(), "5") + QStringList{"--reconcile-spend", "unlinked"}), 2);
 }
