@@ -80,6 +80,9 @@ its set:
 - The request that `evolve.refine_keep` returns as `replay` has `operators_version`.
 - The `checkpoint.json` of a staged campaign has `operatorsVersion`.
 
+Outputs of seeded searches name the set in `catalog_version`: `studio lab qd`, `lab critique-loop --mode a1`,
+`lab critic-ablation` and `lab arm` with A1 or A3 (the last two in `manifest`), and the report of the comparative benchmark.
+
 A request or a checkpoint with another set, or with none, is refused (`mcp.evolve.operators_version`,
 `campaign.operators_version`). Start the refinement or the campaign again. Songs made so far stay valid, and
 `exportFinalists` still exports the finished songs of such a campaign.

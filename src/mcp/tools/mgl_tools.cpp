@@ -53,6 +53,7 @@ const char* kDiagnosticsSchema = R"({"type":"array","maxItems":101,"items":{"typ
 Json validateOutputSchema() {
     Json s = Json::parse(R"({"type":"object","additionalProperties":false,"required":["ok","diagnostics"],"properties":{
         "ok":{"type":"boolean","description":"true when the plan has no error diagnostics"}}})").value();
+    s["properties"]["flags"] = Json::parse(analysis::songFlagsSchema()).value();  // MG-1982
     s["properties"]["diagnostics"] = Json::parse(kDiagnosticsSchema).value();
     return s;
 }
@@ -89,13 +90,14 @@ ToolOutcome runValidate(const Json& args, ToolContext&) {
     ToolOutcome o;
     o.structured = Json::object();
     o.structured["ok"] = Json(check.ok());
+    if (!check.flags.empty()) o.structured["flags"] = analysis::songFlagsJson(check.flags);  // MG-1982: accepted, but counted apart
     o.structured["diagnostics"] = diagnosticsJson(std::move(check.diagnostics));
     return o;
 }
 
 // MG-619: lint output. Findings follow the core LintFinding contract (specs/619-mg-619-mgl-plan-lint/contracts/lint.md).
 Json lintOutputSchema() {
-    return Json::parse(R"({"type":"object","additionalProperties":false,
+    Json s = Json::parse(R"({"type":"object","additionalProperties":false,
         "required":["ok","parseOk","errors","warnings","findings","rulesSkipped"],"properties":{
         "ok":{"type":"boolean","description":"true when the plan parsed and lint found no errors"},
         "parseOk":{"type":"boolean"},
@@ -108,6 +110,8 @@ Json lintOutputSchema() {
             "theme":{"type":"string"}}}},
         "rulesSkipped":{"type":"array","maxItems":16,"items":{"type":"object","additionalProperties":false,
             "required":["rule","reason"],"properties":{"rule":{"type":"string"},"reason":{"type":"string"}}}}}})").value();
+    s["properties"]["flags"] = Json::parse(analysis::songFlagsSchema()).value();
+    return s;
 }
 
 ToolOutcome runLint(const Json& args, ToolContext&) {
@@ -149,8 +153,12 @@ ToolOutcome runLint(const Json& args, ToolContext&) {
     // MG-1258: the engine stage of validation (engine preconditions, patch overlaps) as error findings, run only when
     // the generator-free stages pass within the limits, so a plan the strict compile refuses never lints ok.
     std::vector<mgl::Diagnostic> engine;
-    if (const auto preview = mgl::previewCompile(*parsed.document); preview.ok && preview.estimate.withinLimits)
-        engine = mgl::engineStageErrors(*parsed.document);
+    std::vector<analysis::SongFlag> flags;  // MG-1982: of the song that stage compiled
+    if (const auto preview = mgl::previewCompile(*parsed.document); preview.ok && preview.estimate.withinLimits) {
+        auto stage = mgl::runEngineStage(*parsed.document);
+        engine = std::move(stage.errors);
+        flags = std::move(stage.flags);
+    }
     mgl::boundDiagnostics(engine, kMaxDiagnostics);
     Json findings = j["findings"];
     for (const auto& d : engine) {
@@ -174,9 +182,11 @@ ToolOutcome runLint(const Json& args, ToolContext&) {
     o.structured["warnings"] = j["warnings"];
     o.structured["findings"] = findings;
     o.structured["rulesSkipped"] = j["rulesSkipped"];
+    if (!flags.empty()) o.structured["flags"] = analysis::songFlagsJson(flags);
     std::string text;
     for (const auto& f : report.findings) text += mgl::formatLintFinding(f) + "\n";
     for (const auto& d : engine) text += "error " + d.code + ": " + d.message + "\n";
+    for (const auto& f : flags) text += "flag " + f.code + ": " + f.message + "\n";
     text += "lint errors=" + std::to_string(report.errors() + engine.size()) + " warnings=" + std::to_string(report.warnings());
     o.text = text;
     return o;
@@ -346,7 +356,7 @@ void registerMglTools(ToolRegistry& r) {
     v.description = "Loads MGL text or canonical JSON and runs the same checks as `midigenesis mgl validate`: semantic validation "
                     "(names, references, engines, keys, chords, ranges) and the generator-free compile stages (timeline, "
                     "arrangement and channel budget, harmony, themes, compile warnings). ok is false exactly when the CLI "
-                    "would exit non-zero. Returns typed diagnostics with fix hints; reads no files and changes nothing.";
+                    "would exit non-zero. Returns typed diagnostics with fix hints, and flags for a valid plan whose song would be empty or nearly so; reads no files and changes nothing.";
     v.inputSchema = sourceInputSchema(false);
     v.outputSchema = validateOutputSchema();
     v.capabilities = {"mgl.read"};

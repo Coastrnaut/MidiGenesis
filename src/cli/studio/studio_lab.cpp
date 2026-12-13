@@ -724,7 +724,7 @@ void addLabCommand(Registry& r) {
            info(kSongProps + ", \"mode\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 16}, \"rounds\": " + wholeSchema("1..8 (default 3)") +
                     ", \"budget\": " + wholeSchema("a1 proposals, 1..100000 (default 24)"),
                 "[\"song\"]", R"js({"type": "object", "required": ["mode", "seed"], "properties": {"mode": {"type": "string"}, "seed": {"type": "integer"},
-                    "iteration": {"type": "object"}, "refinement": {"type": "object"}}})js",
+                    "catalog_version": {"type": "string", "description": "a1: the set of mutation operators"}, "iteration": {"type": "object"}, "refinement": {"type": "object"}}})js",
                 {}, "read",
                 {{{"studio", "lab", "critique-loop", "--song", "{song}", "--seed", "1", "--mode", "a1", "--budget", "4", "--json"}, 0, "the A1 refinement, 4 proposals"},
                  {{"studio", "lab", "critique-loop", "--song", "{song}", "--seed", "1", "--mode", "nosuch", "--json"}, 2, "an unknown mode is a usage error"}}));
@@ -733,7 +733,7 @@ void addLabCommand(Registry& r) {
                     ", \"references\": " + file("approved references (MG-669 references manifest; MG-1245 screens the final set)") +
                     ", \"reference_policy\": {\"type\": \"string\", \"enum\": [\"flag\", \"exclude\"], \"description\": \"flagged candidates: flag (default) or exclude; needs references\"}",
                 "[\"song\"]", R"js({"type": "object", "required": ["method", "evaluations", "seed", "report", "final_set"], "properties": {
-                    "method": {"type": "string"}, "evaluations": {"type": "integer"}, "seed": {"type": "integer"},
+                    "method": {"type": "string"}, "evaluations": {"type": "integer"}, "seed": {"type": "integer"}, "catalog_version": {"type": "string", "description": "the set of mutation operators"},
                     "report": {"type": "object", "description": "reference_screen (policy, threshold, references, items, flagged, excluded) only with --references"},
                     "final_set": {"type": "array", "items": {"type": "object"}}, "references": {"type": "string"}}})js",
                 {}, "read",

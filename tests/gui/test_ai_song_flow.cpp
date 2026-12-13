@@ -7,8 +7,11 @@
 // approval changes main by one version -> reopening derives the step from the saved work without any provider call.
 // Fallback: with no connection the reason is announced in the step tab and Continue offline appears; the offline
 // planner runs only after that choice.
+// MG-1982: a plan without notes is said in the status line of plan review, with what the person can do, also after the
+// song is opened again; the step then offers a new plan.
 #include "mg_test_main.h"
 #include <algorithm>
+#include <QAccessible>
 #include <QDockWidget>
 #include <QLabel>
 #include <QPushButton>
@@ -94,6 +97,7 @@ class TestAiSongFlow : public QObject {
 private slots:
     void journey();
     void fallbackIsAnnouncedBeforeOffline();
+    void planWithoutNotesIsExplained();
 };
 
 void TestAiSongFlow::journey() {
@@ -284,6 +288,63 @@ void TestAiSongFlow::fallbackIsAnnouncedBeforeOffline() {
     auto* card = qobject_cast<PlanCardPanel*>(tab(*w, "plan_card"));
     QVERIFY(card->sourceText().contains(QStringLiteral("offline")));
     QCOMPARE(events(*svc, orch::kLlmPlanRequestEvent), std::size_t(0));  // the offline plan sends nothing
+}
+
+void TestAiSongFlow::planWithoutNotesIsExplained() {
+    QTemporaryDir d;
+    QVERIFY(d.isValid());
+    const std::string noTrack = "MGL 1\nCOMPOSITION \"Made up\"\nKEY A_MINOR\nTEMPO 96\nMETER 4/4\nSECTION A 4 BARS\nHARMONY main { Am | F | C | G }\n";
+    const QString advice = QStringLiteral("the song has no notes: there is no track. Ask for a new plan, or approve this one and add a track with notes yourself.");
+    // The text is in the status line, and a screen reader gets the same text.
+    auto explained = [&advice](AiSongFlowPanel* panel) {
+        QAccessibleInterface* spoken = QAccessible::queryAccessibleInterface(panel->statusLabel());
+        return panel->statusLabel()->text().contains(advice) && spoken && spoken->text(QAccessible::Name).contains(advice);
+    };
+    {
+        auto w = std::make_unique<MainWindow>(opts(d, "no-notes.mgworkspace"));
+        w->show();
+        QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+        AiSongFlow* flow = w->studioShell()->aiSongFlow();
+        auto mock = mockProvider(noTrack);
+        flow->setProviderSource([mock] { return AiSongFlow::Connection{mock, {}, {}}; });
+        QVERIFY(w->composeWithAi());
+        settle();
+        auto* panel = qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"));
+        QVERIFY(panel);
+        QVERIFY(!panel->newPlanButton()->isVisibleTo(panel));
+        composer::SongBrief brief;
+        brief.prompt = "A calm song.";
+        qobject_cast<BriefPanel*>(tab(*w, "brief"))->setBrief(brief);
+        QVERIFY(panel->triggerPrimary());
+        flow->waitForIdle();
+        settle();
+        QCOMPARE(flow->step(), composer::AiFlowStep::Review);
+        QCOMPARE(mock->calls(), 1);  // the flag asks for nothing by itself
+        QVERIFY2(explained(panel), qPrintable(panel->statusLabel()->text()));
+        QVERIFY(panel->newPlanButton()->isVisibleTo(panel) && panel->newPlanButton()->isEnabled());
+        QVERIFY(!panel->newPlanButton()->accessibleName().isEmpty());
+        QVERIFY(panel->primaryButton()->isEnabled());  // the plan can still be approved
+    }
+    // Opened again: the stored plan is explained in the same way and nothing is sent until the person asks.
+    auto w = std::make_unique<MainWindow>(opts(d, "no-notes.mgworkspace"));
+    w->show();
+    QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+    AiSongFlow* flow = w->studioShell()->aiSongFlow();
+    auto mock = mockProvider(exampleMgl());
+    flow->setProviderSource([mock] { return AiSongFlow::Connection{mock, {}, {}}; });
+    QVERIFY(w->composeWithAi());
+    settle();
+    auto* panel = qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"));
+    QCOMPARE(flow->step(), composer::AiFlowStep::Review);
+    QCOMPARE(mock->calls(), 0);
+    QVERIFY2(explained(panel), qPrintable(panel->statusLabel()->text()));
+    panel->newPlanButton()->click();
+    flow->waitForIdle();
+    settle();
+    QCOMPARE(mock->calls(), 1);
+    QCOMPARE(flow->step(), composer::AiFlowStep::Review);
+    QVERIFY2(!panel->statusLabel()->text().contains(advice), qPrintable(panel->statusLabel()->text()));
+    QVERIFY(!panel->newPlanButton()->isVisibleTo(panel));
 }
 
 MG_QTEST_MAIN(test_ai_song_flow, TestAiSongFlow)

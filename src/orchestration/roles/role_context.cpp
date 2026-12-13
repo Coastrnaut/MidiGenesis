@@ -5,6 +5,7 @@
 #include <algorithm>
 
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/analysis/song_flags.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/context_compression.h"
 #include "midigenesis/orchestration/role.h"
@@ -135,7 +136,22 @@ Result<TaskContext> buildTaskContext(const ws::Snapshot& base, const SessionTask
 
     // The role's compressed song summary gets what remains of the budget (MG-220 keeps every lock and reference and
     // refuses rather than truncates).
-    const std::size_t used = j.dump().size() + 16;  // + ,"summary":
+    std::size_t used = j.dump().size() + 16;  // + ,"summary":
+    // MG-1982: every AI role is told when the song is empty, holds a silent section or repeats one pitch class. Three flags
+    // are named; they are left out only when the budget has no room for them beside the song summary.
+    // A song in which nothing was made yet has no flags.
+    const bool begun = !score.tracks.empty() || !score.sections.empty();
+    auto flags = begun ? analysis::songFlags(score) : std::vector<analysis::SongFlag>{};
+    if (!flags.empty()) {
+        const std::size_t total = flags.size();
+        if (total > 3) flags.resize(3);
+        std::string text = analysis::songFlagsText(flags);
+        if (total > 3) text += "; " + std::to_string(total - 3) + " more";
+        if (used + 2 * text.size() + kMinContextBytes <= options.maxBytes) {
+            j["song_flags"] = Json(text);
+            used = j.dump().size() + 16;
+        }
+    }
     if (used + kMinContextBytes > options.maxBytes)
         return fail("orch.ctx.budget_too_small", "the scope alone uses " + std::to_string(used) + " of " + std::to_string(options.maxBytes) +
                                                      " bytes; raise the budget or narrow the scope");

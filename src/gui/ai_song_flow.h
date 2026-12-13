@@ -154,6 +154,7 @@ public:
     QLabel* stepsLabel() const { return steps_; }
     QLabel* statusLabel() const { return status_; }
     QPushButton* refusedButton() const { return refused_; }
+    QPushButton* newPlanButton() const { return newPlan_; }  // MG-1982: shown at plan review when the plan has no notes or the like
     // MG-1280: one checkbox per plan-versus-brief conflict at plan review (object name planValueChoice_<field>).
     std::vector<QCheckBox*> planValueChoices() const { return choiceBoxes_; }
     // MG-624: opens (or raises) the refused plan view; nullptr when there is no refused plan.
@@ -176,6 +177,7 @@ private:
     QPushButton* primary_;
     QPushButton* offline_;
     QPushButton* refused_;
+    QPushButton* newPlan_;
     RefusedPlanDialog* dialog_ = nullptr;
 };
 

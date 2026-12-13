@@ -9,6 +9,7 @@
 #include <set>
 #include <sstream>
 
+#include "midigenesis/evolution/mutation_catalog.h"
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/ai/fault_injection_provider.h"
 #include "midigenesis/ai/provider.h"
@@ -239,6 +240,7 @@ Result<ArmOutput> runArm(const ArmRequest& q) {
     m["grammar"] = parserOnly ? "current" : "round1";
     m["engine_version"] = std::string(ws::kEngineVersion);
     m["provider_calls"] = 0;
+    if (q.arm == "A1" || q.arm == "A3") m["catalog_version"] = evo::kMutationCatalogVersion;  // the operators of the refinement
     j["manifest"] = m;
     out.result = std::move(j);
     return out;
@@ -506,6 +508,7 @@ Result<Json> criticAblation(const Composition& song, std::uint64_t seed, int bud
     m["seeds"] = seeds;
     m["budget"] = budget;
     m["critique"] = "offline";
+    m["catalog_version"] = evo::kMutationCatalogVersion;
     j["manifest"] = m;
     return j;
 }
@@ -521,6 +524,7 @@ Result<Json> critiqueLoop(const mgl::Project& project, const std::string& mode, 
         auto run = evo::critiqueGuidedSearch(c, evo::critiqueToOperators(evo::offlineCritique(c), c), budget, seed, fitness());
         if (!run) return run.error();
         j["budget"] = budget;
+        j["catalog_version"] = evo::kMutationCatalogVersion;
         j["refinement"] = searchRunJson(run.value());
         return j;
     }
@@ -570,6 +574,7 @@ Result<Json> qd(const Composition& song, const std::string& method, int evaluati
     j["method"] = evo::diversityMethodName(m.value());
     j["evaluations"] = evaluations;
     j["seed"] = static_cast<std::int64_t>(seed);
+    j["catalog_version"] = evo::kMutationCatalogVersion;
     Json desc = Json::array();
     for (const auto& id : opt.descriptorMetrics) desc.push(id);
     j["descriptor_metrics"] = desc;

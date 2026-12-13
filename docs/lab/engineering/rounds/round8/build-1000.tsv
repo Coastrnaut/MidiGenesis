@@ -68,3 +68,4 @@ MG-3008	ee89f6056	cli.r6_album_duplicates	yes	written, not run	yes
 MG-3062	c75d3a939	core.r6_auto_album_loop	yes	written, not run; also records the order percentile that was always empty	yes
 MG-3154	16ad47a53; 211efe472	test_real_validation_connect; evidence.r7_run_entry; governance.r6_runner	yes	written, not run; tests only	yes
 MG-1418	4fca7123a; 3179b4d5d	cli.song_from_source	yes	written, not run; the overwrite guard came with 3179b4d5d	yes
+MG-1982	82e549b22; aefd01ea5; 71427e23f; 5bc689fdc	mgl.flagged_without_notes; mgl.flagged_plan_is_stored; mgl.pitched_drum_bass_clash; mgl.identical_output_ranges; ai.subtranslation_fidelity; ai.repair_dropped_material; analysis.motif_operations; analysis.theme_recurrence_mgl	yes	written, not run; role prompts differ slightly from here on	yes
