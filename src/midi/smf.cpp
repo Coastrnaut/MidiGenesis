@@ -357,6 +357,70 @@ void namePartFile(SmfFile& f) {
     f.tracks[0].events.insert(f.tracks[0].events.begin(), meta(0, 0x03, part->data));
 }
 
+namespace {
+struct TrackNote { Tick start = 0, end = 0; int velocity = 0; std::size_t track = 0; };
+
+// The notes of one track by channel and key; the first note that starts is the first that ends.
+void collectNotes(const RawTrack& t, std::size_t track, std::map<std::pair<int, int>, std::vector<TrackNote>>& all) {
+    std::vector<const RawEvent*> events;
+    for (const auto& e : t.events)
+        if (!e.isMeta() && !e.isSysEx() && e.data.size() > 1 && (e.kind() == 0x90 || e.kind() == 0x80)) events.push_back(&e);
+    std::stable_sort(events.begin(), events.end(), [](const RawEvent* a, const RawEvent* b) {
+        return a->tick != b->tick ? a->tick < b->tick : eventOrderRank(*a) < eventOrderRank(*b);
+    });
+    std::map<std::pair<int, int>, std::vector<TrackNote>> open;
+    for (const RawEvent* e : events) {
+        const std::pair key{e->channel(), static_cast<int>(e->data[0])};
+        if (e->kind() == 0x90 && e->data[1] > 0) {
+            open[key].push_back({e->tick, e->tick, e->data[1], track});
+        } else if (auto& waiting = open[key]; !waiting.empty()) {
+            waiting.front().end = e->tick;
+            all[key].push_back(waiting.front());
+            waiting.erase(waiting.begin());
+        }
+    }
+}
+
+std::string trackName(const RawTrack& t, std::size_t index) {
+    for (const auto& e : t.events)
+        if (e.isMeta() && e.metaType == 0x03 && !e.data.empty()) return "'" + std::string(e.data.begin(), e.data.end()) + "'";
+    return std::to_string(index);
+}
+}  // namespace
+
+Result<SmfFile> joinTracks(const SmfFile& f, const TimeMap& map) {
+    using R = Result<SmfFile>;
+    std::map<std::pair<int, int>, std::vector<TrackNote>> notes;
+    for (std::size_t i = 0; i < f.tracks.size(); ++i) collectNotes(f.tracks[i], i, notes);
+    for (auto& [key, list] : notes) {
+        std::stable_sort(list.begin(), list.end(), [](const TrackNote& a, const TrackNote& b) { return a.start < b.start; });
+        for (std::size_t i = 0; i < list.size(); ++i)
+            for (std::size_t j = i + 1; j < list.size() && list[j].start < list[i].end; ++j) {
+                const TrackNote &a = list[i], &b = list[j];
+                const bool swapped = b.start == a.start ? a.end != b.end && a.velocity != b.velocity : b.end < a.end;
+                if (a.track == b.track || !swapped) continue;
+                return R::fail("midi.format0_overlap", "one track cannot carry the notes of tracks " + trackName(f.tracks[a.track], a.track) + " and " +
+                                                           trackName(f.tracks[b.track], b.track) + ": both play key " + std::to_string(key.second) + " on channel " +
+                                                           std::to_string(key.first + 1) + " in bar " + std::to_string(map.tickToBar(b.start).bar + 1) +
+                                                           "; give one of them another channel");
+            }
+    }
+    SmfFile out = f;
+    out.format = 0;
+    out.tracks.resize(std::min<std::size_t>(out.tracks.size(), 1));
+    if (out.tracks.empty()) out.tracks.emplace_back();
+    auto& events = out.tracks.front().events;
+    Tick end = 0;
+    for (const auto& t : f.tracks)
+        for (const auto& e : t.events) end = std::max(end, e.tick);
+    std::erase_if(events, [](const RawEvent& e) { return e.isMeta() && e.metaType == 0x2F; });
+    for (std::size_t i = 1; i < f.tracks.size(); ++i)
+        for (const auto& e : f.tracks[i].events)
+            if (!e.isMeta() || (e.metaType != 0x2F && e.metaType != 0x03)) events.push_back(e);
+    events.push_back(meta(end, 0x2F, {}));
+    return out;
+}
+
 SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExportReport* report) {
     SmfFile f;
     f.format = 1;

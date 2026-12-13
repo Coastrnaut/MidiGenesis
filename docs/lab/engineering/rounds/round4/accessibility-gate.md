@@ -5,7 +5,7 @@ surface ids (the four Studio pages separately; the MG-611 tools checkbox and the
 Automated results come from CTest on the offscreen platform; they describe the software, not people or Narrator
 speech. WCAG 2.2 criteria are design targets for this desktop studio (S410), and this report makes no conformance
 statement. Owner checks are listed as pending; nothing here reports an owner or human result. The MG-541 gate
-([accessibility-gate.md](../round3/ux/accessibility-gate.md)) is unchanged and still covers the main window.
+([accessibility-gate.md](../round3/performance/measured-results.md#mg-541-accessibility-gate)) is unchanged and still covers the main window.
 
 Run: `ctest --preset windows-msvc-release -R "test_round4_accessibility_gate|round4_accessibility_gate"`.
 Evidence: `.autonomy/evidence/MG-608/` (red run with the findings before the fixes, green run). Report check:

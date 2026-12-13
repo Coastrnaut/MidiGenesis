@@ -5,7 +5,7 @@
 // process-starting modes (capture, plan-run) live in the CMake driver because this program starts no process.
 //   mg_repo_check screenshot-inventory build --raw DIR --evidence DIR [--feature MG-302|MG-609] [--budget-bytes N]
 //       Writes DIR/manifest.json (every capture with name, size, SHA-256, window/state, theme, DPI; the cross-check
-//       against docs/lab/engineering/rounds/round3/ux/inventory.json with a recorded reason for each uncaptured item;
+//       against tools/repo_check/data/ux/inventory.json with a recorded reason for each uncaptured item;
 //       for MG-609 also the cross-check against resources/ux/ia-catalogue.json and the 18
 //       AI-first surfaces) and copies the PNGs that fit the budget. MG-609 also writes a README.md template.
 //   mg_repo_check screenshot-inventory check [--manifest PATH] [--feature MG-302|MG-609]
@@ -35,7 +35,7 @@
 namespace mg::repo_check::ux {
 namespace {
 
-const char* kInventory = "docs/lab/engineering/rounds/round3/ux/inventory.json";
+const char* kInventory = "tools/repo_check/data/ux/inventory.json";
 const char* kCatalogue = "resources/ux/ia-catalogue.json";
 constexpr std::int64_t kBudget = 5'000'000;
 const std::set<std::string> kThemes = {"dark", "high-contrast", "light"};  // sorted like Python sorted()
@@ -124,7 +124,7 @@ fields of `manifest.json` say what the capture saw.
   memory); nothing was contacted.
 - The MG-302 passes (classic and Studio 2.0 windows, docks and reachable dialogs) ran in the same capture.
 - Every shot: name, size, SHA-256, window/state, theme and DPI in `manifest.json`; PNGs within the 5 MB budget are
-  committed here, the rest are identified by hash only. Coverage against docs/lab/engineering/rounds/round3/ux/inventory.json and
+  committed here, the rest are identified by hash only. Coverage against tools/repo_check/data/ux/inventory.json and
   resources/ux/ia-catalogue.json gives a reason for everything not captured.
 - Owner visual review: owner-pending (MG-609). No human or owner result is recorded here.
 )";

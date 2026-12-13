@@ -345,7 +345,10 @@ Status validateAlbum(const Album& a) {
         if (t.branch && !ws::BranchId::parse(*t.branch).ok())
             return err("ws.album.track", "track " + t.id + ": branch must be a branch id (brn_...)");
     }
-    if (canonicalAlbum(a).size() > kMaxAlbumBytes) return err("ws.album.size", "the album's canonical form is larger than 12 KiB");
+    if (a.laneLayout)
+        if (auto s = exporter::checkLayout(*a.laneLayout); !s.ok()) return err("ws.album.lane_layout", s.error().message);
+    if (canonicalAlbum(a).size() > kMaxAlbumBytes)
+        return err("ws.album.size", std::string("the album's canonical form is larger than 12 KiB") + (a.laneLayout ? "; its lane layout is part of it" : ""));
     return okStatus();
 }
 
@@ -358,6 +361,7 @@ Json albumToJson(const Album& a) {
     j["margin"] = a.margin;
     if (a.orderProfile) j["order_profile"] = *a.orderProfile;  // MG-695: only when chosen
     if (a.relations) j["relations"] = relationPlanToJson(*a.relations);  // MG-759: only when set
+    if (a.laneLayout) j["lane_layout"] = exporter::layoutToJson(*a.laneLayout);  // MG-3542: only when set
     Json b = Json::object();
     Json motifs = Json::array();
     for (const auto& m : a.bible.motifs) {
@@ -407,7 +411,7 @@ Result<Album> albumFromJson(const Json& j) {
     if (!j.isObject()) return err("ws.album.field", "an album is a JSON object");
     if (!j.contains("schema") || !j["schema"].isString() || j["schema"].asString() != kAlbumSchema)
         return err("ws.album.schema", "schema must be \"mg.album/1\"");
-    if (auto s = onlyKeys(j, "album", {"schema", "title", "concept", "arc_template", "margin", "order_profile", "relations", "bible", "tracks"});
+    if (auto s = onlyKeys(j, "album", {"schema", "title", "concept", "arc_template", "margin", "order_profile", "relations", "lane_layout", "bible", "tracks"});
         !s.ok())
         return s.error();
     Album a;
@@ -427,6 +431,11 @@ Result<Album> albumFromJson(const Json& j) {
         auto rel = parseRelationPlan(j["relations"]);
         if (!rel.ok()) return rel.error();
         a.relations = std::move(rel).take();
+    }
+    if (j.contains("lane_layout")) {  // MG-3542
+        auto layout = exporter::layoutFromJson(j["lane_layout"]);
+        if (!layout.ok()) return err("ws.album.lane_layout", layout.error().message);
+        a.laneLayout = std::move(layout).take();
     }
 
     if (!j.contains("bible")) return err("ws.album.field", "album: missing 'bible'");

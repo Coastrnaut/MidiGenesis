@@ -32,6 +32,15 @@ add_test(NAME export.musicxml_xsd
             "${_mg860_validator_arg}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/musicxml_xsd"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/musicxml_xsd_test.cmake")
 set_tests_properties(export.musicxml_xsd PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_xsd: OK" SKIP_RETURN_CODE 77 TIMEOUT 300)
+# MG-2246: chord symbols in the score; with the schema check when the validator is built.
+set(_mg2246_schema "")
+if(TARGET mg_musicxml_xsd)
+  set(_mg2246_schema "-DVALIDATOR=$<TARGET_FILE:mg_musicxml_xsd>" "-DXSD=${MG_FIXTURE_DIR}/musicxml/xsd-4.0")
+endif()
+add_test(NAME cli.export_chord_symbols
+    COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/export_chord_symbols" ${_mg2246_schema}
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/export_chord_symbols.cmake")
+set_tests_properties(cli.export_chord_symbols PROPERTIES PASS_REGULAR_EXPRESSION "export_chord_symbols: OK" TIMEOUT 120)
 # MG-860: guard that a missing libxml2 makes the two MusicXML schema tests a skip with a reason, never a pass;
 # also scans the validator and drivers for non-portable calls, checks the license records and, when the validator was
 # built, runs it on the planted fixtures under tests/fixtures/musicxml/.
@@ -552,6 +561,16 @@ if(TARGET midigenesis_studio_core)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_export_ai_provenance"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/export/studio_export_ai_provenance.cmake")
     set_tests_properties(cli.studio_export_ai_provenance PROPERTIES PASS_REGULAR_EXPRESSION "studio_export_ai_provenance: OK"
+        TIMEOUT 600 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endif()
+
+# MG-2246: `studio export --format production`, the same folder as `midi-export`.
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_export_production
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DCLI=$<TARGET_FILE:midigenesis>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_export_production"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/export/studio_export_production.cmake")
+    set_tests_properties(cli.studio_export_production PROPERTIES PASS_REGULAR_EXPRESSION "studio_export_production: OK"
         TIMEOUT 600 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
 

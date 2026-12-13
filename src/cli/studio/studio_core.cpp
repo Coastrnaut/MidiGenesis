@@ -397,6 +397,7 @@ namespace {
 const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override", "promote",
                                       "replace", "all", "i-agree", "owner-override", "clear-exhausted", "events", "apply",  // MG-690: promote; MG-686: replace; MG-730 and MG-691: all; MG-685: i-agree; MG-688: events; MG-691: album order --apply
                                       "accept-semantic",                     // MG-745: accept-semantic
+                                      "clear", "keep-sounds", "exclude-muted",  // MG-3542: album lanes, album export-lanes
                                       "merge-stale",                         // MG-2169: proposals accept
                                       "of-record",                           // MG-1140: listen unblind
                                       "atomic", "continue-on-error",  // MG-697: studio run
@@ -407,6 +408,7 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                        "simulate",        // MG-905: stats validate --simulate
                                        "originality-screen",  // MG-893: export --originality-screen
                                        "ai-provenance",       // MG-1225: export --ai-provenance
+                                       "chord-symbols", "no-program-changes",  // MG-2246: export
                                        "batch",           // MG-928: theory key --batch
                                        "composite",       // MG-895: studio analyze --composite
                                        "no-regenerate", "self-test",  // MG-926: theory fixtures check
@@ -679,6 +681,11 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("overwrite")) params["overwrite"] = true;
             if (p.has("originality-screen")) params["originality_screen"] = true;  // MG-893: export
             if (p.has("ai-provenance")) params["ai_provenance"] = true;  // MG-1225: export
+            for (const auto& [opt, key] : {std::pair<const char*, const char*>{"chord-symbols", "chord_symbols"}, {"no-program-changes", "no_program_changes"},
+                                           {"exclude-muted", "exclude_muted"}, {"keep-sounds", "keep_sounds"}, {"clear", "clear"}})  // MG-2246: export; MG-3542: album lanes
+                if (p.has(opt)) params[key] = true;
+            for (const char* k : {"articulations", "assign"})  // MG-2246: export; MG-3542: album export-lanes
+                if (p.has(k)) params[k] = p.get(k);
             if (p.has("all")) params["all"] = true;  // MG-730: metrics card --all
             for (const char* k : {"results", "markdown"})  // MG-733: metrics card --results, --markdown
                 if (p.has(k)) params[k] = p.get(k);

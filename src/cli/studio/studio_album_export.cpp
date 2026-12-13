@@ -1,7 +1,7 @@
 // MG-691 (R6-069): album, export, analyze and metrics commands on workspace revisions (studio family mg.studio.cli/1).
-//   studio export --format mid|musicxml|mgproj|archive|package [--revision ID | --branch B] --out DIR
+//   studio export --format mid|musicxml|mgproj|archive|package|production [--revision ID | --branch B] --out DIR
 //   studio analyze [--all] [--seeds LIST] [--mgl FILE]      studio metrics [--seeds LIST] [--mgl FILE]
-//   studio album create|add-track|order|check|export        (persistent project only)
+//   studio album create|add-track|order|check|export|lanes|export-lanes        (persistent project only)
 // Every export calls the mg_core function the studio calls for the same revision (byte-identical outputs) and writes an
 // export manifest (mg.studio.export_manifest/1: revision, content hash, engine version, files; no time, no path).
 // Analyze and metrics read only the one registry report engine (midigenesis/analysis/registry_report.h); every value is
@@ -31,6 +31,7 @@
 #include "midigenesis/composer/album_metrics.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/export/lane_export.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/midi/smf.h"
@@ -192,14 +193,14 @@ Result<Json> writeManifest(Invocation& inv, const ManifestPlace& place, const st
 
 // ---------------- studio export ----------------
 const std::vector<std::string>& exportFormats() {
-    static const std::vector<std::string> f = {"archive", "mgproj", "mid", "musicxml", "package"};
+    static const std::vector<std::string> f = {"archive", "mgproj", "mid", "musicxml", "package", "production"};
     return f;
 }
 
 Result<Json> cmdExport(Invocation& inv) {
     const std::string format = str(inv.params, "format");
     if (std::find(exportFormats().begin(), exportFormats().end(), format) == exportFormats().end())
-        return Result<Json>::fail("studio.usage.format", "give --format mid, musicxml, mgproj, archive or package");
+        return Result<Json>::fail("studio.usage.format", "give --format mid, musicxml, mgproj, archive, package or production");
     // MG-893: the studio window's bundle option (BundleOptions.originalityScreen); it only means something for the bundle.
     const bool originalityScreen = inv.params["originality_screen"].isBool() && inv.params["originality_screen"].asBool();
     if (originalityScreen && format != "package")
@@ -208,6 +209,13 @@ Result<Json> cmdExport(Invocation& inv) {
     const bool aiRequested = inv.params["ai_provenance"].isBool() && inv.params["ai_provenance"].asBool();
     if (aiRequested && format != "mid" && format != "musicxml" && format != "package")
         return Result<Json>::fail("studio.usage.ai_provenance", "--ai-provenance is valid only with --format mid, musicxml or package");
+    const auto given = [&](const char* name) { return inv.params[name].isBool() && inv.params[name].asBool(); };
+    const bool chordSymbols = given("chord_symbols");  // MG-2246
+    if (chordSymbols && format != "musicxml" && format != "package")
+        return Result<Json>::fail("studio.usage.chord_symbols", "--chord-symbols is valid only with --format musicxml or package");
+    const std::string articulations = str(inv.params, "articulations");
+    if (format != "production" && (given("exclude_muted") || given("no_program_changes") || !articulations.empty()))
+        return Result<Json>::fail("studio.usage.production_option", "--articulations, --exclude-muted and --no-program-changes are valid only with --format production");
     auto dir = outFolder(inv);
     if (!dir.ok()) return Result<Json>(dir.error());
     auto snap = addressed(inv);
@@ -218,7 +226,7 @@ Result<Json> cmdExport(Invocation& inv) {
     const std::string manifestName = std::string(kSongStem) + "." + format + ".manifest.json";
     const ManifestPlace place = manifestPlace(inv, dir.value(), manifestName);
     std::vector<Json> files;
-    Json bundleNotes = Json::array();  // MG-1041 amendment 001: BundleResult::notes of a package
+    Json bundleNotes = Json::array();  // MG-1041 amendment 001: BundleResult::notes of a package; MG-2246: chords left out, rewritten notes
     bool written = !inv.dryRun;
 
     if (format == "mid" || format == "musicxml" || format == "mgproj") {
@@ -231,9 +239,11 @@ Result<Json> cmdExport(Invocation& inv) {
             bytes.assign(smf.begin(), smf.end());
             ext = ".mid";
         } else if (format == "musicxml") {
-            auto mx = exporter::toMusicXml(score, aiMark ? &*aiMark : nullptr);  // score.musicxml of the studio bundle
+            auto mx = exporter::toMusicXml(score, aiMark ? &*aiMark : nullptr, {chordSymbols});  // score.musicxml of the studio bundle
             if (!mx.ok()) return Result<Json>::fail("studio.export.musicxml", "[" + mx.error().code + "] " + mx.error().message);
             bytes = mx->xml;
+            for (const auto& d : mx->drops)
+                if (d.kind == "chord_symbol") bundleNotes.push(d.detail);
             ext = ".musicxml";
         } else {
             bytes = projectText(score);  // the studio's project save
@@ -262,6 +272,7 @@ Result<Json> cmdExport(Invocation& inv) {
             exporter::BundleOptions opt;
             opt.originalityScreen = originalityScreen;
             opt.aiProvenance = aiMark;
+            opt.chordSymbols = chordSymbols;
             // MG-1041: --overwrite is the person's explicit replace choice (checkTargets already refused without it).
             opt.replace = inv.params["overwrite"].asBool();
             auto b = exporter::exportBundle(score, nullptr, pathToUtf8(dir.value()), folder, opt);
@@ -270,6 +281,33 @@ Result<Json> cmdExport(Invocation& inv) {
             for (const auto& rel : b->files) {
                 auto bytes = readText(pathToUtf8(dir.value() / pathFromUtf8(folder) / pathFromUtf8(rel)), kMaxReadBackBytes);
                 if (!bytes.ok()) return manifestNotSaved(place, "export", "studio.io.output", "cannot read back the written bundle file " + rel);
+                files.push_back(fileEntry(folder + "/" + rel, static_cast<std::uint64_t>(bytes->size()), sha256Hex(bytes.value())));
+            }
+        }
+    } else if (format == "production") {  // MG-2246: the folder of `midi-export --name song`
+        const std::string folder = kSongStem;
+        std::error_code ec;
+        if (fs::exists(dir.value() / pathFromUtf8(folder), ec))  // --overwrite is no way out: the folder may hold a DAW's own files
+            return Result<Json>::fail("studio.output.exists", "the output '" + folder + "' already exists; it was not changed and is never replaced, so choose another folder");
+        if (auto s = checkTargets(inv, dir.value(), {manifestName}); !s.ok()) return Result<Json>(s.error());
+        exporter::ProductionOptions opt;
+        opt.name = folder;
+        opt.excludeMuted = given("exclude_muted");
+        opt.programChanges = !given("no_program_changes");
+        auto map = exporter::builtinArticulationMap(articulations.empty() ? "none" : articulations, score.timeMap.ppq());
+        if (!map.ok()) return Result<Json>::fail("studio.usage.production_option", map.error().message);
+        opt.articulation = map.value();
+        if (inv.dryRun) {
+            if (auto built = exporter::buildProductionSmf(score, opt); !built.ok())
+                return Result<Json>::fail("studio.export.production", "[" + built.error().code + "] " + built.error().message);
+            files.push_back(fileEntry(folder + "/", std::nullopt, std::nullopt));
+        } else {
+            auto p = exporter::exportProductionMidi(score, pathToUtf8(dir.value()), opt);
+            if (!p.ok()) return Result<Json>::fail("studio.export.production", "[" + p.error().code + "] " + p.error().message);
+            for (const auto& n : p->midiReport.describe()) bundleNotes.push(n);
+            for (const auto& rel : p->files) {
+                auto bytes = readText(pathToUtf8(dir.value() / pathFromUtf8(folder) / pathFromUtf8(rel)), kMaxReadBackBytes);
+                if (!bytes.ok()) return manifestNotSaved(place, "export", "studio.io.output", "cannot read back the written file " + rel);
                 files.push_back(fileEntry(folder + "/" + rel, static_cast<std::uint64_t>(bytes->size()), sha256Hex(bytes.value())));
             }
         }
@@ -323,7 +361,7 @@ Result<Json> cmdExport(Invocation& inv) {
     j["engine_version"] = std::string(ws::kEngineVersion);
     j["written"] = written;
     if (aiRequested) j["ai_provenance"] = manifest["ai_provenance"];
-    if (bundleNotes.size() > 0) j["notes"] = bundleNotes;  // MG-1041 amendment 001: only after an interrupted export
+    if (bundleNotes.size() > 0) j["notes"] = bundleNotes;  // only when there is something to say
     return j;
 }
 
@@ -846,6 +884,113 @@ Result<Json> cmdAlbumExport(Invocation& inv) {
     return j;
 }
 
+// MG-3542: shows, stores or removes the DAW lane layout of the album.
+Result<Json> cmdAlbumLanes(Invocation& inv) {
+    const std::string source = str(inv.params, "set");
+    const bool clear = inv.params["clear"].asBool();
+    if (!source.empty() && clear) return Result<Json>::fail("studio.usage.album", "give --set LAYOUT or --clear, not both");
+    ws::AlbumService albums(inv.service);
+    auto rev = needAlbum(albums);
+    if (!rev.ok()) return Result<Json>(rev.error());
+    album::Album next = rev->album;
+    if (!source.empty()) {
+        // As in `midigenesis lanes`: anything with a dot or a slash is a file.
+        const bool file = source.find_first_of("./\\") != std::string::npos;
+        auto text = file ? readText(source, exporter::kMaxLayoutBytes) : Result<std::string>(std::string());
+        if (!text.ok()) return Result<Json>::fail("studio.io.album", "cannot read the layout file: " + text.error().message);
+        auto layout = file ? exporter::parseLayout(text.value()) : exporter::shippedLayout(source);
+        if (!layout.ok()) return Result<Json>::fail("ws.album.lane_layout", layout.error().message);
+        next.laneLayout = std::move(layout).take();
+    } else if (clear) {
+        if (!next.laneLayout) return Result<Json>::fail("ws.album.lane_layout", "the album has no lane layout");
+        next.laneLayout.reset();
+    }
+    if (!source.empty() || clear) {
+        auto saved = albums.commit(next, baseToken(inv, rev.value()), reasonOr(inv, clear ? "remove the lane layout" : "lane layout " + next.laneLayout->name), person());
+        if (!saved.ok()) return Result<Json>(saved.error());
+        rev = std::move(saved);
+    }
+    Json j = Json::object();
+    j["outcome"] = clear ? "cleared" : source.empty() ? "shown" : "set";
+    j["album"] = albumRevisionJson(rev.value());
+    j["lane_layout"] = next.laneLayout ? exporter::layoutToJson(*next.laneLayout) : Json();
+    return j;
+}
+
+// MG-3542: every song of the album on the lanes of the album's layout. All files or none.
+Result<Json> cmdAlbumExportLanes(Invocation& inv) {
+    ws::AlbumService albums(inv.service);
+    auto dir = outFolder(inv);
+    if (!dir.ok()) return Result<Json>(dir.error());
+    auto rev = chosenAlbum(inv, albums);
+    if (!rev.ok()) return Result<Json>(rev.error());
+    const album::Album& al = rev->album;
+    if (!al.laneLayout)
+        return Result<Json>::fail("ws.album.lane_layout", "the album has no lane layout; store one with `studio album lanes --set industrial-26` or a layout file");
+    auto inputs = albums.exportInputs(al);
+    if (!inputs.ok()) return Result<Json>(inputs.error());
+    std::vector<exporter::LaneAlbumSong> songs;
+    for (std::size_t i = 0; i < al.tracks.size(); ++i) songs.push_back({al.tracks[i].title, inputs.value()[i].score ? &*inputs.value()[i].score : nullptr});
+    exporter::LaneOptions options;
+    options.keepSounds = inv.params["keep_sounds"].asBool();
+    options.excludeMuted = inv.params["exclude_muted"].asBool();
+    if (const std::string assign = str(inv.params, "assign"); !assign.empty()) {
+        auto parsed = exporter::parseLaneAssignments(assign);
+        if (!parsed.ok()) return Result<Json>::fail("studio.usage.album", parsed.error().message);
+        options.assign = std::move(parsed.value());
+    }
+    const auto built = exporter::buildLaneAlbum(songs, *al.laneLayout, options);
+    if (!built.ok()) return Result<Json>::fail("ws.album.export_lanes", built.error().message);
+
+    const ManifestPlace place = manifestPlace(inv, dir.value(), "album.lanes.manifest.json");
+    std::vector<std::string> names{place.name};
+    for (const auto& f : built.value()) names.push_back(f.name);
+    for (const auto& n : names)
+        if (std::error_code ec; fs::exists(dir.value() / pathFromUtf8(n), ec))
+            return Result<Json>::fail("studio.output.exists", "the output '" + n + "' already exists and is never replaced; choose an empty folder");
+    std::vector<Json> files;
+    const auto undo = [&](const Error& why) {
+        std::error_code ec;
+        std::string left;
+        if (!inv.dryRun)
+            for (const auto& f : files) {
+                const fs::path file = dir.value() / pathFromUtf8(f["name"].asString());
+                if (!fs::remove(file, ec) && fs::exists(file, ec)) left += (left.empty() ? "" : ", ") + f["name"].asString();
+            }
+        return Result<Json>::fail(why.code, why.message + (left.empty() ? "; no song of the album was exported" : "; these files could not be removed again: " + left));
+    };
+    for (const auto& f : built.value()) {
+        OutputSave save;
+        if (inv.host) save.failAt = inv.host->exportFaults.outputSave;
+        auto w = inv.writeOutput(pathToUtf8(dir.value() / pathFromUtf8(f.name)), std::string(f.bytes.begin(), f.bytes.end()), "album", &save);
+        if (!w.ok()) return undo(w.error());
+        files.push_back(fileEntry(f.name, static_cast<std::uint64_t>(f.bytes.size()), f.sha256));
+    }
+    Json manifest = Json::object();
+    manifest["schema"] = kExportManifestSchema;
+    manifest["engine_version"] = std::string(ws::kEngineVersion);
+    manifest["format"] = "album-lanes";
+    manifest["album"] = albumRevisionJson(rev.value());
+    manifest["files"] = sortedFiles(files);
+    manifest["lanes"] = exporter::laneAlbumReportJson(*al.laneLayout, built.value());
+    manifest["reproducible"] = true;
+    const std::string text = manifest.dump(1) + "\n";
+    OutputSave save;
+    if (inv.host) save.failAt = inv.host->exportFaults.manifestSave;
+    auto m = inv.writeOutput(pathToUtf8(place.path()), text, "json", &save);
+    if (!m.ok()) return undo(m.error());
+    Json j = Json::object();
+    j["outcome"] = "exported";
+    j["format"] = "album-lanes";
+    j["album"] = manifest["album"];
+    j["files"] = manifest["files"];
+    j["lanes"] = manifest["lanes"];
+    j["manifest"] = fileEntry(place.name, static_cast<std::uint64_t>(text.size()), sha256Hex(text));
+    j["engine_version"] = manifest["engine_version"];
+    j["written"] = !inv.dryRun;
+    return j;
+}
+
 // ---------------- catalog records ----------------
 const char* kAddressProps =
     R"("branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch whose head is addressed, default main"},
@@ -876,7 +1021,11 @@ CatalogInfo exportCatalog() {
     CatalogInfo c;
     c.params = schemaOf(fill(R"js({"type": "object", "additionalProperties": false, "required": ["format", "out"], "properties": {
         @ADDR@,
-        "format": {"type": "string", "enum": ["mid", "musicxml", "mgproj", "archive", "package"], "description": "what to export"},
+        "format": {"type": "string", "enum": ["mid", "musicxml", "mgproj", "archive", "package", "production"], "description": "what to export; production: the MIDI folder for a DAW that midi-export writes"},
+        "chord_symbols": {"type": "boolean", "description": "musicxml and package: write the song's chords above the first part (off by default)"},
+        "articulations": {"type": "string", "enum": ["none", "keyswitch-basic", "cc-basic"], "description": "production only: the articulation map (default none)"},
+        "exclude_muted": {"type": "boolean", "description": "production only: leave muted tracks out"},
+        "no_program_changes": {"type": "boolean", "description": "production only: no program changes and no bank selects; the sounds are chosen in the DAW"},
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "existing output folder outside the project"},
         "overwrite": {"type": "boolean", "description": "replace existing outputs"},
         "originality_screen": {"type": "boolean", "description": "package only: add originality_screen.json as the studio window's bundle does (no reference sources: not_screened)"},
@@ -906,7 +1055,9 @@ CatalogInfo exportCatalog() {
                   {{"studio", "export", "--input", "{song}", "--format", "mid", "--originality-screen", "--out", "{outdir}", "--json"}, 2,
                    "--originality-screen is for the package bundle only (studio.usage.originality_screen)"},
                   {{"studio", "export", "--input", "{song}", "--format", "mgproj", "--ai-provenance", "--out", "{outdir}", "--json"}, 2,
-                   "--ai-provenance is for mid, musicxml and package only (studio.usage.ai_provenance)"}};
+                   "--ai-provenance is for mid, musicxml and package only (studio.usage.ai_provenance)"},
+                  {{"studio", "export", "--input", "{song}", "--format", "production", "--no-program-changes", "--out", "{outdir}", "--json"}, 0,
+                   "the song and its stems as MIDI files for a DAW, without sound changes"}};
     return c;
 }
 
@@ -1004,7 +1155,7 @@ CommandRow row(std::string name, std::string summary, std::function<bool(const J
 }  // namespace
 
 void addAlbumExportCommands(Registry& r) {
-    r.add(row("export", "the studio's export of one revision (--format mid|musicxml|mgproj|archive|package --out DIR) plus a manifest",
+    r.add(row("export", "the studio's export of one revision (--format mid|musicxml|mgproj|archive|package|production --out DIR) plus a manifest",
               nullptr, false, {0, 1, 2, 3, 4, 5, 6, 7}, cmdExport, exportCatalog()));
     r.add(row("analyze", "registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite); diagnostic, not quality",
               nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdAnalyze, analyzeCatalog()));
@@ -1091,6 +1242,35 @@ void addAlbumExportCommands(Registry& r) {
                   "files": @FILES@, "manifest": {"type": "object"}, "engine_version": {"type": "string"}, "written": {"type": "boolean"}}})js",
                            "read",
                            {{{"studio", "album", "export", "--project", "{project}", "--out", "{outdir}", "--json"}, 7,
+                             "without an album there is nothing to export"}},
+                           {"exported"})));
+    r.add(row("album lanes", "show the album's DAW lane layout, store one (--set industrial-26 or a layout file) or remove it (--clear)",
+              [](const Json& p) { return p["set"].isString() || p["clear"].asBool(); }, true, albumCodes, cmdAlbumLanes,
+              albumCatalog(R"js({"type": "object", "additionalProperties": false, "properties": {
+                  "set": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "a shipped layout name or a layout file (midigenesis lanes copy); the album keeps its own copy"},
+                  "clear": {"type": "boolean", "description": "remove the stored layout"},
+                  "album_base": {"type": "string", "minLength": 1, "maxLength": 128},
+                  "reason": {"type": "string", "minLength": 1, "maxLength": 2000}}})js",
+                           R"js({"type": "object", "required": ["outcome", "album", "lane_layout"], "properties": {
+                  "outcome": {"type": "string", "enum": ["shown", "set", "cleared"]}, "album": @ALBUM@,
+                  "lane_layout": {"description": "the stored mg.daw_layout document, or null"}}})js",
+                           "write",
+                           {{{"studio", "album", "lanes", "--project", "{project}", "--json"}, 7, "without an album there is no layout to show"}},
+                           {"shown", "set", "cleared"})));
+    r.add(row("album export-lanes", "one MIDI file per song on the lanes of the album's layout, every lane in every file, plus a manifest (--out DIR)",
+              nullptr, true, {0, 1, 2, 3, 4, 5, 6, 7}, cmdAlbumExportLanes,
+              albumCatalog(R"js({"type": "object", "additionalProperties": false, "required": ["out"], "properties": {
+                  "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "existing output folder outside the project; existing files are never replaced"},
+                  "album_revision": {"type": "string", "minLength": 1, "maxLength": 128},
+                  "keep_sounds": {"type": "boolean", "description": "keep program changes, bank selects and a volume and pan set once (at most 15 lanes besides the drums)"},
+                  "exclude_muted": {"type": "boolean"},
+                  "assign": {"type": "string", "minLength": 3, "maxLength": 8192, "description": "PART=LANE,...: in every song the part with this name goes to this lane"}}})js",
+                           R"js({"type": "object", "required": ["outcome", "format", "album", "files", "lanes", "manifest", "engine_version", "written"], "properties": {
+                  "outcome": {"type": "string", "enum": ["exported"]}, "format": {"type": "string"}, "album": @ALBUM@,
+                  "files": @FILES@, "lanes": {"type": "object", "description": "mg.lane_album/1: per song, where every part went"},
+                  "manifest": {"type": "object"}, "engine_version": {"type": "string"}, "written": {"type": "boolean"}}})js",
+                           "read",
+                           {{{"studio", "album", "export-lanes", "--project", "{project}", "--out", "{outdir}", "--json"}, 7,
                              "without an album there is nothing to export"}},
                            {"exported"})));
 }

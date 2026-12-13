@@ -78,6 +78,11 @@ struct ProductionOptions {
     std::vector<ControllerLane> lanes;
     bool excludeMuted = false;  // MG-1390: muted tracks are left out of the song file, the stems and the clips
     std::string name;  // folder / song file stem; empty = composition title
+    bool createFolders = false;  // MG-1520: make the missing folders of parentDir; they are removed again if the export fails
+    bool programChanges = true;  // MG-2246: false leaves out program changes and bank selects (controllers 0 and 32)
+    // MG-3540: set for a song whose tracks are the lanes of a DAW layout (export/lane_export.h). The files are then named
+    // after their lanes, hold no tempo and no metre, tempo.mid carries both, and stems.json holds this report as lane_layout.
+    Json laneReport;
     std::vector<ClipRequest> clips;  // MG-1040: written under clips/<folder>/; empty = no clips (song and stems unchanged)
     // MG-1077 test hook (as BundleOptions::failAfterFile): after writing this relative file the export fails with
     // production.io and removes its staging folder; empty = off (outputs byte-identical).
@@ -88,6 +93,7 @@ struct ProductionOptions {
 struct ClipNote { std::size_t track = 0; int pitch = 0; Tick start = 0, end = 0, cutEnd = 0; };  // track 1-based
 struct ClipSustain { std::size_t track = 0; std::string edge; Tick tick = 0; };  // edge "start" | "end"
 struct ClipControllerState { std::size_t track = 0; int controller = 0; int value = 0; };
+struct ClipStartState { std::size_t track = 0; LaneTarget target = LaneTarget::PitchBend; int value = 0; };  // MG-3481: carried to the clip's first tick
 struct ClipRecord {
     std::string name, folder;
     int startBar = 0, bars = 0;  // 1-based start bar
@@ -97,6 +103,15 @@ struct ClipRecord {
     std::vector<ClipNote> pickups, tails;
     std::vector<ClipSustain> sustain;
     std::vector<ClipControllerState> controllerState;
+    std::vector<ClipStartState> startState;
+};
+// MG-1431: one event that the articulation map adds to a track.
+struct ArticulationEvent {
+    Articulation articulation = Articulation::Normal;
+    ArticulationMode mode = ArticulationMode::None;
+    int number = 0;            // keyswitch key or controller number
+    int value = 0;             // keyswitch velocity or controller value
+    Tick start = 0, end = 0;   // a controller event has end == start
 };
 struct StemStats {
     std::size_t trackIndex = 0;
@@ -106,6 +121,7 @@ struct StemStats {
     int pitchMin = -1, pitchMax = -1;
     Tick firstTick = -1, lastTick = -1;
     std::vector<std::pair<std::string, int>> laneEvents;  // target name -> events
+    std::vector<ArticulationEvent> added;  // in time order
 };
 struct ProductionSmf {
     midi::SmfFile song;  // track 0 = conductor; track i+1 = composition track i
@@ -140,8 +156,11 @@ struct ProductionResult {
 bool clipSmf(const ProductionSmf& p, std::size_t trackIndex, ClipRecord& rec, midi::SmfFile& out);
 // Writes <parentDir>/<name>/ {<name>.mid, stems/NN-<track>.mid, stems.json, daw_import_checklist.md} through a
 // staging folder renamed into place; refuses an existing destination (production.exists) and leaves nothing behind
-// on failure.
+// on failure. A missing parentDir is production.no_parent unless opt.createFolders is set; a path through a file always is.
 Result<ProductionResult> exportProductionMidi(const Composition& c, const std::string& parentDir, const ProductionOptions& opt);
+// MG-1431: the keyswitches and controller events an export with these options would add, and the controller events each
+// track would hold, as text lines. Refuses what exportProductionMidi refuses, except for the folder; writes nothing.
+Result<std::string> articulationPreview(const Composition& c, const ProductionOptions& opt);
 std::string dawImportChecklist(const Json& stemsMetadata);
 
 // MG-1391: the one DAW import on record. The checklist states it as a record of other files and never as a result of

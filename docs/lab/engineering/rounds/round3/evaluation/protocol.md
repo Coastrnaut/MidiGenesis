@@ -3,7 +3,7 @@
 Status: protocol only. Every walkthrough, accessibility check and optional session below is `pending`. Validate with
 `mg_repo_check evaluation-protocol` (CTest `governance.evaluation_protocol`; negative self-test
 `governance.evaluation_protocol_negative`). Sources: S410..S413 in [the source register](../../../../../../tools/repo_check/data/research/source-register.md);
-research note: [evaluation-protocol.md](../research/evaluation-protocol.md).
+research note: [evaluation-protocol.md](../../../research/studio-research-notes.md#mg-315-evaluation-protocol-research-note).
 
 ## Purpose and owner decision
 

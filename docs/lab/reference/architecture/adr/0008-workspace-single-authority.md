@@ -23,7 +23,7 @@ run in every gate are a form of fitness function: an automated, objective test o
   head, revision and checkpoint records). Every other component submits changes through the service.
 - Only the storage adapter, the studio document and the workspace command-line programs open workspace databases or
   project locks.
-- Every edit path is listed in docs/lab/engineering/rounds/round3/architecture/edit-paths.md and checked against the tree by
+- Every edit path is listed in tools/repo_check/data/edit-paths.md and checked against the tree by
   `mg_repo_check edit-paths` (tools/repo_check/checks/edit_paths.cpp, CTest governance.edit_paths; ported from
   scripts/edit_paths_check.py by MG-836).
 

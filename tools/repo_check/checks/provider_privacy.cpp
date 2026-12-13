@@ -3,7 +3,7 @@
 // negative cases are those of the former tests/scripts/test_provider_privacy_check.py.
 //   mg_repo_check provider-privacy [--root DIR] [--self-test] [--plant DIR]
 // Reads docs/lab/reference/guides/provider-privacy-notice.md (moved there by RP-186),
-// docs/lab/engineering/rounds/round3/research/provider-privacy-review.md and the research register (tools/repo_check/data/research/register/; a single sources.json is
+// docs/lab/engineering/research/studio-research-notes.md and the research register (tools/repo_check/data/research/register/; a single sources.json is
 // read too). Rejects missing notice/review sections, provider sections lacking a labelled part or an explicit
 // "unknown", missing per-provider source IDs, an offline section without "no provider", a missing check date, blanket
 // privacy or retention claims unless the same line cites a register source informing MG-495 and attributes the words
@@ -17,6 +17,7 @@
 #include <set>
 
 #include "checks/gov_text.h"
+#include "checks/note_text.h"
 #include "helpers/source_register.h"
 
 namespace mg::repo_check {
@@ -24,7 +25,7 @@ namespace {
 
 constexpr const char* kFeature = "MG-495";
 constexpr const char* kNotice = "docs/lab/reference/guides/provider-privacy-notice.md";
-constexpr const char* kReview = "docs/lab/engineering/rounds/round3/research/provider-privacy-review.md";
+constexpr const char* kReview = "docs/lab/engineering/research/studio-research-notes.md";
 constexpr const char* kReg = "tools/repo_check/data/research/register";
 constexpr const char* kCheckDate = "2026-11-30";
 const char* const kNoticeSections[] = {"## Before you enable a provider", "## Claude (Anthropic API)",
@@ -284,7 +285,8 @@ Edit appendToSection(const std::string& rel, const std::string& heading, const s
 
 void makeRoot(const fs::path& dst, const fs::path& repo) {
     gov::copyFile(repo / pathFromUtf8(kNotice), dst / pathFromUtf8(kNotice));
-    gov::copyFile(repo / pathFromUtf8(kReview), dst / pathFromUtf8(kReview));
+    // only the review part: the planted edits look for the first match in the file
+    py::writeText(dst / pathFromUtf8(kReview), notetext::notePart(py::readText(repo / pathFromUtf8(kReview)).value_or(""), "MG-495"));
     // The harness wrote the register as one legacy sources.json; only ids and informs matter to the check.
     py::Value doc = py::Value::object();
     py::Value list = py::Value::array();
@@ -364,7 +366,8 @@ std::vector<gov::Plant> plants() {
 int run(const Context& ctx) {
     if (const auto dir = gov::plantDir(ctx)) return gov::writePlants(plants(), *dir, ctx.root, "provider-privacy");
     const auto notice = py::readText(ctx.root / pathFromUtf8(kNotice));
-    const auto review = py::readText(ctx.root / pathFromUtf8(kReview));
+    auto review = py::readText(ctx.root / pathFromUtf8(kReview));
+    if (review) *review = notetext::notePart(*review, "MG-495");
     if (!notice || !review) {
         std::cout << "ERROR cannot read inputs: [Errno 2] No such file or directory: '"
                   << (notice ? kReview : kNotice) << "'\n";

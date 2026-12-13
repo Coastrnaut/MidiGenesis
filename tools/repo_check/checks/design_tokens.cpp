@@ -1,5 +1,5 @@
 // design-tokens (CTest design.tokens, design.tokens_negative, core.pianoroll_palette_oracle): MG-312 design-token checker
-// and contrast report for docs/lab/engineering/rounds/round3/design, ported from scripts/design_tokens.py with the same
+// and contrast report for tools/repo_check/data/design, ported from scripts/design_tokens.py with the same
 // rules, order and messages (MG-845); the MG-410 palette oracle (tests/scripts/pianoroll_palette_oracle.py) is
 // folded in as the `oracle` operation.
 //   mg_repo_check design-tokens check  [--root DIR]   exit 0 ok, 1 defects, 2 unreadable
@@ -53,7 +53,7 @@ const std::array<const char*, 4> kViews = {"normal", "protan", "deutan", "tritan
 constexpr const char* kBegin = "<!-- contrast:begin -->";
 constexpr const char* kEnd = "<!-- contrast:end -->";
 constexpr const char* kSvgNs = "{http://www.w3.org/2000/svg}";
-constexpr const char* kDesignRel = "docs/lab/engineering/rounds/round3/design";  // design-system.md (generated view)
+constexpr const char* kDesignRel = "tools/repo_check/data/design";  // design-system.md (generated view)
 // MG-1018: tokens.json and icons/ live in the canonical resources tree.
 constexpr const char* kResourceRel = "resources/design";
 // Generator named in the generated section of design-system.md.
