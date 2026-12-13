@@ -14,10 +14,10 @@ The checkpoint file is byte-unchanged on every refusal.
 
 | code | when |
 |---|---|
-| `real.record_write` | a record could not be written. Before a send: nothing was sent. After an answer: the other files were still tried and no further request was sent. The message names each file |
+| `real.record_write` | a record could not be written. Before a send: nothing was sent. After an answer: the other files were still tried and no further request was sent. The message names each file and the next step: free disk space or make the file writable, then the same command with the same checkpoint |
 | `budget.records_disagree` | at the start, the spend file and its budget journal differ, or the spend file is missing while the journal holds an amount; the message gives both sums, the differing requests and the command below; nothing is changed |
 | `budget.persistent_unsettled` | the workspace budget could not record the cost of an earlier answer; nothing was sent. The message names the attempt and the way out (FR-030) |
-| `budget.reconcile_no_match` | the request given to `--reconcile-spend` does not differ, or the files cannot be compared; nothing is changed |
+| `budget.reconcile_no_match` | the request given to `--reconcile-spend` does not differ, or the files cannot be compared; nothing is changed. Without a journal file: one line says that the next paid run starts a new one from the spend file's sum |
 
 `real_validation spend-total --spend-file FILE --reconcile-spend REQUEST` books the higher of the two amounts of one request
 in both files and exits 0 (2: no `--spend-file`; 3: no such difference, another key-ring run is active, or a write failed).
@@ -33,10 +33,11 @@ is missing, first look for it (a moved or renamed folder); put it back if you ca
 the message gives its error code. A journal that is moved away is made again from the spend file's sum at the next start.
 
 `real.prompt_over_price_limit`: the upper estimate of a prompt is above the size the model's price holds for; nothing was
-sent.
+sent. Next step: shorten the prompt or choose another model.
 
-A paid run (Claude API, not mock) without `--checkpoint` is refused with exit 2. An unreadable checkpoint line counts as a
-request that may have been sent (`real.uncertain`).
+A paid fullsong, bench or aisong run (Claude API, not mock) without `--checkpoint` is refused with exit 2, before the
+authorization. An unreadable checkpoint line counts as a request that may have been sent (`real.uncertain`). Such a window
+stays without an answer; asking again needs a new checkpoint and costs again.
 
 ## Kill hook
 
@@ -87,7 +88,8 @@ well as the folder's own copy.
 | `fullsong.fsc_summary` | summary | US9, FR-016..FR-018 |
 | `fullsong.fsc_write_failures` | write_failures | FR-019, FR-020, FR-023: planted write failures per file, renamed result |
 | `fullsong.fsc_start_check` | start_check | FR-019 cut-off checkpoint lines, FR-021 the start check |
-| `fullsong.fsc_reconcile` | reconcile | FR-021, FR-024: each planted difference, the command, the next start |
+| `fullsong.fsc_reconcile` | reconcile | FR-021, FR-024: each planted difference, the command, the next start, a missing journal |
+| `test_real_validation_authz` | paidRunsNeedACheckpoint | FR-022 for fullsong, bench and aisong |
 | `core.budget_journal_faults` | case `request_names` | FR-021, FR-024: the request name and the added amount in the journal |
 | `test_real_validation_budget`, `test_streaming_claude`, `test_claude_messages`, `test_stream`, `test_budget`, `core.provider_budget_standalone` | named in tasks.md Phase 16 | FR-026, FR-027, FR-028 |
 | `core.provider_budget_standalone`, `core.batch_campaign`, `test_streaming_claude`, `test_provider_factory_outcome` | named in tasks.md Phase 17 | FR-030, FR-031 |

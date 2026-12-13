@@ -441,7 +441,9 @@ file no longer has the recorded hash.
   the one command that settles them: `spend-total --spend-file FILE --reconcile-spend REQUEST`. It books the higher of the
   two amounts in both files, by lines added at the end that are marked as a correction; no line is rewritten or removed.
   It handles only the request that is named, contacts nobody, and changes nothing when that request does not differ (exit
-  3). A run never corrects anything by itself. After a write failure the same command can be repeated.
+  3). A run never corrects anything by itself. After a write failure the same command can be repeated. When the journal
+  file is missing there is nothing to correct: the command says in one line that the next paid run starts a new journal
+  from the spend file's sum, and changes nothing (exit 3). When the spend file is missing too, it says to check the path.
 - **FR-025**: The settlement line of the budget journal MUST be written through to the disk, like the reservation line, so
   that a power cut does not make the two files differ when the answer was already recorded.
 - **FR-026**: A failure after the answer has started MUST NOT count as "not sent". An error event inside a started stream
@@ -451,7 +453,11 @@ file no longer has the recorded hash.
   the question whether the request was sent. A rate or credit refusal costs 0 only when the provider answered with an
   HTTP error (400 or above).
 - **FR-027**: Usage counts as reported only when the answer holds both the input and the output token count as integers of
-  0 or more. Otherwise the cost is unknown and the worst case is charged.
+  0 or more. Otherwise the cost is unknown and the worst case is charged. In a streamed answer only the closing message
+  (`message_delta`) gives the output count; the count in the opening message is a first value and is never enough. A cache
+  count that is left out, or is `null`, counts as 0, because the API says both when nothing was cached. A cache count that
+  is there but is not an integer of 0 or more makes the whole usage not reported. The streamed and the plain answer follow
+  the same rule.
 - **FR-028**: The price of a model may hold only up to a prompt size (Claude Haiku 5.5: 100,000 tokens). A request whose
   upper estimate of the input is above that size MUST be refused before the send with `real.prompt_over_price_limit` and a
   message that gives both numbers.
@@ -468,8 +474,14 @@ file no longer has the recorded hash.
 - **FR-031**: After a restart the layer no longer holds the attempt. The workspace still does, as sent and without a
   result, so its worst case stays booked. The studio's recovery at opening marks it uncertain, still at its worst case;
   the recovery contacts nobody and sends nothing again. A command that does not run that recovery counts the same amount.
-- **FR-022**: A paid fullsong run (Claude API, not mock, not a dry run) MUST be refused without `--checkpoint` (exit 2,
-  nothing done), because only the checkpoint keeps a paid request from being sent twice.
+- **FR-032**: Three refusals MUST name the next step, on the screen and in the failure message. `real.record_write`: free
+  disk space or make the file writable, then repeat the same command with the same checkpoint. `real.uncertain`: the
+  window stays without an answer; asking again needs a new checkpoint and costs again. `real.prompt_over_price_limit`:
+  shorten the prompt or choose another model.
+- **FR-022**: A paid run of fullsong, bench or aisong (Claude API, not mock, not a dry run, not a preflight) MUST be
+  refused without `--checkpoint` (exit 2, nothing done), because only the checkpoint keeps a paid request from being sent
+  twice. The check comes before the authorization, the share and any file of the run. Local runs, mock runs and runs on
+  the Claude Code command line stay as they are. bench and aisong were added on 2026-12-12 (lead's decision, reversible).
 - **FR-023**: An answer cut off at the output limit MUST keep its request id in the records. An answered request whose
   `usage.tsv` row was lost MUST get its row on the next run in that folder from the request log's result line; a row that
   was cut off is followed by a complete one. An earlier `result.json` in the folder MUST be renamed with the next free

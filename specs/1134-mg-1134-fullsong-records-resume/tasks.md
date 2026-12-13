@@ -126,3 +126,11 @@ unblock MG-1147 and MG-1149, then US7 (MG-1153), US8, US9 and qualification.
 - [x] T047 In src/workspace/provider_budget.cpp: remember the unsettled attempt, try the recording again before the next send, refuse while it fails (FR-030)
 - [x] T048 Show it: provider chain and outcome report, studio status bar, `studio role run`, campaign lane, resume result of `rv` (FR-030)
 - [x] T049 Tests (written, not run): a port whose settlement fails, in tests/core_standalone/provider_budget_check.cpp and batch_campaign_check.cpp; the outcome report in tests/qt/test_provider_factory_outcome.cpp; a cut-off stream charged at its worst case in the workspace budget in tests/qt/test_streaming_claude.cpp (FR-026, FR-030, FR-031)
+
+## Phase 18: last list before the merge (2026-12-12)
+
+- [ ] T050 In the two answer readers: the output count of a stream only from its closing message; an unusable cache count makes the usage not reported; cases in `usageNeedsBothCounts` of both tests (written, not run) (FR-027)
+- [ ] T051 In `rv`: `--checkpoint` also for paid bench and aisong runs, one check before the authorization; test `paidRunsNeedACheckpoint` in tests/qt/test_real_validation_authz.cpp (written, not run) (FR-022)
+- [ ] T052 In `rv`: the next step of the three refusals (FR-032); `--reconcile-spend` without a journal file, with a case in slot `reconcile` (written, not run) (FR-024)
+- [ ] T053 In src/ai/keys/key_ring.cpp: the ledger is on the disk before it replaces the old one (MG-871 amendment 001)
+- [ ] T054 One line in docs/guides/privacy-security.md: no key changes during a paid run
