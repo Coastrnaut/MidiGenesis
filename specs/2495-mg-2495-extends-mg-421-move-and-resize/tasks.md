@@ -32,7 +32,7 @@
 ## Phase 4: Polish
 
 - [X] T008 Add rows for the new object names to docs/lab/engineering/rounds/round3/ux/capability-map.md
-- [ ] T009 Compile the touched targets, warnings as errors
+- [X] T009 Compile the touched targets, warnings as errors
 - [ ] T010 Run the new and changed tests (run deferred to the final test run)
 
 ## Dependencies

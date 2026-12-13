@@ -26,7 +26,7 @@
 ## Phase 4: Polish
 
 - [X] T004 Correct the remark "Not docked yet" in src/gui/section_edit_panel.h (FR-005)
-- [ ] T005 Compile the touched targets, warnings as errors
+- [X] T005 Compile the touched targets, warnings as errors
 - [ ] T006 Run the new tests; if one fails, correct the program (FR-005; run deferred to the final test run)
 
 ## Dependencies

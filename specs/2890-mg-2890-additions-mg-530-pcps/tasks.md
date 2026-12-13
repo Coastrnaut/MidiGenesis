@@ -17,7 +17,7 @@
 
 ## Phase 3: Polish
 
-- [ ] T003 Compile `mg_studio_tests`, warnings as errors
+- [X] T003 Compile `mg_studio_tests`, warnings as errors
 - [ ] T004 Run the new test; if it fails, correct src/gui/pianoroll_accessible.cpp (FR-005; run deferred to the final test run)
 
 ## Dependencies

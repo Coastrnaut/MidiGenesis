@@ -35,7 +35,7 @@
 
 - [X] T007 Update the comments on recorded codes in src/cli/studio/studio_proposal_records.h and the generated reference
   tests/resources/generated/reference/cli/command-catalog.md
-- [ ] T008 Compile the touched targets, warnings as errors
+- [X] T008 Compile the touched targets, warnings as errors
 - [ ] T009 Run the new tests (run deferred to the final test run)
 
 ## Dependencies
