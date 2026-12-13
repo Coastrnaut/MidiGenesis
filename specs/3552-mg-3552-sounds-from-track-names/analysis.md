@@ -40,3 +40,6 @@ Convergence (`/speckit-converge`, 2026-12-13): the code was compared with every 
 | A6 | Underspecification | HIGH | FR-003, FR-004 | A merge of versions keeps only the marks of the current version, so a preview sound can get into MIDI files and a choice can get lost | Amendment 001: A-001, tasks A002, A003 |
 
 Coverage: 10 of 10 requirements and A-001 have a task. Constitution: no conflict. Critical: 0.
+
+Convergence of this run: A-001 is built, and every place that sets, copies or removes a track was read again (opening, lane export, song from source, new part, removal, the searches, merge). No further gap,
+no new task. Tests written and compiled, not run.
