@@ -375,11 +375,17 @@ struct FoundTempo {
     bool earlierForm = false;
 };
 
+// MG-1408: a phrase with a note value ("dotted quarter = 60") comes first and is converted to quarter notes.
 // Every tempo-like phrase of the text in order (MG-886): "<n> <unit>", "bpm <n>" and "tempo [:|=|of] <n> [<unit>]";
 // a phrase is consumed whole, so "tempo 124 BPM" is one phrase.
 std::vector<FoundTempo> tempoPhrases(std::string_view t) {
     std::vector<FoundTempo> out;
     for (std::size_t i = 0; i < t.size();) {
+        if (const auto beat = ai::beatUnitTempoAt(t, i)) {
+            out.push_back(FoundTempo{TempoPhrase{std::string(t.substr(i, beat->end - i)), beat->bpm}, beat->bpmWord});
+            i = beat->end;
+            continue;
+        }
         std::optional<std::pair<double, std::size_t>> num;
         std::size_t end = 0;
         bool bpm = false;

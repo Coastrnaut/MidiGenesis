@@ -1,5 +1,6 @@
 // Optional AI layer core contracts (MG-061, MG-064..MG-067, MG-069, MG-076).
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/ai/beat_unit.h"
 
 #include <algorithm>
 #include <cctype>
@@ -477,6 +478,11 @@ std::size_t tempoUnitAt(const std::string& s, std::size_t i) {
 std::vector<StatedTempo> currentTempi(const std::string& s) {
     std::vector<StatedTempo> out;
     for (std::size_t i = 0; i < s.size(); ++i) {
+        if (const auto beat = beatUnitTempoAt(s, i)) {  // MG-1408: "dotted quarter = 60"
+            out.push_back({beat->bpm, i, s.substr(i, beat->end - i), beat->range, beat->quartersPerBeat});
+            i = beat->end - 1;
+            continue;
+        }
         const bool wordStart = i == 0 || !keyWordChar(s[i - 1]);
         // word before: "tempo 140", "tempo: 140", "a tempo of about 140", "bpm 92", "BPM: 128"
         std::size_t kw = 0;
@@ -531,6 +537,7 @@ std::string tempoAnnouncement(const ConstraintSet& c, double used, const std::st
     if (!c.tempoResolution.stated || !c.tempo) return "notice: tempo not stated; using " + formatBpm(used) + " BPM (default of preset " + preset + ")";
     std::string line = "prompt tempo: " + formatBpm(used) + " BPM (stated \"" + c.tempoResolution.matched + "\"";
     if (c.tempoResolution.range) line += ", midpoint of the range";
+    if (c.tempoResolution.quartersPerBeat != 1) line += ", converted to quarter notes";
     if (std::abs(used - *c.tempo) > 1e-9) line += ", clamped to 40-200 BPM";
     return line + ")";
 }
@@ -562,7 +569,7 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
     if (!tempi.empty()) {
         c.tempo = tempi.front().bpm;
         c.explicitChoices.push_back("tempo");
-        c.tempoResolution = {true, tempi.front().text, tempi.front().range};
+        c.tempoResolution = {true, tempi.front().text, tempi.front().range, tempi.front().quartersPerBeat};
         if (tempoGrammar == PromptTempoGrammar::Current)
             for (std::size_t i = 1; i < tempi.size(); ++i)
                 if (std::abs(tempi[i].bpm - tempi.front().bpm) > 1e-9) {

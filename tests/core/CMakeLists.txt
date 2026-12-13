@@ -487,6 +487,12 @@ target_link_libraries(prompt_tempo_check PRIVATE mg_core)
 mg_apply_flags(prompt_tempo_check)
 add_test(NAME core.prompt_tempo COMMAND mg_core_tests prompt_tempo_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.prompt_tempo PROPERTIES PASS_REGULAR_EXPRESSION "prompt_tempo_check: OK")
+# MG-1408: a tempo written with a note value, in prompts and briefs. Written and compiled, not run.
+mg_test_program(mg_core_tests tempo_beat_unit_check core_standalone/tempo_beat_unit_check.cpp)
+target_link_libraries(tempo_beat_unit_check PRIVATE mg_core)
+mg_apply_flags(tempo_beat_unit_check)
+add_test(NAME core.brief.tempo_beat_unit COMMAND mg_core_tests tempo_beat_unit_check)
+set_tests_properties(core.brief.tempo_beat_unit PROPERTIES PASS_REGULAR_EXPRESSION "tempo_beat_unit_check: OK" TIMEOUT 300)
 # MG-622 measuring tool (evidence, not a test): cookbook-style lead sweep with guards on and off.
 mg_test_program(mg_core_tests melody_guard_sweep tools/melody_guard_sweep.cpp)
 target_link_libraries(melody_guard_sweep PRIVATE mg_core)

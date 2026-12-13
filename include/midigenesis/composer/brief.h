@@ -96,14 +96,15 @@ std::string briefTitle(std::string_view text);
 Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t seed);
 // EP-25 (2026-12-03): a tempo or metre written only in the prose. tempoFromText finds the first "<n> BPM", "<n>bpm" or
 // "BPM: <n>" (case-insensitive, whole word, 20..300); MG-886 adds "<n> beats per minute", "<n> beats a minute" and
-// "tempo <n>" ("tempo: <n>", "tempo of <n>"); meterFromText finds the first "<n>/<d>" with n 1..32 and d 1, 2,
+// "tempo <n>" ("tempo: <n>", "tempo of <n>"); MG-1408 adds a note value ("dotted quarter = 60" is 90; the forms are in
+// ai/beat_unit.h); meterFromText finds the first "<n>/<d>" with n 1..32 and d 1, 2,
 // 4, 8, 16 or 32 that is not part of a longer number. toCompositionBrief and toPlanBrief use them only when the
 // structured tempo or metre is unset; a structured field always wins.
 std::optional<double> tempoFromText(std::string_view text);
 // MG-886: a tempo-like phrase of the prose as written and the number it states.
 struct TempoPhrase {
     std::string text;
-    double value = 0.0;
+    double value = 0.0;  // quarter notes per minute
 };
 // MG-886: the tempo-like phrases (same forms as tempoFromText) whose value is outside 20..300, in order, when the text
 // states no usable tempo; empty when tempoFromText finds one. Callers announce them instead of defaulting silently.

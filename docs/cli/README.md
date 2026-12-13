@@ -316,7 +316,9 @@ When the brief has no structured tempo the plan reads one from the prose: `N bpm
 `BPM: N`), `N beats per minute`, `N beats a minute` and `tempo N` (`tempo: N`, `tempo of N`), N from 20 to 300. A
 tempo phrase outside that range is announced, never dropped silently: `tempo phrase 'tempo 2' not used (outside
 20..300 BPM); the plan uses 120 BPM` (MG-886 change: before it, `beats per minute` and `tempo N` were not read and
-the plan used its default without a word).
+the plan used its default without a word). A tempo may also name its beat: `dotted quarter = 60` is 90 quarter notes a
+minute (whole, half, quarter, eighth and sixteenth, the British names and the signs ♩ and ♪; `half note at 70 bpm` works
+too). The stored tempo counts quarter notes, and the tempo line of `generate --prompt` shows both.
 `song status [--brief FILE | --branch song-...]` shows the step a flow reached, its plan and draft head (read-only).
 
 `studio --help --json` lists every command and its contract in machine form; `studio <group> --help --json` lists one
