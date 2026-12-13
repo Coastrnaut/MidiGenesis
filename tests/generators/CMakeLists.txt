@@ -400,3 +400,27 @@ add_test(NAME generators.additive_counts_from_notes COMMAND mg_core_tests additi
 add_test(NAME generators.additive_hats_rewrite_keeps_kicks COMMAND mg_core_tests additive_groupings_check hats)
 set_tests_properties(generators.additive_groupings_by_role generators.additive_counts_from_notes generators.additive_hats_rewrite_keeps_kicks
                      PROPERTIES PASS_REGULAR_EXPRESSION "additive_groupings_check: OK" TIMEOUT 300)
+# MG-1469: a chord track under a given melody. Written, not run.
+mg_test_program(mg_core_tests harmonize_check core_standalone/harmonize_check.cpp)
+target_link_libraries(harmonize_check PRIVATE mg_core)
+mg_apply_flags(harmonize_check)
+add_test(NAME core.harmony.harmonize_melody COMMAND mg_core_tests harmonize_check)
+set_tests_properties(core.harmony.harmonize_melody PROPERTIES PASS_REGULAR_EXPRESSION "harmonize_check: OK" TIMEOUT 300)
+# MG-1473: restyle selected bars keeping motif relations. Written, not run.
+mg_test_program(mg_core_tests restyle_check core_standalone/restyle_check.cpp)
+target_link_libraries(restyle_check PRIVATE mg_core)
+mg_apply_flags(restyle_check)
+add_test(NAME core.melody.restyle_bars_keeps_relations COMMAND mg_core_tests restyle_check)
+set_tests_properties(core.melody.restyle_bars_keeps_relations PROPERTIES PASS_REGULAR_EXPRESSION "restyle_check: OK" TIMEOUT 300)
+# MG-1477: the harmonicity dial of chord_tone_weighted. Written, not run.
+mg_test_program(mg_core_tests harmonicity_dial_check core_standalone/harmonicity_dial_check.cpp)
+target_link_libraries(harmonicity_dial_check PRIVATE mg_core)
+mg_apply_flags(harmonicity_dial_check)
+add_test(NAME core.melody.harmonicity_dial COMMAND mg_core_tests harmonicity_dial_check)
+set_tests_properties(core.melody.harmonicity_dial PROPERTIES PASS_REGULAR_EXPRESSION "harmonicity_dial_check: OK" TIMEOUT 300)
+# MG-2037: the half-cadence note follows the bar's chord (opt-in). Written, not run.
+mg_test_program(mg_core_tests half_cadence_chord_check core_standalone/half_cadence_chord_check.cpp)
+target_link_libraries(half_cadence_chord_check PRIVATE mg_core)
+mg_apply_flags(half_cadence_chord_check)
+add_test(NAME backlog.cap_0455.ac01_choose_half_cadence_note_bar_chord COMMAND mg_core_tests half_cadence_chord_check)
+set_tests_properties(backlog.cap_0455.ac01_choose_half_cadence_note_bar_chord PROPERTIES PASS_REGULAR_EXPRESSION "half_cadence_chord_check: OK" TIMEOUT 300)

@@ -82,6 +82,8 @@
 #include "semantic_icons.h"
 #include "midigenesis/shell/integration.h"
 #include "midigenesis/shell/theme.h"
+#include "midigenesis/theory/low_tuning.h"
+#include "midigenesis/theory/opened_song.h"
 #include <QActionGroup>
 #include <QGuiApplication>
 #include <QStyleHints>
@@ -843,6 +845,20 @@ void MainWindow::buildMenus() {
         HistorySearchDialog dlg(doc_, this);
         dlg.exec();
     });
+    // MG-3549: an opened song gets its tuning from its lowest notes; the person decides.
+    act(edit, tr("Tunin&g..."), "actionSongTuning", QKeySequence(), [this] {
+        QStringList titles{tr("Standard (bass from E1)")};
+        std::vector<std::string> ids{theory::kStandardTuning};
+        int now = 0;
+        for (const auto& t : theory::lowTunings()) {
+            if (&t == theory::tuningOfSong(doc_->comp())) now = static_cast<int>(ids.size());
+            titles += QString::fromStdString(t.title);
+            ids.push_back(t.id);
+        }
+        bool ok = false;
+        const QString picked = QInputDialog::getItem(this, tr("Tuning"), tr("Tuning of bass and guitars in this song:"), titles, now, false, &ok);
+        if (ok) (void)setSongTuning(ids[static_cast<std::size_t>(titles.indexOf(picked))]);
+    })->setStatusTip(tr("Choose how low the bass and the guitars of this song may play; no note changes"));
     auto* gen = menuBar()->addMenu(tr("&Generate"));
     act(gen, tr("&Compose..."), "actionCompose", QKeySequence(Qt::CTRL | Qt::Key_G), [this] {
         CompositionWizard w(this);
@@ -1747,6 +1763,15 @@ void MainWindow::showSongTextReport(const QString& name, const QString& lines, i
     box->open();
 }
 
+bool MainWindow::setSongTuning(const std::string& id) {
+    QString why;
+    const bool done = doc_->apply(tr("Set tuning"), [&id](Composition& song) { return theory::setSongTuning(song, id); }, &why);
+    const auto* tuning = theory::tuningOfSong(doc_->comp());
+    statusBar()->showMessage(done ? tr("The song now has the tuning: %1.").arg(tuning ? QString::fromStdString(tuning->title) : tr("Standard"))
+                                  : tr("The tuning is unchanged: %1").arg(why));
+    return done;
+}
+
 Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options) {
     if (songtext::isSongTextPath(path.toStdString())) return importSongText(path);
     const QString name = QFileInfo(path).fileName();
@@ -1797,13 +1822,17 @@ Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options
     if (const Status kept = askAboutUnsavedSong(tr("Import MIDI")); !kept.ok()) return kept;
     Composition song = std::move(opened->song);
     const int tracks = static_cast<int>(song.tracks.size());
+    QStringList remarks;  // MG-3549, MG-3552
+    for (const std::string& remark : theory::completeOpenedSong(song, report.tracksWithoutProgram)) remarks += QString::fromStdString(remark);
     doc_->setComposition(song, tr("Import MIDI"));
     doc_->detachPath();  // as for a song text
     QString message = tr("Imported %1: %2 tracks, %3 notes, %4 import warnings.").arg(name).arg(tracks).arg(notes).arg(report.warnings.size());
     for (const auto& w : report.warnings)  // MG-2234, MG-1602
         if (midi::isOpenNote(w.code)) message += QStringLiteral(" ") + tr("Note: %1.").arg(QString::fromStdString(w.message));
     if (!opened->losses.empty()) message += QStringLiteral(" ") + tr("The file was damaged; losses and repairs: %1.").arg(opened->losses.size());
+    if (!remarks.isEmpty()) message += tr(" Remark: %1.").arg(remarks.join(QStringLiteral("; ")));
     statusBar()->showMessage(message);
+    statusBar()->setToolTip(remarks.join(QLatin1Char('\n')));
     return okStatus();
 }
 

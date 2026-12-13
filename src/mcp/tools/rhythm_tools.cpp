@@ -170,6 +170,11 @@ ToolOutcome drums(const Json& a, ToolContext&) {
         return fail("mcp.rhythm.additive", "hats_per_unit needs additive_groups", "/hats_per_unit");
     if (additive && (a.contains("style") || a.contains("rules")))
         return fail("mcp.rhythm.additive", "additive_groups replaces style and rules; give one or the other", "/additive_groups");
+    // MG-3497 follow-up (lead 2026-12-13 00:53): the additive pattern has no energy, ghost notes or closing fill, so these
+    // are refused like style instead of being accepted, ignored and listed as used.
+    for (const char* unused : {"energy", "ghost_notes", "fill_at_end"})
+        if (additive && a.contains(unused))
+            return fail("mcp.rhythm.additive", std::string("additive_groups does not use ") + unused + "; leave it out", std::string("/") + unused);
     std::vector<int> groups;
     for (const auto& g : a["additive_groups"].asArray()) groups.push_back(static_cast<int>(g.asInt()));
     auto notes = additive ? gen::additiveDrumPattern(gen::AdditiveDrumSpec{groups, bc.input.ctx.timeMap.ppq() / 2, s.startBar, s.bars,
@@ -186,15 +191,28 @@ ToolOutcome drums(const Json& a, ToolContext&) {
     Preservation pr;
     pr.notesIn = static_cast<std::int64_t>(notes.value().size());
     const int feel = static_cast<int>(a["feel_percent"].asInt(0));  // MG-2072
+    // The parameters used: an additive pattern lists only its grouping (in style) and hats per unit.
+    JsonObject used;
+    used["style"] = Json(s.style);
+    if (additive) {
+        used["hats_per_unit"] = Json(a["hats_per_unit"].asInt(1));
+    } else {
+        used["energy"] = Json(s.energy);
+        used["ghost_notes"] = Json(s.ghostNotes);
+        used["fill_at_end"] = Json(s.fillAtEnd);
+    }
+    auto withUsed = [&](Json r) {
+        for (auto& [k, v] : used) r["provenance"]["params"][k] = std::move(v);
+        return r;
+    };
     if (feel > 0) {
         auto moved = gen::applyDrumFeel(notes.value(), bc.input.ctx.timeMap, true, feel, static_cast<std::uint64_t>(seed));
         compareLines(notes.value(), moved, bc.input.ctx.timeMap, pr);
-        return ok(rhythmResult("rhythm.drums", std::move(moved), bc, pr, seed,
-                               {{"style", Json(s.style)}, {"energy", Json(s.energy)}, {"ghost_notes", Json(s.ghostNotes)}, {"fill_at_end", Json(s.fillAtEnd)},
-                                {"feel_percent", Json(feel)}, {"feel_values", Json(gen::kDrumFeelValuesLabel)}}));
+        used["feel_percent"] = Json(feel);
+        used["feel_values"] = Json(gen::kDrumFeelValuesLabel);
+        return ok(withUsed(rhythmResult("rhythm.drums", std::move(moved), bc, pr, seed, {})));
     }
-    return ok(rhythmResult("rhythm.drums", notes.value(), bc, pr, seed,
-                           {{"style", Json(s.style)}, {"energy", Json(s.energy)}, {"ghost_notes", Json(s.ghostNotes)}, {"fill_at_end", Json(s.fillAtEnd)}}));
+    return ok(withUsed(rhythmResult("rhythm.drums", notes.value(), bc, pr, seed, {})));
 }
 
 ToolOutcome groove(const Json& a, ToolContext&) {

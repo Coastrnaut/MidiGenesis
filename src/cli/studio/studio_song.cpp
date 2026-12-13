@@ -303,7 +303,7 @@ Json planJson(const orch::PlanAttemptView& v, const std::string& source) {
     Json div = Json::array();
     for (const auto& d : v.divergences) div.push(orch::divergenceText(d, v.translation));
     p["divergences"] = div;
-    if (!v.flags.empty()) p["flags"] = analysis::songFlagsJson(v.flags);  // MG-1982: these three only when there is something to say
+    if (!v.flags.empty()) p["flags"] = mgl::songFlagsJson(v.flags);  // MG-1982: these three only when there is something to say
     if (!v.translation.empty()) p["translation"] = orch::planTranslationJson(v.translation);
     if (const std::string used = orch::planValuesUsedText(v.translation); !used.empty()) p["from_plan"] = used;  // MG-1280 amendment 001
     if (const std::string added = orch::planAddedText(v.translation); !added.empty()) p["added"] = added;  // MG-3546 amendment 001
@@ -559,7 +559,7 @@ R cmdSongCreate(Invocation& inv) {
     }
     const std::string source = rec["source"].asString();
     out["plan"] = planJson(*view, source);
-    if (analysis::countsApart(view->flags)) inv.warnings.push_back("the plan is valid, but it is not counted as a success: " + analysis::songFlagsText(view->flags));  // MG-1982
+    if (mgl::countsApart(view->flags)) inv.warnings.push_back("the plan is valid, but it is not counted as a success: " + mgl::songFlagsText(view->flags));  // MG-1982
     genreUsed = source == orch::kPlanSourceOffline ? offlineGenreUsed(base) : (in.brief.genre ? lower(*in.brief.genre) : !in.planGenre.empty() ? in.planGenre : std::string(kDefaultGenre));
     if (!in.requestedGenre.empty() && !in.brief.genre && in.planGenre.empty())
         inv.warnings.push_back("the brief's genre hint '" + in.requestedGenre + "' names no genre profile of this build; the plan used '" + genreUsed + "'");
@@ -664,7 +664,7 @@ R cmdSongCreate(Invocation& inv) {
     out["revision"]["branch"] = draft;
     out["revision"]["id"] = head->revision.id.str();
     out["revision"]["content_hash"] = head->revision.envelopeHash;
-    if (const auto flags = analysis::songFlags(head->envelope.score); !flags.empty()) out["flags"] = analysis::songFlagsJson(flags);  // MG-1982: of the finished song
+    if (const auto flags = mgl::songFlags(head->envelope.score); !flags.empty()) out["flags"] = mgl::songFlagsJson(flags);  // MG-1982: of the finished song
     if (const std::string mixed = exporter::channelConflictText(head->envelope.score); !mixed.empty()) out["shared_channels"] = mixed;  // MG-3546 amendment 001
     out["specialists"] = orch::songSpecialistsJson(orch::songSpecialistsWithoutRoles());  // MG-3517
     if (prm["out"].isString()) {

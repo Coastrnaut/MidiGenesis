@@ -226,9 +226,9 @@ std::optional<std::string> planText(const mgl::Document& d, bool json, const std
 }
 
 // MG-1982: one line for each flag of the song; the exit code does not change.
-void printFlags(const std::vector<analysis::SongFlag>& flags) {
+void printFlags(const std::vector<mgl::SongFlag>& flags) {
     for (const auto& f : flags) std::cout << "flag: " << f.code << ": " << f.message << "\n";
-    if (analysis::countsApart(flags)) std::cout << "this song is valid, but it is not counted as a success\n";
+    if (mgl::countsApart(flags)) std::cout << "this song is valid, but it is not counted as a success\n";
 }
 
 // MG-1982: `validate --value-ranges`.
@@ -261,7 +261,7 @@ int cmdValidate(const Args& a) {
         Json out = Json::object();
         out["ok"] = Json(check.ok());
         out["diagnostics"] = diagnosticsJson(check.diagnostics);
-        if (!check.flags.empty()) out["flags"] = analysis::songFlagsJson(check.flags);  // MG-1982
+        if (!check.flags.empty()) out["flags"] = mgl::songFlagsJson(check.flags);  // MG-1982
         std::cout << out.dump(2) << "\n";
         if (!check.document) {
             CliExit e = mgl::cliExitCode(check.diagnostics);
@@ -282,7 +282,7 @@ int cmdValidate(const Args& a) {
             Json out = mgl::lintReportJson(lint);
             out["validation"] = diagnosticsJson(r.diagnostics);
             out["validationOk"] = Json(r.ok);
-            if (!check.flags.empty()) out["flags"] = analysis::songFlagsJson(check.flags);  // MG-1982
+            if (!check.flags.empty()) out["flags"] = mgl::songFlagsJson(check.flags);  // MG-1982
             std::cout << out.dump(2) << "\n";
         } else {
             for (const auto& f : lint.findings) std::cout << a.positional[0] << ": " << mgl::formatLintFinding(f) << "\n";
@@ -406,7 +406,7 @@ int cmdCompile(const Args& a) {
     std::size_t notes = 0;
     for (const auto& t : c.tracks) notes += t.notes.size();
     std::cout << "wrote " << a.get("out") << " tracks=" << c.tracks.size() << " notes=" << notes << " bars=" << c.totalBars() << " seed=" << o.seed << "\n";
-    printFlags(analysis::songFlags(c));
+    printFlags(mgl::songFlags(c));
     // MG-618: run the hard gate with the plan's REGISTERs and list every reason when it fails (the compile still succeeded).
     analysis::GateConfig gc;
     for (const auto& ts : doc->tracks)

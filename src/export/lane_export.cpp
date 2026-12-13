@@ -8,6 +8,7 @@
 #include <set>
 #include <tuple>
 
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
@@ -566,6 +567,7 @@ Result<LaneSong> buildLaneSong(const Composition& c, const LaneLayout& layout, c
             const Track& first = c.tracks[t.shares.front().part];
             track.role = first.role;
             track.program = first.program;
+            if (hasOnlyPreviewSound(c, first)) markPreviewSound(out.song, track);  // MG-3552
             std::string others;  // parts of the other kind than the lane
             for (const auto& s : t.shares)
                 if (isDrumPart(c.tracks[s.part]) != drums) others += (others.empty() ? "" : ", ") + quoted(partName(c.tracks[s.part]));

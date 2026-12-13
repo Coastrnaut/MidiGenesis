@@ -11,6 +11,7 @@
 #include <QSpinBox>
 #include <QVBoxLayout>
 
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/export/production_midi.h"
 
 #include "mac_enter_activates.h"  // MAC-RUN-011
@@ -181,7 +182,7 @@ bool InstrumentBrowserPanel::applyToTrack(QString* error) {
     auto fail = [&](const QString& m) { if (error) *error = m; return false; };
     if (!t) return fail(tr("No track selected."));
     if (program < 0) return fail(tr("Select an instrument first."));
-    if (program == t->program) return true;
+    if (program == t->program && !hasOnlyPreviewSound(doc_->comp(), *t)) return true;
     const StableId id = t->id;
     // Workspace seam (MG-327): today the edit is one StudioDocument undo step; the workspace bridge will commit it
     // as one revision through the same mutation.

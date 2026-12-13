@@ -46,12 +46,12 @@ std::string firstMessages(const std::vector<std::string>& messages) {
     return s;
 }
 
-std::string planFlagsNote(const std::vector<analysis::SongFlag>& flags) {
+std::string planFlagsNote(const std::vector<mgl::SongFlag>& flags) {
     std::vector<std::string> problems, hints;
     bool noNotes = false;
     for (const auto& f : flags) {
         (f.countsApart ? problems : hints).push_back(f.message);
-        if (f.code == analysis::kFlagNoNotes) noNotes = true;
+        if (f.code == mgl::kFlagNoNotes) noNotes = true;
     }
     std::string s;
     if (!problems.empty())
@@ -68,7 +68,7 @@ void addSentence(std::string& text, const std::string& sentence) {
 
 }  // namespace
 
-std::string planReviewNote(const std::vector<analysis::SongFlag>& flags, const std::vector<orch::PlanPart>& translation,
+std::string planReviewNote(const std::vector<mgl::SongFlag>& flags, const std::vector<orch::PlanPart>& translation,
                            const orch::PlanRepairReport& repair) {
     std::string note = planFlagsNote(flags);
     if (const std::string used = orch::planValuesUsedText(translation); !used.empty()) addSentence(note, used);  // MG-1280 amendment 001
