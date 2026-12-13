@@ -1,6 +1,6 @@
 # MG-702 (R6-057) cli.r6_studio_album_arc: `studio album arc` through the real executables on temporary projects
 # (cmake -P, offline, 0 USD). Fixture albums carry planned energies only (no song versions), so the best and worst
-# orders are known by construction (tests/README.md):
+# orders are known by construction (tests/r6/album_arc/README.md):
 #  - rising6 under rise-v1: score 0, 720 exhaustive orders, percentile >= 99; result.arc equals the golden file;
 #  - falling6: score 5 (the worst), 720 orders, percentile <= 1;
 #  - nine: 10,000 sampled orders with the seed reported; --seed changes the seed;

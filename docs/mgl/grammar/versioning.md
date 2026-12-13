@@ -50,7 +50,7 @@ The overall class is the strongest one present: breaking, then additive, then ed
 
 ## Corpus
 
-The frozen corpus is in [tests/r6/mgl/versions](../../../tests/README.md#mgl-version-corpus-mg-727-r6-171). Its documents are byte-exact
+The frozen corpus is in [tests/r6/mgl/versions](../../../tests/r6/mgl/versions/README.md). Its documents are byte-exact
 copies taken from the repository history:
 
 - revision 1 at e45221709
