@@ -5,7 +5,8 @@
 // the fork renumbered, no-ancestor and nothing-to-merge refusals, commit as one merge version with two parents (history
 // intact, graph check clean), refusal while conflicts remain, stale and cross-branch refusals with nothing written, and
 // 300 seeded random fork/edit scenarios against an independent oracle written here. MG-3557: a removed track is one question, with notes
-// that moved between tracks, locked music and merges of some bars (amendment 001).
+// that moved between tracks, locked music and merges of some bars (amendment 001), locked controllers and
+// typed values (amendment 002).
 #include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
