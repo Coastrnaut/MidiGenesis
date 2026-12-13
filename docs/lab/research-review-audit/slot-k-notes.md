@@ -86,6 +86,8 @@ Check: T1, T1b, add-on, plan16k and M0-M4 sum to 220.139392, the engineering sha
 
 ## Open points
 
+*Update 2026-12-13:* T1b, RR-1, P3 and the pooled T1 + RR-1 row are now computed (rulings §245, §246). Items 1 and 2 describe the state before.
+
 1. **Primaries not computed:** T1b, RR-1 (with the pooled T1 + RR-1 row), O against F, O against O-min, P2 within-lane, and P3. The plans are
    `agents-1210b/b95/*.md` and the code for T1b and RR-1 is `agents-1210b/b31/paired_analysis.py`. I found no output of
    them in the repository folders I could search or in OUT (file names with analysis, paired, verdict or rows). The
