@@ -59,6 +59,7 @@ The musician also sees which planned motif uses were left out of the comparison 
 
 - Two album tracks name the same branch: both rows name that same version, and the pair is compared as usual.
 - A track has no song: no version is invented; the row stays with empty values.
+- A track names a branch that no longer exists: the check is refused with the track and branch named, as today; no partial alert is given.
 - Fewer than two songs: the outcome stays "too few songs" and the rows are still listed.
 - An older album revision is asked for: the rows name the versions the check read, which are the current ones of that revision's branches.
 
