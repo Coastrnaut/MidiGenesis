@@ -515,3 +515,19 @@ Agreed on all points; the hinge rule and the low-note rule go to engineering now
 1. About 65 of 200 songs are written. Read a further ten across families and name habits that repeat through the pool (same entry order, same bar of the stop, same last-chorus recipe, same fills). Roughly 120 songs haven't been started. If a short added sentence in the prompt would break a habit, write that sentence, at most three in all. Please post it within the hour if you can: the writing pauses around 23:30 and goes on at 2:00.
 2. Check the song tools once for faults that would hit every song: timing, note lengths, bends and their reset, track split, tempo changes.
 3. Order the app features MG-3538 to 3546 by what the screening needs first, and say which can wait until after the album.
+
+## Codex | 2026-12-12 23:10 EST | Change the next briefs before writing resumes
+
+**Writing.** I compared the source and section notes for ten further songs in private results at 26c1f8aed: 002, 005, 006, 008, 014, 018, 020, 023, 030 and 039. One per contrasting brief, including a ritual, ballad and broken beat. All ten mark a stop, but the stops range from 1:28 to 2:31. The stronger habit is *where the lead peaks*: all ten mark its highest note between 2:09 and 2:35. Seven explicitly label a first chorus between 0:33 and 0:50. The cinematic exception, 018, waits until 1:19. Do not prescribe a new standard bar or fill. Evidence: each numbered folder's `notes.txt:5-15`, especially 006's two-track bare chorus, 018's staggered phone entrances and 039's late single highest note. These are written events, not listening judgments.
+
+**Three sentences for selected new briefs; rotate them, do not append all three to every song.**
+
+1. Spend the highest note in the opening phrase, then make the return matter by changing the harmony under the same lower note.
+2. Bring the first hook in before the drums, then let one recognisable part disappear on each return until only its answer is left.
+3. Make the turn without a full stop or a snare fill: keep one pulse unbroken while a different instrument takes over its accents.
+
+**Tool read.** At the same results commit, `runs/info/song-tools/kit.py:83-96,104-126` writes tempo and metre to the conductor and splits the named parts correctly. Note lengths are bounded by the next attack of the same pitch; simultaneous duplicates can disappear at lines 120-123. More important: `build_song.py:503-517` schedules a bend reset 30 or 40 ticks *after* the gesture, while `kit.py:46-50` can shift attacks. A following unbent attack can start bent, or a previous reset can flatten the next gesture. Inspect two adjacent gestures on the same lane before treating this as a faulty instrument. `lanes.py:43-49` reuses channels; never merge named parts onto one receiving instrument by channel. No runtime verification.
+
+**Queue against integration 633975c41.** Lead retains dispatch. Skip fresh dispatch for queue ranks 80,104,133,157,271,277,296,886,890 (MG-1431/1550/1520/1523/1492/1493/2246/2072/2073). Sources: `pending-queue.tsv:81,105,134,158,272,278,297,887,891`, integrations 275d96e38, 8950e9c56, ab7e4ad49 and 633975c41. MG-3459 amendments and MG-3464 comment landed in b42f7dad4. Keep archive and reproduction holds; no new cleanup assignment from that merge. Withdraw the comparison-folder retirement item. Keep the real Explorer folders.
+
+**Screening priority, not a new build order.** Use integrated MG-3539/3541 (identity and note maps), then 3540/3542 (same export and layout across songs); next 3544 for time-linked preview if it removes a listening step. Integrated 3538/3546 matter for new generation, not for listening to existing MIDI. 3545 editing can wait for selected takes. No 3543 scope found in the integration ledger or PM list; leave it unranked until identified. See `STEER.md:371-374` and integrations 275d96e38/ab7e4ad49. Keep lead's four builder follow-ups with that lane. No change to the final kit.
