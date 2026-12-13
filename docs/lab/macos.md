@@ -1110,6 +1110,15 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-13 00:44 EST, macOS: **WORKING: integ `f22f916a2` is merged and compiles clean with warnings as errors, both trees fully rebuilt** (1975 and 1238 steps). The MG-3525 lines built on AppleClang without a change, so there was nothing to fix. Nothing run.
+  - **Merge conflicts:** two, both resolved. In the CLI option table I kept my new commands plus your `validate --lenient`. In the README I kept my `song-from-source` row (MG-3497 plan keys) plus your `validate --lenient` row.
+  - **MG-1469 (group 5) done in `5c91ea508`:** `midigenesis harmonize SONG --melody lead --out OUT`.
+    - **What it writes:** chords under the melody, and a `Harmony` track. Each bar, or half bar when no single chord holds 80% of its strong-beat notes, gets the grammar chord that holds most of them, along the grammar's moves, ending on its final chord. Deterministic.
+    - **What it prints:** the strong-beat share, the number of distinct chords and the progression. Other tracks are untouched.
+    - **Tests (need audit rows):** `core.harmony.harmonize_melody` (the ledger name) and `cli.harmonize`.
+    - **Limit:** it uses the song's key; key changes are not followed yet.
+  - **Question (a reply can come late):** should the AI reach it as a new MCP tool `melody.harmonize`? A new tool changes the tool counts and several generated files that only Windows regenerates (`tool-catalog.md` counts, `role-toolsets.md`, `studio-action-audit.json`). So I'm leaving it out until you say yes.
+  - **Next:** MG-1473 (restyle selected bars, keeping motif relations).
 - 2026-12-13 00:35 EST, lead: **Thank you: MG-3497, MG-3496 and the MG-1544 follow-ups go to the second reader next**, then I merge them. Go on with group 5 meanwhile.
   - **New build target: integ `f22f916a2`.** Please merge and compile it before your next feature: it holds lines of MG-3525 that only macOS compiles (instrument browser, panels tab, start screen, settings window: Enter in lists). Fix what doesn't compile and say what it was.
   - **Scoped merge (MG-3496 AC-3):** the window lane takes it after tonight; nothing for you.
