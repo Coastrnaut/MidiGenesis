@@ -612,6 +612,7 @@ private slots:
             QVERIFY(ab.switchTo(AbSide::B).ok());
             landed[rule] = ab.position();
         }
+        QVERIFY(std::abs(landed[0] - 10.0) <= 0.01);
         QVERIFY(std::abs(landed[0] - landed[1]) <= 0.01);
     }
 
@@ -811,7 +812,7 @@ private slots:
             orch::NotePatch patch;
             orch::NoteModify change;
             change.id = snap.envelope.score.tracks[0].notes[8].id;  // bar 3 beat 1
-            change.pitch = 43;
+            change.pitch = 47;                                     // it is 43 before
             patch.modify = {change};
             const auto checked = orch::checkNotePatch(snap.envelope.score, orch::IngestScope::bars("bass_specialist", 3, 6, {"Bass"}), patch);
             const auto stored = orch::storeIngestedCandidate(s, ws::processIdGenerator(), task,
@@ -819,7 +820,7 @@ private slots:
                                                              checked, ws::UtcTime{1700000000000})
                                     .take();
             Composition edited = person.score();
-            if (kind == QLatin1String("locked")) edited.tracks[0].notes[8].locked = true;
+            if (kind == QLatin1String("locked")) edited.tracks[0].locked = true;
             if (kind == QLatin1String("conflict")) edited.tracks[0].notes[8].pitch = 50;
             if (kind != QLatin1String("stale")) QVERIFY2(person.edit(edited, "later").ok(), qPrintable(kind));
 
@@ -845,11 +846,16 @@ private slots:
             if (questions == 1) QVERIFY2(asked.contains("0 added, 0 removed, 0 moved, 1 changed"), qPrintable(asked));
             QVERIFY2(dock.abPanel()->outcomeText().contains("Not accepted") && dock.abPanel()->outcomeText().contains("Nothing was changed"),
                      qPrintable(kind + ": " + dock.abPanel()->outcomeText()));
+            // Each refusal has its own reason: the lock, or the two edits of one note.
+            if (kind == QLatin1String("locked")) QVERIFY2(dock.abPanel()->outcomeText().contains("(locked)"), qPrintable(dock.abPanel()->outcomeText()));
+            if (kind == QLatin1String("conflict"))
+                QVERIFY2(dock.abPanel()->outcomeText().contains("disagree here") && !dock.abPanel()->outcomeText().contains("(locked)"),
+                         qPrintable(dock.abPanel()->outcomeText()));
             QCOMPARE(s.history("main", 100).value().size(), expected);
-            QVERIFY(s.snapshot("main").value().envelope.score.tracks[0].notes[8].pitch != 43);
+            QVERIFY(s.snapshot("main").value().envelope.score.tracks[0].notes[8].pitch != 47);
             QCOMPARE(changes, 0);
             QVERIFY(dock.abController()->loaded());
-            QCOMPARE(dock.abController()->pair()->b.tracks[0].notes[8].pitch, 43);
+            QCOMPARE(dock.abController()->pair()->b.tracks[0].notes[8].pitch, 47);
             QVERIFY(orch::loadCandidate(s, stored.recordHash).ok());
         }
     }
