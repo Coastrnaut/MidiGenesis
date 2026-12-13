@@ -261,7 +261,7 @@ void flowMode() {
             EXPECT(made ? status.result()["specialists"].size() == 4 : !status.result().contains("specialists"),
                    "specialists of song status after --until " + u);
             if (made && status.result()["specialists"].size() == 4)
-                EXPECT(!status.result()["specialists"].at(0)["run"].asBool() && !status.result()["specialists"].at(0)["reason"].asString().empty(),
+                EXPECT(!status.result()["specialists"].asArray().at(0)["run"].asBool() && !status.result()["specialists"].asArray().at(0)["reason"].asString().empty(),
                        "a command runs no role, with the reason");
         }
         // Approve without --approve: awaiting_approval, nothing approved.
