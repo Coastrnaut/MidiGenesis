@@ -4,7 +4,7 @@
 
 ## Summary
 
-One new catalogue text (`plan.names`, version 1) goes into the first turn. The plan checker, which already has the loaded plan, adds the declared names to the hint of each undeclared harmony; the repair
+One new catalogue text (`plan.names.user`, version 1) goes into the first turn. The plan checker, which already has the loaded plan, adds the declared names to the hint of each undeclared harmony; the repair
 request prints hints as "required".
 
 ## Technical Context
