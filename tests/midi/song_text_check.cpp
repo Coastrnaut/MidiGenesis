@@ -66,6 +66,16 @@ std::vector<std::tuple<int, int, int>> metresOf(const Composition& song) {
     return rows;
 }
 
+using BendRow = std::pair<Tick, int>;  // tick, value; 4096 is a half step
+
+std::vector<BendRow> bendsOf(const Track& t) {
+    std::vector<BendRow> rows;
+    for (const auto& c : t.controls)
+        if (c.type == ControlType::PitchBend) rows.push_back({c.tick, c.b});
+    std::sort(rows.begin(), rows.end());
+    return rows;
+}
+
 // The first difference between the song and the file; "" when there is none.
 std::string difference(const Composition& song, const Composition& file) {
     for (const auto& t : file.tracks)
@@ -228,6 +238,74 @@ int refusals(const std::string& folder) {
     return 0;
 }
 
+// The numbers below come from the rules of the format, not from the app: a sixteenth has 120 ticks, a bar 1920, a half step 4096.
+int bendsGoByTheRealStarts() {
+    const auto song = [](const std::string& patterns, const std::string& section) {
+        return songtext::read("SONG \"Bends\"\nTEMPO 100\nMETRE 4/4\n" + patterns + section + "END OF SONG\n");
+    };
+    // Notes of this lane start exactly where they are written.
+    const auto exact = song("PAT fall SEQ\nN 1:4:A2\\:100 5:4:C3:100\nPAT two SEQ\nN 1:16:A2:100\nBEND 1 0 > 2 8\nBEND 5 1 > 1 4\n"
+                            "PAT bent SEQ\nN 1:8:A2:100 5:4:C3:100\nBEND 1 0 > -2 8\n",
+                            "SECTION \"A\" bars=3\n1 fall\n2 two\n3 bent\n");
+    ST_CHECK(exact.ok());
+    std::vector<BendRow> expected;
+    // Bar 1: the fall takes the last two sixteenths of its note, down two half steps in eight moves. The next note starts at 480, unbent.
+    for (int k = 0; k < 8; ++k) expected.push_back({240 + 30 * k, -1024 * k});
+    expected.push_back({480, 0});
+    // Bar 2: the first bend rises by two half steps in 16 moves of 60 ticks; the second one begins at 480, holds one half step and counts from
+    // there. Both last until 960 and go back 30 ticks later.
+    for (int k = 0; k < 8; ++k) expected.push_back({1920 + 60 * k, 512 * k});
+    for (int k = 0; k <= 16; ++k) expected.push_back({1920 + 480 + 30 * k, 4096});
+    expected.push_back({1920 + 990, 0});
+    // Bar 3: the second note is written to start at 480, inside the bend, so the bend goes on.
+    for (int k = 0; k <= 16; ++k) expected.push_back({3840 + 60 * k, -512 * k});
+    expected.push_back({3840 + 990, 0});
+    ST_CHECK(bendsOf(*named(exact.value().song, "11 Sequenced synth bass")) == expected);
+
+    // A lane whose notes start up to a few ticks early or late: in bars 1 to 16 a plain note follows the fall, in bars 17 to 32 one with a slide.
+    const auto loose = song("PAT plain LEAD\nN 1:4:A4\\:100 5:4:C5:100\nPAT slide LEAD\nN 1:4:A4\\:100 5:4:C5/:100\n", "SECTION \"A\" bars=32\n1-16 plain\n17-32 slide\n");
+    ST_CHECK(loose.ok());
+    const auto lead = std::find_if(loose.value().song.tracks.begin(), loose.value().song.tracks.end(), [](const Track& t) { return !t.notes.empty(); });
+    ST_CHECK(lead != loose.value().song.tracks.end());
+    std::vector<Tick> second;  // the real starts of the notes that follow a fall
+    for (const auto& n : lead->notes)
+        if (n.pitch == 72) second.push_back(n.start);
+    std::sort(second.begin(), second.end());
+    ST_CHECK(second.size() == 32);
+    expected.clear();
+    int early = 0, earlySlides = 0;
+    for (int bar = 0; bar < 32; ++bar) {
+        const Tick from = bar * Tick{1920}, real = second[static_cast<std::size_t>(bar)], written = from + 480;
+        const bool slides = bar >= 16;
+        early += real < written ? 1 : 0;
+        earlySlides += slides && real < written ? 1 : 0;
+        const Tick next = slides ? std::min(real, written) : real;  // the fall ends here
+        for (int k = 0; k <= 8; ++k)
+            if (from + 240 + 30 * k < next) expected.push_back({from + 240 + 30 * k, -1024 * k});
+        if (!slides) {
+            expected.push_back({real, 0});
+            continue;
+        }
+        expected.push_back({next, -8192});  // the slide starts with its note, two half steps down, and is up after one sixteenth
+        for (int k = 1; k <= 8; ++k) expected.push_back({written + 15 * k, -8192 + 1024 * k});
+    }
+    ST_CHECK(early > 0 && earlySlides > 0);
+    ST_CHECK(bendsOf(*lead) == expected);
+    return 0;
+}
+
+// Brackets without a number count once.
+int bracketsWithoutNumber() {
+    const auto song = [](const std::string& notes, const std::string& hits) {
+        return songtext::read("SONG \"Groups\"\nTEMPO 100\nMETRE 4/4\nPAT a SEQ\nS " + notes + "\nPAT b KIT\nkick " + hits + "\nSECTION \"A\" bars=1\n1 a, b\nEND OF SONG\n");
+    };
+    const auto brackets = song("(D2 D3) ((E2 .) E3)x2", "(X..)(x.)x2"), plain = song("D2 D3 E2 . E3 E2 . E3", "X..x.x.");
+    ST_CHECK(brackets.ok() && plain.ok());
+    for (const auto& n : brackets.value().notes) ST_CHECK(!n.leftOut);
+    ST_CHECK(difference(brackets.value().song, plain.value().song).empty());
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(song_text_check, int argc, char** argv) {
@@ -238,6 +316,7 @@ MG_TEST_MAIN_ARGS(song_text_check, int argc, char** argv) {
     const std::string folder = argv[1];
     if (sameAsTheFile(folder, "cold_press") != 0 || sameAsTheFile(folder, "night_shift") != 0) return 1;
     if (mistakesAreNamed(folder) != 0 || refusals(folder) != 0) return 1;
+    if (bendsGoByTheRealStarts() != 0 || bracketsWithoutNumber() != 0) return 1;
     std::printf("song_text_check: OK\n");
     return 0;
 }
