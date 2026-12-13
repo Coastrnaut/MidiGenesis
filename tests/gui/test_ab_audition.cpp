@@ -98,6 +98,25 @@ Composition longSong() {
     return c;
 }
 
+// The same with chords, and the lead's last note in bar 2 held into bar 3, so "joins the bars around it" has something to do
+// in bars 3-6 (MG-1384).
+Composition joinableSong() {
+    Composition c = longSong();
+    c.tracks[0].role = TrackRole::Bass;
+    c.tracks[1].role = TrackRole::Lead;
+    c.tracks[1].notes[7].duration = 960;
+    for (int b = 0; b < 8; ++b) {
+        ChordEvent ch;
+        ch.start = b * 1920;
+        ch.duration = 1920;
+        ch.symbol = b % 2 ? "F" : "C";
+        ch.root = b % 2 ? 5 : 0;
+        ch.pitchClasses = b % 2 ? std::vector<int>{5, 9, 0} : std::vector<int>{0, 4, 7};
+        c.chords.push_back(ch);
+    }
+    return c;
+}
+
 // The candidate: other notes and another tempo map (90 BPM from the start).
 Composition slowerCandidate(const Composition& a) {
     Composition b = a;
@@ -910,9 +929,7 @@ private slots:
         ws::MemoryWorkspaceStore store;
         auto s = ws::WorkspaceService::create(store, "fair").take();
         auto person = ws::DocumentBridge::attach(s).take();
-        Composition base = longSong();
-        base.tracks[0].role = TrackRole::Bass;
-        base.tracks[1].role = TrackRole::Lead;
+        const Composition base = joinableSong();
         QVERIFY(person.edit(base, "seed").ok());
         qt::TransportService t(false);
         CompareDock dock([&s] { return &s; }, &t, nullptr);
@@ -978,9 +995,7 @@ private slots:
         ws::MemoryWorkspaceStore store;
         auto s = ws::WorkspaceService::create(store, "choices").take();
         auto person = ws::DocumentBridge::attach(s).take();
-        Composition base = longSong();
-        base.tracks[0].role = TrackRole::Bass;
-        base.tracks[1].role = TrackRole::Lead;
+        const Composition base = joinableSong();
         QVERIFY(person.edit(base, "seed").ok());
         qt::TransportService t(false);
         CompareDock dock([&s] { return &s; }, &t, nullptr);
@@ -1067,7 +1082,7 @@ private slots:
         QCOMPARE(panel->statusText(), QString("Every track is locked; unlock one first."));
     }
 
-    // The bass has no held note and the song no chords, so joining changes nothing: the panel says so and loads no pair.
+    // No note is held into bar 3 and the song has no chords, so joining changes nothing: the panel says so and loads no pair.
     void fairPairSameNotes() {
         ws::MemoryWorkspaceStore store;
         auto s = ws::WorkspaceService::create(store, "same").take();
@@ -1075,7 +1090,6 @@ private slots:
         Composition base = longSong();
         base.tracks[0].role = TrackRole::Bass;
         base.tracks[1].role = TrackRole::Lead;
-        for (auto& x : base.tracks) x.locked = false;
         QVERIFY(person.edit(base, "seed").ok());
         qt::TransportService t(false);
         CompareDock dock([&s] { return &s; }, &t, nullptr);

@@ -25,7 +25,8 @@ namespace {
 
 constexpr Tick kBar = mgtest::kModeBar;
 
-// The 20-bar mode song (bass) with chords and a lead line.
+// The 20-bar mode song (bass) with a chord in every bar and a lead line whose last note in bars 4 and 16 is held into the
+// next bar. Without these two "joins the bars around it" finds nothing to change.
 Composition pairSong() {
     Composition c = mgtest::modeSong();
     Track keys;
@@ -55,6 +56,23 @@ Composition pairSong() {
             n.pitch = 72 + (b + 2 * k) % 5;
             lead.notes.push_back(n);
         }
+    }
+    for (auto& n : lead.notes) {
+        for (const int bar : {4, 16}) {
+            if (n.start == bar * kBar - kBar / 4) n.duration = kBar / 2;
+            if (n.start == bar * kBar) n.start += kBar / 4, n.duration = kBar / 8;  // room for the held note
+        }
+    }
+    const char* names[] = {"C", "F", "G", "Am"};
+    const std::vector<int> tones[] = {{0, 4, 7}, {5, 9, 0}, {7, 11, 2}, {9, 0, 4}};
+    for (int b = 0; b < 20; ++b) {
+        ChordEvent ch;
+        ch.start = b * kBar;
+        ch.duration = kBar;
+        ch.symbol = names[b % 4];
+        ch.root = tones[b % 4][0];
+        ch.pitchClasses = tones[b % 4];
+        c.chords.push_back(ch);
     }
     c.tracks.push_back(keys);
     c.tracks.push_back(lead);
@@ -230,9 +248,10 @@ std::string nothingToJoin() {
     FA_CHECK(refused("Bass", 5, 8, FairSetting::JoinsBarsMotif, "fair_ab.no_motif", "bar 4 has fewer than two notes of the track 'Bass'"));
     FA_CHECK(w.events() == events && w.head() == head);
     // One neighbour is enough to join: the bar after at the start of the song, the bar before at its end.
-    for (const auto& [from, to] : {std::pair{1, 4}, std::pair{17, 20}}) FA_CHECK(w.make(FairPairRequest{w.track("Lead"), from, to, 3, FairSetting::JoinsBars}).ok());
-    // Empty neighbours: nothing is heard in bars 4 and 9.
+    for (const auto& [from, to] : {std::pair{1, 4}, std::pair{17, 20}}) FA_CHECK(w.make(FairPairRequest{w.track("Keys"), from, to, 3, FairSetting::JoinsBars}).ok());
+    // Empty neighbours: no note begins and no chord stands in bars 4 and 9.
     Composition gap = w.song->snapshot("main").value().envelope.score;
+    std::erase_if(gap.chords, [](const ChordEvent& ch) { return ch.start / kBar == 3 || ch.start / kBar == 8; });
     for (auto& t : gap.tracks) std::erase_if(t.notes, [](const Note& n) { return n.start / kBar == 3 || n.start / kBar == 8; });
     const auto can = checkFairRequest(gap, FairPairRequest{gap.tracks.back().id, 5, 8, 3, FairSetting::JoinsBars});
     FA_CHECK(!can.ok() && can.error().code == "fair_ab.no_bars_around" && can.error().message.find("hold no notes and no chords") != std::string::npos);
@@ -243,11 +262,11 @@ std::string unfair() {
     World w;
     auto one = w.make(FairPairRequest{w.track("Lead"), 5, 8, 7, FairSetting::JoinsBars});
     auto two = w.make(FairPairRequest{w.track("Lead"), 5, 8, 8, FairSetting::JoinsBars});
-    auto bass = w.make(FairPairRequest{w.track("Bass"), 5, 8, 7, FairSetting::JoinsBars});
-    FA_CHECK(one.ok() && two.ok() && bass.ok());
+    auto keys = w.make(FairPairRequest{w.track("Keys"), 5, 8, 7, FairSetting::JoinsBars});
+    FA_CHECK(one.ok() && two.ok() && keys.ok() && keys.value().a != keys.value().b);
     const auto v = judgeFairness(w.origin(one.value().a), w.origin(two.value().b));
     FA_CHECK(!v.fair && v.text() == "Not a fair pair: the seeds differ.");
-    const auto t = judgeFairness(w.origin(one.value().a), w.origin(bass.value().b));
+    const auto t = judgeFairness(w.origin(one.value().a), w.origin(keys.value().b));
     FA_CHECK(!t.fair && t.text() == "Not a fair pair: the tracks differ.");
     // A candidate that no job made has no recorded seed.
     auto sid = mgtest::createModeSession(*w.sessions, SessionMode::Guided, "main");
