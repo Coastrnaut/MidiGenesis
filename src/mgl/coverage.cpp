@@ -84,6 +84,7 @@ std::vector<ConstructInfo> build() {
     v.push_back(c("theme.interval_rest", K::Value, "/themes/*/intervals/steps/*=r", "INTERVALS D5 2 R -1", "A rest inside an interval motif (the next step is relative to the last sounding pitch).", R::Compiled, "MG-153"));
     v.push_back(c("theme.meter", K::Field, "/themes/*/meter", "METER 4/4", "The meter the theme is written in; where the section has other bars, each written bar is regrouped into one bar.", R::Compiled, "MG-1400"));
     v.push_back(c("transform.semitones", K::Field, "/themes/*/transforms/*/semitones", "TRANSFORM TRANSPOSE 5", "Transposition amount in semitones.", R::Compiled, "MG-153"));
+    v.push_back(c("transform.steps", K::Field, "/themes/*/transforms/*/steps", "TRANSFORM DIATONIC 2", "Move by scale steps of the plan's key (C major without KEY).", R::Compiled, "MG-1409"));
     v.push_back(c("transform.axis", K::Field, "/themes/*/transforms/*/axis", "TRANSFORM INVERT F#4", "Mirror pitch of an inversion.", R::Compiled, "MG-153"));
     v.push_back(c("transform.factor", K::Field, "/themes/*/transforms/*/factor", "TRANSFORM AUGMENT 3/2", "Positive rational duration factor of augmentation or diminution.", R::Compiled, "MG-153"));
     v.push_back(c("transform.range", K::Field, "/themes/*/transforms/*/from", "TRANSFORM FRAGMENT 1..2", "1-based inclusive item range kept by a fragment.", R::Compiled, "MG-153"));
@@ -163,7 +164,8 @@ std::vector<ConstructInfo> build() {
             {"retrograde", "Reverses the order of items."},
             {"augment", "Multiplies durations by FACTOR."},
             {"diminish", "Divides durations by FACTOR."},
-            {"fragment", "Keeps items FROM..TO."}});
+            {"fragment", "Keeps items FROM..TO."},
+            {"diatonic", "Shifts every pitch by STEPS of the plan's key."}});
     values("patch_op", "/patches/*/ops/*/op", "", R::Compiled, "MG-155",
            {{"clear", "Removes notes, controllers or both inside the region."},
             {"note", "Adds one exact note."},

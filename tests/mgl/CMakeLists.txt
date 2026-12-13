@@ -136,6 +136,10 @@ add_test(NAME backlog.cap_0172.ac02_mgl_voicing_drop2_realised COMMAND mg_core_t
 set_tests_properties(backlog.cap_0172.ac02_mgl_voicing_drop2_realised PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check voicing: OK")
 add_test(NAME backlog.cap_0172.ac02_voicing_change_announced COMMAND mg_core_tests mgl_heard_words_check announce)
 set_tests_properties(backlog.cap_0172.ac02_voicing_change_announced PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check announce: OK")
+add_test(NAME mgl.motif.diatonic_transpose COMMAND mg_core_tests mgl_heard_words_check diatonic)
+set_tests_properties(mgl.motif.diatonic_transpose PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check diatonic: OK")
+add_test(NAME mgl.motif.out_of_key_named COMMAND mg_core_tests mgl_heard_words_check out_of_key)
+set_tests_properties(mgl.motif.out_of_key_named PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check out_of_key: OK")
 # MG-1400: a theme written in 4/4 (THEME item METER) fits the bars of a 3/4 section.
 mg_test_program(mg_core_tests mgl_theme_meter_check core_standalone/mgl_theme_meter_check.cpp)
 target_link_libraries(mgl_theme_meter_check PRIVATE mg_core)

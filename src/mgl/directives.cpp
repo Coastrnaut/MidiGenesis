@@ -12,6 +12,7 @@
 #include <string>
 
 #include "midigenesis/theory/theory.h"
+#include "scale_steps.h"
 
 namespace mg::mgl {
 namespace {
@@ -22,25 +23,6 @@ int foldMidi(int p) {
     while (p > 127) p -= 12;
     while (p < 0) p += 12;
     return p;
-}
-
-// Diatonic degree (octave-aware; a chromatic pitch takes the scale degree below it) and its pitch, as theme_follow.cpp.
-int absoluteDegree(int pitch, int tonic, const std::vector<int>& iv) {
-    const int n = static_cast<int>(iv.size());
-    const int rel = pitch - tonic;
-    const int oct = rel >= 0 ? rel / 12 : -((-rel + 11) / 12);
-    const int r = rel - oct * 12;
-    int i = 0;
-    for (int k = 0; k < n; ++k)
-        if (iv[static_cast<std::size_t>(k)] <= r) i = k;
-    return oct * n + i;
-}
-
-int degreePitch(int degree, int tonic, const std::vector<int>& iv) {
-    const int n = static_cast<int>(iv.size());
-    const int oct = degree >= 0 ? degree / n : -((-degree + n - 1) / n);
-    const int i = degree - oct * n;
-    return tonic + oct * 12 + iv[static_cast<std::size_t>(i)];
 }
 
 const std::vector<int>* scaleOf(const KeySignature& key, theory::Scale& holder) {
@@ -251,9 +233,7 @@ std::vector<ThemeItem> developStatement(const std::vector<ThemeItem>& items, std
     const int tonic = ((key.tonic % 12) + 12) % 12;
     const auto shift = [&](int p, int steps) {
         if (!iv) return fold(p + 2 * steps);
-        const int deg = absoluteDegree(p, tonic, *iv);
-        const int chromatic = p - degreePitch(deg, tonic, *iv);
-        return fold(degreePitch(deg + steps, tonic, *iv) + chromatic);
+        return fold(moveBySteps(p, steps, tonic, *iv));
     };
     std::vector<ThemeItem> out = items;
     if (development == "sequential") {

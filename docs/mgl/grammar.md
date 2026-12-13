@@ -175,7 +175,7 @@ titem     = "MOTIF" ( pitch | "R" ) { pitch | "R" }
           | "DEVELOPMENT" ( NONE | SEQUENTIAL | INVERSION | RETROGRADE | RETROGRADE_INVERSION
                           | AUGMENTATION | DIMINUTION | FRAGMENTATION )
           | "TRANSFORM" transform ;
-transform = TRANSPOSE Integer | INVERT pitch | RETROGRADE | AUGMENT ratio | DIMINISH ratio
+transform = TRANSPOSE Integer | DIATONIC Integer | INVERT pitch | RETROGRADE | AUGMENT ratio | DIMINISH ratio
           | FRAGMENT Integer ".." Integer ;
 ratio     = Integer | Fraction (positive, no dots or tuplets) ;
 ```
@@ -184,6 +184,10 @@ ratio     = Integer | Fraction (positive, no dots or tuplets) ;
 sounding pitch (-127..127, `R` is a rest). `RHYTHM` gives one duration per motif item. `FROM` derives a theme from
 another; `TRANSFORM` is repeatable and applied in order. `DEVELOPMENT` develops every second statement of the theme
 when a track plays it. `MOTIF`, `INTERVALS`, `RHYTHM`, `METER` and `DEVELOPMENT` may appear once each.
+
+`DIATONIC n` moves a theme by n steps of the scale of `KEY` (C major without `KEY`), so it stays in the key: in C major
+`C5 E5 G5` moved by 1 is `D5 F5 A5`. `TRANSPOSE n` moves by semitones; where that takes notes out of every key of the plan,
+the check names them (`mgl.motif.out_of_key`).
 
 `METER` says which meter the theme is written in; a theme made with `FROM` takes it over. Where a track plays the theme
 in bars of another length, each written bar becomes one bar of the section: its first item falls on beat 1 and no note

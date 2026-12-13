@@ -303,7 +303,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     auto harm = realizeHarmony(doc, tl);
     append(ds, harm.diagnostics);
     if (!harm.ok()) return fail();
-    auto motifs = resolveMotifs(doc);
+    auto motifs = resolveMotifs(doc, {.warnOutOfKey = true});
     append(ds, motifs.diagnostics);
     if (!motifs.ok()) return fail();
     append(ds, themeLoopDiagnostics(doc, a, motifs, tl));  // MG-620

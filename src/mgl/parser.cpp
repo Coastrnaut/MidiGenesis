@@ -20,7 +20,7 @@ constexpr std::array<const char*, 13> kStatementKeywords = {
 const std::vector<std::string> kArticulationWords = {"normal", "staccato", "legato", "accent", "tenuto", "marcato"};  // MG-155
 constexpr std::array<const char*, 4> kSectionItems = {"TYPE", "ENERGY", "TENSION", "HARMONY"};
 constexpr std::array<const char*, 6> kThemeItems = {"MOTIF", "RHYTHM", "DEVELOPMENT", "INTERVALS", "TRANSFORM", "METER"};
-const std::vector<std::string> kTransformOps = {"transpose", "invert", "retrograde", "augment", "diminish", "fragment"};  // MG-153
+const std::vector<std::string> kTransformOps = {"transpose", "invert", "retrograde", "augment", "diminish", "fragment", "diatonic"};  // MG-153, MG-1409
 constexpr std::array<const char*, 13> kTrackItems = {"ENGINE", "ROLE",  "FOLLOW",   "REGISTER", "THEME",      "VARIATION", "PARAM",
                                                      "SECTIONS", "CHANNEL", "PROGRAM", "INSTRUMENT", "DENSITY", "IN"};
 constexpr std::array<const char*, 6> kOverrideItems = {"ENGINE", "THEME", "DENSITY", "PARAM", "VARIATION", "MUTE"};  // MG-154, MG-617 THEME
@@ -907,7 +907,7 @@ private:
     // MG-153: op word followed by its arguments (the current token is the op).
     std::optional<MotifTransform> transform(const std::string& tp) {
         mark(tp, cur().loc);
-        auto op = enumOf("transform", kTransformOps, "use TRANSPOSE n, INVERT <pitch>, RETROGRADE, AUGMENT r, DIMINISH r or FRAGMENT a..b");
+        auto op = enumOf("transform", kTransformOps, "use DIATONIC n, TRANSPOSE n, INVERT <pitch>, RETROGRADE, AUGMENT r, DIMINISH r or FRAGMENT a..b");
         if (!op) return std::nullopt;
         MotifTransform t;
         t.op = *op;
@@ -915,6 +915,10 @@ private:
             auto n = integer("a semitone amount after TRANSPOSE");
             if (!n) return std::nullopt;
             t.semitones = *n;
+        } else if (t.op == "diatonic") {
+            auto n = integer("a number of scale steps after DIATONIC");
+            if (!n) return std::nullopt;
+            t.steps = *n;
         } else if (t.op == "invert") {
             auto p = pitch();
             if (!p) return std::nullopt;

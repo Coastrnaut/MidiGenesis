@@ -22,7 +22,7 @@ constexpr std::array<const char*, 8> kDevelopments = {
     "none", "sequential", "inversion", "retrograde", "retrograde_inversion", "augmentation", "diminution", "fragmentation"};
 const std::vector<const char*> kVoicings = {"close", "open", "drop2", "drop3", "spread"};      // MG-152
 const std::vector<const char*> kCadences = {"authentic", "half", "plagal", "deceptive"};       // MG-152
-const std::vector<const char*> kTransformOps = {"transpose", "invert", "retrograde", "augment", "diminish", "fragment"};  // MG-153
+const std::vector<const char*> kTransformOps = {"transpose", "invert", "retrograde", "augment", "diminish", "fragment", "diatonic"};  // MG-153, MG-1409
 const std::vector<const char*> kPatchOps = {"clear", "note", "velocity", "articulation", "cc", "bend", "pressure"};     // MG-155, MG-1393
 const std::vector<const char*> kClearTargets = {"notes", "controls", "all"};                                            // MG-155
 const std::vector<const char*> kArticulations = {"normal", "staccato", "legato", "accent", "tenuto", "marcato"};        // MG-155
@@ -233,7 +233,7 @@ public:
         for (std::size_t k = 0; k < a->size(); ++k) {
             const std::string tp = at(at(p, "transforms"), k);
             const Json& e = (*a)[k];
-            if (!object(e, tp, "transform", {"axis", "factor", "from", "op", "semitones", "to"}, {"op"})) continue;
+            if (!object(e, tp, "transform", {"axis", "factor", "from", "op", "semitones", "steps", "to"}, {"op"})) continue;
             MotifTransform t;
             if (auto o = oneOf(e, "op", tp, kTransformOps)) t.op = *o;
             t.semitones = integer(e, "semitones", tp);
@@ -245,6 +245,7 @@ public:
             }
             t.from = integer(e, "from", tp);
             t.to = integer(e, "to", tp);
+            t.steps = integer(e, "steps", tp);
             out.push_back(std::move(t));
         }
         return out;
@@ -640,6 +641,7 @@ Json transformsJson(const std::vector<MotifTransform>& ts) {
         if (t.factor) o["factor"] = Json(beatToString(*t.factor));
         if (t.from) o["from"] = Json(*t.from);
         if (t.to) o["to"] = Json(*t.to);
+        if (t.steps) o["steps"] = Json(*t.steps);
         out.emplace_back(std::move(o));
     }
     return Json(std::move(out));

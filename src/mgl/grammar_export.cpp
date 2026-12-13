@@ -146,9 +146,9 @@ std::vector<GrammarProduction> buildProductions() {
          {"mgl.parse.bad_enum"}, {"mgl.compile.no_effect"}, {}, "MGL 1\nTHEME T { MOTIF C4 D4; RHYTHM 1/4 1/4; DEVELOPMENT %s }\n",
          {"inversion", "FRAGMENTATION"}, "Develops every second statement of the theme."});
     add({"transform", "operand",
-         R"('TRANSPOSE' , Integer | 'INVERT' , pitch | 'RETROGRADE' | 'AUGMENT' , ratio | 'DIMINISH' , ratio | 'FRAGMENT' , Integer , ".." , Integer)",
+         R"('TRANSPOSE' , Integer | 'DIATONIC' , Integer | 'INVERT' , pitch | 'RETROGRADE' | 'AUGMENT' , ratio | 'DIMINISH' , ratio | 'FRAGMENT' , Integer , ".." , Integer)",
          "MotifTransform", {"mgl.parse.bad_enum", "mgl.parse.expected"}, {"mgl.sem.range"}, {}, "MGL 1\nTHEME T FROM S { TRANSFORM %s }\n",
-         {"TRANSPOSE -2", "AUGMENT 3/2", "FRAGMENT 1..3", "RETROGRADE"}, "Transform words are identifier values, not keywords."});
+         {"TRANSPOSE -2", "DIATONIC 2", "AUGMENT 3/2", "FRAGMENT 1..3", "RETROGRADE"}, "Transform words are identifier values, not keywords."});
     add({"ratio", "value", "Integer | Fraction", "", {"mgl.parse.bad_beat"}, {}, {}, "MGL 1\nTHEME T FROM S { TRANSFORM DIMINISH %s }\n",
          {"2", "3/2"}, "Positive; no dots or tuplet."});
     add({"phrase", "statement", R"("PHRASE" , name , "{" , { ";" } , phrase_item , { ";" , [ phrase_item ] } , "}")", "PhraseStmt",

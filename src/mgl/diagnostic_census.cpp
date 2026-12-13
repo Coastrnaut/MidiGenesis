@@ -170,6 +170,7 @@ std::vector<DiagnosticSeed> buildSeeds() {
     S("mgl.motif.duplicate_name", "plan", "THEME {v} { MOTIF C4 }\nPHRASE <<{v}>> { REST 1/4 }", {"M", "HOOK", "T"});
     S("mgl.motif.factor", "plan", "THEME T { MOTIF C4; TRANSFORM AUGMENT <<{v}>> }", {"65", "100", "1/65", "1/100"});
     S("mgl.motif.fragment_range", "plan", "THEME T { MOTIF C4 D4; TRANSFORM FRAGMENT <<{v}>> }", {"2..3", "3..4", "1..9", "5..6"});
+    S("mgl.motif.out_of_key", "plan", "KEY C_MAJOR\nTHEME {v} { MOTIF C5 E5 G5; TRANSFORM <<TRANSPOSE>> 2 }", {"T", "HOOK", "M"}, {}, "-");
     S("mgl.motif.range", "plan", "THEME T { MOTIF G9; TRANSFORM TRANSPOSE <<{v}>> }", {"1", "2", "5", "12"});
     {
         std::string chain = "THEME M { MOTIF C4 }\n";

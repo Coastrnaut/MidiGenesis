@@ -171,13 +171,14 @@ private:
 
     std::string transform(const MotifTransform& t, const std::string& p) {
         const bool semis = t.semitones.has_value(), axis = t.axis.has_value(), factor = t.factor.has_value(), range = t.from || t.to;
-        auto shapeOk = [&](bool s, bool a, bool f, bool r) { return semis == s && axis == a && factor == f && range == r; };
+        auto shapeOk = [&](bool s, bool a, bool f, bool r) { return !t.steps && semis == s && axis == a && factor == f && range == r; };
+        if (t.op == "diatonic" && t.steps && !semis && !axis && !factor && !range) return "DIATONIC " + std::to_string(*t.steps);
         if (t.op == "transpose" && shapeOk(true, false, false, false)) return "TRANSPOSE " + std::to_string(*t.semitones);
         if (t.op == "invert" && shapeOk(false, true, false, false)) return "INVERT " + *t.axis;
         if (t.op == "retrograde" && shapeOk(false, false, false, false)) return "RETROGRADE";
         if ((t.op == "augment" || t.op == "diminish") && shapeOk(false, false, true, false) && t.factor->num > 0)
             return upper(t.op) + " " + beatToString(*t.factor);
-        if (t.op == "fragment" && t.from && t.to && !semis && !axis && !factor)
+        if (t.op == "fragment" && t.from && t.to && shapeOk(false, false, false, true))
             return "FRAGMENT " + std::to_string(*t.from) + ".." + std::to_string(*t.to);
         refuse(p, "transform '" + t.op + "' with arguments that do not match the operation");
         return "RETROGRADE";

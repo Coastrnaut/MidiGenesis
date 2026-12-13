@@ -1,4 +1,4 @@
-// Words of a song plan that are heard. Cases: voicing, announce (MG-1518).
+// Words of a song plan that are heard. Cases: voicing, announce (MG-1518), diatonic, out_of_key (MG-1409).
 // Prints "mgl_heard_words_check <case>: OK" on success.
 #include "mg_test_main.h"
 
@@ -14,6 +14,8 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/directives.h"
+#include "midigenesis/mgl/format.h"
+#include "midigenesis/mgl/motif.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/preview.h"
 #include "midigenesis/mgl/replay.h"
@@ -207,12 +209,128 @@ int announce() {
     return 0;
 }
 
+// The pitches of theme or phrase M of a plan (-1 = rest); empty when the plan is refused.
+std::vector<int> motifOf(const std::string& plan) {
+    const auto parsed = mgl::parseText("MGL 1\n" + plan);
+    if (!parsed.ok()) return {};
+    const auto r = mgl::resolveMotifs(*parsed.document);
+    std::vector<int> out;
+    if (!r.ok()) return out;
+    for (const auto& n : r.phrases.count("M") ? r.phrases.at("M").notes : r.motifs.at("M").notes) out.push_back(n.pitch.value_or(-1));
+    return out;
+}
+
+// DIATONIC moves a theme by scale steps.
+int diatonic() {
+    using P = std::vector<int>;
+    const auto inKey = [](const std::string& key, const std::string& motif, const std::string& move) {
+        return motifOf((key.empty() ? "" : "KEY " + key + "\n") + "THEME M { MOTIF " + motif + "; TRANSFORM " + move + " }\n");
+    };
+    CHECK(inKey("C_MAJOR", "C5 E5 G5", "DIATONIC 1") == (P{74, 77, 81}));   // D5 F5 A5
+    CHECK(inKey("C_MAJOR", "C5 E5 G5", "DIATONIC -1") == (P{71, 74, 77}));  // B4 D5 F5
+    CHECK(inKey("C_MAJOR", "C5 E5 G5", "DIATONIC 0") == (P{72, 76, 79}));
+    CHECK(inKey("C_MAJOR", "C5 E5 G5", "DIATONIC 7") == (P{84, 88, 91}));
+    CHECK(inKey("C_MAJOR", "C#5 R G5", "DIATONIC 1") == (P{75, -1, 81}));  // C#5 keeps its distance from the C below it
+    CHECK(inKey("", "C5 E5 G5", "DIATONIC 1") == (P{74, 77, 81}));         // without KEY the song is in C major
+    CHECK(inKey("G_MAJOR", "E5 D5", "DIATONIC 1") == (P{78, 76}));         // F#5 E5
+    CHECK(inKey("A_MINOR_PENTATONIC", "C5 E5", "DIATONIC 1") == (P{74, 79}) && inKey("A_MINOR_PENTATONIC", "E5 E5", "DIATONIC 2") == (P{81, 81}));
+    // In a phrase and in a theme made from another one.
+    CHECK(motifOf("KEY C_MAJOR\nTHEME A { MOTIF C5 E5 }\nPHRASE M { A; A DIATONIC 2 }\n") == (P{72, 76, 76, 79}));
+    CHECK(motifOf("KEY C_MAJOR\nTHEME A { MOTIF C5 E5 }\nTHEME M FROM A { TRANSFORM DIATONIC 1; TRANSFORM RETROGRADE }\n") == (P{77, 74}));
+
+    // The lengths and rests stay.
+    const std::string body = "KEY C_MAJOR\nTHEME M { MOTIF C5 R G5; RHYTHM 1/4 1/8 3/8; TRANSFORM DIATONIC 1 }\n";
+    const auto parsed = mgl::parseText("MGL 1\n" + body);
+    CHECK(parsed.ok());
+    const auto found = mgl::resolveMotifs(*parsed.document);
+    const auto& notes = found.motifs.at("M").notes;
+    CHECK(notes.size() == 3 && notes[0].length == Rational(1, 4) && notes[1].length == Rational(1, 8) && !notes[1].pitch && notes[2].length == Rational(3, 8));
+
+    // Refused: out of the MIDI range, more than 127 steps, no number, and a number the other moves do not know.
+    const auto refusal = [](const std::string& move) {
+        const auto p = mgl::parseText("MGL 1\nTHEME M { MOTIF G9; TRANSFORM " + move + " }\n");
+        const auto ds = p.ok() ? mgl::resolveMotifs(*p.document).diagnostics : p.diagnostics;
+        return ds.empty() ? std::string() : ds.front().code;
+    };
+    CHECK(refusal("DIATONIC 1") == "mgl.motif.range" && refusal("DIATONIC 128") == "mgl.motif.argument");
+    CHECK(refusal("DIATONIC -128") == "mgl.motif.argument" && refusal("DIATONIC X").rfind("mgl.parse.", 0) == 0);
+
+    // The text form and the JSON form both carry the move.
+    const auto text = mgl::formatText(*parsed.document);
+    CHECK(text.ok() && text.text->find("TRANSFORM DIATONIC 1") != std::string::npos);
+    CHECK(mgl::sameAst(*mgl::parseText(*text.text).document, *parsed.document));
+    const std::string json = mgl::toJson(*parsed.document).dump();
+    CHECK(json.find("\"op\":\"diatonic\"") != std::string::npos && json.find("\"steps\":1") != std::string::npos);
+    const auto loaded = mgl::loadJson(json);
+    CHECK(loaded.ok() && mgl::sameAst(*loaded.document, *parsed.document));
+    mgl::Document wrong = *parsed.document;
+    wrong.themes[0].transforms[0].op = "transpose";
+    CHECK(!mgl::resolveMotifs(wrong).ok() && !mgl::formatText(wrong).ok());
+
+    // It sounds: the song has the moved notes, and a move by 0 gives the song without the word.
+    const std::string head = "MGL 1\nKEY C_MAJOR\nMETER 3/4\nSECTION A 1 BARS\n", track = "TRACK L { ROLE LEAD; THEME M }\n";
+    const auto song = [&](const std::string& move) { return play(head + "THEME M { MOTIF C5 E5 G5" + move + " }\n" + track); };
+    const auto up = song("; TRANSFORM DIATONIC 1"), same = song("; TRANSFORM DIATONIC 0"), without = song("");
+    CHECK(up.ok() && same.ok() && without.ok());
+    P heard;
+    for (const auto& n : up.composition->tracks[0].notes) heard.push_back(n.pitch);
+    CHECK(heard == (P{74, 77, 81}));
+    CHECK(songHash(*same.composition) == songHash(*without.composition));
+
+    std::printf("mgl_heard_words_check diatonic: OK\n");
+    return 0;
+}
+
+// TRANSPOSE out of the key is named once, and the song stays the same.
+int outOfKey() {
+    const std::string code = "mgl.motif.out_of_key";
+    const auto texts = [&](const std::string& plan) {
+        std::vector<std::string> out;
+        const auto r = play("MGL 1\n" + plan + "SECTION S 1 BARS\n");
+        if (!r.ok()) return std::vector<std::string>{"refused"};
+        for (const auto& d : r.diagnostics)
+            if (d.code == code && d.severity == mgl::Severity::Warning) out.push_back(d.path + " " + d.message);
+        return out;
+    };
+    using S = std::vector<std::string>;
+    const std::string c = "KEY C_MAJOR\n", m = "THEME M { MOTIF C5 E5 G5; TRANSFORM ";
+    CHECK(texts(c + m + "TRANSPOSE 2 }\n") == (S{"/themes/0/transforms/0 TRANSPOSE moves 'M' out of the key: F#5"}));
+    CHECK(texts(c + m + "TRANSPOSE 12 }\n").empty() && texts(c + m + "DIATONIC 1 }\n").empty());
+    CHECK(texts(m + "TRANSPOSE 2 }\n").empty());  // no KEY, no warning
+    // Moves directly after one another count as one; a move in between parts them.
+    CHECK(texts(c + m + "TRANSPOSE 1; TRANSFORM TRANSPOSE -1 }\n").empty());
+    CHECK(texts(c + m + "TRANSPOSE 1; TRANSFORM TRANSPOSE 1 }\n") == (S{"/themes/0/transforms/0 TRANSPOSE moves 'M' out of the key: F#5"}));
+    CHECK(texts(c + m + "RETROGRADE; TRANSFORM TRANSPOSE 2 }\n") == (S{"/themes/0/transforms/1 TRANSPOSE moves 'M' out of the key: F#5"}));
+    // A key the plan changes to counts, and a note that was outside before is not named.
+    CHECK(texts(c + m + "TRANSPOSE 2 }\nHARMONY { C | C; MODULATE G_MAJOR AT BAR 2 }\n").empty());
+    CHECK(texts(c + "THEME M { MOTIF F#5 C5; TRANSFORM TRANSPOSE 2 }\n").empty());
+    // At most eight different notes, then how many more. One semitone up from two octaves of white keys gives ten black ones.
+    const auto many = texts(c + "THEME M { MOTIF C4 D4 F4 G4 A4 C5 D5 F5 G5 A5 A5; TRANSFORM TRANSPOSE 1 }\n");
+    CHECK(many == (S{"/themes/0/transforms/0 TRANSPOSE moves 'M' out of the key: C#4, D#4, F#4, G#4, A#4, C#5, D#5, F#5 and 2 more"}));
+    // One warning for a theme that is used twice; a move in a phrase is named at the phrase.
+    const std::string sections = "SECTION A 1 BARS\n", twice = "TRACK L { ROLE LEAD; THEME M }\nTRACK K { ROLE LEAD; THEME M }\n";
+    CHECK(texts(c + sections + m + "TRANSPOSE 2 }\n" + twice).size() == 1);
+    CHECK(texts(c + "THEME M { MOTIF C5 E5 }\nPHRASE P { M; M TRANSPOSE 2 }\n") == (S{"/phrases/0/items/1/transforms/0 TRANSPOSE moves 'M' out of the key: F#5"}));
+    // The check of the plan says the same, the notes are the ones of the move, and other readers of a plan stay silent.
+    const auto parsed = mgl::parseText("MGL 1\n" + c + m + "TRANSPOSE 2 }\n");
+    CHECK(parsed.ok());
+    const auto report = mgl::previewCompile(*parsed.document);
+    CHECK(std::count_if(report.diagnostics.begin(), report.diagnostics.end(), [&](const mgl::Diagnostic& d) { return d.code == code; }) == 1);
+    CHECK(motifOf(c + m + "TRANSPOSE 2 }\n") == (std::vector<int>{74, 78, 81}));
+    CHECK(mgl::resolveMotifs(*parsed.document).diagnostics.empty());
+
+    std::printf("mgl_heard_words_check out_of_key: OK\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(mgl_heard_words_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "";
     if (which == "voicing") return voicing();
     if (which == "announce") return announce();
+    if (which == "diatonic") return diatonic();
+    if (which == "out_of_key") return outOfKey();
     std::fprintf(stderr, "unknown case '%s'\n", which.c_str());
     return 2;
 }

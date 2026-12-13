@@ -66,7 +66,7 @@ PreviewReport previewCompileImpl(const Document& doc, const PreviewOptions& opti
     auto harm = realizeHarmony(doc, tl);
     append(ds, harm.diagnostics);
     if (!harm.ok()) return rep;
-    auto motifs = resolveMotifs(doc);
+    auto motifs = resolveMotifs(doc, {.warnOutOfKey = true});
     append(ds, motifs.diagnostics);
     if (!motifs.ok()) return rep;
     append(ds, themeLoopDiagnostics(doc, a, motifs, tl));  // MG-620: same warning as compile

@@ -134,14 +134,15 @@ struct HarmonyStmt {
 inline constexpr const char* kRest = "r";
 
 // MG-153 motif transform. Required arguments per op: transpose: semitones; invert: axis; augment/diminish: factor;
-// fragment: from, to (1-based, inclusive); retrograde: none. Argument presence is a semantic rule (mgl.motif.argument).
+// fragment: from, to (1-based, inclusive); retrograde: none; diatonic: steps (MG-1409). Argument presence is a semantic rule (mgl.motif.argument).
 struct MotifTransform {
-    std::string op;  // transpose | invert | retrograde | augment | diminish | fragment
+    std::string op;  // transpose | invert | retrograde | augment | diminish | fragment | diatonic
     std::optional<int> semitones;
     std::optional<std::string> axis;  // pitch name
     std::optional<Rational> factor;   // positive rational
     std::optional<int> from;
     std::optional<int> to;
+    std::optional<int> steps;  // MG-1409: scale steps of the plan's key
     bool operator==(const MotifTransform&) const = default;
 };
 

@@ -158,6 +158,7 @@ const Row kRows[] = {
     {"mgl.motif.duplicate_name", 'e', 'a', "", ""},
     {"mgl.motif.factor", 'e', 'a', "", ""},
     {"mgl.motif.fragment_range", 'e', 'a', "", ""},
+    {"mgl.motif.out_of_key", 'w', 'a', "", ""},
     {"mgl.motif.range", 'e', 'a', "", ""},
     {"mgl.motif.too_deep", 'e', 'a', "", ""},
     {"mgl.motif.too_long", 'e', 's', "the plan's themes and phrases resolve to more than {n} items in total", kLimit},

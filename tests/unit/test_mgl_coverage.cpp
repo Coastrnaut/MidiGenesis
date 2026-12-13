@@ -138,6 +138,7 @@ std::map<std::string, Case> cases() {
     m["theme.interval_step"] = {P(S1 + themeTrack("INTERVALS C5 2")), P(S1 + themeTrack("INTERVALS C5 3"))};
     m["theme.interval_rest"] = {P(S1 + themeTrack("INTERVALS C5 R 2")), P(S1 + themeTrack("INTERVALS C5 0 2"))};
     m["transform.semitones"] = {P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM TRANSPOSE 2")), P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM TRANSPOSE 5"))};
+    m["transform.steps"] = {P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM DIATONIC 1")), P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM DIATONIC 2"))};
     m["transform.axis"] = {P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM INVERT C5")), P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM INVERT D5"))};
     m["transform.factor"] = {P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM AUGMENT 2")), P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM AUGMENT 3/2"))};
     m["transform.range"] = {P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM FRAGMENT 1..1")), P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM FRAGMENT 1..2"))};
@@ -199,7 +200,7 @@ std::map<std::string, Case> cases() {
         m["cadence." + type] = {P("KEY C_MAJOR\n" + S2 + "HARMONY { " + bars + "; CADENCE " + up(type) + " }\n"), P("KEY C_MAJOR\n" + S2 + "HARMONY { " + bars + " }\n"),
                                 "MGL 1\nKEY C_MAJOR\n" + S2 + "HARMONY { I | I; CADENCE " + up(type) + " }\n", "mgl.harm.cadence_mismatch", ""};
     const std::map<std::string, std::string> transforms = {{"transpose", "TRANSPOSE 2"}, {"invert", "INVERT D5"}, {"retrograde", "RETROGRADE"},
-                                                           {"augment", "AUGMENT 2"},      {"diminish", "DIMINISH 2"}, {"fragment", "FRAGMENT 1..1"}};
+                                                           {"augment", "AUGMENT 2"},      {"diminish", "DIMINISH 2"}, {"fragment", "FRAGMENT 1..1"}, {"diatonic", "DIATONIC 1"}};
     for (const auto& [op, t] : transforms)
         m["transform." + op] = {P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM " + t)), P(S1 + themeTrack("MOTIF C5 E5"))};
     m["patch_op.clear"] = {P(S1 + enginePatch("CLEAR")), P(S1 + kEngineTrack)};

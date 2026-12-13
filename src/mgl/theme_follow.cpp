@@ -49,25 +49,6 @@ int snap(int pitch, const ChordEvent& c, const std::optional<int>& prev) {
     return pitch;
 }
 
-// Diatonic degree (octave-aware; a chromatic pitch takes the scale degree below it), as compiler.cpp absoluteDegree.
-int absoluteDegree(int pitch, int tonic, const std::vector<int>& iv) {
-    const int n = static_cast<int>(iv.size());
-    const int rel = pitch - tonic;
-    const int oct = rel >= 0 ? rel / 12 : -((-rel + 11) / 12);
-    const int r = rel - oct * 12;
-    int idx = 0;
-    for (int i = 0; i < n; ++i)
-        if (iv[static_cast<std::size_t>(i)] <= r) idx = i;
-    return oct * n + idx;
-}
-
-int degreePitch(int degree, int tonic, const std::vector<int>& iv) {
-    const int n = static_cast<int>(iv.size());
-    const int oct = degree >= 0 ? degree / n : -((-degree + n - 1) / n);
-    const int idx = degree - oct * n;
-    return tonic + oct * 12 + iv[static_cast<std::size_t>(idx)];
-}
-
 int transpose(int pitch, const ChordEvent& c, const KeySignature& key, const std::vector<int>* iv) {
     const int rel = ((c.root - key.tonic) % 12 + 12) % 12;
     if (iv && !iv->empty()) {
@@ -78,9 +59,7 @@ int transpose(int pitch, const ChordEvent& c, const KeySignature& key, const std
             const int steps = (d < n - d) ? d : -(n - d);  // smallest move, ties down
             // the pitch's diatonic degree relative to the tonic in the pitch's own octave layout
             const int tonicBase = ((key.tonic % 12) + 12) % 12;
-            const int deg = absoluteDegree(pitch, tonicBase, *iv);
-            const int chromatic = pitch - degreePitch(deg, tonicBase, *iv);
-            return foldMidi(degreePitch(deg + steps, tonicBase, *iv) + chromatic);
+            return foldMidi(moveBySteps(pitch, steps, tonicBase, *iv));
         }
     }
     const int shift = rel >= 6 ? rel - 12 : rel;  // -6..+5

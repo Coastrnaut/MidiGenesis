@@ -72,9 +72,9 @@ Json buildSchema() {
                               {"cadences", arrayOf(refObj("cadence"), true)}, {"modulations", arrayOf(refObj("modulation"), true)},
                               {"locks", arrayOf(refObj("lock"), true)}},
                              {"bars", "name"});
-    defs["transform"] = closed({{"op", enumOf({"transpose", "invert", "retrograde", "augment", "diminish", "fragment"})},
+    defs["transform"] = closed({{"op", enumOf({"transpose", "invert", "retrograde", "augment", "diminish", "fragment", "diatonic"})},
                                 {"semitones", refObj("int32")}, {"axis", refObj("pitch")}, {"factor", refObj("beat")},
-                                {"from", refObj("int32")}, {"to", refObj("int32")}},
+                                {"from", refObj("int32")}, {"to", refObj("int32")}, {"steps", refObj("int32")}},
                                {"op"});
     defs["intervals"] = closed({{"start", refObj("pitch")},
                                 {"steps", arrayOf(obj({{"oneOf", arr({obj({{"type", "integer"}, {"minimum", -127}, {"maximum", 127}}),
