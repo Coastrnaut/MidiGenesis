@@ -127,6 +127,7 @@ tests/journeys/r6/**/*.txt	data	read by tests/journeys/journeys.cmake
 tests/ledger_cpp/*.md	data	read by cmake/MidiGenesisLedger.cmake
 tests/ledger_cpp/expected/**/*.txt	data	read by tests/ledger_cpp/bind_diff.cmake
 tests/ledger_cpp/start_labels/**/*.txt	data	read by tests/ledger_cpp/start_labels.cmake
+tests/midi/song_text/*.txt	data	read by tests/midi/CMakeLists.txt
 tests/oracles/fileformat/**/*.hex	data	input of the tests in tests/oracles/fileformat (name built by a loop)
 tests/oracles/fileformat/**/*.sha256	data	read by tests/oracles/fileformat/SmfContract.cmake
 tests/oracles/fileformat/**/*.txt	data	read by tests/oracles/fileformat/SmfContract.cmake
