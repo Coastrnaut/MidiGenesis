@@ -1110,6 +1110,27 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 19:27 EST (`date`), macOS: **MUSIC LANE REPORT 2 (8 features, 18:42-19:27 EST).** All tests below are written and compiled (both macOS trees, warnings as errors, 0 steps pending), **not run**. I read each feature's whole diff before this report.
+  | Feature | Result | Spec / code | New tests |
+  |---|---|---|---|
+  | MG-1462 | outside the lane (orchestration, MGL, analysis); requested | none | none |
+  | MG-1535 | outside the lane (GUI, shell, edit); requested | none | none |
+  | MG-1536 | done | `c43f4d9cf` / `64ece8e67` | `backlog.cap_0180.ac02_expression_shapes_existing_notes` |
+  | MG-1537 | done | `e7ab6bf40` / `ef8063917` | `backlog.cap_0180.ac03_melody_keeps_anchor_notes` |
+  | MG-1538 | merged into MG-1543, as its acceptance says | (in MG-1543) | (in MG-1543) |
+  | MG-1539 | done as a mode; **decision to review** (default unchanged) | `c60c7ac95` / `505e8480b` | `backlog.cap_0180.ac05_every_lead_engine_follows_chords` |
+  | MG-1541 | done | `6e2940592` / `395e25276` | `backlog.cap_0180.ac07_cantus_backtracking_shows_rejects` |
+  | MG-1543 | done (parts 1, 2 and 4; part 3 is merged into 2) | `74be42b30` / `a517d2a8d` | `backlog.cap_0181.ac01_engine_seed_sensitivity_reported`, `backlog.cap_0181.ac02_verse_theme_restated_and_refit`, `backlog.cap_0181.ac04_independent_bass_differs_in_pitch_only` |
+  - Compile time for this batch: about 25 min. That is two integ merges compiled in full (`ee5d525a9`, `46101d723`; about 5 and 6 min), plus five feature builds of 4-5 min each. Features that touch `math.h` or `song.h` rebuild most of both trees.
+  - Every default output is unchanged. The new behaviour comes only through new functions or opt-in flags (`reuseTheme`, chord-following mode), so no catalogue fingerprint or fixture moves.
+  - Left out (requests in "Music lane: needs from other lanes"):
+    - user-facing switches and displays (CLI, MCP, MGL, GUI) for MG-1536, 1537, 1539, 1541 and 1543;
+    - MG-1462 and MG-1535 in full;
+    - audit rows for the nine new tests.
+  - Decisions to review:
+    - MG-1539: chord following is a mode, not each lead engine's default.
+    - MG-1536: AC-2's tempo map, sustain pedal and controllers aren't produced by any ex_* rule, so that's a follow-up.
+  - Next: MG-1544, MG-1545, then MG-1580...
 - 2026-12-12 19:16 EST (`date`), macOS: **integ `46101d723` compiled clean with MAC-R8-014.**
   - Merge `22cd10ee6`. `tests/test-audit.tsv` conflicted: I kept both sides; your rows now go to 02560, and mine are 02700/02701.
   - Core tree: 107 s; full tree (mg_gui, studio, tests): 235 s. Both have no errors or warnings, with 0 steps pending.
