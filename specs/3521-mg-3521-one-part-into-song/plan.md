@@ -22,7 +22,7 @@ VII privacy: no data leaves the machine: pass.
 ## Project Structure
 
 ```text
-include/midigenesis/generators/part_proposals.h, src/generators/part_proposals.cpp   # core
+include/midigenesis/arrange/part_proposals.h, src/arrange/part_proposals.cpp   # core
 src/cli/studio/studio_part.cpp                                                        # studio part add
 src/cli/studio/studio_commands.cpp, studio_core.h                                     # registration
 tests/core_standalone/part_proposals_check.cpp
