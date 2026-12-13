@@ -88,6 +88,9 @@ lanes(3 "the song itself" export one.mid --layout general-14 --out one.mid --rep
 lanes(2 "--replace belongs to --out" export song.mgproj --layout industrial-26 --dir packs --name again --replace)
 lanes(3 "does not exist" export song.mgproj --layout industrial-26 --dir packs --name again --report nowhere/report.json)
 ps_check("a folder was written although the report was refused" NOT EXISTS "${WORK}/packs/again")
+file(WRITE "${WORK}/kept.json" "kept")
+lanes(3 "is not written over" export song.mgproj --layout industrial-26 --dir packs --name again --report kept.json)
+ps_check("a folder was written although the report exists" NOT EXISTS "${WORK}/packs/again")
 # The report never writes over the song, the layout, the output or, without --replace, any file.
 lanes(0 "wrote" copy general-14 --out set.json)
 file(WRITE "${WORK}/mine.txt" "mine")

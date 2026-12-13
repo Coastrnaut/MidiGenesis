@@ -245,8 +245,9 @@ void reportJoined(const Composition& c, const LaneTrack& lane, const Joined& j, 
 }
 
 // ---------------- the instrument of a lane (MG-3541) ----------------
-// Moves keys as the lane's note map says. Before joining, so that two keys sent to one key are joined as well.
-void mapKeys(const Composition& c, const Lane& lane, std::vector<Share>& shares, LaneTrack& report) {
+// Moves keys as the lane's note map says. Two keys of one part that arrive on one key at the same moment (a layered kick) give
+// one note, as in joinNotes, and it counts as doubled.
+void mapKeys(const Composition& c, const Lane& lane, int ppq, std::vector<Share>& shares, LaneTrack& report) {
     if (lane.noteMap.empty()) return;
     report.mapped = 0;
     for (auto& s : shares) {
@@ -255,11 +256,31 @@ void mapKeys(const Composition& c, const Lane& lane, std::vector<Share>& shares,
             if (!m.word.empty() && phraseFits(m.word, partName(c.tracks[s.part]))) to.emplace(m.from, m.to);
         for (const auto& m : lane.noteMap)
             if (m.word.empty()) to.emplace(m.from, m.to);
-        for (auto& n : s.notes)
-            if (const auto it = to.find(n.pitch); it != to.end()) {
+        std::stable_sort(s.notes.begin(), s.notes.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
+        struct Kept { std::size_t at; std::set<int> from; };
+        std::map<int, Kept> last;  // new key -> the last note on it and the keys it stands for
+        std::vector<Note> out;
+        for (Note n : s.notes) {
+            const int from = n.pitch;
+            if (const auto it = to.find(from); it != to.end()) {
                 n.pitch = it->second;
                 ++*report.mapped;
             }
+            if (const auto k = last.find(n.pitch); k != last.end() && n.start - out[k->second.at].start <= ppq / 16 && !k->second.from.count(from)) {
+                Note& kept = out[k->second.at];
+                kept.duration = std::max(kept.end(), n.end()) - kept.start;
+                if (n.velocity > kept.velocity) {
+                    kept.velocity = n.velocity;
+                    kept.articulation = n.articulation;
+                }
+                k->second.from.insert(from);
+                ++report.doubled;
+                continue;
+            }
+            last[n.pitch] = {out.size(), {from}};
+            out.push_back(n);
+        }
+        s.notes = std::move(out);
     }
 }
 
@@ -282,35 +303,52 @@ const LaneKeySwitch* switchFor(const Lane& lane, const std::string& part, Articu
     return nullptr;
 }
 
-// A switch is played a 32nd note before the first note it stands for, and again when the way of playing changes. Notes that
-// start together use the switch of the first of them.
+// A switch is played a 32nd note before the first note it stands for, but after the start of the note before that, and again
+// when the way of playing changes. `notes` are in start order. Whatever may sound in another style than meant gets a line.
 std::vector<Note> keySwitchNotes(const Composition& c, const Lane& lane, const std::vector<Note>& notes, const std::vector<std::size_t>& partOf,
                                  LaneTrack& report, std::vector<std::string>& lines) {
     std::vector<Note> out;
     if (lane.keySwitches.empty()) return out;
     const Tick length = std::max(1, c.timeMap.ppq() / 8);
+    const auto wanted = [&](std::size_t i) { return switchFor(lane, partName(c.tracks[partOf[i]]), notes[i].articulation); };
     const LaneKeySwitch* now = nullptr;
-    int without = 0;  // notes that follow a switch that is not theirs
-    for (std::size_t i = 0; i < notes.size(); ++i) {
-        if (i > 0 && notes[i].start == notes[i - 1].start) continue;
-        const LaneKeySwitch* k = switchFor(lane, partName(c.tracks[partOf[i]]), notes[i].articulation);
-        if (!k) without += now ? 1 : 0;
-        if (!k || k == now) continue;
+    int without = 0, mixed = 0, late = 0, onSwitchKey = 0;
+    for (std::size_t i = 0, next = 0; i < notes.size(); i = next) {
+        const LaneKeySwitch* k = nullptr;  // of the notes that start together, the first one that has a switch decides
+        int lowest = 127;
+        for (next = i; next < notes.size() && notes[next].start == notes[i].start; ++next) {
+            if (!k) k = wanted(next);
+            lowest = std::min(lowest, notes[next].pitch);
+        }
+        if (!k) {
+            without += now ? 1 : 0;
+            continue;
+        }
+        for (std::size_t n = i; n < next; ++n) mixed += wanted(n) != k ? 1 : 0;
+        if (k == now) continue;
         now = k;
         Note n;
-        n.start = std::max<Tick>(0, notes[i].start - length);
-        n.duration = length;
+        n.start = std::max(notes[i].start - length, i > 0 ? notes[i - 1].start + 1 : Tick{0});
+        n.duration = n.start < notes[i].start ? notes[i].start - n.start : length;
         n.pitch = k->key;
         n.velocity = 100;
+        late += n.start == notes[i].start && n.pitch >= lowest ? 1 : 0;  // a file holds notes that start together from low to high
         out.push_back(n);
     }
+    for (const auto& n : notes)
+        onSwitchKey += std::any_of(lane.keySwitches.begin(), lane.keySwitches.end(), [&](const LaneKeySwitch& k) { return k.key == n.pitch; }) ? 1 : 0;
     report.keySwitches = static_cast<int>(out.size());
-    if (without > 0)
-        lines.push_back("lane " + std::to_string(lane.number) + " " + quoted(lane.name) + ": " + std::to_string(without) +
-                        " notes or chords have no key switch of their own and sound like the note before them");
+    const std::string where = "lane " + std::to_string(lane.number) + " " + quoted(lane.name) + ": ";
+    if (without > 0) lines.push_back(where + std::to_string(without) + " notes or chords have no key switch of their own and sound like the note before them");
+    if (mixed > 0) lines.push_back(where + std::to_string(mixed) + " notes start together with a note of another playing style and sound like that one");
+    if (late > 0)
+        lines.push_back(where + std::to_string(late) + " key switches come after the note they are for, because there is no time before it (the start of the song, or the "
+                                                       "note before it one tick earlier); that note may sound in the wrong style. A switch key below the notes avoids it");
+    if (onSwitchKey > 0) lines.push_back(where + std::to_string(onSwitchKey) + " notes of the music lie on a key that is a key switch and change the playing style");
     return out;
 }
 
+constexpr const char* kSoundCourse = "bank select and program";  // a bank select counts only for the programs after it
 // What a controller event moves. The pitch bend and the parameter numbers with their data form one course: a parameter
 // number sets how far a bend goes.
 std::string courseName(const ControlEvent& e) {
@@ -318,10 +356,10 @@ std::string courseName(const ControlEvent& e) {
         case ControlType::PitchBend: return "pitch bend and parameter numbers";
         case ControlType::ChannelPressure: return "channel pressure";
         case ControlType::PolyPressure: return "key pressure";
-        case ControlType::ProgramChange: return "program";
+        case ControlType::ProgramChange: return kSoundCourse;
         case ControlType::ControlChange: break;
     }
-    if (e.a == 0 || e.a == 32) return "bank select";
+    if (e.a == 0 || e.a == 32) return kSoundCourse;
     if (e.a == 6 || e.a == 38 || (e.a >= 96 && e.a <= 101)) return "pitch bend and parameter numbers";
     if (e.a == 1) return "modulation";
     if (e.a == 7) return "volume";
@@ -330,7 +368,7 @@ std::string courseName(const ControlEvent& e) {
     if (e.a == 64) return "sustain pedal";
     return "controller " + std::to_string(e.a);
 }
-bool isSound(const std::string& course) { return course == "program" || course == "bank select"; }
+bool isSound(const std::string& course) { return course == kSoundCourse; }
 
 // A track holds one course of each controller, so the first part that moves one decides; the report names the others.
 std::vector<ControlEvent> joinControls(const Composition& c, const Target& t, bool keepSounds, std::vector<std::string>& notes) {
@@ -342,18 +380,19 @@ std::vector<ControlEvent> joinControls(const Composition& c, const Target& t, bo
         if (!seen.insert(s.part).second) continue;
         const std::string part = "part " + std::to_string(s.part + 1) + " " + quoted(partName(c.tracks[s.part]));
         std::map<std::string, std::vector<ControlEvent>> own;
+        if (keepSounds && courses.empty()) own[kSoundCourse];  // the lane starts with the program of its first part, so that part decides the sound
         for (const auto& e : c.tracks[s.part].controls) own[courseName(e)].push_back(e);
         for (auto& [course, events] : own) {
             const auto [it, first] = courses.emplace(course, std::pair{s.part, events});
             if (first || it->second.second == events) ++alike[course];
             else if (keepSounds || !isSound(course))  // without the sounds one line for the whole song says it
                 notes.push_back(where + "the " + course + " of " + part + " is not written (" + std::to_string(events.size()) +
-                                " events), because part " + std::to_string(it->second.first + 1) + " already moves it");
+                                " events), because part " + std::to_string(it->second.first + 1) + " decides it");
         }
     }
     std::map<std::size_t, std::string> actsOnAll;  // part -> what it moves for the other parts too
     for (const auto& [course, from] : courses)
-        if (alike[course] < seen.size() && (keepSounds || !isSound(course))) actsOnAll[from.first] += (actsOnAll.count(from.first) ? ", " : "") + course;
+        if (alike[course] < seen.size() && !from.second.empty() && (keepSounds || !isSound(course))) actsOnAll[from.first] += (actsOnAll.count(from.first) ? ", " : "") + course;
     for (const auto& [part, what] : actsOnAll) notes.push_back(where + "the " + what + " of part " + std::to_string(part + 1) + " now act on every part of the lane");
     std::vector<ControlEvent> out;
     for (const auto& [course, from] : courses) out.insert(out.end(), from.second.begin(), from.second.end());
@@ -476,7 +515,7 @@ Result<LaneSong> buildLaneSong(const Composition& c, const LaneLayout& layout, c
             if (std::any_of(t.shares.begin(), t.shares.end(), [&](const Share& s) { return isDrumPart(c.tracks[s.part]) != drums; }))
                 out.notes.push_back("lane " + std::to_string(lane.number) + " " + quoted(lane.name) + ": drums and another part are on one lane, as assigned; all of it is on the " +
                                     (drums ? "drum channel" : "channel of the lane"));
-            if (from) mapKeys(c, *from, t.shares, lane);
+            if (from) mapKeys(c, *from, c.timeMap.ppq(), t.shares, lane);
             Joined joined = joinNotes(t.shares, c.timeMap.ppq(), lane.doubled);
             reportJoined(c, lane, joined, out.notes);
             track.notes = std::move(joined.notes);

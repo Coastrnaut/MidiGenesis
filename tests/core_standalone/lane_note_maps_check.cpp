@@ -91,6 +91,47 @@ MG_TEST_MAIN(lane_note_maps_check) {
     CHECK(own.ok() && own.value().doubled == 0 && lane(own.value(), 12).mapped == 1);
     CHECK(notes(own.value(), 12)[0].pitch == 12 && notes(own.value(), 12)[1].pitch == 24);
 
+    // Two kick keys of one part, mapped to one key and struck together, are one note: the longer length, the louder one's force.
+    Composition kicks = song();
+    kicks.tracks[0].notes = {{901, 0, 30, 36, 80}, {902, 2, 100, 35, 110}, {903, 480, 30, 36, 80}, {904, 482, 30, 36, 80}};
+    layout = plain;
+    layout.lanes[0].noteMap = {{36, 24}, {35, 24}};
+    const auto one = buildLaneSong(kicks, layout);
+    CHECK(one.ok() && lane(one.value(), 1).doubled == 1 && lane(one.value(), 1).mapped == 4 && notes(one.value(), 1).size() == 3);
+    CHECK(notes(one.value(), 1)[0].start == 0 && notes(one.value(), 1)[0].end() == 102 && notes(one.value(), 1)[0].velocity == 110);
+    CHECK(one.value().notesIn == one.value().notesOut + one.value().doubled);
+
+    // Key switches that could change the sound of a note. `quick` has a muted note and an open one 30 ticks later.
+    const auto guitar = [&](const std::vector<std::pair<Tick, int>>& mute, const std::vector<std::pair<Tick, int>>& open, int muteKey, int openKey) {
+        Composition g;
+        g.sections.push_back({"a", "verse", 0, 4});
+        g.tracks.push_back(part(g, "GTR L MUTE", TrackRole::Guitar, 0, mute));
+        g.tracks.push_back(part(g, "GTR L OPEN", TrackRole::Guitar, 1, open));
+        auto l = plain;
+        l.lanes[11].keySwitches = {{muteKey, "Palm mute", std::nullopt, "mute"}, {openKey, "Open", std::nullopt, "open"}};
+        return buildLaneSong(g, l).value();
+    };
+    const auto startsOf = [&](const LaneSong& l, int key) {
+        std::vector<Tick> at;
+        for (const auto& n : notes(l, 12))
+            if (n.pitch == key) at.push_back(n.start);
+        return at;
+    };
+    // 1: the switch of the second note waits until the first has started.
+    const LaneSong quick = guitar({{100, 40}}, {{130, 43}}, 12, 14);
+    CHECK(startsOf(quick, 12) == std::vector<Tick>{40} && startsOf(quick, 14) == std::vector<Tick>{101});
+    CHECK(!anyHas(quick.notes, "come after the note") && !anyHas(quick.notes, "start together"));
+    // 2: at the start of the song a low switch key is written before the note, a high one after it.
+    CHECK(!anyHas(guitar({{0, 40}}, {}, 12, 14).notes, "come after the note"));
+    const LaneSong high = guitar({{0, 40}}, {{960, 40}}, 100, 101);
+    CHECK(anyHas(high.notes, "1 key switches come after the note they are for"));
+    CHECK(anyHas(guitar({{100, 40}}, {{101, 43}}, 12, 101).notes, "1 key switches come after the note they are for"));
+    // 3: a note of the music on a switch key, here without any range in the layout.
+    CHECK(anyHas(guitar({{100, 40}}, {{960, 14}}, 12, 14).notes, "1 notes of the music lie on a key that is a key switch"));
+    CHECK(!anyHas(quick.notes, "lie on a key"));
+    // 4: a muted and an open note at the same moment.
+    CHECK(anyHas(guitar({{960, 40}}, {{960, 47}}, 12, 14).notes, "1 notes start together with a note of another playing style"));
+
     // The song is the same as before, and a layout without these settings gives the same tracks as before.
     CHECK(c.tracks == song().tracks);
     CHECK(buildLaneSong(c, plain).value().song.tracks == before.value().song.tracks);

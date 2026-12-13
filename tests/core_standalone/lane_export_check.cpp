@@ -153,13 +153,14 @@ int lossesAreNamed() {
     CHECK(anyHas(lines, "1 notes end early, because another part of the lane plays the same key again"));
     CHECK(anyHas(lines, "the pitch bend and parameter numbers of part 2 \"GTR L OPEN\" is not written (3 events)"));
     CHECK(anyHas(lines, "volume of part 1 now act on every part"));
-    CHECK(anyHas(lines, "bank select, program of part 2 now act on every part"));
+    CHECK(anyHas(lines, "the bank select and program of part 2 \"GTR L OPEN\" is not written (2 events), because part 1 decides it"));
     for (const auto& e : trackOf(r.value(), 12).controls) CHECK(!(e.type == ControlType::ControlChange && (e.a == 6 || e.a >= 100)));
 
     Composition both = c;
     both.tracks[0].controls = {{0, ControlType::ControlChange, 0, 8}, {960, ControlType::ProgramChange, 29, 0}};
     const auto s = buildLaneSong(both, layout, sounds);
-    CHECK(s.ok() && anyHas(s.value().notes, "the bank select of part 2") && anyHas(s.value().notes, "the program of part 2"));
+    CHECK(s.ok() && anyHas(s.value().notes, "the bank select and program of part 2"));
+    CHECK(anyHas(s.value().notes, "bank select and program of part 1 now act on every part"));
     return 0;
 }
 

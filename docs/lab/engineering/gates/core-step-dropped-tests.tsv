@@ -103,6 +103,8 @@ cli.judge_flip_mock	same test, same sources, runs in test-release	yes
 cli.judge_flip_mock_json	same test, same sources, runs in test-release	yes
 cli.judge_flip_recorded	same test, same sources, runs in test-release	yes
 cli.judge_flip_usage	same test, same sources, runs in test-release	yes
+cli.lanes.export	same test, same sources, runs in test-release	yes
+cli.lanes.layouts	same test, same sources, runs in test-release	yes
 cli.listening_loop_package	same test, same sources, runs in test-release	yes
 cli.listening_loop_package_key_inside	same test, same sources, runs in test-release	yes
 cli.listening_loop_package_write	same test, same sources, runs in test-release	yes
@@ -181,6 +183,7 @@ cli.mgl_validate_ok	same test, same sources, runs in test-release	yes
 cli.mgl_validate_parse_error	same test, same sources, runs in test-release	yes
 cli.mgl_validate_semantic_error	same test, same sources, runs in test-release	yes
 cli.midi_export	same test, same sources, runs in test-release	yes
+cli.midi_export.creates_folders	same test, same sources, runs in test-release	yes
 cli.midi_export.exclude_muted_song_file	same test, same sources, runs in test-release	yes
 cli.midi_export_bad_map	same test, same sources, runs in test-release	yes
 cli.midi_export_bad_profile	same test, same sources, runs in test-release	yes

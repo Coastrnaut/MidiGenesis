@@ -309,13 +309,13 @@ Result<std::vector<exporter::LaneAssignment>> parseAssign(const std::string& tex
 }
 
 // Why `path` must not be written, or empty. `read` are the files the export reads (the song, the layout).
-std::string pathProblem(const std::string& path, const std::vector<std::string>& read, bool replace) {
+std::string pathProblem(const std::string& path, const std::vector<std::string>& read, bool replace, bool mayReplace) {
     const fs::path file = pathFromUtf8(path);
     for (const auto& r : read)
         if (isSameFile(file, pathFromUtf8(r))) return path + " is the song itself or the layout; choose another file";
     std::error_code ec;
     if (fs::is_directory(file, ec)) return path + " is a folder";
-    if (fs::exists(file, ec) && !replace) return path + " exists; --replace writes over it";
+    if (fs::exists(file, ec) && !replace) return path + (mayReplace ? " exists; --replace writes over it" : " exists and is not written over; choose another name");
     const fs::path parent = file.parent_path();
     if (!parent.empty() && !fs::is_directory(parent, ec)) return "the folder of " + path + " does not exist";
     return {};
@@ -384,7 +384,7 @@ int cmdExport(const cli::ParsedOptions& p) {
     std::vector<std::string> read{p.positional[0]};
     if (value("layout").find_first_of("./\\") != std::string::npos) read.push_back(value("layout"));
     for (const auto& path : {out, report})
-        if (const std::string problem = path.empty() ? path : pathProblem(path, read, replace); !problem.empty()) return lanesFail(exitcode::kIo, problem);
+        if (const std::string problem = path.empty() ? path : pathProblem(path, read, replace, dir.empty()); !problem.empty()) return lanesFail(exitcode::kIo, problem);
     if (!out.empty() && !report.empty() && isSameFile(pathFromUtf8(out), pathFromUtf8(report)))
         return lanesFail(exitcode::kIo, "--out and --report name the same file");
     std::optional<std::vector<std::uint8_t>> before;  // the file that --replace writes over
@@ -454,7 +454,7 @@ int cmdAlbum(const cli::ParsedOptions& p) {
             if (isSameFile(pathFromUtf8(path), pathFromUtf8(report))) return undo("--report names a song of the album");
     if (!report.empty()) paths.push_back(report);
     for (const auto& path : paths)
-        if (const std::string problem = pathProblem(path, read, false); !problem.empty()) return undo(problem);
+        if (const std::string problem = pathProblem(path, read, false, false); !problem.empty()) return undo(problem);
     for (std::size_t i = 0; i < files.value().size(); ++i) {
         if (auto st = midi::writeFileAtomic(paths[i], files.value()[i].bytes); !st.ok()) return undo(st.error().message);
         written.push_back(paths[i]);

@@ -49,7 +49,7 @@ give the muted ones keys of their own (below).
 - The lane files hold no tempo and no metre. Take both from one source: the song file or `tempo.mid`. `tempo.mid` has one very
   quiet note over the whole song to carry the tempo map; mute its track.
 - One lane holds one course of each controller. Where two parts of a lane differ, the first part's course is written, and the
-  report names what is not written and what now acts on both parts.
+  report names what is not written and what now acts on both parts. A bank select and its program belong together.
 - Program changes and bank selects are left out, because the sounds live in your set. `--keep-sounds` keeps them.
 - `--keep-empty` also writes the lanes without music. `--exclude-muted` leaves muted parts out.
 - MIDI has 16 channels, a DAW set has as many tracks as you like. With more than 15 lanes besides the drums the channels
@@ -101,7 +101,9 @@ midigenesis lanes set my-set.json --lane 12 --switches "C0::Palm mute:mute,D0:no
 - `--switches` names the keys that change the way of playing, as `KEY:ARTICULATION:NAME:WORD` with either an articulation
   (normal, staccato, legato, accent, tenuto, marcato) or a word of the part's name. The switch is played a 32nd note before
   the first note it stands for, and again when the way of playing changes. Give a switch for both ways of playing: a part
-  without one sounds like the note before it, and the report says so.
+  without one sounds like the note before it, and the report says so. After a short gap the switch waits until the note
+  before has started. The report also counts switches that have no time before their note, notes that start together but need
+  different switches, and notes of the music that lie on a switch key. Keys below the notes are the best switches.
 
 Keys are numbers or names with middle C = C4. Ableton Live and some instruments call the same key C3.
 

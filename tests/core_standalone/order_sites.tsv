@@ -105,6 +105,7 @@ src/evolution/mutation_catalog.cpp	1	not-output	looked up by note id only, never
 src/export/ai_provenance.cpp	1	values	names or ids (text)	std::sort(items.begin(), items.end());
 src/export/bundle_recovery.cpp	1	values	names or ids (text)	std::sort(tokens.begin(), tokens.end());
 src/export/fluidsynth.cpp	1	values	whole numbers	std::sort(ps.begin(), ps.end());
+src/export/lane_export.cpp	1	values	whole numbers: start, length and key	std::sort(v.begin(), v.end());
 src/export/package.cpp	1	values	whole numbers	for (auto& l : copies) { std::sort(l.pitches.begin(), l.pitches.end()); layers.push_back(std::move(l)); }
 src/export/package.cpp	1	values	whole numbers	std::nth_element(pitches.begin(), pitches.begin() + static_cast<std::ptrdiff_t>(pitches.size() / 2), pitches.end());
 src/export/package.cpp	1	total	the time map holds one tempo change per tick	std::sort(laterTempi.begin(), laterTempi.end(), [](const TempoChange& a, const TempoChange& b) { return a.tick < b.tick; });
