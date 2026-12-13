@@ -4627,6 +4627,14 @@ their tests. Each line names the feature, the file and what is needed; the lane'
 - **MG-1537 (melody keeps fixed anchor notes), MGL/CLI/MCP lanes and lead:**
   - MGL/CLI/MCP: a way for a person to give anchor notes for melody generation, calling `search::anchoredMelody`.
   - Lead: audit rows for `backlog.cap_0180.ac03_melody_keeps_anchor_notes` (`tests/generators/CMakeLists.txt`).
+- **MG-1538:** nothing to build. Its acceptance was merged into CAP-0181 AC1 (seed sensitivity), which is MG-1543 in
+  your order.
+- **MG-1539 (every lead engine follows the chords), lead decision, MGL/CLI/MCP lanes:**
+  - Decision to review: chord following is a mode every lead engine supports (`runFollowingChords`), not each
+    engine's new default. So every catalogue fingerprint stays byte-identical. Making it the default for the lead
+    engines would change their fixtures; that would be a follow-up with its own id if you or the owner want it.
+  - MGL/CLI/MCP: a user-facing switch for the mode.
+  - Lead: audit rows for `backlog.cap_0180.ac05_every_lead_engine_follows_chords` (`tests/generators/CMakeLists.txt`).
 
 ### 2026-12-12 17:58 EST, Windows lead: new commit to compile, and one measure for album links
 
