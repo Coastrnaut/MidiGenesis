@@ -242,8 +242,9 @@ void LayeredRollWidget::simulateContextLossForTest() {
     applyRenderDecision();
 }
 
-void LayeredRollWidget::setScene(std::shared_ptr<const Scene> scene, const mg::TimeMap* tm) {
+void LayeredRollWidget::setScene(std::shared_ptr<const Scene> scene, const mg::TimeMap* tm, std::shared_ptr<const Scene> whole) {
     scene_ = std::move(scene);
+    wholeScene_ = std::move(whole);
     timeMap_ = tm;
     order_ = scene_ ? LayerOrder::fromScene(*scene_) : LayerOrder{};
     cancelGesture();  // MG-421: a song change ends a drag (pre-press selection restored)
@@ -369,7 +370,8 @@ void LayeredRollWidget::mouseDoubleClickEvent(QMouseEvent* e) {
 // MG-427 proposal preview --------------------------------------------------------------------------------------------
 
 std::uint64_t LayeredRollWidget::sceneFingerprint() const {
-    if (!sceneFingerprint_) sceneFingerprint_ = scene_ ? mg::roll::sceneFingerprint(*scene_, timeMap_) : 0;
+    const auto& song = wholeScene_ ? wholeScene_ : scene_;  // MG-1562: isolated bars are still the same song
+    if (!sceneFingerprint_) sceneFingerprint_ = song ? mg::roll::sceneFingerprint(*song, timeMap_) : 0;
     return *sceneFingerprint_;
 }
 
@@ -600,6 +602,16 @@ DrawList LayeredRollWidget::currentDrawList() const {
         t.texts.push_back({4, 2, scopeText_.toStdString()});
         dl.batches.push_back(std::move(t));
     }
+    // MG-1562: what is isolated, in words, under the MG-414 banner's line.
+    if (isolated()) {
+        DrawBatch t;
+        t.layer = DrawLayer::Label;
+        t.kind = CmdKind::Texts;
+        dl.styles.push_back({theme_.text, theme_.text, FillPattern::Solid, Outline::None});
+        t.style = std::uint32_t(dl.styles.size() - 1);
+        t.texts.push_back({4, 16, isolationText_.toStdString()});
+        dl.batches.push_back(std::move(t));
+    }
     // MG-425: scale and chord guides under the notes (read-only; nothing when both are off).
     if (guides_.any() && song_) dl = withGuides(dl, guideLayer(harmonyRegions(*song_), guides_, vp_, theme_));
     // MG-427: read-only proposal overlay above the notes (Overlay/Label layers; never hit targets).
@@ -647,9 +659,24 @@ void LayeredRollWidget::setScopeDescription(const QString& text) {
     updateAccessibleText();
 }
 
+void LayeredRollWidget::setIsolation(const QString& text) {
+    if (text == isolationText_) return;
+    isolationText_ = text;
+    statusText_ = text.isEmpty() ? tr("Isolation ended; everything is shown as before.") : text;
+    updateAccessibleText();
+    emit isolationChanged();
+}
+
+void LayeredRollWidget::showRefusal(const mg::Error& e) {
+    statusText_ = QString::fromStdString(e.message);
+    emit editRefused(QString::fromStdString(e.code), statusText_);
+    updateAccessibleText();
+}
+
 void LayeredRollWidget::updateAccessibleText() {
     QString d = tr("Shows the notes of all visible tracks; the active track is drawn in front. ") + modeText();
     if (!scopeText_.isEmpty()) d += QLatin1Char(' ') + scopeText_;
+    if (isolated()) d += QLatin1Char(' ') + isolationText_;  // MG-1562
     d += QLatin1Char(' ') + gridText() + QLatin1Char('.');
     d += QLatin1Char(' ') + zoomText() + QLatin1Char('.');
     d += QLatin1Char(' ') + selectionText() + QLatin1Char('.');
@@ -861,20 +888,14 @@ void LayeredRollWidget::setPasteMapping(const TrackMapping& mapping) {
     updateAccessibleText();
 }
 
-void LayeredRollWidget::refuseClipboard(const mg::Error& e) {
-    statusText_ = QString::fromStdString(e.message);
-    emit editRefused(QString::fromStdString(e.code), statusText_);
-    updateAccessibleText();
-}
-
 bool LayeredRollWidget::copySelection() {
     if (!song_) {
-        refuseClipboard({"pianoroll.no_song", "No song is connected."});
+        showRefusal({"pianoroll.no_song", "No song is connected."});
         return false;
     }
     auto clip = copyNotes(*song_, gesture_.selection());
     if (!clip.ok()) {
-        refuseClipboard(clip.error());
+        showRefusal(clip.error());
         return false;
     }
     clipboard_ = std::move(clip).take();
@@ -890,12 +911,12 @@ bool LayeredRollWidget::pasteAtBar(int bar) { return pasteAtBar(bar, mapping_); 
 
 bool LayeredRollWidget::pasteAtBar(int bar, const TrackMapping& mapping) {
     if (!song_) {
-        refuseClipboard({"pianoroll.no_song", "No song is connected."});
+        showRefusal({"pianoroll.no_song", "No song is connected."});
         return false;
     }
     auto edit = pasteEdit(*song_, clipboard_, bar, mapping, gesture_.scope());
     if (!edit.ok()) {
-        refuseClipboard(edit.error());
+        showRefusal(edit.error());
         return false;
     }
     return submitPaste(edit.value(), bar, std::size_t(clipboard_.lastBar - clipboard_.firstBar + 1));
@@ -903,18 +924,18 @@ bool LayeredRollWidget::pasteAtBar(int bar, const TrackMapping& mapping) {
 
 bool LayeredRollWidget::duplicateSelection() {
     if (!song_) {
-        refuseClipboard({"pianoroll.no_song", "No song is connected."});
+        showRefusal({"pianoroll.no_song", "No song is connected."});
         return false;
     }
     auto clip = copyNotes(*song_, gesture_.selection());
     if (!clip.ok()) {
-        refuseClipboard(clip.error());
+        showRefusal(clip.error());
         return false;
     }
     const int bar = clip.value().lastBar + 1;
     auto edit = pasteEdit(*song_, clip.value(), bar, TrackMapping{}, gesture_.scope());
     if (!edit.ok()) {
-        refuseClipboard(edit.error());
+        showRefusal(edit.error());
         return false;
     }
     return submitPaste(edit.value(), bar, std::size_t(clip.value().lastBar - clip.value().firstBar + 1));
@@ -1068,8 +1089,14 @@ void LayeredRollWidget::fitSong() {
 void LayeredRollWidget::wheelEvent(QWheelEvent* e) {
     const QPoint a = floorPoint(e->position());
     const Qt::KeyboardModifiers m = e->modifiers();
+    // MG-1562: does this movement belong to the one before? The device says it with the gesture phase; without phases
+    // (wheels, and touchpads on Windows) two events at most kWheelRestMs apart are one movement.
+    bool continues = e->phase() != Qt::NoScrollPhase && e->phase() != Qt::ScrollBegin;
+    if (e->phase() == Qt::NoScrollPhase)
+        continues = e->timestamp() != 0 && lastWheelMs_ != 0 && e->timestamp() >= lastWheelMs_ && e->timestamp() - lastWheelMs_ <= kWheelRestMs;
+    lastWheelMs_ = e->timestamp();
     const Viewport next = wheel_.apply(vp_, e->angleDelta().x(), e->angleDelta().y(), m.testFlag(Qt::ControlModifier),
-                                       m.testFlag(Qt::ShiftModifier), m.testFlag(Qt::AltModifier), a.x(), a.y());
+                                       m.testFlag(Qt::ShiftModifier), m.testFlag(Qt::AltModifier), a.x(), a.y(), continues);
     if (!(next == vp_)) {
         if (next.scrollX != vp_.scrollX || !(next.zoom == vp_.zoom)) manualHorizontalNavigation();  // MG-428
         setViewport(next);
@@ -1161,12 +1188,20 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
         return;
     }
     if (e->key() == Qt::Key_Escape) {
-        // MG-419: Escape first cancels a gesture in progress; otherwise it clears the selection.
+        // MG-419: Escape first cancels a gesture in progress; then (MG-1562) it ends an isolation; otherwise it clears the selection.
         if (gesture_.pressed()) {
             cancelGesture();
+        } else if (isolated()) {
+            emit isolationEndRequested();
         } else {
             handle(gesture_.clearSelection());
         }
+        return;
+    }
+    // MG-1562: I isolates tracks, Shift+I bars (view only; the editor decides which).
+    if (e->key() == Qt::Key_I && (e->modifiers() == Qt::NoModifier || e->modifiers() == Qt::ShiftModifier)) {
+        if (e->modifiers() == Qt::ShiftModifier) emit isolateBarsRequested();
+        else emit isolateTracksRequested();
         return;
     }
     // MG-414 keyboard paths: each press is at most one edit through the same sink checks.

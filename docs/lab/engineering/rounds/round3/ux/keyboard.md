@@ -206,6 +206,7 @@ note operation has a key; each press is at most one edit through the same lock a
 | Move the note cursor (selects it) | Ctrl+Right, Ctrl+Left; Ctrl+Up, Ctrl+Down within a chord | MG-419 |
 | Extend or toggle the selection | Ctrl+Shift+arrows, Ctrl+Shift+Home, Ctrl+Shift+End, Ctrl+Space; Ctrl+A selects all | MG-419, MG-414 |
 | Clear the selection, cancel a gesture | Esc | MG-419, MG-421 |
+| Isolate the tracks or the bars of the selection, end it | I, Shift+I, Esc | MG-1562 |
 | Create a note after the cursor | Ctrl+Enter (B toggles the draw tool for the pointer) | MG-420 |
 | Move pitch | Up, Down (Shift: one octave) | MG-413 |
 | Move in time | Right, Left (one grid step with snap, else one beat) | MG-413, MG-417 |

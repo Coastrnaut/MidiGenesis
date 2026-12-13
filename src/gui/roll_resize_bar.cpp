@@ -2,6 +2,7 @@
 #include "roll_resize_bar.h"
 
 #include <QHBoxLayout>
+#include <QMenu>
 #include <QToolButton>
 
 #include "pianoroll_raster.h"
@@ -10,7 +11,7 @@ namespace mg::gui {
 
 RollResizeBar::RollResizeBar(LayeredRollWidget* roll, QWidget* parent) : QWidget(parent), roll_(roll) {
     setObjectName(QStringLiteral("rollResizeBar"));
-    setAccessibleName(tr("Resize selected notes"));
+    setAccessibleName(tr("Resize selected notes, isolate tracks or bars"));
     auto* row = new QHBoxLayout(this);
     row->setContentsMargins(0, 0, 0, 0);
     row->setSpacing(2);
@@ -44,16 +45,47 @@ RollResizeBar::RollResizeBar(LayeredRollWidget* roll, QWidget* parent) : QWidget
         row->addWidget(b);
         buttons_[i] = b;
     }
+    // MG-1562
+    isolate_ = new QToolButton(this);
+    isolate_->setObjectName(QStringLiteral("rollIsolate"));
+    isolate_->setPopupMode(QToolButton::InstantPopup);
+    isolate_->setAutoRaise(true);
+    isolate_->setFocusPolicy(Qt::TabFocus);
+    auto* menu = new QMenu(isolate_);
+    // The part after the tab is shown as the key; the keys belong to the roll, so no window shortcut is made here.
+    QAction* tracks = menu->addAction(tr("Only the tracks of the selected notes, on or off") + QStringLiteral("\tI"));
+    QAction* bars = menu->addAction(tr("Only the bars of the selected notes, on or off") + QStringLiteral("\tShift+I"));
+    showAll_ = menu->addAction(tr("Show everything again") + QStringLiteral("\tEsc"));
+    tracks->setObjectName(QStringLiteral("rollIsolateTracks"));
+    bars->setObjectName(QStringLiteral("rollIsolateBars"));
+    showAll_->setObjectName(QStringLiteral("rollIsolateEnd"));
+    isolate_->setMenu(menu);
+    row->addWidget(isolate_);
     if (roll_) {
+        connect(tracks, &QAction::triggered, roll_, &LayeredRollWidget::isolateTracksRequested);
+        connect(bars, &QAction::triggered, roll_, &LayeredRollWidget::isolateBarsRequested);
+        connect(showAll_, &QAction::triggered, roll_, &LayeredRollWidget::isolationEndRequested);
+        connect(roll_, &LayeredRollWidget::isolationChanged, this, &RollResizeBar::refreshIsolation);
         connect(roll_, &LayeredRollWidget::selectionChanged, this, &RollResizeBar::refresh);
         connect(roll_, &LayeredRollWidget::sceneChanged, this, &RollResizeBar::refresh);
     }
     refresh();
+    refreshIsolation();
 }
 
 void RollResizeBar::refresh() {
     const bool usable = roll_ && roll_->scene() && !roll_->gesture().selectedIds().empty();
     for (auto* b : buttons_) b->setEnabled(usable);
+}
+
+void RollResizeBar::refreshIsolation() {
+    const bool on = roll_ && roll_->isolated();
+    const QString tip = on ? roll_->isolationText() : tr("Show only the tracks or only the bars of the selected notes for a while");
+    isolate_->setText(on ? tr("Isolated") : tr("Isolate"));
+    isolate_->setAccessibleName(isolate_->text());
+    isolate_->setAccessibleDescription(tip);
+    isolate_->setToolTip(tip);
+    showAll_->setEnabled(on);
 }
 
 }  // namespace mg::gui

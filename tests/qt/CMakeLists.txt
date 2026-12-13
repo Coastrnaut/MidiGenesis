@@ -373,6 +373,19 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.cap_0182.${_mg1544_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-1562 (CAP-0195): wheel residue, trimming, isolation, ghost outlines, one lock refusal (offscreen).
+    add_test(NAME backlog.cap_0195.ac01_no_zoom_from_scroll_residue COMMAND mg_studio_tests test_layered_roll_navigation scrollResidueDoesNotZoom)
+    add_test(NAME backlog.cap_0195.ac02_no_paging_during_trim COMMAND mg_studio_tests test_layered_roll_isolation noPagingDuringTrim)
+    add_test(NAME backlog.cap_0195.ac03_isolate_and_restore_exact COMMAND mg_studio_tests test_layered_roll_isolation isolateAndRestoreExact isolationEndsWhenItMust isolateFromTheMenu)
+    add_test(NAME backlog.cap_0195.ac04_ghost_outline_in_greyscale COMMAND mg_studio_tests test_layered_roll_isolation ghostOutlineInGreyscale)
+    add_test(NAME backlog.cap_0195.ac05_lock_refusal_same_from_all_entries COMMAND mg_studio_tests test_command_palette lockRefusalSameFromKeyAndSearch)
+    set_tests_properties(backlog.cap_0195.ac01_no_zoom_from_scroll_residue
+        backlog.cap_0195.ac02_no_paging_during_trim
+        backlog.cap_0195.ac03_isolate_and_restore_exact
+        backlog.cap_0195.ac04_ghost_outline_in_greyscale
+        backlog.cap_0195.ac05_lock_refusal_same_from_all_entries
+        PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2161 (CAP-0529 AC-1): a drag is refused with a message when the active track changes (offscreen).
     add_test(NAME backlog.cap_0529.ac01_refuse_drag_on_active_track_change COMMAND mg_studio_tests test_layered_roll_move activeTrackChangeRefusesDrag)
     set_tests_properties(backlog.cap_0529.ac01_refuse_drag_on_active_track_change PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
