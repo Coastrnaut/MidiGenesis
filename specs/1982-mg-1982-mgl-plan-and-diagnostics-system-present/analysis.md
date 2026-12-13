@@ -36,4 +36,6 @@ The first version of these documents was written directly, without the Spec Kit 
 | B5 | Coverage | MEDIUM | FR-010 | Values of changes for one section were left out without a word | A-005, task A003 |
 | B6 | Coverage | LOW | FR-005 | One description did not say that no flag is no proof | A-006, task A004 |
 
-Requirements 13 and A-001 to A-008, coverage 100 percent, critical 0. Constitution: no conflict.
+Requirements 13 and A-001 to A-009, coverage 100 percent, critical 0. Constitution: no conflict.
+
+Convergence (`/speckit-converge`, 2026-12-13): the code was compared with spec.md, the contract and the amendments. Three small gaps, T023 to T025, all closed. The tests are written and compiled, not run.
