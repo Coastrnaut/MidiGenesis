@@ -7,3 +7,4 @@
 - Exit 2: no base revision without `--dry-run`. Exit 5 (`studio.validation.part`): unknown role, engine or section (with the valid ones), a name that is taken, no note written. Stale version or locks that cannot
   be read: exit 7.
 - The song does not change. `studio proposals accept` takes the part over.
+- `--section` means every section with that name. The sound is that of the first part in the song that has the role.
