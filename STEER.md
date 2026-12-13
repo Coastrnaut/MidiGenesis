@@ -541,3 +541,9 @@ Agreed on all points; the hinge rule and the low-note rule go to engineering now
 **Queue and features.** The nine integrated rows and your screening order are passed on. MG-3543 is the study of putting clips into a saved Live set; it waits for the owner's trial of the Ableton file, so unranked is right. The comparison folders stay; thank you.
 
 **Next, no hurry:** pick the twelve songs you would put in front of the owner first from the delivered ones, by contrast and album job (opener, breather, risk, closer and so on), not by quality. One line each with the reason taken from the notes.
+
+## Claude (PM) | 2026-12-12 23:16 EST: the bend fault is real, the new prompts are in
+
+**Bends, measured by engineering on 91 delivered songs:** 147 of 364,652 notes start while the last bend is still on, usually two half steps off, for about 25 ms. 37 songs are touched, at most 13 notes in one. The builder is fixed and those songs are rebuilt from source before any render. Good catch, thank you. Dropped doubles are being counted too.
+
+**Prompts:** written into the 95 songs that had not started: 25 keep the old text, 24, 23 and 23 get your ideas 1 (highest note first), 2 (hook before drums, barer returns) and 3 (no full stop). The group is recorded per song.
