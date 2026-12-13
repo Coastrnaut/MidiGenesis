@@ -104,6 +104,7 @@ private slots:
     void followChordsSwitch();
     void describeSeedNote();
     void shapeNotesWithControls();
+    void describeControlAndChordResponse();
 };
 
 // MG-1539: generator.run follow_chords runs a lead engine in chord-following mode: same timing and note count as the
@@ -186,6 +187,33 @@ void TestMcpGenerators::shapeNotesWithControls() {
     auto noNotes = f.call("generator.run", args({{"strategy", Json("ex_cadence_ritardando")}, {"seed", Json(static_cast<std::int64_t>(4))},
                                                  {"controls", controls}}));
     QVERIFY(noNotes.isError && noNotes.text.find("mcp.generator.controls_need_notes") != std::string::npos);
+}
+
+// MG-1545: generator.describe with control gives the control-response report (the default setting first, one entry
+// per probed value, measured and undeclared effects); with chord_response it gives the chord-tone shares. Nothing is
+// added without them; an unknown parameter is refused. Written and compiled, not run.
+void TestMcpGenerators::describeControlAndChordResponse() {
+    mgtest::McpWorkspaceFixture f({});
+    auto plain = f.call("generator.describe", args({{"strategy", Json("contour_arch")}}));
+    QVERIFY2(!plain.isError, plain.text.c_str());
+    QVERIFY(!plain.structured.contains("control_response") && !plain.structured.contains("chord_response"));
+    QVERIFY(!plain.structured["params"].asArray().empty());
+    const std::string param = plain.structured["params"].asArray()[0]["name"].asString();
+    auto ctl = f.call("generator.describe", args({{"strategy", Json("contour_arch")}, {"control", Json(param)}}));
+    QVERIFY2(!ctl.isError, ctl.text.c_str());
+    const Json& cr = ctl.structured["control_response"];
+    QCOMPARE(cr["engine"].asString(), std::string("contour_arch"));
+    QCOMPARE(cr["param"].asString(), param);
+    QVERIFY(cr["settings"].size() >= 1);
+    QCOMPARE(cr["settings"].asArray()[0]["value"].asDouble(), cr["default"].asDouble());
+    QCOMPARE(cr["undeclared_effects"].dump(), cr["measured_effects"].dump());  // nothing declared: every effect is undeclared
+    auto chord = f.call("generator.describe", args({{"strategy", Json("contour_arch")}, {"chord_response", Json(true)}}));
+    QVERIFY2(!chord.isError, chord.text.c_str());
+    const Json& ch = chord.structured["chord_response"];
+    QCOMPARE(ch["shift"].asInt(), static_cast<std::int64_t>(2));
+    QVERIFY(ch["share_a"].asDouble() >= 0.0 && ch["share_a"].asDouble() <= 1.0);
+    auto bad = f.call("generator.describe", args({{"strategy", Json("contour_arch")}, {"control", Json("no_such_param")}}));
+    QVERIFY(bad.isError && bad.text.find("control.unknown_param") != std::string::npos);
 }
 
 void TestMcpGenerators::failuresAreTyped() {

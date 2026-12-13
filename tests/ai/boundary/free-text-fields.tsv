@@ -219,6 +219,8 @@ schema	mcp:generator.chords:in/chords/*	data-only	mcp-args	-
 schema	mcp:generator.chords:in/key/scale	data-only	mcp-args	-
 schema	mcp:generator.chords:in/key/tonic	data-only	mcp-args	-
 schema	mcp:generator.chords:in/params/*/name	data-only	mcp-args	-
+schema	mcp:generator.describe:in/control	data-only	mcp-args	-
+schema	mcp:generator.describe:in/declares/*	data-only	mcp-args	-
 schema	mcp:generator.describe:in/strategy	data-only	mcp-args	-
 schema	mcp:generator.drums:in/chords/*	data-only	mcp-args	-
 schema	mcp:generator.drums:in/key/scale	data-only	mcp-args	-
@@ -627,6 +629,11 @@ tool-result	mcp:generator.chords:out/provenance/strategy	data-only	mcp-results	-
 tool-result	mcp:generator.chords:out/provenance/substream	data-only	mcp-results	-
 tool-result	mcp:generator.chords:out/provenance/tool	data-only	mcp-results	-
 tool-result	mcp:generator.describe:out/category	data-only	mcp-results	-
+tool-result	mcp:generator.describe:out/control_response/engine	data-only	mcp-results	-
+tool-result	mcp:generator.describe:out/control_response/measured_effects/*	data-only	mcp-results	-
+tool-result	mcp:generator.describe:out/control_response/param	data-only	mcp-results	-
+tool-result	mcp:generator.describe:out/control_response/settings/*/error	data-only	mcp-results	-
+tool-result	mcp:generator.describe:out/control_response/undeclared_effects/*	data-only	mcp-results	-
 tool-result	mcp:generator.describe:out/description	data-only	mcp-results	-
 tool-result	mcp:generator.describe:out/id	data-only	mcp-results	-
 tool-result	mcp:generator.describe:out/method_origin	data-only	mcp-results	-
@@ -690,6 +697,8 @@ tool-result	mcp:melody.apply_motif:out/revision	data-only	mcp-results	-
 tool-result	mcp:melody.constrained:out/provenance/tool	data-only	mcp-results	-
 tool-result	mcp:melody.counterpoint:out/provenance/tool	data-only	mcp-results	-
 tool-result	mcp:melody.counterpoint:out/rejected/*/rule	data-only	mcp-results	-
+tool-result	mcp:melody.counterpoint:out/rules/hard/*/rule	data-only	mcp-results	-
+tool-result	mcp:melody.counterpoint:out/rules/soft/*/rule	data-only	mcp-results	-
 tool-result	mcp:melody.counterpoint:out/violations/*/rule	data-only	mcp-results	-
 tool-result	mcp:melody.motif:out/motif/pitch_names/*	data-only	mcp-results	-
 tool-result	mcp:melody.motif:out/motif/rhythm/*	data-only	mcp-results	-

@@ -37,7 +37,7 @@ Run `midigenesis` with no arguments (or `midigenesis --help`) for the full usage
 | `batch CONFIG.json --dir DIR` | Runs a batch of jobs |
 | `campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on\|off]`, `campaign --resume DIR [--max-jobs N]` | Unattended compose and evolve jobs with checkpoints ([below](#campaigns)) |
 | `reproduce generation_settings.json` | Regenerates a song from its saved settings |
-| `catalog [ID]` | The catalogue |
+| `catalog [ID [--control PARAM [--values A,B,...] [--declares pitch,onset,duration,velocity,count]] [--chord-response [--chord-shift N]]]` | The catalogue. With an ID, `--control` shows what a parameter really does on the catalogue fixture (identical grids, silent and restart bars, changed bars, measured and undeclared effects) and `--chord-response` whether the engine follows a change of harmony. |
 | `presets` | Genre profiles accepted by `generate --preset`; the last line is the total |
 | `aliases [--resolve TEXT]` | Prompt words that select a preset; the last line is the total |
 | `strategies ...`, `preview ID ...` | Browse and try generator strategies ([below](#generator-strategies)) |

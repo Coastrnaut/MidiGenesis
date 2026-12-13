@@ -6,9 +6,11 @@
 // method origin, context, fingerprint).
 #include <algorithm>
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
+#include "midigenesis/generators/control_response.h"
 #include "midigenesis/generators/expression_generation.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mcp/music_tools.h"
@@ -230,6 +232,24 @@ ToolOutcome describe(const Json& a, ToolContext&) {
     r["enabled"] = Json(registry().enabled(s.id));
     // MG-1543: a sentence when the seed does not matter (declared, or measured on the catalog fixture); absent otherwise.
     if (const std::string note = gen::seedIndependenceNote(registry(), s); !note.empty()) r["seed_note"] = Json(clip(note));
+    // MG-1545 (opt-in): what a control really does, and whether the engine follows a change of harmony, measured on
+    // the catalog fixture input with the catalog seed.
+    if (a.contains("control")) {
+        std::vector<double> values;
+        for (const auto& v : a["values"].isArray() ? a["values"].asArray() : JsonArray{}) values.push_back(v.asDouble());
+        std::set<std::string> declared;
+        for (const auto& d : a["declares"].isArray() ? a["declares"].asArray() : JsonArray{}) declared.insert(d.asString());
+        auto rep = gen::controlResponse(registry(), s.id, gen::catalogFixtureInput(s), a["control"].asString(), values, declared,
+                                        gen::kCatalogFixtureSeed);
+        if (!rep.ok()) return fail(rep.error().code, rep.error().message, "/control");
+        r["control_response"] = gen::controlResponseJson(rep.value());
+    }
+    if (a["chord_response"].asBool(false)) {
+        const int shift = static_cast<int>(a["chord_shift"].asInt(2));
+        auto cr = gen::chordResponsiveness(registry(), s.id, gen::catalogFixtureInput(s), shift, gen::kCatalogFixtureSeed);
+        if (!cr.ok()) return fail(cr.error().code, cr.error().message, "/chord_response");
+        r["chord_response"] = gen::chordResponsivenessJson(cr.value(), shift);
+    }
     return ok(std::move(r));
 }
 
@@ -362,11 +382,26 @@ void registerGeneratorTools(ToolRegistry& r) {
     addTool(r, "generator.describe", "Describe a generator strategy",
             "Returns the catalog record of a registered generation strategy: name, version, category, roles, description, method "
             "origin and every parameter with its range, default and meaning. Read only.",
-            objectSchema({{"strategy", strategyIdSchema()}}, {"strategy"}),
+            [] {
+                Json s = objectSchema({{"strategy", strategyIdSchema()}}, {"strategy"});
+                // MG-1545 (opt-in): control response and chord responsiveness on the catalog fixture.
+                s["properties"]["control"] = parse(R"js({"type":"string","minLength":1,"maxLength":64,"description":
+                  "measure what this parameter really does (MG-1545): runs at the default and at each of values"})js");
+                s["properties"]["values"] = parse(R"js({"type":"array","maxItems":16,"items":{"type":"number","minimum":-1e9,"maximum":1e9},
+                  "description":"probed values of control (default: min, default, max)"})js");
+                s["properties"]["declares"] = parse(R"js({"type":"array","maxItems":5,"uniqueItems":true,"items":{"type":"string",
+                  "enum":["pitch","onset","duration","velocity","count"]},"description":"what the control states it changes (default: nothing)"})js");
+                s["properties"]["chord_response"] = parse(R"js({"type":"boolean","description":
+                  "measure whether the engine follows a change of harmony (MG-1545; default false)"})js");
+                s["properties"]["chord_shift"] = parse(R"js({"type":"integer","minimum":1,"maximum":11,"description":
+                  "semitones the second harmony is moved by (default 2)"})js");
+                return s;
+            }(),
             parse(R"({"type":"object","required":["id","name","version","category","roles","params","description","method_origin","enabled"],"properties":{
               "id":{"type":"string"},"name":{"type":"string"},"version":{"type":"integer","minimum":1},"category":{"type":"string"},
               "roles":{"type":"array","items":{"type":"string"}},"description":{"type":"string","maxLength":512},"method_origin":{"type":"string","maxLength":512},
-              "enabled":{"type":"boolean"},"seed_note":{"type":"string","maxLength":512},"params":{"type":"array","items":{"type":"object","required":["name","min","max","default","description"],"properties":{
+              "enabled":{"type":"boolean"},"seed_note":{"type":"string","maxLength":512},"control_response":{"type":"object"},
+              "chord_response":{"type":"object"},"params":{"type":"array","items":{"type":"object","required":["name","min","max","default","description"],"properties":{
                 "name":{"type":"string"},"min":{"type":"number"},"max":{"type":"number"},"default":{"type":"number"},"description":{"type":"string"}}}}}})"),
             {"catalog.read"}, SideEffect::ReadOnly, describe);
     addTool(r, "generator.run", "Run a generator strategy",

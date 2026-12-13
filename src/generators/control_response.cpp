@@ -182,4 +182,56 @@ Result<ChordResponsivenessReport> chordResponsiveness(const GeneratorRegistry& r
     return r;
 }
 
+// ---------------- MG-1545 wiring: JSON ----------------
+const std::vector<std::string>& controlEffectNames() {
+    static const std::vector<std::string> names = {"pitch", "onset", "duration", "velocity", "count"};
+    return names;
+}
+
+Json controlResponseJson(const ControlResponseReport& r) {
+    auto bars = [](const std::vector<int>& v) {
+        Json a = Json::array();
+        for (int b : v) a.push(Json(b));
+        return a;
+    };
+    auto names = [](const std::set<std::string>& v) {
+        Json a = Json::array();
+        for (const auto& x : v) a.push(Json(x));
+        return a;
+    };
+    Json j = Json::object();
+    j["engine"] = r.engine;
+    j["param"] = r.param;
+    j["default"] = r.defaultValue;
+    Json settings = Json::array();
+    for (const auto& s : r.settings) {
+        Json e = Json::object();
+        e["value"] = s.value;
+        e["ok"] = s.ok;
+        if (!s.ok) e["error"] = s.error;
+        e["notes"] = s.notes;
+        e["same_grid_as_default"] = s.sameGridAsDefault;
+        e["silent_bars"] = bars(s.silentBars);
+        e["restart_bars"] = bars(s.restartBars);
+        e["changed_bars"] = bars(s.changedBars);
+        settings.push(e);
+    }
+    j["settings"] = settings;
+    j["measured_effects"] = names(r.measuredEffects);
+    j["undeclared_effects"] = names(r.undeclaredEffects);
+    return j;
+}
+
+Json chordResponsivenessJson(const ChordResponsivenessReport& r, int shift) {
+    Json j = Json::object();
+    j["shift"] = shift;
+    j["share_a"] = r.shareA;
+    j["share_b"] = r.shareB;
+    j["share_a_under_b"] = r.shareAUnderB;
+    j["pitches_changed"] = r.pitchesChanged;
+    j["notes_a"] = r.notesA;
+    j["notes_b"] = r.notesB;
+    return j;
+}
+
 }  // namespace mg::gen

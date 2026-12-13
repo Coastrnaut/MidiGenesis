@@ -10,6 +10,7 @@
 #include <variant>
 #include <map>
 #include <optional>
+#include <set>
 #include <sstream>
 #include <string>
 #include <tuple>
@@ -40,6 +41,7 @@
 #include "midigenesis/export/visual_feed.h"
 #include "midigenesis/generators/engine_limits.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/control_response.h"
 #include "midigenesis/generators/expression_generation.h"
 #include "midigenesis/generators/pipeline.h"
 #include "midigenesis/generators/strategy_browser.h"
@@ -80,7 +82,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"batch", {{"dir"}, {}}},
         {"campaign", {{"dir", "max-jobs", "resume", "guard"}, {}}},
         {"reproduce", {{}, {}}},
-        {"catalog", {{}, {}}},
+        {"catalog", {{"control", "values", "declares", "chord-shift"}, {"chord-response"}}},
         {"presets", {{}, {}}},
         {"aliases", {{"resolve"}, {}}},
         {"strategies", {{"search", "category", "role", "seed-policy", "pins"}, {"include-disabled"}}},
@@ -114,7 +116,7 @@ int usage() {
                  "  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on|off]\n"
                  "  midigenesis campaign --resume DIR [--max-jobs N]\n"
                  "  midigenesis reproduce generation_settings.json\n"
-                 "  midigenesis catalog [ID]\n"
+                 "  midigenesis catalog [ID [--control PARAM [--values A,B,...] [--declares pitch,onset,duration,velocity,count]] [--chord-response [--chord-shift N]]]\n"
                  "  midigenesis presets   (genre profiles accepted by generate --preset; last line is the total)\n"
                  "  midigenesis aliases [--resolve TEXT]   (prompt words that select a preset; last line is the total)\n"
                  "  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]\n"
@@ -746,6 +748,46 @@ int cmdCatalog(const Args& a) {
     auto out = reg.run(s.id, gen::catalogFixtureInput(s), RandomStream(gen::kCatalogFixtureSeed));
     if (!out) return fail(6, out.error().message);
     std::cout << "fixture_sha256=" << gen::catalogFingerprint(out.value()) << "\nnotes=" << out.value().size() << "\n";
+    // MG-1545 (opt-in): what a control really does (--control PARAM [--values A,B,...] [--declares pitch,onset,...]) and
+    // whether the engine follows a change of harmony (--chord-response [--chord-shift N]), on the catalog fixture.
+    if (a.has("control")) {
+        std::vector<double> values;
+        if (a.has("values")) {
+            std::stringstream ss(a.get("values"));
+            std::string item;
+            while (std::getline(ss, item, ',')) {
+                auto v = cli::parseNumber(item);
+                if (!v) return fail(2, "--values needs numbers separated by commas, got '" + item + "'");
+                values.push_back(*v);
+            }
+        }
+        std::set<std::string> declared;
+        if (a.has("declares")) {
+            std::stringstream ss(a.get("declares"));
+            std::string item;
+            while (std::getline(ss, item, ',')) {
+                const auto& known = gen::controlEffectNames();
+                if (std::find(known.begin(), known.end(), item) == known.end())
+                    return fail(2, "--declares takes pitch, onset, duration, velocity or count, got '" + item + "'");
+                declared.insert(item);
+            }
+        }
+        auto rep = gen::controlResponse(reg, s.id, gen::catalogFixtureInput(s), a.get("control"), values, declared, gen::kCatalogFixtureSeed);
+        if (!rep) return fail(5, "[" + rep.error().code + "] " + rep.error().message);
+        for (const auto& line : gen::controlResponseLines(rep.value())) std::cout << "control: " << line << "\n";
+    }
+    if (a.has("chord-response") || a.has("chord-shift")) {
+        int shift = 2;
+        if (a.has("chord-shift")) {
+            auto v = cli::parseNumber(a.get("chord-shift"));
+            if (!v || *v != std::floor(*v) || *v < 1 || *v > 11) return fail(2, "--chord-shift needs a whole number 1..11");
+            shift = static_cast<int>(*v);
+        }
+        auto cr = gen::chordResponsiveness(reg, s.id, gen::catalogFixtureInput(s), shift, gen::kCatalogFixtureSeed);
+        if (!cr) return fail(5, "[" + cr.error().code + "] " + cr.error().message);
+        std::cout << "chord_response: shift=" << shift << " share_a=" << cr.value().shareA << " share_b=" << cr.value().shareB
+                  << " share_a_under_b=" << cr.value().shareAUnderB << " pitches_changed=" << (cr.value().pitchesChanged ? "true" : "false") << "\n";
+    }
     return 0;
 }
 

@@ -10,3 +10,9 @@
 - [X] T006 Post requests (CLI/GUI display, audit rows) in docs/lab/macos.md
 - [X] T007 Build both macOS trees with warnings as errors; read the whole diff
 - [ ] T008 Deferred to the owner's final test run: run the six tests; until then "written, not run"
+
+## Phase: Wiring (lead 2026-12-12 19:43 EST: done means reachable)
+
+- [X] T009 `controlResponseJson`, `chordResponsivenessJson`, `controlEffectNames` (`include/midigenesis/generators/control_response.h`, `src/generators/control_response.cpp`)
+- [X] T010 `midigenesis catalog <id> --control/--values/--declares/--chord-response/--chord-shift` (`src/cli/main.cpp`, `docs/cli/README.md`); MCP `generator.describe` control and chord inputs, `melody.counterpoint` `show_rules` (`src/mcp/tools/`); catalog rows and boundary rows
+- [X] T011 Tests (written and compiled, not run): `cli.catalog_control_response` (`tests/cli/catalog_control_response.cmake`), slots `describeControlAndChordResponse` (`test_mcp_generators`) and `counterpointShowRules` (`test_mcp_melody`)

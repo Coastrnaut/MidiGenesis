@@ -113,6 +113,7 @@ private slots:
     void constrainedAnchors();
     void counterpointRules();
     void counterpointRejects();
+    void counterpointShowRules();
     void narrowRegisterReportsDrops();
     void inputRefusals();
     void varyRelation();
@@ -263,6 +264,31 @@ void TestMcpMelody::counterpointRejects() {
             QVERIFY2(!x["rule"].asString().empty(), x.dump().c_str());
         }
     }
+}
+
+// MG-1545 AC-4: show_rules lists every hard rule with its count and the soft-rule violations apart; the counterpoint is
+// the same as without it, and nothing is added without it. Written and compiled, not run.
+void TestMcpMelody::counterpointShowRules() {
+    mgtest::McpWorkspaceFixture f({});
+    const Json cantus(JsonArray{Json(50), Json(53), Json(52), Json(50), Json(55), Json(53), Json(52), Json(50)});
+    auto call = [&](bool show) {
+        Json a = args({{"cantus", cantus}, {"key", args({{"tonic", Json("D")}, {"scale", Json("minor")}})}, {"low", Json(57)}, {"high", Json(76)},
+                       {"seed", Json(2)}});
+        if (show) a["show_rules"] = Json(true);
+        return f.call("melody.counterpoint", a);
+    };
+    auto plain = call(false);
+    auto shown = call(true);
+    QVERIFY2(!plain.isError && !shown.isError, shown.text.c_str());
+    QCOMPARE(shown.structured["counter"].dump(), plain.structured["counter"].dump());
+    QVERIFY(!plain.structured.contains("rules"));
+    const Json& rules = shown.structured["rules"];
+    QVERIFY(!rules["hard"].asArray().empty() && !rules["soft"].asArray().empty());
+    std::int64_t hardFailures = 0, soft = 0;
+    for (const auto& h : rules["hard"].asArray()) hardFailures += h["count"].asInt();
+    for (const auto& x : rules["soft"].asArray()) soft += x["count"].asInt();
+    QCOMPARE(rules["soft_violations"].asInt(), soft);
+    QCOMPARE(rules["hard_ok"].asBool(false), hardFailures == 0);
 }
 
 void TestMcpMelody::narrowRegisterReportsDrops() {

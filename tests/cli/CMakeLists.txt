@@ -215,6 +215,10 @@ set_tests_properties(cli.shape_expression PROPERTIES TIMEOUT 300 PASS_REGULAR_EX
 add_test(NAME cli.song_from_source COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/song_from_source" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/song_from_source.cmake")
 set_tests_properties(cli.song_from_source PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "song_from_source: OK")
+# MG-1545: `midigenesis catalog <id> --control PARAM` and `--chord-response`. Written and compiled, not run.
+add_test(NAME cli.catalog_control_response COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/catalog_control_response.cmake")
+set_tests_properties(cli.catalog_control_response PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "catalog_control_response: OK")
 foreach(_mg_pair IN ITEMS "lead=contour_arch" "bass=bass_octave" "drums=drums_four_on_floor" "pad=pad_voice_led" "arpeggio=arp_up" "chords=hp_circle_of_fifths" "strings=ii_string_divisi" "piano=ii_piano_hands" "guitar=ii_guitar_voicing" "piano=cpx_florid")
     string(REPLACE "=" ";" _mg_parts "${_mg_pair}")
     list(GET _mg_parts 0 _mg_role)

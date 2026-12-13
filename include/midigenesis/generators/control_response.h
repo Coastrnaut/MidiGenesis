@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/generators/math.h"
 
@@ -39,6 +40,10 @@ Result<ControlResponseReport> controlResponse(const GeneratorRegistry& reg, cons
                                               const std::set<std::string>& declared = {}, std::uint64_t seed = 1);
 // One display line per setting, then one for the effects.
 std::vector<std::string> controlResponseLines(const ControlResponseReport& r);
+// MG-1545 wiring: the report as JSON (engine, param, default, settings[], measured_effects[], undeclared_effects[]).
+Json controlResponseJson(const ControlResponseReport& r);
+// The dimension names a control can declare (pitch, onset, duration, velocity, count).
+const std::vector<std::string>& controlEffectNames();
 
 // AC-5: the same input and seed over the input's chords (A) and the same chords moved by `shift` semitones (B).
 struct ChordResponsivenessReport {
@@ -50,5 +55,6 @@ struct ChordResponsivenessReport {
 };
 Result<ChordResponsivenessReport> chordResponsiveness(const GeneratorRegistry& reg, const std::string& id, const StrategyInput& input,
                                                       int shift = 2, std::uint64_t seed = 1);
+Json chordResponsivenessJson(const ChordResponsivenessReport& r, int shift);
 
 }  // namespace mg::gen

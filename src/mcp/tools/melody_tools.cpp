@@ -388,6 +388,27 @@ ToolOutcome counterpoint(const Json& a, ToolContext&) {
         result["rejected"] = Json(std::move(rj));
         result["rejected_total"] = Json(static_cast<std::int64_t>(trace->totalRejected));
     }
+    // MG-1545 AC-4 (only with show_rules): every hard rule with its failure count and every soft rule with its
+    // violation count, kept apart (soft violations never count as hard failures).
+    if (a["show_rules"].asBool(false)) {
+        const auto rules = theory::counterpointRules(cantus, counter.value(), bc.input.ctx.key, opt);
+        auto list = [](const std::vector<std::pair<std::string, int>>& v) {
+            JsonArray out;
+            for (const auto& [rule, count] : v) {
+                Json e = Json::object();
+                e["rule"] = Json(rule);
+                e["count"] = Json(static_cast<std::int64_t>(count));
+                out.push_back(std::move(e));
+            }
+            return Json(std::move(out));
+        };
+        Json rj = Json::object();
+        rj["hard"] = list(rules.hard);
+        rj["soft"] = list(rules.soft);
+        rj["soft_violations"] = Json(static_cast<std::int64_t>(rules.softViolations));
+        rj["hard_ok"] = Json(rules.hardOk);
+        result["rules"] = std::move(rj);
+    }
     return ok(std::move(result));
 }
 
@@ -531,13 +552,18 @@ void registerMelodyTools(ToolRegistry& r) {
             std::string("Writes a first-species counterpoint above a cantus firmus, one note per bar from the start bar, "
                         "inside the counterpoint register (default 48..84), and reports any rule violations found by the checker.") + spanText,
             melodyInput({{"cantus", cantus}, {"strict", parse(R"({"type":"boolean"})")},
-                         {"show_rejects", parse(R"js({"type":"boolean","description":"also list the candidates the search rejected (MG-1541; same counterpoint)"})js")}},
+                         {"show_rejects", parse(R"js({"type":"boolean","description":"also list the candidates the search rejected (MG-1541; same counterpoint)"})js")},
+                         {"show_rules", parse(R"js({"type":"boolean","description":"also list every hard rule and the soft-rule violation count, kept apart (MG-1545; same counterpoint)"})js")}},
                         {"cantus"}, false, false),
             melodyOutput({{"counter", parse(R"({"type":"array","items":{"type":"integer","minimum":0,"maximum":127}})")},
                           {"cantus_notes", parse(R"({"type":"array","items":{"type":"object"}})")},
                           {"violations", parse(R"({"type":"array","items":{"type":"object","required":["index","rule"],"properties":{"index":{"type":"integer"},"rule":{"type":"string"}}}})")},
                           {"rejected", parse(R"({"type":"array","maxItems":256,"items":{"type":"object","required":["index","pitch","previous","rule"],"properties":{"index":{"type":"integer"},"pitch":{"type":"integer"},"previous":{"type":"integer"},"rule":{"type":"string"}}}})")},
-                          {"rejected_total", parse(R"({"type":"integer","minimum":0})")}},
+                          {"rejected_total", parse(R"({"type":"integer","minimum":0})")},
+                          {"rules", parse(R"({"type":"object","required":["hard","soft","soft_violations","hard_ok"],"properties":{
+                            "hard":{"type":"array","maxItems":32,"items":{"type":"object","required":["rule","count"],"properties":{"rule":{"type":"string"},"count":{"type":"integer","minimum":0}}}},
+                            "soft":{"type":"array","maxItems":32,"items":{"type":"object","required":["rule","count"],"properties":{"rule":{"type":"string"},"count":{"type":"integer","minimum":0}}}},
+                            "soft_violations":{"type":"integer","minimum":0},"hard_ok":{"type":"boolean"}}})")}},
                          {"counter", "cantus_notes", "violations"}),
             {"catalog.read"}, SideEffect::ReadOnly, counterpoint);
 

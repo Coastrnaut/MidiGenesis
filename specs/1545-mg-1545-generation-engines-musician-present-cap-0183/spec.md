@@ -17,6 +17,17 @@ to see what the control really did. Six acceptance items:
 Lane rules (lead, 2026-12-12 15:15 EST): code only in src/generators, src/arrange, src/composer, src/theory and their
 tests; tests written and compiled, not run. The CLI and GUI display of the report are requests.
 
+## Amendment 2026-12-12 (lead 19:43 EST: done means reachable)
+
+- **A person:** `midigenesis catalog <id> --control PARAM [--values A,B,...] [--declares pitch,onset,...]` prints one
+  line per probed setting (identical grid, silent and restart bars, changed bars) and one with the measured and
+  undeclared effects (AC-1, 2, 3, 6); `--chord-response [--chord-shift N]` prints the chord-tone shares (AC-5). Both run
+  on the catalogue fixture input with the catalogue seed, like the rest of `catalog <id>`.
+- **The AI:** MCP `generator.describe` takes `control`, `values`, `declares`, `chord_response` and `chord_shift` and
+  returns `control_response` and `chord_response`; MCP `melody.counterpoint` takes `show_rules` and returns `rules`
+  (every hard rule with its count, every soft rule with its count, `soft_violations`, `hard_ok`), never merging the two
+  (AC-4). Nothing is added unless asked for; the counterpoint itself is unchanged.
+
 ## Clarifications
 
 ### Session 2026-12-12
