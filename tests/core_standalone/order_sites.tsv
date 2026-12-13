@@ -118,9 +118,12 @@ src/export/package.cpp	1	values	the two members left out follow the others: the 
 src/generators/counterpoint_expansion.cpp	2	values	pairs compared by both members	std::sort(cands.begin(), cands.end());
 src/generators/discovery_lab.cpp	1	total	a strategy id enters the list once	std::sort(out.begin(), out.end(), [](const Pick& x, const Pick& y) { return x.strategy < y.strategy; });
 src/generators/discovery_lab.cpp	1	total	every valid candidate has its own rank	std::sort(ranked.begin(), ranked.end(), [](const LabCandidate* a, const LabCandidate* b) { return a->rank < b->rank; });
+src/generators/edit.cpp	1	values	whole numbers	std::sort(now.begin(), now.end());
+src/generators/edit.cpp	1	values	whole numbers	std::sort(old.begin(), old.end());
 src/generators/edit.cpp	1	values	every field of the note: start, duration, pitch, velocity	std::sort(r.begin(), r.end());
 src/generators/edit.cpp	1	values	whole numbers	std::sort(rep.scope.tracks.begin(), rep.scope.tracks.end());
 src/generators/edit.cpp	1	values	every field of the note: start, duration, pitch, velocity	std::sort(rows.begin(), rows.end());
+src/generators/edit.cpp	1	values	compared by every member	std::sort(spans.begin(), spans.end(), [](const Span& x, const Span& y) { return std::tie(x.start, x.end, x.name) < std::tie(y.start, y.end, y.name); });
 src/generators/edit.cpp	1	total	track ids are unique in a song	std::sort(ts.begin(), ts.end(), [](const Track* x, const Track* y) { return x->id < y->id; });
 src/generators/engine_limits.cpp	1	values	names or ids (text)	std::sort(ids.begin(), ids.end());
 src/generators/engines/canonic_forms.cpp	1	total	the events of one voice never start together	for (auto& v : out.voices) std::sort(v.begin(), v.end(), [](const VoiceNote& a, const VoiceNote& b) { return a.start < b.start; });
@@ -203,4 +206,5 @@ src/theory/fixtures_v1.cpp	1	values	names or ids (text)	std::sort(ka.begin(), ka
 src/theory/fixtures_v1.cpp	1	values	names or ids (text)	std::sort(kb.begin(), kb.end());
 src/theory/fixtures_v1.cpp	1	values	names or ids (text)	std::sort(reasons.begin(), reasons.end());
 src/theory/fixtures_v1.cpp	1	not-output	looked up by key only, never walked	thread_local std::unordered_map<std::string, std::vector<Part>> cache;
+src/theory/low_tuning.cpp	1	values	whole numbers	std::sort(low.begin(), low.end());
 src/theory/scales_chords.cpp	1	values	whole numbers	std::sort(offsets.begin(), offsets.end());

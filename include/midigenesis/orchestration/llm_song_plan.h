@@ -39,7 +39,7 @@
 #include <vector>
 
 #include "midigenesis/ai/provider.h"
-#include "midigenesis/analysis/song_flags.h"
+#include "midigenesis/mgl/song_flags.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/mgl/lint.h"
@@ -197,7 +197,7 @@ struct LlmPlanCheck {
     std::vector<PlanReason> advisories;   // plan.kit.* and lint warnings, not refusal reasons unless enforced
     std::vector<PlanDivergence> divergences;  // item 11b: plan tempo / metre that differ from the brief (brief kept)
     // MG-1982: the plan is accepted, and the song it gives is flagged (no notes, silent section, ...); one row per brief part.
-    std::vector<analysis::SongFlag> flags;
+    std::vector<mgl::SongFlag> flags;
     std::vector<PlanPart> translation;
 };
 LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base);
@@ -259,9 +259,9 @@ struct LlmPlanOutcome {
     std::string failureKind, failureCode;  // provider_failed
     std::string refusedMgl;  // MG-624, refused: the kept MGL text the reasons point into ("" when the reply had none)
     std::vector<PlanDivergence> divergences;  // item 11b, proposed: stored with the result before it is shown
-    // MG-1982, plans only: stored with the result. A flagged plan stays proposed; analysis::countsApart tells whether it
+    // MG-1982, plans only: stored with the result. A flagged plan stays proposed; mgl::countsApart tells whether it
     // counts with the successes.
-    std::vector<analysis::SongFlag> flags;
+    std::vector<mgl::SongFlag> flags;
     std::vector<PlanPart> translation;
     PlanRepairReport repair;
 };
@@ -289,7 +289,7 @@ struct PlanAttemptView {
     bool refusedMglMissing = false;  // recorded but not in this copy (e.g. a portable archive left it out)
     int repairs = 0;                 // person repairs stored for this attempt
     std::vector<PlanDivergence> divergences;  // item 11b: of the stored proposal
-    std::vector<analysis::SongFlag> flags;      // MG-1982: of the stored proposal, like the two below
+    std::vector<mgl::SongFlag> flags;      // MG-1982: of the stored proposal, like the two below
     std::vector<PlanPart> translation;
     PlanRepairReport repair;
     std::vector<std::string> adoptedDivergences;  // item 11b: fields whose plan value the person adopted

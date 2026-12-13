@@ -2,6 +2,7 @@
 #include "track_manager_panel.h"
 
 #include "accessible_naming.h"
+#include "midigenesis/core/preview_sound.h"
 
 #include <QComboBox>
 #include <QFormLayout>
@@ -66,8 +67,9 @@ TrackManagerPanel::TrackManagerPanel(StudioDocument* doc, roll::TrackLayerModel*
 
     program_ = new QSpinBox(this);
     program_->setObjectName("trackManagerProgram");
-    program_->setAccessibleName(tr("General MIDI instrument number 1 to 128"));
-    program_->setRange(1, 128);
+    program_->setAccessibleName(tr("General MIDI instrument number 1 to 128, or 0 for none in MIDI files"));
+    program_->setRange(0, 128);
+    program_->setSpecialValueText(tr("none in MIDI files"));  // MG-3552
     program_->setKeyboardTracking(false);
     setProgram_ = new QPushButton(tr("Set &instrument"), this);
     setProgram_->setObjectName("trackManagerSetProgram");
@@ -160,6 +162,7 @@ void TrackManagerPanel::refresh() {
     for (std::size_t i = 0; i < tracks.size(); ++i) {
         const Track& t = tracks[i];
         QString text = tr("%1 (track %2), %3, instrument %4").arg(q(t.name)).arg(t.id).arg(q(roleName(t.role))).arg(t.program + 1);
+        if (hasOnlyPreviewSound(doc_->comp(), t)) text += tr(" only for listening here");
         if (!t.group.empty()) text += tr(", group %1").arg(q(t.group));
         if (t.locked) text += tr(", locked");
         list_->addItem(text);
@@ -259,6 +262,10 @@ void TrackManagerPanel::setProgram() {
     const StableId id = selectedTrack();
     if (!id) return;
     const int program = program_->value() - 1;
+    if (program < 0) {
+        applySong(tr("Leave the instrument out of MIDI files"), [&](Composition& c) { return arrange::leaveInstrumentOut(c, id); });
+        return;
+    }
     applySong(tr("Set instrument to %1").arg(program + 1), [&](Composition& c) { return arrange::setTrackInstrument(c, id, program); });
 }
 

@@ -52,6 +52,7 @@
 #include "midigenesis/generators/strategy_browser.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_open.h"
+#include "midigenesis/theory/opened_song.h"
 #include "option_table.h"
 #include "param_parse.h"
 
@@ -154,7 +155,9 @@ Result<Composition> loadAny(const std::string& path) {
     if (!opened) return opened.error();
     for (const auto& w : opened->report.warnings)  // MG-2234
         if (midi::isOpenNote(w.code)) std::cerr << "note: " << w.message << "\n";
-    return std::move(opened).take().song;
+    midi::OpenedSong song = std::move(opened).take();
+    for (const std::string& remark : theory::completeOpenedSong(song.song, song.report.tracksWithoutProgram)) std::cerr << "remark: " << remark << "\n";  // MG-3549, MG-3552
+    return std::move(song.song);
 }
 
 // "3/4" -> {3, 4}; nullopt when the text is not N/D with whole numbers of 1 to 4 digits.

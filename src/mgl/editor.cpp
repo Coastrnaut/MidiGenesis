@@ -337,7 +337,7 @@ EngineStage runEngineStage(const Document& doc, const Composition* base) {
     EngineStage out;
     for (const auto& d : r.diagnostics)
         if (d.severity == Severity::Error) out.errors.push_back(d);
-    if (r.ok()) out.flags = analysis::songFlags(*r.composition);
+    if (r.ok()) out.flags = mgl::songFlags(*r.composition);
     return out;
 }
 

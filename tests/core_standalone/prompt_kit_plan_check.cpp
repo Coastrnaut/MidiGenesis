@@ -73,6 +73,19 @@ std::string lowBass() {  // validates, but MG-619 lint.range.role_gate: bass bel
     return s;
 }
 
+std::string withHarmony(const std::string& used) {  // the chorus uses this name; verse and chorus are declared
+    std::string s = kGood;
+    const std::string before = "ENERGY 0.7; HARMONY chorus";
+    s.replace(s.find(before), before.size(), "ENERGY 0.7; HARMONY " + used);
+    return s;
+}
+
+std::string withoutHarmonies() {  // every section still names one
+    std::string s = kGood;
+    for (const char* line : {"HARMONY verse { Dm | Bb | F | C }\n", "HARMONY chorus { Bb | C | Dm | A7 }\n"}) s.erase(s.find(line), std::string(line).size());
+    return s;
+}
+
 std::string minimalForm() {
     for (const auto& e : mgl::modelExamples())
         if (e.id == "minimal_form") return e.text;
@@ -195,6 +208,40 @@ MG_TEST_MAIN(prompt_kit_plan_check) {
         PP_CHECK(contains(t, "12:1: error lint.range.role_gate"));
         PP_CHECK(contains(t, base.brief.prompt));
         PP_CHECK(rep.reasoning == "low" && rep.system.rfind(findPrompt("plan.system", 2)->text, 0) == 0);
+        ++scenarios;
+    }
+
+    // ---- MG-3553: the first turn states the rule; the repair lists the declared names; nothing is put in for a wrong name ----
+    {
+        const std::string rule = findPrompt("plan.names.user", 1)->text;
+        auto p = mock({reply(withHarmony("main")), reply(kGood)});
+        auto out = planner.run(*p, base, "brief-hash");
+        PP_CHECK(out.ok() && out.value().status == LlmPlanStatus::Proposed);
+        PP_CHECK(p->calls() == 2 && out.value().provenance.repairTurns == 1);
+        const std::string t = p->lastRequest().turns.at(0).text;
+        PP_CHECK(contains(t, "unknown harmony 'main' | required: a name is declared before it is used; harmonies declared in this plan: verse, chorus; "));
+        PP_CHECK(contains(t, rule));
+
+        // Still refused when the second answer uses a name that does not exist: no name is guessed.
+        auto again = mock({reply(withHarmony("main")), reply(withHarmony("CHORUS_2"))});
+        auto refused = planner.run(*again, base, "brief-hash");
+        PP_CHECK(refused.ok() && refused.value().status == LlmPlanStatus::Refused && again->calls() == 2);
+        PP_CHECK(contains(refused.value().reasons.at(0).message, "unknown harmony 'CHORUS_2'"));
+
+        const auto none = checkLlmPlanReply(withoutHarmonies(), base);
+        PP_CHECK(!none.ok && !none.reasons.empty() && contains(none.reasons.at(0).hint, "harmonies declared in this plan: none declared"));
+        std::string many = withHarmony("main");
+        for (int i = 0; i < 40; ++i) many += "HARMONY extra_loop_" + std::to_string(i) + " { Dm | Bb | F | C }\n";
+        const auto longList = checkLlmPlanReply(many, base);
+        PP_CHECK(!longList.ok && contains(longList.reasons.at(0).hint, " more; ") && longList.reasons.at(0).hint.size() <= kMaxLlmPlanReasonBytes);
+
+        // The registered client and prompt version 1 keep their requests and findings.
+        PlanDraft registered = base;
+        registered.defaults.planDecides = false;
+        const auto oldFirst = llmPlanRequest(registered, "m", kDefaultLlmPlanMaxTokens, {}, PlanPromptOptions{});
+        PP_CHECK(oldFirst.turns.at(0).text == "Brief for the song session:\n" + planBriefText(registered) + "\n\nReply with the MGL plan for this song only.");
+        PP_CHECK(!contains(llmPlanRequest(base, "m").turns.at(0).text, rule));
+        PP_CHECK(!contains(checkLlmPlanReply(withHarmony("main"), registered).reasons.at(0).hint, "declared in this plan"));
         ++scenarios;
     }
 

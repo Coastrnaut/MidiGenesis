@@ -1,12 +1,12 @@
-// MG-1982: see include/midigenesis/analysis/song_flags.h.
-#include "midigenesis/analysis/song_flags.h"
+// MG-1982: see include/midigenesis/mgl/song_flags.h.
+#include "midigenesis/mgl/song_flags.h"
 
 #include <algorithm>
 #include <set>
 
 #include "midigenesis/mgl/diagnostic.h"
 
-namespace mg::analysis {
+namespace mg::mgl {
 
 namespace {
 
@@ -165,4 +165,4 @@ const char* songFlagsSchema() {
         "section":{"type":"string"},"track":{"type":"string"},"bar":{"type":"integer","minimum":1}}}})";
 }
 
-}  // namespace mg::analysis
+}  // namespace mg::mgl

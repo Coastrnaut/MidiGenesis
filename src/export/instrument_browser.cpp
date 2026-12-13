@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cctype>
 
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/export/production_midi.h"
 
 namespace mg::exporter {
@@ -90,7 +91,7 @@ Status setTrackInstrument(Composition& c, StableId id, int program) {
     if (t->channel == kPercussionChannel)
         return Status::fail("instrument.drum_track", "the track is on the GM percussion channel 10, which has no melodic programs");
     if (program < 0 || program > 127) return Status::fail("instrument.bad_program", "program must be 1..128");
-    t->program = program;
+    chooseSound(c, *t, program);  // MG-3552
     return okStatus();
 }
 
