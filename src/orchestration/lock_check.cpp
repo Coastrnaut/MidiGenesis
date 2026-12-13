@@ -7,6 +7,7 @@
 #include <set>
 #include <string>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/region_locks.h"
@@ -109,8 +110,49 @@ RegionLock wholeSong() {
     return l;
 }
 
-// "track 'Bass' would change in bars 9, 11-12 and track 'Lead' would change in bar 9", "its chords would change" or
-// (neither) "its own entry would change".
+// The key in force at a tick: the latest key change at or before it, otherwise the key of the song.
+KeySignature keyInForce(const Composition& c, Tick tick) {
+    const KeyChange* latest = nullptr;
+    for (const auto& k : c.keyChanges)
+        if (c.timeMap.barToTick(k.bar) <= tick && (!latest || k.bar >= latest->bar)) latest = &k;
+    return latest ? latest->key : c.key;
+}
+
+// "its tempo and key would change from bar 9" when the tempo, the metre or the key heard in [lock.start, lock.end) differs,
+// otherwise empty. Compared is what is in force at the start and at every change in between. So a change that lies before the
+// locked bars and still holds in them counts, and one that is taken back before them does not.
+std::string timingChange(const Composition& before, const Composition& after, const RegionLock& lock) {
+    std::set<Tick> places{lock.start};
+    for (const Composition* c : {&before, &after}) {
+        for (const auto& t : c->timeMap.tempos()) places.insert(t.tick);
+        for (const auto& m : c->timeMap.meters()) places.insert(c->timeMap.barToTick(m.bar));
+        for (const auto& k : c->keyChanges) places.insert(c->timeMap.barToTick(k.bar));
+    }
+    Tick first = lock.end;
+    bool tempo = false, metre = false, key = false;
+    for (auto at = places.lower_bound(lock.start); at != places.end() && *at < lock.end; ++at) {
+        const BarPosition was = before.timeMap.tickToBar(*at), now = after.timeMap.tickToBar(*at);
+        const MeterChange wasMeter = before.timeMap.meterAtBar(was.bar), nowMeter = after.timeMap.meterAtBar(now.bar);
+        const bool otherTempo = before.timeMap.microsAt(*at) != after.timeMap.microsAt(*at) || before.timeMap.ppq() != after.timeMap.ppq();
+        const bool otherMetre = wasMeter.numerator != nowMeter.numerator || wasMeter.denominator != nowMeter.denominator || was.tickInBar != now.tickInBar;
+        const bool otherKey = keyInForce(before, *at) != keyInForce(after, *at);
+        if (otherTempo || otherMetre || otherKey) first = std::min(first, *at);
+        tempo = tempo || otherTempo;
+        metre = metre || otherMetre;
+        key = key || otherKey;
+    }
+    std::vector<std::string> names;
+    if (tempo) names.push_back("tempo");
+    if (metre) names.push_back("metre");
+    if (key) names.push_back("key");
+    if (names.empty()) return {};
+    std::string out = "its " + names[0];
+    for (std::size_t i = 1; i < names.size(); ++i) out += (i + 1 == names.size() ? " and " : ", ") + names[i];
+    return out + " would change from bar " + std::to_string(before.timeMap.tickToBar(first).bar + 1);
+}
+
+// "track 'Bass' would change in bars 9, 11-12 and track 'Lead' would change in bar 9", "its chords would change",
+// "its tempo would change from bar 9" or (none of them) "its own entry would change".
 std::string whatChanges(const Composition& before, const Composition& after, const RegionLock& lock) {
     std::vector<std::string> parts;
     auto add = [&](const Track& named, const BarRanges& bars) {
@@ -131,6 +173,7 @@ std::string whatChanges(const Composition& before, const Composition& after, con
     RegionLock chords = lock;
     chords.kinds = lock.kinds & kRegionChords;
     if (chords.kinds != 0 && regionMaterialChanged(before, after, chords)) parts.push_back("its chords would change");
+    if (const std::string timing = timingChange(before, after, lock); !timing.empty()) parts.push_back(timing);
     if (parts.empty()) return "its own entry would change";
     std::string out;
     for (std::size_t i = 0; i < parts.size(); ++i) {
@@ -180,7 +223,7 @@ std::string sectionPart(const Composition& before, const Composition& after, con
     for (const auto& r : regions) {
         if (r.reason != label) continue;
         if (!found) found = &r;
-        if (regionMaterialChanged(before, after, r)) {
+        if (regionMaterialChanged(before, after, r) || !timingChange(before, after, r).empty()) {
             found = &r;
             break;
         }
@@ -203,6 +246,21 @@ std::string partOf(const Composition& before, const Composition& after, const st
         for (const auto& l : locks.value())
             if ("region:" + l.id == key) return regionName(before, l) + " is set (" + whatChanges(before, after, l) + ")";
     return key + " is locked";
+}
+
+// The bars of every locked section and region lock, under the name that lockViolations uses for it. Stored region locks that
+// cannot be read protect the whole song.
+std::vector<std::pair<std::string, RegionLock>> lockedBars(const Composition& c) {
+    std::vector<std::pair<std::string, RegionLock>> out;
+    for (auto& section : lockedSectionRegions(c)) {
+        std::string key = "section:" + section.reason;
+        out.emplace_back(std::move(key), std::move(section));
+    }
+    const auto locks = regionLocksOf(c);
+    if (!locks.ok()) out.emplace_back("region:malformed", wholeSong());
+    else
+        for (const auto& l : locks.value()) out.emplace_back("region:" + l.id, l);
+    return out;
 }
 
 // Region locks that `after` no longer holds as they were. When the stored locks cannot be read, they must stay as stored.
@@ -228,6 +286,9 @@ Status checkLocksBeforeSaving(const Composition& before, const Composition& afte
     std::set<std::string> seen;
     for (const auto& key : lockViolations(before, after))
         if (seen.insert(key).second) parts.push_back(partOf(before, after, key));
+    // Locked bars in which only the tempo, the metre or the key differs: the rule above does not look at these.
+    for (const auto& [key, lock] : lockedBars(before))
+        if (!seen.count(key) && !timingChange(before, after, lock).empty() && seen.insert(key).second) parts.push_back(partOf(before, after, key));
     for (auto& lost : lostRegionLocks(before, after)) parts.push_back(std::move(lost));
     if (parts.empty()) return okStatus();
     std::string text = "the change touches locked material, so nothing was saved: ";

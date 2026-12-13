@@ -14,14 +14,14 @@ Text: `the change touches locked material, so nothing was saved: PART; PART. Unl
 | lost region lock | `region lock rl1 (bars 5-6, reason: approved melody) would be lost` |
 | unreadable | `the region locks stored in the song cannot be read, so nothing in it may change` |
 
-Bars count from 1. When only chords differ, the part says `chords` instead of a track. At most eight parts, then `and N more`.
+Bars count from 1. When only chords differ, the part says `its chords would change`. Another tempo, metre or key in the locked bars is added in the same way: `its tempo and key would change from bar 9`, where the bar is the first locked one in which it differs. At most eight parts, then `and N more`.
 
 | Command | Where the text goes | Result |
 |---|---|---|
 | `beat-feel`, `pipeline --project --out` | stderr, `error: [locks.refused] ...` | exit 5, no file |
 | `mgl compile --base`, `mgl patch` and its dry run | stderr, `error: [locks.refused] ...` | exit 5, no file |
 | MCP tools that store a candidate | `mcp.workspace.transaction_refused` with `locks.refused: ...` | no candidate |
-| `edit.preview` | `refusal.code` = `locks.refused` | `ok` false |
+| `edit.preview` | `refusal.code` = `mcp.edit.refused`, as for every refused edit, with the message `locks.refused: ...` | `ok` false |
 | `mgl.compile_candidate` | `mcp.compile.locked` with the same text | no candidate |
 | `evolve.search` | an individual with `rejected` = `locks.refused` | not stored |
 

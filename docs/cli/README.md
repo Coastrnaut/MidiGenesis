@@ -70,8 +70,9 @@ refuse a change that touches them: exit 5, `[locks.refused]` with the track, the
 also not the plan of `mgl patch`. Its `--dry-run` refuses the same. Unlock the material first, or leave it out of the
 change. A change of a whole track with a locked section in it is refused, never done for half the track.
 
-Locked bars keep their notes, controllers, pitch bends, program changes and chords. They do not keep the settings of a track
-that is not locked itself (instrument, channel, mute); lock the track for that. Importing, converting and exporting an
+Locked bars keep their notes, controllers, pitch bends, program changes and chords, and the tempo, metre and
+key that hold in them: compiling a plan with another `KEY` over the song is refused too. They do not keep the settings of a
+track that is not locked itself (instrument, channel, mute); lock the track for that. Importing, converting and exporting an
 unchanged song is never refused for its locks.
 
 ### Generator strategies

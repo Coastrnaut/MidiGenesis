@@ -37,6 +37,7 @@ Questions 1 and 2 were answered by the lead; the others with documented, reversi
 - Q: What happens to a change of a whole track that has a locked section in it? → A: It is refused. Half a track is never changed without a word.
 - Q: Which exit code and which diagnostic code does a refusal have? → A: Exit code 5 (not valid), as a locked track has in these commands today, and the code `locks.refused`.
 - Q: Does a lock removed by the change count? → A: Yes, for every kind. A command is no way to unlock something; a person unlocks in the studio or the workspace.
+- Q: Do tempo, metre and key count? (asked by the lead after the first version) → A: Yes, in the bars of a locked section or region lock. One of the five commands, `mgl compile --base`, can give the song another key, so the shared check compares all three for all of them (see "Tempo, metre and key").
 - Q: What does `beat-feel` do when the region locks cannot be read? → A: It cannot know what to keep, so the shared check refuses.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -102,7 +103,7 @@ The musician gives one track a later beat and wants the locked bars to stay as t
 - **FR-005**: `mgl patch` MUST check before it writes the plan file or the song file, and its dry run MUST report the same refusal with the same exit code. The MCP tool `edit.preview` MUST say the same as `edit.apply`.
 - **FR-006**: A change of a whole track that holds locked bars (`adjust_track`) MUST be refused; it MUST NOT change only part of the track.
 - **FR-007**: `mgl compile --base` MUST carry the region locks of the base song into the new song, and the shared check MUST refuse a result that lost or altered a region lock. A plan that gives locked bars the same notes as before MUST pass, so that the advice to leave a section out of the change is true.
-- **FR-008**: Controller events, pitch bends, program changes and chords in locked bars MUST be protected like notes. Tempo and metre MUST stay as they are in every command of FR-001; the rule does not compare them (see Limits).
+- **FR-008**: Controller events, pitch bends, program changes and chords in locked bars MUST be protected like notes. Tempo, metre and key MUST stay in locked bars as they are heard there: what is in force at the start of the bars and every change inside them. A change that lies before the locked bars and still holds in them MUST be refused; one that is taken back before them, or that starts behind them, MUST pass.
 - **FR-009**: A song without locks MUST come out byte for byte as before, from every command of FR-001; a command that writes an unchanged song MUST never refuse because of a lock.
 - **FR-010**: The user guide MUST say that a song made with `song-from-source` does not carry over the locks of its source.
 
@@ -115,9 +116,25 @@ The musician gives one track a later beat and wants the locked bars to stay as t
 
 What the existing rule does not compare; this feature writes it down and does not change it:
 
-- Tempo, metre and key inside locked bars. None of the five commands changes the tempo or metre of an existing song: `beat-feel`, `pipeline` and `mgl patch` do not touch them, and `mgl compile --base` already refuses another tempo or metre map. `shape` writes tempo and needs its own care (Mac).
+- Tempo, metre and key for a locked track or a single locked note. Only locked bars (section, region lock) protect them. A locked track would otherwise freeze the tempo of the whole song.
 - Settings of a whole track that only has locked bars in it, not a lock of its own: instrument, channel, volume, pan, mute. `mgl patch` can therefore still give such a track another instrument. A locked track keeps them all.
-- The key of the song. A plan with another key can be compiled over a base; the notes and chords in locked bars must still be the same.
+- A plan compiled over a base (`mgl compile --base`) keeps the numbers of equal notes in locked bars only when the plan itself writes them. A plan whose `PATCH` writes notes into bars of a region lock gives them new numbers, so it is refused even when the notes are equal. This errs on the safe side.
+
+## Tempo, metre and key
+
+Read from the code on 2026-12-13: can the command give an existing song another tempo, metre or key?
+
+| Command | Tempo, metre | Key |
+|---|---|---|
+| `beat-feel` | no: it writes notes of one track | no |
+| `pipeline --project` | no: it writes notes of its output tracks and reads the rest | no |
+| `mgl patch`, MCP edit and `*.apply` tools, `evolve.search` | no: a plan with another tempo or metre map is refused (`mgl.tx.timeline_mismatch`), and no operation writes them | no: no operation writes the key |
+| `evolve.refine` | no: it changes notes and chords only | no |
+| `mgl compile --base`, `mgl.compile_candidate` on a session song | no: another map is refused (`mgl.compile.timeline_mismatch`) | **yes**: the new song has the keys of the plan |
+
+So the shared check compares all three. Tried by hand: before this, a plan that differed only in its `KEY` was compiled over a song with a locked section without a word.
+
+The workspace service has the same gap, noted here and not changed: its own rule does not look at tempo, metre or key. A key change on the harmony lane, a section edit that moves a tempo change, or a proposed song with another key passes although locked bars stand in another key or tempo afterwards. `mgl.compile_candidate` on a workspace song goes that way too. It needs a feature of its own, since undo, merge and replay use the same rule.
 
 ## Success Criteria *(mandatory)*
 

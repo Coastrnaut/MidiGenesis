@@ -23,3 +23,11 @@ Spec, plan and tasks read against each other and against the constitution, befor
 | SC-001..SC-003 | T010, T011, T013; T018; T003 |
 
 Constitution: no conflict. Requirements 10, tasks 18, every requirement has a task, no critical finding.
+
+## After the code (2026-12-13)
+
+- The lead asked whether tempo, metre and key can change in locked bars. The key can, through `mgl compile --base`. FR-008, the contract and T019 were added and the check was extended.
+- T018 by hand: ten songs from docs/lab (four of `ep-pilot`, six of `songs`), seven commands each: `mgl compile`, `compile --base`, `beat-feel` to a project and to MIDI, `pipeline`, `mgl patch` and its dry run. Program before the feature against program after: all files and all printed lines equal, 10 of 10.
+- By hand with locks: a section of 16 bars and a region lock of two bars. `compile --base` with another seed and with another key, `pipeline`, `mgl patch` and its dry run each end with exit code 5, name track, bars and lock, and leave no file; the program before wrote its files in all of these cases. The same plan and seed again passes. `beat-feel` keeps the notes in the locked bars.
+- Not tried by hand: the MCP tools, and everything in the test programs; those wait for the one full test run.
+- Tests whose expectation changes: none found, also not for tempo, metre and key. The MCP cases that compile over a locked song use the same key as the song.

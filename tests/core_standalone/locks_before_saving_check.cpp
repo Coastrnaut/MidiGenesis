@@ -23,6 +23,7 @@
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/midi/smf.h"
 #include "midigenesis/orchestration/lock_check.h"
 #include "subprocess.h"
 
@@ -184,6 +185,41 @@ void functionCases() {
         refusedWith(refusal(c, raise(0, 0)), "cannot be read, so nothing in it may change", "unreadable region locks, change");
         refusedWith(refusal(c, [](Composition& x) { x.metadata.erase(kRegionLocksKey); }), "cannot be read and would be lost", "unreadable region locks, lost");
     }
+    {  // tempo, metre and key as they are heard in locked bars (bars 5-8); a change before them that still holds there counts
+        Composition c = song();
+        c.sections[1].locked = true;
+        const std::string head = "section 'Chorus' (bars 5-8) is locked (";
+        refusedWith(refusal(c, [](Composition& x) { x.timeMap.setTempo(2 * kBar, 90); }), head + "its tempo would change from bar 5)", "a tempo change in bar 3 still holds in bar 5");
+        refusedWith(refusal(c, [](Composition& x) { x.timeMap.setTempo(6 * kBar, 90); }), head + "its tempo would change from bar 7)", "a tempo change in bar 7");
+        refusedWith(refusal(c, [](Composition& x) { x.keyChanges.push_back({1, {7, "major"}}); }), head + "its key would change from bar 5)", "a key change in bar 2 still holds in bar 5");
+        refusedWith(refusal(c, [](Composition& x) { x.key = {9, "minor"}; }), head + "its key would change from bar 5)", "another key of the song");
+        refusedWith(refusal(c, [](Composition& x) { x.keyChanges.push_back({7, {7, "major"}}); }), head + "its key would change from bar 8)", "a key change in bar 8");
+        refusedWith(refusal(c, [](Composition& x) { x.timeMap.setMeter(6, 3, 4); }), head + "its metre would change from bar 7)", "a metre change in bar 7");
+        refusedWith(refusal(c, [](Composition& x) { x.timeMap.setMeter(0, 3, 4); }), "its metre would change from bar 5", "another metre from the start");
+        refusedWith(refusal(c, [](Composition& x) { x.timeMap.setTempo(0, 90); x.key = {9, "minor"}; x.tracks[0].notes[16].pitch += 1; }),
+                    head + "track 'Bass' would change in bar 5 and its tempo and key would change from bar 5)", "notes, tempo and key in one part");
+        // What is taken back before the locked bars, or starts behind them, does not count.
+        check(refusal(c, [](Composition& x) {
+                  const double usual = x.timeMap.bpmAt(0);
+                  x.timeMap.setTempo(kBar, 90);
+                  x.timeMap.setTempo(4 * kBar, usual);
+                  x.keyChanges.push_back({1, {7, "major"}});
+                  x.keyChanges.push_back({4, x.key});
+              }).empty(), "a tempo and a key that are taken back at bar 5");
+        check(refusal(c, [](Composition& x) { x.timeMap.setTempo(8 * kBar, 90); x.timeMap.setMeter(8, 3, 4); x.keyChanges.push_back({8, {7, "major"}}); }).empty(),
+              "tempo, metre and key behind the locked bars");
+        // Eight 2/4 bars last as long as four 4/4 bars, so the locked bars begin and beat as before. (Their number differs, so the
+        // entry of the section is refused, but not for its metre.)
+        check(refusal(c, [](Composition& x) { x.timeMap.setMeter(0, 2, 4); x.timeMap.setMeter(8, 4, 4); x.sections[0].bars = 8; }).find("metre") == std::string::npos,
+              "another metre before the locked bars, with the same bar lines in them");
+
+        Composition r = song();
+        check(setRegionLocks(r, {region("rl1", 4 * kBar, 6 * kBar, {r.tracks[1].id}, kRegionNotes)}).ok(), "the region lock is valid");
+        refusedWith(refusal(r, [](Composition& x) { x.timeMap.setTempo(0, 90); }), "region lock rl1 (bars 5-6, reason: approved melody) is set (its tempo would change from bar 5)", "region lock, tempo");
+        check(refusal(r, [](Composition& x) { x.timeMap.setTempo(6 * kBar, 90); }).empty(), "region lock: the tempo behind it may change");
+        r.metadata[kRegionLocksKey] = "{broken";
+        refusedWith(refusal(r, [](Composition& x) { x.timeMap.setTempo(6 * kBar, 90); }), "cannot be read, so nothing in it may change", "unreadable region locks, tempo");
+    }
     {  // many locks: eight are named
         Composition c = song();
         for (int i = 0; i < 10; ++i) c.tracks[0].notes[static_cast<std::size_t>(i)].locked = true;
@@ -256,6 +292,44 @@ std::vector<Planted> sectionAndRegion() {
     return {{"section", "section 'B' (bars 5-8) is locked", [](Composition& c) { c.sections.back().locked = true; }},
             {"region", "region lock rl1 (bars 5-6, reason: approved melody)",
              [](Composition& c) { check(setRegionLocks(c, {region("rl1", 4 * kBar, 6 * kBar)}).ok(), "plant a region lock"); }}};
+}
+
+bool sameTimes(const Composition& a, const Composition& b) {
+    const auto& t = a.timeMap.tempos();
+    const auto& u = b.timeMap.tempos();
+    const auto& m = a.timeMap.meters();
+    const auto& n = b.timeMap.meters();
+    return a.timeMap.ppq() == b.timeMap.ppq() &&
+           std::equal(t.begin(), t.end(), u.begin(), u.end(), [](const TempoChange& p, const TempoChange& q) { return p.tick == q.tick && p.microsPerQuarter == q.microsPerQuarter; }) &&
+           std::equal(m.begin(), m.end(), n.begin(), n.end(),
+                      [](const MeterChange& p, const MeterChange& q) { return p.bar == q.bar && p.numerator == q.numerator && p.denominator == q.denominator; });
+}
+
+// beat-feel and pipeline have no option for tempo, metre or key. A song with a change of each comes out with the same ones; this
+// fails if one of them ever starts to change them.
+void timingCases(const Commands& x) {
+    Composition c = song();
+    c.timeMap.setTempo(0, 100);
+    c.timeMap.setTempo(2 * kBar, 90);
+    c.timeMap.setMeter(6, 3, 4);
+    c.key = {2, "minor"};
+    c.keyChanges.push_back({4, {5, "major"}});
+    check(saveProject(x.file("times.mgproj"), c).ok(), "save times");
+    x.done({"beat-feel", "times.mgproj", "--track", "Lead", "--delay-beats", "1", "--delay-ms", "30", "--out", "times-feel.mgproj"}, "times-feel.mgproj", "beat-feel, times");
+    const auto felt = loadProject(x.file("times-feel.mgproj"));
+    check(felt.ok() && sameTimes(c, felt.value()) && felt->key == c.key && felt->keyChanges == c.keyChanges, "beat-feel keeps tempo, metre and key");
+    // pipeline writes a MIDI file: compared with the MIDI file of the unchanged song.
+    x.done({"pipeline", "lead.json", "--project", "times.mgproj", "--out", "times-pipe.mid"}, "times-pipe.mid", "pipeline, times");
+    const auto bytes = midi::readFileBytes(x.file("times-pipe.mid"));
+    const auto smf = bytes.ok() ? midi::readSmf(bytes.value()) : Result<midi::SmfFile>{bytes.error()};
+    const auto plain = midi::readSmf(midi::writeSmf(midi::compositionToSmf(c)));
+    check(smf.ok() && plain.ok(), "read the MIDI files");
+    if (!smf.ok() || !plain.ok()) return;
+    midi::ImportReport report;
+    const auto got = midi::smfToComposition(smf.value(), report), want = midi::smfToComposition(plain.value(), report);
+    check(got.ok() && want.ok() && sameTimes(want.value(), got.value()) && got->key == want->key && got->keyChanges == want->keyChanges && want->timeMap.tempos().size() == 2 &&
+              want->timeMap.meters().size() == 2,
+          "pipeline keeps tempo, metre and key");
 }
 
 void pipelineCases(const Commands& x) {
@@ -331,6 +405,16 @@ void planCases(const Commands& x) {
         x.refused({"mgl", "compile", "plan.mgl", "--seed", "8", "--base", name, "--out", "other.mid", "--project", "other.mgproj"}, p.words, {"other.mid", "other.mgproj"},
                   std::string("compile --base, other notes, ") + p.name);
     }
+    // The same plan in another key. The locked bars would stand in that key, also when every note stayed.
+    std::string inG = kPlan;
+    inG.replace(inG.find("C_MAJOR"), 7, "G_MAJOR");
+    x.write("plan-g.mgl", inG);
+    for (const auto& p : cases)
+        x.refused({"mgl", "compile", "plan-g.mgl", "--seed", "7", "--base", std::string("plan-") + p.name + ".mgproj", "--out", "g.mid", "--project", "g.mgproj"},
+                  "its key would change from bar 5", {"g.mid", "g.mgproj"}, std::string("compile --base in another key, ") + p.name);
+    x.done({"mgl", "compile", "plan-g.mgl", "--seed", "7", "--base", "p.mgproj", "--out", "g-free.mid", "--project", "g-free.mgproj"}, "g-free.mgproj", "another key without locks");
+    auto patched = loadProject(x.file("plain2.mgproj"));
+    check(patched.ok() && sameTimes(base, patched.value()) && patched->key == base.key && patched->keyChanges == base.keyChanges, "mgl patch keeps tempo, metre and key");
     // A patch of bars outside the lock passes.
     {
         Composition c = base;
@@ -461,6 +545,7 @@ MG_TEST_MAIN_ARGS(locks_before_saving_check, int argc, char** argv) {
         fs::remove_all(x.dir, ec);
         fs::create_directories(x.dir, ec);
         pipelineCases(x);
+        timingCases(x);
         planCases(x);
         beatFeelCases(x);
         unchangedCases(x);
