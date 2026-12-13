@@ -356,6 +356,7 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
     r["notes_added"] = Json(static_cast<std::int64_t>(cand.diff.notesAdded.size()));
     r["notes_removed"] = Json(static_cast<std::int64_t>(cand.diff.notesRemoved.size()));
     r["notes_modified"] = Json(static_cast<std::int64_t>(cand.diff.notesModified.size()));
+    addHeard(r, cand.notes);
     Json prov = Json::object();
     prov["tool"] = Json("generator.apply");
     prov["tool_version"] = Json(kToolVersion);
@@ -477,13 +478,13 @@ void registerGeneratorTools(ToolRegistry& r) {
             "opened project (or of one of its candidates) through an MGL transaction: locked tracks, sections and notes are kept, "
             "the base revision must match, and neither the project nor any file is changed.",
             std::move(in),
-            parse(R"({"type":"object","required":["candidate_id","project_id","base_revision","revision","notes_added","notes_removed","notes_modified","provenance"],"properties":{
+            withHeard(parse(R"({"type":"object","required":["candidate_id","project_id","base_revision","revision","notes_added","notes_removed","notes_modified","provenance"],"properties":{
               "candidate_id":{"type":"string","pattern":"^c_[0-9a-f]{32}$"},"project_id":{"type":"string"},"base_revision":{"type":"string"},"revision":{"type":"string"},
               "notes_added":{"type":"integer","minimum":0},"notes_removed":{"type":"integer","minimum":0},"notes_modified":{"type":"integer","minimum":0},
               "provenance":{"type":"object","required":["tool","tool_version","strategy","version","seed","track","section","from_bar","to_bar","method_origin","transaction"],"properties":{
                 "tool":{"type":"string"},"tool_version":{"type":"integer"},"strategy":{"type":"string"},"version":{"type":"integer"},"seed":{"type":"integer"},
                 "track":{"type":"string"},"section":{"type":"string"},"from_bar":{"type":"integer"},"to_bar":{"type":"integer"},
-                "method_origin":{"type":"string"},"transaction":{"type":"string"}}}}})"),
+                "method_origin":{"type":"string"},"transaction":{"type":"string"}}}}})")),
             {"candidate.write", "score.read"}, SideEffect::CandidateWrite, apply);
 }
 

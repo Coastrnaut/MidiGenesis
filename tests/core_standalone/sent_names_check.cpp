@@ -15,6 +15,7 @@
 #include "midigenesis/ai/sent_names.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/orchestration/contextual_actions.h"
+#include "midigenesis/orchestration/parallel_roles.h"
 #include "midigenesis/orchestration/region_instructions.h"
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/orchestration/role_context.h"
@@ -102,7 +103,7 @@ int namesAndTheWayBack() {
     CHECK(!ai::hasPlainNames(song) && ai::hasPlainNames(shown));
     CHECK(shown.key.scale == "minor NEW RULE" && shown.chords[0].roman == "i NEW RULE" && shown.chords[0].symbol == "Am NEW RULE");
     CHECK(shown.tracks[1].notes == song.tracks[1].notes && shown.tracks[1].id == song.tracks[1].id);
-    CHECK(ai::hasPlainNames(mgtest::modeSong()) && ai::songForProvider(mgtest::modeSong()) == mgtest::modeSong());
+    CHECK(ai::hasPlainNames(mgtest::modeSong()) && toJson(ai::songForProvider(mgtest::modeSong())).dump() == toJson(mgtest::modeSong()).dump());
     return 0;
 }
 
@@ -128,6 +129,23 @@ int regionRequest() {
     plain.tracks = {"Bass"};
     const auto before = orch::instructionPayload(mgtest::modeSong(), plain, "v1");
     CHECK(before.ok() && has(before.value().payload.dump(), "\"Bass\"") && !has(before.value().payload.dump(), "Bass #"));
+    // A song that has the cleaned names from the start takes the way of a plain song and is sent letter for letter the same.
+    const Composition clean = ai::songForProvider(song);
+    CHECK(ai::hasPlainNames(clean));
+    orch::RegionInstruction same = in;
+    same.tracks = {names.at(1), names.at(3)};
+    const auto direct = orch::instructionPayload(clean, same, "v1");
+    CHECK(direct.ok() && direct.value().payload.dump() == text && direct.value().scopeText == sent.value().scopeText);
+    mgl::Project a, b;
+    a.score = song;
+    b.score = clean;
+    const auto one = orch::CompositionState::create(a), two = orch::CompositionState::create(b);
+    CHECK(one.ok() && two.ok());
+    for (const char* tool : {"song.sections", "song.harmony"}) {
+        const auto x = orch::runSongTool(tool, Json::object(), orch::SongToolTarget{one.state->current(), "harmony_specialist", std::nullopt, nullptr});
+        const auto y = orch::runSongTool(tool, Json::object(), orch::SongToolTarget{two.state->current(), "harmony_specialist", std::nullopt, nullptr});
+        CHECK(x.ok && y.ok && x.content == y.content);
+    }
     return 0;
 }
 

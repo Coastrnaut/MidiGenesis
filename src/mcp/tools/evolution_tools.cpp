@@ -574,6 +574,7 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
         e["revision"] = Json(cand->revision);
         e["transaction"] = Json(mgl::transactionToJson(all[idx].tx).dump());
         e["gate_passed"] = Json(all[idx].gatePassed);
+        addHeard(e, cand->notes);
         st.push_back(std::move(e));
     }
     Json rep = Json::object();
@@ -1177,6 +1178,7 @@ void registerEvolutionTools(ToolRegistry& r) {
                 "rejected":{"type":"string"},"rejected_gene":{"type":"integer","minimum":0},"guard_alarms":{"type":"array","items":{"type":"string"}}}}},
               "population_final":{"type":"array","items":{"type":"object","required":["id","rank","front"],"properties":{"id":{"type":"string"},"rank":{"type":"integer"},"front":{"type":"integer"}}}},
               "stored":{"type":"array","items":{"type":"object","required":["individual","candidate_id","revision","transaction","gate_passed"],"properties":{
+                "heard":{"type":"array","maxItems":20,"description":"what now sounds different and why; tell the person","items":{"type":"string"}},
                 "gate_passed":{"type":"boolean"},"individual":{"type":"string"},"candidate_id":{"type":"string","pattern":"^c_[0-9a-f]{32}$"},"revision":{"type":"string"},"transaction":{"type":"string"}}}},
               "report":{"type":"object","required":["evaluations","rejected","generations","stop_reason","budget"],"properties":{
                 "evaluations":{"type":"integer","minimum":0,"maximum":64},"rejected":{"type":"integer"},"generations":{"type":"integer"},

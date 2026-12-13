@@ -131,6 +131,15 @@ int voicingIsTold() {
             CHECK(!failed(r) && answer(r).contains("heard") == older);
             if (older) CHECK(has(answer(r)["heard"].asArray().at(0).asString(), "made again in track 'PAD'"));
         }
+        // The tools that choose an engine or search for one make the same bars again.
+        const Json made = h.call("generator.apply", {{"base_revision", Json(opened.revision)}, {"track", Json("PAD")}, {"strategy", Json("pad_voice_led")},
+                                                     {"seed", Json(7)}, {"section", Json("A")}});
+        CHECK(!failed(made) && answer(made).contains("heard") == older);
+        const Json genes = Json::parse(R"([{"track":"PAD","section":"A","strategies":["pad_voice_led"]}])").value();
+        const Json goals = Json::parse(R"([{"metric":"texture.polyphony_mean","sense":"more"}])").value();
+        const Json found = h.call("evolve.search", {{"base_revision", Json(opened.revision)}, {"genes", genes}, {"objectives", goals}, {"population", Json(2)},
+                                                    {"generations", Json(1)}, {"keep", Json(1)}, {"seed", Json(3)}, {"guards", Json(false)}});
+        CHECK(!failed(found) && answer(found)["stored"].asArray().at(0).contains("heard") == older);
     }
     return 0;
 }

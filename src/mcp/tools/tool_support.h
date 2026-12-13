@@ -218,6 +218,10 @@ inline void addHeard(Json& answer, const std::vector<mgl::Diagnostic>& found) {
 inline Json heardSchema() {
     return parse(R"({"type":"array","maxItems":20,"description":"what now sounds different and why; tell the person","items":{"type":"string"}})");
 }
+inline Json withHeard(Json answerSchema) {
+    answerSchema["properties"]["heard"] = heardSchema();
+    return answerSchema;
+}
 
 // Registers a built-in tool from its parts.
 inline void addTool(ToolRegistry& r, const char* name, const char* title, const std::string& description, Json in, Json out,
