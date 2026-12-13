@@ -719,11 +719,48 @@ std::string dawImportChecklist(const Json& m) {
     return o.str();
 }
 
+namespace {
+// MG-1520: the folders this export had to make. They are removed again, deepest first and only while empty, unless `keep`.
+struct MadeFolders {
+    std::vector<fs::path> made;  // outermost first
+    bool keep = false;
+    MadeFolders() = default;
+    MadeFolders(const MadeFolders&) = delete;
+    MadeFolders& operator=(const MadeFolders&) = delete;
+    ~MadeFolders() {
+        std::error_code ec;
+        if (!keep)
+            for (auto it = made.rbegin(); it != made.rend(); ++it) fs::remove(*it, ec);
+    }
+};
+
+// The folders of `dir` that do not exist, outermost first. False when the nearest existing part is not a folder, or when
+// nothing of the path exists (a missing drive).
+bool missingFolders(const fs::path& dir, std::vector<fs::path>& missing) {
+    std::error_code ec;
+    fs::path at = fs::absolute(dir, ec).lexically_normal();
+    if (ec) return false;
+    if (!at.has_filename()) at = at.parent_path();  // a trailing separator
+    while (!fs::exists(at, ec)) {
+        missing.insert(missing.begin(), at);
+        const fs::path up = at.parent_path();
+        if (up == at || up.empty()) return false;
+        at = up;
+    }
+    return fs::is_directory(at, ec);
+}
+}  // namespace
+
 Result<ProductionResult> exportProductionMidi(const Composition& c, const std::string& parentDir, const ProductionOptions& opt) {
     using R = Result<ProductionResult>;
     std::error_code ec;
     fs::path parent = pathFromUtf8(parentDir);
-    if (!fs::is_directory(parent, ec)) return R::fail("production.no_parent", "destination directory does not exist: " + parentDir);
+    std::vector<fs::path> missing;
+    if (!fs::is_directory(parent, ec)) {
+        if (!opt.createFolders) return R::fail("production.no_parent", "destination directory does not exist: " + parentDir);
+        if (!missingFolders(parent, missing) || missing.empty())
+            return R::fail("production.no_parent", "the destination folder cannot be made, a part of the path is not a folder: " + parentDir);
+    }
     bool anyEvents = false;
     bool anyMuted = false;  // a muted track with music that the option leaves out
     for (const auto& t : c.tracks) {
@@ -777,6 +814,11 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     char token[32];
     std::snprintf(token, sizeof token, "%llx", static_cast<unsigned long long>(std::chrono::steady_clock::now().time_since_epoch().count()));
     fs::path staging = parent / pathFromUtf8(name + ".partial-" + token);
+    MadeFolders folders;  // MG-1520: every check has passed by now
+    for (const auto& dir : missing) {
+        if (fs::create_directory(dir, ec)) folders.made.push_back(dir);  // false without an error: somebody else just made it
+        if (ec) return R::fail("production.io", "cannot make the destination folder: " + ec.message());
+    }
     fs::create_directories(staging / "stems", ec);
     if (ec) return R::fail("production.io", "cannot create staging folder: " + ec.message());
     auto cleanup = [&] { std::error_code e2; fs::remove_all(staging, e2); };
@@ -954,6 +996,7 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     if (fs::exists(finalDir, ec)) { cleanup(); return R::fail("production.exists", "destination appeared during export: " + pathToUtf8(finalDir)); }
     fs::rename(staging, finalDir, ec);
     if (ec) { cleanup(); return R::fail("production.io", "cannot move the export into place: " + ec.message()); }
+    folders.keep = true;
     res.directory = pathToUtf8(finalDir);
     res.keyswitches = p.keyswitches;
     res.laneEvents = p.laneEvents;

@@ -78,6 +78,7 @@ struct ProductionOptions {
     std::vector<ControllerLane> lanes;
     bool excludeMuted = false;  // MG-1390: muted tracks are left out of the song file, the stems and the clips
     std::string name;  // folder / song file stem; empty = composition title
+    bool createFolders = false;  // MG-1520: make the missing folders of parentDir; they are removed again if the export fails
     std::vector<ClipRequest> clips;  // MG-1040: written under clips/<folder>/; empty = no clips (song and stems unchanged)
     // MG-1077 test hook (as BundleOptions::failAfterFile): after writing this relative file the export fails with
     // production.io and removes its staging folder; empty = off (outputs byte-identical).
@@ -140,7 +141,7 @@ struct ProductionResult {
 bool clipSmf(const ProductionSmf& p, std::size_t trackIndex, ClipRecord& rec, midi::SmfFile& out);
 // Writes <parentDir>/<name>/ {<name>.mid, stems/NN-<track>.mid, stems.json, daw_import_checklist.md} through a
 // staging folder renamed into place; refuses an existing destination (production.exists) and leaves nothing behind
-// on failure.
+// on failure. A missing parentDir is production.no_parent unless opt.createFolders is set; a path through a file always is.
 Result<ProductionResult> exportProductionMidi(const Composition& c, const std::string& parentDir, const ProductionOptions& opt);
 std::string dawImportChecklist(const Json& stemsMetadata);
 

@@ -73,7 +73,7 @@ midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME]
 ```
 
 Writes `DIR/NAME/` with `NAME.mid`, `stems/NN-<track>.mid`, `stems.json` and `daw_import_checklist.md`, ready to
-drag into a DAW. It never changes the project and never overwrites an existing `DIR/NAME` (exit 3). `--exclude-muted`
+drag into a DAW. Missing folders of `DIR` are made, and removed again if the export fails. It never changes the project and never overwrites an existing `DIR/NAME` (exit 3). `--exclude-muted`
 leaves muted tracks out of the song file and the stems. Articulation maps and controller lanes: [production MIDI export](../lab/reference/production/midi-production-export.md).
 
 Change note (MG-878, 2026-12-06): an input file that cannot be read (missing, not a file, no access) exits 3 (I/O), as

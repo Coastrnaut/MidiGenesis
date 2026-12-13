@@ -123,6 +123,12 @@ add_test(NAME cli.midi_export.exclude_muted_song_file COMMAND ${CMAKE_COMMAND} "
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_exclude_muted.cmake")
 set_tests_properties(cli.midi_export.exclude_muted_song_file PROPERTIES TIMEOUT 120
     PASS_REGULAR_EXPRESSION "midi_export_exclude_muted: OK")
+# MG-1520: missing folders of --dir are made; a refused export leaves none behind.
+add_test(NAME cli.midi_export.creates_folders COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/midi_export_creates_folders"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_creates_folders.cmake")
+set_tests_properties(cli.midi_export.creates_folders PROPERTIES TIMEOUT 120
+    PASS_REGULAR_EXPRESSION "midi_export_creates_folders: OK")
 # MG-1387: two versions rendered for an A/B comparison, loudness matched or not.
 mg_test_program(mg_core_tests render_ab_loudness_check core_standalone/render_ab_loudness_check.cpp)
 target_link_libraries(render_ab_loudness_check PRIVATE mg_core)

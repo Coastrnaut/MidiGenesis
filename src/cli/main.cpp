@@ -999,6 +999,7 @@ int cmdMidiExport(const Args& a) {
         o.lanes = lanes.value();
     }
     o.excludeMuted = a.has("exclude-muted");
+    o.createFolders = true;  // MG-1520: as `export` does
     o.name = a.get("name");
     auto r = exporter::exportProductionMidi(c.value(), a.get("dir"), o);
     if (!r) {
