@@ -16,7 +16,7 @@
 
 ## Phase 4: Finish
 
-- [ ] T006 Register the tests and their rows in `tests/test-audit.tsv`; compile
+- [x] T006 Register the tests and their rows in `tests/test-audit.tsv`; compile
 - [ ] T007 Run the three tests (quickstart.md). Run deferred to the final test run.
 
 T002 before T003 and T005. MVP: Phases 1 and 2.
