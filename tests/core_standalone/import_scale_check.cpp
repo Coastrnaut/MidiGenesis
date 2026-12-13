@@ -193,7 +193,7 @@ int same() {
 }
 }  // namespace
 
-int main(int argc, char** argv) {
+MG_TEST_MAIN_ARGS(import_scale_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "";
     if (which == "limit") return limit();
     if (which == "same") return same();
