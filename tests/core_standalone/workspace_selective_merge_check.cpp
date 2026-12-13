@@ -750,49 +750,244 @@ int checkBringingATrackBack() {
     return 0;
 }
 
-// MG-3557: 300 made-up pairs of versions with one removed track; for each answer the track is the one of the chosen version.
+// ---- MG-3557 amendment 001: notes that were moved between tracks ----
+
+// Note `k` of track `from` goes to track `to`, with its number.
+Composition movedNote(Composition c, int from, int k, int to) {
+    auto& notes = c.tracks[static_cast<std::size_t>(from)].notes;
+    const mg::Note n = notes[static_cast<std::size_t>(k)];
+    notes.erase(notes.begin() + k);
+    c.tracks[static_cast<std::size_t>(to)].notes.push_back(n);
+    c.tracks[static_cast<std::size_t>(to)].sortEvents();
+    return c;
+}
+
+Composition withoutNote(Composition c, int track, int k) {
+    auto& notes = c.tracks[static_cast<std::size_t>(track)].notes;
+    notes.erase(notes.begin() + k);
+    return c;
+}
+
+bool eachNumberOnce(const Composition& c) {
+    std::set<StableId> seen;
+    for (const mg::Track& t : c.tracks)
+        for (const mg::Note& n : t.notes)
+            if (!seen.insert(n.id).second) return false;
+    return true;
+}
+
+// The same note, whatever its number is.
+bool holds(const mg::Track* track, mg::Note wanted) {
+    if (!track) return false;
+    for (const mg::Note& n : track->notes) {
+        wanted.id = n.id;
+        if (n == wanted) return true;
+    }
+    return false;
+}
+
+std::string trackKey(StableId id) { return "track:" + std::to_string(id); }
+std::string noteKey(StableId id) { return "note:" + std::to_string(id); }
+
+// Case A: the current version moved a note from the removed track to one track, the other version moved it to another one or deleted
+// it. "Take base" everywhere gives it once, in its old track.
+int checkMovedNoteAndBase() {
+    const Composition base = song(3);
+    const StableId id = base.tracks[1].id;
+    const mg::Note x = note(base, 1, 2);
+    const Composition here = movedNote(base, 1, 2, 0);
+    for (const Composition& there : {movedNote(base, 1, 2, 2), withoutNote(base, 1, 2)})
+        for (const bool mineRemoved : {true, false}) {
+            const StagedMerge staged = mineRemoved ? mergeOf(base, withoutTrack(here, 1), there) : mergeOf(base, here, withoutTrack(there, 1));
+            const auto all = answered(staged, ConflictChoice::TakeBase);
+            CHECK(all.ok() && eachNumberOnce(all->proposed.score));
+            CHECK(all->proposed.score.tracks.size() == 3 && all->renumbered.empty());
+            for (const mg::Track& t : base.tracks) CHECK(trackIn(all.value(), t.id)->notes == t.notes);
+            CHECK(holds(trackIn(all.value(), id), x));
+        }
+    return 0;
+}
+
+// Case B: the answer about the note says "not there", the answer about the track brings it back.
+int checkNoteAnswerBeforeTrack() {
+    Composition base = song(3);
+    base.tracks[2].locked = true;
+    const StableId id = base.tracks[1].id, x = note(base, 1, 2).id;
+    const StagedMerge toLocked = mergeOf(base, withoutTrack(base, 1), movedNote(base, 1, 2, 2));
+    CHECK(toLocked.conflicts.size() == 2);
+    const auto one = resolveConflicts(toLocked, {{trackKey(id), ConflictChoice::TakeBase, std::nullopt}, {noteKey(x), ConflictChoice::KeepCurrent, std::nullopt}});
+    CHECK(one.ok() && *trackIn(one.value(), id) == base.tracks[1] && trackIn(one.value(), base.tracks[2].id)->notes == base.tracks[2].notes);
+
+    const Composition open = song(3);
+    const StagedMerge deleted = mergeOf(open, withoutNote(open, 1, 2), withoutTrack(movedNote(open, 1, 2, 2), 1));
+    CHECK(deleted.conflicts.size() == 2);
+    const auto two = resolveConflicts(deleted, {{trackKey(id), ConflictChoice::TakeBase, std::nullopt}, {noteKey(x), ConflictChoice::KeepCurrent, std::nullopt}});
+    CHECK(two.ok() && *trackIn(two.value(), id) == open.tracks[1] && eachNumberOnce(two->proposed.score));
+    const auto apart = resolveConflicts(deleted, {{trackKey(id), ConflictChoice::KeepCurrent, std::nullopt}, {noteKey(x), ConflictChoice::TakeIncoming, std::nullopt}});
+    CHECK(apart.ok() && trackIn(apart.value(), id)->notes.size() == 7 && trackIn(apart.value(), open.tracks[2].id)->notes.size() == 9);
+    return 0;
+}
+
+// Case C: one track stays, the other one comes back, and both have the note. Tried with the kept track before and after the other one.
+int checkTrackKeepsItsNotes() {
+    const Composition base = song(3);
+    for (const auto& [kept, back] : {std::pair<int, int>{1, 2}, {2, 1}}) {
+        const StableId stays = base.tracks[static_cast<std::size_t>(kept)].id, comes = base.tracks[static_cast<std::size_t>(back)].id;
+        const mg::Note x = note(base, kept, 2);
+        Composition mine = base;
+        mine.tracks[static_cast<std::size_t>(kept)].name = "Mine";
+        const StagedMerge staged = mergeOf(base, withoutTrack(mine, back), withoutTrack(movedNote(base, kept, 2, back), kept));
+        CHECK(staged.conflicts.size() == 2);
+        const auto both = resolveConflicts(staged, {{trackKey(stays), ConflictChoice::KeepCurrent, std::nullopt}, {trackKey(comes), ConflictChoice::TakeIncoming, std::nullopt}});
+        CHECK(both.ok() && eachNumberOnce(both->proposed.score));
+        CHECK(*trackIn(both.value(), stays) == mine.tracks[static_cast<std::size_t>(kept)]);
+        CHECK(trackIn(both.value(), comes)->notes.size() == 9 && holds(trackIn(both.value(), comes), x));
+        CHECK(both->renumbered.size() == 1 && both->renumbered[0].first == x.id);
+        CHECK(findNote(both->proposed.score, both->renumbered[0].second)->start == x.start);
+        const auto theirs = answered(staged, ConflictChoice::TakeIncoming);
+        CHECK(theirs.ok() && !trackIn(theirs.value(), stays) && theirs->renumbered.empty());
+        CHECK(trackIn(theirs.value(), comes)->notes.size() == 9 && findNote(theirs->proposed.score, x.id));
+    }
+    return 0;
+}
+
+// Case D: only bar 1 is merged, and the note left the removed track in bar 4.
+int checkBarsAndMovedNotes() {
+    const Composition base = song(3);
+    const StableId id = base.tracks[1].id, other = base.tracks[2].id;
+    const mg::Note x = note(base, 1, 6);
+    MergeScope bar;
+    bar.begin = 0;
+    bar.end = 1920;
+    Composition there = movedNote(base, 1, 6, 2);
+    there.tracks[1].name = "Theirs";
+    const StagedMerge asked = mergeOf(base, withoutTrack(base, 1), there, bar);
+    CHECK(asked.conflicts.size() == 1);
+    const auto take = answered(asked, ConflictChoice::TakeIncoming);
+    CHECK(take.ok() && trackIn(take.value(), id)->notes.size() == 7 && trackIn(take.value(), other)->notes.size() == 9);
+    CHECK(findNote(take->proposed.score, x.id));
+    const StagedMerge silent = mergeOf(base, base, withoutTrack(there, 1), bar);
+    CHECK(silent.clean() && !trackIn(silent, id) && trackIn(silent, other)->notes.size() == 9 && findNote(silent.proposed.score, x.id));
+    // A note that moved between two other tracks outside the bars stays where it is.
+    const StagedMerge outside = mergeOf(base, base, withoutTrack(movedNote(base, 0, 6, 2), 1), bar);
+    CHECK(outside.clean() && trackIn(outside, base.tracks[0].id)->notes == base.tracks[0].notes);
+    return 0;
+}
+
+// Case E: next to locked music only the answers that work are offered.
+int checkOnlyUsableAnswers() {
+    using C = ConflictChoice;
+    Composition base = song(3);
+    base.tracks[2].locked = true;
+    const StableId id = base.tracks[1].id;
+    Composition named = base;
+    named.tracks[1].name = "Mine";
+    for (const Composition& mine : {base, named}) {  // without another change there was no question before, and the note was lost
+        const StagedMerge staged = mergeOf(base, mine, withoutTrack(movedNote(base, 1, 2, 2), 1));
+        const auto rows = conflictRows(staged);
+        CHECK(rows.size() == 1 && rows[0].key == trackKey(id) && rows[0].reason == "locked");
+        CHECK(rows[0].options == std::vector<C>({C::KeepCurrent, C::TakeBase}));
+        for (const C choice : rows[0].options) {
+            const auto done = answered(staged, choice);
+            CHECK(done.ok() && trackIn(done.value(), id)->notes == base.tracks[1].notes);
+        }
+        CHECK(CODE(answered(staged, C::TakeIncoming), "ws.merge.resolution"));
+    }
+
+    const Composition open = song(2);
+    Composition gone = withoutTrack(open, 1);
+    mg::RegionLock lock;
+    lock.id = "rl1";
+    lock.start = 0;
+    lock.end = 1920;
+    lock.reason = "approved";
+    CHECK(mg::setRegionLocks(gone, {lock}).ok());
+    Composition theirs = open;
+    theirs.tracks[1].name = "Theirs";
+    const auto none = conflictRows(mergeOf(open, gone, theirs));
+    CHECK(none.size() == 1 && none[0].options == std::vector<C>{C::KeepCurrent});
+    theirs.tracks[1].notes.erase(theirs.tracks[1].notes.begin(), theirs.tracks[1].notes.begin() + 2);  // nothing in the locked bar
+    const StagedMerge later = mergeOf(open, gone, theirs);
+    const auto some = conflictRows(later);
+    CHECK(some.size() == 1 && some[0].options == std::vector<C>({C::KeepCurrent, C::TakeIncoming}));
+    const auto done = answered(later, C::TakeIncoming);
+    CHECK(done.ok() && *trackIn(done.value(), open.tracks[1].id) == theirs.tracks[1]);
+    return 0;
+}
+
+// A-002: the answer about a note puts it into a track, and the answer about that track has no such note.
+int checkNoteAgainstTrackAnswer() {
+    const Composition base = song(3);
+    const StableId id = base.tracks[1].id, x = note(base, 1, 2).id;
+    const StagedMerge staged = mergeOf(base, withoutTrack(movedNote(base, 1, 2, 0), 1), movedNote(base, 1, 2, 2));
+    for (const ConflictChoice track : {ConflictChoice::KeepCurrent, ConflictChoice::TakeIncoming}) {
+        const auto done = resolveConflicts(staged, {{trackKey(id), track, std::nullopt}, {noteKey(x), ConflictChoice::TakeBase, std::nullopt}});
+        CHECK(CODE(done, "ws.merge.resolution"));
+        CHECK(done.error().message.find("note " + std::to_string(x)) != std::string::npos);
+        CHECK(done.error().message.find("'" + base.tracks[1].name + "'") != std::string::npos);
+    }
+    return 0;
+}
+
+// MG-3557: 300 made-up pairs of versions with one removed track. Both versions also move notes between tracks, the other one changes the
+// track as well. The expected result is read from the chosen version only.
 int checkRemovedTracksAgainstOracle() {
     std::mt19937 rng(3557);
+    const auto pick = [&](std::size_t n) { return static_cast<int>(rng() % n); };
+    int withMoves = 0;
     for (int round = 0; round < 300; ++round) {
         const Composition base = song(3, 10);
-        const int removed = static_cast<int>(rng() % 3);
+        const int removed = pick(3);
         const StableId id = base.tracks[static_cast<std::size_t>(removed)].id;
-        const Composition gone = withoutTrack(base, removed);
-        Composition changed = base;
+        const auto moveSome = [&](Composition c) {
+            for (int m = pick(4); m > 0; --m) {
+                const int from = pick(3), to = (from + 1 + pick(2)) % 3;
+                c = movedNote(c, from, pick(c.tracks[static_cast<std::size_t>(from)].notes.size()), to);
+                ++withMoves;
+            }
+            return c;
+        };
+        const Composition gone = withoutTrack(moveSome(base), removed);
+        Composition changed = moveSome(base);
         mg::Track& t = changed.tracks[static_cast<std::size_t>(removed)];
-        if (rng() % 2) t.name = "Renamed";
-        const int edits = 1 + static_cast<int>(rng() % 5);
-        for (int e = 0; e < edits; ++e) {
-            const std::size_t k = rng() % t.notes.size();
-            switch (rng() % 3) {
-                case 0: t.notes.erase(t.notes.begin() + static_cast<long>(k)); break;
-                case 1: t.notes[k].pitch = 100 + static_cast<int>(rng() % 4); break;
-                default: {
-                    mg::Note n = t.notes[k];
-                    n.id = changed.allocateId();
-                    t.notes.insert(t.notes.begin() + static_cast<long>(k), n);
-                }
+        t.name = "Renamed";
+        for (int e = pick(4); e > 0; --e) {
+            const int k = pick(t.notes.size());
+            if (rng() % 3 == 0) {
+                t.notes.erase(t.notes.begin() + k);
+            } else if (rng() % 2) {
+                t.notes[static_cast<std::size_t>(k)].pitch = 100 + pick(4);
+            } else {
+                mg::Note n = t.notes[static_cast<std::size_t>(k)];
+                n.id = changed.allocateId();
+                n.pitch = 110;
+                t.notes.push_back(n);
+                t.sortEvents();
             }
         }
-        t.sortEvents();
-        if (t == base.tracks[static_cast<std::size_t>(removed)]) continue;  // an added note was taken away again: nothing changed
         const bool mine = rng() % 2 == 0;  // which of the two is the current version
-        const StagedMerge staged = mine ? mergeOf(base, changed, gone) : mergeOf(base, gone, changed);
-        CHECK(staged.conflicts.size() == 1);
+        const Composition &current = mine ? changed : gone, &incoming = mine ? gone : changed;
+        const StagedMerge staged = mergeOf(base, current, incoming);
         for (const ConflictChoice choice : {ConflictChoice::KeepCurrent, ConflictChoice::TakeIncoming, ConflictChoice::TakeBase}) {
             const auto done = answered(staged, choice);
-            CHECK(done.ok());
+            CHECK(done.ok() && eachNumberOnce(done->proposed.score));
+            const Composition& chosen = choice == ConflictChoice::KeepCurrent ? current : choice == ConflictChoice::TakeIncoming ? incoming : base;
+            const Composition& other = choice == ConflictChoice::KeepCurrent ? incoming : current;
+            const auto inChosen = std::find_if(chosen.tracks.begin(), chosen.tracks.end(), [&](const mg::Track& x) { return x.id == id; });
             const mg::Track* result = trackIn(done.value(), id);
-            if (choice == ConflictChoice::TakeBase) {
-                CHECK(result && *result == base.tracks[static_cast<std::size_t>(removed)]);
-            } else if ((choice == ConflictChoice::KeepCurrent) == mine) {
-                CHECK(result && *result == t);
-            } else {
-                CHECK(!result);
-            }
-            for (const mg::Track& other : gone.tracks) CHECK(*trackIn(done.value(), other.id) == other);
+            CHECK((inChosen != chosen.tracks.end()) == (result != nullptr));
+            if (result) CHECK(result->notes.size() == inChosen->notes.size());
+            for (const mg::Track& from : chosen.tracks)
+                for (const mg::Note& n : from.notes) {
+                    if (holds(trackIn(done.value(), from.id), n)) continue;
+                    // Only a note that the chosen version left alone may be elsewhere: where the other version, or with "take base" one
+                    // of the two, moved it.
+                    CHECK(from.id != id && findNote(base, n.id) && *findNote(base, n.id) == n && findNote(done->proposed.score, n.id));
+                    CHECK(choice == ConflictChoice::TakeBase || findNote(other, n.id));
+                }
         }
     }
+    CHECK(withMoves > 300);
     return 0;
 }
 
@@ -846,7 +1041,8 @@ MG_TEST_MAIN(workspace_selective_merge_core_check) {
     if (checkEngineRecords()) return 1;
     if (checkSoundsAfterAnswers() || checkEnginesAfterAnswers()) return 1;
     if (checkOneQuestionPerTrack() || checkKeepingATrack() || checkBringingATrackBack()) return 1;
-    if (checkRemovedTracksAgainstOracle()) return 1;
+    if (checkMovedNoteAndBase() || checkNoteAnswerBeforeTrack() || checkTrackKeepsItsNotes() || checkBarsAndMovedNotes()) return 1;
+    if (checkOnlyUsableAnswers() || checkNoteAgainstTrackAnswer() || checkRemovedTracksAgainstOracle()) return 1;
     std::puts("workspace_selective_merge_check: OK");
     return 0;
 }
