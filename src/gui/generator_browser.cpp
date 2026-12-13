@@ -93,6 +93,7 @@ GeneratorBrowserPanel::GeneratorBrowserPanel(StudioDocument* doc, const QString&
     : QWidget(parent), doc_(doc), settingsFile_(settingsFile) {
     setObjectName("generatorBrowser");
     setAccessibleName(tr("Generator browser"));
+    previewWorker_.setMaxThreadCount(1);  // MG-1544: previews are computed one after another
     const auto& reg = gen::GeneratorRegistry::builtin();
 
     // Filters.
