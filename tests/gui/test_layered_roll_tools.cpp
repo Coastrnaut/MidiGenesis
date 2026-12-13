@@ -15,7 +15,11 @@
 
 #include "../core_standalone/pianoroll_multitrack_fixture.h"
 #include "document.h"
+#include "editors.h"
 #include "midigenesis/pianoroll/expression.h"
+#include "midigenesis/timeline/hierarchy.h"
+#include "midigenesis/timeline/range.h"
+#include "midigenesis/timeline/selection.h"
 #include "pianoroll_edit.h"
 #include "pianoroll_keyboard.h"
 #include "pianoroll_raster.h"
@@ -111,6 +115,7 @@ private slots:
     void rangeAndJumpAreDistinct();
     void momentaryScope();
     void earlierSelection();
+    void otherSongStartsUnselected();
 };
 
 // MG-1503
@@ -311,6 +316,7 @@ void TestLayeredRollTools::timeRangeKeys() {
     emit r.doc.projectOpened();
     QVERIFY(r.view.gesture().timeRange().empty());
     QCOMPARE(r.view.gesture().lastLength(), Tick(0));
+    r.view.adoptSelection({r.a[0]});  // the selection went with the last song, too
     QTest::keyClick(&r.view, Qt::Key_Right, kRangeKeys);
     QVERIFY(!r.view.gesture().timeRange().empty());
     r.doc.loadSong(r.song, QStringLiteral("New"));
@@ -677,6 +683,50 @@ void TestLayeredRollTools::earlierSelection() {
     r.view.showStatus(QString());
     QTest::keyClick(&r.view, Qt::Key_U, Qt::ShiftModifier);
     QCOMPARE(r.view.statusText(), QStringLiteral("There is no earlier selection."));
+}
+
+// Another song whose tracks and notes have the same numbers: nothing stays selected, here and in the other views.
+void TestLayeredRollTools::otherSongStartsUnselected() {
+    tl::SharedSelection shared;
+    Rig r;
+    r.editor->setSharedSelection(&shared);
+    gui::PianoRollWidget single(&r.doc);  // the roll of one track has a chosen note of its own
+    single.setTrack(r.A);
+    Composition other = r.song;
+    for (Track& t : other.tracks)
+        for (Note& n : t.notes) n.start += 240;
+    for (const bool project : {false, true}) {
+        const Composition& next = project ? r.song : other;
+        QTest::mouseClick(&r.view, Qt::LeftButton, {}, r.on(r.a[1]));
+        QTest::keyClick(&r.view, Qt::Key_Right, Qt::ControlModifier);
+        QVERIFY(!chosen(r).empty() && r.view.gesture().cursor() != 0);
+        QVERIFY(!shared.notes().empty());
+        auto lanes = tl::Timeline::build(r.doc.comp());
+        QVERIFY(lanes.ok());
+        auto bars = tl::selectBars(lanes.value(), r.doc.comp(), 0, 1);
+        QVERIFY(bars.ok());
+        shared.setRange(std::move(bars).take());
+        QVERIFY(!chosen(r).empty());
+        single.select(r.a[1]);
+        QSignalSpy told(&r.view, &gui::LayeredRollWidget::selectionChanged);
+        if (project) {
+            r.doc.setComposition(next, QStringLiteral("fixture"));
+            emit r.doc.projectOpened();
+        } else {
+            r.doc.loadSong(next, QStringLiteral("Import MIDI"));
+        }
+        QVERIFY(chosen(r).empty() && shared.notes().empty());
+        QVERIFY(!shared.range());
+        QCOMPARE(single.selected(), StableId(0));
+        QCOMPARE(r.view.gesture().cursor(), StableId(0));
+        QVERIFY(told.count() >= 1);
+        const std::string loaded = r.json();
+        QCOMPARE(loaded, toJson(next).dump());
+        QTest::keyClick(&r.view, Qt::Key_Delete);
+        QTest::keyClick(&r.view, Qt::Key_Up);
+        QCOMPARE(r.json(), loaded);
+    }
+    r.editor->setSharedSelection(nullptr);
 }
 
 MG_QTEST_MAIN(test_layered_roll_tools, TestLayeredRollTools)

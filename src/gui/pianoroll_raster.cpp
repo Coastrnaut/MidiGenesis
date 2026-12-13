@@ -795,12 +795,15 @@ void LayeredRollWidget::setWideScope(bool on) {
 }
 
 void LayeredRollWidget::forgetSong() {
-    gesture_.forgetSong();
+    stopHearing();
+    const bool dropped = gesture_.forgetSong();
     zoomHistory_.clear();
     selectionHistory_.clear();
     addedDrumRows_.clear();
     refreshDrumRows();
     updateAccessibleText();
+    if (dropped) emit selectionChanged();
+    update();
 }
 
 void LayeredRollWidget::updateAccessibleText() {

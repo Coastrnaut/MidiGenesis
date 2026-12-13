@@ -166,10 +166,9 @@ public:
     bool dragging() const { return state_ == State::Dragging; }
     const DragPreview& preview() const { return preview_; }
     StableId pressedNote() const { return pressNote_; }  // MG-1560: the note the drag started on
-    void forgetSong() {  // another song was opened: its time range and last length mean nothing there
-        timeRange_ = {};
-        lastLength_ = 0;
-    }
+    // Another song was opened. Notes are numbered anew in every song, so nothing that was chosen by number may stay: the
+    // selection, the cursor, a held gesture, the time range and the last length go. True when notes were selected.
+    bool forgetSong();
 
 private:
     enum class State : std::uint8_t { Idle, Pressed, Dragging, Marquee, Drawing };

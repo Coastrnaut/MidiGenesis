@@ -348,6 +348,18 @@ bool RollGesture::cancel() {
     return restored;
 }
 
+bool RollGesture::forgetSong() {
+    cancelPick();
+    const bool had = !selection_.empty() || !preSelection_.empty();
+    reset();
+    selection_.clear();
+    marqueeBase_.clear();
+    cursor_ = 0;
+    timeRange_ = {};
+    lastLength_ = 0;
+    return had;
+}
+
 GestureResult RollGesture::deleteSelection() {
     cancel();
     if (selection_.empty()) return refuse("pianoroll.empty_selection", "Nothing is selected.");

@@ -51,6 +51,7 @@ LayeredRollEditor::LayeredRollEditor(StudioDocument* doc, LayeredRollWidget* vie
     const auto otherSong = [this] {  // MG-1503, MG-1574: a project, or a new, composed or imported song
         endWideScope();
         view_->forgetSong();
+        if (shared_) shared_->clearRange();  // a range of bars chosen in the last song would select notes of this one
     };
     connect(doc_, &StudioDocument::projectOpened, this, otherSong);
     connect(doc_, &StudioDocument::songLoaded, this, otherSong);
