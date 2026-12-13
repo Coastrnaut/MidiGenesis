@@ -276,3 +276,9 @@ Research §173 says the selfcheck_failed outcomes on records with check, census 
 9. **E15 reason wording.** op.log:133 records "runner timeout"; dv 65 corrects this to the zip64 bundle failure. The operator log itself is append-only and was not changed.
 10. **Out of scope of OUT.** The MG-375 dry2 folder is in the MidiGenesis repo's out/x38-tools/dry2, not in OUT. I did not check it for MANIFEST.sha256 or index.csv.
 11. **Holdout.** The E39-r2 sub-run folder list was read only up to E-29 in a truncated listing; I did not list it further, to stay clear of any sealed-entry names.
+
+## Dated notes
+
+**2026-12-12, two corrections from a reader who did not write this record** (research rulings §241; deviations.md item 75). The text above is unchanged.
+- **Section 3, totals.** 933.622328 USD billed and 938.731478 USD in the run logs are not final. The first count missed the log of the MG-642 rerun of 2026-12-08, which adds 0.590420 USD to both. The corrected totals are 934.212748 USD and 939.321898 USD. The rows per key and per share above do not contain this amount.
+- **Section 3, last send on key 5.** The reader found 13:13:12 EST on 2026-12-11 for the last request that was sent; 13:13:31 is the time of its answer. The dispatch at 13:13:31.935 was refused before sending, as the record says above.
