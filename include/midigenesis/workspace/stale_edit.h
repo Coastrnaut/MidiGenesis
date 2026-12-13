@@ -5,6 +5,8 @@
 //   Contract: specs/1623-mg-1623-song-workspace-musician-guard-part-5/contracts/stale-edit.md.
 // - MG-1633: the same part prepared again on the current song, for the person to accept through the normal path.
 //   Contract: specs/1633-mg-1633-song-workspace-musician-persist-part-1-of-2-part-4/contracts/reapplication.md.
+// - MG-2169: whether a whole-song proposal made on an older version may be merged into the current song.
+//   Contract: specs/2169-mg-2169-proposal-review-system-persist-part-2/contracts/merge-stale.md.
 #include <optional>
 #include <string>
 #include <utility>
@@ -39,5 +41,12 @@ struct Reapplication {
 Result<Reapplication> prepareReapplication(const edit::ScopedProposal& stale, const std::vector<StableId>& newTracks,
                                            const std::vector<StableId>& readTracks, const Composition& head,
                                            const std::string& headToken);
+
+// `candidate` was made on `base`; `merged` is its three-way merge into the newer `head` (mergeEnvelopes, without conflicts).
+// ws.proposal.context_stale: in the bars of the candidate's changed notes the chords, key, meter, tempo, sections or notes of
+// its own tracks changed, or the head gained a track of the role of a track the candidate adds. A candidate that changes
+// anything but notes and added tracks has the whole song as its bars and every track as its own.
+// ws.proposal.semantic: `merged` has a clash that neither the head nor the candidate had.
+Status checkStaleCandidate(const Composition& base, const Composition& candidate, const Composition& head, const Composition& merged);
 
 }  // namespace mg::ws

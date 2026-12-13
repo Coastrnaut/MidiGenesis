@@ -1,7 +1,8 @@
 #pragma once
 // MG-437 section editing panel: choose a section, an operation and the note/harmony policy, preview the exact result,
-// then commit it as one undo step through StudioDocument::apply (the MG-327 workspace bridge seam). Not docked yet:
-// the lead hosts it in the Arrange workspace. Any document change invalidates the preview (commit disabled).
+// then commit it as one undo step through StudioDocument::apply (the MG-327 workspace bridge seam). The Studio
+// 2.0 shell hosts it in the dock "Section inspector" (dockSectionEdit). Any document change invalidates the preview
+// (commit disabled).
 #include <QWidget>
 
 #include <optional>

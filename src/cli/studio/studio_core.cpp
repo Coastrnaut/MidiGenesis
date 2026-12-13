@@ -208,6 +208,7 @@ int exitCodeFor(std::string_view codeView) {
                                                   "ws.merge.conflicts", "ws.merge.nothing", "ws.merge.locked", "ws.promote.hash",
                                                   "ws.promote.candidate", "ws.bridge.branch", "ws.bridge.noop",
                                                   "ws.merge.semantic",  // MG-745: held until --accept-semantic
+                                                  "ws.proposal.context_stale", "ws.proposal.semantic",  // MG-2169
                                                   "ws.reimport.locked", "ws.reimport.unchanged",  // MG-1392
                                                   kArchivePathTooLong};  // MG-1282: refused before anything is written
     static const std::set<std::string> usageCodes = {"ws.cli.usage", "ws.service.branch", "ws.service.revision", "ws.service.limit",
@@ -396,6 +397,7 @@ namespace {
 const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override", "promote",
                                       "replace", "all", "i-agree", "owner-override", "clear-exhausted", "events", "apply",  // MG-690: promote; MG-686: replace; MG-730 and MG-691: all; MG-685: i-agree; MG-688: events; MG-691: album order --apply
                                       "accept-semantic",                     // MG-745: accept-semantic
+                                      "merge-stale",                         // MG-2169: proposals accept
                                       "of-record",                           // MG-1140: listen unblind
                                       "atomic", "continue-on-error",  // MG-697: studio run
                                       "approve", "resume", "abandon-uncertain",  // MG-696: song create
@@ -700,6 +702,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("promote")) params["promote"] = true;
             if (p.has("accept-semantic")) params["accept_semantic"] = true;  // MG-745
+            if (p.has("merge-stale")) params["merge_stale"] = true;          // MG-2169: proposals accept
             if (p.has("mgl")) params["mgl"] = p.get("mgl");  // MG-686: plan commands
             if (p.has("replace")) params["replace"] = true;
             if (p.has("plan-audit-id")) params["plan_audit_id"] = p.get("plan-audit-id");  // MG-1236: plan apply

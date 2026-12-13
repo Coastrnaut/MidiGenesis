@@ -5,6 +5,9 @@ ai.capability_fingerprint	same test, same sources, runs in test-release	yes
 ai.content_scope	same test, same sources, runs in test-release	yes
 ai.grammar_decoding	same test, same sources, runs in test-release	yes
 ai.untrusted_text_boundary	same test, same sources, runs in test-release	yes
+backlog.cap_0228.ac04_disjoint_stale_edit_rebased	same test, same sources, runs in test-release	yes
+backlog.cap_0534.ac02_stale_candidate_check	same test, same sources, runs in test-release	yes
+backlog.cap_0534.ac02_stale_proposal_merged_when_asked	same test, same sources, runs in test-release	yes
 benchmark.comparative_reduced	same test, same sources, runs in test-release	yes
 benchmark.comparative_report	same test, same sources, runs in test-release	yes
 benchmark.round1_baseline	same test, same sources, runs in test-release	yes

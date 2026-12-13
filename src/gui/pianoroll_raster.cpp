@@ -1023,6 +1023,10 @@ bool LayeredRollWidget::keyboardAnchor(std::int64_t& x, std::int64_t& y) const {
     return false;
 }
 
+void LayeredRollWidget::resizeSelection(bool endEdge, int steps) {
+    if (scene_) handle(gesture_.resizeEdge(*scene_, endEdge ? RollGesture::Edge::End : RollGesture::Edge::Start, steps));
+}
+
 void LayeredRollWidget::fitSelection() {
     manualHorizontalNavigation();  // MG-428
     if (!scene_) return;
@@ -1187,11 +1191,11 @@ void LayeredRollWidget::keyPressEvent(QKeyEvent* e) {
     if (e->modifiers().testFlag(Qt::AltModifier) && (e->key() == Qt::Key_Left || e->key() == Qt::Key_Right)) {
         const int steps = e->key() == Qt::Key_Right ? 1 : -1;
         if (e->modifiers().testFlag(Qt::ShiftModifier) && !e->modifiers().testFlag(Qt::ControlModifier)) {
-            handle(gesture_.resizeEdge(*scene_, RollGesture::Edge::End, steps));
+            resizeSelection(true, steps);
             return;
         }
         if (e->modifiers().testFlag(Qt::ControlModifier) && !e->modifiers().testFlag(Qt::ShiftModifier)) {
-            handle(gesture_.resizeEdge(*scene_, RollGesture::Edge::Start, steps));
+            resizeSelection(false, steps);
             return;
         }
     }

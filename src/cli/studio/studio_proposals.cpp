@@ -2,8 +2,10 @@
 // studio_proposal_records.h. `accept` is the only command of the feature that commits a proposal: one proposal per call,
 // --base must be the reviewed main head (stale: ws.service.stale, 7) and the candidate is promoted through the MG-654
 // merge action, which refuses a change to locked material (ws.merge.locked, 7, the lock named) and conflicts
-// (ws.merge.conflicts, 7). `reject` records a decision and leaves the song unchanged. A decided proposal is never
-// decided again (studio.proposals.not_staged, 7). Qt-free, network-free; no provider is contacted.
+// (ws.merge.conflicts, 7). MG-2169: --merge-stale also takes an earlier version of main as --base and refuses a proposal
+// whose surroundings changed since it was made (ws.proposal.context_stale, ws.proposal.semantic, 7). `reject` records a
+// decision and leaves the song unchanged. A decided proposal is never decided again (studio.proposals.not_staged, 7).
+// Qt-free, network-free; no provider is contacted.
 #include <algorithm>
 #include <map>
 #include <string>
@@ -13,6 +15,7 @@
 #include "studio_proposal_records.h"
 
 #include "midigenesis/workspace/merge_action.h"
+#include "midigenesis/workspace/stale_edit.h"
 #include "midigenesis/workspace/utc_time.h"
 
 namespace mg::studio {
@@ -98,7 +101,7 @@ R cmdProposalsAccept(Invocation& inv) {
     auto head = inv.service.snapshot("main");
     if (!head.ok()) return head.error();
     // MG-1260: a stale or locked refusal is recorded (not on a dry run), so its spend stays visible in budget show.
-    auto recordRefusal = [&](const char* code) {
+    auto recordRefusal = [&](const std::string& code) {
         if (inv.dryRun) return;
         ProposalRecord refused = p;
         refused.refusal = code;
@@ -106,7 +109,16 @@ R cmdProposalsAccept(Invocation& inv) {
         if (auto s = appendProposalEvent(inv, kProposalRefusedEvent, refused); !s.ok())
             inv.warnings.push_back("the refusal of proposal " + p.id + " could not be recorded: " + s.error().code);
     };
-    if (head->revision.id.str() != base) {
+    const bool mergeStale = inv.params["merge_stale"].asBool(false);  // MG-2169: --merge-stale
+    if (head->revision.id.str() != base && mergeStale) {
+        auto versions = inv.service.history("main", ws::kMaxHistoryLimit);
+        if (!versions.ok()) return versions.error();
+        if (std::none_of(versions->begin(), versions->end(), [&](const auto& v) { return v.record.id.str() == base; })) {
+            recordRefusal("ws.service.stale");
+            return R::fail("ws.service.stale", "--base " + base + " is not a version of main (head is " + head->revision.id.str() +
+                                                   "); nothing was changed");
+        }
+    } else if (head->revision.id.str() != base) {
         recordRefusal("ws.service.stale");
         return R::fail("ws.service.stale", "--base " + base + " is not the head of main (head is " + head->revision.id.str() +
                                                "); review the current song and accept again; nothing was changed");
@@ -119,6 +131,32 @@ R cmdProposalsAccept(Invocation& inv) {
     req.apply = !inv.dryRun;  // a dry run stages and reports only
     req.baseToken = head->token.str();
     req.label = "accept proposal " + p.id + " (" + p.role + ", studio cli)";
+    Json staleCheck;
+    if (mergeStale) {
+        // Conflicts, locks and staging errors are left to runMergeAction below, which reports them.
+        auto staged = ws::stagePromotion(inv.service, "main", p.id, p.candidateHash);
+        if (staged.ok() && staged->merge.clean()) {
+            const ws::StagedMerge& m = staged->merge;
+            req.baseToken = m.currentToken;  // the version checked here is the one the commit must still find
+            const bool moved = m.baseRevision != m.currentRevision;
+            if (moved) {
+                auto from = inv.service.snapshotAt(m.baseRevision.str());
+                if (!from.ok()) return from.error();
+                auto candidate = inv.service.snapshotAt(p.id);
+                if (!candidate.ok()) return candidate.error();
+                if (auto s = ws::checkStaleCandidate(from->envelope.score, candidate->envelope.score, m.current.score, m.proposed.score);
+                    !s.ok()) {
+                    recordRefusal(s.error().code);
+                    return R::fail(s.error().code, s.error().message + "; review the current song; nothing was changed");
+                }
+                req.label += ", merged onto a newer version";
+            }
+            staleCheck = Json::object();
+            staleCheck["status"] = moved ? "passed" : "not_needed";
+            staleCheck["proposal_base"] = m.baseRevision.str();
+            staleCheck["head"] = m.currentRevision.str();
+        }
+    }
     ws::MergeActionOutcome act = ws::runMergeAction(inv.service, req);
     if (act.error) {
         if (act.report && !act.committed) inv.errorResult = *act.report;
@@ -132,10 +170,12 @@ R cmdProposalsAccept(Invocation& inv) {
             return R::fail("ws.merge.locked", "the proposal changes locked material (lock on " + locked +
                                                   "); unlock it in the studio first or reject the proposal; nothing was changed");
         }
+        if (mergeStale && exitCodeFor(act.error->code) == kExitRefused) recordRefusal(act.error->code);
         return Result<Json>(*act.error);
     }
     Json out = Json::object();
     out["report"] = act.report ? *act.report : Json::object();
+    if (staleCheck.isObject()) out["stale_check"] = staleCheck;
     if (inv.dryRun) {
         out["proposal"] = proposalJson(p);
         out["revision"] = Json();
@@ -347,10 +387,13 @@ void addProposalCommands(Registry& r) {
         "commit ONE staged proposal into main; --base must be the main head you reviewed (stale or locked material: exit 7, nothing changed)", true,
         cmdProposalsAccept,
         info(closed(std::string(kIdArgs) +
-                        R"J(, "base": {"type": "string", "minLength": 1, "maxLength": 64, "description": "the head revision of main the person reviewed"})J",
+                        R"J(, "base": {"type": "string", "minLength": 1, "maxLength": 64, "description": "the head revision of main the person reviewed"},
+        "merge_stale": {"type": "boolean", "description": "--base may be an earlier version of main: merge the proposal into the newer song unless it overlaps the newer edits (--merge-stale)"})J",
                     "\"args\", \"base\""),
              std::string(R"J({"type": "object", "required": ["proposal", "applied", "report"], "properties": {"proposal": )J") + item +
                  R"J(, "applied": {"type": "boolean"},
+                 "stale_check": {"type": "object", "properties": {"status": {"type": "string", "enum": ["passed", "not_needed"]},
+                     "proposal_base": {"type": "string"}, "head": {"type": "string"}}},
                  "report": {"type": "object"}}})J",
              "write",
              {{{"studio", "proposals", "accept", "rev_00000000-0000-0000-0000-000000000000", "--base", "rev_00000000-0000-0000-0000-000000000000",
