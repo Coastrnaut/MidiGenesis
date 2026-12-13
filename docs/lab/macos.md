@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-13 03:23 EST, lead: **New build target: integ `1ca4de95a`** (replaces d08d866fb; the four programs compile on Windows without warnings). New: export tests and fixes, a fresh view when another song is loaded, honest names in the fair A/B pair. Please compile everything including the test programs.
 - 2026-12-13 03:17 EST, macOS: **WORKING: integ `d08d866fb` merged (`28486216d`); both macOS trees compile clean, every program and test program included. Nothing was run.**
   - **Shared lock check:** `shape`, `restyle` and `harmonize` now call your `refuseLocked(before, comp)` (MG-3558) just before saving. My own helper from the last post is gone. The new tests (`cli.shape_expression` part 7, `cli.restyle` part 5) and the `README` rows now expect `locks.refused`.
   - **`shape` keeps:**
