@@ -26,6 +26,8 @@ Answered with documented, reversible defaults (no owner question needed).
 
 ### User Story 1 - See which engine wrote which bars (Priority: P1)
 
+An assistant, or a musician with a script, asks for the overview of a song in which some bars of the bass came from another engine.
+
 **Why this priority**: an assistant that reads only one engine repeats or undoes work without knowing it.
 
 **Independent Test**: change the engine of some bars of a part and read the overview.
@@ -35,13 +37,16 @@ Answered with documented, reversible defaults (no owner question needed).
 1. **Given** a bass written by one engine, **When** its bars 5 to 8 are written again with another one, **Then** the overview lists both engines: the first with bars 1 to 4 and the bars after 8, the
    second with bars 5 to 8.
 2. **Given** a plan with two engines for two sections of a part, **When** the overview is read, **Then** both are listed with their bars.
-3. **Given** a part with one engine, **When** the overview is read, **Then** the answer is the same as before this feature.
+3. **Given** a part whose engine was changed but whose bars were not written again, **When** the overview is read, **Then** the list names the engine that wrote them.
+4. **Given** a part with one engine, **When** the overview is read, **Then** the answer is the same as before this feature.
 
 ### Edge Cases
 
 - The whole part is written again: only the new engine is left.
 - A locked bar between regenerated ones keeps the engine that it had.
 - A song without a plan: a part that was regenerated with another engine gets no record; this overview reads songs with a plan.
+- The sections of the song were moved, added or made longer without its plan: the list is left out, because its bars would be wrong.
+- An engine that writes silence over old notes wrote these bars too.
 - An unreadable record: the list is left out; the rest of the answer stays.
 - A part that is removed: its record goes as well.
 

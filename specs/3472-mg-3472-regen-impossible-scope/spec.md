@@ -25,6 +25,8 @@ Answered with documented, reversible defaults (no owner question needed).
 
 ### User Story 1 - Be told that it can't be done (Priority: P1)
 
+The musician locked the verse last week and now asks for another bass line there.
+
 **Why this priority**: a success message without a change sends the person looking for a difference that isn't there.
 
 **Independent Test**: regenerate the bass of a locked section.
@@ -34,8 +36,12 @@ Answered with documented, reversible defaults (no owner question needed).
 1. **Given** a song whose verse is locked, **When** the bass of the verse is regenerated, **Then** the request is refused, the message names the bass, the bars and the lock, and the song is
    byte-identical.
 2. **Given** a song in which two region locks cover the chosen bars together, **When** the bass is regenerated there, **Then** it is refused in the same way.
+3. **Given** three chosen tracks of which one is locked for all chosen bars, **When** they are regenerated together, **Then** nothing is changed, and the message names that track and says that the others can
+   be regenerated without it.
 
 ### User Story 2 - A report that is true (Priority: P1)
+
+The musician, or an assistant, reads what a regeneration did before the next step is planned.
 
 **Why this priority**: the report is what the person, the history and an assistant rely on.
 

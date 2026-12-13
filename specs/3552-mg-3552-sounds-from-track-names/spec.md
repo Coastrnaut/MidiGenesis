@@ -41,8 +41,12 @@ The musician opens a MIDI file of the album and hears bass, guitars and synths i
 
 1. **Given** a MIDI file with the 26 lanes and no program, **When** it is opened, **Then** each lane has the sound of the preview tool, and one remark says "sounds chosen from the track names".
 2. **Given** a file in which one track names program 1, **When** it is opened, **Then** that track is a piano, whatever its name is.
+3. **Given** a file without programs whose track names say nothing ("Alpha", "Beta"), **When** it is opened, **Then** the tracks sound as before, and one remark says that MIDI files of this song name no
+   sound for them.
 
 ### User Story 2 - The file for the DAW stays clean (Priority: P1)
+
+The musician changes some notes of such a file, exports it and opens it in the DAW, where every track has its own instrument.
 
 **Why this priority**: a program in the file would fight with the owner's instruments.
 

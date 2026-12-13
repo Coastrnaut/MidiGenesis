@@ -26,6 +26,8 @@ Answered with documented, reversible defaults (no owner question needed).
 
 ### User Story 1 - Compare three versions of some bars (Priority: P1)
 
+The musician is not happy with four bars of the lead and wants to choose between three others.
+
 **Why this priority**: choosing between versions is how most people find the one they want.
 
 **Independent Test**: ask for three versions of bars 5 to 8 of the lead.
@@ -37,6 +39,8 @@ Answered with documented, reversible defaults (no owner question needed).
 2. **Given** the seeds in the answer, **When** the request is made again, **Then** the same notes come out.
 
 ### User Story 2 - Carry a part on (Priority: P2)
+
+The lead stops after four bars, and the musician wants to hear how it could go on.
 
 **Why this priority**: an idea often stops after a few bars.
 

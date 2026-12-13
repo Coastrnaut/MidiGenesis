@@ -43,6 +43,8 @@ The musician opens a metal song whose bass plays C1 and whose guitars play C2.
 
 ### User Story 2 - Ordinary songs stay as they are (Priority: P1)
 
+The musician opens a song in standard tuning, in which one or two notes are too low by mistake.
+
 **Why this priority**: a wrong guess would hide real mistakes.
 
 **Independent Test**: open songs with no, one and three notes below E1.
@@ -51,12 +53,15 @@ The musician opens a metal song whose bass plays C1 and whose guitars play C2.
 
 1. **Given** a song whose bass stays at or above E1, **When** it is opened, **Then** it has no tuning and there is no remark.
 2. **Given** a bass with three notes below E1, **When** it is opened, **Then** it has no tuning and the three notes are reported as before.
+3. **Given** a command that only compares or measures a low file, **When** it reads the file, **Then** its numbers are the same as before this feature.
 
 ### Edge Cases
 
 - A bass with two notes on C1 and two on C sharp 1: the fourth lowest is C sharp 1, so Drop C sharp; the two C1 are reported.
 - A five-string bass with many B0: they do not count; the notes from C1 on do.
 - A file that names no sounds: the sounds come from the track names (MG-3552) before the tuning is looked for.
+- A low song for which the person chose Standard is exported as MIDI and opened again: a MIDI file holds no tuning of the app, so the rule sets it again, with the remark.
+- A song that the app makes from such a song (song from source, a new part): the tuning goes with it.
 - A locked song or a stale version: the refusals of every other edit.
 
 ## Requirements *(mandatory)*

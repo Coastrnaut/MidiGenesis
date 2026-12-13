@@ -24,6 +24,8 @@ Answered with documented, reversible defaults (no owner question needed).
 
 ### User Story 1 - The repair says which names exist (Priority: P1)
 
+A model answered with a plan whose sections use a harmony that the plan never declares; the app asks it once to correct the plan.
+
 **Why this priority**: a repair turn can only help when the message names the choices. No song of the app has needed it so far.
 
 **Independent Test**: a scripted model answers first with a plan that uses an undeclared harmony, then with the corrected plan.
@@ -35,6 +37,8 @@ Answered with documented, reversible defaults (no owner question needed).
 3. **Given** a plan without any HARMONY that names one, **When** the repair is written, **Then** it says "none declared".
 
 ### User Story 2 - The first request states the rule (Priority: P1)
+
+The musician asks for a song, and the app asks the model for its plan.
 
 **Why this priority**: a plan that is right at first needs no repair and costs one request.
 

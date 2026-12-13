@@ -28,6 +28,8 @@ Answered with documented, reversible defaults (no owner question needed).
 
 ### User Story 1 - One more part, nothing else touched (Priority: P1)
 
+The musician likes a song with five parts and wants a pad under it.
+
 **Why this priority**: today a person has to make the whole song again to get a pad.
 
 **Independent Test**: add a pad to a song with five parts and compare all five.
@@ -39,6 +41,8 @@ Answered with documented, reversible defaults (no owner question needed).
 
 ### User Story 2 - The part belongs to the song (Priority: P1)
 
+The musician listens to the proposal together with the song before accepting it.
+
 **Why this priority**: a part that ignores the chords is of no use.
 
 **Independent Test**: a song whose chords change; a pad written for it.
@@ -47,6 +51,7 @@ Answered with documented, reversible defaults (no owner question needed).
 
 1. **Given** a song with chords, **When** a pad is added with the chord engine, **Then** at each chord its notes are notes of that chord, and the notes lie within the chosen sections.
 2. **Given** the proposal, **When** it has not been accepted, **Then** the song is unchanged; **When** it is accepted, **Then** the song has the new part.
+3. **Given** a song with one locked section, **When** a pad is added, **Then** it has no note in that section, and the answer says how many notes were left out.
 
 ### Edge Cases
 
