@@ -16,3 +16,5 @@ FR-006 T003. SC-001 T004; SC-002 T003 T004. Constitution: no conflict. Critical 
 | B3 | Inconsistency | LOW | plan, T002 | The keyboard document has another place now | Named in amendment 002 |
 
 A1 is closed by amendment 001. Requirements 6 + W-001 to W-005, all with a task. Critical issues: 0.
+
+Converge, 2026-12-13: FR-001 to FR-006 and W-001 to W-005 read against the two lists, the key handler, the dialog's buttons and the tests: no gap; W6 (compile) and T007, W4, W7 (test run) are open.
