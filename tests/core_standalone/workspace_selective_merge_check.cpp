@@ -1161,7 +1161,7 @@ int checkNewNumbersAreFollowed() {
     CHECK(mg::hasOnlyPreviewSound(now, now.tracks[1]) && now.metadata.count(mg::previewSoundKey(lead)) == 0);
     CHECK(now.metadata.at(mg::engineRecordKey(900)) == "1-4=chord_pad" && now.metadata.count(mg::engineRecordKey(lead)) == 0);
     CHECK(now.metadata.at(mg::engineRecordKey(bass)) == "1-4=bass_pedal" && now.metadata.at("other") == std::to_string(lead));
-    CHECK(mg::regionLocks(now).size() == 1 && mg::regionLocks(now)[0].tracks == std::vector<StableId>({bass, 900}));
+    CHECK(mg::regionLocksOf(now).value().size() == 1 && mg::regionLocksOf(now).value()[0].tracks == std::vector<StableId>({bass, 900}));
     CHECK(validateEnvelope(changed).ok());
     // Two tracks that change places take their facts along.
     const Composition swapped = withNumbers(env(c), {{lead, bass}, {bass, lead}}).score;
@@ -1190,7 +1190,7 @@ int checkBothAddedATrack() {
     Composition strings = base, organ = base;
     mg::Track& s = addTrack(strings, "Strings", 8, 48, 4);
     s.controls = {bendAt(480, 100)};
-    strings.metadata[mg::engineRecordKey(s.id)] = "1-4=string_pad";
+    strings.metadata[mg::engineRecordKey(s.id)] = "1-4=contour_arch";
     mg::Track& o = addTrack(organ, "Organ", 6, 19, 5);
     o.controls = {bendAt(960, -200), bendAt(1920, 0)};
     mg::markPreviewSound(organ, o);
@@ -1214,14 +1214,14 @@ int checkBothAddedATrack() {
         CHECK(inUse == 6 && staged.renumbered.size() == 7);
         CHECK(mg::hasOnlyPreviewSound(song, *named(song, "Organ")) && !mg::hasOnlyPreviewSound(song, *named(song, "Strings")));
         CHECK(song.metadata.at(mg::engineRecordKey(named(song, "Organ")->id)) == "1-2=chord_pad");
-        CHECK(song.metadata.at(mg::engineRecordKey(named(song, "Strings")->id)) == "1-4=string_pad");
+        CHECK(song.metadata.at(mg::engineRecordKey(named(song, "Strings")->id)) == "1-4=contour_arch");
         // The same with a plan in all versions.
         const RevisionEnvelope b = planned(base);
         const auto withPlan = mergeEnvelopes(&b, planned(here), planned(there), {});
         CHECK(withPlan.ok() && withPlan->clean());
         const Composition& second = withPlan->proposed.score;
         CHECK(second.metadata.at(mg::engineRecordKey(named(second, "Organ")->id)) == "1-2=chord_pad");
-        CHECK(second.metadata.at(mg::engineRecordKey(named(second, "Strings")->id)) == "1-4=string_pad");
+        CHECK(second.metadata.at(mg::engineRecordKey(named(second, "Strings")->id)) == "1-4=contour_arch");
     }
     return 0;
 }
