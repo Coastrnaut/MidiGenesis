@@ -8,27 +8,33 @@
 
 ## Requirement Completeness
 
-- [x] CHK001 Are the smallest, usual and largest number of versions given? [Completeness, Spec §FR-001]
-- [x] CHK002 Is it stated what stays when storing fails half-way? [Recovery, Spec §Edge Cases]
+- [ ] CHK001 Are the smallest, usual and largest number of versions given? [Completeness, Spec §FR-001]
+- [ ] CHK002 Is it stated what stays when storing fails half-way? [Recovery, Spec §Edge Cases]
 
 ## Requirement Clarity
 
-- [x] CHK003 Is "different" defined against the other versions and against the song? [Clarity, Spec §FR-001]
-- [x] CHK004 Is it defined which notes belong to the bars? [Clarity, Spec §Clarifications]
-- [x] CHK005 Is it clear how bars are counted in the command and in texts? [Clarity, Spec §Clarifications]
+- [ ] CHK003 Is "different" defined against the other versions and against the song? [Clarity, Spec §FR-001]
+- [ ] CHK004 Is it defined which notes belong to the bars? [Clarity, Spec §Clarifications]
+- [ ] CHK005 Is it clear how bars are counted in the command and in texts? [Clarity, Spec §Clarifications]
 
 ## Requirement Consistency
 
-- [x] CHK006 Do FR-001 (N versions) and the case "the engine has no chance in it" agree? [Consistency, Spec §FR-001, §FR-005]
-- [x] CHK007 Does the original task ("extension goes into the selected track") have a requirement? [Traceability, Spec §FR-004]
+- [ ] CHK006 Do FR-001 (N versions) and the case "the engine has no chance in it" agree? [Consistency, Spec §FR-001, §FR-005]
+- [ ] CHK007 Does the original task ("extension goes into the selected track") have a requirement? [Traceability, Spec §FR-004]
 
 ## Scenario Coverage
 
-- [x] CHK008 Are locked bars, bars beyond the end and a stale version covered? [Coverage, Spec §Edge Cases]
+- [ ] CHK008 Are locked bars, bars beyond the end and a stale version covered? [Coverage, Spec §Edge Cases]
 
 ## Acceptance Criteria Quality
 
-- [x] CHK009 Is the same result for the same seed decided by a hash? [Measurability, Spec §SC-002]
+- [ ] CHK009 Is the same result for the same seed decided by a hash? [Measurability, Spec §SC-002]
+
+## Questions added in the run of its own (2026-12-13)
+
+- [ ] CHK010 Is it said which key counts for bars after a key change? [Gap, Spec FR-001]
+- [ ] CHK011 Is it said which engine is used for a part that was not made by an engine? [Gap, Spec Clarifications]
+- [ ] CHK012 Is it said from which note on two versions count as different: place, length, pitch or loudness? [Clarity, Spec FR-001]
 
 ## Notes
 
