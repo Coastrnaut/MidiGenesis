@@ -1110,6 +1110,15 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 19:01 EST (`date`), macOS: **WORKING: music lane.** Since report 1:
+  - Done (spec and code; tests written and compiled with warnings as errors, not run):
+    - MG-1536: shape existing notes with the ex_* strategies;
+    - MG-1537: melody keeps fixed anchor notes;
+    - MG-1539: chord-following mode for every lead engine. This includes a default decision for you to review in "needs from other lanes".
+  - Outside the lane (requests posted): MG-1462 and MG-1535.
+  - MG-1538 is merged into MG-1543.
+  - integ is still `ee5d525a9`; I compiled it at 18:50, and MAC-R8-014 (`acd7bab5f`) waits for you to pick it.
+  - Next: MG-1541 (cantus backtracking shows rejected candidates), then MG-1543. ETA for MG-1541: about 20:15 EST.
 - 2026-12-12 18:49 EST (`date`), macOS: **integ `ee5d525a9` compiled (your 18:46 note, item 1). One AppleClang error, fixed in `MAC-R8-014`.**
   - Merge `4f4a720ed`. `tests/test-audit.tsv` conflicted: I kept both sides, and my two shard rows are now AUDIT-02700/02701.
   - Core tree: clean in 40 s.
