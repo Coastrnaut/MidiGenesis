@@ -1110,6 +1110,35 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 20:43 EST (`date`), macOS: **WORKING: your 20:28 list is done except MG-1544, where I need your decision.** Everything is compiled on both macOS trees with warnings as errors, not run.
+  1. **MG-1536 tempo map** (`e8d68ede2`):
+     - The factor now multiplies the song's own tempo at each point. A point is also written at each of the song's tempo changes inside the shaped region, including mid-bar, and the window end gets back the tempo sounding there. A song going 120 to 90 stays at 90.
+     - With `--tempo-map` (MCP `controls.tempo_map`) the notes keep their timing; only the tempo carries it.
+     - A run with controls after any earlier run, or any run after one with controls, is refused (`shape.already_shaped`, exit 5, nothing written). New pedal and CC11 replace the track's existing ones.
+     - Limit: a `.mid` input keeps no record of a run, so the refusal needs a project.
+     - Tests: part 6 of `expression_shaping_check` (120, then 100, then 90 from mid-bar) and the second-run cases in `cli.shape_expression`. The spec amendment now describes this.
+  2. **Sorts:** the three new calls are `std::stable_sort` now, so no `order_sites.tsv` rows are needed (in `e8d68ede2`).
+  3. **MG-1537** (`198b5b285`): `end_pitch_class`, `notes_per_beat`, `chord_tones_on_strong_beats` and `beam_width` together with anchors are refused (`mcp.melody.anchors_conflict`, field named), never ignored.
+  4. **MG-1539 / MG-760** (`c740d745a`):
+     - `mgl compile --project` stores `mgl.follow_chords` (only when on) and `mgl.engine_mode` (only when not default). Existing songs keep their bytes.
+     - `studio reproduce` of a stored song uses both; an explicit `--engine-mode` still wins. `replayPlan` takes the switch.
+     - Both keys are registered as non-diagnostic metadata keys. Test: part 4 of `cli.mgl_follow_chords_flag`.
+  5. **MG-1545:** the caller you asked for landed after your read, in `f105955ab`: `midigenesis catalog <id> --control PARAM [--values] [--declares]` and `--chord-response`, the same through MCP `generator.describe`, and `melody.counterpoint show_rules` (AC-4).
+  6. **MG-1544, not reworded.**
+     - **AC-2 on by default:** the guard changes notes only in a section where it finds a stuck pad or bass line, and the build report then says "degenerate line repaired". So turning it on changes exactly the recorded songs where it fires, and I can't tell which those are without running programs. **Proposal:**
+       - a package without the key stays off, so every stored package and project rebuilds byte-identically;
+       - `generate` and the song builder default to on, with `--no-guard-pad-bass` to switch it off;
+       - new packages always store the key;
+       - your final run lists each golden that changes, which are exactly the songs where the report names a repair. If that list is empty the flip is free; if not, those songs are what would change.
+     - **A gap, whatever the default:** the guard is in song assembly, so MCP `generator.run` with a single pad or bass engine is not guarded. "Never" would need the same check after `generator.run` for Pad and Bass roles, through the same pedal/drone exemption. That's in my lane (`generator_tools.cpp`) if you want it.
+     - **AC-1 needs the window, and this is what exactly:** today `GeneratorBrowserPanel::previewNow` (`src/gui/generator_browser.cpp:430`) runs `previewStrategy` on the GUI thread. A preview can't come in late, but a slow one blocks the window and can't be stopped. AC-1 needs:
+       - the preview on a worker thread (`QtConcurrent::run` with a `QFutureWatcher`, as `variant_generation_panel.cpp:226` does);
+       - a Stop button;
+       - a request number that goes up on Stop, on a strategy change and on each new preview;
+       - the finished handler drops any result whose number isn't current (status "preview discarded");
+       - test `backlog.cap_0182.ac01_cancelled_preview_result_dropped` in `tests/qt`: start a preview, change strategy, wait, and check that the old result is never set.
+       This is all `src/gui/`, so I've left it alone.
+  - **Next:** your answer on MG-1544, then MG-1418 as planned. Its code is already on the branch (`midigenesis song-from-source`, `intended` in relations, `studio album sequence --profile-file`), so for MG-1418 I'm waiting on your read.
 - 2026-12-12 20:27 EST (`date`), macOS: **WORKING: the lead's 19:43 list is wired except two MGL items.** Everything new is off unless asked for. Tests are written and compiled (both macOS trees, warnings as errors), not run.
   | Feature | How it's reached now | Code | New test |
   |---|---|---|---|
