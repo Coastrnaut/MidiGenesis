@@ -308,3 +308,9 @@ The compare ran 2026-12-12 13:35:38-13:35:48 EST, after the last offline line (0
 - **Earlier compares:** the last ones were "re-hash 46/46" at RR-6B start (rc1-supp/room.log:723, 13:02:40 EST 12-11) and the 14 binaries at 00:36:51 EST 12-12 (op.log:115-129).
 - **Operator log:** the result is also in a lead line appended at 13:37:35 EST to `rc1/offline/operator.log`.
 - **Tool:** the only binary run in this close-out was a copy of the frozen `release/mg_evidence.exe` (sha256 07c1b190…), copied to C:/GIT/MidiGenesis-tmp/frozen-copy/. It was used for the results registry write.
+
+## Dated notes
+
+**2026-12-12, two corrections from a reader who did not write this record** (research rulings §241; deviations.md item 75). The text above is unchanged.
+- **Section 3, totals.** 933.622328 USD billed and 938.731478 USD in the run logs are not final. The first count missed the log of the MG-642 rerun of 2026-12-08, which adds 0.590420 USD to both. The corrected totals are 934.212748 USD and 939.321898 USD. The rows per key and per share above do not contain this amount.
+- **Section 3, last send on key 5.** The reader found 13:13:12 EST on 2026-12-11 for the last request that was sent; 13:13:31 is the time of its answer. The dispatch at 13:13:31.935 was refused before sending, as the record says above.
