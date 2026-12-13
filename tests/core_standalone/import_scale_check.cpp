@@ -91,6 +91,27 @@ int limit() {
         CHECK(song.ok() && song.value().key.tonic == 7 && song.value().key.scale == "major");
         CHECK(count(rep, "import.key_text_ignored") == static_cast<std::size_t>(kMany / 2) && count(rep, "import.key_conflict") == 0);
     }
+    {   // the same with texts that agree: none is left over
+        std::vector<RawTrack> t(1);
+        for (int i = 0; i < kMany / 2; ++i) {
+            t[0].events.push_back(meta(0, 0x59, {2, 0}));
+            t[0].events.push_back(text(0, 0x01, "mg:key D major"));
+        }
+        ImportReport rep;
+        const auto song = smfToComposition(file(std::move(t)), rep);
+        CHECK(song.ok() && song.value().key.tonic == 2 && song.value().key.scale == "major");
+        CHECK(count(rep, "import.key_text_ignored") == 0 && count(rep, "import.key_conflict") == 0);
+    }
+    {   // notes of one pitch that all begin before the first one ends; the first to begin is the first to end
+        std::vector<RawTrack> t(1);
+        for (int i = 0; i < kMany; ++i) t[0].events.push_back(channel(i, 0x90, {60, 90}));
+        for (int i = 0; i < kMany; ++i) t[0].events.push_back(channel(kMany + i, 0x80, {60, 0}));
+        ImportReport rep;
+        const auto song = smfToComposition(file(std::move(t)), rep);
+        CHECK(song.ok() && song.value().tracks.size() == 1 && rep.danglingNoteOns == 0 && rep.unmatchedNoteOffs == 0);
+        const std::vector<Note>& notes = song.value().tracks[0].notes;
+        CHECK(notes.size() == static_cast<std::size_t>(kMany) && notes.back().start == kMany - 1 && notes.back().duration == kMany);
+    }
     {   // controllers, then instrument changes
         std::vector<RawTrack> t(1);
         for (int i = 0; i < kMany; ++i) t[0].events.push_back(channel(0, 0xB0, {7, static_cast<std::uint8_t>(i % 128)}));
