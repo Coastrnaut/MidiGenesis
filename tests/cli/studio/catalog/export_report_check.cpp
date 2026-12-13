@@ -47,6 +47,7 @@ Json json(const fs::path& p) {
 mg::Composition song() {
     mg::Composition c;
     c.title = "Report";
+    c.key = {2, "dorian"};  // a MIDI key signature cannot name it
     c.timeMap.setTempo(0, 120);
     c.sections = {{"a", "a", 0, 2, 0.5, 0.5, false}};
     for (int i = 0; i < 2; ++i) {
@@ -81,6 +82,7 @@ int report(const fs::path& dir, const std::string& project) {
         CHECK(!fs::exists(plain / reportName), "only when asked for");
         const Json doc = json(asked / reportName);
         CHECK(doc["items"].isArray() && items(doc, name, "muted_track") == 1, doc.dump());
+        CHECK(format != "mid" || items(doc, name, "key_change") == 1, doc.dump());
         CHECK(items(doc, name, format == "mid" ? "overlap_truncated" : "velocities") > 0 || items(doc, name, "same_pitch_overlap") > 0, doc.dump());
         for (const auto& i : doc["items"].asArray()) CHECK(i["target"].asString() == name, i.dump());
         // The manifest lists the report like every other file.

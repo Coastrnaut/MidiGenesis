@@ -153,6 +153,10 @@ ToolOutcome exportMusicXml(const Json& args, ToolContext& ctx) {
     JsonArray st;
     for (const auto& s : exporter::checkMusicXmlStructure(rep.xml)) st.emplace_back(clip(s, 256));
     r["structure_issues"] = Json(std::move(st));
+    JsonArray mistakes;  // MG-1529: named only when there are any
+    for (const auto& f : exporter::scoreNotation(rep.xml))
+        if (mistakes.size() < 100) mistakes.emplace_back(clip(f.text(), 256));
+    if (!mistakes.empty()) r["notation"] = Json(std::move(mistakes));
     r["provenance"] = provenance(t.value());
     return ok(std::move(r));
 }
@@ -290,7 +294,7 @@ void registerExportTools(ToolRegistry& r) {
     Json xmlOut = parse(R"({"type":"object","required":["format","version","mime_type","bytes","sha256","xml","parts","measures","unsupported","structure_issues","provenance"],"properties":{
         "format":{"type":"string","enum":["musicxml"]},"version":{"type":"string"},"mime_type":{"type":"string"},
         "bytes":{"type":"integer","minimum":0,"maximum":180000},"sha256":{"type":"string"},"xml":{"type":"string"},
-        "parts":{"type":"integer"},"measures":{"type":"integer"},"unsupported":{"type":"array","items":{"type":"string"}},
+        "parts":{"type":"integer"},"measures":{"type":"integer"},"unsupported":{"type":"array","items":{"type":"string"}},"notation":{"type":"array","items":{"type":"string"}},
         "structure_issues":{"type":"array","items":{"type":"string"}}}})");
     xmlOut["properties"]["provenance"] = prov;
     addTool(r, "export.musicxml", "Export MusicXML",
