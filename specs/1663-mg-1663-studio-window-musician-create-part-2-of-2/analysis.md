@@ -41,3 +41,5 @@ Convergence (`/speckit-converge`, 2026-12-13): the code was compared with every 
 | A9 | Ambiguity | LOW | FR-001 | What makes two versions different | Contract |
 
 Coverage as above, checked again: 8 of 8 requirements and A-001 have a task. Constitution: no conflict. Critical: 0.
+
+Convergence of this run: with amendment 001 the code meets every requirement, scenario and edge case; nothing else is open. Tests written and compiled, not run.
