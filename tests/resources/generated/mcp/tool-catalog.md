@@ -77,7 +77,7 @@ Counts are reported per kind and never summed.
 | `generator.describe` | Describe a generator strategy | read_only | catalog.read | strategy | - |
 | `generator.drums` | Generate a drum part | read_only | catalog.read | seed | bars, bpm, chords, high, key, low, meter, params, start_bar, strategy |
 | `generator.melody` | Generate a melody | read_only | catalog.read | seed | bars, bpm, chords, high, key, low, meter, params, start_bar, strategy |
-| `generator.run` | Run a generator strategy | read_only | catalog.read | seed, strategy | bars, bpm, chords, follow_chords, high, key, low, meter, params, role, start_bar |
+| `generator.run` | Run a generator strategy | read_only | catalog.read | seed, strategy | bars, bpm, chords, controls, follow_chords, high, key, low, meter, params, role, shape_notes, start_bar |
 | `guide.read` | Read MidiGenesis reference material | read_only | catalog.read | uri | - |
 | `harmony.apply` | Revise harmony bars as a candidate | candidate_write | candidate.write, score.read | base_revision, harmony, project_id, revisions, session_id | candidate_id |
 | `harmony.cadence` | Plan a cadence | read_only | catalog.read | seed, type | bars, key, style |

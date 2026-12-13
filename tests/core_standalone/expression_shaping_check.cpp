@@ -9,9 +9,14 @@
 // planted failure: the generating strategy (expressionStrategy) gives other pitches or another count;
 // a note outside the bars gives expr.outside_window; an unknown id gives expr.unknown_strategy; an empty part gives an
 // empty result.
+// 5. (lead 2026-12-12: tempo map, sustain pedal and controllers) ex::expressionControls, opt-in: no option gives nothing;
+//    ritardando slows the last bar beat by beat below the base and restores it at the end; rubato keeps each bar's
+//    length in seconds; strategies that do not shape time give no tempo change; the pedal changes at every chord onset
+//    (0 then 127) and is up at the end; CC11 sits on beats, inside 1..127, never repeats a value in a row.
 // Written and compiled; run in the owner's final test run (2026-12-12 direction). Usage: expression_shaping_check.
 #include "mg_test_main.h"
 
+#include <cmath>
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -107,6 +112,65 @@ MG_TEST_MAIN(expression_shaping_check) {
     RandomStream r3(1);
     auto e = ex::shapeExpression("ex_phrase_crescendo", {}, in, r3);
     CHECK(e.ok() && e.value().empty());
+
+    // 5. tempo map, sustain pedal and expression controller.
+    {
+        RandomStream rs(17);
+        auto shaped = ex::shapeExpression("ex_cadence_ritardando", part, in, rs);
+        CHECK(shaped.ok());
+        const auto none = ex::expressionControls("ex_cadence_ritardando", shaped.value(), in, {});
+        CHECK(none.ok() && none.value().tempos.empty() && none.value().controls.empty());
+        ex::ExpressionControlOptions all;
+        all.tempo = all.pedal = all.expression = true;
+        double base = 120.0;
+        for (const auto& t : in.ctx.timeMap.tempos())
+            if (t.tick <= 0) base = t.bpm();
+
+        const auto rit = ex::expressionControls("ex_cadence_ritardando", shaped.value(), in, all);
+        CHECK(rit.ok());
+        const auto& tr = rit.value().tempos;
+        CHECK(tr.size() == 5);
+        for (std::size_t k = 0; k + 1 < tr.size(); ++k) {
+            CHECK(tr[k].tick == in.ctx.barTick(3) + static_cast<Tick>(k) * beat);
+            CHECK(tr[k].bpm() < base);
+            if (k > 0) CHECK(tr[k].bpm() <= tr[k - 1].bpm());
+        }
+        CHECK(tr.back().tick == end && std::abs(tr.back().bpm() - base) < 0.01);
+
+        const auto rub = ex::expressionControls("ex_rubato_compensation", shaped.value(), in, all);
+        CHECK(rub.ok() && rub.value().tempos.size() == 9);
+        for (int b = 0; b < 4; ++b) {
+            const double slow = rub.value().tempos[2 * b].bpm(), fast = rub.value().tempos[2 * b + 1].bpm();
+            CHECK(slow < base && fast > base);
+            CHECK(std::abs((1.0 / slow + 1.0 / fast) - 2.0 / base) < 1e-4);  // the bar keeps its length in seconds
+        }
+
+        const auto acc = ex::expressionControls("ex_accent_shaping", shaped.value(), in, all);
+        CHECK(acc.ok() && acc.value().tempos.empty() && !acc.value().controls.empty());
+
+        int pedal = 0, onsets = 0;
+        for (const auto& ch : in.ctx.chords) onsets += ch.start >= 0 && ch.start < end ? 1 : 0;
+        int previous = -1;
+        Tick lastTick = -1;
+        for (const auto& c : rit.value().controls) {
+            CHECK(c.type == ControlType::ControlChange && c.tick >= lastTick && c.tick <= end);
+            lastTick = c.tick;
+            if (c.a == ex::kPedalController) {
+                CHECK(c.b == 0 || c.b == 127);
+                pedal += c.b == 0 ? 1 : 0;
+            } else {
+                CHECK(c.a == ex::kExpressionController && c.b >= 1 && c.b <= 127 && c.tick % beat == 0 && c.b != previous);
+                previous = c.b;
+            }
+        }
+        CHECK(pedal == (onsets > 0 ? onsets : 4) + 1);  // one change per chord onset (or bar line) and up at the end
+        const ControlEvent* lastPedal = nullptr;
+        for (const auto& c : rit.value().controls)
+            if (c.a == ex::kPedalController) lastPedal = &c;
+        CHECK(lastPedal && lastPedal->tick == end && lastPedal->b == 0);
+        auto bad = ex::expressionControls("ex_not_a_strategy", shaped.value(), in, all);
+        CHECK(!bad.ok() && bad.error().code == "expr.unknown_strategy");
+    }
 
     std::printf("expression_shaping_check: OK\n");
     return 0;

@@ -103,6 +103,7 @@ private slots:
     void failuresAreTyped();
     void followChordsSwitch();
     void describeSeedNote();
+    void shapeNotesWithControls();
 };
 
 // MG-1539: generator.run follow_chords runs a lead engine in chord-following mode: same timing and note count as the
@@ -143,6 +144,48 @@ void TestMcpGenerators::describeSeedNote() {
     auto open = f.call("generator.describe", args({{"strategy", Json("contour_arch")}}));
     QVERIFY2(!open.isError, open.text.c_str());
     QVERIFY(!open.structured.contains("seed_note"));
+}
+
+// MG-1536: generator.run with shape_notes shapes given notes with an ex_* strategy (pitches and count kept); with
+// controls it also returns a tempo map and controller changes; other strategies and controls without notes are
+// refused. Written and compiled, not run.
+void TestMcpGenerators::shapeNotesWithControls() {
+    mgtest::McpWorkspaceFixture f({});
+    JsonArray given;
+    const int pitches[8] = {60, 62, 64, 65, 67, 65, 64, 62};
+    for (int i = 0; i < 8; ++i) {
+        Json n = Json::object();
+        n["start"] = Json(static_cast<std::int64_t>(i * 480));
+        n["duration"] = Json(static_cast<std::int64_t>(480));
+        n["pitch"] = Json(static_cast<std::int64_t>(pitches[i]));
+        n["velocity"] = Json(static_cast<std::int64_t>(80));
+        given.push_back(std::move(n));
+    }
+    Json controls = Json::object();
+    controls["tempo_map"] = Json(true);
+    controls["pedal"] = Json(true);
+    controls["expression"] = Json(true);
+    auto r = f.call("generator.run", args({{"strategy", Json("ex_cadence_ritardando")}, {"seed", Json(static_cast<std::int64_t>(4))},
+                                           {"bars", Json(static_cast<std::int64_t>(2))}, {"shape_notes", Json(given)}, {"controls", controls}}));
+    QVERIFY2(!r.isError, r.text.c_str());
+    const auto& notes = r.structured["notes"].asArray();
+    QCOMPARE(notes.size(), std::size_t(8));
+    for (std::size_t i = 0; i < 8; ++i) QCOMPARE(notes[i]["pitch"].asInt(), static_cast<std::int64_t>(pitches[i]));
+    QVERIFY(!r.structured["tempo_map"].asArray().empty());
+    QVERIFY(!r.structured["control_changes"].asArray().empty());
+    QCOMPARE(r.structured["provenance"]["shaped_notes"].asInt(), static_cast<std::int64_t>(8));
+
+    auto plain = f.call("generator.run", args({{"strategy", Json("ex_cadence_ritardando")}, {"seed", Json(static_cast<std::int64_t>(4))},
+                                               {"bars", Json(static_cast<std::int64_t>(2))}, {"shape_notes", Json(given)}}));
+    QVERIFY2(!plain.isError, plain.text.c_str());
+    QVERIFY(!plain.structured.contains("tempo_map") && !plain.structured.contains("control_changes"));
+
+    auto other = f.call("generator.run", args({{"strategy", Json("contour_arch")}, {"seed", Json(static_cast<std::int64_t>(4))},
+                                               {"shape_notes", Json(given)}}));
+    QVERIFY(other.isError && other.text.find("mcp.generator.not_expression_strategy") != std::string::npos);
+    auto noNotes = f.call("generator.run", args({{"strategy", Json("ex_cadence_ritardando")}, {"seed", Json(static_cast<std::int64_t>(4))},
+                                                 {"controls", controls}}));
+    QVERIFY(noNotes.isError && noNotes.text.find("mcp.generator.controls_need_notes") != std::string::npos);
 }
 
 void TestMcpGenerators::failuresAreTyped() {

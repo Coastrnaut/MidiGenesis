@@ -35,6 +35,7 @@
 #include "midigenesis/export/visual_feed.h"
 #include "midigenesis/generators/engine_limits.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/expression_generation.h"
 #include "midigenesis/generators/pipeline.h"
 #include "midigenesis/generators/strategy_browser.h"
 #include "midigenesis/midi/smf.h"
@@ -69,6 +70,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"export", {{"dir", "name"}, {"no-audio", "replace"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
         {"midi-export", {{"dir", "name", "articulations", "lanes"}, {"exclude-muted"}}},
+        {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
         {"batch", {{"dir"}, {}}},
         {"campaign", {{"dir", "max-jobs", "resume", "guard"}, {}}},
         {"reproduce", {{}, {}}},
@@ -113,6 +115,7 @@ int usage() {
                  "  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile|registers ...   (run: midigenesis mgl)\n"
                  "  midigenesis judge flip --set SET.json (--mock KIND[,KIND] | --verdicts FILE.jsonl) [--policy tie|escalate] [--text]   (run: midigenesis judge)\n"
                  "  midigenesis listen package|rank ...   (blind A/B listening loop; run: midigenesis listen)\n"
+                 "  midigenesis shape FILE.mgproj|FILE.mid --track NAME --strategy ex_ID [--seed N] [--tempo-map] [--pedal] [--expression] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT)   (brief adherence JSON)\n";
     return 2;
 }
@@ -690,6 +693,66 @@ int cmdStrategies(const Args& a) {
 
 // MG-256: preview one strategy on the catalog fixture context (D minor, 128 BPM, 4/4, i-VI-III-VII) and export it.
 // MG-295: production MIDI folder (song + per-track stems sharing the conductor, stems.json, DAW import checklist).
+// MG-1536: shapes the notes of one track with an ex_* expression strategy (velocity, timing, duration and articulation;
+// pitches, order and count never change) and, opt-in, writes its tempo map (--tempo-map), sustain pedal (--pedal, CC64)
+// and expression controller (--expression, CC11). Writes a project (.mgproj) or a MIDI file; the input is not changed.
+int cmdShape(const Args& a) {
+    if (a.positional.size() != 1 || !a.has("track") || !a.has("strategy") || !a.has("out")) return usage();
+    std::uint64_t seed = 0;
+    if (a.has("seed")) {
+        auto s = cli::wholeOption("seed", a.get("seed"), true, nullptr);
+        if (auto* f = std::get_if<cli::ParseFailure>(&s)) return fail(f->exitCode, f->message);
+        if (std::get<long long>(s) < 0) return fail(2, "--seed needs a whole number >= 0");
+        seed = static_cast<std::uint64_t>(std::get<long long>(s));
+    }
+    auto loaded = loadAny(a.positional[0]);
+    if (!loaded) return fail(4, loaded.error().message);
+    Composition comp = std::move(loaded).value();
+    auto track = std::find_if(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == a.get("track"); });
+    if (track == comp.tracks.end()) return fail(5, "no track named '" + a.get("track") + "'");
+    gen::StrategyInput in;
+    in.ctx = gen::contextFromComposition(comp);
+    in.role = track->role;
+    in.startBar = 0;
+    in.bars = std::max(1, comp.totalBars());
+    in.low = 0;
+    in.high = 127;
+    RandomStream rng(seed);
+    const std::string id = a.get("strategy");
+    auto shaped = gen::ex::shapeExpression(id, track->notes, in, rng);
+    if (!shaped) return fail(5, "[" + shaped.error().code + "] " + shaped.error().message);
+    for (std::size_t i = 0; i < shaped.value().size(); ++i)
+        if (shaped.value()[i].pitch != track->notes[i].pitch) return fail(6, "internal: a pitch changed while shaping");  // never expected
+    track->notes = shaped.value();
+    gen::ex::ExpressionControlOptions o;
+    o.tempo = a.has("tempo-map");
+    o.pedal = a.has("pedal");
+    o.expression = a.has("expression");
+    std::size_t tempos = 0, controls = 0;
+    if (o.tempo || o.pedal || o.expression) {
+        auto ec = gen::ex::expressionControls(id, track->notes, in, o);
+        if (!ec) return fail(5, "[" + ec.error().code + "] " + ec.error().message);
+        for (const auto& t : ec.value().tempos) comp.timeMap.setTempoMicros(t.tick, t.microsPerQuarter);
+        track->controls.insert(track->controls.end(), ec.value().controls.begin(), ec.value().controls.end());
+        std::stable_sort(track->controls.begin(), track->controls.end(), [](const ControlEvent& x, const ControlEvent& y) { return x.tick < y.tick; });
+        tempos = ec.value().tempos.size();
+        controls = ec.value().controls.size();
+    }
+    const std::string out = a.get("out");
+    if (out.size() > 7 && out.substr(out.size() - 7) == ".mgproj") {
+        auto ps = saveProject(out, comp);
+        if (!ps) return fail(3, ps.error().message);
+    } else {
+        midi::SmfExportReport midiReport;
+        auto st = midi::writeFileAtomic(out, midi::writeSmf(midi::compositionToSmf(comp, midi::SmfExportVersion::V3, &midiReport)));
+        if (!st) return fail(3, st.error().message);
+        exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(out).filename()), midiReport);
+    }
+    std::cout << "shaped track=" << track->name << " strategy=" << id << " notes=" << track->notes.size() << " pitches_unchanged=true"
+              << " tempo_changes=" << tempos << " controls=" << controls << "\n";
+    return 0;
+}
+
 int cmdMidiExport(const Args& a) {
     if (a.positional.size() != 1 || !a.has("dir")) return usage();
     for (const char* k : {"name", "articulations", "lanes"})
@@ -942,6 +1005,7 @@ int main(int argc, char** argv) {
         if (cmd == "export") return cmdExport(a);
         if (cmd == "av") return cmdAv(a);
         if (cmd == "midi-export") return cmdMidiExport(a);
+        if (cmd == "shape") return cmdShape(a);
         if (cmd == "batch") return cmdBatch(a);
         if (cmd == "campaign") return cmdCampaign(a);
         if (cmd == "reproduce") return cmdReproduce(a);

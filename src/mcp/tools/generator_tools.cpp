@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/generators/expression_generation.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
@@ -66,6 +67,12 @@ Json runOutputSchema() {
     notes["items"] = noteItemSchema();
     s["properties"]["notes"] = std::move(notes);
     s["properties"]["provenance"] = provenanceSchema();
+    // MG-1536: present only when generator.run shapes given notes with `controls`.
+    s["properties"]["tempo_map"] = parse(R"({"type":"array","maxItems":4096,"items":{"type":"object","required":["tick","micros_per_quarter","bpm"],
+      "properties":{"tick":{"type":"integer","minimum":0},"micros_per_quarter":{"type":"integer","minimum":1},"bpm":{"type":"number"}}}})");
+    s["properties"]["control_changes"] = parse(R"({"type":"array","maxItems":16384,"items":{"type":"object","required":["tick","controller","value"],
+      "properties":{"tick":{"type":"integer","minimum":0},"controller":{"type":"integer","minimum":0,"maximum":127},
+      "value":{"type":"integer","minimum":0,"maximum":127}}}})");
     return s;
 }
 
@@ -108,8 +115,49 @@ ToolOutcome runStrategy(const std::string& tool, const std::string& id, const Js
     if (follow)
         for (const auto& p : s.params)
             if (p.name == "chord_snap") given["chord_snap"] = 1.0;  // reported as used
-    auto notes = follow ? gen::runFollowingChords(registry(), id, bc.input, RandomStream(seed)) : registry().run(id, bc.input, RandomStream(seed));
-    if (!notes.ok()) return registryFailure(notes.error());
+    // MG-1536: shape_notes gives the notes of an existing part; an expression strategy (ex_*) shapes them (velocity,
+    // timing, duration, articulation; pitches, order and count unchanged) instead of drawing its own line. `controls`
+    // (opt-in, only with shape_notes) adds the strategy's tempo map, sustain pedal and expression controller.
+    const bool shaping = a.contains("shape_notes");
+    if (a.contains("controls") && !shaping)
+        return fail("mcp.generator.controls_need_notes", "controls shapes given notes; pass shape_notes", "/controls");
+    if (shaping && s.id.rfind("ex_", 0) != 0)
+        return fail("mcp.generator.not_expression_strategy", "shape_notes needs an expression strategy (ex_*); " + s.id + " draws its own line",
+                    "/shape_notes");
+    std::vector<Note> given_notes;
+    if (shaping) {
+        const auto& list = a["shape_notes"].asArray();
+        const Tick t0 = bc.input.ctx.barTick(bc.input.startBar), t1 = bc.input.ctx.barTick(bc.input.startBar + bc.input.bars);
+        for (std::size_t i = 0; i < list.size(); ++i) {
+            Note n;
+            n.id = static_cast<StableId>(i + 1);
+            n.start = list[i]["start"].asInt();
+            n.duration = list[i]["duration"].asInt();
+            n.pitch = static_cast<int>(list[i]["pitch"].asInt());
+            n.velocity = static_cast<int>(list[i]["velocity"].asInt(90));
+            if (n.start < t0 || n.start >= t1)
+                return fail("mcp.generator.span", "note " + std::to_string(i) + " starts outside the bar span", "/shape_notes/" + std::to_string(i));
+            given_notes.push_back(n);
+        }
+    }
+    auto shapeNotes = [&]() -> Result<std::vector<Note>> {
+        RandomStream rng(seed);
+        return gen::ex::shapeExpression(s.id, given_notes, bc.input, rng);
+    };
+    auto notes = shaping ? shapeNotes()
+                 : follow ? gen::runFollowingChords(registry(), id, bc.input, RandomStream(seed))
+                          : registry().run(id, bc.input, RandomStream(seed));
+    if (!notes.ok()) return shaping ? fail(notes.error().code, notes.error().message, "/shape_notes") : registryFailure(notes.error());
+    gen::ex::ExpressionControls ec;
+    if (shaping && a.contains("controls")) {
+        gen::ex::ExpressionControlOptions o;
+        o.tempo = a["controls"]["tempo_map"].asBool(false);
+        o.pedal = a["controls"]["pedal"].asBool(false);
+        o.expression = a["controls"]["expression"].asBool(false);
+        auto got = gen::ex::expressionControls(s.id, notes.value(), bc.input, o);
+        if (!got.ok()) return fail(got.error().code, got.error().message, "/controls");
+        ec = std::move(got).value();
+    }
     if (notes.value().size() > kMaxGeneratedNotes)
         return fail("mcp.generator.too_many_notes", "the strategy produced " + std::to_string(notes.value().size()) + " notes (limit " +
                                                         std::to_string(kMaxGeneratedNotes) + "); request fewer bars");
@@ -128,8 +176,28 @@ ToolOutcome runStrategy(const std::string& tool, const std::string& id, const Js
     prov["context"] = bc.summary;
     prov["fingerprint"] = Json(gen::catalogFingerprint(notes.value()));
     if (follow) prov["follow_chords"] = Json(true);
+    if (shaping) prov["shaped_notes"] = Json(static_cast<std::int64_t>(given_notes.size()));
     Json r = Json::object();
     r["notes"] = notesJson(notes.value(), bc.input.ctx.timeMap);
+    if (shaping && a.contains("controls")) {
+        JsonArray tempo, controls;
+        for (const auto& t : ec.tempos) {
+            Json e = Json::object();
+            e["tick"] = Json(static_cast<std::int64_t>(t.tick));
+            e["micros_per_quarter"] = Json(static_cast<std::int64_t>(t.microsPerQuarter));
+            e["bpm"] = Json(t.bpm());
+            tempo.push_back(std::move(e));
+        }
+        for (const auto& c : ec.controls) {
+            Json e = Json::object();
+            e["tick"] = Json(static_cast<std::int64_t>(c.tick));
+            e["controller"] = Json(static_cast<std::int64_t>(c.a));
+            e["value"] = Json(static_cast<std::int64_t>(c.b));
+            controls.push_back(std::move(e));
+        }
+        r["tempo_map"] = Json(std::move(tempo));
+        r["control_changes"] = Json(std::move(controls));
+    }
     r["note_count"] = Json(static_cast<std::int64_t>(notes.value().size()));
     r["provenance"] = std::move(prov);
     return ok(std::move(r));
@@ -309,6 +377,14 @@ void registerGeneratorTools(ToolRegistry& r) {
                 Json s = runInputSchema(strategyIdSchema(), true, true);
                 s["properties"]["follow_chords"] =
                     parse(R"js({"type":"boolean","description":"run a lead engine in chord-following mode (MG-1539; default false)"})js");
+                s["properties"]["shape_notes"] = parse(R"js({"type":"array","minItems":1,"maxItems":4096,"description":
+                  "notes of an existing part for an expression strategy (ex_*) to shape; pitches never change (MG-1536)",
+                  "items":{"type":"object","required":["start","duration","pitch"],"additionalProperties":false,"properties":{
+                  "start":{"type":"integer","minimum":0},"duration":{"type":"integer","minimum":1},
+                  "pitch":{"type":"integer","minimum":0,"maximum":127},"velocity":{"type":"integer","minimum":1,"maximum":127}}}})js");
+                s["properties"]["controls"] = parse(R"js({"type":"object","additionalProperties":false,"description":
+                  "with shape_notes: also return the strategy's tempo map, sustain pedal (CC64) and expression (CC11) (MG-1536; default off)",
+                  "properties":{"tempo_map":{"type":"boolean"},"pedal":{"type":"boolean"},"expression":{"type":"boolean"}}})js");
                 return s;
             }(),
             runOutputSchema(), {"catalog.read"}, SideEffect::ReadOnly,
