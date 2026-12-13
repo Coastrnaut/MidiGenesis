@@ -21,3 +21,19 @@ Run on 2026-12-12 over spec.md, plan.md and tasks.md. Fixes were made at once.
 | SC-001 | T001 |
 
 Constitution: no conflict. Unmapped tasks: none. Metrics: 12 FR, 4 SC, 13 tasks, coverage 100%, critical 0. Next: implement.
+
+## Second analysis (2026-12-13)
+
+The first version of these documents was written directly, without the Spec Kit skills. The skills clarify, checklist, analyze and converge ran on
+2026-12-13, when the code was there. Corrections are in [amendment 003](amendments/003.md).
+
+| ID | Category | Severity | Location | Summary | Resolution |
+|----|----------|----------|----------|---------|------------|
+| B1 | Coverage | MEDIUM | analysis.md, FR-013 | The count above says 12 requirements; FR-013 came later and was in no table | 13 requirements; T021 covers it |
+| B2 | Inconsistency | LOW | plan.md, tasks.md | Both name the old place of the song flags | Amendment 002 names the new one |
+| B3 | Inconsistency | MEDIUM | contract, translation row | Four results that the program writes are missing | Amendment 003, Clarifications |
+| B4 | Ambiguity | MEDIUM | spec, Edge Cases | "Only changes spaces" was not true beside brackets | A-004, task A002 |
+| B5 | Coverage | MEDIUM | FR-010 | Values of changes for one section were left out without a word | A-005, task A003 |
+| B6 | Coverage | LOW | FR-005 | One description did not say that no flag is no proof | A-006, task A004 |
+
+Requirements 13 and A-001 to A-008, coverage 100 percent, critical 0. Constitution: no conflict.
