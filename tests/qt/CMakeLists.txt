@@ -373,6 +373,10 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.cap_0182.${_mg1544_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-1819: the Keyboard shortcuts dialog lists the piano roll's K, J and Ctrl+Shift+D (offscreen).
+    add_test(NAME gui.keymap_lists_roll_keys COMMAND mg_studio_tests test_keyboard_action_map rollKeysListed)
+    set_tests_properties(gui.keymap_lists_roll_keys PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-828 (R6-252), RP-178 F1-01/F1-02: the real studio connection flow with scripted local detection and a scripted
     # MOCK Claude model list (nothing contacted). One program outside the test_*.cpp glob, one ctest per QTest slot.
     mg_test_program(mg_studio_tests r6_connect_flow gui/r6_connect_flow.cpp)

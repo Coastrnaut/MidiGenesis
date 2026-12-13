@@ -21,6 +21,8 @@
 #include <algorithm>
 #include <map>
 
+#include "shortcut_help.h"
+
 namespace mg::gui {
 
 namespace {
@@ -365,12 +367,20 @@ KeyboardShortcutsDialog::KeyboardShortcutsDialog(KeyActionMap* map, QWidget* par
     auto* box = new QDialogButtonBox(QDialogButtonBox::Close, this);
     connect(box, &QDialogButtonBox::rejected, this, &QDialog::reject);
     root->addWidget(box);
-    connect(assign_, &QPushButton::clicked, this, [this] {
+    // MG-1819: a fixed key has no binding behind it, so there is nothing to change.
+    auto fixedKey = [this] {
+        const bool fixed = table_->currentRow() >= map_->bindings().size();
+        if (fixed) status_->setText(tr("Not changed: the keys of the piano roll and for focus are fixed."));
+        return fixed;
+    };
+    connect(assign_, &QPushButton::clicked, this, [this, fixedKey] {
+        if (fixedKey()) return;
         const QString id = currentId();
         if (id.isEmpty()) { status_->setText(tr("Select a command first.")); return; }
         report(map_->assign(id, edit_->keySequence()), tr("Assigned."));
     });
-    connect(clear_, &QPushButton::clicked, this, [this] {
+    connect(clear_, &QPushButton::clicked, this, [this, fixedKey] {
+        if (fixedKey()) return;
         const QString id = currentId();
         if (id.isEmpty()) { status_->setText(tr("Select a command first.")); return; }
         report(map_->clear(id), tr("Shortcut removed; the command stays reachable from its menu."));
@@ -381,7 +391,8 @@ KeyboardShortcutsDialog::KeyboardShortcutsDialog(KeyActionMap* map, QWidget* par
     });
     connect(table_, &QTableWidget::currentCellChanged, this, [this](int r) {
         if (r < 0) return;
-        if (const KeyBinding* b = map_->find(currentId())) edit_->setKeySequence(b->key);
+        const KeyBinding* b = map_->find(currentId());
+        edit_->setKeySequence(b ? b->key : QKeySequence());
     });
     refresh();
     QStringList skipped = map_->lastSkipped();
@@ -415,7 +426,8 @@ void KeyboardShortcutsDialog::report(const KeyActionMap::Outcome& o, const QStri
 void KeyboardShortcutsDialog::refresh() {
     const int keep = table_->currentRow();
     const auto& bs = map_->bindings();
-    table_->setRowCount(static_cast<int>(bs.size()));
+    const QList<KeyReferenceRow> fixed = fixedKeyRows();
+    table_->setRowCount(static_cast<int>(bs.size() + fixed.size()));
     for (int i = 0; i < bs.size(); ++i) {
         const auto& b = bs[i];
         auto* cmd = new QTableWidgetItem(b.label);
@@ -424,6 +436,11 @@ void KeyboardShortcutsDialog::refresh() {
         table_->setItem(i, 1, new QTableWidgetItem(scopeText(b.scope)));
         table_->setItem(i, 2, new QTableWidgetItem(b.key.isEmpty() ? tr("none") : b.key.toString(QKeySequence::NativeText)));
         table_->setItem(i, 3, new QTableWidgetItem(map_->keyboardPath(b.id)));
+    }
+    for (int i = 0; i < fixed.size(); ++i) {  // MG-1819
+        const int row = static_cast<int>(bs.size()) + i;
+        const QString cells[4] = {fixed[i].command, tr("%1 (fixed key)").arg(fixed[i].section), fixed[i].keys, fixed[i].keys};
+        for (int c = 0; c < 4; ++c) table_->setItem(row, c, new QTableWidgetItem(cells[c]));
     }
     if (keep >= 0 && keep < table_->rowCount()) table_->setCurrentCell(keep, 0);
 }

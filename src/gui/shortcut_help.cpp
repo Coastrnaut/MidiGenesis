@@ -31,6 +31,9 @@ QList<KeyReferenceRow> fixedKeyRows() {
         {"Copy, paste, duplicate", "Ctrl+C, Ctrl+V, Ctrl+Shift+V (into the active track), Ctrl+D"},
         {"Switch the active track", "Alt+Down next, Alt+Up previous visible, editable track (wraps)"},
         {"Zoom, scroll, fit", "Ctrl+= / Ctrl+-, Ctrl+Shift+= / Ctrl+Shift+-, Page Up/Down, Ctrl+Page Up/Down, Z, X"},
+        {"Scale guide on or off", "K"},  // MG-1819
+        {"Chord guide on or off", "J"},
+        {"Pitch view or drum lanes for percussion tracks", "Ctrl+Shift+D"},
     };
     QList<KeyReferenceRow> rows;
     for (const auto& r : kRoll) rows.push_back({roll, QObject::tr(r[0]), QString::fromLatin1(r[1]), {}, {}});
