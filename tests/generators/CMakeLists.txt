@@ -147,6 +147,12 @@ set_tests_properties(core.lane_export PROPERTIES PASS_REGULAR_EXPRESSION "lane_e
 add_test(NAME cli.lanes.export COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DORACLE=$<TARGET_FILE:mg_oracle_smf>"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/lanes_export" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/lanes_export.cmake")
 set_tests_properties(cli.lanes.export PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "lanes_export: OK")
+# MG-3541: note map, range and key switches of a lane.
+mg_test_program(mg_core_tests lane_note_maps_check core_standalone/lane_note_maps_check.cpp)
+target_link_libraries(lane_note_maps_check PRIVATE mg_core)
+mg_apply_flags(lane_note_maps_check)
+add_test(NAME core.lane_note_maps COMMAND mg_core_tests lane_note_maps_check)
+set_tests_properties(core.lane_note_maps PROPERTIES PASS_REGULAR_EXPRESSION "lane_note_maps_check: OK")
 # MG-1387: two versions rendered for an A/B comparison, loudness matched or not.
 mg_test_program(mg_core_tests render_ab_loudness_check core_standalone/render_ab_loudness_check.cpp)
 target_link_libraries(render_ab_loudness_check PRIVATE mg_core)

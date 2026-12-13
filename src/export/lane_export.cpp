@@ -142,7 +142,8 @@ std::vector<std::size_t> assignedParts(const Composition& c, const std::string& 
 // ---------------- joining the parts of one lane ----------------
 // Two parts that play the same key at the same moment (a layered guitar) give one note: as long and as loud as the longer
 // and the louder one. Starts up to a 64th note apart count as the same moment. Notes of one part are never joined.
-std::vector<Note> joinNotes(const std::vector<Share>& shares, int ppq, int& doubled) {
+// `partOf` gets the part of every written note.
+std::vector<Note> joinNotes(const std::vector<Share>& shares, int ppq, int& doubled, std::vector<std::size_t>& partOf) {
     struct From { Note note; std::size_t part; };
     std::vector<From> all;
     for (const auto& s : shares)
@@ -165,7 +166,70 @@ std::vector<Note> joinNotes(const std::vector<Share>& shares, int ppq, int& doub
         }
         last[x.note.pitch] = {out.size(), {x.part}};
         out.push_back(x.note);
+        partOf.push_back(x.part);
     }
+    return out;
+}
+
+// ---------------- the instrument of a lane (MG-3541) ----------------
+// Moves keys as the lane's note map says. Before joining, so that two keys sent to one key are joined as well.
+void mapKeys(const Lane& lane, std::vector<Share>& shares, LaneTrack& report) {
+    if (lane.noteMap.empty()) return;
+    const std::map<int, int> to(lane.noteMap.begin(), lane.noteMap.end());
+    report.mapped = 0;
+    for (auto& s : shares)
+        for (auto& n : s.notes)
+            if (const auto it = to.find(n.pitch); it != to.end()) {
+                n.pitch = it->second;
+                ++*report.mapped;
+            }
+}
+
+void countRange(const Lane& lane, const std::vector<Note>& notes, LaneTrack& report) {
+    if (!lane.range) return;
+    report.range = lane.range;
+    for (const auto& n : notes) {
+        report.lowest = report.lowest < 0 ? n.pitch : std::min(report.lowest, n.pitch);
+        report.highest = std::max(report.highest, n.pitch);
+        report.outOfRange += n.pitch < lane.range->first || n.pitch > lane.range->second ? 1 : 0;
+    }
+}
+
+// The switch for a note: a word in the part's name decides first, then the note's articulation.
+const LaneKeySwitch* switchFor(const Lane& lane, const std::string& part, Articulation articulation) {
+    for (const auto& k : lane.keySwitches)
+        if (!k.word.empty() && phraseFits(k.word, part)) return &k;
+    for (const auto& k : lane.keySwitches)
+        if (k.articulation == articulation) return &k;
+    return nullptr;
+}
+
+// A switch is played a 32nd note before the first note it stands for, and again when the way of playing changes. Notes that
+// start together use the switch of the first of them.
+std::vector<Note> keySwitchNotes(const Composition& c, const Lane& lane, const std::vector<Note>& notes, const std::vector<std::size_t>& partOf,
+                                 LaneTrack& report, std::vector<std::string>& lines) {
+    std::vector<Note> out;
+    if (lane.keySwitches.empty()) return out;
+    const Tick length = std::max(1, c.timeMap.ppq() / 8);
+    const LaneKeySwitch* now = nullptr;
+    int without = 0;  // notes that follow a switch that is not theirs
+    for (std::size_t i = 0; i < notes.size(); ++i) {
+        if (i > 0 && notes[i].start == notes[i - 1].start) continue;
+        const LaneKeySwitch* k = switchFor(lane, partName(c.tracks[partOf[i]]), notes[i].articulation);
+        if (!k) without += now ? 1 : 0;
+        if (!k || k == now) continue;
+        now = k;
+        Note n;
+        n.start = std::max<Tick>(0, notes[i].start - length);
+        n.duration = length;
+        n.pitch = k->key;
+        n.velocity = 100;
+        out.push_back(n);
+    }
+    report.keySwitches = static_cast<int>(out.size());
+    if (without > 0)
+        lines.push_back("lane " + std::to_string(lane.number) + " " + quoted(lane.name) + ": " + std::to_string(without) +
+                        " notes or chords have no key switch of their own and sound like the note before them");
     return out;
 }
 
@@ -302,6 +366,7 @@ Result<LaneSong> buildLaneSong(const Composition& c, const LaneLayout& layout, c
     out.song = c;
     out.song.tracks.clear();
     std::vector<std::size_t> drumTracks;
+    std::map<std::size_t, std::vector<Note>> switches;  // track of the new song -> its key switches
     for (auto& t : place.targets) {
         LaneTrack lane = t.lane;
         if (t.shares.empty() && !opt.keepEmpty) {
@@ -319,7 +384,13 @@ Result<LaneSong> buildLaneSong(const Composition& c, const LaneLayout& layout, c
             track.role = first.role;
             track.program = first.program;
             drums = isDrumPart(first);
-            track.notes = joinNotes(t.shares, c.timeMap.ppq(), lane.doubled);
+            std::vector<std::size_t> partOf;
+            if (from) mapKeys(*from, t.shares, lane);
+            track.notes = joinNotes(t.shares, c.timeMap.ppq(), lane.doubled, partOf);
+            if (from) {
+                countRange(*from, track.notes, lane);
+                switches[out.song.tracks.size()] = keySwitchNotes(c, *from, track.notes, partOf, lane, out.notes);
+            }
             track.controls = joinControls(c, t, out.notes);
             lane.kind = std::all_of(t.shares.begin(), t.shares.end(), [](const Share& s) { return s.split; }) ? LaneKind::DrumSplit : LaneKind::Part;
             for (const auto& s : t.shares) {
@@ -354,7 +425,13 @@ Result<LaneSong> buildLaneSong(const Composition& c, const LaneLayout& layout, c
     if (!opt.keepSounds)
         out.notes.push_back("program changes and bank selects are not written (one per part, and " + std::to_string(sounds) + " later ones); choose the sounds in the DAW");
     out.parts = std::move(place.parts);
-    nameDoubles(out);
+    nameDoubles(out);  // compares the music, so the key switches come later
+    for (auto& [track, notes] : switches) {
+        Track& t = out.song.tracks[track];
+        for (auto& n : notes) n.id = out.song.allocateId();
+        t.notes.insert(t.notes.end(), notes.begin(), notes.end());
+        t.sortEvents();
+    }
     return out;
 }
 
@@ -407,6 +484,16 @@ Json laneReportJson(const LaneSong& s) {
         Json from = Json::array();
         for (const std::size_t p : l.parts) from.push(Json(static_cast<std::int64_t>(p)));
         e["parts"] = std::move(from);
+        if (l.mapped) e["mapped"] = Json(*l.mapped);
+        if (l.range) {
+            e["allowed"] = Json(keyName(l.range->first, 4) + "-" + keyName(l.range->second, 4));
+            e["out_of_range"] = Json(l.outOfRange);
+            if (l.lowest >= 0) {
+                e["lowest"] = Json(l.lowest);
+                e["highest"] = Json(l.highest);
+            }
+        }
+        if (l.keySwitches) e["key_switches"] = Json(*l.keySwitches);
         if (!l.color.empty()) e["color"] = Json(l.color);
         if (!l.description.empty()) e["description"] = Json(l.description);
         lanes.push(std::move(e));
@@ -438,6 +525,11 @@ std::vector<std::string> laneReportLines(const LaneSong& s) {
         line += l.kind == LaneKind::Double ? "double of lane " + std::to_string(l.doubleOf) : laneKindName(l.kind);
         if (l.kind == LaneKind::Empty) line += l.track < 0 ? " (no track)" : " (empty track)";
         else line += " notes=" + std::to_string(l.notes) + " parts=" + std::to_string(l.parts.size()) + " doubled=" + std::to_string(l.doubled);
+        if (l.mapped) line += " mapped=" + std::to_string(*l.mapped);
+        if (l.outOfRange > 0)
+            line += " out_of_range=" + std::to_string(l.outOfRange) + " lowest=" + keyName(l.lowest, 4) + " highest=" + keyName(l.highest, 4) +
+                    " allowed=" + keyName(l.range->first, 4) + "-" + keyName(l.range->second, 4);
+        if (l.keySwitches) line += " key_switches=" + std::to_string(*l.keySwitches);
         out.push_back(line);
     }
     for (const auto& n : s.notes) out.push_back("note: " + n);

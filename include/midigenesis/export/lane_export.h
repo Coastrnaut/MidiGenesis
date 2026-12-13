@@ -2,9 +2,12 @@
 // MG-3540 lane export: puts the parts of a song onto the lanes of a DAW layout (export/daw_layout.h). The result is a
 // temporary song with one track per lane, which the production export (export/production_midi.h) writes as one file and as
 // a folder of lane files. The song itself is never changed. Contract: specs/3540-mg-3540-lane-export/contracts/lane-export.md.
+// MG-3541: a lane's note map, range and key switches apply to its track only; contract: note-maps.md of specs/3541-mg-3541-lane-note-maps.
 // Pure C++20 (mg_core): no Qt, no network, no file access.
 #include <cstddef>
+#include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/json.h"
@@ -49,6 +52,11 @@ struct LaneTrack {
     int notes = 0;
     int doubled = 0;                   // notes that two parts of this lane play together, written once
     std::vector<std::size_t> parts;    // LanePart::number
+    // MG-3541. Unset: the layout has no such setting for this lane.
+    std::optional<int> mapped;                 // notes that the note map moved to another key
+    std::optional<std::pair<int, int>> range;  // the lane's allowed keys
+    int outOfRange = 0, lowest = -1, highest = -1;  // written notes outside the range; lowest and highest key
+    std::optional<int> keySwitches;            // key switches written before the notes
     std::string color, description;
 };
 

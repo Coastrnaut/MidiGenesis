@@ -60,5 +60,26 @@ midigenesis lanes remove my-set.json --lane 25
 midigenesis lanes check my-set.json
 ```
 
+## Notes that fit the instrument
+
+Three settings of a lane belong to the instrument you put there. They apply to the exported file only.
+
+```text
+midigenesis lanes set my-set.json --lane 1 --map 36=24,35=24
+midigenesis lanes set my-set.json --lane 12 --range C1-E5
+midigenesis lanes set my-set.json --lane 12 --switches "C0::Palm mute:mute,D0:normal:Open"
+```
+
+- `--map` moves keys: the kick on key 36 is written on key 24. The shipped layouts use the General MIDI drum keys; look up
+  the keys of your library and fill them in.
+- `--range` names the keys the instrument can play. Notes outside it are counted in the report and still written. This helps
+  with low tunings.
+- `--switches` names the keys that change the way of playing, as `KEY:ARTICULATION:NAME:WORD` with either an articulation
+  (normal, staccato, legato, accent, tenuto, marcato) or a word of the part's name. The switch is played a 32nd note before
+  the first note it stands for, and again when the way of playing changes. Give a switch for both ways of playing: a part
+  without one sounds like the note before it, and the report says so.
+
+Keys are numbers or names with middle C = C4. Ableton Live and some instruments call the same key C3.
+
 `set` with a new number adds a lane; `none` empties a value. You can also edit the file by hand; `check` names the lane and
 the field of a mistake.
