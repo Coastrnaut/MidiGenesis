@@ -27,9 +27,10 @@ Sources (read only):
   ([adversarial-review.md](adversarial-review.md)) are marked **post hoc**.
 
 What was not done:
-- No run output was read for this file. No folder under `out/` was opened, listed or searched. No holdout path and no
+- *When this file was first written:* no run output was read for it. No folder under `out/` was opened, listed or searched. No holdout path and no
   private results repository was touched.
-- No RC1 outcome is written or predicted. Every RC1 outcome field below is empty.
+- *At that time* no RC1 outcome was written or predicted, and every RC1 outcome field was empty. The fields in Sections 5.3,
+  6.3 and 6.5 were filled from the result files on 2026-12-12, after all runs had ended.
 - Where this file and a source differ, the source wins. REG wins over MAT.
 
 No X experiment includes a language model, a network call or a provider; X1-X7 test the deterministic substrate
@@ -584,46 +585,46 @@ for the 35 non-quiet entries (section 5.4).
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | E01 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | 150 | support | - | - | rc1/offline/E01-r2 | c855d5fa6f48cc76f0a27f413476d43e3019fe459989e3f20be20439dd35147a | f8bf2dcb0255038ea4add0960d4bce1ea0eefd1594c4ac19a31b41cd6e130ec9 | 2026-12-10 13:21:14 EST | 6 |
 | E02 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | 24 | support | 6.103515625e-05 | 0.000061 / 0.00079 | rc1/offline/E02-r2 | 5aff0bd3d0298dfff502b5340419e3c943f08d2abd332f0c21517df96958505c | d4d0cc18dafe85f0c32309722b87bbdef2912727e1c9e130b848c1997b778021 | 2026-12-10 11:37:42 EST | 6 |
-| E03 | ran | 2 | XC-14 | XC-14 | XC-14 | 0 | - | n/r | null | 0.000573277473449707 | 0.00057 / 0.0063 | rc1/offline/E03-r2 | 101a6265a26e306f0fcb2e1b6f679b95b5cfb9ba6386a2204767a19705b3ada5 | 4f333cf11a0262d07e2173df0026d66e694933916f05d2a495f81fcfc9317bdf | 2026-12-10 09:13:31 EST | 6 |
-| E04 | ran | 2 | XC-14 | XC-14 | XC-14 | 2 | - | n/r | support | 0.0 | 0.0 (limit) / 0.0 (limit) | rc1/offline/E04-r2 | 08ecb2667b56cdc3ee5ffe81a63755b85b06f896609fc6df7c71668f0755adc6 | 18f0dcdb180cf17f988375860ab5e9210b7fc93ce35b1cc73ab0c8f0e6bf13f8 | 2026-12-11 09:22:10 EST | 6 |
-| E05 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | n/r | support | 4.3068839852573004e-14 | 4.3e-14 / 6.5e-13 | rc1/offline/E05-r2 | 95aaab3c2847d2350e0fe577c78ed5905b699ae98a25f13e61e5955537b2d22f | 61441394992f6e9dd413e17c8ca39fa2c6d17b14767fb5c8d557c79adb3fbc92 | 2026-12-10 12:35:00 EST | 6 |
-| E06 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | n/r | support | 1.873927703884808e-14 | 1.9e-14 / 3.0e-13 | rc1/offline/E06-r2 | 63806d950682d24755746881f61e47055e795140135afe3a006334b612f96503 | 75b535a55acf5d55451b271c2a1b94ed2bff73ad7b739442ddeecac0094b40b6 | 2026-12-12 03:17:50 EST | quiet window (no paid line); 6 |
+| E03 | ran | 2 | XC-14 | XC-14 | XC-14 | 0 | - | 24 | null | 0.000573277473449707 | 0.00057 / 0.0063 | rc1/offline/E03-r2 | 101a6265a26e306f0fcb2e1b6f679b95b5cfb9ba6386a2204767a19705b3ada5 | 4f333cf11a0262d07e2173df0026d66e694933916f05d2a495f81fcfc9317bdf | 2026-12-10 09:13:31 EST | 6 |
+| E04 | ran | 2 | XC-14 | XC-14 | XC-14 | 2 | - | 24 (670 cases) | support | 0.0 | 0.0 (limit) / 0.0 (limit) | rc1/offline/E04-r2 | 08ecb2667b56cdc3ee5ffe81a63755b85b06f896609fc6df7c71668f0755adc6 | 18f0dcdb180cf17f988375860ab5e9210b7fc93ce35b1cc73ab0c8f0e6bf13f8 | 2026-12-11 09:22:10 EST | 6 |
+| E05 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | 600 | support | 4.3068839852573004e-14 | 4.3e-14 / 6.5e-13 | rc1/offline/E05-r2 | 95aaab3c2847d2350e0fe577c78ed5905b699ae98a25f13e61e5955537b2d22f | 61441394992f6e9dd413e17c8ca39fa2c6d17b14767fb5c8d557c79adb3fbc92 | 2026-12-10 12:35:00 EST | 6 |
+| E06 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | 300 | support | 1.873927703884808e-14 | 1.9e-14 / 3.0e-13 | rc1/offline/E06-r2 | 63806d950682d24755746881f61e47055e795140135afe3a006334b612f96503 | 75b535a55acf5d55451b271c2a1b94ed2bff73ad7b739442ddeecac0094b40b6 | 2026-12-12 03:17:50 EST | quiet window (no paid line); 6 |
 | E07 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | 50 | support | - | - | rc1/offline/E07-r2 | e61b08a7960b2380ae60da077c51a0058e3779fbb75622736de794676219cf13 | aba1807f0df829a937a8cad18d1cb7055356fdafde74feba778938b0c3ec6b9e | 2026-12-10 13:35:26 EST | 6 |
-| E08 | ran | 2 | XC-14 | XC-14 | XC-14 | 0 | - | n/r | support | 4.317124741065786e-05 | 0.000043 / 0.0006 | rc1/offline/E08-r2 | 3db453c61c2e1cd65dbf1c5c22cdad13d5a4cd4d54c81dd9e9650a54e351c837 | 951d8eaa38735ab80eb502143ccc90c6ad9078dfe2d10fc13bf6303a1476018f | 2026-12-10 08:51:35 EST | 6 |
-| E09 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | n/r | support | - | - | rc1/offline/E09-r2 | 888e8207ffc5fa3bdf611b344d25c212cfb3980d0ece205d256818f843a8ff13 | ab4f9dbbccdc314ea3e62ac564e1165c7c3cf712d4d7ebbbe2720ee5c56eefcc | 2026-12-10 13:32:43 EST | 6 |
-| E10 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | n/r | null | 0.125 | 0.125 / 1 | rc1/offline/E10-r2 | e422a795c93ec192df38e7566d68bcc36047a2dbb48f35d835108e72e197e474 | 33671abc9de1500cc18bb29024da868858cd5eebb5e7bcd1241efa4483285588 | 2026-12-10 12:41:09 EST | 6 |
-| E11 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | n/r | support | - | - | rc1/offline/E11-r2 | 9291118c91466cda1ad843a9619b82be24fb9c11449fde4f964fbb3aaef8b9a8 | 28c842d98b03c7a0e51627be98eff0ba38e102f6a21346b0ba20cedfd6f0989a | 2026-12-10 13:40:42 EST | 6 |
-| E13 | not estimable (see op.log reason) | 1 | XC-14 | XC-14 | XC-14 | 0 | primary not estimable | n/r | not_estimable | - | - | rc1/offline/E13-r2 | 9c67ec64b9a7f1c843e94c89139a546432df5272387aa81d4e0f9f66d68592ac | c9aa16df770caf3133c8accffd3931e03fd770e2a7987e8e218b385ba1578cff | 2026-12-10 13:21:12 EST | 6 |
-| E14 | not estimable (see op.log reason) | 1 | XC-14 | XC-14 | XC-14 | 0 | primary not estimable | n/r | not_estimable | - | - | rc1/offline/E14-r2 | 4c1e41359a2f2a150e44c4c27c21d275b1d4a1bce0608aa5d3bd4ddc97139e42 | b31bd475f895c990e700ed11580563d435a93b1838302c2e99f2dfb33a8d9acf | 2026-12-10 13:29:13 EST | 6 |
+| E08 | ran | 2 | XC-14 | XC-14 | XC-14 | 0 | - | 1000 | support | 4.317124741065786e-05 | 0.000043 / 0.0006 | rc1/offline/E08-r2 | 3db453c61c2e1cd65dbf1c5c22cdad13d5a4cd4d54c81dd9e9650a54e351c837 | 951d8eaa38735ab80eb502143ccc90c6ad9078dfe2d10fc13bf6303a1476018f | 2026-12-10 08:51:35 EST | 6 |
+| E09 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | 24 briefs | support | - | - | rc1/offline/E09-r2 | 888e8207ffc5fa3bdf611b344d25c212cfb3980d0ece205d256818f843a8ff13 | ab4f9dbbccdc314ea3e62ac564e1165c7c3cf712d4d7ebbbe2720ee5c56eefcc | 2026-12-10 13:32:43 EST | 6 |
+| E10 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | 24 | null | 0.125 | 0.125 / 1 | rc1/offline/E10-r2 | e422a795c93ec192df38e7566d68bcc36047a2dbb48f35d835108e72e197e474 | 33671abc9de1500cc18bb29024da868858cd5eebb5e7bcd1241efa4483285588 | 2026-12-10 12:41:09 EST | 6 |
+| E11 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | 48 pools | support | - | - | rc1/offline/E11-r2 | 9291118c91466cda1ad843a9619b82be24fb9c11449fde4f964fbb3aaef8b9a8 | 28c842d98b03c7a0e51627be98eff0ba38e102f6a21346b0ba20cedfd6f0989a | 2026-12-10 13:40:42 EST | 6 |
+| E13 | not estimable (reason: manuscript Slot H) | 1 | XC-14 | XC-14 | XC-14 | 0 | primary not estimable | n/r | not_estimable | - | - | rc1/offline/E13-r2 | 9c67ec64b9a7f1c843e94c89139a546432df5272387aa81d4e0f9f66d68592ac | c9aa16df770caf3133c8accffd3931e03fd770e2a7987e8e218b385ba1578cff | 2026-12-10 13:21:12 EST | 6 |
+| E14 | not estimable (reason: manuscript Slot H) | 1 | XC-14 | XC-14 | XC-14 | 0 | primary not estimable | n/r | not_estimable | - | - | rc1/offline/E14-r2 | 4c1e41359a2f2a150e44c4c27c21d275b1d4a1bce0608aa5d3bd4ddc97139e42 | b31bd475f895c990e700ed11580563d435a93b1838302c2e99f2dfb33a8d9acf | 2026-12-10 13:29:13 EST | 6 |
 | E15 | not run (selfcheck_failed: bundle write failed, zip64; dv 65, §171/§172; op.log:133 says "runner timeout") | 4 | XC-14 | XC-14 | XC-14 | - | whole entry | 0 | - | - | - | rc1/offline/E15-r3, E15-r4 | none | none | 2026-12-09 21:44:23 EST (r3); 2026-12-12 00:36:52 EST (r4) | 6; r4 in the quiet window (no paid line) |
 | E17 | ran | 2 | XC-14 | XC-14 | XC-14 | 0 | - | 24 | null | 1.0 | 1 / 1 | rc1/offline/E17-r2 | a767b12a95cb6ba54924f359b22c3b1417e9062b4f7beedb4eb5929a075283a7 | 54fdf5625dcc43c88587e4e20959030907d65f106dfbc4ba603d0379429e4f09 | 2026-12-10 11:30:22 EST | 6 |
 | E26 | not run (frozen runner needs live sub-runs over a set with sealed entries; §98, dv 54) | 0 | XC-14 | XC-14 | XC-14 | - | whole entry | 0 | - | - | - | - | - | - | - | - |
-| E29 | not estimable (see op.log reason) | 1 | XC-14 | XC-14 | XC-14 | 0 | primary not estimable | 24 | not_estimable | 1.0 | 1 / 1 | rc1/offline/E29-r2 | ba402ae1d77fc0c0d854bcecca7fdbcd5ccabf4f34e7d3c9157e153dd45fe2a7 | 011070981f8192ccd795f4f8c2921de7a4557c8a42ab60577937584eefd0a203 | 2026-12-12 03:41:07 EST | quiet window (no paid line); 6 |
-| E31 | not estimable (see op.log reason) | 2 | XC-14 | XC-14 | XC-14 | 0 | primary not estimable | n/r | not_estimable | none (not estimable) | 1 / 1 | rc1/offline/E31-r2 | bf12a56d9da6fa5d5623087bd2325f919ec23caf0c3a2d5cfb977262f9827218 | 1de460edaf724a84c0ca2c9047d64e4397c3fea953dba6908e8adfdd36c5885c | 2026-12-10 09:43:02 EST | 6 |
+| E29 | not estimable (reason: manuscript Slot H) | 1 | XC-14 | XC-14 | XC-14 | 0 | primary not estimable | 24 | not_estimable | 1.0 | 1 / 1 | rc1/offline/E29-r2 | ba402ae1d77fc0c0d854bcecca7fdbcd5ccabf4f34e7d3c9157e153dd45fe2a7 | 011070981f8192ccd795f4f8c2921de7a4557c8a42ab60577937584eefd0a203 | 2026-12-12 03:41:07 EST | quiet window (no paid line); 6 |
+| E31 | not estimable (reason: manuscript Slot H) | 2 | XC-14 | XC-14 | XC-14 | 0 | primary not estimable | n/r | not_estimable | none (not estimable) | 1 / 1 | rc1/offline/E31-r2 | bf12a56d9da6fa5d5623087bd2325f919ec23caf0c3a2d5cfb977262f9827218 | 1de460edaf724a84c0ca2c9047d64e4397c3fea953dba6908e8adfdd36c5885c | 2026-12-10 09:43:02 EST | 6 |
 | E32 | not run (analysis_error; dv 46) | 2 | XC-14 | XC-14 | XC-14 | - | whole entry (part 2 pre-declared not run) | 0 | - | p = 1 (counted, rule 5) | 1 / 1 | rc1/offline/E32-r2 | 8bf05724aa3ceb4f8140f48cf5dc4c9d512522c37f2f90859715e1fd0966c371 | 48cd079c3f76a7b103a0f52af06e490d3059be02dc3b953286b828702fad3308 | 2026-12-10 01:00:27 EST | 6 |
-| E34 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | n/r | support | - | - | rc1/offline/E34-r2 | cb11a45f045e38e81bdeade44229bdb41439a170b9a4952b3879b9f8e4eeab4a | fbe9ecd8ff1a5674c1b3db8173e0b8761abf08641d46c868daf74da25268463d | 2026-12-10 13:32:36 EST | 6 |
-| E35 | not estimable (see op.log reason) | 1 | XC-14 | XC-14 | XC-14 | 0 | primary not estimable | n/r | not_estimable | - | - | rc1/offline/E35-r2 | 90d172e7e0abcb831ee4a399bfbdb5df691b624076efda65c6b029bc6bff73ba | c100dc4e74c828a1455cde531ec1446713fde29f242bcbaee23c01e7c838c61f | 2026-12-10 13:41:54 EST | 6 |
-| E36 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | n/r | support | - | - | rc1/offline/E36-r2 | 15286a56680953afb638fb454510d4208b832b17db52b8ce0424af42b5c54942 | a657f59e1c0ff07f94ee6cb06bdc10af0413cd643c36e2144cb45994a1618caf | 2026-12-10 13:32:25 EST | 6 |
+| E34 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | 240 | support | - | - | rc1/offline/E34-r2 | cb11a45f045e38e81bdeade44229bdb41439a170b9a4952b3879b9f8e4eeab4a | fbe9ecd8ff1a5674c1b3db8173e0b8761abf08641d46c868daf74da25268463d | 2026-12-10 13:32:36 EST | 6 |
+| E35 | not estimable (reason: manuscript Slot H) | 1 | XC-14 | XC-14 | XC-14 | 0 | primary not estimable | n/r | not_estimable | - | - | rc1/offline/E35-r2 | 90d172e7e0abcb831ee4a399bfbdb5df691b624076efda65c6b029bc6bff73ba | c100dc4e74c828a1455cde531ec1446713fde29f242bcbaee23c01e7c838c61f | 2026-12-10 13:41:54 EST | 6 |
+| E36 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | 131 cases | support | - | - | rc1/offline/E36-r2 | 15286a56680953afb638fb454510d4208b832b17db52b8ce0424af42b5c54942 | a657f59e1c0ff07f94ee6cb06bdc10af0413cd643c36e2144cb45994a1618caf | 2026-12-10 13:32:25 EST | 6 |
 | E39 | ran (record line owed by the lead, §175(6)) | 2 | XC-14 | XC-14 | XC-14 | 0 | - | n/r | support | - | - | rc1/offline/E39-r3 | aac3b62c9fbf0211809b06a404afa7d756b911c11a13f98bdabf81cc1805e358 | 7a340354e20857c6170ec03023d662bec426eb674987a9fee54c009b875c30e7 | 2026-12-12 04:56:08 EST | - |
-| E41 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | n/r | contrary | - | - | rc1/offline/E41-r2 | 934be36b5c8174ef81ede5a171dcba98e1ba8a87ceaf9c02f0e054f501a85793 | bc006166b2b1f7578fdd95fae4c6ab9283f5269fb71845c5adca4f063a5eeaa1 | 2026-12-12 04:13:23 EST | quiet window (no paid line); 6 |
+| E41 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | 898 declared | contrary | - | - | rc1/offline/E41-r2 | 934be36b5c8174ef81ede5a171dcba98e1ba8a87ceaf9c02f0e054f501a85793 | bc006166b2b1f7578fdd95fae4c6ab9283f5269fb71845c5adca4f063a5eeaa1 | 2026-12-12 04:13:23 EST | quiet window (no paid line); 6 |
 | E42 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | 240 | support | - | - | rc1/offline/E42-r2 | 3ec78063579ce6c3ed984d08942e78c6f778da5116d06eed4077c14f9b5470e5 | 045361f122ddbdc5345b72e459a29ff9a2a64ea617766143407776fc25895494 | 2026-12-10 11:37:15 EST | 6 |
 | E43 | not run (holdout_sealed; OD-R8-1; confirmed: no run line, no folder) | 0 | - | - | - | - | whole entry | 0 | - | p = 1 (counted, rule 5) | 1 / 1 | - | - | - | - | - |
 | E44 | not run (analysis_error: analysis step timeout, class D final; dv 49, §79) | 1 | XC-14 | XC-14 | XC-14 | - | whole entry | 0 | - | - | - | rc1/offline/E44-r2 | 89cce60e2689db06708e6d16431039c2a7118944e1ff7feacee642b14e47a9a7 | 765a83c4e16321f9a85b3632a4ee1440f6ed7ad5d7b67bfc4f7f61176067d416 | 2026-12-10 11:44:00 EST | 6 |
-| E46 | not estimable (see op.log reason) | 1 | XC-14 | XC-14 | XC-14 | 0 | primary not estimable | n/r | not_estimable | - | - | rc1/offline/E46-r2 | f8d0ca0260bfca6a24a7eb485ab564b6179e901acd519b9695f1eb3495b9f993 | f565fd60c3244463d05348fa2156522c7c57e3619a9f755b0c0a85b1be06af2a | 2026-12-12 04:14:34 EST | quiet window (no paid line); 6 |
-| E47 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | n/r | support | 0.00013905763626098633 | 0.00014 / 0.0017 | rc1/offline/E47-r2 | cfd4701756c1c7ff67e1391177f5d4e054d33de290b655e8580ef5c08df9c25d | d0b212c547337dee7508e16badaa52ca3f2644c0638a6aab270a7ffce0ab5760 | 2026-12-10 13:31:28 EST | 6 |
+| E46 | not estimable (reason: manuscript Slot H) | 1 | XC-14 | XC-14 | XC-14 | 0 | primary not estimable | n/r | not_estimable | - | - | rc1/offline/E46-r2 | f8d0ca0260bfca6a24a7eb485ab564b6179e901acd519b9695f1eb3495b9f993 | f565fd60c3244463d05348fa2156522c7c57e3619a9f755b0c0a85b1be06af2a | 2026-12-12 04:14:34 EST | quiet window (no paid line); 6 |
+| E47 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | 24 | support | 0.00013905763626098633 | 0.00014 / 0.0017 | rc1/offline/E47-r2 | cfd4701756c1c7ff67e1391177f5d4e054d33de290b655e8580ef5c08df9c25d | d0b212c547337dee7508e16badaa52ca3f2644c0638a6aab270a7ffce0ab5760 | 2026-12-10 13:31:28 EST | 6 |
 | E48 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | n/r | support | - | - | rc1/offline/E48-r2 | bae736f06e271d918065c571f7796b2593fffdc53ae60a173eba0061f2cda323 | cad3f5d3d5b46705a44195b3e0326711ee222813220afa9cdc29b471ebf9b6c7 | 2026-12-10 12:37:47 EST | 6 |
 | E49 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | 40010 | contrary | - | - | rc1/offline/E49-r2 | 8fdd72c14ed67422d337e36dbd988a9156a3c7ab43ddf7113042974485db96f5 | 2c84a74a8265192d6c88e380bffc500382c4bd4bda5e84a4feef76d2f42f268d | 2026-12-12 04:54:55 EST | quiet window (no paid line); 6 |
-| E50 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | n/r | support | 0.04162065205950783 | 0.0416 / 0.416 | rc1/offline/E50-r2 | c593059a47cfb8a8ce690a3c6d8fc2532c18239b50354c473b3e5744e044394a | 80fcf3c559eaf3dccb0ae54bfe8df8a1613db594829a792385e10c6bc8adedc5 | 2026-12-10 12:22:32 EST | 6 |
-| E51 | not estimable (see op.log reason) | 1 | XC-14 | XC-14 | XC-14 | 0 | primary not estimable | n/r | not_estimable | - | - | rc1/offline/E51-r2 | f57f03f849efd245a1a026646702b8d7d44d84554c8f2de92ca468a802da2cf7 | 11c76f3a2759d7dabea3a484ae655419283b51ed55f9bc5f294193d995d2b417 | 2026-12-10 12:11:52 EST | 6 |
+| E50 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | 83 | support | 0.04162065205950783 | 0.0416 / 0.416 | rc1/offline/E50-r2 | c593059a47cfb8a8ce690a3c6d8fc2532c18239b50354c473b3e5744e044394a | 80fcf3c559eaf3dccb0ae54bfe8df8a1613db594829a792385e10c6bc8adedc5 | 2026-12-10 12:22:32 EST | 6 |
+| E51 | not estimable (reason: manuscript Slot H) | 1 | XC-14 | XC-14 | XC-14 | 0 | primary not estimable | n/r | not_estimable | - | - | rc1/offline/E51-r2 | f57f03f849efd245a1a026646702b8d7d44d84554c8f2de92ca468a802da2cf7 | 11c76f3a2759d7dabea3a484ae655419283b51ed55f9bc5f294193d995d2b417 | 2026-12-10 12:11:52 EST | 6 |
 | E52 | not run (method_not_validated: below 12 clusters; §38) | 2 | XC-14 | XC-14 | XC-14 | - | whole entry | 0 | - | p = 1 (counted, rule 5) | 1 / 1 | rc1/offline/E52-r2 | 74c7012401632b767bc33a7a46bcb5ec46e2ae4e059fc80e299c7571430607da | 94e056d3e4c435277cc9387513cf16badeac9cb07af0d4ae95a0ce59c24bd320 | 2026-12-10 09:52:58 EST | 6 |
-| E56 | not estimable (see op.log reason) | 1 | XC-14 | XC-14 | XC-14 | 0 | primary not estimable | n/r | not_estimable | - | - | rc1/offline/E56-r2 | 24b0b59f5e4544fc1b86a4361a9ff0dc72a040c3725e1bd5751f1024885a09da | 33b6fbf4a13e2ca7ac94b0dad14e416c9e9ea84e1c07e9eb0315d18c72e468e6 | 2026-12-10 13:32:40 EST | 6 |
-| E57 | not estimable (see op.log reason) | 1 | XC-14 | XC-14 | XC-14 | 0 | primary not estimable | n/r | not_estimable | - | - | rc1/offline/E57-r2 | c31f41c241942cbdbaeeeb6e9707370c487c75eb7345ca4596af655ecbc414b4 | 40bf048733f90bc6b5d944de97ecf5ee761321983772f8d716df747e8d94a4f6 | 2026-12-10 12:41:05 EST | 6 |
-| E58 | not estimable (see op.log reason) | 1 | XC-14 | XC-14 | XC-14 | 0 | primary not estimable | n/r | not_estimable | - | - | rc1/offline/E58-r2 | effc6ecf6118ca83e37f2f97687164d766d6982bb25a59efa585ff69efbd98cc | 10d66f7701aa68e2a3a77e75ac49f56eff5b96966fc45fbdc530f32f626ed8a4 | 2026-12-10 13:32:32 EST | 6 |
+| E56 | not estimable (reason: manuscript Slot H) | 1 | XC-14 | XC-14 | XC-14 | 0 | primary not estimable | n/r | not_estimable | - | - | rc1/offline/E56-r2 | 24b0b59f5e4544fc1b86a4361a9ff0dc72a040c3725e1bd5751f1024885a09da | 33b6fbf4a13e2ca7ac94b0dad14e416c9e9ea84e1c07e9eb0315d18c72e468e6 | 2026-12-10 13:32:40 EST | 6 |
+| E57 | not estimable (reason: manuscript Slot H) | 1 | XC-14 | XC-14 | XC-14 | 0 | primary not estimable | n/r | not_estimable | - | - | rc1/offline/E57-r2 | c31f41c241942cbdbaeeeb6e9707370c487c75eb7345ca4596af655ecbc414b4 | 40bf048733f90bc6b5d944de97ecf5ee761321983772f8d716df747e8d94a4f6 | 2026-12-10 12:41:05 EST | 6 |
+| E58 | not estimable (reason: manuscript Slot H) | 1 | XC-14 | XC-14 | XC-14 | 0 | primary not estimable | n/r | not_estimable | - | - | rc1/offline/E58-r2 | effc6ecf6118ca83e37f2f97687164d766d6982bb25a59efa585ff69efbd98cc | 10d66f7701aa68e2a3a77e75ac49f56eff5b96966fc45fbdc530f32f626ed8a4 | 2026-12-10 13:32:32 EST | 6 |
 | E59 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | n/r | contrary | 1.0 | 1 / 1 | rc1/offline/E59-r2 | 3ff0cadd88991949a7c97fb5eedff8134a050f49012bd31addb0024054f6d446 | 31b0218d15445c26a16f167ab56215780cca5cd0b032338932ebe14ad22ec57b | 2026-12-10 13:30:04 EST | 6 |
 | E60 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | 40 | support | - | - | rc1/offline/E60-r2 | 48a216cc6df3fc7a5cba844f72e02f3f402b013498b4801ddf9c4e618912e3d0 | b06b736adadfe913777f60baf8131ba5568f1d3075bc0118d17259f1d8689799 | 2026-12-10 13:29:16 EST | 6 |
 | E63 | not run (holdout_sealed; OD-R8-1; confirmed: no run line, no folder) | 0 | - | - | - | - | whole entry | 0 | - | p = 1 (counted, rule 5) | 1 / 1 | - | - | - | - | - |
-| E64 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | n/r | contrary | - | - | rc1/offline/E64-r2 | 0d7e0efeccd1b04d4d704bb2d9370ea6617bed41b0257df605cb4faacf651da4 | 3d1f30a512d063523a2f5c6fdc6e9beab4a9306647d6e65ec4c2175473686fd9 | 2026-12-10 13:27:03 EST | 6 |
-| E65 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | n/r | support | - | - | rc1/offline/E65-r2 | b1ed01061651ab210d0708437ec5b2837d3ea7d4eca56ca6ef6d395ae0f2651d | f189a448b9bf3513f503f8d47b8b8da0c57352f0be47fd75a372201d7f868714 | 2026-12-10 13:36:09 EST | 6 |
+| E64 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | 24 songs | contrary | - | - | rc1/offline/E64-r2 | 0d7e0efeccd1b04d4d704bb2d9370ea6617bed41b0257df605cb4faacf651da4 | 3d1f30a512d063523a2f5c6fdc6e9beab4a9306647d6e65ec4c2175473686fd9 | 2026-12-10 13:27:03 EST | 6 |
+| E65 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | 1344 cells | support | - | - | rc1/offline/E65-r2 | b1ed01061651ab210d0708437ec5b2837d3ea7d4eca56ca6ef6d395ae0f2651d | f189a448b9bf3513f503f8d47b8b8da0c57352f0be47fd75a372201d7f868714 | 2026-12-10 13:36:09 EST | 6 |
 
 A dash means the field does not apply (no inferential p by registration). It is not a result.
 
@@ -633,9 +634,11 @@ E51, E56, E57, E58); excluded by timeout guard 0; parts not run: E32 whole entry
 E31 primary not estimable. 25 + 7 + 10 = 42. Run lines in the operator log: 50 (equal to the 50 non-dry binary lines
 of `operator-binary.log`; its 51st line is the 21:08:37 `--dry-run` into the temp folder). "Attempts" counts every
 run line, including the 2026-12-09 21:09 first pass that refused itself as wrong_build with nothing executed (op.log:10).
-"XC-14" cells are unit counts that the fill sheets take from each result file; the Holm-adjusted p column gives
+"XC-14" means that the three counts (completed, valid, failed) were not put into this table, so here they are unknown. What
+each result file gives on its units is in [../research-review-audit/rev11-fill-sheets.md](../research-review-audit/rev11-fill-sheets.md), one section per entry. The Holm-adjusted p column gives
 two values, within the entry's family and across all 17, from the frozen tool's unedited `family-table.json` (sha256
-7b0847ad...; stored under `rc1/round-level/xc12/run-20261212T143352`). "n/r" means the result file reports no primary unit count. Checks:
+7b0847ad...; stored under `rc1/round-level/xc12/run-20261212T143352`). "n/r" means that the primary block of the result file gives no unit count. (Corrected
+2026-12-12: 15 entries had "n/r" although their primary block gives a count. It now stands in the column.) Checks:
 [../research-review-audit/xc08-10-checks.md](../research-review-audit/xc08-10-checks.md).
 
 #### 5.3.1 Why these entries have no result
@@ -1084,13 +1087,13 @@ Outcome fields (filled 2026-12-12 from the run folders; XC-09):
 
 | Block | Status | Units complete of planned | Cells ok | Failed (ITT) | Not started (room, cap or time) | Requests sent | Charged USD | Run ids | result.json sha256 | index.csv sha256 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| R-1 | ended clean ("R-1 END CHECK CLEAN", room.log:10) | 90 of 90 | 0 | 90 (89 tool.loop_limit; 1 claude.invalid_request_error: the key-1 usage-limit HTTP 400 on P022 seed 2, kept as a failure, not resent; room.log:3, :5) | 0 | 179 | 8.584376 (8.395776 billed + 0.188600 booked) | R1-B2B4 (seg1 also in R1-B2B4-seg1-copy) | 5871a5e8966b552d322496de5bda8b62f8839a19013fd979bccad378c9238636 | 036a04d6ed01e7aa181cee0a7e1ba059b091636c8e5b9f6a7df87f95cfaf0c5e (shared) |
+| R-1 | ended clean ("R-1 END CHECK CLEAN", room.log:10) | 90 of 90 | 0 | 89 (all tool.loop_limit). One more unit is excluded, not failed: P022 seed 2 met the key-1 usage limit (claude.invalid_request_error, HTTP 400), was not resent and is operational missingness (rulings §182 item 5; room.log:3, :5) | 0 | 179 | 8.584376 (8.395776 billed + 0.188600 booked) | R1-B2B4 (seg1 also in R1-B2B4-seg1-copy) | 5871a5e8966b552d322496de5bda8b62f8839a19013fd979bccad378c9238636 | 036a04d6ed01e7aa181cee0a7e1ba059b091636c8e5b9f6a7df87f95cfaf0c5e (shared) |
 | R-2 | ended clean (room.log:32) | 60 of 60 (A-low 30, A-high 30; the 6 metering cells of A-high-n6 replayed into A-high, 9 answers, none resent) | 23 (low 6, high 17) | 37 (low 24, high 13; mgl codes) | 0 | 112 | 6.619792 | R2-A-low, R2-A-high-n6, R2-A-high | low c827de40c7b27766f60f3528e5f8f002321967a34792d5b93f049462388610fa; high a3abe27f22484fa0c6f1d428f118f2d9f9cc9704da85c94155d4e172826bd196; n6 355a047034a07a62a99ac017570b0d42c921f600a0b26bcf4460e62f7c44f7c8 | shared |
 | R-3 | ended clean (room.log:137) | 30 of 30 | 29 (P010 counted ok: one role request got HTTP 503, not resent, 0.021040 booked; room.log:63, :66) | 1 (P017 mgl.arr.unknown_instrument) | 0 | 676 | 16.867320 (16.846280 billed + 0.021040 booked) | R3-C3-P001..P030 | per folder (xc08-10-checks.md) | shared |
 | R-4 | ended clean (room.log:341) | 60 of 60 | 49 (C-low 19, C-high 30) | 11 (C-low P002, P004, P007, P013 mgl.parse.unexpected_token; P011, P012, P015, P019, P022, P023, P024 mgl.arr.unknown_instrument) | 0 | 1124 | 28.353344 | R4-Clow-P001..P030, R4-Chigh-P001..P030 | per folder | shared |
 | R-5 | paid line clean (room.log:348); D1 rank offline in R5-D2-rank | 30 of 30 briefs (300 plans) | 43 plans ok; 20 briefs with at least one valid plan | 257 plans (mgl codes) | 0 | 300 | 20.195320 | R5-D2, R5-D2-rank | 3013eaefa6653fce8363688e13833a70eb691776667ae69d52922016937af7ca | shared |
 | R-6 | ended clean (room.log:398) | 15 of 15 | 14 | 1 (P001 mgl.parse.unexpected_token) | 0 | 331 | 8.354504 | R6-C4-P001..P015 | per folder | shared |
-| Total | all six ended clean | 285 of 285 | 135 units (0 + 23 + 29 + 49 + 20 + 14; R-5 as briefs with a valid plan) | 150 units (90 + 37 + 1 + 11 + 10 + 1) | 0 | 2722 | 88.974656 | | | |
+| Total | all six ended clean | 285 of 285 | 135 units (0 + 23 + 29 + 49 + 20 + 14; R-5 as briefs with a valid plan) | 149 units (89 + 37 + 1 + 11 + 10 + 1), and 1 excluded (R-1) | 0 | 2722 | 88.974656 | | | |
 
 S0, R0 and the included ranks: S0 130.396822; R0 = min(370.00, 499.00 - S0) = 368.603178; CAPS 499.00; ranks R-1 to
 R-6 all included (308.20 + 50.00 = 358.20 <= R0), logged 22:21 EST 2026-12-09 before R-1 (rc1-supp/room.log:1;
@@ -1152,7 +1155,21 @@ Rules for this file:
 - The unfrozen build's spend runs only after research's last evidence line has ended, unless a mock or dry run first
   shows that its spend records leave the frozen guard's totals and replay checks unchanged. The one-stream process lock
   applies to it.
-- This file lists no MIDI-lane counts or costs.
+- No MIDI-lane count or cost is used in any estimate. The table below is an inventory only.
+
+**What the production batches did** (build 3190b5597, key 2; sources: `v2/closing-records-2026-12-12.md` section 1b and the
+manuscript, Slot K). "Unknown" means that the closing records do not give the number.
+
+| Batch | Status | Intended | Attempted | Songs made |
+|---|---|---|---|---|
+| M0 | ended | unknown | unknown | 2 |
+| M1, with M1c-1 to M1c-10 | ended | unknown | unknown | unknown |
+| M2 | ended | unknown | unknown | unknown |
+| M3 (arm F of protocol O) | ended | unknown | 40 | 29 |
+| M4 | ended | unknown | unknown | 28 |
+| M5a (key 3) | not run: the dry run was refused because the cost could pass the cap; nothing was sent | unknown | 0 | 0 |
+
+M0 to M4 cost 76.22 USD together. M5a's settings went on as M6a and M6b, the row "plan16k" of Slot K.
 
 #### Committed disclosure lines for the MIDI lane (XC-23)
 

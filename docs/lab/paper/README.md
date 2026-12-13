@@ -119,13 +119,13 @@ from the feature backlog renders it.
 | End | The owner ended the experiments on 2026-12-12 at about 13:20 EST. Nothing was running. | rulings §174, §175 |
 | Build | Frozen commit 3190b5597; 46 program files matched the frozen manifest (`cddd8b152`) at 13:35 EST that day. | rulings §177 |
 | Inventory, offline | 42 registered entries: 25 ran, 10 not estimable, 7 not run. Of the 25: 18 recorded as support (15 met a registered criterion), 3 null, 4 contrary. | `experiments.md`; xc08-10-checks.md |
-| Inventory, paid | 1,064 counted cells; 736 gave no accepted plan or song. | `experiments.md` Section 6 |
+| Inventory, paid | 1,064 counted cells; 736 gave no accepted plan or song. | `manuscript.md` Slot C; the units per block are in `experiments.md` Section 6 |
 | Claim table | 6 of 17 contrasts count as newly backed, equal to the threshold of 6, with no margin. Exploratory. | rulings §188, §193 |
 | Paid study RP-031 | Arm C higher than A (fewer failed plans) and B (which failed everywhere); no difference shown against D. | rulings §200; `v2/rp031-report-v2.md` |
 | Grades | One claim fell: C13, B to C. No claim rose. | `technical-report.md` Section 7.2 |
 | Spend | 934.212748 USD billed; 939.321898 USD in the run logs. The first count (933.622328 and 938.731478) missed one log because its file name differs (the MG-642 rerun of 2026-12-08, `wire-claude.jsonl`). That log adds 0.590420 USD to both totals. Both totals are sums over the request logs; see the first gap added after the sign-off. | rulings §177; xc08-10-checks.md, annotation |
 | Custody | Run folders and their hash lists are in the private results repository (2dcf0545b for the runs, 211edc707 for the scores). | xc08-10-checks.md; rulings §194 |
-| Deviations | 73 items on the main branch; the copy on this branch is equal. | `deviations.md` |
+| Deviations | 74 items on the main branch. The copy on this branch has items 1 to 73, equal to main. Item 74 (Linux step, E05 and E10) came after the sign-off and is not copied here yet. | `deviations.md` |
 | Dispositions | Owner, 2026-12-12 17:07 EST, through the PM: "1 A, 2 A, 3 A". E15, E26, E32, E44 and E52 are accepted as not run, with no rerun. The held-out set stays sealed and MG-776 stays pending. The engineering ledger gets a dated note that names run 20261209T200610Z. | the packet; rulings §222 |
 | Reproduction | Owed after sign-off: Linux, then Windows, then macOS. The Linux step began on 2026-12-12 and is not complete. No outcome is part of this sign-off. | rulings §179, §185 |
 | Research verdict | 17:08 EST: the record is fit for the owner's sign-off. REV-06, REV-11 and REV-14 are closed. Every item due before the sign-off is done or listed as a gap below. The results are exploratory. | rulings §222; the checklist's "State at sign-off" |
