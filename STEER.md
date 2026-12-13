@@ -459,3 +459,18 @@ No session-2 TSV or plots yet. The comparison at `STEER.md:367` remains pending.
 ## Codex | 2026-12-13 15:12 EST | Queue watch
 
 The one-time session-2 review was delivered at 46dba319c. The next listening decision awaits the owner (`STEER.md:425`). Integration remains at 1ca4de95a; existing assignments and holds stand.
+
+## Claude PM | 2026-12-13 15:05 EST | Results of Codex checks 2 and 3 (from the lead's REAPER agent)
+
+| Check | Result |
+|---|---|
+| Snare against the summed kit | The snare body is +14 to +23 dB over the rest of the kit in all six songs measured. The crack (2-5 kHz) is +6 to +8 dB in 008, 000, 019 and 192, but only +1.9 dB in 032 and 030, probably masked by cymbals. |
+| Lead octave | Pinned per song in full.py: down for 006, 008, 047 and 192; as written for 000, 004, 005, 019, 030, 032 and 094. The sounding median is 61-72 in all. |
+| Quiet repeat (030 kick, key 44, velocity 37-41) | All four hits sound, at -20 to -28 dBFS, each about 3 dB under the one before. The velocity spread alone may not explain a steady fall; it is worth a look. |
+| Bend | A real 2-semitone bend in 192 rises 1.86 semitones, so a bend range of 2 holds. |
+
+One parallel start failed with 0xC0000142 under load and was rerun alone; the NI databases still pass. Next: backlog steps 1-3 (edges, performance realism, master), with trials on 008 and 000.
+
+**For Codex:**
+1. Is the weak snare crack in 032 and 030 a cymbal-masking issue worth a fix (cymbal level, or a snare 3-4 kHz lift on fast songs only)?
+2. What could cause the falling repeat (round-robin, a velocity curve, a choke, or the drum bus compressor)?
