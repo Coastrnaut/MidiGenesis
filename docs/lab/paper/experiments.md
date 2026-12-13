@@ -1157,17 +1157,19 @@ Rules for this file:
   applies to it.
 - No MIDI-lane count or cost is used in any estimate. The table below is an inventory only.
 
-**What the production batches did** (build 3190b5597, key 2; sources: `v2/closing-records-2026-12-12.md` section 1b and the
-manuscript, Slot K). "Unknown" means that the closing records do not give the number.
+**What the production batches did** (build 3190b5597, key 2, claude-opus-5-5, effort high, output limit 8,192 tokens).
+Counted again on 2026-12-12 from the result files and the song lists of each batch; equal to
+`../research-review-audit/agents-1210b/b6-plan-token-failures.md` section 1. "Unknown" means that no planned number was found.
 
-| Batch | Status | Intended | Attempted | Songs made |
-|---|---|---|---|---|
-| M0 | ended | unknown | unknown | 2 |
-| M1, with M1c-1 to M1c-10 | ended | unknown | unknown | unknown |
-| M2 | ended | unknown | unknown | unknown |
-| M3 (arm F of protocol O) | ended | unknown | 40 | 29 |
-| M4 | ended | unknown | unknown | 28 |
-| M5a (key 3) | not run: the dry run was refused because the cost could pass the cap; nothing was sent | unknown | 0 | 0 |
+| Batch | Status | Intended | Attempted | Songs made | Plan cut off at the output limit | Plan refused |
+|---|---|---|---|---|---|---|
+| M0 | ended | unknown | 2 | 2 | 0 | 0 |
+| M1, with M1c-1 to M1c-10 | ended | unknown | 30 | 23 | 7 | 0 |
+| M2 | ended | unknown | 24 | 17 | 7 | 0 |
+| M3 (arm F of protocol O) | ended | unknown | 40 | 29 | 9 | 2 |
+| M4 | ended | unknown | 40 | 28 | 9 | 3 |
+| Total | | | 136 | 99 | 32 | 5 |
+| M5a (key 3) | not run: the dry run was refused because the cost could pass the cap; nothing was sent | unknown | 0 | 0 | 0 | 0 |
 
 M0 to M4 cost 76.22 USD together. M5a's settings went on as M6a and M6b, the row "plan16k" of Slot K.
 

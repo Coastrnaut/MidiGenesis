@@ -1493,7 +1493,9 @@ How to read the table:
 - **The T2 sample is small.** It has 6 of 24 blocks. The number of blocks was set at launch, before any T2 result.
 - **Same-looking costs.** T1 and the T1b add-on both cost 27.88 USD. They are different runs (27.879192 and 27.879344).
 - **Sum of the rows, as an inventory only:** 638.97 USD billed and 4.76 USD booked, not billed. The frozen-build
-  production batches M0 to M4 are not studies and are not in the table. They cost 76.22 USD; batch M3 is arm F.
+  production batches M0 to M4 are not studies and are not in the table. They cost 76.22 USD; batch M3 is arm F. They made 99
+  songs in 136 attempts. In the other 37 the plan failed: 32 plans were cut off at the output limit of 8,192 tokens and 5 were
+  refused (build 3190b5597, effort high). No song was lost after its plan was accepted.
 
 The closeout records count the role answers that were cut at the token limit (for example 89 in RR-3 and 84 in RR-5). Which
 of them were lost, and from which songs, was not traced in these studies (Section 8.2, item 19; rulings §186).
