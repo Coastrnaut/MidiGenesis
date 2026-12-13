@@ -37,6 +37,7 @@
 #include "midigenesis/export/loop_audition.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/production_midi.h"
+#include "midigenesis/generators/rhythm_guide.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/preset_alias.h"
 
@@ -73,8 +74,8 @@ struct Args {
 // error (exit 2) naming the option, never read as "true" or ignored.
 const std::map<std::string, cli::OptionTable>& commandOptions() {
     static const std::map<std::string, cli::OptionTable> t = {
-        {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title", "one-note-riff"},
-                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass"}}},
+        {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title", "one-note-riff", "drum-rules"},
+                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "drums-follow-bass"}}},
         {"validate", {{}, {}}},
         {"analyze", {{"weights", "brief"}, {"all"}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
@@ -91,6 +92,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"aliases", {{"resolve"}, {}}},
         {"strategies", {{"search", "category", "role", "seed-policy", "pins"}, {"include-disabled"}}},
         {"preview", {{"param", "seed", "pins", "role", "start-bar", "bars", "manifest", "out"}, {"strict"}}},
+        {"additive-compare", {{"groups", "with", "hats-per-unit", "bars"}, {}}},
         {"pipeline", {{"seed", "project", "out"}, {"json"}}},
     };
     return t;
@@ -107,7 +109,7 @@ int usage() {
     std::cout << "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
                  "usage:\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj]\n"
                  "  midigenesis validate FILE.mid\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -126,6 +128,7 @@ int usage() {
                  "  midigenesis presets   (genre profiles accepted by generate --preset; last line is the total)\n"
                  "  midigenesis aliases [--resolve TEXT]   (prompt words that select a preset; last line is the total)\n"
                  "  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]\n"
+                 "  midigenesis additive-compare --groups A+B+C --with D+E+F [--hats-per-unit 1..4] [--bars N]\n"
                  "  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--strict] [--manifest FILE.json] [--out FILE.mid]\n"
                  "  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]\n"
                  "  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile|registers ...   (run: midigenesis mgl)\n"
@@ -227,6 +230,13 @@ Result<gen::ComposeRequest> requestFrom(const Args& a) {
     }
     r.reuseTheme = a.has("reuse-theme");            // MG-1543 (off by default)
     r.independentBass = a.has("independent-bass");  // MG-1543 (off by default)
+    r.drumsFollowBass = a.has("drums-follow-bass");  // MG-2073 (off by default)
+    // MG-1550/MG-1493: --drum-rules 2 asks every drums_* engine of the song for drum rules 2 (default 1, unchanged).
+    if (a.has("drum-rules")) {
+        const std::string v = a.get("drum-rules");
+        if (v != "1" && v != "2") return R::fail("cli.drum_rules", "--drum-rules must be 1 or 2, not '" + v + "'");
+        if (v == "2") r.roleParams[TrackRole::Drums]["rules"] = 2.0;
+    }
     // MG-1544 (lead 2026-12-12 21:23: off by default again): --guard-pad-bass switches the pad and bass guard on;
     // --one-note-riff names the roles whose one-note line is intended (left alone by the guard).
     r.guardPadBass = a.has("guard-pad-bass");
@@ -267,6 +277,10 @@ int cmdGenerate(const Args& a) {
     if (!c) return fail(6, c.error().message);
     for (const auto& f : report.fallbacks) std::cout << "fallback: " << gen::describeFallback(f.detail, f.track, f.section) << "\n";  // MG-636
     // MG-1544: every section the pad and bass guard repaired, with its bars, the engine that played and the reasons.
+    // MG-2073: only with --drums-follow-bass, one line per section whose kicks moved (other notes stay unprinted).
+    if (req.value().drumsFollowBass)
+        for (const auto& n : report.notes)
+            if (n.find(" kicks follow the bass (") != std::string::npos) std::cout << "note: " << n << "\n";
     for (const auto& r : report.padBassRepairs) {
         std::cout << "pad_bass_repair: section=" << r.section << " track=" << r.track << " bars=" << (r.startBar + 1) << "-"
                   << (r.startBar + r.bars) << " engine=" << r.engine << " reasons=";
@@ -1057,6 +1071,61 @@ int cmdMidiExport(const Args& a) {
     return 0;
 }
 
+// MG-3497: one additive drum request under two groupings (for example 3+2+2 and 2+2+3 in 7/8), compared role by
+// role: the stated places, the places read from the notes, the counts read from the notes, and the roles that differ.
+int cmdAdditiveCompare(const Args& a) {
+    auto groups = [](const std::string& text) -> std::optional<std::vector<int>> {
+        std::vector<int> g;
+        std::stringstream ss(text);
+        std::string item;
+        while (std::getline(ss, item, '+')) {
+            if (item.empty() || item.find_first_not_of("0123456789") != std::string::npos || item.size() > 2) return std::nullopt;
+            g.push_back(std::stoi(item));
+        }
+        if (g.empty()) return std::nullopt;
+        return g;
+    };
+    if (!a.has("groups") || !a.has("with")) return fail(2, "additive-compare needs --groups A+B+C and --with D+E+F");
+    auto ga = groups(a.get("groups")), gb = groups(a.get("with"));
+    if (!ga || !gb) return fail(5, "[additive.bad_groups] groups are whole numbers joined by '+', for example 3+2+2");
+    int sa = 0, sb = 0;
+    for (int g : *ga) sa += g;
+    for (int g : *gb) sb += g;
+    if (sa != sb || sa < 2 || sa > 32) return fail(5, "[additive.bad_groups] both groupings must fill the same bar (2..32 eighths)");
+    gen::AdditiveDrumSpec base;
+    base.unit = 240;  // an eighth note at 480 ticks per quarter
+    base.bars = a.has("bars") ? std::stoi(a.get("bars")) : 1;
+    base.hatsPerUnit = a.has("hats-per-unit") ? std::stoi(a.get("hats-per-unit")) : 1;
+    if (base.bars < 1 || base.bars > 64) return fail(5, "[additive.bad_bars] --bars must be 1..64");
+    TimeMap tm(480);
+    tm.setMeter(0, sa, 8);
+    auto cmp = gen::compareAdditiveGroupings(base, *ga, *gb, tm);
+    if (!cmp) return fail(5, "[" + cmp.error().code + "] " + cmp.error().message);
+    auto list = [](const std::vector<Tick>& v) {
+        std::string s;
+        for (Tick t : v) s += (s.empty() ? "" : ",") + std::to_string(t / 240 + 1);
+        return s.empty() ? std::string("-") : s;
+    };
+    auto side = [&](const char* label, const std::vector<int>& g, const std::vector<gen::AdditiveRolePlaces>& roles, const gen::AdditiveHitCount& c) {
+        std::string gs;
+        for (int x : g) gs += (gs.empty() ? "" : "+") + std::to_string(x);
+        std::cout << label << " " << gs << ": kicks=" << c.kicks << " kick_accents=" << c.kickAccents << " snares=" << c.snares
+                  << " hats=" << c.hats << " hat_accents=" << c.hatAccents << "\n";
+        for (const auto& r : roles)
+            std::cout << "  " << r.role << ": stated eighths " << list(r.stated) << "; placed " << list(r.placed)
+                      << (r.atStatedPlaces ? " (as stated)" : " (NOT as stated)") << "\n";
+    };
+    side("groups", cmp.value().groupsA, cmp.value().a, cmp.value().countA);
+    side("with", cmp.value().groupsB, cmp.value().b, cmp.value().countB);
+    std::string d;
+    for (const auto& r : cmp.value().differ) d += (d.empty() ? "" : ",") + r;
+    std::cout << "differ: " << (d.empty() ? std::string("none") : d) << "\n";
+    for (const auto* roles : {&cmp.value().a, &cmp.value().b})
+        for (const auto& r : *roles)
+            if (!r.atStatedPlaces) return 1;
+    return 0;
+}
+
 int cmdPreview(const Args& a) {
     if (a.positional.size() != 1) return usage();
     gen::PreviewRequest r;
@@ -1283,6 +1352,7 @@ int main(int argc, char** argv) {
         if (cmd == "pipeline") return cmdPipeline(a);
         if (cmd == "strategies") return cmdStrategies(a);
         if (cmd == "preview") return cmdPreview(a);
+        if (cmd == "additive-compare") return cmdAdditiveCompare(a);
     } catch (const std::exception& e) {
         return fail(2, std::string("invalid argument: ") + e.what());
     }

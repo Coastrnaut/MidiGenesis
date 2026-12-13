@@ -296,6 +296,14 @@ add_test(NAME backlog.cap_0186.ac01_techno_hihat_no_collision COMMAND mg_core_te
 add_test(NAME backlog.cap_0161.ac02_drum_density_below_half_energy COMMAND mg_core_tests drum_rules_check density)
 set_tests_properties(backlog.cap_0186.ac01_techno_hihat_no_collision backlog.cap_0161.ac02_drum_density_below_half_energy
                      PROPERTIES PASS_REGULAR_EXPRESSION "drum_rules_check: OK" TIMEOUT 300)
+# MG-2073: drums follow the bass (opt-in) and fills at section edges. Written, not run.
+mg_test_program(mg_core_tests drums_follow_bass_check core_standalone/drums_follow_bass_check.cpp)
+target_link_libraries(drums_follow_bass_check PRIVATE mg_core)
+mg_apply_flags(drums_follow_bass_check)
+add_test(NAME backlog.cap_0477c.ac01_drums_conditioned_on_bass_chords COMMAND mg_core_tests drums_follow_bass_check bass)
+add_test(NAME backlog.cap_0477c.ac02_drum_fill_at_section_edges COMMAND mg_core_tests drums_follow_bass_check fill)
+set_tests_properties(backlog.cap_0477c.ac01_drums_conditioned_on_bass_chords backlog.cap_0477c.ac02_drum_fill_at_section_edges
+                     PROPERTIES PASS_REGULAR_EXPRESSION "drums_follow_bass_check: OK" TIMEOUT 300)
 
 # MG-1545: engine control-response report, one section per acceptance item. Written and compiled; run in the owner's
 # final test run.
@@ -379,3 +387,12 @@ target_link_libraries(drum_feel_check PRIVATE mg_core)
 mg_apply_flags(drum_feel_check)
 add_test(NAME engines.drum_feel COMMAND mg_core_tests drum_feel_check)
 set_tests_properties(engines.drum_feel PROPERTIES PASS_REGULAR_EXPRESSION "drum_feel_check: OK" TIMEOUT 300)
+# MG-3497: additive groupings by role, hat density, hats rewritten alone. Written, not run.
+mg_test_program(mg_core_tests additive_groupings_check core_standalone/additive_groupings_check.cpp)
+target_link_libraries(additive_groupings_check PRIVATE mg_core)
+mg_apply_flags(additive_groupings_check)
+add_test(NAME generators.additive_groupings_by_role COMMAND mg_core_tests additive_groupings_check roles)
+add_test(NAME generators.additive_counts_from_notes COMMAND mg_core_tests additive_groupings_check counts)
+add_test(NAME generators.additive_hats_rewrite_keeps_kicks COMMAND mg_core_tests additive_groupings_check hats)
+set_tests_properties(generators.additive_groupings_by_role generators.additive_counts_from_notes generators.additive_hats_rewrite_keeps_kicks
+                     PROPERTIES PASS_REGULAR_EXPRESSION "additive_groupings_check: OK" TIMEOUT 300)

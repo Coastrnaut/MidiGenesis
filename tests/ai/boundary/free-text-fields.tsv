@@ -312,6 +312,7 @@ schema	mcp:recipe.validate:in/recipe/schema	data-only	mcp-args	-
 schema	mcp:recipe.validate:in/recipe/use_case	data-only	mcp-args	-
 schema	mcp:rhythm.apply:in/base_revision	data-only	mcp-args	-
 schema	mcp:rhythm.apply:in/candidate_id	data-only	mcp-args	-
+schema	mcp:rhythm.apply:in/fill_before	data-only	mcp-args	-
 schema	mcp:rhythm.apply:in/project_id	data-only	mcp-args	-
 schema	mcp:rhythm.apply:in/section	data-only	mcp-args	-
 schema	mcp:rhythm.apply:in/session_id	data-only	mcp-args	-

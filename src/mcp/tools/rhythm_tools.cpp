@@ -159,6 +159,7 @@ ToolOutcome drums(const Json& a, ToolContext&) {
     s.energy = a["energy"].asDouble(s.energy);
     s.ghostNotes = a["ghost_notes"].asDouble(s.ghostNotes);
     s.fillAtEnd = a["fill_at_end"].asBool(s.fillAtEnd);
+    s.rules = static_cast<int>(a["rules"].asInt(1));  // MG-1550/MG-1493: the schema allows only 1 or 2
     const std::int64_t seed = a["seed"].asInt();
     RandomStream rng(static_cast<std::uint64_t>(seed));
     auto notes = gen::generateDrums(s, bc.input.ctx, rng);
@@ -365,21 +366,39 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
     const std::string strategy = a["strategy"].asString();
     auto info = registry().info(strategy);
     if (!info.ok()) return errorOutcome(info.error().code + ": " + info.error().message, "/strategy");
+    // MG-1492: fill_before names a section; the region is the one bar just before it, and the track's engine is set
+    // back after that bar is regenerated, so only that bar changes.
+    const bool hasFill = a.contains("fill_before");
     const bool hasSection = a.contains("section");
     const bool hasBars = a.contains("from_bar") || a.contains("to_bar");
-    if (hasSection == hasBars) return fail("mcp.generator.region", "give either section or from_bar and to_bar", "/section");
+    if ((hasSection ? 1 : 0) + (hasBars ? 1 : 0) + (hasFill ? 1 : 0) != 1)
+        return fail("mcp.generator.region", "give exactly one of section, from_bar and to_bar, or fill_before", "/section");
     if (hasBars && (!a.contains("from_bar") || !a.contains("to_bar") || a["from_bar"].asInt() > a["to_bar"].asInt()))
         return fail("mcp.generator.region", "from_bar and to_bar are both required and from_bar <= to_bar", "/from_bar");
     auto target = resolveTarget(a, ctx);
     if (!target.ok()) return fail(target.error());
     const mgl::Project base = *target.value().project;
     const std::string track = a["track"].asString();
+    int fillBar = 0;  // 1-based MGL bar of the fill (MG-1492)
+    if (hasFill) {
+        int start = 1;
+        bool found = false;
+        for (const auto& sec : base.plan.sections) {
+            if (sec.name == a["fill_before"].asString()) { found = true; break; }
+            start += sec.bars;
+        }
+        if (!found) return fail("mcp.rhythm.fill_section", "the plan has no section '" + a["fill_before"].asString() + "'", "/fill_before");
+        if (start == 1) return fail("mcp.rhythm.fill_section", "section '" + a["fill_before"].asString() + "' is the first; there is no bar before it", "/fill_before");
+        fillBar = start - 1;
+    }
+    const int fromBar = hasFill ? fillBar : static_cast<int>(a["from_bar"].asInt());
+    const int toBar = hasFill ? fillBar : static_cast<int>(a["to_bar"].asInt());
     // Provenance must name the strategy actually used: refuse regions where a section override selects another engine.
     int bar = 1;
     for (const auto& sec : base.plan.sections) {
         const int first = bar, last = bar + sec.bars - 1;
         bar += sec.bars;
-        const bool inRegion = hasSection ? sec.name == a["section"].asString() : first <= a["to_bar"].asInt() && last >= a["from_bar"].asInt();
+        const bool inRegion = hasSection ? sec.name == a["section"].asString() : first <= toBar && last >= fromBar;
         if (!inRegion) continue;
         for (const auto& t : base.plan.tracks) {
             if (t.name != track) continue;
@@ -402,10 +421,19 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
     regen.seed = seed;
     if (hasSection) regen.section = a["section"].asString();
     else {
-        regen.from = static_cast<int>(a["from_bar"].asInt());
-        regen.to = static_cast<int>(a["to_bar"].asInt());
+        regen.from = fromBar;
+        regen.to = toBar;
     }
     tx.ops = {adjust, regen};
+    if (hasFill) {  // set the engine back: the fill is one bar, the track keeps its own engine
+        mgl::TxOp restore;
+        restore.kind = mgl::TxOpKind::AdjustTrack;
+        restore.track = track;
+        restore.engine = std::string();
+        for (const auto& t : base.plan.tracks)
+            if (t.name == track && t.engine) restore.engine = *t.engine;
+        tx.ops.push_back(restore);
+    }
     const std::string sid = a["session_id"].asString();
     auto c = ctx.workspace->createCandidate(sid, a["project_id"].asString(), tx, a["candidate_id"].asString(""));
     if (!c.ok()) return fail(c.error());
@@ -439,8 +467,8 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
     prov["seed"] = Json(static_cast<std::int64_t>(seed));
     prov["track"] = Json(track);
     prov["section"] = Json(hasSection ? a["section"].asString() : std::string());
-    prov["from_bar"] = Json(hasBars ? a["from_bar"].asInt() : std::int64_t{0});
-    prov["to_bar"] = Json(hasBars ? a["to_bar"].asInt() : std::int64_t{0});
+    prov["from_bar"] = Json(hasSection ? std::int64_t{0} : std::int64_t{fromBar});
+    prov["to_bar"] = Json(hasSection ? std::int64_t{0} : std::int64_t{toBar});
     prov["method_origin"] = Json(clip(info.value().provenance));
     prov["transaction"] = Json(clip(mgl::transactionToJson(tx).dump(), 4096));
     r["provenance"] = std::move(prov);
@@ -523,6 +551,7 @@ void registerRhythmTools(ToolRegistry& r) {
             passageInput({{"seed", seedSchema()}, {"style", enumSchema(gen::drumStyles(), "drum style (default four_on_floor)")},
                           {"energy", numberSchema(0, 1, "energy 0..1 (default 0.7)")}, {"ghost_notes", numberSchema(0, 1, "ghost-note amount 0..1 (default 0.2)")},
                           {"fill_at_end", parse(R"J({"type":"boolean","description":"fill in the second half of the last bar (default true)"})J")},
+                          {"rules", parse(R"J({"type":"integer","minimum":1,"maximum":2,"description":"drum rules: 1 = the pattern every stored song was made with (default); 2 = an open hi-hat replaces the closed one on its step, and below energy 0.5 the pattern plays fewer hits"})J")},
                           {"feel_percent", parse(R"J({"type":"integer","minimum":0,"maximum":100,"description":"small shift and loudness change for each drum by its place in the bar, the same in every bar; values by convention, not measured (default 0: off)"})J")}},
                          {"seed"}),
             rhythmOutput(), {"catalog.read"}, SideEffect::ReadOnly, drums);
@@ -580,7 +609,8 @@ void registerRhythmTools(ToolRegistry& r) {
                             {"strategy", enumSchema(rhythmStrategies(), "registered strategy serving drums or percussion")},
                             {"seed", seedSchema()}, {"section", stringSchema(1, 64, "section to regenerate (or give from_bar/to_bar)")},
                             {"from_bar", intSchema(1, 100000, "first bar to regenerate (1-based, inclusive)")},
-                            {"to_bar", intSchema(1, 100000, "last bar to regenerate (1-based, inclusive)")}},
+                            {"to_bar", intSchema(1, 100000, "last bar to regenerate (1-based, inclusive)")},
+                            {"fill_before", stringSchema(1, 64, "regenerate only the one bar just before this section (use strategy tr_drum_fill for a fill); the track keeps its engine")}},
                            {"session_id", "project_id", "base_revision", "track", "strategy", "seed"});
     addTool(r, "rhythm.apply", "Regenerate a drum region as a candidate",
             "Sets a drum or percussion track's strategy and regenerates one section or bar range with an explicit seed, as a temporary "

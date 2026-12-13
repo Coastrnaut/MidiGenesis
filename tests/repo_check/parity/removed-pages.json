@@ -1,0 +1,16 @@
+{
+  "batch": "removed-pages",
+  "mg": "MG-1123",
+  "note": "new subcommand removed-pages (removed pages are still in the git history), no old tool replaced",
+  "checks": [
+    {
+      "check": "removed-pages",
+      "tests": [
+        "governance.removed_pages_in_history",
+        "governance.removed_pages_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    }
+  ]
+}

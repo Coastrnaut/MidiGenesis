@@ -287,6 +287,50 @@ std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, 
     return v;
 }
 
+std::vector<Note> kicksFollowBass(std::vector<Note> drums, const std::vector<Note>& bass, const TimeMap& tm, int startBar, int bars, int* changed) {
+    int count = 0;
+    auto isKick = [](const Note& n) { return n.pitch == 35 || n.pitch == 36; };
+    std::vector<Note> added;
+    for (int b = startBar; b < startBar + bars; ++b) {
+        const Tick a = tm.barToTick(b), z = tm.barToTick(b + 1);
+        const Tick eighth = std::max<Tick>(1, tm.ticksPerBeat(b) / 2);
+        std::vector<Tick> on;
+        for (const auto& n : bass)
+            if (n.start >= a && n.start < z && (n.start - a) % eighth == 0) on.push_back(n.start);
+        std::sort(on.begin(), on.end());
+        on.erase(std::unique(on.begin(), on.end()), on.end());
+        if (on.empty()) continue;
+        std::vector<int> vel;
+        for (const auto& n : drums)
+            if (isKick(n) && n.start >= a && n.start < z) vel.push_back(n.velocity);
+        std::sort(vel.begin(), vel.end());
+        const int v = vel.empty() ? 100 : vel[vel.size() / 2];
+        const std::size_t before = drums.size();
+        drums.erase(std::remove_if(drums.begin(), drums.end(),
+                                   [&](const Note& n) {
+                                       return isKick(n) && !n.locked && n.start >= a && n.start < z && n.start != a &&
+                                              !std::binary_search(on.begin(), on.end(), n.start);
+                                   }),
+                    drums.end());
+        count += static_cast<int>(before - drums.size());
+        for (Tick t : on) {
+            const bool has = std::any_of(drums.begin(), drums.end(), [&](const Note& n) { return isKick(n) && n.start == t; });
+            if (has) continue;
+            Note k;
+            k.start = t;
+            k.duration = std::min<Tick>(60, z - t);
+            k.pitch = 36;
+            k.velocity = v;
+            added.push_back(k);
+            ++count;
+        }
+    }
+    drums.insert(drums.end(), added.begin(), added.end());
+    std::stable_sort(drums.begin(), drums.end(), [](const Note& x, const Note& y) { return x.start < y.start; });
+    if (changed) *changed = count;
+    return drums;
+}
+
 Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report) {
     jobs::noteUiThreadEntry("generation.composeSong");  // MG-547: recorded when entered on the registered UI thread
     using R = Result<Composition>;
@@ -584,6 +628,21 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
             }
             rep.rangeMoves[c.tracks[ri].name] = moves;
         }
+
+    // MG-2073 (opt-in): the kicks of every Drums track follow the Bass tracks' onsets, section by section.
+    if (req.drumsFollowBass) {
+        std::vector<Note> bassAll;
+        for (const auto& t : c.tracks)
+            if (t.role == TrackRole::Bass) bassAll.insert(bassAll.end(), t.notes.begin(), t.notes.end());
+        for (auto& t : c.tracks) {
+            if (t.role != TrackRole::Drums || bassAll.empty()) continue;
+            for (const auto& s : c.sections) {
+                int changed = 0;
+                t.notes = kicksFollowBass(std::move(t.notes), bassAll, c.timeMap, s.startBar, s.bars, &changed);
+                if (changed > 0) rep.notes.push_back("section " + s.label + ": " + t.name + " kicks follow the bass (" + std::to_string(changed) + " kicks added or removed)");
+            }
+        }
+    }
 
     // Groove and humanization
     Tick songEnd = c.timeMap.barToTick(c.totalBars());
