@@ -15,3 +15,15 @@ SC-001 can be met without a change to the research file.
 Constitution: no conflict. Unmapped tasks: none.
 Metrics: 11 FR, 3 SC, 5 tasks, coverage 100%, ambiguities 0, duplications 0, critical 0.
 Next: implement.
+
+## Second analysis (2026-12-13)
+
+Checked again after the code was written, with `/speckit-analyze` over spec.md, plan.md, tasks.md and amendment 001.
+
+| ID | Category | Severity | Location | Summary | Result |
+|---|---|---|---|---|---|
+| U1 | Underspecified | MEDIUM | spec FR-003 | Says which top-level fields must be there, not of which type | A-001, tasks A002, A003 |
+| I1 | Inconsistency | LOW | spec Background | "not yet on main" and the counts are those of 2026-12-12 | noted in amendment 001 |
+
+Requirements: 11 FR, 3 SC, 1 of the amendment; all have a task. Constitution: no conflict. Unmapped tasks, duplications, critical: 0.
+Open until the final test run: T003 and T005 (their tests), A004.
