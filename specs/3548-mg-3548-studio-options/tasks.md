@@ -42,3 +42,11 @@ The document can be written beside the code.
 ## Implementation strategy
 
 User Story 1 and 2 belong in one change: an option is either passed on or refused.
+
+## Phase 6: Second reading
+
+- [x] T010 Show only the name of an option given as --name=VALUE in src/cli/option_table.h, src/cli/judge_cli.cpp, src/cli/mgl_cli.cpp and src/cli/studio (FR-007)
+- [x] T011 Refuse an option and --params with different values in src/cli/studio/studio_catalog.cpp (FR-006)
+- [x] T012 Cases in tests/cli/studio/catalog/options_check.cpp and tests/scripts/cli_option_check.cpp (written, not run)
+- [ ] T013 Compile
+- [ ] T014 Run core.r6_studio_options and the option tests of the two other programs

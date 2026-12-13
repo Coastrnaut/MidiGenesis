@@ -56,6 +56,7 @@ A musician mistypes an option or gives one that belongs to another command. Noth
 - An option that means the program, not the command (`--json`, `--project`, `--input`, `--clock`, `--seed` and so on): accepted for every command, as before.
 - A yes/no parameter given as an option: the option alone means yes; `true` or `false` after it is read as the value.
 - A value that does not fit the parameter's type: refused by the existing parameter check, which names the parameter.
+- `--clock`, `--seed` and `--score` are accepted by every command, also by one on which they have no effect.
 - A command with an incomplete catalog entry: no check, because there is no list to check against; the catalog check names such entries already.
 - A request file for a command that takes `--input` as its own file: `--input` beside the request is refused, not ignored.
 
@@ -67,6 +68,8 @@ A musician mistypes an option or gives one that belongs to another command. Noth
 - **FR-002**: An option that is neither a program option nor in the command's parameter list MUST be refused before anything opens or runs, with the usage exit code and the existing parameter error code.
 - **FR-003**: The refusal MUST name the option and the command, and the nearest known option when one is close.
 - **FR-004**: Beside a request file only program options MUST be accepted; every other option MUST be refused with the hint that it belongs in the request.
+- **FR-006**: When an option and `--params` name the same parameter with different values, the command MUST be refused with a message that names both; equal values are accepted. This holds for the older options too: no documented or registered command line gives the same parameter twice.
+- **FR-007**: A refusal MUST show only the name of an option: of `--name=VALUE` nothing after `=` appears, because it may be a key, and the message says to write `--name VALUE`.
 - **FR-005**: Every command line that the help, the guides, the tests and the experiment scripts show MUST keep its meaning.
 
 ## Success Criteria *(mandatory)*

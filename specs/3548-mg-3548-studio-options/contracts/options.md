@@ -15,4 +15,6 @@ Refusals, exit 2, `studio.usage.params`, nothing has run:
 ```text
 unknown option --brnch for studio snapshot (did you mean --branch?)
 option --branch does not go with --request; put it in the request
+unknown option --token= for studio info; write --name VALUE, not --name=VALUE
+option --branch and branch in --params have different values; give it only once
 ```
