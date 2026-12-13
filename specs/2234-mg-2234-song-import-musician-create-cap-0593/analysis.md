@@ -20,3 +20,5 @@ Assessed after the code was compiled: 0 findings, only the test run is open.
 | B3 | Underspecification | LOW | Edge Cases | Two low lines with one middle pitch | W-005 |
 
 Requirements 6 + W-001 to W-005, all with a task. Critical issues: 0.
+
+Converge, 2026-12-13: FR-001 to FR-006, the edge cases and W-001 to W-005 read against the opener, every caller in src and the tests: no further gap; W7 (compile) and T005, W4, W8 (test run) are open.
