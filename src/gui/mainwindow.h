@@ -219,7 +219,7 @@ public:
     Status importMidiFile(const QString& path, midi::OpenOptions options = {});
     // MG-3545: opens a song text as one undoable change; lines that could not be read are listed in songTextReport.
     Status importSongText(const QString& path);
-    Status importMidiFileCommand(const midi::OpenOptions& options = {});  // chooses the file (the provider or the dialog), then importMidiFile
+    Status importMidiFileCommand(midi::OpenOptions options = {});  // chooses the file (the provider or the dialog), then importMidiFile
     void setImportPathProvider(std::function<QString()> f) { importPathProvider_ = std::move(f); }
     // File > Save: attached song workspace = store pending edits now and report the committed version; unattached =
     // the document's file, or the path chosen in the save dialog. False when nothing was saved.

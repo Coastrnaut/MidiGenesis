@@ -1671,9 +1671,19 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     return okStatus();
 }
 
-Status MainWindow::importMidiFileCommand(const midi::OpenOptions& options) {
-    const QString path = importPathProvider_ ? importPathProvider_()
-                                             : QFileDialog::getOpenFileName(this, tr("Import MIDI"), QString(), tr("MIDI files and song texts (*.mid *.midi *.txt)"));
+Status MainWindow::importMidiFileCommand(midi::OpenOptions options) {
+    QString path;
+    if (importPathProvider_) {
+        path = importPathProvider_();
+    } else {
+        // MG-1602 amendment 002: the file type in the dialog asks for the estimate; the first type (no estimate) is chosen unless the
+        // Compose page already asked for it.
+        const QStringList types{tr("MIDI files and song texts (*.mid *.midi *.txt)"),
+                                tr("MIDI files, with sections and chords estimated from the notes (*.mid *.midi)")};
+        QString chosen = types[options.estimate ? 1 : 0];
+        path = QFileDialog::getOpenFileName(this, tr("Import MIDI"), QString(), types.join(QStringLiteral(";;")), &chosen);
+        options.estimate = chosen == types[1];
+    }
     if (path.isEmpty()) {
         statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
         return Status::fail("import.cancelled", "no file chosen");
