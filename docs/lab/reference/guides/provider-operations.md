@@ -316,7 +316,8 @@ project, so they survive closing the app and hold across every chain working on 
 - **Settlement.** Reported usage replaces the reservation. Without reported usage, a completed or failed-after-send
   attempt stays charged at its reservation. A failure before sending releases it. Usage above the reservation is
   charged and flagged as an overrun. An unknown price is shown as unknown, never as zero, and refuses a reservation
-  under a cost limit.
+  under a cost limit. If the result cannot be saved, the answer is kept and its highest possible cost stays booked. The
+  next request is refused (`budget.persistent_unsettled`) until the result is saved; nothing is sent twice.
 - **Restart.** Attempts that were reserved or dispatched when the app stopped become *uncertain* on recovery and stay
   charged. Recovery sends nothing and never retries. A retry is always a new attempt with its own reservation.
 - Rows hold labels, opaque profile ids and codes. They never hold prompts, answers, keys, e-mail addresses or paths.

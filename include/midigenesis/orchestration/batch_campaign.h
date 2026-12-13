@@ -101,6 +101,9 @@ struct CampaignLaneBinding {
     ai::ModelProvider* provider = nullptr;  // outermost layer of the chain
     std::function<Result<ws::ReservationRequest>(const ai::StructuredRequest&)> reservationFor;
     std::function<Status(const ws::ProviderAttemptId&)> adoptReservation;
+    // MG-1134: ok when every answer's cost is recorded (PersistentBudgetProvider::settlePending). While it fails the
+    // campaign sends nothing and stops with `persistence`. May be empty.
+    std::function<Status()> settlePending;
 };
 // Binding for a chain whose persistent budget layer is `layer` (core chains and tests); both must outlive the campaign run.
 CampaignLaneBinding laneFromBudgetLayer(ai::ModelProvider& top, ws::PersistentBudgetProvider& layer);

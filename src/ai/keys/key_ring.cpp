@@ -14,6 +14,7 @@
 
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
 
 namespace mg::ai {
 
@@ -332,21 +333,24 @@ Result<KeyRingLedger> loadKeyRingLedger(const std::string& pathUtf8) {
 
 Status saveKeyRingLedger(const std::string& pathUtf8, const KeyRingLedger& l) {
     const fs::path p = pathFromUtf8(pathUtf8);
+    const std::string name = pathToUtf8(p.filename());
     fs::path tmp = p;
     tmp += ".partial";
     std::error_code ec;
     if (!p.parent_path().empty()) fs::create_directories(p.parent_path(), ec);
     {
         std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
-        if (!out) return bad("keyring.ledger_write", "the key-ring ledger could not be written; nothing was sent");
+        if (!out) return bad("keyring.ledger_write", "the key-ring ledger " + name + " could not be written");
         out << ledgerToJson(l).dump(2) << "\n";
-        out.flush();
-        if (!out) return bad("keyring.ledger_write", "the key-ring ledger could not be written; nothing was sent");
+        out.close();
+        if (!out) return bad("keyring.ledger_write", "the key-ring ledger " + name + " could not be written");
     }
-    fs::rename(tmp, p, ec);
-    if (ec) {
+    // On the disk first, then under the ledger's name: a power cut leaves the old or the new ledger (amendment 001, FR-A05).
+    if (const Status s = platform::replaceFile(tmp, p); !s.ok()) {
+        const bool replaced = s.error().code == "io.folder_flush";
         fs::remove(tmp, ec);
-        return bad("keyring.ledger_write", "the key-ring ledger could not be replaced; nothing was sent");
+        return bad("keyring.ledger_write", "the key-ring ledger " + name +
+                                               (replaced ? " was replaced, but the disk did not confirm it" : " could not be replaced"));
     }
     return okStatus();
 }
@@ -401,11 +405,57 @@ RolloverDecision decideRollover(const KeyRingLedger& l, RolloverTrigger trigger,
 }
 
 // ---------------- failure classes ----------------
-bool keyRingFailureUncertain(FailureKind k) {
-    return k == FailureKind::Timeout || k == FailureKind::Network || k == FailureKind::Cancelled || k == FailureKind::ServerError ||
-           k == FailureKind::MalformedResponse;
+namespace {
+enum class FailureClass { Answered, CreditRefusal, RefusedByProvider, RefusedHere, Uncertain };
+
+#if defined(_MSC_VER)
+#pragma warning(push)
+#pragma warning(default : 4062)  // a failure kind without a case: off by default, an error with /WX
+#endif
+FailureClass classOf(FailureKind k) {
+    switch (k) {  // no default: a new kind needs a decision here and in the amendment's table
+        case FailureKind::None:
+        case FailureKind::Refusal: return FailureClass::Answered;
+        case FailureKind::SpendLimit: return FailureClass::CreditRefusal;
+        case FailureKind::InvalidRequest:
+        case FailureKind::Authentication:
+        case FailureKind::Permission:
+        case FailureKind::NotFound:
+        case FailureKind::RateLimited:
+        case FailureKind::ContextExhausted: return FailureClass::RefusedByProvider;
+        case FailureKind::Offline:
+        case FailureKind::PolicyRefused:
+        case FailureKind::ConsentRequired:
+        case FailureKind::CredentialMissing:
+        case FailureKind::Unsupported:
+        case FailureKind::RemoteFallbackRefused:
+        case FailureKind::LimitExceeded: return FailureClass::RefusedHere;
+        case FailureKind::Overloaded:
+        case FailureKind::ServerError:
+        case FailureKind::Timeout:
+        case FailureKind::Cancelled:
+        case FailureKind::Network:
+        case FailureKind::MalformedResponse: return FailureClass::Uncertain;
+    }
+    return FailureClass::Uncertain;  // not a kind at all
 }
-bool keyRingFailureUnbilled(FailureKind k) { return k != FailureKind::None && k != FailureKind::Refusal && !keyRingFailureUncertain(k); }
+#if defined(_MSC_VER)
+#pragma warning(pop)
+#endif
+}  // namespace
+
+KeyRingCost keyRingCostWithoutUsage(const ProviderFailure& f) {
+    const FailureClass c = classOf(f.kind);
+    if (c == FailureClass::Answered) return KeyRingCost::ChargeWorst;
+    if (c == FailureClass::CreditRefusal) return f.httpStatus >= 400 ? KeyRingCost::Release : KeyRingCost::KeepReserved;
+    if (c == FailureClass::Uncertain || f.code.starts_with("response.")) return KeyRingCost::KeepReserved;
+    // The provider's own error type without an HTTP error status is an error inside an answer that had started.
+    const bool insideAnswer = f.httpStatus < 400 && f.code == "claude.invalid_request_error";
+    const bool refused = c == FailureClass::RefusedByProvider && f.httpStatus >= 400;
+    return refused || (failedBeforeSending(f) && !insideAnswer) ? KeyRingCost::Release : KeyRingCost::KeepReserved;
+}
+bool keyRingFailureUncertain(FailureKind k) { return classOf(k) == FailureClass::Uncertain; }
+bool keyRingFailureUnbilled(FailureKind k) { return classOf(k) != FailureClass::Answered && !keyRingFailureUncertain(k); }
 
 // ---------------- session ----------------
 KeyRingSession::KeyRingSession(KeyRingLedger ledger, Persist persist, JournalSink journal, NoticeSink notices, Clock clock)
@@ -465,12 +515,23 @@ Status mutateAndPersist(KeyRingLedger& ledger, const std::function<Status(const 
     if (persist) {
         if (auto s = persist(ledger); !s.ok()) {
             ledger = std::move(before);
-            return bad("keyring.ledger_write", "the key-ring ledger could not be written (" + s.error().code + "); nothing was changed or sent");
+            return bad("keyring.ledger_write", s.error().message + " (" + s.error().code + "); nothing was changed");
         }
     }
     return okStatus();
 }
 }  // namespace
+
+// An answer's cost, or a key's credit mark, that is not on disk: the ledger still holds the reservation, but this session
+// no longer knows what the keys have left, so it sends nothing more.
+Status KeyRingSession::blockWhenUnsavedLocked(Status s) {
+    if (!s.ok() && unsaved_.empty()) {
+        unsaved_ = s.error().message;
+        noticeLocked(KeyRingNotice{"ledger_unsaved", "Paid Claude work stopped: the cost of a request could not be recorded: " + unsaved_ +
+                                                         ". Its worst case stays reserved. Start again to continue."});
+    }
+    return s;
+}
 
 Status KeyRingSession::add(const std::string& label, std::int64_t capMicros, bool ownerOverride) {
     std::lock_guard<std::mutex> g(m_);
@@ -530,6 +591,9 @@ void KeyRingSession::setHardStop(std::string utc, std::string personText) {
 
 Result<std::string> KeyRingSession::preflight(std::int64_t worst) {
     std::lock_guard<std::mutex> g(m_);
+    if (!unsaved_.empty())
+        return Result<std::string>::fail("keyring.ledger_unsaved", "the cost of an earlier request could not be recorded: " + unsaved_ +
+                                                                       "; nothing was sent. Start again, so that the ledger is read again");
     const RolloverDecision d = decideRollover(ledger_, RolloverTrigger::Preflight, worst, has_);
     std::optional<RolloverRecord> rec;
     std::vector<KeyRingNotice> skipped;
@@ -563,7 +627,7 @@ Result<std::string> KeyRingSession::preflight(std::int64_t worst) {
         if (d.action != RolloverDecision::Action::Stop) l.find(l.active)->reservedMicros += worst;
         return okStatus();
     });
-    if (!s.ok()) return s.error();
+    if (!s.ok()) return Result<std::string>::fail(s.error().code, s.error().message + (s.error().code == "keyring.ledger_write" ? " or sent" : ""));
     for (auto& n : skipped) noticeLocked(std::move(n));
     if (rec) recordLocked(*rec, d.action == RolloverDecision::Action::Stop ? "stop" : "rollover");
     if (d.action == RolloverDecision::Action::Stop) {
@@ -583,14 +647,14 @@ Result<std::string> KeyRingSession::preflight(std::int64_t worst) {
 
 Status KeyRingSession::settle(const std::string& label, std::int64_t worst, std::optional<std::int64_t> charged, bool released, bool keepReserved) {
     std::lock_guard<std::mutex> g(m_);
-    return mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) -> Status {
+    if (keepReserved) return okStatus();  // the reservation is on disk since the preflight
+    return blockWhenUnsavedLocked(mutateAndPersist(ledger_, persist_, [&](KeyRingLedger& l) -> Status {
         RingKey* k = l.find(label);
         if (!k) return bad("keyring.unknown_label", "no key with this label is in the ring");
-        if (keepReserved) return okStatus();
         k->reservedMicros = std::max<std::int64_t>(0, k->reservedMicros - worst);
         if (!released) k->spentMicros += std::max<std::int64_t>(0, charged.value_or(worst));
         return okStatus();
-    });
+    }));
 }
 
 Status KeyRingSession::creditExhausted(const std::string& label) {
@@ -615,7 +679,7 @@ Status KeyRingSession::creditExhausted(const std::string& label) {
         rec = r;
         return okStatus();
     });
-    if (!s.ok()) return s;
+    if (!s.ok()) return blockWhenUnsavedLocked(s);
     if (rec) recordLocked(*rec, isStopReason(rec->reason) ? "stop" : "rollover");
     return okStatus();
 }
@@ -636,23 +700,18 @@ StructuredResponse KeyRolloverProvider::send(const StructuredRequest& req) {
     // Every key loaded in this process is a registered session secret; a failure text never carries one onward.
     if (!resp.ok) resp.failure.message = redactText(resp.failure.message, PrivacyPolicy{});
     const std::string& used = label.value();
-    auto charge = [&]() -> std::optional<std::int64_t> {
-        if (!resp.usage.reported) return std::nullopt;
+    std::optional<std::int64_t> charged;  // the priced usage; empty when no usage or no price is known
+    KeyRingCost cost = KeyRingCost::ChargeWorst;
+    if (resp.usage.reported) {
         const CostEstimate c = estimateCost(resp.usage, prices_, req.model);
-        if (!c.known) return std::nullopt;
-        return chargedMicros(c.amount);
-    };
-    const FailureKind k = resp.ok ? FailureKind::None : resp.failure.kind;
-    if (resp.ok || k == FailureKind::Refusal) {
-        (void)session_.settle(used, worst, charge(), false, false);
-    } else if (k == FailureKind::SpendLimit) {
-        (void)session_.settle(used, worst, std::nullopt, true, false);
-        (void)session_.creditExhausted(used);
-    } else if (keyRingFailureUncertain(k)) {
-        (void)session_.settle(used, worst, std::nullopt, false, true);  // the worst case stays reserved; never resent
-    } else {
-        (void)session_.settle(used, worst, std::nullopt, true, false);
+        if (c.known) charged = chargedMicros(c.amount);
+    } else if (!resp.ok) {
+        cost = keyRingCostWithoutUsage(resp.failure);
     }
+    // A write that fails here never loses the answer: the session remembers it, says so in a notice, keeps the worst case
+    // reserved and refuses the next request (keyring.ledger_unsaved) until the program is started again.
+    (void)session_.settle(used, worst, charged, cost == KeyRingCost::Release, cost == KeyRingCost::KeepReserved);
+    if (!resp.ok && resp.failure.kind == FailureKind::SpendLimit) (void)session_.creditExhausted(used);
     return resp;
 }
 

@@ -184,11 +184,19 @@ struct BudgetBinding {
     std::string defaultModel;  // used for pricing and the attempt label when the request names no model
 };
 
+// MG-1134 (FR-030): an attempt that was sent but whose settlement could not be recorded.
+struct UnsettledAttempt {
+    ProviderAttemptId id;
+    std::string code;  // the error code of the last try
+};
+
 // ModelProvider decorator: reserve -> mark dispatched -> forward -> settle. MG-833: the attempt's role is the request's
 // role (StructuredRequest::role) when that is a valid 1..32 label, else the binding's role. The inner provider is called only after
 // both the reservation and the dispatch mark committed. Refusals: budget.persistent_refused (LimitExceeded, not
 // retryable; nothing sent) and budget.persistent_unavailable (PolicyRefused; the ledger could not be written; nothing
-// sent). A settle failure leaves the attempt dispatched (recovered as uncertain later) and does not alter the answer.
+// sent). A settle failure leaves the attempt dispatched at its worst case (recovered as uncertain later) and does not
+// alter the answer; the layer remembers the attempt, tries the settlement again before the next send and refuses that
+// send with budget.persistent_unsettled (PolicyRefused; nothing sent) while it still fails (MG-1134 FR-030).
 class PersistentBudgetProvider : public mg::ai::ModelProvider {
 public:
     PersistentBudgetProvider(mg::ai::ModelProvider& inner, ProviderBudgetPort& port, BudgetBinding binding,
@@ -200,6 +208,12 @@ public:
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
     const std::optional<ProviderAttemptId>& lastAttempt() const { return last_; }
+    // MG-1134: the attempt whose cost is not recorded yet; empty when every attempt of this layer is settled.
+    const std::optional<UnsettledAttempt>& unsettledAttempt() const { return unsettled_; }
+    // Tries the remembered settlement again (never the request). Ok when nothing is left to settle, else
+    // budget.persistent_unsettled with a sentence that names the attempt and the way out. An attempt that was settled in
+    // the meantime, for example by a recovery, counts as done: the ledger never changes a settled attempt.
+    Status settlePending();
     const BudgetBinding& binding() const { return binding_; }
     // MG-494: the worst-case reservation this layer would make for `req` (same binding, prices and estimate).
     ReservationRequest reservationFor(const mg::ai::StructuredRequest& req) const;
@@ -217,6 +231,8 @@ private:
     mg::ai::PriceTable prices_;
     std::optional<ProviderAttemptId> last_;
     std::optional<ProviderAttemptId> adopted_;
+    std::optional<UnsettledAttempt> unsettled_;
+    Settlement unsettledSettlement_;
 };
 
 // MG-494: a request journal intent whose money is held by a ledger attempt reserved just before (migration 0006 link):
