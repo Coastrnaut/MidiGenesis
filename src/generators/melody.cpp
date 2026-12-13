@@ -404,9 +404,12 @@ Result<PhrasePairResult> generatePhrasePair(PhrasePair type, const Motif& seed, 
     PhrasePairResult out = std::move(r).value();
     Note& last = out.first.back();
     const ChordEvent* ch = ctx.chordAt(last.start);
+    out.firstEndReason = "no chord under it";
     if (!ch || ch->pitchClasses.empty()) return out;
     auto inChord = [&](int pitch) { return std::find(ch->pitchClasses.begin(), ch->pitchClasses.end(), pc(pitch)) != ch->pitchClasses.end(); };
+    out.firstEndReason = "already a chord tone";
     if (inChord(last.pitch)) return out;
+    out.firstEndReason = "no chord tone within a fifth";
     const Scale s = ctx.scale();
     const int tonic = tonicNear(ctx, tonicPitch);
     for (int dist = 1; dist <= 4; ++dist)
@@ -416,6 +419,7 @@ Result<PhrasePairResult> generatePhrasePair(PhrasePair type, const Motif& seed, 
             last.pitch = p;
             out.firstEndDegree = d;
             out.firstEndMoved = true;
+            out.firstEndReason = "moved";
             return out;
         }
     return out;

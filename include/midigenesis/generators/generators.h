@@ -69,6 +69,9 @@ struct PhrasePairResult {
     int firstEndDegree;
     int secondEndDegree;
     bool firstEndMoved = false;  // MG-2037: the first ending moved to a tone of the chord sounding under it
+    // MG-2037 (lead 2026-12-13): why it moved or not: "off", "moved", "already a chord tone", "no chord under it",
+    // "no chord tone within a fifth".
+    std::string firstEndReason = "off";
 };
 Result<PhrasePairResult> generatePhrasePair(PhrasePair type, const Motif& seed, Tick start, int barsEach, const Context& ctx, int tonicPitch, RandomStream& rng);
 // MG-2037 (opt-in): with cadenceOnChord the first phrase's ending note (the half cadence or open ending) is a tone of

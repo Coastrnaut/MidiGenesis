@@ -7,6 +7,7 @@
 //      tone of G (D, degree 1, ties down);
 //   3. without the option the notes equal the old call (the stored output), whatever the chord;
 //   4. no chord map: nothing moves.
+// Lead 2026-12-13: firstEndReason says "moved", "already a chord tone", "no chord under it" or "off".
 // Written and compiled; run in the owner's final test run (2026-12-12 direction). Usage: half_cadence_chord_check.
 #include "mg_test_main.h"
 
@@ -55,9 +56,10 @@ MG_TEST_MAIN(half_cadence_chord_check) {
         CHECK(endF.start >= 1920 && endF.start < 3840);
         CHECK(inChord(underF, endF));
         CHECK(endF.pitch % 12 == 5);  // F, the nearest chord tone below G
-        CHECK(onF.value().firstEndMoved && onF.value().firstEndDegree == 3);
+        CHECK(onF.value().firstEndMoved && onF.value().firstEndDegree == 3 && onF.value().firstEndReason == "moved");
         auto onG = generatePhrasePair(PhrasePair::AntecedentConsequent, m, 0, 2, underG, 60, r2, PhrasePairOptions{true});
         CHECK(onG.ok() && !onG.value().firstEndMoved && onG.value().firstEndDegree == 4 && onG.value().first.back().pitch % 12 == 7);
+        CHECK(onG.value().firstEndReason == "already a chord tone");
         // 2. call-response under G
         RandomStream r3(static_cast<std::uint64_t>(seed) + 100);
         auto cr = generatePhrasePair(PhrasePair::CallResponse, m, 0, 2, underG, 60, r3, PhrasePairOptions{true});
@@ -69,6 +71,7 @@ MG_TEST_MAIN(half_cadence_chord_check) {
             auto oldCall = generatePhrasePair(t, m, 0, 2, underF, 60, a);
             auto off = generatePhrasePair(t, m, 0, 2, underF, 60, b, PhrasePairOptions{});
             CHECK(oldCall.ok() && off.ok() && oldCall.value().first.size() == off.value().first.size() && !off.value().firstEndMoved);
+            CHECK(off.value().firstEndReason == "off");
             for (std::size_t i = 0; i < off.value().first.size(); ++i) CHECK(oldCall.value().first[i].pitch == off.value().first[i].pitch);
             CHECK(oldCall.value().firstEndDegree == off.value().firstEndDegree);
         }
@@ -77,7 +80,7 @@ MG_TEST_MAIN(half_cadence_chord_check) {
         bare.key = KeySignature{0, "major"};
         RandomStream r4(static_cast<std::uint64_t>(seed) + 100);
         auto nc = generatePhrasePair(PhrasePair::AntecedentConsequent, m, 0, 2, bare, 60, r4, PhrasePairOptions{true});
-        CHECK(nc.ok() && !nc.value().firstEndMoved && nc.value().firstEndDegree == 4);
+        CHECK(nc.ok() && !nc.value().firstEndMoved && nc.value().firstEndDegree == 4 && nc.value().firstEndReason == "no chord under it");
     }
     std::printf("half_cadence_chord_check: OK\n");
     return 0;
