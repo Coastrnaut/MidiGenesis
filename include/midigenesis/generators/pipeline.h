@@ -144,7 +144,8 @@ Result<FollowResult> followLayer(const std::vector<Note>& source, const Context&
 // Note i takes the timing and velocity of rhythm note i and the pitch of pitch note (i mod |pitch|), canonical order.
 Result<std::vector<Note>> combineRhythmPitch(const std::vector<Note>& rhythm, const std::vector<Note>& pitch);
 
-Context contextFromComposition(const Composition& c);
+// MG-1663: with the key that counts in `bar` (from 0), the first bar that is written.
+Context contextFromComposition(const Composition& c, int bar = 0);
 Json pipelineResultJson(const PipelineResult& r);
 
 }  // namespace mg::gen

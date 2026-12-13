@@ -7,6 +7,7 @@
 #include <set>
 
 #include "midigenesis/core/project.h"
+#include "midigenesis/generators/edit.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::gen {
@@ -660,10 +661,10 @@ Result<PipelineResult> runPipeline(const Pipeline& p, const Context& ctx, const 
 }
 
 // ---------------- apply ----------------
-Context contextFromComposition(const Composition& c) {
+Context contextFromComposition(const Composition& c, int bar) {
     Context ctx;
     ctx.timeMap = c.timeMap;
-    ctx.key = c.key;
+    ctx.key = edit::keyInBar(c, bar);
     ctx.chords = c.chords;
     return ctx;
 }

@@ -20,6 +20,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/fluidsynth.h"
+#include "midigenesis/generators/edit.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/theory/low_tuning.h"
 
@@ -105,7 +106,7 @@ Result<Composition> makeVariation(const Composition& base, const Variation& v, s
     if (!t) return Result<Composition>::fail("variation.no_role", "composition has no " + roleName(v.role) + " track");
     if (t->locked) return Result<Composition>::fail("variation.locked", "track is locked");
     gen::Context ctx;
-    ctx.timeMap = c.timeMap; ctx.key = c.key; ctx.chords = c.chords;
+    ctx.timeMap = c.timeMap; ctx.chords = c.chords;
     int lo = 127, hi = 0;
     for (auto& n : t->notes) { lo = std::min(lo, n.pitch); hi = std::max(hi, n.pitch); }
     const auto& inst = theory::roleRangeInSong(c, t->role, t->program);  // MG-3547
@@ -118,7 +119,8 @@ Result<Composition> makeVariation(const Composition& base, const Variation& v, s
     if (secs.empty()) secs.push_back({"all", "all", 0, std::max(1, c.totalBars()), 0.5, 0.5, false});
     for (const auto& s : secs) {
         gen::StrategyInput in;
-        in.ctx = ctx; in.role = t->role; in.startBar = s.startBar; in.bars = s.bars;
+        in.ctx = ctx; in.ctx.key = edit::keyInBar(c, s.startBar);  // MG-1663
+        in.role = t->role; in.startBar = s.startBar; in.bars = s.bars;
         in.low = std::max(inst.low, lo - 3); in.high = std::min(inst.high, std::max(hi + 3, in.low + 12));
         auto notes = gen::GeneratorRegistry::builtin().run(v.strategy, in, root.substream("var" + std::to_string(idx++)));
         if (!notes) return notes.error();

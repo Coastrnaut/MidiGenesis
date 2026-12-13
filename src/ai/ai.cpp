@@ -9,6 +9,7 @@
 #include <sstream>
 
 #include "midigenesis/core/validate.h"
+#include "midigenesis/generators/edit.h"
 #include "midigenesis/theory/low_tuning.h"
 
 namespace mg::ai {
@@ -736,8 +737,9 @@ Result<PhraseOutcome> generatePhraseWithModel(PlanProvider& p, Composition& c, S
     PhraseOutcome out;
     std::string chords;
     for (const auto& ch : c.chords) if (ch.start >= a && ch.start < b) chords += ch.symbol + " ";
+    const KeySignature key = edit::keyInBar(c, req.startBar);  // MG-1663
     std::string user = "Write a " + req.instruction + ". Bars: " + std::to_string(req.bars) + ", PPQ " + std::to_string(c.timeMap.ppq()) +
-                       ", key " + theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale + ", chords: " + chords +
+                       ", key " + theory::spellPitchClass(key.tonic, false) + " " + key.scale + ", chords: " + chords +
                        ". Pitch range " + std::to_string(low) + "-" + std::to_string(high) +
                        ". Reply only {\"notes\":[{\"start\":ticks from phrase start,\"duration\":ticks,\"pitch\":int,\"velocity\":int}]}.";
     for (int i = 1; i <= std::max(1, maxAttempts); ++i) {
@@ -756,7 +758,7 @@ Result<PhraseOutcome> generatePhraseWithModel(PlanProvider& p, Composition& c, S
     }
     gen::StrategyInput in;
     in.ctx.timeMap = c.timeMap;
-    in.ctx.key = c.key;
+    in.ctx.key = key;
     in.ctx.chords = c.chords;
     in.role = t->role;
     in.startBar = req.startBar;
