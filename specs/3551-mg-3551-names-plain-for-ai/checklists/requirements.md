@@ -32,3 +32,4 @@
 ## Notes
 
 - All items met on first review.
+- Read again 2026-12-13 after User Story 3 and FR-006 to FR-010 were added: all items met; MGL is named because it is what the person writes.
