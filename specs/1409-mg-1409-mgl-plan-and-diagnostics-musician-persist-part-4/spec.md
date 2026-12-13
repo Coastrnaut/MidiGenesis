@@ -47,6 +47,7 @@ The lead decided in advance that the documented default is taken where it can be
 
 - A note that was outside the key before: it keeps its distance from the scale note below it, and the warning does not name it.
 - A plan without a key: scale steps are counted in C major, the key such a song gets. There is no warning for semitone moves.
+- A key whose scale has fewer or more than seven notes: one step goes to the next note of that scale.
 - A plan that changes its key: a note that fits any of its keys is not named.
 - Semitone moves directly after one another count as one move with their sum.
 - Many notes leave the key: at most eight different ones are named, then how many more there are.
