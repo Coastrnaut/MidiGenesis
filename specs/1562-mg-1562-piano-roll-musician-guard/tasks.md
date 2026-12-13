@@ -4,10 +4,6 @@
 
 **Tests**: written and compiled, not run; every run is deferred to the final test run.
 
-**Input**: design documents in `specs/1562-mg-1562-piano-roll-musician-guard/`
-
-**Tests**: written and compiled, not run; every run is deferred to the final test run.
-
 ## Phase 1: User Story 1 (P1)
 
 - [X] T001 [US1] Add continuesScroll and the last scroll direction to WheelNavigator in include/midigenesis/pianoroll/navigation.h and src/pianoroll/navigation.cpp (FR-001)
