@@ -6,38 +6,38 @@
 
 ## Content Quality
 
-- [x] No implementation details (languages, frameworks, APIs)
-- [x] Focused on user value and business needs
-- [x] Written for non-technical stakeholders
-- [x] All mandatory sections completed
+- [ ] No implementation details (languages, frameworks, APIs)
+- [ ] Focused on user value and business needs
+- [ ] Written for non-technical stakeholders
+- [ ] All mandatory sections completed
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain
-- [x] Requirements are testable and unambiguous
-- [x] Success criteria are measurable
-- [x] Success criteria are technology-agnostic (no implementation details)
-- [x] All acceptance scenarios are defined
-- [x] Edge cases are identified
-- [x] Scope is clearly bounded
-- [x] Dependencies and assumptions identified
+- [ ] No [NEEDS CLARIFICATION] markers remain
+- [ ] Requirements are testable and unambiguous
+- [ ] Success criteria are measurable
+- [ ] Success criteria are technology-agnostic (no implementation details)
+- [ ] All acceptance scenarios are defined
+- [ ] Edge cases are identified
+- [ ] Scope is clearly bounded
+- [ ] Dependencies and assumptions identified
 
 ## Feature Readiness
 
-- [x] All functional requirements have clear acceptance criteria
-- [x] User scenarios cover primary flows
-- [x] Feature meets measurable outcomes defined in Success Criteria
-- [x] No implementation details leak into specification
+- [ ] All functional requirements have clear acceptance criteria
+- [ ] User scenarios cover primary flows
+- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [ ] No implementation details leak into specification
 
 ## Points of this feature
 
-- [x] Which tracks are touched is exact (no program at all)
-- [x] The sounds have a source that can be compared (FR-002, SC-001)
-- [x] Export is measurable (SC-002)
-- [x] Both stories have Given/When/Then
-- [x] Piano by choice, unknown names, drums and later programs are covered
-- [x] The person is told and can change it (FR-004, FR-005)
-- [x] No [NEEDS CLARIFICATION] marker
+- [ ] Which tracks are touched is exact (no program at all)
+- [ ] The sounds have a source that can be compared (FR-002, SC-001)
+- [ ] Export is measurable (SC-002)
+- [ ] Both stories have Given/When/Then
+- [ ] Piano by choice, unknown names, drums and later programs are covered
+- [ ] The person is told and can change it (FR-004, FR-005)
+- [ ] No [NEEDS CLARIFICATION] marker
 
 ## Notes
 
