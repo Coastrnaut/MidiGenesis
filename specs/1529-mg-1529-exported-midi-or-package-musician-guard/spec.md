@@ -58,12 +58,13 @@ A musician looks at the list of files and presses Export. A file was added to th
 
 **Acceptance Scenarios**:
 
-1. **Given** a list that was shown, **When** a planned file appears or changes before Export is pressed, or while the question about replacing is open, **Then** nothing is written, the list is renewed and the person is asked to look again.
+1. **Given** a list that was shown, **When** a planned file appears, disappears or changes before Export is pressed, or while the question about replacing is open, **Then** nothing is written, the list is renewed and the person is asked to look again.
 
 ### Edge Cases
 
 - The same spelling occurs many times in a bar: it is one line with the number of notes.
 - A drum part has no spelling.
+- Many findings: `export` prints 20 and the number of the rest, `export.musicxml` 100 and the number of the rest. `score-check --json` lists all.
 - A changed file outside the list does not stop the export.
 
 ## Requirements *(mandatory)*
@@ -71,9 +72,9 @@ A musician looks at the list of files and presses Export. A file was added to th
 ### Functional Requirements
 
 - **FR-001**: `export` and `studio export` MUST take `--exclude-muted` for MIDI, score and package.
-- **FR-002**: Every left-out track with music MUST be listed in the package's report.
-- **FR-003**: An export of which nothing would remain MUST be refused before anything is written.
-- **FR-004**: A notation check MUST list spelling, overfull bar and broken tie with kind, bar and track, and MUST run before every score export.
+- **FR-002**: Every left-out track with music MUST be listed in the package's report, and by `studio export` also in its result, for every format.
+- **FR-003**: An export of which nothing would remain MUST be refused before anything is written, also before a missing destination folder is made.
+- **FR-004**: A notation check MUST list spelling, overfull bar and broken tie with kind, bar and track. Every command that exports a score (`export`, `studio export`, the studio window, the MCP tool `export.musicxml`) MUST show its result. When the written score cannot be read back, the check MUST say that instead of listing nothing.
 - **FR-005**: The guided export MUST stop before writing when a planned file differs from the list that was shown, and MUST show the new list.
 - **FR-006**: Without the option, exported bytes MUST NOT change.
 

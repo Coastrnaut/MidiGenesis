@@ -45,3 +45,10 @@ The stories follow in order. Within a story the test is written before the code.
 ## Parallel example
 
 The documents can be written beside the code.
+
+## Phase 7: Second pass of checklist, analysis and convergence (2026-12-13)
+
+- [x] T011 [US1] Refuse an export of muted tracks only before the destination folder is made, in `src/cli/main.cpp` (FR-003)
+- [x] T012 [US1] Add the case to `tests/cmake/midi_export_exclude_muted.cmake` (FR-003)
+- [x] T013 [US2] Say in `src/mcp/tools/export_tools.cpp` how many findings were left out (FR-004)
+- [ ] T014 Compile the changed files

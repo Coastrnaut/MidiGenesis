@@ -14,6 +14,15 @@
 - [X] CHK003 Is "changed target" defined? [Clarity, Spec §Clarifications]
 - [X] CHK004 Is the case of all tracks muted covered? [Coverage, Spec §FR-003]
 
+## Second pass against the program (2026-12-13)
+
+- [X] CHK005 Is every place named where the notation findings are shown? [Completeness, Spec §FR-004]
+- [X] CHK006 Is it defined what the check says when it cannot read the score? [Gap, Spec §FR-004]
+- [X] CHK007 Does "before anything is written" also cover the destination folder? [Clarity, Spec §FR-003]
+- [X] CHK008 Is it defined where a left-out track is named, per command? [Completeness, Spec §FR-002]
+- [X] CHK009 Is it defined how many findings are shown and where all of them are? [Gap, Spec §Edge Cases]
+
 ## Notes
 
 - Questions that were open while reading are answered in the clarifications.
+- Second pass, 2026-12-13: every mark was removed and set again after reading spec, code and tests. CHK005 to CHK009 were not met; the spec now answers them.
