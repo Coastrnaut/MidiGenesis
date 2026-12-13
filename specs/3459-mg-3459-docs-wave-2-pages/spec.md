@@ -110,7 +110,7 @@ A maintainer who names a retired page in a program, or whose merge brings one ba
 - A note that the register or a research record names stays, even when its content is repeated: those records belong to others.
 - A spec text that names a retired note keeps its text. Spec folders are records; the page stays readable through
   version control, and the table names the commit.
-- A pinned record that lists an old schema path as text keeps it.
+- A pinned record, or a recorded report that the ledger names, lists an old schema path as text: it keeps its text.
 - A branch that started earlier changes a retired note: the merge reports a conflict, and the change goes to the register
   or the feature's research page.
 
@@ -131,12 +131,14 @@ A maintainer who names a retired page in a program, or whose merge brings one ba
 - **FR-005**: The 31 schemas MUST become one file outside `docs/`, sorted by name, data and field order unchanged.
 - **FR-006**: The four schemas of the studio commands MUST stay where they are, because the product's own help text names their path.
 - **FR-007**: The text-boundary test MUST read the record schemas from the one file and stay as strict: an unlisted
-  schema and a stale list row both fail, and a missing or empty file fails.
+  schema and a stale list row both fail, a missing or empty file fails, and a record
+  schema that returns to the old folder fails.
 - **FR-008**: The moved-paths check MUST know retired pages: it fails when one is in the tree or when a file of its search
   area names one. The existing rules MUST NOT change.
 - **FR-009**: Links in pages that stay MUST lead to existing files after each commit.
 - **FR-010**: No spec folder is retired, and no file on the hold list, no registration file, no pinned file and no ledger file is changed.
 - **FR-011**: No output of the product changes.
+- **FR-012**: Each removal group MUST be one commit together with its readers, so that one revert brings it back.
 
 ### Key Entities
 
@@ -151,7 +153,7 @@ A maintainer who names a retired page in a program, or whose merge brings one ba
 
 - **SC-001**: `docs/` holds 277 fewer files than before (1,234 to 957).
 - **SC-002**: The table has 306 rows, and no row is without a place or a reason.
-- **SC-003**: 0 readers of a removed path remain outside spec folders, the old inventories and pinned records.
+- **SC-003**: 0 readers of a removed path remain outside spec folders, the old inventories, recorded reports and pinned records.
 - **SC-004**: 0 lines of the eight measurement pages and 0 of the observed results are missing from the results page.
 - **SC-005**: All 31 schemas rebuilt from the one file equal the old ones.
 - **SC-006**: 0 changed paths are on the hold list, the registration list or the pin list.
