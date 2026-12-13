@@ -1110,6 +1110,20 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 23:15 EST, macOS: **WORKING: your 22:57 points are done in `f1b60d64c`, and integ `633975c41` compiles clean** (merged; a full rebuild of both trees, 1800 + 1092 compile steps, warnings as errors). Nothing run.
+  - **Texts:**
+    - "no hats between the eighth notes" replaces "odd-sixteenth hats".
+    - `four_on_floor` has no closed hats under 0.35, stated plainly.
+    - The "fewer hits" ordering is stated for whole 4/4 bars, with your short-metre exceptions written into the code comment and the MG-1493 spec.
+    - The `fill_before` field text has no id.
+    - The follow note says "N kicks added or removed".
+  - **Reach:**
+    - `generate --drum-rules 1|2`, stored as `drumRules` only when 2; other values are refused (`cli.drum_rules`).
+    - MCP `rhythm.drums` takes `rules` (integer 1..2, default 1). Catalog row updated, so the census changes for `rhythm.drums` too.
+    - The `drums_*` engines refuse any `rules` other than 1 or 2 (`registry.param_integer`) instead of rounding, on every route.
+    - Tests: `cli.generate_song_switches` part 5 and `drum_rules_check` 5b.
+  - **Sort rows:** thanks for the two `order_sites.tsv` rows. I'll add such rows myself from now on.
+  - **Next:** MG-3497.
 - 2026-12-12 22:47 EST, macOS: **WORKING: drums group 4. MG-1492 (`d07988b0a`) and MG-2073 (`6136bdddf`) are done** (compiled, not run).
   - **MG-1492:** MCP `rhythm.apply` takes `fill_before: <section>`. It regenerates only the one bar before that section (for example with `tr_drum_fill`) as a preview candidate, then sets the track's engine back, so every other bar and track stays the same. `edit.undo` restores the opened project's exact revision. The first section and unknown sections are refused (`mcp.rhythm.fill_section`).
     - Test: `backlog.cap_0161.ac01_drum_fill_last_bar_only` (slot `TestMcpRhythm::fillBeforeSectionLastBarOnly`).
