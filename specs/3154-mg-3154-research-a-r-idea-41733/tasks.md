@@ -14,23 +14,23 @@ None.
 
 **Goal**: every file of the first run is the same after the second. **Independent test**: the second-run parts of the three tests.
 
-- [ ] T001 [P] [US1] Compare all files of the first run before and after the second in `tests/qt/test_real_validation_connect.cpp` (FR-001)
-- [ ] T002 [P] [US1] Run the planted analysis again at the same time in `tests/r6/r7/run_harness.cpp` and compare the first run's files (FR-002)
-- [ ] T003 [P] [US1] Compare the first run's files in `tests/r6/runner/runner_harness.cpp` (FR-002)
+- [X] T001 [P] [US1] Compare all files of the first run before and after the second in `tests/qt/test_real_validation_connect.cpp` (FR-001)
+- [X] T002 [P] [US1] Run the planted analysis again at the same time in `tests/r6/r7/run_harness.cpp` and compare the first run's files (FR-002)
+- [X] T003 [P] [US1] Compare the first run's files in `tests/r6/runner/runner_harness.cpp` (FR-002)
 
 ## Phase 4: User Story 2 - Two songs with one name are both kept (P1)
 
 **Goal**: two files, two rows, two checksums. **Independent test**: the planted analysis.
 
-- [ ] T004 [US2] Give the second song other bytes in `tests/r6/r7/run_routes_analysis.py` (FR-003)
-- [ ] T005 [US2] Check both files, names and rows in `tests/r6/r7/run_harness.cpp` (FR-003)
+- [X] T004 [US2] Give the second song other bytes in `tests/r6/r7/run_routes_analysis.py` (FR-003)
+- [X] T005 [US2] Check both files, names and rows in `tests/r6/r7/run_harness.cpp` (FR-003)
 
 ## Phase 5: User Story 3 - The index says where a song came from (P2)
 
 **Goal**: four right columns in each row. **Independent test**: the index parts of two tests.
 
-- [ ] T006 [US3] Read arm, unit, seed and model by column name in `tests/qt/test_real_validation_connect.cpp` (FR-004)
-- [ ] T007 [US3] Read them for a song with a model and one without in `tests/r6/r7/run_harness.cpp` (FR-004)
+- [X] T006 [US3] Read arm, unit, seed and model by column name in `tests/qt/test_real_validation_connect.cpp` (FR-004)
+- [X] T007 [US3] Read them for a song with a model and one without in `tests/r6/r7/run_harness.cpp` (FR-004)
 
 ## Phase 6: Polish
 
