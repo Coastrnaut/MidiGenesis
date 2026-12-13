@@ -30,3 +30,8 @@ and FR-012 have no test; they describe this one change and were compared by hand
 
 Correction to the last paragraph: the hashes were compared for the tables of the base commits; for the 65 research
 files of amendment 006 only that none is back was looked at today.
+
+Second reader: a planted fault that was not noticed turned the test red only when it was the last of the six, because
+each case set the number of failures back to 0. The cases now only print it, and one failure is counted after the last
+case. The change is in commit 7e39dbb49 (its subject names MG-3463); the object compiled at 02:23 EST without a
+warning, not run.
