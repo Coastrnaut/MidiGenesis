@@ -74,6 +74,8 @@ An engineer adds a source that informs a recent feature. The check accepts it be
 - The ledger is missing or can't be read: the check stops as "input can't be read" and names the ledger; it never passes.
 - The ledger can be read but holds no feature from MG-137 on: treated the same way, so that a damaged ledger doesn't turn
   into hundreds of misleading lines.
+- The register is ahead of the ledger, because a branch was merged without its ledger entries: the check fails and names
+  the missing ids. That is wanted; the ledger has to come with the register.
 - A value that isn't a text, or is written differently (`MG-01140`): refused as unknown.
 
 ## Requirements *(mandatory)*
