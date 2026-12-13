@@ -1,4 +1,4 @@
-// Command dispatch for the MG-840 (R6-264) commands: bind, premerge, generated-files, round, amend-round6. Kept apart
+// Command dispatch for the MG-840 commands: bind, premerge, generated-files, round, amend-round6. Kept apart
 // from main.cpp (one line there) so each command family lives in its own source file.
 #pragma once
 

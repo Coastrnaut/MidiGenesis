@@ -1,4 +1,4 @@
-// `mg_evidence release assemble|check` (MG-955, Round 7 OB): scripts/experiments/evidence.py captured, studio_program,
+// `mg_evidence release assemble|check` (MG-955): scripts/experiments/evidence.py captured, studio_program,
 // table_list, release_rows, readme_md, release_assemble, release_check and release_main in C++, with the cli-reference
 // write step (studio_catalog, render_cli_reference) it calls. Each ported step runs in-process through the mg_evidence
 // command table with stdout and stderr captured (evidence.py's `captured`); run-all, the CLI catalog of the studio

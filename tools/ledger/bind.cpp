@@ -1,4 +1,4 @@
-// `mg_ledger bind MG-NNN` (MG-840, R6-264): port of scripts/speckit_feature.py. Binds a ledger feature (or a planned
+// `mg_ledger bind MG-NNN` (MG-840): port of scripts/speckit_feature.py. Binds a ledger feature (or a planned
 // feature from its plan entry) to its Spec Kit directory: starts Spec Kit's own Python template scripts
 // (create_new_feature.py, setup_plan.py, setup_tasks.py; `.specify/` stays Python, plan A6), writes
 // .specify/feature.json and the first-bind {spec_dir}/started.json, with the same stdout lines, stderr message and exit

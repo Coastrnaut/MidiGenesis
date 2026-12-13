@@ -1,16 +1,18 @@
-// research-register (CTest governance.research_register; MG-140; batch R6-278, MG-854): the offline structural check of
+// research-register (CTest governance.research_register; MG-140; MG-854): the offline structural check of
 // the research source register, ported from scripts/research_check.py with the same rules, ERROR lines, summary and
 // exit codes; its harness (tests/scripts/test_research_check.py, which was the CTest itself) is the self-test, which
 // also runs the check on the live register first.
 //   mg_repo_check research-register [--file PATH] [--register MD] [--root DIR]
 //   mg_repo_check research-register --self-test | --plant DIR
-// Checks required fields, identifiers, URLs/DOIs, feature coverage (MG-137..MG-301), Round 3-6 informs rules, Markdown
-// drift (only with the default register or --register) and forbidden clearance wording in any source field.
-// Exit 0 valid, 1 violations (one 'ERROR ...' line each, then 'FAIL: N violation(s)'), 2 unreadable file.
-#include <cstdlib>
+// Checks required fields, identifiers, URLs/DOIs, feature coverage (MG-137..MG-301), that every feature a source or the
+// feature map names is in the ledger (.autonomy/ledger.json of the root, MG-137 on), that both agree, Markdown drift
+// (only with the default register or --register) and forbidden clearance wording in any source field.
+// Exit 0 valid, 1 violations (one 'ERROR ...' line each, then 'FAIL: N violation(s)'), 2 unreadable file
+// (the ledger included).
 #include <functional>
 #include <iostream>
 #include <map>
+#include <optional>
 #include <regex>
 #include <set>
 
@@ -25,9 +27,10 @@ using regutil::pad3;
 
 const char* kResearchRel = "tools/repo_check/data/research";
 const char* kMarkdownRel = "tools/repo_check/data/research/source-register.md";
-const char* kIdMapRel = "docs/lab/engineering/rounds/round6/id-map.json";
+const char* kLedgerRel = ".autonomy/ledger.json";
 constexpr int kMinSources = 40;
-constexpr int kRound6ExtendLast = 827;
+constexpr int kFirstFeature = 137;  // the register starts with this feature
+constexpr int kLastCovered = 301;   // every feature up to this one needs a source or a stated reason
 const char* kRationalePrefix = "No external source needed:";
 
 const std::vector<std::string> kRequired = {"id",         "category",       "title",       "authors",
@@ -42,45 +45,58 @@ const std::set<std::string> kLevels = {"full text", "abstract", "official page",
                                        "bibliographic record"};
 const std::vector<std::string> kForbidden = {"cleared for use", "does not infringe", "non-infringing"};
 
-// ledger.round6_planned_last(): the extend's last id plus every distinct id of the id map's amendment spans
-// (MG_ID_MAP_PATH points at another id map, as in scripts/ledger.py). An unreadable id map has no amendments.
-int round6PlannedLast(const fs::path& root) {
-    fs::path p = root / pathFromUtf8(kIdMapRel);
-    if (const char* env = std::getenv("MG_ID_MAP_PATH"); env && *env) p = pathFromUtf8(env);
-    std::string err;
-    const auto text = py::readText(p);
-    std::set<long long> ids;
-    if (text)
-        if (auto doc = py::loads(*text, &err); doc && doc->isObj())
-            if (const py::Value* am = doc->find("amendments"); am && am->truthy() && am->isArr()) {
-                static const std::regex span(R"(^MG-(\d{3,})\.\.MG-(\d{3,})$)");
-                for (const auto& h : am->items()) {
-                    if (!h.isObj() || !h.find("name") || !h["name"].isStr()) continue;
-                    const std::string s = py::str(h.get("first")) + ".." + py::str(h.get("last"));
-                    std::smatch m;
-                    if (!regutil::matchDollar(span, s) || !std::regex_search(s, m, span)) continue;
-                    const long long a = std::stoll(m[1].str()), b = std::stoll(m[2].str());
-                    for (long long n = a; n <= b; ++n) ids.insert(n);
-                }
-            }
-    return kRound6ExtendLast + static_cast<int>(ids.size());
+std::string featureId(int number) { return "MG-" + pad3(number); }
+
+// The number of a feature id written the usual way ("MG-" and three or four digits), else 0.
+int featureNumber(const std::string& id) {
+    if (!startsWith(id, "MG-")) return 0;
+    const std::string digits = id.substr(3);
+    if (digits.size() < 3 || digits.size() > 4 || digits.find_first_not_of("0123456789") != std::string::npos) return 0;
+    const int number = std::stoi(digits);
+    return featureId(number) == id ? number : 0;
+}
+
+// The numbers of all features of the ledger from kFirstFeature on (MG-3464). Nothing plus *error when the ledger
+// cannot be read or holds none.
+std::optional<std::set<int>> readLedgerFeatures(const fs::path& root, std::string* error) {
+    const auto content = py::readText(root / pathFromUtf8(kLedgerRel));
+    if (!content) {
+        *error = "the file is missing or cannot be opened";
+        return std::nullopt;
+    }
+    const auto ledger = py::loads(*content, error);
+    if (!ledger) return std::nullopt;
+    std::set<int> numbers;
+    const py::Value* features = ledger->isObj() ? ledger->find("features") : nullptr;
+    if (features && features->isArr())
+        for (const auto& feature : features->items()) {
+            const py::Value* id = feature.isObj() ? feature.find("id") : nullptr;
+            const int number = id && id->isStr() ? featureNumber(id->str()) : 0;
+            if (number >= kFirstFeature) numbers.insert(number);
+        }
+    if (numbers.empty()) {
+        *error = "it holds no feature from " + featureId(kFirstFeature) + " on";
+        return std::nullopt;
+    }
+    return numbers;
 }
 
 struct Scope {
-    std::vector<std::string> active;  // MG-137..MG-301
-    std::set<std::string> activeSet, allowed;
-    std::vector<std::string> later;  // Round 3..6 ids in order
-    std::string last;
-    explicit Scope(int round6Last) {
-        auto mg = [](int n) { return "MG-" + pad3(n); };
-        for (int n = 137; n < 302; ++n) active.push_back(mg(n));
+    std::vector<std::string> active;           // kFirstFeature to kLastCovered: must be covered
+    std::set<std::string> activeSet, allowed;  // allowed: exactly the features of the ledger
+    std::vector<std::string> later;            // the ledger's features after kLastCovered, in number order
+    explicit Scope(const std::set<int>& ledgerFeatures) {
+        for (int n = kFirstFeature; n <= kLastCovered; ++n) active.push_back(featureId(n));
         activeSet = std::set<std::string>(active.begin(), active.end());
-        for (int n = 302; n <= round6Last; ++n) later.push_back(mg(n));  // Round 3, 4, 5 and 6 in order
-        allowed = activeSet;
-        allowed.insert(later.begin(), later.end());
-        last = mg(round6Last);
+        for (int n : ledgerFeatures) {
+            allowed.insert(featureId(n));
+            if (n > kLastCovered) later.push_back(featureId(n));
+        }
     }
 };
+
+// Ends the message about a feature id that the ledger does not hold.
+std::string notInLedger() { return " (not in the ledger from " + featureId(kFirstFeature) + " on)"; }
 
 bool text(const py::Value* v) { return v && v->isStr() && !py::strip(v->str()).empty(); }
 
@@ -155,8 +171,7 @@ Eval check(const py::Value& data, const Scope& sc) {
         std::set<std::string> infSet;
         for (const py::Value* fid : inf) {
             if (!(fid->isStr() && sc.allowed.count(fid->str())))
-                errs.push_back("ERROR " + sid + ".informs: unknown feature id " + py::str(*fid) + " (allowed MG-137.." +
-                               sc.last + ")");
+                errs.push_back("ERROR " + sid + ".informs: unknown feature id " + py::str(*fid) + notInLedger());
             infSet.insert(keyOf(fid));
         }
         const std::string k = keyOf(s.find("id"));
@@ -184,7 +199,7 @@ Eval check(const py::Value& data, const Scope& sc) {
     }
     for (const auto& fid : fm->keys())
         if (!sc.allowed.count(fid))
-            errs.push_back("ERROR feature_map." + fid + ": unknown feature id (allowed MG-137.." + sc.last + ")");
+            errs.push_back("ERROR feature_map." + fid + ": unknown feature id" + notInLedger());
     std::vector<std::string> order = sc.active;
     for (const auto& f : sc.later)
         if (fm->find(f)) order.push_back(f);
@@ -328,7 +343,12 @@ int runCheck(const Context& ctx) {
         std::cout << "ERROR cannot read " << sreg::nativeStr(file) << ": " << err << "\n";
         return kExitError;
     }
-    const Scope sc(round6PlannedLast(ctx.root));
+    const auto ledgerFeatures = readLedgerFeatures(ctx.root, &err);
+    if (!ledgerFeatures) {
+        std::cout << "ERROR cannot read " << sreg::nativeStr(ctx.root / pathFromUtf8(kLedgerRel)) << ": " << err << "\n";
+        return kExitError;
+    }
+    const Scope sc(*ledgerFeatures);
     std::optional<std::string> mdText;
     Result r;
     try {
@@ -387,8 +407,16 @@ void threeCategories(py::Value& d) {
     src(d, 3)["category"] = py::Value::string("daw-practice");
 }
 
-std::vector<Case> cases(const py::Value& base, int round6Last) {
-    const std::string beyond = "MG-" + pad3(round6Last + 1);
+// The first number the ledger leaves out; the one after its last feature when it has no gap.
+int firstMissingFeature(const std::set<int>& ledgerFeatures) {
+    int number = *ledgerFeatures.begin();
+    while (ledgerFeatures.count(number)) ++number;
+    return number;
+}
+
+std::vector<Case> cases(const py::Value& base, const std::set<int>& ledgerFeatures) {
+    const std::string beyond = featureId(*ledgerFeatures.rbegin() + 1);
+    const std::string missing = featureId(firstMissingFeature(ledgerFeatures));
     std::vector<Case> c;
     auto fail = [&](std::string name, std::function<void(py::Value&)> m, std::function<std::string(const py::Value&)> needle) {
         py::Value d = base;
@@ -455,7 +483,7 @@ std::vector<Case> cases(const py::Value& base, int round6Last) {
     fail("uncovered feature", [](py::Value& d) { d["feature_map"].erase("MG-200"); }, [](const py::Value&) { return std::string("MG-200"); });
     fail("unknown feature key", [beyond](py::Value& d) {
         d["feature_map"].set(beyond, mapEntry({}, "No external source needed: x.", true));
-    }, [beyond](const py::Value&) { return beyond; });
+    }, [beyond](const py::Value&) { return "feature_map." + beyond + ": unknown feature id"; });
     fail("round3 informs without feature map entry", [](py::Value& d) { appendInform(d, 0, "MG-450"); },
          [](const py::Value&) { return std::string("MG-450"); });
     fail("round3 feature map without informs", [](py::Value& d) {
@@ -468,8 +496,16 @@ std::vector<Case> cases(const py::Value& base, int round6Last) {
         d["feature_map"].set("MG-580", mapEntry({src(d, 0)["id"].str()}));
         threeCategories(d);
     });
-    fail("beyond round6 feature in informs rejected", [beyond](py::Value& d) { appendInform(d, 0, beyond); },
-         [beyond](const py::Value&) { return beyond; });
+    fail("feature after the last one of the ledger in informs rejected",
+         [beyond](py::Value& d) { appendInform(d, 0, beyond); },
+         [beyond](const py::Value&) { return "unknown feature id " + beyond; });
+    fail("feature in a gap of the ledger in informs rejected", [missing](py::Value& d) { appendInform(d, 0, missing); },
+         [missing](const py::Value&) { return "unknown feature id " + missing; });
+    pass("late feature of the ledger in informs accepted", [](py::Value& d) {
+        appendInform(d, 0, "MG-1140");
+        if (!d["feature_map"].find("MG-1140")) d["feature_map"].set("MG-1140", mapEntry({}));
+        d["feature_map"]["MG-1140"]["sources"].push(src(d, 0)["id"]);
+    });
     pass("round6 feature in informs accepted", [](py::Value& d) {
         appendInform(d, 0, "MG-700");
         d["feature_map"].set("MG-700", mapEntry({src(d, 0)["id"].str()}));
@@ -552,8 +588,14 @@ int plant(const Context& ctx, const fs::path& out) {
         std::cout << "ERROR cannot read the register or its Markdown view\n";
         return kExitError;
     }
+    std::string err;
+    const auto ledgerFeatures = readLedgerFeatures(ctx.root, &err);
+    if (!ledgerFeatures) {
+        std::cout << "ERROR cannot read the ledger: " << err << "\n";
+        return kExitError;
+    }
     int n = 0;
-    for (auto& c : cases(reg, round6PlannedLast(ctx.root))) {
+    for (auto& c : cases(reg, *ledgerFeatures)) {
         py::Value d = reg;
         c.mutate(d);
         const fs::path dir = out / notetext::caseDir(c.name);
@@ -601,8 +643,14 @@ void selfTest(Cases& cs, const Context& ctx) {
         return;
     }
     record("register has >= 40 sources", reg["sources"].items().size() >= 40, "fewer than 40 sources");
-    const Scope sc(round6PlannedLast(ctx.root));
-    for (auto& c : cases(reg, round6PlannedLast(ctx.root))) {
+    std::string ledgerError;
+    const auto ledgerFeatures = readLedgerFeatures(ctx.root, &ledgerError);
+    if (!ledgerFeatures) {
+        record("ledger", false, "cannot read the ledger: " + ledgerError);
+        return;
+    }
+    const Scope sc(*ledgerFeatures);
+    for (auto& c : cases(reg, *ledgerFeatures)) {
         py::Value d = reg;
         std::string why;
         bool ok = false;
@@ -632,6 +680,23 @@ void selfTest(Cases& cs, const Context& ctx) {
         m.args = {"--file", utf8(t.root() / "bad.json")};
         const auto o = runCaptured(run, m);
         record("invalid json exit 2", o.exit == kExitError && o.contains("ERROR"), "expected exit 2 with ERROR");
+    }
+    // a ledger that cannot be used stops the check and is named
+    {
+        TempTree t("rr-ledger");
+        Context planted;
+        planted.root = t.root();
+        planted.args = {"--file", utf8(ctx.root / pathFromUtf8(kResearchRel))};
+        auto stops = [&](const std::string& name) {
+            const auto o = runCaptured(run, planted);
+            record(name, o.exit == kExitError && o.contains("ERROR cannot read") && o.contains("ledger.json"),
+                   "expected exit 2 that names the ledger, got exit " + std::to_string(o.exit));
+        };
+        stops("missing ledger exit 2");
+        t.write(kLedgerRel, "{not json");
+        stops("damaged ledger exit 2");
+        t.write(kLedgerRel, R"({"features": [{"id": "MG-001"}]})");
+        stops("ledger without a feature of the register exit 2");
     }
     std::cout << "research register selftest: " << passed << "/" << total << " cases passed\n";
 }

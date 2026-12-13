@@ -1,4 +1,4 @@
-// Python-compatible text helpers of batch R6-271 (MG-847); see a11y_text.h.
+// Python-compatible text helpers of MG-847; see a11y_text.h.
 #include "a11y_text.h"
 
 #include "repo_check.h"

@@ -1,5 +1,5 @@
-// E43 known-groups and graded sensitivity of metrics to their constructs (MG-800, R6-148; migrated by MG-935, Round 7
-// M2): the analysis of scripts/experiments/e43/analysis.py up to the R7 rewrite, over recorded studio results.
+// E43 known-groups and graded sensitivity of metrics to their constructs (MG-800; migrated by MG-935,
+// M2): the analysis of scripts/experiments/e43/analysis.py before its rewrite, over recorded studio results.
 //
 // The step list finds the holdout songs (H; a caller folder or the verified holdout), records one `studio validity
 // levels --input SONG --seed S` call per song and seed (H songs, then the main-set songs M; a song stops at its first

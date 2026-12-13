@@ -1,6 +1,6 @@
 // songwriter-guide-ab (CTest docs.songwriter_guide_ab_mg628, docs.songwriter_guide_ab_negative): the MG-628
 // plan-quality A/B of the songwriter guide prompt is defined before any benefit is claimed. Port of
-// scripts/songwriter_guide_ab_check.py (MG-855, R6-279) with the same rules, lines and exit codes.
+// scripts/songwriter_guide_ab_check.py (MG-855) with the same rules, lines and exit codes.
 //   mg_repo_check songwriter-guide-ab [--root DIR] [--self-test] [--plant DIR]
 // Reads specs/628-mg-628-songwriter-guide-in-role-prompts/contracts/ab-protocol.md: the status "defined, not run";
 // exactly 6 briefs B1..B6 (text, no imitation wording); the arms plan.system v2 (control) and v3 (guide) for Claude and

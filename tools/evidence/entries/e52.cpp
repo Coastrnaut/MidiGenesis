@@ -1,5 +1,5 @@
-// E52 key-estimation accuracy, agreement and chord-map circularity (MG-809, R6-180; migrated by MG-937, Round 7 M2):
-// the analysis of scripts/experiments/e52/analysis.py up to the R7 rewrite, ported literally over recorded studio
+// E52 key-estimation accuracy, agreement and chord-map circularity (MG-809; migrated by MG-937, M2):
+// the analysis of scripts/experiments/e52/analysis.py before its rewrite, ported literally over recorded studio
 // results.
 //
 // The step list (scripts/experiments/e52/analysis.py) checks the catalog (`studio --help`), builds the passages of the

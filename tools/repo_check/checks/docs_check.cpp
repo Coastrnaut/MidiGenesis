@@ -1,4 +1,4 @@
-// docs-check (CTest docs.check, docs.check_negative; MG-300, batch R6-277 / MG-853, was scripts/docs_check.py and its
+// docs-check (CTest docs.check, docs.check_negative; MG-300, MG-853, was scripts/docs_check.py and its
 // negative harness tests/scripts/test_docs_check.py).
 //
 // Driven by the built product tools, so it can be rerun after every merge:

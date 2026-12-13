@@ -1,5 +1,5 @@
-// E02 plan ablation suite (MG-783, R6-053; migrated by MG-930, Round 7 M1): the analysis of
-// scripts/experiments/e02/analysis.py up to the R7 rewrite, ported literally over recorded studio results.
+// E02 plan ablation suite (MG-783; migrated by MG-930, M1): the analysis of
+// scripts/experiments/e02/analysis.py before its rewrite, ported literally over recorded studio results.
 //
 // The step list writes every arm of every plan with `studio mgl ablate` (MG-918: full, flat, looped, no-theme,
 // no-register) before anything is realised, then per arm makes the old calls (`reproduce` compile check, `snapshot` per

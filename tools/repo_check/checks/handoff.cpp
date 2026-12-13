@@ -1,5 +1,5 @@
 // handoff (CTest governance.handoff, governance.handoff_negative): MG-581 Round 3 handoff and MG-610/MG-612 Round 4
-// handoff against the live ledger. Port of scripts/handoff_check.py (MG-851, R6-275) with the same rules, lines and
+// handoff against the live ledger. Port of scripts/handoff_check.py (MG-851) with the same rules, lines and
 // exit codes; its self-test cases are the planted cases below.
 //   mg_repo_check handoff [--root DIR] [--ledger PATH] [--self-test] [--plant DIR]
 // Checks docs/lab/engineering/rounds/round3/handoff.md and the newest checkpoint against the ledger:
@@ -138,10 +138,10 @@ void checkRound4(const fs::path& root, const py::Value& data, const std::string&
     const py::Value& r4 = data["round4"];
     const py::Value* bc = r4.find("baseline_count");
     const long long first = (bc && bc->truthy() ? bc->integer() : 581) + 1;
-    const py::Value* r5 = data.find("round5");
+    const py::Value* block = data.find("round5");
     std::optional<long long> last;
-    if (r5 && r5->isObj()) {
-        const py::Value* b5 = r5->find("baseline_count");
+    if (block && block->isObj()) {
+        const py::Value* b5 = block->find("baseline_count");
         if (b5 && (b5->isInt() || b5->isBool())) last = b5->integer();
     }
     std::vector<const py::Value*> feats;

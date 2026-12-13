@@ -1,4 +1,4 @@
-// Text helpers that reproduce the Python behaviour ledger.py relies on (MG-837, R6-261): file reads, universal
+// Text helpers that reproduce the Python behaviour ledger.py relies on (MG-837): file reads, universal
 // newlines, UTF-8 and code page 1252 decoding, Unicode whitespace and word classes, str.strip/splitlines/lower.
 // Code points are held in std::u32string; strings in the JSON value are UTF-8 (lone surrogates as 3 bytes).
 #pragma once

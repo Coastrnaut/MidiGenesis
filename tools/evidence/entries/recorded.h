@@ -1,4 +1,4 @@
-// Recorded studio inputs of a run folder (MG-909, row O10) as the entry analyses read them (Round 7 M1, MG-930
+// Recorded studio inputs of a run folder (MG-909, row O10) as the entry analyses read them (M1, MG-930
 // T003): the listing recorded/index.jsonl, a recorded file's bytes only when the listing names it under the run id
 // with a matching sha256 (refusal order recorded.no_manifest, recorded.unlisted, recorded.other_run, recorded.missing,
 // recorded.hash_mismatch, as run_experiment.read_recorded), and the call-log difference of run_experiment.

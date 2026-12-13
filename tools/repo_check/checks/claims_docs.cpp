@@ -1,4 +1,4 @@
-// claims-docs (MG-866, port of tests/r6/claims_docs/check_claims_docs.py of MG-650, R6-247): claims-code alignment
+// claims-docs (MG-866, port of tests/r6/claims_docs/check_claims_docs.py of MG-650): claims-code alignment
 // checks of the README, the engines guide and the spec 215 amendment against main. Offline, read-only.
 //   mg_repo_check claims-docs readme-status [--readme F --ledger F]   governance.r6_readme_status
 //   mg_repo_check claims-docs loopback      [--readme F --policy F]   docs.r6_readme_loopback_wording

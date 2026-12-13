@@ -1,4 +1,4 @@
-// Ordered JSON value with Python json semantics (MG-837, R6-261). See json.h.
+// Ordered JSON value with Python json semantics (MG-837). See json.h.
 #include "json.h"
 
 #include <charconv>

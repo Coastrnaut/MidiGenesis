@@ -1,4 +1,4 @@
-// Python text forms the evidence ports need (MG-912, Round 7 G2): str() and repr() of JSON values as json.loads would
+// Python text forms the evidence ports need (MG-912): str() and repr() of JSON values as json.loads would
 // give them, str.strip()/split() on Unicode whitespace, evidence.py `_cell` and round(x, 6). Shared with MG-910/911.
 #pragma once
 

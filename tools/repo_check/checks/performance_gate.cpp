@@ -1,6 +1,6 @@
 // performance-gate (CTest perf.performance_gate_checker, perf.performance_gate_record, perf.performance_gate_rerun_record;
 // the MG-551 benchmark runner calls `run` and `check`): the MG-551 performance gate, ported from
-// scripts/performance_gate.py with the same rules, order, messages and output bytes (MG-852, R6-276).
+// scripts/performance_gate.py with the same rules, order, messages and output bytes (MG-852).
 //   mg_repo_check performance-gate run RUN_DIR [--manifest M] [--contaminated REPORT=REASON ...]
 //       extract every manifest metric from the reports in RUN_DIR, write RUN_DIR/gate.json and RUN_DIR/gate.md
 //   mg_repo_check performance-gate check GATE_JSON [--manifest M]

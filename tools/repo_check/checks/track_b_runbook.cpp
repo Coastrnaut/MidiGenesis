@@ -1,4 +1,4 @@
-// track-b-runbook (CTest docs.r7_track_b_runbook, MG-993, Round 7 L4): the Track B runbook states the rules the
+// track-b-runbook (CTest docs.r7_track_b_runbook, MG-993): the Track B runbook states the rules the
 // reproduction plan relies on and links the research-owned comparison rules.
 //   mg_repo_check track-b-runbook [--root DIR] [--runbook REL]
 // Default page: docs/lab/engineering/rounds/round7/track-b-runbook.md. Requirements: a relative link to

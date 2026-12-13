@@ -1,4 +1,4 @@
-// Helpers of the Round 7 M6 entry analyses (MG-945 E05/E08, MG-946 E09/E11/E10), kept in their own file so the
+// Helpers of the M6 entry analyses (MG-945 E05/E08, MG-946 E09/E11/E10), kept in their own file so the
 // migration groups edit disjoint files: one recorded studio call as the old scripts saw it, the catalog read, the
 // constants of an input and Python-compatible numbers and text.
 #pragma once

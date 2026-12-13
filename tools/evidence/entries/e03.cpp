@@ -1,5 +1,5 @@
-// E03 X3b compiled-song parameter adherence (MG-784, R6-054; migrated by MG-938, Round 7 M3): the analysis of
-// scripts/experiments/e03/analysis.py up to the R7 rewrite, ported literally over recorded studio results.
+// E03 X3b compiled-song parameter adherence (MG-784; migrated by MG-938, M3): the analysis of
+// scripts/experiments/e03/analysis.py before its rewrite, ported literally over recorded studio results.
 //
 // The step list reads the studio catalog (`--help`), sets each parameter with `studio plan set --probe` (MG-918, the
 // old edit_plan) per song, parameter and level and each TENSION x ENERGY cell, keeps the old `export --format mid

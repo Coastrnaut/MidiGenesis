@@ -1,5 +1,5 @@
 // ux-glossary (CTest ux.glossary, ux.glossary_negative): MG-310 glossary and label-consistency check for
-// docs/lab/engineering/rounds/round3/ux. Port of scripts/ux_glossary_check.py (MG-846, R6-270) with the same parsing,
+// docs/lab/engineering/rounds/round3/ux. Port of scripts/ux_glossary_check.py (MG-846) with the same parsing,
 // order, messages and exit codes: terms with Label/Definition/Not/Avoid/Related, "Today's labels", "Relationships",
 // "Sample workflows", and the label contexts of every ux/*.md scanned for the glossary's avoided words.
 //   mg_repo_check ux-glossary [--root DIR] [--self-test]

@@ -1,4 +1,4 @@
-// MG-1046 (Round 8 F46 KIT-06): the kit dev corpus, the regression check, the promotion record and the grouped report.
+// MG-1046 (F46 KIT-06): the kit dev corpus, the regression check, the promotion record and the grouped report.
 //   kit corpus check | diff   load and validate a corpus (mg.kit.corpus/1); the change record of two versions
 //   kit regress               two independent event diagnostics on a base run and a candidate run of one corpus
 //   kit promote               the write-once promotion record (mg.kit.promotion/1) with evidence-level rules

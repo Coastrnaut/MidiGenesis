@@ -1,4 +1,4 @@
-// MG-948 (Round 7 M7): E26 end-to-end autonomous rerun reproducibility (MG-825, R6-087) as an entry analysis of
+// MG-948 (M7): E26 end-to-end autonomous rerun reproducibility (MG-825) as an entry analysis of
 // mg_evidence. Port of scripts/experiments/e26/analysis.py at the oracle revision (99dda71f1): classify, content,
 // writers, compare_pair, release_problems, not_run_of, stage_times, the control verdict of control_check and judge.
 //

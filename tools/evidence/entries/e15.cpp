@@ -1,4 +1,4 @@
-// MG-948 (Round 7 M7): E15 canary egress test (MG-779, R6-048) as an entry analysis of mg_evidence. Port of
+// MG-948 (M7): E15 canary egress test (MG-779) as an entry analysis of mg_evidence. Port of
 // scripts/experiments/e15/analysis.py at the oracle revision (99dda71f1): pe_imports, import_diagnostic, canary, find,
 // discover, fill, canary_song, brief_text, run_unit (from the recorded reply, the runner's poll record and the unit
 // output folder) and analyze.

@@ -1,4 +1,4 @@
-// Python json.dumps variants (MG-839, R6-263). See pyjson.h.
+// Python json.dumps variants (MG-839). See pyjson.h.
 #include "pyjson.h"
 
 #include "pyfmt.h"

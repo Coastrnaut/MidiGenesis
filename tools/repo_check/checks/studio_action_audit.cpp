@@ -1,7 +1,7 @@
-// studio-action-audit (CTest governance.r6_studio_action_audit, docs.r6_studio_action_audit; MG-694, R6-206): the
+// studio-action-audit (CTest governance.r6_studio_action_audit, docs.r6_studio_action_audit; MG-694): the
 // studio action audit. Joins the IA catalogue's actions and dialogs, the legacy `midigenesis` and `midigenesis_ws`
 // commands (their `--help` usage lines), the MCP tools (the committed interop tool fixture) and every command named in
-// backticks by a frozen Round 6 experiment entry with the one hand-edited coverage map, and writes the audit as
+// backticks by a frozen experiment entry with the one hand-edited coverage map, and writes the audit as
 // tests/resources/generated/reference/cli/studio-action-audit.json and .md. Contract:
 // specs/694-mg-694-studio-action-audit-ia-catalogue-legacy-commands/contracts/audit.md.
 //   mg_repo_check studio-action-audit [--root DIR] --inputs DIR [--write | --rows] [--self-test]

@@ -1,4 +1,4 @@
-// Round 7 M4 entry helpers (m4common.h).
+// M4 entry helpers (m4common.h).
 #include "m4common.h"
 
 #include "midigenesis/analysis/experiment_stats.h"

@@ -1,4 +1,4 @@
-// Reachable spec history read API (MG-1003, Round 8 F02-a; R8F02-AC01, AC02, AC03, AC05).
+// Reachable spec history read API (MG-1003, F02-a; R8F02-AC01, AC02, AC03, AC05).
 //
 // A feature's Spec Kit records are cited at an exact commit reachable from a revision, with the SHA-256 of every
 // record's raw blob bytes, so they stay readable from Git history once the specs/ folder leaves the working tree.

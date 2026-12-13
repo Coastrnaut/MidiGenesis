@@ -1,4 +1,4 @@
-// The evidence-build record checks of scripts/experiments/evidence.py (MG-916, Round 7 G6): `build-check record|
+// The evidence-build record checks of scripts/experiments/evidence.py (MG-916): `build-check record|
 // after-products|configurations` and the check-only precondition verdict of `build-freeze`. Outcomes, problem texts and
 // exit classes are evidence.py's; the build, rebuild and rehearse paths stay in evidence.py (research D1).
 #pragma once

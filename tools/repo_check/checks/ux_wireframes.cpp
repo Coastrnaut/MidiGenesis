@@ -1,6 +1,6 @@
 // ux-wireframes (CTest ux.wireframes, ux.wireframes_negative): MG-311 render and check of the Studio 2.0 conceptual
 // wireframes, ported from scripts/ux_wireframes.py with the same layout rules, byte-exact SVG output, checks and
-// messages (MG-845, R6-269); the negative harness tests/scripts/test_ux_wireframes.py is folded into --self-test.
+// messages (MG-845); the negative harness tests/scripts/test_ux_wireframes.py is folded into --self-test.
 //   mg_repo_check ux-wireframes render [--root DIR]   screens.json -> 14 SVGs + generated section of wireframes.md
 //   mg_repo_check ux-wireframes check  [--root DIR]   exit 0 ok, 1 defects, 2 unreadable input
 // The layout specifications in docs/lab/engineering/rounds/round3/ux/wireframes/screens.json are written by hand; this

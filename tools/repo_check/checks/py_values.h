@@ -29,7 +29,7 @@ struct V {
     std::vector<std::pair<std::string, V>> dict;  // Dict (string keys; dumped with sorted keys)
 
     // Special members declared here and defaulted after the class: left implicit, clang with libstdc++ 13 defines them
-    // while std::pair<std::string, V> is still being instantiated and rejects the incomplete pair (fix round F1).
+    // while std::pair<std::string, V> is still being instantiated and rejects the incomplete pair (fix F1).
     V();
     V(const V&);
     V(V&&) noexcept;

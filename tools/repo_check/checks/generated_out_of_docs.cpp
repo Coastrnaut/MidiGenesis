@@ -1,5 +1,5 @@
 // generated-out-of-docs (CTest governance.r8_generated_out_of_docs and governance.r8_generated_out_of_docs_selftest,
-// MG-1112, Round 8 F43-A): generators write outside docs/, so docs/ holds no generated page. Two rules:
+// MG-1112, F43-A): generators write outside docs/, so docs/ holds no generated page. Two rules:
 // 1. Recount: a file under docs/ whose first 10 lines hold a line starting (after blanks and an optional "<!--") with
 //    "Generated", "Auto-generated", "This file is generated" or "Do not edit" (case-sensitive, so prose such as
 //    "generated reports" is not a marker) is a defect unless the table lists it as a residual with its reason.

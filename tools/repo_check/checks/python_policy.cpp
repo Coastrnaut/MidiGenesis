@@ -1,5 +1,5 @@
 // python-policy (CTest governance.r8_no_python_selftest; the tree test governance.r8_no_python is registered only in
-// the change where it passes on the tree, FR-009; MG-1084, Round 8 F35-C, R8F35-AC05/AC06).
+// the change where it passes on the tree, FR-009; MG-1084, F35-C, R8F35-AC05/AC06).
 //
 //   mg_repo_check python-policy [--root DIR] [--files FILE] [--exceptions F] [--census F] [--tests LISTING]
 //                               [--retirement F] [--self-test]

@@ -1,5 +1,5 @@
-// E09 seed variance of metrics and composite (MG-780, R6-050; migrated by MG-946, Round 7 M6): the analysis of
-// scripts/experiments/e09/analysis.py up to the R7 rewrite, ported literally over recorded studio results.
+// E09 seed variance of metrics and composite (MG-780; migrated by MG-946, M6): the analysis of
+// scripts/experiments/e09/analysis.py before its rewrite, ported literally over recorded studio results.
 //
 // The step list copies the BRIEFS plans into <run>/pool, then per seed makes one `studio lab rank --pool <run>/pool
 // --ranker composite --compile-seed S` call and per brief one `studio metrics --input SONG --seeds S` call, and lists

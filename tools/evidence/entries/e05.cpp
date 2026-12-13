@@ -1,5 +1,5 @@
-// E05 validator error rates (MG-771, R6-021; migrated by MG-945, Round 7 M6): the item generator and the analysis
-// of scripts/experiments/e05/analysis.py up to the R7 rewrite, ported literally.
+// E05 validator error rates (MG-771; migrated by MG-945, M6): the item generator and the analysis
+// of scripts/experiments/e05/analysis.py before its rewrite, ported literally.
 //
 // `entry step --step items` makes the labelled items (18 seeded text-edit rules over the 24 songs, PER_CLASS items
 // per class, frozen draw: item i of class k starts at song (i mod 24) + 1 with seed 20261203 + 1000 (k + 1) + i; a

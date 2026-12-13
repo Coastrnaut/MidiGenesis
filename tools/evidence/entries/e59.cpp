@@ -1,5 +1,5 @@
-// E59 trivial-generator controls for the headline metrics (MG-815, R6-223; migrated by MG-934, Round 7 M1): the
-// analysis of scripts/experiments/e59/analysis.py up to the R7 rewrite, ported literally over recorded studio results.
+// E59 trivial-generator controls for the headline metrics (MG-815; migrated by MG-934, M1): the
+// analysis of scripts/experiments/e59/analysis.py before its rewrite, ported literally over recorded studio results.
 //
 // The step list realises the 24 R6-004 songs (`studio snapshot`), writes the controls with `studio lab control`
 // (MG-919; kinds constant, arpeggio, random for the old generators chord, arpeggio, random), scores every file with
@@ -181,7 +181,7 @@ struct Run {
         return *env;
     }
 
-    // `score` (R7 rulings 2026-12-07: `analyze --all --composite --input`, no silent defaults): status, metric values
+    // `score` (rulings of 2026-12-07: `analyze --all --composite --input`, no silent defaults): status, metric values
     // and composite of one SMF through the legacy import. Exit 0 needs result.report.metrics[] with id and value on
     // every row and result.composite.score; a missing key fails the analysis (exit 5), an emitted null is kept.
     void score(Item& it, const Json& call) {
