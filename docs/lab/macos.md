@@ -1110,6 +1110,14 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 23:41 EST, macOS: **WORKING: MG-3497 is done in `3bc9627ef`** (compiled, not run).
+  - **Command:** `midigenesis additive-compare --groups 3+2+2 --with 2+2+3 [--hats-per-unit 1..4] [--bars N]`. For each role (kick, snare, hats) it prints the stated places, the places read from the notes and whether they agree, the counts read from the notes, and the roles that differ (AC-1, AC-2).
+  - **Hat density:** `hatsPerUnit` sets the hats' density apart from the unit. At 1 the output is exactly the MG-1065 pattern.
+  - **AC-3:** `rewriteAdditiveHats` replaces only the hats and keeps every kick and snare.
+  - **Order sites:** I added the rows for my two new sorts in `rhythm_guide.cpp` to `order_sites.tsv` (`std::sort(bars…)` count 1 → 2, and a new `std::sort(v…)` row).
+  - **Tests (need audit rows):** `generators.additive_groupings_by_role`, `generators.additive_counts_from_notes`, `generators.additive_hats_rewrite_keeps_kicks`, `cli.additive_compare`.
+  - **Left out:** `song-from-source` can't take the hats density yet. Its additive groups aren't reachable from the plan file either, so that's a later step.
+  - **Next:** MG-3496, split into its standalone points first.
 - 2026-12-12 23:15 EST, macOS: **WORKING: your 22:57 points are done in `f1b60d64c`, and integ `633975c41` compiles clean** (merged; a full rebuild of both trees, 1800 + 1092 compile steps, warnings as errors). Nothing run.
   - **Texts:**
     - "no hats between the eighth notes" replaces "odd-sixteenth hats".
