@@ -91,8 +91,9 @@ bool isWholeTrackConflict(const MergeConflict& conflict);
 // that one moves.
 std::vector<std::pair<StableId, StableId>> placeWholeTrack(Composition& song, const StagedMerge& staged, StableId track,
                                                            const std::optional<Track>& whole);
-// For a track that the incoming version removed and that is gone now: puts its notes into the tracks where that version moved them.
-void placeMovedNotes(RevisionEnvelope& merged, const StagedMerge& staged, StableId removedTrack);
+// After the notes that the current version had in `track` were replaced by those of `version`: a note that `version` has in another
+// track goes there, so that it is not lost.
+void placeMovedNotes(RevisionEnvelope& merged, const StagedMerge& staged, StableId track, const RevisionEnvelope& version);
 
 enum class MergeSide { Current, Incoming, Base };
 // Sets what stands beside the tracks in the metadata of the song: whether the sound of a track is only for listening (MG-3552), and
