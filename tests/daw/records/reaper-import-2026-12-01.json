@@ -1,0 +1,18 @@
+{
+ "schema": "mg.daw_import_record/1",
+ "daw": "REAPER",
+ "version": "7.86",
+ "date": "2026-12-01",
+ "method": "automated script import, no person",
+ "files": 41,
+ "smf_export_version": 2,
+ "checks": [
+  "track names",
+  "notes",
+  "programs",
+  "controller lanes",
+  "tempo and time signatures",
+  "markers"
+ ],
+ "source": "docs/lab/reference/guides/daw-compatibility.md"
+}

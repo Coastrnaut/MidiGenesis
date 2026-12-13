@@ -20,8 +20,9 @@ and the restore procedure are in the [workspace format guide](workspace-format.m
 | `midigenesis_ws compose DIR [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]` | Composes a full song offline with critique/revision rounds as draft proposals ([below](#composing-a-song-with-revision-rounds)) | draft branches only; main unchanged |
 | `midigenesis_ws merge DIR --from SOURCE --into BRANCH [--base TOKEN --apply]` | Merges a branch, revision or named version into the branch you name, like the studio's Merge from branch ([below](#merging-and-promoting-from-the-command-line)) | only with `--apply` |
 | `midigenesis_ws promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply]` | Promotes an assistant's candidate into the branch you name, like the studio's Promote candidate | only with `--apply` |
+| `midigenesis_ws reimport DIR FILE.mid [--branch NAME\|ID]` | Brings a MIDI file that was changed in another program back as the next version of this song, with the author `import` and the file's name and SHA-256; the version before it stays ([details](../../../cli/README.md#from-the-daw-back-into-the-song)) | yes, one new version |
 
-Add `--json` to `create`, `info`, `history`, `validate`, `export`, `compose`, `merge` and `promote` for one
+Add `--json` to `create`, `info`, `history`, `validate`, `export`, `compose`, `merge`, `promote` and `reimport` for one
 machine-readable document.
 
 ## Safety rules

@@ -59,6 +59,11 @@ User map (`mg.articulation_map` v1):
 
 ## stems.json
 
+With `--exclude-muted`, muted tracks are left out of the song file, the stems and the clips. `stems.json` still lists them, with
+`excluded: muted` (also when the track is empty). A kept track then stands in the song file after the kept tracks before it, and
+`song.tracks` is the number of tracks in the file. When only muted tracks hold music the export is refused
+(`production.empty`). Without the option every track is in the song file. Solo has no effect on the export.
+
 Song: title, ppq, bars, end tick, duration, tempo and meter changes, options used (full articulation map; per lane
 track, target, interpolation, event count and `replace`), song file fingerprint. Per track:
 file (or `excluded`: `empty` / `muted`), name, role, `muted` flag, channel (1..16), program and General MIDI name, note count

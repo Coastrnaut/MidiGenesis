@@ -314,7 +314,7 @@ bool isLockOverrideAuthor(std::string_view author) {
 
 std::string Actor::label() const {
     switch (kind) {
-        case ActorKind::User: return "user";
+        case ActorKind::User: return fileImport ? kImportAuthor : "user";
         case ActorKind::Agent: return "agent:" + role;
         case ActorKind::System: return "system";
     }
@@ -1085,7 +1085,7 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
     m.scope = r.scope;
     m.createdAt = r.createdAt;
     m.resultHash = r.envelopeHash;
-    if (r.author == "user" || isLockOverrideAuthor(r.author)) m.authorType = ActorKind::User;  // MG-1226: all three override authors
+    if (r.author == "user" || r.author == kImportAuthor || isLockOverrideAuthor(r.author)) m.authorType = ActorKind::User;  // MG-1226: all three override authors
     else if (r.author == "system") m.authorType = ActorKind::System;
     else if (r.author.rfind("agent:", 0) == 0 && r.author.size() > 6) {
         m.authorType = ActorKind::Agent;

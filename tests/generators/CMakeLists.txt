@@ -117,6 +117,26 @@ add_test(NAME cli.midi_export_bad_map COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_F
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_negative.cmake")
 set_tests_properties(cli.midi_export_reserved_lane cli.midi_export_bad_profile cli.midi_export_bad_map PROPERTIES
     FIXTURES_REQUIRED production_midi_pkg PASS_REGULAR_EXPRESSION "midi_export_negative: OK")
+# MG-1390: one muted track with music, one without; the song file, the stems, stems.json and the checklist agree.
+add_test(NAME cli.midi_export.exclude_muted_song_file COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DORACLE=$<TARGET_FILE:mg_oracle_smf>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/midi_export_exclude_muted"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_exclude_muted.cmake")
+set_tests_properties(cli.midi_export.exclude_muted_song_file PROPERTIES TIMEOUT 120
+    PASS_REGULAR_EXPRESSION "midi_export_exclude_muted: OK")
+# MG-1387: two versions rendered for an A/B comparison, loudness matched or not.
+mg_test_program(mg_core_tests render_ab_loudness_check core_standalone/render_ab_loudness_check.cpp)
+target_link_libraries(render_ab_loudness_check PRIVATE mg_core)
+mg_apply_flags(render_ab_loudness_check)
+add_test(NAME cli.render.ab_loudness_match COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DTESTS=$<TARGET_FILE:mg_core_tests>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/render_ab_loudness"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/render_ab_loudness.cmake")
+set_tests_properties(cli.render.ab_loudness_match PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "render_ab_loudness: OK")
+# MG-1427: the loop audition command (the passes and the shift themselves: core.loop_region.lead_in_first_pass_and_transpose).
+add_test(NAME cli.render.loop_audition COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/render_loop_audition" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/render_loop_audition.cmake")
+set_tests_properties(cli.render.loop_audition PROPERTIES TIMEOUT 120
+    PASS_REGULAR_EXPRESSION "render_loop_audition: OK")
 # C++ oracles since MG-861 (R6-286): mg_oracle_smf (independent SMF reader and production oracle, its built-in reader
 # self-test) and the CMake negative-control driver that tampers copies of the reference export (tests/oracles/fileformat).
 add_test(NAME oracle.production_midi COMMAND mg_oracle_smf

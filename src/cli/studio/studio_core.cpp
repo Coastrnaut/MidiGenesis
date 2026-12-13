@@ -208,6 +208,7 @@ int exitCodeFor(std::string_view codeView) {
                                                   "ws.merge.conflicts", "ws.merge.nothing", "ws.merge.locked", "ws.promote.hash",
                                                   "ws.promote.candidate", "ws.bridge.branch", "ws.bridge.noop",
                                                   "ws.merge.semantic",  // MG-745: held until --accept-semantic
+                                                  "ws.reimport.locked", "ws.reimport.unchanged",  // MG-1392
                                                   kArchivePathTooLong};  // MG-1282: refused before anything is written
     static const std::set<std::string> usageCodes = {"ws.cli.usage", "ws.service.branch", "ws.service.revision", "ws.service.limit",
                                                      "ws.service.name", "ws.service.text", "ws.merge.unknown", "ws.merge.scope",

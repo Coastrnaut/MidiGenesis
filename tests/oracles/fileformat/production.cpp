@@ -234,6 +234,34 @@ JValue loadProject(const std::string& path) {
     return parseJson(body);
 }
 
+// MG-1390: track of the song file that holds project track `idx` (1-based; track 0 is the conductor). An export with
+// exclude_muted leaves the muted tracks out of the song file, so a kept track moves down by the muted ones before it.
+// Exports written before that rule hold every track; their song file has one track more per muted entry.
+static bool stemIsMutedOut(const JValue& stem) {
+    for (const auto& [k, v] : stem.obj)
+        if (k == "excluded") return v.kind == JValue::Kind::String && v.str == "muted";
+    return false;
+}
+static bool songLeavesMutedOut(const JValue& meta, const SmfFile& song) {
+    bool option = false;
+    for (const auto& [k, v] : at(meta, "options").obj)
+        if (k == "exclude_muted") option = truthy(v);
+    if (!option) return false;
+    std::size_t kept = 0;
+    for (const JValue& s : at(meta, "stems").arr)
+        if (!stemIsMutedOut(s)) ++kept;
+    return song.tracks.size() == kept + 1;
+}
+static I songTrackOf(const JValue& meta, bool mutedLeftOut, I idx) {
+    if (!mutedLeftOut) return idx;
+    I place = 1;
+    for (const JValue& s : at(meta, "stems").arr) {
+        if (num(at(s, "index")) >= idx) break;
+        if (!stemIsMutedOut(s)) ++place;
+    }
+    return place;
+}
+
 // MG-1040 (FR-009): every clip of a version 3 pack, derived from the song file alone. The region is half-open
 // [start_tick, end_tick); a note starting inside and ending after it is cut at the end (a tail); a note starting before
 // and sounding into it is left out (a pickup); every clip file ends at its length, holds no event after it and no
@@ -246,6 +274,7 @@ static void checkClips(const fs::path& folder, const JValue& meta, const SmfFile
     };
     const auto tempos = tempoList(cond);
     const auto meters = meterList(cond);
+    const bool mutedLeftOut = songLeavesMutedOut(meta, song);
     std::vector<I> exported;
     for (const JValue& st : at(meta, "stems").arr)
         if (!at(st, "file").isNull()) exported.push_back(num(at(st, "index")));
@@ -285,7 +314,7 @@ static void checkClips(const fs::path& folder, const JValue& meta, const SmfFile
         for (I idx : exported) {
             const std::string ttag = tag + " track " + std::to_string(idx);
             std::vector<Span> want;
-            for (const auto& [on, off, key, vel] : noteSpans(vitem(song.tracks, idx))) {
+            for (const auto& [on, off, key, vel] : noteSpans(vitem(song.tracks, songTrackOf(meta, mutedLeftOut, idx)))) {
                 if (on >= s && on < e) {
                     want.emplace_back(on - s, std::min(off, e) - s, key, vel);
                     if (off > e) wantTails.push_back(tup({idx, key, on, off, e}));
@@ -392,6 +421,7 @@ ProductionResult checkExport(const std::string& folderArg, const JValue* project
     if (lanesDoc)
         for (const JValue& lane : at(*lanesDoc, "lanes").arr) lanesByTrack.emplace_back(fromJson(at(lane, "track")), &lane);
 
+    const bool mutedLeftOut = songLeavesMutedOut(meta, song);
     I notesTotal = 0, ksTotal = 0, laneTotal = 0;
     int files = 0;
     for (const JValue& s : at(meta, "stems").arr) {
@@ -400,7 +430,9 @@ ProductionResult checkExport(const std::string& folderArg, const JValue* project
         const JValue* ptrack = project ? &item(at(*project, "tracks"), idx - 1) : nullptr;
         if (at(s, "file").isNull()) {
             if (ptrack) {
-                Py reason = (!truthy(at(*ptrack, "notes")) && !truthy(at(*ptrack, "controls")))
+                const bool byOption = mutedLeftOut && truthy(at(*ptrack, "muted"));  // the option decides before "empty"
+                Py reason = byOption ? Py::str("muted")
+                          : (!truthy(at(*ptrack, "notes")) && !truthy(at(*ptrack, "controls")))
                                 ? Py::str("empty")
                                 : (truthy(at(*ptrack, "muted")) ? Py::str("muted") : Py::none());
                 expect(tag + ".excluded", fromJson(at(s, "excluded")), reason);
@@ -413,15 +445,16 @@ ProductionResult checkExport(const std::string& folderArg, const JValue* project
         expect(tag + ".bytes", pi(static_cast<I>(data.size())), fromJson(at(s, "bytes")));
         SmfFile stem = parseSmf(data);
         expect(tag + ".tracks", pi(static_cast<I>(stem.tracks.size())), pi(2));
+        const I place = songTrackOf(meta, mutedLeftOut, idx);
         if (v2) {
             expect(tag + ".conductor_events", Py::boolean(stripNames(vitem(stem.tracks, 0)) == stripNames(cond)), Py::boolean(true));
             auto names = trackNames(vitem(stem.tracks, 0));
-            auto part = trackNames(vitem(song.tracks, idx));
+            auto part = trackNames(vitem(song.tracks, place));
             expect(tag + ".first_track_name", firstName(names), firstName(part));
         } else {
             expect(tag + ".conductor_chunk", Py::boolean(vitem(stem.chunks, 0) == vitem(song.chunks, 0)), Py::boolean(true));
         }
-        expect(tag + ".track_chunk", Py::boolean(vitem(stem.chunks, 1) == vitem(song.chunks, idx)), Py::boolean(true));
+        expect(tag + ".track_chunk", Py::boolean(vitem(stem.chunks, 1) == vitem(song.chunks, place)), Py::boolean(true));
         const std::vector<Event>& trk = vitem(stem.tracks, 1);
         expect(tag + ".eot", pi(vitem(trk, -1).tick), pi(end));
         std::vector<const Event*> chan;

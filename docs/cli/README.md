@@ -27,6 +27,8 @@ Run `midigenesis` with no arguments (or `midigenesis --help`) for the full usage
 | `validate FILE.mid` | Checks a MIDI file; warnings describe the material and do not fail the command |
 | `analyze FILE.mid\|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]` | Prints metrics; `--all` gives every catalogue metric, not only the 39 baseline ones; `--brief` compares the genre an MGL plan states with the genre of the brief |
 | `render FILE.mid\|FILE.mgproj --out FILE.wav` | Renders a WAV file |
+| `render A --ab B --out A.wav --out-b B.wav [--match-loudness]` | Renders two versions to compare. `--match-loudness` turns the louder one down until both measure within 0.5 LU (integrated loudness, ITU-R BS.1770-5) and shows each side's loudness and gain; without it both files equal a plain render. An output that is a folder or a link, or that names an input or the other output, is refused before rendering |
+| `render FILE --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]` | Renders bars A to B as a loop (2 passes by default). The bars before them (1 by default) play on the first pass only. `--transpose` shifts the loop's notes by -24 to 24 semitones for listening; drums and the file itself stay as they are |
 | `export FILE.mgproj --dir DIR [--name NAME] [--no-audio]` | Writes an export bundle |
 | `av FILE.mid\|FILE.mgproj --dir DIR [--name NAME] [--fps N]` | Audiovisual package and visual feed |
 | `midi-export ...` | Production MIDI folder for a DAW ([below](#production-midi-export)) |
@@ -69,8 +71,8 @@ midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME]
 ```
 
 Writes `DIR/NAME/` with `NAME.mid`, `stems/NN-<track>.mid`, `stems.json` and `daw_import_checklist.md`, ready to
-drag into a DAW. It never changes the project and never overwrites an existing `DIR/NAME` (exit 3). Articulation maps
-and controller lanes: [production MIDI export](../lab/reference/production/midi-production-export.md).
+drag into a DAW. It never changes the project and never overwrites an existing `DIR/NAME` (exit 3). `--exclude-muted`
+leaves muted tracks out of the song file and the stems. Articulation maps and controller lanes: [production MIDI export](../lab/reference/production/midi-production-export.md).
 
 Change note (MG-878, 2026-12-06): an input file that cannot be read (missing, not a file, no access) exits 3 (I/O), as
 for `analyze`; it exited 4 before. A file that is read but is not a song still exits 4.
@@ -131,6 +133,7 @@ unchanged.
 | `merge DIR --from SOURCE --into BRANCH [--base TOKEN --apply]` | Merges a branch, revision or named version into the branch you name | only with `--apply` |
 | `promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply]` | Promotes an assistant's candidate into the branch you name | only with `--apply` |
 | `import [SOURCE] --into DIR ...` | Imports a `.mgproj`, MIDI file or MGL plan into a new workspace | creates it |
+| `reimport DIR FILE.mid [--branch B]` | Brings a MIDI file you changed in a DAW back as a new version of this song | yes, one new version |
 | `library rebuild\|list\|resolve\|opened\|forget ...` | Maintains the song library index | no (index only) |
 | `health DIR [--min-free-mb N]` | Whether the data is intact and new changes can be saved | no |
 | `album show\|set\|add-track\|sequence\|check\|metrics\|history\|export ...` | One album per workspace | some subcommands |
@@ -142,6 +145,20 @@ midigenesis_ws create out/song1 --title "Song 1"
 midigenesis_ws compose out/song1 --preset pop --form intro:4,verse:8,chorus:8,outro:4 --seed 7 --rounds 2
 midigenesis_ws export out/song1 --branch BRANCH --out song.mid
 ```
+
+### From the DAW back into the song
+
+```text
+midigenesis_ws export out/song1 --out song.mid
+(change song.mid in your DAW and save it outside the song's folder)
+midigenesis_ws reimport out/song1 song.mid
+```
+
+The new version's author is `import`; its record holds the file's name and SHA-256, never a folder. The version before it stays in
+the history: `history` lists it, `export --revision ID` writes it out, and Undo in the studio goes back to it. Title and
+constraints stay. A MIDI file cannot hold track roles, articulations, sections or chord names, so the new version has only what
+the file says. Refused with exit 7 and nothing stored: a song with locked material (`ws.reimport.locked`) and a file with the
+same music as the current version (`ws.reimport.unchanged`).
 
 ### Safety rules
 

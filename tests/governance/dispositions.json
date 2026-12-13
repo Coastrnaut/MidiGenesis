@@ -234,6 +234,17 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.daw_checklist_record",
+      "invariant": "MG-1391: the DAW import checklist states exactly the committed record of the REAPER import, claims no other DAW and keeps every box of the export pending",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted cases in governance.daw_checklist_record",
+      "disposition": "keep",
+      "reason": "protects a test-honesty invariant: no document may claim a DAW result that was not observed"
+    },
+    {
       "test": "governance.daw_reaper_reports",
       "invariant": "stored REAPER import reports agree with the independent SMF reader (was scripts/daw/reaper_report_compare.py)",
       "consumers": [
