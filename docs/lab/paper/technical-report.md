@@ -2135,7 +2135,10 @@ was 4, 11, 5 and 0. One claim fell from A to B (the spend bound).
 **Citation health.** Every work in the source register with an identifier (644 of 665; 21 without one or not indexed)
 was looked up in a scholarly index for retraction, type, date and a version of record. None was retracted. None of the
 works we label as preprints has a version of record we could match by first author and title. For 302 of the 310 works
-then behind counted links (313 now; `paper/validation-report.md:7`), the newest citing works seeded the second wave; the other 8 had no citing page. Works added to the register since then have not been looked up.
+then behind counted links (313 now; `paper/validation-report.md:7`), the newest citing works seeded the second wave; the other 8 had no citing page. A second
+look-up on 2026-12-12 covered the whole register of 693 works, of which 27 have no DOI or arXiv number. No work was marked as retracted or
+withdrawn, two have a published correction that changes no claim, and three works that we list as preprints now have a published version,
+which we did not read (rulings §243).
 
 **Counting rule, link count and unreviewed links** (added 2026-12-09 from
 `docs/lab/research-review-audit/rev09-evidence-separation.md`, sections 8-10). Counts are those of the literature
