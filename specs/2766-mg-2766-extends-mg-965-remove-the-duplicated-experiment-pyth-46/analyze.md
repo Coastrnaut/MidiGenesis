@@ -13,3 +13,8 @@ Checked again after the code was written.
 
 Checklist: 16 of 16 and 11 of 11 items read again against the spec, plan, research and contract; all met. Every rule
 has a threshold or a fixed phrase, and the seven planted copies are named.
+
+Analysis: 7 of 7 requirements and 3 of 3 success criteria have a task. Three places are out of date, none changes what
+is asked: the script moved from tests/governance/r8/ to tests/governance/repo_structure/; the contract plants the
+import in e29 and swaps two ids, the script plants it in e59 and changes one id; research says no pattern language,
+the script has three short patterns. T006 is the test run and stays open.
