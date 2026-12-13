@@ -2806,6 +2806,10 @@ Parameter schema:
       "maxLength": 64,
       "minLength": 1,
       "type": "string"
+    },
+    "merge_stale": {
+      "description": "--base may be an earlier version of main: merge the proposal into the newer song unless it overlaps the newer edits (--merge-stale)",
+      "type": "boolean"
     }
   },
   "required": [
@@ -2888,6 +2892,24 @@ Output schema (`result`):
       "type": "object"
     },
     "report": {
+      "type": "object"
+    },
+    "stale_check": {
+      "properties": {
+        "head": {
+          "type": "string"
+        },
+        "proposal_base": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "not_needed"
+          ],
+          "type": "string"
+        }
+      },
       "type": "object"
     }
   },
