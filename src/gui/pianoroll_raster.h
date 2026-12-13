@@ -28,6 +28,7 @@
 #include "midigenesis/pianoroll/proposal.h"
 #include "midigenesis/pianoroll/render_cache.h"
 #include "midigenesis/pianoroll/snap.h"
+#include "midigenesis/pianoroll/velocity.h"
 #include "pianoroll_accessible.h"
 
 class QPainter;
@@ -117,7 +118,9 @@ public:
     QString gridText() const;  // "Grid 1/16, snap on" / "Grid 1/8 triplet, snap off"
     // MG-417 quantize preview overlay (read-only): dashed outlines at the previewed positions plus the summary in the
     // accessible description. Cleared by clearQuantizePreview() and by any scene change.
-    void setQuantizePreview(const std::vector<mg::roll::QuantizeChange>& changes, const QString& summary);
+    // MG-1566: `reasons` (one line per moving note) are listed beside the notes while the preview is shown; Enter then
+    // applies it and Escape drops it (quantizeApplyRequested, quantizeCancelRequested).
+    void setQuantizePreview(const std::vector<mg::roll::QuantizeChange>& changes, const QString& summary, const QStringList& reasons = {});
     void clearQuantizePreview();
     const std::vector<mg::roll::QuantizeChange>& quantizePreviewChanges() const { return quantizePreview_; }
     // MG-418 zoom and pan. Wheel: plain = vertical scroll, Shift = horizontal scroll, Ctrl = time zoom at the pointer,
@@ -227,8 +230,31 @@ public:
     bool isolated() const { return !isolationText_.isEmpty(); }
     QString isolationText() const { return isolationText_; }
     void showRefusal(const mg::Error& e);  // status text and editRefused
+    void showStatus(const QString& text);
+
+    // MG-1503 folded drum view (view state): only the rows with a note in a visible drum track, and rows added by hand.
+    // It acts while the active track shows drum lanes; scroll position and row height return when it ends.
+    void setDrumFold(bool on);
+    bool drumFold() const { return drumFold_; }
+    void showDrumRow(int pitch);  // adds a row (and folds) and brings it into view
+    // MG-1560 time range of the gesture in words, "" without one.
+    QString timeRangeText() const;
+    // MG-1560 hearing a note while it is dragged to another key; off at the start. The output must outlive this widget or
+    // be detached first (setAuditionOutput(nullptr)).
+    void setAuditionOutput(mg::roll::AuditionOutput* out) { audition_.setOutput(out); }
+    void setHearMoves(bool on);
+    bool hearMoves() const { return hearMoves_; }
+    // MG-1566: every selected note gets this velocity (1..127), one undo step.
+    void setSelectionVelocity(int velocity);
+    // MG-1574: the editor says whether the wider edit scope is on at the moment.
+    void setWideScope(bool on);
+    bool wideScope() const { return wideScope_; }
+    void forgetSong();  // another song was opened: earlier views, selections, added rows and the time range go
 
 public slots:
+    void extendTimeRange(int steps);  // MG-1560: Ctrl+Alt+Shift+Right / Left
+    void backOneZoomStep();           // MG-1566: U
+    void selectEarlier();             // MG-1575: Shift+U
     void fitSelection();  // MG-418: Z
     void fitSong();       // MG-418: X
     // MG-2495: the MG-421 keyboard resize as a call (one edit; the start or the end edge, in grid steps, or beats without
@@ -253,6 +279,14 @@ signals:
     void isolateBarsRequested();    // MG-1562
     void isolationEndRequested();   // MG-1562
     void isolationChanged();        // MG-1562
+    void snapSettingsChanged();                // MG-1566
+    void quantizeRequested(int swingPercent);  // MG-1560: the selection, inside the time range; 0 = straight
+    void quantizeApplyRequested();             // MG-1566
+    void quantizeCancelRequested();            // MG-1566
+    void wideScopeRequested(bool down);        // MG-1574: the button went down or up
+    void wideScopeEndRequested();              // MG-1574: Escape
+    void wideScopeChanged();                   // MG-1574
+    void drumFoldChanged();                    // MG-1503
     void scopeConfirmationRequested();                       // Enter pressed (MG-414)
     void scopeConfirmationRequired(const QString& message);  // a bulk edit was refused as unconfirmed
 
@@ -328,6 +362,21 @@ private:
     mg::roll::LanePresentation lanes_;      // MG-426: last published presentation
     void refreshLanes();                    // recompute; emits lanePresentationChanged when it differs
     mutable RollAccessState a11y_;          // MG-530
+    void zoomTo(const mg::roll::Viewport& next);  // MG-1566: setViewport and one step of the zoom history
+    mg::roll::ZoomHistory zoomHistory_;
+    mg::roll::SelectionHistory selectionHistory_;  // MG-1575
+    QListWidget* reasons_ = nullptr;               // MG-1566
+    void placeReasons();
+    bool drumFold_ = false;                        // MG-1503
+    std::vector<int> addedDrumRows_;
+    std::optional<mg::roll::Viewport> unfolded_;   // the view from before folding
+    void refreshDrumRows();
+    mg::roll::VelocityAudition audition_;          // MG-1560
+    bool hearMoves_ = false;
+    int heardPitch_ = -1;
+    void hearDrag();
+    void stopHearing();
+    bool wideScope_ = false;                       // MG-1574
 };
 
 }  // namespace mg::gui

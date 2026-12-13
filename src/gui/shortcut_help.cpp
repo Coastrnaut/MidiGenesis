@@ -35,6 +35,11 @@ QList<KeyReferenceRow> fixedKeyRows() {
         {"Scale guide on or off", "K"},  // MG-1819
         {"Chord guide on or off", "J"},
         {"Pitch view or drum lanes for percussion tracks", "Ctrl+Shift+D"},
+        {"Make the time range longer or shorter by one grid step", "Ctrl+Alt+Shift+Right, Ctrl+Alt+Shift+Left"},  // MG-1560
+        {"Back one zoom step", "U"},  // MG-1566
+        {"Earlier selection", "Shift+U"},  // MG-1575
+        {"Velocity lane: straight ramp by time, by the order of the notes", "R, Shift+R"},
+        {"Velocity lane: show that ramp first, apply it, drop it", "E, Shift+E, Enter, Esc"},  // MG-1556
     };
     QList<KeyReferenceRow> rows;
     for (const auto& r : kRoll) rows.push_back({roll, QObject::tr(r[0]), QString::fromLatin1(r[1]), {}, {}});

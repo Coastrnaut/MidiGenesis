@@ -300,6 +300,7 @@ StudioShell::~StudioShell() {
         tl->setLayerModel(nullptr);
     }
     if (keys_) keys_->setAuditionOutput(nullptr);
+    if (roll_) roll_->setAuditionOutput(nullptr);
     if (inspector_) inspector_->detachSelection();  // MG-398: the dock may outlive the shell's shared selection
     if (velocity_) velocity_->setAuditionOutput(nullptr);
     rollEditor_.reset();
@@ -435,6 +436,7 @@ QWidget* StudioShell::buildEditPage(QWidget* legacyEditors) {
     keys_->attachRoll(roll_);
     audition_ = std::make_unique<TransportAuditionOutput>(w_->keyAuditioner());
     keys_->setAuditionOutput(audition_.get());
+    roll_->setAuditionOutput(audition_.get());  // MG-1560: heard only when switched on
     rollRow->addWidget(keys_);
     rollRow->addWidget(roll_, 1);
     editSplitter_->addWidget(rollHost);

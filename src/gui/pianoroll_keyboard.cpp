@@ -159,7 +159,8 @@ void PianoKeyboardWidget::onRollViewportChanged() {
 }
 
 void PianoKeyboardWidget::setFocusedPitch(int pitch) {
-    focused_ = std::clamp(pitch, 0, kMaxPitch);
+    const bool up = pitch > focused_;
+    focused_ = viewport().shownPitch(std::clamp(pitch, 0, kMaxPitch), up);  // MG-1503: over hidden rows
     if (source_ == Source::Key && audition_.sounding() >= 0) audition_.moveTo(focused_);
     const Viewport vp = viewport();
     const std::int64_t y = vp.yOfPitch(focused_);

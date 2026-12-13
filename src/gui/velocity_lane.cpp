@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <tuple>
+#include <utility>
 
 #include "pianoroll_raster.h"
 
@@ -45,9 +46,13 @@ void VelocityLaneWidget::attachRoll(LayeredRollWidget* roll) {
             update();
         };
         conns_.push_back(connect(roll_, &LayeredRollWidget::viewportChanged, this, refresh));
-        conns_.push_back(connect(roll_, &LayeredRollWidget::selectionChanged, this, refresh));
+        conns_.push_back(connect(roll_, &LayeredRollWidget::selectionChanged, this, [this, refresh] {
+            dropHeld();
+            refresh();
+        }));
         // A song change ends a drag (no edit); the lane then shows the new values.
         conns_.push_back(connect(roll_, &LayeredRollWidget::sceneChanged, this, [this] {
+            dropHeld();
             if (gesture_.mode() != VelocityLaneGesture::Mode::Idle) {
                 gesture_.cancel();
                 audition_.stop();
@@ -80,6 +85,24 @@ void VelocityLaneWidget::setStatus(const QString& s) {
     updateAccessibleText();
 }
 
+std::vector<NoteVelocity> VelocityLaneWidget::shownValues() const { return held_ ? held_->velocities : gesture_.preview(); }
+
+QStringList VelocityLaneWidget::changeLines() const {
+    QStringList out;
+    if (!roll_ || !roll_->scene()) return out;
+    NoteEdit e;
+    e.velocities = shownValues();
+    for (const std::string& l : velocityChangeLines(*roll_->scene(), e)) out << QString::fromStdString(l);
+    return out;
+}
+
+void VelocityLaneWidget::dropHeld() {
+    if (!held_) return;
+    held_.reset();
+    setStatus(tr("The shown ramp was dropped; nothing was changed."));
+    update();
+}
+
 void VelocityLaneWidget::updateAccessibleText() {
     const auto b = bars();
     int lo = 128, hi = 0, sel = 0;
@@ -95,6 +118,7 @@ void VelocityLaneWidget::updateAccessibleText() {
         d += tr(" Drag a bar or use Up and Down to change velocity; Shift-drag or R makes a ramp.");
     }
     if (!status_.isEmpty()) d += QLatin1Char(' ') + status_;
+    if (const QStringList lines = changeLines(); !lines.isEmpty()) d += QLatin1Char(' ') + lines.join(QStringLiteral("; "));
     setAccessibleDescription(d);
 }
 
@@ -106,11 +130,13 @@ void VelocityLaneWidget::paintEvent(QPaintEvent*) {
     p.drawLine(0, laneY(64, height()), width(), laneY(64, height()));  // middle reference
     const auto b = bars();
     // Preview values replace the drawn heights of the notes being edited (outline only: nothing is written yet).
+    const std::vector<NoteVelocity> shown = shownValues();
     auto previewOf = [&](StableId id) -> int {
-        for (const auto& v : gesture_.preview())
+        for (const auto& v : shown)
             if (v.noteId == id) return v.velocity;
         return -1;
     };
+    int numbersEnd = 0;  // MG-1556: where the last written number ends; one that would run into it is left out
     for (const auto& bar : b) {
         const int y = laneY(bar.velocity, height());
         const QRect r(int(bar.x) - 1, y, 3, height() - y);
@@ -130,6 +156,13 @@ void VelocityLaneWidget::paintEvent(QPaintEvent*) {
             const int py = laneY(pv, height());
             p.setPen(QPen(toQ(th.selection), 1, Qt::DashLine));
             p.drawRect(QRect(int(bar.x) - 2, py, 4, height() - py - 1));
+            const QString words = tr("%1 to %2").arg(bar.velocity).arg(pv);
+            const int x = int(bar.x) + 5;
+            if (pv != bar.velocity && x >= numbersEnd) {
+                p.setPen(toQ(th.text));
+                p.drawText(QPoint(x, std::min(height() - 2, std::min(y, py) + p.fontMetrics().ascent())), words);
+                numbersEnd = x + p.fontMetrics().horizontalAdvance(words) + 4;
+            }
         }
         if (bar.noteId == focus_ && hasFocus()) {
             p.setPen(QPen(toQ(th.text), 1, Qt::DotLine));
@@ -142,6 +175,7 @@ void VelocityLaneWidget::mousePressEvent(QMouseEvent* e) {
     if (e->button() != Qt::LeftButton || !roll_ || !roll_->scene()) return;
     setFocus(Qt::MouseFocusReason);
     cancelGesture();
+    dropHeld();
     const Scene& sc = *roll_->scene();
     const std::int64_t x = floorX(e->position()), y = floorY(e->position());
     const std::string token = roll_->gesture().scope().token();
@@ -224,6 +258,12 @@ void VelocityLaneWidget::keyPressEvent(QKeyEvent* e) {
     switch (e->key()) {
         case Qt::Key_Escape:
             if (gesture_.mode() != VelocityLaneGesture::Mode::Idle) cancelGesture();
+            else dropHeld();
+            return;
+        case Qt::Key_Return:
+        case Qt::Key_Enter:
+            if (!held_) break;
+            submit(*std::exchange(held_, std::nullopt));
             return;
         case Qt::Key_Up:
         case Qt::Key_Down: {
@@ -238,11 +278,22 @@ void VelocityLaneWidget::keyPressEvent(QKeyEvent* e) {
             else submit(edit);
             return;
         }
-        case Qt::Key_R: {
+        case Qt::Key_R:
+        case Qt::Key_E: {
+            dropHeld();
             const auto sel = editableSelection();
-            const NoteEdit edit = velocityEdit(sc, sel, rampSelection(sc, sel), token);
-            if (edit.targets.empty()) setStatus(tr("The selection is already a straight ramp."));
-            else submit(edit);
+            const bool byNotes = e->modifiers().testFlag(Qt::ShiftModifier);
+            const NoteEdit edit = velocityEdit(sc, sel, byNotes ? rampByNoteOrder(sc, sel) : rampSelection(sc, sel), token);
+            if (edit.targets.empty()) {
+                setStatus(tr("The selection is already a straight ramp."));
+            } else if (e->key() == Qt::Key_R) {
+                submit(edit);
+            } else {
+                held_ = edit;
+                setStatus(tr("%n note(s) would change. Enter applies the ramp, Escape drops it.", nullptr, int(edit.targets.size())));
+                updateAccessibleText();
+                update();
+            }
             return;
         }
         case Qt::Key_Home:
@@ -273,6 +324,7 @@ void VelocityLaneWidget::focusOutEvent(QFocusEvent* e) {
 
 void VelocityLaneWidget::hideEvent(QHideEvent* e) {
     cancelGesture();
+    dropHeld();
     QWidget::hideEvent(e);
 }
 
