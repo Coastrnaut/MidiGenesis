@@ -29,3 +29,14 @@ Constitution: no conflict. Tasks without a requirement: those that compile, regi
 Requirements 9, tasks 9, coverage 100 percent, open findings 0, critical 0.
 
 Convergence (`/speckit-converge`, 2026-12-13): the code was compared with every requirement, scenario and edge case; the gaps C1 were closed. The tests are written and compiled, not run.
+
+## Run of its own (2026-12-13)
+
+`/speckit-checklist`, `/speckit-analyze` and `/speckit-converge` ran once more for this feature alone.
+
+| ID | Category | Severity | Location | Summary | Resolution |
+|----|----------|----------|----------|---------|------------|
+| A5 | Ambiguity | LOW | FR-001 | Two sections can have the same name | Contract: the name means all of them |
+| A6 | Underspecification | LOW | Clarifications | Several parts can have the role | Contract: the sound of the first one |
+
+Coverage as above, checked again: 9 of 9 requirements have a task. Constitution: no conflict. Critical: 0.
