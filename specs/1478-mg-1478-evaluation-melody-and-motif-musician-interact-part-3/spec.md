@@ -10,6 +10,14 @@ but themes always start at bar 1. The pickup stays silent unless each note is wr
 
 ## Clarifications
 
+### Session 2026-12-13
+
+The lead decided in advance that the documented default is taken where it can be changed later.
+
+- Q: Where is the upbeat stated? → A: in the theme, with the word PICKUP and a length, the same word the plan uses for its pickup bar.
+- Q: What happens when the first upbeat has no room? → A: it is left out, the downbeat stays on the bar line, and a warning says so.
+- Q: Can a theme have both an upbeat and its own meter? → A: no, this is refused with a reason.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - The melody starts with its upbeat (Priority: P1)
