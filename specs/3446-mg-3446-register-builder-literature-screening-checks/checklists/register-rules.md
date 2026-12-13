@@ -9,14 +9,14 @@ work is done. Evaluated on 2026-12-12 at the lead's request.
 
 ## Requirement quality
 
-- [x] CHK001 - Does every rule name the files, the fields and the exact allowed values? [Completeness, Spec §FR-002 to §FR-010]
-- [x] CHK002 - Is the unit that is counted clear for each rule, so that two people get the same number? [Measurability, Spec §FR-008, §FR-013]
-- [x] CHK003 - Is each of RP-388 sections 1 to 7 covered by a rule, and each left-out item of section 8 named with a reason? [Coverage, Spec §Assumptions]
-- [x] CHK004 - Is it clear what happens with new, known and repaired breaks? [Completeness, Spec §FR-011, §US2]
-- [x] CHK005 - Is it consistent that missing fields can never be recorded as known? [Consistency, Spec §FR-012]
-- [x] CHK006 - Is the RP-385 case (own experiment entered as literature) covered? [Traceability, Spec §FR-010]
-- [x] CHK007 - Is it stated that no research file and no research script is changed? [Constraint, Spec §FR-001, §Clarifications]
-- [x] CHK008 - Are missing files, letter case and empty parts of a record addressed? [Coverage, Spec §Edge Cases]
+- [ ] CHK001 - Does every rule name the files, the fields and the exact allowed values? [Completeness, Spec §FR-002 to §FR-010]
+- [ ] CHK002 - Is the unit that is counted clear for each rule, so that two people get the same number? [Measurability, Spec §FR-008, §FR-013]
+- [ ] CHK003 - Is each of RP-388 sections 1 to 7 covered by a rule, and each left-out item of section 8 named with a reason? [Coverage, Spec §Assumptions]
+- [ ] CHK004 - Is it clear what happens with new, known and repaired breaks? [Completeness, Spec §FR-011, §US2]
+- [ ] CHK005 - Is it consistent that missing fields can never be recorded as known? [Consistency, Spec §FR-012]
+- [ ] CHK006 - Is the RP-385 case (own experiment entered as literature) covered? [Traceability, Spec §FR-010]
+- [ ] CHK007 - Is it stated that no research file and no research script is changed? [Constraint, Spec §FR-001, §Clarifications]
+- [ ] CHK008 - Are missing files, letter case and empty parts of a record addressed? [Coverage, Spec §Edge Cases]
 
 ## Notes
 
