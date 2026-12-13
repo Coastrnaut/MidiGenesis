@@ -87,6 +87,7 @@ private slots:
     void rateLimitRetriesAreBoundedAndRecorded();
     void rateLimitThenSuccess();
     void nonRetryableAndSpendLimitAreNotRetried();
+    void reportedUsageComesBeforeNotSent();
     void retryAfterAboveMaximumIsNotRetried();
     void retryNeedsBudget();
     void cancelDuringWait();
@@ -366,6 +367,23 @@ void TestBudget::rateLimitThenSuccess() {
     QCOMPARE(inner.calls(), 2);
     QCOMPARE(clock.sleeps, std::vector<std::int64_t>{2000});  // waited exactly retry-after
     QCOMPARE(b.ledger().attempts()[1].waitBeforeMs, std::int64_t(2000));
+}
+
+// MG-1134 FR-026: usage proves an answer, also when the failure looks like one from before the send.
+void TestBudget::reportedUsageComesBeforeNotSent() {
+    for (const bool reported : {true, false}) {
+        auto reply = okWith(5, 7, reported);
+        reply.ok = false;
+        reply.failure = makeFailure(FailureKind::LimitExceeded, "test.after_answer", "planted");
+        QVERIFY(failedBeforeSending(reply.failure));
+        ScriptedModelProvider inner("scripted", localCaps(), {reply});
+        BudgetedProvider b(inner, {}, testPrices());
+        QVERIFY(!b.send(req()).ok);
+        const auto& a = b.ledger().attempts().front();
+        QCOMPARE(a.sent, reported);
+        QCOMPARE(a.chargedOutput, std::int64_t(reported ? 7 : 0));
+        QVERIFY(a.cost.known && (a.cost.amount > 0) == reported);
+    }
 }
 
 void TestBudget::nonRetryableAndSpendLimitAreNotRetried() {

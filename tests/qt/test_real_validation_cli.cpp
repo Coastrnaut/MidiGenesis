@@ -71,6 +71,7 @@ private slots:
     void dryRunListsTheCliPlan();
     void usageStopAndLedger();
     void resumeWithoutResending();
+    void loopsNeedTheirLinesOnDisk();
     void midiParityAcrossBackends();
 
 private:
@@ -472,6 +473,29 @@ void TestRealValidationCli::resumeWithoutResending() {
     // 5. attempt range
     for (const char* n : {"0", "100", "x"})
         QCOMPARE(run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--attempt", n, "--out", path("resume-r")}), 2);
+}
+
+// MG-1134 FR-019, FR-020: no loop starts without its dispatch lines on disk; after a lost answer line no further loop
+// starts.
+void TestRealValidationCli::loopsNeedTheirLinesOnDisk() {
+    using Fault = mg::platform::AppendFault;
+    int n = 0;
+    auto loopsAfter = [&](const QString& file, const char* event, Fault fault) {
+        const QString out = path(QString("loop-disk-%1").arg(++n));
+        mgrv::testing::plantRecordFault(file, event, fault);
+        const int code = run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--variant", "tool_use", "--windows",
+                                                     "first-window-per-track", "--repairs", "0", "--critique", "0", "--loop-turn-budget", "3", "--checkpoint",
+                                                     out + "-loops.jsonl", "--out", out, "--work", out + "-work"} +
+                                             fakeSingle() + fakeLoop());
+        mgrv::testing::plantRecordFault({}, {}, Fault::None);
+        if (code != 3) return std::int64_t(-1);
+        const Json r = readJson(QDir(out).filePath("result.json"));
+        return r["stop_reason"].asString() == "real.record_write" ? r["cli"]["loops"].asInt() : std::int64_t(-2);
+    };
+    QCOMPARE(loopsAfter("loops.jsonl", "loop_dispatch", Fault::DiskFull), std::int64_t(0));
+    QCOMPARE(loopsAfter("wire.jsonl", "dispatch", Fault::Flush), std::int64_t(0));
+    QCOMPARE(loopsAfter("wire.jsonl", "result", Fault::DiskFull), std::int64_t(1));
+    QCOMPARE(loopsAfter("loops.jsonl", "loop_answer", Fault::DiskFull), std::int64_t(1));
 }
 
 // MG-1219: the songs index of one run (<out>/experiments/<experiment>/<utc>/songs/index.csv under a mock run).

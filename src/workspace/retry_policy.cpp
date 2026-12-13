@@ -445,6 +445,7 @@ Result<RetryRun> runWithRetryPolicy(RetryPolicy& policy, ai::ModelProvider& prov
     next.reserveMicros = first.reserveMicros;
     next.budgetLimitMicros = first.budgetLimitMicros;
     next.billable = first.billable;
+    // Only for reservations that were never sent: a failed release keeps too much reserved, never too little.
     auto release = [&](const ProviderAttemptId& id) {
         (void)link->port->settle(id, Settlement{SettleOutcome::FailedUnsent, false, 0, 0, std::nullopt, "retry.not_used"});
     };

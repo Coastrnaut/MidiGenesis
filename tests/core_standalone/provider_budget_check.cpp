@@ -238,6 +238,34 @@ ai::StructuredRequest smallRequest() {
     return r;
 }
 
+// MG-1134 FR-026: an answer with reported usage was sent, also when its failure looks like one from before the send.
+int checkUsageBeforeNotSent() {
+    class CutOff : public CountingProvider {
+    public:
+        ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+            auto r = CountingProvider::send(req);
+            r.ok = false;
+            r.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, "test.after_answer", "planted");
+            return r;
+        }
+    };
+    auto mem = newStore();
+    CHECK(mem);
+    ProviderBudgetLedger l(*mem);
+    CHECK(l.openSession("u", limits(0)).ok());
+    DirectBudgetPort port(*mem);
+    CutOff inner;
+    PersistentBudgetProvider p(inner, port, BudgetBinding{"u", "melody", "prof_test", ""});
+    CHECK(!p.send(smallRequest()).ok);
+    inner.report = false;
+    CHECK(!p.send(smallRequest()).ok && inner.calls == 2);
+    const auto rec = l.attempts("u");
+    CHECK(rec.ok() && rec->size() == 2);
+    CHECK(rec->front().state == AttemptState::FailedSent && rec->front().usageKnown && *rec->front().outputTokens == 10);
+    CHECK(rec->back().state == AttemptState::FailedUnsent && !rec->back().usageKnown);
+    return 0;
+}
+
 // SC-004 + FR-010: the decorator reserves before forwarding and sends nothing when refused or unstorable.
 int checkDecorator() {
     auto mem = newStore();
@@ -292,10 +320,94 @@ int checkDecorator() {
     return 0;
 }
 
+// MG-1134 FR-030, FR-031: an answer whose cost cannot be recorded is kept; the next send waits for that record.
+int checkUnsettledAttempt() {
+    class NoSettle : public ProviderBudgetPort {
+    public:
+        explicit NoSettle(WorkspaceStore& s) : inner_(s) {}
+        mg::Result<ProviderAttemptRecord> reserve(const ReservationRequest& r) override { return inner_.reserve(r); }
+        mg::Result<ProviderAttemptRecord> markDispatched(const ProviderAttemptId& id) override { return inner_.markDispatched(id); }
+        mg::Result<ProviderAttemptRecord> settle(const ProviderAttemptId& id, const Settlement& s) override {
+            ++settles;
+            if (lostReply) (void)inner_.settle(id, s);  // the record was written, only its confirmation is lost
+            if (refuse) return mg::Result<ProviderAttemptRecord>::fail("ws.store.io", "planted settlement failure");
+            return inner_.settle(id, s);
+        }
+        bool refuse = true;
+        bool lostReply = false;
+        int settles = 0;
+
+    private:
+        DirectBudgetPort inner_;
+    };
+    ai::PriceTable prices;
+    CHECK(prices.set(ai::ModelPrice{"model-under-test", 3.0, 15.0, std::nullopt, std::nullopt, "USD"}).ok());
+    auto mem = newStore();
+    CHECK(mem);
+    ProviderBudgetLedger l(*mem);
+    CHECK(l.openSession("v", limits(0)).ok());
+    NoSettle port(*mem);
+    CountingProvider inner;
+    const BudgetBinding binding{"v", "melody", "prof_test", ""};
+    PersistentBudgetProvider p(inner, port, binding, prices);
+    CHECK(!p.unsettledAttempt() && p.settlePending().ok() && port.settles == 0);
+    const auto first = p.send(smallRequest());
+    CHECK(first.ok && first.text == "{}" && inner.calls == 1);  // the answer is kept
+    CHECK(p.lastAttempt() && p.unsettledAttempt() && p.unsettledAttempt()->id == *p.lastAttempt());
+    CHECK(p.unsettledAttempt()->code == "ws.store.io");
+    const std::string id = p.unsettledAttempt()->id.str();
+    const auto worst = p.reservationFor(smallRequest()).costMicros;
+    CHECK(worst && *worst > 210);
+    auto u = l.usage("v");
+    CHECK(u.ok() && u->requests == 1 && u->openAttempts == 1 && u->outputTokens == 64 && u->knownCostMicros == *worst);
+    // Refused before anything is sent or reserved; the sentence names the attempt and the way out.
+    const auto second = p.send(smallRequest());
+    CHECK(!second.ok && second.failure.code == "budget.persistent_unsettled" && second.failure.kind == ai::FailureKind::PolicyRefused);
+    CHECK(!second.failure.retryable && ai::failedBeforeSending(second.failure));
+    CHECK(second.failure.message.find(id) != std::string::npos && second.failure.message.find("start again") != std::string::npos);
+    CHECK(inner.calls == 1 && !p.lastAttempt() && l.attempts("v")->size() == 1);
+    // A reservation handed over for the refused send is not marked as sent.
+    auto handed = port.reserve(p.reservationFor(smallRequest()));
+    CHECK(handed.ok() && p.adoptReservation(handed->id).ok());
+    CHECK(p.send(smallRequest()).failure.code == "budget.persistent_unsettled" && inner.calls == 1);
+    CHECK(l.attempts("v")->back().state == AttemptState::Reserved);
+    port.refuse = false;
+    CHECK(port.settle(handed->id, Settlement{SettleOutcome::FailedUnsent, false, 0, 0, std::nullopt, "test.release"}).ok());
+    // The workspace works again: the recording is repeated, then the next request goes out, once.
+    CHECK(p.send(smallRequest()).ok && inner.calls == 2 && !p.unsettledAttempt());
+    auto rows = l.attempts("v");
+    CHECK(rows.ok() && rows->size() == 3 && rows->front().state == AttemptState::Completed && rows->front().costMicros &&
+          *rows->front().costMicros == 210);
+    u = l.usage("v");
+    CHECK(u.ok() && u->requests == 2 && u->openAttempts == 0 && u->knownCostMicros == 420);
+    // The record was written but its confirmation was lost: the repeat finds it settled and charges nothing twice.
+    port.refuse = port.lostReply = true;
+    CHECK(p.send(smallRequest()).ok && inner.calls == 3 && p.unsettledAttempt());
+    port.refuse = port.lostReply = false;
+    CHECK(p.settlePending().ok() && !p.unsettledAttempt() && inner.calls == 3);
+    u = l.usage("v");
+    CHECK(u.ok() && u->requests == 3 && u->knownCostMicros == 630);
+    // After a restart a new layer knows nothing of the attempt; the workspace keeps it at its worst case.
+    port.refuse = true;
+    CHECK(p.send(smallRequest()).ok && inner.calls == 4 && p.unsettledAttempt());
+    port.refuse = false;
+    CHECK(l.recoverInterrupted().ok());
+    PersistentBudgetProvider restarted(inner, port, binding, prices);
+    CHECK(!restarted.unsettledAttempt());
+    u = l.usage("v");
+    CHECK(u.ok() && u->uncertainAttempts == 1 && u->requests == 4 && u->knownCostMicros == 630 + *worst && inner.calls == 4);
+    // The old layer accepts the recovery as the attempt's record.
+    CHECK(p.settlePending().ok() && !p.unsettledAttempt());
+    CHECK(l.usage("v")->knownCostMicros == 630 + *worst);
+    return 0;
+}
+
 int runAll() {
+    if (checkUnsettledAttempt()) return 1;
     if (checkConcurrentSessionLimit()) return 1;
     if (checkRoleAndDimensions()) return 1;
     if (checkSettlement()) return 1;
+    if (checkUsageBeforeNotSent()) return 1;
     if (checkRecovery()) return 1;
     if (checkDecorator()) return 1;
     return 0;

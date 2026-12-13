@@ -125,11 +125,16 @@ struct World {
     CountingMock qwen{"mock-qwen", ai::localCompatibleCapabilities(false)};
     std::unique_ptr<ws::PersistentBudgetProvider> claudeLayer, qwenLayer;
     CampaignLanes lanes;
+    std::string budget;
 
     explicit World(const std::string& label, const std::string& budgetLabel = {}) {
         song = std::make_unique<ws::WorkspaceService>(ws::WorkspaceService::create(store, "campaign-song", ids).take());
         port = std::make_unique<TestPort>(store, ids);
-        const std::string budget = budgetLabel.empty() ? std::string(kCampaignBudgetPrefix) + label : budgetLabel;
+        budget = budgetLabel.empty() ? std::string(kCampaignBudgetPrefix) + label : budgetLabel;
+        restartLayers();
+    }
+    // A new process builds its budget layers again: nothing the old ones remembered is left.
+    void restartLayers() {
         claudeLayer = std::make_unique<ws::PersistentBudgetProvider>(
             claude, *port, ws::BudgetBinding{budget, "claude", "mock-claude-profile", "mock-claude-model"},
             pricesFor("mock-claude-model", 5.0, 25.0));
@@ -368,6 +373,7 @@ MG_TEST_MAIN(batch_campaign_check) {
         });
         BC_CHECK(rep.ok() && rep.value().stop == "interrupted");
         w.port->refuseSettle = false;
+        w.restartLayers();
         const std::string sent = "brief=b2 stage=S1 turn=1 prior=1 reasons=0";
         BC_CHECK(w.claude.perText[sent] == 1);
         auto mid = w.usage("ep");
@@ -629,6 +635,37 @@ MG_TEST_MAIN(batch_campaign_check) {
         auto pend = c.pending(id).take();
         BC_CHECK(findPending(pend, "b1/S1/1") != nullptr && findPending(pend, "b1/S1/1")->acknowledgementRequired);
         std::printf("batch_campaign_check: persistence faults: request-event failure released the reservation; result-event failure held as uncertain\n");
+    }
+
+    {
+        // MG-1134 FR-030: the answer arrived but its cost cannot be recorded: the result is kept and the run stops.
+        World w("ep");
+        Handler h;
+        auto hd = h.make();
+        auto c = w.campaign();
+        auto id = c.create(spec4("ep")).take();
+        const std::string target = "brief=b1 stage=S1 turn=1 prior=1 reasons=0";
+        w.claude.onSend = [&w, target](const std::string& text) {
+            if (text == target) w.port->refuseSettle = true;
+        };
+        auto r = c.run(id, w.lanes, hd);
+        BC_CHECK(r.ok() && r.value().stop == "persistence" && r.value().sent == 2);
+        BC_CHECK(w.claudeLayer->unsettledAttempt().has_value());
+        const std::string attempt = w.claudeLayer->unsettledAttempt()->id.str();
+        BC_CHECK(r.value().stopDetail.rfind("budget.persistent_unsettled: ", 0) == 0 && r.value().stopDetail.find(attempt) != std::string::npos);
+        BC_CHECK(w.usage("ep").openAttempts == 1);
+        // Still failing: nothing is sent or reserved on either lane, and the kept result is not asked for again.
+        auto r2 = w.campaign().run(id, w.lanes, hd);
+        BC_CHECK(r2.ok() && r2.value().stop == "persistence" && r2.value().sent == 0);
+        BC_CHECK(w.claude.perText[target] == 1 && w.claude.calls == 2 && w.qwen.calls == 0 && w.usage("ep").attempts == 2);
+        w.claude.onSend = nullptr;
+        w.port->refuseSettle = false;
+        auto r3 = w.campaign().run(id, w.lanes, hd);
+        BC_CHECK(r3.ok() && r3.value().stop == "completed" && r3.value().briefsDone == 4);
+        BC_CHECK(w.claude.calls == 12 && w.qwen.calls == 12 && w.claude.perText[target] == 1);
+        auto u = w.usage("ep");
+        BC_CHECK(u.openAttempts == 0 && u.requests == oracle.requests && u.knownCostMicros == oracle.knownCostMicros);
+        std::printf("batch_campaign_check: unrecorded cost at b1/S1/1: run stopped, answer kept, 0 resends\n");
     }
 
     // ---------------- crash between the reservation and the request event (T020) ----------------

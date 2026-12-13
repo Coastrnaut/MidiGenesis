@@ -76,6 +76,9 @@ void AiConnectionWiring::apply(const qt::ChainOutcome& o) {
     if (st.provider != o.kind) indicator_->onConnectRequested(static_cast<int>(o.kind), providerLabel(o.kind), QString::fromStdString(o.model));
     if (o.ok) indicator_->onConnected(QString::fromStdString(o.model));
     else indicator_->onFailure(o.failure);
+    if (o.unsettled && window_)  // MG-1134: never silent
+        window_->statusBar()->showMessage(tr("The cost of the last AI request could not be saved (attempt %1, %2). Its highest possible cost stays booked.")
+                                              .arg(QString::fromStdString(o.unsettled->id.str()), QString::fromStdString(o.unsettled->code)));
 }
 
 AiConnectionWiring::CheckResult AiConnectionWiring::localCheck() const {

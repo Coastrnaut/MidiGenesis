@@ -232,6 +232,12 @@ target_link_libraries(full_song_core_check PRIVATE mg_core)
 mg_apply_flags(full_song_core_check)
 add_test(NAME core.full_song_standalone COMMAND mg_core_tests full_song_core_check)
 set_tests_properties(core.full_song_standalone PROPERTIES PASS_REGULAR_EXPRESSION "full_song_check: OK")
+# MG-1134: the record builders of a fullsong run (tool-result log, lineage, records folder, usage row, summary), every preset.
+mg_test_program(mg_core_tests fullsong_records_check core_standalone/fullsong_records_check.cpp)
+target_link_libraries(fullsong_records_check PRIVATE mg_core)
+mg_apply_flags(fullsong_records_check)
+add_test(NAME core.fullsong_records COMMAND mg_core_tests fullsong_records_check)
+set_tests_properties(core.fullsong_records PROPERTIES PASS_REGULAR_EXPRESSION "fullsong_records_check: OK")
 # MG-376: Qt-free session integration gate (crash, recovery, provider switch and manual edit in the guided, collaborative
 # and autonomous modes: exact task ids and committed versions, no request sent, no stale overwrite), every preset.
 mg_test_program(mg_core_tests session_gate_core_check core_standalone/session_gate_check.cpp)

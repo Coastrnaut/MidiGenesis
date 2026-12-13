@@ -463,7 +463,9 @@ void TestRealValidationConnect::shareFlagsRefusedWithoutSending() {
     // A real (non-mock) Claude run without --share is refused before any chain exists: the Round 5 route is closed.
     // MG-1078: the authorization gate runs first, so the refusal is auth.missing (no --authorization record), exit 3,
     // written to authorization-refused.json; no wire log exists, nothing was sent.
-    QCOMPARE(run({"aisong", "--out", path("share-none"), "--work", path("share-none-w"), "--provider", "claude", "--key-file", keyFile_}), 3);
+    QCOMPARE(run({"aisong", "--out", path("share-none"), "--work", path("share-none-w"), "--provider", "claude", "--key-file", keyFile_,
+                  "--checkpoint", path("share-none-cp.jsonl")}),
+             3);
     const Json r = readJson(QDir(path("share-none")).filePath("authorization-refused.json"));
     QCOMPARE(QString::fromStdString(r["verdict"].asString()), QString("refused"));
     QVERIFY2(QString::fromStdString(r["code"].asString()) == QString("auth.missing"), r.dump().c_str());

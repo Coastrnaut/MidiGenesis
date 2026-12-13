@@ -389,7 +389,8 @@ void caseBlocks() {
 void caseLineFields() {
     const std::set<std::string> allowed = {"schema", "kappa", "global_cap_micros", "pots", "created_utc", "event", "id", "pot",
                                            "kind", "block_id", "block_kind", "amount_micros", "price_table_date",
-                                           "price_table_sha256", "prices", "utc", "parent", "outcome", "cost_micros", "key_refused"};
+                                           "price_table_sha256", "prices", "utc", "parent", "outcome", "cost_micros", "key_refused",
+                                           "request"};  // the caller's name of a request (MG-1134 FR-021)
     int lines = 0, bad = 0;
     for (const auto& entry : fs::recursive_directory_iterator(g_work)) {
         if (entry.path().extension() != ".journal") continue;
@@ -408,6 +409,37 @@ void caseLineFields() {
     }
     std::cout << "  line fields: " << lines << " lines, " << bad << " fields outside data-model.md" << std::endl;
     CHECK(lines > 0 && bad == 0);
+}
+
+// MG-1134 FR-021, FR-024: the caller's name of a request and the amounts added for it later, also after a reopen.
+void caseRequestNames() {
+    const fs::path p = freshJournal("request-names");
+    auto j = mustCreate(p, header(100000, 100000), {{"p", 50}});
+    auto charged = j.reserveAndDispatch("p", 300, stamp(), std::nullopt, "a#1");
+    auto open = j.reserveAndDispatch("p", 400, stamp(), std::nullopt, "a#2");
+    auto limited = j.reserveAndDispatch("p", 500, stamp(), std::nullopt, "a#3");
+    auto unnamed = j.reserveAndDispatch("p", 600, stamp());
+    CHECK(charged.ok() && open.ok() && limited.ok() && unnamed.ok());
+    if (g_fail) return;
+    CHECK(j.settle(charged.value(), SettleOutcome::Charged, 120).ok());
+    CHECK(j.settle(limited.value(), SettleOutcome::RateLimited).ok());
+    const std::string before = readFile(p);
+    CHECK(j.bookMore("p", 180, "a#1").ok());
+    CHECK(j.bookMore("p", 7, "never-reserved").ok());
+    CHECK(j.bookMore("p", 20).ok());
+    CHECK(readFile(p).rfind(before, 0) == 0);  // lines are only added
+    CHECK(!j.bookMore("p", 0, "a#1").ok());
+    CHECK(!j.bookMore("no-such-pot", 5, "a#1").ok());
+    auto again = BudgetJournal::open(p);
+    CHECK(again.ok());
+    if (!again) return;
+    auto ro = readOut(again.value());
+    CHECK(ro.requests.size() == 4);
+    CHECK(ro.requests["a#1"].micros == 300 && !ro.requests["a#1"].refused);
+    CHECK(ro.requests["a#2"].micros == 400 && !ro.requests["a#2"].refused);
+    CHECK(ro.requests["a#3"].micros == 0 && ro.requests["a#3"].refused);
+    CHECK(ro.requests["never-reserved"].micros == 7);
+    CHECK(ro.global.settled == 50 + 120 + 180 + 7 + 20 && ro.global.held == 400 + 600 && ro.quarantined == 0);
 }
 
 // ---- child modes -----------------------------------------------------------------------------------------------------
@@ -514,7 +546,8 @@ int main(int argc, char** argv) {
         {"race", caseRace},       {"boundaries", caseBoundaries}, {"write_faults", caseWriteFaults},
         {"crash_points", caseCrashPoints}, {"corrupt_line", caseCorruptLine}, {"lock_holders", caseLockHolders},
         {"prices", casePrices},   {"rate_limit_vs_refusal", caseRateLimitVersusRefusal}, {"blocks", caseBlocks},
-        {"line_fields", caseLineFields}, {"reserve_and_dispatch", caseReserveAndDispatch}};
+        {"line_fields", caseLineFields}, {"reserve_and_dispatch", caseReserveAndDispatch},
+        {"request_names", caseRequestNames}};
     int failedCases = 0;
     for (const auto& [name, fn] : cases) {
         const int before = g_fail;

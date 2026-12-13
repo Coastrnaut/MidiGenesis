@@ -134,6 +134,30 @@ fields written, checked against the code.
 | `kWireResultOptionalFields` | `tool_names`, `window`, `failure_code`, `failure_kind`, `failure_message`, `http_status`, `failed_before_sending`, `role` | Wire log result line, only when they apply: tool names (no arguments), the window task label, for a failure its code, kind, a secret-redacted message of at most 400 characters and the HTTP status, and the request's role label (as on the dispatch line). |
 | `kWireNoticeFields` | `event`, `kind`, `text`, `utc` | Wire log, one `key_ring` line when the Round 6 key ring rolls over to the next key or stops, written before the first call on the next key. `text` holds key labels, the reason and amounts only, never key text. |
 
+## Files of the full-song developer command
+
+The developer tool's full-song command (`real_validation fullsong`) also writes these files into its output folder. They
+stay on your computer and hold no key:
+
+| File | Holds |
+|---|---|
+| `records/` | The answers as the model wrote them (also rejected ones), the result of each request, the song, and for every note where it came from; `manifest.json` lists the files with their SHA-256 |
+| `tool-results.jsonl` | One line per musical tool call: its arguments, at most the first 4096 bytes of its result, and the SHA-256 of the whole result |
+| `usage.tsv` | One line per request sent to Claude: the request id, the cost limit reserved before sending and the token counts reported afterwards; no text |
+
+In `records/`, `snapshot.jsonl` and `supersede.jsonl` are always empty on this route.
+
+These files contain musical text from the model, so treat the folder like the song itself. Only hashes and paths are
+meant to be shared.
+
+The tool keeps what it spent in two more files, the spend file and its budget journal (the same name with `.journal`).
+They hold request names, times, amounts, token counts and short failure messages, but no prompt, no answer and no key.
+When the two differ, for example after a power cut, the next paid run stops with `budget.records_disagree` and names the
+requests. `real_validation spend-total --spend-file FILE --reconcile-spend REQUEST` then books the higher amount of that
+one request in both files. It only adds lines, sends nothing, and is never run for you.
+
+Do not add, remove or change keys in the app or with `studio keys` while a paid run is going.
+
 ## Limitations
 
 - MidiGenesis cannot see what a local server forwards or what a provider keeps.

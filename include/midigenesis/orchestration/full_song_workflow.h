@@ -108,6 +108,25 @@ struct StageReport {
     std::string draftBranch, draftHash;
 };
 
+// MG-1134: what one window answered, for the run records (never part of FullSongReport::toJson).
+struct WindowAttempt {
+    std::string text;                 // the answer as received; empty when none arrived
+    bool passed = false;              // it passed the role-result checks
+    std::vector<std::string> issues;  // check codes of an answer that did not pass
+    std::string failureCode;          // the provider's or the tool loop's failure
+    ai::FailureKind failureKind = ai::FailureKind::None;
+    bool beforeSending = false;  // the failure happened before anything was sent
+    int toolCalls = 0;
+};
+struct WindowReport {
+    StudyWindow window;
+    bool provider = false;  // false: composed by the native engine
+    std::vector<WindowAttempt> attempts;
+    NotePatch patch;  // of the answer (or engine result) that passed the checks
+    JobOutcome outcome = JobOutcome::Failed;
+    std::string errorCode;
+};
+
 struct FullSongReport {
     WorkflowVariant variant = WorkflowVariant::Offline;
     bool mock = false;
@@ -127,6 +146,7 @@ struct FullSongReport {
     std::size_t notes = 0, notesOutsideSection = 0, clippedNotes = 0;
     std::int64_t calls = 0, toolCalls = 0, repairTurns = 0, tokens = 0, costEstimateMicros = 0;
     std::map<std::string, double> metrics;  // known symbolic metrics of the final draft
+    std::vector<WindowReport> windows;      // MG-1134: plan order; not in toJson
     Json toJson() const;
 };
 

@@ -28,7 +28,11 @@ Result<std::string> GenSnapshotStore::put(const std::string& bytes) {
     if (std::filesystem::exists(p, ec)) return sha;  // written once per hash
     std::ofstream f(p, std::ios::binary);
     f << bytes;
-    if (!f) return Result<std::string>::fail("gen.snapshot_store", "cannot write the snapshot store");
+    f.close();
+    if (!f) {
+        std::filesystem::remove(p, ec);  // a part of a snapshot must not count as the stored one
+        return Result<std::string>::fail("gen.snapshot_store", "cannot write the snapshot store");
+    }
     return sha;
 }
 
