@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: Research ruling §246: 86 of 114 failed direct plans name a harmony that the plan does not declare, often `main` or the name of the section, even after the repair. The plan prompt and the repair message must say which names exist. The compiler never guesses.
+**Input**: Research ruling §246, corrected by research on 2026-12-13: 86 of 114 failed direct plans name a harmony that the plan does not declare, often `main` or the name of the section. These plans came from the benchmark client; in 230 songs of the app's own path there was no such plan. So this feature is a precaution without a shown benefit: the plan prompt and the repair message say which names exist. The compiler never guesses.
 
 ## Clarifications
 
@@ -18,13 +18,13 @@ Answered with documented, reversible defaults (no owner question needed).
 - Q: Where does the rule stand in the first request? → A: In the person's turn, before its last line. The system prompt is pinned byte by byte and compared between studies, so it stays as it is.
 - Q: Which requests change? → A: Those of the app. The registered study client already states that it keeps its old rules, and its requests stay as they were. The historical prompt version 1 also stays.
 - Q: Does the program put in a missing name? → A: No. An undeclared name stays an error; only its explanation is longer.
-- Q: What if there are many names? → A: The list ends after about 200 characters with "and N more".
+- Q: What if there are many names? → A: The list ends after about 150 characters with "and N more".
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The repair says which names exist (Priority: P1)
 
-**Why this priority**: three of four failed direct plans fail for this reason, and the only repair turn does not help when the message does not name the choices.
+**Why this priority**: a repair turn can only help when the message names the choices. No song of the app has needed it so far.
 
 **Independent Test**: a scripted model answers first with a plan that uses an undeclared harmony, then with the corrected plan.
 
@@ -68,4 +68,4 @@ Answered with documented, reversible defaults (no owner question needed).
 ## Assumptions
 
 - Evidence: `core.prompt_kit_plan` (more cases) and `core.prompt_kit` (one more pin); written and compiled, not run. The run is deferred to the final test run.
-- No request is sent to a real model here. Whether fewer plans fail can only be measured by research.
+- No request is sent to a real model here, and no benefit is claimed. Whether fewer plans fail can only be measured by research.

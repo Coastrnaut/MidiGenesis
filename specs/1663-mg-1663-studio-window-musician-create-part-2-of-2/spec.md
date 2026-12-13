@@ -17,7 +17,7 @@ Answered with documented, reversible defaults (no owner question needed).
 
 - Q: How many? → A: Three; from 1 to 5 can be chosen.
 - Q: Library, command or window? → A: Library and command first (`studio part alternatives`), as the plan of the round says. The window already lists and compares candidates.
-- Q: What if two seeds give the same notes? → A: The next seed is tried, up to 20 times. If fewer different versions than asked for come out, the answer says so.
+- Q: What if two seeds give the same notes, or the notes that are in the bars already? → A: The next seed is tried, up to 20 times. If fewer different versions than asked for come out, the answer says so.
 - Q: What is an extension? → A: Chosen bars of the song in which the part has no notes yet. The new notes go into the same part, after its last note.
 - Q: Bars beyond the end of the song? → A: Refused with the number of bars the song has.
 - Q: Which engine? → A: The one the part was made with; another can be named.
@@ -52,12 +52,13 @@ Answered with documented, reversible defaults (no owner question needed).
 - Locked bars or a locked part: the refusals of a regeneration (MG-3472).
 - An engine without any chance in it: one version, and the answer says that the others would be the same.
 - A stale version of the song: refused as every other change.
+- Storing the second or third version fails: the message says how many versions were stored before and are kept.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The app MUST write N versions (1 to 5, normally 3) of the chosen bars of one part; each MUST differ from every other one inside the bars.
+- **FR-001**: The app MUST write N versions (1 to 5, normally 3) of the chosen bars of one part; each MUST differ from every other one, and from the song, inside the bars.
 - **FR-002**: Notes outside the bars and all other parts MUST be unchanged in every version.
 - **FR-003**: Each version MUST carry its seed; the same seed MUST give the same version.
 - **FR-004**: Bars in which the part has no notes MUST be filled in the same part.

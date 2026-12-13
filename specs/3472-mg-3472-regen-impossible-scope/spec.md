@@ -60,7 +60,8 @@ Answered with documented, reversible defaults (no owner question needed).
 - **FR-002**: The report MUST hold one entry for each track: notes removed, notes added, engine, and whether the track changed.
 - **FR-003**: The text lines of the report MUST be written from these entries. A line MUST say "regenerated" only when notes changed.
 - **FR-004**: Each report MUST be compared with the two versions by code of its own before the result is handed over; a difference is an error and changes nothing.
-- **FR-005**: The result of every request that worked before MUST stay note for note the same.
+- **FR-005**: The result of every request that worked before MUST stay note for note the same. One exception: a request, or an offline variant, for several tracks of which one is locked for all chosen
+  bars gave a result for the others; now it is refused as a whole. The refusal names the locked track, also in the list of variants, and says how to regenerate the others.
 
 ## Success Criteria *(mandatory)*
 

@@ -16,7 +16,9 @@ Answered with documented, reversible defaults (no owner question needed).
 
 - Q: Which overview? → A: The tool `score.summary`, which assistants and scripts read.
 - Q: When does a part have more than one engine? → A: When the plan gives its sections different engines, or when an assistant changes the engine or writes some bars again with another one.
-- Q: What is shown for a part with one engine? → A: What is shown today. The new list appears only when there is more than one, so old answers stay the same.
+- Q: What is shown for a part with one engine? → A: What is shown today. The new list appears only when there is more than one, or when the engine of the part was changed and no bar was written again, so
+  that the named engine is not the one that wrote the notes. Old answers stay the same.
+- Q: And bars that are regenerated outside the plan tools (in the window, as a variant or alternative)? → A: The same record follows them, for every bar in which the engine was allowed to write.
 - Q: Where does the knowledge come from? → A: From the plan for parts that were never changed; from a short record in the song for parts that were.
 - Q: What about notes changed by hand? → A: They have no engine; the record names who wrote the bars at first.
 
@@ -38,6 +40,8 @@ Answered with documented, reversible defaults (no owner question needed).
 ### Edge Cases
 
 - The whole part is written again: only the new engine is left.
+- A locked bar between regenerated ones keeps the engine that it had.
+- A song without a plan: a part that was regenerated with another engine gets no record; this overview reads songs with a plan.
 - An unreadable record: the list is left out; the rest of the answer stays.
 - A part that is removed: its record goes as well.
 
@@ -45,9 +49,9 @@ Answered with documented, reversible defaults (no owner question needed).
 
 ### Functional Requirements
 
-- **FR-001**: The overview MUST list every engine of a part with its bars (first and last, counted from 1) when there is more than one.
+- **FR-001**: The overview MUST list every engine of a part with its bars (first and last, counted from 1) when there is more than one, or when the one that wrote the notes is not the engine named for the part.
 - **FR-002**: The bars of all engines of a part MUST NOT overlap, and MUST cover only bars that an engine wrote.
-- **FR-003**: Every change of engine through the plan tools MUST keep the record correct in the same step.
+- **FR-003**: Every change of engine through the plan tools, and every regeneration of bars in a song with a plan, MUST keep the record correct in the same step.
 - **FR-004**: Parts with one engine MUST give the same answer as before; no note changes.
 - **FR-005**: Names of engines in the answer MUST be marked as data, not as text to follow.
 
