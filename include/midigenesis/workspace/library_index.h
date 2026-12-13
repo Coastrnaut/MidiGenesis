@@ -71,9 +71,13 @@ struct LibraryIndex {
 
 Json libraryToJson(const LibraryIndex& idx);
 Result<LibraryIndex> libraryFromJson(const Json& j);  // ws.library.schema
-// Errors: ws.library.missing (no file), ws.library.corrupt (unreadable or invalid; rebuild replaces it).
+// Errors: ws.library.missing (no file), ws.library.corrupt (unreadable or invalid; rebuild keeps a copy and replaces it).
 Result<LibraryIndex> loadLibrary(const std::string& path);
 Status saveLibrary(const std::string& path, const LibraryIndex& idx);  // temporary sibling + rename, no backup
+// MG-1635: copies a damaged library file, byte for byte, to a new file beside it ("<path>.damaged-20261213-050624", then
+// "-2", "-3"...) and returns the path of the copy. Never replaces a file. Error: ws.library.keep_failed (nothing was
+// changed; a part-written copy is removed).
+Result<std::string> keepDamagedLibrary(const std::string& path, UtcTime now);
 
 // Entries from the sightings; last-opened times kept by identity from `previous`; previous entries not sighted are
 // kept as missing with their last known data; two or more locations of one identity make it ambiguous.

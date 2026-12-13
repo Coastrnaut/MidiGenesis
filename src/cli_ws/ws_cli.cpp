@@ -941,15 +941,22 @@ int cmdLibrary(Ctx& c, const std::vector<std::string>& args) {
     if (verb == "rebuild") {
         if (roots().empty()) return refuse(c, {"ws.cli.usage", "give at least one --root folder to scan"}, kExitUsage);
         std::optional<LibraryIndex> previous;
-        std::string previousNote;
         auto prev = loadLibrary(indexPath);
         if (prev.ok()) previous = prev.value();
-        else if (prev.error().code == "ws.library.corrupt") previousNote = "the previous library file was unreadable and was replaced";
+        const bool damaged = !prev.ok() && prev.error().code == "ws.library.corrupt";
         std::vector<WorkspaceSighting> seen;
         std::vector<UnreadableLocation> bad;
         std::vector<std::string> absent;
         scanAll(seen, bad, absent, depth);
         if (absent.size() == roots().size()) return refuse(c, {"ws.cli.not_found", "none of the --root folders exists; the library was not changed"}, kExitIo);
+        std::string keptCopy, previousNote;  // MG-1635
+        if (damaged) {
+            auto kept = keepDamagedLibrary(indexPath, utcNow());
+            if (!kept.ok()) return refuse(c, kept.error(), kExitIo);
+            keptCopy = kept.value();
+            previousNote = "the previous library file was unreadable and was replaced; \"last opened\" times and songs outside the given "
+                           "folders may be in the kept copy only";
+        }
         LibraryIndex idx = rebuildLibrary(seen, bad, previous, utcNow());
         if (auto s = saveLibrary(indexPath, idx); !s.ok()) return refuse(c, {"ws.cli.io", "cannot write the library file: " + s.error().message}, kExitIo);
         std::size_t missing = 0, ambiguous = 0;
@@ -968,13 +975,14 @@ int cmdLibrary(Ctx& c, const std::vector<std::string>& args) {
             for (const auto& r : absent) ab.push(r);
             j["absentRoots"] = ab;
             j["note"] = previousNote;
+            j["keptCopy"] = keptCopy;  // empty when the previous file was in order or missing
             c.out << j.dump(1) << "\n";
         } else {
             c.out << "library rebuilt: " << idx.entries.size() << " songs (" << missing << " missing, " << ambiguous << " in several places), "
                   << bad.size() << " unreadable locations\n";
             for (const auto& r : absent) c.out << "folder not found: " << r << "\n";
             for (const auto& u : bad) c.out << "unreadable: " << u.path << " - " << u.error << "\n";
-            if (!previousNote.empty()) c.out << previousNote << "\n";
+            if (damaged) c.out << previousNote << "\nthe damaged library file was kept as " << keptCopy << "\n";
             c.out << "no workspace was changed\n";
         }
         return kExitOk;

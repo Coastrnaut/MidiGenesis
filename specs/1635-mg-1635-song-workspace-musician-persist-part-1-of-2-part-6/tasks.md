@@ -8,20 +8,20 @@ No setup task: the folders, targets and test drivers exist.
 
 ## Phase 2: Foundational
 
-- [ ] T001 Add `keepDamagedLibrary` to `include/midigenesis/workspace/library_index.h` and `src/workspace/library_index.cpp` (FR-002, FR-003, FR-004)
+- [X] T001 Add `keepDamagedLibrary` to `include/midigenesis/workspace/library_index.h` and `src/workspace/library_index.cpp` (FR-002, FR-003, FR-004)
 
 ## Phase 3: User Story 1 - Nothing is lost when the list is damaged (P1)
 
 **Independent test**: the test task of this phase.
 
-- [ ] T002 [US1] Write `tests/workspace_qt/test_ws_cli_library.cpp` and register `backlog.cap_0228.ac07_library_rebuild_keeps_corrupt_copy` (FR-001 to FR-006)
-- [ ] T003 [US1] Keep the copy and print its path in `library rebuild` in `src/cli_ws/ws_cli.cpp` (FR-002 to FR-005)
+- [X] T002 [US1] Write `tests/workspace_qt/test_ws_cli_library.cpp` and register `backlog.cap_0228.ac07_library_rebuild_keeps_corrupt_copy` (FR-001 to FR-006)
+- [X] T003 [US1] Keep the copy and print its path in `library rebuild` in `src/cli_ws/ws_cli.cpp` (FR-002 to FR-005)
 
 ## Phase 4: Polish
 
-- [ ] T004 Describe the kept copy in `docs/cli/README.md`
-- [ ] T005 Add rows to `tests/test-audit.tsv`
-- [ ] T006 Compile midigenesis_ws and the test program without warnings
+- [X] T004 Describe the kept copy in `docs/cli/README.md`
+- [X] T005 Add rows to `tests/test-audit.tsv`
+- [X] T006 Compile midigenesis_ws and the test program without warnings
 - [ ] T007 Run `backlog.cap_0228.ac07_library_rebuild_keeps_corrupt_copy` (left to the final test run)
 
 ## Dependencies

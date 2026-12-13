@@ -98,6 +98,9 @@ midigenesis_ws library forget  ID --index FILE [--json]
   location is never returned.
 - "Interrupted" means the last session ended without closing the workspace, or the composer session has tasks not
   finished or proposals waiting for a decision. Nothing is resumed or sent automatically.
+- `library rebuild` never loses a damaged library file: it copies it to `FILE.damaged-DATE-TIME` beside it, prints that
+  name, and only then writes the new file. When the copy fails, nothing is changed (exit 3). "Last opened" times and
+  songs outside the given folders may be in the kept copy only.
 - The library file holds identities, titles, counts, times and the locations under the folders you chose to index;
   no song content and no credentials.
 
