@@ -96,6 +96,16 @@ int reexport() {
     const Composition back = imported(first);
     CHECK(back.tracks.size() == 3);
     CHECK(exported(back) == first);
+    // Opening the file as a song changes nothing either. Only a song without a title gets one: the name of the file.
+    const auto opened = midi::openSong(first, "other.mid");
+    CHECK(opened.ok() && exported(opened.value().song) == first);
+    Composition unnamed = fullSong();
+    unnamed.title = Composition().title;
+    const auto renamed = midi::openSong(exported(unnamed), "other.mid");
+    CHECK(renamed.ok() && renamed.value().song.title == "other");
+    Composition again = renamed.value().song;
+    again.title = unnamed.title;
+    CHECK(exported(again) == exported(unnamed));
 
     Composition withEmpty = fullSong();
     withEmpty.tracks.insert(withEmpty.tracks.begin() + 1, part(withEmpty, "Nothing", TrackRole::Pad, 5, 0, {}));
