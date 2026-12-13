@@ -124,9 +124,10 @@ add_test(NAME mgl.genre.kept_and_checked COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGE
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_genre.cmake")
 # MG-1393: channel pressure, poly pressure and an MPE part of a plan in the written MIDI file, and their report.
 mg_test_program(mg_core_tests mgl_pressure_check core_standalone/mgl_pressure_check.cpp)
-target_link_libraries(mgl_pressure_check PRIVATE mg_core)
+target_link_libraries(mgl_pressure_check PRIVATE mg_core mg_test_harness)
+target_include_directories(mgl_pressure_check PRIVATE "${MG_TEST_HARNESS_DIR}")
 mg_apply_flags(mgl_pressure_check)
-add_test(NAME backlog.cap_0103.ac01_express_pressure_mpe_mgl COMMAND mg_core_tests mgl_pressure_check)
+add_test(NAME backlog.cap_0103.ac01_express_pressure_mpe_mgl COMMAND mg_core_tests mgl_pressure_check "${CMAKE_SOURCE_DIR}/docs/lab/reference/mgl/README.md")
 set_tests_properties(backlog.cap_0103.ac01_express_pressure_mpe_mgl PROPERTIES PASS_REGULAR_EXPRESSION "mgl_pressure_check: OK")
 # MG-1518, MG-1409, MG-1478: words of a plan that are heard. Written and compiled, not run.
 mg_test_program(mg_core_tests mgl_heard_words_check core_standalone/mgl_heard_words_check.cpp)
