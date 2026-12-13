@@ -10,6 +10,16 @@
 and Ctrl+Shift+D (pitch view for percussion tracks), each with its action name. Test gui.keymap_lists_roll_keys [fail: The roll
 handles K, J and Ctrl+Shift+D in its key handler but the dialog does not list them.]"
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Does the shortcuts dialog list all fixed piano roll keys or only the three asked for? → A: Only K, J and Ctrl+Shift+D (and the dialog shows the fixed rows the reference already has); the other roll keys are an open point
+- Q: Can the person change K, J or Ctrl+Shift+D? → A: No; they are fixed keys of the piano roll, and Assign and Clear say so
+- Q: Where are the rows placed? → A: After the changeable commands, so existing rows keep their places
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Find the guide keys without reading the code (Priority: P1)
