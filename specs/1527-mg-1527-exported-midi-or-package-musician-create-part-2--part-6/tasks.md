@@ -23,7 +23,7 @@ None.
 
 - [x] T005 Describe it in `docs/cli/README.md` and `docs/lab/reference/production/round-trip.md`
 - [x] T006 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
-- [ ] T007 Compile the core tests and the command lines without warnings
+- [x] T007 Compile the core tests and the command lines without warnings
 - [ ] T008 Run the new tests (left to the final test run)
 
 ## Dependencies
