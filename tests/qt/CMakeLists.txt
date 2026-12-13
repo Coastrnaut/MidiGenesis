@@ -314,6 +314,10 @@ if(MIDIGENESIS_BUILD_QT)
         target_link_libraries(${n} PRIVATE mg_gui Qt6::Widgets Qt6::Network)
         target_compile_definitions(${n} PRIVATE MG_SAMPLE_EXTENSION="$<TARGET_FILE:sample_extension>")
     endforeach()
+    # MG-1614: the record's test name for one slot of the variant window test (offscreen, no provider).
+    add_test(NAME backlog.cap_0223.ac07_duplicate_take_try_another_seed COMMAND mg_studio_tests test_variant_generation_panel tryAnotherSeed)
+    set_tests_properties(backlog.cap_0223.ac07_duplicate_take_try_another_seed PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-828 (R6-252), RP-178 F1-01/F1-02: the real studio connection flow with scripted local detection and a scripted
     # MOCK Claude model list (nothing contacted). One program outside the test_*.cpp glob, one ctest per QTest slot.
     mg_test_program(mg_studio_tests r6_connect_flow gui/r6_connect_flow.cpp)

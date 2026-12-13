@@ -211,6 +211,10 @@ private:
     QString providerNotice_;  // MG-537
     QString note_;     // outcome of the last approve/reject, prefixed to the status after the refresh
     QString docBase_;  // MG-327: document revision token the session's approvals are prepared against
+    Composition docBaseScore_;  // MG-1623: the song at docBase_ (running session only), read for the harmony warning
+    // MG-1623: " The harmony under this part changed ..." for a change refused as stale, "" when its harmony is the same.
+    QString harmonyNote(const std::string& pendingId) const;           // a change of the running session
+    QString harmonyNoteRestored(const ws::RevisionId& candidate, const std::string& baseToken) const;  // a saved change
     QString docBranch_;  // MG-382: branch id the session works on ("" in legacy mode); approvals elsewhere refused
     // MG-378: the session's provider labels; MG-834: a version records them only for a proposal the provider made
     // (orch::approvalProviderRef), the offline engines' proposals record "offline".

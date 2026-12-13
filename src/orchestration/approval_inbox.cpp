@@ -11,6 +11,7 @@
 
 #include "midigenesis/orchestration/collaborative_mode.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/stale_edit.h"
 
 namespace mg::orch {
 
@@ -118,6 +119,7 @@ std::string InboxItem::text() const {
         t += ". Source: " + (mock ? std::string("scripted test result (mock), ") : std::string()) + "profile " + providerProfile +
              (model.empty() ? "" : ", model " + model) + ".";
         if (stale) t += " The song changed since this was prepared: approving it is refused; ask for a new candidate.";
+        if (!harmony.empty()) t += " " + harmony;
     }
     if (kind == InboxItemKind::Plan && lastPlanChoice) t += " Last decision on this plan: " + std::string(decisionChoiceName(*lastPlanChoice)) + ".";
     return t;
@@ -151,7 +153,8 @@ Result<ApprovalInbox> buildApprovalInbox(ws::WorkspaceService& song, SessionServ
         const SessionView& v = view.value();
         const ws::BranchRecord br = branchName(v.record.branch);
         std::string headToken;
-        if (auto snap = song.snapshot(v.record.branch.str()); snap.ok()) headToken = snap.value().token.str();
+        auto head = song.snapshot(v.record.branch.str());
+        if (head.ok()) headToken = head.value().token.str();
         std::vector<ModeDecision> decisions;
         {
             auto rd = song.store().read();
@@ -234,6 +237,8 @@ Result<ApprovalInbox> buildApprovalInbox(ws::WorkspaceService& song, SessionServ
                     if (baseSnap.ok()) {
                         auto tr = tracksOf(baseSnap.value().envelope.score, loaded.value().patch);
                         it.tracks.assign(tr.begin(), tr.end());
+                        if (it.stale)
+                            it.harmony = ws::harmonyWarning(baseSnap.value().envelope.score, head.value().envelope.score, loaded.value().envelope.score);
                     }
                 }
                 inbox.items.push_back(std::move(it));
@@ -264,10 +269,11 @@ Result<ModeDecision> ApprovalInboxActions::decide(const InboxItem& item, Decisio
     // Re-read: the item must still be waiting.
     auto fresh = buildApprovalInbox(*song_, *sessions_);
     if (!fresh.ok()) return fresh.error();
-    const bool waiting = std::any_of(fresh.value().items.begin(), fresh.value().items.end(), [&](const InboxItem& f) {
+    const auto& items = fresh.value().items;
+    const auto waiting = std::find_if(items.begin(), items.end(), [&](const InboxItem& f) {
         return f.kind == item.kind && f.session == item.session && f.candidate == item.candidate && f.milestone == item.milestone;
     });
-    if (!waiting) return fail("orch.inbox.gone", "this item is no longer waiting for a decision; the inbox was refreshed");
+    if (waiting == items.end()) return fail("orch.inbox.gone", "this item is no longer waiting for a decision; the inbox was refreshed");
     auto view = sessions_->load(item.session);
     if (!view.ok()) return view.error();
     switch (item.kind) {
@@ -281,8 +287,11 @@ Result<ModeDecision> ApprovalInboxActions::decide(const InboxItem& item, Decisio
         case InboxItemKind::Patch: {
             auto person = ws::DocumentBridge::attach(*song_, view.value().record.branch.str());
             if (!person.ok()) return person.error();
-            return decideCandidate(*song_, *sessions_, *ids_, now(), view.value(), person.value(), item.candidate, choice, actor,
-                                   std::move(rationale), area);
+            auto decision = decideCandidate(*song_, *sessions_, *ids_, now(), view.value(), person.value(), item.candidate, choice, actor,
+                                            std::move(rationale), area);
+            if (!decision.ok() && decision.error().code == "ws.service.stale" && !waiting->harmony.empty())  // MG-1623: say why
+                return fail(decision.error().code, decision.error().message + ". " + waiting->harmony.substr(0, waiting->harmony.size() - 1));
+            return decision;
         }
     }
     return fail("orch.inbox.choice", "unknown item");

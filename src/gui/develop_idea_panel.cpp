@@ -55,6 +55,9 @@ DevelopIdeaPanel::DevelopIdeaPanel(MainWindow* window, QWidget* parent) : QWidge
     undo_->setObjectName(QStringLiteral("developUndo"));
     repropose_ = panelButton(this, tr("Make a new proposal"));
     repropose_->setObjectName(QStringLiteral("developRepropose"));
+    reapply_ = panelButton(this, tr("Prepare it on the current song"));
+    reapply_->setObjectName(QStringLiteral("developReapply"));
+    reapply_->setAccessibleDescription(tr("Puts the same notes on the current version as a new proposal; nothing is changed until you accept it"));
     status_ = new QLabel(this);
     status_->setObjectName(QStringLiteral("developStatus"));
     status_->setWordWrap(true);
@@ -66,7 +69,7 @@ DevelopIdeaPanel::DevelopIdeaPanel(MainWindow* window, QWidget* parent) : QWidge
     row1->addWidget(accompany_);
     row1->addStretch(1);
     auto* row2 = new QHBoxLayout;
-    for (auto* b : {accept_, reject_, undo_, repropose_}) row2->addWidget(b);
+    for (auto* b : {accept_, reject_, undo_, reapply_, repropose_}) row2->addWidget(b);
     row2->addStretch(1);
     lay->addLayout(row1);
     lay->addWidget(tracks_);
@@ -80,6 +83,7 @@ DevelopIdeaPanel::DevelopIdeaPanel(MainWindow* window, QWidget* parent) : QWidge
     connect(reject_, &QPushButton::clicked, this, [this] { (void)rejectProposal(); });
     connect(undo_, &QPushButton::clicked, this, [this] { undoAccepted(); });
     connect(repropose_, &QPushButton::clicked, this, [this] { (void)repropose(); });
+    connect(reapply_, &QPushButton::clicked, this, [this] { (void)reapply(); });
     connect(w_->document(), &StudioDocument::changed, this, [this] { refresh(); });
     refresh();
     exposeLabelTextTree(this);
@@ -159,30 +163,86 @@ bool DevelopIdeaPanel::accompany() {
     current_ = set_.add(std::move(p.value()), spec.seed);
     outOfDate_ = false;
     acceptedToken_.clear();
-    QStringList lines;
-    for (const auto& l : shell::scopeDisplay(*set_.get(*current_), base)) lines << QString::fromStdString(l);
-    scope_->setText(lines.join('\n'));
+    newTracks_ = added;
+    readTracks_ = hook.value().sourceTracks;
+    madeOn_ = versionName();
+    placedOn_.clear();
+    showProposal();
     status_->setText(tr("Proposal ready; nothing is changed until you accept it."));
     refresh();
     return true;
+}
+
+void DevelopIdeaPanel::showProposal() {
+    QStringList lines;
+    for (const auto& l : shell::scopeDisplay(*proposal(), proposal()->base)) lines << QString::fromStdString(l);
+    scope_->setText(lines.join('\n'));
+}
+
+QString DevelopIdeaPanel::versionName() const {
+    StudioDocument* doc = w_->document();
+    if (doc->workspaceService())
+        if (const auto newest = doc->historyEntries(1); !newest.isEmpty()) return tr("version %1").arg(newest.front().number);
+    return tr("version %1").arg(doc->committedRevisionToken().section('-', -1));  // "legacy-12"
+}
+
+Result<ws::Reapplication> DevelopIdeaPanel::prepareAgain(const std::string& headToken) const {
+    if (w_->document()->workspaceReadOnly()) return Result<ws::Reapplication>::fail("ws.service.read_only", "the project is open read-only");
+    return ws::prepareReapplication(*proposal(), newTracks_, readTracks_, w_->document()->comp(), headToken);
+}
+
+bool DevelopIdeaPanel::reapply() {
+    if (!outOfDate_ || !proposal()) return false;
+    const QString token = w_->document()->revisionToken();  // first: a waiting edit becomes part of the version
+    auto again = prepareAgain(token.toStdString());
+    if (!again) {
+        offered_ = false;
+        status_->setText(tr("Not prepared: %1. Nothing was changed. Make a new proposal on the current version.")
+                             .arg(QString::fromStdString(again.error().message)));
+        refresh();
+        return false;
+    }
+    const auto seed = set_.seed(*current_).value_or(0);
+    (void)set_.reject(*current_);  // the out-of-date proposal can no longer be accepted
+    current_ = set_.add(std::move(again->proposal), seed);
+    newTracks_ = again->newTracks;
+    placedOn_ = versionName();
+    outOfDate_ = false;
+    showProposal();
+    status_->setText(tr("Prepared on the current song: the same part, made on %1, placed on %2; %3 notes added, %4 removed. "
+                        "Nothing is changed until you accept it.")
+                         .arg(madeOn_, placedOn_)
+                         .arg(again->notesAdded)
+                         .arg(again->notesRemoved));
+    refresh();
+    return true;
+}
+
+void DevelopIdeaPanel::refuseOutOfDate(const edit::ScopedProposal& p) {
+    StudioDocument* doc = w_->document();
+    outOfDate_ = true;
+    if (doc->revisionToken().toStdString() == p.baseToken) (void)doc->followCommittedHead();  // another window made the change
+    std::string text = shell::staleMessage(p.baseToken, doc->revisionToken().toStdString()).value_or(std::string());
+    if (const auto harmony = ws::harmonyWarning(p.base, doc->comp(), p.scope.begin, p.scope.end); !harmony.empty()) text += " " + harmony;
+    offered_ = prepareAgain({}).ok();
+    if (offered_) text += " Or prepare the same part on the current song: nothing it was made around has changed.";
+    status_->setText(QString::fromStdString(text));
 }
 
 bool DevelopIdeaPanel::acceptProposal() {
     const edit::ScopedProposal* p = proposal();
     if (!p || proposalState() != QStringLiteral("pending")) return false;
     StudioDocument* doc = w_->document();
-    const QString now = doc->revisionToken();
-    if (const auto stale = shell::staleMessage(p->baseToken, now.toStdString())) {
-        outOfDate_ = true;
-        status_->setText(QString::fromStdString(*stale));
+    if (doc->revisionToken().toStdString() != p->baseToken) {
+        refuseOutOfDate(*p);
         refresh();
         return false;
     }
     QString err;
-    if (!doc->approve(p->result, QString::fromStdString(p->baseToken), tr("Add bass and drums"), &err)) {
+    const QString label = placedOn_.isEmpty() ? tr("Add bass and drums") : tr("Add bass and drums (made on %1, placed on %2)").arg(madeOn_, placedOn_);
+    if (!doc->approve(p->result, QString::fromStdString(p->baseToken), label, &err)) {
         if (doc->lastErrorCode() == QStringLiteral("ws.service.stale")) {
-            outOfDate_ = true;
-            status_->setText(QString::fromStdString(*shell::staleMessage(p->baseToken, doc->revisionToken().toStdString())));
+            refuseOutOfDate(*p);
         } else {
             status_->setText(tr("Not accepted: %1. Nothing was changed.").arg(err));
         }
@@ -229,6 +289,16 @@ void DevelopIdeaPanel::refreshTracks() {
 void DevelopIdeaPanel::refresh() {
     refreshTracks();
     const QString st = proposalState();
+    if (st != QStringLiteral("out_of_date")) {
+        offered_ = false;
+    } else {  // checked again at every change of the song
+        const auto again = prepareAgain({});
+        if (offered_ && !again)
+            status_->setText(tr("The same part can no longer be placed on the current song: %1. Make a new proposal on the current version.")
+                                 .arg(QString::fromStdString(again.error().message)));
+        offered_ = again.ok();
+    }
+    reapply_->setVisible(offered_);
     const bool pending = st == QStringLiteral("pending");
     lock_->setEnabled(tracks_->count() > 0);
     accompany_->setEnabled(tracks_->count() > 0 && !pending);

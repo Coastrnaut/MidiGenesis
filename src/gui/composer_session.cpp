@@ -32,6 +32,7 @@
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/plan_bridge.h"
+#include "midigenesis/workspace/stale_edit.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
 namespace mg::gui {
@@ -391,6 +392,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     coordinator_.reset();
     state_ = std::move(created.state);
     docBase_ = doc_->revisionToken();  // MG-327: approvals are prepared against this version of the song
+    docBaseScore_ = doc_->comp();
     docBranch_ = doc_->activeBranchId();  // MG-382: and only on this branch
     saved_.clear();
     if (resuming_ && restored_) {  // MG-611 follow-up: candidates stored before the interruption are reused, not saved twice
@@ -446,6 +448,26 @@ void ComposerSessionService::cancel() {
     emit updated();
 }
 
+QString ComposerSessionService::harmonyNote(const std::string& pendingId) const {
+    const auto now = state_->current(), prepared = state_->pendingResult(pendingId);
+    if (!now || !prepared) return {};
+    const auto bars = ws::changedRange(now->project.score, prepared->project.score);
+    if (!bars) return {};
+    const auto harmony = ws::harmonyWarning(docBaseScore_, doc_->comp(), bars->first, bars->second);
+    return harmony.empty() ? QString() : QStringLiteral(" ") + q(harmony);
+}
+
+QString ComposerSessionService::harmonyNoteRestored(const ws::RevisionId& candidate, const std::string& baseToken) const {
+    auto* song = doc_->workspaceService();
+    if (!song) return {};
+    auto saved = song->snapshotAt(candidate.str());
+    if (!saved.ok() || saved->revision.parents.empty()) return {};
+    auto base = song->snapshotAt(saved->revision.parents.front().str());
+    if (!base.ok() || base->token.str() != baseToken) return {};  // not the version it was prepared on: nothing is guessed
+    const auto harmony = ws::harmonyWarning(base->envelope.score, doc_->comp(), saved->envelope.score);
+    return harmony.empty() ? QString() : QStringLiteral(" ") + q(harmony);
+}
+
 bool ComposerSessionService::approveRow(int row) {
     if (!coordinator_ && restored_) return approveRestored(row);
     if (!coordinator_ || isRunning() || row < 0 || row >= static_cast<int>(coordinator_->proposals().size())) {
@@ -462,7 +484,8 @@ bool ComposerSessionService::approveRow(int row) {
     // MG-327: the song may have changed since the session started (manual edits, another writer). Refuse before the
     // session records an approval, so the panel and the document never disagree; nothing is overwritten.
     if (doc_->revisionToken() != docBase_) {
-        note_ = tr("Not applied: ws.service.stale the song changed since this session was prepared; start a new session or review again.");
+        note_ = tr("Not applied: ws.service.stale the song changed since this session was prepared; start a new session or review again.") +
+                harmonyNote(p.pendingId);
         afterDecision();
         return false;
     }
@@ -487,6 +510,7 @@ bool ComposerSessionService::approveRow(int row) {
         return false;
     }
     docBase_ = doc_->revisionToken();
+    docBaseScore_ = doc_->comp();
     note_ = tr("Approved %1; the composition was updated (undo is available).").arg(q(p.id));
     afterDecision();
     return true;
@@ -511,7 +535,9 @@ bool ComposerSessionService::approveRestored(int row) {
     if (!doc_->acceptStoredCandidate(QString::fromStdString(p.candidateRevision->str()), QString::fromStdString(p.candidateHash),
                                      QString::fromStdString(p.baseToken), tr("Composer session: approve %1 (%2)").arg(q(p.id), q(p.role)), &why,
                                      docBranch_)) {
-        setStatus(tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why));
+        const bool stale = doc_->lastErrorCode() == QStringLiteral("ws.service.stale");
+        setStatus(tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why) +
+                  (stale ? harmonyNoteRestored(*p.candidateRevision, p.baseToken) : QString()));
         emit updated();
         return false;
     }

@@ -760,7 +760,7 @@ QList<StudioDocument::HistoryEntry> StudioDocument::historyEntries(int limit) co
     for (const auto& r : h.value()) {
         QString text = tr("Version %1: %2").arg(r.record.sequence).arg(qs(r.record.reason.substr(0, 80)));
         if (auto it = names.find(r.record.id.str()); it != names.end()) text += tr(" (%1)").arg(qs(it->second));
-        out.push_back(HistoryEntry{qs(r.record.id.str()), text});
+        out.push_back(HistoryEntry{qs(r.record.id.str()), text, r.record.sequence});
     }
     return out;
 }

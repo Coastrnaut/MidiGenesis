@@ -172,7 +172,8 @@ public:
     bool restoreVersion(const QString& target, QString* error = nullptr);
     struct HistoryEntry {
         QString revision;  // "rev_..."
-        QString text;      // "Version <sequence>: <reason> (<named versions>)"
+        QString text;      // "Version <sequence>: <reason> (<named versions>)"; at most 80 characters of the reason
+        qulonglong number = 0;  // <sequence>
     };
     QList<HistoryEntry> historyEntries(int limit = 200) const;  // active branch, newest first
 

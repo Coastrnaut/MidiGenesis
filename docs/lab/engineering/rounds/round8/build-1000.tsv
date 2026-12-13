@@ -35,3 +35,8 @@ MG-1396	c92b085fb; b15518e39; eb4189ad7	mgl.genre.kept_and_checked	yes, on the b
 MG-1398	881b6ecb0	mgl.decompile.plan_level_roundtrip	yes, on the branch	written, not run	yes
 MG-1399	e45903ab5	cli.compose.title_from_brief	yes, on the branch	written, not run	yes
 MG-1400	989954143; eb4189ad7	mgl.theme.remeter_3_4	yes, on the branch	written, not run	yes
+MG-2009	c5c1dfb80	core.register_planner; governance.r8_module_edges	yes, on the branch	written, not run	yes
+MG-1623	fa1b0d849; c6098fa40	backlog.cap_0225.ac05_stale_harmony_warning	yes, on the branch	written, not run	yes
+MG-1633	c5ce290fd; c6098fa40	backlog.cap_0228.ac04_disjoint_stale_edit_rebased	yes, on the branch	written, not run	yes
+MG-1614	38ff9938f; c6098fa40	backlog.cap_0223.ac07_duplicate_take_try_another_seed	yes, on the branch	written, not run	yes
+MG-2142	957dd3751	backlog.cap_0514.ac03_close_pairs_listed_for_review	yes, on the branch	written, not run	yes

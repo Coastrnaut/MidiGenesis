@@ -6,7 +6,6 @@ ai	core	24
 ai	generators	1	
 ai	theory	2	
 analysis	ai	3	
-analysis	arrange	1	cycle; MG-1054 findings read the arrange register windows (roleWindow, isPitchedTrack) for the register finding (integ-next record)
 analysis	composer	2	cycle
 analysis	core	76	
 analysis	evolution	1	cycle
@@ -15,7 +14,7 @@ analysis	generators	3	cycle
 analysis	mgl	5	
 analysis	midi	5	
 analysis	theory	9	cycle
-arrange	analysis	1	cycle
+arrange	analysis	1	
 arrange	core	14	
 arrange	generators	2	
 arrange	midi	1	MG-1066 song_from_source: SMF hash of the compared arms
