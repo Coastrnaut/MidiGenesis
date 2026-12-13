@@ -17,6 +17,8 @@ The lead decided in advance that the documented default is taken where it can be
 - Q: One curve per section, or one per track? → A: per section, with a start and an end value; this is the smallest form that meets the request.
 - Q: What does a note follow? → A: the mean velocity of each bar follows the curve; accents inside the bar stay.
 - Q: Which wins, ENERGY or the curve? → A: the curve.
+- Q: Do exact notes of the person and locked notes count in the mean of a bar? → A: no; the curve is measured on the notes it may change.
+- Q: Does a section that is made again alone get the same curve? → A: yes; the curve depends only on the bars of its section.
 
 ## User Scenarios & Testing
 
@@ -46,7 +48,8 @@ The lead decided in advance that the documented default is taken where it can be
 ### Functional Requirements
 
 - **FR-001**: A section of a plan MUST be able to name a start and an end velocity, 1 to 127; one value alone means the same value in every bar.
-- **FR-002**: For every track the mean velocity of the notes that start in a bar MUST be within one step of the curve at this bar.
+- **FR-002**: For every track the mean velocity of the notes that start in a bar, without exact notes of the person and locked notes, MUST be
+  within one step of the curve at this bar.
 - **FR-003**: Inside a bar a note that was louder than another MUST NOT become softer than it.
 - **FR-004**: Starts, lengths and pitches MUST NOT change.
 - **FR-005**: Exact notes of the person (PATCH) and locked notes MUST keep their velocity.
@@ -55,7 +58,7 @@ The lead decided in advance that the documented default is taken where it can be
 
 ## Success Criteria
 
-- **SC-001**: In the test plan 100 percent of the bars with notes are within one step of the curve.
+- **SC-001**: In the test plan, which has no exact or locked notes, 100 percent of the bars with notes are within one step of the curve.
 - **SC-002**: All fixed hashes of older plans stay.
 
 ## Assumptions
