@@ -10,6 +10,14 @@ velocity 50 to 100 cannot say so.
 
 ## Clarifications
 
+### Session 2026-12-13
+
+The lead decided in advance that the documented default is taken where it can be changed later.
+
+- Q: One curve per section, or one per track? → A: per section, with a start and an end value; this is the smallest form that meets the request.
+- Q: What does a note follow? → A: the mean velocity of each bar follows the curve; accents inside the bar stay.
+- Q: Which wins, ENERGY or the curve? → A: the curve.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - The section grows as written (Priority: P1)
