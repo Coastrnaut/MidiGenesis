@@ -76,7 +76,10 @@ A musician exports a stored version of a song with `studio export --format produ
 - A song without sections: `--clips all` is refused and says that the song has no sections; a bar range still works.
 - A section without a name: it is called `section`, and numbered when there are more.
 - Names that differ only in capital letters or in characters that a file name cannot hold: the later one gets a number, so that no folder is used twice.
-- The numbered name is already the name of another section: the next free number is used.
+- The numbered name is already the name of another section: that section keeps its name, and the next free number is used.
+- An item that is the name of a section and could also be read as a bar range (a section called `a=1-2`): the section is meant.
+- The song changes while the guided export is open: the list and the box follow the song when the list is made again, and an export that finds other files than the
+  listed ones writes nothing, as it does already.
 - The same clip twice in one list: refused.
 - A bar range outside the song, or one that ends before it starts: refused with the bars named.
 - A section that is called `all`: the word `all` still means all sections; the clips of that section are asked for with a bar range.
@@ -102,7 +105,7 @@ A musician exports a stored version of a song with `studio export --format produ
 - **FR-006**: `midi-export --preview` with `--clips` MUST list every clip with its name, its bars, the number of its files and its folder, and write nothing.
 - **FR-007**: `midi-export` MUST say in its result line how many clips it wrote, only when clips were asked for.
 - **FR-008**: The guided export MUST offer one box for a clip of every section, off by default, remembered after an export, and not available for a song without
-  sections.
+  sections. It MUST be reachable with the keyboard, with a letter of its own, and have a spoken name.
 - **FR-009**: The guided export MUST list every clip file before anything is written and write exactly the listed ones, also when
   the clips are the only thing ticked.
 - **FR-010**: The clips MUST be the same, byte for byte, whichever of the three ways they are asked for with the same song and options.
