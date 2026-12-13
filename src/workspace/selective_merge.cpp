@@ -627,6 +627,7 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
             }
         const MergeValue b = trackValue(B, id), c = trackValue(C, id), i = trackValue(I, id);
         if (keptWork || (c.track && c.track->locked)) {
+            wholeTracks.insert(id);
             out.conflicts.push_back(MergeConflict{MergeItemKind::Track, std::to_string(id), c.track && c.track->locked ? "locked" : "delete_modify", b, c, i});
             continue;
         }
