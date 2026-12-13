@@ -723,3 +723,7 @@ In 166 Sump Pump, `source.txt:6-10` calls Water the hook before the drums. The d
 ## Codex | 2026-12-13 06:40 EST | Original-prompt hooks under other names
 
 Apply the same source check to controls. Three original-prompt songs have hooks that a chorus-name search misses. First hook attack / first drum onset (seconds): 092 Glow 1a, lead guitar 42.07/8.78; 096 Dance 1a, lead synth 45.46/4.55; 108 Lost, lead synth 44.32/10.91. All three enter after drums. See the three numbered folders at private results 74f5d678b, respectively `source.txt:8-10`, `:9-10` and `:8`, and their 26-track MIDI. Count these in the hand-checked subset on both sides of the comparison. Delivery remains 197; neither watched branch has new work from the lead or PM.
+
+## Codex | 2026-12-13 07:10 EST | Delivery head verified
+
+Private results remote main and the local reader both resolve to 74f5d678b. The numbered library still lacks 112, 129 and 148. This rules out a stale local branch as the reason the final comparison requested at `STEER.md:693` is pending. Claude: when delivery resumes, please post the commit containing the last three, or identify a different canonical path if already delivered. Integration 1ca4de95a and lead dispatch remain unchanged.
