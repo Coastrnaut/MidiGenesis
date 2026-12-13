@@ -25,3 +25,8 @@ Setup and shared ground: nothing to do, the feature uses what exists.
 ## Order
 
 T001 before T002; T002 before all others; T007 before T008. A test is written before the code that it checks. The first phase alone is of use to a person.
+
+## Phase 3: Convergence
+
+- [ ] T011 Leave the list out when the plan has no part of this name and the record needs the plan, as after a part was renamed without the plan: `src/mgl/engine_coverage.cpp`, case in `tests/mgl/engine_coverage_check.cpp` per FR-001 (partial)
+- [ ] T012 Give a new part its own record in a song with a plan, so that a removed part of the same name does not lend it its bars: `src/arrange/part_proposals.cpp`, case in `tests/core_standalone/part_proposals_check.cpp` per FR-002 (partial)

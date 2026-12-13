@@ -28,3 +28,7 @@ Setup and shared ground: nothing to do, the feature uses what exists.
 ## Order
 
 T001 before T002; T002 before T003, T006 and T007. A test is written before the code that it checks. The first phase alone is of use to a person.
+
+## Phase 4: Convergence
+
+- [ ] T009 Name the valid roles and the usual engines of the role when a role or an engine is refused: `src/cli/studio/studio_part.cpp`, `src/arrange/part_proposals.cpp`, case in `tests/core_standalone/part_proposals_check.cpp` per Edge Cases (partial)
