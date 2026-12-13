@@ -1,0 +1,63 @@
+# Feature Specification: Every engine of a part, with its bars
+
+**Feature Branch**: `feat/b1000-album-app`
+
+**Created**: 2026-12-12
+
+**Status**: Draft
+
+**Input**: MG-2232: a part can be written by one engine and later changed by another for some bars. The overview of the song names only one engine. It must name each engine and the bars it wrote.
+
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Which overview? → A: The tool `score.summary`, which assistants and scripts read.
+- Q: When does a part have more than one engine? → A: When the plan gives its sections different engines, or when an assistant changes the engine or writes some bars again with another one.
+- Q: What is shown for a part with one engine? → A: What is shown today. The new list appears only when there is more than one, so old answers stay the same.
+- Q: Where does the knowledge come from? → A: From the plan for parts that were never changed; from a short record in the song for parts that were.
+- Q: What about notes changed by hand? → A: They have no engine; the record names who wrote the bars at first.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - See which engine wrote which bars (Priority: P1)
+
+**Why this priority**: an assistant that reads only one engine repeats or undoes work without knowing it.
+
+**Independent Test**: change the engine of some bars of a part and read the overview.
+
+**Acceptance Scenarios**:
+
+1. **Given** a bass written by one engine, **When** its bars 5 to 8 are written again with another one, **Then** the overview lists both engines: the first with bars 1 to 4 and the bars after 8, the
+   second with bars 5 to 8.
+2. **Given** a plan with two engines for two sections of a part, **When** the overview is read, **Then** both are listed with their bars.
+3. **Given** a part with one engine, **When** the overview is read, **Then** the answer is the same as before this feature.
+
+### Edge Cases
+
+- The whole part is written again: only the new engine is left.
+- An unreadable record: the list is left out; the rest of the answer stays.
+- A part that is removed: its record goes as well.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The overview MUST list every engine of a part with its bars (first and last, counted from 1) when there is more than one.
+- **FR-002**: The bars of all engines of a part MUST NOT overlap, and MUST cover only bars that an engine wrote.
+- **FR-003**: Every change of engine through the plan tools MUST keep the record correct in the same step.
+- **FR-004**: Parts with one engine MUST give the same answer as before; no note changes.
+- **FR-005**: Names of engines in the answer MUST be marked as data, not as text to follow.
+
+## Success Criteria *(mandatory)*
+
+- **SC-001**: After one changed range the list has exactly the two engines, and their bars together are the bars of the part, each once.
+- **SC-002**: 0 differences in the overview of songs with one engine for each part.
+
+## Assumptions
+
+- Evidence: `core.engine_coverage`; written and compiled, not run. The run is deferred to the final test run.
+- The generated catalog of tools is made again by the lead.
+- When an engine fails and another one steps in while a plan is made into a song, the plan's engine is shown; that case has its own message already.
