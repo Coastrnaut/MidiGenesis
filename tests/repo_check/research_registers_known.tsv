@@ -1,5 +1,5 @@
 # Known old breaks of the literature register conventions (MG-3446): rule, claim, name of the broken row.
-# State of the records: branch research/paper at 34fde8ff9 (2026-12-13). The records are kept only on that branch.
+# State of the records: branch research/paper at dffbdc1ea (2026-12-13). The records are kept only on that branch.
 # A broken row that is not listed fails the check; so does a listed row that is not broken any more. After a clean-up remove its lines.
 # Check a checkout of that branch (absolute paths; add --print-known to print today's list):
 #   mg_repo_check research-records --part registers --root <research checkout> --known <this file>
@@ -10,16 +10,6 @@ answer-code	C08	C08 answer 4
 answer-code	C17	C17-R1 answer 12
 answer-code	C20	C20 items answer 10
 answer-code	C20	C20-R1 answer 18
-# New on 2026-12-13, to be repaired by research: the next two rows. They come out when the record of C01 is corrected.
-directness	C01	C01-R3 link arxiv:2607.11334
-directness	C01	C01-R3 link arxiv:2609.23665
-directness	C02	C02-R2 link arxiv:2208.14345
-directness	C02	C02-R3 link doi:10.1080/09298215.2017.1367010
-directness	C06	C06-R4 link arxiv:2407.00215
-directness	C07	C07-R1 link doi:10.1145/568513.568515
-directness	C07	C07-R3 link doi:10.1145/568513.568515
-directness	C12	C12-R3 link arxiv:2610.15884
-directness	C19	C19-R2 link doi:10.1162/comj_a_00359
 internal-evidence	C14	C14-R1 contrary paper X7 (repository experiment, not literature)
 key-form	C01	C01-R1 contrary doi:10.48550/arxiv.2211.10435
 key-form	C01	C01-R1 contrary doi:10.48550/arxiv.2407.04331
