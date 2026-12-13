@@ -75,6 +75,8 @@ cli.catalog_describe_limits	same test, same sources, runs in test-release	yes
 cli.catalog_describe_unknown	same test, same sources, runs in test-release	yes
 cli.catalog_seed_sensitive	same test, same sources, runs in test-release	yes
 cli.export	same test, same sources, runs in test-release	yes
+cli.export_chord_symbols	same test, same sources, runs in test-release	yes
+cli.export_format0	same test, same sources, runs in test-release	yes
 cli.export_midi_rewritten	same test, same sources, runs in test-release	yes
 cli.export_midi_rewritten_song	same test, same sources, runs in test-release	yes
 cli.generate	same test, same sources, runs in test-release	yes
@@ -103,6 +105,7 @@ cli.judge_flip_mock	same test, same sources, runs in test-release	yes
 cli.judge_flip_mock_json	same test, same sources, runs in test-release	yes
 cli.judge_flip_recorded	same test, same sources, runs in test-release	yes
 cli.judge_flip_usage	same test, same sources, runs in test-release	yes
+cli.lanes.album	same test, same sources, runs in test-release	yes
 cli.lanes.export	same test, same sources, runs in test-release	yes
 cli.lanes.layouts	same test, same sources, runs in test-release	yes
 cli.listening_loop_package	same test, same sources, runs in test-release	yes
@@ -183,8 +186,10 @@ cli.mgl_validate_ok	same test, same sources, runs in test-release	yes
 cli.mgl_validate_parse_error	same test, same sources, runs in test-release	yes
 cli.mgl_validate_semantic_error	same test, same sources, runs in test-release	yes
 cli.midi_export	same test, same sources, runs in test-release	yes
+cli.midi_export.articulation_preview_matches	same test, same sources, runs in test-release	yes
 cli.midi_export.creates_folders	same test, same sources, runs in test-release	yes
 cli.midi_export.exclude_muted_song_file	same test, same sources, runs in test-release	yes
+cli.midi_export.no_program_changes	same test, same sources, runs in test-release	yes
 cli.midi_export_bad_map	same test, same sources, runs in test-release	yes
 cli.midi_export_bad_profile	same test, same sources, runs in test-release	yes
 cli.midi_export_missing_input	same test, same sources, runs in test-release	yes
@@ -271,6 +276,7 @@ cli.studio_client_cli_parity.shard3	same test, same sources, runs in test-releas
 cli.studio_client_cli_parity.shard4	same test, same sources, runs in test-release	yes
 cli.studio_critique_facts	same test, same sources, runs in test-release	yes
 cli.studio_export_ai_provenance	same test, same sources, runs in test-release	yes
+cli.studio_export_production	same test, same sources, runs in test-release	yes
 cli.unknown_option	same test, same sources, runs in test-release	yes
 cli.usage_exit_code	same test, same sources, runs in test-release	yes
 cli.validate_generated	same test, same sources, runs in test-release	yes
