@@ -15,7 +15,7 @@ Setup and shared ground: nothing to do, the feature uses what exists.
 
 **Independent test**: a song whose chords change; a pad written for it
 
-- [x] T003 [US2] `studio part add` in `src/cli/studio/studio_part.cpp` as in contracts/part-add.md (FR-003, FR-005, SC-003)
+- [x] T003 [US2] `studio part add` in `src/cli/studio/studio_part.cpp`, registered in `src/cli/studio/studio_commands.cpp`, as in contracts/part-add.md (FR-003, FR-005, SC-003)
 - [ ] T006 [US2] Key changes inside the song: `src/arrange/part_proposals.cpp` and a case in `tests/core_standalone/part_proposals_check.cpp` (edge case)
 - [ ] T007 [US2] The new part leaves its sound to the DAW when the song does: `src/arrange/part_proposals.cpp` (with MG-3552)
 

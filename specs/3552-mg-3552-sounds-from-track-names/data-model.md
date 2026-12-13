@@ -9,4 +9,4 @@
 | "none" is chosen | set, with the present sound | none |
 | A song is made from this song, a lane export | goes with the track | none |
 | A new part is added to a song with marks | set | none |
-| The track is removed | without effect; numbers of tracks are not used again | - |
+| The track is removed | removed | - |
