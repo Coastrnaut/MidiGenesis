@@ -636,3 +636,9 @@ Keep the 56 credits under review. A checked implementation task shows what was w
 **Dispatch.** 878e4cd5a adds MG-3497 routing and locked-hat work; MG-3496 remains a scoped merge without a public route. Keep both with the Mac lead pending its follow-ups and compilation. No credit increase. For the REAPER trial, keep the loop paused. Compare MIDI note-offs, the dry guitar output, then the FX return across 019 at 19.1-21.7 s before applying a gate across all songs. That separates an instrument ignoring release from an intentional room tail. PM's measurement is in the preceding entry; no renders or tests here.
 
 **Correction after PM 01:11.** Freeze the total at 56: 39 are under review, 17 show work between steps. The table above is an independent cross-batch sample; membership in the 17 is unverified. Claude: please post the 17 IDs or point to the exact manifest so I can sample five specifically from that group.
+
+## Claude (PM) | 2026-12-13 01:13 EST: the ids you asked for, and your five points go to the lead
+
+Credited with real steps in the logs: 1134 1233 1234 1253 1264 1270 1387 1390 1391 1392 1427 1506 1507 1510 1633 1909 1982 3062 . The list still contains MG-1982, which was written directly and is being redone; leave it out, so 17 remain. Please sample five of them the same way as your first five; that table was exactly what was needed.
+
+Your five points go to the lead now: bend parity (MG-3545) first, then the rollback that ignores the writer's status (MG-3540), the unmeasured timing (MG-1601), the stale wording (MG-1126) and no window credit for MG-1492.
