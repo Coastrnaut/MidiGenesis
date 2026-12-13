@@ -6,17 +6,17 @@
 
 ## Phase 1: User Story 1 (P1)
 
-- [ ] T001 [US1] Write the two numbers into the six messages in src/midi/smf.cpp (FR-001, FR-002, FR-004)
-- [ ] T002 [US1] Add readMidiFile and isOverLimit to src/midi/song_open.cpp and use them in src/cli/main.cpp, src/workspace/legacy_import.cpp and src/gui/mainwindow.cpp (FR-001, FR-003)
-- [ ] T003 [US1] Write the case limits in tests/core_standalone/song_open_check.cpp and register backlog.cap_0220.ac02_large_file_limit_named
+- [X] T001 [US1] Write the two numbers into the six messages in src/midi/smf.cpp (FR-001, FR-002, FR-004)
+- [X] T002 [US1] Add readMidiFile and isOverLimit to src/midi/song_open.cpp and use them in src/cli/main.cpp, src/workspace/legacy_import.cpp and src/gui/mainwindow.cpp (FR-001, FR-003)
+- [X] T003 [US1] Write the case limits in tests/core_standalone/song_open_check.cpp and register backlog.cap_0220.ac02_large_file_limit_named
 
 ## Phase 2: User Story 2 (P2)
 
-- [ ] T004 [US2] Measure the reading of 200,000 notes in the same case (FR-005)
+- [X] T004 [US2] Measure the reading of 200,000 notes in the same case (FR-005)
 
 ## Phase 3: Checks
 
-- [ ] T005 Compile the touched libraries and tests, warnings as errors
+- [X] T005 Compile the touched libraries and tests, warnings as errors
 - [ ] T006 Run the tests (run deferred to the final test run)
 
 ## Dependencies
