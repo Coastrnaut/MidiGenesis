@@ -14,3 +14,5 @@
 
 Constitution issues: none. Unmapped tasks: none. Requirements 7, success criteria 4, tasks 10, coverage 100%, critical 0,
 open findings 0.
+
+Converge, 2026-12-13: read again against stale_edit, the four windows that refuse an out-of-date part and their tests; 7 requirements, 4 success criteria, 8 scenarios and 5 edge cases are in the code. No gap; only the test run (T010) is open.
