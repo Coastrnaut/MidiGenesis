@@ -736,6 +736,124 @@ private slots:
         QCOMPARE(box->escapeButton(), box->button(QMessageBox::No));
     }
 
+    // MG-1382: each key works only with the focus in the panel, the same key pauses, stop goes back to the start bar, the
+    // four buttons name their keys, and a key the musician changed is the one named.
+    void panelKeysAndTheirNames() {
+        ws::MemoryWorkspaceStore store;
+        auto s = ws::WorkspaceService::create(store, "keys").take();
+        qt::TransportService t(false);
+        CompareDock dock([&s] { return &s; }, &t, nullptr);
+        auto* panel = dock.abPanel();
+        auto* ab = dock.abController();
+        dock.tabs()->setCurrentWidget(panel);
+        dock.show();
+        dock.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&dock));
+        const Composition a = longSong();
+        QVERIFY(ab->load(a, slowerCandidate(a), {}, "tokA", "candB").ok());
+        auto* start = panel->findChild<QSpinBox*>("abAuditionStartBar");
+        start->setValue(3);
+        start->setFocus();
+        QTest::keyClick(start, Qt::Key_P, Qt::ControlModifier);
+        QVERIFY(ab->playing());
+        QTest::keyClick(start, Qt::Key_P, Qt::ControlModifier);
+        QVERIFY(!ab->playing());
+        t.seek(10.0);
+        QTest::keyClick(start, Qt::Key_Period, Qt::ControlModifier);
+        QVERIFY(!ab->playing());
+        QVERIFY(atBarStart(ab->activeSong(), ab->position(), 3));
+        // The focus on the tabs of the dock, outside the panel: the keys do nothing there.
+        dock.tabs()->tabBar()->setFocus();
+        QVERIFY(!panel->isAncestorOf(QApplication::focusWidget()));
+        const QString outcome = panel->outcomeText();
+        QTest::keyClick(dock.tabs()->tabBar(), Qt::Key_P, Qt::ControlModifier);
+        QTest::keyClick(dock.tabs()->tabBar(), Qt::Key_T, Qt::ControlModifier);
+        QTest::keyClick(dock.tabs()->tabBar(), Qt::Key_A, Qt::ControlModifier | Qt::ShiftModifier);
+        QVERIFY(!ab->playing());
+        QCOMPARE(ab->active(), AbSide::A);
+        QCOMPARE(panel->outcomeText(), outcome);
+        // Every action has a button with a spoken name whose description names the key, also after the key was changed.
+        for (auto* sc : panel->findChildren<QShortcut*>())
+            if (sc->property("mgKeyId").toString() == QLatin1String("compare.abToggle")) sc->setKey(QKeySequence("Ctrl+Alt+Y"));
+        dock.hide();
+        dock.show();
+        const QList<QPair<QString, QString>> buttons{{"compare.abPlay", "abAuditionPlay"},
+                                                     {"compare.abToggle", "abAuditionToggle"},
+                                                     {"compare.abStop", "abAuditionStop"},
+                                                     {"compare.abAccept", "abAuditionAccept"}};
+        int seen = 0;
+        for (auto* sc : panel->findChildren<QShortcut*>())
+            for (const auto& [id, name] : buttons) {
+                if (sc->property("mgKeyId").toString() != id) continue;
+                ++seen;
+                auto* button = panel->findChild<QPushButton*>(name);
+                const QString key = sc->key().toString(QKeySequence::NativeText);
+                QVERIFY2(button && !key.isEmpty() && button->accessibleDescription().contains(key), qPrintable(name));
+                QVERIFY2(panel->keysText().contains(key), qPrintable(panel->keysText()));
+            }
+        QCOMPARE(seen, 4);
+        QVERIFY(!panel->keysText().contains("Ctrl+T,"));
+        for (const auto& d : namingDefects(panel)) QFAIL(qPrintable(d.rule + " " + d.path + " " + d.detail));
+    }
+
+    // MG-1382: a lock, a newer edit of the same note, and a version made while the question is open each refuse the
+    // candidate; the song, the candidate and the loaded pair stay as they were.
+    void acceptKeepsLocksAndNewerEdits() {
+        for (const QString& kind : {QString("locked"), QString("conflict"), QString("stale")}) {
+            ws::MemoryWorkspaceStore store;
+            auto s = ws::WorkspaceService::create(store, "refuse").take();
+            auto person = ws::DocumentBridge::attach(s).take();
+            Composition base = longSong();
+            base.tracks.pop_back();  // bass only
+            QVERIFY(person.edit(base, "seed").ok());
+            const auto task = ws::processIdGenerator().next<ws::IdKind::Task>().take();
+            const auto snap = s.snapshot("main").value();
+            orch::NotePatch patch;
+            orch::NoteModify change;
+            change.id = snap.envelope.score.tracks[0].notes[8].id;  // bar 3 beat 1
+            change.pitch = 43;
+            patch.modify = {change};
+            const auto checked = orch::checkNotePatch(snap.envelope.score, orch::IngestScope::bars("bass_specialist", 3, 6, {"Bass"}), patch);
+            const auto stored = orch::storeIngestedCandidate(s, ws::processIdGenerator(), task,
+                                                             orch::CandidateProvenance{"bass_specialist", "offline", "native", false}, snap,
+                                                             checked, ws::UtcTime{1700000000000})
+                                    .take();
+            Composition edited = person.score();
+            if (kind == QLatin1String("locked")) edited.tracks[0].notes[8].locked = true;
+            if (kind == QLatin1String("conflict")) edited.tracks[0].notes[8].pitch = 50;
+            if (kind != QLatin1String("stale")) QVERIFY2(person.edit(edited, "later").ok(), qPrintable(kind));
+
+            qt::TransportService t(false);
+            CompareDock dock([&s] { return &s; }, &t, nullptr);
+            dock.setPersonBridge([&person] { return &person; });
+            QVERIFY2(dock.openCandidate(QString::fromStdString(stored.recordHash)), qPrintable(dock.statusText()));
+            int questions = 0, changes = 0;
+            QString asked;
+            QObject::connect(&dock, &CompareDock::workspaceChanged, &dock, [&changes] { ++changes; });
+            std::size_t expected = s.history("main", 100).value().size();
+            dock.setConfirmer([&](const QString& question) {
+                ++questions;
+                asked = question;
+                auto other = ws::DocumentBridge::attach(s).take();  // a newer version while the question is open
+                Composition next = other.score();
+                next.tracks[0].notes[0].velocity = 70;
+                if (other.edit(next, "meanwhile").ok()) ++expected;
+                return true;
+            });
+            dock.abPanel()->requestAccept();
+            QCOMPARE(questions, kind == QLatin1String("stale") ? 1 : 0);
+            if (questions == 1) QVERIFY2(asked.contains("0 added, 0 removed, 0 moved, 1 changed"), qPrintable(asked));
+            QVERIFY2(dock.abPanel()->outcomeText().contains("Not accepted") && dock.abPanel()->outcomeText().contains("Nothing was changed"),
+                     qPrintable(kind + ": " + dock.abPanel()->outcomeText()));
+            QCOMPARE(s.history("main", 100).value().size(), expected);
+            QVERIFY(s.snapshot("main").value().envelope.score.tracks[0].notes[8].pitch != 43);
+            QCOMPARE(changes, 0);
+            QVERIFY(dock.abController()->loaded());
+            QCOMPARE(dock.abController()->pair()->b.tracks[0].notes[8].pitch, 43);
+            QVERIFY(orch::loadCandidate(s, stored.recordHash).ok());
+        }
+    }
+
     // MG-1382: the branch changes or the dock is closed while the question is open; nothing is written.
     void acceptAfterChange() {
         ws::MemoryWorkspaceStore store;

@@ -167,6 +167,18 @@ private slots:
         QCOMPARE(exp->scope, QString("panel:dockGenerators"));
         QCOMPARE(m->find("actionQuit")->key, QKeySequence(Qt::CTRL | Qt::Key_Q));
     }
+    // MG-1382: the four keys of the A/B panel exist in the Studio 2.0 window and share no key with anything else there.
+    void abPanelKeysAreFree() {
+        QTemporaryDir d;
+        MainWindow::Options o = opts(d);
+        o.shell = QStringLiteral("studio2");
+        MainWindow w(o);
+        const KeyActionMap* m = w.keyActionMap();
+        for (const char* id : {"compare.abToggle", "compare.abPlay", "compare.abStop", "compare.abAccept"}) {
+            QVERIFY2(m->find(id), id);
+            for (const auto& c : m->conflicts()) QVERIFY2(!c.ids.contains(QString::fromLatin1(id)), qPrintable(c.reason));
+        }
+    }
     void everyCriticalCommandReachable() {
         QTemporaryDir d;
         MainWindow w(opts(d));

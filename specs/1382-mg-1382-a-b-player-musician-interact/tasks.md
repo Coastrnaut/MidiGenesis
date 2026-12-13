@@ -53,3 +53,10 @@ T001..T003 give listening by key (first usable result); T004..T007 add the accep
 - [x] T014 Make "No" the default and the Escape answer of the question, and test both (FR-004)
 - [x] T015 Test the closed dock and the changed branch in `keyboardAccept` of `tests/gui/test_ab_audition.cpp`
 - [x] T016 Compile the touched targets in Release without a warning
+
+## Phase 8: Convergence (a test for each half)
+
+- [x] T017 Test slot panelKeysAndTheirNames: the same key pauses, stop goes back to the start bar, the keys do nothing outside the panel, every button names its key, and a changed key is the one named, per FR-001, FR-002, FR-003 and Edge Cases (partial) (written, not run)
+- [x] T018 Test slot acceptKeepsLocksAndNewerEdits: a locked note, a newer edit of the same note and a version made while the question is open each refuse the candidate and leave song, candidate and pair; the question counts the changes, per FR-004, FR-005 and FR-006 (partial) (written, not run)
+- [x] T019 Test slot abPanelKeysAreFree in tests/gui/test_keyboard_action_map.cpp: no conflict of the four keys in the Studio 2.0 window, per FR-008 (partial) (written, not run)
+- [x] T020 Test slot acceptedCandidateIsShown in tests/gui/test_review_hub.cpp: the studio window shows the version after Yes, per FR-007 (missing) (written, not run)

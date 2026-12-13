@@ -24,3 +24,10 @@ Converge, run once more on its own: 8 requirements, the 8 user-story scenarios, 
 line by line in the code. Looked at a second time, because a first reading passes over them easily: the question
 closed with the window, another song opened while it is open, and the outcome line after Yes (nothing clears it before
 the person can read it). All three hold. No new task.
+
+A named test for each half of every MUST. FR-001 and the outcome texts: keyboardAccept. FR-002, the list of keys:
+studio2TableMatchesLiveMap. FR-004, No first: acceptQuestionDefaultsToNo. FR-006, another branch or a closed dock:
+acceptAfterChange. Missing until today, now written: the pause with the same key, stop returning to the start bar, the
+keys outside the panel, the key in each button's description and a changed key (T015 ff.); the refusals for a lock, a
+newer edit and a stale version; the free keys in the Studio 2.0 window (the old conflict test looks at the classic
+window, which has no A/B panel); the studio window showing the new version.
