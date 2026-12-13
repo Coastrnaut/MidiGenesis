@@ -9,7 +9,9 @@
 //   regions (AC-5): two regions with their own swing are done, an overlapping one and one with nothing to swing are
 //           not done with their reasons, and their notes stay;
 //   lag     (AC-6): a bass 24 ticks behind every kick reports a constant lag of 24 ticks (25 ms at 120 bpm); a bass
-//           whose offsets vary reports none.
+//           whose offsets vary reports none;
+//   package (lead 2026-12-13 00:53): the song package writes kickBass and kickBassBudget only when on and reads them
+//           back; a request without them reads back off and 0.
 // Written and compiled; run in the owner's final test run (2026-12-12 direction). Usage: rhythm_guide_clauses_check [part].
 #include "mg_test_main.h"
 
@@ -20,6 +22,7 @@
 #include <vector>
 
 #include "midigenesis/core/project.h"
+#include "midigenesis/export/package.h"
 #include "midigenesis/generators/rhythm_guide.h"
 #include "midigenesis/midi/smf.h"
 
@@ -256,6 +259,22 @@ int partLag() {
 
 }  // namespace
 
+static int partPackage() {
+    gen::ComposeRequest on;
+    on.coordinatedKickBass = true;
+    on.kickBassBudget = 3;
+    const Json j = exporter::requestToJson(on);
+    CHECK(j["kickBass"].asBool(false) && j["kickBass"].isBool());
+    CHECK(j["kickBassBudget"].asInt(0) == 3);
+    const gen::ComposeRequest back = exporter::requestFromJson(j);
+    CHECK(back.coordinatedKickBass && back.kickBassBudget == 3);
+    const Json plain = exporter::requestToJson(gen::ComposeRequest{});
+    CHECK(!plain.contains("kickBass") && !plain.contains("kickBassBudget"));
+    const gen::ComposeRequest plainBack = exporter::requestFromJson(plain);
+    CHECK(!plainBack.coordinatedKickBass && plainBack.kickBassBudget == 0);
+    return 0;
+}
+
 MG_TEST_MAIN_ARGS(rhythm_guide_clauses_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "";
     if ((which.empty() || which == "delay") && partDelay() != 0) return 1;
@@ -264,6 +283,7 @@ MG_TEST_MAIN_ARGS(rhythm_guide_clauses_check, int argc, char** argv) {
     if ((which.empty() || which == "apart") && partApart() != 0) return 1;
     if ((which.empty() || which == "regions") && partRegions() != 0) return 1;
     if ((which.empty() || which == "lag") && partLag() != 0) return 1;
+    if ((which.empty() || which == "package") && partPackage() != 0) return 1;
     std::printf("rhythm_guide_clauses_check: OK\n");
     return 0;
 }

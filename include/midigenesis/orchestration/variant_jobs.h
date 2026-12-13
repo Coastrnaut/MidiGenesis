@@ -14,6 +14,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -86,6 +87,7 @@ struct VariantResult {
     std::string candidate;  // MG-363 record hash (stored only)
     bool created = false;   // stored: false when an identical candidate already existed
     std::optional<int> sameAs;  // stored: an earlier index of this job with the same candidate
+    std::string message;        // why an offline variant failed, in words; JSON "message", absent in other and older records
     std::string code;           // refused / failed code, or not-run reason (limit.requests | limit.tokens | limit.time | cancelled)
     std::int64_t requests = 0;
     std::optional<std::int64_t> tokens;  // reported; nullopt = unknown
@@ -179,6 +181,7 @@ struct VariantProduct {
     // MG-466 follow-up: the provider audit row of the request that produced this result (PersistentAuditProvider::
     // lastSeq), if any. A stored candidate gets that row linked and its MG-455 rationale recorded (traceStoredResult).
     std::optional<std::int64_t> auditSeq;
+    std::map<std::string, std::string> engineRecords;  // MG-2232: metadata entries of the regenerated tracks (core/engine_record.h)
 };
 // Pure computation over `work` (no store access); may run on any thread.
 using VariantGenerator = std::function<Result<VariantProduct>(const VariantWork& work)>;

@@ -3,6 +3,7 @@
 // Places and lengths are decimals until the last step, where Python cuts them off; the calculations keep its order.
 #include <algorithm>
 #include <cmath>
+#include <map>
 #include <tuple>
 
 #include "midigenesis/analysis/py_random.h"
@@ -28,6 +29,19 @@ struct Placed {
     std::string marks;
 };
 
+// Where a note was written, and where it really starts after its small shift.
+struct Begin {
+    double written = 0, real = 0;  // ticks
+};
+// A movement of the pitch: a slide, a fall, a DIP or a BEND. It is collected first and written when all notes are known.
+struct BendPoint {
+    double at = 0, halfSteps = 0;
+};
+struct Gesture {
+    std::vector<BendPoint> points;
+    double back = 0;  // where the pitch goes back to 0 at the latest
+};
+
 // One layer of a ready-made factory hit.
 struct HitLayer {
     const char* voice;
@@ -47,7 +61,7 @@ bool isOneOf(const std::vector<int>& list, int v) { return std::find(list.begin(
 
 class Player {
 public:
-    Player(Sheet& sheet, const Limits& limits) : sheet_(sheet), limits_(limits), random_(sheet.seed), lanes_(kLanes) { tempo(0, sheet.tempo); }
+    Player(Sheet& sheet, const Limits& limits) : sheet_(sheet), limits_(limits), random_(sheet.seed), lanes_(kLanes), begins_(kLanes), gestures_(kLanes) { tempo(0, sheet.tempo); }
 
     Performance play() {
         for (auto& section : sheet_.sections) playSection(section);
@@ -59,6 +73,7 @@ public:
                 if (std::none_of(sheet_.sections.begin(), sheet_.sections.end(), [&](const SectionText& s) { return s.name == name; }))
                     sheet_.say(layer.line, true, "LAYER names a section \"" + name + "\" that does not exist");
             }
+        for (std::size_t lane = 0; lane < lanes_.size(); ++lane) writeBends(lane);
         finishNotes();
         return std::move(out_);
     }
@@ -85,6 +100,7 @@ private:
         const int spread = code == "SEQ" || code == "ARP" || code == "SUB" ? 1 : 3;
         const int shift = random(lanes()[static_cast<std::size_t>(lane)].loose);
         countEvents(pitches.size());
+        begins_[static_cast<std::size_t>(lane)].push_back({at, std::max(0.0, std::trunc(at + shift))});
         for (int p : pitches) {
             Note n;
             n.velocity = std::clamp(loudness + random(spread), 1, 127);
@@ -99,15 +115,23 @@ private:
         lanes_[static_cast<std::size_t>(lane)].controls.push_back({static_cast<Tick>(std::max(0.0, std::trunc(at))), type, a, b});
     }
     void controller(int lane, double at, int number, double value) { event(lane, at, ControlType::ControlChange, number, cutOff(value, 0, 127)); }
-    void bend(int lane, double at, double halfSteps) { event(lane, at, ControlType::PitchBend, 0, cutOff(8192 + halfSteps * 4096, 0, 16383) - 8192); }
+    // `hold`: ticks from the last point until the pitch goes back to 0.
+    void gesture(int lane, std::vector<BendPoint> points, double hold = 0) {
+        countEvents(points.size() + 1);
+        const double back = points.back().at + hold;
+        gestures_[static_cast<std::size_t>(lane)].push_back({std::move(points), back});
+    }
 
     void ornament(int lane, double at, double length, const std::string& marks) {
         const double n = std::min(length, 2.0);
-        if (marks.find('/') != std::string::npos)  // slides up into the note
-            for (int k = 0; k <= 8; ++k) bend(lane, at + k * n * kStep / 16, -2 * (1 - k / 8.0));
+        std::vector<BendPoint> points(9);
+        if (marks.find('/') != std::string::npos) {  // slides up into the note
+            for (int k = 0; k <= 8; ++k) points[static_cast<std::size_t>(k)] = {at + k * n * kStep / 16, -2 * (1 - k / 8.0)};
+            gesture(lane, points);
+        }
         if (marks.find('\\') != std::string::npos) {  // falls off at the end
-            for (int k = 0; k <= 8; ++k) bend(lane, at + (length - n + k * n / 8) * kStep, -2 * k / 8.0);
-            bend(lane, at + length * kStep + 40, 0);
+            for (int k = 0; k <= 8; ++k) points[static_cast<std::size_t>(k)] = {at + (length - n + k * n / 8) * kStep, -2 * k / 8.0};
+            gesture(lane, points, 40);
         }
         if (marks.find('~') != std::string::npos) {  // vibrato on the second half
             controller(lane, at + length * kStep * .4, 1, 70);
@@ -119,10 +143,13 @@ private:
         const auto& v = c.values;
         for (int lane : where) {
             if (c.kind == "DIP") {
-                for (int k = 0; k <= 8; ++k) bend(lane, at + k * v[1] * kStep / 8, v[0] * (1 - std::abs(k - 4) / 4.0));
+                std::vector<BendPoint> points;
+                for (int k = 0; k <= 8; ++k) points.push_back({at + k * v[1] * kStep / 8, v[0] * (1 - std::abs(k - 4) / 4.0)});
+                gesture(lane, std::move(points));
             } else if (c.kind == "BEND") {
-                for (int k = 0; k <= 16; ++k) bend(lane, at + k * v[2] * kStep / 16, v[0] + (v[1] - v[0]) * k / 16);
-                bend(lane, at + v[2] * kStep + 30, 0);
+                std::vector<BendPoint> points;
+                for (int k = 0; k <= 16; ++k) points.push_back({at + k * v[2] * kStep / 16, v[0] + (v[1] - v[0]) * k / 16});
+                gesture(lane, std::move(points), 30);
             } else {
                 const bool swell = c.kind == "SWELL";
                 const int number = swell ? 11 : static_cast<int>(v[0]);
@@ -378,6 +405,57 @@ private:
 
     // ------------------------------------------------ the finished lanes
 
+    // A note can start a few ticks early or late, so the bends go by its real start:
+    // - back to 0 at the latest where the next note really starts, and not at all if another gesture has begun by then;
+    // - a gesture that starts with a note starts with it, also when the note is early;
+    // - where two gestures overlap, the later one counts while it runs.
+    // A note that was written to start inside a gesture stays bent: that is music, for example a band that slides down together.
+    void writeBends(std::size_t lane) {
+        std::vector<Gesture>& gestures = gestures_[lane];
+        if (gestures.empty()) return;
+        std::vector<Begin>& begins = begins_[lane];
+        std::sort(begins.begin(), begins.end(), [](const Begin& a, const Begin& b) { return std::tie(a.written, a.real) < std::tie(b.written, b.real); });
+        std::vector<double> firstFrom(begins.size());  // the earliest real start of this note and all that were written after it
+        for (std::size_t i = begins.size(); i-- > 0;) firstFrom[i] = i + 1 < begins.size() ? std::min(begins[i].real, firstFrom[i + 1]) : begins[i].real;
+        const auto writtenBefore = [](const Begin& b, double tick) { return b.written < tick; };
+
+        work(begins.size() + gestures.size());
+        for (Gesture& g : gestures) {
+            const double first = g.points.front().at, end = g.points.back().at;
+            if (g.points.back().halfSteps == 0) {  // its last point is the way back
+                g.points.pop_back();
+                g.back = end;
+            }
+            for (auto b = std::lower_bound(begins.begin(), begins.end(), first - 1, writtenBefore); b != begins.end() && b->written < first + 1; ++b) {
+                work(1);
+                if (b->written > first - 1) g.points.front().at = std::min(g.points.front().at, b->real);
+            }
+            const auto next = std::lower_bound(begins.begin(), begins.end(), end - 1, writtenBefore);
+            if (next != begins.end()) g.back = std::min(g.back, firstFrom[static_cast<std::size_t>(next - begins.begin())]);
+            std::erase_if(g.points, [&](const BendPoint& p) { return p.at >= g.back; });
+        }
+        std::erase_if(gestures, [](const Gesture& g) { return g.points.empty(); });
+        std::stable_sort(gestures.begin(), gestures.end(), [](const Gesture& a, const Gesture& b) { return a.points.front().at < b.points.front().at; });
+
+        std::map<Tick, double> bends;
+        for (std::size_t i = 0; i < gestures.size(); ++i) {
+            const Gesture& g = gestures[i];
+            std::vector<const Gesture*> later;  // those that start while this one runs
+            for (std::size_t j = i + 1; j < gestures.size() && gestures[j].points.front().at <= g.back; ++j) {
+                work(1);
+                if (gestures[j].points.front().at > g.points.front().at) later.push_back(&gestures[j]);
+            }
+            work(later.size() * (g.points.size() + 1));
+            for (const BendPoint& p : g.points)
+                if (std::none_of(later.begin(), later.end(), [&](const Gesture* x) { return x->points.front().at <= p.at && p.at < x->back; }))
+                    bends[static_cast<Tick>(p.at)] = p.halfSteps;
+            if (std::none_of(later.begin(), later.end(), [&](const Gesture* x) { return x->points.front().at <= g.back && g.back <= x->back; }))
+                bends[static_cast<Tick>(g.back)] = 0;
+        }
+        for (const auto& [tick, halfSteps] : bends)
+            lanes_[lane].controls.push_back({tick, ControlType::PitchBend, 0, cutOff(8192 + halfSteps * 4096, 0, 16383) - 8192});
+    }
+
     // Two notes of one key never sound together: the first ends before the second starts.
     void finishNotes() {
         const Tick last = now_ + kTail;
@@ -412,6 +490,8 @@ private:
     const Limits& limits_;
     analysis::pyrandom::PyRandom random_;
     std::vector<LaneMusic> lanes_;
+    std::vector<std::vector<Begin>> begins_;     // by lane
+    std::vector<std::vector<Gesture>> gestures_;  // by lane
     Performance out_;
     const SectionText* section_ = nullptr;
     std::vector<Tick> starts_;  // of the bars of this section, and its end

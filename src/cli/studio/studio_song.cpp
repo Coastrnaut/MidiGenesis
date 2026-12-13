@@ -303,7 +303,7 @@ Json planJson(const orch::PlanAttemptView& v, const std::string& source) {
     Json div = Json::array();
     for (const auto& d : v.divergences) div.push(orch::divergenceText(d, v.translation));
     p["divergences"] = div;
-    if (!v.flags.empty()) p["flags"] = analysis::songFlagsJson(v.flags);  // MG-1982: these three only when there is something to say
+    if (!v.flags.empty()) p["flags"] = mgl::songFlagsJson(v.flags);  // MG-1982: these three only when there is something to say
     if (!v.translation.empty()) p["translation"] = orch::planTranslationJson(v.translation);
     if (const std::string used = orch::planValuesUsedText(v.translation); !used.empty()) p["from_plan"] = used;  // MG-1280 amendment 001
     if (const std::string added = orch::planAddedText(v.translation); !added.empty()) p["added"] = added;  // MG-3546 amendment 001
@@ -559,7 +559,7 @@ R cmdSongCreate(Invocation& inv) {
     }
     const std::string source = rec["source"].asString();
     out["plan"] = planJson(*view, source);
-    if (analysis::countsApart(view->flags)) inv.warnings.push_back("the plan is valid, but it is not counted as a success: " + analysis::songFlagsText(view->flags));  // MG-1982
+    if (mgl::countsApart(view->flags)) inv.warnings.push_back("the plan is valid, but it is not counted as a success: " + mgl::songFlagsText(view->flags));  // MG-1982
     genreUsed = source == orch::kPlanSourceOffline ? offlineGenreUsed(base) : (in.brief.genre ? lower(*in.brief.genre) : !in.planGenre.empty() ? in.planGenre : std::string(kDefaultGenre));
     if (!in.requestedGenre.empty() && !in.brief.genre && in.planGenre.empty())
         inv.warnings.push_back("the brief's genre hint '" + in.requestedGenre + "' names no genre profile of this build; the plan used '" + genreUsed + "'");
@@ -664,7 +664,7 @@ R cmdSongCreate(Invocation& inv) {
     out["revision"]["branch"] = draft;
     out["revision"]["id"] = head->revision.id.str();
     out["revision"]["content_hash"] = head->revision.envelopeHash;
-    if (const auto flags = analysis::songFlags(head->envelope.score); !flags.empty()) out["flags"] = analysis::songFlagsJson(flags);  // MG-1982: of the finished song
+    if (const auto flags = mgl::songFlags(head->envelope.score); !flags.empty()) out["flags"] = mgl::songFlagsJson(flags);  // MG-1982: of the finished song
     if (const std::string mixed = exporter::channelConflictText(head->envelope.score); !mixed.empty()) out["shared_channels"] = mixed;  // MG-3546 amendment 001
     out["specialists"] = orch::songSpecialistsJson(orch::songSpecialistsWithoutRoles());  // MG-3517
     if (prm["out"].isString()) {
@@ -778,7 +778,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "draft": {"type": "string"}, "brief_sha256": {"type": "string"}, "brief_file": {"type": "object"}, "seed": {"type": "integer"},
     "layers": {"type": "object", "description": "when a number was chosen: chosen, plan_max_tokens (the answer tokens the plan may take), cost"},
     "resumed": {"type": "boolean"}, "calls": {"type": "integer"},
-    "plan": {"type": "object", "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source), translation (what became of each part of the brief); from_plan (the tempo or metre that nobody chose and that the plan decided), flags (no notes, silent section, ...) and repair (failed checks, changed and dropped statements) when there are any"},
+    "plan": {"type": "object", "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source), translation (what became of each part of the brief); from_plan (the tempo or metre that nobody chose and that the plan decided), flags (no notes, silent section, ...; no flag is no proof of a good song) and repair (failed checks, changed and dropped statements) when there are any"},
     "review": {"type": "object", "description": "restored: the brief fields restored on the reviewed plan"},
     "generation_plan_sha256": {"type": "string"},
     "revision": {"type": "object", "description": "branch, id, content_hash of the draft head"},
@@ -788,7 +788,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
         "requested": {"type": "string"}, "used": {"type": "string"}, "fallback_announced": {"type": "boolean"}, "default": {"type": "string"},
         "available": {"type": "array", "items": {"type": "string"}}}},
     "abandoned": {"type": "array", "items": {"type": "string"}},
-    "flags": {"type": "array", "items": {"type": "object"}, "description": "from generate on, when the finished song has no notes, a silent section or the like; counts_apart true: not a success"},
+    "flags": {"type": "array", "items": {"type": "object"}, "description": "from generate on, when the finished song has no notes, a silent section or the like; counts_apart true: not a success; no flag is no proof of a good song"},
     "shared_channels": {"type": "string", "description": "once the song is made, when tracks with different instruments share a MIDI channel: a sentence that names the first two"},
     "specialists": {"type": "array", "items": {"type": "object"}, "description": "once the song is made: role, run and reason of the harmony, percussion, counterpoint and expression specialists"},
     "output": {"type": "object"}, "plan_output": {"type": "object"}}})js";

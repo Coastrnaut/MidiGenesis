@@ -2,6 +2,7 @@
 #include "midigenesis/core/call_guard.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/theory/theory.h"
 
 #include <algorithm>
@@ -593,7 +594,7 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
         RawTrack tr;
         int ch = t.channel & 0x0F;
         tr.events.push_back(meta(0, 0x03, textBytes(t.name.empty() ? roleName(t.role) : t.name)));
-        bool initialProgram = ch != kPercussionChannel || t.program != 0;
+        bool initialProgram = (ch != kPercussionChannel || t.program != 0) && !hasOnlyPreviewSound(c, t);  // MG-3552
         std::vector<ControlEvent> controls = t.controls;
         std::size_t programAfter = 0;  // number of leading controls written before the initial program
         if (v3) {
@@ -925,6 +926,8 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
             if (tr.notes.empty() && tr.controls.empty()) continue;
             tr.id = c.allocateId();
             for (auto& n : tr.notes) n.id = c.allocateId();
+            const bool changesProgram = std::any_of(tr.controls.begin(), tr.controls.end(), [](const ControlEvent& ce) { return ce.type == ControlType::ProgramChange; });
+            if (!changesProgram && hasProgram.count(ch) == 0) rep.tracksWithoutProgram.push_back(tr.id);
             tr.role = inferRole(ch, tr.program);
             tr.name = name.empty() ? roleName(tr.role) : (byChannel.size() > 1 ? name + " ch" + std::to_string(ch + 1) : name);
             tr.engine = "import";

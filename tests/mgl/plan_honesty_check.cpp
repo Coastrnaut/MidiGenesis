@@ -14,7 +14,7 @@
 
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/analysis/analysis.h"
-#include "midigenesis/analysis/song_flags.h"
+#include "midigenesis/mgl/song_flags.h"
 #include "midigenesis/composer/ai_song_flow.h"
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/evolution/comparative_benchmark.h"
@@ -60,7 +60,7 @@ mgl::CompileResult compiled(const std::string& text) {
     return parsed.ok() ? mgl::compile(*parsed.document) : mgl::CompileResult{};
 }
 
-std::vector<std::string> codes(const std::vector<analysis::SongFlag>& flags) {
+std::vector<std::string> codes(const std::vector<mgl::SongFlag>& flags) {
     std::vector<std::string> out;
     for (const auto& f : flags) out.push_back(f.code);
     return out;
@@ -103,18 +103,18 @@ bench::RealArmBudget oneAnswer() {
 int flaggedWithoutNotes() {
     // The two shapes: accepted, flagged, with the reason.
     const auto noTrack = mgl::checkPlan(kNoTrack);
-    PH_CHECK(noTrack.ok() && codes(noTrack.flags) == std::vector<std::string>{analysis::kFlagNoNotes});
+    PH_CHECK(noTrack.ok() && codes(noTrack.flags) == std::vector<std::string>{mgl::kFlagNoNotes});
     PH_CHECK(noTrack.flags[0].countsApart && noTrack.flags[0].message == "the song has no notes: there is no track");
     const auto silent = mgl::checkPlan(kSilentTracks);
-    PH_CHECK(silent.ok() && codes(silent.flags) == std::vector<std::string>{analysis::kFlagNoNotes});
+    PH_CHECK(silent.ok() && codes(silent.flags) == std::vector<std::string>{mgl::kFlagNoNotes});
     PH_CHECK(silent.flags[0].message == "the song has no notes: none of its 2 tracks plays a note");
     PH_CHECK(compiled(kNoTrack).ok());  // the song itself is still given
 
     const auto section = mgl::checkPlan(kSilentSection);
-    PH_CHECK(section.ok() && codes(section.flags) == std::vector<std::string>{analysis::kFlagEmptySection});
+    PH_CHECK(section.ok() && codes(section.flags) == std::vector<std::string>{mgl::kFlagEmptySection});
     PH_CHECK(section.flags[0].section == "B" && section.flags[0].bar == 5 && section.flags[0].countsApart);
     const auto onePitch = mgl::checkPlan(kOnePitchClass);
-    PH_CHECK(onePitch.ok() && codes(onePitch.flags) == std::vector<std::string>{analysis::kFlagOnePitchClass});
+    PH_CHECK(onePitch.ok() && codes(onePitch.flags) == std::vector<std::string>{mgl::kFlagOnePitchClass});
     PH_CHECK(mgl::checkPlan(kOrdinary).ok() && mgl::checkPlan(kOrdinary).flags.empty());
 
     // No shipped example with notes in every section is counted apart.
@@ -133,7 +133,7 @@ int flaggedWithoutNotes() {
         }
         if (!everySection) continue;
         ++examined;
-        PH_CHECK(!analysis::countsApart(analysis::songFlags(song)));
+        PH_CHECK(!mgl::countsApart(mgl::songFlags(song)));
     }
     PH_CHECK(examined > 0);
 
@@ -142,16 +142,16 @@ int flaggedWithoutNotes() {
     for (auto& t : held.tracks)
         for (auto& n : t.notes)
             if (n.start == 0) n.duration = held.timeMap.barToTick(8);
-    PH_CHECK(analysis::songFlags(held).empty());
+    PH_CHECK(mgl::songFlags(held).empty());
 
     // Written and read again.
-    PH_CHECK(analysis::songFlagsFromJson(analysis::songFlagsJson(section.flags)) == section.flags);
-    PH_CHECK(analysis::songFlagsFromJson(Json()).empty());
+    PH_CHECK(mgl::songFlagsFromJson(mgl::songFlagsJson(section.flags)) == section.flags);
+    PH_CHECK(mgl::songFlagsFromJson(Json()).empty());
 
     // The assistant's tools say it too, and say nothing about an ordinary plan.
     for (const char* tool : {"mgl.validate", "mgl.lint"}) {
         const Json flagged = callTool(tool, withSource(kNoTrack));
-        PH_CHECK(flagged["flags"].isArray() && flagged["flags"].asArray()[0]["code"].asString() == analysis::kFlagNoNotes);
+        PH_CHECK(flagged["flags"].isArray() && flagged["flags"].asArray()[0]["code"].asString() == mgl::kFlagNoNotes);
         PH_CHECK(flagged["flags"].asArray()[0]["counts_apart"].asBool());
         PH_CHECK(!callTool(tool, withSource(kOrdinary)).contains("flags"));
     }
@@ -167,13 +167,13 @@ int flaggedWithoutNotes() {
     arguments["session_id"] = Json(session.value());
     const Json candidate = callTool("mgl.compile_candidate", arguments, sessions.value().get());
     PH_CHECK(candidate["candidate_id"].isString() && candidate["notes"].asInt() == 0);  // kept
-    PH_CHECK(candidate["flags"].asArray()[0]["code"].asString() == analysis::kFlagNoNotes);
+    PH_CHECK(candidate["flags"].asArray()[0]["code"].asString() == mgl::kFlagNoNotes);
     Json target = Json::object();
     target["session_id"] = Json(session.value());
     target["project_id"] = candidate["project_id"];
     target["candidate_id"] = candidate["candidate_id"];
     const Json summary = callTool("score.summary", target, sessions.value().get());
-    PH_CHECK(summary["flags"].asArray()[0]["code"].asString() == analysis::kFlagNoNotes);
+    PH_CHECK(summary["flags"].asArray()[0]["code"].asString() == mgl::kFlagNoNotes);
     std::error_code ignored;
     fs::remove_all(root, ignored);
 
@@ -195,7 +195,7 @@ int flaggedWithoutNotes() {
         report.cells.push_back(cell);
         prompt.id = "Q002";
     }
-    PH_CHECK(report.cells[0].flags.empty() && analysis::countsApart(report.cells[1].flags));
+    PH_CHECK(report.cells[0].flags.empty() && mgl::countsApart(report.cells[1].flags));
     const Json written = bench::reportToJson(report);
     const Json& cells = written["cells"];
     PH_CHECK(!cells.asArray()[0].contains("flags") && cells.asArray()[1]["flags"].asArray().size() == 1);
@@ -241,7 +241,7 @@ int flaggedPlanIsStored() {
     auto model = std::make_shared<ai::ScriptedModelProvider>("scripted-planner", ai::claudeCapabilities(), std::vector<ai::StructuredResponse>{answer(kNoTrack)});
     const auto out = planner.run(*model, brief(), ticket.value().hash);
     PH_CHECK(out.ok() && out.value().status == orch::LlmPlanStatus::Proposed && model->calls() == 1);
-    PH_CHECK(codes(out.value().flags) == std::vector<std::string>{analysis::kFlagNoNotes});
+    PH_CHECK(codes(out.value().flags) == std::vector<std::string>{mgl::kFlagNoNotes});
     PH_CHECK(out.value().repair.empty());
     const auto stored = planner.attempt(out.value().attempt);
     PH_CHECK(stored.ok() && stored.value() && stored.value()->flags == out.value().flags && stored.value()->translation == out.value().translation);
@@ -286,18 +286,18 @@ Composition drumAndBass(int drumPitch, int drumChannel) {
 
 int pitchedDrumBassClash() {
     for (int pitch : {36, 48, 55, 60}) {  // on the note, an octave, harmonics 3 and 4
-        const auto flags = analysis::songFlags(drumAndBass(pitch, 5));
-        PH_CHECK(codes(flags) == std::vector<std::string>{analysis::kFlagDrumOnBass});
+        const auto flags = mgl::songFlags(drumAndBass(pitch, 5));
+        PH_CHECK(codes(flags) == std::vector<std::string>{mgl::kFlagDrumOnBass});
         PH_CHECK(flags[0].track == "TOM" && flags[0].bar == 1 && !flags[0].countsApart);
     }
-    PH_CHECK(analysis::songFlags(drumAndBass(36, 5))[0].message.find("on the bass note") != std::string::npos);
-    PH_CHECK(analysis::songFlags(drumAndBass(48, 5))[0].message.find("12 semitones above") != std::string::npos);
-    PH_CHECK(analysis::songFlags(drumAndBass(41, 5)).empty());                  // a fourth; the same note comes later only
-    PH_CHECK(analysis::songFlags(drumAndBass(48, kPercussionChannel)).empty());  // an ordinary kit
+    PH_CHECK(mgl::songFlags(drumAndBass(36, 5))[0].message.find("on the bass note") != std::string::npos);
+    PH_CHECK(mgl::songFlags(drumAndBass(48, 5))[0].message.find("12 semitones above") != std::string::npos);
+    PH_CHECK(mgl::songFlags(drumAndBass(41, 5)).empty());                  // a fourth; the same note comes later only
+    PH_CHECK(mgl::songFlags(drumAndBass(48, kPercussionChannel)).empty());  // an ordinary kit
     // A name from an imported file stays short and on one line.
     Composition imported = drumAndBass(36, 5);
     imported.tracks[1].name = "TOM\nnext line" + std::string(500, 'x');
-    const auto named = analysis::songFlags(imported);
+    const auto named = mgl::songFlags(imported);
     PH_CHECK(named.size() == 1 && named[0].track.size() <= 64 && named[0].message.size() < 250);
     PH_CHECK(named[0].track.find('\n') == std::string::npos && named[0].message.find('\n') == std::string::npos);
     return 0;
@@ -485,6 +485,13 @@ int repairDroppedMaterial() {
     const auto fromBroken = orch::compareStatements(broken, kOrdinary);
     PH_CHECK(fromBroken.size() == 1 && hasChange(fromBroken, "TRACK", "LEAD", "dropped"));
     PH_CHECK(orch::compareStatements(kOrdinary, "// a comment\n" + kOrdinary).empty());
+    // Spaces beside a sign mean nothing; those in a text in quotes and between words do.
+    PH_CHECK(orch::compareStatements("TRACK BASS { ENGINE bass_octave; ROLE BASS }", "TRACK BASS {ENGINE bass_octave ;\n ROLE  BASS}").empty());
+    PH_CHECK(orch::compareStatements("COMPOSITION \"a ; b\"", "COMPOSITION \"a;b\"").size() == 1);
+    const auto channels = orch::compareStatements("MGL 1\nTEMPO 120\n", "MGL 1\nCHANNELS REPEAT\nTEMPO 120\n");
+    PH_CHECK(channels.size() == 1 && channels[0].statement == "CHANNELS" && channels[0].change == "added");
+    const auto renamed = orch::compareStatements("SECTION A 4 BARS\n", "SECTION B 4 BARS\n");
+    PH_CHECK(renamed.size() == 2 && hasChange(renamed, "SECTION", "A", "dropped") && hasChange(renamed, "SECTION", "B", "added"));
     PH_CHECK(hasChange(orch::compareStatements(kNoTrack, kOrdinary), "TRACK", "BASS", "added"));
 
     // Through the planner: stored with the failed checks and read again.
@@ -549,6 +556,12 @@ int identicalRanges() {
     PH_CHECK(acts.ok());
     const auto acting = mgl::identicalOutputRanges(*acts.document);
     PH_CHECK(acting.compiled && acting.valuesTried == 1 && acting.ranges.empty());
+    // A value that counts in one section only is tried too.
+    const auto inOne = mgl::parseText(kHead + kForm + "TRACK KEYS { ENGINE comp_block; ROLE PIANO; IN B { DENSITY 0.9 } }\n");
+    PH_CHECK(inOne.ok());
+    const auto oneSection = mgl::identicalOutputRanges(*inOne.document);
+    PH_CHECK(oneSection.compiled && oneSection.valuesTried == 1);
+    for (const auto& range : oneSection.ranges) PH_CHECK(range.path == "/tracks/0/overrides/0/density" && range.what == "track KEYS IN B DENSITY");
     // A limit leaves numbers out and says so.
     const auto two = mgl::parseText(kHead + "SECTION A 4 BARS { ENERGY 0.5; TENSION 0.8 }\nHARMONY main { Am | F | C | G }\n" + kBassAndKeys);
     PH_CHECK(two.ok());

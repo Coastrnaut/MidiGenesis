@@ -8,9 +8,11 @@
 #include <set>
 #include <variant>
 
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/directives.h"
+#include "midigenesis/mgl/engine_coverage.h"
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/mgl/motif.h"
 #include "midigenesis/mgl/preview.h"
@@ -304,7 +306,14 @@ OpResult regeneratePhrase(Project& p, const TxOp& op, const DryRun* dry, std::ve
     if (auto* e = std::get_if<TxError>(&fresh)) return *e;
     const Composition& made = std::get<Composition>(fresh);
     if (voicing && made.metadata.count(kVoicingMetadataKey)) notes.push_back(voicingRegionNote(t.name));
-    return replaceRegion(p.score, t.name, s0, s1, notesOf(made, t.name));
+    if (auto e = replaceRegion(p.score, t.name, s0, s1, notesOf(made, t.name))) return e;
+    // MG-2232: these bars now come from the engines of the plan.
+    const Track& written = *scoreTrack(p.score, op.track);
+    std::vector<EngineBars> now;
+    for (const EngineBars& b : plannedEngineBars(p.plan, t.name))
+        if (b.from <= toBar && b.to >= fromBar) now.push_back({b.engine, std::max(b.from, fromBar), std::min(b.to, toBar)});
+    if (const auto bars = engineBars(p.plan, p.score, written)) setEngineBars(p.plan, p.score, written, overlayEngineBars(*bars, fromBar, toBar, now));
+    return std::nullopt;
 }
 
 OpResult adjustTrack(Project& p, const TxOp& op) {
@@ -318,7 +327,7 @@ OpResult adjustTrack(Project& p, const TxOp& op) {
     if (op.program) {
         if (*op.program < 0 || *op.program > 127) return err("mgl.tx.range", "program " + std::to_string(*op.program) + " is outside 0..127");
         t.program = *op.program;
-        st->program = *op.program;
+        chooseSound(p.score, *st, *op.program);  // MG-3552
     }
     if (op.channel) {
         if (*op.channel < 1 || *op.channel > 16) return err("mgl.tx.range", "channel " + std::to_string(*op.channel) + " is outside 1..16");
@@ -326,9 +335,11 @@ OpResult adjustTrack(Project& p, const TxOp& op) {
         st->channel = *op.channel - 1;
     }
     if (op.engine) {
+        const auto bars = engineBars(p.plan, p.score, *st);  // MG-2232: the notes stay, so the bars keep the engine that wrote them
         if (op.engine->empty()) t.engine.reset();
         else t.engine = *op.engine;
         st->engine = *op.engine;
+        if (bars) setEngineBars(p.plan, p.score, *st, *bars);
     }
     if (op.mute) st->muted = *op.mute;
     if (op.transpose) {

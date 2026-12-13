@@ -13,6 +13,7 @@
 #include <optional>
 #include <set>
 
+#include "midigenesis/core/engine_record.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/random.h"
 #include "midigenesis/core/validate.h"
@@ -798,7 +799,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
         return fail();
     }
     c.seed = options.seed;
-    c.metadata["mgl.compiler"] = kCompilerId;
+    c.metadata[kPlanCompilerMetadata] = kCompilerId;
     if (doc.genre) c.metadata["mgl.genre"] = *doc.genre;  // MG-1396: `analyze` compares it with the brief
     c.metadata["mgl.seed"] = std::to_string(options.seed);
     // MG-1539 / MG-760: the compile switches that change the notes are stored with the song (only when not the

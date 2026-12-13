@@ -75,7 +75,7 @@ const char* kPlanLayersV1 =
 
 // MG-3546: added after plan.layers only when more than 15 layers are chosen.
 const char* kPlanChannelsV1 =
-    "The song is played in a DAW, where tracks may share a MIDI channel. If more than 15 of the tracks have a ROLE other than "
+    "The song is original music, played in a DAW, where tracks may share a MIDI channel. If more than 15 of the tracks have a ROLE other than "
     "DRUMS and PERCUSSION, write the line CHANNELS REPEAT directly under the COMPOSITION line. With 15 or fewer such tracks "
     "leave that line out. Do not write CHANNEL in any track.";
 
@@ -86,6 +86,12 @@ const char* kPlanTuningV1 =
     "such bass track and INSTRUMENT {{GUITAR}} on each such guitar track (both are known, although the list of "
     "instruments does not name them), without PROGRAM, and let their REGISTER start at that note, for example REGISTER "
     "{{BASS_LOW}}..C3.";
+
+// MG-3553: added to the first turn of the app's plan request.
+const char* kPlanNamesV1 =
+    "Harmony names: a name is declared before it is used. Give every loop its own name in a statement HARMONY <name> { ... }, and only "
+    "then write HARMONY <name> in a SECTION, spelled the same. No name exists by itself: not main, and not the name of a section. "
+    "Before you reply, check that every harmony name used in a SECTION or after FOLLOW HARMONY has its own HARMONY statement.";
 
 const char* kPlanRepairV1 = "Your previous reply was rejected:\n{{FAILED_CODES}}\nReply with a corrected, complete MGL plan only.";
 
@@ -356,6 +362,7 @@ std::vector<PromptEntry> buildCatalogue() {
         {"melody.hooks.user", 2, "melody hooks user turn with chords per beat", "docs/lab/prompt-kit/05-s2-hook-themes.md", kMelodyUserV2},
         {"plan.channels", 1, "added to the plan prompt when the person chose more than 15 layers", "MG-3546", kPlanChannelsV1},
         {"plan.layers", 1, "added to the plan prompt when the person chose a number of layers", "MG-3538", kPlanLayersV1},
+        {"plan.names.user", 1, "added to the plan request: a harmony name is declared before it is used", "MG-3553", kPlanNamesV1},
         {"plan.repair", 1, "plan repair turn naming reason codes (historical)", "MG-593", kPlanRepairV1},
         {"plan.repair", 2, "plan repair turn: check, where, found, required, plus the lint report", kLabPlan, kPlanRepairV2},
         {"plan.system", 1, "song session plan (historical)", "MG-593", kPlanSystemV1},

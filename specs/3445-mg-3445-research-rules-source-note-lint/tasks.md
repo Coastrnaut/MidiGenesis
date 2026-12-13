@@ -19,7 +19,7 @@
 ## Phase 3: Fixes of the second reading (2026-12-12)
 
 - [X] T005 [US1] Report misspelled ids in source notes (`RP331`, `rp-331`, `331`) and in `From:` lines (`RP331`, `rp-331`) as malformed in `tools/repo_check/checks/research_rules.cpp`, with one planted file per form and two planted prose lines that stay allowed (FR-003, FR-005). (Written and compiled, not run.)
-- [ ] T006 When the rules files arrive, the test must require at least one file. (Open: main has no rules files yet, so a missing rules folder still passes today.)
+- [X] T006 When the rules files arrive, the test must require at least one file. (Closed on 2026-12-13 by amendment 001, task A004.)
 
 ## Dependencies
 

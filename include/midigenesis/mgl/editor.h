@@ -10,7 +10,7 @@
 #include <string_view>
 #include <vector>
 
-#include "midigenesis/analysis/song_flags.h"
+#include "midigenesis/mgl/song_flags.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/diagnostic.h"
@@ -80,7 +80,7 @@ struct PlanCheck {
     std::vector<Diagnostic> diagnostics;  // load diagnostics, then preview (validation) diagnostics
     std::optional<PreviewReport> preview; // set when the plan loaded
     // MG-1982: flags of the song the engine stage compiled (no notes, silent section, ...). The plan stays ok.
-    std::vector<analysis::SongFlag> flags;
+    std::vector<mgl::SongFlag> flags;
     bool ok() const { return document.has_value() && !hasErrors(diagnostics); }
 };
 
@@ -96,7 +96,7 @@ std::vector<Diagnostic> engineStageErrors(const Document& doc, const Composition
 // MG-1982: the same one compile, with the flags of the compiled song (empty when the compile failed).
 struct EngineStage {
     std::vector<Diagnostic> errors;
-    std::vector<analysis::SongFlag> flags;
+    std::vector<mgl::SongFlag> flags;
 };
 EngineStage runEngineStage(const Document& doc, const Composition* base = nullptr);
 

@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "midigenesis/orchestration/state.h"
+#include "midigenesis/core/engine_record.h"
 #include "midigenesis/workspace/stale_edit.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -106,6 +107,14 @@ int sameNotesOnTheCurrentSong() {
     CHECK(notes(q.result, "Bass") == notes(p.proposal.result, "Bass"));
     CHECK(notes(q.result, "Pad") == notes(head, "Pad") && notes(q.result, "Lead") == notes(head, "Lead"));
     CHECK(q.result.tracks.size() == 3);
+    CHECK(q.result.metadata == head.metadata);  // without a plan there is no record of engines
+    // MG-2232: in a song that came from a plan, the record goes to the track of the current song.
+    Part planned = p;
+    planned.proposal.report.strategies = {{p.added[0], mg::edit::ResolvedStrategy{"bass_walking"}}};
+    Composition plannedHead = head;
+    plannedHead.metadata[mg::kPlanCompilerMetadata] = "test";
+    auto r3 = again(planned, plannedHead);
+    CHECK(r3.ok() && r3->proposal.result.metadata.at(mg::engineRecordKey(r3->newTracks[0])) == "plan;1-4=bass_walking");
     // Prepared once more after another edit: the new track ids of the first time are the part's own.
     Composition later = head;
     addTrack(later, "Bell", TrackRole::Other, {96});
