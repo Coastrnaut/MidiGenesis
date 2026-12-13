@@ -19,3 +19,5 @@ Assessed after the code was compiled: 0 findings, only the test run is open.
 | B2 | Coverage | LOW | FR-006 | The words of `--lenient` on the command line still have no own test | Stays accepted (A1) |
 
 Requirements 7 and five of amendment 001, all with a task. Critical issues: 0.
+
+Converge, 2026-12-13: FR-001 to FR-007 and W-001 to W-005 read against both readers, the opener, the two commands, the Studio and the tests: no gap; only the test runs (T008, W5) are open.
