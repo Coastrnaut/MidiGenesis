@@ -1534,6 +1534,37 @@ int checkChosenTrackAfterTwoMerges() {
     return 0;
 }
 
+// The organ of the idea is left out of a merge; nothing gets a new number. Then a third line brings a flute with the same number. The
+// organ still comes as itself later, and the flute stays.
+int checkLeftOutTrackThenThirdVersion() {
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "left out").take();
+    auto main = DocumentBridge::attach(svc).take();
+    CHECK(main.edit(song(), "seed").ok());
+    CHECK(svc.createBranch("idea", BranchKind::Alternative, "main", Actor::user()).ok());
+    CHECK(svc.createBranch("third", BranchKind::Alternative, "main", Actor::user()).ok());
+    auto idea = DocumentBridge::attach(svc, "idea").take();
+    auto third = DocumentBridge::attach(svc, "third").take();
+    Composition i = idea.score(), t = third.score();
+    addTrack(i, "Organ", 6, 60, 5);
+    note(i, 0, 1).pitch = 37;
+    addTrack(t, "Flute", 4, 72, 6);
+    CHECK(idea.edit(i, "organ").ok() && third.edit(t, "flute").ok());
+    MergeScope bass;
+    bass.tracks = {i.tracks[0].id};
+    CHECK(mergeInto(main, svc, "main", "idea", bass).ok() && mergeInto(main, svc, "main", "third").ok());
+    CHECK(sameMusic(named(main.score(), "Flute"), t.tracks[2]) && !named(main.score(), "Organ"));
+    const Composition withFlute = main.score();
+    note(i, 2, 0).pitch = 77;
+    CHECK(idea.edit(i, "more organ").ok());
+    const auto again = stageMerge(svc, "main", "idea", {});
+    CHECK(again.ok() && again->conflicts.size() == 1);
+    const auto taken = answered(again.value(), ConflictChoice::TakeIncoming);
+    CHECK(taken.ok() && sameMusic(named(taken->proposed.score, "Organ"), i.tracks[2]));
+    CHECK(*named(taken->proposed.score, "Flute") == *named(withFlute, "Flute"));
+    return 0;
+}
+
 // Without the remembered numbers, or when they cannot be read, a merge still works and has every number once.
 int checkUnreadableNumbers() {
     MemoryWorkspaceStore store;
@@ -1608,7 +1639,7 @@ MG_TEST_MAIN(workspace_selective_merge_core_check) {
     if (checkLeftOutNumberIsNotGivenAway()) return 1;
     if (checkBothAddedATrack() || checkTrackMeetsNote() || checkChannelsOfAddedTracks() || checkOneSidedAdditionsStayAsTheyWere()) return 1;
     if (checkAddedTrackOfAPartialMerge() || checkSameTrackInBoth() || checkAdditionsAgainstOracle()) return 1;
-    if (checkMergeAgain() || checkChosenTrackAfterTwoMerges() || checkUnreadableNumbers()) return 1;
+    if (checkMergeAgain() || checkChosenTrackAfterTwoMerges() || checkLeftOutTrackThenThirdVersion() || checkUnreadableNumbers()) return 1;
     std::puts("workspace_selective_merge_check: OK");
     return 0;
 }
