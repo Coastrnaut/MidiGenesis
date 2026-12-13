@@ -18,6 +18,13 @@ work is done. Evaluated on 2026-12-12 at the lead's request.
 - [ ] CHK007 - Is it stated that no research file and no research script is changed? [Constraint, Spec §FR-001, §Clarifications]
 - [ ] CHK008 - Are missing files, letter case and empty parts of a record addressed? [Coverage, Spec §Edge Cases]
 
+## Questions added on 2026-12-13
+
+- [ ] CHK009 - Is it said on which branch the real records lie and who runs the check there? [Dependency, Spec §SC-001, Amendment 001]
+- [ ] CHK010 - Is the state of the records that the table describes named, so that another person can write the same table? [Measurability, Amendment 001 §A-001]
+- [ ] CHK011 - Is it said what happens when a break is found that is neither old nor repaired? [Coverage, Amendment 001]
+- [ ] CHK012 - Is the order of the table's lines defined? [Clarity, Spec §FR-011]
+
 ## Notes
 
 - Fixed while evaluating: what counts as one screening reversal was open (FR-008), and a link that is missing in the matrix
