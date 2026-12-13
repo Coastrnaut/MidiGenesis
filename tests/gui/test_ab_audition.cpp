@@ -556,6 +556,65 @@ private slots:
         QVERIFY(!QString::fromStdString(inside.text).contains("moved to"));
     }
 
+    // MG-1381: the choice before anything is loaded, the paused switch and the limits as the player itself applies them.
+    void elapsedTimeInThePlayer() {
+        qt::TransportService t(false);
+        AbAuditionController ab(&t);
+        AbAuditionPanel panel(&ab);
+        auto* choice = panel.findChild<QComboBox*>("abAuditionAlignment");
+        QVERIFY(choice && choice->isEnabled());
+        choice->setCurrentIndex(1);  // nothing loaded: the choice can be changed and nothing plays
+        QCOMPARE(ab.alignment(), exporter::AbAlignment::ElapsedTime);
+        QVERIFY(!ab.playing() && !ab.loaded());
+        const Composition a = longSong(), b = slowerCandidate(a);
+        QVERIFY(ab.load(a, b, {}, "tokA", "candB").ok());
+        QCOMPARE(choice->currentText(), QString("Same elapsed time"));
+        // A paused pair stays paused when the choice changes, and a switch keeps it paused at the same second.
+        QVERIFY(ab.play().ok());
+        ab.pause();
+        t.seek(10.0);
+        choice->setCurrentIndex(0);
+        choice->setCurrentIndex(1);
+        QVERIFY(!ab.playing());
+        QVERIFY(std::abs(ab.position() - 10.0) <= 0.01);
+        QVERIFY(ab.switchTo(AbSide::B).ok());
+        QVERIFY(!ab.playing());
+        QVERIFY(std::abs(ab.position() - 10.0) <= 0.01);
+        QVERIFY2(panel.stateText().contains("at 10.0 s, bar 4 beat 4 (paused)"), qPrintable(panel.stateText()));
+        // Past the end of the shorter side A.
+        t.seek(20.0);
+        QVERIFY(ab.switchTo(AbSide::A).ok());
+        QVERIFY(ab.position() < 16.0);
+        QVERIFY2(panel.stateText().contains("moved to the end of A"), qPrintable(panel.stateText()));
+        // Bar 5 is 8 s of A but 10.7 s of B: the switch lands at B's start bar and says so.
+        QVERIFY(ab.setStartBar(5).ok());
+        QVERIFY(ab.switchTo(AbSide::B).ok());
+        QVERIFY(atBarStart(ab.pair()->b, ab.position(), 5));
+        QVERIFY2(panel.stateText().contains("moved to the start bar"), qPrintable(panel.stateText()));
+        // A loop over bars 5 and 6: 9 s of A lies before the same bars of B.
+        QVERIFY(ab.switchTo(AbSide::A).ok());
+        QVERIFY(ab.setStartBar(1).ok());
+        QVERIFY(ab.setLoopRegion(5, 6, 0, 0).ok());
+        t.seek(9.0);
+        QVERIFY(ab.switchTo(AbSide::B).ok());
+        QVERIFY(atBarStart(ab.pair()->b, ab.position(), 5));
+        QVERIFY2(panel.stateText().contains("moved to the start of the loop"), qPrintable(panel.stateText()));
+        // With one tempo both choices land on the same spot.
+        Composition same = a;
+        for (auto& n : same.tracks[1].notes) n.pitch += 5;
+        double landed[2] = {0.0, 0.0};
+        for (int rule = 0; rule < 2; ++rule) {
+            choice->setCurrentIndex(rule);
+            QVERIFY(ab.load(a, same, {}, "tokA", "candC").ok());
+            QVERIFY(ab.play().ok());
+            ab.pause();
+            t.seek(10.0);
+            QVERIFY(ab.switchTo(AbSide::B).ok());
+            landed[rule] = ab.position();
+        }
+        QVERIFY(std::abs(landed[0] - landed[1]) <= 0.01);
+    }
+
     // MG-1382: the whole path by keyboard, with both answers and the refusals.
     void keyboardAccept() {
         ws::MemoryWorkspaceStore store;

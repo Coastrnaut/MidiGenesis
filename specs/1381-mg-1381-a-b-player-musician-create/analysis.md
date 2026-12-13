@@ -22,3 +22,9 @@ stays open: the tests were never run and nobody has tried the window by hand.
 Converge, run once more on its own: one gap that the first reading missed. With "Same elapsed time", a switch while
 stopped named one second, but Play then began at the start bar of the new side, which can be another second when the
 tempos differ (FR-002). Fixed as T013, with a check in the test; not run.
+
+A named test for each half of every MUST. FR-001, FR-004, FR-006: alignmentModeKeptOnReturn. FR-003:
+switchKeepsPositionAtTransportBoundary, alignedStartSwitchStopCancel. FR-005: elapsedTimeLimits and the sentence in
+both slots. Missing until today: the three limits of FR-002 were tested only in the rule itself, not in the player;
+FR-007 was tested while playing, not while paused (changing the choice must not start anything); a choice made before
+a pair is loaded; one tempo. All are in the new slot elapsedTimeInThePlayer (T014).

@@ -48,3 +48,7 @@ T001..T004 already give the second rule (first usable result); T005..T007 make i
 ## Phase 7: Convergence
 
 - [x] T013 Play from the second that the switch named when the sides were switched while stopped, not from the start bar of the new side, in `src/gui/ab_audition_controller.cpp`, with a check in `tests/gui/test_ab_audition.cpp` per FR-002 (contradicts)
+
+## Phase 8: Convergence (a test for each half)
+
+- [x] T014 Test slot elapsedTimeInThePlayer: the choice before anything is loaded, a paused pair that stays paused, the end of the song, the start bar and the loop as the player applies them, and one landing for both choices at one tempo, per FR-002, FR-004, FR-005, FR-007 and Edge Cases (partial) (written, not run)
