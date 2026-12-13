@@ -38,7 +38,9 @@ std::string fileState(const fs::path& p) {
     const auto size = fs::file_size(p, ec);
     const std::string bytes = ec ? "?" : std::to_string(size);
     const auto time = fs::last_write_time(p, ec);
-    return bytes + "/" + (ec ? "?" : std::to_string(time.time_since_epoch().count()));
+    // libc++ keeps file_clock ticks in __int128, which has no std::to_string; MSVC and libstdc++ use 64 bits, where
+    // the cast changes nothing.
+    return bytes + "/" + (ec ? "?" : std::to_string(static_cast<long long>(time.time_since_epoch().count())));
 }
 ProductionOptions productionOptions(const Composition& c, const AssistantChoice& choice, const std::string& name) {
     ProductionOptions opt;
