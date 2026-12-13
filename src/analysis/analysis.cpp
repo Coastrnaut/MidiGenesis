@@ -32,8 +32,8 @@ void rangeReasons(const Composition& c, const Track& t, const GateConfig& cfg, s
     const std::string prog = "PROGRAM " + std::to_string(t.program);
     std::string range = inst.name + " range " + theory::midiPitchName(inst.low) + ".." + theory::midiPitchName(inst.high) + " (" +
                         std::to_string(inst.low) + ".." + std::to_string(inst.high) + ", " +
-                        (ri.source == theory::RangeSource::Program
-                             ? "from " + prog
+                        (ri.source == theory::RangeSource::Program ? "from " + prog
+                         : ri.source == theory::RangeSource::Tuning ? std::string("from the tuning of the song")
                              : "role default for " + roleName(t.role) + "; " + prog + " is not a catalogued " + roleName(t.role) + " instrument") +
                         ")";
     if (auto it = cfg.declaredRegisters.find(t.name); it != cfg.declaredRegisters.end() && it->second.low <= it->second.high)

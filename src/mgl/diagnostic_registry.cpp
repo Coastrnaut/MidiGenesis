@@ -348,7 +348,7 @@ const std::vector<NonDiagnosticKey>& nonDiagnosticKeys() {
         {"mgl.seed", "composition metadata key written by compile (seed)"},
         {"mgl.follow_chords", "composition metadata key written by compile (chord-following switch, MG-1539; only when on)"},
         {"mgl.drum_feel", "composition metadata key written by compile (drum feel in percent, MG-2072; only when not 0)"},
-        {"mgl.low_tuned", "composition metadata key written by compile (a track uses a low tuned instrument, MG-3538; only then)"},
+        {"mgl.low_tuned", "composition metadata key written by compile (id of the low tuning that a track names, MG-3538; only then)"},
         {"mgl.engine_mode", "composition metadata key written by compile (engine mode, MG-760; only when not default)"},
         {"mgl.source_sha256", "composition metadata key written by compile (canonical source hash)"},
         {"mgl.ablate.bars", "studio mgl ablate plan-rewrite error (MG-918), not a compiler diagnostic"},

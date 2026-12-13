@@ -252,7 +252,8 @@ ToolOutcome gate(const Json& a, ToolContext& ctx) {
 
 // MG-3056: the fields of analysis::playingReportToJson.
 Json playingSchema() {
-    return parse(R"({"type":"object","required":["tracks","left_out","bounds"],"properties":{
+    return parse(R"({"type":"object","required":["about","tracks","left_out","bounds"],"properties":{
+      "about":{"type":"string"},
       "tracks":{"type":"array","items":{"type":"object","required":["track","role","notes","sounding","pedal_held","shortened","rest"],"properties":{
         "track":{"type":"string"},"role":{"type":"string"},"notes":{"type":"integer","minimum":0},
         "sounding":{"type":"number"},"pedal_held":{"type":"number"},"shortened":{"type":"number"},"rest":{"type":"number"},
@@ -694,9 +695,7 @@ void registerEvaluationTools(ToolRegistry& r) {
                         "or advisory band (a degenerate calibrated band, band_degenerate, is read against the advisory range; see metrics.styles). "
                         "Optional scope: track (name) and section or from_bar/to_bar measure only those notes (scope in the result). "
                         "compact keeps id, value, confidence, unknown and the fit (descriptors, prose and, with a style, the advisory range "
-                        "are omitted). The first page without family and ids also has `playing`: for each pitched track the shares of the time that "
-                        "it sounds, is held by the pedal, is only shortened notes and is rest, then its pedal presses, the gate (note length "
-                        "divided by the distance to the next start) and overlaps, with the bounds used.") + measuring,
+                        "are omitted).") + measuring,
             std::move(mschema),
             pageOutputSchema(parse(R"({"type":"object","required":["id","confidence","unknown"],"properties":{
               "band_degenerate":{"type":"boolean"},

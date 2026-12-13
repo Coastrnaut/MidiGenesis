@@ -58,9 +58,8 @@ TrackRole resolveRole(const TrackStmt& t) {
 // the track's role and compiled GM program, else the role default. The program is resolved as the arrangement does
 // (src/mgl/arrangement.cpp resolveProgram): PROGRAM, else the INSTRUMENT's program, else the role default's.
 // This is the single place the lint reads the gate range from.
-const theory::InstrumentProfile& gateRange(const TrackStmt& t, TrackRole role) {
-    if (t.instrument && !t.program)  // MG-3538: a low tuned bass or guitar, named by the plan
-        if (const auto* low = theory::lowTunedInstrument(std::string_view(*t.instrument)); low && low->role == role) return *low;
+const theory::InstrumentProfile& gateRange(const TrackStmt& t, TrackRole role, const theory::LowTuning* tuning) {
+    if (const auto* tuned = theory::tunedInstrument(tuning, role)) return *tuned;  // MG-3538: as instrumentInSong
     int program = theory::defaultInstrumentFor(role).program;
     if (t.program) program = *t.program;
     else if (t.instrument)
@@ -203,18 +202,20 @@ void checkChannels(Collector& c, const Document& doc) {
           std::to_string(needing.size()) + " melodic tracks have no CHANNEL but only " + std::to_string(free) +
               " melodic MIDI channels are free (channel 10 is percussion); track '" + t.name + "' and later ones get none",
           "merge parts that never play together into one track (SECTIONS / IN <section> { ENGINE ... }), drop " +
-              std::to_string(needing.size() - free) + " track(s), or let tracks with the same PROGRAM share a channel with CHANNEL n",
+              std::to_string(needing.size() - free) + " track(s), let tracks with the same PROGRAM share a channel with CHANNEL n, or, for a file that a DAW plays, "
+              "write CHANNELS REPEAT above the tracks",
           t.name);
 }
 
 // ---------------- ranges and registers ----------------
 
 void checkRanges(Collector& c, const Document& doc, const MotifResolution& motifs) {
+    const theory::LowTuning* tuning = planTuning(doc);
     for (std::size_t i = 0; i < doc.tracks.size(); ++i) {
         const auto& t = doc.tracks[i];
         const TrackRole role = resolveRole(t);
         if (isDrumRole(role)) continue;
-        const auto& gate = gateRange(t, role);
+        const auto& gate = gateRange(t, role, tuning);
         const std::string roleText = "the " + roleName(role) + " role";
         if (auto reg = trackRegister(t); reg && !trackEngines(t).empty()) {
             if (reg->first < gate.low || reg->second > gate.high) {

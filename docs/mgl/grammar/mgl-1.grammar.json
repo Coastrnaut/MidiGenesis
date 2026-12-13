@@ -104,8 +104,8 @@
       "kind": "statement",
       "limits": {},
       "name": "statement",
-      "note": "Canonical order written by `mgl format`: COMPOSITION, GENRE, PPQ, PICKUP, KEY, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.",
-      "rhs": "composition | genre | ppq | pickup | tempo | key | meter | section | harmony | theme | phrase | track | patch",
+      "note": "Canonical order written by `mgl format`: COMPOSITION, GENRE, CHANNELS, PPQ, PICKUP, KEY, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.",
+      "rhs": "composition | genre | channels | ppq | pickup | tempo | key | meter | section | harmony | theme | phrase | track | patch",
       "sentences": [
         "PPQ 480",
         "TEMPO 120"
@@ -152,6 +152,25 @@
       "rhs": "'GENRE' , word",
       "sentences": [
         "GENRE POP"
+      ]
+    },
+    {
+      "ast": "Document",
+      "codes": [
+        "mgl.parse.duplicate_statement",
+        "mgl.parse.expected"
+      ],
+      "context": "MGL 1\n%s\n",
+      "follow": [],
+      "kind": "statement",
+      "limits": {
+        "CHANNELS": "once_per_document"
+      },
+      "name": "channels",
+      "note": "For a file that a DAW plays: more than 15 melodic tracks share the melodic channels; at most once.",
+      "rhs": "'CHANNELS' , 'REPEAT'",
+      "sentences": [
+        "CHANNELS REPEAT"
       ]
     },
     {
@@ -1170,13 +1189,13 @@
     "=",
     ".."
   ],
-  "revision": 2,
+  "revision": 3,
   "semantics": "docs/mgl/README.md",
   "start": [
     "document",
     "patch"
   ],
-  "table_sha256": "b83d7a80e51572f8785d40a060f257628bfff9afe57e4a34577991a0800bb655",
+  "table_sha256": "c7e2954e9db18637ef7c4d93d1d195ddf5b56b6af48774712073d5134be9d31f",
   "terminals": [
     {
       "codes": [

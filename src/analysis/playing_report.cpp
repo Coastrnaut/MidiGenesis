@@ -171,6 +171,9 @@ PlayingReport playingReport(const Composition& song, const PlayingScope& scope) 
 
 Json playingReportToJson(const PlayingReport& report) {
     Json j = Json::object();
+    j["about"] = Json("For each pitched track: sounding, pedal_held, shortened and rest are shares of the time and add up to 1. shortened is the "
+                      "silence after a short note, up to the next start. gate is the length of a note divided by the distance to the next "
+                      "start. overlaps counts notes that still sound when a later one starts.");
     Json tracks = Json::array();
     for (const auto& t : report.tracks) {
         Json o = Json::object();

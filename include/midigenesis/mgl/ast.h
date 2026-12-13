@@ -244,6 +244,7 @@ struct Document {
     int version = kMglVersion;
     std::optional<std::string> title;
     std::optional<std::string> genre;  // MG-1396: id of a genre profile (gen::genreProfiles), lower case
+    bool repeatChannels = false;       // MG-3546: CHANNELS REPEAT, melodic tracks may share channels (for a DAW)
     std::optional<int> ppq;
     std::optional<Duration> pickup;
     std::optional<KeySpec> key;

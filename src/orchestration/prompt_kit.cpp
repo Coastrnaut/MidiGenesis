@@ -74,11 +74,17 @@ const char* kPlanLayersV1 =
     "- Only one low part holds long notes at a time. Other parts below C3 play short notes, rest or move up.\n"
     "- Spread the tracks over low, middle and high ranges. Two tracks in the same range play different rhythms or take turns.";
 
+// MG-3546: added after plan.layers only when more than 15 layers are chosen.
+const char* kPlanChannelsV1 =
+    "The song is played in a DAW, where tracks may share a MIDI channel. If more than 15 of the tracks have a ROLE other than "
+    "DRUMS and PERCUSSION, write the line CHANNELS REPEAT directly under the COMPOSITION line. With 15 or fewer such tracks "
+    "leave that line out. Do not write CHANNEL in any track.";
+
 // MG-3538: added after the plan prompt only when the person chose a low tuning.
 const char* kPlanTuningV1 =
     "The band is tuned low: {{TUNING}}. Write original music for this tuning. It replaces the rule that the bass stays at or "
-    "above E1: the bass may go down to {{BASS_LOW}} and guitars down to {{GUITAR_LOW}}. Write INSTRUMENT low_tuned_bass on each "
-    "such bass track and INSTRUMENT low_tuned_guitar on each such guitar track (both are known, although the list of "
+    "above E1: the bass may go down to {{BASS_LOW}} and guitars down to {{GUITAR_LOW}}, never below. Write INSTRUMENT {{BASS}} on each "
+    "such bass track and INSTRUMENT {{GUITAR}} on each such guitar track (both are known, although the list of "
     "instruments does not name them), without PROGRAM, and let their REGISTER start at that note, for example REGISTER "
     "{{BASS_LOW}}..C3.";
 
@@ -349,6 +355,7 @@ std::vector<PromptEntry> buildCatalogue() {
         {"melody.hooks.system", 1, "melody hooks as scale degrees (historical)", "MG-202", kMelodySystemV1},
         {"melody.hooks.system", 2, "melody hooks with chords per beat and the K5 melody rules", "docs/lab/prompt-kit/05-s2-hook-themes.md", kMelodySystemV2},
         {"melody.hooks.user", 2, "melody hooks user turn with chords per beat", "docs/lab/prompt-kit/05-s2-hook-themes.md", kMelodyUserV2},
+        {"plan.channels", 1, "added to the plan prompt when the person chose more than 15 layers", "MG-3546", kPlanChannelsV1},
         {"plan.layers", 1, "added to the plan prompt when the person chose a number of layers", "MG-3538", kPlanLayersV1},
         {"plan.repair", 1, "plan repair turn naming reason codes (historical)", "MG-593", kPlanRepairV1},
         {"plan.repair", 2, "plan repair turn: check, where, found, required, plus the lint report", kLabPlan, kPlanRepairV2},

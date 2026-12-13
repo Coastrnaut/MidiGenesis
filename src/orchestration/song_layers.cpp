@@ -16,6 +16,7 @@ namespace {
 constexpr int kUsualLayers = 8;       // the planner's default answer limit fits this many
 constexpr int kTokensPerLayer = 320;  // one more TRACK with its section overrides
 constexpr const char* kLowBelow = "C3";
+constexpr int kMelodicChannels = 15;  // 16 MIDI channels without the drum channel
 
 bool plays(const mgl::TrackStmt& track, const std::string& section) {
     if (!track.sections.empty() && std::find(track.sections.begin(), track.sections.end(), section) == track.sections.end()) return false;
@@ -54,13 +55,16 @@ int planTokensForLayers(int layers) {
 std::string songLayersPrompt(int layers) {
     if (layers < kMinSongLayers) return {};
     auto text = renderPromptById("plan.layers", 1, {{"LAYERS", std::to_string(layers)}});
-    return text.ok() ? text.value() : std::string();
+    if (!text.ok() || layers <= kMelodicChannels) return text.ok() ? text.value() : std::string();
+    const PromptEntry* channels = findPrompt("plan.channels", 1);  // MG-3546
+    return text.value() + (channels ? "\n\n" + channels->text : std::string());
 }
 
 std::string songTuningPrompt(const std::string& tuning) {
     const theory::LowTuning* low = theory::findLowTuning(tuning);
     if (!low) return {};
-    auto text = renderPromptById("plan.tuning", 1, {{"TUNING", low->title}, {"BASS_LOW", theory::midiPitchName(low->bassLow)}, {"GUITAR_LOW", theory::midiPitchName(low->guitarLow)}});
+    auto text = renderPromptById("plan.tuning", 1, {{"TUNING", low->title}, {"BASS", low->bass.name}, {"GUITAR", low->guitar.name},
+                                                  {"BASS_LOW", theory::midiPitchName(low->bass.low)}, {"GUITAR_LOW", theory::midiPitchName(low->guitar.low)}});
     return text.ok() ? text.value() : std::string();
 }
 
