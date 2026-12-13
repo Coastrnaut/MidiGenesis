@@ -1,4 +1,4 @@
-# Tasks: importing a MIDI file never hangs
+# Tasks: turning a MIDI file into a song never hangs
 
 **Input**: design documents in `specs/3550-mg-3550-import-never-hangs/`
 
@@ -30,3 +30,8 @@ T001 before all others.
 ## Phase 5: Convergence
 
 - [X] T008 Add one million notes that are open at once and key texts that agree with their signature to the case limit in tests/core_standalone/import_scale_check.cpp per SC-001 (partial)
+
+## Phase 6: Convergence
+
+- [X] T009 Let setTempos and setMeters in src/core/time.cpp take the list of the time map itself, and check it in the case same of tests/core_standalone/import_scale_check.cpp per FR-004 (partial; reader, 2026-12-13)
+- [X] T010 Say in spec.md that only the conversion is covered, not playing or analysing such a song (reader, 2026-12-13)

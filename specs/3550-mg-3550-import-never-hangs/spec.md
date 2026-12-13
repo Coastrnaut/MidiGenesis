@@ -1,4 +1,4 @@
-# Feature Specification: importing a MIDI file never hangs
+# Feature Specification: turning a MIDI file into a song never hangs
 
 **Feature**: MG-3550 | **Created**: 2026-12-13 | **Status**: Draft
 **Source**: second reading of the import group (lead, 2026-12-12). Nearest: MG-1601 (limits), MG-879 (plausibility warnings), MG-830 (keys
@@ -9,6 +9,9 @@ and markers).
 A MIDI file within the limits can have four million events. When very many of them are tempo changes, time signatures, key signatures or
 instrument changes, turning the file into a song takes a time that grows with the square of their number: hours for a file that is read in a
 second. A file with extremely late events can also get a negative bar number.
+
+**What this covers**: only the conversion, from the events of the file to the song. Playing, drawing, saving or analysing a song that has a
+million tempo changes is not covered and may still be slow.
 
 ## Clarifications
 
@@ -24,7 +27,7 @@ Answered with documented, reversible defaults (no owner question needed).
 
 ### User Story 1 - A strange file opens or is refused, but the program goes on (Priority: P1)
 
-A musician opens a file in which a program has drawn a tempo curve with hundreds of thousands of points. The song opens.
+A musician opens a file in which a program has drawn a tempo curve with hundreds of thousands of points. The file becomes a song.
 
 **Why this priority**: today the program looks frozen and unsaved work is in danger.
 
@@ -62,7 +65,7 @@ A musician opens a file in which a program has drawn a tempo curve with hundreds
 - **FR-002**: For every file whose last bar is at most 2,000,000,000 the song and the warnings MUST be the same as before.
 - **FR-003**: A bar number (the first bar is 0) MUST never be negative; it stops at 2,000,000,000.
 - **FR-004**: Many tempo changes or time signatures MUST be settable at once, with the same result as one after the other; when one is invalid,
-  nothing is changed and the error is the one of that change.
+  nothing is changed and the error is the one of that change. The list that is set may be the one the song already has; then nothing changes.
 
 ### Key Entities
 
@@ -75,5 +78,5 @@ A musician opens a file in which a program has drawn a tempo curve with hundreds
 
 ## Assumptions
 
-- Only the conversion is in scope. What other parts of the program do with a song of a million tempo changes is not.
+- Only the conversion is in scope (see Background). What other parts of the program do with a song of a million tempo changes is not.
 - The limits of the reader stay as they are.

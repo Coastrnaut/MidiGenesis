@@ -19,3 +19,6 @@ The first analysis was made before the code and in one go with the other steps, 
 | E2 | LOW | FR-002, T004 | T004 compares positions, not the warnings of the conversion; those are compared by the import tests of MG-830 and MG-879. | named here |
 
 4 of 4 requirements have a task; FR-001 only in part (E1). No conflict with the constitution.
+
+Reader's findings, 2026-12-13: setting the list of the time map on itself read a vector while it grew (fixed, T009), and the title promised more than the
+conversion (fixed, T010).

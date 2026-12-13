@@ -1,4 +1,4 @@
-# Specification Quality Checklist: importing a MIDI file never hangs
+# Specification Quality Checklist: turning a MIDI file into a song never hangs
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-13

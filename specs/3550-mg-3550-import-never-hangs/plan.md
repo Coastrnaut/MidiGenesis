@@ -1,4 +1,4 @@
-# Implementation Plan: importing a MIDI file never hangs
+# Implementation Plan: turning a MIDI file into a song never hangs
 
 **Branch**: `feat/b1000-import-2` | **Date**: 2026-12-13 | **Spec**: [spec.md](spec.md)
 
