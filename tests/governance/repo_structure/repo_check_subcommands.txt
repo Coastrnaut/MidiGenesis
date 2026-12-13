@@ -12,6 +12,7 @@
 # MG-1115: reproduce-rules-readers added.
 # MG-3444: research-records added.
 # MG-3448: search added.
+# MG-3459: note-marks added.
 accessibility-claims
 accessibility-review
 active-scope
@@ -67,6 +68,7 @@ model-ref-single-source
 moved-paths-unread
 musical-baseline
 no-python-tooling
+note-marks
 offline-probe
 online-offer-docs
 owner-scripts

@@ -4666,6 +4666,28 @@
       "reason": "protects the sealed holdout files and the API key files (a safety invariant); its planted trees and its record of every opened file prove it can fail"
     },
     {
+      "test": "governance.research_note_marks",
+      "invariant": "MG-3459: each of the 28 notes of the research notes page is marked exactly once, so no check reads another note or none",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.research_note_marks_selftest",
+      "disposition": "keep",
+      "reason": "six checks and one core test find their note by this mark"
+    },
+    {
+      "test": "governance.research_note_marks_selftest",
+      "invariant": "MG-3459: planted pages with a missing, doubled, unknown or damaged mark fail, and notePart then gives no text",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.research_note_marks_selftest",
+      "disposition": "keep",
+      "reason": "its planted pages prove that the check can fail"
+    },
+    {
       "test": "governance.research_ledger_schema",
       "invariant": "MG-3444: the research ledger has the fields, ids, status words and parents its schema asks for",
       "consumers": [
