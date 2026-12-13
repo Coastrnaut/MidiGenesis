@@ -37,7 +37,7 @@ Test file, where no other is named: `tests/core_standalone/workspace_selective_m
 
 ## Phase 5: Candidates and finish
 
-- [ ] T015 [P] Tests for candidates: `tests/core_standalone/workspace_candidate_promotion_check.cpp` (the clash is found for a note with a
+- [ ] T015 [P] Tests for candidates: `tests/workspace/promotion_interference/promotion_interference_check.cpp` (the clash is found for a note with a
   new number) and `tests/core_standalone/selective_acceptance_check.cpp` (a note outside the selection after an earlier merge) (FR-009)
 - [ ] T016 `src/workspace/candidate_promotion.cpp`, `src/orchestration/selective_acceptance.cpp`: look notes up by the numbers of the merge
 - [ ] T017 Compile the programs and the test objects; no warning

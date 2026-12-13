@@ -32,7 +32,7 @@ No duplicates, no open placeholders, no conflict with the constitution.
 | FR-008 remembered with the version, also what was left out | `checkMergeAgain`, `checkRememberedNumbersText` | T013, T002 |
 | FR-008 found in the same direction | `checkMergeAgain` | T013 |
 | FR-008 found in the other direction | `checkMergeAgain` | T013 |
-| FR-009 candidate as a whole | `workspace_candidate_promotion_check.cpp`, `checkClashOfARenumberedNote` | T015 |
+| FR-009 candidate as a whole | `promotion_interference_check.cpp`, `caseNewNumbers` | T015 |
 | FR-009 candidate in part | `selective_acceptance_check.cpp`, `checkSelectionAfterAnEarlierMerge` | T015 |
 | Edge: added note in locked music | `checkTrackMeetsNote` | T005 |
 | SC-001 | `checkBothAddedATrack`, hand trial | T004, T018 |
