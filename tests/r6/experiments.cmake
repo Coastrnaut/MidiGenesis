@@ -1594,7 +1594,7 @@ endif()
 # MG-792 (R6-105): E32 near-duplicate guard calibration and album duplicate rate (scripts/experiments/e32/analysis.py)
 # on a simulated studio CLI only: route refusal per missing step or fixture, support, null, both contrary rules,
 # not_estimable, fold isolation, technical exclusions and part 2 (guard off vs on). Pre-build: the run of record waits
-# for MG-768, MG-769 and the route items (tests/r6/e32/README.md).
+# for MG-768, MG-769 and the route items (docs/lab/engineering/rounds/closed-notes.md).
 # MG-980 (Round 7 HE): E32 near-duplicate guard calibration: 8 recorded cases of the old simulated studio from the MG-942 harness, each with its planted root (recorded/roots/); the route refusals graded at the route stage
 if(TARGET mg_evidence)
 mg_r7_converted_test(

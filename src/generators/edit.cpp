@@ -99,6 +99,7 @@ Result<Region> setChordSymbol(Composition& c, std::size_t i, const std::string& 
     e.bass = chord.value().bass;
     e.pitchClasses = chord.value().pitchClasses();
     e.roman.clear();  // no longer derived from the grammar
+    e.estimated = false;  // MG-1602: the person's choice now
     int a = c.timeMap.tickToBar(e.start).bar;
     auto endPos = c.timeMap.tickToBar(e.start + e.duration);
     int b = endPos.bar + (endPos.tickInBar > 0 ? 1 : 0);

@@ -9,6 +9,7 @@
 
 #include "midigenesis/composer/song_text.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/midi/song_open.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/extensions.h"
@@ -210,15 +211,16 @@ public:
     // for automated runs; an empty answer is a cancelled choice.
     void setExportFolderProvider(std::function<QString()> f) { exportFolderProvider_ = std::move(f); }
     QString chooseExportFolder(const QString& caption);
-    // MG-1075: File > Import MIDI. Reads a standard MIDI file into the song as one undoable change (title from the file
-    // name). Asks first when an unsaved legacy song would be replaced (Save / Discard / Cancel). Refusals, in words with
-    // the file name only: import.cancelled (no file chosen or the question cancelled), import.not_midi, import.empty.
+    // MG-1075: File > Import MIDI. Reads a standard MIDI file into the song as one undoable change (MG-1657: title from the
+    // name inside the file, else from the file name). Asks first when an unsaved legacy song would be replaced (Save /
+    // Discard / Cancel). Refusals, in words with the file name only: import.cancelled (no file chosen or the question
+    // cancelled), import.not_midi, import.empty, import.over_limit (with the actual value and the limit, MG-1601).
     // A song text (.txt, MG-3545) is read by importSongText.
-    Status importMidiFile(const QString& path);
+    Status importMidiFile(const QString& path, midi::OpenOptions options = {});
     bool setSongTuning(const std::string& id);  // MG-3549: drop_d | drop_c_sharp | drop_c | standard; one undo step
     // MG-3545: opens a song text as one undoable change; lines that could not be read are listed in songTextReport.
     Status importSongText(const QString& path);
-    Status importMidiFileCommand();  // chooses the file (the provider or the dialog), then importMidiFile
+    Status importMidiFileCommand(const midi::OpenOptions& options = {});  // chooses the file (the provider or the dialog), then importMidiFile
     void setImportPathProvider(std::function<QString()> f) { importPathProvider_ = std::move(f); }
     // File > Save: attached song workspace = store pending edits now and report the committed version; unattached =
     // the document's file, or the path chosen in the save dialog. False when nothing was saved.

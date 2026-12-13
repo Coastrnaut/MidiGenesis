@@ -36,7 +36,7 @@ who use or build MidiGenesis stays in [docs/](../../README.md).
 | [process/](process/) | Regression gates and CI evidence process (MG-570). |
 | [protocol/](protocol/) | Preregistrations v1/v2, protocol index, prompt sets (tuning and holdout), blind-listening procedure, human-study status (not run). |
 | [release/](release/) | Release readiness, quality gate, final reconciliation (scope, record, JSON), offline regression, packaging, CI verdicts. Release is on hold. |
-| [reports/](reports/) | Generated feature evidence index, Round 1 final report, measured performance record. |
+| [reports/](reports/) | Generated feature evidence index. The Round 1 final report is in [closed-notes](rounds/closed-notes.md), the measured performance in [studies](metrics-studies/studies.md). |
 | [research/](research/) | Source register: [source-register.md](../../../tools/repo_check/data/research/source-register.md) (readable) and `register/` (one line per source in `register/sources.jsonl`, one per feature in `register/feature-map.jsonl`; keep the feature lines, tools read them), Round 2 research and backlog, research-session runbook, and [the notes behind the studio and the song tools](research/studio-research-notes.md) (28 former pages of rounds 3 to 5; checks read their part). Older notes that name `research/sources.json`, `register/sources/` or `register/feature-map/` mean these two files; `register/header.json` names the last commit with one file per record. |
 | [rounds/](rounds/) | One folder per round (below). |
 | [security/](security/) | Security trust summary, threat model (generated from `threat-register.json`), threat register. |
@@ -53,7 +53,7 @@ who use or build MidiGenesis stays in [docs/](../../README.md).
 | [rounds/round5/](rounds/round5/) | [round5-plan.md](rounds/round5/round5-plan.md), handoff, ledger append. |
 | [rounds/round6/](rounds/round6/) | Paper v2 evidence pack: [round6-plan.md](rounds/round6/round6-plan.md) (generated), `ledger-append.json` and `ledger-amend-*.json` (data the ledger tool reads), `id-map.json`, contracts (theory, metrics, CLI; `*.frozen.json` are frozen), metric cards (generated), operator guides, red-team dispositions, results, evidence release, bench schema, claim-table rules (frozen), process rules, amendment queue. |
 | [rounds/round7/](rounds/round7/) | [round7-plan.md](rounds/round7/round7-plan.md), the equivalence records of the moved experiments, the Track B (Linux/WSL reproduction) runbook and the research-opportunity backlog. |
-| [rounds/closed-notes.md](rounds/closed-notes.md) | Closed working notes of rounds 7 and 8: Python-to-C++ inventory, Linux trial and fix briefs, one amendment window, two branch reviews. |
+| [rounds/closed-notes.md](rounds/closed-notes.md) | Closed working notes: Python-to-C++ inventory, Linux trial and fix briefs, one amendment window, two branch reviews, the Round 1 final report, the MIDI-for-Ableton plan, two small records. |
 | [rounds/round8/](rounds/round8/) | [round8-plan.md](rounds/round8/round8-plan.md), the master plan (never edited), its two amendments, the [design questions and whole planning notes of open features](rounds/round8/design-questions.md), the first inventory draft, ledger append. |
 
 ## Generated files: do not hand-edit
@@ -79,7 +79,7 @@ was retired (MG-867) are kept as records and are not regenerated.
 - `rounds/round6/metric-cards/*.md`: `midigenesis_ws studio metrics card --all --markdown`
 - [rounds/round6/evidence-release/](rounds/round6/evidence-release/) reports (`cli.md`, `citation-integrity.md` and JSON)
 - [security/threat-model.md](../../../tests/resources/generated/engineering/security/threat-model.md): from `threat-register.json`
-- [benchmarks/round1-audit.md](benchmarks/round1-audit.md): generator retired by MG-867, kept as the MG-141 record
+- [Round-1 benchmark audit](metrics-studies/studies.md#round-1-benchmark-audit-mg-141): generator retired by MG-867, kept as the MG-141 record
 
 Frozen or hashed records are never edited, only superseded: `rounds/archive/`, `rounds/round6/claim-table-rules.md`,
 `rounds/round6/contracts/*.frozen.json`, and every `ledger-append.json` / `ledger-amend-*.json` already applied.
@@ -113,12 +113,12 @@ artifacts under `specs/` were left as written; they name the old paths as they w
 | `docs/research/` (6) | `docs/lab/engineering/research/` | Source register, sources.json, Round 2 research and backlog |
 | `docs/protocol/` (11) | `docs/lab/engineering/protocol/` | Preregistration, prompts, human-study protocol |
 | `docs/benchmarks/` (5) | `docs/lab/engineering/benchmarks/` | Baseline and comparative benchmark data |
-| `docs/final-report.md` | `docs/lab/engineering/reports/final-report.md` | Round 1 final reconciliation report |
-| `docs/performance.md` | `docs/lab/engineering/reports/performance.md` | Measured performance record |
+| `docs/final-report.md` | `docs/lab/engineering/rounds/closed-notes.md` | Round 1 final reconciliation report |
+| `docs/performance.md` | `docs/lab/engineering/metrics-studies/studies.md` | Measured performance record |
 | `docs/guides/feature-evidence.md` | `docs/lab/engineering/reports/feature-evidence.md` | Generated per-feature evidence index (`feature_evidence.py`) |
 | `docs/metrics/validity-study.json`, `.md` | `docs/lab/engineering/metrics-studies/` | Metric validity study data (reproduced by `validity_tool`) |
-| `docs/metrics/baseline-audit.md` | `docs/lab/engineering/metrics-studies/baseline-audit.md` | MG-257 metric audit record |
-| `docs/metrics/round2-families.md` | `docs/lab/engineering/metrics-studies/round2-families.md` | Round 2 metric family rationale |
+| `docs/metrics/baseline-audit.md` | `docs/lab/engineering/metrics-studies/studies.md` | MG-257 metric audit record |
+| `docs/metrics/round2-families.md` | `docs/lab/engineering/metrics-studies/studies.md` | Round 2 metric family rationale |
 | `docs/licenses/packaging-review.md` | `docs/lab/engineering/licenses-review/packaging-review.md` | Packaging review and owner decisions |
 | `docs/licenses/review-register.md` | `docs/lab/engineering/licenses-review/review-register.md` | License review register |
 | `docs/licenses/distribution-claims.json` | `docs/lab/engineering/licenses-review/distribution-claims.json` | Claim register read by `distribution_check.py` |

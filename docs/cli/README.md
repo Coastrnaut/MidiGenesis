@@ -28,7 +28,7 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 | `additive-compare --groups A+B+C --with D+E+F [--hats-per-unit 1..4] [--bars N]` | Compares one additive drum request (eighth-note unit) under two groupings of the same bar, for example 3+2+2 and 2+2+3 in 7/8: for each role (kick, snare, hats) the stated places, the places read from the notes and whether they agree, the counts read from the notes (kicks, kick accents, snares, hats, hat accents) and the roles that differ. `--hats-per-unit` sets the hats' density apart from the unit. Exit 0 when every role is as stated, 1 if not, 5 for bad groupings. |
 | `shape FILE.mgproj\|FILE.mid --track NAME --strategy ex_ID [--seed N] [--tempo-map] [--pedal] [--expression] --out FILE.mgproj\|FILE.mid` | Shapes one track with an expression strategy (`ex_*`): velocity, timing, duration and articulation change, pitches never do. Opt-in: `--tempo-map` adds the strategy's tempo map (ritardando and rubato only), `--pedal` a sustain-pedal change at every chord, `--expression` a CC11 curve from the shaped velocities. The input file is not changed; `--out` naming it is refused (exit 2). |
 | `song-from-source SOURCE.mgproj\|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] --out FILE.mgproj\|FILE.mid` | Builds a song from an 8-bar source and a section plan (JSON `sections` with label, type, bars, energy, roles, carries_source and transition_in `none`, `fill` or `pickup`; `"channels": "repeat"` allows more than 15 melodic tracks, which then share channels, for a DAW). `--no-transitions` leaves out every planned fill and pickup and changes no other note. `--out` naming the source or the plan is refused (exit 2). |
-| `validate FILE.mid` | Checks a MIDI file; warnings describe the material and do not fail the command |
+| `validate FILE.mid [--lenient]` | Checks a MIDI file; warnings describe the material and do not fail the command |
 | `analyze FILE.mid\|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]` | Prints metrics; `--all` gives every catalogue metric, not only the 39 baseline ones; `--brief` compares the genre an MGL plan states with the genre of the brief |
 | `render FILE.mid\|FILE.mgproj --out FILE.wav` | Renders a WAV file |
 | `render A --ab B --out A.wav --out-b B.wav [--match-loudness]` | Renders two versions to compare. `--match-loudness` turns the louder one down until both measure within 0.5 LU (integrated loudness, ITU-R BS.1770-5) and shows each side's loudness and gain; without it both files equal a plain render. An output that is a folder or a link, or that names an input or the other output, is refused before rendering |
@@ -80,7 +80,7 @@ midigenesis midi-export FILE.mid|FILE.mgproj --preview [the same options]
 `--preview` lists the keyswitches and controller events the export would add, and writes nothing. Without it the command writes `DIR/NAME/` with `NAME.mid`, `stems/NN-<track>.mid`, `stems.json` and `daw_import_checklist.md`, ready to
 drag into a DAW. Missing folders of `DIR` are made, and removed again if the export fails. It never changes the project and never overwrites an existing `DIR/NAME` (exit 3). `--exclude-muted`
 leaves muted tracks out of the song file and the stems. `--no-program-changes` writes no program changes and no bank selects, for tracks
-whose sounds are chosen in the DAW. `studio export --format production` writes the same folder for a stored version of a song. Articulation maps and controller lanes: [production MIDI export](../lab/reference/production/midi-production-export.md).
+whose sounds are chosen in the DAW. `studio export --format production` writes the same folder for a stored version of a song. Articulation maps and controller lanes: [production MIDI export](../lab/reference/guides/daw-compatibility.md#production-midi-export-mg-295).
 
 Change note (MG-878, 2026-12-06): an input file that cannot be read (missing, not a file, no access) exits 3 (I/O), as
 for `analyze`; it exited 4 before. A file that is read but is not a song still exits 4.
@@ -110,6 +110,27 @@ Importing or checking a MIDI file (`midigenesis validate`, `midigenesis_ws impor
 | `import.meter_zero_numerator` | numerator 1 or more; 0 is imported as 1 |
 | `import.meter_denominator_out_of_range` | denominator 1 to 64 (exponent 0 to 6); a larger one is imported as 64 |
 | `import.too_long` | at most 1024 bars (the MGL section limit) |
+
+### MIDI files from other programs
+
+Where a MIDI file is opened as a song (`midigenesis` commands that take a song file, `midigenesis_ws import` and `reimport`, and the Studio's
+import):
+
+- **Title** (MG-1657): the name of the file's first track; when it has none, the file name without its extension.
+- **Bass** (MG-2234): when no track with notes has a bass program, the lowest track that plays one note at a time, with its middle pitch
+  below C3 (MIDI note 48), is imported as the bass. Only its role changes. `midigenesis validate` and `midigenesis_ws import` report it as
+  `import.bass_from_register`; the other commands print it as a `note:` in the error output.
+- **Limits** (MG-1601): 64 MiB, 256 tracks, 4,000,000 events, 1 MiB for one text or system message, time up to 2^40 ticks. A file over a
+  limit is refused; the message has the actual value and the limit.
+- **Damaged files** (MG-1604): refused, unless you ask for what can be read. With `--lenient`, `midigenesis validate` and `midigenesis_ws
+  import` keep every note up to the damage in each track and list each loss with a code and a count, for example
+  `midi.track_cut` (bytes not read) and `midi.open_note_closed` (notes without an end, closed at the end of their track). The Studio
+  shows the same list and asks first. `reimport` always refuses a damaged file. The limits hold here too. A normal import reads only the
+  tracks the header names; when the file has more, or bytes after the end mark of a track, it says so (`import.tracks_left_out`,
+  `import.bytes_left_out`).
+- **Sections and chords** (MG-1602): markers become sections. When a file names none, `midigenesis_ws import --estimate` and the check box
+  "Estimate sections and chords" in the Studio's "Develop an idea" panel fill in a guess. Guessed chords are marked as estimated until you set
+  their symbol. When nothing can be guessed, `import.not_estimated` says why. The guess is a starting point; how often it is right has not been measured.
 
 ## Adherence
 

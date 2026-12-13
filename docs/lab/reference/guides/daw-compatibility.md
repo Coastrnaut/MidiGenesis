@@ -95,3 +95,245 @@ Not tested in a DAW: steps 2 and 3 with a folder written by the current `midi-ex
 4. Import one file from `tracks/` into a project at 128 BPM and confirm it lines up with the full file.
 5. Record DAW name, version, OS, date, the checklist outcome and a screenshot path in
    `.autonomy/evidence/MG-104/daw-<name>.md`, then mark the real-validation sub-gate in the ledger.
+
+<!-- The parts below were pages of their own until 12 December 2026; their text is unchanged except for heading levels and links. -->
+
+## DAW import checklist (MG-295)
+
+This is the human procedure for the MG-295 acceptance item "actual DAW import if available". Automated tests
+never perform or pass it: the CTest suite checks the files with an independent MIDI reader
+(`oracle.production_midi`), while this check needs a person, a DAW and ears. Until the owner records a result in
+`.autonomy/evidence/MG-295/daw-import-record.json`, the DAW import is **pending human validation**.
+
+Status 2026-12-04: the record's `status` is still `pending_human_validation`. Two related runs exist: a REAPER 7.86
+import observed on 2026-12-01 (`.autonomy/evidence/MG-295/daw-import-reaper.md`) and an automated Ableton Live 12
+attempt on 2026-12-02 that imported nothing (`.autonomy/evidence/MG-295/ableton-20261202T0110Z/README.md`). Neither
+replaces the owner's Ableton check.
+
+### What to import
+
+Each production export folder (`midigenesis midi-export ...` or File > Export production MIDI... in the studio)
+contains:
+
+| File | Purpose |
+|---|---|
+| `<name>.mid` | Full song, SMF format 1: tempo/meter/key/marker track plus one track per MidiGenesis track |
+| `stems/NN-<track>.mid` | One file per track: the same tempo/marker track plus that track only; every stem ends at the song end |
+| `stems.json` | Stem metadata (`mg.stems` v1): names, channels, programs, note counts, pitch ranges, tick ranges, fingerprints |
+| `daw_import_checklist.md` | The expected values for *this* export, generated from `stems.json`; tick the boxes while checking |
+
+Sample exports for the owner's check are written outside the repository to
+`%USERPROFILE%\Documents\MidiGenesis\MG-295-daw-samples` (see the evidence README for the exact commands).
+
+### Ableton Live 12 (owner's DAW: Live 12 Standard)
+
+Live's manual (S152, section 5.2 "MIDI Files") documents importing from the browser or Create > Import MIDI File:
+in the Arrangement View the file lands at the insert marker, in the Session View in the selected clip slot, and the
+data is copied into the Set. The manual page does not state how multi-track files, tempo or meter are handled, so
+those are exactly what this check observes.
+
+1. Create an empty Live Set. Note the Set tempo before importing (Live may keep its own tempo).
+2. Arrangement View, insert marker at 1.1.1. Drag `<name>.mid` from the browser into the arrangement.
+   - Record: how many MIDI tracks were created, their names and order, whether the Set tempo/time signature changed.
+3. Undo, then drag all files in `stems/` at once (or one by one) to 1.1.1.
+   - Record: each clip starts at 1.1.1 and all clips end at the same bar; clip names match the stem names.
+4. Open a clip of a track that has keyswitches (export with `--articulations keyswitch-basic`).
+   - The keyswitch keys appear as short notes just before articulation changes. Live names key 24 "C0" (middle C = C3);
+     MidiGenesis and the checklist also print "C1" (middle C = C4). Both refer to the same key number 24.
+5. Open a clip of a track with controller lanes (`--lanes ...`). In the clip's Envelopes box choose MIDI Ctrl and
+   the controller (e.g. 11 Expression), Pitch Bend or Channel Pressure; the envelope follows the listed values.
+6. Optional: load a General MIDI style instrument and play back; listen for obvious timing offsets. Sound quality is
+   not part of this check.
+7. Fill in the record below and in `daw-import-record.json`; only the owner sets `status` to `passed` or `failed`.
+
+### Other DAWs (generic)
+
+Any DAW that reads Standard MIDI Files format 1 can be checked the same way: import the song file, then the stems;
+compare tempo, meter, bar count, track names/order, note counts (most DAWs show them in a list editor), keyswitch
+keys by number, and controller lanes against `daw_import_checklist.md`.
+
+### Record form
+
+```
+DAW and version:
+Operating system:
+Export folder and song sha256 (from stems.json):
+Song file: tracks created / names / order / tempo / meter:
+Stems: aligned at bar 1 / equal end / names:
+Keyswitches visible at the listed keys:
+Controller lanes visible with the listed values:
+Differences observed:
+Result (passed / failed):
+Checked by, date:
+```
+
+### What the generated checklist states
+
+The checklist that `midi-export` writes names one recorded import: REAPER 7.86, 2026-12-01, by script, on other files of an
+earlier file version. The facts are in `tests/daw/records/reaper-import-2026-12-01.json`, taken from
+[DAW compatibility](#daw-compatibility-mg-104), and a test compares the two. Nothing is stated for another DAW, and every
+box of a new export is pending until a person ticks it.
+
+### Known limitations
+
+- Keyswitch profiles are generic examples; real sample libraries use their own keys (write a user map file).
+- The independent reader proves the files follow the SMF structure and match `stems.json`; it does not prove any DAW
+  interprets them in a particular way.
+
+## Production MIDI export (MG-295)
+
+`midigenesis midi-export` (and File > Export production MIDI... in the studio) writes a folder that is ready to
+drag into a DAW. It works offline and never changes the project: articulation maps and controller lanes are
+applied only to the exported copy.
+
+```
+midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME]
+        [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes]
+```
+
+Output: `DIR/NAME/` with `NAME.mid`, `stems/NN-<track>.mid`, `stems.json`, `daw_import_checklist.md`. An existing
+`DIR/NAME` is refused (exit 3), never overwritten; a failed export leaves nothing behind. Exit codes: 2 usage,
+3 I/O, 4 input not readable, 5 invalid map/lanes/composition. With default options the song file is byte-identical
+to the regular MIDI export (`generate --out`), and repeated exports are byte-identical.
+
+### Articulation maps
+
+Notes carry an articulation (normal, staccato, legato, accent, tenuto, marcato). A map turns it into keyswitch notes
+or controller values:
+
+| Profile | Writes |
+|---|---|
+| `none` (default) | nothing |
+| `keyswitch-basic` | keys 24..29 (normal..marcato; 24 = C1 with middle C = C4, shown as C0 in Ableton Live), velocity 100, starting ppq/16 ticks before the note and ending at the note |
+| `cc-basic` | controller 20 (undefined in the MIDI 1.0 controller table) with values 0, 20, 40, 60, 80, 100 at the note start |
+
+Events are written before the first note of a track and then only when the articulation changes. Notes that start
+together form a chord whose lowest note decides. A keyswitch never starts before tick 0 or before the previous
+keyswitch on the same key ends (such keyswitches are counted as clamped). Percussion-channel tracks are never mapped.
+A track that plays one of the map's keyswitch keys is refused (`articulation.keyswitch_collision`).
+
+`midi-export --preview` lists these events before anything is written: each keyswitch with its key, bar and ticks, each
+controller event with its value, and how many controller, pitch bend and pressure events each track will hold. It takes the
+same options and refuses the same songs as the export; `--dir` is not needed.
+
+User map (`mg.articulation_map` v1):
+
+```json
+{"format": "mg.articulation_map", "version": 1, "id": "my-strings", "lead_ticks": 20, "length_ticks": 10, "velocity": 64,
+ "articulations": {"normal": {"mode": "keyswitch", "pitch": 0}, "staccato": {"mode": "keyswitch", "pitch": 1},
+                   "accent": {"mode": "cc", "controller": 21, "value": 90}, "tenuto": {"mode": "none"}}}
+```
+
+### Controller lanes
+
+`mg.controller_lanes` v1 (see `tests/fixtures/production/lanes_expression.json`):
+
+```json
+{"format": "mg.controller_lanes", "version": 1, "lanes": [
+  {"track": 1, "target": "cc:11", "interpolation": "linear", "resolution_ticks": 60,
+   "points": [{"bar": 1, "value": 0}, {"bar": 2, "value": 127}]},
+  {"track": "Bass", "target": "pitch_bend", "points": [{"tick": 0, "value": 0}, {"tick": 960, "value": 4096}]}]}
+```
+
+- `track`: 1-based position or an exact, unique track name. `target`: `cc:N`, `pitch_bend` (-8192..8191) or
+  `channel_pressure` (0..127). Controllers 0, 32, 6, 38, 96..101 and 120..127 are refused (bank select, data entry,
+  RPN/NRPN, channel mode).
+- `interpolation`: `step` (one event per point) or `linear` (one value per `resolution_ticks`, default ppq/8, rounded
+  half away from zero, ending exactly on the last point); repeated values are dropped.
+- Points are strictly increasing and inside the song. A lane overlapping existing events of the same target on that
+  track is refused unless `"replace": true`. Limits: 1 MiB file, 64 lanes, 200,000 events.
+
+### stems.json
+
+With `--no-program-changes` no file holds a program change or a bank select (controllers 0 and 32). `options.program_changes` is then `false`, and the
+checklist says that the sounds are chosen in the DAW; without the option that field is not written.
+
+With `--exclude-muted`, muted tracks are left out of the song file, the stems and the clips. `stems.json` still lists them, with
+`excluded: muted` (also when the track is empty). A kept track then stands in the song file after the kept tracks before it, and
+`song.tracks` is the number of tracks in the file. When only muted tracks hold music the export is refused
+(`production.empty`). Without the option every track is in the song file. Solo has no effect on the export.
+
+Song: title, ppq, bars, end tick, duration, tempo and meter changes, options used (full articulation map; per lane
+track, target, interpolation, event count and `replace`), song file fingerprint. Per track:
+file (or `excluded`: `empty` / `muted`), name, role, `muted` flag, channel (1..16), program and General MIDI name, note count
+(keyswitches excluded), keyswitch count and clamps, mixed chords, articulation controller events, pitch range, first
+and last event tick, duration, SHA-256 and size, lanes applied.
+
+A clip (a section written as its own file) starts with the program, the held pedal, the pitch bend and the channel pressure
+that the song has at that moment. `clips[].start_state` lists a bend or pressure that was carried over; other controllers in
+force are listed in `controller_state` and not written.
+
+### Verification
+
+- `oracle.production_midi` / `oracle.production_midi_fixture`: an independent standard-C++ SMF reader
+  (`tests/oracles/fileformat/smf.cpp`, MG-861) re-derives every metadata value, keyswitch and lane event.
+- Real DAW import: human-only, see [DAW import checklist](#daw-import-checklist-mg-295).
+
+## Instrument preview and the optional FluidSynth backend (MG-294)
+
+MidiGenesis renders audio with its own original oscillator synth by default. Optionally, the studio can render
+through a FluidSynth library and a General MIDI SoundFont that **you install yourself**. MidiGenesis never
+downloads, bundles or links FluidSynth or any SoundFont, and it makes no network connection for this feature.
+
+### Preview a track's instrument
+
+Open the **Instrument preview** dock (bottom area, next to Quality/Variations/Jobs/Evaluation):
+
+| Control | Purpose |
+|---|---|
+| Preview track | The track to audition |
+| General MIDI program | The track's program (1-128 with its GM family); choose another to audition it |
+| Preview mode | *Short phrase* (two bars around the track's median pitch; drum tracks play their own most used keys) or *Track excerpt* (the track's first four bars) |
+| Preview instrument / Stop | Render the preview with the active backend and play it |
+| Apply program to track | Writes the chosen program to the track as one undo step (refused for locked tracks) |
+
+The preview uses exactly the same backend, MIDI channel, bank and program as a full render, so the instrument
+you hear in preview is the instrument of the export ("same instrument": identity
+`<instrument set>|ch<channel>|bank<bank>|prog<program>`, bank 128 on the drum channel).
+
+### Optional FluidSynth backend
+
+1. Install FluidSynth 2.x (Windows x64 zip from the official FluidSynth GitHub releases) and a GM SoundFont
+   whose license you have reviewed, in a folder of your choice. Do not put them in the MidiGenesis install or
+   repository.
+2. In *Audio backend*, set the absolute path of `libfluidsynth-3.dll` and of the `.sf2` file.
+3. Enter the SoundFont license you reviewed and the approver, then **Record SoundFont approval**. This writes an
+   approved entry with the file's SHA-256 to the per-user manifest `soundfonts.json` (in the MidiGenesis
+   application-data folder, next to the settings). A changed file has a different SHA-256 and is no longer
+   approved.
+4. **Apply**. The status line shows `FluidSynth <version> with <SoundFont>` or the reason for the fallback.
+
+Transport playback, instrument previews and bundle WAV export then use FluidSynth; the bundle records the
+instrument set (`fluidsynth-<version>/<file>#<sha256 prefix>`). Reverb and chorus are off and rendering is
+single-threaded so renders are reproducible for a given library build and SoundFont.
+
+#### Fallback reasons
+
+The original oscillator is used, with a reason, when: FluidSynth is not configured; the library path is missing,
+relative or not a `.dll`; the file is not a valid x64 library or cannot be loaded; required entry points are
+missing; the version is older than 2.0; the SoundFont is missing, invalid (no RIFF `sfbk` header, over 1 GiB) or
+not approved; or FluidSynth cannot load the SoundFont.
+
+The library is loaded only from the configured absolute path; its own folder and the Windows system folders are
+searched for its dependencies (not the current folder or PATH). Invalid images are rejected before loading, and
+Windows error dialogs are suppressed during loading.
+
+#### Limitations
+
+- Paths with non-ASCII characters may not be accepted by FluidSynth's SoundFont loader on Windows.
+- The CLI (`midigenesis`) is core-only and always uses the oscillator.
+- Audibility, sound quality and a check on your own speakers are for you to judge; MidiGenesis records only
+  measured render facts.
+
+### Developer validation
+
+- Default tests need no FluidSynth: a mock entry-point table (`test_fluidsynth_backend`, `core.fluidsynth_standalone`)
+  and original substitute libraries `fake_fluidsynth*.dll` (`test_fluidsynth_loader`, `test_instrument_preview`,
+  `fluidsynth.tool_selftest`).
+- Opt-in real test: configure with `-DMIDIGENESIS_FLUIDSYNTH_LIBRARY=<dll> -DMIDIGENESIS_SOUNDFONT=<sf2>
+  -DMIDIGENESIS_SOUNDFONT_MANIFEST=<approval manifest>` and run `ctest --preset windows-msvc-release -L real-fluidsynth`.
+- Evidence tool: `fluidsynth_tool render --library <dll> --soundfont <sf2> --manifest <json> --out <dir> --pieces 3`
+  writes WAVs (not committed) and `report.json` (versions, SHA-256, durations, peak/RMS, non-silence,
+  identities, re-render determinism).
+
+License review: `docs/lab/engineering/licenses-review/review-register.md` rows 14-15 and `docs/licenses/THIRD_PARTY_NOTICES.md`.

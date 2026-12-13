@@ -1,0 +1,17 @@
+# MG-2234: `midigenesis analyze` says in the error output which track of a MIDI file became the bass; the normal output is unchanged.
+# Usage: cmake -DEXE=<midigenesis> -DWRITER=<mg_core_tests> -DWORK=<folder> -P open_notes.cmake
+file(MAKE_DIRECTORY "${WORK}")
+execute_process(COMMAND "${WRITER}" song_open_check write_low_keys "${WORK}/low_keys.mid" RESULT_VARIABLE code)
+if(NOT code EQUAL 0)
+    message(FATAL_ERROR "open_notes: the MIDI file was not written")
+endif()
+execute_process(COMMAND "${EXE}" analyze "${WORK}/low_keys.mid" RESULT_VARIABLE code OUTPUT_VARIABLE out ERROR_VARIABLE err)
+if(NOT code EQUAL 0)
+    message(FATAL_ERROR "open_notes: analyze ended with ${code}: ${err}")
+endif()
+string(FIND "${err}" "note: track 'Keys low' plays one low note at a time" named)
+string(FIND "${out}" "note: " mixed)
+if(named EQUAL -1 OR NOT mixed EQUAL -1)
+    message(FATAL_ERROR "open_notes: the note belongs in the error output: ${err}")
+endif()
+message(STATUS "open_notes: OK")

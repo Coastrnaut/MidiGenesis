@@ -12,7 +12,7 @@
    "hypothesis": "The failure is a resolver defect (gen::formTemplate accepted only template names while the song engine and genre profiles already accept inline lists); resolving inline lists removes every form-lookup failure without changing any named-template result.",
    "evidence": [
     {
-     "path": "docs/lab/engineering/benchmarks/round2-comparative-tuning.md",
+     "path": "docs/lab/engineering/metrics-studies/studies.md",
      "locator": "Findings to act on, item 1"
     },
     {
@@ -46,7 +46,7 @@
      "locator": "/comparisons/0/note"
     },
     {
-     "path": "docs/lab/engineering/benchmarks/round2-comparative-tuning.md",
+     "path": "docs/lab/engineering/metrics-studies/studies.md",
      "locator": "Findings to act on, item 2"
     },
     {
@@ -144,7 +144,7 @@
      "locator": "/known_groups/4/verdict"
     },
     {
-     "path": "docs/lab/engineering/metrics-studies/validity-study.md",
+     "path": "docs/lab/engineering/metrics-studies/studies.md",
      "locator": "section 3, row O5 gap fill"
     }
    ],

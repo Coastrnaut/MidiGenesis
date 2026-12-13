@@ -217,6 +217,8 @@ note operation has a key; each press is at most one edit through the same lock a
 | Copy, paste, duplicate | Ctrl+C, Ctrl+V, Ctrl+Shift+V (into the active track), Ctrl+D | MG-422 |
 | Switch the active track | Alt+Down next, Alt+Up previous visible, editable track (wraps) | MG-530 |
 | Zoom, scroll, fit | Ctrl+= / Ctrl+-, Ctrl+Shift+= / Ctrl+Shift+-, Page Up/Down, Ctrl+Page Up/Down, Z, X | MG-418 |
+| Follow the playback: resume, off, on | F | MG-428 |
+| Move the playback position to the note cursor | G | MG-428 |
 | Scale guide on or off | K | MG-425 |
 | Chord guide on or off | J | MG-425 |
 | Pitch view or drum lanes for percussion tracks | Ctrl+Shift+D | MG-426 |
