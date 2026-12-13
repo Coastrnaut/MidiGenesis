@@ -24,7 +24,7 @@ struct LaneAssignment {
 };
 struct LaneOptions {
     bool keepEmpty = false;     // also a track for every lane without music
-    bool keepSounds = false;    // keep program changes and bank selects; at most 15 lanes that are no drum lanes
+    bool keepSounds = false;    // keep program changes, bank selects and a fixed start volume and pan; at most 15 lanes that are no drum lanes
     bool excludeMuted = false;
     std::vector<LaneAssignment> assign;
 };

@@ -1210,7 +1210,7 @@ void addAlbumExportCommands(Registry& r) {
               albumCatalog(R"js({"type": "object", "additionalProperties": false, "required": ["out"], "properties": {
                   "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "existing output folder outside the project; existing files are never replaced"},
                   "album_revision": {"type": "string", "minLength": 1, "maxLength": 128},
-                  "keep_sounds": {"type": "boolean", "description": "keep program changes and bank selects (at most 15 lanes besides the drums)"},
+                  "keep_sounds": {"type": "boolean", "description": "keep program changes, bank selects and a fixed start volume and pan (at most 15 lanes besides the drums)"},
                   "exclude_muted": {"type": "boolean"}}})js",
                            R"js({"type": "object", "required": ["outcome", "format", "album", "files", "lanes", "manifest", "engine_version", "written"], "properties": {
                   "outcome": {"type": "string", "enum": ["exported"]}, "format": {"type": "string"}, "album": @ALBUM@,

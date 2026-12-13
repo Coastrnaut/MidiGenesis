@@ -282,7 +282,7 @@ void registerExportTools(ToolRegistry& r) {
             objectSchema({{"session_id", sid}, {"project_id", pid}, {"candidate_id", cid},
                           {"layout", stringSchema(1, 20000, "a shipped layout (industrial-26, general-14), or the JSON text of a layout file")},
                           {"keep_empty", flag("also a track for every lane without music (default false)")},
-                          {"keep_sounds", flag("keep program changes; at most 15 lanes besides the drums (default false)")},
+                          {"keep_sounds", flag("keep program changes and a fixed start volume and pan; at most 15 lanes besides the drums (default false)")},
                           {"exclude_muted", flag("leave out muted parts (default false)")}, {"assign", std::move(assign)}},
                          {"session_id", "project_id", "layout"}),
             std::move(lanesOut), caps, SideEffect::Export, exportLanes);

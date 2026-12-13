@@ -50,7 +50,8 @@ give the muted ones keys of their own (below).
   quiet note over the whole song to carry the tempo map; mute its track.
 - One lane holds one course of each controller. Where two parts of a lane differ, the first part's course is written, and the
   report names what is not written and what now acts on both parts. A bank select and its program belong together.
-- Program changes and bank selects are left out, because the sounds live in your set. `--keep-sounds` keeps them.
+- Program changes and bank selects are left out, because the sounds live in your set. So are a volume and a pan that a part
+  sets at the start and never moves: they would work against the mixer of your set. Fades stay. `--keep-sounds` keeps all.
 - `--keep-empty` also writes the lanes without music. `--exclude-muted` leaves muted parts out.
 - MIDI has 16 channels, a DAW set has as many tracks as you like. With more than 15 lanes besides the drums the channels
   repeat, which is harmless where every track has its own instrument. One synthesizer playing the whole file would mix

@@ -369,6 +369,12 @@ std::string courseName(const ControlEvent& e) {
     return "controller " + std::to_string(e.a);
 }
 bool isSound(const std::string& course) { return course == kSoundCourse; }
+// A volume or pan that a part sets at the start and never moves belongs to the mixer, like the program: the DAW has its own.
+// A part that moves it later needs its first value.
+bool isStartMix(const Track& t, const ControlEvent& e) {
+    return e.type == ControlType::ControlChange && e.tick == 0 && (e.a == 7 || e.a == 10) &&
+           std::none_of(t.controls.begin(), t.controls.end(), [&](const ControlEvent& o) { return o.type == e.type && o.a == e.a && o.tick > 0; });
+}
 
 // A track holds one course of each controller, so the first part that moves one decides; the report names the others.
 std::vector<ControlEvent> joinControls(const Composition& c, const Target& t, bool keepSounds, std::vector<std::string>& notes) {
@@ -381,7 +387,8 @@ std::vector<ControlEvent> joinControls(const Composition& c, const Target& t, bo
         const std::string part = "part " + std::to_string(s.part + 1) + " " + quoted(partName(c.tracks[s.part]));
         std::map<std::string, std::vector<ControlEvent>> own;
         if (keepSounds && courses.empty()) own[kSoundCourse];  // the lane starts with the program of its first part, so that part decides the sound
-        for (const auto& e : c.tracks[s.part].controls) own[courseName(e)].push_back(e);
+        for (const auto& e : c.tracks[s.part].controls)
+            if (keepSounds || !isStartMix(c.tracks[s.part], e)) own[courseName(e)].push_back(e);
         for (auto& [course, events] : own) {
             const auto [it, first] = courses.emplace(course, std::pair{s.part, events});
             if (first || it->second.second == events) ++alike[course];
@@ -454,7 +461,7 @@ Result<LaneSong> buildLaneSong(const Composition& c, const LaneLayout& layout, c
     out.layout = layout.name;
     out.keepSounds = opt.keepSounds;
     std::vector<std::size_t> open;  // parts with music that are not placed yet
-    int sounds = 0;
+    int sounds = 0, startMix = 0;
     for (std::size_t i = 0; i < c.tracks.size(); ++i) {
         const Track& t = c.tracks[i];
         auto& p = place.parts[i];
@@ -462,7 +469,10 @@ Result<LaneSong> buildLaneSong(const Composition& c, const LaneLayout& layout, c
         p.name = partName(t);
         p.muted = t.muted;
         p.notes = static_cast<int>(t.notes.size());
-        for (const auto& e : t.controls) sounds += isSound(courseName(e)) ? 1 : 0;
+        for (const auto& e : t.controls) {
+            sounds += isSound(courseName(e)) ? 1 : 0;
+            startMix += isStartMix(t, e) ? 1 : 0;
+        }
         if (!t.notes.empty() && !(opt.excludeMuted && t.muted)) {
             open.push_back(i);
             out.notesIn += p.notes;
@@ -555,7 +565,8 @@ Result<LaneSong> buildLaneSong(const Composition& c, const LaneLayout& layout, c
                             "its own instrument; one synthesizer would mix lanes");
     }
     if (!opt.keepSounds)
-        out.notes.push_back("program changes and bank selects are not written (one per part, and " + std::to_string(sounds) + " later ones); choose the sounds in the DAW");
+        out.notes.push_back("program changes and bank selects are not written (one per part, and " + std::to_string(sounds) + " later ones)" +
+                            (startMix > 0 ? ", nor are " + std::to_string(startMix) + " volumes and pans at the start of parts that never move them" : std::string()) + "; choose the sounds in the DAW");
     out.parts = std::move(place.parts);
     nameDoubles(out);  // compares the music, so the key switches come later
     for (auto& [track, notes] : switches) {

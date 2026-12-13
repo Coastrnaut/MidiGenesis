@@ -263,7 +263,8 @@ int controllersAndSounds() {
     CHECK(r.ok());
     const auto& lines = r.value().notes;
     CHECK(anyHas(lines, "the pitch bend and parameter numbers of part 2 \"GTR L OPEN\" is not written (1 events)"));
-    CHECK(!anyHas(lines, "volume"));  // the same events in both parts need no word
+    CHECK(!anyHas(lines, "the volume of part") && !anyHas(lines, "volume of part 1 now act"));  // the same events in both parts need no word
+    CHECK(anyHas(lines, "later ones), nor are 2 volumes and pans at the start of parts that never move them; choose"));
     CHECK(anyHas(lines, "program changes and bank selects are not written"));
 
     // Without the sounds no program change and no bank select is in the file; with them the first part's are.
@@ -281,8 +282,15 @@ int controllersAndSounds() {
             banks += e.kind() == 0xB0 && e.data[0] == 0 ? 1 : 0;
             volumes += e.kind() == 0xB0 && e.data[0] == 7 ? 1 : 0;
         }
-        CHECK((programs > 0) == keep && (banks > 0) == keep && volumes == 1);
+        CHECK((programs > 0) == keep && (banks > 0) == keep && (volumes == 1) == keep);
     }
+    // A fade needs its first value, so it stays.
+    c.tracks[0].controls.push_back({960, ControlType::ControlChange, 7, 40});
+    const auto fade = buildLaneSong(c, layout);
+    CHECK(fade.ok() && anyHas(fade.value().notes, "nor are 1 volumes and pans"));
+    int moves = 0;
+    for (const auto& e : trackOf(fade.value(), 12).controls) moves += e.type == ControlType::ControlChange && e.a == 7 ? 1 : 0;
+    CHECK(moves == 2);
     return 0;
 }
 
