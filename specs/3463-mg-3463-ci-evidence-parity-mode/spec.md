@@ -16,6 +16,15 @@ a second mode that also ran the old Python program on every case and compared bo
 result was recorded, and the Python program was then deleted. The mode stayed. It can't work any more, it makes up almost
 half of the script, and a reader has to understand it to understand the test.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Autonomous run: each question was answered with the recommended option; the lead can reverse it.
+
+- Q: Should the script still say that its cases came from the old Python test? → A: Yes, in one sentence; it explains why
+  the cases have their names. Nothing about how the comparison worked stays.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The test says only what it tests (Priority: P1)
