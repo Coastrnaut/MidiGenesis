@@ -17,3 +17,5 @@ Read-only check of spec, plan and tasks on 2026-12-12.
 | The preview and the export could differ if the same event were computed twice | medium | It is recorded where it is made (T003); the test compares with the written file. |
 
 Coverage 7 of 7 requirements. No constitution conflict. No open critical finding.
+
+The documents were first written by script in one pass, and checked again on 2026-12-13; the result is in [amendments/001.md](amendments/001.md).
