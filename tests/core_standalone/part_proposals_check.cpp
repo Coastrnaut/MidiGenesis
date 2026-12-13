@@ -98,6 +98,21 @@ int theNewPartFollowsTheSong() {
     }
     PP_CHECK(quietNotes > 0 && loudNotes > 0 && quiet * loudNotes < loud * quietNotes);  // the chorus has more energy
 
+    // A song without chords that goes to another key in the chorus: the same notes there as in a song that is in that key from the start.
+    Composition sharp = song, moved = song;
+    sharp.chords.clear();
+    sharp.key = {6, "major"};
+    moved.chords.clear();
+    moved.keyChanges = {{4, {6, "major"}}};
+    Composition still = moved;
+    still.keyChanges.clear();
+    arrange::NewPartRequest tune;
+    tune.role = TrackRole::Lead;
+    tune.sections = {"chorus"};
+    const auto inNewKey = arrange::composeNewPart(sharp, tune), afterChange = arrange::composeNewPart(moved, tune), without = arrange::composeNewPart(still, tune);
+    PP_CHECK(inNewKey.ok() && afterChange.ok() && without.ok());
+    PP_CHECK(afterChange->song.tracks[2].notes == inNewKey->song.tracks[2].notes && afterChange->song.tracks[2].notes != without->song.tracks[2].notes);
+
     request.sections = {"chorus"};
     const auto chorus = arrange::composeNewPart(song, request);
     PP_CHECK(chorus.ok() && chorus->sections == std::vector<std::string>{"chorus"});
