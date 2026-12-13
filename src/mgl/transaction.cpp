@@ -10,6 +10,7 @@
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/engine_coverage.h"
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/mgl/motif.h"
 #include "midigenesis/mgl/preview.h"
@@ -277,7 +278,14 @@ OpResult regeneratePhrase(Project& p, const TxOp& op, const DryRun* dry) {
     if (dry) return replaceRegion(p.score, t.name, s0, s1, {}, dry, "regenerate", op.section ? *op.section : firstSection, firstEngine);
     auto fresh = freshCompile(p.plan, *op.seed);
     if (auto* e = std::get_if<TxError>(&fresh)) return *e;
-    return replaceRegion(p.score, t.name, s0, s1, notesOf(std::get<Composition>(fresh), t.name));
+    if (auto e = replaceRegion(p.score, t.name, s0, s1, notesOf(std::get<Composition>(fresh), t.name))) return e;
+    // MG-2232: these bars now come from the engines of the plan.
+    const Track& written = *scoreTrack(p.score, op.track);
+    std::vector<EngineBars> now;
+    for (const EngineBars& b : plannedEngineBars(p.plan, t.name))
+        if (b.from <= toBar && b.to >= fromBar) now.push_back({b.engine, std::max(b.from, fromBar), std::min(b.to, toBar)});
+    if (const auto bars = engineBars(p.plan, p.score, written)) setEngineBars(p.plan, p.score, written, overlayEngineBars(*bars, fromBar, toBar, now));
+    return std::nullopt;
 }
 
 OpResult adjustTrack(Project& p, const TxOp& op) {
@@ -299,9 +307,11 @@ OpResult adjustTrack(Project& p, const TxOp& op) {
         st->channel = *op.channel - 1;
     }
     if (op.engine) {
+        const auto bars = engineBars(p.plan, p.score, *st);  // MG-2232: the notes stay, so the bars keep the engine that wrote them
         if (op.engine->empty()) t.engine.reset();
         else t.engine = *op.engine;
         st->engine = *op.engine;
+        if (bars) setEngineBars(p.plan, p.score, *st, *bars);
     }
     if (op.mute) st->muted = *op.mute;
     if (op.transpose) {

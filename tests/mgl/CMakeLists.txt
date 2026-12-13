@@ -256,3 +256,24 @@ target_link_libraries(opened_song_check PRIVATE mg_core)
 mg_apply_flags(opened_song_check)
 add_test(NAME core.opened_song COMMAND mg_core_tests opened_song_check)
 set_tests_properties(core.opened_song PROPERTIES PASS_REGULAR_EXPRESSION "opened_song_check: OK" TIMEOUT 300)
+
+# MG-3472: new notes for fully locked bars are refused, and the report of a regeneration is true. Written and compiled, not run.
+mg_test_program(mg_core_tests regen_impossible_scope_check core_standalone/regen_impossible_scope_check.cpp)
+target_link_libraries(regen_impossible_scope_check PRIVATE mg_core)
+mg_apply_flags(regen_impossible_scope_check)
+add_test(NAME core.regen_impossible_scope COMMAND mg_core_tests regen_impossible_scope_check)
+set_tests_properties(core.regen_impossible_scope PROPERTIES PASS_REGULAR_EXPRESSION "regen_impossible_scope_check: OK" TIMEOUT 300)
+
+# MG-3521, MG-1663: one new part for a song, and several versions of bars of a part. Written and compiled, not run.
+mg_test_program(mg_core_tests part_proposals_check core_standalone/part_proposals_check.cpp)
+target_link_libraries(part_proposals_check PRIVATE mg_core)
+mg_apply_flags(part_proposals_check)
+add_test(NAME core.part_proposals COMMAND mg_core_tests part_proposals_check)
+set_tests_properties(core.part_proposals PROPERTIES PASS_REGULAR_EXPRESSION "part_proposals_check: OK" TIMEOUT 300)
+
+# MG-2232: every engine of a track with its bars. Written and compiled, not run.
+mg_test_program(mg_core_tests engine_coverage_check mgl/engine_coverage_check.cpp)
+target_link_libraries(engine_coverage_check PRIVATE mg_core)
+mg_apply_flags(engine_coverage_check)
+add_test(NAME core.engine_coverage COMMAND mg_core_tests engine_coverage_check)
+set_tests_properties(core.engine_coverage PROPERTIES PASS_REGULAR_EXPRESSION "engine_coverage_check: OK" TIMEOUT 300)

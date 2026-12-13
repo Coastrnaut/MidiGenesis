@@ -5,6 +5,8 @@
 #include <array>
 #include <set>
 
+#include "midigenesis/core/engine_record.h"
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/timeline/hierarchy.h"
 
 namespace mg::arrange {
@@ -139,6 +141,8 @@ Status removeTrack(Composition& c, const RemovalConfirmation& conf) {
     if (conf.fingerprint != tl::songFingerprint(c) || conf.name != it->name || conf.notes != it->notes.size() ||
         conf.controls != it->controls.size())
         return Status::fail("track.stale_confirmation", "the confirmation does not match this track in the current song; confirm again");
+    c.metadata.erase(engineRecordKey(it->id));  // MG-2232
+    forgetPreviewSound(c, *it);                 // MG-3552
     c.tracks.erase(it);
     return okStatus();
 }
