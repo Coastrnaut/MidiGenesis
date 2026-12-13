@@ -77,6 +77,9 @@ struct ComposeRequest {
     // MG-1544 pad and bass guard (opt-in; false = the exact existing route): each section of a Pad or Bass track whose
     // engine id contains neither "pedal" nor "drone" is passed through guardPadBassLine; repaired sections are reported.
     bool guardPadBass = false;
+    // MG-1543 independent bass (opt-in; false = the exact existing route): each Bass section is passed through
+    // bassint::independentBassLine (same rhythm, own chord tones); reported per section.
+    bool independentBass = false;
     // MG-1068 opt-in recipe seam: explicit roles (strategy, instrument, declared range, minimum energy, track name).
     // Empty = the preset roles path, unchanged. Non-empty: exactly these roles (`roles` must be empty, else
     // song.bad_roles); a role with low/high >= 0 passes that range to its engine and, after arrangement, pitched notes
@@ -99,6 +102,12 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
 // pad-bass-guard.md). pad_bass.long_run: a run of equal pitches (start order, ties by pitch) spanning more than the 4
 // bars from its start bar. pad_bass.single_pitch_window: an 8-bar window starting at a bar of [startBar, startBar + bars
 // - 8] with at least two note starts, all one pitch.
+// MG-1543 theme reuse step: the notes of `notes` starting in [fromStart, fromStart + length) moved to toStart, sorted by
+// start, with every strong-beat note re-fitted to the chord sounding at its new onset (snapStrongBeatsToChordTones
+// inside [low, high]); off-beat notes keep their pitches. `refitted` (optional) counts the moved pitches.
+std::vector<Note> restateSection(const std::vector<Note>& notes, const Context& ctx, Tick fromStart, Tick toStart, Tick length, int low, int high,
+                                 int* refitted = nullptr);
+
 struct PadBassFinding {
     std::string code;
     int bar = 0;    // absolute bar where the run or window starts

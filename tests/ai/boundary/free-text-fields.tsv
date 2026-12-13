@@ -633,6 +633,7 @@ tool-result	mcp:generator.describe:out/name	data-only	mcp-results	-
 tool-result	mcp:generator.describe:out/params/*/description	data-only	mcp-results	-
 tool-result	mcp:generator.describe:out/params/*/name	data-only	mcp-results	-
 tool-result	mcp:generator.describe:out/roles/*	data-only	mcp-results	-
+tool-result	mcp:generator.describe:out/seed_note	data-only	mcp-results	-
 tool-result	mcp:generator.drums:out/provenance/category	data-only	mcp-results	-
 tool-result	mcp:generator.drums:out/provenance/fingerprint	data-only	mcp-results	-
 tool-result	mcp:generator.drums:out/provenance/method_origin	data-only	mcp-results	-

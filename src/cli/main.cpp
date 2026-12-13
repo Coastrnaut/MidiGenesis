@@ -61,7 +61,8 @@ struct Args {
 // error (exit 2) naming the option, never read as "true" or ignored.
 const std::map<std::string, cli::OptionTable>& commandOptions() {
     static const std::map<std::string, cli::OptionTable> t = {
-        {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title"}, {"strict"}}},
+        {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title"},
+                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass"}}},
         {"validate", {{}, {}}},
         {"analyze", {{"weights", "brief"}, {"all"}}},
         {"render", {{"out"}, {}}},
@@ -92,7 +93,7 @@ int usage() {
     std::cout << "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
                  "usage:\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] --out FILE.mid [--project FILE.mgproj]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--guard-pad-bass] --out FILE.mid [--project FILE.mgproj]\n"
                  "  midigenesis validate FILE.mid\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -203,6 +204,9 @@ Result<gen::ComposeRequest> requestFrom(const Args& a) {
         }
         if (!any) return R::fail("cli.strategy", "--strategy needs ROLE=ID");
     }
+    r.reuseTheme = a.has("reuse-theme");            // MG-1543 (off by default)
+    r.independentBass = a.has("independent-bass");  // MG-1543 (off by default)
+    r.guardPadBass = a.has("guard-pad-bass");        // MG-1544 (off by default)
     r.seed = seed;
     return r;
 }
@@ -629,6 +633,8 @@ int cmdCatalog(const Args& a) {
     // MG-1262: measured on the catalog fixture input with seeds 1 and 2 (same notes = the seed has no effect).
     const auto sens = gen::measureSeedSensitivity(reg, s.id, gen::catalogFixtureInput(s));
     std::cout << "seed_sensitive=" << (sens ? (*sens ? "true" : "false") : "unknown") << "\n";
+    // MG-1543: a sentence saying the seed does not matter (empty for an engine whose seed changes its notes: no line).
+    if (const std::string note = gen::seedIndependenceNote(reg, s); !note.empty()) std::cout << "seed_note=" << note << "\n";
     for (const auto& p : s.params) std::cout << "param=" << p.name << " min=" << p.min << " max=" << p.max << " default=" << p.def << "\n";
     // MG-636: measured limits on the catalog fixture (tests/resources/generated/reference/catalog/engine-limits.md describes the probe).
     const auto lim = gen::measureEngineLimits(reg, s);

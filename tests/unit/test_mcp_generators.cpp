@@ -102,6 +102,7 @@ private slots:
     void boundedResults();
     void failuresAreTyped();
     void followChordsSwitch();
+    void describeSeedNote();
 };
 
 // MG-1539: generator.run follow_chords runs a lead engine in chord-following mode: same timing and note count as the
@@ -130,6 +131,18 @@ void TestMcpGenerators::followChordsSwitch() {
     auto bass = call("bass_octave", true);
     QVERIFY(bass.isError);
     QVERIFY2(bass.text.find("mcp.generator.not_lead_engine") != std::string::npos, bass.text.c_str());
+}
+
+// MG-1543: generator.describe gives a seed note when the seed does not matter (catalan_contour is declared
+// seed-independent) and none when it does (contour_arch). Written and compiled, not run.
+void TestMcpGenerators::describeSeedNote() {
+    mgtest::McpWorkspaceFixture f({});
+    auto independent = f.call("generator.describe", args({{"strategy", Json("catalan_contour")}}));
+    QVERIFY2(!independent.isError, independent.text.c_str());
+    QVERIFY(independent.structured["seed_note"].asString().rfind("seed-independent", 0) == 0);
+    auto open = f.call("generator.describe", args({{"strategy", Json("contour_arch")}}));
+    QVERIFY2(!open.isError, open.text.c_str());
+    QVERIFY(!open.structured.contains("seed_note"));
 }
 
 void TestMcpGenerators::failuresAreTyped() {
