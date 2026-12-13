@@ -201,7 +201,8 @@ std::vector<std::string> aiSongSessionRoles() {
     return v;
 }
 
-std::vector<SongSpecialist> songSpecialists(const std::vector<std::string>& roleOrder, const std::vector<std::string>& skippedRoles) {
+std::vector<SongSpecialist> songSpecialists(const std::vector<std::string>& roleOrder, const std::vector<std::string>& skippedRoles,
+                                            const std::vector<std::string>& startedRoles) {
     const auto holds = [](const std::vector<std::string>& roles, const std::string& role) {
         return std::find(roles.begin(), roles.end(), role) != roles.end();
     };
@@ -213,14 +214,17 @@ std::vector<SongSpecialist> songSpecialists(const std::vector<std::string>& role
         {"expression_specialist", false, "loudness, timing and note lengths come from the plan; no role shapes them"}};
     for (auto& s : list) {
         if (!holds(roleOrder, s.role)) continue;
-        s.run = !holds(skippedRoles, s.role);
-        s.reason = s.run ? "" : "the session had no steps left";
+        s.run = holds(startedRoles, s.role);
+        if (s.run)
+            s.reason.clear();
+        else
+            s.reason = holds(skippedRoles, s.role) ? "the session had no steps left" : "the session ended before its turn";
     }
     return list;
 }
 
 std::vector<SongSpecialist> songSpecialistsWithoutRoles() {
-    auto list = songSpecialists({}, {});
+    auto list = songSpecialists({}, {}, {});
     for (auto& s : list) s.reason = "this command makes the song from the plan and runs no role";
     return list;
 }

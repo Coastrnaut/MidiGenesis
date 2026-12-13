@@ -125,7 +125,7 @@ std::string RoleCatalogEntry::line() const {
 std::string RoleCatalogEntry::detail() const {
     std::string s = title + " (" + id + ")\nStatus: " + std::string(roleCatalogStatusWord(status)) + " - " + countsText() +
                     "\nStage: " + stage + "\nCapabilities: " + capabilityText(capability);
-    for (const auto& specialist : songSpecialists(aiSongSessionRoles(), {}))  // MG-3517
+    for (const auto& specialist : songSpecialists(aiSongSessionRoles(), {}, {}))  // MG-3517
         if (specialist.role == id && !specialist.run) s += "\nAI song: not run; " + specialist.reason;
     s += "\nResponsibilities: " + joinList(responsibilities);
     s += "\nOutputs: " + joinList(outputs);

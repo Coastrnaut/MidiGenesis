@@ -253,8 +253,16 @@ void flowMode() {
             if (u == "generate" || u == "approve")
                 EXPECT(res["revision"]["branch"].asString() == res["draft"].asString() && !res["revision"]["content_hash"].asString().empty(),
                        "generate commits on the draft");
+            // MG-3517: the four specialists are in the result once the notes are made, and not before.
+            const bool made = u == "generate" || u == "approve";
+            EXPECT(made ? res["specialists"].size() == 4 : !res.contains("specialists"), "specialists of song create --until " + u);
             auto status = run({"song", "status", "--brief", brief(nn), "--project", name});
             EXPECT(status.code == 0 && status.result()["step"].asString() == u, "song status step after --until " + u + ": " + describe(status));
+            EXPECT(made ? status.result()["specialists"].size() == 4 : !status.result().contains("specialists"),
+                   "specialists of song status after --until " + u);
+            if (made && status.result()["specialists"].size() == 4)
+                EXPECT(!status.result()["specialists"].at(0)["run"].asBool() && !status.result()["specialists"].at(0)["reason"].asString().empty(),
+                       "a command runs no role, with the reason");
         }
         // Approve without --approve: awaiting_approval, nothing approved.
         {
