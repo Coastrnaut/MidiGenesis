@@ -570,6 +570,13 @@ void TestLayeredRollTools::earlierSelection() {
     QCOMPARE(chosen(r), std::set<StableId>{r.a[0]});
     QCOMPARE(r.json(), song);
     QCOMPARE(r.doc.canUndo(), undoable);
+    // A selection that was lost because another track was active for a while comes back too.
+    r.view.adoptSelection({r.a[1], r.a[2]});
+    QVERIFY(r.editor->setActiveTrack(r.B).ok());
+    QVERIFY(chosen(r).empty());
+    QVERIFY(r.editor->setActiveTrack(r.A).ok());
+    QTest::keyClick(&r.view, Qt::Key_U, Qt::ShiftModifier);
+    QCOMPARE(chosen(r), (std::set<StableId>{r.a[1], r.a[2]}));
     // Another song: nothing to go back to.
     emit r.doc.projectOpened();
     QTest::keyClick(&r.view, Qt::Key_U, Qt::ShiftModifier);

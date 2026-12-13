@@ -1092,6 +1092,7 @@ void LayeredRollWidget::backOneZoomStep() {
 
 void LayeredRollWidget::selectEarlier() {
     if (!scene_) return;
+    selectionHistory_.record(gesture_.selection());  // another active track may have cleared it without a gesture
     const auto was = selectionHistory_.back(*scene_, gesture_.scope());
     if (!was) return showStatus(tr("There is no earlier selection."));
     std::vector<StableId> ids;
