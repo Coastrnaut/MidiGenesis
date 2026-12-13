@@ -11,6 +11,14 @@ instruction. The title is already cleaned when a file is opened; the other names
 
 ## Clarifications
 
+### Session 2026-12-13
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Is a control character left out or replaced? → A: Replaced by a blank, so that a private word next to it is still found (FR-002)
+- Q: Are names cleaned in the song itself? → A: No, only where they enter the text for the AI (FR-004)
+- Q: Does this hold for the title too? → A: Yes; a title can also come from a project file (FR-001)
+
 ## User Scenarios & Testing
 
 ### User Story 1 - A name cannot pose as something else (Priority: P1)
@@ -67,4 +75,4 @@ A musician opens a file from the internet and asks the AI about the song.
 ## Assumptions
 
 - Answers of the musical tools are JSON, where a line break inside a name cannot end a line; they already have their own length limit.
-- A cleaned name still holds its words. That the AI may read words in a name as a wish is covered by the marks around the song's data.
+- A cleaned name still holds its words. That the AI may take words in a name for a wish is not solved here.
