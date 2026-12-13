@@ -95,6 +95,6 @@ These map to the recommended ids A-G (D split into D0-D7) of count-record.md sec
 
 ## Closed (lead decision of 2026-12-12)
 
-The open tasks above (T012 to T019) are closed as superseded by MG-1126: the count is now taken from the live tree on every check and may only go
-down, so re-reading the projection of 2026-12-10 proves nothing more. They stay unticked because nobody did them. The way to fewer than 40
+The open tasks above (T001 to T019) are closed as superseded by MG-1126: the count is now taken from the live tree on every check and may only go
+down, so re-reading the projection of 2026-12-10 proves nothing more. They stay unticked because nobody ticked them when the record was made. The way to fewer than 40
 documents is in MG-3459, amendment 008.
