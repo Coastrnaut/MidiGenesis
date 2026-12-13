@@ -21,3 +21,10 @@ Analysis: 7 of 7 requirements and 4 of 4 success criteria have a task. The numbe
 features up to MG-3537, the gap is MG-994 to MG-999, MG-1140 is there, and no id has a letter behind its number, so
 the form the data model names leaves nothing out. Lines 137 to 993 without a gap, as research D5 says. No finding;
 T010 is the test run.
+
+Converge, with a named test for each half of every MUST. The code does what the spec says; three halves had no test.
+FR-001: that the state of a feature does not matter (T011). FR-003: that the message says the id is not in the ledger;
+the cases looked only for the id (T012). Edge cases: an id written with an extra zero, and a value that is not a text
+(T013). FR-004 and FR-007 have their cases; FR-005 has "uncovered feature", and later features without a line are in
+the committed register itself; FR-002 and FR-006 were read: no last id and no id map in the check, summary lines
+unchanged. mg_repo_check compiled at 02:17 EST without a warning; the self-test was not run.
