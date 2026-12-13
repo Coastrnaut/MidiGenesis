@@ -487,7 +487,9 @@ int repairDroppedMaterial() {
     PH_CHECK(orch::compareStatements(kOrdinary, "// a comment\n" + kOrdinary).empty());
     // Spaces beside a sign mean nothing; those in a text in quotes and between words do.
     PH_CHECK(orch::compareStatements("TRACK BASS { ENGINE bass_octave; ROLE BASS }", "TRACK BASS {ENGINE bass_octave ;\n ROLE  BASS}").empty());
-    PH_CHECK(orch::compareStatements("TITLE \"a ; b\"", "TITLE \"a;b\"").size() == 1);
+    PH_CHECK(orch::compareStatements("COMPOSITION \"a ; b\"", "COMPOSITION \"a;b\"").size() == 1);
+    const auto channels = orch::compareStatements("MGL 1\nTEMPO 120\n", "MGL 1\nCHANNELS REPEAT\nTEMPO 120\n");
+    PH_CHECK(channels.size() == 1 && channels[0].statement == "CHANNELS" && channels[0].change == "added");
     const auto renamed = orch::compareStatements("SECTION A 4 BARS\n", "SECTION B 4 BARS\n");
     PH_CHECK(renamed.size() == 2 && hasChange(renamed, "SECTION", "A", "dropped") && hasChange(renamed, "SECTION", "B", "added"));
     PH_CHECK(hasChange(orch::compareStatements(kNoTrack, kOrdinary), "TRACK", "BASS", "added"));

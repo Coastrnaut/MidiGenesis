@@ -141,6 +141,9 @@ std::string firstWord(const std::string& line, std::size_t& at) {
     return line.substr(from, at - from);
 }
 
+// CHANNELS starts a statement too, but the plan language does not reserve the word.
+bool startsStatement(const std::string& word) { return mgl::isKeyword(word) || word == "CHANNELS"; }
+
 // SECTION and TRACK never stand inside another statement, so they also end one whose closing brace is missing.
 bool neverInside(const std::string& keyword) { return keyword == "SECTION" || keyword == "TRACK"; }
 
@@ -158,7 +161,7 @@ std::vector<Statement> statementsOf(std::string_view text) {
         if (line.empty()) continue;
         std::size_t at = 0;
         const std::string keyword = firstWord(line, at);
-        if (mgl::isKeyword(keyword) && (depth <= 0 || neverInside(keyword))) {
+        if (startsStatement(keyword) && (depth <= 0 || neverInside(keyword))) {
             depth = 0;
             out.push_back({keyword, firstWord(line, at), {}});
         }
