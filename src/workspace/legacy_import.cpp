@@ -13,6 +13,7 @@
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/midi/song_open.h"
 #include "midigenesis/workspace/content_hash.h"
 
 namespace mg::ws {
@@ -160,12 +161,10 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
             auto bytes = midi::readFileBytes(path);
             if (!bytes.ok()) return readFail<LegacyRead>(bytes.error());
             r.sourceSha256 = sha256Hex(bytes.value());
-            auto smf = midi::readSmf(bytes.value());
-            if (!smf.ok()) return readFail<LegacyRead>(smf.error());
-            r.sourceVersion = "smf format " + std::to_string(smf.value().format);  // MG-878
-            midi::ImportReport rep;
-            auto score = midi::smfToComposition(smf.value(), rep);
-            if (!score.ok()) return readFail<LegacyRead>(score.error());
+            auto opened = midi::openSong(bytes.value());
+            if (!opened.ok()) return readFail<LegacyRead>(opened.error());
+            r.sourceVersion = "smf format " + std::to_string(opened->format);  // MG-878
+            const midi::ImportReport& rep = opened->report;
             if (rep.droppedSysEx > 0) r.dropped.push_back({"midi.sysex", std::to_string(rep.droppedSysEx) + " SysEx message(s) not preserved"});
             if (rep.droppedMeta > 0) r.dropped.push_back({"midi.meta", std::to_string(rep.droppedMeta) + " unsupported meta event(s) not preserved"});
             if (rep.unmatchedNoteOffs > 0)
@@ -174,11 +173,13 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
                 r.dropped.push_back({"midi.dangling_note_on", std::to_string(rep.danglingNoteOns) + " note-on(s) without a note-off closed at the track end"});
             std::map<std::string, int> codes;
             for (const auto& w : rep.warnings)
-                if (!midi::isPlausibilityWarning(w.code)) ++codes[w.code];
-            for (const auto& w : rep.warnings)  // MG-879: one line per implausible value, with its location
-                if (midi::isPlausibilityWarning(w.code)) r.warnings.push_back(midi::describeImportWarning(w));
+                if (!midi::isPlausibilityWarning(w.code) && w.code != midi::kBassFromRegister) ++codes[w.code];
+            for (const auto& w : rep.warnings) {
+                if (midi::isPlausibilityWarning(w.code)) r.warnings.push_back(midi::describeImportWarning(w));  // MG-879: one line each, with its place
+                if (w.code == midi::kBassFromRegister) r.warnings.push_back(w.code + ": " + w.message);          // MG-2234
+            }
             for (const auto& [code, n] : codes) r.warnings.push_back(code + " x" + std::to_string(n));
-            return finish(std::move(r), std::move(score).take(), path);
+            return finish(std::move(r), std::move(opened->song), path);
         }
         case LegacyFormat::Mgl: {
             auto text = readText(path);

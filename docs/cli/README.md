@@ -92,6 +92,15 @@ Importing or checking a MIDI file (`midigenesis validate`, `midigenesis_ws impor
 | `import.meter_denominator_out_of_range` | denominator 1 to 64 (exponent 0 to 6); a larger one is imported as 64 |
 | `import.too_long` | at most 1024 bars (the MGL section limit) |
 
+### MIDI files from other programs
+
+Where a MIDI file is opened as a song (`midigenesis` commands that take a song file, `midigenesis_ws import` and `reimport`, and the Studio's
+import):
+
+- **Bass** (MG-2234): when no track with notes has a bass program, the lowest track that plays one note at a time, with its middle pitch
+  below C3 (MIDI note 48), is imported as the bass. Only its role changes. `midigenesis validate` and `midigenesis_ws import` report it as
+  `import.bass_from_register`.
+
 ## Adherence
 
 ```text

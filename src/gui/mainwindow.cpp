@@ -64,6 +64,7 @@
 #include "midigenesis/ai/structured.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/midi/song_open.h"
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/provider_factory.h"
@@ -1683,13 +1684,11 @@ Status MainWindow::importMidiFile(const QString& path) {
     };
     auto bytes = midi::readFileBytes(path.toStdString());
     if (!bytes.ok()) return refuse("import.not_midi", tr("could not be read"));
-    auto smf = midi::readSmf(bytes.value());
-    if (!smf.ok()) return refuse("import.not_midi", tr("is not a standard MIDI file"));
-    midi::ImportReport report;
-    auto c = midi::smfToComposition(smf.value(), report);
-    if (!c.ok()) return refuse("import.not_midi", tr("is not a standard MIDI file"));
+    auto opened = midi::openSong(bytes.value());
+    if (!opened.ok()) return refuse("import.not_midi", tr("is not a standard MIDI file"));
+    const midi::ImportReport& report = opened->report;
     int notes = 0;
-    for (const auto& t : c.value().tracks) notes += static_cast<int>(t.notes.size());
+    for (const auto& t : opened->song.tracks) notes += static_cast<int>(t.notes.size());
     if (notes == 0) return refuse("import.empty", tr("has no notes"));
     if (doc_->dirty() && !doc_->attached()) {
         QMessageBox box(QMessageBox::Question, tr("Import MIDI"), tr("The song has unsaved changes."),
@@ -1705,11 +1704,14 @@ Status MainWindow::importMidiFile(const QString& path) {
         }
         if (answer == QMessageBox::Save && !saveCommand()) return Status::fail("import.cancelled", "the song was not saved");
     }
-    Composition song = std::move(c.value());
+    Composition song = std::move(opened->song);
     song.title = QFileInfo(path).completeBaseName().toStdString();
     const int tracks = static_cast<int>(song.tracks.size());
     doc_->setComposition(song, tr("Import MIDI"));
-    statusBar()->showMessage(tr("Imported %1: %2 tracks, %3 notes, %4 import warnings.").arg(name).arg(tracks).arg(notes).arg(report.warnings.size()));
+    QString message = tr("Imported %1: %2 tracks, %3 notes, %4 import warnings.").arg(name).arg(tracks).arg(notes).arg(report.warnings.size());
+    for (const auto& w : report.warnings)  // MG-2234
+        if (w.code == midi::kBassFromRegister) message += QStringLiteral(" ") + tr("Note: %1.").arg(QString::fromStdString(w.message));
+    statusBar()->showMessage(message);
     return okStatus();
 }
 

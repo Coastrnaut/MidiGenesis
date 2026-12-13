@@ -47,6 +47,7 @@
 #include "midigenesis/generators/pipeline.h"
 #include "midigenesis/generators/strategy_browser.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/midi/song_open.h"
 #include "option_table.h"
 #include "param_parse.h"
 
@@ -134,12 +135,9 @@ int usage() {
 
 Result<Composition> loadAny(const std::string& path) {
     if (path.size() > 7 && path.substr(path.size() - 7) == ".mgproj") return loadProject(path);
-    auto bytes = midi::readFileBytes(path);
-    if (!bytes) return bytes.error();
-    auto smf = midi::readSmf(bytes.value());
-    if (!smf) return smf.error();
-    midi::ImportReport rep;
-    return midi::smfToComposition(smf.value(), rep);
+    auto opened = midi::openSongFile(path);
+    if (!opened) return opened.error();
+    return std::move(opened).take().song;
 }
 
 // "3/4" -> {3, 4}; nullopt when the text is not N/D with whole numbers of 1 to 4 digits.
@@ -300,17 +298,15 @@ int cmdValidate(const Args& a) {
     if (a.positional.size() != 1) return usage();
     auto bytes = midi::readFileBytes(a.positional[0]);
     if (!bytes) return fail(3, bytes.error().message);
-    auto smf = midi::readSmf(bytes.value());
-    if (!smf) return fail(4, "[" + smf.error().code + "] " + smf.error().message);
-    midi::ImportReport rep;
-    auto comp = midi::smfToComposition(smf.value(), rep);
-    if (!comp) return fail(4, comp.error().message);
-    for (const auto& w : rep.warnings) {
+    auto opened = midi::openSong(bytes.value());
+    if (!opened) return fail(4, "[" + opened.error().code + "] " + opened.error().message);
+    const Composition& song = opened->song;
+    for (const auto& w : opened->report.warnings) {
         if (midi::isPlausibilityWarning(w.code)) std::cout << "warning " << midi::describeImportWarning(w) << "\n";  // MG-879
         else std::cout << "warning [" << w.code << "] " << w.message << "\n";
     }
-    auto diags = validateComposition(comp.value());
-    std::cout << formatDiagnostics(diags) << "tracks=" << comp.value().tracks.size() << " ppq=" << comp.value().timeMap.ppq() << "\n";
+    auto diags = validateComposition(song);
+    std::cout << formatDiagnostics(diags) << "tracks=" << song.tracks.size() << " ppq=" << song.timeMap.ppq() << "\n";
     return hasErrors(diags) ? 5 : 0;
 }
 

@@ -14,6 +14,14 @@ add_test(NAME ws.import.daw_reimport_provenance COMMAND mg_core_tests workspace_
 set_tests_properties(ws.import.daw_reimport_provenance PROPERTIES TIMEOUT 120
     PASS_REGULAR_EXPRESSION "workspace_midi_reimport_check: OK")
 
+# Opening MIDI files of other programs (song_open.h): MG-2234 the bass role from the register.
+mg_test_program(mg_core_tests song_open_check core_standalone/song_open_check.cpp)
+target_link_libraries(song_open_check PRIVATE mg_core)
+mg_apply_flags(song_open_check)
+add_test(NAME backlog.cap_0593.ac01_infer_bass_role_from_register COMMAND mg_core_tests song_open_check bass_role)
+set_tests_properties(backlog.cap_0593.ac01_infer_bass_role_from_register
+                     PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "song_open_check: [a-z_]+ OK")
+
 # MG-334: workspace library index (rebuild by identity, recents, moved/copied/replaced resolution, interrupted sessions).
 mg_test_program(mg_core_tests workspace_library_core_check core_standalone/workspace_library_check.cpp)
 target_link_libraries(workspace_library_core_check PRIVATE mg_core)

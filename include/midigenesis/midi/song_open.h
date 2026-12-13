@@ -1,0 +1,34 @@
+#pragma once
+// Opening a MIDI file the way a person opens it: the plain reader (readSmf, smfToComposition) plus what helps with files of other
+// programs. The scoring tools keep the plain reader, so their results stay repeatable. Contract:
+// specs/2234-mg-2234-song-import-musician-create-cap-0593/contracts/song-open.md.
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/core/score.h"
+#include "midigenesis/midi/smf.h"
+
+namespace mg::midi {
+
+// MG-2234: code of the report line (ImportReport::warnings) that names the track imported as the bass.
+inline constexpr const char* kBassFromRegister = "import.bass_from_register";
+inline constexpr int kBassBelowPitch = 48;  // the middle pitch of the line is below C3
+
+struct OpenedSong {
+    Composition song;
+    ImportReport report;
+    int format = 1;
+};
+
+// Errors of readSmf and smfToComposition.
+Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes);
+// Also errors of readFileBytes (io.*).
+Result<OpenedSong> openSongFile(const std::string& path);
+
+// MG-2234: when no track with notes is a bass, the lowest low track that plays one note at a time becomes it. Only the role
+// changes, and the name when `file` names no track so. Returns whether a track was changed, and reports it.
+bool assignBassByRegister(Composition& song, const SmfFile& file, ImportReport& report);
+
+}  // namespace mg::midi
