@@ -1,4 +1,4 @@
-// mg_repo_check timing-summary and coverage-denominator (MG-1009, Round 8 F06-a, R8F06-AC02/AC03).
+// mg_repo_check timing-summary and coverage-denominator (MG-1009, F06-a, R8F06-AC02/AC03).
 //
 // timing-summary --manifest FILE... --out DIR
 // timing-summary --baseline FILE... --candidate FILE... --out DIR

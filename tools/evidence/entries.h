@@ -1,4 +1,4 @@
-// The experiment entries as scripts/experiments/freeze.py load() reads them (MG-912, Round 7 G2; shared with MG-910 and
+// The experiment entries as scripts/experiments/freeze.py load() reads them (MG-912; shared with MG-910 and
 // MG-911): entries in experiments-file order (a repeated heading keeps its first position and its last text, as a
 // Python dict does), the `- **Name**: value` fields and the values the evidence commands use.
 #pragma once

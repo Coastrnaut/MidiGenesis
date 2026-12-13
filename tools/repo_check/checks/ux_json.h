@@ -1,5 +1,5 @@
 #pragma once
-// Python-compatible text and JSON support for the UX checks of batch R6-268 (MG-844): the ported scripts read files
+// Python-compatible text and JSON support for the UX checks of MG-844: the ported scripts read files
 // with universal newlines, keep JSON key order (Python dicts), write `json.dumps(indent=N, ensure_ascii=False)` and
 // print Python reprs and `json` error messages inside defect lines. Parity with those scripts needs the same bytes, so
 // this header offers an order-preserving JSON value with a Python-style parser and writer plus small Python helpers.

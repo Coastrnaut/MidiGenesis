@@ -1,4 +1,4 @@
-// Baseline integrity check (MG-839, R6-263). See baseline.h; each step mirrors baseline_check.py.
+// Baseline integrity check (MG-839). See baseline.h; each step mirrors baseline_check.py.
 #include "baseline.h"
 
 #include "ledger.h"

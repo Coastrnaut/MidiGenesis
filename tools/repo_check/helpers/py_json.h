@@ -1,5 +1,5 @@
 #pragma once
-// Python-faithful value helpers for ported checks (MG-845, R6-269). Header-only so a porting batch adds no entry to the
+// Python-faithful value helpers for ported checks (MG-845). Header-only so a porting batch adds no entry to the
 // shared helper list. Portable standard C++20; no process start, no network.
 //
 //   py::Value        JSON value that keeps object key order and the int/float distinction (json.loads semantics)

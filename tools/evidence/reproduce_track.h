@@ -13,7 +13,7 @@
 namespace mgevidence {
 
 inline constexpr const char* kReproduceTrackSchema = "midigenesis.r7.reproduce_track.v2";  // v2 (MG-1115): rules.commit
-// MG-1115 (Round 8 F43-D1): the rules are read as the committed bytes `<commit>:<path>`, never from the working tree, so
+// MG-1115 (F43-D1): the rules are read as the committed bytes `<commit>:<path>`, never from the working tree, so
 // the file may move or merge without changing a verdict's recorded rules. A changed rule text is a new pin.
 inline constexpr const char* kReproductionRules = "docs/lab/paper/v2/reproduction-rules.md";
 inline constexpr const char* kReproductionRulesCommit = "01c45bfe0c1d2ee1a04839363761638f4f4ab3c5";

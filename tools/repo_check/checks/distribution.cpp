@@ -1,4 +1,4 @@
-// distribution (CTest governance.distribution, MG-856, R6-281; was scripts/distribution_check.py, MG-299): distribution
+// distribution (CTest governance.distribution, MG-856; was scripts/distribution_check.py, MG-299): distribution
 // claim register, notices and package check.
 //   mg_repo_check distribution [--root DIR] [--manifest PACKAGE_MANIFEST.json | --package DIR] [--sbom SBOM.spdx.json]
 //                              [--report OUT.json]

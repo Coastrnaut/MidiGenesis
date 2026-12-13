@@ -1,4 +1,4 @@
-// mg_evidence sources check (MG-1017, Round 8 F36): the paper's citation and source checks in Qt-free, network-free
+// mg_evidence sources check (MG-1017, F36): the paper's citation and source checks in Qt-free, network-free
 // C++, ported from scripts/experiments/citations.py (MG-663), which stays as the equivalence oracle until X06.
 //
 //   mg_evidence sources check --paper-dir DIR [--pdf-dir DIR]... [--rule FILE] [--out-dir DIR] [--public] [--json]

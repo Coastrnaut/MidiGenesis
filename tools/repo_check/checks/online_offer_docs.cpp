@@ -1,4 +1,4 @@
-// online-offer-docs (CTest docs.online_offer_policy; MG-585, batch R6-277 / MG-853, was
+// online-offer-docs (CTest docs.online_offer_policy; MG-585, MG-853, was
 // scripts/online_offer_docs_check.py).
 //
 // The owner amendment 2026-12-01 replaced "offline is default" with: the studio offers AI generation first, opens no

@@ -1,5 +1,5 @@
-// E51 theory-checker precision, recall and disagreement (MG-808, R6-179; migrated by MG-940, Round 7 M4): the analysis
-// of scripts/experiments/e51/analysis.py up to the R7 rewrite, ported literally over recorded studio results.
+// E51 theory-checker precision, recall and disagreement (MG-808; migrated by MG-940, M4): the analysis
+// of scripts/experiments/e51/analysis.py before its rewrite, ported literally over recorded studio results.
 //
 // The step list makes the old calls (catalog; per passage the voice `theory check --notes` and the `theory check
 // --input MGL --rules cad.type` calls; per song and seed `theory export-notes` then the voice check), plus one declared

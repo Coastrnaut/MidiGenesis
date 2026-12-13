@@ -1,4 +1,4 @@
-// mg_ledger: portable C++20 ledger tool (MG-837, R6-261: `validate` and `roundtrip`; MG-838, R6-262: `record`, `set`,
+// mg_ledger: portable C++20 ledger tool (MG-837: `validate` and `roundtrip`; MG-838: `record`, `set`,
 // `wording`, `lint` and `extend`; MG-839/MG-840: reports, bind, premerge, round; MG-870: `current`, `real`, `summary`).
 // It replaced scripts/ledger.py, which MG-870 deleted; the behaviour it was proven equal to byte for byte is kept by
 // the fixed expected-output tests in tests/ledger_cpp (governance.r6_ledger_cpp_*).

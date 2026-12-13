@@ -1,4 +1,4 @@
-// Deterministic run bundles (MG-910, Round 7 G2): evidence.py bundle / verify (MG-791) and the bundle comparison of
+// Deterministic run bundles (MG-910): evidence.py bundle / verify (MG-791) and the bundle comparison of
 // the clean-room report in compare mode (MG-795) in C++. A bundle is a stored zip of a run folder: a content part (the
 // canonical form of every file: volatile keys, times and absolute paths removed) and an environment part (raw copies,
 // the environment files and every file under a `recorded/` folder as a whole, environment.json), plus

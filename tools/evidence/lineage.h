@@ -1,4 +1,4 @@
-// Per-table PROV-JSON lineage records (MG-910, Round 7 G2): evidence.py lineage write / query / check (MG-796) in
+// Per-table PROV-JSON lineage records (MG-910): evidence.py lineage write / query / check (MG-796) in
 // C++. A record links a paper table or number through its render activity to the result files, the runs that made
 // them and the runs' inputs (entry, fixture set, seeds, executables, command lines), all read from a bundle.
 #pragma once

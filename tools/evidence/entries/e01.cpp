@@ -1,5 +1,5 @@
-// E01 X1b local determinism census and /fp ablation (MG-772, R6-022; migrated by MG-939, Round 7 M3): the analysis of
-// scripts/experiments/e01/analysis.py up to the R7 rewrite, ported literally over recorded studio results.
+// E01 X1b local determinism census and /fp ablation (MG-772; migrated by MG-939, M3): the analysis of
+// scripts/experiments/e01/analysis.py before its rewrite, ported literally over recorded studio results.
 //
 // The step list checks binaries and catalogs, reads the build labels (`reproduce`), realises every census unit with
 // `studio snapshot` in four arms and the five RT-C20-1 perturbations (the old calls and process options), and makes one

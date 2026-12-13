@@ -95,14 +95,14 @@ Result check(const fs::path& root, const std::optional<fs::path>& ledger) {
     if (!parsed) throw Missing{std::string(kLedger) + " unreadable: " + err};
     const py::Value data = *parsed;
     if (!data.isObj() || !data.find("features")) throw Missing{std::string(kLedger) + " unreadable: 'features'"};
-    const py::Value* r5 = data.find("round5");
+    const py::Value* block = data.find("round5");
     const auto isIntVal = [](const py::Value* v) { return v && (v->isInt() || v->isBool()); };
-    if (!(r5 && r5->isObj() && isIntVal(r5->find("baseline_count")) && isIntVal(r5->find("new_count")))) {
+    if (!(block && block->isObj() && isIntVal(block->find("baseline_count")) && isIntVal(block->find("new_count")))) {
         res.skipped = true;
         return res;
     }
-    const long long first = r5->find("baseline_count")->integer() + 1;
-    const long long last = r5->find("baseline_count")->integer() + r5->find("new_count")->integer();
+    const long long first = block->find("baseline_count")->integer() + 1;
+    const long long last = block->find("baseline_count")->integer() + block->find("new_count")->integer();
     std::vector<std::string> span;
     for (long long n = first; n <= last; ++n) span.push_back("MG-" + id3(n));
     std::map<std::string, const py::Value*> byId;
@@ -293,10 +293,10 @@ void buildFixture(const fs::path& root) {
     }
     py::Value doc = py::Value::object();
     doc.set("features", feats);
-    py::Value r5 = py::Value::object();
-    r5.set("baseline_count", py::Value::integer(kFixFirst - 1));
-    r5.set("new_count", py::Value::integer(kFixNew));
-    doc.set("round5", r5);
+    py::Value block = py::Value::object();
+    block.set("baseline_count", py::Value::integer(kFixFirst - 1));
+    block.set("new_count", py::Value::integer(kFixNew));
+    doc.set("round5", block);
     ho::writeLedger(root / pathFromUtf8(kLedger), doc);
     for (const char* rel : {"docs/lab/engineering/rounds/round5/round5-plan.md", "tools/repo_check/checks/round5_handoff.cpp"})
         py::writeText(root / pathFromUtf8(rel), "x\n");

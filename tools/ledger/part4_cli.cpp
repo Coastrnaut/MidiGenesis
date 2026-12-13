@@ -1,4 +1,4 @@
-// MG-840 (R6-264) command dispatch, see part4_cli.h.
+// MG-840 command dispatch, see part4_cli.h.
 #include "part4_cli.h"
 
 #include "pyfmt.h"

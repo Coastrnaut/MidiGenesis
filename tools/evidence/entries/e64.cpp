@@ -1,5 +1,5 @@
-// E64 X6b metric null control and graded perturbations on varied material (MG-818, R6-228; migrated by MG-938, Round 7
-// M3): the analysis of scripts/experiments/e64/analysis.py up to the R7 rewrite, ported literally over recorded studio
+// E64 X6b metric null control and graded perturbations on varied material (MG-818; migrated by MG-938,
+// M3): the analysis of scripts/experiments/e64/analysis.py before its rewrite, ported literally over recorded studio
 // results.
 //
 // The step list keeps the old calls (catalog, `metrics card --all`, per song the analyze/export chain), asks `entry step

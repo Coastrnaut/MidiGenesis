@@ -1,4 +1,4 @@
-// ux-capability (CTest ux.capability_map, ux.capability_map_negative; batch R6-268, MG-844): MG-309 capability map
+// ux-capability (CTest ux.capability_map, ux.capability_map_negative; MG-844): MG-309 capability map
 // checker (no orphaned studio feature). Port of scripts/ux_capability_check.py with the same rules and output; the
 // planted cases are those of the former tests/scripts/test_ux_capability_check.py.
 //   mg_repo_check ux-capability [--root DIR] [--map FILE] [--ia FILE] [--self-test] [--plant DIR]

@@ -1,4 +1,4 @@
-// Python-compatible output for the entry analyses (MG-930..934, Round 7 M1 shared design D8): json.dumps with an
+// Python-compatible output for the entry analyses (MG-930..934, M1 shared design D8): json.dumps with an
 // indent (the run files of scripts/experiments use indent=1 and sort_keys=True), Python's round(x, n), and
 // Path.write_text (text mode: "\n" becomes the platform line separator, as CPython does on the same platform).
 #pragma once

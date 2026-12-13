@@ -3596,7 +3596,7 @@
         "ci",
         "label:governance"
       ],
-      "mutation_group": "the checks of tests/governance/r8/extended_tier.cmake fail on the real build when a comparison test or a default preset is not tiered (no planted project; the real presets file and test list are the inputs)",
+      "mutation_group": "the checks of tests/governance/repo_structure/extended_tier.cmake fail on the real build when a comparison test or a default preset is not tiered (no planted project; the real presets file and test list are the inputs)",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -4914,7 +4914,7 @@
         "ci",
         "label:governance"
       ],
-      "mutation_group": "16 planted cases in tests/governance/r8/test_audit/ (missing and duplicate pair, duplicate id, empty column, unsigned, bad disposition and sign-off, missing dispositions row, unknown tier id)",
+      "mutation_group": "16 planted cases in tests/governance/repo_structure/test_audit/ (missing and duplicate pair, duplicate id, empty column, unsigned, bad disposition and sign-off, missing dispositions row, unknown tier id)",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },

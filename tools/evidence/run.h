@@ -1,4 +1,4 @@
-// `mg_evidence run` (MG-951/952, Round 7 OA): the run_experiment.py runner path in C++. The run driver (run.cpp)
+// `mg_evidence run` (MG-951/952): the run_experiment.py runner path in C++. The run driver (run.cpp)
 // ports main, Run.__init__, the seven checks (through the MG-915 preflight), the start of the analysis step, the
 // cluster-count gate, validate and the manifest; the finish (run_render.cpp, MG-952) renders result.md, the wording
 // guard, deviations.md, manifest.json, the --evidence-dir copy and the outcome line. The analysis itself stays the

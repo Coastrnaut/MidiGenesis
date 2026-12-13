@@ -1,4 +1,4 @@
-// dispositions and run-honesty (CTest governance.r8_dispositions, governance.r8_run_honesty; MG-1004, Round 8 F03-a,
+// dispositions and run-honesty (CTest governance.r8_dispositions, governance.r8_run_honesty; MG-1004, F03-a,
 // master plan R8F03, acceptance R8F03-AC06 for run-honesty).
 //
 // dispositions: every registered CTest test named `governance.*` has exactly one row in

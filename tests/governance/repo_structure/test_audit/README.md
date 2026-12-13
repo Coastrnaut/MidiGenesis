@@ -7,7 +7,7 @@ windows-msvc-release`).
 Each folder holds a planted census (`mg.test_census/1`, configurations `core` and `release`, tests governance.alpha,
 ai.beta and core.gamma; its review columns hold `CENSUS-REVIEW-TEXT`, which must never reach a table, FR-011), an
 optional `table.tsv`, `tiers.tsv` and `dispositions.json`, and `expected-out.txt` (the exact stdout). The driver
-(tests/governance/r8/test_audit.cmake) runs each case in a scratch copy; a `write` case also byte-compares the table
+(tests/governance/repo_structure/test_audit.cmake) runs each case in a scratch copy; a `write` case also byte-compares the table
 with `expected.tsv` and runs `--write` a second time, which must print `added=0 vanished=0` and leave the bytes equal.
 
 | case | mode | exit |

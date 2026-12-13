@@ -1,5 +1,5 @@
 // threat-model (CTest governance.threat_model, governance.threat_model_negative): MG-144 threat register checker and
-// tool-surface policy. Port of scripts/threat_check.py (MG-848, R6-272) with the same rules, messages and rendering;
+// tool-surface policy. Port of scripts/threat_check.py (MG-848) with the same rules, messages and rendering;
 // the negative cases are those of the former tests/scripts/test_threat_check.py.
 //   mg_repo_check threat-model [--root DIR] [--write] [--self-test] [--plant DIR]
 // 1. Validates docs/lab/engineering/security/threat-register.json: required fields, STRIDE category, low/medium/high

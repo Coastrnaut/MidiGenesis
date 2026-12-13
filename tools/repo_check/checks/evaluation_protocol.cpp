@@ -1,5 +1,5 @@
 // evaluation-protocol (CTest governance.evaluation_protocol, governance.evaluation_protocol_negative): MG-315 Round 3
-// evaluation protocol and its filled records. Port of scripts/evaluation_protocol_check.py (MG-851, R6-275) with the
+// evaluation protocol and its filled records. Port of scripts/evaluation_protocol_check.py (MG-851) with the
 // same rules, messages and exit codes; the negative cases are those of the former
 // tests/scripts/test_evaluation_protocol_check.py.
 //   mg_repo_check evaluation-protocol [--root DIR] [--self-test] [--plant DIR]

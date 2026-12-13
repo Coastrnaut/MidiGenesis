@@ -1,4 +1,4 @@
-// ux-gui-inventory (batch R6-268, MG-844): static inventory of the studio's named Qt objects (actions, docks,
+// ux-gui-inventory (MG-844): static inventory of the studio's named Qt objects (actions, docks,
 // controls) in src/gui (MG-309). Port of scripts/ux_gui_inventory.py with the same rules and output.
 //   mg_repo_check ux-gui-inventory [--root DIR] [--json]
 // Extraction rules: literal setObjectName("x") / setObjectName(QStringLiteral("x")) and the literal name argument of

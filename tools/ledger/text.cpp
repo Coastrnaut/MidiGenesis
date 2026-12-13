@@ -1,4 +1,4 @@
-// Text helpers reproducing Python behaviour (MG-837, R6-261). See text.h.
+// Text helpers reproducing Python behaviour (MG-837). See text.h.
 #include "text.h"
 
 #include "midigenesis/core/platform.h"

@@ -1,5 +1,5 @@
 #pragma once
-// MG-866 port of tests/r6/fixture_manifest/draw_targets.py (MG-659, R6-004): the seeded draw of the brief targets of
+// MG-866 port of tests/r6/fixture_manifest/draw_targets.py (MG-659): the seeded draw of the brief targets of
 // the frozen main fixture set. The 24 briefs are 8 genres x 3 stacked-constraint levels; brief NN = 3 x genre index +
 // level (1-based). One random.Random(20261203) draws, brief by brief in number order: tempo = randrange(lo, hi + 1),
 // metre = choice(metres), key = choice(keys), form = choice(forms). Repeated section names get " 1", " 2" suffixes;

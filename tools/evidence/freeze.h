@@ -1,4 +1,4 @@
-// Frozen experiment entries (MG-914, Round 7 G6): the port of scripts/experiments/freeze.py. It reads
+// Frozen experiment entries (MG-914): the port of scripts/experiments/freeze.py. It reads
 // docs/lab/round6/experiments-r6.md and keeps scripts/experiments/frozen.json (add-only) and the multiplicity registry
 // scripts/experiments/multiplicity_registry.json, with freeze.py's problem and message texts, their order and the
 // bytes of both files (json.dumps(indent=2, sort_keys=True) + "\n"). The runner (MG-915) uses resultPProblems.

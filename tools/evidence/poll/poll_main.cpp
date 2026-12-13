@@ -1,4 +1,4 @@
-// mg_evidence_poll (MG-915, Round 7 G6): the E15 endpoint poller of run_experiment.py (poll_process, endpoint_rows,
+// mg_evidence_poll (MG-915): the E15 endpoint poller of run_experiment.py (poll_process, endpoint_rows,
 // bound_rows) as its own program, out of the measured process and outside mg_evidence (whose link guard refuses
 // network libraries). It reads the connection tables through the offline probe's platform layer
 // (tools/repo_check/checks/offline_probe_os.h): every TCP and UDP row, IPv4 and IPv6, by owner process id, every

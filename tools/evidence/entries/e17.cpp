@@ -1,4 +1,4 @@
-// MG-932 (Round 7 M1): E17 seam baseline (MG-785, R6-055) as an entry analysis of mg_evidence. Port of
+// MG-932 (M1): E17 seam baseline (MG-785) as an entry analysis of mg_evidence. Port of
 // scripts/experiments/e17/analysis.py (the old analysis at the oracle revision): `realise` (one record from the
 // recorded snapshot and analyze envelopes plus the kept SMF), `boundary_rows`, `density`, `seed_values`, `song_table`,
 // `primary_block`, `grade`, `defined_only`, `bounds`, `secondaries`, `strata_block`, `raw_table`, `overlap_block`,

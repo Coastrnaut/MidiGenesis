@@ -1,5 +1,5 @@
 // daw-reaper-reports and daw-ableton-reports (CTest governance.daw_reaper_reports / governance.daw_ableton_reports;
-// MG-104 / MG-295 / MG-526; ported by MG-862, R6-280 from scripts/daw/reaper_report_compare.py and
+// MG-104 / MG-295 / MG-526; ported by MG-862 from scripts/daw/reaper_report_compare.py and
 // scripts/daw/ableton_report_compare.py with the same lines and the same comparison.json bytes).
 //
 //   mg_repo_check daw-reaper-reports RUN_ROOT|RUN_DIR [--write]

@@ -1,5 +1,5 @@
 // active-scope (CTest governance.active_scope, governance.active_scope_negative): MG-138 removed specialized
-// neural-model scope must not reappear in active paths. Port of scripts/scope_check.py (MG-836, R6-260) with the same
+// neural-model scope must not reappear in active paths. Port of scripts/scope_check.py (MG-836) with the same
 // folders, file names, suffixes, exclusions, allowlist and output; the term list is read from
 // tools/repo_check/data/removed-model-terms.txt (also read by the docs-check subcommand), so no source file names the terms.
 // Output: one `SCOPE <path>:<line> <term>` line per hit, then a summary. Exit 0 clean, 1 violations, 2 IO error.

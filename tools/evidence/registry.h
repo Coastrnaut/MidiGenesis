@@ -1,4 +1,4 @@
-// The evidence registry of the Round 6 pipeline (MG-908, port of scripts/experiments/evidence.py index, generate,
+// The evidence registry of the evidence pipeline (MG-908, port of scripts/experiments/evidence.py index, generate,
 // load_registry, check, order, current_key and reuse_check). Results reproduce the Python documents byte for byte in
 // the pretty form; messages equal the Python ones except the parts Python takes from its JSON parser or a dict repr
 // (a malformed registry entry and a JSON syntax error keep the Python prefix).

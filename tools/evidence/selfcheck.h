@@ -1,4 +1,4 @@
-// `mg_evidence selfcheck RUN` (MG-908, port of evidence.py preflight, postflight and selfcheck_doc, MG-790 R6-078).
+// `mg_evidence selfcheck RUN` (MG-908, port of evidence.py preflight, postflight and selfcheck_doc, MG-790).
 #pragma once
 
 #include "files.h"

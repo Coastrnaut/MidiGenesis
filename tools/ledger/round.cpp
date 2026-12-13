@@ -1,4 +1,4 @@
-// MG-840 (R6-264): port of scripts/round6_bootstrap.py, byte for byte (stdout, exit codes, written files):
+// MG-840: port of scripts/round6_bootstrap.py, byte for byte (stdout, exit codes, written files):
 //
 //   mg_ledger [--root DIR] round bootstrap map [--proposal P] [--order mg_order|r6] [--id-map-out P]
 //   mg_ledger [--root DIR] round bootstrap plan-section [--proposal P] --out P
@@ -171,7 +171,7 @@ std::string textSha256(const fs::path& p) {
     return sha256Hex(out);
 }
 
-// A Python dict keyed by proposal values (R6 ids), insertion ordered; values are MG id texts.
+// A Python dict keyed by proposal values (research ids), insertion ordered; values are MG id texts.
 struct Mapping {
     std::vector<std::pair<Value, std::string>> items;
     std::map<std::string, size_t> idx;
@@ -201,7 +201,7 @@ struct Mapping {
 
 struct Entry {
     std::string id;
-    Value r6;
+    Value researchId;
     std::string name;
     Value phase;
     std::vector<std::optional<std::string>> preds;
@@ -317,7 +317,7 @@ std::vector<std::string> orderProblems(const Value& prop, const Mapping& m, long
     return errs;
 }
 
-// batch_of(prop): R6 id -> batch index value
+// batch_of(prop): research id -> batch index value
 std::map<std::string, Value> batchOf(const Value& prop) {
     std::map<std::string, Value> out;
     for (const auto& b : listOr(pyGet(prop, "batches"))) {
@@ -327,13 +327,13 @@ std::map<std::string, Value> batchOf(const Value& prop) {
     return out;
 }
 
-std::string batchStr(const std::map<std::string, Value>& bt, const Value& r6) {
-    auto it = bt.find(pyHashKey(r6));
+std::string batchStr(const std::map<std::string, Value>& bt, const Value& researchId) {
+    auto it = bt.find(pyHashKey(researchId));
     return it == bt.end() ? std::string("None") : pyStr(it->second);
 }
 
-Value batchVal(const std::map<std::string, Value>& bt, const Value& r6) {
-    auto it = bt.find(pyHashKey(r6));
+Value batchVal(const std::map<std::string, Value>& bt, const Value& researchId) {
+    auto it = bt.find(pyHashKey(researchId));
     return it == bt.end() ? Value{} : it->second;
 }
 
@@ -367,11 +367,11 @@ const Value& byGet(const std::map<std::string, Value>& by, const Value& k) {
 std::vector<Entry> entries(const Value& prop, const Mapping& m) {
     auto by = byId(prop);
     std::vector<Entry> out;
-    for (const auto& [r6, mgid] : m.byMg()) {
-        const Value& f = byGet(by, r6);
+    for (const auto& [researchId, mgid] : m.byMg()) {
+        const Value& f = byGet(by, researchId);
         Entry e;
         e.id = mgid;
-        e.r6 = r6;
+        e.researchId = researchId;
         e.name = strField(f, "name");
         if (const Value* ph = pyGet(f, "phase")) e.phase = *ph;
         for (const auto& p : listOr(pyGet(f, "predecessors"))) e.preds.push_back(mapPred(p, m));
@@ -449,7 +449,7 @@ std::string renderSection(const std::vector<Entry>& es, const std::map<std::stri
         L.push_back("**Dependency:** " + deps + ". **Spec slug:** " + e.slug + ". **Scope:** " + period(e.scope) +
                     " **Acceptance:** " + period(e.acceptance));
         L.push_back("");
-        std::string ref = "**Research id:** " + pyStr(e.r6) + ".";
+        std::string ref = "**Research id:** " + pyStr(e.researchId) + ".";
         if (pyTruthy(e.speckit))
             ref += " **Spec Kit prompts:** " + pyStr(e.speckit) + " (R6 ids resolve through the Round 6 id map).";
         L.push_back(ref);
@@ -476,7 +476,7 @@ RoundCfg round6Cfg(long long n) {
 std::vector<std::string> recordDiffs(const Value& prop, const Mapping& m, const std::vector<Value>& records) {
     auto by = byId(prop);
     std::map<std::string, Value> inv;  // MG id -> R6 id
-    for (const auto& [r6, mgid] : m.items) inv[mgid] = r6;
+    for (const auto& [researchId, mgid] : m.items) inv[mgid] = researchId;
     std::vector<std::string> notes;
     DumpOptions o;
     o.sortKeys = true;
@@ -525,12 +525,12 @@ Value idMapDoc(const Value& prop, const Mapping& m, const fs::path& experiments)
     d.set("count", Value::integer(static_cast<long long>(m.size())));
     d.set("experiments_r6_sha256", fs::is_regular_file(experiments, ec) ? Value::str(textSha256(experiments)) : Value{});
     Value fs_ = arr();
-    for (const auto& [r6, mgid] : m.byMg()) {
-        const Value& f = byGet(by, r6);
+    for (const auto& [researchId, mgid] : m.byMg()) {
+        const Value& f = byGet(by, researchId);
         Value e = obj();
-        e.set("r6", r6);
+        e.set("r6", researchId);
         e.set("mg", Value::str(mgid));
-        e.set("batch", batchVal(bt, r6));
+        e.set("batch", batchVal(bt, researchId));
         const Value* name = pyGet(f, "name");
         e.set("name", name ? *name : Value{});
         for (const char* k : PROPOSAL_ONLY)
@@ -662,7 +662,7 @@ struct Decl {
     bool hasMap = false;
     std::vector<std::pair<std::string, std::string>> map;
     std::string r6First, r6Last;
-    // MG-870: an engineering amendment (no research id) lists its MG ids here; it has no R6 ids, no id-map feature
+    // MG-870: an engineering amendment (no research id) lists its MG ids here; it has no research ids, no id-map feature
     // entries and no plan section rendered from the proposal (its plan entry is written in the active plan by hand)
     std::vector<std::string> mgOnly;
     std::vector<R6PredEdit> predEdits;  // followups1205: predecessor edits of existing entries (round.h)
@@ -892,15 +892,15 @@ std::pair<std::vector<Decl>, std::vector<std::string>> appliedAmendments(const V
 std::pair<Mapping, std::vector<std::string>> frozenMapping(AmendCtx& ac, const Value& idMap, const std::vector<Decl>& as,
                                                            const Value* prop, bool full) {
     std::set<std::string> amended;
-    for (const auto& [r6, m] : ac.pairs(as, prop, full)) amended.insert("S" + r6);
+    for (const auto& [researchId, m] : ac.pairs(as, prop, full)) amended.insert("S" + researchId);
     std::vector<Value> feats;
     for (const auto& e : listOr(pyGet(idMap, "features")))
         if (e.isObject()) feats.push_back(e);
     Mapping frozen;
     size_t n = 0;
     for (const auto& e : feats) {
-        const Value* r6 = e.find("r6");
-        const Value key = r6 ? *r6 : Value{};
+        const Value* researchId = e.find("r6");
+        const Value key = researchId ? *researchId : Value{};
         if (amended.count(pyHashKey(key))) continue;
         ++n;
         const Value* m = e.find("mg");
@@ -920,11 +920,11 @@ std::pair<Mapping, std::vector<std::string>> frozenMapping(AmendCtx& ac, const V
 }
 
 // _pending_hint(r6, prop, applied)
-std::string pendingHint(const Value& r6, const Value& prop, const std::set<std::string>& applied) {
+std::string pendingHint(const Value& researchId, const Value& prop, const std::set<std::string>& applied) {
     for (const auto& a : resolveAmendments(&prop, AMENDMENTS(), true).first) {
         if (applied.count(a.name)) continue;
         for (const auto& [x, m] : a.map)
-            if (pyEq(Value::str(x), r6))
+            if (pyEq(Value::str(x), researchId))
                 return "; it belongs to amendment " + a.name + ", declared in round6_bootstrap.AMENDMENTS but not "
                        "applied: run `mg_ledger round amend apply --amendment " + a.name + "`";
     }
@@ -970,14 +970,14 @@ std::pair<Mapping, std::vector<std::string>> assignAmended(AmendCtx& ac, const V
     if (idSet.size() != ids.size()) errs.push_back("duplicate feature ids in the proposal");
     long long nxt = FIRST + FROZEN_COUNT;
     for (const auto& a : resolved)
-        for (const auto& [r6, m] : a.map) {
-            const Value k = Value::str(r6);
+        for (const auto& [researchId, m] : a.map) {
+            const Value k = Value::str(researchId);
             if (const std::string* have = mapping.get(k)) {
-                errs.push_back("amendment " + a.name + ": " + r6 + " is already mapped to " + *have);
+                errs.push_back("amendment " + a.name + ": " + researchId + " is already mapped to " + *have);
                 continue;
             }
             if (m != mg(nxt))
-                errs.push_back("amendment " + a.name + ": " + r6 + " -> " + m + ", expected " + mg(nxt) +
+                errs.push_back("amendment " + a.name + ": " + researchId + " -> " + m + ", expected " + mg(nxt) +
                                " (amended ids follow " + mg(nxt - 1) + " without a gap)");
             mapping.put(k, m);
             ++nxt;
@@ -993,7 +993,7 @@ std::pair<Mapping, std::vector<std::string>> assignAmended(AmendCtx& ac, const V
         if (!idSet.count(pyHashKey(it.first))) extra.push_back(it);
     std::stable_sort(extra.begin(), extra.end(),
                      [](const auto& a, const auto& b) { return pyStr(a.first) < pyStr(b.first); });
-    for (const auto& [r6, m] : extra) errs.push_back(pyStr(r6) + " (" + m + ") is not in the proposal");
+    for (const auto& [researchId, m] : extra) errs.push_back(pyStr(researchId) + " (" + m + ") is not in the proposal");
     return {mapping, errs};
 }
 
@@ -1001,10 +1001,10 @@ std::pair<Mapping, std::vector<std::string>> assignAmended(AmendCtx& ac, const V
 std::pair<std::vector<std::string>, std::vector<std::string>> amendedOrder(AmendCtx& ac, const Value& prop,
                                                                            const Mapping& m,
                                                                            const std::vector<Decl>& as, bool full) {
-    std::map<std::string, long long> group;  // R6 id -> amendment index
+    std::map<std::string, long long> group;  // research id -> amendment index
     auto res = ac.resolved(as, &prop, full);
     for (size_t k = 0; k < res.size(); ++k)
-        for (const auto& [r6, x] : res[k].map) group["S" + r6] = static_cast<long long>(k);
+        for (const auto& [researchId, x] : res[k].map) group["S" + researchId] = static_cast<long long>(k);
     std::vector<std::string> errs, deferred;
     for (const auto& f : features(prop)) {
         const Value* id = pyGet(f, "id");
@@ -1082,7 +1082,7 @@ PreparedAmended prepareAmended(AmendCtx& ac, const Value& prop, const Value& idM
 std::vector<Entry> amendmentEntries(AmendCtx& ac, const std::vector<Entry>& es, const std::vector<Decl>& as,
                                     const Value* prop, bool full) {
     std::set<std::string> nw;
-    for (const auto& [r6, m] : ac.pairs(as, prop, full)) nw.insert(m);
+    for (const auto& [researchId, m] : ac.pairs(as, prop, full)) nw.insert(m);
     std::vector<Entry> out;
     for (const auto& e : es)
         if (nw.count(e.id)) out.push_back(e);
@@ -1104,13 +1104,13 @@ Value amendedIdMap(AmendCtx& ac, const Value& idMap, const Value& prop, const st
     std::set<std::string> have;
     for (const auto& e : feats)
         if (e.isObject()) {
-            const Value* r6 = e.find("r6");
-            have.insert(pyHashKey(r6 ? *r6 : Value{}));
+            const Value* researchId = e.find("r6");
+            have.insert(pyHashKey(researchId ? *researchId : Value{}));
         }
     for (const auto& a : resolved)
-        for (const auto& [r6, m] : a.map) {
-            if (have.count("S" + r6)) continue;
-            const Value k = Value::str(r6);
+        for (const auto& [researchId, m] : a.map) {
+            if (have.count("S" + researchId)) continue;
+            const Value k = Value::str(researchId);
             const Value& f = byGet(by, k);
             Value e = obj();
             e.set("r6", k);
@@ -1130,7 +1130,7 @@ Value amendedIdMap(AmendCtx& ac, const Value& idMap, const Value& prop, const st
         h.set("name", Value::str(a.name));
         h.set("date", Value::str(a.date));
         h.set("provenance", Value::str(a.provenance));
-        if (!a.mgOnly.empty()) {  // MG-870: engineering amendment, no R6 ids
+        if (!a.mgOnly.empty()) {  // MG-870: engineering amendment, no research ids
             h.set("first", Value::str(a.mgOnly.front()));
             h.set("last", Value::str(a.mgOnly.back()));
             h.set("count", Value::integer(static_cast<long long>(a.mgOnly.size())));
@@ -1354,10 +1354,10 @@ std::pair<std::vector<std::string>, std::vector<std::string>> applyAmendment(Ame
             if (contains(*text, "#### " + e.id + EM) || contains(*text, "| " + e.id + " |"))
                 e2.push_back(e.id + " already in the " + label);
         for (const auto& x : listOr(pyGet(idMap, "features"))) {
-            const Value* r6 = pyGet(x, "r6");
+            const Value* researchId = pyGet(x, "r6");
             const Value* m = pyGet(x, "mg");
-            if ((r6 && pyEq(*r6, e.r6)) || (m && pyEq(*m, Value::str(e.id)))) {
-                e2.push_back(e.id + " (" + pyStr(e.r6) + ") already in the id map");
+            if ((researchId && pyEq(*researchId, e.researchId)) || (m && pyEq(*m, Value::str(e.id)))) {
+                e2.push_back(e.id + " (" + pyStr(e.researchId) + ") already in the id map");
                 break;
             }
         }
@@ -1378,7 +1378,8 @@ int cmdMap(const Ctx& c, const std::string& proposal, const std::string& order, 
     const Value prop = loadProposal(proposal);
     Prepared pr = prepare(prop, order);
     auto bt = batchOf(prop);
-    for (const auto& [r6, m] : pr.mapping.byMg()) printLine(pyStr(r6) + "\t" + m + "\tbatch " + batchStr(bt, r6));
+    for (const auto& [researchId, m] : pr.mapping.byMg())
+        printLine(pyStr(researchId) + "\t" + m + "\tbatch " + batchStr(bt, researchId));
     if (!pr.errs.empty()) {
         for (const auto& e : pr.errs) printArgs({"REFUSED", e});
         printLine("map refused (" + std::to_string(pr.errs.size()) + " problem(s)) with order " + order);
@@ -1443,7 +1444,8 @@ int cmdAmendMap(AmendCtx& ac, const std::string& proposal, const std::string& id
     AmendPrep p = amendPrepare(ac, proposal, idMap);
     auto bt = batchOf(p.prop);
     auto pairs = ac.pairs(AMENDMENTS(), &p.prop, true);
-    for (const auto& [r6, m] : pairs) printLine(r6 + "\t" + m + "\tbatch " + batchStr(bt, Value::str(r6)));
+    for (const auto& [researchId, m] : pairs)
+        printLine(researchId + "\t" + m + "\tbatch " + batchStr(bt, Value::str(researchId)));
     for (const auto& n : p.pa.deferred) printArgs({"DEFERRED", n});
     if (!p.pa.errs.empty()) {
         for (const auto& e : p.pa.errs) printArgs({"REFUSED", e});

@@ -1,4 +1,4 @@
-// MG-1062 (Round 8 F15-b): the basic and context arms of selective regeneration as kit operations regen_basic/1 and
+// MG-1062 (F15-b): the basic and context arms of selective regeneration as kit operations regen_basic/1 and
 // regen_context/1. Both build the same fixture song from the attempt's brief seed (4 bars of C major, chords C F G C, a
 // 4-note lead hook in bar 1 picked from 4 fixed shapes, a locked cadence note in bar 4; no copied music), regenerate
 // the lead in bars 2-3 with strategy contour_arch and the attempt's definition seed, and write the whole result as

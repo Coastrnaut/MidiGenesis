@@ -1,5 +1,5 @@
 #pragma once
-// Python-compatible text helpers for the evaluation-document checks of batch R6-271 (MG-847): the Markdown section
+// Python-compatible text helpers for the evaluation-document checks of MG-847: the Markdown section
 // split, table rows and the sentence splitters of the former scripts/accessibility_review_check.py and
 // scripts/owner_walkthrough_check.py, plus a few regular-expression conveniences. Standard C++20 only; no subcommand
 // is registered here. Inputs are read with universal newlines (ux::readUniversal), like Path.read_text.

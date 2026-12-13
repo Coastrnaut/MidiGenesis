@@ -1,4 +1,4 @@
-// Compact JSON forms of ledger.py (MG-838, R6-262): canon() = json.dumps(obj, sort_keys=True, separators=(",", ":"),
+// Compact JSON forms of ledger.py (MG-838): canon() = json.dumps(obj, sort_keys=True, separators=(",", ":"),
 // ensure_ascii=False) and the id-map proposal notes = json.dumps(v, ensure_ascii=False, separators=(",", ":")).
 #pragma once
 

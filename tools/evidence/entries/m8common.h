@@ -1,4 +1,4 @@
-// Helpers of the Round 7 M8 entry analyses (MG-949: E34, E35, E36, E41, E46, E65), kept beside the M1 and M4 common
+// Helpers of the M8 entry analyses (MG-949: E34, E35, E36, E41, E46, E65), kept beside the M1 and M4 common
 // code (entry.h, recorded.h, m4common.h) in their own file so the migration groups edit disjoint files: Python
 // truthiness and `.get()` reads of JSON values, the studio catalog id set, small builders and text-mode run files.
 #pragma once

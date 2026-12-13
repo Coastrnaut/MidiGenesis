@@ -1,6 +1,6 @@
 // workspace-access (CTest governance.workspace_access, governance.workspace_access_negative,
 // governance.workspace_access_negative_sql): MG-322 architecture check, only the workspace storage adapter touches the
-// database. Port of scripts/workspace_access_check.py (MG-848, R6-272) with the same rules and messages.
+// database. Port of scripts/workspace_access_check.py (MG-848) with the same rules and messages.
 //   mg_repo_check workspace-access [--root DIR] [--self-test] [--plant DIR]
 // Front ends (studio GUI, CLI, MCP, visual host) and the Qt-free core reach the workspace only through the shared
 // command contract / WorkspaceService (include/midigenesis/workspace/commands.h). Any direct database access there

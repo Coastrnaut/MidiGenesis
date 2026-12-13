@@ -1,5 +1,5 @@
 // provider-privacy (CTest governance.provider_privacy, governance.provider_privacy_negative): MG-495 provider privacy
-// notice and review. Port of scripts/provider_privacy_check.py (MG-848, R6-272) with the same rules and messages; the
+// notice and review. Port of scripts/provider_privacy_check.py (MG-848) with the same rules and messages; the
 // negative cases are those of the former tests/scripts/test_provider_privacy_check.py.
 //   mg_repo_check provider-privacy [--root DIR] [--self-test] [--plant DIR]
 // Reads docs/lab/reference/guides/provider-privacy-notice.md (moved there by RP-186),

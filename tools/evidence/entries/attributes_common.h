@@ -1,4 +1,4 @@
-// Shared rules of the E57 and E63 entry analyses (Round 7 M2, MG-936): the old E63 script imported them from E57's
+// Shared rules of the E57 and E63 entry analyses (M2, MG-936): the old E63 script imported them from E57's
 // script (`realised`, `judge`-style tolerances, `key_miss`, `derangement`, NEUTRAL); here one header serves both C++
 // files. key_met is the MG-923 port (mg::analysis::attributeKeyMet), the rest is ported literally from
 // scripts/experiments/e57/analysis.py and e63/analysis.py at the oracle revision 1395999ce.

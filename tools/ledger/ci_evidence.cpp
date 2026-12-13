@@ -1,4 +1,4 @@
-// CI run evidence recorder (MG-839, R6-263). See ci_evidence.h; each step mirrors scripts/ci_evidence.py record.
+// CI run evidence recorder (MG-839). See ci_evidence.h; each step mirrors scripts/ci_evidence.py record.
 #include "ci_evidence.h"
 
 #include "ledger.h"
