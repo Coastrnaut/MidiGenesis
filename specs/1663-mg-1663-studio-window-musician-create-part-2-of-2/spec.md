@@ -22,9 +22,19 @@ Answered with documented, reversible defaults (no owner question needed).
 - Q: Bars beyond the end of the song? → A: Refused with the number of bars the song has.
 - Q: Which engine? → A: The one the part was made with; another can be named.
 
+### Session 2026-12-13
+
+Found with `/speckit-clarify`; answered with documented, reversible defaults (no owner question needed).
+
+- Q: Which notes belong to the chosen bars? → A: Those that start in them. A note that starts before and rings on stays. New notes end at the end of the chosen bars at the latest.
+- Q: How are the bars given on the command line? → A: As in the other commands: `--start-bar 4 --end-bar 8` are the bars 5 to 8 of the app (from 0, the end bar is not included). Names and messages count from 1.
+- Q: In what order do the versions come? → A: In the order of their seeds. None is called the best one.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Compare three versions of some bars (Priority: P1)
+
+The musician is not happy with four bars of the lead and wants to choose between three others.
 
 **Why this priority**: choosing between versions is how most people find the one they want.
 
@@ -37,6 +47,8 @@ Answered with documented, reversible defaults (no owner question needed).
 2. **Given** the seeds in the answer, **When** the request is made again, **Then** the same notes come out.
 
 ### User Story 2 - Carry a part on (Priority: P2)
+
+The lead stops after four bars, and the musician wants to hear how it could go on.
 
 **Why this priority**: an idea often stops after a few bars.
 
@@ -58,7 +70,7 @@ Answered with documented, reversible defaults (no owner question needed).
 
 ### Functional Requirements
 
-- **FR-001**: The app MUST write N versions (1 to 5, normally 3) of the chosen bars of one part; each MUST differ from every other one, and from the song, inside the bars.
+- **FR-001**: The app MUST write N versions (1 to 5, normally 3) of the chosen bars of one part, or as many as its engine can make (FR-005); each MUST differ from every other one, and from the song, inside the bars.
 - **FR-002**: Notes outside the bars and all other parts MUST be unchanged in every version.
 - **FR-003**: Each version MUST carry its seed; the same seed MUST give the same version.
 - **FR-004**: Bars in which the part has no notes MUST be filled in the same part.

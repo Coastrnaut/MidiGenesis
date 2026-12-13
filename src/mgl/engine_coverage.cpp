@@ -21,6 +21,27 @@ std::string engineInSection(const TrackStmt& t, const std::string& section) {
     return t.engine.value_or("");
 }
 
+// Whether the plan has to say something about the track and has no part of its name, as after the part was renamed without the plan.
+bool planLost(const Document& plan, const Composition& song, const Track& track) {
+    if (std::any_of(plan.tracks.begin(), plan.tracks.end(), [&](const TrackStmt& t) { return t.name == track.name; })) return false;
+    const auto record = song.metadata.find(engineRecordKey(track.id));
+    if (record == song.metadata.end()) return true;
+    const auto read = readEngineRecord(record->second);
+    return !read || read->exceptPlan;
+}
+
+// False when sections of the song were moved, added or made longer without the plan: then the bars of the plan are not those of the song.
+bool sameSections(const Document& plan, const Composition& song) {
+    if (plan.sections.size() != song.sections.size()) return false;
+    int bar = 0;
+    for (std::size_t i = 0; i < plan.sections.size(); ++i) {
+        const Section& s = song.sections[i];
+        if (s.label != plan.sections[i].name || s.startBar != bar || s.bars != plan.sections[i].bars) return false;
+        bar += s.bars;
+    }
+    return true;
+}
+
 }  // namespace
 
 std::vector<EngineBars> plannedEngineBars(const Document& plan, const std::string& track) {
@@ -56,6 +77,7 @@ void setEngineBars(const Document& plan, Composition& song, const Track& track, 
 }
 
 std::optional<Json> engineListJson(const Document& plan, const Composition& song, const Track& track) {
+    if (!sameSections(plan, song) || planLost(plan, song, track)) return std::nullopt;
     const auto bars = engineBars(plan, song, track);
     if (!bars) return std::nullopt;
     std::vector<std::string> engines;  // each once, in the order of the first bar

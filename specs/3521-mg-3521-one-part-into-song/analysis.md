@@ -1,10 +1,31 @@
 # Specification Analysis Report: MG-3521
 
-2026-12-12, over spec.md, plan.md and tasks.md.
+The first version of these documents was written directly on 2026-12-12 and 2026-12-13, without the Spec Kit skills. The skills ran afterwards, on 2026-12-13, when the code was there; this report is from that run.
 
-| ID | Severity | Location | Summary | Resolution |
-|----|----------|----------|---------|------------|
-| A1 | MEDIUM | FR-004 | A song that is locked everywhere | Refused: nothing could be written |
-| A2 | LOW | US2 | Engines that play passing notes do not stay on chord notes | SC-002 is stated for a chord part only |
+| ID | Category | Severity | Location | Summary | Resolution |
+|----|----------|----------|----------|---------|------------|
+| A1 | Underspecification | MEDIUM | FR-004 | A song that is locked everywhere | Refused: nothing could be written (2026-12-12) |
+| A2 | Ambiguity | LOW | SC-002 | Engines that play passing notes do not stay on chord notes | SC-002 names the usual chord engine |
+| A3 | Inconsistency | MEDIUM | Clarifications | "The usual instrument of the role", but a part takes the sound that the role has in the song already | Clarification corrected |
+| A4 | Underspecification | HIGH | Edge Cases | Key changes inside the song were neither in the spec nor in the code: the new part used the first key everywhere | Edge case, code and case: T006 |
+| C1 | Convergence | MEDIUM | Edge Cases | The refusal of an unknown role or engine did not name the valid ones | Code corrected: T009 |
 
-FR-001, FR-002, FR-004, FR-006: T002. FR-003, FR-005: T003. Coverage 100 percent, open critical 0.
+**Coverage**
+
+| Requirement | Tasks |
+|-------------|-------|
+| FR-001 | T002 |
+| FR-002 | T002 |
+| FR-003 | T003 |
+| FR-004 | T002 |
+| FR-005 | T003 |
+| FR-006 | T002 |
+| SC-001 | T001 |
+| SC-002 | T001 |
+| SC-003 | T003 |
+
+Constitution: no conflict. Tasks without a requirement: those that compile, register, document or run the tests.
+
+Requirements 9, tasks 9, coverage 100 percent, open findings 0, critical 0.
+
+Convergence (`/speckit-converge`, 2026-12-13): the code was compared with every requirement, scenario and edge case; the gaps C1 were closed. The tests are written and compiled, not run.

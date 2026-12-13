@@ -109,7 +109,7 @@ int theReportIsTrue() {
     RI_CHECK(done.ok());
     const edit::RegenReport& report = done.value();
     RI_CHECK(report.tracks.size() == 2 && report.log.size() == 2 && report.tracks[0].changed() && report.tracks[0].removed == 16);
-    RI_CHECK(report.log[0].rfind("regenerated Bass bars 2-6 with ", 0) == 0);
+    RI_CHECK(report.log[0].rfind("regenerated Bass bars 3-6 with ", 0) == 0);
     RI_CHECK(edit::checkRegenReport(before, after, report).ok());
 
     // Planted faults: each is found, and the message names the track.
@@ -127,7 +127,7 @@ int theReportIsTrue() {
     planted.tracks.pop_back();
     RI_CHECK(found(planted));
     planted = report;
-    planted.log[1] = "unchanged Lead bars 2-6: no note was removed or written";
+    planted.log[1] = "unchanged Lead bars 3-6: no note was removed or written";
     RI_CHECK(found(planted));
     planted = report;
     planted.notesAdded += 1;

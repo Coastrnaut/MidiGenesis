@@ -24,6 +24,13 @@ Answered with documented, reversible defaults (no owner question needed).
 - Q: How is it changed? → A: Edit > Tuning in the app, `studio edit tuning` on the command line; one step in Undo, one version in a workspace. "Standard" removes it.
 - Q: What about a sub that goes down to B0? → A: In a song read from a file, a synth sound in the role of a bass may go down to B0 without a report. It has no strings. Other songs stay as they are.
 
+### Session 2026-12-13
+
+Found with `/speckit-clarify`; answered with documented, reversible defaults (no owner question needed).
+
+- Q: What about projects that were saved before this feature? → A: They stay as they are. The rule looks at a song only when a song text or a MIDI file is read.
+- Q: May the person choose a tuning that is too high for the notes, or change it while tracks are locked? → A: Yes. The tuning is a setting of the song and changes no note, so locks do not stop it. Notes below the chosen tuning are reported as too low.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Open a low song without false reports (Priority: P1)
@@ -43,6 +50,8 @@ The musician opens a metal song whose bass plays C1 and whose guitars play C2.
 
 ### User Story 2 - Ordinary songs stay as they are (Priority: P1)
 
+The musician opens a song in standard tuning, in which one or two notes are too low by mistake.
+
 **Why this priority**: a wrong guess would hide real mistakes.
 
 **Independent Test**: open songs with no, one and three notes below E1.
@@ -51,19 +60,24 @@ The musician opens a metal song whose bass plays C1 and whose guitars play C2.
 
 1. **Given** a song whose bass stays at or above E1, **When** it is opened, **Then** it has no tuning and there is no remark.
 2. **Given** a bass with three notes below E1, **When** it is opened, **Then** it has no tuning and the three notes are reported as before.
+3. **Given** a command that only compares or measures a low file, **When** it reads the file, **Then** its numbers are the same as before this feature.
 
 ### Edge Cases
 
+- The usual lowest note is E1 for a bass and E2 for a guitar. A song in which only the guitars go below it gets its tuning from them.
 - A bass with two notes on C1 and two on C sharp 1: the fourth lowest is C sharp 1, so Drop C sharp; the two C1 are reported.
 - A five-string bass with many B0: they do not count; the notes from C1 on do.
 - A file that names no sounds: the sounds come from the track names (MG-3552) before the tuning is looked for.
-- A locked song or a stale version: the refusals of every other edit.
+- A low song for which the person chose Standard is exported as MIDI and opened again: a MIDI file holds no tuning of the app, so the rule sets it again, with the remark.
+- A song that the app makes from such a song (song from source, a new part): the tuning goes with it.
+- A stale version of the song: refused as every other change. Locks do not stop a change of the tuning, because no note changes.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: Opening a song text or a MIDI file, in the app, into a workspace and with `midigenesis` commands that read a song file, MUST set the tuning by the rule above, and only then.
+- **FR-001**: Opening a song text or a MIDI file MUST set the tuning by the rule above, and only then: in the app, when it is brought into a workspace (`import`, `studio ... --input`), and in the
+  `midigenesis` commands that go on working with the song (for example `midi-export`, `shape`, `song-from-source`).
 - **FR-002**: One remark MUST name the tuning and how to change it.
 - **FR-003**: The person MUST be able to set, change and remove the tuning of any song in the app and on the command line, as one step.
 - **FR-004**: In a song read from a file, a synth sound in the role of a bass MUST have the range from B0 on.

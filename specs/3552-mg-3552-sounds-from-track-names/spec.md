@@ -27,6 +27,13 @@ Answered with documented, reversible defaults (no owner question needed); the fi
 - Q: Volume, pan and echo of the preview tool? → A: Not taken over for MIDI files: they would be written into the song. A song text keeps its volumes as before.
 - Q: Drum tracks? → A: Kick, snare, hats, cymbals and toms get the louder kit, "machine" the electronic one, as in the preview tool. Other names keep the standard kit.
 
+### Session 2026-12-13
+
+Found with `/speckit-clarify`; answered with documented, reversible defaults (no owner question needed).
+
+- Q: What about projects that were saved before this feature? → A: They stay as they are, also in export. Sounds are chosen only when a song text or a MIDI file is read.
+- Q: And sounds that an automatic search (variation of a song) puts on a track? → A: They count as chosen: the search is started by the person, and its result is accepted or not.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Hear the album song as a band (Priority: P1)
@@ -41,8 +48,12 @@ The musician opens a MIDI file of the album and hears bass, guitars and synths i
 
 1. **Given** a MIDI file with the 26 lanes and no program, **When** it is opened, **Then** each lane has the sound of the preview tool, and one remark says "sounds chosen from the track names".
 2. **Given** a file in which one track names program 1, **When** it is opened, **Then** that track is a piano, whatever its name is.
+3. **Given** a file without programs whose track names say nothing ("Alpha", "Beta"), **When** it is opened, **Then** the tracks sound as before, and one remark says that MIDI files of this song name no
+   sound for them.
 
 ### User Story 2 - The file for the DAW stays clean (Priority: P1)
+
+The musician changes some notes of such a file, exports it and opens it in the DAW, where every track has its own instrument.
 
 **Why this priority**: a program in the file would fight with the owner's instruments.
 
@@ -68,7 +79,8 @@ The musician opens a MIDI file of the album and hears bass, guitars and synths i
 
 ### Functional Requirements
 
-- **FR-001**: For every track whose file names no program, the app MUST choose the preview sound from the words of its name, and the role with it.
+- **FR-001**: For every track whose file names no program, the app MUST choose the preview sound from the words of its name, and the role with it. Capital letters, numbers, signs and a plural "s" make no
+  difference ("12 Guitar Left", "guitars"); only whole words count ("Padding" is no pad); of several known words the more exact combination wins ("synth bass" before "bass"). Every other name is unknown.
 - **FR-002**: The sounds of the 26 lanes MUST equal those of the owner's preview tool.
 - **FR-003**: The choice MUST be marked in the song, survive saving, and MUST NOT appear as a program in any exported MIDI file.
 - **FR-004**: Every sound that a person or an assistant chooses MUST be exported, whatever its number is: also the sound that is heard already, and also the piano. Leaving the program out again MUST be

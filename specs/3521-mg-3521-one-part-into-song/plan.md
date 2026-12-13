@@ -19,11 +19,13 @@ One core file writes new parts and alternatives; one studio command file stores 
 I Qt-free core: pass. II deterministic: pass, every choice follows from the seed. III modules: no new edge. V test first: each case has its counterexample: pass. VI honest results: pass.
 VII privacy: no data leaves the machine: pass.
 
+**Constitution Check, again with `/speckit-plan` on 2026-12-13, after the corrections:** I same code on all platforms, Qt only in the window: pass. II offline, same seed and same input give the same result: pass. III no new edge between modules: pass. IV notes stay in the range of the role and end with their section: pass. V tests were written with a counterexample for each rule, not run in this phase: pass so far, proof at the final test run. VI a replacement engine and left-out notes are named: pass. VII no data leaves the machine, no new source: pass.
+
 ## Project Structure
 
 ```text
 include/midigenesis/arrange/part_proposals.h, src/arrange/part_proposals.cpp   # core
 src/cli/studio/studio_part.cpp                                                        # studio part add
-src/cli/studio/studio_commands.cpp, studio_core.h                                     # registration
+src/cli/studio/studio_commands.cpp, studio_core.h, studio_core.cpp                                     # registration
 tests/core_standalone/part_proposals_check.cpp
 ```

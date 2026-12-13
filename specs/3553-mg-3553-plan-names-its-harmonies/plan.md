@@ -17,6 +17,8 @@ request prints hints as "required".
 
 I Qt-free core: pass. II deterministic: pass. III modules: no new edge. V test first: planted plan and corrected plan: pass. VI honest results: no claim about real models: pass. VII privacy: no new data in a request: pass.
 
+**Constitution Check, again with `/speckit-plan` on 2026-12-13, after the corrections:** I same code on all platforms, Qt only in the window: pass. II offline, same seed and same input give the same result: pass. III no new edge between modules: pass. IV not touched: pass. V tests were written with a counterexample for each rule, not run in this phase: pass so far, proof at the final test run. VI no benefit is claimed: pass. VII no new data in a request: pass.
+
 ## Project Structure
 
 ```text

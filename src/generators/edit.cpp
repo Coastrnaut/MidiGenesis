@@ -516,11 +516,12 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
         entry.removed = rep.notesRemoved - removedBefore;
         entry.added = rep.notesAdded - addedBefore;
         entry.leftOutForLocks = rep.leftOutProtected - leftOutBefore;
-        const std::string where = t.name + " bars " + std::to_string(spec.startBar) + "-" + std::to_string(spec.endBar);
-        rep.log.push_back(entry.changed() ? "regenerated " + where + " with " + rep.strategies[k].second.text()
-                                          : "unchanged " + where + ": no note was removed or written");
+        const std::string where = t.name + " bars " + std::to_string(spec.startBar + 1) + "-" + std::to_string(spec.endBar);  // from 1, as a person counts
+        rep.log.push_back((entry.changed() ? "regenerated " + where + " with " + rep.strategies[k].second.text()
+                                           : "unchanged " + where + ": no note was removed or written") +
+                          (entry.leftOutForLocks > 0 ? "; " + std::to_string(entry.leftOutForLocks) + " new notes were left out because of locks" : ""));
         // MG-2232: the bars in which this engine could write, with a locked bar between them left out.
-        if (entry.added > 0)
+        if (entry.added > 0 || entry.removed > 0)
             for (int bar = spec.startBar; bar < spec.endBar; ++bar)
                 if (locksCovering(c, prot.value(), id, c.timeMap.barToTick(bar), c.timeMap.barToTick(bar + 1)).empty()) noteEngineBars(next, id, bar + 1, bar + 1, strategy);
         rep.tracks.push_back(std::move(entry));

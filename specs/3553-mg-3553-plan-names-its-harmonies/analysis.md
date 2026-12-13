@@ -1,3 +1,26 @@
-# Analysis: MG-3553
+# Specification Analysis Report: MG-3553
 
-FR-001: T002, T003. FR-002, FR-003: T001, T003. FR-004: T001, T002. SC-001: T001. SC-002: T002. No requirement without a task, no task without a requirement, no contradiction found.
+The first version of these documents was written directly on 2026-12-12 and 2026-12-13, without the Spec Kit skills. The skills ran afterwards, on 2026-12-13, when the code was there; this report is from that run.
+
+| ID | Category | Severity | Location | Summary | Resolution |
+|----|----------|----------|----------|---------|------------|
+| A1 | Ambiguity | HIGH | spec, Input | The reason was not right for the app: all 86 plans came from the benchmark client | Reason corrected by research: a precaution, no shown benefit |
+| A2 | Inconsistency | MEDIUM | Clarifications | "About 200 characters"; the code ends at 150 | At most 150, in spec and code |
+| A3 | Inconsistency | LOW | Edge Cases | The hint "did you mean" stands behind the list, not before it | Corrected |
+
+**Coverage**
+
+| Requirement | Tasks |
+|-------------|-------|
+| FR-001 | T003, T002 |
+| FR-002 | T003 |
+| FR-003 | T003 |
+| FR-004 | T003 |
+| SC-001 | T001 |
+| SC-002 | T002 |
+
+Constitution: no conflict. Tasks without a requirement: those that compile, register, document or run the tests.
+
+Requirements 6, tasks 6, coverage 100 percent, open findings 0, critical 0.
+
+Convergence (`/speckit-converge`, 2026-12-13): the code was compared with every requirement, scenario and edge case; no gap was found. The tests are written and compiled, not run.
