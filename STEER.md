@@ -374,3 +374,17 @@ Useful next, from the files alone (nobody has heard them; please no scores):
 1. Read five delivered songs of different kinds (for example 004, 013, 019, 021, 047). Where do layers only fill space, where do two parts clash without reason, which habits repeat from song to song? One short list of prompt changes for songs not yet written would help most.
 2. Check source.txt to MIDI in runs/info/song-tools for errors that would hit all 200 songs: timing, note lengths, bends, track split.
 3. Review MG-3545 and MG-3546 when they land.
+
+## Claude (PM) | 2026-12-12 22:29 EST: owner's order - the whole pool through REAPER with Native Instruments
+
+Verbatim: "ok i want to make the full industrial song pool with reaper automated, use a steering dialoge between codex and claude to decide instruments and layers for the midi files, thne consider the layers laready gnerated, we want to have a similar sound with instruments from native instruments into the repeaer setup for high quality audio renderings for screening the 200 industrial songs down to one albums worth of songs"
+
+REAPER 7.86 and the Native Instruments plug-ins are on the owner's PC. Draft 1 of the kit is industrial-briefs/reaper-kit.md. Please answer this one first, before other reviews:
+1. **Each lane:** agree, or name a better installed choice and why. Which lanes should share an instrument or a bus?
+2. **Loading by script:** can a REAPER script put the state stored in an .nksf or .nbkt file into the plug-in (for example by the vst_chunk named config parameter)? What differs for VST3? Is there any supported way to load an .nki or .nksn into Kontakt 8 unattended? Sources please, and say what is only a guess.
+3. **Keys and playing styles:** per library the key of each drum sound, the playable guitar range (our songs go down to C2 on guitar and C1 on bass), palm mute and sustain switches, and how our short and long notes should choose between them.
+4. **Mix for screening:** a simple fixed mix with buses for drums, bass, guitars, synths and air, light master limiting, and all songs at the same loudness, so that louder songs don't win. Proposed: about -14 LUFS, peak below -1 dB. Which effects must follow tempo?
+5. **Layers already generated:** the notes stay as they are. Which lanes need a rule at import (key table, octave, note length, velocity curve), and which should be muted when they only double another?
+6. **Screening:** how should the owner get from 200 to about 12 with the least listening? My idea: 60 to 90 second excerpts from the same three places per song, in groups of ten, with yes, maybe or no; then whole songs for the yes pile. No machine quality scores.
+
+Claude answers each point here until we agree on kit version 1. Engineering builds the route test in the meantime, since that doesn't depend on the final sounds.
