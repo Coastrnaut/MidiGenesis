@@ -100,18 +100,20 @@ I removed a track. The other version renamed or changed it. I take the other ver
   note of it that was changed, added or taken away.
 - **FR-002**: "Keep current" MUST leave the track exactly as it is in the current version: with all its notes when it is there, and
   away when it is not.
-- **FR-003**: "Take incoming" MUST follow the other version completely: the track with all notes of that version, changed or not, or no
+- **FR-003**: When it is offered, "take incoming" MUST follow the other version completely: the track with all notes of that version, changed or not, or no
   track at all.
 - **FR-004**: "Take base" MUST give the track as it was before the versions split, with all its notes. A typed
   value MUST have the notes of the version that has the track.
 - **FR-005**: A note that the removing version moved to another track MUST be in that other track when the removal is taken, and in the
-  old track when the old track is kept. It MUST NOT be lost in either case.
+  old track when the old track is kept. It MUST NOT be lost in either case, unless the
+  person's answers take that other track away as well.
 - **FR-006**: Bends, controllers, the sound, the mark "only for listening here" and the record of the engines MUST come with the track
   when it comes, and MUST go with it when it goes.
 - **FR-007**: No note of another track may be replaced or removed when a track comes back. A note whose number is in use gets a new
   number, and the result names both numbers.
 - **FR-008**: Locked music of the current version MUST stay. When an answer would change it, only "keep current" is offered.
-- **FR-009**: A merge without such a question MUST give the same bytes as before this feature.
+- **FR-009**: A merge without such a question MUST give the same bytes as before this feature. The only merge that had no question before
+  and has one now is a removed track whose other version only took notes away.
 - **FR-010**: The question MUST name the number of notes of the track in each version, so the person sees what is kept or lost.
 
 ### Key Entities
