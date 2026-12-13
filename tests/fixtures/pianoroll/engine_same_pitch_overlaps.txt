@@ -1,0 +1,4 @@
+# MG-2161 (CAP-0529 AC-2): engines that start a pitch again while it still sounds on the same track, by design.
+# One engine per line: engine id, a tab, the reason. Checked by backlog.cap_0529.ac02_no_same_pitch_overlaps_from_engines
+# (default settings, eight bars in C major and 4/4, seeds 1 to 3): a missing engine and a line that is no longer needed both fail.
+# The list has no entry yet: the check has not been run since it was written (2026-12-12). Its first run prints the lines to add.

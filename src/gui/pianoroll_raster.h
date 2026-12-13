@@ -214,6 +214,10 @@ public:
     // MG-530: Alt+Down / Alt+Up make the next / previous visible, editable track active (song order, wrapping). In
     // focus mode the edit scope follows; the draw track follows. View state only; emits activeTrackChanged.
     void switchActiveTrack(int step);
+    // MG-2161: the active track is about to become `next`. A gesture that still holds the button is given up (no edit,
+    // the selection from before the press returns) and refused with a message naming both tracks, read from `song`.
+    // Returns true when a gesture was refused; does nothing when `next` is already active or no gesture is held.
+    bool refuseGestureForTrackChange(const mg::Composition* song, StableId next);
 
 public slots:
     void fitSelection();  // MG-418: Z

@@ -118,6 +118,7 @@ void LayeredRollEditor::refresh() {
     auto built = scene_ ? Scene::rebuild(song, *scene_) : Scene::build(song);
     if (built.ok()) scene_ = std::make_shared<const Scene>(std::move(built).take());
     preview_.reset();  // MG-417: a quantize preview never survives a song change (the view clears its overlay too)
+    view_->refuseGestureForTrackChange(&song, layers_.active());  // MG-2161: a held drag never lands on another track
     view_->setSong(&song);  // MG-422: read-only access for copy and paste placement
     view_->setScene(scene_, &song.timeMap);
     view_->setLayerModel(layers_);

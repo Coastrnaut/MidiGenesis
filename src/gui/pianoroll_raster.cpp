@@ -686,6 +686,24 @@ RollAccessState& LayeredRollWidget::accessState() const {
     return a11y_;
 }
 
+bool LayeredRollWidget::refuseGestureForTrackChange(const mg::Composition* song, StableId next) {
+    if (!gesture_.pressed() || next == order_.active) return false;
+    auto words = [&](StableId id) {
+        if (song)
+            for (std::size_t i = 0; i < song->tracks.size(); ++i)
+                if (song->tracks[i].id == id)
+                    return tr("track %1 %2").arg(i + 1).arg(QString::fromStdString(song->tracks[i].name)).trimmed();
+        return tr("a track that was removed");
+    };
+    const QString message = tr("The active track changed from %1 to %2 while the mouse button was held. The drag was given up and "
+                               "nothing was changed.").arg(words(order_.active), words(next));
+    cancelGesture();
+    statusText_ = message;
+    updateAccessibleText();
+    emit editRefused(QStringLiteral("pianoroll.active_track_changed"), message);
+    return true;
+}
+
 void LayeredRollWidget::switchActiveTrack(int step) {
     if (!scene_) return;
     const StableId next = nextEditableLayer(*scene_, order_, order_.active, step);
@@ -694,6 +712,7 @@ void LayeredRollWidget::switchActiveTrack(int step) {
         updateAccessibleText();
         return;
     }
+    const QString refused = refuseGestureForTrackChange(song_, next) ? statusText_ + QLatin1Char(' ') : QString();  // MG-2161
     order_.active = next;
     setDrawTrack(next);
     if (gesture_.scope().mode == EditMode::Focus) {
@@ -710,7 +729,7 @@ void LayeredRollWidget::switchActiveTrack(int step) {
     const NoteWording w = noteWording(*scene_, song_, next, timeMap_, pitchView_);
     QString words = tr("track %1").arg(w.trackNumber);
     if (!w.trackName.empty()) words += QLatin1Char(' ') + QString::fromStdString(w.trackName);
-    statusText_ = tr("Active track: %1.").arg(words);
+    statusText_ = refused + tr("Active track: %1.").arg(words);
     if (gesture_.scope().empty()) statusText_ += QLatin1Char(' ') + modeText();
     updateAccessibleText();
     emit activeTrackChanged(next);
@@ -824,7 +843,7 @@ void LayeredRollWidget::mouseMoveEvent(QMouseEvent* e) {
     if (!scene_) return;
     const QPoint p = floorPoint(e->position());
     if (!gesture_.pressed()) {
-        updateHover(p);
+        if (!e->buttons().testFlag(Qt::LeftButton)) updateHover(p);  // MG-2161: a refusal stays readable until the release
         return;
     }
     gesture_.setSnapOverride(e->modifiers().testFlag(Qt::AltModifier));
