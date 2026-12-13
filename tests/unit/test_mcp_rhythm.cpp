@@ -497,6 +497,13 @@ void TestMcpRhythm::additiveDrumsReachable() {
     QVERIFY(r.structured["provenance"]["params"]["style"].asString().rfind("additive 3+2+2", 0) == 0);
     QVERIFY(f.call("rhythm.drums", with(passageArgs(m), {{"seed", Json(1)}, {"hats_per_unit", Json(2)}})).isError);
     QVERIFY(f.call("rhythm.drums", with(passageArgs(m), {{"seed", Json(1)}, {"additive_groups", Json(g)}, {"style", Json("rock")}})).isError);
+    // Lead 2026-12-13 00:53: energy, ghost_notes and fill_at_end are refused with additive_groups and not listed as used.
+    QVERIFY(f.call("rhythm.drums", with(passageArgs(m), {{"seed", Json(1)}, {"additive_groups", Json(g)}, {"energy", Json(0.5)}})).isError);
+    QVERIFY(f.call("rhythm.drums", with(passageArgs(m), {{"seed", Json(1)}, {"additive_groups", Json(g)}, {"ghost_notes", Json(0.2)}})).isError);
+    QVERIFY(f.call("rhythm.drums", with(passageArgs(m), {{"seed", Json(1)}, {"additive_groups", Json(g)}, {"fill_at_end", Json(true)}})).isError);
+    const Json& used = r.structured["provenance"]["params"];
+    QVERIFY(!used.contains("energy") && !used.contains("ghost_notes") && !used.contains("fill_at_end"));
+    QCOMPARE(used["hats_per_unit"].asInt(), std::int64_t{2});
     JsonArray wrong{Json(2), Json(2)};
     QVERIFY(f.call("rhythm.drums", with(passageArgs(m), {{"seed", Json(1)}, {"additive_groups", Json(wrong)}})).isError);
 }
