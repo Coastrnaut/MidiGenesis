@@ -1882,7 +1882,7 @@ shell::ViewSession StudioShell::captureViewSession() const {
     v.workspace = workspace();
     v.level = level();
     if (roll_) {
-        const roll::Viewport& vp = roll_->viewport();
+        const roll::Viewport vp = roll_->unfoldedViewport();  // MG-1503: the folded rows are not stored
         v.zoomNum = vp.zoom.num;
         v.zoomDen = vp.zoom.den;
         v.rowHeight = vp.rowHeight;
@@ -1917,13 +1917,13 @@ void StudioShell::applyViewSession(shell::ViewSession v) {
         rollEditor_->setLayers(layers);
     }
     if (roll_) {
-        roll::Viewport vp = roll_->viewport();
+        roll::Viewport vp = roll_->unfoldedViewport();
         vp.zoom = roll::Zoom{v.zoomNum, v.zoomDen};
         vp.rowHeight = v.rowHeight;
         vp.scrollX = v.scrollX;
         vp.scrollY = v.scrollY;
         vp.clampScroll();
-        if (vp.validate().ok()) roll_->setViewport(vp);
+        if (vp.validate().ok()) roll_->restoreUnfoldedViewport(vp);
     }
     if (auto* insp = w_->findChild<QDockWidget*>(QStringLiteral("dockInspector"))) {
         if (v.inspectorVisible) {

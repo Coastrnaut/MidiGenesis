@@ -154,6 +154,10 @@ void TestLayeredRollTools::foldedDrums() {
     QVERIFY(r.view.viewport().rows.empty());
     QVERIFY(r.editor->setActiveTrack(r.A).ok());
     QCOMPARE(r.view.viewport().rows, (std::vector<int>{49, 46, 42, 38, 36}));
+    // What a window session stores is the view with all rows, and restoring one keeps the fold.
+    QVERIFY(r.view.unfoldedViewport() == before);
+    r.view.restoreUnfoldedViewport(before);
+    QCOMPARE(r.view.viewport().rows, (std::vector<int>{49, 46, 42, 38, 36}));
     fold->trigger();
     r.view.gesture().clearSelection();
     QVERIFY(r.view.viewport() == before);

@@ -237,6 +237,9 @@ public:
     void setDrumFold(bool on);
     bool drumFold() const { return drumFold_; }
     void showDrumRow(int pitch);  // adds a row (and folds) and brings it into view
+    // The view with all rows, also while the rows are folded: what a window session stores and restores.
+    mg::roll::Viewport unfoldedViewport() const;
+    void restoreUnfoldedViewport(const mg::roll::Viewport& vp);
     // MG-1560 time range of the gesture in words, "" without one.
     QString timeRangeText() const;
     // MG-1560 hearing a note while it is dragged to another key; off at the start. The output must outlive this widget or

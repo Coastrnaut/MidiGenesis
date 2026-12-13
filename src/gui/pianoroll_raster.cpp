@@ -466,6 +466,27 @@ void LayeredRollWidget::refreshDrumRows() {
     setViewport(v);
 }
 
+Viewport LayeredRollWidget::unfoldedViewport() const {
+    Viewport v = vp_;
+    if (v.rows.empty() || !unfolded_) return v;
+    v.rows.clear();
+    v.rowHeight = unfolded_->rowHeight;
+    v.scrollY = unfolded_->scrollY;
+    return v;
+}
+
+void LayeredRollWidget::restoreUnfoldedViewport(const Viewport& vp) {
+    if (vp_.rows.empty()) {
+        setViewport(vp);
+        return;
+    }
+    unfolded_ = vp;
+    Viewport v = vp_;
+    v.zoom = vp.zoom;
+    v.scrollX = vp.scrollX;
+    setViewport(v);
+}
+
 void LayeredRollWidget::setDrumFold(bool on) {
     if (on == drumFold_) return;
     drumFold_ = on;
