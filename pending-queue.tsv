@@ -67,7 +67,7 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 66	MG-1408	workspace			compile only	MGL plan and diagnostics, musician: persist (part 3: brief parser (tempo))	Song creation and editing	no tracked checklist found
 67	MG-1419	metrics			compile only	album, musician: measure	Song creation and editing	no tracked checklist found
 68	MG-1428	io			compile only	audio render and preview, musician: interact (part 1 of 2) (part 2: piano roll rendering (backend choice))	Song creation and editing	no tracked checklist found
-69	MG-1444	music			compile only	brief adherence report, musician: present	Song creation and editing	no tracked checklist found
+69	MG-1444	music			credited by lead; skip dispatch; written, not run	brief adherence report, musician: present	Song creation and editing	no tracked checklist found
 70	MG-1590	provider			compile only	role orchestration, musician: guard	Song creation and editing	no tracked checklist found
 71	MG-1401	language			compile only	MGL plan and diagnostics, musician: create (part 2 of 2) (part 4: MGL compiler (recorded-only constructs))	Song creation and editing	no tracked checklist found
 72	MG-1402	studio			compile only	MGL plan and diagnostics, musician: guard	Song creation and editing	no tracked checklist found
@@ -1598,7 +1598,7 @@ build rank	id	lane	ledger predecessors	additional build predecessors	dispatch co
 	MG-820		MG-666,MG-679,MG-791,MG-651,MG-652		reserve; outside published ranks	Paper v2 claim table with Holm computed once per family	Other product work	tasks open (15/16)
 	MG-823		MG-791,MG-769,MG-820,MG-651,MG-652		reserve; outside published ranks	reproduce.py: rebuild every reported number on the evidence build	Platform and release	tasks open (8/9)
 	MG-1033		MG-1004,MG-1007,MG-1029		reserve; outside published ranks	F24-b Capability layout moves of tests	Other product work	fully ticked; verify record readiness (15/15)
-	MG-1134		MG-1127		reserve; outside published ranks	FS-C fullsong records and resume	Other product work	tasks open (0/15)
+	MG-1134		MG-1127		lead credited; pre-cut count to reconcile; skip dispatch; written, not run; a step with the local model by hand (T015) open	FS-C fullsong records and resume	Other product work	tasks open (0/15)
 	MG-772		MG-666,MG-645,MG-670,MG-662,MG-769		reserve; outside published ranks	E01 local determinism census and /fp ablation	Other product work	tasks open (11/12)
 	MG-777		MG-666,MG-656,MG-662,MG-769		reserve; outside published ranks	E14 mocked provider fault grid	Other product work	tasks open (10/11)
 	MG-778		MG-666,MG-677,MG-662,MG-664,MG-769		reserve; outside published ranks	E13 telemetry and stored-attempt mining	Other product work	tasks open (12/13)
