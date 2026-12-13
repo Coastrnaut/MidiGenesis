@@ -70,6 +70,10 @@ struct ComposeRequest {
     // MG-1063 (F18-a): opt-in coordinated route: Drums generated before Bass, each section's bass guided by that
     // section's actual kick (bi_kick_guided/1), bass timing humanization off. false = the exact existing route.
     bool coordinatedKickBass = false;
+    // MG-1543 theme reuse (opt-in; false = the exact existing route): on the theme track, every later section with an
+    // earlier section's type and bar count restates that section's final notes, moved to its start, with strong-beat
+    // notes re-fitted to the chords now under them (MG-621 snap). One report note per restated section.
+    bool reuseTheme = false;
     // MG-1068 opt-in recipe seam: explicit roles (strategy, instrument, declared range, minimum energy, track name).
     // Empty = the preset roles path, unchanged. Non-empty: exactly these roles (`roles` must be empty, else
     // song.bad_roles); a role with low/high >= 0 passes that range to its engine and, after arrangement, pitched notes

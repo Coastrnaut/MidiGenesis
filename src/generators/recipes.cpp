@@ -76,8 +76,8 @@ std::vector<Recipe> builtinRecipes() {
     std::vector<Recipe> v;
     v.push_back(recipe("pop_first_sketch", "Pop first sketch", "first audible pop sketch: verse and chorus with a repeated hook",
                        "Short verse-chorus pop sketch over the pop preset's engines: backbeat drums, root-fifth bass, broken piano "
-                       "chords, a pad that joins in the louder sections and a repeated hook melody. Technical combination only; no "
-                       "listening claim.",
+                       "chords, a pad that joins in the louder sections and a repeated hook melody. It differs from the pop preset in a "
+                       "shorter four-section form and a 100-120 BPM tempo range. Technical combination only; no listening claim.",
                        "pop", 100, 112, 120, 0, "major", "intro:4,verse:8,chorus:8,outro:4",
                        {role(T::Drums, "drums_rock", "", -1, -1, 0.3), role(T::Bass, "bass_root_fifth", "electric_bass", 31, 55, 0.0),
                         role(T::Piano, "comp_broken", "acoustic_piano", 48, 79, 0.0), role(T::Pad, "pad_voice_led", "synth_pad", 50, 72, 0.45),
@@ -107,8 +107,8 @@ std::vector<Recipe> builtinRecipes() {
                         role(T::Lead, "ornamented_phrase", "synth_lead", 67, 88, 0.0)}));
     v.push_back(recipe("trap_first_sketch", "Trap first sketch", "first audible trap sketch: hook and verse at half-time feel",
                        "Short half-time sketch over the trap preset's engines: half-time drums, a triplet percussion layer, long "
-                       "pedal bass, a minor electric piano ostinato and a short lead. Technical combination only; no listening "
-                       "claim.",
+                       "pedal bass, a minor electric piano ostinato and a short lead. It differs from the trap preset in a shorter "
+                       "four-section form and a 130-150 BPM tempo range. Technical combination only; no listening claim.",
                        "trap", 130, 140, 150, 1, "minor", "intro:4,hook1:8,verse:8,hook2:8",
                        {role(T::Drums, "drums_half_time", "", -1, -1, 0.0), role(T::Percussion, "rg_hemiola", "", -1, -1, 0.3),
                         role(T::Bass, "bass_pedal", "synth_bass", 30, 55, 0.0), role(T::Chords, "comp_ostinato", "electric_piano", 48, 76, 0.0),
@@ -603,6 +603,98 @@ Json recipeComposeManifest(const Recipe& r, const std::optional<RecipeMigration>
     midi["sha256"] = Json(sha256Hex(midiBytes));
     m["midi"] = std::move(midi);
     return m;
+}
+
+// ---------------------------------------------------------------- MG-1444 description check
+
+namespace {
+
+std::string lowerText(std::string_view s) {
+    std::string out(s);
+    for (char& c : out)
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    return out;
+}
+
+bool wordChar(char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_'; }
+
+// `word` occurs in `text` (both lower case) with no word character on either side.
+bool hasWord(const std::string& text, const std::string& word) {
+    if (word.empty()) return false;
+    for (std::size_t at = text.find(word); at != std::string::npos; at = text.find(word, at + 1)) {
+        const bool left = at == 0 || !wordChar(text[at - 1]);
+        const bool right = at + word.size() >= text.size() || !wordChar(text[at + word.size()]);
+        if (left && right) return true;
+    }
+    return false;
+}
+
+std::string shortNumber(double v) {
+    if (std::floor(v) == v && std::fabs(v) < 1e9) return std::to_string(static_cast<long long>(v));
+    std::string s = std::to_string(v);
+    while (!s.empty() && s.back() == '0') s.pop_back();
+    if (!s.empty() && s.back() == '.') s.pop_back();
+    return s;
+}
+
+}  // namespace
+
+std::vector<PresetDifference> recipePresetDifferences(const Recipe& r, const GenrePreset& preset) {
+    std::vector<PresetDifference> out;
+    auto presetRole = [&](TrackRole role) -> const RoleSpec* {
+        for (const auto& p : preset.roles)
+            if (p.role == role) return &p;
+        return nullptr;
+    };
+    for (const auto& rr : r.roles) {
+        const RoleSpec* p = presetRole(rr.role);
+        const std::string name = lowerText(roleName(rr.role));
+        if (!p) {
+            out.push_back({"role_added", {name, lowerText(rr.strategy)}});
+        } else if (p->strategy != rr.strategy) {
+            out.push_back({"role_changed", {name, lowerText(rr.strategy)}});
+        } else if (!rr.instrument.empty() && p->instrument != rr.instrument) {
+            out.push_back({"role_changed", {name}});
+        }
+    }
+    for (const auto& p : preset.roles) {
+        const bool kept = std::any_of(r.roles.begin(), r.roles.end(), [&](const RecipeRole& rr) { return rr.role == p.role; });
+        if (!kept) out.push_back({"role_dropped", {lowerText(roleName(p.role))}});
+    }
+    if (r.tempoMin != preset.tempoMin || r.tempoMax != preset.tempoMax)
+        out.push_back({"tempo_range", {shortNumber(r.tempoMin) + "-" + shortNumber(r.tempoMax) + " bpm"}});
+    return out;
+}
+
+std::vector<RecipeFinding> checkRecipeDescription(const Recipe& r) {
+    std::vector<RecipeFinding> f;
+    auto preset = findPreset(r.preset);
+    if (!preset) return f;  // validateRecipe reports recipe.unknown_preset
+    const std::string text = lowerText(r.description);
+    const std::string presetText = lowerText(preset.value().description);
+    if (!presetText.empty() && text.find(presetText) != std::string::npos)
+        f.push_back({"recipe.description_copies_preset", "description",
+                     "the description repeats the description of preset '" + r.preset + "' word for word"});
+    bool named = false;
+    for (const auto& d : recipePresetDifferences(r, preset.value()))
+        for (const auto& t : d.tokens) {
+            const bool phrase = t.find(' ') != std::string::npos || t.find('_') != std::string::npos;
+            if (phrase ? text.find(t) != std::string::npos : hasWord(text, t)) named = true;
+        }
+    if (!named)
+        f.push_back({"recipe.description_no_difference", "description",
+                     "the description does not name a role, strategy or tempo range in which the recipe differs from preset '" + r.preset + "'"});
+    return f;
+}
+
+std::vector<RecipeFinding> checkRecipeCatalogDescriptions(const RecipeCatalog& catalog) {
+    std::vector<RecipeFinding> out;
+    for (const auto& r : catalog.recipes())
+        for (auto f : checkRecipeDescription(r)) {
+            f.field = "recipes[" + r.id + "].description";
+            out.push_back(std::move(f));
+        }
+    return out;
 }
 
 }  // namespace mg::gen

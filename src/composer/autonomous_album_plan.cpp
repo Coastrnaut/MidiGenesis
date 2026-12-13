@@ -95,8 +95,12 @@ Result<RelationPlan> parseRelationPlan(const Json& j) {
     std::size_t k = 0;
     for (const auto& e : j["pairs"].asArray()) {
         const std::string where = pairName(k++);
-        if (auto s = onlyKeys(e, where, {"key", "tempo", "seams"}); !s.ok()) return s.error();
+        if (auto s = onlyKeys(e, where, {"key", "tempo", "seams", "intended"}); !s.ok()) return s.error();
         PairRelation r;
+        if (e.contains("intended")) {  // MG-1418
+            if (!e["intended"].isBool()) return err("ws.album.relations.schema", where + ": 'intended' must be true or false");
+            r.intended = e["intended"].asBool();
+        }
         if (e.contains("key")) {
             if (!e["key"].isString()) return err("ws.album.relations.schema", where + ": 'key' must be a string");
             r.key = e["key"].asString();
@@ -154,6 +158,7 @@ Json relationPlanToJson(const RelationPlan& p) {
             s[id] = b;
         }
         e["seams"] = s;
+        if (r.intended) e["intended"] = true;  // MG-1418: absent when false, so unmarked plans keep their bytes
         pairs.push(e);
     }
     j["pairs"] = pairs;

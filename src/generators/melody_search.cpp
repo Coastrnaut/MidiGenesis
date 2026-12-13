@@ -649,6 +649,64 @@ R rhythmConditioned(const StrategyInput& in, RandomStream& rng) {
 }
 }  // namespace
 
+// MG-1537: the beat grid with fixed anchors (new entry point; the search_* strategies below are unchanged).
+Result<std::vector<Note>> anchoredMelody(const StrategyInput& in, const std::vector<MelodyAnchor>& anchors, int maxLeap, RandomStream& rng) {
+    using RV = Result<std::vector<Note>>;
+    if (maxLeap < 0) return RV::fail("melody.anchor_invalid", "the leap limit must not be negative");
+    if (in.bars < 1) return RV::fail("melody.anchor_invalid", "an anchored melody needs at least one bar");
+    const Tick t0 = in.ctx.barTick(in.startBar), t1 = in.ctx.barTick(in.startBar + in.bars);
+    std::vector<MelodyAnchor> fixed = anchors;
+    for (const auto& a : fixed)
+        if (a.duration <= 0 || a.velocity < 1 || a.velocity > 127)
+            return RV::fail("melody.anchor_invalid", "an anchor needs a positive length and a velocity from 1 to 127");
+    for (const auto& a : fixed)
+        if (a.pitch < in.low || a.pitch > in.high || a.start < t0 || a.start + a.duration > t1)
+            return RV::fail("melody.anchor_out_of_range", "anchor at tick " + std::to_string(a.start) + " (pitch " + std::to_string(a.pitch) +
+                                                              ") is outside the register " + std::to_string(in.low) + "-" + std::to_string(in.high) +
+                                                              " or outside the bars");
+    std::stable_sort(fixed.begin(), fixed.end(), [](const MelodyAnchor& a, const MelodyAnchor& b) { return a.start < b.start; });
+    for (std::size_t i = 1; i < fixed.size(); ++i)
+        if (fixed[i].start < fixed[i - 1].start + fixed[i - 1].duration)
+            return RV::fail("melody.anchor_overlap", "anchors at ticks " + std::to_string(fixed[i - 1].start) + " and " +
+                                                         std::to_string(fixed[i].start) + " overlap");
+
+    auto build = [&](bool strongChordTones) {
+        MelodyProblem p;
+        p.maxLeap = maxLeap;
+        const auto cands = scalePitches(in);
+        for (const auto& b : beatGrid(in)) {
+            std::vector<int> allowed = cands;
+            if (strongChordTones && b.strong) {
+                auto tones = filterPcs(cands, chordPcs(in, b.start));
+                if (!tones.empty()) allowed = std::move(tones);
+            }
+            // The free parts of [b.start, b.start + b.duration) after removing every anchor span.
+            Tick from = b.start;
+            const Tick to = b.start + b.duration;
+            for (const auto& a : fixed) {
+                const Tick as = a.start, ae = a.start + a.duration;
+                if (ae <= from || as >= to) continue;
+                if (as > from) p.cells.push_back({from, as - from, allowed, false, false, velocityFor(b.strong && from == b.start)});
+                from = std::max(from, ae);
+                if (from >= to) break;
+            }
+            if (from < to) p.cells.push_back({from, to - from, allowed, false, false, velocityFor(b.strong && from == b.start)});
+        }
+        for (const auto& a : fixed) p.cells.push_back({a.start, a.duration, {a.pitch}, false, false, a.velocity});
+        std::stable_sort(p.cells.begin(), p.cells.end(), [](const SearchSlot& a, const SearchSlot& b) { return a.start < b.start; });
+        return p;
+    };
+    for (bool strong : {true, false}) {
+        const MelodyProblem p = build(strong);
+        if (!feasible(p)) continue;
+        auto solved = solveMinCost(p, rng, 0.5);
+        if (!solved) return solved.error();
+        return realize(p, solved.value());
+    }
+    return RV::fail("melody.anchor_infeasible", "the anchors cannot be joined by a line inside the register with leaps of at most " +
+                                                    std::to_string(maxLeap) + " semitones");
+}
+
 void registerConstrainedSearchStrategies(GeneratorRegistry& r) {
     const std::vector<TrackRole> lead = {TrackRole::Lead};
     addStrategy(r, makeInfo("search_dp_smooth", "Search: optimal smooth line", "search", lead,

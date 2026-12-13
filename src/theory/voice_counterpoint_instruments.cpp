@@ -4,6 +4,9 @@
 #include <functional>
 #include <limits>
 #include <map>
+#include <tuple>
+#include <string>
+#include <set>
 
 #include "midigenesis/theory/theory.h"
 
@@ -120,7 +123,24 @@ std::vector<CounterpointViolation> checkFirstSpecies(const std::vector<int>& cf,
     return v;
 }
 
-Result<std::vector<int>> generateFirstSpecies(const std::vector<int>& cf, const KeySignature& key, const CounterpointOptions& opt, RandomStream& rng) {
+namespace {
+
+// MG-1541: distinct rejections (position, pitch, previous, rule), at most 256 kept, all counted. Records only; it draws
+// nothing, so the search below takes the same random draws with and without a trace.
+struct RejectSink {
+    CounterpointTrace* trace = nullptr;
+    std::set<std::tuple<std::size_t, int, int, std::string>> seen;
+    void add(std::size_t i, int pitch, int previous, const std::string& rule) {
+        if (!trace || !seen.insert({i, pitch, previous, rule}).second) return;
+        ++trace->totalRejected;
+        if (trace->rejected.size() < kCounterpointTraceLimit) trace->rejected.push_back({i, pitch, previous, rule});
+    }
+};
+
+// The MG-029 search; `trace` may be null (generateFirstSpecies).
+Result<std::vector<int>> firstSpeciesSearch(const std::vector<int>& cf, const KeySignature& key, const CounterpointOptions& opt, RandomStream& rng,
+                                            CounterpointTrace* trace) {
+    RejectSink sink{trace, {}};
     using R = Result<std::vector<int>>;
     if (cf.empty()) return R::fail("counterpoint.empty", "empty cantus firmus");
     auto scaleR = findScale(key.scale);
@@ -134,16 +154,34 @@ Result<std::vector<int>> generateFirstSpecies(const std::vector<int>& cf, const 
         std::vector<double> weights;
         for (int p = std::max(opt.lowLimit, cf[i]); p <= std::min(opt.highLimit, cf[i] + 19); ++p) {
             int iv = p - cf[i];
-            if (!inScale(p, key.tonic, scale) || !isConsonant(iv)) continue;
+            const int previous = i ? out[i - 1] : -1;
+            if (!inScale(p, key.tonic, scale) || !isConsonant(iv)) {
+                sink.add(i, p, previous, !inScale(p, key.tonic, scale) ? "out-of-scale" : "dissonance");
+                continue;
+            }
             bool edge = i == 0 || i + 1 == cf.size();
-            if (opt.strict && edge && !isPerfect(iv)) continue;
+            if (opt.strict && edge && !isPerfect(iv)) {
+                sink.add(i, p, previous, i == 0 ? "perfect-start" : "perfect-end");
+                continue;
+            }
             if (i) {
-                if (std::abs(p - out[i - 1]) > 12) continue;
+                if (std::abs(p - out[i - 1]) > 12) {
+                    sink.add(i, p, previous, "leap");
+                    continue;
+                }
                 std::vector<int> a = {cf[i - 1], cf[i]}, b = {out[i - 1], p};
                 CounterpointOptions o = opt;
                 auto viol = checkFirstSpecies(a, b, CounterpointOptions{opt.strict, opt.above, opt.lowLimit, opt.highLimit});
                 bool bad = std::any_of(viol.begin(), viol.end(), [](const CounterpointViolation& x) { return x.index == 1 && x.rule != "perfect-start" && x.rule != "perfect-end"; });
-                if (bad) continue;
+                if (bad) {
+                    if (trace) {
+                        auto first = std::find_if(viol.begin(), viol.end(), [](const CounterpointViolation& x) {
+                            return x.index == 1 && x.rule != "perfect-start" && x.rule != "perfect-end";
+                        });
+                        sink.add(i, p, previous, first->rule);
+                    }
+                    continue;
+                }
                 (void)o;
             }
             int motion = i ? std::abs(p - out[i - 1]) : 0;
@@ -158,12 +196,40 @@ Result<std::vector<int>> generateFirstSpecies(const std::vector<int>& cf, const 
             if (k < 0) break;
             out[i] = cands[static_cast<std::size_t>(k)];
             if (rec(i + 1)) return true;
+            sink.add(i, out[i], i ? out[i - 1] : -1, "dead-end");
             weights[static_cast<std::size_t>(k)] = 0.0;
         }
         return false;
     };
     if (!rec(0)) return R::fail("counterpoint.infeasible", "no first-species counterpoint satisfies the rules for this cantus");
     return out;
+}
+
+}  // namespace
+
+Result<std::vector<int>> generateFirstSpecies(const std::vector<int>& cf, const KeySignature& key, const CounterpointOptions& opt, RandomStream& rng) {
+    return firstSpeciesSearch(cf, key, opt, rng, nullptr);
+}
+
+Result<CounterpointTrace> generateFirstSpeciesTraced(const std::vector<int>& cf, const KeySignature& key, const CounterpointOptions& opt,
+                                                     RandomStream& rng) {
+    CounterpointTrace t;
+    auto line = firstSpeciesSearch(cf, key, opt, rng, &t);
+    if (!line) return line.error();
+    t.chosen = std::move(line).value();
+    return t;
+}
+
+std::vector<std::string> counterpointTraceLines(const CounterpointTrace& t) {
+    std::vector<std::string> lines;
+    std::string chosen = "chosen:";
+    for (int p : t.chosen) chosen += " " + std::to_string(p);
+    lines.push_back(chosen);
+    lines.push_back("rejected: " + std::to_string(t.totalRejected) + " (showing " + std::to_string(t.rejected.size()) + ")");
+    for (const auto& r : t.rejected)
+        lines.push_back("position " + std::to_string(r.index) + ": pitch " + std::to_string(r.pitch) + " after " +
+                        (r.previous < 0 ? std::string("-") : std::to_string(r.previous)) + ": " + r.rule);
+    return lines;
 }
 
 // ---------------- MG-030 ----------------

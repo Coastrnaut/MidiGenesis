@@ -36,6 +36,15 @@ def old_rev() -> str:
     return REV_FILE.read_text(encoding="utf-8").split()[0]
 
 
+def _remove_tree(path: Path) -> None:
+    """tests/r6/runner/tmpclean.py remove_tree (read-only files too), loaded from beside this file."""
+    spec = importlib.util.spec_from_file_location("mg_tmpclean", Path(__file__).resolve().parent / "tmpclean.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    if not mod.remove_tree(path):
+        print(f"warning: could not remove the temporary folder {path}", file=sys.stderr)
+
+
 def library() -> Path:
     """scripts/experiments of the old revision."""
     folder = os.environ.get("MG_R7_ORACLE_RUNNER")
@@ -54,8 +63,18 @@ def library() -> Path:
         tar.extractall(part, filter="data")
     try:
         os.replace(part, cache)
-    except OSError:  # another test process placed it first
-        pass
+    except OSError:  # another test process placed it first, or a stale cache is in the way
+        if not (lib / "evidence.py").is_file():
+            # macOS deletes files in the per-user temp folder after about 3 days unused but keeps the folders, so an
+            # old cache can be a tree with no files: move it aside and put the fresh export in its place.
+            stale = Path(tempfile.mkdtemp(prefix=rev[:12] + "-stale-", dir=cache.parent))
+            try:
+                os.replace(cache, stale / "old")
+                os.replace(part, cache)
+            except OSError:  # another test process replaced it first
+                pass
+            _remove_tree(stale)
+    _remove_tree(part)  # an export that was not moved into place (gone when it was)
     if not (lib / "evidence.py").is_file():
         raise RuntimeError(f"oracle evidence.py: no scripts/experiments/evidence.py at {rev}")
     return lib

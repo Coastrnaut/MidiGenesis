@@ -943,4 +943,18 @@ std::optional<bool> measureSeedSensitivity(const GeneratorRegistry& reg, const s
     return catalogFingerprint(a.value()) != catalogFingerprint(b.value());
 }
 
+// MG-1543: the seed note of an engine (display text; no engine is changed).
+bool isPitchedEngine(const StrategyInfo& s) {
+    return std::any_of(s.roles.begin(), s.roles.end(), [](TrackRole r) { return r != TrackRole::Drums && r != TrackRole::Percussion; });
+}
+
+std::string seedIndependenceNote(const GeneratorRegistry& reg, const StrategyInfo& s) {
+    if (s.seedPolicy == SeedPolicy::Independent) return "seed-independent (declared): " + s.seedPolicyReason;
+    const std::string limited = s.seedPolicy == SeedPolicy::Limited ? "; declared seed-limited: " + s.seedPolicyReason : std::string();
+    const auto measured = measureSeedSensitivity(reg, s.id, catalogFixtureInput(s));
+    if (!measured) return "seed effect unknown (the engine refuses the catalogue fixture)" + limited;
+    if (!*measured) return "seed-independent (measured: seeds 1 and 2 give the same notes on the catalogue fixture)" + limited;
+    return s.seedPolicy == SeedPolicy::Limited ? "seed-limited (declared): " + s.seedPolicyReason : std::string();
+}
+
 }  // namespace mg::gen
