@@ -708,6 +708,8 @@ int cmdExport(const Args& a) {
     bo.chordSymbols = a.has("chord-symbols");  // MG-2246
     bo.excludeMuted = a.has("exclude-muted");  // MG-1529
     bo.songMarks = a.has("song-marks");        // MG-1532
+    if (bo.excludeMuted)  // refused before the destination folder is made
+        if (const auto rest = exporter::withoutMutedTracks(c.value()); !rest) return fail(6, "[" + rest.error().code + "] " + rest.error().message);
     // Projects written by `generate` carry their compose request so the bundle is reproducible.
     auto it = c.value().metadata.find("request");
     if (it != c.value().metadata.end()) {

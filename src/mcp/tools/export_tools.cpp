@@ -154,8 +154,9 @@ ToolOutcome exportMusicXml(const Json& args, ToolContext& ctx) {
     for (const auto& s : exporter::checkMusicXmlStructure(rep.xml)) st.emplace_back(clip(s, 256));
     r["structure_issues"] = Json(std::move(st));
     JsonArray mistakes;  // MG-1529: named only when there are any
-    for (const auto& f : exporter::scoreNotation(rep.xml))
-        if (mistakes.size() < 100) mistakes.emplace_back(clip(f.text(), 256));
+    const auto notation = exporter::scoreNotation(rep.xml);
+    for (std::size_t i = 0; i < notation.size() && i < 100; ++i) mistakes.emplace_back(clip(notation[i].text(), 256));
+    if (notation.size() > 100) mistakes.emplace_back(std::to_string(notation.size() - 100) + " more");
     if (!mistakes.empty()) r["notation"] = Json(std::move(mistakes));
     r["provenance"] = provenance(t.value());
     return ok(std::move(r));
