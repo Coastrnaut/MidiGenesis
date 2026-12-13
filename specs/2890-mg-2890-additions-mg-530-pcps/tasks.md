@@ -6,13 +6,13 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `backlog.mg_2890.ac01_stale_item_after_zoom` in tests/qt/CMakeLists.txt, with its row in tests/test-audit.tsv
+- [X] T001 Register `backlog.mg_2890.ac01_stale_item_after_zoom` in tests/qt/CMakeLists.txt, with its row in tests/test-audit.tsv
 
 ## Phase 2: User Story 1 - A screen reader never reads the wrong note (P1)
 
 **Goal**: proof by identity. **Independent test**: the slot itself.
 
-- [ ] T002 [US1] Write the slot `staleItemNeverNamesAnotherNote` in tests/gui/test_layered_roll_accessibility.cpp: zoom of 8 times, time
+- [X] T002 [US1] Write the slot `staleItemNeverNamesAnotherNote` in tests/gui/test_layered_roll_accessibility.cpp: zoom of 8 times, time
   scroll, pitch scroll, the note with the cursor, and back (FR-001 to FR-004, SC-001, SC-002)
 
 ## Phase 3: Polish

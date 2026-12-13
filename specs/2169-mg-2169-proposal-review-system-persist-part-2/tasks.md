@@ -6,34 +6,34 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `backlog.cap_0534.ac02_stale_candidate_check` in tests/workspace/CMakeLists.txt and
+- [X] T001 Register `backlog.cap_0534.ac02_stale_candidate_check` in tests/workspace/CMakeLists.txt and
   `backlog.cap_0534.ac02_stale_proposal_merged_when_asked` in tests/cli/studio/roles/roles.cmake, with rows in
   tests/test-audit.tsv
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add `checkStaleCandidate` to include/midigenesis/workspace/stale_edit.h and src/workspace/stale_edit.cpp; share the clash
+- [X] T002 Add `checkStaleCandidate` to include/midigenesis/workspace/stale_edit.h and src/workspace/stale_edit.cpp; share the clash
   comparison with `prepareReapplication` (FR-003, FR-004, FR-007)
 
 ## Phase 3: User Story 1 - Accept an older proposal when asked (P1)
 
 **Goal**: both changes in one new version. **Independent test**: mode `merge_stale`, first part.
 
-- [ ] T003 [US1] Add the flag `--merge-stale` to src/cli/studio/studio_core.cpp and src/cli/studio/studio_proposals.cpp: earlier version
+- [X] T003 [US1] Add the flag `--merge-stale` to src/cli/studio/studio_core.cpp and src/cli/studio/studio_proposals.cpp: earlier version
   of main allowed, check before the promotion, `stale_check` in the answer, history text (FR-001, FR-002, FR-005, FR-008)
-- [ ] T004 [US1] Write the accepting cases in tests/cli/studio/roles/roles_check.cpp (SC-001, SC-003)
+- [X] T004 [US1] Write the accepting cases in tests/cli/studio/roles/roles_check.cpp (SC-001, SC-003)
 
 ## Phase 4: User Story 2 - Overlaps stay refused (P1)
 
 **Goal**: no newer work lost. **Independent test**: mode `merge_stale`, second part, and the core check.
 
-- [ ] T005 [US2] Map the two codes to exit code 7 in src/cli/studio/studio_core.cpp and record the refusals (FR-006)
-- [ ] T006 [US2] Write the refusing cases in tests/cli/studio/roles/roles_check.cpp and the core cases in
+- [X] T005 [US2] Map the two codes to exit code 7 in src/cli/studio/studio_core.cpp and record the refusals (FR-006)
+- [X] T006 [US2] Write the refusing cases in tests/cli/studio/roles/roles_check.cpp and the core cases in
   tests/workspace/stale_edit/stale_candidate_check.cpp (SC-002)
 
 ## Phase 5: Polish
 
-- [ ] T007 Update the comments on recorded codes in src/cli/studio/studio_proposal_records.h and the generated reference
+- [X] T007 Update the comments on recorded codes in src/cli/studio/studio_proposal_records.h and the generated reference
   tests/resources/generated/reference/cli/command-catalog.md
 - [ ] T008 Compile the touched targets, warnings as errors
 - [ ] T009 Run the new tests (run deferred to the final test run)
