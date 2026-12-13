@@ -5,4 +5,4 @@
 - [x] T003 [US1] Keep the record in the plan operations (FR-003)
 - [x] T004 [US1] Show it in `score.summary` with its schema and boundary row (FR-004, FR-005)
 - [x] T005 Register the test and its audit row; compile
-- [ ] T007 Run the tests. Run deferred to the final test run.
+- [ ] T006 Run the tests. Run deferred to the final test run.
