@@ -1,0 +1,16 @@
+{
+  "batch": "note-marks",
+  "mg": "MG-3459",
+  "note": "new subcommand note-marks (every note of the research notes page is marked exactly once), no old tool replaced",
+  "checks": [
+    {
+      "check": "note-marks",
+      "tests": [
+        "governance.research_note_marks",
+        "governance.research_note_marks_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    }
+  ]
+}

@@ -108,6 +108,7 @@ private slots:
     void inputRefusals();
     void applyKeepsMeterAndLength();
     void applyRefusals();
+    void fillBeforeSectionLastBarOnly();
 };
 
 void TestMcpRhythm::toolsRegistered() {
@@ -417,6 +418,58 @@ void TestMcpRhythm::applyRefusals() {
     QVERIFY(over.isError);
     QVERIFY2(over.text.find("mcp.generator.section_override") != std::string::npos, over.text.c_str());
     QCOMPARE(g.ws()->session(og.session)->candidates.size(), std::size_t{0});
+}
+
+// MG-1492 AC-1 (backlog.cap_0161.ac01_drum_fill_last_bar_only): rhythm.apply with fill_before previews a candidate
+// (the opened project is unchanged), changes DRUMS only in the one bar before the section (bar 4 of the waltz, ticks
+// 3*1440..4*1440), keeps every other track and the track's engine, and edit.undo returns the opened project's exact
+// revision. The first section, an unknown section and fill_before beside section are refused with nothing written.
+// Written and compiled, not run.
+void TestMcpRhythm::fillBeforeSectionLastBarOnly() {
+    mgtest::McpWorkspaceFixture f({{"waltz.mgl", kDrumPlan}});
+    const auto o = f.open("waltz.mgl");
+    auto* s = f.ws()->session(o.session);
+    const mgl::Project before = s->open.at(o.project).project;
+    auto call = [&](std::initializer_list<std::pair<const char*, Json>> extra) {
+        Json a = args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}, {"base_revision", Json(o.revision)},
+                       {"track", Json("DRUMS")}, {"strategy", Json("tr_drum_fill")}, {"seed", Json(9)}});
+        for (const auto& [k, v] : extra) a[k] = v;
+        return f.call("rhythm.apply", a);
+    };
+    for (const auto& bad : {call({{"fill_before", Json("A")}}), call({{"fill_before", Json("Z")}}),
+                            call({{"fill_before", Json("B")}, {"section", Json("B")}})})
+        QVERIFY(bad.isError);
+    QCOMPARE(s->candidates.size(), std::size_t{0});
+
+    auto r = call({{"fill_before", Json("B")}});
+    QVERIFY2(!r.isError, r.text.c_str());
+    QCOMPARE(r.structured["provenance"]["from_bar"].asInt(), std::int64_t{4});
+    QCOMPARE(r.structured["provenance"]["to_bar"].asInt(), std::int64_t{4});
+    QVERIFY(r.structured["notes_added"].asInt() + r.structured["notes_removed"].asInt() + r.structured["notes_modified"].asInt() > 0);
+    QCOMPARE(mgl::revisionOf(s->open.at(o.project).project), o.revision);  // preview only
+    const auto& cand = s->candidates.at(r.structured["candidate_id"].asString()).project;
+    auto notesOf = [](const mgl::Project& pr, const std::string& track, bool inFill) {
+        std::vector<std::tuple<Tick, Tick, int, int>> v;
+        for (const auto& t : pr.score.tracks)
+            if (t.name == track)
+                for (const auto& n : t.notes)
+                    if ((n.start >= 3 * 1440 && n.start < 4 * 1440) == inFill) v.emplace_back(n.start, n.duration, n.pitch, n.velocity);
+        std::sort(v.begin(), v.end());
+        return v;
+    };
+    QVERIFY(notesOf(before, "DRUMS", false) == notesOf(cand, "DRUMS", false));  // every other bar exactly
+    QVERIFY(notesOf(before, "DRUMS", true) != notesOf(cand, "DRUMS", true));    // the fill bar changed
+    QVERIFY(notesOf(before, "BASS", false) == notesOf(cand, "BASS", false) && notesOf(before, "BASS", true) == notesOf(cand, "BASS", true));
+    for (const auto& t : cand.plan.tracks)
+        if (t.name == "DRUMS") QCOMPARE(t.engine.value_or(""), std::string("drums_four_on_floor"));
+
+    auto undo = f.call("edit.undo", args({{"session_id", Json(o.session)}, {"candidate_id", r.structured["candidate_id"]},
+                                          {"expected_revision", r.structured["revision"]}}));
+    QVERIFY2(!undo.isError, undo.text.c_str());
+    QCOMPARE(undo.structured["restored"]["revision"].asString(), o.revision);
+    QVERIFY(!undo.structured["project_changed"].asBool());
+    QCOMPARE(s->candidates.size(), std::size_t{0});
+    QCOMPARE(mgl::revisionOf(s->open.at(o.project).project), o.revision);
 }
 
 MG_QTEST_MAIN(test_mcp_rhythm, TestMcpRhythm)

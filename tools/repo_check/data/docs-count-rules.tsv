@@ -1,0 +1,197 @@
+# Counting rules of the live document count (MG-1126, version 2): files that are not documents. Read by
+# mg_repo_check docs-count --live (governance.r8_docs_count_live). One rule per line: pattern, kind, reason (tabs).
+# A document is a file with a document extension (.md, .txt, .html, ...) or a name such as README, in any folder. A file
+# without such an extension whose first line is a Markdown heading is unknown and fails the count.
+# * stands for part of one name, ** for any folders. A new folder of test input needs a row here that names its reader;
+# a README, SOURCE, PROTOCOL or NOTES file is prose and gets no row. Paths below specs/ and sealed paths are never counted.
+# Rows with "read by" name one program or script that names the file or its folder (a text search, not a trace).
+.claude/skills/**	tool-config	skill definitions of the coding assistant (Spec Kit and the experiment skills)
+.specify/templates/*.md	tool-config	Spec Kit templates
+.specify/.gitignore	tool-config	its first line is a comment
+.gitattributes	tool-config	its first line is a comment
+.gitignore	tool-config	its first line is a comment
+.github/workflows/*.yml	tool-config	CI jobs; the first line is a comment
+.github/macos/known-*.txt	data	known failures of the macOS CI, read by .github/workflows/macos-ci.yml
+**/CMakeLists.txt	tool-config	build files
+**/*.cmake	tool-config	CMake scripts; the first line is a comment
+cmake/integration_review_legacy_schema.txt	data	read by cmake/integration_review.cmake
+cmake/test_selection_map.tsv	data	read by cmake/test_select.cmake
+docs/lab/.gitignore	tool-config	keeps the private PDF copies untracked
+docs/lab/engineering/rounds/round6/results/.gitattributes	tool-config	its first line is a comment
+docs/lab/round6/e17-transition-variants/.gitattributes	tool-config	its first line is a comment
+docs/lab/engineering/backlog/pg-allocation.tsv	data	table; the first line is a comment
+tools/repo_check/data/docs-count-*	data	this list and its limit, read by tools/repo_check/checks/docs_count.cpp
+docs/lab/history-words/*.tsv	data	tables read by tools/repo_check/checks/round_wording.cpp
+tests/cli/studio/catalog/planted/*.md	data	read by tests/cli/studio/catalog/catalog_check.cpp
+tests/core_standalone/motif_develop/**/*.txt	data	read by tests/core_standalone/motif_develop_check.cpp
+tests/core_standalone/motif_import/hook_golden.txt	data	read by tests/core_standalone/motif_import_check.cpp
+tests/core_standalone/order_sites.tsv	data	read by tests/core_standalone/r7_linux_build_check.cpp
+tests/core_standalone/regen_scope/boundary_golden.txt	data	read by tests/core_standalone/regen_scope_check.cpp
+tests/core_standalone/regen_scope/hook_golden.txt	data	read by tests/core_standalone/regen_scope_check.cpp
+tests/daw/delta_planted.txt	data	read by tests/daw/CMakeLists.txt
+tests/daw/pack_planted.txt	data	read by tests/daw/CMakeLists.txt
+tests/daw/planted.txt	data	read by tests/daw/CMakeLists.txt
+tests/docs/jargon/**/*.txt	data	read by tests/docs/jargon/jargon.cmake
+tests/docs/jargon/planted/*.md	data	read by tests/docs/jargon/jargon.cmake
+tests/evidence/audit/melody.txt	data	read by tests/evidence/audit/audit.cmake
+tests/evidence/build_record/**/*.txt	data	read by tests/evidence/build_record/build_record.cmake
+tests/evidence/cli_backend/**/*.txt	data	read by tests/evidence/cli_backend/switch.cmake
+tests/evidence/cli_backend/fixtures/runbook/*.md	data	read by tests/evidence/cli_backend/runbook.cmake
+tests/evidence/entries/**/*.txt	data	read by tests/r6/e10/test_e10.cpp
+tests/evidence/equiv/keys.txt	data	read by tests/evidence/equiv/compare.cmake
+tests/evidence/equiv/real/*.md	data	read by tests/evidence/equiv/compare.cmake
+tests/evidence/equiv/real/e35/a/*.md	data	read by tests/evidence/equiv/compare.cmake
+tests/evidence/equiv/real/e35/b/*.md	data	read by tests/evidence/equiv/compare.cmake
+tests/evidence/freeze/**/*.txt	data	read by tests/evidence/freeze/freeze.cmake
+tests/evidence/freeze/fixture/docs/lab/engineering/rounds/round6/*.md	data	read by tests/evidence/freeze/freeze.cmake
+tests/evidence/freeze/fixture/docs/lab/round6/*.md	data	read by tests/evidence/freeze/freeze.cmake
+tests/evidence/freeze/new/*.md	data	read by tests/evidence/freeze/freeze.cmake
+tests/evidence/kit/**/*.hex	data	read by tests/oracles/ne5/Q10LineageReceipts.cmake
+tests/evidence/kit/**/*.txt	data	read by tests/evidence/kit/kit.cmake
+tests/evidence/ne6/**/*.txt	data	read by tests/evidence/ne6/ne6_test.cpp
+tests/evidence/registry/keys.txt	data	read by tests/evidence/registry/registry.cmake
+tests/evidence/runner/**/*.txt	data	read by tests/evidence/runner/runner.cmake
+tests/evidence/runner/md/*.md	data	read by tests/evidence/runner/runner.cmake
+tests/evidence/runner/plant/repo/docs/lab/engineering/rounds/round6/*.md	data	read by tests/evidence/runner/runner.cmake
+tests/evidence/runner/plant/repo/docs/lab/round6/*.md	data	read by tests/cli/r8_explicit_inputs.cmake
+tests/evidence/runner/runs/d_mixed/*.md	data	read by src/analysis/metric_registry.cpp
+tests/evidence/skeleton/**/*.txt	data	read by tests/evidence/skeleton/skeleton.cmake
+tests/evidence/sources/fixtures/claims/manuscript.md	data	read by tests/evidence/sources/equivalence_test.cmake
+tests/evidence/sources/fixtures/keys/manuscript.md	data	read by tests/evidence/sources/equivalence_test.cmake
+tests/evidence/sources/fixtures/privacy/manuscript.md	data	read by tests/evidence/sources/equivalence_test.cmake
+tests/evidence/sources/fixtures/recount/manuscript.md	data	read by tests/evidence/sources/equivalence_test.cmake
+tests/evidence/token_bound/**/*.txt	data	read by tests/evidence/token_bound/check.cmake
+tests/export/bundle_safety/expected.txt	data	read by tests/export/bundle_safety/CMakeLists.txt
+tests/export/smf_contract/**/*.txt	data	read by tests/export/smf_contract/SmfExportContract.cmake
+tests/fixtures/gen1146/shared-facts.txt	data	read by tests/qt/gen/gen_readonly_context.cpp
+tests/fixtures/lab/cycles/c01_lead_pop_bands/*.md	data	read by tests/cli/studio/listen/listen_cli.cmake
+tests/fixtures/lab/cycles/c02_bass_common_practice/*.md	data	read by tests/cli/studio/listen/listen_cli.cmake
+tests/fixtures/lab/cycles/c03_drums_electronic/*.md	data	read by tests/cli/studio/listen/listen_cli.cmake
+tests/fixtures/lab/cycles/c04_sequence_stepwise/*.md	data	read by tests/cli/studio/listen/listen_cli.cmake
+tests/fixtures/lab/cycles/c05_arpeggio_register/*.md	data	read by tests/cli/studio/listen/listen_cli.cmake
+tests/fixtures/lab/cycles/c06_lead_leap_band/*.md	data	read by tests/cli/studio/listen/listen_cli.cmake
+tests/fixtures/lab/cycles/c07_bass_interval_band/*.md	data	read by tests/cli/studio/listen/listen_cli.cmake
+tests/fixtures/lab/cycles/c08_drums_syncopation_band/*.md	data	read by tests/cli/studio/listen/listen_cli.cmake
+tests/fixtures/listening_loop/**/*.csv	data	read by tests/core_standalone/preference_loop_check.cpp
+tests/fixtures/mcp/**/*.txt	data	read by tests/core_standalone/r6_evaluate_adherence_check.cpp
+tests/fixtures/metrics/baseline_v1.txt	data	read by src/analysis/metric_registry.cpp
+tests/fixtures/mg1081/spend_total.txt	data	read by tests/qt/test_real_run_parity.cpp
+tests/fixtures/mg1081/usage.txt	data	read by tests/qt/test_real_run_parity.cpp
+tests/fixtures/mg1214/stream_thinking_tool_use.sse.txt	data	read by tests/qt/test_api_thinking_roundtrip.cpp
+tests/fixtures/ne6/q-fields.txt	data	read by tests/evidence/ne6/ne6_test.cpp
+tests/fixtures/pianoroll/**/*.txt	data	read by tests/pianoroll.cmake
+tests/fixtures/portable_math/reference.txt	data	read by tests/core_standalone/portable_math_check.cpp
+tests/fixtures/privacy/mg1031-expected-differences.tsv	data	read by tests/orchestration/CMakeLists.txt
+tests/fixtures/qt_forward_decl/bad.h.txt	data	read by tools/repo_check/checks/qt_forward_decl.cpp
+tests/fixtures/qt_forward_decl/good.h.txt	data	read by tools/repo_check/checks/qt_forward_decl.cpp
+tests/fixtures/r6/main/briefs/*.md	data	read by src/cli/studio/studio_validity_sets.cpp
+tests/fixtures/r6_corpus_census/*.md	data	read by tests/r6/corpus/corpus_census_check.cpp
+tests/fixtures/r7/**/*.txt	data	read by tests/cli/studio/corpus/corpus_cli.cmake
+tests/fixtures/r7/corpus/badsource/*.md	data	read by tests/cli/r8_explicit_inputs.cmake
+tests/fixtures/r7/corpus/canary/*.md	data	read by tests/cli/r8_explicit_inputs.cmake
+tests/fixtures/r7/corpus/conflict/*.md	data	read by tests/cli/r8_explicit_inputs.cmake
+tests/fixtures/r7/corpus/expected/*.md	data	read by tests/cli/r8_explicit_inputs.cmake
+tests/fixtures/r7/corpus/planted/*.md	data	read by tests/cli/r8_explicit_inputs.cmake
+tests/fixtures/r7/corpus/standin/sealed/briefs/*.md	data	read by tests/r6/runner/recorded_inputs_no_peek.cpp
+tests/fixtures/r8/**/*.txt	data	read by tests/gui/test_first_song_task_path.cpp
+tests/fixtures/regression/**/*.txt	data	read by cmake/goldens_update.cmake
+tests/fixtures/round5_journeys/**/*.txt	data	read by tests/core_standalone/round5_journeys_check.cpp
+tests/fixtures/runtime-pins/**/*.txt	data	read by tests/fixtures/runtime-pins/record.cmake
+tests/fixtures/workspace/**/*.txt	data	read by tools/repo_check/checks/workspace_access.cpp
+tests/fixtures/workspace/*.md	data	read by tests/repo_check/batches/r6-293.cmake
+tests/fixtures/x1_census/hashes_v1.tsv	data	read by tests/cmake/x1_census.cmake
+tests/fixtures/x1_census/hashes_v2.tsv	data	read by tests/regression/CMakeLists.txt
+tests/fixtures/x8_census/contour_wave_v1.tsv	data	read by tests/regression/CMakeLists.txt
+tests/governance/gate_core_step/**/*.txt	data	read by tests/governance/gate_core_step/dropped_list.cmake
+tests/governance/portability/**/*.txt	data	read by tests/governance/portability/experiment_scripts_test.cmake
+tests/governance/portability/equivalence_report/planted/*.md	data	read by tests/governance/portability/equivalence_report_test.cmake
+tests/governance/r8/mg965_reconciliation.tsv	data	read by tools/repo_check/checks/python_census.cpp
+tests/governance/repo_structure/**/*.tsv	data	read by tests/governance/repo_structure/test_audit.cmake
+tests/governance/repo_structure/**/*.txt	data	read by tests/governance/repo_structure/test_audit.cmake
+tests/governance/repo_structure/round_wording/tree/archive/*.md	data	input of the tests in tests/governance/repo_structure (name built by a loop)
+tests/governance/repo_structure/round_wording/tree/docs/lab/paper/*.md	data	read by src/analysis/metric_registry.cpp
+tests/governance/repo_structure/round_wording/tree/kept/*.md	data	read by tests/governance/repo_structure/round_wording.cmake
+tests/governance/repo_structure/round_wording/tree/notes/*.md	data	read by tests/governance/repo_structure/round_wording.cmake
+tests/governance/repo_structure/round_wording_check/tree/docs/lab/kept/*.md	data	read by tests/governance/repo_structure/round_wording.cmake
+tests/governance/repo_structure/round_wording_check/tree/docs/lab/notes/*.md	data	read by tests/governance/repo_structure/round_wording.cmake
+tests/governance/repo_structure/round_wording_check/tree/kept/*.md	data	read by tests/governance/repo_structure/round_wording.cmake
+tests/governance/repo_structure/round_wording_check/tree/live/*.md	data	read by tests/governance/repo_structure/round_wording.cmake
+tests/governance/repo_structure/round_wording_check/tree/tests/*.md	data	read by tests/governance/repo_structure/round_wording.cmake
+tests/harness/planted/**/*.cases	data	read by tests/governance/portability/harness_mutation_driver_test.cmake
+tests/harness/planted/**/*.txt	data	read by tests/governance/portability/harness_mutation_driver_test.cmake
+tests/harness/planted/mutation/map_good.md	data	read by tests/governance/portability/harness_mutation_driver_test.cmake
+tests/harness/planted/mutation/map_missing_row.md	data	read by tests/governance/portability/harness_mutation_driver_test.cmake
+tests/harness/planted/mutation/map_no_inv.md	data	read by tests/governance/portability/harness_mutation_driver_test.cmake
+tests/harness/planted/mutation/map_unknown_id.md	data	read by tests/governance/portability/harness_mutation_driver_test.cmake
+tests/journeys/r6/**/*.txt	data	read by tests/journeys/journeys.cmake
+tests/ledger_cpp/*.md	data	read by cmake/MidiGenesisLedger.cmake
+tests/ledger_cpp/expected/**/*.txt	data	read by tests/ledger_cpp/bind_diff.cmake
+tests/ledger_cpp/start_labels/**/*.txt	data	read by tests/ledger_cpp/start_labels.cmake
+tests/oracles/fileformat/**/*.hex	data	input of the tests in tests/oracles/fileformat (name built by a loop)
+tests/oracles/fileformat/**/*.sha256	data	read by tests/oracles/fileformat/SmfContract.cmake
+tests/oracles/fileformat/**/*.txt	data	read by tests/oracles/fileformat/SmfContract.cmake
+tests/oracles/lock/**/*.hex	data	input of the tests in tests/oracles/lock (name built by a loop)
+tests/oracles/ne5/**/*.hex	data	read by tests/oracles/ne5/Q10LineageReceipts.cmake
+tests/oracles/ne5/**/*.set	data	input of the tests in tests/oracles/ne5 (name built by a loop)
+tests/oracles/ne5/**/*.sha256	data	read by tests/oracles/ne5/Ne5Multiset.cmake
+tests/oracles/ne5/**/*.tsv	data	read by tests/oracles/ne5/Q10LineageReceipts.cmake
+tests/oracles/ne5/**/*.txt	data	read by tests/qt/test_real_validation_budget.cpp
+tests/oracles/ne5/q10/inputs/q10-cases-v2.md	data	read by tests/oracles/ne5/Q10LineageReceipts.cmake
+tests/oracles/ne5/q10/inputs/q10-rule-v2.md	data	read by tests/oracles/ne5/Q10LineageReceipts.cmake
+tests/oracles/planted/**/*.txt	data	read by cmake/OracleIndependence.cmake
+tests/oracles/q11/**/*.txt	data	read by tests/oracles/q11/Q11Planted.cmake
+tests/oracles/stats_methods/**/*.txt	data	read by tests/oracles/stats_methods/StatsMethodsContract.cmake
+tests/oracles/theory/**/*.txt	data	read by cmake/OracleIndependence.cmake
+tests/r6/claims_docs/**/*.txt	data	read by tools/repo_check/checks/claims_docs.cpp
+tests/r6/critique/**/*.txt	data	read by tests/r6/critique/check/critique_check_mcp_check.cpp
+tests/r6/e26/**/*.txt	data	read by tests/r6/e26/test_e26.cpp
+tests/r6/evidence_slim/cases.txt	data	read by tests/export/smf_contract/SmfExportContract.cmake
+tests/r6/evidence_slim/old_rev.txt	data	read by tests/r6/evidence_slim/evidence_slim.cmake
+tests/r6/evidence_slim/planted/*.md	data	read by tests/r6/evidence_slim/evidence_slim.cmake
+tests/r6/gate_workflow/**/*.txt	data	read by tests/r6/gate_workflow/manifest_equal_test.cmake
+tests/r6/operator/**/*.txt	data	read by tests/r6/operator/scaffold/experiment_freeze.cmake
+tests/r6/paper/citations/fixtures/paper/manuscript.md	data	read by tests/evidence/claims/oracle.py
+tests/r6/paper/drift/fixtures/tables/*.md	data	read by tests/r6/paper/tables/tables.cpp
+tests/r6/paper/tables/golden/*.md	data	read by tests/r6/paper/tables/tables.cpp
+tests/r6/pipeline/bundle/fixture-run/E-81/*.md	data	read by tests/r6/pipeline/cleanroom/cleanroom_planted_diff.cpp
+tests/r6/pipeline/orchestrator/fixtures/*.md	data	read by tests/r6/pipeline/orchestrator/pipeline_plant.py
+tests/r6/process/**/*.txt	data	read by tests/r6/process/test_lists_per_area.cmake
+tests/r6/process/fixtures/generated/*.md	data	read by tests/r6/process/generated_files.cmake
+tests/r6/r7/keys.txt	data	read by tests/evidence/equiv/compare.cmake
+tests/r6/runner/**/*.txt	data	read by tests/r6/runner/oracle_evidence.py
+tests/r6/runner/fixtures/*.md	data	read by tests/r6/runner/plant.py
+tests/r6/stats/**/*.txt	data	read by tests/r6/stats/r7/make_pins.py
+tests/r6/stats/r7/data/*.md	data	read by tests/r6/stats/r7/stats_cli.cmake
+tests/r6/theory/**/*.txt	data	read by tests/r6/theory/key/key_shipped_equivalence_check.cpp
+tests/r7/linux_qt/host-pins.txt	data	read by tests/r7/linux_qt/linux_qt.cmake
+tests/repo_check/fixtures/**/*.txt	data	read by tests/repo_check/r8/style_band_pinned.cmake
+tests/repo_check/r6-281/**/*.html	data	read by tools/repo_check/checks/qt_attribution.cpp
+tests/repo_check/r6-281/**/*.txt	data	read by src/cli/studio/studio_listen.cpp
+tests/repo_check/r6-288/**/*.txt	data	read by tests/repo_check/r6-288/timing-project/CMakeLists.txt
+tests/repo_check/research_registers_known.tsv	data	read by tools/repo_check/checks/research_registers.cpp
+tests/resources/generated/catalog/*.md	data	read by tests/tools/catalog_tool.cpp
+tests/resources/generated/engineering/backlog/*.md	data	read by tests/ledger_cpp/planning/backlog.cmake
+tests/resources/generated/engineering/release/*.md	data	read by tools/repo_check/checks/release_docs.cpp
+tests/resources/generated/engineering/rounds/round2/*.md	data	read by tests/ledger_cpp/baseline_negative.cmake
+tests/resources/generated/engineering/rounds/round3/ux/*.md	data	read by tests/r6/hb/hb_claims_root.cpp
+tests/resources/generated/engineering/rounds/round4/*.md	data	read by tools/repo_check/checks/ia_catalogue.cpp
+tests/resources/generated/engineering/rounds/round4/ux/*.md	data	read by tools/repo_check/checks/ia_catalogue.cpp
+tests/resources/generated/engineering/rounds/round6/*.md	data	read by include/midigenesis/analysis/metric_cards.h
+tests/resources/generated/engineering/rounds/round6/metric-cards/*.md	data	read by include/midigenesis/analysis/metric_cards.h
+tests/resources/generated/engineering/security/*.md	data	read by tools/repo_check/checks/threat_model.cpp
+tests/resources/generated/mcp/*.md	data	read by src/mcp/main.cpp
+tests/resources/generated/reference/catalog/*.md	data	read by tests/tools/catalog_tool.cpp
+tests/resources/generated/reference/cli/*.md	data	read by cmake/goldens_update.cmake
+tests/resources/generated/reference/metrics/*.md	data	read by tests/tools/metric_tool.cpp
+tests/resources/generated/reference/mgl/*.md	data	read by tests/mgl/CMakeLists.txt
+tests/test-audit.tsv	data	read by tests/governance/repo_structure/test_audit.cmake
+tools/daw/ableton/MidiGenesisCheck/__init__.py	data	read by cmake/owner/ableton_import.cmake
+tools/release/critical_mutations.tsv	data	read by tools/repo_check/checks/candidate_checks.cpp
+tools/release/performance_targets.tsv	data	read by tools/repo_check/checks/candidate_checks.cpp
+tools/release/retired_tests.tsv	data	read by tools/repo_check/checks/candidate_checks.cpp
+tools/repo_check/data/*.md	data	read by tools/repo_check/checks/edit_paths.cpp
+tools/repo_check/data/design/*.md	data	read by tools/repo_check/checks/design_tokens.cpp
+tools/repo_check/data/generated-out-of-docs.tsv	data	read by tools/repo_check/checks/generated_out_of_docs.cpp
+tools/repo_check/data/removed-model-terms.txt	data	read by tools/repo_check/checks/active_scope.cpp
+tools/repo_check/data/research/*.md	data	read by tests/repo_check/r6-278/merge_driver.cmake
+tools/repo_check/data/ux/*.md	data	read by tests/gui/test_accessible_arrangement.cpp
