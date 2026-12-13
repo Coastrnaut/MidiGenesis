@@ -13,6 +13,11 @@
 //   6. octave 1 (pitch only) on a note held over the bar line: its duration is not cut;
 //   7. an anticipation a sixteenth before a bar line, pushed onto the bar line by syncopation 1: the original note is
 //      kept (kept_original), nothing vanishes.
+// Lead 2026-12-13 01:38 (a split note with one piece outside the bar):
+//   8. a half note on beat 4 held over the bar line, neighbour 1: the neighbour piece would start on the bar line, so
+//      both pieces go and the original note comes back once (kept_original 1);
+//   9. a note 30 ticks (under a 32nd) before the bar line, ornament 1: the main piece would move past the bar line, so
+//      the grace and the main piece go and the original note comes back once.
 // Written and compiled; run in the owner's final test run (2026-12-12 direction). Usage: restyle_check.
 #include "mg_test_main.h"
 
@@ -130,6 +135,22 @@ MG_TEST_MAIN(restyle_check) {
     CHECK(antOut.ok());
     CHECK(std::count_if(antOut.value().begin(), antOut.value().end(), [](const Note& n) { return n.id == 12 && n.start == 1920 - 120 && n.duration == 600; }) == 1);
     CHECK(repA.keptOriginal == 1);
+    // 8. neighbour on a held note
+    std::vector<Note> heldOver{Note{21, 0, 480, 60, 90}, Note{22, 1440, 960, 64, 90}};
+    RandomStream rn(6);
+    RestyleReport repN;
+    auto nOut = restyleBars(heldOver, ctx, 0, 0, VariationOptions{0, 0, 1.0, 0, 0}, rn, &repN);
+    CHECK(nOut.ok() && repN.keptOriginal == 1);
+    CHECK(std::count_if(nOut.value().begin(), nOut.value().end(), [](const Note& n) { return n.start >= 1440; }) == 1);
+    CHECK(std::count_if(nOut.value().begin(), nOut.value().end(), [](const Note& n) { return n.id == 22 && n.start == 1440 && n.duration == 960 && n.pitch == 64; }) == 1);
+    // 9. ornament on a note just before the bar line
+    std::vector<Note> early{Note{31, 0, 480, 60, 90}, Note{32, 1920 - 30, 480, 64, 90}};
+    RandomStream rg(7);
+    RestyleReport repG;
+    auto gOut = restyleBars(early, ctx, 0, 0, VariationOptions{1.0, 0, 0, 0, 0}, rg, &repG);
+    CHECK(gOut.ok() && repG.keptOriginal == 1);
+    CHECK(std::count_if(gOut.value().begin(), gOut.value().end(), [](const Note& n) { return n.start >= 1920 - 30; }) == 1);
+    CHECK(std::count_if(gOut.value().begin(), gOut.value().end(), [](const Note& n) { return n.id == 32 && n.start == 1920 - 30 && n.duration == 480; }) == 1);
     std::printf("restyle_check: OK\n");
     return 0;
 }

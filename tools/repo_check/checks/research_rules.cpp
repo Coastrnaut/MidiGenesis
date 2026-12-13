@@ -103,7 +103,7 @@ void checkText(const std::string& text, const std::set<std::string>& ledgerIds, 
         if (inCodeBlock) continue;
         const std::string note = withoutListMark(withoutQuotedCode(line));
         const std::string source = afterSourceWord(note);
-        const bool isFrom = startsWith(note, "From:");
+        const bool isFrom = startsWith(asciiLower(note), "from:");
         if (!isFrom && source.empty()) continue;
         ++f.notes;
         if (isFrom && trim(note.substr(5)).empty()) f.failures.defect(file, number, "empty From note");
@@ -200,6 +200,8 @@ void selfTestRules(Cases& cases, const Context&) {
          {good + ":1 malformed research id \"RP331\"", good + ":1 malformed research id \"rp-372\""}},
         {"source-unknown", good, "source: RP-99999\n", {good + ":1 RP-99999 is not in the research ledger"}},
         {"from-unknown", good, "From: RP-99999\n", {good + ":1 RP-99999 is not in the research ledger"}},
+        {"from-small-letters", good, "from: RP-99999\n", {good + ":1 RP-99999 is not in the research ledger"}},
+        {"source-two-ids", good, "source: RP-331, RP-99999\n", {good + ":1 RP-99999 is not in the research ledger"}},
         {"id-short", good, "From: RP-12\n", {good + ":1 malformed research id \"RP-12\""}},
         {"id-letter", good, "From: RP-33l\n", {good + ":1 malformed research id \"RP-33l\""}},
         {"from-empty", good, "From:\n", {good + ":1 empty From note"}},

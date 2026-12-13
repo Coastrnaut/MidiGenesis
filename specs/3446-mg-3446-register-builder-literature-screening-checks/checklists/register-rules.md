@@ -18,6 +18,13 @@ work is done. Evaluated on 2026-12-12 at the lead's request.
 - [x] CHK007 - Is it stated that no research file and no research script is changed? [Constraint, Spec §FR-001, §Clarifications]
 - [x] CHK008 - Are missing files, letter case and empty parts of a record addressed? [Coverage, Spec §Edge Cases]
 
+## Questions added on 2026-12-13
+
+- [x] CHK009 - Is it said on which branch the real records lie and who runs the check there? [Dependency, Spec §SC-001, Amendment 001]
+- [x] CHK010 - Is the state of the records that the table describes named, so that another person can write the same table? [Measurability, Amendment 001 §A-001]
+- [x] CHK011 - Is it said what happens when a break is found that is neither old nor repaired? [Coverage, Amendment 001]
+- [x] CHK012 - Is the order of the table's lines defined? [Clarity, Spec §FR-011]
+
 ## Notes
 
 - Fixed while evaluating: what counts as one screening reversal was open (FR-008), and a link that is missing in the matrix
@@ -26,3 +33,5 @@ work is done. Evaluated on 2026-12-12 at the lead's request.
   and not whether that row exists (RP-388 section 5 and section 8 item 4); FR-008 now asks for it. CHK002 and CHK004 were
   checked against the new FR-011 and FR-013.
 - `/speckit-implement` reads checklist state but does not modify markers.
+- Checked again on 2026-12-13, after the code was written, every item from the start. CHK009 to CHK011 were open and are answered by amendment
+  001. CHK012 was open too: the amendment now names the order. SC-001 is read as amendment 001 says (the records are on `research/paper`).
