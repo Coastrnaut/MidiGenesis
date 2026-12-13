@@ -40,3 +40,8 @@ Both stories ship together.
 ## Phase 5: Convergence
 
 - [ ] T008 Plant a cancel during the first try and a job that ends at the largest seed in the slot `tryAnotherSeed` of tests/gui/test_variant_generation_panel.cpp per FR-005, spec Edge Cases (partial: both are in the code, neither was in a test)
+
+## Phase 6: Convergence
+
+- [ ] T009 Assert the tracks and engine of the job and the limits shown in the window for the new variant in the slot `tryAnotherSeed` of tests/gui/test_variant_generation_panel.cpp per FR-002 (partial)
+- [ ] T010 Plant a stored variant whose notes cannot be compared, with a store that cannot read one version again, in tests/gui/test_variant_generation_panel.cpp per FR-004 (partial)
