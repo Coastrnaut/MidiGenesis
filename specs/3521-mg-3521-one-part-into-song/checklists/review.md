@@ -8,27 +8,33 @@
 
 ## Requirement Completeness
 
-- [x] CHK001 Are all choices of the person and their defaults given? [Completeness, Spec §Clarifications]
-- [x] CHK002 Is the content of the answer complete? [Completeness, Spec §FR-005]
+- [ ] CHK001 Are all choices of the person and their defaults given? [Completeness, Spec §Clarifications]
+- [ ] CHK002 Is the content of the answer complete? [Completeness, Spec §FR-005]
 
 ## Requirement Clarity
 
-- [x] CHK003 Is "every other part stays the same" given by what is compared: notes, controls, settings? [Clarity, Spec §FR-002]
-- [x] CHK004 Is it clear which sound the new part gets? [Clarity, Spec §Clarifications]
+- [ ] CHK003 Is "every other part stays the same" given by what is compared: notes, controls, settings? [Clarity, Spec §FR-002]
+- [ ] CHK004 Is it clear which sound the new part gets? [Clarity, Spec §Clarifications]
 
 ## Requirement Consistency
 
-- [x] CHK005 Do SC-002 (all notes are chord notes) and the free choice of the engine agree? [Consistency, Spec §SC-002]
+- [ ] CHK005 Do SC-002 (all notes are chord notes) and the free choice of the engine agree? [Consistency, Spec §SC-002]
 
 ## Scenario Coverage
 
-- [x] CHK006 Are locked sections, a song without sections, without chords and without a free channel covered? [Coverage, Spec §Edge Cases]
-- [x] CHK007 Is every refusal named together with what the person can do? [Exception Flow, Spec §Edge Cases]
-- [x] CHK008 Is it stated what a key or metre change inside the song means for the new part? [Coverage, Gap]
+- [ ] CHK006 Are locked sections, a song without sections, without chords and without a free channel covered? [Coverage, Spec §Edge Cases]
+- [ ] CHK007 Is every refusal named together with what the person can do? [Exception Flow, Spec §Edge Cases]
+- [ ] CHK008 Is it stated what a key or metre change inside the song means for the new part? [Coverage, Gap]
 
 ## Acceptance Criteria Quality
 
-- [x] CHK009 Can "the song is unchanged until accepted" be decided by a hash? [Measurability, Spec §SC-003]
+- [ ] CHK009 Can "the song is unchanged until accepted" be decided by a hash? [Measurability, Spec §SC-003]
+
+## Questions added in the run of its own (2026-12-13)
+
+- [ ] CHK010 Is it said which sections are meant when two of them have the same name? [Ambiguity, Spec FR-001]
+- [ ] CHK011 Is the way the loudness follows the song given as something that can be compared? [Measurability, Spec Clarifications]
+- [ ] CHK012 Is it said which of the other parts decides the sound when several have the role? [Clarity, Spec Clarifications]
 
 ## Notes
 
