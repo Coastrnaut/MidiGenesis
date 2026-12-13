@@ -19,3 +19,9 @@ name; it belongs to the stated edge case and stays. T004 is open on purpose: it 
 Converge: no new task. The 15 names, each with its deleting feature, stand in no_python_tooling.cpp; the rule runs
 over every listed file, allowed places included, and the older list for the documents is unchanged. Compared with the
 file names that git tracks today: none of the 15 is back. Nothing was run.
+
+Converge again, with a named test for each half of every MUST. FR-001: the place of the line was tested, its second
+half (which feature deleted the file, and the successor) was not, and only 3 of the 15 names were; the new self-test
+case deleted-returned-every-name covers both and FR-002's list (T005). FR-003: the cases deleted-returned-eng-support,
+-docs-lab, -allowed-tests, -letter-case and -look-alike. FR-004: the pass patterns of governance.r6_no_python_tooling
+and its selftest are unchanged. FR-005 asks for two records; both are there, no test reads them. Compiled, not run.
