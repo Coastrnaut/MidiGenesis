@@ -484,14 +484,18 @@ std::vector<Case> cases(const py::Value& base, const std::set<int>& ledgerFeatur
     fail("uncovered feature", [](py::Value& d) { d["feature_map"].erase("MG-200"); }, [](const py::Value&) { return std::string("MG-200"); });
     fail("unknown feature key", [beyond](py::Value& d) {
         d["feature_map"].set(beyond, mapEntry({}, "No external source needed: x.", true));
-    }, [beyond](const py::Value&) { return "feature_map." + beyond + ": unknown feature id"; });
+    }, [beyond](const py::Value&) { return "feature_map." + beyond + ": unknown feature id" + notInLedger(); });
     fail("round3 informs without feature map entry", [](py::Value& d) { appendInform(d, 0, "MG-450"); },
          [](const py::Value&) { return std::string("MG-450"); });
     fail("round3 feature map without informs", [](py::Value& d) {
         d["feature_map"].set("MG-451", mapEntry({src(d, 0)["id"].str()}));
     }, [](const py::Value&) { return std::string("MG-451"); });
     fail("unknown feature in informs", [](py::Value& d) { appendInform(d, 0, "MG-136"); },
-         [](const py::Value&) { return std::string("MG-136"); });
+         [](const py::Value&) { return "unknown feature id MG-136" + notInLedger(); });
+    fail("feature written with an extra zero in informs rejected", [](py::Value& d) { appendInform(d, 0, "MG-01140"); },
+         [](const py::Value&) { return "unknown feature id MG-01140" + notInLedger(); });
+    fail("feature that is a number in informs rejected", [](py::Value& d) { src(d, 0)["informs"].push(py::Value::integer(1140)); },
+         [](const py::Value&) { return "unknown feature id 1140" + notInLedger(); });
     pass("round3 feature in informs accepted", [](py::Value& d) {
         appendInform(d, 0, "MG-580");
         d["feature_map"].set("MG-580", mapEntry({src(d, 0)["id"].str()}));
@@ -499,9 +503,9 @@ std::vector<Case> cases(const py::Value& base, const std::set<int>& ledgerFeatur
     });
     fail("feature after the last one of the ledger in informs rejected",
          [beyond](py::Value& d) { appendInform(d, 0, beyond); },
-         [beyond](const py::Value&) { return "unknown feature id " + beyond; });
+         [beyond](const py::Value&) { return "unknown feature id " + beyond + notInLedger(); });
     fail("feature in a gap of the ledger in informs rejected", [missing](py::Value& d) { appendInform(d, 0, missing); },
-         [missing](const py::Value&) { return "unknown feature id " + missing; });
+         [missing](const py::Value&) { return "unknown feature id " + missing + notInLedger(); });
     pass("late feature of the ledger in informs accepted", [](py::Value& d) {
         appendInform(d, 0, "MG-1140");
         if (!d["feature_map"].find("MG-1140")) d["feature_map"].set("MG-1140", mapEntry({}));
@@ -698,6 +702,12 @@ void selfTest(Cases& cs, const Context& ctx) {
         stops("damaged ledger exit 2");
         t.write(kLedgerRel, R"({"features": [{"id": "MG-001"}]})");
         stops("ledger without a feature of the register exit 2");
+        t.write(kLedgerRel, R"({"features": [{"id": "MG-1140", "state": "pending"}, {"id": "MG-302", "state": "blocked"},
+            {"id": "MG-137", "state": "pass"}, {"id": "MG-136", "state": "pass"}, {"id": "MG-01141", "state": "pass"}]})");
+        std::string error;
+        const auto found = readLedgerFeatures(t.root(), &error);
+        record("every state counts, from MG-137 on", found && *found == std::set<int>{137, 302, 1140},
+               "expected exactly MG-137, MG-302 and MG-1140 " + error);
     }
     std::cout << "research register selftest: " << passed << "/" << total << " cases passed\n";
 }

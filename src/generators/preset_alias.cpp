@@ -116,6 +116,24 @@ const std::vector<PresetAlias>& presetAliases() {
     return table;
 }
 
+std::vector<std::string> findPresetIds(std::string_view text, std::optional<std::pair<int, int>> meter) {
+    const auto joined = [](std::string_view words) {  // without the spaces: "lo fi" and "lofi" are one text
+        std::string s = normalizePromptWords(words);
+        s.erase(std::remove(s.begin(), s.end(), ' '), s.end());
+        return s;
+    };
+    const std::string wanted = joined(text);
+    std::vector<std::string> out;
+    for (const auto& g : genreProfiles()) {
+        if (meter && (g.meterNumerator != meter->first || g.meterDenominator != meter->second)) continue;
+        const bool found = std::any_of(presetAliases().begin(), presetAliases().end(), [&](const PresetAlias& a) {
+            return a.preset == g.preset.id && joined(a.phrase).find(wanted) != std::string::npos;
+        });
+        if (found) out.push_back(g.preset.id);
+    }
+    return out;
+}
+
 PresetResolution resolvePromptPreset(std::string_view prompt) {
     const auto words = splitWords(normalizePromptWords(prompt));
     struct Match { std::size_t start, len; const PresetAlias* alias; };

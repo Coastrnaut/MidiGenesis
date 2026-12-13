@@ -234,6 +234,9 @@ MG_TEST_MAIN(prompt_kit_plan_check) {
         for (int i = 0; i < 40; ++i) many += "HARMONY extra_loop_" + std::to_string(i) + " { Dm | Bb | F | C }\n";
         const auto longList = checkLlmPlanReply(many, base);
         PP_CHECK(!longList.ok && contains(longList.reasons.at(0).hint, " more; ") && longList.reasons.at(0).hint.size() <= kMaxLlmPlanReasonBytes);
+        const std::string& hint = longList.reasons.at(0).hint;
+        const std::size_t first = hint.find("verse, chorus"), end = hint.find(" and ", first);
+        PP_CHECK(first != std::string::npos && end != std::string::npos && end - first <= 150);
 
         // The registered client and prompt version 1 keep their requests and findings.
         PlanDraft registered = base;

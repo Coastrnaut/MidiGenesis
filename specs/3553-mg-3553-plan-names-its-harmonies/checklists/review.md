@@ -28,6 +28,13 @@
 
 - [x] CHK007 Can the criteria be decided without a real model? [Measurability, Spec §SC-001, §SC-002]
 
+## Questions added in the run of its own (2026-12-13)
+
+- [x] CHK008 Does the limit of the list say whether separators and the words at its end count? [Clarity, Spec Clarifications]
+- [x] CHK009 Is it said which way of asking counts as a request of the app, also when the person sends the text by hand? [Clarity, Spec FR-001]
+
 ## Notes
 
 Reviewed on 2026-12-13, each item against spec, plan and contracts. CHK003 and CHK005 were open at first: the list has an exact limit, and the spec had the order of list and hint the wrong way round. All others were met as written.
+
+Run of its own on 2026-12-13, every item from the start, against the spec, the contract and the code. CHK008 and CHK009 were open: the contract now answers both. All others are met.

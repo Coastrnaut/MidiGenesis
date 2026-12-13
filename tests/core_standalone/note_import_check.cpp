@@ -3,9 +3,11 @@
 // the MGL code; the song follows the plan, so an importer that writes raw notes past MGL fails.
 #include "mg_test_main.h"
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/mgl/compiler.h"
@@ -47,6 +49,18 @@ const char* const kTune = "X:1\nT:Small tune\nM:3/4\nL:1/8\nQ:1/4=90\nK:G\nD2 | 
 const char* const kVoices =
     "X:2\nT:Two voices\nM:4/4\nL:1/4\nK:C\nV:1 name=\"Upper\"\n|: C D E F |1 G4 :|2 [CEG]4 |]\nV:2 name=\"Lower\"\nc4- | c4 | Z2 |]\n";
 
+// The pitches of a one-voice tune in play order; every letter is one whole-note bar.
+std::vector<int> playOrder(const std::string& music) {
+    const auto r = mgl::importSong("X:3\nM:4/4\nL:1/1\nK:C\n" + music + "\n", ImportFormat::Abc);
+    if (!r.ok()) {
+        print(r);
+        return {};
+    }
+    std::vector<int> out;
+    for (const Expected& n : notesOf(*r.song, 0)) out.push_back(n.pitch);
+    return out;
+}
+
 std::string noteList(const std::string& note) {
     return R"({"schema":"mg.theory.notes/1","title":"List","ppq":480,"meter":[4,4],"tempo":100,"key":{"tonic_pc":7,"mode":"major"},"voices":[)"
            R"({"name":"soprano","role":"lead","program":73,"channel":2,"notes":[{"tick":0,"dur":480,"pitch":67,"velocity":80},)" +
@@ -70,6 +84,31 @@ int checkSongs() {
                                          {4320, 480, 62}, {4800, 480, 64}, {5280, 480, 65}, {5760, 1920, 60}, {5760, 1920, 64}, {5760, 1920, 67}};
     CHECK(notesOf(*voices.song, 0) == upper);
     CHECK(notesOf(*voices.song, 1) == (std::vector<Expected>{{0, 3840, 72}}));
+
+    // Repeats as they are often written. C = 60, D = 62, E = 64, F = 65, G = 67, A = 69, B = 71.
+    using Pitches = std::vector<int>;
+    // ":|" without "|:" (ABC 2.1, section 4.8): from the start of the tune, the last double bar or the last repeated part.
+    CHECK(playOrder("C | D :| E |]") == (Pitches{60, 62, 60, 62, 64}));
+    CHECK(playOrder("C || y20 D :| E |]") == (Pitches{60, 62, 62, 64}));
+    CHECK(playOrder("|: C :| D :| E |]") == (Pitches{60, 60, 62, 62, 64}));
+    // A ":|" that closes the second ending repeats nothing.
+    CHECK(playOrder("|: E |1 F :|2 G :| A |]") == (Pitches{64, 65, 64, 67, 69}));
+    CHECK(playOrder("|: E |1 F :|2 G :: A :|") == (Pitches{64, 65, 64, 67, 69, 69}));
+    // An ending may have several bars: a plain "|" does not end it (section 4.10), a double bar does.
+    CHECK(playOrder("|: A |1 B :|2 C | D | E :|") == (Pitches{69, 71, 69, 60, 62, 64}));
+    CHECK(playOrder("|: A |1 B | C :|2 D | E :|") == (Pitches{69, 71, 60, 69, 62, 64}));
+    CHECK(playOrder("|: A |1 B :|2 C || D :|") == (Pitches{69, 71, 69, 60, 62, 62}));
+    // A new first ending ends it too, with and without a bar line of its own: its ":|" goes back to the note after "2".
+    CHECK(playOrder("|: A |1 B :|2 C | D |1 E :|2 F |]") == (Pitches{69, 71, 69, 60, 62, 64, 60, 62, 65}));
+    CHECK(playOrder("|: A |1 B :|2 C [1 E :|2 F |]") == (Pitches{69, 71, 69, 60, 64, 60, 65}));
+    // A line that starts with a note or a rest and a repeat sign is music, not a field.
+    const auto lineStart = mgl::importSong("X:4\nM:4/4\nL:1/1\nK:C\n|: C |\nG:|\n", ImportFormat::Abc);
+    CHECK(lineStart.ok() && notesOf(*lineStart.song, 0).size() == 4);
+    for (const char* rest : {"z", "x", "Z"}) {
+        const auto restStart = mgl::importSong(std::string("X:4\nM:4/4\nL:1/1\nK:C\n|: C |\n") + rest + ":|\n", ImportFormat::Abc);
+        CHECK(restStart.ok() && notesOf(*restStart.song, 0) == (std::vector<Expected>{{0, 1920, 60}, {3840, 1920, 60}}));
+    }
+    CHECK(playOrder("|: C |\ny:|") == (Pitches{60, 60}));  // a printing gap takes no time
 
     const auto list = mgl::importSong(noteList(R"({"tick":480,"dur":240,"pitch":69})"), ImportFormat::NoteList);
     if (!list.ok()) print(list);
@@ -98,6 +137,71 @@ int checkPlanIsTheSong() {
     CHECK(expected[1].pitch == 67);
     expected[1].pitch = 69;
     CHECK(notesOf(*changed.composition, 0) == expected);
+    return 0;
+}
+
+// The rows of the ABC table in contracts/import.md that the tunes above don't use, and the optional fields of a note list.
+int checkNotation() {
+    struct Notation { std::string text; std::vector<Expected> notes; };
+    const std::string head = "X:1\nM:4/4\nL:1/4\nK:C\n";
+    const std::vector<Notation> read = {
+        // The unit length without L: depends on the metre.
+        {"X:1\nM:4/4\nK:C\nC8 |]\n", {{0, 1920, 60}}},
+        {"X:1\nM:2/4\nK:C\nC8 |]\n", {{0, 960, 60}}},
+        // Keys: major, minor, a church mode, none.
+        {"X:1\nM:4/4\nL:1/4\nK:D\nF4 |]\n", {{0, 1920, 66}}},
+        {"X:1\nM:4/4\nL:1/4\nK:Dm\nB4 |]\n", {{0, 1920, 70}}},
+        {"X:1\nM:4/4\nL:1/4\nK:A dorian\nF4 |]\n", {{0, 1920, 66}}},
+        {"X:1\nM:4/4\nL:1/4\nK:none\nF4 |]\n", {{0, 1920, 65}}},
+        // An accidental lasts to the bar line, for its octave only; "=" takes one of the key away.
+        {head + "^C C c C | C4 |]\n", {{0, 480, 61}, {480, 480, 61}, {960, 480, 72}, {1440, 480, 61}, {1920, 1920, 60}}},
+        {"X:1\nM:4/4\nL:1/4\nK:G\n=F2 _B,2 |]\n", {{0, 960, 65}, {960, 960, 58}}},
+        // Lengths, broken rhythm both ways, a tuplet with its numbers.
+        {head + "C/ D/4 E5/4 F2 |]\n", {{0, 240, 60}, {240, 120, 62}, {360, 600, 64}, {960, 960, 65}}},
+        {head + "C<D E>>F |]\n", {{0, 240, 60}, {240, 720, 62}, {960, 840, 64}, {1800, 120, 65}}},
+        {head + "(3:2:3CDE F2 |]\n", {{0, 320, 60}, {320, 320, 62}, {640, 320, 64}, {960, 960, 65}}},
+        // Key and unit length may change in the tune.
+        {head + "F4 |\nK:G\nF4 |\nL:1/8\nF8 |]\n", {{0, 1920, 65}, {1920, 1920, 66}, {3840, 1920, 66}}},
+        // Left out, each with its count; the notes stay.
+        {head + "%%staffwidth 10\n!trill!C {d}D (E F) |]\nw: one two\nw: three\n", {{0, 480, 60}, {480, 480, 62}, {960, 480, 64}, {1440, 480, 65}}},
+    };
+    for (const Notation& x : read) {
+        const auto r = mgl::importSong(x.text, ImportFormat::Abc);
+        if (!r.ok() || notesOf(*r.song, 0) != x.notes) {
+            std::fprintf(stderr, "input %s\nis not read as its table\n", x.text.c_str());
+            if (r.ok())
+                for (const Expected& n : notesOf(*r.song, 0)) std::fprintf(stderr, "  %lld %lld %d\n", static_cast<long long>(n.start), static_cast<long long>(n.length), n.pitch);
+            print(r);
+            return 1;
+        }
+    }
+    const auto less = mgl::importSong(read.back().text, ImportFormat::Abc);
+    for (const char* what : {"1 decoration(s)", "1 group(s) of grace notes", "1 slur(s)", "2 line(s) of words"}) {
+        if (reports(less, "mgl.import.left_out", what)) continue;
+        std::fprintf(stderr, "not reported as left out: %s\n", what);
+        print(less);
+        return 1;
+    }
+    // Two voices by an inline field; metre signs; tempos by a note value and by the unit length.
+    const auto inlineVoice = mgl::importSong(head + "[V:1] C4 |]\n[V:2] E4 |]\n", ImportFormat::Abc);
+    CHECK(inlineVoice.ok() && inlineVoice.song->tracks.size() == 2 && notesOf(*inlineVoice.song, 1) == (std::vector<Expected>{{0, 1920, 64}}));
+    const auto cut = mgl::importSong("X:1\nM:C|\nL:1/4\nK:C\nC4 |]\n", ImportFormat::Abc);
+    CHECK(cut.ok() && cut.plan->meters.size() == 1 && cut.plan->meters[0].numerator == 2 && cut.plan->meters[0].denominator == 2);
+    for (const auto& [field, bpm] : std::vector<std::pair<std::string, double>>{{"Q:1/4=90", 90.0}, {"Q:\"Slow\" 1/2=45", 90.0}, {"Q:180", 90.0}}) {
+        const auto r = mgl::importSong("X:1\nM:4/4\nL:1/8\n" + field + "\nK:C\nC8 |]\n", ImportFormat::Abc);
+        CHECK(r.ok() && r.plan->tempos.size() == 1 && std::abs(r.plan->tempos[0].bpm - bpm) < 1e-9);
+    }
+    // The optional fields of a note list: title, tempo, key and role; without them the defaults of the contract.
+    const auto full = mgl::importSong(noteList(R"({"tick":480,"dur":240,"pitch":69})"), ImportFormat::NoteList);
+    CHECK(full.ok() && full.plan->title == std::optional<std::string>("List") && full.plan->key && full.plan->key->tonic == "G");
+    CHECK(full.song->key.tonic == 7 && full.song->key.scale == "major" && std::abs(full.song->timeMap.bpmAt(0) - 100.0) < 1e-9);
+    CHECK(full.song->tracks[0].role == TrackRole::Lead && full.song->tracks[0].notes[1].velocity == 90);
+    const auto bare = mgl::importSong(
+        R"({"schema":"mg.theory.notes/1","passage_id":"p7","ppq":480,"meter":[3,4],"chords":[{"tick":0}],"phrase_ends":[480,960],"voices":[{"name":"a","notes":[{"tick":0,"dur":480,"pitch":60}]}]})",
+        ImportFormat::NoteList);
+    if (!bare.ok()) print(bare);
+    CHECK(bare.ok() && bare.plan->title == std::optional<std::string>("p7") && std::abs(bare.song->timeMap.bpmAt(0) - 120.0) < 1e-9);
+    CHECK(reports(bare, "mgl.import.left_out", "1 chord label(s)") && reports(bare, "mgl.import.left_out", "2 phrase end(s)"));
     return 0;
 }
 
@@ -179,6 +283,11 @@ int checkRefusals() {
         {head + "C D ? F |]\n", ImportFormat::Abc, "mgl.import.abc", "line 5, column 5"},
         {"X:1\nM:4/4\nC D E F |]\n", ImportFormat::Abc, "mgl.import.abc", "line 3, column 1"},
         {"X:1\nM:4/4\nL:1/4\nK:C transpose=2\nC4 |]\n", ImportFormat::Abc, "mgl.import.abc", "line 4"},
+        {head + "C4 |\nX:2\nC4 |]\n", ImportFormat::Abc, "mgl.import.abc", "a second tune"},
+        {head + "C4 |\nQ:1/4=90\nC4 |]\n", ImportFormat::Abc, "mgl.import.abc", "a tempo change inside the tune"},
+        {"X:1\nM:none\nL:1/4\nK:C\nC4 |]\n", ImportFormat::Abc, "mgl.import.abc", "line 2"},
+        {"X:1\nM:4/4\nL:1/4\nK:C ^f\nC4 |]\n", ImportFormat::Abc, "mgl.import.abc", "line 4"},
+        {head + "|: C4 |1 D4 :|2 E4 :|3 F4 |]\n", ImportFormat::Abc, "mgl.import.abc", "only the endings 1 and 2"},
         {std::string((1u << 20) + 1, ' '), ImportFormat::Abc, "mgl.schema.too_large", ""},
     };
     for (const Refusal& x : refusals) {
@@ -195,7 +304,7 @@ int checkRefusals() {
 }  // namespace
 
 MG_TEST_MAIN(note_import_check) {
-    if (checkSongs() || checkPlanIsTheSong() || checkRefusals() || checkLimits()) return 1;
+    if (checkSongs() || checkNotation() || checkPlanIsTheSong() || checkRefusals() || checkLimits()) return 1;
     std::printf("note_import_check: OK\n");
     return 0;
 }

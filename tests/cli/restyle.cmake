@@ -5,7 +5,7 @@
 #   3. the drum track exits 5; bars past the end of the 8-bar song (7-9) exit 5;
 #   4. every amount 0: the lead comes back exactly.
 # Lead 2026-12-13 02:20:
-#   5. a region lock on the notes of bar 1 (locks.regions) makes restyle of bars 1-2 exit 5 (restyle.lock_violation)
+#   5. a region lock on the notes of bar 1 (locks.regions) makes restyle of bars 1-2 exit 5 (locks.refused)
 #      with no file.
 # Written, not run (owner direction 2026-12-12). Fixture: tests/fixtures/musicxml/tempo_key_changes.mgproj.
 #   cmake -DEXE=<midigenesis> -DSRC=<fixture.mgproj> -DWORK=<scratch dir> -P restyle.cmake
@@ -95,8 +95,8 @@ string(REGEX REPLACE "\"contentSha256\":\"[0-9a-f]+\"" "\"contentSha256\":\"${_h
 file(WRITE "${WORK}/region.mgproj" "${_head}\n${_body}\n")
 execute_process(COMMAND "${EXE}" restyle "${WORK}/region.mgproj" --track lead --bars 1-2 --seed 5 --ornament 1 --octave 1
                         --out "${WORK}/rg_out.mgproj" OUTPUT_QUIET ERROR_VARIABLE _erl RESULT_VARIABLE _rrl)
-if(NOT _rrl EQUAL 5 OR EXISTS "${WORK}/rg_out.mgproj" OR NOT _erl MATCHES "restyle\\.lock_violation")
-    fail("5: a region lock on bar 1: exit ${_rrl} (want 5, restyle.lock_violation, no file): ${_erl}")
+if(NOT _rrl EQUAL 5 OR EXISTS "${WORK}/rg_out.mgproj" OR NOT _erl MATCHES "locks\\.refused")
+    fail("5: a region lock on bar 1: exit ${_rrl} (want 5, locks.refused, no file): ${_erl}")
 endif()
 
 if(_failures GREATER 0)

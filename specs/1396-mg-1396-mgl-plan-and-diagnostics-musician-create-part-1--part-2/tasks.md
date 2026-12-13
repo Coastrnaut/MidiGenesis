@@ -22,3 +22,7 @@
 ## Dependencies
 
 T001 -> T002 -> T003 -> T005 -> T007; T004 with MG-1393 T007 and T008.
+
+## Phase 4: Convergence (a test for each half)
+
+- [x] T009 mgl.genre.kept_and_checked: the genre after formatting as text and as JSON, the JSON form compiled and refused with an unknown genre, no guess when nothing is close, and a brief without a genre, per FR-001, FR-002 and FR-005 (partial) (written, not run)

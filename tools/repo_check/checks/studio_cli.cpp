@@ -469,7 +469,7 @@ void selfTest(Cases& c, const Context& ctx) {
     c.expect("const", verdict(docjobs::replaceAll(good, "mg.studio.cli/1", "mg.studio.cli/2")) == "$.schema: const mismatch");
     c.expect("unexpected key", verdict(docjobs::replaceAll(good, "\"ok\": true,", "\"ok\": true,\n  \"extra\": 1,")) == "$: unexpected key extra");
     c.expect("wrong type", verdict(docjobs::replaceAll(good, "\"warnings\": []", "\"warnings\": [1]")) == "$.warnings[0]: wrong type");
-    c.expect("missing", verdict(docjobs::replaceAll(good, "  \"dry_run\": false\n", "  \"dry_run\": false,\n  \"x\": 0\n")) != "ok");
+    c.expect("missing", verdict(docjobs::replaceAll(good, ",\n  \"dry_run\": false", "")) == "$: missing dry_run");
     c.expect("exclusivity", verdict(docjobs::replaceAll(good, "\"ok\": true", "\"ok\": false")) == "ok/result/error exclusivity");
     c.expect("bytes repr", bytesRepr("a'\n\x01") == "b\"a'\\n\\x01\"", bytesRepr("a'\n\x01"));
 }

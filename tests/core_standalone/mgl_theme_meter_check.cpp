@@ -2,6 +2,7 @@
 // each written bar. The note starts are read from the compiled song. Without METER the theme keeps its own grouping, so
 // the same plan without that item is the planted failing case.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <cstdio>
 #include <optional>
 #include <string>
@@ -9,8 +10,10 @@
 #include <vector>
 
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/decompiler.h"
 #include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/format.h"
+#include "midigenesis/mgl/lint.h"
 #include "midigenesis/mgl/parser.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -59,6 +62,14 @@ int body() {
     CHECK(*remetered == expected);
     CHECK(fitsBars(*remetered, 3 * kQ, 12 * kQ));
 
+    // The list of theme statements says that the bars were fitted, and only then.
+    const auto operation = [](const std::string& text) {
+        const auto song = mgl::compile(*mgl::parseText(text).document);
+        return song.motifOccurrences.empty() ? std::string() : song.motifOccurrences[0].operation;
+    };
+    CHECK(operation(plan(three, "METER 4/4; ")) == "as written, its bars fitted to the metre of the section");
+    CHECK(operation(plan(four, "METER 4/4; ")) == "as written");
+
     // Planted: the theme without METER keeps the 4/4 grouping and crosses the bar lines.
     const auto plain = notes(plan(three, ""));
     CHECK(plain && !fitsBars(*plain, 3 * kQ, 12 * kQ));
@@ -78,12 +89,48 @@ int body() {
     const std::vector<mgl::ThemeItem> held = {{60, 2 * kQ}, {62, 2 * kQ}, {64, 8 * kQ}, {65, 4 * kQ}};
     CHECK(mgl::regroupBars(written, longer, 0) == held);
 
+    // Every rest and every pitch stays, in order. A bar that starts with a rest has the rest on beat 1.
+    const mgl::ThemeBars shorter{4 * kQ, {0, 3 * kQ, 6 * kQ}};
+    const std::vector<mgl::ThemeItem> withRests = {{std::nullopt, kQ}, {60, kQ}, {std::nullopt, kQ}, {62, kQ}, {64, 2 * kQ}, {std::nullopt, 2 * kQ}};
+    const auto fitted = mgl::regroupBars(withRests, shorter, 0);
+    CHECK(fitted.size() == withRests.size());
+    Tick place = 0;
+    for (std::size_t i = 0; i < fitted.size(); ++i) {
+        CHECK(fitted[i].first == withRests[i].first && fitted[i].second > 0);
+        if (i == 4) CHECK(place == 3 * kQ);  // the second written bar starts on the second bar line
+        place += fitted[i].second;
+    }
+    CHECK(place == 6 * kQ);
+    const auto song = mgl::compile(*mgl::parseText(plan(three, "METER 4/4; ")).document);
+    CHECK(song.composition);
+    std::vector<int> pitches;
+    for (const auto& n : song.composition->tracks[0].notes) pitches.push_back(n.pitch);
+    CHECK(pitches == (std::vector<int>{72, 74, 76, 77, 79, 72, 72, 74, 76, 77, 79, 72}));
+
+    // Two written bars fill a harmony of two 3/4 bars: the checks count the fitted length. Without METER they warn.
+    const auto loopWarnings = [](const std::string& item) {
+        const auto parsed = mgl::parseText(plan("METER 3/4\nHARMONY { C | G }\n", item));
+        if (!parsed.document) return std::pair{-1, -1};
+        const auto compiledPlan = mgl::compile(*parsed.document);
+        const auto found = mgl::lintPlan(*parsed.document).findings;
+        return std::pair{int(std::count_if(compiledPlan.diagnostics.begin(), compiledPlan.diagnostics.end(), [](const mgl::Diagnostic& d) { return d.code == "mgl.compile.theme_loop"; })),
+                         int(std::count_if(found.begin(), found.end(), [](const mgl::LintFinding& f) { return f.rule == "lint.theme.loop_length"; }))};
+    };
+    CHECK(loopWarnings("METER 4/4; ") == std::make_pair(0, 0));
+    CHECK(loopWarnings("") == std::make_pair(1, 1));
+
     // The item survives the canonical text, a derived theme inherits it, and a bad value is refused.
     auto doc = mgl::parseText(plan(three, "METER 4/4; ") + "THEME B FROM MAIN { TRANSFORM TRANSPOSE 2 }\n");
     CHECK(doc.document && doc.document->themes[0].meter && doc.document->themes[0].meter->numerator == 4);
     CHECK(mgl::themeMeter(*doc.document, "B") != nullptr);
     const auto text = mgl::formatText(*doc.document);
     CHECK(text.ok() && text.text->find("THEME MAIN { METER 4/4; MOTIF") != std::string::npos);
+    const auto json = mgl::fromJson(mgl::toJson(*doc.document));  // the JSON form
+    CHECK(json.ok() && mgl::sameAst(*doc.document, *json.document));
+    CHECK(json.document->themes[0].meter && json.document->themes[0].meter->numerator == 4 && json.document->themes[0].meter->denominator == 4);
+    const std::string kept = *mgl::formatText(*mgl::parseText(plan(three, "METER 4/4; ")).document).text;  // the plan kept in a project
+    const auto back = mgl::decompile(*song.composition, kept);
+    CHECK(back.ok() && back.document->themes.size() == 1 && back.document->themes[0].meter && back.document->themes[0].meter->numerator == 4);
     CHECK(!notes(plan(three, "METER 4/5; ")) && !notes(plan(three, "METER 0/4; ")));
     std::printf("mgl_theme_meter_check: OK\n");
     return 0;

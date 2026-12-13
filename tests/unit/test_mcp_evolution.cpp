@@ -15,6 +15,7 @@
 #include "../support/mcp_workspace_fixture.h"
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/ranking.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/evolution/crossover_catalog.h"
 #include "midigenesis/evolution/melody_guards.h"
 #include "midigenesis/evolution/mutation_catalog.h"
@@ -202,6 +203,20 @@ void TestMcpEvolution::searchRespectsLocksAndRevision() {
     QVERIFY(locked.isError);
     QVERIFY2(locked.text.find("mcp.evolve.no_candidate") != std::string::npos && locked.text.find("mgl.tx.locked_track") != std::string::npos,
              locked.text.c_str());
+    QCOMPARE(s->candidates.size(), std::size_t{0});
+
+    // MG-3558: a region lock on the searched bars turns every evaluation down while the search runs; nothing is stored
+    for (auto& t : proj.project.score.tracks) t.locked = false;
+    RegionLock keep;
+    keep.id = "rl1";
+    keep.start = 0;
+    keep.end = 4 * 1920;
+    keep.reason = "keep the opening";
+    QVERIFY(setRegionLocks(proj.project.score, {keep}).ok());
+    proj.revision = mgl::revisionOf(proj.project);
+    auto region = f.call("evolve.search", with(searchArgs(o, 3, 1, 6, 1, 1), {{"base_revision", Json(proj.revision)}}));
+    QVERIFY2(region.isError && region.text.find("mcp.evolve.no_candidate") != std::string::npos && region.text.find("locks.refused x") != std::string::npos,
+             region.text.c_str());
     QCOMPARE(s->candidates.size(), std::size_t{0});
 
     // candidate store with one free slot: a search keeping two candidates is refused and stores nothing

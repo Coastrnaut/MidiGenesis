@@ -437,3 +437,11 @@ tests/journeys/r6/README.md	-	retired	tests/journeys/README.md	cb24a514fefe9e571
 tests/r6/autonomy/album_duplicates/README.md	-	retired	tests/README.md	089b1e7ade36b5dcab9e91c29f36d975303b362fbf404c128439ca203dfed693	-
 tests/r6/autonomy/album_sequence/README.md	-	retired	tests/README.md	bf6ff732a94937aafb2071eb0e467bc07cc8239f1f94a2dfe9e19a915c57fe31	-
 tests/r6/e32/README.md	-	retired	docs/lab/engineering/rounds/closed-notes.md	b48fd53a00c07dc811a6a7042ed46dddec3c1752e7f8074e42e123c34f34841f	-
+docs/lab/engineering/rounds/round3/research/async-jobs.md	-	retired	docs/lab/engineering/rounds/round3/performance/measured-results.md	053698917039e92a749429bbc46bd29beb75406ada36f0f88be6593bad8be3a0	-
+docs/lab/engineering/rounds/round3/research/database-scale.md	-	retired	docs/lab/engineering/rounds/round3/performance/measured-results.md	1dd8a2a3d16dcfb3ddf7050798b79273f6bedc5ff1fd3fb558e987e0c7f98f2e	-
+docs/lab/engineering/rounds/round3/research/frame-budget.md	-	retired	docs/lab/engineering/rounds/round3/performance/measured-results.md	37c55a7d4a03bee68038b9bcdcbaa7de7d325fc3ca087947a8ca900c6a29c6c7	-
+docs/lab/engineering/rounds/round3/research/interaction-latency.md	-	retired	docs/lab/engineering/rounds/round3/performance/measured-results.md	c097c1c2308e9a63b11587b53e3b3d476d3e3f968136e5854e08d3fafa072c9d	-
+docs/lab/engineering/rounds/round3/research/memory-budgets.md	-	retired	docs/lab/engineering/rounds/round3/performance/measured-results.md	119a33d2b945e9a150e550144ad8e32a772283211915c89008d671fce59b4dd1	-
+docs/lab/engineering/rounds/round3/research/performance-baseline.md	-	retired	docs/lab/engineering/rounds/round3/performance/measured-results.md	b72635cfec64088cf22239492476a82808fc225d22d98312d9db6a431b29e4a3	-
+docs/lab/engineering/rounds/round3/research/startup-resume.md	-	retired	docs/lab/engineering/rounds/round3/performance/measured-results.md	6c35a6693e1d2c0e53818935695e23d698f464f09113d90d125d9d008475a858	-
+docs/lab/engineering/rounds/round3/research/stress-fixtures.md	-	retired	docs/lab/engineering/rounds/round3/performance/measured-results.md	0cd28b102099244d55ffb5e9ccb1bfdfb1d408fb202794da3af937ba481d4f4c	-

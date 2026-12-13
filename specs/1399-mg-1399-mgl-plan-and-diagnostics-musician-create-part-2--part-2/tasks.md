@@ -22,3 +22,23 @@
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005 -> T006.
+
+## Phase 4: Convergence
+
+- [X] T009 Keep the tempo, key, metre and length of the brief when `--preset` is given as well; the preset wiped all four per FR-001 and contracts/compose.md (contradicts)
+- [X] T010 Give a brief that names no metre the metre of its genre; a jig came out in 4/4 per FR-001 (partial)
+- [X] T011 Keep a stated tempo above 200 or below 40 BPM and the stated length with it; the planner cut it without a word per FR-001 (partial)
+- [X] T012 Cases for T009 to T011 in tests/core_standalone/tempo_beat_unit_check.cpp (written, not run)
+- [X] T013 Correct docs/lab/reference/guides/workspace-cli.md, which still said that a song without `--title` keeps the reference title per FR-004 (contradicts)
+
+## Phase 5: Convergence (amendment 001)
+
+- [X] T014 Compose at the limit of 40 or 200 BPM and say so, instead of passing on a tempo that the composer refuses; replaces T011 per amendments/001.md (contradicts)
+- [X] T015 Leave form, parts, tempo and key to the preset where the brief states none, so that the project stays the same per amendments/001.md (contradicts)
+- [X] T016 Cases that compose the songs in tests/core_standalone/tempo_beat_unit_check.cpp (written, not run)
+- [X] T017 Name the intended changes in docs/cli/README.md and docs/lab/reference/guides/workspace-cli.md
+- [X] T018 `--tempo` names the real limits, 40..200 BPM; it said 20..400 and left the refusal to the composer, src/cli_ws/ws_cli.cpp; cases in tests/cli/compose_title_from_brief.cmake (written, not run)
+
+## Phase 6: Convergence (a test for each half)
+
+- [x] T019 cli.compose.title_from_brief: --title over a stated title, a record without text, an empty brief and one that asks to imitate an artist refused with no file changed, and the reference study without options, per FR-002, FR-004 and FR-005 (partial) (written, not run)

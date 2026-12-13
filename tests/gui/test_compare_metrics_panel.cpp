@@ -136,6 +136,30 @@ private slots:
             QVERIFY(measured > 0);
             // Only the intro differs: the chorus values of both versions are equal.
             for (std::size_t r = 0; r + 1 < lines.lines.size(); r += 2) QVERIFY(lines.lines[r].values[2] == lines.lines[r + 1].values[2]);
+            // ... and the intro itself differs: a section's value comes from that section, not from the song.
+            bool introDiffers = false;
+            for (std::size_t r = 0; r + 1 < lines.lines.size(); r += 2) introDiffers = introDiffers || !(lines.lines[r].values[0] == lines.lines[r + 1].values[0]);
+            QVERIFY(introDiffers);
+            // Names and units are those of the upper table; the versions differ by shape and line, told in words; no total, no rank.
+            auto* upper = panel.findChild<QTableWidget*>("compareMetricsTable");
+            auto* bySection = panel.findChild<QTableWidget*>("compareMetricsSections");
+            QVERIFY(upper && bySection);
+            QCOMPARE(bySection->columnCount(), 2 + 3);  // metric, version and one column per section: nothing summed up
+            for (std::size_t r = 0; r < lines.lines.size(); ++r) {
+                const auto& line = lines.lines[r];
+                const auto& rows = panel.comparison().rows;
+                const auto row = std::find_if(rows.begin(), rows.end(), [&](const MetricComparisonRow& x) { return x.id == line.metric; });
+                QVERIFY(row != rows.end());
+                QCOMPARE(line.units, row->units);
+                QCOMPARE(panel.sectionCellText(int(r), 0), QString::fromStdString(line.metric));
+                if (line.values[0].measured) QVERIFY(panel.sectionCellText(int(r), 2).endsWith(QString::fromStdString(line.units)));
+                QVERIFY(panel.sectionCellText(int(r), 1).endsWith(r % 2 == 0 ? "(circles, solid line)" : "(squares, dashed line)"));
+            }
+            for (const char* word : {"total", "rank", "better", "best", "worse", "quality"}) {
+                QVERIFY2(!panel.sectionNoteText().contains(word, Qt::CaseInsensitive), word);
+                for (int c = 0; c < bySection->columnCount(); ++c)
+                    QVERIFY2(!bySection->horizontalHeaderItem(c)->text().contains(word, Qt::CaseInsensitive), word);
+            }
             // The drawing has one point per measured value of its metric and says the gap in words.
             QCOMPARE(panel.sectionDrawing()->pointCount(), drawn);
             QVERIFY(panel.sectionDrawing()->accessibleDescription().contains("verse, bars 5-12: unmeasured (no notes in this section)"));
@@ -156,6 +180,17 @@ private slots:
         QCOMPARE(panel.sections().lines.size(), std::size_t(16));
         QCOMPARE(panel.sections().leftOut, std::size_t(2));
         QVERIFY2(panel.sectionNoteText().contains("2 more selected"), qPrintable(panel.sectionNoteText()));
+
+        // The arrow keys in the section table choose the drawn metric.
+        auto* bySection = panel.findChild<QTableWidget*>("compareMetricsSections");
+        QVERIFY(bySection);
+        bySection->setFocus();
+        bySection->setCurrentCell(0, 0);
+        const QString first = QString::fromStdString(panel.sections().lines[0].metric), second = QString::fromStdString(panel.sections().lines[2].metric);
+        QVERIFY(panel.sectionDrawing()->accessibleDescription().startsWith(first + ". "));
+        QTest::keyClick(bySection, Qt::Key_Down);
+        QTest::keyClick(bySection, Qt::Key_Down);
+        QVERIFY(panel.sectionDrawing()->accessibleDescription().startsWith(second + ". "));
 
         // A refused comparison clears the section values; reading wrote nothing.
         panel.setCandidates({});

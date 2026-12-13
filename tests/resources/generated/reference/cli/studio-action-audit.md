@@ -9,7 +9,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the Round 6 f
 | Section | Rows | Coverage |
 |---|---|---|
 | ia | 135 | none 95, planned 15, studio 25 |
-| legacy | 53 | legacy 28, planned 13, studio 12 |
+| legacy | 55 | legacy 30, planned 13, studio 12 |
 | mcp | 83 | mcp 67, planned 6, studio 10 |
 | experiments | 18 | planned 1, studio 17 |
 
@@ -199,6 +199,7 @@ None.
 | midigenesis_ws | album sequence | planned | R6-069 |
 | midigenesis_ws | album set | planned | R6-069 |
 | midigenesis_ws | album show | planned | R6-069 |
+| midigenesis_ws | backup | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | command | studio | do |
 | midigenesis_ws | compose | studio | song create |
 | midigenesis_ws | create | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
@@ -215,6 +216,7 @@ None.
 | midigenesis_ws | merge | studio | branch merge |
 | midigenesis_ws | promote | studio | branch promote |
 | midigenesis_ws | reimport | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
+| midigenesis_ws | restore | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | validate | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 
 ## MCP tools

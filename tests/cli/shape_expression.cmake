@@ -11,7 +11,7 @@
 #      start and duration while the track is shaped; --tempo-map with a locked section exits 5 with no file.
 #   7. (lead 2026-12-13 02:20) with section a (bars 1-4) locked and no control option, the lead's notes in section a
 #      stay as they were and its notes in section b change; --pedal and --expression with a locked section exit 5 with
-#      no file; a region lock on the lead's notes in bar 1 (locks.regions) makes shape exit 5 (shape.lock_violation).
+#      no file; a region lock on the lead's notes in bar 1 (locks.regions) makes shape exit 5 (locks.refused).
 #   cmake -DEXE=<midigenesis> -DSRC=<fixture.mgproj> -DWORK=<scratch dir> -P shape_expression.cmake
 cmake_minimum_required(VERSION 3.25)
 foreach(_v EXE SRC WORK)
@@ -246,8 +246,8 @@ set(_rl [=["[{\"end\":1920,\"id\":\"rl1\",\"kinds\":[\"notes\"],\"reason\":\"kee
 edit_copy("${WORK}/region.mgproj" "${_rl}" metadata locks.regions)
 execute_process(COMMAND "${EXE}" shape "${WORK}/region.mgproj" --track lead --strategy ex_accent_shaping
                         --out "${WORK}/rg_out.mgproj" OUTPUT_QUIET ERROR_VARIABLE _e15 RESULT_VARIABLE _r15)
-if(NOT _r15 EQUAL 5 OR EXISTS "${WORK}/rg_out.mgproj" OR NOT _e15 MATCHES "shape\\.lock_violation")
-    fail("7: a region lock on bar 1: exit ${_r15} (want 5, shape.lock_violation, no file): ${_e15}")
+if(NOT _r15 EQUAL 5 OR EXISTS "${WORK}/rg_out.mgproj" OR NOT _e15 MATCHES "locks\\.refused")
+    fail("7: a region lock on bar 1: exit ${_r15} (want 5, locks.refused, no file): ${_e15}")
 endif()
 
 if(_failures GREATER 0)

@@ -7,8 +7,12 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/ai/ai.h"
 #include "midigenesis/arrange/part_proposals.h"
 #include "midigenesis/core/engine_record.h"
+#include "midigenesis/evolution/evolution.h"
+#include "midigenesis/export/package.h"
+#include "midigenesis/generators/pipeline.h"
 
 using namespace mg;
 
@@ -114,6 +118,12 @@ int theNewPartFollowsTheSong() {
     PP_CHECK(inNewKey.ok() && afterChange.ok() && without.ok());
     PP_CHECK(afterChange->song.tracks[2].notes == inNewKey->song.tracks[2].notes && afterChange->song.tracks[2].notes != without->song.tracks[2].notes);
 
+    // A song without sections is written over all its bars.
+    Composition open = song;
+    open.sections.clear();
+    const auto allBars = arrange::composeNewPart(open, request);
+    PP_CHECK(allBars.ok() && allBars->sections.size() == 1 && allBars->song.tracks[2].notes.back().start >= 7 * kBar);
+
     request.sections = {"chorus"};
     const auto chorus = arrange::composeNewPart(song, request);
     PP_CHECK(chorus.ok() && chorus->sections == std::vector<std::string>{"chorus"});
@@ -180,11 +190,40 @@ int versionsDifferInsideTheBars() {
         const auto again = arrange::composeAlternatives(song, one);
         PP_CHECK(again.ok() && again->versions.size() == 1 && again->versions[0].report.eventHash == version.report.eventHash);
     }
+    // Without chords and after a key change: the same notes as in a song that is in that key from the start.
+    Composition sharp = song, moved = song;
+    sharp.chords.clear();
+    sharp.key = {6, "major"};
+    moved.chords.clear();
+    moved.keyChanges = {{4, {6, "major"}}};
+    arrange::AlternativesRequest later = request;
+    later.startBar = 4;
+    later.endBar = 8;
+    const auto inNewKey = arrange::composeAlternatives(sharp, later), afterChange = arrange::composeAlternatives(moved, later);
+    // Bars on both sides of the change: the key of the first bar counts.
+    arrange::AlternativesRequest across = request;
+    across.startBar = 2;
+    across.endBar = 6;
+    const auto overTheChange = arrange::composeAlternatives(moved, across);
+    moved.keyChanges.clear();
+    const auto oneKey = arrange::composeAlternatives(moved, across);
+    PP_CHECK(overTheChange.ok() && oneKey.ok() && overTheChange->versions[0].song.tracks[0].notes == oneKey->versions[0].song.tracks[0].notes);
+    const auto without = arrange::composeAlternatives(moved, later);
+    PP_CHECK(inNewKey.ok() && afterChange.ok() && without.ok());
+    PP_CHECK(afterChange->versions[0].song.tracks[0].notes == inNewKey->versions[0].song.tracks[0].notes);
+    PP_CHECK(afterChange->versions[0].song.tracks[0].notes != without->versions[0].song.tracks[0].notes);
+
     // The notes that are there already are no alternative: asked again after the first version was accepted, with the same seed.
     arrange::AlternativesRequest same = request;
     same.count = 1;
     const auto next = arrange::composeAlternatives(made->versions[0].song, same);
     PP_CHECK(next.ok() && next->versions[0].report.eventHash != made->versions[0].report.eventHash);
+    // This engine writes the same notes for each seed: fewer versions than asked for, and the answer says so.
+    arrange::AlternativesRequest fixed = request;
+    fixed.track = song.tracks[1].id;
+    fixed.engine = "bass_octave";
+    const auto few = arrange::composeAlternatives(song, fixed);
+    PP_CHECK(few.ok() && few->versions.size() == 1 && few->remark.find("1 of 3") != std::string::npos);
     request.count = 6;
     PP_CHECK(arrange::composeAlternatives(song, request).error().code == "part.count");
     request.count = 3;
@@ -209,11 +248,69 @@ int aPartIsCarriedOn() {
     return 0;
 }
 
+std::vector<int> pitchesFrom(const Track& track, Tick from) {
+    std::vector<int> pitches;
+    for (const Note& n : track.notes)
+        if (n.start >= from) pitches.push_back(n.pitch);
+    return pitches;
+}
+
+// The other ways to write bars again: each uses the key that counts in the first bar it writes.
+int everyWayUsesTheKeyOfItsBars() {
+    Composition still = madeUpSong();
+    still.chords.clear();
+    still.tracks.pop_back();
+    Composition sharp = still, moved = still;
+    sharp.key = {6, "major"};
+    moved.keyChanges = {{4, {6, "major"}}};
+    const Tick chorus = 4 * kBar;
+
+    const auto variation = [&](const Composition& song) { return exporter::makeVariation(song, {"other_lead", TrackRole::Lead, "contour_arch"}, 7); };
+    const auto v1 = variation(sharp), v2 = variation(moved), v3 = variation(still);
+    PP_CHECK(v1.ok() && v2.ok() && v3.ok());
+    PP_CHECK(pitchesFrom(v2->tracks[0], chorus) == pitchesFrom(v1->tracks[0], chorus) && pitchesFrom(v2->tracks[0], chorus) != pitchesFrom(v3->tracks[0], chorus));
+
+    const auto phrase = [&](Composition song) {  // the answer of the model cannot be used, so the engine writes the bars
+        ai::MockProvider useless({"no notes"});
+        const auto made = ai::generatePhraseWithModel(useless, song, song.tracks[0].id, {0, 1, 4, 4, TrackRole::Lead, "phrase"}, "contour_arch", 1);
+        return made.ok() && !made->usedModel ? pitchesFrom(song.tracks[0], chorus) : std::vector<int>{};
+    };
+    PP_CHECK(!phrase(moved).empty() && phrase(moved) == phrase(sharp) && phrase(moved) != phrase(still));
+
+    struct Listener : ai::PlanProvider {  // keeps the request text
+        std::string asked;
+        std::string name() const override { return "listener"; }
+        bool isMock() const override { return true; }
+        ai::ProviderResponse complete(const std::string&, const std::string& user) override {
+            asked = user;
+            return {};
+        }
+    };
+    const auto request = [&](Composition song, int bar) {
+        Listener listener;
+        (void)ai::generatePhraseWithModel(listener, song, song.tracks[0].id, {0, 1, bar, 4, TrackRole::Lead, "phrase"}, "contour_arch", 1);
+        return listener.asked;
+    };
+    PP_CHECK(request(moved, 4).find("key F# major") != std::string::npos && request(moved, 0).find("key A natural_minor") != std::string::npos);
+    PP_CHECK(request(moved, 0) == request(still, 0));
+
+    const auto mutated = [&](Composition song) {
+        song.sections.erase(song.sections.begin());  // only the chorus can be chosen
+        RandomStream random(3);
+        return evo::mutate(song, evo::Mutation::Phrase, random).applied ? pitchesFrom(song.tracks[0], chorus) : std::vector<int>{};
+    };
+    PP_CHECK(!mutated(moved).empty() && mutated(moved) == mutated(sharp) && mutated(moved) != mutated(still));
+
+    PP_CHECK(gen::contextFromComposition(moved).key == still.key && gen::contextFromComposition(moved, 3).key == still.key);
+    PP_CHECK(gen::contextFromComposition(moved, 4).key == sharp.key && gen::contextFromComposition(still, 4).key == still.key);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(part_proposals_check) {
     if (everyOtherPartStays() != 0 || theNewPartFollowsTheSong() != 0 || lockedBarsStayFree() != 0) return 1;
-    if (versionsDifferInsideTheBars() != 0 || aPartIsCarriedOn() != 0) return 1;
+    if (versionsDifferInsideTheBars() != 0 || aPartIsCarriedOn() != 0 || everyWayUsesTheKeyOfItsBars() != 0) return 1;
     std::printf("part_proposals_check: OK\n");
     return 0;
 }

@@ -198,6 +198,7 @@
     "midigenesis_ws album sequence": "planned:R6-069",
     "midigenesis_ws album set": "planned:R6-069",
     "midigenesis_ws album show": "planned:R6-069",
+    "midigenesis_ws backup": "legacy:legacy_ws",
     "midigenesis_ws command": "studio:do",
     "midigenesis_ws compose": "studio:song create",
     "midigenesis_ws create": "legacy:legacy_ws",
@@ -214,6 +215,7 @@
     "midigenesis_ws merge": "studio:branch merge",
     "midigenesis_ws promote": "studio:branch promote",
     "midigenesis_ws reimport": "legacy:legacy_ws",
+    "midigenesis_ws restore": "legacy:legacy_ws",
     "midigenesis_ws validate": "legacy:legacy_ws"
   },
   "mcp": {

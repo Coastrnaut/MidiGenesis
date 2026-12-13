@@ -81,6 +81,11 @@ endforeach()
 add_test(NAME cli.generate.length_and_metre
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DMIDI_INFO=$<TARGET_FILE:mg_core_tests>"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/length_metre" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/generate_length_metre.cmake")
+# MG-1645: a length in time and an option for every field of a brief. Written, not run.
+add_test(NAME backlog.cap_0232.ac02_generate_meter_and_duration_flags
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/meter_duration"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/generate_meter_duration.cmake")
+set_tests_properties(backlog.cap_0232.ac02_generate_meter_and_duration_flags PROPERTIES TIMEOUT 600)
 add_test(NAME cli.export COMMAND midigenesis export "${MG_CLI_OUT}/ref.mgproj" --dir "${MG_CLI_OUT}" --name Composition_cli --replace)
 add_test(NAME cli.reproduce COMMAND midigenesis reproduce "${MG_CLI_OUT}/Composition_cli/generation_settings.json")
 add_test(NAME cli.catalog COMMAND midigenesis catalog)
@@ -146,6 +151,10 @@ add_test(NAME cli.presets COMMAND midigenesis presets)
 set_tests_properties(cli.presets PROPERTIES PASS_REGULAR_EXPRESSION "progressive_trance\t[a-z]+\t4/4\t.*historical.*\n[0-9]+ presets")
 add_test(NAME cli.presets_rejects_arguments COMMAND midigenesis presets extra)
 set_tests_properties(cli.presets_rejects_arguments PROPERTIES WILL_FAIL TRUE)
+# MG-1442: the list narrowed by a text and a metre. Written and compiled, not run.
+add_test(NAME cli.presets.search_and_meter_filter COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/presets_search.cmake")
+set_tests_properties(cli.presets.search_and_meter_filter PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "presets_search: OK")
 # MG-634: prompt aliases (list, resolve, announced fallback) and analysis profile source/basis for every preset.
 add_test(NAME cli.aliases COMMAND midigenesis aliases)
 set_tests_properties(cli.aliases PROPERTIES PASS_REGULAR_EXPRESSION "lofi\tlofi_hiphop\tsynonym\n.*\n[0-9]+ aliases")
@@ -229,6 +238,17 @@ add_test(NAME cli.beat_feel COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigen
     "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/beat_feel" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/beat_feel.cmake")
 set_tests_properties(cli.beat_feel PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "beat_feel: OK")
+# MG-3558: every command that writes a song checks all locks before saving: the shared check with each kind of lock, then the
+# commands (beat-feel keeps; pipeline, mgl patch and mgl compile --base refuse, no file). Written and compiled, not run.
+mg_test_program(mg_core_tests locks_before_saving_check "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/locks_before_saving_check.cpp")
+target_link_libraries(locks_before_saving_check PRIVATE mg_core mg_test_harness)
+target_include_directories(locks_before_saving_check PRIVATE "${MG_TEST_HARNESS_DIR}")
+mg_apply_flags(locks_before_saving_check)
+add_test(NAME cli.locks_before_saving_function COMMAND mg_core_tests locks_before_saving_check function)
+add_test(NAME cli.locks_before_saving_commands COMMAND mg_core_tests locks_before_saving_check commands
+    $<TARGET_FILE:midigenesis> "${CMAKE_CURRENT_BINARY_DIR}/locks_before_saving")
+set_tests_properties(cli.locks_before_saving_function cli.locks_before_saving_commands PROPERTIES
+    TIMEOUT 600 PASS_REGULAR_EXPRESSION "locks_before_saving_check: OK")
 # MG-1469: `midigenesis harmonize` (a chord track under a melody). Written and compiled, not run.
 add_test(NAME cli.harmonize COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
     "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"

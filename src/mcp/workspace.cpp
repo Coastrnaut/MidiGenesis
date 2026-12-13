@@ -13,6 +13,7 @@
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
+#include "midigenesis/orchestration/lock_check.h"
 
 namespace fs = std::filesystem;
 
@@ -212,6 +213,7 @@ Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& s
             return Error{"mcp.workspace.unknown_candidate", "unknown candidate id for this project in this session"};
         work = c->second.project;
     }
+    const Composition before = work.score;
     auto receipt = mgl::applyTransaction(work, tx);
     if (!receipt.ok) {
         std::string msg = "transaction refused";
@@ -219,6 +221,9 @@ Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& s
             if (d.severity == mgl::Severity::Error) { msg = d.code + ": " + d.message; break; }
         return Error{"mcp.workspace.transaction_refused", msg};
     }
+    // MG-3558: no tool stores a candidate that changes locked material.
+    if (const auto st = orch::checkLocksBeforeSaving(before, work.score); !st.ok())
+        return Error{"mcp.workspace.transaction_refused", st.error().code + ": " + st.error().message};
     Candidate c;
     do c.id = newId("c_");
     while (s->candidates.count(c.id));

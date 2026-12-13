@@ -16,6 +16,7 @@
 #include "midigenesis/core/engine_record.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/random.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/generators/drum_feel.h"
 #include "midigenesis/generators/engine_limits.h"
@@ -610,7 +611,8 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 if (std::string_view(kind) == "theme")
                     for (const auto& step : motifs.motifs.at(theme).lineage) operation += ", from " + step;
                 if (followsHarmony(ts)) operation += ", fitted to the harmony";
-                if (!meterBars && placed < static_cast<std::size_t>(whole)) operation += ", cut at the section end";
+                if (meterBars && regrouped != played) operation += ", its bars fitted to the metre of the section";  // MG-1400
+                if (placed < static_cast<std::size_t>(whole)) operation += ", cut at the section end";
                 if (placed > 0)
                     out.motifOccurrences.push_back({theme, at.name, sec.name, c.timeMap.tickToBar(statementStart).bar + 1, static_cast<int>(statement) + 1, operation, placed});
             }
@@ -741,6 +743,14 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 for (auto& n : x.notes) n = *nextHit++;
     }
 
+    std::vector<RegionLock> lockedBars;  // MG-3558: locked sections and region locks of the base that protect notes
+    if (base) {
+        lockedBars = lockedSectionRegions(*base);
+        if (auto locks = regionLocksOf(*base); locks.ok())
+            for (const auto& l : locks.value())
+                if (l.kinds & kRegionNotes) lockedBars.push_back(l);
+    }
+
     // 6. ids: tracks (base ids kept), then generated notes per track in (start, pitch, duration, velocity) order
     for (std::size_t ti = 0; ti < c.tracks.size(); ++ti)
         if (baseTrackId[ti] == 0) c.tracks[ti].id = next++;
@@ -758,7 +768,30 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
             if (p.duration != q.duration) return p.duration < q.duration;
             return p.velocity < q.velocity;
         });
-        for (const auto& [ci, k] : refs) cells[ci].notes[k].id = next++;
+        // MG-3558: a note that sounds in locked bars of the base and equals a base note in everything but its id keeps that id,
+        // so bars in which nothing changes count as unchanged. Without locked bars every note gets a new id, as before.
+        using SameNote = std::tuple<Tick, Tick, int, int, int, std::string>;
+        std::multimap<SameNote, StableId> baseIds;
+        const auto sameNote = [](const Note& n) { return SameNote{n.start, n.duration, n.pitch, n.velocity, static_cast<int>(n.articulation), n.motifId}; };
+        const auto inLockedBars = [&](const Note& n) {
+            return std::any_of(lockedBars.begin(), lockedBars.end(),
+                               [&](const RegionLock& l) { return regionLockCovers(l, baseTrackId[ti]) && noteSoundsIn(n, l); });
+        };
+        if (!lockedBars.empty() && baseTrackId[ti] != 0)
+            for (const auto& bt : base->tracks)
+                if (bt.id == baseTrackId[ti])
+                    for (const auto& n : bt.notes)
+                        if (!n.locked && inLockedBars(n)) baseIds.emplace(sameNote(n), n.id);
+        for (const auto& [ci, k] : refs) {
+            Note& n = cells[ci].notes[k];
+            const auto same = baseIds.empty() ? baseIds.end() : baseIds.find(sameNote(n));
+            if (same == baseIds.end()) {
+                n.id = next++;
+            } else {
+                n.id = same->second;
+                baseIds.erase(same);
+            }
+        }
     }
     c.nextId = next;
     for (const auto& x : cells) {
@@ -802,6 +835,8 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     c.metadata[kPlanCompilerMetadata] = kCompilerId;
     if (doc.genre) c.metadata["mgl.genre"] = *doc.genre;  // MG-1396: `analyze` compares it with the brief
     c.metadata["mgl.seed"] = std::to_string(options.seed);
+    if (base)  // MG-3558: the region locks stay with the song
+        if (const auto locks = base->metadata.find(kRegionLocksKey); locks != base->metadata.end()) c.metadata[kRegionLocksKey] = locks->second;
     // MG-1539 / MG-760: the compile switches that change the notes are stored with the song (only when not the
     // default, so every existing song keeps its bytes), so a later replay of the stored plan gives the same notes.
     if (options.followChords) c.metadata["mgl.follow_chords"] = "on";

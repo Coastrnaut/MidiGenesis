@@ -29,13 +29,15 @@ bool isSpecialistRole(std::string_view role);
 std::vector<std::string> aiSongSessionRoles();
 
 // MG-3517: the specialists that the AI song flow does not use today (harmony, percussion, counterpoint, expression). A song's
-// result lists each as run or not run, so nobody believes that one of them worked on it. Computed from the session's roles.
+// result lists each as run or not run, so nobody believes that one of them worked on it. Computed from the session's roles
+// and the turns that came: a planned role that never started did not run.
 struct SongSpecialist {
     std::string role;
     bool run = false;
     std::string reason;  // only when it did not run
 };
-std::vector<SongSpecialist> songSpecialists(const std::vector<std::string>& roleOrder, const std::vector<std::string>& skippedRoles);
+std::vector<SongSpecialist> songSpecialists(const std::vector<std::string>& roleOrder, const std::vector<std::string>& skippedRoles,
+                                            const std::vector<std::string>& startedRoles);
 // The same list for a command that makes the song from the plan and runs no role.
 std::vector<SongSpecialist> songSpecialistsWithoutRoles();
 // "Not run for this song: harmony specialist (...), ..."; "" when all four ran.

@@ -28,6 +28,13 @@
 
 - [x] CHK007 Can "each bar once" be decided from the answer alone? [Measurability, Spec §SC-001]
 
+## Questions added in the run of its own (2026-12-13)
+
+- [x] CHK008 Is it said what becomes of the record when two versions of a song are merged? [Gap, Spec FR-003]
+- [x] CHK009 Is it said which bars a regeneration counts for when locked notes stay inside a bar? [Clarity, Spec FR-003]
+
 ## Notes
 
 Reviewed on 2026-12-13, each item against spec, plan and contracts. CHK005 was open at first: FR-004 now says which parts are meant. All others were met as written.
+
+Run of its own on 2026-12-13, every item from the start, against the spec, the data model and the code. CHK008 and CHK009 were open: the data model now answers CHK009, and CHK008 showed a fault in the code (amendment 001). All others are met.

@@ -35,6 +35,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/validate.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/evolution/campaign.h"
 #include "midigenesis/export/ab_loudness.h"
 #include "midigenesis/export/loop_audition.h"
@@ -59,6 +60,7 @@
 #include "midigenesis/midi/song_open.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/theory/opened_song.h"
+#include "brief_options.h"
 #include "option_table.h"
 #include "param_parse.h"
 
@@ -84,7 +86,7 @@ struct Args {
 const std::map<std::string, cli::OptionTable>& commandOptions() {
     static const std::map<std::string, cli::OptionTable> t = {
         {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title", "one-note-riff", "drum-rules",
-                       "bass-budget"},
+                       "bass-budget", "duration", "mood", "instruments", "constraints", "layers", "tuning", "beats"},
                       {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "drums-follow-bass", "kick-bass"}}},
         {"beat-feel", {{"track", "delay-beats", "delay-ms", "swing", "regions", "out"}, {}}},
         {"bass-lag", {{"bass", "drums", "window"}, {}}},
@@ -103,7 +105,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"campaign", {{"dir", "max-jobs", "resume", "guard"}, {}}},
         {"reproduce", {{}, {}}},
         {"catalog", {{"control", "values", "declares", "chord-shift"}, {"chord-response"}}},
-        {"presets", {{}, {}}},
+        {"presets", {{"search", "meter"}, {}}},
         {"aliases", {{"resolve"}, {}}},
         {"strategies", {{"search", "category", "role", "seed-policy", "pins"}, {"include-disabled"}}},
         {"preview", {{"param", "seed", "pins", "role", "start-bar", "bars", "manifest", "out"}, {"strict"}}},
@@ -120,11 +122,18 @@ Args toArgs(const cli::ParsedOptions& p) {
 }
 int fail(int code, const std::string& msg) { std::cerr << "error: " << msg << "\n"; return code; }
 
+// MG-3558: call this after a change and before the first file is written. Prints which lock is touched and returns 5, or
+// returns 0. Use: `if (int rc = refuseLocked(before, comp); rc != 0) return rc;` with `before` a copy of the song as read.
+int refuseLocked(const Composition& before, const Composition& after) {
+    const auto st = orch::checkLocksBeforeSaving(before, after);
+    return st.ok() ? 0 : fail(5, "[" + st.error().code + "] " + st.error().message);
+}
+
 int usage() {
     std::cout << "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
                  "usage:   (a song file may also be a MusicXML score: .musicxml or .xml)\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj]\n"
                  "  midigenesis validate FILE.mid [--lenient]\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -141,7 +150,7 @@ int usage() {
                  "  midigenesis campaign --resume DIR [--max-jobs N]\n"
                  "  midigenesis reproduce generation_settings.json\n"
                  "  midigenesis catalog [ID [--control PARAM [--values A,B,...] [--declares pitch,onset,duration,velocity,count]] [--chord-response [--chord-shift N]]]\n"
-                 "  midigenesis presets   (genre profiles accepted by generate --preset; last line is the total)\n"
+                 "  midigenesis presets [--search TEXT] [--meter N/D]   (genre profiles accepted by generate --preset; last line is the total)\n"
                  "  midigenesis aliases [--resolve TEXT]   (prompt words that select a preset; last line is the total)\n"
                  "  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]\n"
                  "  midigenesis additive-compare --groups A+B+C --with D+E+F [--hats-per-unit 1..4] [--bars N] [--out FOLDER]\n"
@@ -214,7 +223,40 @@ std::optional<std::pair<int, int>> parseMeter(const std::string& text) {
     return std::pair{numerator, denominator};
 }
 
-Result<gen::ComposeRequest> requestFrom(const Args& a) {
+// MG-1645: the parts of --instruments and the whole number of bars nearest to --duration.
+Status applyBriefOptions(gen::ComposeRequest& r, const cli::BriefOptions& b) {
+    auto preset = gen::findPreset(r.preset);
+    if (!preset) return preset.error();
+    if (!b.parts.empty()) {
+        r.roles.clear();
+        for (const auto& part : ai::partsForInstruments(preset.value(), b.parts)) {
+            r.roles.push_back(part.role);
+            const auto& own = preset.value().roles;
+            const bool inPreset = std::any_of(own.begin(), own.end(), [&](const gen::RoleSpec& rs) { return rs.role == part.role; });
+            if (!inPreset) r.strategyOverride.emplace(part.role, part.engine);  // the engine of a prompt stays
+        }
+    }
+    if (b.brief.durationSeconds && r.meterNumerator > 0 && r.meterDenominator > 0) {  // a bad metre is refused by the song engine
+        const double barSeconds = r.meterNumerator * 4.0 / r.meterDenominator * 60.0 / r.tempo.value_or(preset.value().tempoDefault);
+        r.totalBars = static_cast<int>(std::clamp(std::round(*b.brief.durationSeconds / barSeconds), 1.0, 1e6));
+    }
+    return okStatus();
+}
+
+// "parts: piano, winds (asked for); drums, bass, lead (kept from the profile house)": MG-1645, with --instruments only.
+std::string partsLine(const gen::ComposeRequest& r, const std::vector<TrackRole>& asked) {
+    const auto preset = gen::findPreset(r.preset);
+    std::string named, kept, added;
+    for (const TrackRole role : r.roles) {
+        const bool own = preset.ok() && std::any_of(preset.value().roles.begin(), preset.value().roles.end(), [&](const gen::RoleSpec& rs) { return rs.role == role; });
+        std::string& list = std::find(asked.begin(), asked.end(), role) != asked.end() ? named : own ? kept : added;
+        list += (list.empty() ? "" : ", ") + roleName(role);
+    }
+    return "parts: " + named + " (asked for)" + (kept.empty() ? "" : "; " + kept + " (kept from the profile " + r.preset + ")") +
+           (added.empty() ? "" : "; " + added + " (from --strategy)");
+}
+
+Result<gen::ComposeRequest> requestFrom(const Args& a, const cli::BriefOptions& brief) {
     using R = Result<gen::ComposeRequest>;
     gen::ComposeRequest r;
     // MG-653: cmdGenerate has already checked --seed and --tempo with the shared parser (cli/param_parse.h).
@@ -248,7 +290,16 @@ Result<gen::ComposeRequest> requestFrom(const Args& a) {
     if (a.has("form")) { r.form = a.get("form"); r.sections.clear(); }
     // MG-1395: cmdGenerate has already checked the text of both options; the song engine checks their range.
     if (a.has("bars")) r.totalBars = static_cast<int>(std::clamp(std::floor(*cli::parseNumber(a.get("bars"))), -1.0, 1e6));
-    if (a.has("meter")) std::tie(r.meterNumerator, r.meterDenominator) = *parseMeter(a.get("meter"));
+    if (a.has("meter")) {
+        std::tie(r.meterNumerator, r.meterDenominator) = *parseMeter(a.get("meter"));
+    }
+    if (a.has("beats")) {  // MG-1645: opt-in; the metre may come from --meter, the profile or the prompt
+        r.compoundBeats = r.meterDenominator == 8 && (r.meterNumerator == 6 || r.meterNumerator == 9 || r.meterNumerator == 12);
+        if (!r.compoundBeats)
+            return R::fail("cli.beats", "--beats dotted needs a metre of 6/8, 9/8 or 12/8; this song is in " + std::to_string(r.meterNumerator) + "/" +
+                                            std::to_string(r.meterDenominator));
+    }
+    if (auto st = applyBriefOptions(r, brief); !st.ok()) return st.error();
     if (a.has("title")) r.title = a.get("title");
     if (a.has("strategy")) {  // MG-252: select catalog strategies per role
         auto preset = gen::findPreset(r.preset);
@@ -270,7 +321,7 @@ Result<gen::ComposeRequest> requestFrom(const Args& a) {
             // A role outside the preset joins the song: list the preset roles explicitly plus the new one.
             bool inPreset = false;
             for (const auto& rs : preset.value().roles) inPreset = inPreset || rs.role == role.value();
-            if (!inPreset) {
+            if (!inPreset || a.has("instruments")) {  // MG-1645: --instruments may have left a preset role out
                 if (r.roles.empty()) for (const auto& rs : preset.value().roles) r.roles.push_back(rs.role);
                 if (std::find(r.roles.begin(), r.roles.end(), role.value()) == r.roles.end()) r.roles.push_back(role.value());
             }
@@ -332,7 +383,10 @@ int cmdGenerate(const Args& a) {
         if (auto* f = std::get_if<cli::ParseFailure>(&b)) return fail(f->exitCode, f->message);
     }
     if (a.has("meter") && !parseMeter(a.get("meter"))) return fail(2, "--meter needs N/D, for example 3/4, got '" + a.get("meter") + "'");
-    auto req = requestFrom(a);
+    if (a.has("beats") && a.get("beats") != gen::kDottedBeats) return fail(2, "--beats takes only the word dotted, got '" + a.get("beats") + "'");
+    const auto brief = cli::readBriefOptions(a.opts);  // MG-1645
+    if (brief.exitCode != 0) return fail(brief.exitCode, brief.message);
+    auto req = requestFrom(a, brief);
     if (!req) return fail(5, req.error().message);
     gen::ComposeReport report;
     auto c = gen::composeSong(req.value(), &report);
@@ -382,6 +436,7 @@ int cmdGenerate(const Args& a) {
         withReq.metadata["request"] = exporter::requestToJson(req.value()).dump();
         if (!keyLine.empty()) withReq.metadata["promptKey"] = keyLine;
         if (!tempoLine.empty()) withReq.metadata["promptTempo"] = tempoLine;
+        if (!brief.unused.empty()) withReq.metadata["brief"] = composer::canonicalBriefText(brief.brief);  // MG-1645
         auto ps = saveProject(a.get("project"), withReq);
         if (!ps) return fail(3, ps.error().message);
     }
@@ -396,6 +451,16 @@ int cmdGenerate(const Args& a) {
         else
             std::cout << "prompt preset: " << res.announcement << "\n";
     }
+    if (!brief.parts.empty()) std::cout << partsLine(req.value(), brief.parts) << "\n";  // MG-1645
+    if (brief.brief.durationSeconds) {  // MG-1645: whole bars, so the length made stands beside the length asked for
+        const int bars = c.value().totalBars();
+        char made[32];
+        std::snprintf(made, sizeof made, "%.1f", c.value().timeMap.tickToSeconds(c.value().timeMap.barToTick(bars)));
+        std::cout << "length: " << made << " seconds in " << bars << " bars (asked for " << a.get("duration") << ")\n";
+    }
+    for (const auto& option : brief.unused)
+        std::cout << "notice: " << option << " changed no note: the offline engines do not read it"
+                  << (a.has("project") ? " (kept in the project file)" : "") << "\n";
     std::size_t notes = 0;
     for (auto& t : c.value().tracks) notes += t.notes.size();
     std::cout << "wrote " << a.get("out") << " bars=" << c.value().totalBars() << " tracks=" << c.value().tracks.size() << " notes=" << notes
@@ -842,14 +907,23 @@ int cmdReproduce(const Args& a) {
 }
 
 // MG-300: list the genre profiles accepted by `generate --preset` (id, family, metre, default tempo, name);
-// the last line is the total, which the documentation checker compares with the documented count.
+// the last line is the total, which the documentation checker compares with the documented count. MG-1442: --search and
+// --meter list only the profiles that fit.
 int cmdPresets(const Args& a) {
-    if (!a.positional.empty() || !a.opts.empty()) return usage();
-    const auto& profiles = gen::genreProfiles();
-    for (const auto& p : profiles)
+    if (!a.positional.empty()) return usage();
+    if (a.has("search") && gen::normalizePromptWords(a.get("search")).empty()) return fail(2, "--search needs a text with a letter or a digit");
+    std::optional<std::pair<int, int>> meter;
+    if (a.has("meter")) {
+        meter = parseMeter(a.get("meter"));
+        if (!meter) return fail(2, "--meter needs N/D, for example 3/4, got '" + a.get("meter") + "'");
+    }
+    const auto ids = gen::findPresetIds(a.get("search"), meter);
+    for (const auto& p : gen::genreProfiles()) {
+        if (std::find(ids.begin(), ids.end(), p.preset.id) == ids.end()) continue;
         std::cout << p.preset.id << "\t" << p.family << "\t" << p.meterNumerator << "/" << p.meterDenominator << "\t"
                   << p.preset.tempoDefault << "\t" << p.preset.name << (p.historical ? "\thistorical" : "") << "\n";
-    std::cout << profiles.size() << " presets\n";
+    }
+    std::cout << ids.size() << " presets\n";
     return 0;
 }
 
@@ -993,16 +1067,6 @@ int cmdStrategies(const Args& a) {
 // MG-1536: shapes the notes of one track with an ex_* expression strategy (velocity, timing, duration and articulation;
 // pitches, order and count never change) and, opt-in, writes its tempo map (--tempo-map), sustain pedal (--pedal, CC64)
 // and expression controller (--expression, CC11). Writes a project (.mgproj) or a MIDI file; the input is not changed.
-// Lead 2026-12-13 02:20: the last check before a song command saves. Every lock of the song before the change (locked
-// tracks, notes, sections and region locks, all kinds) must hold in the song after it; otherwise nothing is written.
-int refuseLockViolations(const std::string& code, const Composition& before, const Composition& after) {
-    const auto v = orch::lockViolations(before, after);
-    if (v.empty()) return 0;
-    std::string list;
-    for (const auto& k : v) list += (list.empty() ? "" : ", ") + k;
-    return fail(5, "[" + code + "] the change would alter locked material (" + list + "); nothing was written");
-}
-
 int cmdShape(const Args& a) {
     if (a.positional.size() != 1 || !a.has("track") || !a.has("strategy") || !a.has("out")) return usage();
     if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
@@ -1021,7 +1085,7 @@ int cmdShape(const Args& a) {
     if (track == comp.tracks.end()) return fail(5, "no track named '" + a.get("track") + "'");
     // MG-1536 make-up (amendment 001 FR-008, lead 2026-12-13 02:20): locks before the change. A locked track is refused;
     // controls are refused while any section is locked; locked notes and notes sounding in a locked section come back
-    // as given; and the song before and after must keep every lock (refuseLockViolations, also region locks).
+    // as given; and the song before and after must keep every lock (refuseLocked, MG-3558, also region locks).
     if (track->locked) return fail(5, "[shape.locked] track '" + track->name + "' is locked");
     gen::ex::ExpressionControlOptions o;
     o.tempo = a.has("tempo-map");
@@ -1077,7 +1141,7 @@ int cmdShape(const Args& a) {
         controls = ec.value().controls.size();
     }
     comp.metadata[markerKey] = id + (o.tempo ? ";tempo-map" : "") + (o.pedal ? ";pedal" : "") + (o.expression ? ";expression" : "");
-    if (int rc = refuseLockViolations("shape.lock_violation", before, comp); rc != 0) return rc;
+    if (int rc = refuseLocked(before, comp); rc != 0) return rc;  // MG-3558
     const std::string out = a.get("out");
     const std::string inPath = a.positional[0];
     if (controlsAsked && !(inPath.size() > 7 && inPath.substr(inPath.size() - 7) == ".mgproj"))
@@ -1146,19 +1210,22 @@ int cmdBeatFeel(const Args& a) {
     auto track = std::find_if(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == a.get("track"); });
     if (track == comp.tracks.end()) return fail(5, "no track named '" + a.get("track") + "'");
     if (track->locked) return fail(5, "[beat_feel.locked] track '" + track->name + "' is locked");
-    // MG-3496 follow-up (lead 2026-12-13 00:53): notes starting in a locked section stay exactly as they are (held as
-    // locked while the feel is applied, their own lock flags restored after), as the energy tools leave locked
-    // sections alone. locked_kept counts every held note the feel would have moved (locked notes and notes in locked
-    // sections); locked_section_notes counts the notes in locked sections.
+    // MG-3558: notes that sound in locked bars (a locked section, or a region lock that protects the notes of this track) stay
+    // exactly as they are: held as locked while the feel is applied, their own lock flags restored after. locked_kept counts
+    // every held note the feel would have moved; locked_section_notes counts the notes held only for the locked bars.
+    const Composition before = comp;
     const std::vector<Note> original = track->notes;
+    std::vector<RegionLock> lockedBars = lockedSectionRegions(comp);
+    if (auto locks = regionLocksOf(comp))
+        for (const auto& l : locks.value())
+            if ((l.kinds & kRegionNotes) && regionLockCovers(l, track->id)) lockedBars.push_back(l);
+    auto inLockedBars = [&](const Note& n) { return std::any_of(lockedBars.begin(), lockedBars.end(), [&](const RegionLock& l) { return noteSoundsIn(n, l); }); };
     int inLockedSections = 0;
     for (auto& n : track->notes)
-        for (const auto& sec : comp.sections)
-            if (sec.locked && n.start >= comp.timeMap.barToTick(sec.startBar) && n.start < comp.timeMap.barToTick(sec.startBar + sec.bars)) {
-                if (!n.locked) ++inLockedSections;
-                n.locked = true;
-                break;
-            }
+        if (!n.locked && inLockedBars(n)) {
+            ++inLockedSections;
+            n.locked = true;
+        }
     gen::BeatFeelReport rep;
     auto felt = gen::applyBeatFeel(track->notes, comp.timeMap, spec, &rep);
     if (!felt) return fail(5, "[" + felt.error().code + "] " + felt.error().message);
@@ -1184,12 +1251,23 @@ int cmdBeatFeel(const Args& a) {
     }
     // Both steps keep the notes' order and count; restore each note's own lock flag, then put the notes in time order.
     if (track->notes.size() != original.size()) return fail(6, "beat-feel changed the number of notes");
-    for (std::size_t i = 0; i < original.size(); ++i) track->notes[i].locked = original[i].locked;
+    int stayedOutside = 0;
+    for (std::size_t i = 0; i < original.size(); ++i) {
+        track->notes[i].locked = original[i].locked;
+        if (inLockedBars(track->notes[i]) && !inLockedBars(original[i])) {  // MG-3558: nothing is moved into locked bars
+            track->notes[i] = original[i];
+            ++stayedOutside;
+        }
+    }
     track->sortEvents();
+    if (int rc = refuseLocked(before, comp); rc != 0) return rc;
     if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
     std::cout << "beat_feel track=" << track->name << " delayed=" << rep.delayed << " swung=" << rep.swung << " unchanged=" << rep.unchanged
               << " locked_kept=" << rep.lockedKept << " locked_section_notes=" << inLockedSections
               << " other_tracks_unchanged=true\n";
+    if (stayedOutside > 0)
+        std::cout << "note: " << stayedOutside << (stayedOutside == 1 ? " note would have moved into locked bars and stayed where it was\n"
+                                                                      : " notes would have moved into locked bars and stayed where they were\n");
     for (std::size_t i = 0; i < regionResults.size(); ++i) {
         const auto& r = regionResults[i];
         std::cout << "region " << (i + 1) << " bars " << (comp.timeMap.tickToBar(r.region.start).bar + 1) << "-" << comp.timeMap.tickToBar(r.region.end).bar
@@ -1301,7 +1379,7 @@ int cmdHarmonize(const Args& a) {
             std::any_of(x.notes.begin(), x.notes.end(), [&](const Note& n) { return n.start >= a0 && n.start < b0; }))
             oldPlayers.push_back(x.name);
     comp.tracks.push_back(std::move(t));
-    if (int rc = refuseLockViolations("harmonize.lock_violation", before, comp); rc != 0) return rc;
+    if (int rc = refuseLocked(before, comp); rc != 0) return rc;  // MG-3558
     if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
     std::cout << "harmonize melody=" << melName << " grammar=" << o.grammar << " bars=" << (firstBar + 1) << "-" << (lastBar + 1)
               << " spans=" << rep.spans << " strong_notes=" << rep.strongNotes << " chord_tones=" << rep.strongChordTones << " share=";
@@ -1372,12 +1450,12 @@ int cmdRestyle(const Args& a) {
     if (!comp.keyDeclared) std::cout << "note: the file declares no key; restyling in " << assumedKeyText(comp.key) << " (assumed)\n";
     RandomStream rng(seed);
     gen::RestyleReport rep;
-    auto out = gen::restyleBars(track->notes, gen::contextFromComposition(comp), static_cast<int>(first - 1), static_cast<int>(last - 1), o, rng, &rep);
+    auto out = gen::restyleBars(track->notes, gen::contextFromComposition(comp, static_cast<int>(first - 1)), static_cast<int>(first - 1), static_cast<int>(last - 1), o, rng, &rep);
     if (!out) return fail(5, "[" + out.error().code + "] " + out.error().message);
     track->notes = out.value();
     for (auto& n : track->notes)
         if (n.id == 0) n.id = comp.allocateId();
-    if (int rc = refuseLockViolations("restyle.lock_violation", before, comp); rc != 0) return rc;
+    if (int rc = refuseLocked(before, comp); rc != 0) return rc;  // MG-3558
     if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
     std::cout << "restyle track=" << track->name << " bars=" << first << "-" << last << " seed=" << seed << " notes_in=" << rep.notesIn
               << " notes_out=" << rep.notesOut << " outside_kept=" << rep.outsideKept << " kept_original=" << rep.keptOriginal << "\n";
@@ -1751,7 +1829,7 @@ int cmdPipeline(const Args& a) {
         c.key = fx.key;
         c.chords = fx.chords;
     }
-    auto res = gen::runPipeline(p.value(), gen::contextFromComposition(c));
+    auto res = gen::runPipeline(p.value(), gen::contextFromComposition(c, p.value().startBar));
     if (!res) return fail(6, "[" + res.error().code + "] " + res.error().message);
     if (a.has("json")) std::cout << gen::pipelineResultJson(res.value()).dump(1) << "\n";
     else {
@@ -1760,12 +1838,14 @@ int cmdPipeline(const Args& a) {
                       << " notes=" << r.notesOut << (r.skipped ? " skipped=" + std::to_string(r.skipped) : "") << " sha256=" << r.fingerprint << "\n";
         std::cout << "pipeline sha256=" << res.value().fingerprint << " seed=" << p.value().seed << "\n";
     }
+    const Composition before = c;
     auto rep = gen::applyPipeline(c, p.value(), res.value());
     if (!rep) return fail(6, "[" + rep.error().code + "] " + rep.error().message);
     for (const auto& o : rep.value().outputs)
         std::cout << "output " << o.layer << " track=" << o.track << (o.created ? " created" : "") << " removed=" << o.removed << " added=" << o.added
                   << " dropped=" << o.dropped << " clipped=" << o.clipped << "\n";
     if (a.has("out")) {
+        if (int rc = refuseLocked(before, c); rc != 0) return rc;  // MG-3558
         auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c)));
         if (!st) return fail(3, st.error().message);
         std::cout << "wrote " << a.get("out") << " tracks=" << c.tracks.size() << "\n";

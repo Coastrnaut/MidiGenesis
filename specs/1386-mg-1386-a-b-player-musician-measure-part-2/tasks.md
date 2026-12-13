@@ -39,3 +39,11 @@ T001, T002, T003, T004, then T005 and T006; T007..T010 last.
 ## Implementation strategy
 
 T001..T004 give the switch; T005 and T006 make the time view fully usable.
+
+## Phase 6: Convergence
+
+- [x] T011 Show the same bars again after time and back to beats when the musician had zoomed or scrolled before, in `src/gui/timeline_compare_panel.cpp`, with a zoom before the switch in `beatAndTimeViews` per SC-002 (contradicts)
+
+## Phase 7: Convergence (a test for each half)
+
+- [x] T012 Slot marksAndChoicesOnBothAxes in tests/gui/test_timeline_compare_panel.cpp: the mark of a changed bar stands at its bar on both axes, two tempo changes, section and track chosen on both axes, scrolling in the time view, ticks unchanged on the beat axis, and the axis stays with other versions, per FR-002, FR-003, FR-004, FR-005 and FR-007 (partial) (written, not run)

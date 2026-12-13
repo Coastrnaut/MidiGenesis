@@ -14,15 +14,28 @@ namespace mg::gen {
 
 using theory::Scale;
 
+// MG-1645: a song made with dotted beats says so in its metadata ("beats" = "dotted"), so that notes made for it later
+// count the same way (contextFromComposition in pipeline.h reads it). Other songs have no such entry.
+inline constexpr const char* kBeatsMetadata = "beats";
+inline constexpr const char* kDottedBeats = "dotted";
+
 // Common harmonic/temporal context for generators.
 struct Context {
     TimeMap timeMap{480};
     KeySignature key{0, "major"};
     std::vector<ChordEvent> chords;  // harmony timeline (may be empty)
+    // MG-1645: drums, bass, arpeggio and accompaniment patterns count three eighths as one beat in 6/8, 9/8 and 12/8
+    // (bars with a multiple of 3 eighths, more than 3). false = every eighth is a beat, as in stored songs.
+    bool compoundBeats = false;
     Scale scale() const;
     const ChordEvent* chordAt(Tick t) const;
     Tick barTick(int bar) const { return timeMap.barToTick(bar); }
     Tick beatTicks(int bar = 0) const { return timeMap.ticksPerBeat(bar); }
+    // True when the patterns of this bar count dotted beats of three eighths.
+    bool compound(int bar) const {
+        const MeterChange m = timeMap.meterAtBar(bar);
+        return compoundBeats && m.denominator == 8 && m.numerator > 3 && m.numerator % 3 == 0;
+    }
 };
 
 // ---------------- MG-031 contour ----------------

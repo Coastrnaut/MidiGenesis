@@ -22,3 +22,11 @@
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007.
+
+## Phase 4: Convergence
+
+- [X] T009 Say in the list of theme statements that the bars were fitted to the section, and that a statement was cut at the section end; a fitted theme was listed "as written" per Constitution, nothing silent (partial)
+
+## Phase 5: Convergence (a test for each half)
+
+- [x] T010 mgl_theme_meter_check: rests and pitches in their order with a rest on beat 1, the harmony-length checks with and without METER, the JSON form and the plan kept in a project, per FR-002, FR-003, FR-004 and FR-006 (partial) (written, not run)
