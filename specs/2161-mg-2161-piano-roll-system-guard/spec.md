@@ -11,6 +11,17 @@ same pitch still sounds on that track. A MIDI file cannot hold two such notes; t
 (MG-830), and the plan text moves the second one to an extra lane (MG-665). No list says which engines do this, and no test
 checks every engine from the note list to the file and back.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Should an engine that repeats a sounding pitch be corrected? → A: No. Engine output is frozen; the engine is listed and the note is kept through export and plan
+- Q: Is a press without a movement also refused with the message? → A: Yes, any gesture that holds the button; the person did not get what the press would have done
+- Q: What happens on the release after the refusal? → A: Nothing; the gesture is over
+- Q: Where is the list kept? → A: In a small text file beside the test fixtures, one engine per line with a reason
+
 ## User Scenarios & Testing
 
 ### User Story 1 - A drag that lost its track is refused with a reason (Priority: P1)
