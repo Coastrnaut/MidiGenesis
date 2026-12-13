@@ -10,6 +10,14 @@ exact beats (PATCH), so a smooth sweep needs a line for each step.
 
 ## Clarifications
 
+### Session 2026-12-13
+
+The lead decided in advance that the documented default is taken where it can be changed later.
+
+- Q: Where is a curve stated? → A: in the block that a track already has for one section, with controller number, start and end value.
+- Q: How fine is a curve? → A: one event for each value that changes, at most eight per quarter note.
+- Q: Is the controller reset after the section? → A: no; the plan sets it again where it wants to.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - A sweep in one line (Priority: P1)
