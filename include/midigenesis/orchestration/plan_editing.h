@@ -52,6 +52,7 @@ struct PlanBrief {
     std::vector<std::string> instruments;
     std::vector<std::string> constraints;
     int layers = 0;  // MG-3538: the number of TRACKs the person chose; 0 = none chosen (not written to the stored draft)
+    std::string tuning;  // MG-3538: theory::lowTunings() id; "" = standard (not written)
     bool operator==(const PlanBrief&) const = default;
 };
 

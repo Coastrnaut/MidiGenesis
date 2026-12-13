@@ -17,6 +17,7 @@
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/theme_follow.h"
 #include "midigenesis/mgl/timeline.h"
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::mgl {
@@ -58,6 +59,8 @@ TrackRole resolveRole(const TrackStmt& t) {
 // (src/mgl/arrangement.cpp resolveProgram): PROGRAM, else the INSTRUMENT's program, else the role default's.
 // This is the single place the lint reads the gate range from.
 const theory::InstrumentProfile& gateRange(const TrackStmt& t, TrackRole role) {
+    if (t.instrument && !t.program)  // MG-3538: a low tuned bass or guitar, named by the plan
+        if (const auto* low = theory::lowTunedInstrument(std::string_view(*t.instrument)); low && low->role == role) return *low;
     int program = theory::defaultInstrumentFor(role).program;
     if (t.program) program = *t.program;
     else if (t.instrument)

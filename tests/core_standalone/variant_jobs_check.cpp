@@ -119,6 +119,21 @@ std::string validation() {
     VJ_CHECK(code(s) == "orch.variant.tracks");
     s.tracks = {"Bass", "Bass"};
     VJ_CHECK(code(s) == "orch.variant.tracks");
+    // MG-3538: tracks of one group are one choice; without groups the limit stays at 8 tracks.
+    Composition song;
+    std::vector<std::string> names;
+    for (int i = 0; i < 12; ++i) {
+        Track track;
+        track.name = "LAYER_" + std::string(1, static_cast<char>('A' + i));
+        names.push_back(track.name);
+        song.tracks.push_back(track);
+    }
+    VJ_CHECK(variantChoices(song, names) == 12);
+    for (int i = 0; i < 8; ++i) song.tracks[static_cast<std::size_t>(i)].group = "Guitars";
+    VJ_CHECK(variantChoices(song, names) == 5);
+    s = bassSpec(t);
+    s.tracks = std::vector<std::string>(names.begin(), names.begin() + 9);
+    VJ_CHECK(code(s) == "ok");  // the names alone do not tell the groups: the service counts the choices
     s = bassSpec(t);
     s.engine = "Bad Engine";
     VJ_CHECK(code(s) == "orch.variant.engine");

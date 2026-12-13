@@ -9,6 +9,7 @@
 #include <set>
 #include <utility>
 
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/workspace/content_hash.h"
 
 namespace mg::orch {
@@ -303,6 +304,8 @@ std::vector<PlanDiagnostic> validatePlanDraft(const PlanDraft& d) {
         add(out, "plan.duration", "brief.targetSeconds", "The target duration must be unspecified (0) or 1 to 3600 seconds");
     if (b.layers != 0 && (b.layers < kMinSongLayers || b.layers > kMaxSongLayers))
         add(out, "plan.layers", "brief.layers", "The number of layers must be between 2 and 32, or not chosen");
+    if (!b.tuning.empty() && !theory::findLowTuning(b.tuning))
+        add(out, "plan.tuning", "brief.tuning", "The tuning must be drop_d, drop_c_sharp or drop_c, or not chosen");
     if (d.sections.empty()) add(out, "plan.sections", "sections", "A plan needs at least one section");
     std::set<std::string> labels;
     for (std::size_t i = 0; i < d.sections.size() && i < kMaxPlanSections; ++i) {
@@ -466,6 +469,7 @@ Json planDraftToJson(const PlanDraft& d) {
     b["instruments"] = listJson(d.brief.instruments);
     b["constraints"] = listJson(d.brief.constraints);
     if (d.brief.layers != 0) b["layers"] = Json(d.brief.layers);  // MG-3538: older drafts keep their bytes
+    if (!d.brief.tuning.empty()) b["tuning"] = Json(d.brief.tuning);
     j["brief"] = b;
     Json secs = Json::array();
     for (const auto& s : d.sections) {
@@ -504,6 +508,10 @@ Result<PlanDraft> planDraftFromJson(const Json& j) {
     if (b.contains("layers")) {
         if (!b["layers"].isInt()) return R::fail("orch.plan.record", "brief.layers is not an integer");
         d.brief.layers = toInt(b["layers"]);
+    }
+    if (b.contains("tuning")) {
+        if (!b["tuning"].isString()) return R::fail("orch.plan.record", "brief.tuning is not text");
+        d.brief.tuning = b["tuning"].asString();
     }
     for (const char* f : {"instruments", "constraints"}) {
         if (!b[f].isArray()) return R::fail("orch.plan.record", std::string("brief.") + f + " is not a list");

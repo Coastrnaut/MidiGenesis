@@ -356,7 +356,8 @@ bool AiSongFlow::approvePlan() {
     }
     const std::optional<orch::PlanDraft> reviewed = review_ ? review_() : std::nullopt;
     orch::PlanDraft draft = reviewed.value_or(proposal_->draft);
-    draft.brief.layers = proposal_->draft.brief.layers;  // MG-3538: the Plan editor has no field for it
+    draft.brief.layers = proposal_->draft.brief.layers;  // MG-3538: the Plan editor has no field for these two
+    draft.brief.tuning = proposal_->draft.brief.tuning;
     // MG-1280: each conflicting field takes the plan's value when its choice is on and the brief's value otherwise (the
     // per-field choice decides, not a value typed in the Plan editor); the decisions are recorded at adoption.
     const std::vector<orch::PlanDivergence> conflicts = proposal_->divergences;

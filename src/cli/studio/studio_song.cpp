@@ -141,6 +141,7 @@ Result<BriefInput> readBriefFile(const Json& params) {
                                                   "; nothing was saved");
     }
     if (params["layers"].isInt()) in.brief.layers = static_cast<int>(params["layers"].asInt());  // MG-3538: --layers wins over the file
+    if (params["tuning"].isString()) in.brief.tuning = params["tuning"].asString();
     if (in.brief.genre) in.requestedGenre = lower(*in.brief.genre);
     // A sidecar genre is a hint: one that names no genre profile is not refused but announced (genre block, warning).
     if (in.source == "brief_targets" && in.brief.genre) {
@@ -753,6 +754,7 @@ Json schemaOf(const char* text) {
 const char* kCreateParams = R"js({"type": "object", "additionalProperties": false, "required": ["brief"], "properties": {
     "brief": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "brief file: an R6-004 sidecar (midigenesis.r6.brief_targets.v1) or an mg.composer.brief/1 object"},
     "layers": {"type": "integer", "minimum": 2, "maximum": 32, "description": "--layers N: how many tracks the AI song has, drums included (2 to 32); without it the AI decides"},
+    "tuning": {"type": "string", "minLength": 1, "maxLength": 32, "description": "--tuning NAME: one of drop_d, drop_c_sharp and drop_c; the bass may then go below E1"},
     "until": {"type": "string", "minLength": 1, "maxLength": 16, "description": "last step to run: brief, plan, review, generate or approve (default; another value exits 2, studio.usage.until)"},
     "approve": {"type": "boolean", "description": "--approve: the person's approval of step 5"},
     "resume": {"type": "boolean", "description": "--resume: continue the flow of this brief from its stored step"},
@@ -790,6 +792,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
 const char* kStatusParams = R"js({"type": "object", "additionalProperties": false, "properties": {
     "brief": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the brief file whose flow to show"},
     "layers": {"type": "integer", "minimum": 2, "maximum": 32, "description": "--layers N, when the song was made with it"},
+    "tuning": {"type": "string", "minLength": 1, "maxLength": 32, "description": "--tuning NAME, when the song was made with it"},
     "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "the flow's draft branch (song-<sha12>); default the newest flow"}}})js";
 
 const char* kStatusOutput = R"js({"type": "object", "required": ["draft", "step", "flow_step", "brief_saved", "note"], "properties": {

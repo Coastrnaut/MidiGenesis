@@ -6,10 +6,13 @@
 #include <vector>
 
 #include "midigenesis/composer/brief.h"
+#include "midigenesis/core/score.h"
 #include "midigenesis/mgl/editor.h"
+#include "midigenesis/mgl/lint.h"
 #include "midigenesis/orchestration/plan_report.h"
 #include "midigenesis/orchestration/prompt_kit.h"
 #include "midigenesis/orchestration/song_layers.h"
+#include "midigenesis/theory/low_tuning.h"
 
 using namespace mg;
 
@@ -116,6 +119,45 @@ MG_TEST_MAIN(song_layers_check) {
     const std::string numbered = sound + "TRACK LEAD_MAIN_2 { ENGINE contour_flat; ROLE LEAD; REGISTER D4..D5 }\n";
     SL_CHECK(adviceCodes(numbered, 4) == Codes{"plan.layers.names"});
     SL_CHECK(adviceCodes(fullVerse, 0).empty());
+
+    // Low tunings: the prompt names the lowest notes, the check of the plan and of the finished song accept them, and a song
+    // without such an instrument keeps the floor E1.
+    for (const char* id : {"drop_d", "drop_c_sharp", "drop_c"}) {
+        composer::SongBrief low = plain;
+        low.tuning = id;
+        const auto request = requestFor(low);
+        const std::string note = theory::midiPitchName(theory::findLowTuning(id)->bassLow);
+        SL_CHECK(request.system == usual.system + "\n\n" + orch::songTuningPrompt(id) && holds(request.system, "REGISTER " + note + "..C3"));
+        const auto again = composer::parseBrief(composer::canonicalBriefText(low));
+        SL_CHECK(again.ok() && again.value() == low);
+        const orch::PlanDraft draft = composer::planDraftFromBrief(low);
+        SL_CHECK(orch::planDraftFromJson(orch::planDraftToJson(draft)).value() == draft);
+    }
+    composer::SongBrief unknown = plain;
+    unknown.tuning = "drop_z";
+    SL_CHECK(!composer::validateBrief(unknown).ok());
+
+    const std::string song = "MGL 1\nCOMPOSITION \"Low\"\nKEY C_MINOR\nTEMPO 96\nMETER 4/4\nSECTION A 4 BARS { HARMONY main }\nHARMONY main { Cm | Ab | Eb | Bb }\n";
+    const auto lowNotesFound = [&](const std::string& instrument) {
+        const auto parsed = mgl::checkPlan(song + "TRACK BASS_MAIN { ENGINE bass_root_fifth; ROLE BASS; REGISTER C1..C3" + instrument + " }\n");
+        const auto lint = mgl::lintPlan(*parsed.document);
+        int findings = 0;
+        for (const auto& f : lint.findings) findings += f.rule == "lint.range.role_gate" ? 1 : 0;
+        return findings;
+    };
+    SL_CHECK(lowNotesFound("") == 1 && lowNotesFound("; INSTRUMENT low_tuned_bass") == 0);
+
+    Composition finished;
+    Track bass;
+    bass.name = "BASS_MAIN";
+    bass.role = TrackRole::Bass;
+    bass.program = theory::lowTunedInstrument(TrackRole::Bass)->program;
+    finished.tracks.push_back(bass);
+    SL_CHECK(theory::instrumentInSong(finished, TrackRole::Bass, bass.program).profile->low == 28);
+    finished.metadata[theory::kLowTunedMetadata] = "on";
+    SL_CHECK(theory::instrumentInSong(finished, TrackRole::Bass, bass.program).profile->low <= 24);
+    SL_CHECK(theory::instrumentInSong(finished, TrackRole::Bass, 33).profile->low == 28);  // another bass in the same song
+    for (const auto& listed : theory::instruments()) SL_CHECK(!theory::lowTunedInstrument(std::string_view(listed.name)));
 
     std::printf("song_layers_check: OK\n");
     return 0;

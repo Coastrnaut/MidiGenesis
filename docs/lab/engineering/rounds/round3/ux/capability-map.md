@@ -400,6 +400,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `briefMeterDenominator` | control | Not yet placed (song brief panel, MG-447) | Compose | Both | Compose workspace > Brief once the studio shell hosts it (MG-402..406) | 2 | MG-447 beat unit; not docked yet |
 | `briefSeconds` | control | Not yet placed (song brief panel, MG-447) | Compose | Both | Compose workspace > Brief once the studio shell hosts it (MG-402..406) | 2 | MG-447 target duration or not set; not docked yet |
 | `briefLayers` | control | Song brief panel (MG-447) | Compose | Both | Compose workspace > Brief | 2 | MG-3538 number of tracks of an AI song, drums included, or not set |
+| `briefTuning` | control | Song brief panel (MG-447) | Compose | Both | Compose workspace > Brief | 2 | MG-3538 low tuning of bass and guitars, or standard |
 | `briefInstruments` | control | Not yet placed (song brief panel, MG-447) | Compose | Both | Compose workspace > Brief once the studio shell hosts it (MG-402..406) | 2 | MG-447 instruments, one per line; not docked yet |
 | `briefConstraints` | control | Not yet placed (song brief panel, MG-447) | Compose | Both | Compose workspace > Brief once the studio shell hosts it (MG-402..406) | 2 | MG-447 constraints, one per line; not docked yet |
 | `briefIssues` | control | Not yet placed (song brief panel, MG-447) | Compose | Both | Compose workspace > Brief once the studio shell hosts it (MG-402..406) | 2 | MG-447 field problems and imitation warning; not docked yet |

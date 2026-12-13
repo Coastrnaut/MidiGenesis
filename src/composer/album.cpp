@@ -314,7 +314,7 @@ Status validateAlbum(const Album& a) {
             start = dash + 1;
         }
     }
-    if (b.palette.size() > kMaxPalette) return err("ws.album.bible", "the palette has at most 16 parts");
+    if (b.palette.size() > kMaxPalette) return err("ws.album.bible", "the palette has at most 32 parts");
     std::set<std::string> parts;
     for (const auto& p : b.palette) {
         if (!validPart(p.part)) return err("ws.album.bible", "palette parts are [a-z0-9_-]{1,32}: '" + p.part + "'");

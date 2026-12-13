@@ -106,7 +106,7 @@ VariantGenerationPanel::VariantGenerationPanel(mg::orch::VariantJobService& jobs
     tracks_ = new QListWidget(this);
     tracks_->setMaximumHeight(90);
     tracks_->setObjectName(QStringLiteral("variantTracks"));
-    name(tracks_, tr("Tracks to vary"), tr("Check the tracks inside the task scope that the variants may change"));
+    name(tracks_, tr("Tracks to vary"), tr("Check up to 8 tracks inside the task scope that the variants may change; all tracks of one group count as one"));
     engineLabel_ = new QLabel(this);
     engineLabel_->setObjectName(QStringLiteral("variantEngine"));
     name(engineLabel_, tr("Engine"), tr("Which engine generates the variants"));

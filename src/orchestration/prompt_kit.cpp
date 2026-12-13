@@ -59,6 +59,9 @@ const char* kPlanSystemV2 =
 const char* kPlanLayersV1 =
     "The person wants a large song with many layers. Write original music with exactly {{LAYERS}} TRACK statements, drums "
     "and percussion included. Where a rule above speaks of the number of parts or of shared bands, these rules win:\n"
+    "- Compose a few interacting voices first: a main riff, its answer, a bass that moves against them, a lead. Then spread "
+    "and extend these voices over the layers, section by section.\n"
+    "- Never reach the number by copying: no two tracks play the same notes at the same time, also not in another octave.\n"
     "- Give each track one job that no other track has: for example main riff, second guitar in answer to it, sub bass, "
     "upper bass line, chords, high pad, pulse, lead, second voice, drum kit, hand percussion, noise hits.\n"
     "- Name each track after its instrument and its job (GUITAR_RHYTHM_LEFT, GUITAR_LEAD, BASS_SUB, SYNTH_PULSE, PERC_METAL). "
@@ -70,6 +73,14 @@ const char* kPlanLayersV1 =
     "- Every verse has clearly fewer playing layers than every chorus; the last chorus has the most.\n"
     "- Only one low part holds long notes at a time. Other parts below C3 play short notes, rest or move up.\n"
     "- Spread the tracks over low, middle and high ranges. Two tracks in the same range play different rhythms or take turns.";
+
+// MG-3538: added after the plan prompt only when the person chose a low tuning.
+const char* kPlanTuningV1 =
+    "The band is tuned low: {{TUNING}}. Write original music for this tuning. It replaces the rule that the bass stays at or "
+    "above E1: the bass may go down to {{BASS_LOW}} and guitars down to {{GUITAR_LOW}}. Write INSTRUMENT low_tuned_bass on each "
+    "such bass track and INSTRUMENT low_tuned_guitar on each such guitar track (both are known, although the list of "
+    "instruments does not name them), without PROGRAM, and let their REGISTER start at that note, for example REGISTER "
+    "{{BASS_LOW}}..C3.";
 
 const char* kPlanRepairV1 = "Your previous reply was rejected:\n{{FAILED_CODES}}\nReply with a corrected, complete MGL plan only.";
 
@@ -343,6 +354,7 @@ std::vector<PromptEntry> buildCatalogue() {
         {"plan.repair", 2, "plan repair turn: check, where, found, required, plus the lint report", kLabPlan, kPlanRepairV2},
         {"plan.system", 1, "song session plan (historical)", "MG-593", kPlanSystemV1},
         {"plan.system", 2, "song session plan with the kit plan rules", kLabPlan, kPlanSystemV2},
+        {"plan.tuning", 1, "added to the plan prompt when the person chose a low tuning", "MG-3538", kPlanTuningV1},
         // MG-628 (research EP-18): songwriter guide, model-reference rules, part excerpts, role prompts, plan v3.
         {"mgl.reference.songwriting", 1, "model-reference additions: theme length, register layout, avoid list", kLabGuide, kMglReferenceSongwriting},
         {"plan.system", 3, "song session plan: kit rules plus the songwriter guide (A/B arm B, opt-in)", kLabGuide, planSystemV3()},

@@ -17,6 +17,9 @@ int planTokensForLayers(int layers);
 // The text added to the plan prompt (catalogue plan.layers); empty without a chosen number.
 std::string songLayersPrompt(int layers);
 
+// The text for a low tuning (catalogue plan.tuning); empty for "" and unknown ids.
+std::string songTuningPrompt(const std::string& tuning);
+
 // What the person reads before anything is sent; connectionLimit is the answer limit of the connected model, 0 = none.
 std::string songLayersLimitText(int layers, int connectionLimit);
 

@@ -53,6 +53,7 @@ struct SongBrief {
     std::vector<std::string> instruments;   // <= 16 (32 with layers), each 1..64 bytes
     std::vector<std::string> constraints;   // <= 32, each 1..300 bytes
     std::optional<int> layers;              // MG-3538: 2..32 TRACKs, drums included; written only when chosen
+    std::optional<std::string> tuning;      // MG-3538: theory::lowTunings() id; written only when chosen
     bool operator==(const SongBrief&) const = default;
 };
 

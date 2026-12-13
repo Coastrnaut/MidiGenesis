@@ -7,7 +7,7 @@
 #include "midigenesis/core/text.h"
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/orchestration/prompt_kit.h"
-#include "midigenesis/theory/theory.h"
+#include "midigenesis/theory/low_tuning.h"
 
 namespace mg::orch {
 
@@ -54,6 +54,13 @@ int planTokensForLayers(int layers) {
 std::string songLayersPrompt(int layers) {
     if (layers < kMinSongLayers) return {};
     auto text = renderPromptById("plan.layers", 1, {{"LAYERS", std::to_string(layers)}});
+    return text.ok() ? text.value() : std::string();
+}
+
+std::string songTuningPrompt(const std::string& tuning) {
+    const theory::LowTuning* low = theory::findLowTuning(tuning);
+    if (!low) return {};
+    auto text = renderPromptById("plan.tuning", 1, {{"TUNING", low->title}, {"BASS_LOW", theory::midiPitchName(low->bassLow)}, {"GUITAR_LOW", theory::midiPitchName(low->guitarLow)}});
     return text.ok() ? text.value() : std::string();
 }
 

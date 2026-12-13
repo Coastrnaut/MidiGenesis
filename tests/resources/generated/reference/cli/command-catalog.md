@@ -12263,6 +12263,12 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "tuning": {
+      "description": "--tuning NAME: one of drop_d, drop_c_sharp and drop_c; the bass may then go below E1",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
     "until": {
       "description": "last step to run: brief, plan, review, generate or approve (default; another value exits 2, studio.usage.until)",
       "maxLength": 16,
@@ -12460,6 +12466,12 @@ Parameter schema:
       "maximum": 32,
       "minimum": 2,
       "type": "integer"
+    },
+    "tuning": {
+      "description": "--tuning NAME, when the song was made with it",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
     }
   },
   "type": "object"

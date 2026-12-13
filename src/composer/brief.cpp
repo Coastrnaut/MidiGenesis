@@ -13,6 +13,7 @@
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/orchestration/genre_specialist.h"
 #include "midigenesis/workspace/plan_bridge.h"
+#include "midigenesis/theory/low_tuning.h"
 
 namespace mg::composer {
 
@@ -96,7 +97,7 @@ Result<double> numberField(const Json& v, const char* name) {
 
 bool briefIsEmpty(const SongBrief& b) {
     const bool blank = b.prompt.find_first_not_of(" \t\r\n") == std::string::npos;
-    return blank && !b.genre && !b.mood && !b.tempo && !b.meter && !b.durationSeconds && b.instruments.empty() && b.constraints.empty() && !b.layers;
+    return blank && !b.genre && !b.mood && !b.tempo && !b.meter && !b.durationSeconds && b.instruments.empty() && b.constraints.empty() && !b.layers && !b.tuning;
 }
 
 Json briefToJson(const SongBrief& b) {
@@ -120,6 +121,7 @@ Json briefToJson(const SongBrief& b) {
     for (const auto& s : b.constraints) con.push(s);
     j["constraints"] = con;
     if (b.layers) j["layers"] = *b.layers;
+    if (b.tuning) j["tuning"] = *b.tuning;
     return j;
 }
 
@@ -137,7 +139,7 @@ Result<SongBrief> parseBrief(std::string_view text) {
     if (!j["schema"].isString() || j["schema"].asString() != kBriefSchema)
         return err("composer.brief.schema", std::string("not a brief of schema ") + kBriefSchema);
     static const std::set<std::string, std::less<>> known = {"schema", "prompt", "genre", "mood", "tempo", "meter",
-                                                              "duration_seconds", "instruments", "constraints", "layers"};
+                                                              "duration_seconds", "instruments", "constraints", "layers", "tuning"};
     for (const auto& [k, v] : j.asObject()) {
         (void)v;
         if (!known.count(k)) return err("composer.brief.unknown", "unknown brief field '" + k.substr(0, 64) + "'");
@@ -174,6 +176,11 @@ Result<SongBrief> parseBrief(std::string_view text) {
         auto t = numberField(j["duration_seconds"], "duration_seconds");
         if (!t.ok()) return t.error();
         b.durationSeconds = t.value();
+    }
+    if (j.contains("tuning")) {
+        auto t = textField(j["tuning"], "tuning", 32);
+        if (!t.ok()) return t.error();
+        b.tuning = std::move(t).take();
     }
     if (j.contains("layers")) {
         const Json& n = j["layers"];
@@ -234,6 +241,7 @@ std::vector<BriefIssue> briefIssues(const SongBrief& b) {
             }
         }
     };
+    if (b.tuning && !theory::findLowTuning(*b.tuning)) add("tuning", "The tuning must be drop_d, drop_c_sharp or drop_c, or not set.");
     if (b.layers && (*b.layers < orch::kMinSongLayers || *b.layers > orch::kMaxSongLayers)) add("layers", "The number of layers must be between 2 and 32.");
     checkList("instruments", b.instruments, b.layers ? kMaxInstrumentsWithLayers : kMaxInstruments, kMaxInstrumentBytes, "instruments");
     checkList("constraints", b.constraints, kMaxConstraints, kMaxConstraintBytes, "constraints");
@@ -547,6 +555,7 @@ orch::PlanBrief toPlanBrief(const SongBrief& b, orch::PlanBrief base) {
     if (!b.instruments.empty()) base.instruments = b.instruments;
     if (!b.constraints.empty()) base.constraints = b.constraints;
     if (b.layers) base.layers = *b.layers;
+    if (b.tuning) base.tuning = *b.tuning;
     return base;
 }
 

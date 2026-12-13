@@ -57,6 +57,7 @@ private:
     QComboBox* meterDen_ = nullptr;
     QDoubleSpinBox* seconds_ = nullptr;
     QSpinBox* layers_ = nullptr;
+    QComboBox* tuning_ = nullptr;
     QPlainTextEdit* instruments_ = nullptr;
     QPlainTextEdit* constraints_ = nullptr;
     QLabel* issues_ = nullptr;
