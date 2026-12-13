@@ -1,0 +1,55 @@
+# Tasks: Every command that writes a song checks all locks before saving
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [contracts/lock-refusal.md](contracts/lock-refusal.md)
+
+Tests are written and compiled. They run in the one full test run, not before.
+
+## Phase 1: Setup
+
+- [ ] T001 Keep a copy of the program from before this feature outside the build folder, for T018
+
+## Phase 2: Foundational
+
+- [ ] T002 Write `checkLocksBeforeSaving` in `include/midigenesis/orchestration/lock_check.h` and `src/orchestration/lock_check.cpp`: one part per touched lock, code `locks.refused` (FR-001, FR-002, FR-008)
+- [ ] T003 Write part 1 of `tests/core_standalone/locks_before_saving_check.cpp`: the function for each kind of lock, the words of each part, controller events, bends, programs and chords in locked bars, lost and unreadable region locks, more than eight parts, no lock (FR-002, FR-008, FR-009); register it in `tests/cli/CMakeLists.txt`
+
+## Phase 3: User Story 1 - A locked part is never changed by a command (P1)
+
+**Goal**: every command refuses, names the lock and writes nothing. **Independent test**: one song with one lock of each kind, each command.
+
+- [ ] T004 [US1] Add the helper for a refusal in `src/cli/main.cpp` and use it in `pipeline --project --out` (FR-004)
+- [ ] T005 [US1] Use the check in `mgl patch` before the plan is written, and in its dry run, in `src/cli/mgl_cli.cpp` (FR-005, FR-006)
+- [ ] T006 [US1] Use the check in `mgl compile --base` before the MIDI file is written, in `src/cli/mgl_cli.cpp` (FR-007)
+- [ ] T007 [US1] Carry the region locks of the base over, and keep the numbers of equal notes in locked bars, in `src/mgl/compiler.cpp` (FR-007)
+- [ ] T008 [US1] Use the check in `createCandidate` in `src/mcp/workspace.cpp` and in the preview in `src/mcp/tools/edit_tools.cpp` (FR-001, FR-005)
+- [ ] T009 [US1] Turn down such individuals in `evolve.search` (`src/mcp/tools/evolution_tools.cpp`) and use the same words in `src/mcp/tools/authoring_tools.cpp` (FR-001)
+- [ ] T010 [US1] Write part 2 of `tests/core_standalone/locks_before_saving_check.cpp`: `pipeline`, `mgl patch` (with dry run, both files untouched) and `mgl compile --base` against each kind of lock (SC-001)
+- [ ] T011 [US1] Write MCP cases in `tests/unit/test_mcp_edit.cpp` and `tests/unit/test_mcp_evolution.cpp`: each kind of lock, preview like apply, no candidate stored (SC-001)
+
+## Phase 4: User Story 2 - A feel around the locked part (P1)
+
+**Goal**: `beat-feel` keeps locked bars and works on the rest. **Independent test**: a track with notes before, in and after locked bars.
+
+- [ ] T012 [US2] Keep notes that sound in locked bars and move none into them, in `cmdBeatFeel` of `src/cli/main.cpp`; print the number; then the shared check (FR-003)
+- [ ] T013 [US2] Test it in part 2 of `tests/core_standalone/locks_before_saving_check.cpp`: note across the border, note that would move in, region lock on this track and on another one, locked note, locked track (FR-003)
+
+## Phase 5: User Story 3 - Songs without locks are as before (P1)
+
+**Goal**: not one byte differs. **Independent test**: ten songs, old and new program.
+
+- [ ] T014 [US3] Test in `tests/core_standalone/locks_before_saving_check.cpp` that each command writes a song without locks, and that export and conversion of a song with locks are not refused (FR-009)
+- [ ] T015 [US3] Say in `docs/cli/README.md` what the commands do with locks, and that `song-from-source` does not carry over the locks of its source (FR-010)
+
+## Phase 6: Polish
+
+- [ ] T016 Say it in the MCP documentation and in the descriptions of the tools where they speak of locks
+- [ ] T017 Compile the touched targets in Release without a warning
+- [ ] T018 Compare ten songs without locks, old program and new program, byte by byte, by hand (SC-002)
+
+## Dependencies
+
+T002 before all others. T004 to T009 and T012 are independent of each other, except that T004 comes before T012 (same helper). T010, T011, T013 and T014 follow the code they test. T018 comes last.
+
+## Strategy
+
+The function first, then one command after the other; each is complete by itself.
