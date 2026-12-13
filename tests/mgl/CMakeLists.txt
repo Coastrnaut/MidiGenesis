@@ -146,6 +146,8 @@ add_test(NAME mgl.theme.upbeat_sections COMMAND mg_core_tests mgl_heard_words_ch
 set_tests_properties(mgl.theme.upbeat_sections PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check upbeat_sections: OK")
 add_test(NAME mgl.theme.upbeat_without_room COMMAND mg_core_tests mgl_heard_words_check upbeat_without_room)
 set_tests_properties(mgl.theme.upbeat_without_room PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check upbeat_without_room: OK")
+add_test(NAME backlog.cap_0172.ac03_mgl_velocity_curve_realised COMMAND mg_core_tests mgl_heard_words_check velocity_curve)
+set_tests_properties(backlog.cap_0172.ac03_mgl_velocity_curve_realised PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check velocity_curve: OK")
 # MG-1400: a theme written in 4/4 (THEME item METER) fits the bars of a 3/4 section.
 mg_test_program(mg_core_tests mgl_theme_meter_check core_standalone/mgl_theme_meter_check.cpp)
 target_link_libraries(mgl_theme_meter_check PRIVATE mg_core)

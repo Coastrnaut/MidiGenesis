@@ -1,9 +1,10 @@
 // Words of a song plan that are heard. Cases: voicing, announce (MG-1518), diatonic, out_of_key (MG-1409),
-// upbeat, upbeat_sections, upbeat_without_room (MG-1478).
+// upbeat, upbeat_sections, upbeat_without_room (MG-1478), velocity_curve (MG-1519).
 // Prints "mgl_heard_words_check <case>: OK" on success.
 #include "mg_test_main.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <map>
 #include <set>
@@ -456,6 +457,133 @@ int upbeatWithoutRoom() {
     return 0;
 }
 
+// The notes of a track that start in one bar of 4/4 at 480 ticks per quarter note, counted from 0, without locked ones.
+std::vector<Note> barNotes(const mgl::CompileResult& r, std::size_t track, int bar) {
+    std::vector<Note> out;
+    for (const auto& n : r.composition->tracks.at(track).notes)
+        if (!n.locked && n.start >= bar * 1920 && n.start < (bar + 1) * 1920) out.push_back(n);
+    return out;
+}
+
+double meanVelocity(const std::vector<Note>& notes) {
+    double sum = 0.0;
+    for (const auto& n : notes) sum += n.velocity;
+    return sum / static_cast<double>(notes.size());
+}
+
+// The same notes in the same order, velocities apart.
+bool samePlaces(const std::vector<Note>& a, const std::vector<Note>& b) {
+    return a.size() == b.size() && std::equal(a.begin(), a.end(), b.begin(), [](const Note& x, const Note& y) {
+        return x.start == y.start && x.duration == y.duration && x.pitch == y.pitch;
+    });
+}
+
+// A section grows as its VELOCITY says.
+int velocityCurve() {
+    const auto song = [](const std::string& growItems, const std::string& more = {}, const Composition* base = nullptr) {
+        return play("MGL 1\nPPQ 480\nKEY C_MAJOR\nSECTION CALM 2 BARS\nSECTION GROW 8 BARS" + (growItems.empty() ? "" : " { " + growItems + " }") +
+                        "\nSECTION AFTER 2 BARS\nHARMONY { C | Am | F | G }\nTHEME M { MOTIF C5 E5 G5 E5 }\n"
+                        "TRACK DR { ENGINE drums_rock; ROLE DRUMS }\nTRACK LOW { ENGINE bass_octave; ROLE BASS }\nTRACK L { ROLE LEAD; THEME M }\n" + more,
+                    base);
+    };
+    const auto plain = song("");
+    CHECK(plain.ok());
+    for (const std::string items : {"", "ENERGY 0.2 TO 0.9; TENSION 0.8"}) {
+        const auto r = song((items.empty() ? items : items + "; ") + "VELOCITY 50 TO 100"), flat = song(items);
+        CHECK(r.ok() && flat.ok());
+        for (std::size_t track = 0; track < 3; ++track) {
+            for (int bar = 0; bar < 8; ++bar) {
+                const auto notes = barNotes(r, track, 2 + bar);
+                CHECK(!notes.empty() && std::abs(meanVelocity(notes) - (50.0 + 50.0 * bar / 7.0)) <= 1.0);
+            }
+            for (const int bar : {0, 1, 10, 11}) {  // the sections without the word
+                const auto with = barNotes(r, track, bar), before = barNotes(flat, track, bar);
+                CHECK(samePlaces(with, before));
+                for (std::size_t i = 0; i < with.size(); ++i) CHECK(with[i].velocity == before[i].velocity);
+            }
+        }
+    }
+    // Only velocities differ, and a louder note of a bar is never softer afterwards.
+    const auto grown = song("VELOCITY 50 TO 100");
+    for (std::size_t track = 0; track < 3; ++track)
+        for (int bar = 2; bar < 10; ++bar) {
+            const auto before = barNotes(plain, track, bar), after = barNotes(grown, track, bar);
+            CHECK(samePlaces(before, after));
+            for (std::size_t i = 0; i < before.size(); ++i)
+                for (std::size_t k = 0; k < before.size(); ++k)
+                    if (before[i].velocity > before[k].velocity) CHECK(after[i].velocity >= after[k].velocity);
+        }
+    // One value is the same in every bar.
+    const auto level = song("VELOCITY 64");
+    CHECK(level.ok());
+    for (int bar = 2; bar < 10; ++bar) CHECK(std::abs(meanVelocity(barNotes(level, 0, bar)) - 64.0) <= 1.0);
+    CHECK(songHash(*grown.composition) != songHash(*plain.composition));
+
+    // The function alone: accents that do not fit, one bar, an empty bar, notes before the section.
+    const auto parsed = mgl::parseText("MGL 1\nPPQ 480\nPICKUP 1/4\nSECTION A 4 BARS\n");
+    CHECK(parsed.ok());
+    const auto timeline = mgl::buildTimeline(*parsed.document);
+    CHECK(timeline.ok());
+    const auto tone = [](Tick start, int velocity) {
+        Note n;
+        n.start = start;
+        n.duration = 240;
+        n.pitch = 60;
+        n.velocity = velocity;
+        return n;
+    };
+    std::vector<Note> few = {tone(0, 30), tone(480, 120), tone(960, 60), tone(1440, 60), tone(2400 + 1920, 10), tone(2400 + 3840, 99)};
+    mgl::applyVelocityCurve(few, *timeline.timeline, 1, 4, 90, 120);
+    CHECK(few[0].velocity == 90);                                              // the upbeat has the start value
+    CHECK(few[1].velocity == 127 && few[2].velocity == few[3].velocity);       // bar 1: the mean is 90, the accent just fits
+    CHECK(few[1].velocity + few[2].velocity + few[3].velocity >= 267 && few[1].velocity + few[2].velocity + few[3].velocity <= 273);
+    CHECK(few[4].velocity == 110 && few[5].velocity == 120);                   // bar 2 is empty; bars 3 and 4
+    std::vector<Note> one = {tone(480, 5), tone(960, 25)};
+    mgl::applyVelocityCurve(one, *timeline.timeline, 1, 1, 3, 100);
+    CHECK(one[0].velocity == 1 && one[1].velocity == 5);  // one bar: the start value, and nothing below 1
+
+    // Exact notes of the person and locked notes keep their velocity and are not counted.
+    const auto exact = song("VELOCITY 50 TO 100", "PATCH TRACK LOW BAR 3 { NOTE C6 AT BAR 3 BEAT 1 LENGTH 1/4 VELOCITY 127 }\n");
+    CHECK(exact.ok());
+    const auto third = barNotes(exact, 1, 2);
+    CHECK(std::count_if(third.begin(), third.end(), [](const Note& n) { return n.pitch == 84 && n.velocity == 127; }) == 1);
+    CHECK(third.size() == barNotes(grown, 1, 2).size() + 1);
+    Composition base = *plain.composition;
+    const std::size_t mine = 4 * 2 + 1;  // the second theme note of bar 3
+    base.tracks[2].notes[mine].locked = true;
+    base.tracks[2].notes[mine].velocity = 11;
+    const auto locked = song("VELOCITY 50 TO 100", {}, &base);
+    CHECK(locked.ok());
+    const auto& theme = locked.composition->tracks[2].notes;
+    CHECK(std::find(theme.begin(), theme.end(), base.tracks[2].notes[mine]) != theme.end());
+    CHECK(barNotes(locked, 2, 2).size() == 3 && std::abs(meanVelocity(barNotes(locked, 2, 2)) - 50.0) <= 1.0);
+
+    // Refused: a value outside 1..127, an end without a start.
+    const auto refusal = [](const std::string& items) {
+        const auto p = mgl::parseText("MGL 1\nSECTION A 4 BARS { " + items + " }\n");
+        if (!p.ok()) return p.diagnostics.front().code;
+        const auto r = mgl::compile(*p.document, {});
+        return r.ok() ? std::string() : r.diagnostics.front().code + " " + r.diagnostics.front().path;
+    };
+    CHECK(refusal("VELOCITY 0") == "mgl.sem.range /sections/0/velocity" && refusal("VELOCITY 128 TO 3") == "mgl.sem.range /sections/0/velocity");
+    CHECK(refusal("VELOCITY 3 TO 128") == "mgl.sem.range /sections/0/velocity_to" && refusal("VELOCITY 3; VELOCITY 4") == "mgl.parse.duplicate_item");
+    const auto endOnly = mgl::loadJson("{\"mgl_version\":1,\"sections\":[{\"name\":\"A\",\"bars\":4,\"velocity_to\":90}]}");
+    CHECK(endOnly.ok() && !mgl::formatText(*endOnly.document).ok());
+    const auto refused = mgl::compile(*endOnly.document, {});
+    CHECK(!refused.ok() && refused.diagnostics.front().code == "mgl.sem.contradiction");
+
+    // The text form and the JSON form both carry the curve.
+    const auto plan = mgl::parseText("MGL 1\nSECTION A 4 BARS { VELOCITY 50 TO 100 }\nSECTION B 4 BARS { VELOCITY 70 }\n");
+    CHECK(plan.ok() && plan.document->sections[0].velocity == 50 && plan.document->sections[0].velocityTo == 100);
+    const auto text = mgl::formatText(*plan.document);
+    CHECK(text.ok() && text.text->find("VELOCITY 50 TO 100") != std::string::npos && mgl::sameAst(*mgl::parseText(*text.text).document, *plan.document));
+    const auto loaded = mgl::loadJson(mgl::toJson(*plan.document).dump());
+    CHECK(loaded.ok() && mgl::sameAst(*loaded.document, *plan.document) && loaded.document->sections[0].velocityTo == 100);
+
+    std::printf("mgl_heard_words_check velocity_curve: OK\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(mgl_heard_words_check, int argc, char** argv) {
@@ -467,6 +595,7 @@ MG_TEST_MAIN_ARGS(mgl_heard_words_check, int argc, char** argv) {
     if (which == "upbeat") return upbeat();
     if (which == "upbeat_sections") return upbeatSections();
     if (which == "upbeat_without_room") return upbeatWithoutRoom();
+    if (which == "velocity_curve") return velocityCurve();
     std::fprintf(stderr, "unknown case '%s'\n", which.c_str());
     return 2;
 }

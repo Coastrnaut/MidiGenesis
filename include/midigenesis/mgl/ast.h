@@ -92,6 +92,8 @@ struct SectionStmt {
     std::optional<double> tension;
     std::optional<std::string> harmony;
     std::optional<double> energyTo;  // MG-154: linear ramp from `energy` to this value over the section
+    std::optional<int> velocity;     // MG-1519: 1..127, the mean velocity of the first bar
+    std::optional<int> velocityTo;   // MG-1519: the mean velocity of the last bar; needs `velocity`
     SourceLocation loc;
 };
 

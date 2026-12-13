@@ -440,7 +440,7 @@ public:
             for (std::size_t i = 0; i < a->size() && !sink_.full(); ++i) {
                 const std::string p = at("/sections", i);
                 const Json& e = (*a)[i];
-                if (!object(e, p, "section", {"bars", "energy", "energy_to", "harmony", "name", "tension", "type"}, {"bars", "name"})) continue;
+                if (!object(e, p, "section", {"bars", "energy", "energy_to", "harmony", "name", "tension", "type", "velocity", "velocity_to"}, {"bars", "name"})) continue;
                 SectionStmt s;
                 if (auto v = identifier(e, "name", p)) s.name = *v;
                 if (auto v = integer(e, "bars", p)) s.bars = *v;
@@ -449,6 +449,8 @@ public:
                 s.tension = number(e, "tension", p);
                 s.harmony = identifier(e, "harmony", p);
                 s.energyTo = number(e, "energy_to", p);  // MG-154
+                s.velocity = integer(e, "velocity", p);  // MG-1519
+                s.velocityTo = integer(e, "velocity_to", p);
                 d.sections.push_back(s);
             }
         }
@@ -769,6 +771,8 @@ Json toJson(const Document& d) {
             if (s.tension) e["tension"] = Json(*s.tension);
             if (s.harmony) e["harmony"] = Json(*s.harmony);
             if (s.energyTo) e["energy_to"] = Json(*s.energyTo);
+            if (s.velocity) e["velocity"] = Json(*s.velocity);
+            if (s.velocityTo) e["velocity_to"] = Json(*s.velocityTo);
             a.emplace_back(std::move(e));
         }
         o["sections"] = Json(std::move(a));

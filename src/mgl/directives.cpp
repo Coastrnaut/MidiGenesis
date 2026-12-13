@@ -83,6 +83,27 @@ void applySectionEnergy(std::vector<Note>& notes, Tick s0, Tick s1, double a, do
     }
 }
 
+void applyVelocityCurve(std::vector<Note>& notes, const MusicalTimeline& tl, int startBar, int bars, int from, int to) {
+    std::map<int, std::vector<Note*>> inBar;  // bar of the section, from 0; -1 = before it
+    for (auto& n : notes) {
+        const auto at = tl.tickToPosition(n.start);
+        if (at.ok()) inBar[std::clamp(at.value().bar - startBar, -1, bars - 1)].push_back(&n);
+    }
+    for (auto& [bar, group] : inBar) {
+        const double target = bars > 1 && bar > 0 ? from + double(to - from) * bar / (bars - 1) : double(from);
+        double mean = 0.0;
+        for (const Note* n : group) mean += n->velocity;
+        mean /= double(group.size());
+        double scale = 1.0;  // of the distance of each note from the mean
+        for (const Note* n : group) {
+            const double away = n->velocity - mean;
+            if (away > 0.0) scale = std::min(scale, (127.0 - target) / away);
+            if (away < 0.0) scale = std::min(scale, (target - 1.0) / -away);
+        }
+        for (Note* n : group) n->velocity = std::clamp(static_cast<int>(std::lround(target + (n->velocity - mean) * scale)), 1, 127);
+    }
+}
+
 void applyVariation(std::vector<Note>& notes, double amount, bool percussive, const std::vector<ChordEvent>& chords, const KeySignature& key, int low,
                     int high, RandomStream rng) {
     if (!(amount > 0.0) || notes.empty()) return;

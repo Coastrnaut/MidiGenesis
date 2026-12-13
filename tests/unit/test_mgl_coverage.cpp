@@ -110,6 +110,8 @@ std::map<std::string, Case> cases() {
     m["section.type"] = {P("SECTION S 1 BARS { TYPE CHORUS }\n"), P(S1)};
     m["section.energy"] = {P("SECTION S 1 BARS { ENERGY 0.9 }\n"), P(S1)};
     // MG-637: realized as a velocity ramp, so the case needs notes
+    m["section.velocity"] = {P("SECTION S 1 BARS { VELOCITY 40 }\n" + kEngineTrack), P(S1 + kEngineTrack)};
+    m["section.velocity_to"] = {P("SECTION S 2 BARS { VELOCITY 40 TO 90 }\n" + kEngineTrack), P("SECTION S 2 BARS { VELOCITY 40 }\n" + kEngineTrack)};
     m["section.energy_to"] = {P("SECTION S 1 BARS { ENERGY 0.2 TO 0.8 }\n" + kEngineTrack), P("SECTION S 1 BARS { ENERGY 0.2 }\n" + kEngineTrack)};
     m["section.tension"] = {P("SECTION S 1 BARS { TENSION 0.9 }\n"), P(S1)};
     m["section.harmony"] = {P("SECTION S 1 BARS { HARMONY h }\nHARMONY h { F }\n"), P(S1 + "HARMONY h { F }\n")};

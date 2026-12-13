@@ -93,6 +93,7 @@ section = "SECTION" name Integer ( "BARS" | "BAR" ) [ "{" sitem { ";" sitem } ["
 sitem   = "TYPE" word
         | "ENERGY" number [ "TO" number ]
         | "TENSION" number
+        | "VELOCITY" Integer [ "TO" Integer ]
         | "HARMONY" name ;
 ```
 
@@ -104,7 +105,10 @@ e = a + (b - a) t and t is the note's onset position in the section from 0 at it
 energy 0 gives 0.75 and energy 1 gives 1.25, so higher energy is always louder, with no dead zone. The factor acts
 after the `TENSION` dynamics below; the result is rounded to the nearest whole number and kept within 1..127. Drum
 engines also receive the start energy as their pattern energy (threshold response, MG-653); a track `PARAM energy` or
-`PARAM energy_velocity` changes only the engine's own response. `TENSION` (0..1) is stored on the
+`PARAM energy_velocity` changes only the engine's own response. `VELOCITY a TO b` (1..127) says how loud each bar is: the
+notes of every track in a bar are moved together until their mean is on the straight line from a in the first bar to b in
+the last; `VELOCITY a` is the same mean in every bar. Accents stay, and are made smaller only where they would pass 1..127.
+It acts after `ENERGY` and `TENSION` and so decides; `PATCH` notes and locked notes keep their velocity. `TENSION` (0..1) is stored on the
 section (the planned curve that `tension.curve_correlation` measures against) and shapes the ENGINE notes of the
 section; 0.5 is neutral, and a section without `TENSION` plays exactly as one with `TENSION 0.5`. With d = TENSION - 0.5:
 
@@ -354,7 +358,7 @@ All 53 reserved keywords, with where each is used.
 | `PARAM` | TRACK item and IN override |
 | `PATCH` | statement |
 | `PHRASE` | statement |
-| `PICKUP` | statement |
+| `PICKUP` | statement, THEME item |
 | `PPQ` | statement |
 | `PROGRAM` | TRACK item |
 | `REGISTER` | TRACK item |
@@ -366,12 +370,12 @@ All 53 reserved keywords, with where each is used.
 | `TEMPO` | statement |
 | `TENSION` | SECTION item |
 | `THEME` | statement, TRACK item and IN override |
-| `TO` | SECTION ENERGY ramp |
+| `TO` | SECTION ENERGY and VELOCITY |
 | `TRACK` | statement, FOLLOW target, PATCH target |
 | `TRANSFORM` | THEME item |
 | `TYPE` | SECTION item |
 | `VARIATION` | TRACK item and IN override |
-| `VELOCITY` | PATCH operation and NOTE option |
+| `VELOCITY` | SECTION item, PATCH operation and NOTE option |
 | `VOICING` | HARMONY item |
 
 Contextual words that are not reserved (identifiers, any case): the enum values listed above, the repeat count

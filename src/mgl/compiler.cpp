@@ -201,6 +201,7 @@ std::string overrideThemePath(const TrackStmt& t, const std::string& section) {
 struct Cell {
     std::size_t track = 0;
     std::string section;  // empty for retained base notes
+    std::size_t sectionIndex = 0;
     std::string origin;
     std::string astPath;
     SourceLocation loc;
@@ -380,6 +381,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
         Cell out1;
         out1.track = cell.track;
         out1.section = sec.name;
+        out1.sectionIndex = cell.section;
         out1.astPath = tpath;
         out1.loc = ts.loc;
         const Tick s0 = sec.startTick, s1 = sec.endTick;
@@ -751,6 +753,13 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 for (auto& n : x.notes) n = *nextHit++;
     }
 
+    // 5c. MG-1519: the velocity curve of a section, on the notes that the plan made (locked notes are in cells of their own)
+    for (auto& x : cells) {
+        if (x.origin == "base_lock") continue;
+        const SectionStmt& s = doc.sections[x.sectionIndex];
+        if (s.velocity) applyVelocityCurve(x.notes, tl, a.sections[x.sectionIndex].startBar, s.bars, *s.velocity, s.velocityTo.value_or(*s.velocity));
+    }
+
     // 6. ids: tracks (base ids kept), then generated notes per track in (start, pitch, duration, velocity) order
     for (std::size_t ti = 0; ti < c.tracks.size(); ++ti)
         if (baseTrackId[ti] == 0) c.tracks[ti].id = next++;
@@ -948,6 +957,7 @@ RequestProjection toComposeRequest(const Document& doc, std::uint64_t seed) {
         // Section TENSION is carried as the declared section tension and realized by composeSong (research mismatch item 14).
         r.sections.push_back(gen::FormSection{s.name, s.type.value_or("custom"), s.bars, s.energy.value_or(0.5), s.tension});
         if (s.energyTo) lossy(idx("sections", i) + "/energy_to", "energy ramp");
+        if (s.velocity) lossy(idx("sections", i) + "/velocity", "velocity curve");
         if (s.harmony) lossy(idx("sections", i) + "/harmony", "section harmony");
     }
     if (doc.sections.empty()) lossy("/sections", "a plan without sections (the preset form is used)");

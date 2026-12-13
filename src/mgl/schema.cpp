@@ -59,7 +59,8 @@ Json buildSchema() {
     defs["tempo"] = closed({{"bpm", number}, {"at", refObj("position")}}, {"bpm"});
     defs["meter"] = closed({{"numerator", refObj("int32")}, {"denominator", refObj("int32")}, {"bar", refObj("int32")}}, {"denominator", "numerator"});
     defs["section"] = closed({{"name", refObj("identifier")}, {"bars", refObj("int32")}, {"type", refObj("enumWord")}, {"energy", number},
-                              {"energy_to", number}, {"tension", number}, {"harmony", refObj("identifier")}},
+                              {"energy_to", number}, {"tension", number}, {"harmony", refObj("identifier")}, {"velocity", refObj("int32")},
+                              {"velocity_to", refObj("int32")}},
                              {"bars", "name"});
     defs["harmonyBar"] = obj({{"oneOf", arr({arrayOf(refObj("chord"), true),
                                              closed({{"repeat", refObj("int32")}, {"bars", arrayOf(refObj("harmonyBar"), true)}}, {"bars", "repeat"})})},

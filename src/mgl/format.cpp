@@ -134,6 +134,8 @@ private:
             refuse(p + "/energy_to", "an energy ramp end without a start energy");
         }
         if (s.tension) items.push_back("TENSION " + number(*s.tension, p + "/tension"));
+        if (s.velocity) items.push_back("VELOCITY " + std::to_string(*s.velocity) + (s.velocityTo ? " TO " + std::to_string(*s.velocityTo) : ""));
+        else if (s.velocityTo) refuse(p + "/velocity_to", "an end velocity without a start velocity");
         if (s.harmony) items.push_back("HARMONY " + *s.harmony);
         std::string l = "SECTION " + s.name + " " + std::to_string(s.bars) + " BARS";
         if (!items.empty()) l += " " + block(items);

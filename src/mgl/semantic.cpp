@@ -225,6 +225,10 @@ private:
             if (s.bars < 1 || s.bars > 1024) range(p + "/bars", s.loc, "section length", std::to_string(s.bars) + " bars", "1..1024 bars");
             if (s.energy && !(*s.energy >= 0.0 && *s.energy <= 1.0)) range(p + "/energy", s.loc, "energy", fmt(*s.energy), "0..1");
             if (s.tension && !(*s.tension >= 0.0 && *s.tension <= 1.0)) range(p + "/tension", s.loc, "tension", fmt(*s.tension), "0..1");
+            for (const auto& [value, where] : {std::pair{s.velocity, "/velocity"}, std::pair{s.velocityTo, "/velocity_to"}})  // MG-1519
+                if (value && (*value < 1 || *value > 127)) range(p + where, s.loc, "velocity", std::to_string(*value), "1..127");
+            if (s.velocityTo && !s.velocity)
+                err("mgl.sem.contradiction", "section '" + s.name + "' has an end velocity but no start velocity", p + "/velocity_to", s.loc, "write VELOCITY <start> TO <end>");
             if (s.harmony && !sym_.harmonies.count(*s.harmony))
                 unknownRef("harmony", *s.harmony, sym_.harmonies, p + "/harmony", s.loc, "declare it with HARMONY " + *s.harmony + " { ... }");
         }

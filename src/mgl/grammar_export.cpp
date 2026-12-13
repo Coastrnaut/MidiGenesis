@@ -68,11 +68,11 @@ std::vector<GrammarProduction> buildProductions() {
          {"mgl.sem.duplicate_name", "mgl.sem.range", "mgl.compile.locked_section"}, {{"SECTION", kRepeatable}}, kStmt,
          {"SECTION INTRO 4 BARS { TYPE INTRO; ENERGY 0.2 TO 0.6 }", "SECTION OUTRO 1 BAR"},
          "Sections run in order from bar 1 and define the form."});
-    add({"section_item", "item", R"("TYPE" , word | "ENERGY" , number , [ "TO" , number ] | "TENSION" , number | "HARMONY" , name)",
+    add({"section_item", "item", R"("TYPE" , word | "ENERGY" , number , [ "TO" , number ] | "TENSION" , number | "VELOCITY" , Integer , [ "TO" , Integer ] | "HARMONY" , name)",
          "SectionStmt", {"mgl.parse.duplicate_item", "mgl.parse.expected"}, {"mgl.sem.range", "mgl.sem.unknown_reference"},
-         {{"TYPE", kOnce}, {"ENERGY", kOnce}, {"TENSION", kOnce}, {"HARMONY", kOnce}}, "MGL 1\nSECTION A 4 BARS { %s }\n",
-         {"TYPE VERSE", "ENERGY 0.2 TO 0.6", "TENSION 0.7", "HARMONY main"},
-         "ENERGY a TO b ramps velocities; TENSION 0..1 (0.5 neutral); HARMONY selects a named harmony (default main)."});
+         {{"TYPE", kOnce}, {"ENERGY", kOnce}, {"TENSION", kOnce}, {"VELOCITY", kOnce}, {"HARMONY", kOnce}}, "MGL 1\nSECTION A 4 BARS { %s }\n",
+         {"TYPE VERSE", "ENERGY 0.2 TO 0.6", "TENSION 0.7", "VELOCITY 50 TO 100", "HARMONY main"},
+         "ENERGY a TO b ramps velocities; TENSION 0..1 (0.5 neutral); VELOCITY a TO b sets the mean velocity of each bar; HARMONY selects a named harmony (default main)."});
     add({"harmony", "statement", R"("HARMONY" , [ name ] , "{" , harmony_bars , { ";" , [ harmony_item ] } , "}")", "HarmonyStmt",
          {"mgl.parse.expected", "mgl.parse.bad_identifier"}, {"mgl.sem.duplicate_name", "mgl.sem.unknown_chord", "mgl.compile.locked_chord"},
          {{"HARMONY", kRepeatable}}, kStmt, {"HARMONY { C | Am | F G | C }", "HARMONY loop { Dm7 | G7; VOICING DROP2; }"},

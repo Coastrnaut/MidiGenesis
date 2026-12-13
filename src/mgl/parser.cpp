@@ -18,7 +18,7 @@ namespace {
 constexpr std::array<const char*, 13> kStatementKeywords = {
     "MGL", "COMPOSITION", "PPQ", "PICKUP", "TEMPO", "KEY", "METER", "SECTION", "HARMONY", "THEME", "TRACK", "PHRASE", "PATCH"};
 const std::vector<std::string> kArticulationWords = {"normal", "staccato", "legato", "accent", "tenuto", "marcato"};  // MG-155
-constexpr std::array<const char*, 4> kSectionItems = {"TYPE", "ENERGY", "TENSION", "HARMONY"};
+constexpr std::array<const char*, 5> kSectionItems = {"TYPE", "ENERGY", "TENSION", "HARMONY", "VELOCITY"};
 constexpr std::array<const char*, 7> kThemeItems = {"MOTIF", "RHYTHM", "DEVELOPMENT", "INTERVALS", "TRANSFORM", "METER", "PICKUP"};
 const std::vector<std::string> kTransformOps = {"transpose", "invert", "retrograde", "augment", "diminish", "fragment", "diatonic"};  // MG-153, MG-1409
 constexpr std::array<const char*, 13> kTrackItems = {"ENGINE", "ROLE",  "FOLLOW",   "REGISTER", "THEME",      "VARIATION", "PARAM",
@@ -438,7 +438,7 @@ private:
 
     static std::string itemHint(Ctx ctx) {
         switch (ctx) {
-            case Ctx::Section: return "section items: TYPE, ENERGY, TENSION, HARMONY";
+            case Ctx::Section: return "section items: TYPE, ENERGY, TENSION, VELOCITY, HARMONY";
             case Ctx::Theme: return "theme items: MOTIF, INTERVALS, RHYTHM, METER, PICKUP, DEVELOPMENT, TRANSFORM";
             case Ctx::Track: return "track items: ENGINE, ROLE, FOLLOW, REGISTER, THEME, VARIATION, PARAM, SECTIONS, CHANNEL, PROGRAM, INSTRUMENT, DENSITY, IN";
             case Ctx::Override: return "section override items: ENGINE, THEME, DENSITY, PARAM, VARIATION, MUTE";
@@ -473,7 +473,7 @@ private:
                 const Token ik = cur();
                 bump();
                 const bool dup = duplicateItem(seen, ik);
-                mark(sp + (ik.text == "TYPE" ? "/type" : ik.text == "ENERGY" ? "/energy" : ik.text == "TENSION" ? "/tension" : "/harmony"), cur().loc);
+                mark(sp + (ik.text == "TYPE" ? "/type" : ik.text == "ENERGY" ? "/energy" : ik.text == "TENSION" ? "/tension" : ik.text == "VELOCITY" ? "/velocity" : "/harmony"), cur().loc);
                 if (ik.text == "TYPE") { auto v = word("a section type"); if (!v) return false; if (!dup) s.type = *v; return true; }
                 if (ik.text == "ENERGY") {
                     auto v = number("an energy value");
@@ -489,6 +489,19 @@ private:
                     return true;
                 }
                 if (ik.text == "TENSION") { auto v = number("a tension value"); if (!v) return false; if (!dup) s.tension = *v; return true; }
+                if (ik.text == "VELOCITY") {  // MG-1519
+                    auto v = integer("the velocity of the first bar, 1..127");
+                    if (!v) return false;
+                    if (!dup) s.velocity = *v;
+                    if (isKw("TO")) {
+                        bump();
+                        mark(sp + "/velocity_to", cur().loc);
+                        auto to = integer("the velocity of the last bar after TO");
+                        if (!to) return false;
+                        if (!dup) s.velocityTo = *to;
+                    }
+                    return true;
+                }
                 auto v = name("a harmony name");
                 if (!v) return false;
                 if (!dup) s.harmony = *v;
