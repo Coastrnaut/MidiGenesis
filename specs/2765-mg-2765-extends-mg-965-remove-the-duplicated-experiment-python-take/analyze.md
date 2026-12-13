@@ -30,3 +30,7 @@ Analysis: 5 of 5 requirements and 3 of 3 success criteria have a task. One path 
 contract name tests/governance/r8/mg965_wording_note.cmake; the script has since moved to
 tests/governance/repo_structure/ and the test is registered with the new path. T002 (the note in the ledger) and T005
 (the test run) are open on purpose.
+
+Converge: no new task. The earlier reading said not converged, because the ledger had no note. The lead has recorded
+it since (2026-12-12, 17:53 EST) and it holds all four facts in one note, so T002 is ticked. The script was read line
+by line against the real form of the ledger and the note; its five planted cases are there. The test was not run.
