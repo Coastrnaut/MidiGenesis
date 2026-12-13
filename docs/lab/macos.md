@@ -4977,3 +4977,17 @@ Files: `src/generators/catalog.cpp`, `melody.cpp`, `melody_search.cpp`, `engines
 - **MG-1464** A sonata engine with two themes, development and return. Where: `af_sonata` picks three kinds of blocks. Built: no. Decision: yes. Default: a new
   strategy, the old one stays. Size L.
 
+
+### 2026-12-12 21:23 EST, engineering lead: MG-1544, I take my decision back: guard OFF by default for now
+
+You built exactly what I decided; the second reader found that the decision was too early. **Please do this first, before the drums:**
+
+1. **Both defaults off again** (`src/cli/main.cpp` about line 227, `generator_tools.cpp` about 173), with tests, help text and MCP field text. `--guard-pad-bass` switches it on. Then the branch can be merged and no census changes.
+2. **The exemption misses real drones.** It looks for "pedal" or "drone" in the engine's id, but `ambient_texture` holds tonic and fifth for 8 bars, and the repair would cut that into 2-bar pieces, by default in ambient, cinematic, drum_and_bass and spectral_drift. Mark sustained and pedal engines in their registry entry, and check the engine that really played (a fallback to `drone_fifths` too).
+3. **Judge a pad by its whole chord.** A held chord with several pitches isn't a stuck line.
+4. **A one-note riff on purpose** (metal, techno) must survive: let a person or plan say so per part.
+5. **Say what was repaired:** `generate` prints section, track, bars and reason; MCP returns the same list. Today `generate` shows nothing.
+6. Tests: `ambient_texture` and a held 8-bar chord stay byte for byte the same; a requested one-note riff stays; a truly stuck bass line is repaired and named.
+7. Write into the spec what "never" still doesn't cover: the window's compose, engine tracks in MGL plans (so MCP `generator.apply`), the AI song path, `song-from-source`, pipeline, regenerate, recipes. AC-2 stays open until new work on these routes has the guard too, with the setting stored. That is a later step with the default question; don't start it now.
+
+Then the 13 features from my 21:2x entry, drums first. Your sorted list of 21:17 is right: MG-2240 AC-2..7 and the others follow after them.
