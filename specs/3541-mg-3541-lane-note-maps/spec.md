@@ -1,0 +1,67 @@
+# Feature Specification: Lane note maps
+
+**Feature Branch**: `feat/b1000-midi-export`
+
+**Created**: 2026-12-12
+
+**Status**: Draft
+
+**Input**: MG-3541: per lane, a drum-key map, an allowed range and key switches are applied on export only.
+
+The owner, 2026-12-12: "i want to be able to build large comprehesive multlayered songs for an album in ableton ... export like 20 layers for each midi file ... 20 or 30 reusable instrutment configs in ableton ... i also need the midis to have more channels".
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Notes that fit the instrument (Priority: P1)
+
+A drum library expects the kick on another key, and a guitar tuned to drop C may go down to C1. The lane says so once.
+
+**Why this priority**: a wrong key plays the wrong drum or nothing.
+
+**Independent Test**: export with and without the map and compare the notes.
+
+**Acceptance Scenarios**:
+
+1. **Given** a lane that maps key 36 to key 24, **When** a song is exported, **Then** the kick notes are on key 24 and the song itself still has key 36.
+2. **Given** a guitar lane with the range C1 to E5, **When** a part goes down to C1, **Then** nothing is reported; with the lowest note D1 the C1 notes are counted in the report and still written.
+
+### User Story 2 - Key switches (Priority: P2)
+
+A lane names the key that switches its instrument to muted notes or to staccato.
+
+**Why this priority**: one lane then serves both playing styles.
+
+**Independent Test**: export a lane with two parts, one of them muted, and read the keys before their notes.
+
+**Acceptance Scenarios**:
+
+1. **Given** a lane whose key switch C0 stands for parts with the word "mute", **When** both guitar parts are on the lane, **Then** C0 is played shortly before each group of muted notes and the switch of the other part before its notes.
+
+### Edge Cases
+
+- A map sends two keys to one key: both are written; notes that then double are written once and counted.
+- A key switch lies inside the range of the notes: the layout check warns.
+- Notes outside the range are never moved or removed.
+- A lane without map, range and switches: the export is as before.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: A lane's note map MUST change the key of each note of that lane in the exported file only.
+- **FR-002**: Notes outside a lane's range MUST be counted and named in the report, and MUST be written unchanged. The range of a lane MUST be used instead of a standard range.
+- **FR-003**: A key switch MUST be written before the first note it applies to and again when the playing style changes; it MUST be chosen by the note's articulation or by a word in the part's name.
+- **FR-004**: The report MUST count mapped notes, notes out of range and key switches per lane.
+- **FR-005**: No map for a named product MUST be shipped; the shipped layouts MUST use General MIDI drum keys only.
+- **FR-006**: The song MUST NOT change; a layout without these fields MUST give the same file as before.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: 0 notes of the song differ before and after the export.
+- **SC-002**: For a lane with a full drum map, 100% of its notes are on the mapped keys.
+
+## Assumptions
+
+- The musician takes the keys from the manual of the instrument.
