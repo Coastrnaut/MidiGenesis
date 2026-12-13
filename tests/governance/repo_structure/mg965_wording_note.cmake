@@ -3,6 +3,8 @@
 # Amendment 003 said the Python studio client "stays byte-unchanged before MG-769"; commit fa57165b3 changed its generated api block
 # before MG-769 passed. The note must state four facts, each a fixed phrase (plain text search, no patterns):
 #   F1 "stays byte-unchanged before MG-769"   F2 "fa57165b3"   F3 "api block only"   F4 "lines 60-503 unchanged"
+# The note file alone also states the commit's date, that every existing call is unchanged and that no FR or SC id of
+# MG-965 changes (N1 to N3); one line reports them, and a copy of the note without one of them must be refused.
 # Steps:
 #   1. The note file holds all four (line breaks and repeated spaces count as one space).
 #   2. MG-965's ledger record holds all four in one note: its wording_note.note or one of its notes strings.
@@ -21,6 +23,9 @@ set(F2 "fa57165b3")
 set(F3 "api block only")
 set(F4 "lines 60-503 unchanged")
 set(FACTS F1 F2 F3 F4)
+set(N1 "2026-12-08 19:03 EST")
+set(N2 "so is every existing call")
+set(N3 "No FR or SC id of MG-965 changes")
 
 # Turns every run of whitespace into one space.
 function(flatten text out)
@@ -168,6 +173,25 @@ foreach(f IN LISTS FACTS)
         math(EXPR rejected "${rejected} + 1")
     else()
         message("PLANTED note-no-${f}: wrong finding '${m}' (expected ${f})")
+        math(EXPR fails "${fails} + 1")
+    endif()
+endforeach()
+
+# 4. The three statements of the note file alone, in the note and in a copy without each.
+foreach(f N1 N2 N3)
+    string(FIND "${flat_note}" "${${f}}" at)
+    if(at EQUAL -1)
+        message("MISSING ${f} in note (${${f}})")
+        math(EXPR fails "${fails} + 1")
+    endif()
+    string(REPLACE "${${f}}" "" cut "${flat_note}")
+    string(FIND "${cut}" "${${f}}" at)
+    string(LENGTH "${cut}" cut_length)
+    string(LENGTH "${flat_note}" note_length)
+    if(at EQUAL -1 AND cut_length LESS note_length)
+        message("PLANTED note-no-${f}: rejected (MISSING ${f} in note)")
+    else()
+        message("PLANTED note-no-${f}: ACCEPTED (expected MISSING ${f} in note)")
         math(EXPR fails "${fails} + 1")
     endif()
 endforeach()

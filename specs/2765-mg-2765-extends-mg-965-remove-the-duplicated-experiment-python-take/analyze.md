@@ -34,3 +34,9 @@ tests/governance/repo_structure/ and the test is registered with the new path. T
 Converge: no new task. The earlier reading said not converged, because the ledger had no note. The lead has recorded
 it since (2026-12-12, 17:53 EST) and it holds all four facts in one note, so T002 is ticked. The script was read line
 by line against the real form of the ledger and the note; its five planted cases are there. The test was not run.
+
+Converge again, with a named test for each half of every MUST. FR-001 has seven statements and the test looked for
+four; the date of the commit, the unchanged calls and the unchanged ids were not looked for. They are now, each with a
+planted copy (T006). FR-002 and FR-003: backlog.r8_492.ac01 looks in the ledger record. FR-004: five planted cases.
+FR-005 and SC-003 have no test: the files that stayed the same were compared by hand. All phrases were looked up in
+the note by hand; the test was not run.
