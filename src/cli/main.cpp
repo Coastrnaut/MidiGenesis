@@ -70,7 +70,7 @@ struct Args {
 const std::map<std::string, cli::OptionTable>& commandOptions() {
     static const std::map<std::string, cli::OptionTable> t = {
         {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title"},
-                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass"}}},
+                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "no-guard-pad-bass"}}},
         {"validate", {{}, {}}},
         {"analyze", {{"weights", "brief"}, {"all"}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
@@ -103,7 +103,7 @@ int usage() {
     std::cout << "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
                  "usage:\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--guard-pad-bass] --out FILE.mid [--project FILE.mgproj]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--no-guard-pad-bass] --out FILE.mid [--project FILE.mgproj]\n"
                  "  midigenesis validate FILE.mid\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -220,7 +220,11 @@ Result<gen::ComposeRequest> requestFrom(const Args& a) {
     }
     r.reuseTheme = a.has("reuse-theme");            // MG-1543 (off by default)
     r.independentBass = a.has("independent-bass");  // MG-1543 (off by default)
-    r.guardPadBass = a.has("guard-pad-bass");        // MG-1544 (off by default)
+    // MG-1544 (lead decision 2026-12-12 20:48): on by default for `generate`; --no-guard-pad-bass switches it off.
+    // --guard-pad-bass is still accepted (it names the default). Other commands keep the request default (off).
+    if (a.has("guard-pad-bass") && a.has("no-guard-pad-bass"))
+        return R::fail("cli.guard_pad_bass", "give --guard-pad-bass or --no-guard-pad-bass, not both");
+    r.guardPadBass = !a.has("no-guard-pad-bass");
     r.seed = seed;
     return r;
 }

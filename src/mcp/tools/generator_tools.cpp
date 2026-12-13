@@ -13,6 +13,7 @@
 #include "midigenesis/generators/control_response.h"
 #include "midigenesis/generators/expression_generation.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/song.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
@@ -51,6 +52,9 @@ Json runInputSchema(Json strategy, bool strategyRequired, bool withRole) {
     Json s = objectSchema({{"strategy", std::move(strategy)}, {"seed", seedSchema()}, {"params", paramsSchema()}}, {"seed"});
     if (strategyRequired) s["required"].push(Json("strategy"));
     addContextProperties(s, withRole);
+    // MG-1544 (lead decision 2026-12-12 20:48): pad and bass lines are guarded by default; false switches it off.
+    s["properties"]["guard_pad_bass"] = parse(R"js({"type":"boolean","description":
+      "repair a stuck pad or bass line (one pitch held over 4 bars, or one pitch over 8 bars) unless the engine is a pedal or drone (MG-1544; default true)"})js");
     return s;
 }
 
@@ -59,6 +63,7 @@ Json provenanceSchema() {
       "properties":{"tool":{"type":"string"},"tool_version":{"type":"integer"},"strategy":{"type":"string"},"version":{"type":"integer","minimum":1},
       "category":{"type":"string"},"seed":{"type":"integer","minimum":0},"substream":{"type":"string"},"params":{"type":"object"},
       "method_origin":{"type":"string","maxLength":512},"context":{"type":"object"},
+      "pad_bass_guard":{"type":"string","enum":["repaired"]},
       "fingerprint":{"type":"string","pattern":"^[0-9a-f]{64}$"}}})");
 }
 
@@ -162,6 +167,15 @@ ToolOutcome runStrategy(const std::string& tool, const std::string& id, const Js
         if (!got.ok()) return fail(got.error().code, got.error().message, "/controls");
         ec = std::move(got).value();
     }
+    // MG-1544: the same pad and bass guard as the song builder, on by default, never for pedal or drone engines and
+    // never on shaped notes. A repaired line is named in the provenance.
+    bool guarded = false;
+    if (!shaping && a["guard_pad_bass"].asBool(true) && (bc.input.role == TrackRole::Pad || bc.input.role == TrackRole::Bass) &&
+        s.id.find("pedal") == std::string::npos && s.id.find("drone") == std::string::npos &&
+        !gen::padBassFindings(notes.value(), bc.input.ctx.timeMap, bc.input.startBar, bc.input.bars).empty()) {
+        notes = gen::guardPadBassLine(std::move(notes).value(), bc.input.ctx, bc.input.startBar, bc.input.bars, bc.input.low, bc.input.high);
+        guarded = true;
+    }
     if (notes.value().size() > kMaxGeneratedNotes)
         return fail("mcp.generator.too_many_notes", "the strategy produced " + std::to_string(notes.value().size()) + " notes (limit " +
                                                         std::to_string(kMaxGeneratedNotes) + "); request fewer bars");
@@ -181,6 +195,7 @@ ToolOutcome runStrategy(const std::string& tool, const std::string& id, const Js
     prov["fingerprint"] = Json(gen::catalogFingerprint(notes.value()));
     if (follow) prov["follow_chords"] = Json(true);
     if (shaping) prov["shaped_notes"] = Json(static_cast<std::int64_t>(given_notes.size()));
+    if (guarded) prov["pad_bass_guard"] = Json("repaired");  // MG-1544: named only when the line was changed
     Json r = Json::object();
     r["notes"] = notesJson(notes.value(), bc.input.ctx.timeMap);
     if (shaping && a.contains("controls")) {
