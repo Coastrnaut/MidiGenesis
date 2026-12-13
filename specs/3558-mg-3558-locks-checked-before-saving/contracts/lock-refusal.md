@@ -2,7 +2,8 @@
 
 Function: `Status checkLocksBeforeSaving(const Composition& before, const Composition& after)`; ok, or the code `locks.refused`.
 
-Text: `the change touches locked material, so nothing was saved: PART; PART. Unlock it first, or leave it out of the change.`
+Text: `the change touches locked material, so nothing was saved. Unlock it first, or leave it out of the change: PART; PART.`
+What to do stands before the list, because the MCP tools cut a text after 512 characters.
 
 | Lock | Part |
 |---|---|

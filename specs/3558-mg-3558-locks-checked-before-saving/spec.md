@@ -19,7 +19,7 @@ Read from the code at 43fe249cd.
 | `mgl compile --base` | keeps | keeps | keeps its name and length, not its notes | ignores, and drops the lock | refuses |
 | `mgl patch` | refuses | keeps | refuses for a region; `adjust_track` ignores it | ignores | refuses |
 | MCP `candidate.create`, every `*.apply` tool, `evolve.search` | refuses | keeps | as `mgl patch` | ignores | refuses |
-| MCP `mgl.compile_candidate`, `evolve.refine` | keeps or refuses | same | refuses | refuses | unchanged, but the text names bars too |
+| MCP `mgl.compile_candidate`, `evolve.refine` | keeps or refuses | same | refuses | refuses | same refusal; the text names bars, and the key counts too |
 | `shape` | ignores | ignores | ignores | ignores | listed only, done on the Mac |
 | `restyle` | refuses | not read | refuses | ignores | listed only, done on the Mac |
 | `harmonize` | not changed | not changed | keeps chords; its new track may sound in it | as section | listed only, done on the Mac |

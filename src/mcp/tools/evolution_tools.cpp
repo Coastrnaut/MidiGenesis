@@ -922,8 +922,9 @@ ToolOutcome refineKeep(const Json& a, ToolContext& ctx) {
     const mgl::Project& start = *t.value().project;
     if (o.structured["changed_notes"].asInt() + o.structured["added_notes"].asInt() + o.structured["removed_notes"].asInt() == 0)
         return fail("mcp.evolve.no_change", "the refinement accepted no change; nothing was stored");
-    if (!o.structured["locked_notes_unchanged"].asBool(false) || !orch::lockViolations(start.score, best).empty())
+    if (!o.structured["locked_notes_unchanged"].asBool(false))
         return fail("mcp.evolve.locked", "the refined state would change locked material; nothing was stored");
+    if (const auto st = orch::checkLocksBeforeSaving(start.score, best); !st.ok()) return fail("mcp.evolve.locked", clip(st.error().message));  // MG-3558
     Json replay = a;  // compact request: the same request on the same target re-creates this candidate
     auto c = ctx.workspace->storeCandidate(a["session_id"].asString(), a["project_id"].asString(), mgl::Project{start.plan, std::move(best)},
                                            a["candidate_id"].asString(""), "evolve_refine", replay.dump());

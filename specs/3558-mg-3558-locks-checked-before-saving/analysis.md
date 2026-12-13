@@ -31,3 +31,7 @@ Constitution: no conflict. Requirements 10, tasks 18, every requirement has a ta
 - By hand with locks: a section of 16 bars and a region lock of two bars. `compile --base` with another seed and with another key, `pipeline`, `mgl patch` and its dry run each end with exit code 5, name track, bars and lock, and leave no file; the program before wrote its files in all of these cases. The same plan and seed again passes. `beat-feel` keeps the notes in the locked bars.
 - Not tried by hand: the MCP tools, and everything in the test programs; those wait for the one full test run.
 - Tests whose expectation changes: none found, also not for tempo, metre and key. The MCP cases that compile over a locked song use the same key as the song.
+
+## Converge (2026-12-13)
+
+Three small gaps, closed as T020 to T022: `evolve.refine` used the narrower rule, `mgl.compile_candidate` on a session song had no test for a section or region lock, and a long refusal lost its advice when an MCP answer is cut. Ten songs compared again afterwards: 10 of 10 equal. No further gap found by reading. No test has been run.

@@ -55,3 +55,9 @@ T002 before all others. T004 to T009 and T012 are independent of each other, exc
 ## Strategy
 
 The function first, then one command after the other; each is complete by itself.
+
+## Phase 7: Convergence
+
+- [x] T020 Use the shared check in `evolve.refine` before it stores its result (`src/mcp/tools/evolution_tools.cpp`) per FR-001, FR-008 (partial)
+- [x] T021 Test `mgl.compile_candidate` on a session song with a locked section and with a region lock in `tests/unit/test_mcp_edit.cpp` per SC-001 (partial) (written, not run)
+- [x] T022 Put what to do before the list of locks, so that a cut MCP answer still says it (`src/orchestration/lock_check.cpp`) per FR-002 (partial)

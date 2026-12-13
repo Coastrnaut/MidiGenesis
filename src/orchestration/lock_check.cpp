@@ -291,7 +291,7 @@ Status checkLocksBeforeSaving(const Composition& before, const Composition& afte
         if (!seen.count(key) && !timingChange(before, after, lock).empty() && seen.insert(key).second) parts.push_back(partOf(before, after, key));
     for (auto& lost : lostRegionLocks(before, after)) parts.push_back(std::move(lost));
     if (parts.empty()) return okStatus();
-    std::string text = "the change touches locked material, so nothing was saved: ";
+    std::string text = "the change touches locked material, so nothing was saved. Unlock it first, or leave it out of the change: ";
     for (std::size_t i = 0; i < parts.size(); ++i) {
         if (i == kMaxParts) {
             text += " and " + std::to_string(parts.size() - i) + " more";
@@ -300,7 +300,7 @@ Status checkLocksBeforeSaving(const Composition& before, const Composition& afte
         if (i > 0) text += "; ";
         text += parts[i];
     }
-    return Status::fail("locks.refused", text + ". Unlock it first, or leave it out of the change.");
+    return Status::fail("locks.refused", text + ".");  // what to do stands first: the MCP tools cut a long text at its end
 }
 
 }  // namespace mg::orch

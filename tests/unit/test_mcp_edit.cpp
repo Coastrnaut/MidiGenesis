@@ -181,6 +181,11 @@ void TestMcpEdit::lockedMaterialRefused() {
         auto arranged = f.call("arrangement.apply", with(t, {{"base_revision", Json(open.revision)},
                                                              {"changes", Json(JsonArray{args({{"track", Json("BASS")}, {"velocity_offset", Json(5)}})})}}));
         QVERIFY2(hasCode(arranged, "locks.refused"), arranged.text.c_str());
+        // a plan in another key over the song: the locked bars would stand in that key
+        std::string inG = kDuo;
+        inG.replace(inG.find("C_MAJOR"), 7, "G_MAJOR");
+        auto compiled = f.call("mgl.compile_candidate", with(t, {{"source", Json(inG)}}));
+        QVERIFY2(hasCode(compiled, "mcp.compile.locked") && compiled.text.find("its key would change from bar") != std::string::npos, compiled.text.c_str());
         QCOMPARE(snapshot(f, o.session), before);
     }
     // A locked note in an unlocked track is kept, and the rest of the track changes.

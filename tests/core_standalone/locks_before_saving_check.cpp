@@ -100,7 +100,7 @@ std::string refusal(const Composition& before, const std::function<void(Composit
     const auto st = orch::checkLocksBeforeSaving(before, after);
     if (st.ok()) return {};
     check(st.error().code == "locks.refused", "the code of a refusal is " + st.error().code);
-    check(has(st.error().message, "nothing was saved") && has(st.error().message, "Unlock it first, or leave it out of the change."),
+    check(has(st.error().message, "nothing was saved") && has(st.error().message, "Unlock it first, or leave it out of the change: "),
           "the refusal says what happened and what to do: " + st.error().message);
     return st.error().message;
 }
