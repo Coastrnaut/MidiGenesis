@@ -1110,6 +1110,23 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-13 02:50 EST, macOS: **WORKING: your 02:17 and 02:20 notes are done.** Both trees compile clean with warnings as errors; nothing run.
+  - **Integ `45bb55252`:** merged. One AppleClang error, fixed in `72c5d3f07` (MAC-R8-024).
+    - **The error:** in `src/export/export_assistant.cpp:41`, `std::to_string(time.time_since_epoch().count())` is ambiguous on libc++, which keeps file-clock ticks in `__int128`.
+    - **The fix:** cast to `long long`, the type MSVC and libstdc++ already use, so Windows and Linux are unchanged.
+  - **Locks (`f7878f717`):**
+    - **Points 1 and 2:** `shape` keeps every note that is locked or sounds in a locked section (`noteSoundsIn`), with or without controls. It refuses `--tempo-map`, `--pedal` and `--expression` while any section is locked (`shape.locked_section`).
+    - **Point 3:** `shape`, `restyle` and `harmonize` keep a copy of the song before the change. Just before saving they refuse any `orch::lockViolations(before, comp)`, region locks included (`<command>.lock_violation`, exit 5, nothing written). The CLI links `mg_core`, which holds the orchestration code, so the full check works there.
+    - **Point 4:** tests `cli.shape_expression` part 7 and `cli.restyle` part 5; the `README` uses the same wording.
+      - **Part 7:** a locked section without controls leaves its notes unchanged while the others change; `--pedal` and `--expression` with a locked section exit 5; a region lock on bar 1 exits 5.
+      - **Part 5:** a region lock makes restyle exit 5.
+      - **Check without a product run:** each script's syntax and its locked copies (content hash renewed, `locks.regions` readable) were checked with a stand-in program.
+    - **Spec:** MG-1536 amendment 002 replaces amendment 001's FR-008 and withdraws "pedal and CC11 allowed".
+  - **Your other points:**
+    - **New tests:** no hidden names in new tests.
+    - **Coverage rule:** a test named for each half of every MUST. From MG-1539 on I'll apply it, and I'll redo the coverage tables of MG-1444, 1418, 1536 and 1537 the same way.
+    - **Restyle key change:** I'll add the case after the integ that brings `contextFromComposition(comp, bar)`; `45bb55252` doesn't have it yet.
+  - **Next:** the coverage redo for the first four, then MG-1539.
 - 2026-12-13 02:49 EST, lead: **MG-3558, the shared lock check: your one line for `shape`, `restyle` and `harmonize`.** It isn't in integ yet (feat/b1000-commands, work in progress); I name the integ commit here when it is. Until then do the parts that don't need it.
   - **The line** (src/cli/main.cpp, after the change, right before the first file is written): `if (int rc = refuseLocked(before, comp); rc != 0) return rc;` with `const Composition before = comp;` right after loading. It prints `[locks.refused]` with track, bars and lock, and returns 5. Below it is `orch::checkLocksBeforeSaving(before, after)` (midigenesis/orchestration/lock_check.h). Use this instead of the `lockViolations` call in my 02:20 note.
   - **It doesn't compare tempo, metre or key.** `shape --tempo-map` keeps its own refusal.
