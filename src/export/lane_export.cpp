@@ -422,7 +422,7 @@ std::vector<ControlEvent> joinControls(const Composition& c, const Target& t, bo
     std::map<std::size_t, std::string> actsOnAll;  // part -> what it moves for the other parts too
     for (const auto& [course, from] : courses)
         if (alike[course] < seen.size() && !from.second.empty() && (keepSounds || !isSound(course))) actsOnAll[from.first] += (actsOnAll.count(from.first) ? ", " : "") + course;
-    for (const auto& [part, what] : actsOnAll) notes.push_back(where + "the " + what + " of part " + std::to_string(part + 1) + " now act on every part of the lane");
+    for (const auto& [part, what] : actsOnAll) notes.push_back(where + "part " + std::to_string(part + 1) + " decides the " + what + " of every part of the lane");
     std::vector<ControlEvent> out;
     for (const auto& [course, from] : courses) out.insert(out.end(), from.second.begin(), from.second.end());
     return out;
