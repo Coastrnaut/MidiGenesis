@@ -245,6 +245,10 @@ Result<Json> cmdExport(Invocation& inv) {
     const ManifestPlace place = manifestPlace(inv, dir.value(), manifestName);
     std::vector<Json> files;
     Json bundleNotes = Json::array();  // MG-1041 amendment 001: BundleResult::notes of a package; MG-2246: chords left out, rewritten notes
+    const auto noteMuted = [&bundleNotes](const exporter::ExportDropReport& report) {  // MG-1529: also without --export-report
+        for (const auto& d : report.items)
+            if (d.kind == "muted_track") bundleNotes.push("track " + std::to_string(d.track + 1) + " \"" + d.trackName + "\": " + d.detail);
+    };
     bool written = !inv.dryRun;
 
     if (format == "mid" || format == "musicxml" || format == "mgproj") {
@@ -281,6 +285,7 @@ Result<Json> cmdExport(Invocation& inv) {
         if (exportReport) targets.push_back(reportName);
         if (auto s = checkTargets(inv, dir.value(), targets); !s.ok()) return Result<Json>(s.error());
         if (excludeMuted) exporter::reportMutedTracks(report, whole, name);
+        noteMuted(report);
         OutputSave save;
         if (inv.host) save.failAt = inv.host->exportFaults.outputSave;
         auto w = inv.writeOutput(pathToUtf8(dir.value() / pathFromUtf8(name)), bytes, format, &save);
@@ -318,6 +323,7 @@ Result<Json> cmdExport(Invocation& inv) {
             auto b = exporter::exportBundle(score, nullptr, pathToUtf8(dir.value()), folder, opt);
             if (!b.ok()) return Result<Json>::fail("studio.export.package", "[" + b.error().code + "] " + b.error().message);
             for (const auto& n : b->notes) bundleNotes.push(n);
+            noteMuted(b->dropReport);
             for (const auto& f : b->notation) bundleNotes.push("score notation: " + f.text());
             for (const auto& rel : b->files) {
                 auto bytes = readText(pathToUtf8(dir.value() / pathFromUtf8(folder) / pathFromUtf8(rel)), kMaxReadBackBytes);
@@ -346,6 +352,11 @@ Result<Json> cmdExport(Invocation& inv) {
             auto p = exporter::exportProductionMidi(score, pathToUtf8(dir.value()), opt);
             if (!p.ok()) return Result<Json>::fail("studio.export.production", "[" + p.error().code + "] " + p.error().message);
             for (const auto& n : p->midiReport.describe()) bundleNotes.push(n);
+            if (excludeMuted) {
+                exporter::ExportDropReport muted;
+                exporter::reportMutedTracks(muted, whole, folder);
+                noteMuted(muted);
+            }
             for (const auto& rel : p->files) {
                 auto bytes = readText(pathToUtf8(dir.value() / pathFromUtf8(folder) / pathFromUtf8(rel)), kMaxReadBackBytes);
                 if (!bytes.ok()) return manifestNotSaved(place, "export", "studio.io.output", "cannot read back the written file " + rel);

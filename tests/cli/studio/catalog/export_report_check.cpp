@@ -78,6 +78,11 @@ int report(const fs::path& dir, const std::string& project) {
         CHECK(r.rfind("0 ", 0) == 0, r);
         r = run({"export", "--input", project, "--format", format, "--export-report", "--exclude-muted", "--out", asked.string()});
         CHECK(r.rfind("0 ", 0) == 0, r);
+        CHECK(r.find("muted track left out with its") != std::string::npos, r);  // the result itself says it
+        const fs::path silent = dir / (format + "-muted");
+        fs::create_directories(silent);
+        r = run({"export", "--input", project, "--format", format, "--exclude-muted", "--out", silent.string()});
+        CHECK(r.rfind("0 ", 0) == 0 && r.find("muted track left out with its") != std::string::npos, "also without --export-report: " + r);
         const std::string reportName = name + ".export_report.json";
         CHECK(!fs::exists(plain / reportName), "only when asked for");
         const Json doc = json(asked / reportName);
