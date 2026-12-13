@@ -1,11 +1,11 @@
 # Contract: MusicXML import
 
-Accepted wherever `midigenesis` takes a song file: `.musicxml`, `.xml`.
+Accepted wherever `midigenesis` takes a MIDI file as its song: `.musicxml`, `.xml`, in any letter case. What is not taken over is printed as `score_not_read:` lines on stderr, 20 at most.
 
 | Code | Meaning |
 |---|---|
 | `musicxml.syntax` | not well-formed, with line |
-| `musicxml.encoding` | not UTF-8 |
+| `musicxml.encoding` | not UTF-8; a score in UTF-16 is named as that |
 | `musicxml.doctype`, `musicxml.entity` | own declarations or an unknown entity |
 | `musicxml.too_large`, `musicxml.too_deep` | over a limit: 64 MB, 2,000,000 elements, 10,000 bars, 100,000 quarter notes, 64 levels |
 | `musicxml.divisions` | a division of the beat that is no whole number from 1 to 32767 |

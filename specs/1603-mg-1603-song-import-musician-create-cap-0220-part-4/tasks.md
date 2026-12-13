@@ -39,3 +39,11 @@ The stories follow in order. Within a story the test is written before the code.
 ## Parallel example
 
 The documents can be written beside the code.
+
+## Phase 6: Second pass of checklist, analysis and convergence (2026-12-13)
+
+- [x] T010 [US1] Read a score with `lanes export`, `lanes album` and `adherence` too, through one function in `src/export/musicxml_import.cpp` (FR-005)
+- [x] T011 [US1] Add a score as the song to `tests/cmake/lanes_export.cmake` (FR-005)
+- [x] T012 [US2] Name a score in UTF-16 as that, in `src/export/musicxml_import.cpp` and the mode `bad_files` (FR-004)
+- [ ] T013 Compile the changed files
+- [ ] T014 Try `lanes export` with a score by hand

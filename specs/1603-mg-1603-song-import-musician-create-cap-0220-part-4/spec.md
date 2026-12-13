@@ -49,8 +49,9 @@ A musician opens a damaged or hostile file and gets a reason.
 
 ### Edge Cases
 
-- Parts that divide the beat differently: a common division is used.
+- Parts that divide the beat differently, such as triplets beside eighths: a common division is used, so every start and length is exact.
 - A transposing instrument: the song holds the sounding pitch.
+- A score in UTF-16 is refused by that name, not as a damaged file.
 - A drum note without a MIDI key is left out and named.
 - No dynamics: velocity 80.
 
@@ -61,8 +62,8 @@ A musician opens a damaged or hostile file and gets a reason.
 - **FR-001**: The program MUST read plain partwise MusicXML into a song with parts, notes, ties, meter, key, tempo, dynamics, articulations and chord symbols.
 - **FR-002**: Notes joined by ties MUST become one note.
 - **FR-003**: What is not taken over MUST be listed with part and bar.
-- **FR-004**: Own document types, unknown entities, other encodings, files over 64 MB and nesting over 64 levels MUST be refused.
-- **FR-005**: `.musicxml` and `.xml` MUST be accepted by the `midigenesis` commands that take a song file.
+- **FR-004**: Own document types, unknown entities, encodings other than UTF-8 (also a file in UTF-16 without a declaration), files over 64 MB and nesting over 64 levels MUST be refused.
+- **FR-005**: `.musicxml` and `.xml` MUST be accepted by every `midigenesis` command that takes a MIDI file as its song, also by `lanes export`, `lanes album` and `adherence`. The studio commands and the window are not part of this feature.
 
 ## Success Criteria *(mandatory)*
 
