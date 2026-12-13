@@ -103,6 +103,9 @@ opaque id; it never contains a key, e-mail address or path).
 
 - **Precedence:** a per-task choice wins over a per-role choice, which wins over the default.
 - **Offline-only roles:** the revision specialist, the reviewer and the coordinator never consult a model.
+- **Not used by an AI song:** the harmony, percussion, counterpoint and expression specialists do not work on a song made with
+  **Compose with AI**. The chords, the drum part, second voices and the loudness and length of the notes come from the plan. The
+  music theorist may propose other chords and the rhythm specialist other rhythms. The last message of the song says so.
 - **No substitution:** if the chosen profile is missing or unavailable, the task fails with the reason. Nothing is
   sent and no other provider, remote or offline, is used instead.
 - **Recorded:** every dispatch records the profile, the requested model and the model the provider reported.

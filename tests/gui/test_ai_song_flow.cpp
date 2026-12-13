@@ -225,6 +225,9 @@ void TestAiSongFlow::journey() {
             QVERIFY(coord->usage().providerCalls <= 32);
             QVERIFY2(flow->statusText().contains(QStringLiteral("Staged per role: ")) && flow->statusText().contains(QStringLiteral("melody_specialist")),
                      qPrintable(flow->statusText()));
+            // MG-3517: the four specialists that the flow does not use are named.
+            for (const char* name : {"harmony specialist (", "percussion specialist (", "counterpoint specialist (", "expression specialist ("})
+                QVERIFY2(flow->statusText().contains(QLatin1String(name)), qPrintable(flow->statusText()));
         }
         // One approval changes main by one version, by the person.
         QVERIFY2(composer->approveRow(approvable), qPrintable(composer->statusText()));

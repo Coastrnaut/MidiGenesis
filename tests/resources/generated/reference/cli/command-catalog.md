@@ -12382,6 +12382,13 @@ Output schema (`result`):
     "seed": {
       "type": "integer"
     },
+    "specialists": {
+      "description": "once the song is made: role, run and reason of the harmony, percussion, counterpoint and expression specialists",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "step": {
       "enum": [
         "brief",
@@ -12469,6 +12476,13 @@ Output schema (`result`):
     },
     "revision": {
       "type": "object"
+    },
+    "specialists": {
+      "description": "once the song is made: role, run and reason of the harmony, percussion, counterpoint and expression specialists",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     },
     "step": {
       "description": "the last step reached, empty when none",

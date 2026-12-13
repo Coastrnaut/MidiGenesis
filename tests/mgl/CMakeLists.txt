@@ -226,3 +226,6 @@ endforeach()
 # MG-1280 amendment 001: a tempo or metre that nobody chose is the plan's. Written and compiled, not run.
 add_test(NAME ai.plan_value_nobody_chose COMMAND mg_core_tests plan_honesty_check plan_value_nobody_chose)
 set_tests_properties(ai.plan_value_nobody_chose PROPERTIES PASS_REGULAR_EXPRESSION "plan_honesty_check plan_value_nobody_chose: OK" TIMEOUT 300)
+# MG-3517: the specialists that an AI song does not use. Written and compiled, not run.
+add_test(NAME ai.song_specialists_said COMMAND mg_core_tests plan_honesty_check song_specialists_said)
+set_tests_properties(ai.song_specialists_said PROPERTIES PASS_REGULAR_EXPRESSION "plan_honesty_check song_specialists_said: OK" TIMEOUT 300)

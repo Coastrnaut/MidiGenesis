@@ -27,6 +27,7 @@
 #include "midigenesis/mgl/value_ranges.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/orchestration/role_context.h"
+#include "midigenesis/orchestration/specialist_stage.h"
 
 using namespace mg;
 namespace fs = std::filesystem;
@@ -415,6 +416,33 @@ int planValueNobodyChose() {
     return 0;
 }
 
+// MG-3517: the result of an AI song names the specialists that did not work on it.
+int songSpecialistsSaid() {
+    const auto roles = orch::aiSongSessionRoles();
+    PH_CHECK(roles.size() == 13);
+    const auto today = orch::songSpecialists(roles, {});
+    PH_CHECK(today.size() == 4);
+    for (const auto& s : today) PH_CHECK(!s.run && !s.reason.empty());
+    const std::string text = orch::songSpecialistsText(today);
+    for (const char* name : {"harmony specialist (", "percussion specialist (", "counterpoint specialist (", "expression specialist ("})
+        PH_CHECK(countOf(text, name) == 1);
+
+    // The list follows the session: a role in it is "run", unless its turn never came.
+    auto withHarmony = roles;
+    withHarmony.push_back("harmony_specialist");
+    const auto ran = orch::songSpecialists(withHarmony, {});
+    PH_CHECK(ran[0].run && ran[0].reason.empty() && !ran[1].run && !ran[2].run && !ran[3].run);
+    PH_CHECK(orch::songSpecialistsText(ran).find("harmony specialist") == std::string::npos);
+    const auto skipped = orch::songSpecialists(withHarmony, {"harmony_specialist"});
+    PH_CHECK(!skipped[0].run && skipped[0].reason == "the session had no steps left");
+
+    const Json list = orch::songSpecialistsJson(orch::songSpecialistsWithoutRoles());
+    PH_CHECK(list.size() == 4);
+    for (const auto& entry : list.asArray())
+        PH_CHECK(!entry["run"].asBool() && entry["reason"].asString() == "this command makes the song from the plan and runs no role");
+    return 0;
+}
+
 int subtranslationFidelity() {
     if (defaultsAreNoWishes() != 0) return 1;
     const auto parsed = mgl::parseText(kHead + "SECTION A 4 BARS\nSECTION B 4 BARS\nHARMONY main { Am | F | C | G }\n" + kBassAndKeys);
@@ -539,6 +567,7 @@ MG_TEST_MAIN_ARGS(plan_honesty_check, int argc, char** argv) {
                                                                   {"pitched_drum_bass_clash", pitchedDrumBassClash},
                                                                   {"subtranslation_fidelity", subtranslationFidelity},
                                                                   {"plan_value_nobody_chose", planValueNobodyChose},
+                                                                  {"song_specialists_said", songSpecialistsSaid},
                                                                   {"repair_dropped_material", repairDroppedMaterial},
                                                                   {"motif_operations", motifOperations},
                                                                   {"theme_recurrence_mgl", themeRecurrence},
