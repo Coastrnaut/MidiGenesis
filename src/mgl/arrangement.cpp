@@ -63,6 +63,8 @@ ChannelAssignment assignChannels(const Document& doc) {
     out.channels.assign(doc.tracks.size(), 0);
     std::set<int> used;
     bool exhausted = false;
+    std::optional<std::size_t> firstRepeated;  // MG-3546: first track that got a channel another track has
+    int repeated = 0;
     for (std::size_t i = 0; i < doc.tracks.size(); ++i) {
         const auto& c = doc.tracks[i].channel;
         if (c && *c >= 1 && *c <= 16) { out.channels[i] = *c; used.insert(*c); }
@@ -74,20 +76,35 @@ ChannelAssignment assignChannels(const Document& doc) {
         int pick = 0;
         for (int ch = 1; ch <= 16 && pick == 0; ++ch)
             if (ch != 10 && !used.count(ch)) pick = ch;
+        if (pick == 0 && doc.repeatChannels) {
+            pick = repeated % 15 + 1;  // 1 to 15 in turn ...
+            if (pick >= 10) ++pick;    // ... without the drum channel 10
+            ++repeated;
+            if (!firstRepeated) firstRepeated = i;
+        }
         if (pick == 0) {
             if (!exhausted)  // one diagnostic for the first track without a channel
                 sink.error("mgl.arr.too_many_tracks", "no free MIDI channel for track '" + doc.tracks[i].name + "' (and any later melodic track without CHANNEL)",
-                           tpath(i), doc.tracks[i].loc, "at most 15 melodic channels exist (channel 10 is percussion); share a channel explicitly with CHANNEL n");
+                           tpath(i), doc.tracks[i].loc, "at most 15 melodic channels exist (channel 10 is percussion); share a channel explicitly with CHANNEL n, or, for a file that a DAW plays, "
+                           "write CHANNELS REPEAT above the tracks");
             exhausted = true;
             continue;
         }
         out.channels[i] = pick;
         used.insert(pick);
     }
+    if (firstRepeated) {
+        const TrackStmt& t = doc.tracks[*firstRepeated];
+        sink.warning("mgl.arr.channel_conflict",
+                     std::to_string(repeated) + " melodic track(s), first '" + t.name + "', share a MIDI channel with another track (CHANNELS REPEAT)",
+                     tpath(*firstRepeated), tokenSpan(doc, tpath(*firstRepeated), t.loc),
+                     "the file is for a DAW, where each track has its own instrument; a single synthesizer would mix their sounds");
+    }
     std::map<int, std::size_t> firstOnChannel;
     for (std::size_t i = 0; i < doc.tracks.size(); ++i) {
         const int ch = out.channels[i];
         if (ch == 0 || ch == 10) continue;
+        if (firstRepeated && !doc.tracks[i].channel) continue;  // the one warning above covers the channels given here
         auto [it, inserted] = firstOnChannel.emplace(ch, i);
         if (!inserted && resolveProgram(doc.tracks[it->second]) != resolveProgram(doc.tracks[i]))
             sink.warning("mgl.arr.channel_conflict",
@@ -98,6 +115,15 @@ ChannelAssignment assignChannels(const Document& doc) {
     }
     out.diagnostics = sink.take();
     return out;
+}
+
+const theory::LowTuning* planTuning(const Document& doc) {
+    const theory::LowTuning* lowest = nullptr;
+    for (const auto& t : doc.tracks) {
+        const theory::LowTuning* named = t.instrument ? theory::tuningOfInstrument(*t.instrument) : nullptr;
+        if (named && (!lowest || named->bass.low < lowest->bass.low)) lowest = named;
+    }
+    return lowest;
 }
 
 std::vector<Diagnostic> checkArrangement(const Document& doc, const gen::GeneratorRegistry& reg) {

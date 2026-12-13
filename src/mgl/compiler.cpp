@@ -787,8 +787,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     // MG-1539 / MG-760: the compile switches that change the notes are stored with the song (only when not the
     // default, so every existing song keeps its bytes), so a later replay of the stored plan gives the same notes.
     if (options.followChords) c.metadata["mgl.follow_chords"] = "on";
-    for (const auto& t : doc.tracks)  // MG-3538: the range check of the finished song has to know
-        if (t.instrument && theory::lowTunedInstrument(std::string_view(*t.instrument))) c.metadata[theory::kLowTunedMetadata] = "on";
+    if (const auto* tuning = planTuning(doc)) c.metadata[theory::kLowTunedMetadata] = tuning->id;  // MG-3538: for the range checks of the song
     if (options.drumFeelPercent > 0) c.metadata["mgl.drum_feel"] = std::to_string(options.drumFeelPercent);  // MG-2072
     if (options.engineMode != gen::EngineMode::Default) c.metadata["mgl.engine_mode"] = gen::engineModeName(options.engineMode);
     c.metadata["mgl.source_sha256"] = sha256Hex(dumpCanonical(doc));

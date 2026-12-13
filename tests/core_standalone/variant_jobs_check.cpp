@@ -158,6 +158,9 @@ std::string validation() {
     s.tracks = {"Lead"};
     auto unknown = w.jobs->request(s, TaskActor::user());
     VJ_CHECK(!unknown.ok() && unknown.error().code == "orch.variant.tracks");
+    s.tracks = std::vector<std::string>(names.begin(), names.begin() + 9);  // MG-3538: nine tracks without a group
+    auto tooMany = w.jobs->request(s, TaskActor::user());
+    VJ_CHECK(!tooMany.ok() && tooMany.error().code == "orch.variant.tracks" && tooMany.error().message.find("into one group") != std::string::npos);
     s.tracks = {"Keys"};
     auto locked = w.jobs->request(s, TaskActor::user());
     VJ_CHECK(!locked.ok() && locked.error().code == "orch.variant.tracks" && locked.error().message.find("locked") != std::string::npos);

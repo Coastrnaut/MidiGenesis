@@ -18,6 +18,7 @@
 #include "midigenesis/orchestration/lead_composer.h"
 #include "midigenesis/orchestration/prompt_kit.h"
 #include "midigenesis/orchestration/song_layers.h"
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/workspace/content_hash.h"
 
 namespace mg::orch {
@@ -170,7 +171,7 @@ int harmonyBars(const std::vector<mgl::HarmonyBar>& bars) {
 std::string at(const mgl::SourceLocation& l) { return l.known() ? std::to_string(l.line) + ":" + std::to_string(l.column) : std::string(); }
 
 // The kit rules (lab K4 guards) over a loaded plan; every finding names the rule, where, what was found and the fix.
-std::vector<PlanReason> kitFindings(const mgl::Document& doc) {
+std::vector<PlanReason> kitFindings(const mgl::Document& doc, const theory::LowTuning* tuning) {
     std::vector<PlanReason> out;
     auto add = [&](const char* code, std::string where, std::string message, std::string hint) {
         addReason(out, code, std::move(where), message, hint);
@@ -200,7 +201,8 @@ std::vector<PlanReason> kitFindings(const mgl::Document& doc) {
             add("plan.kit.unrealised", at(t.loc), "track '" + t.name + "' uses FOLLOW or VARIATION, which are recorded but not realised",
                 "create contrast with IN <SECTION> { ENGINE ...; DENSITY ...; MUTE } instead");
     }
-    if (!bass) add("plan.kit.no_bass", "", "the plan has no BASS track", "add a TRACK with ROLE BASS and a REGISTER at or above E1");
+    if (!bass) add("plan.kit.no_bass", "", "the plan has no BASS track", tuning ? "add a TRACK with ROLE BASS, INSTRUMENT " + tuning->bass.name + " and a REGISTER at or above " + theory::midiPitchName(tuning->bass.low)
+                         : std::string("add a TRACK with ROLE BASS and a REGISTER at or above E1"));
     if (!lead) add("plan.kit.no_lead", "", "the plan has no LEAD track", "add a TRACK with ROLE LEAD and a REGISTER");
     if (!harmonyPart) add("plan.kit.no_harmony_part", "", "the plan has no harmony part", "add a PAD, PIANO, CHORDS, STRINGS or ARPEGGIO track");
     for (const auto& h : doc.harmonies)
@@ -555,7 +557,7 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
             if (f.severity == mgl::Severity::Error) addReason(lintErrors, f.rule, where, f.message, f.hint);
             else addReason(out.advisories, f.rule, where, f.message, f.hint);
         }
-        kit = kitFindings(*check.document);
+        kit = kitFindings(*check.document, theory::findLowTuning(base.brief.tuning));
         for (const auto& k : kit)
             if (out.advisories.size() < kMaxLlmPlanReasons) out.advisories.push_back(k);
         if (base.brief.layers != 0)

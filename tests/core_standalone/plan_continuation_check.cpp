@@ -17,6 +17,7 @@
 
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
+#include "midigenesis/orchestration/song_layers.h"
 
 using namespace mg;
 using namespace mg::orch;
@@ -129,6 +130,27 @@ MG_TEST_MAIN(plan_continuation_check) {
         PC_CHECK(pv.toJson()["continuationTurns"].asInt() == 1);
         PC_CHECK(out.value().mgl.find(tail.substr(0, 8)) != std::string::npos);
         PC_CHECK(countEvents(store, kLlmPlanRequestEvent, "\"kind\":\"continuation\"") == before + 1);  // recorded before the send
+        ++scenarios;
+    }
+
+    // ---- MG-3538: a cut plan of 24 layers is continued with the same layer rules and the same limit ----
+    {
+        PlanDraft large = base;
+        large.brief.layers = 24;
+        const int limit = planTokensForLayers(24);
+        SongSessionPlanner planner(song, ids, StepClock{});
+        PlanContinuationOptions more;
+        more.enabled = true;
+        planner.setContinuation(more);
+        Recorder p({reply(head, ai::StopReason::MaxTokens), reply(tail)});
+        auto out = planner.run(p, large, "brief-layers", "m", limit);
+        PC_CHECK(out.ok() && out.value().status == LlmPlanStatus::Proposed && p.requests.size() == 2);
+        for (const auto& r : p.requests) PC_CHECK(r.maxTokens == limit && r.system.find(songLayersPrompt(24)) != std::string::npos);
+
+        // Cut twice: nothing more is sent, and the failure says why.
+        Recorder twice({reply(head, ai::StopReason::MaxTokens), reply(tail, ai::StopReason::MaxTokens), reply(mglText)});
+        auto cut = planner.run(twice, large, "brief-layers-2", "m", limit);
+        PC_CHECK(cut.ok() && cut.value().failureCode == kPlanStopMaxTokens && twice.requests.size() == 2);
         ++scenarios;
     }
 

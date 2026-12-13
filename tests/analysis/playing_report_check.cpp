@@ -86,8 +86,18 @@ int restsAndShortenedNotes() {
     bar2.to = 8 * kBeat;
     PR_CHECK(near(analysis::playingReport(songOf(phrases), bar2).tracks.at(0).rest, 1.0));
 
+    // A note that ends exactly at the end of the song leaves no rest behind it.
+    const auto tied = measured(songOf(everyBeat(kBeat)));
+    PR_CHECK(near(tied.sounding, 1.0) && near(tied.rest, 0.0) && tied.rests == 0 && wholeTime(tied));
+    analysis::PlayingScope beat1;  // and the same at the end of a range
+    beat1.from = 0;
+    beat1.to = kBeat;
+    const auto oneBeat = analysis::playingReport(songOf(everyBeat(kBeat)), beat1).tracks.at(0);
+    PR_CHECK(oneBeat.notes == 1 && near(oneBeat.sounding, 1.0) && oneBeat.rests == 0);
+
     const Json j = analysis::playingReportToJson(analysis::playingReport(songOf(phrases)));
     PR_CHECK(j["bounds"]["rest_from_beats"].asDouble() == 1.0 && j["bounds"]["kind"].asString() == "convention, not measured");
+    PR_CHECK(j["about"].asString().find("add up to 1") != std::string::npos);
     PR_CHECK(near(j["tracks"].asArray().at(0)["rest"].asDouble(), 0.5));
     PR_CHECK(analysis::playingReportText(analysis::playingReport(songOf(phrases))).find("GUITAR: sounds 50%, rests 50%, shortened notes 0%") == 0);
     return 0;
@@ -129,6 +139,15 @@ int pedalGateAndOverlap() {
     PR_CHECK(pressed.pedalPresses == 2 && near(pressed.pedalShare, 0.5));
     pedalled.tracks[0].controls.pop_back();  // never released: down to the end
     PR_CHECK(near(measured(pedalled).pedalShare, 0.75));
+
+    // Pressed before the range: the pedal is down in it and counts once.
+    analysis::PlayingScope bar2;
+    bar2.from = 4 * kBeat;
+    bar2.to = 8 * kBeat;
+    Composition early = songOf(everyBeat(kBeat / 2));
+    early.tracks[0].controls = {{0, ControlType::ControlChange, 64, 127}, {6 * kBeat, ControlType::ControlChange, 64, 0}};
+    const auto ranged = analysis::playingReport(early, bar2).tracks.at(0);
+    PR_CHECK(ranged.pedalPresses == 1 && near(ranged.pedalShare, 0.5) && near(ranged.pedalHeld, 0.25) && wholeTime(ranged));
 
     PR_CHECK(!measured(songOf({noteAt(0, kBeat)})).gate);  // unknown, not 0
     const Json alone = analysis::playingReportToJson(analysis::playingReport(songOf({noteAt(0, kBeat)})));

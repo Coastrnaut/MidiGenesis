@@ -13,21 +13,25 @@ namespace mg::theory {
 struct LowTuning {
     std::string id;     // drop_d | drop_c_sharp | drop_c
     std::string title;  // "Drop D"
-    int bassLow = 28;   // lowest note of the bass, MIDI number
-    int guitarLow = 40;
+    InstrumentProfile bass;    // drop_d_bass: its range starts at the open lowest string
+    InstrumentProfile guitar;  // drop_d_guitar
 };
-const std::vector<LowTuning>& lowTunings();
+const std::vector<LowTuning>& lowTunings();           // from the highest to the lowest
 const LowTuning* findLowTuning(std::string_view id);  // nullptr when unknown
 
-// The instruments for such songs: low_tuned_bass and low_tuned_guitar. findInstrument knows them by name; instruments() does
-// not list them, so that every choice made from that list stays as it was. nullptr for every other role or name.
-const InstrumentProfile* lowTunedInstrument(TrackRole role);
-const InstrumentProfile* lowTunedInstrument(std::string_view name);
+// The tuning whose bass or guitar has this instrument name. findInstrument knows these names; instruments() does not list
+// them, so that every choice made from that list stays as it was. nullptr for every other name.
+const LowTuning* tuningOfInstrument(std::string_view name);
 
-// The key of the composition metadata written by the MGL compile when a track uses one of them.
+// The bass or guitar of the tuning; nullptr without a tuning and for every other role.
+const InstrumentProfile* tunedInstrument(const LowTuning* tuning, TrackRole role);
+
+// The key of the composition metadata written by the MGL compile when a track uses such an instrument; its value is the
+// id of the tuning, the lowest one when the plan names several.
 inline constexpr const char* kLowTunedMetadata = "mgl.low_tuned";
+const LowTuning* tuningOfSong(const Composition& song);  // nullptr = standard tuning
 
-// instrumentForTrack, but with the low range for basses and guitars of a song that carries that key.
+// instrumentForTrack, but every bass and guitar of a low tuned song has the range of its tuning, whatever its program is.
 ResolvedInstrument instrumentInSong(const Composition& song, TrackRole role, int program);
 
 }  // namespace mg::theory

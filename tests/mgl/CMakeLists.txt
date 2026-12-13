@@ -235,3 +235,10 @@ target_link_libraries(song_layers_check PRIVATE mg_core)
 mg_apply_flags(song_layers_check)
 add_test(NAME ai.song_layers COMMAND mg_core_tests song_layers_check)
 set_tests_properties(ai.song_layers PROPERTIES PASS_REGULAR_EXPRESSION "song_layers_check: OK" TIMEOUT 300)
+
+# MG-3546: CHANNELS REPEAT, more than 15 melodic tracks in a plan and in a song made from eight bars. Written and compiled, not run.
+mg_test_program(mg_core_tests mgl_repeat_channels_check core_standalone/mgl_repeat_channels_check.cpp)
+target_link_libraries(mgl_repeat_channels_check PRIVATE mg_core)
+mg_apply_flags(mgl_repeat_channels_check)
+add_test(NAME core.mgl_repeat_channels COMMAND mg_core_tests mgl_repeat_channels_check)
+set_tests_properties(core.mgl_repeat_channels PROPERTIES PASS_REGULAR_EXPRESSION "mgl_repeat_channels_check: OK" TIMEOUT 300)

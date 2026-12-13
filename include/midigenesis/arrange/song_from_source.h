@@ -50,6 +50,8 @@ struct SongFromSourceRequest {
     // MG-1418: false leaves out every planned transition (fills in Drums, pickups in the Transitions track) and changes
     // no other note: the song equals the same plan with every join "none"; the report names each join left out.
     bool transitions = true;
+    // MG-3546: more than 15 melodic tracks are allowed and share the 15 melodic channels in turn (for a DAW).
+    bool repeatChannels = false;
     std::function<void(int step)> onStep;  // test hook, called before every check point with its running index
 };
 

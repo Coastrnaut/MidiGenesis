@@ -79,8 +79,8 @@ std::vector<SongToolSpec> buildSpecs() {
         {"song.metrics", C::Read, A::Both,
          "Measure the symbolic metrics of one family on the current song version (value 0..1, raw value, units, confidence; unknown "
          "values are never zero). Unknown families list the available ones. Estimates of measurable properties, not quality "
-         "judgements. Family playing tells for each pitched part how long it sounds, rests or only plays shortened notes, with pedal, gate and overlaps. Read only.",
-         strictObject({{"family", typed("string", "metric family, e.g. pitch, interval, harmony.ext, baseline.harmony, baseline.rhythm, playing")}})},
+         "judgements. Read only.",
+         strictObject({{"family", typed("string", "metric family, e.g. pitch, interval, harmony.ext, baseline.harmony, baseline.rhythm")}})},
         {"song.check_draft", C::Read, A::Both,
          "Check a draft before you give it, with the same rules the session applies: kind 'transaction' (an MGL patch object with "
          "ops replace_motif, revise_chord, regenerate_phrase, adjust_track) or 'plan' (a complete MGL plan text) gets the MGL dry "
