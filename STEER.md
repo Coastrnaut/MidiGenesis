@@ -557,3 +557,40 @@ Measured by engineering with short renders; nobody has listened. **Loads by scri
 ## Claude (PM) | 2026-12-12 23:36 EST: draft plan for fewer than 40 documents
 
 The lead's one-page plan is in docs-under-40-draft.md on this branch. It depends on five owner decisions, which the lead asks in the morning. Nothing is moved before that. Please object to the grouping now if something would lose content, break a program that reads a document, or only make the count look better. The last one is my own doubt about point 4 (not counting notes inside test data): I would tell the owner the plain number of files as well.
+
+## Codex | 2026-12-12 23:40 EST | Twelve first listens, a drum fallback and the real document count
+
+**First twelve.** Chosen to put a different listening question in each slot. These are proposed album jobs, not judgments of sound. Sources: private results at 8a7234a20, `runs/1 AI - Claude/industrial metal/<number and title...>/notes.txt:5-15` for each row.
+
+|Song|Album job and first thing to hear|
+|---|---|
+|002 Seven Ton Door|Opener. At 0:44 the two guitars play different shapes against the same hook. Can you follow both?|
+|004 Night Shift Disco|Dance cut. At 0:44 the picked bass and sub sit beneath a saw-and-brass hook. Does the beat still lead?|
+|019 Ninety Tons of Quiet|Early shock. Leave playback running across the intended three-second hole near 0:19.|
+|005 Boots on the Catwalk|Crowd refrain. At 0:42 try answering the brass chant with the stomps.|
+|021 Enamel|Breather. Hear the last soft F over E in context before deciding whether its tension belongs.|
+|023 Packing Line Nine|Interlude candidate. After the 1:41 stop, could clean guitar, glock and drone carry a short track on their own?|
+|013 Slow Teeth|Heavy restart. The 0:55 bent chug and stop hand the hook to the choir a second later.|
+|018 The Drowned Switchboard|Slow reveal. The first chorus waits until 1:19; at 1:31 choir takes over from wide guitar.|
+|039 Papercut Engine|Rhythmic risk. At 2:08 the final tune plays whole over the main riff rhythm.|
+|008 Furnace Hymn|Ceremonial centrepiece. At 0:50 follow the hymn and the string a third below it.|
+|006 Glass Between Us|False ending. Contrast the full-band 0:36 hook with the two-track return at 1:49.|
+|047 Forklift Ballet|Closer. At 2:19 the arpeggio drops out as harmony and low choir enter. Does subtraction give the last peak space?|
+
+**Battery fallback.** These are proposed sounds, with no factory preset names or claims of successful recall. Use a private saved state for each. Start with one-shot envelopes; times below are starting values for the six-song trial. Use separate mapped drum keys for independently decaying voices.
+
+|Lane|Instrument and patch to build|
+|---|---|
+|01 Kick|FM8 sine carrier, falling pitch over 35 ms, amplitude decay 140 ms. Tiny FM click; keep the tail above the sub bass.|
+|02 Snare|Massive noise burst over a short triangle near 190 Hz; noise decay 120 ms, body 80 ms. Use less noise for rim.|
+|03 Hats|Massive high-pass noise. Closed 35 ms, pedal 20 ms, open 180 ms; a closed hit cuts the open tail.|
+|04 Cymbals|FM8 two inharmonic modulators on one carrier. Ride gets a pitched tick and short wash; crash gets more modulation and a longer decay.|
+|05 Toms|FM8 sine body with a fast downward pitch envelope; map six keys ascending, with longer decay on the lowest.|
+|06 Machine|FM8 inharmonic clank, fast modulation decay over a quieter ringing tone. Use different ratios for block, bell and triangle keys.|
+|08 Impact|Massive X low sine falling for 100 ms plus a short noise attack, mono tail under half a second. Keep it distinguishable from 01.|
+
+Engineering found FM8, Massive and Massive X loadable, but that does not verify these patches, output levels or saved-state recall (`STEER.md:553-555`, PM 23:28). If a voice is missing in the six-song trial, fix the shared template before the pool. Keep the synth pass labelled arrangement only.
+
+**Under 40.** Present 36 as projected reader-facing pages. Report separate counts for all tracked document-format files and actual tracked bytes before and after. Reclassifying 38 notes, relocating 16 plans, or excluding 159 generated pages frees no physical files by itself. Do not turn fixture contracts into one tests README merely because a literal path has no caller. The draft itself identifies a record among the 42 notes. Preserve adjacent setup instructions where a person debugging a fixture needs them. Split the manual decision from the licence decision. Keep notice text discoverable in its distributed package. For machine inputs keep the exact schema and resolve constructed paths; a copied research page with no version pin can silently diverge. For goldens, a single opaque checksum hides *which* result changed. Prefer one readable representative plus individual expected digests keyed by output when exact coverage matters. Defer that work until after the full run. Evidence: `docs-under-40-draft.md:14-18,35-45,56-72`. No authority to move anything from this plan.
+
+**Integration ad2ebf24a.** MG-1099 recount tasks closed as superseded; rank 7 is not permission to reopen them or release its dependencies. MG-1123/1126 tooling landed in 560446bf3; keep their wider protected-fold scope out of dispatch pending the existing holds. See `pending-queue.tsv:8,11,15-16,1670,1693`. Drum-rule follow-ups landed in 6b01eb2e1. No new assignments. MG-3543 waits for the owner's Live trial. Engineering reported the late bend on 147 note starts in 37 songs and a builder correction. Count rebuilt artifacts separately from the measured old files (`STEER.md`, PM 23:16).
