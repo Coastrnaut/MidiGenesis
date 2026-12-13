@@ -195,6 +195,16 @@ int roles() {
     CHECK(!midi::markedRole(disputed.tracks[1], 0).has_value());
     CHECK(midi::markedRole(disputed.tracks[2], 1) == TrackRole::Arpeggio);
 
+    // Twenty parts on nine channels: every part has its own mark, also when a channel comes twice with another role.
+    Composition many = fullSong();
+    many.tracks.clear();
+    for (int i = 0; i < 20; ++i) {
+        many.tracks.push_back(part(many, "Layer " + std::to_string(i), i % 3 == 0 ? TrackRole::Bass : i % 3 == 1 ? TrackRole::Pad : TrackRole::Winds, i % 9, 0, {{{}, 0, 480, 60, 90}}));
+    }
+    const Composition layers = imported(exported(many, true));
+    CHECK(layers.tracks.size() == 20);
+    for (std::size_t i = 0; i < 20; ++i) CHECK(layers.tracks[i].role == many.tracks[i].role && layers.tracks[i].channel == many.tracks[i].channel);
+
     // Opening a file as a song takes a low single line for the bass, but not when the file names the roles.
     Composition low = fullSong();
     low.tracks = {part(low, "Low line", TrackRole::Lead, 0, 80, {{{}, 0, 480, 40, 90}, {{}, 480, 480, 43, 90}})};
