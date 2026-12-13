@@ -15,7 +15,7 @@ None.
 **Independent test**: the first task of this phase.
 
 - [x] T001 [US1] Extend `tests/core_standalone/midi_round_trip_check.cpp`, modes `roles` and `ai_mark` (FR-001, FR-004)
-- [ ] T002 [US1] Write the marks in `src/midi/song_marks.cpp`; read role and AI mark in `src/midi/smf.cpp` after the other change of that file is merged (FR-001, FR-004)
+- [x] T002 [US1] Write the marks in `src/midi/song_marks.cpp`; read role and AI mark in `src/midi/smf.cpp` after the other change of that file is merged (FR-001, FR-004)
 
 ## Phase 4: User Story 2 - The sounds are right
 

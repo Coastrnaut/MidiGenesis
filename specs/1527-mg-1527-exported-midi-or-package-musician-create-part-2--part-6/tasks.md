@@ -16,7 +16,7 @@ None.
 
 - [x] T001 [US1] Extend `tests/core_standalone/midi_round_trip_check.cpp`, mode `chords`: equal chords, damaged marks, a foreign file (FR-001 to FR-004)
 - [x] T002 [US1] Add `include/midigenesis/midi/song_marks.h` and `src/midi/song_marks.cpp` (FR-001, FR-003)
-- [ ] T003 [US1] Call the reading part in `src/midi/smf.cpp` after the other change of that file is merged (FR-002)
+- [x] T003 [US1] Call the reading part in `src/midi/smf.cpp` after the other change of that file is merged (FR-002)
 - [x] T004 [US1] Add `--song-marks` to `export`, `midi-export` and `studio export` (FR-001, FR-004)
 
 ## Phase 4: Polish
