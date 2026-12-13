@@ -171,6 +171,7 @@ std::vector<DiagnosticSeed> buildSeeds() {
     S("mgl.motif.factor", "plan", "THEME T { MOTIF C4; TRANSFORM AUGMENT <<{v}>> }", {"65", "100", "1/65", "1/100"});
     S("mgl.motif.fragment_range", "plan", "THEME T { MOTIF C4 D4; TRANSFORM FRAGMENT <<{v}>> }", {"2..3", "3..4", "1..9", "5..6"});
     S("mgl.motif.out_of_key", "plan", "KEY C_MAJOR\nTHEME {v} { MOTIF C5 E5 G5; TRANSFORM <<TRANSPOSE>> 2 }", {"T", "HOOK", "M"}, {}, "-");
+    S("mgl.motif.upbeat", "plan", "THEME T { MOTIF G4 C5 E5 G5; PICKUP <<{v}>> }", {"1/8", "3/8", "1/1", "2/1"});
     S("mgl.motif.range", "plan", "THEME T { MOTIF G9; TRANSFORM TRANSPOSE <<{v}>> }", {"1", "2", "5", "12"});
     {
         std::string chain = "THEME M { MOTIF C4 }\n";
@@ -256,6 +257,8 @@ std::vector<DiagnosticSeed> buildSeeds() {
     // ---- compile ----
     S("mgl.compile.empty_track", "plan", song + "TRACK <<{v}>> { ROLE pad }", {"EMPTY", "PAD", "SPARE"});
     S("mgl.compile.no_sections", "plan", "TRACK <<{v}>> { ROLE pad }", {"T", "LEAD", "PAD"}, "-", "-");
+    S("mgl.compile.upbeat_silent", "plan",
+      "SECTION A 4 BARS\nTHEME T { MOTIF G4 C5 E5 G5; PICKUP <<1/4>> }\nTRACK L { ROLE lead; THEME T; CHANNEL {v} }", {"1", "2", "3"}, {}, "-");
     S("mgl.compile.pickup_empty", "plan", "PICKUP <<1/4>>\n" + song + "TRACK L { ROLE lead; THEME T; CHANNEL {v} }", {"1", "2", "3"}, {}, "-");
     S("mgl.compile.unrealized", "plan", song + "TRACK <<{v}>> { ENGINE bass_octave; THEME T }", {"BASS", "LINE", "B2"}, {}, "-");
     S("mgl.compile.voicing_heard", "plan",

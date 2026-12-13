@@ -1,4 +1,5 @@
-// Words of a song plan that are heard. Cases: voicing, announce (MG-1518), diatonic, out_of_key (MG-1409).
+// Words of a song plan that are heard. Cases: voicing, announce (MG-1518), diatonic, out_of_key (MG-1409),
+// upbeat, upbeat_sections, upbeat_without_room (MG-1478).
 // Prints "mgl_heard_words_check <case>: OK" on success.
 #include "mg_test_main.h"
 
@@ -323,6 +324,138 @@ int outOfKey() {
     return 0;
 }
 
+// Each note of a track as (start tick, pitch).
+using Placed = std::vector<std::pair<Tick, int>>;
+Placed placedNotes(const mgl::CompileResult& r, std::size_t track = 0) {
+    Placed out;
+    for (const auto& n : r.composition->tracks.at(track).notes) out.emplace_back(n.start, n.pitch);
+    return out;
+}
+
+std::size_t warned(const mgl::CompileResult& r, const std::string& code) {
+    return static_cast<std::size_t>(
+        std::count_if(r.diagnostics.begin(), r.diagnostics.end(), [&](const mgl::Diagnostic& d) { return d.code == code && d.severity == mgl::Severity::Warning; }));
+}
+
+constexpr const char* kPickupEmpty = "mgl.compile.pickup_empty";
+constexpr const char* kUpbeatSilent = "mgl.compile.upbeat_silent";
+const std::string kCall = "THEME M { PICKUP 1/4; MOTIF G4 C5 E5 G5 }\n";  // four quarter notes, the first is the upbeat
+const std::string kLead = "TRACK L { ROLE LEAD; THEME M }\n";
+
+// The melody starts with its upbeat, without a PATCH.
+int upbeat() {
+    const std::string head = "MGL 1\nPPQ 480\nPICKUP 1/4\nKEY C_MAJOR\nSECTION A 2 BARS\n";
+    const auto r = play(head + kCall + kLead);
+    CHECK(r.ok() && warned(r, kPickupEmpty) == 0 && warned(r, kUpbeatSilent) == 0);
+    // Bar 1 starts at tick 480. The second upbeat follows without a gap and leads into bar 2; the third one is cut by no section.
+    CHECK(placedNotes(r) == (Placed{{0, 67}, {480, 72}, {960, 76}, {1440, 79}, {1920, 67}, {2400, 72}, {2880, 76}, {3360, 79}, {3840, 67}}));
+    const auto& first = r.composition->tracks[0].notes.front();
+    CHECK(first.start + first.duration == 480);
+
+    // A longer pickup stays silent before the upbeat; an upbeat with a rest in it counts both.
+    const auto longer = play("MGL 1\nPPQ 480\nPICKUP 1/2\nSECTION A 1 BARS\n" + kCall + kLead);
+    CHECK(longer.ok() && placedNotes(longer) == (Placed{{480, 67}, {960, 72}, {1440, 76}, {1920, 79}, {2400, 67}}));
+    const auto rest = play("MGL 1\nPPQ 480\nPICKUP 1/2\nSECTION A 1 BARS\nTHEME M { PICKUP 1/2; MOTIF G4 R C5 E5; RHYTHM 1/4 1/4 1/2 1/2 }\n" + kLead);
+    CHECK(rest.ok() && placedNotes(rest) == (Placed{{0, 67}, {960, 72}, {1920, 76}}));
+    // An upbeat of rests only is silence: the pickup bar is still empty.
+    const auto silence = play("MGL 1\nPICKUP 1/4\nSECTION A 1 BARS\nTHEME M { PICKUP 1/4; MOTIF R C5 E5 G5 }\n" + kLead);
+    CHECK(silence.ok() && warned(silence, kPickupEmpty) == 1 && warned(silence, kUpbeatSilent) == 0);
+
+    // A theme that is developed: the first statement is the plain one, at the same place.
+    const auto developed = play(head + "THEME M { PICKUP 1/4; MOTIF G4 C5 E5 G5; DEVELOPMENT SEQUENTIAL }\n" + kLead);
+    CHECK(developed.ok());
+    const Placed all = placedNotes(developed);
+    CHECK(all.size() == 9 && std::equal(all.begin(), all.begin() + 4, placedNotes(r).begin()) && all[4].first == 1920 && all[5].first == 2400);
+
+    // Plans without the word keep their notes, and the plan check still finds their silent pickup.
+    const auto without = play(head + "THEME M { MOTIF G4 C5 E5 G5 }\n" + kLead);
+    CHECK(without.ok() && placedNotes(without).front() == (std::pair<Tick, int>{480, 67}) && warned(without, kPickupEmpty) == 1);
+    // A theme made from another has no upbeat unless it says so.
+    const auto derived = play(head + kCall + "THEME N FROM M { TRANSFORM TRANSPOSE 12 }\nTRACK L { ROLE LEAD; THEME N }\n");
+    CHECK(derived.ok() && placedNotes(derived).front() == (std::pair<Tick, int>{480, 79}));
+
+    // Refused, each with its reason.
+    const auto refusal = [](const std::string& theme) {
+        const auto p = mgl::parseText("MGL 1\n" + theme + "\n");
+        if (!p.ok()) return p.diagnostics.front().code;
+        const auto m = mgl::resolveMotifs(*p.document);
+        return m.ok() ? std::string() : m.diagnostics.front().code + " " + m.diagnostics.front().path + " " + m.diagnostics.front().message;
+    };
+    const std::string code = "mgl.motif.upbeat /themes/0/pickup theme 'M' cannot have the upbeat ";
+    CHECK(refusal("THEME M { MOTIF G4 C5 E5 G5; PICKUP 1/8 }") == code + "1/8: no note or rest ends there");
+    CHECK(refusal("THEME M { MOTIF G4 C5 E5 G5; PICKUP 1/1 }") == code + "1/1: the whole theme is that long");
+    CHECK(refusal("THEME M { MOTIF G4 C5 E5 G5; PICKUP 2/1 }") == code + "2/1: no note or rest ends there");
+    CHECK(refusal("THEME M { MOTIF G4 C5 E5; PICKUP 1/4; METER 3/4 }") == code + "1/4: it also has its own METER");
+    CHECK(refusal("THEME M { MOTIF G4 C5; PICKUP 1/4; PICKUP 1/4 }") == "mgl.parse.duplicate_item");
+
+    // The text form and the JSON form both carry the upbeat.
+    const auto parsed = mgl::parseText(head + kCall + kLead);
+    CHECK(parsed.ok() && parsed.document->themes[0].pickup && parsed.document->themes[0].pickup->toString() == "1/4");
+    const auto text = mgl::formatText(*parsed.document);
+    CHECK(text.ok() && mgl::sameAst(*mgl::parseText(*text.text).document, *parsed.document));
+    const auto loaded = mgl::loadJson(mgl::toJson(*parsed.document).dump());
+    CHECK(loaded.ok() && mgl::sameAst(*loaded.document, *parsed.document) && loaded.document->themes[0].pickup);
+
+    std::printf("mgl_heard_words_check upbeat: OK\n");
+    return 0;
+}
+
+// Beat 1 of the theme is on beat 1 of every section that starts with it.
+int upbeatSections() {
+    const std::string head = "MGL 1\nPPQ 480\nPICKUP 1/4\nSECTION A 1 BARS\nSECTION B 1 BARS\nSECTION C 1 BARS { ENERGY 0.9 }\n";
+    const auto r = play(head + kCall + kLead);
+    CHECK(r.ok());
+    const Placed notes = placedNotes(r);
+    for (const Tick bar : {480, 2400, 4320}) {
+        CHECK(std::find(notes.begin(), notes.end(), std::pair<Tick, int>{bar, 72}) != notes.end());         // C5 on beat 1
+        CHECK(std::find(notes.begin(), notes.end(), std::pair<Tick, int>{bar + 1440, 67}) != notes.end());  // the last beat leads on
+    }
+    CHECK(notes.size() == 13);  // one first upbeat, then four notes in each bar
+    // A track that enters in B starts on beat 1 and leaves nothing in A. That is the rule, so nobody is warned.
+    const auto late = play(head + kCall + "TRACK K { ROLE LEAD; THEME M }\nTRACK L { ROLE LEAD; THEME M; SECTIONS B }\n");
+    CHECK(late.ok() && placedNotes(late, 1).front() == (std::pair<Tick, int>{2400, 72}) && warned(late, kUpbeatSilent) == 0);
+    // A section may name the theme for itself.
+    const auto own = play(head + kCall + "THEME N { MOTIF C4 }\nTRACK L { ROLE LEAD; THEME N; IN B { THEME M } }\n");
+    CHECK(own.ok());
+    const Placed mixed = placedNotes(own);
+    CHECK(std::find(mixed.begin(), mixed.end(), std::pair<Tick, int>{2400, 72}) != mixed.end());
+
+    std::printf("mgl_heard_words_check upbeat_sections: OK\n");
+    return 0;
+}
+
+// An upbeat without room is named, and the theme starts on its beat 1.
+int upbeatWithoutRoom() {
+    const std::string body = "SECTION A 1 BARS\nSECTION B 1 BARS\n" + kCall;
+    const Placed start = {{0, 72}, {480, 76}, {960, 79}, {1440, 67}};
+    const auto none = play("MGL 1\nPPQ 480\n" + body + "TRACK L { ROLE LEAD; THEME M; SECTIONS A }\n");
+    CHECK(none.ok() && placedNotes(none) == start && warned(none, kUpbeatSilent) == 1);
+    const auto message = [](const mgl::CompileResult& r) {
+        for (const auto& d : r.diagnostics)
+            if (d.code == kUpbeatSilent) return d.path + " " + d.message;
+        return std::string();
+    };
+    CHECK(message(none) == "/themes/0/pickup the first upbeat of THEME M is not heard: the song has no PICKUP for the upbeat 1/4");
+    const auto small = play("MGL 1\nPPQ 480\nPICKUP 1/8\n" + body + kLead);
+    CHECK(small.ok() && placedNotes(small).front() == (std::pair<Tick, int>{240, 72}) && warned(small, kPickupEmpty) == 1);
+    CHECK(message(small) == "/themes/0/pickup the first upbeat of THEME M is not heard: PICKUP 1/8 is shorter than the upbeat 1/4");
+    // Once per theme; not for a track that is silent in bar 1 or a theme that starts later.
+    CHECK(warned(play("MGL 1\n" + body + kLead + "TRACK K { ROLE LEAD; THEME M }\n"), kUpbeatSilent) == 1);
+    CHECK(warned(play("MGL 1\n" + body + "TRACK L { ROLE LEAD; THEME M; IN A { MUTE } }\n"), kUpbeatSilent) == 0);
+    CHECK(warned(play("MGL 1\n" + body + "TRACK L { ROLE LEAD; THEME M; SECTIONS B }\n"), kUpbeatSilent) == 0);
+    // With a pickup, a muted track leaves bar 0 empty, and the old warning says so.
+    const auto muted = play("MGL 1\nPICKUP 1/4\n" + body + "TRACK L { ROLE LEAD; THEME M; IN A { MUTE } }\n");
+    CHECK(muted.ok() && warned(muted, kPickupEmpty) == 1 && warned(muted, kUpbeatSilent) == 0);
+    // The check of the plan says the same as making the song.
+    const auto parsed = mgl::parseText("MGL 1\n" + body + kLead);
+    CHECK(parsed.ok());
+    const auto report = mgl::previewCompile(*parsed.document);
+    CHECK(std::count_if(report.diagnostics.begin(), report.diagnostics.end(), [](const mgl::Diagnostic& d) { return d.code == kUpbeatSilent; }) == 1);
+
+    std::printf("mgl_heard_words_check upbeat_without_room: OK\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(mgl_heard_words_check, int argc, char** argv) {
@@ -331,6 +464,9 @@ MG_TEST_MAIN_ARGS(mgl_heard_words_check, int argc, char** argv) {
     if (which == "announce") return announce();
     if (which == "diatonic") return diatonic();
     if (which == "out_of_key") return outOfKey();
+    if (which == "upbeat") return upbeat();
+    if (which == "upbeat_sections") return upbeatSections();
+    if (which == "upbeat_without_room") return upbeatWithoutRoom();
     std::fprintf(stderr, "unknown case '%s'\n", which.c_str());
     return 2;
 }

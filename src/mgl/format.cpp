@@ -187,6 +187,7 @@ private:
     void theme(const ThemeStmt& t, const std::string& p) {
         std::vector<std::string> items;
         if (t.meter) items.push_back("METER " + std::to_string(t.meter->numerator) + "/" + std::to_string(t.meter->denominator));  // MG-1400
+        if (t.pickup) items.push_back("PICKUP " + t.pickup->toString());  // MG-1478
         if (!t.motif.empty()) {
             std::string s = "MOTIF";
             for (const auto& m : t.motif) s += " " + (m == kRest ? std::string("R") : m);

@@ -308,7 +308,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     if (!motifs.ok()) return fail();
     append(ds, themeLoopDiagnostics(doc, a, motifs, tl));  // MG-620
     append(ds, directiveNoEffectDiagnostics(doc, a, motifs, tl));  // MG-637
-    append(ds, pickupEmptyDiagnostics(doc));  // MG-831: a silent PICKUP is warned in compile and validation alike
+    append(ds, pickupDiagnostics(doc, a, motifs, tl));  // MG-831, MG-1478: a silent pickup or upbeat is warned in compile and validation alike
     if (doc.sections.empty()) note(ds, "mgl.compile.no_sections", "the plan has no sections, so no notes are generated", "/sections", doc.loc,
                                    "add SECTION statements to give tracks bars to play in");
 
@@ -530,9 +530,11 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
             const std::vector<MotifNote>* material = nullptr;
             const char* kind = "theme";
             const std::string* identity = nullptr;
+            std::size_t upbeat = 0;  // MG-1478: the items before the theme's first beat 1
             if (auto m = motifs.motifs.find(theme); m != motifs.motifs.end()) {
                 material = &m->second.notes;
                 identity = &m->second.identity;
+                upbeat = m->second.upbeatItems;
                 out1.origin = "theme:" + theme;
             } else if (auto ph = motifs.phrases.find(theme); ph != motifs.phrases.end()) {
                 material = &ph->second.notes;
@@ -566,7 +568,12 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                     if (th.name == theme && th.development && *th.development != "none") { development = &*th.development; themeIndex = ti; }
                 }
             const auto meterBars = themeBars(doc, theme, tl, sec.startBar, sec.bars);  // MG-1400: a theme written in another meter
-            for (Tick pos = s0, statement = 0; pos < s1; ++statement) {
+            // MG-1478: the theme's beat 1 is at the section start. Its first upbeat sounds before bar 1 when the pickup has room for it,
+            // and is left out otherwise; later statements follow without a gap.
+            Tick upbeatTicks = 0;
+            for (std::size_t i = 0; i < upbeat; ++i) upbeatTicks += items[i].second;
+            const bool upbeatFirst = sec.startBar == 1 && tl.pickupTicks() >= upbeatTicks;
+            for (Tick pos = upbeatFirst ? s0 - upbeatTicks : s0, statement = 0; pos < s1; ++statement) {
                 int folded = 0;
                 const std::vector<ThemeItem> developed =
                     development ? developStatement(items, *development, static_cast<int>(statement % 6), c.key,
@@ -583,8 +590,10 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 const Tick statementStart = pos;
                 const std::size_t notesBefore = out1.notes.size();
                 const std::vector<ThemeItem> regrouped = meterBars ? regroupBars(played, *meterBars, pos) : std::vector<ThemeItem>{};
-                for (const auto& [pitch, len] : meterBars ? regrouped : played) {
-                    if (pos >= s1) break;
+                const std::vector<ThemeItem>& placing = meterBars ? regrouped : played;
+                const std::size_t from = statement == 0 && !upbeatFirst ? upbeat : 0;
+                for (std::size_t i = from; i < placing.size() && pos < s1; ++i) {
+                    const auto& [pitch, len] = placing[i];
                     if (pitch) {
                         Note n;
                         n.start = pos;
@@ -600,7 +609,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 if (total + out1.notes.size() > options.limits.maxNotes) break;
                 // MG-1982: name what was done to the theme this time.
                 const std::size_t placed = out1.notes.size() - notesBefore;
-                const auto whole = std::count_if(played.begin(), played.end(), [](const ThemeItem& item) { return item.first.has_value(); });
+                const auto whole = std::count_if(played.begin() + static_cast<std::ptrdiff_t>(from), played.end(), [](const ThemeItem& item) { return item.first.has_value(); });
                 std::string operation = "as written";
                 if (development && developed != items) {
                     operation = *development;
@@ -610,6 +619,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 if (std::string_view(kind) == "theme")
                     for (const auto& step : motifs.motifs.at(theme).lineage) operation += ", from " + step;
                 if (followsHarmony(ts)) operation += ", fitted to the harmony";
+                if (from > 0) operation += ", without the first upbeat";
                 if (!meterBars && placed < static_cast<std::size_t>(whole)) operation += ", cut at the section end";
                 if (placed > 0)
                     out.motifOccurrences.push_back({theme, at.name, sec.name, c.timeMap.tickToBar(statementStart).bar + 1, static_cast<int>(statement) + 1, operation, placed});

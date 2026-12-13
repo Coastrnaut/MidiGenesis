@@ -140,6 +140,12 @@ add_test(NAME mgl.motif.diatonic_transpose COMMAND mg_core_tests mgl_heard_words
 set_tests_properties(mgl.motif.diatonic_transpose PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check diatonic: OK")
 add_test(NAME mgl.motif.out_of_key_named COMMAND mg_core_tests mgl_heard_words_check out_of_key)
 set_tests_properties(mgl.motif.out_of_key_named PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check out_of_key: OK")
+add_test(NAME mgl.theme.anacrusis_without_patch COMMAND mg_core_tests mgl_heard_words_check upbeat)
+set_tests_properties(mgl.theme.anacrusis_without_patch PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check upbeat: OK")
+add_test(NAME mgl.theme.upbeat_sections COMMAND mg_core_tests mgl_heard_words_check upbeat_sections)
+set_tests_properties(mgl.theme.upbeat_sections PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check upbeat_sections: OK")
+add_test(NAME mgl.theme.upbeat_without_room COMMAND mg_core_tests mgl_heard_words_check upbeat_without_room)
+set_tests_properties(mgl.theme.upbeat_without_room PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check upbeat_without_room: OK")
 # MG-1400: a theme written in 4/4 (THEME item METER) fits the bars of a 3/4 section.
 mg_test_program(mg_core_tests mgl_theme_meter_check core_standalone/mgl_theme_meter_check.cpp)
 target_link_libraries(mgl_theme_meter_check PRIVATE mg_core)

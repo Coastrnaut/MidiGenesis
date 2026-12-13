@@ -19,7 +19,7 @@ constexpr std::array<const char*, 13> kStatementKeywords = {
     "MGL", "COMPOSITION", "PPQ", "PICKUP", "TEMPO", "KEY", "METER", "SECTION", "HARMONY", "THEME", "TRACK", "PHRASE", "PATCH"};
 const std::vector<std::string> kArticulationWords = {"normal", "staccato", "legato", "accent", "tenuto", "marcato"};  // MG-155
 constexpr std::array<const char*, 4> kSectionItems = {"TYPE", "ENERGY", "TENSION", "HARMONY"};
-constexpr std::array<const char*, 6> kThemeItems = {"MOTIF", "RHYTHM", "DEVELOPMENT", "INTERVALS", "TRANSFORM", "METER"};
+constexpr std::array<const char*, 7> kThemeItems = {"MOTIF", "RHYTHM", "DEVELOPMENT", "INTERVALS", "TRANSFORM", "METER", "PICKUP"};
 const std::vector<std::string> kTransformOps = {"transpose", "invert", "retrograde", "augment", "diminish", "fragment", "diatonic"};  // MG-153, MG-1409
 constexpr std::array<const char*, 13> kTrackItems = {"ENGINE", "ROLE",  "FOLLOW",   "REGISTER", "THEME",      "VARIATION", "PARAM",
                                                      "SECTIONS", "CHANNEL", "PROGRAM", "INSTRUMENT", "DENSITY", "IN"};
@@ -439,7 +439,7 @@ private:
     static std::string itemHint(Ctx ctx) {
         switch (ctx) {
             case Ctx::Section: return "section items: TYPE, ENERGY, TENSION, HARMONY";
-            case Ctx::Theme: return "theme items: MOTIF, INTERVALS, RHYTHM, METER, DEVELOPMENT, TRANSFORM";
+            case Ctx::Theme: return "theme items: MOTIF, INTERVALS, RHYTHM, METER, PICKUP, DEVELOPMENT, TRANSFORM";
             case Ctx::Track: return "track items: ENGINE, ROLE, FOLLOW, REGISTER, THEME, VARIATION, PARAM, SECTIONS, CHANNEL, PROGRAM, INSTRUMENT, DENSITY, IN";
             case Ctx::Override: return "section override items: ENGINE, THEME, DENSITY, PARAM, VARIATION, MUTE";
         }
@@ -1064,6 +1064,12 @@ private:
                 const auto read = meterValue(m, tp + "/meter");
                 if (read && *read && !dup) t.meter = m;
                 return read.has_value();
+            }
+            if (ik.text == "PICKUP") {  // MG-1478
+                mark(tp + "/pickup", cur().loc);
+                const auto d = duration();
+                if (d && !dup) t.pickup = *d;
+                return d.has_value();
             }
             if (ik.text == "INTERVALS") {  // MG-153
                 IntervalMotif m;

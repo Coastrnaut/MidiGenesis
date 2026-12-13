@@ -161,6 +161,7 @@ struct ThemeStmt {
     std::optional<IntervalMotif> intervals;   // MG-153
     std::vector<MotifTransform> transforms;   // MG-153, applied in order
     std::optional<MeterStmt> meter;           // MG-1400: the meter the theme is written in (bar unused); unset = as placed
+    std::optional<Duration> pickup;           // MG-1478: the length of the upbeat the theme starts with; unset = no upbeat
     SourceLocation loc;
 };
 

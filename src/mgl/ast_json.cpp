@@ -468,7 +468,7 @@ public:
             for (std::size_t i = 0; i < a->size() && !sink_.full(); ++i) {
                 const std::string p = at("/themes", i);
                 const Json& e = (*a)[i];
-                if (!object(e, p, "theme", {"development", "from", "intervals", "meter", "motif", "name", "rhythm", "transforms"}, {"name"})) continue;
+                if (!object(e, p, "theme", {"development", "from", "intervals", "meter", "motif", "name", "pickup", "rhythm", "transforms"}, {"name"})) continue;
                 ThemeStmt t;
                 if (auto v = identifier(e, "name", p)) t.name = *v;
                 t.from = identifier(e, "from", p);
@@ -505,6 +505,7 @@ public:
                     if (auto v = integer(*tm, "denominator", at(p, "meter"))) meter.denominator = *v;
                     t.meter = meter;
                 }
+                if (const Json* up = field(e, "pickup", p)) t.pickup = duration(*up, at(p, "pickup"));  // MG-1478
                 d.themes.push_back(std::move(t));
             }
         }
@@ -848,6 +849,7 @@ Json toJson(const Document& d) {
                 tm["denominator"] = Json(t.meter->denominator);
                 e["meter"] = Json(std::move(tm));
             }
+            if (t.pickup) e["pickup"] = Json(t.pickup->toString());
             a.emplace_back(std::move(e));
         }
         o["themes"] = Json(std::move(a));

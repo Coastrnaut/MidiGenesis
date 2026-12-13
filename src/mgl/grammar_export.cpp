@@ -127,16 +127,19 @@ std::vector<GrammarProduction> buildProductions() {
          {"THEME MAIN { MOTIF D5 F5 R A5; RHYTHM 1/4 1/8 1/8 1/2 }", "THEME VAR FROM MAIN { TRANSFORM TRANSPOSE -2 }"},
          "FROM derives a theme from another; TRANSFORM steps apply in order."});
     add({"theme_item", "item",
-         R"("MOTIF" , motif_element , { motif_element } | "INTERVALS" , pitch , interval_step , { interval_step } | "RHYTHM" , duration , { duration } | "DEVELOPMENT" , development | "TRANSFORM" , transform | theme_meter)",
+         R"("MOTIF" , motif_element , { motif_element } | "INTERVALS" , pitch , interval_step , { interval_step } | "RHYTHM" , duration , { duration } | "DEVELOPMENT" , development | "TRANSFORM" , transform | theme_meter | theme_pickup)",
          "ThemeStmt", {"mgl.parse.duplicate_item", "mgl.parse.bad_pitch", "mgl.parse.bad_interval", "mgl.parse.bad_duration", "mgl.parse.bad_enum"},
          {"lint.theme.bar_sum", "mgl.compile.no_effect"},
          {{"MOTIF", kOnce}, {"INTERVALS", kOnce}, {"RHYTHM", kOnce}, {"DEVELOPMENT", kOnce}, {"TRANSFORM", kRepeatable}},
          "MGL 1\nTHEME T { %s }\n",
-         {"MOTIF D5 F5 R A5", "INTERVALS D5 3 R -4 2", "RHYTHM 1/4 1/8 1/8", "DEVELOPMENT SEQUENTIAL", "TRANSFORM INVERT D5", "METER 3/4"},
+         {"MOTIF D5 F5 R A5", "INTERVALS D5 3 R -4 2", "RHYTHM 1/4 1/8 1/8", "DEVELOPMENT SEQUENTIAL", "TRANSFORM INVERT D5", "METER 3/4", "PICKUP 1/4"},
          "RHYTHM gives one duration per motif item."});
     add({"theme_meter", "item", R"("METER" , Fraction)", "ThemeStmt", {"mgl.parse.duplicate_item", "mgl.parse.expected", "mgl.parse.bad_meter"},
          {"mgl.sem.range"}, {{"METER", kOnce}}, "MGL 1\nTHEME T { %s }\n", {"METER 3/4"},
          "The meter the theme is written in; its bars are regrouped in a section of another meter."});
+    add({"theme_pickup", "item", R"("PICKUP" , duration)", "ThemeStmt", {"mgl.parse.duplicate_item", "mgl.parse.expected", "mgl.parse.bad_duration"},
+         {"mgl.motif.upbeat", "mgl.compile.upbeat_silent"}, {{"PICKUP", kOnce}}, "MGL 1\nTHEME T { %s }\n", {"PICKUP 1/4"},
+         "The theme's first notes and rests up to this length are its upbeat; the note after it is on beat 1."});
     add({"motif_element", "value", R"(pitch | 'R')", "", {"mgl.parse.bad_pitch"}, {}, {}, "MGL 1\nTHEME T { MOTIF %s }\n", {"R", "G4"},
          "'R' is a rest."});
     add({"interval_step", "value", R"(Integer | 'R')", "IntervalMotif", {"mgl.parse.bad_interval"}, {}, {}, "MGL 1\nTHEME T { INTERVALS C4 %s }\n",

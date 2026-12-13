@@ -172,6 +172,7 @@ titem     = "MOTIF" ( pitch | "R" ) { pitch | "R" }
           | "INTERVALS" pitch ( Integer | "R" ) { Integer | "R" }
           | "RHYTHM" duration { duration }
           | "METER" N/D
+          | "PICKUP" duration
           | "DEVELOPMENT" ( NONE | SEQUENTIAL | INVERSION | RETROGRADE | RETROGRADE_INVERSION
                           | AUGMENTATION | DIMINUTION | FRAGMENTATION )
           | "TRANSFORM" transform ;
@@ -183,7 +184,8 @@ ratio     = Integer | Fraction (positive, no dots or tuplets) ;
 `MOTIF` lists pitches (`R` is a rest); `INTERVALS` gives a start pitch and semitone steps from the previous
 sounding pitch (-127..127, `R` is a rest). `RHYTHM` gives one duration per motif item. `FROM` derives a theme from
 another; `TRANSFORM` is repeatable and applied in order. `DEVELOPMENT` develops every second statement of the theme
-when a track plays it. `MOTIF`, `INTERVALS`, `RHYTHM`, `METER` and `DEVELOPMENT` may appear once each.
+when a track plays it. `MOTIF`, `INTERVALS`, `RHYTHM`, `METER`, `PICKUP` and `DEVELOPMENT` may appear once
+each.
 
 `DIATONIC n` moves a theme by n steps of the scale of `KEY` (C major without `KEY`), so it stays in the key: in C major
 `C5 E5 G5` moved by 1 is `D5 F5 A5`. `TRANSPOSE n` moves by semitones; where that takes notes out of every key of the plan,
@@ -193,6 +195,21 @@ the check names them (`mgl.motif.out_of_key`).
 in bars of another length, each written bar becomes one bar of the section: its first item falls on beat 1 and no note
 crosses the bar line. A bar that is too long loses time at its longest notes, the last of equal ones first; a bar that
 is too short holds its last item. Without `METER` the durations are used as written.
+
+`PICKUP` gives the length of the theme's upbeat: its first notes and rests up to that length. The note after the upbeat is
+on beat 1 of every section that starts with the theme. When the plan has a `PICKUP` at least as long and the theme starts in
+bar 1, the first upbeat sounds right before bar 1; otherwise it is left out, in bar 1 with the warning
+`mgl.compile.upbeat_silent`. Later statements follow without a gap, so each upbeat leads into the next bar. An upbeat that
+ends inside a note, takes the whole theme or stands beside `METER` is refused (`mgl.motif.upbeat`).
+
+```mgl
+MGL 1
+PICKUP 1/4
+KEY C_MAJOR
+SECTION A 4 BARS
+THEME CALL { PICKUP 1/4; MOTIF G4 C5 E5 G5; RHYTHM 1/4 1/4 1/4 1/4 }
+TRACK LEAD { ROLE LEAD; THEME CALL }
+```
 
 ## PHRASE
 

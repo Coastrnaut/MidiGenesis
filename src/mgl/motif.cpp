@@ -9,6 +9,7 @@
 #include <set>
 
 #include "midigenesis/core/hash.h"
+#include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/theory/theory.h"
 #include "plan_values.h"
@@ -375,8 +376,24 @@ private:
             err("mgl.motif.too_long", "theme '" + t.name + "' resolves to more than " + std::to_string(kMaxMotifItems) + " items", p, t.loc);
             return std::nullopt;
         }
+        if (t.pickup && !upbeat(m, t, p + "/pickup")) return std::nullopt;
         m.identity = motifIdentity(m.notes);
         return m;
+    }
+
+    // MG-1478: the first notes and rests that are the upbeat the theme states.
+    bool upbeat(ResolvedMotif& m, const ThemeStmt& t, const std::string& path) {
+        const auto refused = [&](const std::string& why, const std::string& hint) {
+            err("mgl.motif.upbeat", "theme '" + t.name + "' cannot have the upbeat " + t.pickup->toString() + ": " + why, path, t.loc, hint);
+            return false;
+        };
+        if (themeMeter(d_, t.name)) return refused("it also has its own METER", "keep PICKUP or METER: each places the bars in its own way");
+        const Rational length = t.pickup->value();
+        Rational sum(0, 1);
+        while (m.upbeatItems < m.notes.size() && sum < length) sum = sum + m.notes[m.upbeatItems++].length;
+        if (!(sum == length)) return refused("no note or rest ends there", "give the length of the first notes and rests that come before beat 1");
+        if (m.upbeatItems == m.notes.size()) return refused("the whole theme is that long", "the note on beat 1 and what follows belong to the theme too");
+        return true;
     }
 
     std::string refHint(const std::string& name) const {

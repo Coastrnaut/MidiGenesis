@@ -138,6 +138,7 @@ std::map<std::string, Case> cases() {
     m["theme.interval_step"] = {P(S1 + themeTrack("INTERVALS C5 2")), P(S1 + themeTrack("INTERVALS C5 3"))};
     m["theme.interval_rest"] = {P(S1 + themeTrack("INTERVALS C5 R 2")), P(S1 + themeTrack("INTERVALS C5 0 2"))};
     m["transform.semitones"] = {P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM TRANSPOSE 2")), P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM TRANSPOSE 5"))};
+    m["theme.pickup"] = {P("PICKUP 1/4\n" + S1 + themeTrack("MOTIF G4 C5 E5 G5; PICKUP 1/4")), P("PICKUP 1/4\n" + S1 + themeTrack("MOTIF G4 C5 E5 G5"))};
     m["transform.steps"] = {P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM DIATONIC 1")), P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM DIATONIC 2"))};
     m["transform.axis"] = {P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM INVERT C5")), P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM INVERT D5"))};
     m["transform.factor"] = {P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM AUGMENT 2")), P(S1 + themeTrack("MOTIF C5 E5; TRANSFORM AUGMENT 3/2"))};

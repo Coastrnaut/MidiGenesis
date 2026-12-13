@@ -42,6 +42,7 @@ struct ResolvedMotif {
     std::vector<MotifNote> notes;
     std::string identity;
     std::vector<std::string> lineage;  // FROM source name (if any) followed by transform labels
+    std::size_t upbeatItems = 0;       // MG-1478: how many of the first notes and rests are the upbeat
 };
 
 struct Recurrence {
