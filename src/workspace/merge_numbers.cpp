@@ -2,6 +2,8 @@
 #include "midigenesis/workspace/merge_numbers.h"
 
 #include <algorithm>
+#include <limits>
+#include <optional>
 #include <set>
 
 #include "midigenesis/core/engine_record.h"
@@ -13,8 +15,6 @@
 namespace mg::ws {
 
 namespace {
-
-constexpr std::int64_t kLongestRange = 1000000;
 
 const Track* trackOf(const Composition& song, StableId id) {
     for (const Track& t : song.tracks)
@@ -31,18 +31,26 @@ std::set<StableId> numbersOf(const Composition& song) {
     return out;
 }
 
-// A list of [from, to, count]. Empty optional: it cannot be read.
-std::optional<ItemNumbers> readRanges(const Json& list) {
+// A list of [from, to, count]. Empty optional: it cannot be read or cannot be right. `nextId` is the next free number of the song, `room`
+// the most numbers that may be read.
+std::optional<ItemNumbers> readRanges(const Json& list, StableId nextId, std::int64_t room) {
     if (!list.isArray()) return std::nullopt;
+    constexpr std::int64_t kLargest = std::numeric_limits<std::int64_t>::max();
     ItemNumbers out;
+    std::set<StableId> given;
     for (const Json& range : list.asArray()) {
         if (!range.isArray() || range.asArray().size() != 3) return std::nullopt;
         const JsonArray& parts = range.asArray();
         for (const Json& part : parts)
             if (!part.isInt() || part.asInt() < 1) return std::nullopt;
-        if (parts[2].asInt() > kLongestRange) return std::nullopt;
-        for (std::int64_t k = 0; k < parts[2].asInt(); ++k)
-            out[static_cast<StableId>(parts[0].asInt() + k)] = static_cast<StableId>(parts[1].asInt() + k);
+        const std::int64_t from = parts[0].asInt(), to = parts[1].asInt(), count = parts[2].asInt();
+        if (count > room || from > kLargest - count || to > kLargest - count) return std::nullopt;
+        if (static_cast<StableId>(to + count) > nextId) return std::nullopt;
+        room -= count;
+        for (std::int64_t k = 0; k < count; ++k) {
+            const bool firstTime = out.emplace(static_cast<StableId>(from + k), static_cast<StableId>(to + k)).second;
+            if (!firstTime || !given.insert(static_cast<StableId>(to + k)).second) return std::nullopt;
+        }
     }
     return out;
 }
@@ -108,8 +116,13 @@ RememberedNumbers rememberedNumbers(const Composition& song) {
     if (stored == song.metadata.end()) return out;
     const auto json = Json::parse(stored->second);
     if (!json.ok() || !json->isObject()) return out;
-    for (const auto& [version, ranges] : json->asObject())
-        if (auto numbers = readRanges(ranges)) out[version] = std::move(*numbers);
+    std::int64_t room = kMaxRememberedNumbers;
+    for (const auto& [version, ranges] : json->asObject()) {
+        auto numbers = readRanges(ranges, song.nextId, room);
+        if (!numbers) continue;
+        room -= static_cast<std::int64_t>(numbers->size());
+        out[version] = std::move(*numbers);
+    }
     return out;
 }
 
@@ -140,17 +153,37 @@ ItemNumbers numbersForMerge(const Composition& base, const Composition& current,
             trackOfNoteHere[n.id] = t.id;
         }
 
+    // Items of a version that was taken in part before: the number they got then. Not when an item of another kind has it now.
+    ItemNumbers takenBefore;
+    std::set<StableId> takenHere;
+    const auto takeBefore = [&](StableId id, bool isTrack) {
+        const auto found = known.takenBefore.find(id);
+        if (found == known.takenBefore.end() || commonByNumber.count(id) || commonHere.count(found->second)) return;
+        if (isTrack ? notesHere.count(found->second) != 0 : trackOf(current, found->second) != nullptr) return;
+        if (takenHere.insert(found->second).second) takenBefore[id] = found->second;
+    };
+    for (const Track& t : incoming.tracks) {
+        takeBefore(t.id, true);
+        for (const Note& n : t.notes) takeBefore(n.id, false);
+    }
+
     // New tracks that keep their number: it is free, or the current song has the very same track.
-    const auto isNew = [&](StableId id) { return commonByNumber.count(id) == 0; };
-    const auto taken = [&](StableId id) { return commonHere.count(id) || notesHere.count(id) || trackOf(current, id); };
+    const bool remembers = !rememberedNumbers(current).empty();
+    const auto isNew = [&](StableId id) { return commonByNumber.count(id) == 0 && takenBefore.count(id) == 0; };
+    const auto taken = [&](StableId id) {
+        return commonHere.count(id) || takenHere.count(id) || notesHere.count(id) || trackOf(current, id) || (remembers && id < current.nextId);
+    };
     std::set<StableId> sameTracks;
     for (const Track& t : incoming.tracks) {
         const Track* here = trackOf(current, t.id);
-        if (isNew(t.id) && !commonHere.count(t.id) && here && *here == t) sameTracks.insert(t.id);
+        if (isNew(t.id) && !commonHere.count(t.id) && !takenHere.count(t.id) && here && *here == t) sameTracks.insert(t.id);
     }
     const auto sameNote = [&](const Note& n, StableId track) {
-        if (commonHere.count(n.id) || !notesHere.count(n.id) || !(*notesHere[n.id] == n)) return false;
-        const StableId trackHere = isNew(track) ? (sameTracks.count(track) ? track : 0) : numberIn(known.inCurrent, commonByNumber[track]);
+        if (commonHere.count(n.id) || takenHere.count(n.id) || !notesHere.count(n.id) || !(*notesHere[n.id] == n)) return false;
+        StableId trackHere = 0;
+        if (takenBefore.count(track)) trackHere = takenBefore[track];
+        else if (commonByNumber.count(track)) trackHere = numberIn(known.inCurrent, commonByNumber[track]);
+        else if (sameTracks.count(track)) trackHere = track;
         return trackHere != 0 && trackOfNoteHere[n.id] == trackHere;
     };
 
@@ -165,12 +198,16 @@ ItemNumbers numbersForMerge(const Composition& base, const Composition& current,
         const StableId here = numberIn(known.inCurrent, inBase);
         if (there != here) out[there] = here;
     }
+    for (const auto& [there, here] : takenBefore)
+        if (there != here) out[there] = here;
     for (const auto& [id, keeps] : keepsNumber)
         if (!keeps) out[id] = next++;
     return out;
 }
 
 void separateChannels(const Composition& base, const Composition& current, Composition& incoming) {
+    for (Track& t : incoming.tracks)
+        if (const Track* here = trackOf(current, t.id); here && !trackOf(base, t.id)) t.channel = here->channel;
     std::set<int> addedHere, used;
     for (const Track& t : current.tracks) {
         used.insert(t.channel);
