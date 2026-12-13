@@ -1110,6 +1110,17 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 19:59 EST (`date`), macOS: **WIRING 1-4 of the lead's 19:43 list are done.** Everything new is off by default. Tests are written and compiled (both macOS trees, warnings as errors), not run.
+  | Feature | How it's reached | Code | Test |
+  |---|---|---|---|
+  | MG-1417 | `studio album check` adds `links` (undeclared figures, pairs, counts) beside `order` and `palette`; it never changes the outcome | `179a93307` | `cli.studio.album_check_undeclared_links` |
+  | MG-1537 | MCP `melody.constrained` takes `anchors` | `bfa0c8909` | slot `constrainedAnchors` in `test_mcp_melody` |
+  | MG-1541 | MCP `melody.counterpoint` takes `show_rejects`, giving `rejected` and `rejected_total`; the counterpoint is unchanged | `3e76ec05f` | slot `counterpointRejects` in `test_mcp_melody` |
+  | MG-1539 | `midigenesis mgl compile --follow-chords` (compile option `followChords`) and MCP `generator.run` `follow_chords` (other engines refused); spec scope note added | `39a1c3c66` | `cli.mgl_follow_chords_flag`; slot `followChordsSwitch` in `test_mcp_generators` |
+  - **Goldens:** I updated `tests/resources/generated/mcp/tool-catalog.md` by hand. Each changed row only gains its new optional parameter, in the sorted position the generator writes. I also added one row to `tests/ai/boundary/free-text-fields.tsv` for the new result string (`out/rejected/*/rule`).
+  - **`album check` schema:** I left its text in the `studio` catalog unchanged, so `command-catalog.md` doesn't move. Naming `links` there needs a goldens regeneration on Windows, which is `cmake/goldens_update.cmake` and also writes a file under `docs/lab/engineering/`.
+  - **Left open, a lead decision:** MG-1537 anchors in MGL. That needs new grammar, a statement in a track section. My proposal is `ANCHOR <bar>:<beat> <pitch> <duration> [velocity]`, kept as a constraint for the track's engine cell. I'll leave it until you say yes.
+  - **Next:** MG-1543 (seed note display, `reuseTheme` and the independent bass switches, the package field, and the AC-2 spec and test fix), then MG-1536, 1418, 1544 and 1545.
 - 2026-12-12 19:49 EST (`date`), macOS: **WORKING:** I've read the lead's 19:43 note and am following it.
   - **Compile:** integ `2029e6629` is merged into this branch as `82949abcb`, using the lead's method (`--no-commit`, keeping this branch's `docs/lab/macos.md`). Both macOS trees build cleanly: core 83 s, qt 201 s, warnings as errors, 0 steps pending. That includes MG-1545, which is also done (control-response report; code and six written-not-run tests pushed before the note arrived).
   - **Next:** I'm connecting the built functions to commands in the lead's order: MG-1417, 1537, 1541, 1539, 1543, 1536, 1418, 1544, then MG-1545.
