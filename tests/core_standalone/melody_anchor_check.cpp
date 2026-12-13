@@ -8,9 +8,11 @@
 //   4. same anchors and seed give the same notes;
 //   5. no anchors: a full line, not an error;
 //   6. refusals: out of register, overlapping anchors, a zero-length anchor, back-to-back anchors an octave apart.
+//   7. (make-up coverage, amendment 001) every free note has velocity 96 or 82, and 96 on a bar line.
 // Written and compiled; run in the owner's final test run (2026-12-12 direction). Usage: melody_anchor_check.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -80,6 +82,13 @@ MG_TEST_MAIN(melody_anchor_check) {
             CHECK(std::abs(v[i].pitch - v[i - 1].pitch) <= 7);
         }
     }
+    // 7. free-note velocities.
+    for (const auto& n : v) {
+        const bool anchor = std::any_of(anchors.begin(), anchors.end(), [&](const search::MelodyAnchor& a) { return a.start == n.start; });
+        if (anchor) continue;
+        CHECK(n.velocity == 96 || n.velocity == 82);
+        if ((n.start - t0) % (4 * beat) == 0) CHECK(n.velocity == 96);
+    }
     // 4. deterministic.
     RandomStream again(42);
     auto r2 = search::anchoredMelody(in, anchors, 7, again);
@@ -110,6 +119,9 @@ MG_TEST_MAIN(melody_anchor_check) {
     }
     CHECK(codeOf(search::anchoredMelody(in, {{t0, 2 * beat, 62, 96}, {t0 + beat, beat, 65, 96}}, 7, q)) == "melody.anchor_overlap");
     CHECK(codeOf(search::anchoredMelody(in, {{t0, 0, 62, 96}}, 7, q)) == "melody.anchor_invalid");
+    CHECK(codeOf(search::anchoredMelody(in, {{t0, beat, 62, 0}}, 7, q)) == "melody.anchor_invalid");
+    CHECK(codeOf(search::anchoredMelody(in, {{t0, beat, 62, 128}}, 7, q)) == "melody.anchor_invalid");
+    CHECK(codeOf(search::anchoredMelody(in, {{t0, beat, 62, 96}}, -1, q)) == "melody.anchor_invalid");
     CHECK(codeOf(search::anchoredMelody(in, {{t0, beat, 62, 96}, {t0 + beat, beat, 74, 96}}, 7, q)) == "melody.anchor_infeasible");
 
     std::printf("melody_anchor_check: OK\n");
