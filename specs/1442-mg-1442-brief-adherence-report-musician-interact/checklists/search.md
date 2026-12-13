@@ -18,5 +18,5 @@
 
 ## Second look (2026-12-13, this feature alone)
 
-- [ ] CHK007 Is it stated whether a short text may match across two words? [Edge Case, Spec §Edge Cases]
-- [ ] CHK008 Is the meaning of "contains" the same for id, name and prompt word? [Consistency, Spec §FR-001]
+- [X] CHK007 Is it stated whether a short text may match across two words? [Edge Case, Spec §Edge Cases]
+- [X] CHK008 Is the meaning of "contains" the same for id, name and prompt word? [Consistency, Spec §FR-001]

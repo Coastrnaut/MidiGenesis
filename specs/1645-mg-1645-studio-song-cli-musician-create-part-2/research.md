@@ -11,6 +11,9 @@ fills the first four eighths, and the clap falls on eighths 2, 4 and 6.
 - Rationale: stored songs, golden files and the profiles with their own 6/8 keep their notes; a song made with the switch is made again with it.
 - Alternatives considered: a new engine parameter (changes the catalogue and is easy to forget for one engine); always on (changes stored songs, an owner decision).
 
+The second reader found two gaps on 2026-12-13. `--meter 6/8` alone had changed the notes of a command people already use, so the switch has its own flag now.
+And notes made later (bars made again, variations) forgot the counting, so the song keeps it and one function reads it for all of them.
+
 ## R3 The patterns in dotted beats
 
 A dotted beat has six sixteenths. Kick and snare take the places of beats 1 and 2; hats play eighths; the fill takes the last half of the beats, rounded down.

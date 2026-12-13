@@ -18,6 +18,6 @@
 
 ## Second look (2026-12-13, this feature alone)
 
-- [ ] CHK007 Is the exit code of a successful rebuild of a damaged library stated? [Gap, Contract]
-- [ ] CHK008 Is the upper limit of copies stated? [Edge Case, Spec §Edge Cases]
-- [ ] CHK009 Is it stated who removes old copies? [Assumption, Spec §Assumptions]
+- [X] CHK007 Is the exit code of a successful rebuild of a damaged library stated? [Gap, Contract]
+- [X] CHK008 Is the upper limit of copies stated? [Edge Case, Spec §Edge Cases]
+- [X] CHK009 Is it stated who removes old copies? [Assumption, Spec §Assumptions]

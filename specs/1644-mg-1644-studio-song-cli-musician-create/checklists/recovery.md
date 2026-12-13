@@ -19,6 +19,6 @@
 
 ## Second look (2026-12-13, this feature alone)
 
-- [ ] CHK008 Is the identity of a restored song defined? [Gap, Spec §Clarifications]
-- [ ] CHK009 Is a target inside the source addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK010 Is the effect of making a backup on the original folder limited? [Clarity, Spec §Assumptions]
+- [X] CHK008 Is the identity of a restored song defined? [Gap, Spec §Clarifications]
+- [X] CHK009 Is a target inside the source addressed? [Edge Case, Spec §Edge Cases]
+- [X] CHK010 Is the effect of making a backup on the original folder limited? [Clarity, Spec §Assumptions]

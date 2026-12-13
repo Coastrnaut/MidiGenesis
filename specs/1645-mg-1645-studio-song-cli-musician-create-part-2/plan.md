@@ -4,7 +4,7 @@
 
 ## Summary
 
-`generate` gets `--duration` and the missing brief flags. A new opt-in switch of the song request makes the pattern engines count dotted beats in 6/8, 9/8 and 12/8; the command switches it on when `--meter` is given.
+`generate` gets `--duration` and the missing brief flags. A new opt-in switch of the song request makes the pattern engines count dotted beats in 6/8, 9/8 and 12/8; the command switches it on with `--beats dotted`, and the song keeps it for notes made later.
 
 ## Technical Context
 
@@ -42,7 +42,8 @@ Re-checked after design: no violation.
 ```text
 include/midigenesis/generators/generators.h, song.h        # Context::compoundBeats, ComposeRequest::compoundBeats
 src/generators/rhythm_arrangement.cpp, song.cpp            # the four pattern families
-src/export/package.cpp                                     # stored only when on
+src/export/package.cpp                                     # stored only when on; variations
+src/generators/pipeline.cpp, edit.cpp, src/evolution, src/arrange, src/ai, src/orchestration/specialists  # context read from the song
 include/midigenesis/ai/ai.h, src/ai/ai.cpp                 # instrument words and part choice, shared with prompts
 src/cli/brief_options.h, brief_options.cpp, main.cpp       # flags, checks, lines
 tests/cli/generate_meter_duration.cmake

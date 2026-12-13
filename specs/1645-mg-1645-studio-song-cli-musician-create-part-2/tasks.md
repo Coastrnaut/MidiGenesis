@@ -33,6 +33,13 @@ No setup task: the folders, targets and test drivers exist.
 - [X] T010 Compile midigenesis and the test program without warnings
 - [ ] T011 Run `backlog.cap_0232.ac02_generate_meter_and_duration_flags`, `generators.compound_metre_grouping` (left to the final test run)
 
+## Phase 6: Corrections after the second reader's review (2026-12-13)
+
+- [X] T012 Add `--beats dotted` and stop `--meter` from switching the counting on, in `src/cli/main.cpp` (FR-003, FR-004)
+- [X] T013 Keep the choice in the song and read it in one place for all later notes: `src/generators/song.cpp`, `pipeline.cpp`, `edit.cpp`, `src/export/package.cpp`, `src/evolution/evolution.cpp`, `src/arrange/song_from_source.cpp`, `src/ai/ai.cpp`, `src/orchestration/specialists/harmony_specialist.cpp` (FR-010)
+- [X] T014 Match instrument words whole, print the parts and refuse an empty list in `src/cli/brief_options.cpp` and `src/cli/main.cpp` (FR-007)
+- [X] T015 Extend `tests/core_standalone/compound_metre_check.cpp` and `tests/cli/generate_meter_duration.cmake` with these cases; run deferred to the final test run
+
 ## Dependencies
 
 Phase 2 first. Within a story the test is written before the code. The last tasks follow in order.

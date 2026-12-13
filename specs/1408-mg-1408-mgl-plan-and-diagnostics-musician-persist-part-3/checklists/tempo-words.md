@@ -18,5 +18,5 @@
 
 ## Second look (2026-12-13, this feature alone)
 
-- [ ] CHK007 Is the choice defined when one text states several tempos? [Gap, Spec §Edge Cases]
-- [ ] CHK008 Is the difference between the two readers in that case stated? [Consistency, Spec §FR-003, §Edge Cases]
+- [X] CHK007 Is the choice defined when one text states several tempos? [Gap, Spec §Edge Cases]
+- [X] CHK008 Is the difference between the two readers in that case stated? [Consistency, Spec §FR-003, §Edge Cases]

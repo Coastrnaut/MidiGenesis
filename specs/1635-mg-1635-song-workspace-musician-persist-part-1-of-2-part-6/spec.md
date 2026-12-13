@@ -41,6 +41,7 @@ A musician's library file is damaged by a crash. They rebuild it, get all their 
 
 ### Edge Cases
 
+- The copy is made but the new library cannot be written: refused (exit 3); the sentence names the copy.
 - Two rebuilds in the same second, each with a damaged file: two copies.
 - 99 copies in the same second: the next rebuild is refused and the damaged file stays.
 - None of the folders exists: refused as today, and no copy is made.
@@ -54,6 +55,7 @@ A musician's library file is damaged by a crash. They rebuild it, get all their 
 - **FR-002**: `library rebuild` MUST keep a byte-for-byte copy of such a file before it writes the new one.
 - **FR-003**: The copy MUST NOT replace any file.
 - **FR-004**: When the copy fails, the library file MUST stay as it was and the command MUST say why.
+- **FR-007**: When the new library cannot be written after the copy was made, the error MUST name the copy.
 - **FR-005**: The command MUST print the path of the copy, with `--json` as well.
 - **FR-006**: The new library MUST list every song found in the given folders.
 

@@ -31,6 +31,10 @@ None.
 - [X] T007 Compile midigenesis_ws and the test programs without warnings
 - [ ] T008 Run `backlog.cap_0232.ac01_ws_cli_backup_restore_as_new`, `test_ws_cli` (left to the final test run)
 
+## Phase 6: Corrections after the second reader's review (2026-12-13)
+
+- [X] T009 Print what is left out and refuse targets inside a song's folder in `src/cli_ws/ws_cli.cpp`, with cases in `tests/workspace_qt/test_ws_cli_backup.cpp` and both documents (FR-010, FR-011)
+
 ## Dependencies
 
 Phase 2 first. Within a story the test is written before the code. The last tasks follow in order.

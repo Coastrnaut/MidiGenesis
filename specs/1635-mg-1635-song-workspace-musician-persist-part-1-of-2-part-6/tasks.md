@@ -24,6 +24,10 @@ No setup task: the folders, targets and test drivers exist.
 - [X] T006 Compile midigenesis_ws and the test program without warnings
 - [ ] T007 Run `backlog.cap_0228.ac07_library_rebuild_keeps_corrupt_copy` (left to the final test run)
 
+## Phase 5: Corrections after the second reader's review (2026-12-13)
+
+- [X] T008 Name the kept copy when the new library cannot be written, in `src/cli_ws/ws_cli.cpp` (FR-007)
+
 ## Dependencies
 
 Phase 2 first. Within a story the test is written before the code. The last tasks follow in order.

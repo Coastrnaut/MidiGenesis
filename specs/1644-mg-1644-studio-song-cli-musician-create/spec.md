@@ -11,6 +11,11 @@
 
 ## Clarifications
 
+### Session 2026-12-13 (after the second reader's review)
+
+- Q: Does the command say what a copy leaves out? → A: Yes, `backup` and the archive export print one line each time, with `--json` as `leftOut`.
+- Q: May a song be restored inside the original's folder? → A: No, nowhere inside the folder of any song.
+
 ### Session 2026-12-12
 
 Answered with documented, reversible defaults (no owner question needed).
@@ -57,7 +62,7 @@ A musician writes the whole song into one file, takes it to another computer and
 
 - A folder that is no song, or a missing folder: refused, and nothing is created.
 - A file that is neither a backup folder nor an archive: refused with a sentence that names both.
-- A restore into the backup folder it reads from: refused (exit 7).
+- A restore into the backup folder it reads from, or anywhere inside the folder of a song: refused (exit 7).
 - An archive inside the song's own folder: refused, as every export.
 - `--label` longer than 120 bytes or with control characters: refused.
 
@@ -69,6 +74,8 @@ A musician writes the whole song into one file, takes it to another computer and
 - **FR-002**: `export DIR --out FILE.mgarchive` (or `--format archive`) MUST write one checked archive file of the whole song.
 - **FR-003**: `restore SOURCE --into NEWDIR` MUST make a new song from a backup folder or an archive, after checking it completely.
 - **FR-004**: `restore` MUST refuse a target that exists (exit 7) and MUST leave nothing behind when it fails.
+- **FR-010**: `backup` and the archive export MUST print what the copy leaves out, and the documents MUST say it too.
+- **FR-011**: `restore` MUST refuse a target anywhere inside the folder of a song (exit 7).
 - **FR-005**: None of the three MUST change the original song's versions. `restore` MUST NOT open the original at all.
 - **FR-006**: A damaged source MUST be refused with exit 5 and the reason.
 - **FR-007**: All three MUST offer `--json`.

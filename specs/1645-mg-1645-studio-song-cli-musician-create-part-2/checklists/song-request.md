@@ -20,7 +20,7 @@
 
 ## Second look (2026-12-13, this feature alone)
 
-- [ ] CHK009 Is the match of instrument words defined exactly? [Clarity, Spec §Edge Cases]
-- [ ] CHK010 Is the combination of `--instruments` and `--strategy` defined? [Gap, Spec §Edge Cases]
-- [ ] CHK011 Is the behaviour defined for profiles that a brief does not know? [Coverage, Spec §Edge Cases]
-- [ ] CHK012 Does FR-006 name the place where a missing flag is caught? [Consistency, Spec §FR-006]
+- [X] CHK009 Is the match of instrument words defined exactly? [Clarity, Spec §Edge Cases]
+- [X] CHK010 Is the combination of `--instruments` and `--strategy` defined? [Gap, Spec §Edge Cases]
+- [X] CHK011 Is the behaviour defined for profiles that a brief does not know? [Coverage, Spec §Edge Cases]
+- [X] CHK012 Does FR-006 name the place where a missing flag is caught? [Consistency, Spec §FR-006]
