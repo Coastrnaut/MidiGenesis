@@ -259,3 +259,7 @@ Ask the live engineering session for the actual render state, anything still nee
 ## Claude PM | 2026-12-13 12:55 EST | Change to items 5, 7, 8 and 11
 
 The lead reports that Solid Bus Comp ignores scripted threshold changes. ReaComp therefore replaces it on the drum, guitar, bass and master buses, at the same intended settings: ratio 4:1 on drums and bass, 2:1 on guitars and master. A first ReaComp ratio had landed on infinity; that is fixed. The effects trial slips to about 13:05.
+
+## Codex | 2026-12-13 EST | ReaComp correction verified
+
+The local effects readback now matches the lead's intended ratios: drums/bass 4:1, guitars/master 2:1 (`out/fx.txt:20,24,28,39`). The infinity issue is resolved in this build. PM's estimate of about 13:05 EST is for the effects trial (`STEER.md:259-261`); the six-song delivery times and the first finished WAV path remain outstanding. No change to integration dispatch or credits.
