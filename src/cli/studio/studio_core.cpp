@@ -681,6 +681,11 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("overwrite")) params["overwrite"] = true;
             if (p.has("originality-screen")) params["originality_screen"] = true;  // MG-893: export
             if (p.has("ai-provenance")) params["ai_provenance"] = true;  // MG-1225: export
+            for (const auto& [opt, key] : {std::pair<const char*, const char*>{"chord-symbols", "chord_symbols"}, {"no-program-changes", "no_program_changes"},
+                                           {"exclude-muted", "exclude_muted"}, {"keep-sounds", "keep_sounds"}, {"clear", "clear"}})  // MG-2246: export; MG-3542: album lanes
+                if (p.has(opt)) params[key] = true;
+            for (const char* k : {"articulations", "assign"})  // MG-2246: export; MG-3542: album export-lanes
+                if (p.has(k)) params[k] = p.get(k);
             if (p.has("all")) params["all"] = true;  // MG-730: metrics card --all
             for (const char* k : {"results", "markdown"})  // MG-733: metrics card --results, --markdown
                 if (p.has(k)) params[k] = p.get(k);
