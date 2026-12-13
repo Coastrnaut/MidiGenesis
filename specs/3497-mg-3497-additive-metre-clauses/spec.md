@@ -41,4 +41,5 @@ the grouping.
 ### Session 2026-12-12
 
 - Q: "for each role" covers which roles? → A: kick, snare and hats of the additive drum part, plus any part passed to the comparison (the core test passes a bass); the command compares the drum roles.
-- Q: Should `song-from-source` take the hats density now? → A: not yet: its additive groups are not reachable from the plan file either; a later step (noted in the report).
+- Q: Should `song-from-source` take the hats density now? → A: yes (lead 23:48): plan keys `additive_groups` and `hats_per_unit`; `hats_per_unit` on a source that is not x/8 is refused. The AI reaches the pattern through MCP `rhythm.drums` (`additive_groups`, `hats_per_unit`), and `additive-compare --out FOLDER` writes both versions as MIDI.
+- Q: Locked hats? → A: kept; no new hat on a tick holding one; the rewrite reports replaced, open, pedal, locked and added hats.

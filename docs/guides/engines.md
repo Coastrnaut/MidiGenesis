@@ -48,7 +48,7 @@ listening outcome is made. Every pair of profiles differs in several descriptor 
 groove, harmony grammar, form, roles and engines). Section energies come from the section label (for example `intro`
 0.3, `verse` 0.5, `chorus` 0.8, `drop` 0.95), and a role sounds only in sections whose energy reaches its threshold.
 `generation_settings.json` in every bundle records which strategy played each role, for example
-`"lead": "contour_arch"`. More detail: [genre profiles](../lab/reference/guides/genre-profiles.md).
+`"lead": "contour_arch"`. More detail: [genre profiles](../lab/reference/guides/engines.md#genre-profiles-mg-250).
 
 ## Forms
 
@@ -59,7 +59,7 @@ groove, harmony grammar, form, roles and engines). Section energies come from th
 B bass, K piano, C chords, P pad, S strings, A arpeggio, G guitar, L lead, W winds, R brass, X percussion). Each
 template declares a duration window between 1 and 20 minutes at its nominal tempo; other tempi scale the length.
 Templates are generic form conventions; none reproduces the structure of a specific song or recording. More detail:
-[arrangement templates](../lab/reference/guides/arrangement-templates.md).
+[arrangement templates](../lab/reference/guides/engines.md#arrangement-templates-mg-251).
 
 ## Determinism, seeds and reproduction
 
@@ -107,7 +107,7 @@ chord tones, or take the rhythm of a drum pattern with the pitches of a melody. 
 and the result is deterministic for a given document and seed. A pitch outside 0..127 is an error, never clamped
 silently. Run one with `midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid]
 [--json]`; with `--project` the outputs go to that project's tracks (the project file is not modified), and locked
-tracks are refused. More detail: [generator pipelines](../lab/reference/guides/generator-pipelines.md).
+tracks are refused. More detail: [generator pipelines](../lab/reference/guides/engines.md#generator-pipelines-mg-254).
 
 ## Metrics
 

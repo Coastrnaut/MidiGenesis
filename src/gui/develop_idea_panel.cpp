@@ -1,6 +1,7 @@
 #include "develop_idea_panel.h"
 
 #include <QAction>
+#include <QCheckBox>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QListWidget>
@@ -33,6 +34,11 @@ DevelopIdeaPanel::DevelopIdeaPanel(MainWindow* window, QWidget* parent) : QWidge
     lay->addWidget(title);
     import_ = panelButton(this, tr("Import MIDI idea..."));
     import_->setObjectName(QStringLiteral("developImport"));
+    estimate_ = new QCheckBox(tr("Estimate sections and chords"), this);  // MG-1602
+    estimate_->setObjectName(QStringLiteral("developEstimate"));
+    estimate_->setAccessibleName(estimate_->text());
+    estimate_->setAccessibleDescription(tr("With the next import: guess sections and chords that the file does not name; guessed chords are marked as estimated"));
+    estimate_->setToolTip(estimate_->accessibleDescription());
     tracks_ = new QListWidget(this);
     tracks_->setObjectName(QStringLiteral("developTracks"));
     tracks_->setAccessibleName(tr("Tracks of the idea"));
@@ -72,6 +78,7 @@ DevelopIdeaPanel::DevelopIdeaPanel(MainWindow* window, QWidget* parent) : QWidge
     for (auto* b : {accept_, reject_, undo_, reapply_, repropose_}) row2->addWidget(b);
     row2->addStretch(1);
     lay->addLayout(row1);
+    lay->addWidget(estimate_);
     lay->addWidget(tracks_);
     lay->addWidget(scope_);
     lay->addLayout(row2);
@@ -99,7 +106,7 @@ QString DevelopIdeaPanel::proposalState() const {
 const edit::ScopedProposal* DevelopIdeaPanel::proposal() const { return current_ ? set_.get(*current_) : nullptr; }
 
 bool DevelopIdeaPanel::importIdea() {
-    const Status st = w_->importMidiFileCommand();
+    const Status st = w_->importMidiFileCommand({false, estimate_->isChecked()});
     if (st) {
         current_.reset();
         outOfDate_ = false;

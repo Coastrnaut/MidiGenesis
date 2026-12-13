@@ -253,7 +253,7 @@ void TestDevelopIdeaTaskPath::developIdea() {
         ++s.interactions;
         return doc->comp().tracks.size() == 1 && trackNotes(doc->comp(), "Lead") == expected;
     }));
-    QCOMPARE(QString::fromStdString(doc->comp().title), QStringLiteral("my-hook"));
+    QCOMPARE(QString::fromStdString(doc->comp().title), QStringLiteral("hook"));  // MG-1657: the name inside the file, not my-hook
     QCOMPARE(doc->comp().metadata.at("source"), std::string("smf-import"));
     // FR-001: the imported mark (metadata source above) and the report in words: file, tracks, notes, warnings
     QVERIFY2(QRegularExpression(QStringLiteral("^Imported my-hook\\.mid: 1 tracks, 16 notes, [0-9]+ import warnings\\.$"))

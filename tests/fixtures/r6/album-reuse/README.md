@@ -113,3 +113,5 @@ Bytes: `json.dumps(value, indent=2, sort_keys=True) + "\n"` (ASCII, LF), stored 
   It is a planted occurrence, not an arrangement.
 - In the briefs, main-06 (A mixolydian) and main-11 (E dorian) get the track key "C major". This follows E31's own
   fallback (KEY regex `_(MAJOR|MINOR)` only), kept so that the briefs are exactly E31's arm-A briefs.
+
+The album briefs of experiment E32, part 2, in `../album-briefs/` come from the same command and follow the same rules.

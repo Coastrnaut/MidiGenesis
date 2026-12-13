@@ -31,7 +31,7 @@ on:
         description: 'Also run the two-folder release reproducibility check (repro-release, about 2-4 h)'
         type: boolean
         default: false
-  # Debug-nightly variant (NOT active; owner decision pending): see docs/lab/engineering/process/ci-debug-nightly-proposal.md.
+  # Debug-nightly variant (NOT active; owner decision pending): see docs/lab/engineering/process/regression-and-ci.md.
 permissions:
   contents: read
 # One run per ref; a newer push cancels the running one (C54). The old `false` (2026-12-01) let a started run finish

@@ -219,7 +219,8 @@ add_test(NAME cli.generate_song_switches COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/generate_song_switches" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/generate_song_switches.cmake")
 set_tests_properties(cli.generate_song_switches PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "generate_song_switches: OK")
 # MG-3497: `midigenesis additive-compare` (two additive groupings role by role). Written and compiled, not run.
-add_test(NAME cli.additive_compare COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/additive_compare.cmake")
+add_test(NAME cli.additive_compare COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/additive_compare" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/additive_compare.cmake")
 set_tests_properties(cli.additive_compare PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "additive_compare: OK")
 # MG-1536: `midigenesis shape` (ex_* strategies on an existing track; opt-in tempo map, pedal, CC11). Written and
 # compiled, not run.
@@ -227,6 +228,11 @@ add_test(NAME cli.shape_expression COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:
     "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/shape_expression" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/shape_expression.cmake")
 set_tests_properties(cli.shape_expression PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "shape_expression: OK")
+# MG-3496: `midigenesis beat-feel`, `bass-lag` and `generate --kick-bass --bass-budget`. Written and compiled, not run.
+add_test(NAME cli.beat_feel COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/beat_feel" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/beat_feel.cmake")
+set_tests_properties(cli.beat_feel PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "beat_feel: OK")
 # MG-1418: `midigenesis song-from-source` with and without --no-transitions. Written and compiled, not run.
 add_test(NAME cli.song_from_source COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/song_from_source" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/song_from_source.cmake")

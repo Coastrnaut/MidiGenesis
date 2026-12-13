@@ -234,6 +234,6 @@ entry.
 ## Where MGL is used
 
 - The studio's MGL editor (MG-162) edits, validates and previews plans.
-- The MCP server exposes `mgl.validate`, `mgl.lint`, `mgl.format`, `mgl.registers` and `mgl.compile_candidate` and the transactional edit tools ([API and MCP setup](../guides/api-mcp-setup.md)).
+- The MCP server exposes `mgl.validate`, `mgl.lint`, `mgl.format`, `mgl.registers` and `mgl.compile_candidate` and the transactional edit tools ([API and MCP setup](../mcp/host-configuration.md#api-and-mcp-setup)).
 - Model providers receive [model-reference.md](../../../../tests/resources/generated/reference/mgl/model-reference.md) as the language description.
 - Locks are respected: `PATCH` and compile never change locked tracks, chords or notes.

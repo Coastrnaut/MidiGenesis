@@ -126,7 +126,7 @@ The Arrange page holds these panels (all also in the Panels tab, group "Arrange 
 - **Sound (instrument preview)**: pick a track and a General MIDI program and press Preview instrument to hear a short
   phrase or the track's first four bars, with the same sound as a full render; Apply program to track writes it as one
   undo step. The built-in oscillator synth is the default; you can point the studio at a FluidSynth library and a
-  SoundFont you installed yourself ([more detail](../lab/reference/guides/instrument-preview.md)). MidiGenesis never
+  SoundFont you installed yourself ([more detail](../lab/reference/guides/daw-compatibility.md#instrument-preview-and-the-optional-fluidsynth-backend-mg-294)). MidiGenesis never
   downloads either.
 
 The **Generators** panel (Panels tab, group "Create and AI composer") browses the strategy catalog: search, pick a
@@ -205,8 +205,8 @@ lists every file first and never changes the song. Tick **No program changes** w
 track under `stems/`, `stems.json` with the stem metadata, and `daw_import_checklist.md`, a DAW import checklist with
 the expected values for that export. An existing folder is never overwritten, and articulation maps and controller
 lanes are applied only to the exported copy. The command line equivalent is `midigenesis midi-export`
-([more detail](../lab/reference/production/midi-production-export.md)); the full manual procedure for checking an
-import in a DAW is the [DAW import checklist](../lab/reference/production/daw-import-checklist.md).
+([more detail](../lab/reference/guides/daw-compatibility.md#production-midi-export-mg-295)); the full manual procedure for checking an
+import in a DAW is the [DAW import checklist](../lab/reference/guides/daw-compatibility.md#daw-import-checklist-mg-295).
 
 For visuals, `midigenesis av` writes an audiovisual package with a frame-accurate visual feed for an external
 visualizer such as projectM ([visual bridge](../lab/reference/guides/visual-bridge.md)).

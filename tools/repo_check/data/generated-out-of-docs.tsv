@@ -38,7 +38,6 @@ docs/lab/engineering/reports/feature-evidence.md	-	residual:amendment-b-pending 
 docs/lab/engineering/rounds/round2/owner-review.md	-	residual:amendment-b-pending (CLAUDE.md names the path; count-record section 11 b)
 docs/lab/engineering/rounds/round6/round6-plan.md	-	residual:CLAUDE.md names the path; its generator was retired (record)
 docs/lab/engineering/release/final-reconciliation.md	-	residual:orphan, no generator left; retirement proposed under MG-1125
-docs/lab/engineering/benchmarks/round1-audit.md	-	residual:orphan, no generator left; retirement proposed under MG-1125
 docs/lab/process/cpp-tooling-renames.md	-	residual:orphan, no generator left; retirement proposed under MG-1125
 docs/lab/paper/SOURCES.md	-	residual:paper file, merged by research's map (MG-1121 D0, after X06)
 docs/lab/paper/assertionoutline.md	-	residual:paper file, merged by research's map (MG-1121 D0, after X06)

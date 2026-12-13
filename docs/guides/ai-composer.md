@@ -77,7 +77,7 @@ the proposed changes with their roles, footprints and status, role findings, bud
 "Use the selected provider" is off unless you tick it; the session then runs on the native algorithms. With it ticked,
 an approved local endpoint is used directly and Claude only after you allow it in the consent dialog; if you do not,
 nothing is sent. Provider calls are limited by the session call budget. More detail:
-[composer session panel](../lab/reference/guides/composer-session.md).
+[composer session panel](../lab/reference/guides/tutorial.md#composer-session-panel-mg-221).
 
 ## Modes
 

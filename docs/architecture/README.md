@@ -7,7 +7,7 @@ windows-msvc-release`).
 
 This page is for contributors. It shows how MidiGenesis is put together: the layers, which way dependencies may
 point, the one authority that changes a song, and how the rules are checked. Every rule here comes from a design
-record (ADR) in [the ADR folder](../lab/reference/architecture/adr/) and from the machine-readable rule file
+record (ADR) in [the architecture decisions](../lab/reference/architecture/decisions.md) and from the machine-readable rule file
 [dependency-rules.json](dependency-rules.json) in this folder.
 
 ## Layer picture
@@ -101,20 +101,20 @@ every possible indirect dependency.
 
 ## Design records
 
-The decisions behind these rules are in [the ADR folder](../lab/reference/architecture/adr/):
+The decisions behind these rules are in [the architecture decisions](../lab/reference/architecture/decisions.md):
 
-- [0001](../lab/reference/architecture/adr/0001-qt-free-network-free-core.md): the core is Qt-free and network-free.
-- [0002](../lab/reference/architecture/adr/0002-mgl-in-core.md): MGL lives in the core.
-- [0003](../lab/reference/architecture/adr/0003-orchestration-state-in-core.md): orchestration state lives in the core; providers are reached through an interface.
-- [0004](../lab/reference/architecture/adr/0004-provider-transport-in-service-layer.md): provider transport lives in the Qt service layer.
-- [0005](../lab/reference/architecture/adr/0005-mcp-tool-service-process.md): the MCP tool service is a separate headless process.
-- [0006](../lab/reference/architecture/adr/0006-cli-and-studio-composition.md): the CLI uses the core only; the studio composes all layers.
-- [0007](../lab/reference/architecture/adr/0007-unified-provider-factory.md): one provider factory builds every outbound model request.
-- [0008](../lab/reference/architecture/adr/0008-workspace-single-authority.md): one authority for song versions; storage and workspace command-line layers.
+- [0001](../lab/reference/architecture/decisions.md#adr-0001-the-composition-core-is-qt-free-and-network-free): the core is Qt-free and network-free.
+- [0002](../lab/reference/architecture/decisions.md#adr-0002-mgl-lives-in-the-core): MGL lives in the core.
+- [0003](../lab/reference/architecture/decisions.md#adr-0003-orchestration-state-and-role-contracts-live-in-the-core): orchestration state lives in the core; providers are reached through an interface.
+- [0004](../lab/reference/architecture/decisions.md#adr-0004-provider-transport-lives-in-the-qt-service-layer): provider transport lives in the Qt service layer.
+- [0005](../lab/reference/architecture/decisions.md#adr-0005-the-mcp-tool-service-is-a-separate-process-without-gui): the MCP tool service is a separate headless process.
+- [0006](../lab/reference/architecture/decisions.md#adr-0006-the-cli-depends-on-the-core-only-the-studio-composes-all-layers): the CLI uses the core only; the studio composes all layers.
+- [0007](../lab/reference/architecture/decisions.md#adr-0007-one-provider-factory-for-every-outbound-model-request): one provider factory builds every outbound model request.
+- [0008](../lab/reference/architecture/decisions.md#adr-0008-one-authority-for-song-versions-and-checked-workspace-boundaries): one authority for song versions; storage and workspace command-line layers.
 
 ## More detail
 
-- [Architecture boundaries](../lab/reference/architecture/boundaries.md) (full copy).
+- [Architecture boundaries](../lab/reference/architecture/decisions.md#architecture-boundaries-mg-009) (full copy).
 - [Developer architecture guide](../lab/reference/guides/developer-architecture.md) (full copy: command layers,
   state graphs, piano-roll render backends, extension contracts and the full rule table).
 - [Contributing](../../CONTRIBUTING.md) and the [build guide](../guides/build.md).

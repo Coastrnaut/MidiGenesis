@@ -1,6 +1,6 @@
 # MG-3497: `midigenesis additive-compare` prints both groupings role by role and the roles that differ; exit 0 when
 # every role is at its stated places; bad groupings exit 5.
-#   cmake -DEXE=<midigenesis> -P additive_compare.cmake
+#   cmake -DEXE=<midigenesis> -DWORK=<scratch dir> -P additive_compare.cmake
 cmake_minimum_required(VERSION 3.25)
 if(NOT EXE)
     message(FATAL_ERROR "additive_compare: pass -DEXE=...")
@@ -26,6 +26,20 @@ execute_process(COMMAND "${EXE}" additive-compare --groups 3+2+2 --with 2+2 OUTP
 execute_process(COMMAND "${EXE}" additive-compare --groups 3+x --with 2+2 OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _rc3)
 if(NOT _rc2 EQUAL 5 OR NOT _rc3 EQUAL 5)
     fail("bad groupings exit ${_rc2}/${_rc3} (want 5)")
+endif()
+# lead 2026-12-12 23:48: --out writes both versions as MIDI; "2x" and a word exit 2 (malformed option).
+if(NOT WORK)
+    set(WORK "${CMAKE_CURRENT_BINARY_DIR}/additive_compare_out")
+endif()
+file(REMOVE_RECURSE "${WORK}")
+execute_process(COMMAND "${EXE}" additive-compare --groups 3+2+2 --with 2+2+3 --out "${WORK}" OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _rc4)
+if(NOT _rc4 EQUAL 0 OR NOT EXISTS "${WORK}/additive-3-2-2.mid" OR NOT EXISTS "${WORK}/additive-2-2-3.mid")
+    fail("--out did not write both MIDI files (exit ${_rc4})")
+endif()
+execute_process(COMMAND "${EXE}" additive-compare --groups 3+2+2 --with 2+2+3 --bars 2x OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _rc5)
+execute_process(COMMAND "${EXE}" additive-compare --groups 3+2+2 --with 2+2+3 --hats-per-unit two OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _rc6)
+if(NOT _rc5 EQUAL 2 OR NOT _rc6 EQUAL 2)
+    fail("--bars 2x / --hats-per-unit two exit ${_rc5}/${_rc6} (want 2)")
 endif()
 if(_failures GREATER 0)
     message(FATAL_ERROR "additive_compare: ${_failures} failure(s)")

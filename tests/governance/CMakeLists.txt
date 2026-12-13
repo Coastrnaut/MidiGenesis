@@ -11,7 +11,7 @@ if(Python3_FOUND)
     # governance.round6_amend_sequence run the mg_ledger fixed case sets, tests/ledger_cpp/CMakeLists.txt (their Python
     # harnesses and scripts/ledger.py are deleted).
     # MG-869 (R6-293): the gate worktree harness of the deleted PowerShell gate runner is retired; last verdict in
-    # docs/lab/engineering/rounds/round6/retired-checks-mg869.md. cmake/gate.cmake worktree mode: governance.r6_gate_workflow_*.
+    # docs/lab/engineering/rounds/closed-notes.md. cmake/gate.cmake worktree mode: governance.r6_gate_workflow_*.
     # MG-133 governance.sbom: mg_repo_check sbom, tests/repo_check/batches/r6-281.cmake (MG-856).
     # MG-299 governance.distribution: mg_repo_check distribution, tests/repo_check/batches/r6-281.cmake (MG-856).
     # OD-3 governance.qt_attribution: mg_repo_check qt-attribution (with the check-package cases),
