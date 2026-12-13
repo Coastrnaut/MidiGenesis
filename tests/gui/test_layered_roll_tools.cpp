@@ -159,6 +159,25 @@ void TestLayeredRollTools::foldedDrums() {
     QVERIFY(r.view.unfoldedViewport() == before);
     r.view.restoreUnfoldedViewport(before);
     QCOMPARE(r.view.viewport().rows, (std::vector<int>{49, 46, 42, 38, 36}));
+    // With both tracks editable, selecting all and deleting leaves the melody note that has no row.
+    r.editor->setMultiTrack({r.A, r.B});
+    r.editor->confirmScope();
+    QTest::keyClick(&r.view, Qt::Key_A, Qt::ControlModifier);
+    QCOMPARE(chosen(r), std::set<StableId>(r.a.begin(), r.a.end()));
+    QTest::keyClick(&r.view, Qt::Key_Delete);
+    QVERIFY(r.doc.comp().tracks[0].notes.empty());
+    QVERIFY(r.note(r.b[0]) != nullptr);
+    r.doc.undo();
+    QCOMPARE(r.json(), song);
+    // Folding lets go of a selected note that it hides, and the other views are told.
+    fold->trigger();
+    QTest::keyClick(&r.view, Qt::Key_A, Qt::ControlModifier);
+    QVERIFY(chosen(r).count(r.b[0]) == 1);
+    QSignalSpy told(&r.view, &gui::LayeredRollWidget::selectionChanged);
+    fold->trigger();
+    QCOMPARE(told.count(), 1);
+    QVERIFY(chosen(r).count(r.b[0]) == 0 && chosen(r).size() == r.a.size());
+    r.editor->setFocusMode();
     fold->trigger();
     r.view.gesture().clearSelection();
     QVERIFY(r.view.viewport() == before);

@@ -2,6 +2,7 @@
 // velocity ramps by time and by note order, the length a new note takes over, going back through zoom steps and selections,
 // the anchor of small zoom steps, and the reasons of a quantise preview. No window. One mode per run; no argument: all.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
@@ -15,6 +16,7 @@
 #include "midigenesis/pianoroll/gesture.h"
 #include "midigenesis/pianoroll/navigation.h"
 #include "midigenesis/pianoroll/render_cache.h"
+#include "midigenesis/pianoroll/select.h"
 #include "midigenesis/pianoroll/velocity.h"
 #include "pianoroll_multitrack_fixture.h"
 
@@ -116,6 +118,55 @@ int fold() {
     unfolded.rows.clear();
     unfolded.scrollY = all.scrollY;
     CHECK(unfolded == all);
+
+    // Both tracks can be edited; the note of the other one has no row. No way of selecting reaches it.
+    EditScope both;
+    both.mode = EditMode::MultiTrack;
+    both.tracks = {drums, c.tracks[1].id};
+    const StableId hidden = c.tracks[1].notes[0].id;
+    std::vector<StableId> seen, every;
+    for (const Note& n : c.tracks[0].notes) seen.push_back(n.id);
+    every = seen;
+    every.push_back(hidden);
+    const LayerOrder shown = LayerOrder::fromScene(sc);
+    const auto hasHidden = [&](const std::vector<NoteTarget>& v) {
+        return std::any_of(v.begin(), v.end(), [&](const NoteTarget& t) { return t.noteId == hidden; });
+    };
+    RollGesture g;
+    g.setScope(both);
+    (void)g.selectAll(sc);
+    CHECK(g.selectedIds() == every);  // all rows: as before
+    CHECK(g.setShownRows(&sc, vp.rows) && g.selectedIds() == seen);  // folding lets go of it
+    CHECK(!g.setShownRows(&sc, vp.rows));
+    (void)g.clearSelection();
+    (void)g.selectAll(sc);
+    CHECK(g.selectedIds() == seen);
+    IdSelection report;
+    (void)g.selectIds(sc, every, SelectMode::Replace, &report);
+    CHECK(g.selectedIds() == seen && report.rejected.size() == 1 && report.rejected[0].reason == "hidden_row");
+    (void)g.extendTimeRange(sc, 1);
+    CHECK(!g.timeRange().empty() && g.selectedIds() == seen);
+    CHECK(!hasHidden(notesInRect(sc, both, vp, {-100000, -100000, 200000, 200000})));
+    (void)g.clearSelection();
+    for (int i = 0; i < 6; ++i) (void)g.stepCursor(sc, CursorStep::Next, true);
+    CHECK(g.selectedIds() == seen);
+    (void)g.clearSelection();
+    (void)g.extendCursorTo(sc, true);
+    CHECK(!hasHidden(g.selection()) && !g.selection().empty());
+    SelectionHistory h;
+    h.record({{hidden, both.tracks[1]}});
+    h.record({});
+    CHECK(!h.back(sc, both, vp.rows));
+    // Its velocity bar is not shown either, so a ramp or a drag in the lane cannot take it along.
+    const auto barOfHidden = [&](const Viewport& v) {
+        const std::vector<VelocityBar> bars = velocityBars(sc, shown, v, both, {});
+        return std::any_of(bars.begin(), bars.end(), [&](const VelocityBar& b) { return b.noteId == hidden; });
+    };
+    CHECK(barOfHidden(all) && !barOfHidden(vp));
+    // With all rows again everything can be selected.
+    (void)g.setShownRows(nullptr, {});
+    (void)g.selectAll(sc);
+    CHECK(g.selectedIds() == every);
     CHECK(toJson(c).dump() == before);
     return 0;
 }

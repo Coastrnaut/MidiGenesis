@@ -40,17 +40,25 @@ std::vector<StableId> RollGesture::selectedIds() const {
     return ids;
 }
 
+bool RollGesture::setShownRows(const Scene* scene, const std::vector<int>& rows) {
+    if (rows == rows_) return false;
+    const std::vector<NoteTarget> before = selection_;
+    rows_ = rows;
+    if (scene) syncSelection(*scene);
+    return selection_ != before;
+}
+
 void RollGesture::syncSelection(const Scene& scene) {
     if (state_ == State::Pressed || state_ == State::Dragging) cancel();  // MG-421: a song change ends a drag
     cancelPick();  // MG-415: a song change closes an open overlap list without applying anything
     std::erase_if(selection_, [&](const NoteTarget& t) {
         const NoteItem* n = scene.findNote(t.noteId);
-        return !n || n->trackId != t.trackId || !scope_.contains(t.trackId);
+        return !n || n->trackId != t.trackId || !scope_.contains(t.trackId) || !pitchShown(rows_, n->pitch);
     });
     // MG-419: a cursor on a note that no longer exists (or left the scope) is dropped.
     if (cursor_) {
         const NoteItem* c = scene.findNote(cursor_);
-        if (!c || !scope_.contains(c->trackId)) cursor_ = 0;
+        if (!c || !scope_.contains(c->trackId) || !pitchShown(rows_, c->pitch)) cursor_ = 0;
     }
 }
 
@@ -298,7 +306,7 @@ GestureResult RollGesture::release(const Scene& scene, const Viewport& vp, std::
             const TickRange span{vp.firstTickAtX(rc.x), vp.firstTickAtX(rc.x + rc.w)};
             if (marqueeRange_) timeRange_ = {std::clamp<Tick>(span.begin, 0, kMaxTick), std::clamp<Tick>(span.end, 0, kMaxTick)};
             const std::vector<NoteTarget> picked =
-                marqueeRange_ ? notesStartingIn(scene, scope_, span)
+                marqueeRange_ ? notesStartingIn(scene, scope_, span, rows_)
                               : notesInRect(scene, scope_, vp, rc);
             std::vector<NoteTarget> next = combineSelection(marqueeBase_, picked, marqueeMode_);
             const bool c = next != selection_;
@@ -355,7 +363,7 @@ GestureResult RollGesture::selectAll(const Scene& scene) {
     for (const auto& t : scene.tracks()) {
         if (!scope_.contains(t.trackId)) continue;
         for (const auto& n : t.items)
-            if (!n.locked) all.push_back({n.noteId, n.trackId});
+            if (!n.locked && pitchShown(rows_, n.pitch)) all.push_back({n.noteId, n.trackId});
     }
     std::sort(all.begin(), all.end(), [](const NoteTarget& a, const NoteTarget& b) { return a.noteId < b.noteId; });
     const bool c = all != selection_;
@@ -397,7 +405,7 @@ PixelRect RollGesture::marqueeRect() const {
 
 GestureResult RollGesture::stepCursor(const Scene& scene, CursorStep step, bool extend) {
     cancel();
-    cursor_ = roll::stepCursor(scene, scope_, cursor_, step);
+    cursor_ = roll::stepCursor(scene, scope_, cursor_, step, rows_);
     const NoteItem* n = cursor_ ? scene.findNote(cursor_) : nullptr;
     if (!n) return {};
     const std::vector<NoteTarget> before = selection_;
@@ -409,14 +417,14 @@ GestureResult RollGesture::stepCursor(const Scene& scene, CursorStep step, bool 
 GestureResult RollGesture::toggleCursor(const Scene& scene) {
     cancel();
     const NoteItem* n = cursor_ ? scene.findNote(cursor_) : nullptr;
-    if (!n || n->locked || !scope_.contains(n->trackId)) return {};
+    if (!n || n->locked || !scope_.contains(n->trackId) || !pitchShown(rows_, n->pitch)) return {};
     selection_ = combineSelection(selection_, {{n->noteId, n->trackId}}, SelectMode::Toggle);
     return changed(true);
 }
 
 GestureResult RollGesture::extendCursorTo(const Scene& scene, bool first) {
     cancel();
-    const std::vector<NoteTarget> order = scopeOrder(scene, scope_);
+    const std::vector<NoteTarget> order = scopeOrder(scene, scope_, rows_);
     if (order.empty()) return {};
     std::size_t at = first ? order.size() - 1 : 0;  // no cursor: the whole order
     for (std::size_t i = 0; i < order.size(); ++i)
@@ -455,7 +463,7 @@ GestureResult RollGesture::extendTimeRange(const Scene& scene, int steps) {
     r.end = std::min(std::max(r.end, next(r.begin)), kMaxTick);
     timeRange_ = r;
     const std::vector<NoteTarget> was = selection_;
-    selection_ = notesStartingIn(scene, scope_, r);
+    selection_ = notesStartingIn(scene, scope_, r, rows_);
     return changed(selection_ != was);
 }
 
@@ -470,7 +478,7 @@ void RollGesture::rememberLength(const Scene& scene, StableId note, const NoteEd
 
 GestureResult RollGesture::selectIds(const Scene& scene, const std::vector<StableId>& ids, SelectMode mode, IdSelection* report) {
     cancel();
-    IdSelection r = resolveIds(scene, scope_, ids);
+    IdSelection r = resolveIds(scene, scope_, ids, rows_);
     const std::vector<NoteTarget> before = selection_;
     selection_ = combineSelection(selection_, r.selected, mode);
     if (report) *report = std::move(r);

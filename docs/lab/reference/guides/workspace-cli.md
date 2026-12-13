@@ -218,7 +218,8 @@ locked, read-only, busy, no change, existing target, target inside the workspace
 Every command accepts only the options in its usage line. An unknown or misspelled option (`--brach`) and an option
 that needs a value but has none (`--title` at the end, or followed by another option) stop with exit 2 before anything
 is opened or written; the message names the option and, for a near match, the one you probably meant
-(`unknown option --brach for export (did you mean --branch?)`). The legacy `midigenesis` command line follows the same rule.
+(`unknown option --brach for export (did you mean --branch?)`). The legacy `midigenesis` command line follows the same rule,
+and so do the `studio` commands: an option they do not know is an error and is never ignored.
 
 The `studio` command family (`midigenesis_ws studio ...`, MG-662) uses the same numbers and adds 1 (internal error),
 8 (consent required), 9 (budget) and 10 (provider failure); one table for all command lines is in

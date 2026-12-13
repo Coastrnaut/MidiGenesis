@@ -463,7 +463,9 @@ void LayeredRollWidget::refreshDrumRows() {
         v.scrollY = 0;
     }
     vp_.rows = std::move(rows);
+    const bool dropped = gesture_.setShownRows(scene_.get(), vp_.rows);  // hidden notes do not stay selected
     setViewport(v);
+    if (dropped) emit selectionChanged();
 }
 
 Viewport LayeredRollWidget::unfoldedViewport() const {
@@ -1093,7 +1095,7 @@ void LayeredRollWidget::backOneZoomStep() {
 void LayeredRollWidget::selectEarlier() {
     if (!scene_) return;
     selectionHistory_.record(gesture_.selection());  // another active track may have cleared it without a gesture
-    const auto was = selectionHistory_.back(*scene_, gesture_.scope());
+    const auto was = selectionHistory_.back(*scene_, gesture_.scope(), vp_.rows);
     if (!was) return showStatus(tr("There is no earlier selection."));
     std::vector<StableId> ids;
     for (const NoteTarget& t : *was) ids.push_back(t.noteId);
