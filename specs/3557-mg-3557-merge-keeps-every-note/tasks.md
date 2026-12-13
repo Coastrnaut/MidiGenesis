@@ -40,3 +40,8 @@ T002 before T005 and T007. Nothing runs in parallel: the tasks share three files
   track to another track; it stays in that other track per FR-001, FR-005 (partial)
 - [x] T013 [US1] Extend `checkKeepingATrack` and `checkBringingATrackBack` with that moved note, every answer per FR-001, FR-005 (missing)
 - [x] T014 Correct the sentence about the order of tests and code in `plan.md` per plan: Constitution check V (contradicts)
+
+## Phase 5: Convergence of amendment 001
+
+- [ ] T015 Ask about a removed track when the other version only moved one of its notes away, outside the merged bars, per A-004 (partial)
+- [ ] T016 Name locked tracks, notes and bars that nobody changed in A-005 per A-005 (partial)
