@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/generators/rhythm_guide.h"
 #include "midigenesis/generators/drum_feel.h"
 #include "midigenesis/generators/groove_algorithms.h"
 #include "midigenesis/generators/math.h"
@@ -162,7 +163,24 @@ ToolOutcome drums(const Json& a, ToolContext&) {
     s.rules = static_cast<int>(a["rules"].asInt(1));  // MG-1550/MG-1493: the schema allows only 1 or 2
     const std::int64_t seed = a["seed"].asInt();
     RandomStream rng(static_cast<std::uint64_t>(seed));
-    auto notes = gen::generateDrums(s, bc.input.ctx, rng);
+    // MG-3497: additive_groups writes the additive x/8 pattern (eighth-note unit) instead of a style; hats_per_unit sets
+    // the hats' density apart from the unit. The passage's meter must be filled by the groups (rhythm.meter_mismatch).
+    const bool additive = a.contains("additive_groups");
+    if (!additive && a.contains("hats_per_unit"))
+        return fail("mcp.rhythm.additive", "hats_per_unit needs additive_groups", "/hats_per_unit");
+    if (additive && (a.contains("style") || a.contains("rules")))
+        return fail("mcp.rhythm.additive", "additive_groups replaces style and rules; give one or the other", "/additive_groups");
+    std::vector<int> groups;
+    for (const auto& g : a["additive_groups"].asArray()) groups.push_back(static_cast<int>(g.asInt()));
+    auto notes = additive ? gen::additiveDrumPattern(gen::AdditiveDrumSpec{groups, bc.input.ctx.timeMap.ppq() / 2, s.startBar, s.bars,
+                                                                           static_cast<int>(a["hats_per_unit"].asInt(1))},
+                                                     bc.input.ctx.timeMap)
+                          : gen::generateDrums(s, bc.input.ctx, rng);
+    if (additive) {  // provenance names what was played, never the unused default style
+        s.style = "additive";
+        for (std::size_t i = 0; i < groups.size(); ++i) s.style += (i ? "+" : " ") + std::to_string(groups[i]);
+        if (a.contains("hats_per_unit")) s.style += ", hats per unit " + std::to_string(a["hats_per_unit"].asInt());
+    }
     if (!notes.ok()) return fail(notes.error());
     if (auto e = tooMany(notes.value().size())) return *e;
     Preservation pr;
@@ -551,6 +569,8 @@ void registerRhythmTools(ToolRegistry& r) {
             passageInput({{"seed", seedSchema()}, {"style", enumSchema(gen::drumStyles(), "drum style (default four_on_floor)")},
                           {"energy", numberSchema(0, 1, "energy 0..1 (default 0.7)")}, {"ghost_notes", numberSchema(0, 1, "ghost-note amount 0..1 (default 0.2)")},
                           {"fill_at_end", parse(R"J({"type":"boolean","description":"fill in the second half of the last bar (default true)"})J")},
+                          {"additive_groups", parse(R"J({"type":"array","minItems":1,"maxItems":16,"items":{"type":"integer","minimum":1,"maximum":16},"description":"an additive grouping of the bar in eighth notes, for example [3,2,2] in 7/8: kick on every group start, snare on the last, hats on every eighth; replaces style and rules"})J")},
+                          {"hats_per_unit", parse(R"J({"type":"integer","minimum":1,"maximum":4,"description":"with additive_groups: closed hats per eighth note (default 1); kicks and snares stay where they are"})J")},
                           {"rules", parse(R"J({"type":"integer","minimum":1,"maximum":2,"description":"drum rules: 1 = the pattern every stored song was made with (default); 2 = an open hi-hat replaces the closed one on its step, and below energy 0.5 the pattern plays fewer hits"})J")},
                           {"feel_percent", parse(R"J({"type":"integer","minimum":0,"maximum":100,"description":"small shift and loudness change for each drum by its place in the bar, the same in every bar; values by convention, not measured (default 0: off)"})J")}},
                          {"seed"}),
