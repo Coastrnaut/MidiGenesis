@@ -66,7 +66,9 @@ class LayeredRollWidget : public QWidget {
     Q_OBJECT
 public:
     explicit LayeredRollWidget(QWidget* parent = nullptr);
-    void setScene(std::shared_ptr<const mg::roll::Scene> scene, const mg::TimeMap* timeMap = nullptr);
+    // `whole` (MG-1562): the scene of the whole song when `scene` holds only isolated bars; proposals compare with it.
+    void setScene(std::shared_ptr<const mg::roll::Scene> scene, const mg::TimeMap* timeMap = nullptr,
+                  std::shared_ptr<const mg::roll::Scene> whole = nullptr);
     // MG-423 companion views (velocity lane): the current scene and theme, and the single edit path. submitEdit hands a
     // NoteEdit made elsewhere to the same handling as a roll gesture (EditSink -> one undo step; status and signals).
     std::shared_ptr<const mg::roll::Scene> scene() const { return scene_; }
@@ -214,6 +216,17 @@ public:
     // MG-530: Alt+Down / Alt+Up make the next / previous visible, editable track active (song order, wrapping). In
     // focus mode the edit scope follows; the draw track follows. View state only; emits activeTrackChanged.
     void switchActiveTrack(int step);
+    // MG-2161: the active track is about to become `next`. A gesture that still holds the button is given up (no edit,
+    // the selection from before the press returns) and refused with a message naming both tracks, read from `song`.
+    // Returns true when a gesture was refused; does nothing when `next` is already active or no gesture is held.
+    bool refuseGestureForTrackChange(const mg::Composition* song, StableId next);
+
+    // MG-1562 isolation, in words (empty: nothing is isolated). The editor decides what is isolated and hands over the
+    // layers and the scene to show; this is only what the view says about it. I, Shift+I and Escape ask the editor.
+    void setIsolation(const QString& text);
+    bool isolated() const { return !isolationText_.isEmpty(); }
+    QString isolationText() const { return isolationText_; }
+    void showRefusal(const mg::Error& e);  // status text and editRefused
 
 public slots:
     void fitSelection();  // MG-418: Z
@@ -236,6 +249,10 @@ signals:
     void editApplied(const QString& label);
     void selectionChanged();
     void sceneChanged();  // MG-423: emitted after setScene (song change)
+    void isolateTracksRequested();  // MG-1562
+    void isolateBarsRequested();    // MG-1562
+    void isolationEndRequested();   // MG-1562
+    void isolationChanged();        // MG-1562
     void scopeConfirmationRequested();                       // Enter pressed (MG-414)
     void scopeConfirmationRequired(const QString& message);  // a bulk edit was refused as unconfirmed
 
@@ -253,13 +270,14 @@ protected:
 
 private:
     std::shared_ptr<const mg::roll::Scene> scene_;
+    std::shared_ptr<const mg::roll::Scene> wholeScene_;  // MG-1562: set while bars are isolated
     const mg::TimeMap* timeMap_ = nullptr;
     mg::roll::LayerOrder order_;
     mg::roll::Viewport vp_;
     mg::roll::RenderTheme theme_;
     mg::roll::RollGesture gesture_;
     mg::roll::EditSink* sink_ = nullptr;
-    QString modeText_, statusText_, scopeText_, scopeModeText_;
+    QString modeText_, statusText_, scopeText_, scopeModeText_, isolationText_;
     void updateAccessibleText();
     void handle(const mg::roll::GestureResult& r);
     QListWidget* pickList_ = nullptr;
@@ -268,6 +286,8 @@ private:
     std::vector<mg::roll::QuantizeChange> quantizePreview_;
     QString quantizeText_;
     mg::roll::WheelNavigator wheel_;
+    static constexpr quint64 kWheelRestMs = 150;  // MG-1562: a longer rest starts a new wheel movement
+    quint64 lastWheelMs_ = 0;
     bool keyboardAnchor(std::int64_t& x, std::int64_t& y) const;  // pointer over the roll -> true
     // MG-421 move and resize: Shift during a drag constrains a move to one axis; hovering a start/end handle shows a
     // resize cursor and hint; Alt+Shift+Left/Right resize the end edge and Alt+Ctrl+Left/Right the start edge; Escape
@@ -279,7 +299,6 @@ private:
     mg::roll::TrackMapping mapping_;
     int nextPasteBar_ = -1;
     bool submitPaste(const mg::roll::NoteEdit& edit, int bar, std::size_t barSpan);
-    void refuseClipboard(const mg::Error& e);
     void cancelGesture();
     bool hoverHint_ = false;
     void syncPickList();  // show/hide/refresh the list from the gesture's pick state

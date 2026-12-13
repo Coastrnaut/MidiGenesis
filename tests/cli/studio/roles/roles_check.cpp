@@ -513,6 +513,19 @@ int modeMergeStale(const fs::path& dir) {
     EXPECT(pitch(0) == 42 && pitch(1) == 41 && pitch(2) == 47 && pitch(3) == 43, "both changes are in the song, nothing else");
     EXPECT(song.head().revision.reason.find("merged onto a newer version") != std::string::npos, "the history says so: " + song.head().revision.reason);
     EXPECT(song.stateOf(first) == "accepted", "the proposal is accepted");
+    // The merge is one undo step: undo gives exactly the newer version, redo exactly the merged one.
+    const auto merged = song.head();
+    const auto step = [&](ws::ChangeKind kind) {
+        auto svc = song.service();
+        const auto state = svc.undoState("main").value();
+        const auto target = kind == ws::ChangeKind::Undo ? state.undoTarget : state.redoTarget;
+        EXPECT(target.has_value(), "there is a step to undo or redo");
+        if (target)
+            EXPECT(svc.restore("main", svc.snapshot("main").value().token.str(), target->str(), kind, "step", ws::Actor::user()).ok(), "the step is stored");
+        return mg::toJson(song.head().envelope.score).dump();
+    };
+    EXPECT(step(ws::ChangeKind::Undo) == mg::toJson(newer.envelope.score).dump(), "undo gives the newer version, the person's edit included");
+    EXPECT(step(ws::ChangeKind::Redo) == mg::toJson(merged.envelope.score).dump(), "redo gives the merged song");
     r = accept(first, reviewed, {"--merge-stale"});
     EXPECT(r.code == 7 && r.errCode() == "studio.proposals.not_staged", "never accepted twice " + describe(r));
 

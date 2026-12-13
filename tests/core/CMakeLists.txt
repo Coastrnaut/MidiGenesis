@@ -64,6 +64,15 @@ mg_apply_flags(chord_aware_engines_check)
 add_test(NAME core.chord_aware_engines COMMAND mg_core_tests chord_aware_engines_check)
 set_tests_properties(core.chord_aware_engines PROPERTIES PASS_REGULAR_EXPRESSION "chord_aware_engines_check: OK")
 
+# MG-2161 (CAP-0529 AC-2): same-pitch overlaps of every engine against the engine list; export and plan keep every note.
+mg_test_program(mg_core_tests engine_overlap_check core_standalone/engine_overlap_check.cpp)
+target_link_libraries(engine_overlap_check PRIVATE mg_core)
+mg_apply_flags(engine_overlap_check)
+add_test(NAME backlog.cap_0529.ac02_no_same_pitch_overlaps_from_engines
+    COMMAND mg_core_tests engine_overlap_check "${MG_FIXTURE_DIR}/pianoroll/engine_same_pitch_overlaps.txt")
+set_tests_properties(backlog.cap_0529.ac02_no_same_pitch_overlaps_from_engines PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "engine_overlap_check: OK")
+
 # MG-636: Qt-free engine robustness (measured limits, fallback chain, announced per-section fallback; every preset).
 mg_test_program(mg_core_tests engine_robustness_check core_standalone/engine_robustness_check.cpp)
 target_link_libraries(engine_robustness_check PRIVATE mg_core)

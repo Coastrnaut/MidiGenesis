@@ -4,8 +4,11 @@
 // candidates and compare their metrics (MG-276 difference model), apply through the undoable document path using the
 // MG-254 lock-aware pipeline apply, and export a preview as MIDI. All computation is in mg_core; no network.
 #include <QAbstractTableModel>
+#include <QThreadPool>
 #include <QWidget>
 #include <array>
+#include <atomic>
+#include <functional>
 #include <map>
 #include <optional>
 
@@ -46,7 +49,10 @@ private:
 class GeneratorBrowserPanel : public QWidget {
     Q_OBJECT
 public:
+    using PreviewFunction = std::function<Result<gen::StrategyPreview>(const gen::PreviewRequest&, const gen::Context&)>;
+
     explicit GeneratorBrowserPanel(StudioDocument* doc, const QString& settingsFile = {}, QWidget* parent = nullptr);
+    ~GeneratorBrowserPanel() override;
 
     StrategyTableModel* strategyModel() const { return model_; }
     CandidateDiffModel* compareModel() const { return diff_; }
@@ -55,12 +61,21 @@ public:
     QString selectedStrategy() const { return selected_; }
     gen::PreviewRequest currentRequest() const;
     const std::optional<gen::StrategyPreview>& currentPreview() const { return preview_; }
-    bool previewNow();
+    // MG-1544 (AC-1): starts a preview beside the window; its result is shown when it is done, unless it was given up by then
+    // (stopPreview, another strategy, a newer preview). False when nothing was started.
+    bool startPreview();
+    bool previewRunning() const { return previewRunning_; }
+    void stopPreview();   // gives up the running preview; an engine cannot be interrupted, its late result is dropped
+    bool previewNow();    // startPreview, then waits for the result; true when there is one
+    void setPreviewFunction(PreviewFunction f) { previewFunction_ = std::move(f); }  // tests: a slow engine
     bool keepCandidate(int slot);  // 0 = A, 1 = B
     bool applyNow(QString* error = nullptr);
     bool exportPreview(const QString& path, QString* error = nullptr);
     void setTargetTrack(StableId id);  // 0 = new track
     QString statusText() const;
+    // MG-1544 (W-008): what the pad and bass guard would change in `p` and why; empty when it finds nothing. Changes nothing.
+    static QString guardNote(const gen::StrategyPreview& p, const gen::Context& context);
+    QString guardNoteText() const;
     const std::map<std::string, std::uint64_t>& pins() const { return pins_; }
 
 protected:
@@ -76,6 +91,8 @@ private:
     void savePins();
     void setStatus(const QString& s);
     void updateActions();
+    bool giveUpPreview();  // true when one was running
+    void showPreviewResult(std::uint64_t number, const Result<gen::StrategyPreview>& result, const QString& guardNote);
 
     StudioDocument* doc_;
     QString settingsFile_;
@@ -90,10 +107,14 @@ private:
     QFormLayout* paramForm_;
     std::map<std::string, QDoubleSpinBox*> paramBoxes_;
     QSpinBox *seed_, *startBar_, *bars_;
-    QPushButton *previewBtn_, *keepA_, *keepB_, *applyBtn_, *exportBtn_, *resetBtn_;
-    QLabel* status_;
+    QPushButton *previewBtn_, *stopBtn_, *keepA_, *keepB_, *applyBtn_, *exportBtn_, *resetBtn_;
+    QLabel *status_, *guardNote_;
     QString selected_;
     std::optional<gen::StrategyPreview> preview_;
+    PreviewFunction previewFunction_;
+    QThreadPool previewWorker_;                  // one thread: previews are computed one after another
+    std::atomic<std::uint64_t> previewNumber_{0};  // the number of the only result that may still be shown
+    bool previewRunning_ = false;
     struct Candidate { gen::StrategyPreview preview; std::vector<analysis::MetricValue> metrics; };
     std::array<std::optional<Candidate>, 2> candidates_;
     std::map<std::string, std::uint64_t> pins_;

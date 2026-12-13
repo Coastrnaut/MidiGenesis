@@ -24,6 +24,7 @@
 #include "keymap.h"
 #include "mainwindow.h"
 #include "motion_prefs.h"
+#include "shortcut_help.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -359,7 +360,7 @@ private slots:
         auto* reset = dlg.findChild<QPushButton*>("keymapReset");
         auto* status = dlg.findChild<QLabel*>("keymapStatus");
         QVERIFY(table && edit && assign && clear && reset && status);
-        QCOMPARE(table->rowCount(), w.keyActionMap()->bindings().size());
+        QCOMPARE(table->rowCount(), w.keyActionMap()->bindings().size() + fixedKeyRows().size());  // MG-1819
         for (QWidget* c : std::initializer_list<QWidget*>{table, edit, assign, clear, reset, status}) QVERIFY(!c->accessibleName().isEmpty());
         int row = -1;
         for (int i = 0; i < table->rowCount(); ++i)
@@ -380,6 +381,39 @@ private slots:
         QCOMPARE(w.findChild<QAction*>("actionStop")->shortcut(), QKeySequence(Qt::Key_Period));
         // Reachable from the Tools menu by keyboard.
         QCOMPARE(w.keyActionMap()->find("actionKeyboardShortcuts")->accessPath, QString("Alt+T, K"));
+    }
+    // MG-1819: the dialog names the piano roll's guide and drum keys; they cannot be changed there.
+    void rollKeysListed() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        KeyboardShortcutsDialog dlg(w.keyActionMap(), &w);
+        auto* table = dlg.findChild<QTableWidget*>("keymapTable");
+        auto* edit = dlg.findChild<QKeySequenceEdit*>("keymapEditor");
+        auto* status = dlg.findChild<QLabel*>("keymapStatus");
+        QVERIFY(table && edit && status);
+        QStringList before;
+        for (const auto& b : w.keyActionMap()->bindings()) before << b.id + "=" + b.key.toString();
+        const QStringList wanted[] = {{"Scale guide on or off", "K"},
+                                      {"Chord guide on or off", "J"},
+                                      {"Pitch view or drum lanes for percussion tracks", "Ctrl+Shift+D"}};
+        for (const QStringList& want : wanted) {
+            QList<int> found;
+            for (int i = 0; i < table->rowCount(); ++i)
+                if (table->item(i, 0)->text() == want[0]) found << i;
+            QVERIFY2(found.size() == 1, qPrintable(want[0]));
+            QCOMPARE(table->item(found[0], 2)->text(), want[1]);
+            QCOMPARE(table->item(found[0], 1)->text(), QString("Piano roll (fixed key)"));
+            table->setCurrentCell(found[0], 0);
+            edit->setKeySequence(QKeySequence(Qt::Key_F8));
+            for (const char* button : {"keymapAssign", "keymapClear"}) {
+                status->clear();
+                dlg.findChild<QPushButton*>(button)->click();
+                QVERIFY2(status->text().contains("fixed"), button);
+            }
+        }
+        QStringList after;
+        for (const auto& b : w.keyActionMap()->bindings()) after << b.id + "=" + b.key.toString();
+        QCOMPARE(after, before);
     }
     void trackListEnterSelectsTrack() {
         QTemporaryDir d;

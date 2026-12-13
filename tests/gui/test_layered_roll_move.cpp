@@ -96,6 +96,7 @@ private slots:
     void keyboardEdgeResize();
     void lockedNoteRefused();
     void clickResizeMatchesSnappedDrag();
+    void activeTrackChangeRefusesDrag();
 };
 
 void TestLayeredRollMove::shiftConstrainsToDominantAxis() {
@@ -333,6 +334,58 @@ void TestLayeredRollMove::clickResizeMatchesSnappedDrag() {
         QCOMPARE(r.note(first)->start, Tick(0));
         r.doc.setComposition(Composition{}, QStringLiteral("empty"));
         QVERIFY(!earlier->isEnabled());
+    }
+}
+
+// MG-2161: the active track changes while a note is dragged (track list, Alt+Down, removal of the track).
+void TestLayeredRollMove::activeTrackChangeRefusesDrag() {
+    enum class Way { TrackList, Key, Removed };
+    for (const Way way : {Way::TrackList, Way::Key, Way::Removed}) {
+        Rig r;
+        const StableId B = r.doc.comp().tracks[1].id;
+        QTest::mouseClick(&r.view, Qt::LeftButton, {}, r.body(r.n1));  // the selection from before the press
+        QCOMPARE(r.view.gesture().selectedIds(), std::vector<StableId>{r.n1});
+        const std::string before = toJson(r.doc.comp()).dump();
+        const int steps = undoSteps(r.doc);
+        QSignalSpy refused(&r.view, &gui::LayeredRollWidget::editRefused);
+        const QPoint p = r.body(r.n0);
+        QTest::mousePress(&r.view, Qt::LeftButton, {}, p);
+        r.moveTo(p + QPoint(40, 8), Qt::LeftButton, {});
+        QVERIFY(r.view.gesture().dragging());
+        QString from = QStringLiteral("track 1 A"), to = QStringLiteral("track 2 B");
+        if (way == Way::TrackList) QVERIFY(r.editor->setActiveTrack(B).ok());
+        if (way == Way::Key) QTest::keyClick(&r.view, Qt::Key_Down, Qt::AltModifier);
+        if (way == Way::Removed) {
+            Composition rest = r.doc.comp();
+            rest.tracks.erase(rest.tracks.begin());
+            r.doc.setComposition(rest, QStringLiteral("without A"));
+            from = QStringLiteral("a track that was removed");
+            to = QStringLiteral("track 1 B");
+        }
+        QCOMPARE(r.view.layerOrder().active, B);
+        QCOMPARE(refused.count(), 1);
+        QCOMPARE(refused.front().at(0).toString(), QStringLiteral("pianoroll.active_track_changed"));
+        const QString message = refused.front().at(1).toString();
+        QVERIFY2(message.contains(QStringLiteral("from %1 to %2").arg(from, to)), qPrintable(message));
+        QVERIFY(!r.view.gesture().pressed());
+        // The button is still held: no pointer hint replaces the message, and the release changes nothing.
+        const StableId other = r.doc.comp().tracks.back().notes[0].id;
+        r.moveTo(r.startEdge(other), Qt::LeftButton, {});
+        QVERIFY2(r.view.statusText().startsWith(message), qPrintable(r.view.statusText()));
+        QTest::mouseRelease(&r.view, Qt::LeftButton, {}, r.startEdge(other));
+        QCOMPARE(refused.count(), 1);
+        if (way == Way::TrackList) {  // the same selection as after a track change without a drag
+            Rig plain;
+            QTest::mouseClick(&plain.view, Qt::LeftButton, {}, plain.body(plain.n1));
+            QVERIFY(plain.editor->setActiveTrack(plain.doc.comp().tracks[1].id).ok());
+            QCOMPARE(r.view.gesture().selectedIds(), plain.view.gesture().selectedIds());
+        }
+        if (way == Way::Removed) continue;  // the song was replaced by the test itself
+        QCOMPARE(toJson(r.doc.comp()).dump(), before);
+        QCOMPARE(undoSteps(r.doc), steps);
+        // Without a held button a track change is no refusal.
+        QVERIFY(r.editor->setActiveTrack(r.A).ok());
+        QCOMPARE(refused.count(), 1);
     }
 }
 

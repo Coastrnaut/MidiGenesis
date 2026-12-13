@@ -40,6 +40,7 @@
 #include "midigenesis/shell/layout.h"
 #include "midigenesis/shell/pages.h"
 #include "midigenesis/shell/review_hub.h"
+#include "pianoroll_raster.h"
 #include "review_hub.h"
 #include "simple_compose_page.h"
 #include "studio_pages.h"
@@ -126,6 +127,7 @@ private slots:
     void classicHasNoPages();
     void noStaleDockTabStrips();
     void resizeButtonsInTheEditPage();
+    void rollRefusalInTheStatusBar();
 };
 
 void TestStudioPages::fourPageTabs() {
@@ -629,6 +631,26 @@ void TestStudioPages::resizeButtonsInTheEditPage() {
         settle();
         QVERIFY(bar->isVisible());
     }
+}
+
+// MG-2161 FR-008: the window says why the layered roll refused something, in the words of the roll.
+void TestStudioPages::rollRefusalInTheStatusBar() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    w.document()->setComposition(song(), QStringLiteral("pages"));
+    w.show();
+    settle();
+    QVERIFY(w.studioShell()->switchTo(Workspace::Edit));
+    settle();
+    auto* roll = w.studioShell()->editViews()->findChild<mg::gui::LayeredRollWidget*>();
+    QVERIFY(roll);
+    w.statusBar()->clearMessage();
+    QSignalSpy refused(roll, &mg::gui::LayeredRollWidget::editRefused);
+    roll->submitEdit(mg::roll::NoteEdit{});  // an empty edit is refused
+    QCOMPARE(refused.size(), 1);
+    const QString message = refused.at(0).at(1).toString();
+    QVERIFY(!message.isEmpty());
+    QCOMPARE(w.statusBar()->currentMessage(), message);
 }
 
 MG_QTEST_MAIN(test_studio_pages, TestStudioPages)
