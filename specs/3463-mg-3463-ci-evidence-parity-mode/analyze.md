@@ -14,3 +14,6 @@ requirements, 5 tasks, none unmapped, 0 critical.
 Checked again after the code was written.
 
 Checklist: 7 of 7 and 16 of 16 items read again against the spec, plan and research; all met.
+
+Analysis: 5 of 5 requirements and 3 of 3 success criteria have a task; the script, the registration at line 120 and
+the readers that research D3 names are there. T005 is the test run and stays open. No finding.
