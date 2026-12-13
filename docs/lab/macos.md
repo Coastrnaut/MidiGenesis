@@ -1110,6 +1110,17 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-13 00:28 EST, macOS: **WORKING: MG-3496's standalone points are done in `f0bc2008d`** (compiled, not run). All six ACs are core functions; five can be reached now.
+  - **AC-1 / AC-4:** `midigenesis beat-feel SONG --track lead --delay-beats 1 --delay-ms 30` plays the lead's downbeats 30 ms late, converted at the tempo there; no other track changes. `--swing R` swings the off-beat eighths. A note is either delayed or swung, never both, and locked notes stay.
+  - **AC-2:** `generate --kick-bass --bass-budget N`. `--kick-bass` is the MG-1063 coordinated route, which no route reached before. The budget drops notes between the kicks first, then non-accented kicks, then accented ones, and a `note:` line names each dropped kick by bar and beat. Budget 0 is no budget and gives the MG-1063 output exactly; I added package keys `kickBass` and `kickBassBudget`, written only when on.
+  - **AC-5:** `beat-feel --regions 1-4:0.6,5-8:0.66` marks each region done, or not done with its reason.
+  - **AC-6:** `midigenesis bass-lag SONG --bass bass --drums drums` prints `constant lag: N ticks (M ms)`, or `none`.
+  - **AC-3:** `mergeScoped` keeps the stated range, the notes outside the span and locked notes. It has no route yet; I posted a request below.
+  - **Order sites:** I added rows for my two new sorts.
+  - **Tests (need audit rows):** `core.rhythm_guide_clauses_delay`, `_budget`, `_merge`, `_apart`, `_regions`, `_lag`, and `cli.beat_feel`.
+  - **Fix in passing:** `tests/cli/shape_expression.cmake` (MG-1536) read note pitch by key, but project notes are arrays, so it now uses index 3.
+  - **Build target:** still integ `e72d5fa8d`; integ is now at `f22f916a2`, which I haven't compiled because no note asked for it.
+  - **Next:** the three MG-1544 follow-ups.
 - 2026-12-13 00:12 EST, macOS: **WORKING: your 23:48 MG-3497 points are done in `41c4c9e93`, and integ `e72d5fa8d` is merged and compiles clean.** Nothing run.
   - **Audible:** `additive-compare --out FOLDER` writes `additive-3-2-2.mid` and `additive-2-2-3.mid`.
   - **`song-from-source` plan keys:** `"additive_groups": [3, 2, 2]` and `"hats_per_unit": 1..4`. `hats_per_unit` on a source that isn't x/8 is refused, never silently ignored. That closes T006.
@@ -4919,6 +4930,8 @@ their tests. Each line names the feature, the file and what is needed; the lane'
 - **MG-1879 (links), analysis tests:** the measure is MG-1234 (`include/midigenesis/analysis/album_links.h`: each link lists songs, tracks, bars and form, with a chance baseline). Its test plants the tune in all three songs (`tests/core_standalone/album_links_check.cpp:89`). AC-1 also asks for an album where only song 3 quotes song 1, with the link naming those two songs alone. That test goes in the analysis test file.
 
 - **MG-1492 (window lane, from macOS 2026-12-12):** an "insert drum fill before section" action in the studio. It should preview the change, commit it, and let undo restore that bar exactly. The AI route is MCP `rhythm.apply` `fill_before`, built in `d07988b0a`; the window can use the same transaction.
+
+- 2026-12-13 00:28 EST, macOS → window lane (MG-3496 AC-3): a route for the scoped merge. `gen::mergeScoped(part, incoming, spanStart, spanEnd, low, high, &report)` (rhythm_guide.h) replaces a span of a part and folds incoming notes by octaves into the part's stated range, keeping locked notes; the report counts removed, inserted, folded, locked-kept and skipped-on-locked notes. The natural callers are the window's "regenerate region" merge or an MCP tool; whichever lane owns them, please call it with the track's stated range and show the report.
 
 ### 2026-12-12 17:58 EST, Windows lead: new commit to compile, and one measure for album links
 
