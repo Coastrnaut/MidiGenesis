@@ -8,6 +8,7 @@ The first version of these documents was written directly on 2026-12-12 and 2026
 | A2 | Ambiguity | LOW | SC-002 | Engines that play passing notes do not stay on chord notes | SC-002 names the usual chord engine |
 | A3 | Inconsistency | MEDIUM | Clarifications | "The usual instrument of the role", but a part takes the sound that the role has in the song already | Clarification corrected |
 | A4 | Underspecification | HIGH | Edge Cases | Key changes inside the song were neither in the spec nor in the code: the new part used the first key everywhere | Edge case, code and case: T006 |
+| C1 | Convergence | MEDIUM | Edge Cases | The refusal of an unknown role or engine did not name the valid ones | Code corrected: T009 |
 
 **Coverage**
 
@@ -25,4 +26,6 @@ The first version of these documents was written directly on 2026-12-12 and 2026
 
 Constitution: no conflict. Tasks without a requirement: those that compile, register, document or run the tests.
 
-Requirements 9, tasks 8, coverage 100 percent, open findings 0, critical 0.
+Requirements 9, tasks 9, coverage 100 percent, open findings 0, critical 0.
+
+Convergence (`/speckit-converge`, 2026-12-13): the code was compared with every requirement, scenario and edge case; the gaps C1 were closed. The tests are written and compiled, not run.

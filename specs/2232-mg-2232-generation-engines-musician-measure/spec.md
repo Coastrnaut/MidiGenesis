@@ -56,6 +56,8 @@ An assistant, or a musician with a script, asks for the overview of a song in wh
 - An engine that writes silence over old notes wrote these bars too.
 - An unreadable record: the list is left out; the rest of the answer stays.
 - A part that is removed: its record goes as well.
+- A part that was renamed without the plan: the list is left out when the plan would be needed for it.
+- A new part (MG-3521) in a song with a plan: it has its own record, also when a removed part had the same name.
 
 ## Requirements *(mandatory)*
 

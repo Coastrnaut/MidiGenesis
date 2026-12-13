@@ -9,6 +9,8 @@ The first version of these documents was written directly on 2026-12-12 and 2026
 | A3 | Coverage | HIGH | FR-003 | Bars regenerated in the window, as a variant or by an edit placed again did not reach the record. Found by the second reader | T007, T008 |
 | A4 | Coverage | MEDIUM | FR-001 | The engine was changed but no bar written again: the overview named an engine that wrote nothing | T009 |
 | A5 | Underspecification | MEDIUM | Edge Cases | Sections moved without the plan gave wrong bars | No list then: T009 |
+| C1 | Convergence | MEDIUM | FR-001 | A part that was renamed without the plan lost its first engines in the list | No list then: T011 |
+| C2 | Convergence | LOW | FR-002 | A new part with the name of a removed one took over the bars that the plan gives to that name | Own record: T012 |
 
 **Coverage**
 
@@ -24,4 +26,6 @@ The first version of these documents was written directly on 2026-12-12 and 2026
 
 Constitution: no conflict. Tasks without a requirement: those that compile, register, document or run the tests.
 
-Requirements 7, tasks 10, coverage 100 percent, open findings 0, critical 0.
+Requirements 7, tasks 12, coverage 100 percent, open findings 0, critical 0.
+
+Convergence (`/speckit-converge`, 2026-12-13): the code was compared with every requirement, scenario and edge case; the gaps C1 and C2 were closed. The tests are written and compiled, not run.
