@@ -918,7 +918,7 @@ int checkOnlyUsableAnswers() {
     theirs.tracks[1].notes.erase(theirs.tracks[1].notes.begin(), theirs.tracks[1].notes.begin() + 2);  // nothing in the locked bar
     const StagedMerge later = mergeOf(open, gone, theirs);
     const auto some = conflictRows(later);
-    CHECK(some.size() == 1 && some[0].options == std::vector<C>({C::KeepCurrent, C::TakeIncoming}));
+    CHECK(some.size() == 1 && some[0].options == std::vector<C>({C::KeepCurrent, C::TakeIncoming, C::Manual}));
     const auto done = answered(later, C::TakeIncoming);
     CHECK(done.ok() && *trackIn(done.value(), open.tracks[1].id) == theirs.tracks[1]);
 
@@ -927,7 +927,17 @@ int checkOnlyUsableAnswers() {
     lockedTrack.tracks[1].locked = true;
     note(lockedNote, 1, 3).locked = true;
     CHECK(mg::setRegionLocks(lockedBar, {lock}).ok());
-    for (const Composition& here : {lockedTrack, lockedNote, lockedBar}) {
+    Composition lockedPedal = open;  // only a pedal in the locked bar, no note
+    lockedPedal.tracks[1].notes.erase(lockedPedal.tracks[1].notes.begin(), lockedPedal.tracks[1].notes.begin() + 2);
+    mg::ControlEvent pedal;
+    pedal.tick = 480;
+    pedal.a = 64;  // sustain pedal
+    pedal.b = 127;
+    lockedPedal.tracks[1].controls.push_back(pedal);
+    mg::RegionLock controls = lock;
+    controls.kinds = mg::kRegionControls;
+    CHECK(mg::setRegionLocks(lockedPedal, {controls}).ok());
+    for (const Composition& here : {lockedTrack, lockedNote, lockedBar, lockedPedal}) {
         const StagedMerge staged = mergeOf(here, here, withoutTrack(here, 1));
         const auto asked = conflictRows(staged);
         CHECK(asked.size() == 1 && asked[0].key == trackKey(open.tracks[1].id) && asked[0].reason == "locked");
@@ -947,8 +957,35 @@ int checkOnlyUsableAnswers() {
     CHECK(mg::setRegionLocks(mine, {lock}).ok());
     const StagedMerge moved = mergeOf(open, mine, other);
     const auto single = conflictRows(moved);
-    CHECK(single.size() == 1 && single[0].options == std::vector<C>({C::KeepCurrent, C::TakeIncoming}));
-    for (const C choice : single[0].options) CHECK(answered(moved, choice).ok());
+    CHECK(single.size() == 1 && single[0].options == std::vector<C>({C::KeepCurrent, C::TakeIncoming, C::Manual}));
+    for (const C choice : {C::KeepCurrent, C::TakeIncoming}) CHECK(answered(moved, choice).ok());
+    return 0;
+}
+
+// Amendment 002: "take base" is not offered, a typed value is. What was typed is checked.
+int checkTypedValueNextToLocks() {
+    const Composition base = song(2);
+    Composition mine = base, other = base;
+    note(mine, 1, 0).start = 5000;
+    note(other, 1, 0).start = 6000;
+    mine.tracks[1].sortEvents();
+    other.tracks[1].sortEvents();
+    mg::RegionLock lock;
+    lock.id = "rl1";
+    lock.start = 0;
+    lock.end = 1920;
+    lock.reason = "approved";
+    CHECK(mg::setRegionLocks(mine, {lock}).ok());
+    const StagedMerge staged = mergeOf(base, mine, other);
+    const StableId x = note(base, 1, 0).id;
+    MergeValue typed;
+    typed.note = *findNote(mine, x);
+    typed.noteTrack = base.tracks[1].id;
+    typed.note->start = 7000;
+    const auto fits = resolveConflicts(staged, {{noteKey(x), ConflictChoice::Manual, typed}});
+    CHECK(fits.ok() && findNote(fits->proposed.score, x)->start == 7000);
+    typed.note->start = 100;
+    CHECK(CODE(resolveConflicts(staged, {{noteKey(x), ConflictChoice::Manual, typed}}), "ws.merge.locked"));
     return 0;
 }
 
@@ -1014,6 +1051,24 @@ int checkRemovedTracksAgainstOracle() {
             const mg::Track* result = trackIn(done.value(), id);
             CHECK((inChosen != chosen.tracks.end()) == (result != nullptr));
             if (result) CHECK(result->notes.size() == inChosen->notes.size());
+            // Amendment 002: a note is where one of the versions has it, or it is a copy with a new number in the track that came as a
+            // whole, and then the note itself is in another track.
+            const std::map<StableId, StableId> copies(done->renumbered.begin(), done->renumbered.end());
+            std::size_t found = 0;
+            for (const mg::Track& place : done->proposed.score.tracks)
+                for (const mg::Note& n : place.notes) {
+                    bool known = false;
+                    for (const Composition* version : {&base, &current, &incoming})
+                        for (const mg::Track& from : version->tracks)
+                            known = known || (from.id == place.id && std::find(from.notes.begin(), from.notes.end(), n) != from.notes.end());
+                    if (known) continue;
+                    ++found;
+                    const auto copy = std::find_if(copies.begin(), copies.end(), [&](const auto& pair) { return pair.second == n.id; });
+                    CHECK(place.id == id && copy != copies.end());
+                    const bool twiceInTrack = std::any_of(place.notes.begin(), place.notes.end(), [&](const mg::Note& other) { return other.id == copy->first; });
+                    CHECK(findNote(done->proposed.score, copy->first) && !twiceInTrack);
+                }
+            CHECK(found == copies.size());
             for (const mg::Track& from : chosen.tracks)
                 for (const mg::Note& n : from.notes) {
                     if (holds(trackIn(done.value(), from.id), n)) continue;
@@ -1081,7 +1136,7 @@ MG_TEST_MAIN(workspace_selective_merge_core_check) {
     if (checkSoundsAfterAnswers() || checkEnginesAfterAnswers()) return 1;
     if (checkOneQuestionPerTrack() || checkKeepingATrack() || checkBringingATrackBack()) return 1;
     if (checkMovedNoteAndBase() || checkNoteAnswerBeforeTrack() || checkTrackKeepsItsNotes() || checkBarsAndMovedNotes()) return 1;
-    if (checkOnlyUsableAnswers() || checkNoteAgainstTrackAnswer() || checkRemovedTracksAgainstOracle()) return 1;
+    if (checkOnlyUsableAnswers() || checkNoteAgainstTrackAnswer() || checkTypedValueNextToLocks() || checkRemovedTracksAgainstOracle()) return 1;
     std::puts("workspace_selective_merge_check: OK");
     return 0;
 }
