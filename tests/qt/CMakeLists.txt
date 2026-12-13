@@ -364,6 +364,41 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.mg_3076.ac01_outside_and_distance COMMAND mg_qt_tests test_orch_revision outsideAndDistance)
     set_tests_properties(backlog.mg_3076.ac01_planted_rejections backlog.mg_3076.ac01_outside_and_distance PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1544 AC-1: a preview that was given up is never shown; closing the panel during a preview (offscreen).
+    foreach(_mg1544 IN ITEMS ac01_cancelled_preview_result_dropped:cancelledPreviewResultDropped ac01_close_during_preview:closeDuringPreview
+            ac02_guard_shows_and_never_acts:guardShowsAndNeverActs)
+        string(REPLACE ":" ";" _mg1544 "${_mg1544}")
+        list(GET _mg1544 0 _mg1544_name)
+        list(GET _mg1544 1 _mg1544_slot)
+        add_test(NAME backlog.cap_0182.${_mg1544_name} COMMAND mg_studio_tests test_generator_browser ${_mg1544_slot})
+        set_tests_properties(backlog.cap_0182.${_mg1544_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-1562 (CAP-0195): wheel residue, trimming, isolation, ghost outlines, one lock refusal (offscreen).
+    add_test(NAME backlog.cap_0195.ac01_no_zoom_from_scroll_residue COMMAND mg_studio_tests test_layered_roll_navigation scrollResidueDoesNotZoom)
+    add_test(NAME backlog.cap_0195.ac02_no_paging_during_trim COMMAND mg_studio_tests test_layered_roll_isolation noPagingDuringTrim)
+    add_test(NAME backlog.cap_0195.ac03_isolate_and_restore_exact COMMAND mg_studio_tests test_layered_roll_isolation isolateAndRestoreExact isolationEndsWhenItMust isolateFromTheMenu)
+    add_test(NAME backlog.cap_0195.ac04_ghost_outline_in_greyscale COMMAND mg_studio_tests test_layered_roll_isolation ghostOutlineInGreyscale)
+    add_test(NAME backlog.cap_0195.ac05_lock_refusal_same_from_all_entries COMMAND mg_studio_tests test_command_palette lockRefusalSameFromKeyAndSearch)
+    set_tests_properties(backlog.cap_0195.ac01_no_zoom_from_scroll_residue
+        backlog.cap_0195.ac02_no_paging_during_trim
+        backlog.cap_0195.ac03_isolate_and_restore_exact
+        backlog.cap_0195.ac04_ghost_outline_in_greyscale
+        backlog.cap_0195.ac05_lock_refusal_same_from_all_entries
+        PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2161 (CAP-0529 AC-1): a drag is refused with a message when the active track changes (offscreen).
+    add_test(NAME backlog.cap_0529.ac01_refuse_drag_on_active_track_change COMMAND mg_studio_tests test_layered_roll_move activeTrackChangeRefusesDrag)
+    set_tests_properties(backlog.cap_0529.ac01_refuse_drag_on_active_track_change PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2161 (CAP-0529 AC-1): a refusal of the layered roll is also in the status bar of the window (offscreen).
+    add_test(NAME backlog.cap_0529.ac01_refusal_in_the_status_bar COMMAND mg_studio_tests test_studio_pages rollRefusalInTheStatusBar)
+    set_tests_properties(backlog.cap_0529.ac01_refusal_in_the_status_bar PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1819: the Keyboard shortcuts dialog lists the piano roll's K, J and Ctrl+Shift+D (offscreen).
+    add_test(NAME gui.keymap_lists_roll_keys COMMAND mg_studio_tests test_keyboard_action_map rollKeysListed)
+    set_tests_properties(gui.keymap_lists_roll_keys PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-828 (R6-252), RP-178 F1-01/F1-02: the real studio connection flow with scripted local detection and a scripted
     # MOCK Claude model list (nothing contacted). One program outside the test_*.cpp glob, one ctest per QTest slot.
     mg_test_program(mg_studio_tests r6_connect_flow gui/r6_connect_flow.cpp)

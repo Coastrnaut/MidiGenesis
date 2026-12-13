@@ -729,6 +729,11 @@ Json requestJsonImpl(const gen::ComposeRequest& r) {
     if (r.reuseTheme) j["reuseTheme"] = true;
     if (r.independentBass) j["independentBass"] = true;
     if (r.guardPadBass) j["guardPadBass"] = true;
+    if (!r.oneNoteRiff.empty()) {  // MG-1544: intended one-note parts, written only when named
+        Json riff = Json::array();
+        for (auto ro : r.oneNoteRiff) riff.push(roleName(ro));
+        j["oneNoteRiff"] = riff;
+    }
     return j;
 }
 gen::ComposeRequest requestFromImpl(const Json& j) {
@@ -745,6 +750,7 @@ gen::ComposeRequest requestFromImpl(const Json& j) {
     r.reuseTheme = j["reuseTheme"].asBool(false);            // MG-1543
     r.independentBass = j["independentBass"].asBool(false);  // MG-1543
     r.guardPadBass = j["guardPadBass"].asBool(false);        // MG-1544
+    for (const auto& ro : j["oneNoteRiff"].asArray()) { auto x = roleFromName(ro.asString()); if (x) r.oneNoteRiff.push_back(x.value()); }
     return r;
 }
 }  // namespace

@@ -6,6 +6,7 @@ ai.content_scope	same test, same sources, runs in test-release	yes
 ai.grammar_decoding	same test, same sources, runs in test-release	yes
 ai.untrusted_text_boundary	same test, same sources, runs in test-release	yes
 backlog.cap_0228.ac04_disjoint_stale_edit_rebased	same test, same sources, runs in test-release	yes
+backlog.cap_0529.ac02_no_same_pitch_overlaps_from_engines	same test, same sources, runs in test-release	yes
 backlog.cap_0534.ac02_stale_candidate_check	same test, same sources, runs in test-release	yes
 backlog.cap_0534.ac02_stale_proposal_merged_when_asked	same test, same sources, runs in test-release	yes
 benchmark.comparative_reduced	same test, same sources, runs in test-release	yes
@@ -521,4 +522,5 @@ ux.trust_language_negative	same test, same sources, runs in test-release	yes
 ux.usability_baseline_negative	same test, same sources, runs in test-release	yes
 ux.wireframes	same test, same sources, runs in test-release	yes
 ux.wireframes_negative	same test, same sources, runs in test-release	yes
+workspace.section_ops_undo	same test, same sources, runs in test-release	yes
 ws.import.daw_reimport_provenance	same test, same sources, runs in test-release	yes

@@ -16,6 +16,7 @@
 #include "../support/mcp_test_support.h"
 #include "../support/mcp_workspace_fixture.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/song.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/transaction.h"
@@ -104,6 +105,7 @@ private slots:
     void followChordsSwitch();
     void describeSeedNote();
     void shapeNotesWithControls();
+    void padBassGuardByDefault();
     void describeControlAndChordResponse();
 };
 
@@ -214,6 +216,57 @@ void TestMcpGenerators::describeControlAndChordResponse() {
     QVERIFY(ch["share_a"].asDouble() >= 0.0 && ch["share_a"].asDouble() <= 1.0);
     auto bad = f.call("generator.describe", args({{"strategy", Json("contour_arch")}, {"control", Json("no_such_param")}}));
     QVERIFY(bad.isError && bad.text.find("control.unknown_param") != std::string::npos);
+}
+
+// MG-1544 AC-2 (lead 2026-12-12 21:23: off by default): without guard_pad_bass a run is the same as with false and
+// lists no repair; with it, every non-sustained bass engine (role Bass) and pad engine (role Pad, judged by its whole
+// chord) returns a line with no finding, and pad_bass_repairs is present exactly when the notes changed; a sustained
+// engine (ambient_texture, drone_fifths) and one_note_riff give the unguarded notes. Written and compiled, not run.
+void TestMcpGenerators::padBassGuardByDefault() {
+    mgtest::McpWorkspaceFixture f({});
+    int checked = 0;
+    for (const auto& s : gen::GeneratorRegistry::builtin().list())
+        for (TrackRole role : {TrackRole::Bass, TrackRole::Pad}) {
+            if (std::find(s.roles.begin(), s.roles.end(), role) == s.roles.end()) continue;
+            const std::string roleName = role == TrackRole::Bass ? "bass" : "pad";
+            Json a = args({{"strategy", Json(s.id)}, {"seed", Json(3)}, {"role", Json(roleName)}, {"bars", Json(8)}});
+            auto plain = f.call("generator.run", a);
+            if (plain.isError) continue;  // engines that refuse this context are covered elsewhere
+            Json offArgs = a;
+            offArgs["guard_pad_bass"] = Json(false);
+            auto off = f.call("generator.run", offArgs);
+            QVERIFY2(!off.isError, off.text.c_str());
+            QCOMPARE(plain.structured["notes"].dump(), off.structured["notes"].dump());  // off by default
+            QVERIFY(!plain.structured.contains("pad_bass_repairs"));
+            Json onArgs = a;
+            onArgs["guard_pad_bass"] = Json(true);
+            auto on = f.call("generator.run", onArgs);
+            QVERIFY2(!on.isError, on.text.c_str());
+            const bool changed = on.structured["notes"].dump() != off.structured["notes"].dump();
+            QCOMPARE(on.structured.contains("pad_bass_repairs"), changed);
+            if (s.sustained) {
+                QVERIFY2(!changed, s.id.c_str());
+            } else {
+                std::vector<Note> notes;
+                for (const auto& n : on.structured["notes"].asArray()) {
+                    Note x;
+                    x.start = n["start"].asInt();
+                    x.duration = n["duration"].asInt();
+                    x.pitch = static_cast<int>(n["pitch"].asInt());
+                    notes.push_back(x);
+                }
+                const TimeMap tm(480);  // generator.run's default context: 4/4, PPQ 480, bar 1
+                QVERIFY2(gen::padBassFindings(notes, tm, 0, 8, role == TrackRole::Pad).empty(), s.id.c_str());
+            }
+            Json riffArgs = onArgs;
+            riffArgs["one_note_riff"] = Json(true);
+            auto riff = f.call("generator.run", riffArgs);
+            QVERIFY2(!riff.isError, riff.text.c_str());
+            QCOMPARE(riff.structured["notes"].dump(), off.structured["notes"].dump());
+            ++checked;
+        }
+    QVERIFY(checked > 0);
+    QVERIFY(gen::GeneratorRegistry::builtin().info("ambient_texture").value().sustained);
 }
 
 void TestMcpGenerators::failuresAreTyped() {

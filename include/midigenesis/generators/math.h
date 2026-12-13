@@ -34,6 +34,9 @@ struct StrategyInfo {
     std::vector<ParamSpec> params;
     SeedPolicy seedPolicy = SeedPolicy::Open;  // MG-253 (declared after registration, see declareSeedPolicy)
     std::string seedPolicyReason;              // required when seedPolicy != Open
+    // MG-1544: the engine holds pitches on purpose (drone, pedal point, sustained texture), so the pad and bass guard
+    // never repairs its line. Declared after registration (declareSustained); metadata only, outputs unchanged.
+    bool sustained = false;
 };
 // MG-673 (R6-013) position-in-form cue: where an engine run plays in the form. The MGL compiler fills it for every
 // ENGINE cell; elsewhere it stays empty. Only the narrative-energy (ne_*) and phrase-architecture (phrase_*) engines
@@ -102,6 +105,8 @@ public:
     Status setEnabled(const std::string& id, bool enabled);
     // MG-253: registry.unknown for an unknown id, registry.bad_policy for a non-open policy without a reason.
     Status declareSeedPolicy(const std::string& id, SeedPolicy policy, std::string reason);
+    // MG-1544: marks an engine that holds pitches on purpose (registry.unknown for an unknown id).
+    Status declareSustained(const std::string& id);
     bool enabled(const std::string& id) const;
     bool contains(const std::string& id) const;
     Result<StrategyInfo> info(const std::string& id) const;

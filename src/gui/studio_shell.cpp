@@ -474,6 +474,10 @@ QWidget* StudioShell::buildEditPage(QWidget* legacyEditors) {
         legacyEditors->setParent(editViews_);
         editViews_->addTab(legacyEditors, tr("Single-track roll"));
     }
+    // MG-2161 FR-008: a refusal of the roll (a lock, a changed active track) is also readable without a screen reader.
+    connect(roll_, &LayeredRollWidget::editRefused, this, [this](const QString&, const QString& message) {
+        if (w_->statusBar()) w_->statusBar()->showMessage(message);
+    });
     // MG-2495: resize with clicks only. In the tab row, so the roll keeps its height; only for the layered roll.
     auto* resizeBar = new RollResizeBar(roll_, editViews_);
     editViews_->setCornerWidget(resizeBar, Qt::TopRightCorner);
