@@ -217,6 +217,7 @@ ai::ToolOutcome harmony(const Json& in, const Composition& c) {
         for (int pc : ch.pitchClasses) pcs.push(Json(pc));
         x["pitch_classes"] = pcs;
         x["locked"] = Json(ch.locked);
+        if (ch.estimated) x["estimated"] = Json(true);
         a.push(x);
     }
     Json j = Json::object();

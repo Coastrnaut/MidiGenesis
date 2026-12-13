@@ -29,6 +29,11 @@ namespace {
 // MG-1038 (R8F11-AC05 product side): every reader refusal ends with " at offset N", the 0-based file offset by the
 // rule of the independent SMF oracle (MG-1037); error codes are unchanged.
 std::string atOffset(const std::string& msg, std::size_t off) { return msg + " at offset " + std::to_string(off); }
+// MG-1601: the actual value and the limit. specs/1601-mg-1601-song-import-musician-create-cap-0220-part-2/contracts/limits.md
+template <class A, class L>
+std::string overLimit(const char* what, A actual, L limit, const char* unit) {
+    return std::string(what) + ": " + std::to_string(actual) + " " + unit + ", limit " + std::to_string(limit) + " " + unit;
+}
 }  // namespace
 
 Result<std::uint32_t> readVlq(const std::vector<std::uint8_t>& b, std::size_t& pos, std::size_t end) {
@@ -40,6 +45,13 @@ Result<std::uint32_t> readVlq(const std::vector<std::uint8_t>& b, std::size_t& p
         if (!(c & 0x80)) return v;
     }
     return Result<std::uint32_t>::fail("midi.bad_vlq", atOffset("variable-length quantity longer than 4 bytes", pos));
+}
+
+bool isOverLimit(const std::string& code) {
+    for (const char* limit : {"io.too_large", "midi.too_large", "midi.too_many_tracks", "midi.too_many_events", "midi.tick_overflow",
+                              "midi.meta_too_large", "midi.sysex_too_large"})
+        if (code == limit) return true;
+    return false;
 }
 
 bool ImportReport::hasWarning(const std::string& code) const {
@@ -60,11 +72,87 @@ int dataBytesFor(std::uint8_t status) {
     int k = status & 0xF0;
     return (k == 0xC0 || k == 0xD0) ? 1 : 2;
 }
+// One track: what was read, where reading stopped (after the last whole event) and whether the end mark was there.
+struct TrackRead {
+    RawTrack track;
+    std::size_t next = 0;
+    bool sawEnd = false;
+};
+// Reads the events from `pos` up to the end mark or `end`. `totalEvents` counts over all tracks. After a failure `t` holds the events
+// before it. Both readers use this function, so their limits are the same. With `rescue` a text or system message that is longer than
+// the rest of the track is damage before it is over a limit.
+Status readTrack(const std::vector<std::uint8_t>& b, const ReadLimits& lim, std::size_t pos, std::size_t end, std::size_t& totalEvents, TrackRead& t,
+                 bool rescue = false) {
+    Tick tick = 0;
+    std::uint8_t running = 0;
+    while (pos < end) {
+        const std::size_t eventStart = pos;
+        t.next = eventStart;
+        auto d = readVlq(b, pos, end);
+        if (!d) return d.error();
+        tick += d.value();
+        if (tick > lim.maxTick) return Status::fail("midi.tick_overflow", atOffset(overLimit("absolute tick exceeds limit", tick, lim.maxTick, "ticks"), eventStart));
+        if (pos >= end) return Status::fail("midi.truncated", atOffset("event missing after delta time", end));
+        if (++totalEvents > lim.maxEventsTotal) return Status::fail("midi.too_many_events", atOffset("event count exceeds limit: more than " + std::to_string(lim.maxEventsTotal) + " events", eventStart));
+        RawEvent e;
+        e.tick = tick;
+        std::uint8_t s = b[pos];
+        if (s == 0xFF) {
+            ++pos;
+            if (pos >= end) return Status::fail("midi.truncated", atOffset("truncated meta event", end));
+            e.status = 0xFF;
+            e.metaType = b[pos++];
+            const std::size_t lenAt = pos;
+            auto len = readVlq(b, pos, end);
+            if (!len) return len.error();
+            const bool fits = len.value() <= end - pos;
+            if (len.value() > lim.maxMetaBytes && (fits || !rescue)) return Status::fail("midi.meta_too_large", atOffset(overLimit("meta event exceeds size limit", len.value(), lim.maxMetaBytes, "bytes"), lenAt));
+            if (!fits) return Status::fail("midi.truncated", atOffset("meta length exceeds track", end));
+            e.data.assign(b.begin() + static_cast<std::ptrdiff_t>(pos), b.begin() + static_cast<std::ptrdiff_t>(pos + len.value()));
+            pos += len.value();
+            running = 0;  // meta/sysex cancel running status
+            t.track.events.push_back(std::move(e));
+            if (t.track.events.back().metaType == 0x2F) { t.sawEnd = true; break; }
+            continue;
+        }
+        if (s == 0xF0 || s == 0xF7) {
+            ++pos;
+            e.status = s;
+            const std::size_t lenAt = pos;
+            auto len = readVlq(b, pos, end);
+            if (!len) return len.error();
+            const bool fits = len.value() <= end - pos;
+            if (len.value() > lim.maxMetaBytes && (fits || !rescue)) return Status::fail("midi.sysex_too_large", atOffset(overLimit("SysEx exceeds size limit", len.value(), lim.maxMetaBytes, "bytes"), lenAt));
+            if (!fits) return Status::fail("midi.truncated", atOffset("SysEx length exceeds track", end));
+            e.data.assign(b.begin() + static_cast<std::ptrdiff_t>(pos), b.begin() + static_cast<std::ptrdiff_t>(pos + len.value()));
+            pos += len.value();
+            running = 0;
+            t.track.events.push_back(std::move(e));
+            continue;
+        }
+        if (s >= 0xF1) return Status::fail("midi.bad_status", atOffset("system common/real-time byte not allowed in SMF track", pos));
+        if (s & 0x80) { running = s; ++pos; }
+        else if (running == 0) return Status::fail("midi.running_status", atOffset("data byte without running status", pos));
+        e.status = running;
+        int n = dataBytesFor(running);
+        if (pos + static_cast<std::size_t>(n) > end) return Status::fail("midi.truncated", atOffset("truncated channel event", end));
+        for (int i = 0; i < n; ++i) {
+            const std::size_t dataAt = pos;
+            std::uint8_t db = b[pos++];
+            if (db & 0x80) return Status::fail("midi.bad_data", atOffset("data byte has high bit set", dataAt));
+            e.data.push_back(db);
+        }
+        t.track.events.push_back(std::move(e));
+    }
+    t.next = pos;
+    return okStatus();
+}
+std::string bytesText(std::size_t n) { return std::to_string(n) + (n == 1 ? " byte" : " bytes"); }
 }  // namespace
 
 Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& lim) {
     using R = Result<SmfFile>;
-    if (b.size() > lim.maxFileBytes) return R::fail("midi.too_large", atOffset("file exceeds size limit", 0));
+    if (b.size() > lim.maxFileBytes) return R::fail("midi.too_large", atOffset(overLimit("file exceeds size limit", b.size(), lim.maxFileBytes, "bytes"), 0));
     if (b.size() < 14) return R::fail("midi.truncated", atOffset("file shorter than MThd header", 0));
     if (!(b[0] == 'M' && b[1] == 'T' && b[2] == 'h' && b[3] == 'd')) return R::fail("midi.bad_header", atOffset("missing MThd chunk", 0));
     std::uint32_t hlen = be32(b, 4);
@@ -77,7 +165,7 @@ Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& li
     if (f.format == 2) return R::fail("midi.unsupported_format", atOffset("SMF format 2 (sequential patterns) is not supported", 8));
     if (div & 0x8000) return R::fail("midi.smpte_division", atOffset("SMPTE time division is not supported", 12));
     if (div == 0) return R::fail("midi.bad_division", atOffset("zero ticks-per-quarter division", 12));
-    if (ntrks > lim.maxTracks) return R::fail("midi.too_many_tracks", atOffset("track count exceeds limit", 10));
+    if (ntrks > lim.maxTracks) return R::fail("midi.too_many_tracks", atOffset(overLimit("track count exceeds limit", ntrks, lim.maxTracks, "tracks"), 10));
     if (f.format == 0 && ntrks != 1) return R::fail("midi.bad_format", atOffset("format 0 must contain exactly one track", 10));
     f.division = div;
     std::size_t pos = 8 + hlen;
@@ -90,73 +178,115 @@ Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& li
         if (clen > b.size() - pos) return R::fail("midi.truncated", atOffset("chunk length exceeds file size", pos - 8));
         std::size_t end = pos + clen;
         if (!isTrack) { pos = end; continue; }  // unknown chunk: skip per SMF spec
-        RawTrack tr;
-        Tick tick = 0;
-        std::uint8_t running = 0;
-        bool sawEot = false;
-        while (pos < end) {
-            const std::size_t eventStart = pos;
-            auto d = readVlq(b, pos, end);
-            if (!d) return d.error();
-            tick += d.value();
-            if (tick > lim.maxTick) return R::fail("midi.tick_overflow", atOffset("absolute tick exceeds limit", eventStart));
-            if (pos >= end) return R::fail("midi.truncated", atOffset("event missing after delta time", end));
-            if (++totalEvents > lim.maxEventsTotal) return R::fail("midi.too_many_events", atOffset("event count exceeds limit", eventStart));
-            RawEvent e;
-            e.tick = tick;
-            std::uint8_t s = b[pos];
-            if (s == 0xFF) {
-                ++pos;
-                if (pos >= end) return R::fail("midi.truncated", atOffset("truncated meta event", end));
-                e.status = 0xFF;
-                e.metaType = b[pos++];
-                const std::size_t lenAt = pos;
-                auto len = readVlq(b, pos, end);
-                if (!len) return len.error();
-                if (len.value() > lim.maxMetaBytes) return R::fail("midi.meta_too_large", atOffset("meta event exceeds size limit", lenAt));
-                if (len.value() > end - pos) return R::fail("midi.truncated", atOffset("meta length exceeds track", end));
-                e.data.assign(b.begin() + static_cast<std::ptrdiff_t>(pos), b.begin() + static_cast<std::ptrdiff_t>(pos + len.value()));
-                pos += len.value();
-                running = 0;  // meta/sysex cancel running status
-                tr.events.push_back(std::move(e));
-                if (tr.events.back().metaType == 0x2F) { sawEot = true; break; }
-                continue;
-            }
-            if (s == 0xF0 || s == 0xF7) {
-                ++pos;
-                e.status = s;
-                const std::size_t lenAt = pos;
-                auto len = readVlq(b, pos, end);
-                if (!len) return len.error();
-                if (len.value() > lim.maxMetaBytes) return R::fail("midi.sysex_too_large", atOffset("SysEx exceeds size limit", lenAt));
-                if (len.value() > end - pos) return R::fail("midi.truncated", atOffset("SysEx length exceeds track", end));
-                e.data.assign(b.begin() + static_cast<std::ptrdiff_t>(pos), b.begin() + static_cast<std::ptrdiff_t>(pos + len.value()));
-                pos += len.value();
-                running = 0;
-                tr.events.push_back(std::move(e));
-                continue;
-            }
-            if (s >= 0xF1) return R::fail("midi.bad_status", atOffset("system common/real-time byte not allowed in SMF track", pos));
-            if (s & 0x80) { running = s; ++pos; }
-            else if (running == 0) return R::fail("midi.running_status", atOffset("data byte without running status", pos));
-            e.status = running;
-            int n = dataBytesFor(running);
-            if (pos + static_cast<std::size_t>(n) > end) return R::fail("midi.truncated", atOffset("truncated channel event", end));
-            for (int i = 0; i < n; ++i) {
-                const std::size_t dataAt = pos;
-                std::uint8_t db = b[pos++];
-                if (db & 0x80) return R::fail("midi.bad_data", atOffset("data byte has high bit set", dataAt));
-                e.data.push_back(db);
-            }
-            tr.events.push_back(std::move(e));
-        }
-        if (!sawEot) return R::fail("midi.missing_eot", atOffset("track " + std::to_string(f.tracks.size()) + " lacks End Of Track", end));
-        if (lim.refuseDataAfterEot && pos != end)
-            return R::fail("midi.data_after_eot", atOffset("data after End Of Track in track " + std::to_string(f.tracks.size()), pos));
+        TrackRead t;
+        if (Status st = readTrack(b, lim, pos, end, totalEvents, t); !st) return st.error();
+        if (!t.sawEnd) return R::fail("midi.missing_eot", atOffset("track " + std::to_string(f.tracks.size()) + " lacks End Of Track", end));
+        if (lim.refuseDataAfterEot && t.next != end)
+            return R::fail("midi.data_after_eot", atOffset("data after End Of Track in track " + std::to_string(f.tracks.size()), t.next));
+        f.bytesLeftOut += end - t.next;
         pos = end;
-        f.tracks.push_back(std::move(tr));
+        f.tracks.push_back(std::move(t.track));
+    }
+    while (pos + 8 <= b.size()) {
+        if (b[pos] == 'M' && b[pos + 1] == 'T' && b[pos + 2] == 'r' && b[pos + 3] == 'k') ++f.tracksLeftOut;
+        const std::uint32_t clen = be32(b, pos + 4);
+        pos += 8;
+        if (clen > b.size() - pos) break;
+        pos += clen;
     }
     return f;
+}
+
+// specs/1604-mg-1604-song-import-musician-create-cap-0220-part-5/data-model.md
+Result<LenientSmf> readSmfLenient(const std::vector<std::uint8_t>& b, const ReadLimits& lim) {
+    auto strict = readSmf(b, lim);
+    const bool midiHeader = b.size() >= 14 && b[0] == 'M' && b[1] == 'T' && b[2] == 'h' && b[3] == 'd';
+    // A message length over the limit can be damage: the track is read again below, and a message that is really so long is refused there.
+    const bool messageLength = !strict && (strict.error().code == "midi.meta_too_large" || strict.error().code == "midi.sysex_too_large");
+    if (!strict && ((isOverLimit(strict.error().code) && !messageLength) || !midiHeader)) return strict.error();
+    const std::size_t named = be16(b, 10);
+    const int division = be16(b, 12);
+    if (be16(b, 8) > 1 || division == 0 || (division & 0x8000)) return strict.error();  // also refused by the strict reader
+
+    LenientSmf r;
+    r.file.format = be16(b, 8);
+    r.file.division = division;
+    const auto lost = [&r](const char* code, const std::string& message, int track, std::size_t at, std::size_t count) {
+        r.losses.push_back({code, message, track, at, count});
+    };
+    const auto fits = [&b](std::size_t p) { return p + 8 <= b.size() && be32(b, p + 4) <= b.size() - p - 8; };
+    const auto isTrack = [&b](std::size_t p) {
+        return p + 8 <= b.size() && b[p] == 'M' && b[p + 1] == 'T' && b[p + 2] == 'r' && b[p + 3] == 'k';
+    };
+    // Another chunk begins at `p` (a track, or four letters and a length that fits), or the file ends there.
+    const auto startsChunk = [&](std::size_t p) {
+        if (p == b.size() || isTrack(p)) return true;
+        return fits(p) && std::all_of(b.begin() + static_cast<std::ptrdiff_t>(p), b.begin() + static_cast<std::ptrdiff_t>(p + 4),
+                                      [](std::uint8_t c) { return c >= 0x20 && c < 0x7F; });
+    };
+    const auto nextTrack = [&](std::size_t p) {
+        while (p + 8 <= b.size() && !isTrack(p)) ++p;
+        return p + 8 <= b.size() ? p : b.size();
+    };
+
+    std::size_t pos = 14;
+    const std::size_t length = be32(b, 4);
+    if (length >= 6 && length <= b.size() - 8 && startsChunk(8 + length)) pos = 8 + length;
+    else if (length != 6) lost("midi.header_length_wrong", "the length of the file header is wrong", -1, 4, 1);
+    std::size_t totalEvents = 0;
+    while (pos < b.size()) {
+        if (!isTrack(pos)) {
+            if (startsChunk(pos) && startsChunk(pos + 8 + be32(b, pos + 4))) {  // a chunk of another kind: skipped, as in readSmf
+                pos += 8 + be32(b, pos + 4);
+                continue;
+            }
+            const std::size_t next = nextTrack(pos);
+            lost("midi.bytes_skipped", bytesText(next - pos) + " outside of the tracks", -1, pos, next - pos);
+            pos = next;
+            continue;
+        }
+        const int track = static_cast<int>(r.file.tracks.size());
+        const std::string name = "track " + std::to_string(track + 1) + ": ";
+        if (r.file.tracks.size() >= lim.maxTracks)
+            return Result<LenientSmf>::fail("midi.too_many_tracks", atOffset(overLimit("track count exceeds limit", track + 1, lim.maxTracks, "tracks"), pos));
+        const std::size_t header = pos, start = pos + 8, following = nextTrack(start);
+        const std::size_t declared = fits(pos) ? start + be32(b, pos + 4) : b.size() + 1;
+        const bool leadsOn = declared <= b.size() && startsChunk(declared);
+        std::size_t end = leadsOn ? declared : following;
+        const std::size_t eventsBefore = totalEvents;
+        TrackRead t;
+        Status read = readTrack(b, lim, start, end, totalEvents, t, true);
+        const bool lengthRight = (t.sawEnd && t.next == declared) || (leadsOn && following >= declared);
+        if (!lengthRight && end != following) {  // the length spans another track: read again, only up to that one
+            end = following;
+            totalEvents = eventsBefore;
+            t = {};
+            read = readTrack(b, lim, start, end, totalEvents, t, true);
+        }
+        if (!read && isOverLimit(read.error().code)) return read.error();
+        if (!lengthRight) lost("midi.chunk_length_wrong", name + "its length is wrong", track, header + 4, 1);
+        pos = end;
+        if (!read) {
+            lost("midi.track_cut", name + bytesText(end - t.next) + " could not be read (" + read.error().message + ")", track, t.next, end - t.next);
+        } else if (!t.sawEnd) {
+            lost("midi.track_end_missing", name + "it has no end mark", track, end, 1);
+        } else if (t.next < end) {
+            if (!leadsOn || !lengthRight) pos = t.next;  // the true end of the track; what follows is looked at above
+            else lost("midi.bytes_skipped", name + bytesText(end - t.next) + " after its end mark", track, t.next, end - t.next);
+        }
+        r.file.tracks.push_back(std::move(t.track));
+    }
+    const std::size_t found = r.file.tracks.size();
+    if (found != named)
+        lost("midi.track_count_wrong", "the header names " + std::to_string(named) + " tracks, the file has " + std::to_string(found), -1, 10,
+             found > named ? found - named : named - found);
+    if (found > 1 && r.file.format == 0) {
+        lost("midi.format_wrong", "the header says format 0 (one track), the file has " + std::to_string(found) + " tracks", -1, 8, 1);
+        r.file.format = 1;
+    }
+    const auto plays = [](const RawTrack& t) { return std::any_of(t.events.begin(), t.events.end(), [](const RawEvent& e) { return e.status < 0xF0; }); };
+    if (!strict && std::none_of(r.file.tracks.begin(), r.file.tracks.end(), plays)) return strict.error();
+    return r;
 }
 
 int eventOrderRank(const RawEvent& e, bool bankSelectFirst) {

@@ -22,6 +22,8 @@
 #include "online_offer_store.h"
 #include "studio_shell.h"
 
+#include "mac_enter_activates.h"  // MAC-RUN-011
+
 namespace mg::gui {
 
 namespace {
@@ -171,6 +173,9 @@ StartScreenDialog::StartScreenDialog(MainWindow* window, StudioShell* shell) : Q
     connect(close_, &QPushButton::clicked, this, &QDialog::reject);
     connect(tour_, &QPushButton::clicked, this, &StartScreenDialog::takeTour);
     connect(recent_, &QListWidget::currentRowChanged, this, [this] { refresh(); });
+#ifdef Q_OS_MACOS
+    enterActivates(recent_);  // MAC-RUN-011
+#endif
     connect(recent_, &QListWidget::itemActivated, this, [this] { (void)openSelectedRecent(); });
 
     if (auto s = shell_->userSettings())

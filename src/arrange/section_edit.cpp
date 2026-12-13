@@ -250,7 +250,7 @@ int songEndBar(const Composition& c) {
     return bars;
 }
 
-// ---- Delete: settings that later music relies on move to the cut ----
+// ---- Bars that go: settings that later music relies on move to the cut ----
 // Controllers that only work together form one group: bank select with the program, parameter number with data entry.
 // One-shot messages (key pressure, controllers 120..127) are not settings: -1.
 int settingGroup(const ControlEvent& e) {
@@ -358,29 +358,77 @@ int pickupsInto(const Composition& song, int bar) {
     return tracks;
 }
 
+// The controller settings of the removed bars that later music needs, at the cut. Returns how many.
+int keepControls(const Composition& in, Composition& out, const Mapper& m, bool later, SectionEditSummary& sum) {
+    if (!later) return 0;
+    int kept = 0;
+    for (std::size_t i = 0; i < in.tracks.size(); ++i) {
+        Track sorted = in.tracks[i];
+        sorted.sortEvents();
+        // Later music may be on another track: two tracks can share one channel.
+        const auto keep = keptSettings(sorted, m.tickOfBar(m.plan().removeBegin), m.tickOfBar(m.plan().removeEnd));
+        if (keep.size() == 0) continue;
+        auto& controls = out.tracks[i].controls;
+        controls.insert(controls.begin(), keep.first.begin(), keep.first.end());
+        controls.insert(controls.end(), keep.last.begin(), keep.last.end());
+        out.tracks[i].sortEvents();
+        kept += static_cast<int>(keep.size());
+    }
+    sum.controlsRemoved -= kept;
+    sum.controlsMoved += kept;
+    return kept;
+}
+
+// The key in force at the end of the removed bars, at the cut. Returns 1 when a change made in them stays.
+int keepKey(const Composition& in, Composition& out, const Mapper& m, bool later, SectionEditSummary& sum) {
+    const int s = m.plan().removeBegin, e = m.plan().removeEnd;
+    int kept = 0;
+    // Key: applyHarmony() removed the changes inside the bars and moved the later ones.
+    KeySignature before = in.key;
+    std::optional<KeySignature> key;
+    int beforeBar = -1, keyBar = -1;  // of the changes found so far; the list need not be sorted
+    bool keyAtCut = false;
+    for (const auto& k : in.keyChanges) {
+        if (k.bar < s) {
+            if (k.bar >= beforeBar) before = k.key, beforeBar = k.bar;
+        } else if (k.bar < e) {
+            if (k.bar >= keyBar) key = k.key, keyBar = k.bar;
+        } else if (k.bar == e) {
+            keyAtCut = true;
+        }
+    }
+    const auto atStart = [&](const KeyChange& k) { return k.bar == 0; };
+    if (later && s == 0 && keyAtCut) {
+        // The song now begins with the change of bar e: it is the song's own key. One of several there: the last, as in keyAtBar.
+        for (const KeyChange& k : out.keyChanges)
+            if (atStart(k)) out.key = k.key;
+        std::erase_if(out.keyChanges, atStart);
+        out.keyDeclared = true;
+    } else if (later && s == 0 && key && !(*key == in.key)) {
+        out.key = *key;
+        out.keyDeclared = true;
+        kept = 1;
+        --sum.keyChangesRemoved;
+        ++sum.keyChangesMoved;
+    } else if (later && key && !keyAtCut && !(*key == before)) {
+        const auto at = std::find_if(out.keyChanges.begin(), out.keyChanges.end(), [&](const KeyChange& k) { return k.bar >= s; });
+        out.keyChanges.insert(at, KeyChange{s, *key});
+        kept = 1;
+        --sum.keyChangesRemoved;
+        ++sum.keyChangesMoved;
+    }
+    return kept;
+}
+
 // What a delete does beyond the shared mapping: kept settings, tempo, metre and key at the cut, and notices.
 void closeGap(const Composition& in, Composition& out, const Mapper& m, int songEnd, SectionEditSummary& sum) {
     const int s = m.plan().removeBegin, e = m.plan().removeEnd;
     const Tick s0 = m.tickOfBar(s), e0 = m.tickOfBar(e), gap = e0 - s0;
     const bool later = songEnd > e;
-    int kept = 0, longNotes = 0, longChords = 0;
-    for (std::size_t i = 0; i < in.tracks.size(); ++i) {
-        Track sorted = in.tracks[i];
-        sorted.sortEvents();
-        // Later music may be on another track: two tracks can share one channel.
-        const auto keep = later ? keptSettings(sorted, s0, e0) : KeptSettings{};
-        if (keep.size() > 0) {
-            auto& controls = out.tracks[i].controls;
-            controls.insert(controls.begin(), keep.first.begin(), keep.first.end());
-            controls.insert(controls.end(), keep.last.begin(), keep.last.end());
-            out.tracks[i].sortEvents();
-            kept += static_cast<int>(keep.size());
-        }
-        for (const Note& n : in.tracks[i].notes)
+    int kept = keepControls(in, out, m, later, sum), longNotes = 0, longChords = 0;
+    for (const Track& t : in.tracks)
+        for (const Note& n : t.notes)
             if (n.start >= s0 && n.start < e0 && n.end() > e0) ++longNotes;
-    }
-    sum.controlsRemoved -= kept;
-    sum.controlsMoved += kept;
     for (const auto& c : in.chords)
         if (c.start >= s0 && c.start < e0 && c.start + c.duration > e0) ++longChords;
 
@@ -434,40 +482,7 @@ void closeGap(const Composition& in, Composition& out, const Mapper& m, int song
     if (tm.microsAt(0) != in.timeMap.microsAt(0)) out.tempoDeclared = true;
     out.timeMap = std::move(tm);
 
-    // Key: applyHarmony() removed the changes inside the bars and moved the later ones.
-    KeySignature before = in.key;
-    std::optional<KeySignature> key;
-    int beforeBar = -1, keyBar = -1;  // of the changes found so far; the list need not be sorted
-    bool keyAtCut = false;
-    for (const auto& k : in.keyChanges) {
-        if (k.bar < s) {
-            if (k.bar >= beforeBar) before = k.key, beforeBar = k.bar;
-        } else if (k.bar < e) {
-            if (k.bar >= keyBar) key = k.key, keyBar = k.bar;
-        } else if (k.bar == e) {
-            keyAtCut = true;
-        }
-    }
-    const auto atStart = [&](const KeyChange& k) { return k.bar == 0; };
-    if (later && s == 0 && keyAtCut) {
-        // The song now begins with the change of bar e: it is the song's own key. One of several there: the last, as in keyAtBar.
-        for (const KeyChange& k : out.keyChanges)
-            if (atStart(k)) out.key = k.key;
-        std::erase_if(out.keyChanges, atStart);
-        out.keyDeclared = true;
-    } else if (later && s == 0 && key && !(*key == in.key)) {
-        out.key = *key;
-        out.keyDeclared = true;
-        ++kept;
-        --sum.keyChangesRemoved;
-        ++sum.keyChangesMoved;
-    } else if (later && key && !keyAtCut && !(*key == before)) {
-        const auto at = std::find_if(out.keyChanges.begin(), out.keyChanges.end(), [&](const KeyChange& k) { return k.bar >= s; });
-        out.keyChanges.insert(at, KeyChange{s, *key});
-        ++kept;
-        --sum.keyChangesRemoved;
-        ++sum.keyChangesMoved;
-    }
+    kept += keepKey(in, out, m, later, sum);
 
     const auto say = [&](int n, const char* one, const char* many) {
         if (n > 0) sum.notices.push_back(std::to_string(n) + " " + (n == 1 ? one : many));
@@ -651,6 +666,14 @@ Result<SectionEditPreview> previewSectionEdit(const Composition& song, const Sec
             // Locked ranges: the comparison the workspace makes at commit.
             const auto ranges = regionLockViolations(song, pv.result);
             if (!ranges.empty()) locks.add("locked range " + describeLockViolations(song, ranges));
+        } else if (r.op == SectionOp::Resize && plan.removeEnd > plan.removeBegin) {
+            const bool later = songEndBar(song) > plan.removeEnd;
+            int kept = 0;
+            if (r.notes == ContentPolicy::FollowSection) kept += keepControls(song, pv.result, m, later, pv.summary);
+            if (r.harmony == ContentPolicy::FollowSection) kept += keepKey(song, pv.result, m, later, pv.summary);
+            if (kept > 0)
+                pv.summary.notices.push_back(std::to_string(kept) + (kept == 1 ? " setting made in the removed bars stays" : " settings made in the removed bars stay") +
+                                             " for the music after them");
         }
     }
     if (r.op == SectionOp::Delete) sections.erase(sections.begin() + static_cast<std::ptrdiff_t>(r.section));

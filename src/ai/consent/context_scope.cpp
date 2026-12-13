@@ -169,6 +169,7 @@ Result<ScopedContext> buildScopedContext(const Composition& c, const ContextScop
         cj["symbol"] = redactText(ch.symbol, policy, &rep);
         cj["roman"] = redactText(ch.roman, policy, &rep);
         cj["locked"] = ch.locked;
+        if (ch.estimated) cj["estimated"] = true;  // MG-1602
         if (ch.locked) ++lockedChords;
         chords.push(std::move(cj));
     }

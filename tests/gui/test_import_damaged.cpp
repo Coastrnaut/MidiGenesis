@@ -1,0 +1,128 @@
+// MG-1604: File > Import MIDI with a damaged file (offscreen). The Studio asks first and lists the losses; Cancel (the default) changes
+// nothing; a file without a readable note is refused without a question.
+#include "mg_test_main.h"
+
+#include <QApplication>
+#include <QFile>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QStatusBar>
+#include <QTemporaryDir>
+#include <QTimer>
+#include <QtTest>
+#include <cstdint>
+#include <vector>
+
+#include "document.h"
+#include "mainwindow.h"
+#include "midigenesis/generators/edit.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+using Bytes = std::vector<std::uint8_t>;
+
+// One track with a quarter note on middle C and `rest`; the track has no end mark.
+Bytes damagedFile(const Bytes& rest) {
+    Bytes body = {0x00, 0x90, 60, 90, 0x83, 0x60, 0x80, 60, 0};
+    body.insert(body.end(), rest.begin(), rest.end());
+    Bytes b = {'M', 'T', 'h', 'd', 0, 0, 0, 6, 0, 1, 0, 1, 0x01, 0xE0, 'M', 'T', 'r', 'k', 0, 0, 0, static_cast<std::uint8_t>(body.size())};
+    b.insert(b.end(), body.begin(), body.end());
+    return b;
+}
+
+bool save(const QString& path, const Bytes& bytes) {
+    QFile f(path);
+    return f.open(QIODevice::WriteOnly) && f.write(reinterpret_cast<const char*>(bytes.data()), static_cast<qint64>(bytes.size())) == static_cast<qint64>(bytes.size());
+}
+
+MainWindow::Options options(const QTemporaryDir& d) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.shell = QStringLiteral("studio2");
+    return o;
+}
+}  // namespace
+
+class TestImportDamaged : public QObject {
+    Q_OBJECT
+private slots:
+    void asksBeforeOpening();
+    void refusesWithoutNotes();
+};
+
+void TestImportDamaged::asksBeforeOpening() {
+    QTemporaryDir d;
+    QVERIFY(d.isValid());
+    MainWindow w(options(d));
+    w.show();
+    const QString path = d.filePath("damaged.mid");
+    QVERIFY(save(path, damagedFile({0x00, 0x90, 64, 90, 0x00})));  // an open note and one byte of the next event
+    w.setImportPathProvider([&] { return path; });
+    const std::string before = edit::canonicalEventHash(w.document()->comp());
+    const QString token = w.document()->revisionToken();
+
+    QString details;
+    const auto answer = [&](bool open) {
+        QTimer::singleShot(0, &w, [&details, open] {
+            QTRY_VERIFY(QApplication::activeModalWidget() != nullptr);
+            auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            QVERIFY(box != nullptr);
+            QCOMPARE(box->objectName(), QStringLiteral("importDamagedBox"));
+            details = box->informativeText();
+            QCOMPARE(box->defaultButton(), qobject_cast<QPushButton*>(box->button(QMessageBox::Cancel)));
+            auto* openButton = box->findChild<QPushButton*>("importDamagedOpenButton");
+            QVERIFY(openButton != nullptr);
+            if (open) openButton->click();
+            else QTest::keyClick(box, Qt::Key_Escape);
+        });
+    };
+    answer(false);
+    Status st = w.importMidiFileCommand();
+    QVERIFY(!st.ok());
+    QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("import.cancelled"));
+    QVERIFY2(details.contains("1 byte could not be read") && details.contains("1 note has no end"), qPrintable(details));
+    QCOMPARE(edit::canonicalEventHash(w.document()->comp()), before);
+    QCOMPARE(w.document()->revisionToken(), token);
+
+    // Broken bytes that look like a text of more than 1 MiB: the same question, not a refusal because of a limit.
+    QVERIFY(save(path, damagedFile({0x00, 0xFF, 0x01, 0xC0, 0x80, 0x01})));
+    answer(false);
+    st = w.importMidiFileCommand();
+    QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("import.cancelled"));
+    QVERIFY2(details.contains("6 bytes could not be read"), qPrintable(details));
+    QVERIFY(save(path, damagedFile({0x00, 0x90, 64, 90, 0x00})));
+
+    answer(true);
+    st = w.importMidiFileCommand();
+    QVERIFY2(st.ok(), st.ok() ? "" : st.error().message.c_str());
+    QCOMPARE(w.document()->comp().tracks.size(), std::size_t{1});
+    QCOMPARE(w.document()->comp().tracks[0].notes.size(), std::size_t{2});
+    QVERIFY2(w.statusBar()->currentMessage().contains("The file was damaged; losses and repairs: 2."), qPrintable(w.statusBar()->currentMessage()));
+}
+
+void TestImportDamaged::refusesWithoutNotes() {
+    QTemporaryDir d;
+    QVERIFY(d.isValid());
+    MainWindow w(options(d));
+    w.show();
+    const QString path = d.filePath("damaged.mid");
+    Bytes b = damagedFile({});
+    b[23] = 0xF5;  // the first event cannot be read
+    QVERIFY(save(path, b));
+    w.setImportPathProvider([&] { return path; });
+    const std::string before = edit::canonicalEventHash(w.document()->comp());
+    const Status st = w.importMidiFileCommand();  // a question here would wait for an answer until the test's time limit
+    QVERIFY(!st.ok());
+    QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("import.not_midi"));
+    QCOMPARE(edit::canonicalEventHash(w.document()->comp()), before);
+}
+
+MG_QTEST_MAIN(test_import_damaged, TestImportDamaged)
+#include "test_import_damaged.moc"

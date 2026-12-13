@@ -5,7 +5,7 @@
 #include <tuple>
 #include <utility>
 
-#include "midigenesis/midi/smf.h"
+#include "midigenesis/midi/song_open.h"
 
 namespace mg::ws {
 
@@ -45,10 +45,9 @@ std::vector<std::string> leftOut(const Composition& before, const Composition& a
 
 // The version's own MIDI export, read back by the same reader as the imported file.
 Result<Composition> exportedAndRead(const Composition& score) {
-    auto smf = midi::readSmf(midi::writeSmf(midi::compositionToSmf(score)));
-    if (!smf.ok()) return smf.error();
-    midi::ImportReport report;
-    return midi::smfToComposition(smf.value(), report);
+    auto own = midi::openSong(midi::writeSmf(midi::compositionToSmf(score)));
+    if (!own.ok()) return own.error();
+    return std::move(own->song);
 }
 }  // namespace
 
