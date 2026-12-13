@@ -15,7 +15,7 @@ Platform plugin `windows`, style `windows11`. The OS colour scheme on the captur
 colour scheme. **No conceptual drawing appears in MG-302.** Wireframes from MG-311 onward will carry a
 "conceptual" label.
 
-Ten of the 17 captures left the tree on 2026-12-12 (marked "version control" below; `git show da4674fb7:docs/lab/engineering/rounds/round3/ux/screenshots/<file>`); seven stay because planned features name them.
+Ten of the 17 captures left the tree on 2026-12-12 (marked "version control" below; `git show da4674fb7:docs/lab/engineering/rounds/round3/ux/screenshots/<file>`); the other seven are in [screenshots](screenshots/manifest.json), where the capture command writes; until that day they were in `docs/lab/engineering/rounds/round3/ux/screenshots`.
 
 Limitations: the `windows11` style follows the OS dark scheme even when the application "light"
 palette is applied, so the light capture looks dark. Fonts and DPI are those of the capture host. The
@@ -26,19 +26,19 @@ are not committed. Regenerate with `cmake -DMODE=screenshots -DTOOL=<mg_studio_t
 |---|---|---|
 | Main window | window-light-windows.png (version control) | light |
 | Main window | window-dark-windows.png (version control) | dark |
-| Main window | [window-high-contrast-windows.png](../../../../docs/lab/engineering/rounds/round3/ux/screenshots/window-high-contrast-windows.png) | high contrast |
-| `dock:dockTracks` | [dock-dockTracks-windows.png](../../../../docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockTracks-windows.png) | light |
-| `dock:dockChords` | [dock-dockChords-windows.png](../../../../docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockChords-windows.png) | light |
+| Main window | [window-high-contrast-windows.png](screenshots/window-high-contrast-windows.png) | high contrast |
+| `dock:dockTracks` | [dock-dockTracks-windows.png](screenshots/dock-dockTracks-windows.png) | light |
+| `dock:dockChords` | [dock-dockChords-windows.png](screenshots/dock-dockChords-windows.png) | light |
 | `dock:dockQuality` | dock-dockQuality-windows.png (version control) | light |
-| `dock:dockVariations` | [dock-dockVariations-windows.png](../../../../docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockVariations-windows.png) | light |
+| `dock:dockVariations` | [dock-dockVariations-windows.png](screenshots/dock-dockVariations-windows.png) | light |
 | `dock:dockJobs` | dock-dockJobs-windows.png (version control) | light |
-| `dock:dockEvaluation` | [dock-dockEvaluation-windows.png](../../../../docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockEvaluation-windows.png) | light |
+| `dock:dockEvaluation` | [dock-dockEvaluation-windows.png](screenshots/dock-dockEvaluation-windows.png) | light |
 | `dock:instrumentPreviewDock` | dock-instrumentPreviewDock-windows.png (version control) | light |
-| `dock:dockModels` | [dock-dockModels-windows.png](../../../../docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockModels-windows.png) | light |
+| `dock:dockModels` | [dock-dockModels-windows.png](screenshots/dock-dockModels-windows.png) | light |
 | `dock:dockLibrary` | dock-dockLibrary-windows.png (version control) | light |
 | `dock:dockMgl` | dock-dockMgl-windows.png (version control) | light |
 | `dock:dockGenerators` | dock-dockGenerators-windows.png (version control) | light |
-| `dock:dockComposerSession` | [dock-dockComposerSession-windows.png](../../../../docs/lab/engineering/rounds/round3/ux/screenshots/dock-dockComposerSession-windows.png) | light |
+| `dock:dockComposerSession` | [dock-dockComposerSession-windows.png](screenshots/dock-dockComposerSession-windows.png) | light |
 | `dock:dockProviderStudio` | dock-dockProviderStudio-windows.png (version control) | light |
 | `dock:dockComposerWorkbench` | dock-dockComposerWorkbench-windows.png (version control) | light |
 

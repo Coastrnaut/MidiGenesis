@@ -3556,6 +3556,17 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.r8_docs_count_live",
+      "invariant": "MG-1126 (R8F44-AC01, AC02): the documents of the repository stay at or under the limit of the last count record, and no prose hides under another extension",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_docs_count_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.r8_docs_count_selftest",
       "invariant": "MG-1053 (R8F44): documentation count against the limit, no folder exemption, offline links, spec absence and no product reads, on planted roots",
       "consumers": [
@@ -4644,6 +4655,28 @@
       "reason": "protects a gate and test-honesty invariant (a missing evidence folder is never a pass); kept by default until a review under MG-1021/MG-1087 says otherwise; its own planted listing without the skip code (D2) and the planted exit-1 case (D3) prove it can fail"
     },
     {
+      "test": "governance.removed_pages_in_history",
+      "invariant": "MG-1123: each page the documentation cleanup removed is in the git history with the recorded content",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.removed_pages_selftest",
+      "disposition": "keep",
+      "reason": "the cleanup promises that nothing is lost; this is the proof"
+    },
+    {
+      "test": "governance.removed_pages_selftest",
+      "invariant": "MG-1123: a missing page, other content, a bad id or a missing table fails",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.removed_pages_selftest",
+      "disposition": "keep",
+      "reason": "its planted tables prove that the check can fail"
+    },
+    {
       "test": "governance.repo_search_selftest",
       "invariant": "MG-3448: mg_repo_check search reads only files git tracks, never opens or names a holdout path or an API key file, and tells no match from nothing searched",
       "consumers": [
@@ -4653,6 +4686,28 @@
       "mutation_group": "governance.repo_search_selftest",
       "disposition": "keep",
       "reason": "protects the sealed holdout files and the API key files (a safety invariant); its planted trees and its record of every opened file prove it can fail"
+    },
+    {
+      "test": "governance.research_note_marks",
+      "invariant": "MG-3459: each of the 28 notes of the research notes page is marked exactly once, so no check reads another note or none",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.research_note_marks_selftest",
+      "disposition": "keep",
+      "reason": "six checks and one core test find their note by this mark"
+    },
+    {
+      "test": "governance.research_note_marks_selftest",
+      "invariant": "MG-3459: planted pages with a missing, doubled, unknown or damaged mark fail, and notePart then gives no text",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.research_note_marks_selftest",
+      "disposition": "keep",
+      "reason": "its planted pages prove that the check can fail"
     },
     {
       "test": "governance.research_ledger_schema",

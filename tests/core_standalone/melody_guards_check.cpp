@@ -613,7 +613,8 @@ void stepDesignNote() {
     // the part of this feature in the page that holds the studio's research notes
     const std::string page = readText(std::string(MG_DOCS_DIR) + "/lab/engineering/research/studio-research-notes.md");
     const std::string mark = "<!-- note: MG-622 -->";
-    const auto at = page.find(mark);
+    auto at = page.find(mark);
+    if (at != std::string::npos && page.find(mark, at + 1) != std::string::npos) at = std::string::npos;  // a doubled mark is no mark
     const auto next = at == std::string::npos ? at : page.find("<!-- note: ", at + mark.size());
     const std::string doc = at == std::string::npos ? std::string() : page.substr(at, next == std::string::npos ? next : next - at);
     check(!doc.empty(), "design note exists");

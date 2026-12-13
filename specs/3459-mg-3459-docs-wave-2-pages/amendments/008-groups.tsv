@@ -1,0 +1,565 @@
+# MG-3459 amendment 008: the 563 counted documents of 560446bf3 by group. Number of readers per kind, found by a text search; first program or test as an example.
+# path	group	protected	programs	tests	ledgers	specs	other_documents	example
+.specify/memory/constitution.md	public pages, licences, instructions	-	0	0	0	0	1	-
+CLAUDE.md	public pages, licences, instructions	-	16	8	2	1019	73	.github/workflows/windows-ci.yml
+CONTRIBUTING.md	public pages, licences, instructions	-	1	2	1	22	15	tools/repo_check/checks/no_python_tooling.cpp
+LICENSE	public pages, licences, instructions	-	9	7	0	33	17	.github/workflows/macos-ci.yml
+README.md	public pages, licences, instructions	-	43	60	2	632	89	cmake/MidiGenesisInstall.cmake
+docs/README.md	public pages, licences, instructions	-	0	1	0	10	4	tests/docs/jargon/maintained-docs.txt
+docs/architecture/README.md	public pages, licences, instructions	-	1	1	0	8	5	tools/repo_check/checks/release_docs.cpp
+docs/cli/README.md	public pages, licences, instructions	-	11	8	1	104	19	cmake/MidiGenesisInstall.cmake
+docs/cli/provider-state.md	public pages, licences, instructions	-	2	1	2	7	8	src/cli/studio/studio_provider.cpp
+docs/glossary.md	public pages, licences, instructions	-	3	2	0	13	1	tools/repo_check/checks/jargon.cpp
+docs/guides/ai-composer.md	public pages, licences, instructions	-	2	1	0	18	13	tools/repo_check/checks/online_offer_docs.cpp
+docs/guides/build.md	public pages, licences, instructions	-	0	3	1	26	24	tests/docs/jargon/maintained-docs.txt
+docs/guides/engines.md	public pages, licences, instructions	-	2	1	1	42	16	src/generators/engine_limits.cpp
+docs/guides/privacy-security.md	public pages, licences, instructions	-	4	2	0	35	14	include/midigenesis/ai/audit.h
+docs/guides/professional.md	public pages, licences, instructions	-	3	1	0	15	7	src/export/production_midi.cpp
+docs/guides/quickstart.md	public pages, licences, instructions	-	2	1	0	17	12	tools/repo_check/checks/release_docs.cpp
+docs/guides/troubleshooting.md	public pages, licences, instructions	-	1	1	0	10	9	tools/repo_check/checks/guide_audit_facts.cpp
+docs/lab/README.md	other engineering pages	-	0	0	0	11	6	-
+docs/lab/agents/README.md	other engineering pages	-	0	0	1	2	3	-
+docs/lab/agents/build-engineer.md	other engineering pages	-	1	0	1	2	1	cmake/shared_cache_settings.cmake
+docs/lab/agents/engineering-lead.md	other engineering pages	-	0	0	1	2	4	-
+docs/lab/agents/project-manager.md	other engineering pages	-	0	0	1	2	3	-
+docs/lab/agents/readiness/mg-769-readiness.md	other engineering pages	-	0	0	1	5	3	-
+docs/lab/agents/research-lead.md	other engineering pages	-	0	0	1	3	3	-
+docs/lab/agents/steering/2026-12-06.md	other engineering pages	-	0	0	1	2	8	-
+docs/lab/agents/steering/freeze-readiness-template.md	other engineering pages	-	0	0	0	2	4	-
+docs/lab/agents/steering/round7-research-design.md	other engineering pages	-	0	0	1	6	3	-
+docs/lab/ai-songwriting-agenda.md	research, other folders	-	1	3	1	6	9	src/analysis/metric_song.cpp
+docs/lab/clean.md	other engineering pages	-	0	0	0	4	7	-
+docs/lab/engine-cookbook.md	research, other folders	-	1	0	1	7	8	src/evolution/melody_guards.cpp
+docs/lab/engineering-plan.md	other engineering pages	-	4	3	0	46	16	include/midigenesis/composer/album.h
+docs/lab/engineering/README.md	engineering working pages	-	0	1	0	13	4	tests/docs/jargon/maintained-docs.txt
+docs/lab/engineering/autocreator.md	plans the ledger program reads	-	45	35	2	220	44	include/midigenesis/composer/brief.h
+docs/lab/engineering/backlog.md	plans the ledger program reads	-	1	1	1	23	4	tools/ledger/backlog.cpp
+docs/lab/engineering/backlog/README.md	engineering working pages	-	0	0	0	3	0	-
+docs/lab/engineering/backlog/claude-md-proposal.md	engineering working pages	-	0	0	0	10	0	-
+docs/lab/engineering/backlog/plan.md	plans the ledger program reads	-	13	22	2	2545	15	include/midigenesis/ai/gen_census.h
+docs/lab/engineering/benchmarks/round1-audit.md	engineering working pages	-	1	1	0	5	2	tools/repo_check/data/generated-out-of-docs.tsv
+docs/lab/engineering/benchmarks/round2-comparative-tuning.md	engineering working pages	-	1	0	1	9	3	tools/repo_check/data/research/round2-backlog.json
+docs/lab/engineering/chores/ledger-batch-amend.md	engineering working pages	-	0	2	0	1	0	tests/ledger_cpp/CMakeLists.txt
+docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md	engineering working pages	-	0	0	2	16	2	-
+docs/lab/engineering/licenses-review/packaging-review.md	engineering working pages	-	2	1	0	7	11	tools/repo_check/checks/distribution.cpp
+docs/lab/engineering/licenses-review/review-register.md	engineering working pages	-	2	0	0	9	8	tools/repo_check/checks/distribution.cpp
+docs/lab/engineering/metrics-studies/baseline-audit.md	engineering working pages	-	0	0	0	4	4	-
+docs/lab/engineering/metrics-studies/round2-families.md	engineering working pages	-	1	0	0	15	5	src/analysis/metric_interval.cpp
+docs/lab/engineering/metrics-studies/validity-study.md	engineering working pages	-	1	0	1	4	3	tools/repo_check/data/research/round2-backlog.json
+docs/lab/engineering/process/ci-debug-nightly-proposal.md	engineering working pages	-	1	0	1	5	0	.github/workflows/windows-ci.yml
+docs/lab/engineering/process/regression-and-ci.md	engineering working pages	-	2	2	1	16	11	cmake/gate.cmake
+docs/lab/engineering/protocol/blind-listening.md	engineering working pages	-	0	0	0	3	3	-
+docs/lab/engineering/protocol/human-study/README.md	engineering working pages	-	0	0	0	6	2	-
+docs/lab/engineering/protocol/protocol.md	engineering working pages	-	0	0	0	3	2	-
+docs/lab/engineering/protocol/tuning/README.md	engineering working pages	-	0	0	0	3	1	-
+docs/lab/engineering/release/final-reconciliation-scope.md	engineering working pages	-	0	0	1	6	2	-
+docs/lab/engineering/release/final-reconciliation.md	engineering working pages	-	2	0	1	8	12	tools/repo_check/checks/migration_audit.cpp
+docs/lab/engineering/release/offline-regression.md	engineering working pages	-	1	0	0	9	2	tools/repo_check/checks/online_offer_docs.cpp
+docs/lab/engineering/release/packaging.md	engineering working pages	-	4	2	0	18	9	tools/repo_check/checks/owner_scripts.cpp
+docs/lab/engineering/release/quality-gate.md	engineering working pages	-	1	0	1	7	2	tools/repo_check/checks/quality_gate.cpp
+docs/lab/engineering/release/rc2-platform-packages-notes.md	engineering working pages	-	0	0	0	3	1	-
+docs/lab/engineering/release/release-readiness-gate.md	engineering working pages	-	1	1	1	9	1	tools/repo_check/checks/release_readiness.cpp
+docs/lab/engineering/reports/feature-evidence.md	generated reports	-	7	18	1	17	26	scripts/README.md
+docs/lab/engineering/reports/final-report.md	engineering working pages	-	0	0	0	5	5	-
+docs/lab/engineering/reports/performance.md	engineering working pages	-	0	0	0	4	4	-
+docs/lab/engineering/research/native-inference.md	engineering working pages	-	0	0	1	5	1	-
+docs/lab/engineering/research/research.md	engineering working pages	-	8	6	2	2080	12	include/midigenesis/core/python_math.h
+docs/lab/engineering/research/round2-iteration-1.md	engineering working pages	-	1	0	0	5	4	tools/repo_check/data/research/round2-backlog.json
+docs/lab/engineering/research/round2-musical-intelligence.md	engineering working pages	-	3	0	0	21	3	src/generators/genre_profiles.cpp
+docs/lab/engineering/research/studio-research-notes.md	engineering working pages	-	13	4	0	4	8	src/analysis/analysis.cpp
+docs/lab/engineering/rounds/archive/autocreator-round1.md	plans the ledger program reads	-	3	3	1	5	7	tools/ledger/baseline.cpp
+docs/lab/engineering/rounds/archive/autocreator-round2.md	plans the ledger program reads	-	2	2	1	4	5	tools/ledger/ledger.cpp
+docs/lab/engineering/rounds/archive/autocreator-round3.md	plans the ledger program reads	-	4	2	1	3	7	tools/ledger/commands.cpp
+docs/lab/engineering/rounds/archive/autocreator-round4.md	plans the ledger program reads	-	3	25	1	4	6	tools/ledger/commands.cpp
+docs/lab/engineering/rounds/archive/autocreator-round5.md	plans the ledger program reads	-	4	0	1	7	6	tools/ledger/commands.cpp
+docs/lab/engineering/rounds/closed-notes.md	engineering working pages	-	1	0	0	4	3	CMakeLists.txt
+docs/lab/engineering/rounds/migrations.md	engineering working pages	-	0	1	0	4	5	tests/core_standalone/project_large_import_check.cpp
+docs/lab/engineering/rounds/post-experiments-sweep.md	engineering working pages	-	0	0	0	10	2	-
+docs/lab/engineering/rounds/round2/owner-review.md	generated reports	-	5	17	1	14	20	scripts/README.md
+docs/lab/engineering/rounds/round3/adr/0001-workspace.md	engineering working pages	-	18	0	0	6	6	include/midigenesis/mcp/song_workspace.h
+docs/lab/engineering/rounds/round3/evaluation/accessibility-review.md	engineering working pages	-	1	1	0	4	7	tools/repo_check/checks/accessibility_review.cpp
+docs/lab/engineering/rounds/round3/evaluation/keyboard-journey.md	engineering working pages	-	1	1	0	8	8	tools/repo_check/checks/keyboard_journey.cpp
+docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md	engineering working pages	-	1	0	0	5	6	tools/repo_check/checks/owner_walkthrough.cpp
+docs/lab/engineering/rounds/round3/evaluation/protocol.md	engineering working pages	-	1	0	0	5	3	tools/repo_check/checks/evaluation_protocol.cpp
+docs/lab/engineering/rounds/round3/evaluation/records/README.md	engineering working pages	-	0	0	0	8	4	-
+docs/lab/engineering/rounds/round3/handoff.md	engineering working pages	-	1	0	0	5	5	tools/repo_check/checks/handoff.cpp
+docs/lab/engineering/rounds/round3/performance/measured-results.md	engineering working pages	-	4	2	0	7	8	include/midigenesis/shell/integration.h
+docs/lab/engineering/rounds/round4/accessibility-gate.md	engineering working pages	-	1	0	0	9	5	tools/repo_check/checks/accessibility_gate_report.cpp
+docs/lab/engineering/rounds/round4/handoff.md	engineering working pages	-	1	0	0	7	8	tools/repo_check/checks/handoff.cpp
+docs/lab/engineering/rounds/round4/round4-plan.md	plans the ledger program reads	-	2	0	1	8	6	tools/ledger/commands.cpp
+docs/lab/engineering/rounds/round4/screenshots.md	engineering working pages	-	1	0	0	9	2	tools/repo_check/checks/screenshot_inventory.cpp
+docs/lab/engineering/rounds/round4/ux/information-architecture.md	engineering working pages	-	7	2	0	9	1	include/midigenesis/shell/commands.h
+docs/lab/engineering/rounds/round5/handoff.md	engineering working pages	-	1	1	0	13	2	tools/repo_check/checks/handoff_record.cpp
+docs/lab/engineering/rounds/round5/round5-plan.md	plans the ledger program reads	-	3	1	1	5	10	tools/ledger/commands.cpp
+docs/lab/engineering/rounds/round6/amendment-queue.md	engineering working pages	-	0	0	0	7	5	-
+docs/lab/engineering/rounds/round6/bench/schema.md	descriptions of formats and measures	-	1	0	1	7	6	src/cli/studio/studio_bench.cpp
+docs/lab/engineering/rounds/round6/bin-root-release-manifest.txt	experiment results and release evidence	yes	1	1	0	9	12	cmake/repro_manifest.cmake
+docs/lab/engineering/rounds/round6/claim-table-rules.md	descriptions of formats and measures	yes	8	24	1	49	18	scripts/experiments/freeze.py
+docs/lab/engineering/rounds/round6/contracts/adherence.md	descriptions of formats and measures	-	2	0	1	7	7	include/midigenesis/analysis/brief_adherence.h
+docs/lab/engineering/rounds/round6/contracts/album-export-analyze.md	descriptions of formats and measures	-	1	0	0	6	1	src/cli/studio/studio_album_export.cpp
+docs/lab/engineering/rounds/round6/contracts/analyze-seeds.md	descriptions of formats and measures	-	3	1	0	10	3	include/midigenesis/analysis/registry_report.h
+docs/lab/engineering/rounds/round6/contracts/auto-cli.md	descriptions of formats and measures	-	1	0	1	9	5	src/cli/studio/studio_auto.cpp
+docs/lab/engineering/rounds/round6/contracts/autonomy-archive-selection.md	descriptions of formats and measures	-	1	0	0	5	1	include/midigenesis/orchestration/autonomy_select.h
+docs/lab/engineering/rounds/round6/contracts/autonomy-decision-log.md	descriptions of formats and measures	-	1	0	1	5	5	include/midigenesis/orchestration/autonomy_log.h
+docs/lab/engineering/rounds/round6/contracts/autonomy-failure-taxonomy.md	descriptions of formats and measures	-	1	1	1	6	5	include/midigenesis/orchestration/autonomy_faults.h
+docs/lab/engineering/rounds/round6/contracts/cadence-checker.md	descriptions of formats and measures	-	1	0	0	9	1	include/midigenesis/theory/checkers_harmony.h
+docs/lab/engineering/rounds/round6/contracts/e39-raw-tables.md	descriptions of formats and measures	-	3	0	0	5	2	scripts/experiments/README.md
+docs/lab/engineering/rounds/round6/contracts/engine-families.md	descriptions of formats and measures	-	3	1	1	9	6	include/midigenesis/generators/engine_limits.h
+docs/lab/engineering/rounds/round6/contracts/key-estimate.md	descriptions of formats and measures	-	2	0	1	7	6	include/midigenesis/analysis/key_estimate.h
+docs/lab/engineering/rounds/round6/contracts/metamorphic-relations.md	descriptions of formats and measures	-	2	0	1	7	5	include/midigenesis/analysis/metamorphic_relations.h
+docs/lab/engineering/rounds/round6/contracts/mgl-fixits.md	descriptions of formats and measures	-	0	0	1	6	5	-
+docs/lab/engineering/rounds/round6/contracts/mgl-studio-cli.md	descriptions of formats and measures	-	0	0	1	5	5	-
+docs/lab/engineering/rounds/round6/contracts/order-profiles.md	descriptions of formats and measures	-	1	1	1	11	9	src/cli/studio/studio_album_arc.cpp
+docs/lab/engineering/rounds/round6/contracts/seam-metrics.md	descriptions of formats and measures	-	3	9	1	20	10	include/midigenesis/analysis/seam_metrics.h
+docs/lab/engineering/rounds/round6/contracts/theory-checkers.md	descriptions of formats and measures	-	1	0	1	7	5	src/cli/studio/studio_theory.cpp
+docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2-amendment-1.md	descriptions of formats and measures	-	2	1	0	7	3	include/midigenesis/theory/fixtures.h
+docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2-amendment-2.md	descriptions of formats and measures	-	2	1	0	7	3	include/midigenesis/theory/fixtures.h
+docs/lab/engineering/rounds/round6/contracts/theory-definitions-v2.md	descriptions of formats and measures	-	9	24	1	17	7	include/midigenesis/theory/checkers.h
+docs/lab/engineering/rounds/round6/contracts/theory-definitions.md	descriptions of formats and measures	-	8	78	1	28	14	include/midigenesis/theory/checkers.h
+docs/lab/engineering/rounds/round6/contracts/theory-fixtures.md	descriptions of formats and measures	-	1	1	1	13	8	scripts/experiments/validity.py
+docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md	descriptions of formats and measures	-	2	3	1	23	8	scripts/experiments/theory_reference/test_theory_reference.py
+docs/lab/engineering/rounds/round6/evidence-release/c18-arm1-dev-hashes.md	experiment results and release evidence	yes	0	0	0	4	1	-
+docs/lab/engineering/rounds/round6/evidence-release/citation-integrity.md	experiment results and release evidence	yes	2	1	1	11	2	scripts/experiments/citations.py
+docs/lab/engineering/rounds/round6/evidence-release/cli.md	experiment results and release evidence	yes	7	9	1	51	14	cmake/goldens_update.cmake
+docs/lab/engineering/rounds/round6/midi-for-ableton-plan.md	engineering working pages	-	0	0	0	5	2	-
+docs/lab/engineering/rounds/round6/operator/desktop-app.md	descriptions of formats and measures	-	0	2	1	9	8	tests/r6/operator/walkthrough/desktop_walkthrough.cmake
+docs/lab/engineering/rounds/round6/operator/op-cli.md	descriptions of formats and measures	-	2	4	1	33	9	scripts/experiments/README.md
+docs/lab/engineering/rounds/round6/operator/operator-contract.md	descriptions of formats and measures	yes	3	2	1	22	10	scripts/experiments/studio.py
+docs/lab/engineering/rounds/round6/operator/replay.md	descriptions of formats and measures	-	0	0	1	6	8	-
+docs/lab/engineering/rounds/round6/operator/studio-client.md	descriptions of formats and measures	-	2	0	1	6	6	scripts/experiments/README.md
+docs/lab/engineering/rounds/round6/process-rules.md	engineering working pages	-	0	1	1	12	7	tests/CMakeLists.txt
+docs/lab/engineering/rounds/round6/qt-listing.txt	experiment results and release evidence	yes	0	0	0	8	7	-
+docs/lab/engineering/rounds/round6/redteam/mg-725-dispositions.md	engineering working pages	-	1	0	1	10	3	scripts/experiments/validity.py
+docs/lab/engineering/rounds/round6/results/E-01/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-01/result.md	experiment results and release evidence	yes	0	0	1	2	4	-
+docs/lab/engineering/rounds/round6/results/E-02/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-02/result.md	experiment results and release evidence	yes	0	0	1	2	4	-
+docs/lab/engineering/rounds/round6/results/E-03/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-03/result.md	experiment results and release evidence	yes	0	0	1	3	4	-
+docs/lab/engineering/rounds/round6/results/E-04/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-04/result.md	experiment results and release evidence	yes	0	0	1	1	4	-
+docs/lab/engineering/rounds/round6/results/E-05/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-05/result.md	experiment results and release evidence	yes	0	0	1	1	4	-
+docs/lab/engineering/rounds/round6/results/E-06/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-06/result.md	experiment results and release evidence	yes	0	0	1	1	4	-
+docs/lab/engineering/rounds/round6/results/E-07/deviations.md	experiment results and release evidence	yes	0	0	1	2	5	-
+docs/lab/engineering/rounds/round6/results/E-07/result.md	experiment results and release evidence	yes	0	0	1	2	4	-
+docs/lab/engineering/rounds/round6/results/E-08/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-08/result.md	experiment results and release evidence	yes	0	0	1	1	4	-
+docs/lab/engineering/rounds/round6/results/E-09/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-09/result.md	experiment results and release evidence	yes	0	0	1	1	4	-
+docs/lab/engineering/rounds/round6/results/E-10/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-10/result.md	experiment results and release evidence	yes	0	0	1	1	4	-
+docs/lab/engineering/rounds/round6/results/E-11/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-11/result.md	experiment results and release evidence	yes	0	0	1	2	4	-
+docs/lab/engineering/rounds/round6/results/E-13/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-13/result.md	experiment results and release evidence	yes	0	0	1	3	4	-
+docs/lab/engineering/rounds/round6/results/E-14/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-14/result.md	experiment results and release evidence	yes	0	0	1	4	4	-
+docs/lab/engineering/rounds/round6/results/E-17/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-17/result.md	experiment results and release evidence	yes	0	0	1	1	4	-
+docs/lab/engineering/rounds/round6/results/E-29/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-29/result.md	experiment results and release evidence	yes	0	0	1	1	4	-
+docs/lab/engineering/rounds/round6/results/E-31/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-31/result.md	experiment results and release evidence	yes	0	0	1	1	4	-
+docs/lab/engineering/rounds/round6/results/E-32/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-32/result.md	experiment results and release evidence	yes	0	0	1	1	4	-
+docs/lab/engineering/rounds/round6/results/E-34/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-34/result.md	experiment results and release evidence	yes	0	0	1	1	4	-
+docs/lab/engineering/rounds/round6/results/E-35/deviations.md	experiment results and release evidence	yes	0	1	0	1	0	tests/evidence/registry/selfcheck.cmake
+docs/lab/engineering/rounds/round6/results/E-35/result.md	experiment results and release evidence	yes	0	0	1	2	4	-
+docs/lab/engineering/rounds/round6/results/E-36/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-36/result.md	experiment results and release evidence	yes	0	0	1	1	4	-
+docs/lab/engineering/rounds/round6/results/E-39/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-39/result.md	experiment results and release evidence	yes	0	0	1	1	4	-
+docs/lab/engineering/rounds/round6/results/E-41/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-41/result.md	experiment results and release evidence	yes	0	0	1	1	4	-
+docs/lab/engineering/rounds/round6/results/E-42/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-42/result.md	experiment results and release evidence	yes	0	0	1	2	4	-
+docs/lab/engineering/rounds/round6/results/E-44/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-44/result.md	experiment results and release evidence	yes	0	0	1	1	4	-
+docs/lab/engineering/rounds/round6/results/E-46/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-46/result.md	experiment results and release evidence	yes	0	0	1	2	4	-
+docs/lab/engineering/rounds/round6/results/E-47/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-47/result.md	experiment results and release evidence	yes	0	0	1	1	4	-
+docs/lab/engineering/rounds/round6/results/E-48/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-48/result.md	experiment results and release evidence	yes	0	0	1	1	4	-
+docs/lab/engineering/rounds/round6/results/E-49/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-49/result.md	experiment results and release evidence	yes	0	0	1	1	4	-
+docs/lab/engineering/rounds/round6/results/E-50/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-50/result.md	experiment results and release evidence	yes	0	0	1	1	4	-
+docs/lab/engineering/rounds/round6/results/E-51/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-51/result.md	experiment results and release evidence	yes	0	0	1	1	4	-
+docs/lab/engineering/rounds/round6/results/E-52/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-52/result.md	experiment results and release evidence	yes	0	0	1	1	4	-
+docs/lab/engineering/rounds/round6/results/E-56/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-56/result.md	experiment results and release evidence	yes	0	0	1	2	4	-
+docs/lab/engineering/rounds/round6/results/E-57/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-57/result.md	experiment results and release evidence	yes	0	0	1	2	4	-
+docs/lab/engineering/rounds/round6/results/E-58/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-58/result.md	experiment results and release evidence	yes	0	0	1	2	4	-
+docs/lab/engineering/rounds/round6/results/E-59/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-59/result.md	experiment results and release evidence	yes	0	0	1	3	4	-
+docs/lab/engineering/rounds/round6/results/E-60/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-60/result.md	experiment results and release evidence	yes	0	0	1	2	4	-
+docs/lab/engineering/rounds/round6/results/E-64/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-64/result.md	experiment results and release evidence	yes	0	0	1	2	4	-
+docs/lab/engineering/rounds/round6/results/E-65/deviations.md	experiment results and release evidence	yes	0	0	0	1	0	-
+docs/lab/engineering/rounds/round6/results/E-65/result.md	experiment results and release evidence	yes	0	0	1	2	4	-
+docs/lab/engineering/rounds/round6/results/README.md	experiment results and release evidence	yes	0	0	1	8	6	-
+docs/lab/engineering/rounds/round6/results/registry.md	experiment results and release evidence	yes	6	1	1	16	7	scripts/experiments/README.md
+docs/lab/engineering/rounds/round6/retired-checks-mg869.md	engineering working pages	-	0	1	0	10	3	tests/governance/CMakeLists.txt
+docs/lab/engineering/rounds/round6/retired-checks.md	engineering working pages	-	5	5	1	12	11	cmake/release_regression.cmake
+docs/lab/engineering/rounds/round6/round6-plan.md	plans the ledger program reads	-	3	2	0	18	7	tools/ledger/round.cpp
+docs/lab/engineering/rounds/round6/style-bands.md	descriptions of formats and measures	-	1	0	1	7	5	src/analysis/metric_style.cpp
+docs/lab/engineering/rounds/round6/validity-summary.md	engineering working pages	-	4	2	1	12	6	scripts/experiments/README.md
+docs/lab/engineering/rounds/round6/x38/run-plan.md	engineering working pages	-	0	0	0	3	1	-
+docs/lab/engineering/rounds/round7/backlog.md	engineering working pages	-	0	0	1	6	1	-
+docs/lab/engineering/rounds/round7/equivalence-report.md	proof notes of the move from Python to C++	-	0	2	2	17	10	tests/governance/portability/equivalence_report_test.cmake
+docs/lab/engineering/rounds/round7/equivalence/e01.md	proof notes of the move from Python to C++	-	0	3	1	9	4	tests/governance/portability/equivalence_report/planted/report-complete-no-pathmap.md
+docs/lab/engineering/rounds/round7/equivalence/e02.md	proof notes of the move from Python to C++	-	0	2	1	7	4	tests/governance/portability/equivalence_report/planted/report-complete-no-pathmap.md
+docs/lab/engineering/rounds/round7/equivalence/e03.md	proof notes of the move from Python to C++	-	0	0	1	6	4	-
+docs/lab/engineering/rounds/round7/equivalence/e04.md	proof notes of the move from Python to C++	-	0	0	1	10	4	-
+docs/lab/engineering/rounds/round7/equivalence/e05.md	proof notes of the move from Python to C++	-	0	0	1	9	4	-
+docs/lab/engineering/rounds/round7/equivalence/e06.md	proof notes of the move from Python to C++	-	0	0	1	7	4	-
+docs/lab/engineering/rounds/round7/equivalence/e07.md	proof notes of the move from Python to C++	-	0	1	1	7	4	tests/r6/e07/test_e07_entry.py
+docs/lab/engineering/rounds/round7/equivalence/e08.md	proof notes of the move from Python to C++	-	0	0	1	9	4	-
+docs/lab/engineering/rounds/round7/equivalence/e09.md	proof notes of the move from Python to C++	-	0	0	2	10	4	-
+docs/lab/engineering/rounds/round7/equivalence/e10.md	proof notes of the move from Python to C++	-	0	0	1	9	4	-
+docs/lab/engineering/rounds/round7/equivalence/e11.md	proof notes of the move from Python to C++	-	0	0	1	10	4	-
+docs/lab/engineering/rounds/round7/equivalence/e13.md	proof notes of the move from Python to C++	-	0	0	1	9	4	-
+docs/lab/engineering/rounds/round7/equivalence/e14.md	proof notes of the move from Python to C++	-	0	0	2	10	4	-
+docs/lab/engineering/rounds/round7/equivalence/e15.md	proof notes of the move from Python to C++	-	0	0	1	9	4	-
+docs/lab/engineering/rounds/round7/equivalence/e17.md	proof notes of the move from Python to C++	-	0	0	1	7	4	-
+docs/lab/engineering/rounds/round7/equivalence/e26.md	proof notes of the move from Python to C++	-	0	0	1	9	4	-
+docs/lab/engineering/rounds/round7/equivalence/e29.md	proof notes of the move from Python to C++	-	0	0	1	8	4	-
+docs/lab/engineering/rounds/round7/equivalence/e31.md	proof notes of the move from Python to C++	-	0	0	2	7	7	-
+docs/lab/engineering/rounds/round7/equivalence/e32.md	proof notes of the move from Python to C++	-	0	0	2	8	6	-
+docs/lab/engineering/rounds/round7/equivalence/e34.md	proof notes of the move from Python to C++	-	0	0	2	10	4	-
+docs/lab/engineering/rounds/round7/equivalence/e35.md	proof notes of the move from Python to C++	-	0	1	1	8	4	tests/r6/e35/test_e35.cpp
+docs/lab/engineering/rounds/round7/equivalence/e36.md	proof notes of the move from Python to C++	-	0	1	1	9	4	tests/r6/e36/test_e36.cpp
+docs/lab/engineering/rounds/round7/equivalence/e39.md	proof notes of the move from Python to C++	-	0	0	1	7	4	-
+docs/lab/engineering/rounds/round7/equivalence/e41.md	proof notes of the move from Python to C++	-	0	0	1	8	4	-
+docs/lab/engineering/rounds/round7/equivalence/e42.md	proof notes of the move from Python to C++	-	0	0	2	8	4	-
+docs/lab/engineering/rounds/round7/equivalence/e43.md	proof notes of the move from Python to C++	-	0	0	2	7	4	-
+docs/lab/engineering/rounds/round7/equivalence/e44.md	proof notes of the move from Python to C++	-	0	0	2	7	4	-
+docs/lab/engineering/rounds/round7/equivalence/e46.md	proof notes of the move from Python to C++	-	0	0	1	8	4	-
+docs/lab/engineering/rounds/round7/equivalence/e47.md	proof notes of the move from Python to C++	-	0	0	1	8	4	-
+docs/lab/engineering/rounds/round7/equivalence/e48.md	proof notes of the move from Python to C++	-	0	0	1	9	4	-
+docs/lab/engineering/rounds/round7/equivalence/e49.md	proof notes of the move from Python to C++	-	0	0	1	9	4	-
+docs/lab/engineering/rounds/round7/equivalence/e50.md	proof notes of the move from Python to C++	-	0	0	1	7	4	-
+docs/lab/engineering/rounds/round7/equivalence/e51.md	proof notes of the move from Python to C++	-	0	0	1	7	5	-
+docs/lab/engineering/rounds/round7/equivalence/e52.md	proof notes of the move from Python to C++	-	0	0	1	7	4	-
+docs/lab/engineering/rounds/round7/equivalence/e56.md	proof notes of the move from Python to C++	-	0	0	1	10	5	-
+docs/lab/engineering/rounds/round7/equivalence/e57.md	proof notes of the move from Python to C++	-	0	0	1	7	5	-
+docs/lab/engineering/rounds/round7/equivalence/e58.md	proof notes of the move from Python to C++	-	0	0	1	10	4	-
+docs/lab/engineering/rounds/round7/equivalence/e59.md	proof notes of the move from Python to C++	-	0	0	1	9	4	-
+docs/lab/engineering/rounds/round7/equivalence/e60.md	proof notes of the move from Python to C++	-	0	0	1	10	4	-
+docs/lab/engineering/rounds/round7/equivalence/e63.md	proof notes of the move from Python to C++	-	0	0	1	7	4	-
+docs/lab/engineering/rounds/round7/equivalence/e64.md	proof notes of the move from Python to C++	-	0	0	1	7	4	-
+docs/lab/engineering/rounds/round7/equivalence/e65.md	proof notes of the move from Python to C++	-	0	0	1	12	4	-
+docs/lab/engineering/rounds/round7/equivalence/evidence-slim.md	proof notes of the move from Python to C++	-	1	1	0	8	1	scripts/experiments/README.md
+docs/lab/engineering/rounds/round7/equivalence/orchestration.md	proof notes of the move from Python to C++	-	0	2	0	29	2	tests/governance/dispositions.json
+docs/lab/engineering/rounds/round7/equivalence/removal.md	proof notes of the move from Python to C++	-	1	1	0	9	1	scripts/experiments/README.md
+docs/lab/engineering/rounds/round7/equivalence/runner-slim.md	proof notes of the move from Python to C++	-	2	0	0	9	4	scripts/experiments/README.md
+docs/lab/engineering/rounds/round7/round7-plan.md	plans the ledger program reads	-	3	28	1	106	10	include/midigenesis/analysis/experiment_stats.h
+docs/lab/engineering/rounds/round7/track-b-runbook.md	engineering working pages	-	1	0	1	10	3	tools/repo_check/checks/track_b_runbook.cpp
+docs/lab/engineering/rounds/round8/amendments/001-no-manual-daw.md	engineering working pages	-	0	0	1	4	1	-
+docs/lab/engineering/rounds/round8/amendments/002-docs-tooling-reconciled.md	engineering working pages	-	0	0	1	1	1	-
+docs/lab/engineering/rounds/round8/design-questions.md	engineering working pages	-	0	1	0	7	2	tests/evidence/sources/dispositions.tsv
+docs/lab/engineering/rounds/round8/round8-inventory-draft.md	plans the ledger program reads	-	0	0	0	8	1	-
+docs/lab/engineering/rounds/round8/round8-master-plan.md	plans the ledger program reads	-	2	2	1	68	11	tools/ledger/commands.cpp
+docs/lab/engineering/rounds/round8/round8-plan.md	plans the ledger program reads	-	2	1	1	106	10	tools/ledger/commands.cpp
+docs/lab/engineering/runs/cli-backend-runbook.md	engineering working pages	-	0	1	2	5	1	tests/evidence/cli_backend/cli_backend.cmake
+docs/lab/engineering/runs/o-order.txt	engineering working pages	-	0	0	1	3	4	-
+docs/lab/engineering/runs/o-protocol.md	engineering working pages	-	1	0	0	3	0	scripts/experiments/study400/rc1_lanes.json
+docs/lab/engineering/runs/p1-protocol.md	engineering working pages	-	1	0	0	2	3	scripts/experiments/study400/rc1_lanes.json
+docs/lab/engineering/runs/p2-order.txt	engineering working pages	-	0	0	1	4	3	-
+docs/lab/engineering/runs/p2-protocol.md	engineering working pages	-	1	0	0	8	2	scripts/experiments/study400/rc1_lanes.json
+docs/lab/engineering/runs/p5-order.txt	engineering working pages	-	0	0	0	4	2	-
+docs/lab/engineering/runs/p5-protocol.md	engineering working pages	-	1	0	0	7	3	scripts/experiments/study400/rc1_lanes.json
+docs/lab/engineering/security/security.md	engineering working pages	-	0	0	0	6	7	-
+docs/lab/engineering/steer.md	plans the ledger program reads	-	3	6	2	131	19	tools/ledger/backlog.cpp
+docs/lab/ep-pilot/BIBLE.md	research, other folders	-	0	4	0	6	6	tests/fixtures/album/01_ignition.mgl
+docs/lab/ep-pilot/REPORT.md	research, other folders	-	1	1	1	6	5	include/midigenesis/composer/album.h
+docs/lab/history-words/README.md	other engineering pages	-	0	0	0	2	0	-
+docs/lab/history-words/engineering-joined-terms.txt	other engineering pages	-	1	1	0	9	1	tools/repo_check/checks/round_wording.cpp
+docs/lab/history-words/engineering-other-meanings.txt	other engineering pages	-	1	1	0	23	1	tools/repo_check/checks/round_wording.cpp
+docs/lab/history-words/research-terms.txt	other engineering pages	-	1	1	0	10	2	tools/repo_check/checks/round_wording.cpp
+docs/lab/literature-llm-composition.md	research, other folders	-	0	0	1	3	8	-
+docs/lab/macos.md	other engineering pages	-	26	13	2	27	7	.github/macos/known-build-failures.txt
+docs/lab/mcp-trial.md	research, other folders	-	2	1	1	15	13	src/evolution/melody_guards.cpp
+docs/lab/mg621-sentence/README.md	research, other folders	-	0	0	1	6	3	-
+docs/lab/owner/listening-loop.md	other engineering pages	-	0	0	0	2	7	-
+docs/lab/owner/owner-validation.md	other engineering pages	-	4	0	2	18	17	tools/repo_check/checks/owner_scripts.cpp
+docs/lab/p1/PLAN.md	research, other folders	-	0	0	0	4	2	-
+docs/lab/p1/RESULTS.md	research, other folders	-	1	9	2	20	13	scripts/experiments/corpus.py
+docs/lab/paper/README.md	research	-	0	0	1	8	6	-
+docs/lab/paper/SOURCES.md	research	-	1	0	1	7	2	tools/repo_check/data/generated-out-of-docs.tsv
+docs/lab/paper/adversarial-review.md	research	-	0	0	2	55	18	-
+docs/lab/paper/archive/review-wave2/BRIEF-fact-audit.md	research	-	0	0	1	4	2	-
+docs/lab/paper/argument-nodes/C01.md	research	-	1	0	1	26	3	tools/repo_check/checks/research_proposals.cpp
+docs/lab/paper/argument-nodes/C02.md	research	-	0	0	1	14	3	-
+docs/lab/paper/argument-nodes/C05.md	research	-	0	0	1	16	3	-
+docs/lab/paper/argument-nodes/C10.md	research	-	0	0	1	12	3	-
+docs/lab/paper/argument-nodes/C11.md	research	-	0	0	1	13	3	-
+docs/lab/paper/argument-nodes/C16.md	research	-	0	0	1	15	2	-
+docs/lab/paper/argument-nodes/C17.md	research	-	0	0	1	17	3	-
+docs/lab/paper/argument-nodes/C18.md	research	-	0	0	1	17	2	-
+docs/lab/paper/assertionoutline.md	research	-	2	9	2	27	15	src/analysis/metric_registry.cpp
+docs/lab/paper/candidate-studies.md	research	-	0	0	1	9	10	-
+docs/lab/paper/deviations.md	research	yes	2	4	1	27	27	src/analysis/metric_registry.cpp
+docs/lab/paper/exp/x8-plan.md	research	-	0	1	1	14	12	tests/fixtures/r6_corpus_census/x8-results.md
+docs/lab/paper/exp/x8-results.md	research	-	1	2	2	22	19	tools/repo_check/data/generated-out-of-docs.tsv
+docs/lab/paper/experiments.md	research	yes	3	17	1	166	24	src/analysis/metric_registry.cpp
+docs/lab/paper/findings-backlog.md	research	-	0	0	2	18	8	-
+docs/lab/paper/manuscript.md	research	-	6	8	2	79	34	scripts/experiments/citations.py
+docs/lab/paper/reviews.md	research	-	0	0	1	13	7	-
+docs/lab/paper/rules/RP-239-roles-vs-single-agent.md	research	-	0	0	0	2	0	-
+docs/lab/paper/rules/RP-240-plan-vs-direct-notes.md	research	-	0	0	0	2	0	-
+docs/lab/paper/rules/RP-241-constrained-decoding-repair.md	research	-	0	0	1	2	0	-
+docs/lab/paper/rules/RP-242-tool-grounding.md	research	-	0	0	1	2	0	-
+docs/lab/paper/rules/RP-245-memorisation-copy-licence.md	research	-	0	0	0	2	0	-
+docs/lab/paper/rules/RP-251-info-paper-evidence.md	research	-	0	0	0	2	0	-
+docs/lab/paper/rules/RP-388-register-conventions.md	research	-	0	0	2	2	1	-
+docs/lab/paper/rules/RP-413-power-and-null-results.md	research	-	0	0	0	2	0	-
+docs/lab/paper/rules/RP-485-record-correction.md	research	-	0	0	1	3	1	-
+docs/lab/paper/rules/RP-492-claim-and-coverage-wording.md	research	-	0	0	1	2	0	-
+docs/lab/paper/rules/RP-723-ledger-schema.md	research	-	0	0	1	3	2	-
+docs/lab/paper/scope.md	research	-	0	0	1	53	5	-
+docs/lab/paper/seed-literature.md	research	-	0	0	0	3	4	-
+docs/lab/paper/technical-report.md	research	-	1	0	2	20	12	tools/repo_check/checks/manuscript_markers.cpp
+docs/lab/paper/v2/closing-records-2026-12-12.md	research	-	0	0	0	13	2	-
+docs/lab/paper/v2/decision-rules.md	research	-	0	1	2	45	23	tests/resources/generated/engineering/backlog/backlog.md
+docs/lab/paper/v2/deviation-log.md	research	yes	4	1	2	50	38	tools/evidence/entries/e04.cpp
+docs/lab/paper/v2/equivalence-checklist.md	research	-	1	7	1	85	21	include/midigenesis/analysis/py_sum.h
+docs/lab/paper/v2/paid-supplement-draft.md	research	yes	0	0	1	13	14	-
+docs/lab/paper/v2/paid-supplement-row-draft.md	research	-	0	0	1	6	4	-
+docs/lab/paper/v2/placeholders.md	research	-	0	1	2	8	7	tests/resources/generated/engineering/backlog/backlog.md
+docs/lab/paper/v2/rc1-discussion-rules.md	research	-	0	0	1	2	1	-
+docs/lab/paper/v2/redteam-brief.md	research	-	0	0	0	8	5	-
+docs/lab/paper/v2/reproduction-C.md	research	yes	0	0	0	6	3	-
+docs/lab/paper/v2/reproduction-plan.md	research	yes	0	0	0	7	7	-
+docs/lab/paper/v2/reproduction-rules.md	research	yes	7	17	2	55	31	include/midigenesis/core/python_math.h
+docs/lab/paper/v2/rp031-protocol.md	research	yes	0	0	1	11	14	-
+docs/lab/paper/v2/rp031-report-v2.md	research	yes	0	0	2	5	2	-
+docs/lab/paper/v2/rp031-report.md	research	yes	0	0	1	8	10	-
+docs/lab/paper/v2/rp031-stage1-commands.md	research	yes	0	0	1	15	16	-
+docs/lab/paper/validation-report.md	research	-	0	1	2	14	10	tests/r6/paper/citations/rule_parity.cmake
+docs/lab/params/REPORT.md	research, other folders	-	0	1	0	5	6	tests/core_standalone/chord_aware_engines_check.cpp
+docs/lab/pipeline-map.md	research, other folders	-	0	0	1	3	10	-
+docs/lab/process/cleanup-2026-12/docs-inventory.md	other engineering pages	-	0	0	0	5	2	-
+docs/lab/process/cleanup-2026-12/path-map.md	other engineering pages	-	0	0	0	3	2	-
+docs/lab/process/cleanup-2026-12/scripts-inventory.md	other engineering pages	-	0	0	2	5	8	-
+docs/lab/process/cpp-tooling-renames.md	other engineering pages	-	1	0	0	7	3	tools/repo_check/data/generated-out-of-docs.tsv
+docs/lab/process/documentation-modernization.md	other engineering pages	-	0	0	1	9	3	-
+docs/lab/process/rp186-engineering-followup.md	research, other folders	-	0	0	1	8	1	-
+docs/lab/process/scripts-consolidation-plan.md	other engineering pages	-	8	0	2	12	13	cmake/agent_slot.cmake
+docs/lab/process/speckit.md	other engineering pages	-	1	0	0	9	5	tools/repo_check/checks/no_python_tooling.cpp
+docs/lab/process/stale-script-refs-rp181.md	research, other folders	-	0	0	2	8	3	-
+docs/lab/production-strategy.md	research, other folders	-	1	1	2	13	19	include/midigenesis/orchestration/batch_campaign.h
+docs/lab/reference/README.md	long reference pages	-	0	1	1	3	7	tests/resources/generated/engineering/backlog/backlog.md
+docs/lab/reference/architecture/adr/0001-qt-free-network-free-core.md	long reference pages	-	0	0	1	2	5	-
+docs/lab/reference/architecture/adr/0002-mgl-in-core.md	long reference pages	-	0	0	0	2	5	-
+docs/lab/reference/architecture/adr/0003-orchestration-state-in-core.md	long reference pages	-	0	0	0	2	5	-
+docs/lab/reference/architecture/adr/0004-provider-transport-in-service-layer.md	long reference pages	-	0	0	0	2	5	-
+docs/lab/reference/architecture/adr/0005-mcp-tool-service-process.md	long reference pages	-	0	0	0	2	5	-
+docs/lab/reference/architecture/adr/0006-cli-and-studio-composition.md	long reference pages	-	0	0	0	2	5	-
+docs/lab/reference/architecture/adr/0007-unified-provider-factory.md	long reference pages	-	1	0	0	3	6	tools/repo_check/checks/architecture.cpp
+docs/lab/reference/architecture/adr/0008-workspace-single-authority.md	long reference pages	-	0	0	1	3	5	-
+docs/lab/reference/architecture/boundaries.md	long reference pages	-	0	0	0	5	5	-
+docs/lab/reference/architecture/portability.md	long reference pages	-	0	0	2	4	8	-
+docs/lab/reference/catalog/README.md	long reference pages	-	0	0	0	2	6	-
+docs/lab/reference/cli/cookbook-experiments.md	descriptions of formats and measures	-	2	1	1	7	3	src/cli/studio/studio_cli_reference.cpp
+docs/lab/reference/cli/studio-cli.md	long reference pages	-	1	0	1	16	7	src/cli/studio/studio_core.h
+docs/lab/reference/evolution/mutation-catalog.md	long reference pages	-	1	0	1	7	5	src/evolution/mutation_catalog.cpp
+docs/lab/reference/guides/ai-composer.md	long reference pages	-	1	0	1	6	11	tools/repo_check/checks/guide_facts.cpp
+docs/lab/reference/guides/api-mcp-setup.md	long reference pages	-	0	0	0	3	7	-
+docs/lab/reference/guides/arrangement-templates.md	long reference pages	-	0	1	1	3	6	tests/unit/test_arrangement_templates.cpp
+docs/lab/reference/guides/build.md	long reference pages	-	0	0	1	3	10	-
+docs/lab/reference/guides/campaigns.md	long reference pages	-	0	1	1	4	4	tests/repo_check/drivers/r6-288-perf-runners.cmake
+docs/lab/reference/guides/composer-session.md	long reference pages	-	0	0	0	3	4	-
+docs/lab/reference/guides/daw-compatibility.md	long reference pages	-	4	3	2	15	12	cmake/owner/reaper_import.cmake
+docs/lab/reference/guides/developer-architecture.md	long reference pages	-	2	0	1	4	7	tools/repo_check/checks/guide_facts.cpp
+docs/lab/reference/guides/engines.md	long reference pages	-	0	0	1	2	6	-
+docs/lab/reference/guides/generator-browser.md	long reference pages	-	0	0	1	2	3	-
+docs/lab/reference/guides/generator-pipelines.md	long reference pages	-	0	0	1	3	6	-
+docs/lab/reference/guides/genre-profiles.md	long reference pages	-	0	1	1	4	8	tests/unit/test_genre_profiles.cpp
+docs/lab/reference/guides/instrument-preview.md	long reference pages	-	0	0	1	3	6	-
+docs/lab/reference/guides/pairwise-judge.md	long reference pages	-	0	0	1	2	3	-
+docs/lab/reference/guides/privacy-security.md	long reference pages	-	1	0	1	4	11	tools/repo_check/checks/guide_facts.cpp
+docs/lab/reference/guides/professional.md	long reference pages	-	1	0	1	2	5	tools/repo_check/checks/user_guides.cpp
+docs/lab/reference/guides/prompt-aliases.md	long reference pages	-	2	0	1	3	5	src/analysis/analysis.cpp
+docs/lab/reference/guides/provider-operations.md	long reference pages	-	2	2	2	5	14	src/ai/provider/response_isolation.cpp
+docs/lab/reference/guides/provider-privacy-notice.md	long reference pages	-	1	0	1	5	8	tools/repo_check/checks/provider_privacy.cpp
+docs/lab/reference/guides/quickstart.md	long reference pages	-	1	0	1	2	11	tools/repo_check/checks/user_guides.cpp
+docs/lab/reference/guides/regression-library.md	long reference pages	-	0	0	0	2	1	-
+docs/lab/reference/guides/song-and-album.md	long reference pages	-	3	0	1	4	5	cmake/MidiGenesisInstall.cmake
+docs/lab/reference/guides/troubleshooting.md	long reference pages	-	1	0	1	2	8	tools/repo_check/checks/guide_audit_facts.cpp
+docs/lab/reference/guides/tutorial.md	long reference pages	-	0	0	2	4	9	-
+docs/lab/reference/guides/visual-bridge.md	long reference pages	-	1	0	1	3	6	cmake/MidiGenesisInstall.cmake
+docs/lab/reference/guides/workspace-cli.md	long reference pages	-	1	0	1	3	11	cmake/MidiGenesisInstall.cmake
+docs/lab/reference/guides/workspace-format.md	long reference pages	-	3	0	2	2	11	tools/repo_check/checks/guide_audit_facts.cpp
+docs/lab/reference/mcp/end-to-end.md	long reference pages	-	0	1	1	2	5	tests/core_standalone/mcp_check.cpp
+docs/lab/reference/mcp/host-configuration.md	long reference pages	-	2	0	1	5	8	include/midigenesis/mcp/host_config.h
+docs/lab/reference/mcp/protocol.md	long reference pages	-	6	4	1	3	9	include/midigenesis/mcp/protocol.h
+docs/lab/reference/metrics/README.md	long reference pages	-	0	0	0	2	7	-
+docs/lab/reference/metrics/calibration.md	long reference pages	-	0	1	1	2	6	tests/unit/test_calibration.cpp
+docs/lab/reference/metrics/evaluation-view.md	long reference pages	-	0	0	0	2	4	-
+docs/lab/reference/metrics/preferences.md	long reference pages	-	0	0	0	2	4	-
+docs/lab/reference/metrics/ranking.md	long reference pages	-	0	0	1	4	5	-
+docs/lab/reference/mgl/README.md	long reference pages	-	0	2	0	9	13	tests/core_standalone/mgl_pressure_check.cpp
+docs/lab/reference/mgl/grammar.md	long reference pages	-	0	0	0	2	4	-
+docs/lab/reference/production/daw-import-checklist.md	long reference pages	-	0	1	0	5	5	tests/generators/CMakeLists.txt
+docs/lab/reference/production/lane-layouts.md	long reference pages	-	0	0	0	5	2	-
+docs/lab/reference/production/midi-production-export.md	long reference pages	-	0	0	0	9	5	-
+docs/lab/reference/root/CONTRIBUTING.md	long reference pages	-	0	0	0	4	2	-
+docs/lab/reference/root/README.md	long reference pages	-	0	0	1	5	3	-
+docs/lab/reference/samples/README.md	long reference pages	-	0	0	0	2	9	-
+docs/lab/research-review-audit/agents-1210/a5-r8-stats-rulings-draft.md	research	-	0	0	2	2	2	-
+docs/lab/research-review-audit/agents-1210b/b14-study400-brief-set-protocol.md	research	-	0	0	2	2	1	-
+docs/lab/research-review-audit/agents-1210b/b63-e31-round8-proposals.md	research	-	0	0	1	3	0	-
+docs/lab/research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md	research	-	0	0	1	3	5	-
+docs/lab/research-review-audit/agents-1210b/b9-fullsong-route-handoff.md	research	-	0	0	1	7	2	-
+docs/lab/research-review-audit/agents-1210b/b98/part-5-requests-receipts.md	research	-	0	0	1	2	1	-
+docs/lab/research-review-audit/agents-1210b/h1-staging/wall_ms-trace.md	research	-	0	0	0	2	0	-
+docs/lab/research-review-audit/agents-1210b/q9-q11/q10-cases-v2.md	research	-	0	5	0	13	1	tests/oracles/ne5/Q10LineageReceipts.cmake
+docs/lab/research-review-audit/agents-1210b/q9-q11/q10-cases.md	research	-	0	1	0	8	2	tests/oracles/ne5/q10/inputs/q10-cases-v2.md
+docs/lab/research-review-audit/agents-1210b/q9-q11/q10-rule-v2.md	research	-	0	3	0	10	1	tests/oracles/ne5/Q10LineageReceipts.cmake
+docs/lab/research-review-audit/agents-1210b/q9-q11/q10-rule.md	research	-	0	1	0	6	2	tests/oracles/ne5/q10/inputs/q10-rule-v2.md
+docs/lab/research-review-audit/agents-1210b/q9-q11/q9-rule-v2.md	research	-	0	0	0	2	0	-
+docs/lab/research-review-audit/design-gap-routes.md	research	-	1	0	2	6	8	include/midigenesis/evolution/scoped_request.h
+docs/lab/research-review-audit/g21d-key-profile.md	research	-	0	2	1	4	1	tests/oracles/lock/contract/expected.json
+docs/lab/research-review-audit/lit-sweep-integration.md	research	-	0	1	1	2	4	tests/fixtures/style-bands/literature/C13.json
+docs/lab/research-review-audit/mg1106-port-rules-goldens.md	research	-	0	2	0	5	2	tests/core_standalone/findings_check.cpp
+docs/lab/research-review-audit/midi-frozen-vs-optimised-draft.md	research	-	0	0	1	3	3	-
+docs/lab/research-review-audit/midi-lane-studies-protocol.md	research	-	0	0	1	4	7	-
+docs/lab/research-review-audit/option3-400-proposal.md	research	-	0	0	2	4	7	-
+docs/lab/research-review-audit/paper-package-manifest.md	research	-	0	0	1	2	2	-
+docs/lab/research-review-audit/r08-full-reads.md	research	-	0	1	0	2	6	tests/fixtures/style-bands/literature/C13.json
+docs/lab/research-review-audit/r08-register-integration.md	research	-	0	1	0	2	2	tests/fixtures/style-bands/literature/C13.json
+docs/lab/research-review-audit/r14-audit-rules.md	research	-	1	3	1	4	2	tools/evidence/audit/audit.h
+docs/lab/research-review-audit/r14-brief-authoring.md	research	-	0	2	2	4	6	tests/evidence/audit/goldens-text.json
+docs/lab/research-review-audit/rc1-disclosure-register.md	research	yes	0	0	2	12	7	-
+docs/lab/research-review-audit/rc1-fill-crosswalk.md	research	-	0	0	1	2	3	-
+docs/lab/research-review-audit/rc1-supplement-block-checks.md	research	yes	0	0	1	8	6	-
+docs/lab/research-review-audit/rc1-supplement-spend-plan.md	research	yes	0	0	1	8	9	-
+docs/lab/research-review-audit/register-identity-fixes.md	research	-	0	1	0	2	2	tests/fixtures/style-bands/literature/C16.json
+docs/lab/research-review-audit/rev01-archive-reconciliation.md	research	-	0	2	1	3	6	tests/fixtures/style-bands/literature/C13.json
+docs/lab/research-review-audit/rev02-source-audit.md	research	-	0	3	0	3	8	tests/fixtures/style-bands/literature/C13.json
+docs/lab/research-review-audit/rev10-round8-handoff.md	research	-	0	0	2	9	7	-
+docs/lab/research-review-audit/rev12-construct-checks.md	research	-	0	1	2	4	9	tests/r6/metamorphic/relation_declarations_check.cpp
+docs/lab/research-review-audit/rev13-reproduction-plan.md	research	yes	0	0	1	6	11	-
+docs/lab/research-review-audit/rev13-status-2026-12-09.md	research	yes	0	0	1	4	0	-
+docs/lab/research-review-audit/rr-replication-protocol.md	research	-	0	0	1	5	4	-
+docs/lab/research-review-audit/rulings-2026-12-10.md	research	-	0	3	2	93	13	tests/oracles/lock/contract/expected.json
+docs/lab/research-review-audit/s6-golden-cases.md	research	-	0	30	0	6	4	tests/fixtures/pins-manifest.json
+docs/lab/research-review-audit/study400-exploratory-design-redteam.md	research	-	0	0	1	2	2	-
+docs/lab/research-review-audit/study400-owner-packet-1.md	research	-	0	0	2	2	1	-
+docs/lab/research-review-audit/t1b-protocol.md	research	-	0	0	1	5	4	-
+docs/lab/research-review-audit/t2-order.txt	research	-	0	0	1	4	4	-
+docs/lab/research-review-audit/trackA-commands-redteam.md	research	yes	0	0	1	4	1	-
+docs/lab/research-review-audit/trackA-commands.md	research	yes	0	0	0	5	8	-
+docs/lab/research-review-audit/uncounted-direct-ratings.md	research	-	0	1	0	2	3	tests/fixtures/style-bands/literature/C13.json
+docs/lab/research-review-audit/x06-research-closeout-checklist.md	research	-	0	0	1	9	4	-
+docs/lab/research-review.md	research	-	1	1	1	16	14	tools/repo_check/checks/research_review.cpp
+docs/lab/round6/e17-transition-variants/README.md	research	-	0	0	1	2	1	-
+docs/lab/round6/experiments-r6.md	research	yes	13	35	2	186	48	include/midigenesis/orchestration/autonomy_loop.h
+docs/lab/round6/inventory.md	research	-	7	7	2	128	12	tools/evidence/claims.h
+docs/lab/round6/prompts.md	research	-	3	4	2	87	24	tools/evidence/experiments.h
+docs/lab/round6/round6-plan.md	research	-	4	0	2	19	16	tools/ledger/commands.cpp
+docs/lab/round7/residual-python-baseline.md	research	-	0	5	2	60	6	tests/governance/dispositions.json
+docs/lab/round8/inventory-review.md	research	-	0	0	2	8	4	-
+docs/lab/round8/oracle-independence.md	research	-	0	0	1	6	7	-
+docs/lab/songwriter-guide.md	research, other folders	-	2	1	2	21	14	include/midigenesis/arrange/register_planner.h
+docs/licenses/THIRD_PARTY_NOTICES.md	public pages, licences, instructions	-	5	4	1	22	18	.github/workflows/linux-ci.yml
+docs/licenses/texts/GFDL-1.3.txt	public pages, licences, instructions	-	1	0	0	6	2	cmake/MidiGenesisInstall.cmake
+docs/licenses/texts/LGPL-3.0.txt	public pages, licences, instructions	-	1	0	0	6	1	cmake/MidiGenesisInstall.cmake
+docs/mcp/README.md	public pages, licences, instructions	-	4	3	0	11	7	cmake/MidiGenesisInstall.cmake
+docs/mgl/README.md	public pages, licences, instructions	-	1	6	1	26	20	src/mgl/grammar_export.cpp
+docs/mgl/grammar.md	public pages, licences, instructions	-	4	10	1	21	12	include/midigenesis/mgl/directives.h
+docs/mgl/grammar/versioning.md	public pages, licences, instructions	-	1	8	1	12	5	tools/repo_check/checks/mgl_grammar_diff.cpp
+docs/samples/README.md	public pages, licences, instructions	-	0	1	0	10	10	tests/docs/jargon/maintained-docs.txt
+examples/README.md	public pages, licences, instructions	-	1	1	0	11	6	tools/repo_check/checks/docs_check.cpp
+scripts/README.md	public pages, licences, instructions	-	1	2	1	33	12	tools/repo_check/checks/no_python_tooling.cpp
+scripts/experiments/README.md	public pages, licences, instructions	-	0	3	1	127	8	tests/docs/jargon/maintained-docs.txt
+tests/album/checks/README.md	short notes beside test data	-	0	1	0	1	0	tests/docs/jargon/maintained-docs.txt
+tests/cli/studio/album_export/README.md	short notes beside test data	-	0	1	0	2	1	tests/docs/jargon/maintained-docs.txt
+tests/cli/studio/script/census/README.md	short notes beside test data	-	0	1	0	3	0	tests/docs/jargon/maintained-docs.txt
+tests/core/r6_archive/README.md	short notes beside test data	-	0	0	0	3	0	-
+tests/daw/fixtures/fresh_export/README.md	short notes beside test data	-	0	0	0	2	0	-
+tests/docs/jargon/planted/pattern/README.md	test input that looks like a page	-	0	2	0	2	0	tests/docs/jargon/jargon.cmake
+tests/evidence/reproduce_labels/README.md	test input that looks like a page	-	0	1	1	1	0	tests/docs/jargon/maintained-docs.txt
+tests/evidence/sources/fixtures/claims/SOURCES.md	test input that looks like a page	-	0	0	0	1	0	-
+tests/evidence/sources/fixtures/keys/SOURCES.md	test input that looks like a page	-	0	0	0	1	0	-
+tests/evidence/sources/fixtures/privacy/SOURCES.md	test input that looks like a page	-	0	0	0	1	0	-
+tests/evidence/sources/fixtures/recount/SOURCES.md	test input that looks like a page	-	0	0	0	1	0	-
+tests/fixtures/autogen_guard/README.md	short notes beside test data	-	0	1	0	2	0	tests/docs/jargon/maintained-docs.txt
+tests/fixtures/claude_cli/README.md	short notes beside test data	-	0	1	0	1	0	tests/docs/jargon/maintained-docs.txt
+tests/fixtures/gen1146/README.md	short notes beside test data	-	0	1	0	1	0	tests/docs/jargon/maintained-docs.txt
+tests/fixtures/listening_loop/README.md	short notes beside test data	-	0	1	0	2	0	tests/docs/jargon/maintained-docs.txt
+tests/fixtures/mg1127/README.md	short notes beside test data	-	0	1	0	1	0	tests/docs/jargon/maintained-docs.txt
+tests/fixtures/mg1133/README.md	notes inside frozen test data (hash recorded)	-	0	1	0	2	0	tests/fixtures/pins-manifest.json
+tests/fixtures/mg1134/README.md	test input that looks like a page	-	0	0	0	1	0	-
+tests/fixtures/mg1147/README.md	short notes beside test data	-	0	1	0	2	0	tests/docs/jargon/maintained-docs.txt
+tests/fixtures/mg1212/README.md	short notes beside test data	-	0	1	0	1	0	tests/docs/jargon/maintained-docs.txt
+tests/fixtures/mg1214/README.md	short notes beside test data	-	0	1	0	1	0	tests/docs/jargon/maintained-docs.txt
+tests/fixtures/mgl/energy/README.md	short notes beside test data	-	0	1	0	3	0	tests/docs/jargon/maintained-docs.txt
+tests/fixtures/mgl/lint/README.md	short notes beside test data	-	0	1	0	3	1	tests/docs/jargon/maintained-docs.txt
+tests/fixtures/musicxml/xsd-4.0/SOURCE.md	notes inside frozen test data (hash recorded)	-	0	1	0	4	0	tests/fixtures/pins-manifest.json
+tests/fixtures/r6/README.md	test input that looks like a page	-	0	0	1	4	4	-
+tests/fixtures/r6/album-briefs/README.md	short notes beside test data	-	0	0	0	2	0	-
+tests/fixtures/r6/album-reuse/README.md	test input that looks like a page	-	1	1	0	2	0	tools/evidence/fixtures_e32.cpp
+tests/fixtures/r6/archive/README.md	short notes beside test data	-	0	0	0	2	0	-
+tests/fixtures/r6_decompile_overlap/x8/SOURCES.md	notes inside frozen test data (hash recorded)	-	0	1	0	6	0	tests/fixtures/pins-manifest.json
+tests/fixtures/r6_screen/README.md	short notes beside test data	-	0	0	0	2	0	-
+tests/fixtures/round5/mg620/README.md	short notes beside test data	-	0	0	0	2	0	-
+tests/fixtures/screen_modes/README.md	short notes beside test data	-	0	0	0	1	0	-
+tests/governance/gate_core_step/planted/README.md	test input that looks like a page	-	0	0	0	1	0	-
+tests/governance/r8/README.md	short notes beside test data	-	0	0	0	2	1	-
+tests/governance/repo_structure/test_audit/README.md	test input that looks like a page	-	0	0	0	2	1	-
+tests/harness/planted/allowlist/README.md	test input that looks like a page	-	0	0	0	2	0	-
+tests/harness/planted/mutation/README.md	test input that looks like a page	-	0	0	0	2	0	-
+tests/journeys/README.md	short notes beside test data	-	0	1	0	2	1	tests/docs/jargon/maintained-docs.txt
+tests/journeys/r6/README.md	short notes beside test data	-	0	0	0	6	2	-
+tests/ledger_cpp/fixtures/README.md	short notes beside test data	-	0	1	0	7	0	tests/docs/jargon/maintained-docs.txt
+tests/ledger_cpp/start_labels/README.md	test input that looks like a page	-	0	1	0	2	0	tests/docs/jargon/maintained-docs.txt
+tests/oracles/fileformat/contract/README.md	notes inside frozen test data (hash recorded)	-	0	1	0	6	1	tests/fixtures/pins-manifest.json
+tests/oracles/lock/PROTOCOL.md	independence notes of the five oracles	-	0	0	0	6	0	-
+tests/oracles/lock/contract/README.md	notes inside frozen test data (hash recorded)	-	0	1	0	7	1	tests/docs/jargon/maintained-docs.txt
+tests/oracles/ne5/PROTOCOL.md	independence notes of the five oracles	-	0	0	0	3	0	-
+tests/oracles/ne5/contract/README.md	notes inside frozen test data (hash recorded)	-	0	1	0	6	1	tests/docs/jargon/maintained-docs.txt
+tests/oracles/ne5/q10/README.md	short notes beside test data	-	0	1	0	3	0	tests/docs/jargon/maintained-docs.txt
+tests/oracles/ne5/q10/inputs/SOURCE.md	notes inside frozen test data (hash recorded)	-	0	1	0	3	0	tests/fixtures/pins-manifest.json
+tests/oracles/planted/strict_constant/PROTOCOL.md	test input that looks like a page	-	0	0	0	1	0	-
+tests/oracles/planted/strict_header/PROTOCOL.md	test input that looks like a page	-	0	0	0	1	0	-
+tests/oracles/planted/strict_theory_header/PROTOCOL.md	test input that looks like a page	-	0	0	0	1	0	-
+tests/oracles/q11/PROTOCOL.md	independence notes of the five oracles	-	0	0	0	2	0	-
+tests/oracles/stats_methods/PROTOCOL.md	independence notes of the five oracles	-	0	1	0	9	0	tests/oracles/stats_methods/parity/ThreeWayParity.cmake
+tests/oracles/stats_methods/contract/README.md	notes inside frozen test data (hash recorded)	-	0	1	0	7	1	tests/docs/jargon/maintained-docs.txt
+tests/oracles/theory/PROTOCOL.md	independence notes of the five oracles	-	0	0	0	7	0	-
+tests/oracles/theory/contract/README.md	notes inside frozen test data (hash recorded)	-	0	1	0	6	1	tests/docs/jargon/maintained-docs.txt
+tests/r6/album_arc/README.md	short notes beside test data	-	0	1	0	4	1	tests/r6/album_arc/r6_studio_album_arc.cmake
+tests/r6/autonomy/album_duplicates/README.md	short notes beside test data	-	0	0	0	5	0	-
+tests/r6/autonomy/album_motif/README.md	short notes beside test data	-	0	0	0	3	0	-
+tests/r6/autonomy/album_sequence/README.md	short notes beside test data	-	0	0	0	3	0	-
+tests/r6/autonomy/scripts/README.md	short notes beside test data	-	1	2	1	33	12	tools/repo_check/checks/no_python_tooling.cpp
+tests/r6/autonomy/similarity_repr/README.md	short notes beside test data	-	0	0	0	3	0	-
+tests/r6/critique/check/README.md	short notes beside test data	-	0	0	0	2	0	-
+tests/r6/critique/consistency/README.md	short notes beside test data	-	0	0	0	2	0	-
+tests/r6/critique/counterfactual/README.md	short notes beside test data	-	0	0	0	5	0	-
+tests/r6/critique/matcher/README.md	short notes beside test data	-	0	0	0	4	0	-
+tests/r6/critique/splitter/README.md	short notes beside test data	-	0	0	0	4	0	-
+tests/r6/critique/stored/README.md	short notes beside test data	-	0	0	1	3	5	-
+tests/r6/critique/validation_set/README.md	notes inside frozen test data (hash recorded)	-	1	5	1	4	4	include/midigenesis/analysis/critique_set.h
+tests/r6/e32/README.md	short notes beside test data	-	0	1	0	3	0	tests/r6/experiments.cmake
+tests/r6/end_user_paths/README.md	short notes beside test data	-	0	0	0	5	1	-
+tests/r6/faults-v2/README.md	notes inside frozen test data (hash recorded)	-	0	0	0	4	0	-
+tests/r6/faults/README.md	notes inside frozen test data (hash recorded)	-	2	2	0	9	1	include/midigenesis/analysis/fault_suite.h
+tests/r6/gate_workflow/fixtures/README.md	short notes beside test data	-	0	0	0	6	0	-
+tests/r6/metamorphic/briefs/README.md	notes inside frozen test data (hash recorded)	-	2	2	1	5	6	tools/repo_check/data/research/register/sources.jsonl
+tests/r6/metamorphic/plan_path/README.md	notes inside frozen test data (hash recorded)	-	0	1	0	3	0	tests/governance/r8/mg965_reconciliation.tsv
+tests/r6/mgl/versions/README.md	short notes beside test data	-	0	0	0	3	1	-
+tests/r6/mgl_parity/SOURCES.md	notes inside frozen test data (hash recorded)	-	0	1	0	5	1	tests/fixtures/pins-manifest.json
+tests/r6/paper/citations/fixtures/paper/SOURCES.md	test input that looks like a page	-	0	0	0	4	1	-
+tests/r6/transforms/README.md	short notes beside test data	-	0	0	0	4	0	-

@@ -100,7 +100,7 @@ Result<Composition> readSong(const std::string& path, std::uint64_t compileSeed,
     if (path.empty()) return Result<Composition>::fail(std::string("studio.usage.") + what, std::string("give --") + what + " FILE");
     const auto fmt = ws::legacyFormatForPath(path);
     if (!fmt || *fmt == ws::LegacyFormat::Journal)
-        return Result<Composition>::fail(std::string("studio.usage.") + what + "_format", "a song must be a .mgl, .json, .mid, .midi or .mgproj file");
+        return Result<Composition>::fail(std::string("studio.usage.") + what + "_format", "a song must be a .mgl, .json, .mid, .midi, .mgproj or song text (.txt) file");
     if (!fs::is_regular_file(pathFromUtf8(path), ec)) return Result<Composition>::fail(std::string("studio.io.") + what, std::string("the ") + what + " file cannot be read");
     auto r = ws::readLegacy(path, *fmt, compileSeed);
     if (!r) return Error{"studio.validation." + r.error().code, r.error().message};

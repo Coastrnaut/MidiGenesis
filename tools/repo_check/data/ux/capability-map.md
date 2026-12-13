@@ -25,7 +25,7 @@ Field rules (contract: specs/309-mg-309-information-architecture/contracts/capab
 
 Cross-reference hooks:
 
-- MG-302 (baseline UX inventory, produced concurrently): when `docs/lab/engineering/rounds/round3/ux/*inventory*.json` is merged, the
+- MG-302 (baseline UX inventory, produced concurrently): when `tools/repo_check/data/ux/*inventory*.json` is merged, the
   checker also requires every `objectName` in it to be mapped. Until then it prints "MG-302 cross-check: skipped".
 - MG-303 (task analysis): verify discovery paths against the journey flows when merged; duplicated provider controls
   flagged below are input for consolidation.
@@ -1258,6 +1258,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `closeDiscardButton` | control | Close anyway (discard) button of the failed-save close prompt | Global | Both | Shown in the failed-save close prompt | 0 | RP-178 F2-01: the only answer that closes while saving fails |
 | `newSongInWorkspaceBox` | control | Message box of File > New in a song workspace | Global | Both | Shown by File > New (Ctrl+N) when a song workspace is open | 1 | RP-178 F7-03: New song... / Empty this song / Cancel; nothing changes without an answer |
 | `importUnsavedBox` | control | Message box of File > Import MIDI when the song has unsaved changes | Global | Both | Shown by File > Import MIDI on an unsaved legacy song | 1 | MG-1075: Save / Discard / Cancel; nothing changes without an answer |
+| `songTextReport` | control | Message box after opening a song text with lines that could not be read | Global | Both | Shown by File > Open or File > Import MIDI on a .txt song text | 1 | MG-3545: names each line with its number; the song is already open, the text file is not changed |
 | `newEmptyThisSongButton` | control | Empty this song button of the File > New prompt | Global | Both | Shown in the File > New prompt of a song workspace | 1 | RP-178 F7-03: records an empty song as a new version; Undo brings the song back |
 | `dialog:recovery` | dialog | Message box on start when a journal exists | History | Both | Shown on start; later the recovery browser in History | 0 | MG-311 recovery wireframe |
 | `dialog:about` | dialog | Help > About message box | Global | Both | Help menu > About | 2 |  |

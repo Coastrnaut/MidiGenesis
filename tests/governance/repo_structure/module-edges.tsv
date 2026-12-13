@@ -11,7 +11,7 @@ analysis	core	76
 analysis	evolution	1	cycle
 analysis	export	2	cycle
 analysis	generators	3	cycle
-analysis	mgl	5	
+analysis	mgl	5	cycle
 analysis	midi	5	
 analysis	theory	9	cycle
 arrange	analysis	1	
@@ -73,6 +73,7 @@ export	analysis	1	cycle
 export	core	19	
 export	generators	1	
 export	midi	7	
+export	theory	1	
 generators	analysis	1	cycle
 generators	core	11	
 generators	midi	1	cycle
@@ -107,6 +108,7 @@ mcp	midi	2
 mcp	orchestration	12	
 mcp	theory	6	
 mcp	workspace	5	
+mgl	analysis	1	cycle
 mgl	arrange	1	
 mgl	core	45	
 mgl	generators	12	

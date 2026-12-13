@@ -30,6 +30,9 @@ struct FluidApi {
     int (*pitchBend)(void*, int, int) = nullptr;
     int (*writeFloat)(void*, int, void*, int, int, void*, int, int) = nullptr;
     const char* (*versionStr)() = nullptr;
+    // MG-3544, optional: makes a channel a drum channel, so that a kit the SoundFont lacks becomes its standard kit. Without it
+    // the drum bank is chosen all the same.
+    int (*setChannelType)(void*, int, int) = nullptr;
     // Names of required entry points that are not bound (empty = complete).
     std::vector<std::string> missing() const;
 };
@@ -40,6 +43,7 @@ void bindFluidApi(FluidApi& api, const std::function<void*(const char*)>& resolv
 // Leading integer of a version string ("2.6.3" -> 2); -1 when absent.
 int fluidMajorVersion(const std::string& version);
 inline constexpr int kMinFluidMajor = 2;
+inline constexpr int kFluidDrumChannelType = 1;  // CHANNEL_TYPE_DRUM of the FluidSynth API
 
 struct FluidSynthConfig {
     std::string libraryPath;    // absolute path of the user-installed library (informational in the core)
@@ -62,9 +66,14 @@ public:
     FluidSynthBackend(std::shared_ptr<const FluidApi> api, FluidSynthConfig cfg, std::string soundFontSha256);
     // "fluidsynth-<version>/<SoundFont file name>#<first 12 hex of the SoundFont SHA-256>"
     std::string name() const override;
+    // name() + "+own-channels" for a song whose tracks would change each other's sound on a shared channel: its render differs
+    // from those made before MG-3544.
+    std::string nameFor(const Composition& c, const audio::RenderOptions& opt) const override;
     bool available(std::string* why = nullptr) const override;
     // Same schedule as the oscillator (MG-097), mute/solo, channel program/bank, CC and pitch bend; reverb and chorus
-    // off, one CPU core. Errors: fluidsynth.unavailable, fluidsynth.settings_failed, fluidsynth.synth_failed,
+    // off, one CPU core. MG-3544: tracks that would change each other's sound on one channel are played on channels
+    // of their own, up to 256 in one synthesizer, and such a mix is turned down as a whole when it is too loud. Errors:
+    // fluidsynth.unavailable, fluidsynth.settings_failed, fluidsynth.synth_failed, fluidsynth.too_many_sounds,
     // soundfont.load_failed, audio.bad_rate, audio.too_long.
     Result<audio::Buffer> render(const Composition& c, const audio::RenderOptions& opt) const override;
     std::string version() const;
@@ -87,10 +96,13 @@ struct InstrumentIdentity {
 };
 InstrumentIdentity instrumentIdentity(const SynthBackend& backend, const Track& track);
 
-// Channels shared by tracks with different programs: a synth has one program per channel, so the last program
-// change wins during a render. Reported (render report, studio) rather than silently ignored.
+// Channels shared by tracks with different programs: a synthesizer that plays the MIDI file has one program per channel, so the
+// last program change wins there. Reported (render report, studio) rather than silently ignored.
 struct ChannelConflict { int channel = 0; std::vector<std::pair<StableId, int>> tracks; };  // (track id, program)
 std::vector<ChannelConflict> channelProgramConflicts(const Composition& c);
+// One sentence for the person about such tracks on a channel with notes; "" when there are none (MG-3546 amendment 001). The exported MIDI
+// file is meant: render() gives every track its own sound (MG-3544).
+std::string channelConflictText(const Composition& c);
 
 enum class PreviewMode { Phrase, Excerpt };
 struct PreviewRequest {

@@ -18,7 +18,8 @@ The MCP servers `midigenesis_mcp` and `midigenesis_ws_mcp` are described in the 
 
 ## `midigenesis` commands
 
-Run `midigenesis` with no arguments (or `midigenesis --help`) for the full usage text. The commands are:
+Run `midigenesis` with no arguments (or `midigenesis --help`) for the full usage text. Commands that read a `.mid` file also read a
+song text (`.txt`, the line format of `build_song.py`); lines that cannot be read are listed with their number. The commands are:
 
 | Command | What it does |
 |---|---|

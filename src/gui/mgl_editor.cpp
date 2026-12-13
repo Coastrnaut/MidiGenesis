@@ -20,6 +20,7 @@
 #include <climits>
 #include <sstream>
 
+#include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/transaction.h"
@@ -30,6 +31,13 @@
 namespace mg::gui {
 
 namespace {
+
+// MG-3546 amendment 001: a sentence when instruments share a channel of the MIDI file, else "".
+QString sharedChannels(const Composition& song) {
+    const std::string text = exporter::channelConflictText(song);
+    return text.empty() ? QString() : QLatin1Char(' ') + QString::fromStdString(text);
+}
+
 
 // UTF-8 bytes of `s` and, for every byte offset 0..size, the UTF-16 index of the code point containing it.
 std::vector<int> utf16Index(const QString& s, std::string& utf8) {
@@ -409,7 +417,7 @@ bool MglEditorPanel::applyPlan() {
         std::size_t notes = 0;
         for (const auto& t : doc_->comp().tracks) notes += t.notes.size();
         setStatus(tr("Applied (seed %1): %2 track(s), %3 note(s); the plan is attached. Edit > Undo reverts.")
-                      .arg(seed()).arg(doc_->comp().tracks.size()).arg(notes));
+                      .arg(seed()).arg(doc_->comp().tracks.size()).arg(notes) + sharedChannels(doc_->comp()));
         emit applied();
         return true;
     }
@@ -430,7 +438,7 @@ bool MglEditorPanel::applyPlan() {
     }
     std::size_t notes = 0;
     for (const auto& t : next.tracks) notes += t.notes.size();
-    setStatus(tr("Applied (seed %1): %2 track(s), %3 note(s). Edit > Undo reverts.").arg(seed()).arg(next.tracks.size()).arg(notes));
+    setStatus(tr("Applied (seed %1): %2 track(s), %3 note(s). Edit > Undo reverts.").arg(seed()).arg(next.tracks.size()).arg(notes) + sharedChannels(next));
     emit applied();
     return true;
 }

@@ -50,7 +50,7 @@ const Pin kPins[] = {
     {"melody.hooks.system", 2, "7963bc861dfca0427617ca0072f4e73d9a1178a161713e8ac587b9cfad31a718"},
     {"melody.hooks.user", 2, "0bfcf911aad532655620961baeb24d49fe344ec50f568d1f35a8f49ad76bf003"},
     {"plan.channels", 1, "ffe43d9a78dfb7130c91138bb087d70cdcfab3e6c7957b0370878a4a5dd5efde"},
-    {"plan.layers", 1, "adc6c4266a8f849a84aa33f13df0d968a292f69c817b25283de9ae4b8c1a1145"},
+    {"plan.layers", 1, "f0721d871bedec8a371fc389d0b33fb03bba6f5bb6dbffb0396b456441a01bda"},
     {"plan.repair", 1, "31d64cba3b4c771aed5dc704e213185de5c58856656b486c00c1e955f5ef1edf"},
     {"plan.repair", 2, "dec69b6852861a8af1d4af58bad63cc710cca98c041a7f39d7c166013334980c"},
     {"plan.system", 1, "89179adc288f70af44bec5c387f99a6ceed1a7e37768f8c367db680a3e5b82d9"},

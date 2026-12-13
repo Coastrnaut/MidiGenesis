@@ -6,6 +6,7 @@
     {
       "check": "docs-count",
       "tests": [
+        "governance.r8_docs_count_live",
         "governance.r8_docs_count_selftest"
       ],
       "replaces": [],

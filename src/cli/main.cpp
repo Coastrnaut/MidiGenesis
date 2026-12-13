@@ -26,6 +26,7 @@
 #include "midigenesis/analysis/seam_metrics.h"
 #include "midigenesis/arrange/song_from_source.h"
 #include "midigenesis/composer/brief.h"
+#include "midigenesis/composer/song_text.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/loop_region.h"
 #include "midigenesis/core/paths.h"
@@ -141,6 +142,7 @@ int usage() {
 
 Result<Composition> loadAny(const std::string& path) {
     if (path.size() > 7 && path.substr(path.size() - 7) == ".mgproj") return loadProject(path);
+    if (songtext::isSongTextPath(path)) return songtext::loadScore(path, std::cerr);
     auto bytes = midi::readFileBytes(path);
     if (!bytes) return bytes.error();
     auto smf = midi::readSmf(bytes.value());

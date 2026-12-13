@@ -1,10 +1,11 @@
 // docs-count (CTest governance.r8_docs_count_selftest and governance.r8_docs_spec_absence_fixture, MG-1053,
 // R8F44-AC01..AC06): counts the repository's documents wherever they live, against a limit, and checks the counted
 // documents' links offline, the absence of active specs, the cited history of retired specs and that no product
-// program reads a counted document. Proven on planted roots only; the live-tree count is wired by F43 (MG-1087).
+// program reads a counted document. The live tree is counted by CTest governance.r8_docs_count_live (MG-1126).
 //   mg_repo_check docs-count [--root DIR] [--files LIST] [--max N] [--rules TSV] [--commits FILE]
 //                            [--require-no-specs] [--citations TSV] [--reads TSV --product-reader NAME ...]
 //                            [--out DIR] [--self-test]
+//                            [--live] [--max-file FILE] [--ratchet-record TSV] [--update-record] [--record TSV]
 // A document is a file with extension .md .markdown .rst .adoc .txt .html .htm .org .tex, or whose name without
 // extension is README, LICENSE, NOTICE, CHANGELOG, CONTRIBUTING, SECURITY or CODE_OF_CONDUCT, in any folder, unless an
 // exemption rule matches. A non-document UTF-8 text file whose first non-blank line is a Markdown heading is UNKNOWN
@@ -16,11 +17,20 @@
 // links are listed EXTERNAL and never fetched. --citations lines are `<path>\t<commit>`. --reads is the MG-1006
 // read-trace reads.tsv (reader, path, status, dynamic_only). Never walks .git, the top-level build and out folders,
 // .claude/worktrees or any r6-holdout* folder. Starts no process, opens no connection, writes only --out.
+// --live (MG-1126) counts the repository itself: paths below specs/ and paths with "holdout" in their name are dropped
+// before anything is read or printed (only their numbers are reported), and links are not checked (the docs.* tests do
+// that). --max-file holds the limit (one whole number; lines starting with # are comments). --ratchet-record is the last
+// count record (the first column of each line is a path, # starts a comment): a limit above its number of paths is a
+// defect, so the limit only goes down. --update-record, for a cleanup that left fewer documents, writes the counted
+// list into that record (known paths keep their other columns) and its number into the limit file; it refuses a higher
+// number. --record compares the counted list with a record and prints ONLY-LIVE and ONLY-RECORD lines, each a defect.
 // Exit 0 no defects, 1 defects, 2 input error.
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
 #include <iostream>
+#include <map>
+#include <optional>
 #include <set>
 #include <sstream>
 
@@ -230,6 +240,50 @@ std::optional<std::string> sourceCommit(const std::string& target) {
     return id;
 }
 
+bool parseCount(const std::string& text, long* out) {
+    if (text.empty() || text.size() > 9) return false;
+    for (char ch : text)
+        if (!std::isdigit(static_cast<unsigned char>(ch))) return false;
+    *out = std::strtol(text.c_str(), nullptr, 10);
+    return *out > 0;
+}
+
+// The limit file: one positive whole number, with comment lines allowed.
+bool readMaxFile(const fs::path& file, long* out) {
+    const auto text = readText(file);
+    if (!text) return false;
+    bool found = false;
+    for (const auto& line : splitLines(*text)) {
+        const std::string t = trim(line);
+        if (t.empty() || t[0] == '#') continue;
+        if (found || !parseCount(t, out)) return false;
+        found = true;
+    }
+    return found;
+}
+
+// A count record: its first comment lines, and each path with its whole line.
+struct CountRecord {
+    std::string header;
+    std::map<std::string, std::string> lines;
+};
+
+std::optional<CountRecord> readRecord(const fs::path& file) {
+    const auto text = readText(file);
+    if (!text) return std::nullopt;
+    CountRecord r;
+    for (const auto& line : splitLines(*text)) {
+        if (trim(line).empty()) continue;
+        if (line[0] == '#')
+            r.header += line + "\n";
+        else
+            r.lines[trim(fields(line)[0])] = line;
+    }
+    return r;
+}
+
+bool namesHoldout(const std::string& path) { return asciiLower(path).find("holdout") != std::string::npos; }
+
 int run(const Context& ctx) {
     long maxDocs = 39;
     if (const std::string m = optionValue(ctx, "--max"); !m.empty()) {
@@ -239,6 +293,28 @@ int run(const Context& ctx) {
             std::cout << "docs-count: --max needs a positive whole number\n";
             return kExitError;
         }
+    }
+    if (const std::string mf = optionValue(ctx, "--max-file"); !mf.empty()) {
+        if (!optionValue(ctx, "--max").empty() || !readMaxFile(pathFromUtf8(mf), &maxDocs)) {
+            std::cout << "docs-count: --max-file needs a file with one positive whole number, without --max\n";
+            return kExitError;
+        }
+    }
+    std::optional<CountRecord> record, last;
+    const std::string lastFile = optionValue(ctx, "--ratchet-record");
+    for (const auto& [name, into] : {std::pair{"--record", &record}, std::pair{"--ratchet-record", &last}}) {
+        const std::string f = optionValue(ctx, name);
+        if (f.empty()) continue;
+        *into = readRecord(pathFromUtf8(f));
+        if (!*into) {
+            std::cout << "docs-count: cannot read the count record of " << name << "\n";
+            return kExitError;
+        }
+    }
+    const bool update = hasFlag(ctx, "--update-record");
+    if (update && (!last || optionValue(ctx, "--max-file").empty() || !hasFlag(ctx, "--live"))) {
+        std::cout << "docs-count: --update-record needs --live, --max-file and --ratchet-record\n";
+        return kExitError;
     }
     std::vector<Rule> rules;
     if (const std::string r = optionValue(ctx, "--rules"); !r.empty()) {
@@ -267,10 +343,24 @@ int run(const Context& ctx) {
     }
 
     std::vector<std::string> files = ctx.files ? listFiles(ctx.root, ctx.files) : walk(ctx.root);
+    const bool live = hasFlag(ctx, "--live");
+    long specDocs = 0;
+    const long sealed = static_cast<long>(std::count_if(files.begin(), files.end(), namesHoldout));
     files.erase(std::remove_if(files.begin(), files.end(), excludedPath), files.end());
+    if (live) {
+        files.erase(std::remove_if(files.begin(), files.end(), namesHoldout), files.end());
+        const auto below = [](const std::string& f) { return f.rfind("specs/", 0) == 0; };
+        specDocs = static_cast<long>(std::count_if(files.begin(), files.end(),
+                                                   [&](const std::string& f) { return below(f) && isDocument(f); }));
+        files.erase(std::remove_if(files.begin(), files.end(), below), files.end());
+    }
 
     Reporter rep;
     std::vector<std::string> info;  // printed before the defects; never a defect by itself
+    const long lastTotal = last ? static_cast<long>(last->lines.size()) : 0;
+    if (last && maxDocs > lastTotal)
+        rep.defect("-", 0, "docs-count: the limit " + std::to_string(maxDocs) +
+                               " is above the last count record's total " + std::to_string(lastTotal));
     std::vector<std::string> counted, exempt, unknown, specs;
     for (const auto& f : files) {
         if (f.rfind("specs/", 0) == 0) specs.push_back(f);
@@ -300,9 +390,17 @@ int run(const Context& ctx) {
         rep.defect("-", 0, "docs-count: " + std::to_string(counted.size()) + " documents exceed max " +
                                std::to_string(maxDocs));
 
-    // Links of counted Markdown documents.
     const std::set<std::string> countedSet(counted.begin(), counted.end());
+    if (record) {
+        for (const auto& f : counted)
+            if (!record->lines.count(f)) rep.defect(f, 0, "ONLY-LIVE " + f);
+        for (const auto& [f, line] : record->lines)
+            if (!countedSet.count(f)) rep.defect(f, 0, "ONLY-RECORD " + f);
+    }
+
+    // Links of counted Markdown documents.
     for (const auto& f : counted) {
+        if (live) break;
         const std::string ext = asciiLower(pySuffix(f));
         if (ext != ".md" && ext != ".markdown") continue;
         for (const auto& d : brokenLinks(ctx.root, f)) rep.defect(d.file, d.line, d.text);
@@ -382,7 +480,35 @@ int run(const Context& ctx) {
             return kExitError;
         }
     }
-    info.push_back("docs-count: " + std::to_string(counted.size()) + " of max " + std::to_string(maxDocs));
+    const long total = static_cast<long>(counted.size());
+    if (live) {
+        info.push_back("docs-count: " + std::to_string(specDocs) + " more documents below specs/ are not counted");
+        info.push_back("docs-count: " + std::to_string(sealed) + " sealed paths were left out (only their number is shown)");
+    }
+    info.push_back("docs-count: " + std::to_string(total) + " of max " + std::to_string(maxDocs));
+    if (live && last && !update && total < lastTotal)
+        info.push_back("docs-count: " + std::to_string(lastTotal - total) + " fewer than the last record (" +
+                       std::to_string(lastTotal) + "); lower the record and the limit with: cmake -DREPO_CHECK=" +
+                       "<path of mg_repo_check> -P cmake/docs_count_record.cmake");
+    if (update) {
+        if (rep.count() != 0 || total > lastTotal || total == 0) {
+            info.push_back("docs-count: the record is not changed: it may only go down, and only when nothing else is wrong");
+        } else {
+            std::string text = last->header;
+            for (const auto& f : counted) {
+                const auto known = last->lines.find(f);
+                text += (known == last->lines.end() ? f : known->second) + "\n";
+            }
+            const std::string maxFile = optionValue(ctx, "--max-file");
+            const std::string limit = readRecord(pathFromUtf8(maxFile))->header + std::to_string(total) + "\n";
+            if (!writeText(pathFromUtf8(lastFile), text) ||
+                !writeText(pathFromUtf8(maxFile), limit)) {
+                std::cout << "docs-count: cannot write the record or the limit\n";
+                return kExitError;
+            }
+            info.push_back("docs-count: record and limit are now " + std::to_string(total));
+        }
+    }
     for (const auto& l : info) std::cout << l << "\n";
     return rep.finish();
 }
@@ -549,6 +675,87 @@ void selfTest(Cases& c, const Context&) {
                                            readText(out / "counted.txt").value_or("") == "docs/guide.md\n");
         const Outcome again = runOn(t, {});
         c.expect("deterministic", again.lines == runOn(t, {}).lines);
+    }
+    {  // MG-1126: the options of the live count
+        TempTree t("docs_count_live");
+        plantDocs(t, 20, 19, 0);
+        t.write("specs/001-x/spec.md", "# Spec\n[gone](gone.md)\n");
+        t.write("docs/d0.md", "# Doc\n[gone](gone.md)\n");
+        t.write("tests/fixtures/holdout/brief.md", "# Sealed\n");
+        TempTree in("docs_count_live_inputs");
+        in.write("max.txt", "# the limit\n39\n");
+        in.write("rules.tsv", "tests/fixtures/data/*.md\tdata\tread by a planted test\n");
+        const std::string maxFile = utf8(in.root() / "max.txt"), rulesFile = utf8(in.root() / "rules.tsv");
+        auto liveRun = [&](std::vector<std::string> more) {
+            std::vector<std::string> a = {"--live", "--max-file", maxFile, "--rules", rulesFile};
+            a.insert(a.end(), more.begin(), more.end());
+            return runOn(t, a);
+        };
+        std::string record = "# path\n";
+        for (int i = 0; i < 20; ++i) record += "docs/d" + std::to_string(i) + ".md\tengineering\n";
+        for (int i = 0; i < 19; ++i) record += "r" + std::to_string(i) + ".md\tengineering\n";
+        in.write("record.tsv", record);
+        const std::string recordFile = utf8(in.root() / "record.tsv");
+        const Outcome ok = liveRun({"--ratchet-record", recordFile});
+        c.expect("live-39-passes", ok.exit == kExitOk && ok.contains("docs-count: 39 of max 39") &&
+                                       ok.contains("1 more documents below specs/ are not counted") &&
+                                       !ok.contains("broken link"));
+        c.expect("live-never-names-sealed-paths",
+                 !ok.contains("holdout") && ok.contains("1 sealed paths were left out") && !ok.contains("fewer than"));
+        in.write("short.tsv", "# path\nr0.md\tengineering\n");
+        c.expect("limit-above-the-last-record-fails",
+                 liveRun({"--ratchet-record", utf8(in.root() / "short.tsv")}).exit == kExitDefects);
+        c.expect("max-and-max-file-together", liveRun({"--max", "39"}).exit == kExitError);
+        for (const char* bad : {"", "# only a comment\n", "0\n", "39\n40\n", "39 files\n"}) {
+            in.write("bad.txt", bad);
+            c.expect(std::string("bad-max-file ") + bad,
+                     runOn(t, {"--max-file", utf8(in.root() / "bad.txt")}).exit == kExitError);
+        }
+        c.expect("record-agrees", liveRun({"--record", recordFile}).exit == kExitOk);
+        t.write("new.md", "# New\n");
+        t.remove("docs/d19.md");
+        const Outcome diff = liveRun({"--record", recordFile});
+        c.expect("record-differs", diff.exit == kExitDefects && diff.contains("ONLY-LIVE new.md") &&
+                                       diff.contains("ONLY-RECORD docs/d19.md"));
+        c.expect("record-missing", liveRun({"--record", utf8(in.root() / "none.tsv")}).exit == kExitError);
+        t.write("docs/d19.md", "# Doc\n");
+        c.expect("live-40th-at-the-root-fails", liveRun({}).exit == kExitDefects);
+        t.remove("new.md");
+        t.write("docs/new.md", "# New\n");
+        c.expect("live-40th-in-docs-fails", liveRun({}).exit == kExitDefects);
+        t.remove("docs/new.md");
+        t.write("tests/fixtures/guide.md", "# Guide\n");
+        c.expect("live-guide-in-a-fixture-folder-fails", liveRun({}).contains("COUNTED tests/fixtures/guide.md") &&
+                                                             liveRun({}).exit == kExitDefects);
+        t.remove("tests/fixtures/guide.md");
+        t.write("tests/fixtures/data/input.md", "# Input\n");
+        c.expect("live-data-rule-passes", liveRun({}).exit == kExitOk);
+        t.write("docs/guide.json", "# Guide\n");
+        const Outcome disguised = liveRun({});
+        c.expect("live-renamed-guide-is-unknown", disguised.exit == kExitDefects &&
+                                                      disguised.contains("UNKNOWN docs/guide.json"));
+
+        // the record and the limit go down together, and never up
+        const std::vector<std::string> down = {"--ratchet-record", recordFile, "--update-record"};
+        c.expect("update-refuses-while-a-path-is-unknown",
+                 liveRun(down).exit == kExitDefects && readText(in.root() / "record.tsv").value_or("") == record);
+        t.remove("docs/guide.json");
+        t.remove("r18.md");
+        const Outcome fewer = liveRun({"--ratchet-record", recordFile});
+        c.expect("fewer-than-the-record-names-the-command",
+                 fewer.exit == kExitOk && fewer.contains("1 fewer than the last record (39)") &&
+                     fewer.contains("cmake/docs_count_record.cmake"));
+        const Outcome lowered = liveRun(down);
+        const std::string after = readText(in.root() / "record.tsv").value_or("");
+        c.expect("update-lowers-record-and-limit",
+                 lowered.exit == kExitOk && lowered.contains("record and limit are now 38") &&
+                     after.find("# path\n") == 0 && after.find("r17.md\tengineering\n") != std::string::npos &&
+                     after.find("r18.md") == std::string::npos &&
+                     readText(in.root() / "max.txt").value_or("").find("\n38\n") != std::string::npos);
+        t.write("r18.md", "# Doc\n");
+        c.expect("update-never-goes-up", liveRun(down).exit == kExitDefects &&
+                                             readText(in.root() / "record.tsv").value_or("") == after);
+        c.expect("update-needs-a-record", liveRun({"--update-record"}).exit == kExitError);
     }
     {  // holdout and build trees are never read
         TempTree t("docs_count_skip");

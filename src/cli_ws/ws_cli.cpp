@@ -158,7 +158,7 @@ int usage(std::ostream& o) {
          "  midigenesis_ws export DIR --out FILE [--branch NAME|ID | --revision ID] [--format mid|mgproj|json] [--overwrite] [--json]\n"
          "  midigenesis_ws command DIR --request FILE|- [--min-free-mb N] [--allow-lock-override]   (mg.workspace.command/1 request;\n"
          "                 response on stdout; a change that clears a lock is refused without --allow-lock-override)\n"
-         "  midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl] [--title TEXT] [--seed N] [--min-free-mb N] [--json]\n"
+         "  midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl|songtext] [--title TEXT] [--seed N] [--min-free-mb N] [--json]\n"
          "  midigenesis_ws reimport DIR FILE.mid [--branch NAME|ID] [--min-free-mb N] [--json]   (a MIDI file edited in a DAW, as a new\n"
          "                 version of this song; the version before it stays in the history)\n"
          "  midigenesis_ws library rebuild|list|resolve|opened|forget ... --index FILE   (see docs/cli/README.md)\n"
@@ -666,7 +666,7 @@ int cmdImport(Ctx& c, const Args& a) {
     if (!a.positional.empty()) {
         format = a.has("format") ? legacyFormatFromName(a.get("format")) : legacyFormatForPath(a.positional[0]);
         if (!format || *format == LegacyFormat::Journal)
-            return refuse(c, {"ws.import.format", "cannot tell the source format; use --format mgproj, midi or mgl (journals go to --journal)"},
+            return refuse(c, {"ws.import.format", "cannot tell the source format; use --format mgproj, midi, mgl or songtext (journals go to --journal)"},
                           kExitUsage);
     }
     std::vector<std::string> sources = a.positional;

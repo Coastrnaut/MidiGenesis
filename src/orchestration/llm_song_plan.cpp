@@ -336,7 +336,8 @@ ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& m
     if (!base.brief.tuning.empty()) r.system += "\n\n" + songTuningPrompt(base.brief.tuning);
     r.maxTokens = maxTokens > 0 ? maxTokens : planTokensForLayers(base.brief.layers);
     r.reasoning = ai::validReasoningSetting(options.reasoning) ? options.reasoning : std::string(kDefaultPlanReasoning);
-    std::string user = "Brief for the song session:\n" + planBriefText(base) + "\n\nReply with the MGL plan for this song only.";
+    const std::string names = layerNamesText(base.brief);  // MG-3538
+    std::string user = "Brief for the song session:\n" + planBriefText(base) + (names.empty() ? names : "\n\n" + names) + "\n\nReply with the MGL plan for this song only.";
     if (!repairReasons.empty()) {
         if (version == kPlanPromptVersionMg593) {
             std::string codes;
@@ -539,6 +540,18 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
     }
     out.mgl = *text;
     auto check = mgl::checkPlan(*text);
+    std::vector<PlanPart> added;  // MG-3546 amendment 001: a forgotten line costs no second request; the registered runs stay as they were
+    if (check.document && base.defaults.planDecides) {
+        AddedLines more = addForgottenLines(*text, *check.document, base.brief);
+        if (!more.said.empty()) {
+            auto again = mgl::checkPlan(more.mgl);
+            if (again.document) {
+                out.mgl = std::move(more.mgl);
+                check = std::move(again);
+                added = std::move(more.said);
+            }
+        }
+    }
     for (const auto& d : check.diagnostics) {
         if (d.severity != mgl::Severity::Error) continue;
         std::string where = d.location.known() ? std::to_string(d.location.line) + ":" + std::to_string(d.location.column) : d.path;
@@ -547,7 +560,10 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
     // MG-625: the MG-619 lint report of every plan that loaded, and the kit rule findings.
     std::vector<PlanReason> lintErrors, kit;
     if (check.document) {
-        const mgl::LintReport lint = mgl::lintPlan(*check.document);
+        mgl::LintReport lint = mgl::lintPlan(*check.document);
+        for (auto& f : lint.findings)
+            if (f.tooLow)
+                if (const std::string tuned = lowNotesHint(*check.document, f.track, base.brief); !tuned.empty()) f.hint = tuned;
         out.linted = true;
         out.lintErrors = lint.errors();
         out.lintWarnings = lint.warnings();
@@ -615,6 +631,9 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
             row.brief.clear();
             row.result = kPartPlanUsed;
         }
+    if (base.defaults.planDecides)
+        for (auto& row : sharedChannelRows(doc)) added.push_back(std::move(row));
+    out.translation.insert(out.translation.begin(), added.begin(), added.end());
     d.sections.clear();
     d.defaults.sections = false;  // they are the plan's from here on
     for (const auto& s : doc.sections) d.sections.push_back(PlanSection{s.name, s.bars});
