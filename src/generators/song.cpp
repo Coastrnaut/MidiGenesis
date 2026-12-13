@@ -498,10 +498,22 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
                     auto g = makeRhythmGuide(d->second, c.timeMap, a, b);
                     if (g) {
                         auto gs = root.substream(t.name + "#" + std::to_string(si));
-                        auto gb = guidedBass(g.value(), in, GuidedBassControls{std::clamp(s.energy, 0.0, 1.0), 0.25}, gs);
+                        GuidedBassReport gbr;
+                        auto gb = guidedBass(g.value(), in, GuidedBassControls{std::clamp(s.energy, 0.0, 1.0), 0.25, std::max(0, req.kickBassBudget)}, gs, &gbr);
                         if (gb) {
                             guided = SectionRun{};
                             guided->notes = gb.value();
+                            // MG-3496 AC-2: every kick whose bass note the budget dropped is named (bar and beat, 1-based).
+                            for (const auto& dk : gbr.droppedKicks) {
+                                const auto pos = c.timeMap.tickToBar(dk.tick);
+                                const Tick beat = c.timeMap.ticksPerBeat(pos.bar);
+                                rep.notes.push_back("section " + s.label + ": bass budget " + std::to_string(gbr.budget) + " dropped the bass note on the " +
+                                                    (dk.accent ? "accented " : "") + "kick at bar " + std::to_string(pos.bar + 1) + " beat " +
+                                                    std::to_string(beat > 0 ? pos.tickInBar / beat + 1 : 1) + " (tick " + std::to_string(dk.tick) + ")");
+                            }
+                            if (gbr.droppedComplementary > 0)
+                                rep.notes.push_back("section " + s.label + ": bass budget " + std::to_string(gbr.budget) + " dropped " +
+                                                    std::to_string(gbr.droppedComplementary) + " notes between the kicks");
                         } else {
                             why = gb.error().code;
                         }

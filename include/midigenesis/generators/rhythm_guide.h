@@ -38,12 +38,26 @@ Result<RhythmGuide> makeRhythmGuide(const std::vector<Note>& notes, const TimeMa
 struct GuidedBassControls {
     double energy = 0.5;  // 0..1: complementary density and velocity
     double space = 0.25;  // 0..1: share of non-accented kicks left without a bass note
+    int maxNotes = 0;     // MG-3496: note budget over the span (0 = none, the output of version 1 unchanged)
 };
 
-// bi_kick_guided/1. Refusals: rhythm_guide.bad_control, rhythm_guide.span_mismatch (guide span != input span),
-// bass_interaction.infeasible (fewer than 2 bars or a register under 15 semitones).
+// MG-3496 AC-2: what a note budget took out. Complementary notes go first (latest first), then bass notes on
+// non-accented kicks, then on accented kicks (latest first); every dropped kick-shared note is named by its kick.
+struct DroppedKick {
+    Tick tick = 0;
+    bool accent = false;
+};
+struct GuidedBassReport {
+    int budget = 0;
+    int droppedComplementary = 0;
+    std::vector<DroppedKick> droppedKicks;  // in tick order
+};
+
+// bi_kick_guided/1. Refusals: rhythm_guide.bad_control (energy or space outside 0..1, maxNotes < 0),
+// rhythm_guide.span_mismatch (guide span != input span), bass_interaction.infeasible (fewer than 2 bars or a register
+// under 15 semitones). The budget is applied after every random draw, so the kept notes are those without a budget.
 Result<std::vector<Note>> guidedBass(const RhythmGuide& guide, const StrategyInput& in, const GuidedBassControls& controls,
-                                     RandomStream& rng);
+                                     RandomStream& rng, GuidedBassReport* report = nullptr);
 
 // Swing of eighth pairs: an onset exactly half a beat after a beat start moves to beat start + round(beat x ratio);
 // a moved note keeps its end when that end is after the new start, else keeps its duration. ratio in [0.5, 0.75].
@@ -148,5 +162,74 @@ struct AdditiveGroupingComparison {
 Result<AdditiveGroupingComparison> compareAdditiveGroupings(const AdditiveDrumSpec& base, const std::vector<int>& groupsA,
                                                             const std::vector<int>& groupsB, const TimeMap& tm,
                                                             const std::vector<std::pair<std::string, std::vector<Note>>>& parts = {});
+
+// ---------------- MG-3496: clauses of MG-1063 (beat delay, kick budget, scoped merge, swing by region, lag) ----------
+// AC-1/AC-4: a delay on chosen beats and the swing of the small beats, kept apart. A note starting exactly on one of
+// `delayBeats` (1-based beat of its bar; 1 = the downbeat) moves later by delayMs, converted at its own place in the
+// tempo map; a note starting exactly half a beat after a beat start is swung as by swingNotes (ratio 0.5 = none).
+// A note is in at most one of the two sets; every other note is unchanged. A moved note keeps its end when that end
+// is after the new start, else keeps its duration. Locked notes never move. Refusals: rhythm.delay_ms (outside
+// 0..60), rhythm.bad_beat (a beat < 1), rhythm.swing_ratio, rhythm.delay_too_long (a delay reaching the next half
+// beat), rhythm.bad_tick (negative start).
+struct BeatFeelSpec {
+    std::vector<int> delayBeats;  // e.g. {1} for the downbeat, {2} for beat 2
+    double delayMs = 0.0;
+    double swingRatio = 0.5;
+};
+struct BeatFeelReport {
+    int delayed = 0;
+    int swung = 0;
+    int unchanged = 0;
+    int lockedKept = 0;
+    std::vector<Tick> delayedFrom;  // original starts of the delayed notes, in note order
+};
+Result<std::vector<Note>> applyBeatFeel(const std::vector<Note>& notes, const TimeMap& tm, const BeatFeelSpec& spec,
+                                        BeatFeelReport* report = nullptr);
+
+// AC-3: a scoped merge. Notes of `part` starting in [spanStart, spanEnd) are replaced by `incoming` (only incoming
+// notes starting in the span are taken); locked part notes in the span stay, and an incoming note on the tick of a
+// locked note is left out. Every incoming note outside [low, high] is moved by octaves into the range, so the merged
+// part keeps its stated range. Refusals: rhythm_guide.bad_span, rhythm_guide.bad_range (0 <= low, high <= 127,
+// high - low >= 11 so every pitch class fits).
+struct ScopedMergeReport {
+    int removed = 0;
+    int inserted = 0;
+    int folded = 0;          // incoming notes moved by octaves into the range
+    int lockedKept = 0;
+    int skippedOnLocked = 0;
+};
+Result<std::vector<Note>> mergeScoped(const std::vector<Note>& part, const std::vector<Note>& incoming, Tick spanStart, Tick spanEnd,
+                                      int low, int high, ScopedMergeReport* report = nullptr);
+
+// AC-5: regions with their own swing. Each region [start, end) swings the off-beat eighths of the notes starting in
+// it (swingNotes rule). Each region is marked done (moved >= 1) or not done with a reason: "bad ratio", "empty span",
+// "overlaps region N" (1-based, an earlier region wins), "nothing to swing". A region not done leaves its notes as
+// they were; the others still apply. Refusal: rhythm.bad_tick (a note with a negative start).
+struct SwingRegion {
+    Tick start = 0, end = 0;
+    double ratio = 0.5;
+};
+struct SwingRegionResult {
+    SwingRegion region;
+    bool done = false;
+    int moved = 0;
+    std::string reason;  // empty when done
+};
+Result<std::vector<Note>> swingRegions(const std::vector<Note>& notes, const TimeMap& tm, const std::vector<SwingRegion>& regions,
+                                       std::vector<SwingRegionResult>* results);
+
+// AC-6: how late the bass plays against the kick. A bass note is matched to the latest kick (35/36) at or before its
+// start within `window` ticks (0 = a quarter of the beat there). The lag is constant when at least two notes and at
+// least half of the bass notes match, every matched offset is within 1 tick of the median, and the median is > 0;
+// then lagTicks is the median and lagMs that amount in milliseconds at the first matched kick.
+struct BassLagReport {
+    int bassNotes = 0;
+    int matched = 0;
+    bool constant = false;
+    Tick lagTicks = 0;
+    double lagMs = 0.0;
+    Tick minOffset = 0, maxOffset = 0;
+};
+Result<BassLagReport> measureBassLag(const std::vector<Note>& bass, const std::vector<Note>& drums, const TimeMap& tm, Tick window = 0);
 
 }  // namespace mg::gen

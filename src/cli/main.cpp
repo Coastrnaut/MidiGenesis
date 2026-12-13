@@ -2,6 +2,7 @@
 // Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation, 6 generation/export failure.
 #include <cctype>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <iostream>
 #include <algorithm>
@@ -74,8 +75,11 @@ struct Args {
 // error (exit 2) naming the option, never read as "true" or ignored.
 const std::map<std::string, cli::OptionTable>& commandOptions() {
     static const std::map<std::string, cli::OptionTable> t = {
-        {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title", "one-note-riff", "drum-rules"},
-                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "drums-follow-bass"}}},
+        {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title", "one-note-riff", "drum-rules",
+                       "bass-budget"},
+                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "drums-follow-bass", "kick-bass"}}},
+        {"beat-feel", {{"track", "delay-beats", "delay-ms", "swing", "regions", "out"}, {}}},
+        {"bass-lag", {{"bass", "drums", "window"}, {}}},
         {"validate", {{}, {}}},
         {"analyze", {{"weights", "brief"}, {"all"}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
@@ -135,6 +139,8 @@ int usage() {
                  "  midigenesis judge flip --set SET.json (--mock KIND[,KIND] | --verdicts FILE.jsonl) [--policy tie|escalate] [--text]   (run: midigenesis judge)\n"
                  "  midigenesis listen package|rank ...   (blind A/B listening loop; run: midigenesis listen)\n"
                  "  midigenesis shape FILE.mgproj|FILE.mid --track NAME --strategy ex_ID [--seed N] [--tempo-map] [--pedal] [--expression] --out FILE.mgproj|FILE.mid\n"
+                 "  midigenesis beat-feel FILE.mgproj|FILE.mid --track NAME [--delay-beats B[,B]] [--delay-ms MS] [--swing R | --regions A-B:R[,...]] --out FILE.mgproj|FILE.mid\n"
+                 "  midigenesis bass-lag FILE.mgproj|FILE.mid --bass NAME --drums NAME [--window TICKS]\n"
                  "  midigenesis song-from-source SOURCE.mgproj|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT)   (brief adherence JSON)\n";
     return 2;
@@ -231,6 +237,16 @@ Result<gen::ComposeRequest> requestFrom(const Args& a) {
     r.reuseTheme = a.has("reuse-theme");            // MG-1543 (off by default)
     r.independentBass = a.has("independent-bass");  // MG-1543 (off by default)
     r.drumsFollowBass = a.has("drums-follow-bass");  // MG-2073 (off by default)
+    // MG-3496 AC-2: --kick-bass guides each section's bass by its kick (MG-1063 route, off by default); --bass-budget N
+    // caps the bass notes per section and names every dropped kick.
+    r.coordinatedKickBass = a.has("kick-bass");
+    if (a.has("bass-budget")) {
+        if (!r.coordinatedKickBass) return R::fail("cli.bass_budget", "--bass-budget needs --kick-bass");
+        auto v = cli::wholeOption("bass-budget", a.get("bass-budget"), true, nullptr);
+        if (auto* f = std::get_if<cli::ParseFailure>(&v)) return R::fail("cli.bass_budget", f->message);
+        if (std::get<long long>(v) < 1 || std::get<long long>(v) > 4096) return R::fail("cli.bass_budget", "--bass-budget must be 1..4096");
+        r.kickBassBudget = static_cast<int>(std::get<long long>(v));
+    }
     // MG-1550/MG-1493: --drum-rules 2 asks every drums_* engine of the song for drum rules 2 (default 1, unchanged).
     if (a.has("drum-rules")) {
         const std::string v = a.get("drum-rules");
@@ -281,6 +297,10 @@ int cmdGenerate(const Args& a) {
     if (req.value().drumsFollowBass)
         for (const auto& n : report.notes)
             if (n.find(" kicks follow the bass (") != std::string::npos) std::cout << "note: " << n << "\n";
+    // MG-3496 AC-2: only with --bass-budget, one line per kick (and per section's in-between notes) the budget dropped.
+    if (req.value().kickBassBudget > 0)
+        for (const auto& n : report.notes)
+            if (n.find(": bass budget ") != std::string::npos) std::cout << "note: " << n << "\n";
     for (const auto& r : report.padBassRepairs) {
         std::cout << "pad_bass_repair: section=" << r.section << " track=" << r.track << " bars=" << (r.startBar + 1) << "-"
                   << (r.startBar + r.bars) << " engine=" << r.engine << " reasons=";
@@ -948,6 +968,122 @@ int cmdShape(const Args& a) {
     return 0;
 }
 
+// MG-3496: one track's beat delay (AC-1, e.g. the lead's downbeats 30 ms late), kept apart from the swing of the small
+// beats (AC-4), or swing by bar region with each region marked done or not done (AC-5). Other tracks never change.
+namespace {
+bool parseReal(const std::string& text, double& out) {
+    if (text.empty()) return false;
+    char* end = nullptr;
+    out = std::strtod(text.c_str(), &end);
+    return end && *end == '\0' && std::isfinite(out);
+}
+std::vector<std::string> splitOn(const std::string& s, char sep) {
+    std::vector<std::string> v;
+    std::size_t a = 0;
+    for (std::size_t b; (b = s.find(sep, a)) != std::string::npos; a = b + 1) v.push_back(s.substr(a, b - a));
+    v.push_back(s.substr(a));
+    return v;
+}
+int saveAny(const std::string& out, const Composition& comp) {
+    if (out.size() > 7 && out.substr(out.size() - 7) == ".mgproj") {
+        auto ps = saveProject(out, comp);
+        if (!ps) return fail(3, ps.error().message);
+        return 0;
+    }
+    midi::SmfExportReport midiReport;
+    auto st = midi::writeFileAtomic(out, midi::writeSmf(midi::compositionToSmf(comp, midi::SmfExportVersion::V3, &midiReport)));
+    if (!st) return fail(3, st.error().message);
+    exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(out).filename()), midiReport);
+    return 0;
+}
+}  // namespace
+
+int cmdBeatFeel(const Args& a) {
+    if (a.positional.size() != 1 || !a.has("track") || !a.has("out")) return usage();
+    if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
+    if (a.has("swing") && a.has("regions")) return fail(2, "give --swing (the whole track) or --regions, not both");
+    gen::BeatFeelSpec spec;
+    if (a.has("delay-beats"))
+        for (const auto& b : splitOn(a.get("delay-beats"), ',')) {
+            auto v = cli::wholeOption("delay-beats", b, true, nullptr);
+            if (auto* f = std::get_if<cli::ParseFailure>(&v)) return fail(f->exitCode, f->message);
+            spec.delayBeats.push_back(static_cast<int>(std::clamp<long long>(std::get<long long>(v), -1, 64)));
+        }
+    if (a.has("delay-ms") && !parseReal(a.get("delay-ms"), spec.delayMs)) return fail(2, "--delay-ms needs a number, not '" + a.get("delay-ms") + "'");
+    if (a.has("swing") && !parseReal(a.get("swing"), spec.swingRatio)) return fail(2, "--swing needs a number, not '" + a.get("swing") + "'");
+    if (spec.delayBeats.empty() != !a.has("delay-ms")) return fail(2, "--delay-beats and --delay-ms go together");
+    auto loaded = loadAny(a.positional[0]);
+    if (!loaded) return fail(4, loaded.error().message);
+    Composition comp = std::move(loaded).value();
+    auto track = std::find_if(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == a.get("track"); });
+    if (track == comp.tracks.end()) return fail(5, "no track named '" + a.get("track") + "'");
+    if (track->locked) return fail(5, "[beat_feel.locked] track '" + track->name + "' is locked");
+    gen::BeatFeelReport rep;
+    auto felt = gen::applyBeatFeel(track->notes, comp.timeMap, spec, &rep);
+    if (!felt) return fail(5, "[" + felt.error().code + "] " + felt.error().message);
+    track->notes = felt.value();
+    std::vector<gen::SwingRegionResult> regionResults;
+    if (a.has("regions")) {
+        std::vector<gen::SwingRegion> regions;
+        for (const auto& item : splitOn(a.get("regions"), ',')) {
+            const auto colon = item.find(':'), dash = item.find('-');
+            double ratio = 0.0;
+            if (colon == std::string::npos || dash == std::string::npos || dash > colon || !parseReal(item.substr(colon + 1), ratio))
+                return fail(2, "--regions needs FIRST-LAST:RATIO items (bars from 1), not '" + item + "'");
+            auto b0 = cli::wholeOption("regions", item.substr(0, dash), true, nullptr), b1 = cli::wholeOption("regions", item.substr(dash + 1, colon - dash - 1), true, nullptr);
+            if (auto* f = std::get_if<cli::ParseFailure>(&b0)) return fail(f->exitCode, f->message);
+            if (auto* f = std::get_if<cli::ParseFailure>(&b1)) return fail(f->exitCode, f->message);
+            const long long first = std::get<long long>(b0), last = std::get<long long>(b1);
+            if (first < 1 || last < first || last > 100000) return fail(5, "[beat_feel.bad_region] bars run from 1 and FIRST <= LAST: '" + item + "'");
+            regions.push_back({comp.timeMap.barToTick(static_cast<int>(first - 1)), comp.timeMap.barToTick(static_cast<int>(last)), ratio});
+        }
+        auto sw = gen::swingRegions(track->notes, comp.timeMap, regions, &regionResults);
+        if (!sw) return fail(5, "[" + sw.error().code + "] " + sw.error().message);
+        track->notes = sw.value();
+    }
+    if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
+    std::cout << "beat_feel track=" << track->name << " delayed=" << rep.delayed << " swung=" << rep.swung << " unchanged=" << rep.unchanged
+              << " locked_kept=" << rep.lockedKept << " other_tracks_unchanged=true\n";
+    for (std::size_t i = 0; i < regionResults.size(); ++i) {
+        const auto& r = regionResults[i];
+        std::cout << "region " << (i + 1) << " bars " << (comp.timeMap.tickToBar(r.region.start).bar + 1) << "-" << comp.timeMap.tickToBar(r.region.end).bar
+                  << " swing " << r.region.ratio << ": " << (r.done ? "done (" + std::to_string(r.moved) + " moved)" : "not done (" + r.reason + ")") << "\n";
+    }
+    return 0;
+}
+
+// MG-3496 AC-6: how late the bass plays against the kick; a constant lag is printed with its amount.
+int cmdBassLag(const Args& a) {
+    if (a.positional.size() != 1 || !a.has("bass") || !a.has("drums")) return usage();
+    Tick window = 0;
+    if (a.has("window")) {
+        auto v = cli::wholeOption("window", a.get("window"), true, nullptr);
+        if (auto* f = std::get_if<cli::ParseFailure>(&v)) return fail(f->exitCode, f->message);
+        if (std::get<long long>(v) < 1 || std::get<long long>(v) > 100000) return fail(5, "[bass_lag.bad_window] --window must be 1..100000 ticks");
+        window = static_cast<Tick>(std::get<long long>(v));
+    }
+    auto loaded = loadAny(a.positional[0]);
+    if (!loaded) return fail(4, loaded.error().message);
+    const Composition& comp = loaded.value();
+    auto byName = [&](const std::string& n) { return std::find_if(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == n; }); };
+    auto bass = byName(a.get("bass")), drums = byName(a.get("drums"));
+    if (bass == comp.tracks.end()) return fail(5, "no track named '" + a.get("bass") + "'");
+    if (drums == comp.tracks.end()) return fail(5, "no track named '" + a.get("drums") + "'");
+    auto lag = gen::measureBassLag(bass->notes, drums->notes, comp.timeMap, window);
+    if (!lag) return fail(5, "[" + lag.error().code + "] " + lag.error().message);
+    const auto& l = lag.value();
+    std::cout << "bass_lag bass=" << bass->name << " drums=" << drums->name << " bass_notes=" << l.bassNotes << " matched=" << l.matched
+              << " offsets=" << l.minOffset << ".." << l.maxOffset << "\n";
+    if (l.constant) {
+        char ms[32];
+        std::snprintf(ms, sizeof ms, "%.1f", l.lagMs);
+        std::cout << "constant lag: " << l.lagTicks << " ticks (" << ms << " ms)\n";
+    } else {
+        std::cout << "constant lag: none\n";
+    }
+    return 0;
+}
+
 // MG-1066/MG-1418: builds a song from an 8-bar source (project or MIDI file) and a section plan (JSON):
 //   {"sections": [{"label": "intro", "type": "intro", "bars": 8, "energy": 0.4, "roles": ["Drums", "Bass"],
 //                  "carries_source": true, "transition_in": "none|fill|pickup"}, ...], "preset": "synthwave", "seed": 1,
@@ -1396,6 +1532,8 @@ int main(int argc, char** argv) {
         if (cmd == "av") return cmdAv(a);
         if (cmd == "midi-export") return cmdMidiExport(a);
         if (cmd == "shape") return cmdShape(a);
+        if (cmd == "beat-feel") return cmdBeatFeel(a);
+        if (cmd == "bass-lag") return cmdBassLag(a);
         if (cmd == "song-from-source") return cmdSongFromSource(a);
         if (cmd == "batch") return cmdBatch(a);
         if (cmd == "campaign") return cmdCampaign(a);

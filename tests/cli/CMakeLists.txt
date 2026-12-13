@@ -224,6 +224,11 @@ add_test(NAME cli.shape_expression COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:
     "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/shape_expression" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/shape_expression.cmake")
 set_tests_properties(cli.shape_expression PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "shape_expression: OK")
+# MG-3496: `midigenesis beat-feel`, `bass-lag` and `generate --kick-bass --bass-budget`. Written and compiled, not run.
+add_test(NAME cli.beat_feel COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/beat_feel" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/beat_feel.cmake")
+set_tests_properties(cli.beat_feel PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "beat_feel: OK")
 # MG-1418: `midigenesis song-from-source` with and without --no-transitions. Written and compiled, not run.
 add_test(NAME cli.song_from_source COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/song_from_source" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/song_from_source.cmake")
