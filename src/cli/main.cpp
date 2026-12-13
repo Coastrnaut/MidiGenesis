@@ -114,7 +114,7 @@ int usage() {
                  "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace] [--format-0] [--chord-symbols]\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes]\n"
-                 "  midigenesis midi-export FILE.mid|FILE.mgproj --preview [--articulations ...] [--lanes LANES.json] [--exclude-muted]\n"
+                 "  midigenesis midi-export FILE.mid|FILE.mgproj --preview [--articulations ...] [--lanes LANES.json] [--exclude-muted] [--no-program-changes]   (lists what would be added; writes nothing)\n"
                  "  midigenesis lanes list|show|check|copy|set|remove|export ...   (one named track per lane of a DAW set; run: midigenesis lanes)\n"
                  "  midigenesis batch CONFIG.json --dir DIR\n"
                  "  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on|off]\n"
@@ -997,6 +997,7 @@ int cmdSongFromSource(const Args& a) {
 
 int cmdMidiExport(const Args& a) {
     if (a.positional.size() != 1 || (!a.has("dir") && !a.has("preview"))) return usage();
+    if (a.has("preview") && (a.has("dir") || a.has("name"))) return fail(2, "--preview writes nothing, so it goes without --dir and --name");
     for (const char* k : {"name", "articulations", "lanes"})
         if (a.has(k) && a.get(k).empty()) return usage();
     auto c = loadAny(a.positional[0]);

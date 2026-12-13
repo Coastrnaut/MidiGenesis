@@ -70,7 +70,7 @@ struct LaneSong {
     bool keepSounds = false;
 };
 
-// "VOICE LINE=18,3=9" as LaneOptions::assign. The number after the last '=' is the lane, so a part's name may hold one.
+// "VOICE LINE=18,3=9" as LaneOptions::assign. An item ends at a comma after "=NUMBER", so a part's name may hold a comma or '='.
 // Refusal: lanes.assign.
 Result<std::vector<LaneAssignment>> parseLaneAssignments(const std::string& text);
 
