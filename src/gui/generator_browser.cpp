@@ -465,7 +465,8 @@ bool GeneratorBrowserPanel::startPreview() {
     previewRunning_ = true;
     setStatus(tr("Previewing %1...").arg(selected_));
     updateActions();
-    previewWorker_.start([this, number, run = previewFunction_, request = currentRequest(), context = gen::contextFromComposition(doc_->comp())] {
+    const gen::PreviewRequest wanted = currentRequest();
+    previewWorker_.start([this, number, run = previewFunction_, request = wanted, context = gen::contextFromComposition(doc_->comp(), wanted.startBar)] {
         if (number != previewNumber_) return;
         auto result = run ? run(request, context) : gen::previewStrategy(request, context);
         QString note = result ? guardNote(result.value(), context) : QString();

@@ -399,6 +399,17 @@ Status checkRegenReport(const Composition& before, const Composition& after, con
     return okStatus();
 }
 
+KeySignature keyInBar(const Composition& song, int bar) {
+    KeySignature key = song.key;
+    int from = -1;
+    for (const KeyChange& change : song.keyChanges)
+        if (change.bar <= bar && change.bar >= from) {
+            key = change.key;
+            from = change.bar;
+        }
+    return key;
+}
+
 Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec) {
     return regenerateRegion(c, spec, gen::GeneratorRegistry::builtin());
 }
@@ -417,10 +428,11 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
     std::vector<StableId> tracks;  // each one once, in the order of the request
     for (StableId id : spec.tracks)
         if (!contains(tracks, id)) tracks.push_back(id);
+    const std::string others = tracks.size() > 1 ? "; leave this track out to regenerate the others" : "";
     for (StableId id : tracks) {
         const Track* t = findTrackC(c, id);
         if (!t) return R::fail("regen.no_track", "unknown track");
-        if (t->locked) return R::fail("regen.locked", "track '" + t->name + "' is locked");
+        if (t->locked) return R::fail("regen.locked", "track '" + t->name + "' is locked" + others);
     }
     auto prot = protectionOf(c);
     if (!prot) return prot.error();
@@ -433,13 +445,12 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
     for (StableId id : tracks)
         if (const std::string locks = locksCovering(c, prot.value(), id, a, b); !locks.empty())
             return R::fail("regen.locked", "track '" + findTrackC(c, id)->name + "', bars " + std::to_string(spec.startBar + 1) + "-" + std::to_string(spec.endBar) +
-                                               ": all of it is locked by " + locks + "; nothing was regenerated" +
-                                               (tracks.size() > 1 ? "; leave this track out to regenerate the others" : ""));
+                                               ": all of it is locked by " + locks + "; nothing was regenerated" + others);
     rep.scope.tracks = tracks;
     std::sort(rep.scope.tracks.begin(), rep.scope.tracks.end());
     rep.scope.begin = a;
     rep.scope.end = b;
-    const gen::Context ctx = gen::contextFromComposition(c);
+    const gen::Context ctx = gen::contextFromComposition(c, spec.startBar);  // MG-1663: the key of these bars
     RandomStream root(spec.seed);
     Composition next = c;  // FR-005: built on a copy, assigned only after the post-check
     for (std::size_t k = 0; k < tracks.size(); ++k) {

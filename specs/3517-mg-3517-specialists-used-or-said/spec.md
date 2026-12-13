@@ -78,7 +78,7 @@ A person reads, when the song is finished, which of the four specialists did not
 - **FR-003**: The studio MUST show it in the final message of the song; `studio song create` (from the step generate on) and
   `studio song status` (when a song was made) MUST give it as `specialists`.
 - **FR-004**: The role list and the AI composer guide MUST NOT leave the impression that one of the four works on an AI song.
-- **FR-005**: The notes, the requests and the budget of an AI song MUST stay as they are.
+- **FR-005**: The notes, the requests and the budget of an AI song MUST stay as they are (the same 13 roles in the same order, at most 32 requests).
 
 ### Key Entities
 

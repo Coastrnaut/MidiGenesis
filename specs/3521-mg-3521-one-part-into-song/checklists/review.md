@@ -30,6 +30,14 @@
 
 - [x] CHK009 Can "the song is unchanged until accepted" be decided by a hash? [Measurability, Spec §SC-003]
 
+## Questions added in the run of its own (2026-12-13)
+
+- [x] CHK010 Is it said which sections are meant when two of them have the same name? [Ambiguity, Spec FR-001]
+- [x] CHK011 Is the way the loudness follows the song given as something that can be compared? [Measurability, Spec Clarifications]
+- [x] CHK012 Is it said which of the other parts decides the sound when several have the role? [Clarity, Spec Clarifications]
+
 ## Notes
 
 Reviewed on 2026-12-13, each item against spec, plan and contracts. CHK005 and CHK008 were open at first: SC-002 names the engine, and a key change inside the song is an edge case. The code ignored such a change and was corrected. All others were met as written.
+
+Run of its own on 2026-12-13, every item from the start, against the spec, the contract and the code. CHK010 and CHK012 were open: the contract now answers both. CHK011 is met: a section with more energy is louder on average. All others are met.

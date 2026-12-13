@@ -1412,7 +1412,7 @@ int cmdRestyle(const Args& a) {
     if (!comp.keyDeclared) std::cout << "note: the file declares no key; restyling in " << assumedKeyText(comp.key) << " (assumed)\n";
     RandomStream rng(seed);
     gen::RestyleReport rep;
-    auto out = gen::restyleBars(track->notes, gen::contextFromComposition(comp), static_cast<int>(first - 1), static_cast<int>(last - 1), o, rng, &rep);
+    auto out = gen::restyleBars(track->notes, gen::contextFromComposition(comp, static_cast<int>(first - 1)), static_cast<int>(first - 1), static_cast<int>(last - 1), o, rng, &rep);
     if (!out) return fail(5, "[" + out.error().code + "] " + out.error().message);
     track->notes = out.value();
     for (auto& n : track->notes)
@@ -1790,7 +1790,7 @@ int cmdPipeline(const Args& a) {
         c.key = fx.key;
         c.chords = fx.chords;
     }
-    auto res = gen::runPipeline(p.value(), gen::contextFromComposition(c));
+    auto res = gen::runPipeline(p.value(), gen::contextFromComposition(c, p.value().startBar));
     if (!res) return fail(6, "[" + res.error().code + "] " + res.error().message);
     if (a.has("json")) std::cout << gen::pipelineResultJson(res.value()).dump(1) << "\n";
     else {

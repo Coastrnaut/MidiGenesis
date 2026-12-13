@@ -30,6 +30,14 @@
 
 - [x] CHK009 Is the same result for the same seed decided by a hash? [Measurability, Spec §SC-002]
 
+## Questions added in the run of its own (2026-12-13)
+
+- [x] CHK010 Is it said which key counts for bars after a key change? [Gap, Spec FR-001]
+- [x] CHK011 Is it said which engine is used for a part that was not made by an engine? [Gap, Spec Clarifications]
+- [x] CHK012 Is it said from which note on two versions count as different: place, length, pitch or loudness? [Clarity, Spec FR-001]
+
 ## Notes
 
 Reviewed on 2026-12-13, each item against spec, plan and contracts. CHK006 was open at first: FR-001 now points to FR-005. All others were met as written.
+
+Run of its own on 2026-12-13, every item from the start, against the spec, the contract and the code. CHK010 to CHK012 were open: the contract answers them now, and CHK010 showed a fault in the code (amendment 001). All others are met.

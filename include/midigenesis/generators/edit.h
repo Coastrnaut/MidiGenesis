@@ -113,6 +113,9 @@ std::vector<Note> resolveFreshNotes(const std::vector<Note>& retained, std::vect
                                     RegenReport& rep);
 inline constexpr Tick kMinCollisionRemainder = 30;
 
+// The key that counts in a bar (from 0): that of the last change up to it, else the key of the song.
+KeySignature keyInBar(const Composition& song, int bar);
+
 // Only unlocked, unprotected notes whose onset lies inside the region are replaced; new notes are clipped to the region
 // end and follow the collision rule. Every event with an onset outside the region, every other track, chords, controls,
 // metadata and every protected note stay byte-identical. MG-3472: regen.locked when locked sections and bars cover the whole

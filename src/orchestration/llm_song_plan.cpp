@@ -177,8 +177,9 @@ std::string undeclaredHarmonyHint(const std::string& hint, const mgl::Document& 
     std::string names;
     std::size_t shown = 0;
     for (const auto& h : doc.harmonies) {
-        if (!names.empty() && names.size() + h.name.size() > kListBytes) break;
-        names += (names.empty() ? "" : ", ") + clip(h.name, 64);
+        const std::string next = (names.empty() ? "" : ", ") + clip(h.name, 64);
+        if (names.size() + next.size() > kListBytes) break;
+        names += next;
         ++shown;
     }
     if (shown < doc.harmonies.size()) names += " and " + std::to_string(doc.harmonies.size() - shown) + " more";
@@ -553,6 +554,7 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
         return out;
     }
     out.mgl = *text;
+    out.sentMgl = *text;
     auto check = mgl::checkPlan(*text);
     std::vector<PlanPart> added;  // MG-3546 amendment 001: a forgotten line costs no second request; the registered runs stay as they were
     if (check.document && base.defaults.planDecides) {
@@ -808,7 +810,7 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
             out.divergences = std::move(check.divergences);
             out.flags = std::move(check.flags);  // MG-1982: accepted with its flags, no further request
             out.translation = std::move(check.translation);
-            if (ask.repairTurns > 0) out.repair = repairReport(ask.rejectedReasons, ask.rejectedMgl, out.mgl);
+            if (ask.repairTurns > 0) out.repair = repairReport(ask.rejectedReasons, ask.rejectedMgl, check.sentMgl);
         } else if (ask.repairTurns < kMaxLlmPlanRepairTurns) {
             // One repair turn: the new request is recorded before it is handed back for sending.
             ai::StructuredRequest next = llmPlanRequest(ask.base, ask.who.model, ask.request.maxTokens, check.reasons, ask.options, check.lintText);
@@ -817,7 +819,7 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
             if (!rec.ok()) return rec.error();
             ask.turn += 1;
             ask.repairTurns += 1;
-            ask.rejectedMgl = check.mgl;  // MG-1982
+            ask.rejectedMgl = check.sentMgl;  // MG-1982
             ask.rejectedReasons = check.reasons;
             ask.request = std::move(next);
             ask.digest = digest;
@@ -971,7 +973,7 @@ Result<LlmPlanOutcome> SongSessionPlanner::repairRefused(std::string_view attemp
         out.divergences = std::move(check.divergences);
         out.flags = std::move(check.flags);  // MG-1982
         out.translation = std::move(check.translation);
-        out.repair = repairReport(view.reasons, view.refusedMgl, out.mgl);
+        out.repair = repairReport(view.reasons, view.refusedMgl, check.sentMgl);
         draftBytes = planDraftToJson(out.draft).dump();
         out.provenance.personRepaired = true;
         out.provenance.mglHash = ws::contentHash(ws::BlobKind::Brief, out.mgl);

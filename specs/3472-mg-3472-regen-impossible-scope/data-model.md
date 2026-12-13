@@ -6,3 +6,6 @@ the request; the line of text at the same place is written from it. The sums of 
 **Refusal**: code `regen.locked`; text: track, first and last bar counted from 1, the locks, "nothing was regenerated", and for several tracks "leave this track out to regenerate the others".
 
 **Result of a variant** (`mg.variant.result/1`): one optional field more, `message`, only for a failed offline variant. Records without it are read as before.
+
+**Order of the refusals**: first an unknown or locked track, then an engine that cannot be used, then locks that cover all chosen bars. The first one found is told. When several locks cover the bars
+together, the text names each of them in the order of time.
