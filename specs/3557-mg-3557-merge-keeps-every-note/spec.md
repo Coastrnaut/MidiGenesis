@@ -24,6 +24,24 @@ Its notes were already handled one by one before the question is asked, so:
 
 In all three cases notes of the person are lost or cannot be reached.
 
+## Clarifications
+
+### Session 2026-12-13
+
+Autonomous defaults (reversible decisions, nobody was asked).
+
+- Q: One version removed the track, the other one only took notes away from it. Is that a change? → A: Yes. The person worked on the
+  track, so the question is asked. (Before this feature the track was removed without a question.)
+- Q: Only some bars are merged. What happens to a question about a whole track? → A: The answer counts for the whole track: it comes or
+  goes complete. If the current version removed the track, the question comes only when the other version changed the track itself or a
+  note in these bars. If the other version removed it, any change of the current version counts, because the removal would take it all.
+- Q: A track comes back, and the current version had already moved one of its notes to another track. → A: The moved note stays where the
+  person put it, and the track that comes back has all its notes. So this note is there twice; one of the two has a new number.
+- Q: The person types another name for a track that is missing in one version. → A: The track has the typed name and the notes, marks
+  and engine record of the version that has it.
+- Q: A locked note is in a track that the other version removed and the current one changed. → A: The whole question is "locked": only
+  keep current is offered, as for every locked thing.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Keep my track (Priority: P1)
@@ -71,6 +89,7 @@ I removed a track. The other version renamed or changed it. I take the other ver
 - The track, one of its notes or its bars are locked in the current version.
 - Only some bars are merged.
 - The person takes the state before the split, or types another name.
+- The current version had moved a note of the track to another track before it removed the track.
 
 ## Requirements *(mandatory)*
 
@@ -83,7 +102,8 @@ I removed a track. The other version renamed or changed it. I take the other ver
   away when it is not.
 - **FR-003**: "Take incoming" MUST follow the other version completely: the track with all notes of that version, changed or not, or no
   track at all.
-- **FR-004**: "Take base" MUST give the track as it was before the versions split, with all its notes.
+- **FR-004**: "Take base" MUST give the track as it was before the versions split, with all its notes. A typed
+  value MUST have the notes of the version that has the track.
 - **FR-005**: A note that the removing version moved to another track MUST be in that other track when the removal is taken, and in the
   old track when the old track is kept. It MUST NOT be lost in either case.
 - **FR-006**: Bends, controllers, the sound, the mark "only for listening here" and the record of the engines MUST come with the track
