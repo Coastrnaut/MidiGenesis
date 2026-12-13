@@ -23,5 +23,6 @@ C++20, Qt-free core library `mg_core`. No new dependency, no random numbers. Cos
   src/mgl/grammar_export.cpp, src/mgl/coverage.cpp. The new words of MG-1409, 1478, 1519, 1465 and 1404 share one new grammar revision (4).
   No word becomes reserved, so old names stay allowed.
 - src/mgl/motif.cpp, include/midigenesis/mgl/motif.h: the move, and the warning `mgl.motif.out_of_key`, switched on for compiling and preview only, so
-  that it appears once.
+  that it appears once. Neighbouring TRANSPOSE moves are judged by the notes before the first and after the last of them. The message names at
+  most eight different notes and the number of the others.
 - tests: tests/core_standalone/mgl_heard_words_check.cpp, registered in tests/mgl/CMakeLists.txt.
