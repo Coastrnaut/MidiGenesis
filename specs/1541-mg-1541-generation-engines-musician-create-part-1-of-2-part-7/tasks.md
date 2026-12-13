@@ -14,3 +14,8 @@
 - [X] T005 Build both macOS trees with warnings as errors
 - [X] T006 Read the whole diff, checking the plain path's draw order is unchanged
 - [ ] T007 Deferred to the owner's final test run: run the test; until then "written, not run"
+
+## Phase: Wiring (lead 2026-12-12 19:43 EST: done means reachable)
+
+- [X] T008 MCP `melody.counterpoint` takes `show_rejects` (default false) in `src/mcp/tools/melody_tools.cpp`: it runs `generateFirstSpeciesTraced` (same draws, same counterpoint) and adds `rejected` (index, pitch, previous, rule; at most 256) and `rejected_total`; without it the result is unchanged; catalog row and the free-text boundary list updated (`out/rejected/*/rule`)
+- [X] T009 Test slot `counterpointRejects` in `tests/unit/test_mcp_melody.cpp` (CTest `test_mcp_melody`): same counterpoint with and without, rejects listed and counted, none without the switch; written and compiled, not run

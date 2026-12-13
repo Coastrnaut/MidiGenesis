@@ -337,7 +337,19 @@ ToolOutcome counterpoint(const Json& a, ToolContext&) {
     opt.highLimit = bc.input.high;
     const std::int64_t seed = a["seed"].asInt();
     RandomStream rng(static_cast<std::uint64_t>(seed));
-    auto counter = theory::generateFirstSpecies(cantus, bc.input.ctx.key, opt, rng);
+    // MG-1541: with show_rejects the traced search runs instead; it takes the same random draws, so the counterpoint is
+    // the same, and the result adds the rejected candidates (at most 256 listed, all counted).
+    const bool showRejects = a["show_rejects"].asBool(false);
+    std::optional<theory::CounterpointTrace> trace;
+    Result<std::vector<int>> counter = Result<std::vector<int>>::fail("counterpoint.none", "not run");
+    if (showRejects) {
+        auto traced = theory::generateFirstSpeciesTraced(cantus, bc.input.ctx.key, opt, rng);
+        if (!traced.ok()) return fail(traced.error());
+        trace = traced.value();
+        counter = Result<std::vector<int>>(trace->chosen);
+    } else {
+        counter = theory::generateFirstSpecies(cantus, bc.input.ctx.key, opt, rng);
+    }
     if (!counter.ok()) return fail(counter.error());
     const auto violations = theory::checkFirstSpecies(cantus, counter.value(), opt);
     const TimeMap& tm = bc.input.ctx.timeMap;
@@ -361,8 +373,22 @@ ToolOutcome counterpoint(const Json& a, ToolContext&) {
         e["rule"] = Json(v.rule);
         vs.push_back(std::move(e));
     }
-    return ok(melodyResult("melody.counterpoint", std::move(notes), bc, seed, {{"above", Json(true)}, {"strict", Json(opt.strict)}},
-                           {{"counter", Json(std::move(cp))}, {"cantus_notes", notesJson(cn, tm)}, {"violations", Json(std::move(vs))}}));
+    Json result = melodyResult("melody.counterpoint", std::move(notes), bc, seed, {{"above", Json(true)}, {"strict", Json(opt.strict)}},
+                               {{"counter", Json(std::move(cp))}, {"cantus_notes", notesJson(cn, tm)}, {"violations", Json(std::move(vs))}});
+    if (trace) {
+        JsonArray rj;
+        for (const auto& x : trace->rejected) {
+            Json e = Json::object();
+            e["index"] = Json(static_cast<std::int64_t>(x.index));
+            e["pitch"] = Json(x.pitch);
+            e["previous"] = Json(x.previous);
+            e["rule"] = Json(x.rule);
+            rj.push_back(std::move(e));
+        }
+        result["rejected"] = Json(std::move(rj));
+        result["rejected_total"] = Json(static_cast<std::int64_t>(trace->totalRejected));
+    }
+    return ok(std::move(result));
 }
 
 ToolOutcome applyMotif(const Json& a, ToolContext& ctx) {
@@ -504,10 +530,14 @@ void registerMelodyTools(ToolRegistry& r) {
     addTool(r, "melody.counterpoint", "Write first-species counterpoint",
             std::string("Writes a first-species counterpoint above a cantus firmus, one note per bar from the start bar, "
                         "inside the counterpoint register (default 48..84), and reports any rule violations found by the checker.") + spanText,
-            melodyInput({{"cantus", cantus}, {"strict", parse(R"({"type":"boolean"})")}}, {"cantus"}, false, false),
+            melodyInput({{"cantus", cantus}, {"strict", parse(R"({"type":"boolean"})")},
+                         {"show_rejects", parse(R"js({"type":"boolean","description":"also list the candidates the search rejected (MG-1541; same counterpoint)"})js")}},
+                        {"cantus"}, false, false),
             melodyOutput({{"counter", parse(R"({"type":"array","items":{"type":"integer","minimum":0,"maximum":127}})")},
                           {"cantus_notes", parse(R"({"type":"array","items":{"type":"object"}})")},
-                          {"violations", parse(R"({"type":"array","items":{"type":"object","required":["index","rule"],"properties":{"index":{"type":"integer"},"rule":{"type":"string"}}}})")}},
+                          {"violations", parse(R"({"type":"array","items":{"type":"object","required":["index","rule"],"properties":{"index":{"type":"integer"},"rule":{"type":"string"}}}})")},
+                          {"rejected", parse(R"({"type":"array","maxItems":256,"items":{"type":"object","required":["index","pitch","previous","rule"],"properties":{"index":{"type":"integer"},"pitch":{"type":"integer"},"previous":{"type":"integer"},"rule":{"type":"string"}}}})")},
+                          {"rejected_total", parse(R"({"type":"integer","minimum":0})")}},
                          {"counter", "cantus_notes", "violations"}),
             {"catalog.read"}, SideEffect::ReadOnly, counterpoint);
 

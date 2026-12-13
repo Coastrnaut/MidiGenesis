@@ -687,6 +687,7 @@ tool-result	mcp:melody.apply_motif:out/project_id	data-only	mcp-results	-
 tool-result	mcp:melody.apply_motif:out/revision	data-only	mcp-results	-
 tool-result	mcp:melody.constrained:out/provenance/tool	data-only	mcp-results	-
 tool-result	mcp:melody.counterpoint:out/provenance/tool	data-only	mcp-results	-
+tool-result	mcp:melody.counterpoint:out/rejected/*/rule	data-only	mcp-results	-
 tool-result	mcp:melody.counterpoint:out/violations/*/rule	data-only	mcp-results	-
 tool-result	mcp:melody.motif:out/motif/pitch_names/*	data-only	mcp-results	-
 tool-result	mcp:melody.motif:out/motif/rhythm/*	data-only	mcp-results	-

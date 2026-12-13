@@ -112,6 +112,7 @@ private slots:
     void constrainedRules();
     void constrainedAnchors();
     void counterpointRules();
+    void counterpointRejects();
     void narrowRegisterReportsDrops();
     void inputRefusals();
     void varyRelation();
@@ -235,6 +236,33 @@ void TestMcpMelody::counterpointRules() {
     QVERIFY(none.isError);
     QVERIFY2(none.text.find("counterpoint.infeasible") != std::string::npos, none.text.c_str());
     QVERIFY(!none.structured.contains("notes"));
+}
+
+// MG-1541: melody.counterpoint with show_rejects lists the candidates the search rejected and gives the same
+// counterpoint as without it; without it the result has no rejected list. Written and compiled, not run.
+void TestMcpMelody::counterpointRejects() {
+    mgtest::McpWorkspaceFixture f({});
+    const Json cantus(JsonArray{Json(50), Json(53), Json(52), Json(50), Json(55), Json(53), Json(52), Json(50)});  // D minor line
+    auto call = [&](int seed, bool show) {
+        Json a = args({{"cantus", cantus}, {"key", args({{"tonic", Json("D")}, {"scale", Json("minor")}})}, {"low", Json(57)}, {"high", Json(76)},
+                       {"seed", Json(seed)}});
+        if (show) a["show_rejects"] = Json(true);
+        return f.call("melody.counterpoint", a);
+    };
+    for (int seed = 1; seed <= 3; ++seed) {
+        auto plain = call(seed, false);
+        auto shown = call(seed, true);
+        QVERIFY2(!plain.isError && !shown.isError, shown.text.c_str());
+        QCOMPARE(shown.structured["counter"].dump(), plain.structured["counter"].dump());
+        QVERIFY(!plain.structured.contains("rejected"));
+        const auto& rej = shown.structured["rejected"].asArray();
+        QVERIFY(!rej.empty() && rej.size() <= 256);
+        QVERIFY(shown.structured["rejected_total"].asInt() >= static_cast<std::int64_t>(rej.size()));
+        for (const auto& x : rej) {
+            QVERIFY(x["index"].asInt() >= 0 && x["index"].asInt() < 8);
+            QVERIFY2(!x["rule"].asString().empty(), x.dump().c_str());
+        }
+    }
 }
 
 void TestMcpMelody::narrowRegisterReportsDrops() {
