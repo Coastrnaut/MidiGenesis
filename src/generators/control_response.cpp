@@ -24,7 +24,7 @@ std::map<int, std::vector<NoteKey>> byBar(const std::vector<Note>& notes, const 
         const int bar = in.ctx.timeMap.tickToBar(n.start).bar - in.startBar;
         m[bar].emplace_back(n.start - in.ctx.barTick(in.startBar + bar), n.duration, n.pitch, withVelocity ? n.velocity : 0);
     }
-    for (auto& [b, v] : m) std::sort(v.begin(), v.end());
+    for (auto& [b, v] : m) std::stable_sort(v.begin(), v.end());
     return m;
 }
 
@@ -41,7 +41,7 @@ std::set<std::pair<Tick, Tick>> grid(const std::vector<Note>& notes, const Strat
 std::vector<NoteKey> sortedKeys(const std::vector<Note>& notes) {
     std::vector<NoteKey> v;
     for (const auto& n : notes) v.emplace_back(n.start, n.duration, n.pitch, n.velocity);
-    std::sort(v.begin(), v.end());
+    std::stable_sort(v.begin(), v.end());
     return v;
 }
 

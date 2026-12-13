@@ -96,6 +96,24 @@ if(NOT _src_hash STREQUAL _src_after)
     fail("4: the input project changed")
 endif()
 
+# Lead 2026-12-12 (second read): a second run on an already shaped song is refused when it would stack controls (the
+# first run wrote a tempo map, pedal and CC11 into c.mgproj); nothing is written. Two runs without controls are allowed.
+execute_process(COMMAND "${EXE}" shape "${WORK}/c.mgproj" --track lead --strategy ex_cadence_ritardando --tempo-map
+                        --out "${WORK}/f.mgproj" OUTPUT_QUIET ERROR_VARIABLE _e6 RESULT_VARIABLE _r6)
+if(NOT _r6 EQUAL 5 OR EXISTS "${WORK}/f.mgproj" OR NOT _e6 MATCHES "shape\\.already_shaped")
+    fail("a second run with controls: exit ${_r6} (want 5, shape.already_shaped, no file): ${_e6}")
+endif()
+execute_process(COMMAND "${EXE}" shape "${WORK}/c.mgproj" --track lead --strategy ex_accent_shaping
+                        --out "${WORK}/g.mgproj" OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _r7)
+if(NOT _r7 EQUAL 5)
+    fail("a run after one with controls: exit ${_r7} (want 5)")
+endif()
+execute_process(COMMAND "${EXE}" shape "${WORK}/a.mgproj" --track lead --strategy ex_phrase_crescendo
+                        --out "${WORK}/h.mgproj" OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _r8)
+if(NOT _r8 EQUAL 0)
+    fail("two runs without controls: exit ${_r8} (want 0)")
+endif()
+
 if(_failures GREATER 0)
     message(FATAL_ERROR "shape_expression: ${_failures} failure(s)")
 endif()

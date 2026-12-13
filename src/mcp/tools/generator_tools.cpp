@@ -156,6 +156,8 @@ ToolOutcome runStrategy(const std::string& tool, const std::string& id, const Js
         o.tempo = a["controls"]["tempo_map"].asBool(false);
         o.pedal = a["controls"]["pedal"].asBool(false);
         o.expression = a["controls"]["expression"].asBool(false);
+        // With a tempo map the timing is carried by the tempo: the notes keep the given timing (lead 2026-12-12).
+        if (o.tempo && gen::ex::shapesTime(s.id)) notes = gen::ex::keepTiming(notes.value(), given_notes);
         auto got = gen::ex::expressionControls(s.id, notes.value(), bc.input, o);
         if (!got.ok()) return fail(got.error().code, got.error().message, "/controls");
         ec = std::move(got).value();

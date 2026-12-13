@@ -852,6 +852,18 @@ int cmdShape(const Args& a) {
     Composition comp = std::move(loaded).value();
     auto track = std::find_if(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == a.get("track"); });
     if (track == comp.tracks.end()) return fail(5, "no track named '" + a.get("track") + "'");
+    gen::ex::ExpressionControlOptions o;
+    o.tempo = a.has("tempo-map");
+    o.pedal = a.has("pedal");
+    o.expression = a.has("expression");
+    const bool controlsAsked = o.tempo || o.pedal || o.expression;
+    // Lead 2026-12-12: a second run would scale an already scaled tempo map and pile pedal and CC11 on the first run's.
+    // Each run is recorded (metadata "shape.<track>"); a run with controls after any earlier run, or any run after one
+    // with controls, is refused: shape the unshaped song instead.
+    const std::string markerKey = "shape." + track->name;
+    if (auto it = comp.metadata.find(markerKey); it != comp.metadata.end() && (controlsAsked || it->second.find(';') != std::string::npos))
+        return fail(5, "[shape.already_shaped] track '" + track->name + "' was already shaped (" + it->second +
+                           ") and controls change the whole song; shape the unshaped song instead");
     gen::StrategyInput in;
     in.ctx = gen::contextFromComposition(comp);
     in.role = track->role;
@@ -865,21 +877,25 @@ int cmdShape(const Args& a) {
     if (!shaped) return fail(5, "[" + shaped.error().code + "] " + shaped.error().message);
     for (std::size_t i = 0; i < shaped.value().size(); ++i)
         if (shaped.value()[i].pitch != track->notes[i].pitch) return fail(6, "internal: a pitch changed while shaping");  // never expected
-    track->notes = shaped.value();
-    gen::ex::ExpressionControlOptions o;
-    o.tempo = a.has("tempo-map");
-    o.pedal = a.has("pedal");
-    o.expression = a.has("expression");
+    // With a tempo map the strategy's timing is carried by the tempo, so the notes keep their own timing (no double
+    // timing against the other tracks); velocity and articulation still change.
+    track->notes = o.tempo && gen::ex::shapesTime(id) ? gen::ex::keepTiming(shaped.value(), track->notes) : shaped.value();
     std::size_t tempos = 0, controls = 0;
-    if (o.tempo || o.pedal || o.expression) {
+    if (controlsAsked) {
         auto ec = gen::ex::expressionControls(id, track->notes, in, o);
         if (!ec) return fail(5, "[" + ec.error().code + "] " + ec.error().message);
         for (const auto& t : ec.value().tempos) comp.timeMap.setTempoMicros(t.tick, t.microsPerQuarter);
+        // The new pedal / CC11 replace the track's existing ones (never written beside them).
+        std::erase_if(track->controls, [&](const ControlEvent& c) {
+            return c.type == ControlType::ControlChange &&
+                   ((o.pedal && c.a == gen::ex::kPedalController) || (o.expression && c.a == gen::ex::kExpressionController));
+        });
         track->controls.insert(track->controls.end(), ec.value().controls.begin(), ec.value().controls.end());
         std::stable_sort(track->controls.begin(), track->controls.end(), [](const ControlEvent& x, const ControlEvent& y) { return x.tick < y.tick; });
         tempos = ec.value().tempos.size();
         controls = ec.value().controls.size();
     }
+    comp.metadata[markerKey] = id + (o.tempo ? ";tempo-map" : "") + (o.pedal ? ";pedal" : "") + (o.expression ? ";expression" : "");
     const std::string out = a.get("out");
     if (out.size() > 7 && out.substr(out.size() - 7) == ".mgproj") {
         auto ps = saveProject(out, comp);
