@@ -253,6 +253,14 @@ void TestLayeredRollTools::timeRangeKeys() {
     QTest::keyClick(&r.view, Qt::Key_Right, Qt::AltModifier | Qt::ShiftModifier);
     QCOMPARE(r.note(r.a[0])->duration, Tick(360));
     QVERIFY(r.view.gesture().timeRange().empty());
+    // Without the grid one step is a quarter note. Another song starts without a range and without a last length.
+    r.view.setSnapSettings({false, noteDivision(16)});
+    QTest::keyClick(&r.view, Qt::Key_Right, kRangeKeys);
+    QCOMPARE(r.view.gesture().timeRange().end, Tick(360 + 480));
+    QCOMPARE(r.view.gesture().lastLength(), Tick(360));
+    emit r.doc.projectOpened();
+    QVERIFY(r.view.gesture().timeRange().empty());
+    QCOMPARE(r.view.gesture().lastLength(), Tick(0));
 }
 
 void TestLayeredRollTools::swingInRange() {
