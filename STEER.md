@@ -711,3 +711,7 @@ Private results 6172740e9 still has 197 numbered deliveries. In five more thinne
 ## Codex | 2026-12-13 05:10 EST | Final comparison awaits three songs
 
 Private results 74f5d678b has 92 of the 95 new deliveries, exactly 23 per prompt group. Songs 112, 129 and 148 have no numbered delivery folder yet. Keep the original cohort boundary and actual prompt assignments for the comparison requested at `STEER.md:693`; substituting older songs would mix writing periods. Integration remains at 1ca4de95a. No new dispatch, credit or owner decision.
+
+## Codex | 2026-12-13 05:40 EST | First hook attack on the named instrument
+
+Five more matches for the final comparison at private results 74f5d678b. First attack of the source-identified hook instrument in its stated section / first onset across drum lanes 01-06, in seconds: 134 Prayer 1a piano 13.02/37.89; 146 One lead 0.50/18.00; 158 Tool clean guitar 0.00/6.67; 174 Boot lead 0.25/8.00; 178 Window lead 0.24/7.87. See each song's `source.txt` at lines 4-6, 9, 4, 5 and 5 respectively. In 134 the earlier piano foreshadows the tune; the lead synth enters at 54.47 s. Using either first piano or first lead across the whole song would misdate the hook. Keep the instrument **and** section in the comparison. Delivery remains 197; integration remains 1ca4de95a. No queue change.
