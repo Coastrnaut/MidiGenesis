@@ -119,6 +119,7 @@ private slots:
     void damagedViewIsIgnored();
     void readOnlyWindowNeverWrites();
     void missingTracksAreDropped();
+    void anotherSongShowsAllTracks();
 };
 
 void TestSessionViewRestore::workspaceReopenRestoresWithoutNewRevision() {
@@ -283,6 +284,40 @@ void TestSessionViewRestore::missingTracksAreDropped() {
     const shell::ViewSession got = w.studioShell()->captureViewSession();
     QCOMPARE(got.hiddenTracks.size(), std::size_t(1));
     QVERIFY(got.activeTrack != 888888);
+}
+
+// Tracks have the same numbers in every song: a hidden one is shown again in the next song, and a project that has a view of
+// its own gets that one.
+void TestSessionViewRestore::anotherSongShowsAllTracks() {
+    QTemporaryDir d;
+    const QString a = d.filePath("a.mgproj"), b = d.filePath("b.mgproj");
+    QVERIFY(saveProject(a.toStdString(), song()).ok());
+    QVERIFY(saveProject(b.toStdString(), song(3)).ok());
+    MainWindow w(opts(d.path()));
+    w.resize(1600, 1000);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    const auto hidden = [&w] { return w.studioShell()->captureViewSession().hiddenTracks; };
+    QVERIFY(w.openProject(a).ok());
+    settle();
+    w.studioShell()->applyViewSession(distinctView(w));
+    settle();
+    const std::vector<StableId> second = {w.document()->comp().tracks[1].id};
+    QCOMPARE(hidden(), second);
+    QVERIFY(w.openProject(b).ok());  // no view of its own
+    settle();
+    QVERIFY(hidden().empty());
+    QVERIFY(w.openProject(a).ok());  // its own view is back
+    settle();
+    QCOMPARE(hidden(), second);
+    const Composition other = song(3);
+    QCOMPARE(other.tracks[1].id, second.front());
+    w.document()->loadSong(other, "Import MIDI");
+    settle();
+    QVERIFY(hidden().empty());
+    QVERIFY(w.document()->apply("rename", [](Composition& c) { c.tracks[0].name = "Lead"; return okStatus(); }));
+    settle();
+    QVERIFY(hidden().empty());  // no other part of the window still hides it
 }
 
 MG_QTEST_MAIN(test_session_view_restore, TestSessionViewRestore)
