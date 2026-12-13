@@ -53,3 +53,9 @@ Phase 1 first. Phases 2 to 4 one after another, they change the same files. T015
 
 Done: T001 to T019; the tests are written and compiled, not run. Next: converge, the final commits and the report. After that: MG-2072,
 3538, 3056, 2999, 3545, 3544, 3547, one at a time.
+
+## Phase 6: Convergence
+
+- [ ] T021 Test, then code: a chosen track of a partial merge means only the track of the other version, not another track that has this
+  number here (`checkChosenTrackAfterTwoMerges`, `src/workspace/selective_merge.cpp`) per FR-004 (contradicts)
+- [ ] T022 Write the sentence in `docs/guides/professional.md`; T019 was ticked too early per plan: guide (missing)
