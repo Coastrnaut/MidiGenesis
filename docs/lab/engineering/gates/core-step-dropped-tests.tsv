@@ -5,10 +5,16 @@ ai.capability_fingerprint	same test, same sources, runs in test-release	yes
 ai.content_scope	same test, same sources, runs in test-release	yes
 ai.grammar_decoding	same test, same sources, runs in test-release	yes
 ai.untrusted_text_boundary	same test, same sources, runs in test-release	yes
+backlog.cap_0220.ac02_large_file_limit_named	same test, same sources, runs in test-release	yes
+backlog.cap_0220.ac03_import_sections_and_chord_map	same test, same sources, runs in test-release	yes
+backlog.cap_0220.ac05_lenient_import_counts_losses	same test, same sources, runs in test-release	yes
 backlog.cap_0228.ac04_disjoint_stale_edit_rebased	same test, same sources, runs in test-release	yes
+backlog.cap_0236.ac05_import_title_from_track_or_stem	same test, same sources, runs in test-release	yes
 backlog.cap_0529.ac02_no_same_pitch_overlaps_from_engines	same test, same sources, runs in test-release	yes
 backlog.cap_0534.ac02_stale_candidate_check	same test, same sources, runs in test-release	yes
 backlog.cap_0534.ac02_stale_proposal_merged_when_asked	same test, same sources, runs in test-release	yes
+backlog.cap_0593.ac01_infer_bass_role_from_register	same test, same sources, runs in test-release	yes
+backlog.mg_3525.ac01_reader_refuses_each_limit	same test, same sources, runs in test-release	yes
 benchmark.comparative_reduced	same test, same sources, runs in test-release	yes
 benchmark.comparative_report	same test, same sources, runs in test-release	yes
 benchmark.round1_baseline	same test, same sources, runs in test-release	yes
