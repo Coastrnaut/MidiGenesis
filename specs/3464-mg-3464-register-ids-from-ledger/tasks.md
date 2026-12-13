@@ -48,3 +48,9 @@ All code tasks change tools/repo_check/checks/research_register.cpp.
 - T007: the three ledger cases name the register folder of the real tree and a planted root, so only the ledger is at fault.
 - T009: `mg_repo_check` compiled and linked at 21:46 EST without a warning (exit 0). The self-test is written, not run.
 - Adding S1261 itself stays with MG-1140 (T010); the check no longer stands in its way.
+
+## Phase 7: Convergence
+
+- [x] T011 Self-test case "every state counts, from MG-137 on": a planted ledger with a pending, a blocked and a passed feature, MG-136 and MG-01141 gives exactly three ids, per FR-001 (partial; written, not run)
+- [x] T012 The cases for an unknown id compare the whole message, "not in the ledger" included, in a source and in the feature map, per FR-003 (partial; written, not run)
+- [x] T013 Self-test cases for MG-01140 and for a number in place of a text, per Edge Cases (missing; written, not run)

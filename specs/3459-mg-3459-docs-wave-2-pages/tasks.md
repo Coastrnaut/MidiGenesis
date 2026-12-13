@@ -44,3 +44,8 @@ T001, T002, then T003. T007 and the rule of T008 come before T005, because the r
 older check would refuse it. T005 needs T003. T009 and T010 stand alone [P] and are one commit.
 
 The smallest useful part is T001 to T006.
+
+## Phase 8: Convergence
+
+- [X] T014 The eight measurement pages that became one page get rows in the list of retired pages, so that one that comes back is noticed, specs/1113-mg-1113-reader-migration-resource-moves/waves/W2.tsv per FR-008, US4/AC1 (partial)
+- [X] T015 Planted faults for each half of FR-007: an unlisted schema, a stale list row, no file, an empty file, a wrong order and a record schema back in the old folder, tests/ai/boundary/untrusted_text_boundary_check.cpp (partial; written, not run)

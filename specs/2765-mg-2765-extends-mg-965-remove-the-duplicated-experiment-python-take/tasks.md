@@ -24,3 +24,7 @@
 ## Dependencies
 
 T001 before T002 and T003; T003 before T004; T005 last.
+
+## Phase 4: Convergence
+
+- [X] T006 The test also looks for the three statements of FR-001 that it left out: the date of the commit, that every existing call is unchanged and that no FR or SC id changes, each with a planted copy without it, tests/governance/repo_structure/mg965_wording_note.cmake per FR-001 (partial; written, not run)

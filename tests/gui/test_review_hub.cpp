@@ -35,9 +35,11 @@
 
 #include "../core_standalone/session_mode_fixture.h"
 #include "approval_inbox_panel.h"
+#include "ab_audition_panel.h"
 #include "compare_dock.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/shell/review_hub.h"
 #include "review_hub.h"
 #include "review_hub_wiring.h"
@@ -137,7 +139,38 @@ private slots:
     void commandKeyPathAndLevel();
     void shellSectionSurvivesRestart();
     void simpleLevelHistoryByCtrl5();
+    void acceptedCandidateIsShown();
 };
+
+// MG-1382: after Yes in the A/B panel the studio window itself holds the new version; No leaves it as it was.
+void TestReviewHub::acceptedCandidateIsShown() {
+    QTemporaryDir d, song;
+    MainWindow w(opts(d, song.filePath("song")));
+    auto* doc = w.document();
+    doc->setComposition(mgtest::modeSong(), QStringLiteral("song"));
+    QString why;
+    QVERIFY2(doc->flushAutosave(&why), qPrintable(why));
+    auto& stored = *doc->workspaceService();
+    const auto snap = stored.snapshot("main").value();
+    orch::NotePatch patch;
+    patch.add = {orch::NoteAdd{"Bass", 43, 2 * 1920 + 960, 240, 90}};
+    const auto checked = orch::checkNotePatch(snap.envelope.score, orch::IngestScope::bars("bass_specialist", 3, 6, {"Bass"}), patch);
+    const auto candidate = orch::storeIngestedCandidate(stored, ws::processIdGenerator(), ws::processIdGenerator().next<ws::IdKind::Task>().take(),
+                                                        orch::CandidateProvenance{"bass_specialist", "offline", "native", false}, snap, checked,
+                                                        ws::UtcTime{1700000000000})
+                               .take();
+    auto* compare = w.studioShell()->compareDock();
+    QVERIFY2(compare->openCandidate(QString::fromStdString(candidate.recordHash)), qPrintable(compare->statusText()));
+    const std::size_t before = doc->comp().tracks.front().notes.size();
+    compare->setConfirmer([](const QString&) { return false; });
+    compare->abPanel()->requestAccept();
+    QCOMPARE(doc->comp().tracks.front().notes.size(), before);
+    compare->setConfirmer([](const QString&) { return true; });
+    compare->abPanel()->requestAccept();
+    QVERIFY2(compare->abPanel()->outcomeText().contains("accepted as version"), qPrintable(compare->abPanel()->outcomeText()));
+    QCOMPARE(doc->comp().tracks.front().notes.size(), before + 1);
+    QCOMPARE(doc->displayToken(), doc->committedRevisionToken());
+}
 
 void TestReviewHub::defaultsAndPreference() {
     QTemporaryDir d;
