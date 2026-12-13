@@ -346,6 +346,10 @@ def venue_type(r):
     return "other"
 
 
+# one row per work whose licence OpenAlex does not give: work_key, licence, record, reason
+LICENCE_TABLE = os.path.join(REPO, "docs", "lab", "research-review-audit", "doc3-licences.tsv")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pdf-dir", default=DEFAULT_PDF_DIR, help="primary PDF folder (default docs/lab/pdf)")
@@ -625,6 +629,13 @@ def main():
         rec["venue_type"] = venue_type(rec)
         records.append(rec)
 
+    # works without an OpenAlex licence take the value or the dated reason recorded by hand
+    with open(LICENCE_TABLE, encoding="utf-8", newline="") as f:
+        by_hand = {row["work_key"]: row["licence"] for row in csv.DictReader(f, delimiter="\t")}
+    for r in records:
+        r["license"] = r["license"] or by_hand.get(r["work_key"])
+    no_licence = ("unknown", "not applicable")
+
     # --- summary
     counted_links = [u for u in uses if u["verdict"] == "counted"]
     by_key = {r["work_key"]: r for r in records}
@@ -649,7 +660,7 @@ def main():
         "venue_type": dict(Counter(r["venue_type"] for r in records)),
         "preprint_share": round(sum(1 for r in records if r["venue_type"] == "preprint") / max(1, len(records)), 3),
         "round": dict(Counter(str(r["round"]) for r in records)),
-        "with_license": sum(1 for r in records if r["license"]),
+        "with_license": sum(1 for r in records if r["license"] and not r["license"].startswith(no_licence)),
     }
     out = {"schema": "midigenesis.paper.sources.v1", "generated": time.strftime("%Y-%m-%d"),
            "cache_roots": labels,

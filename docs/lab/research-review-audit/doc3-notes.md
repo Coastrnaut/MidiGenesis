@@ -91,7 +91,7 @@ read this table. An access status such as "green" is not a licence, so none was 
 **Corpus fingerprints:** not recorded. The owner approved OpenEWLD and Mutopia with conditions, and timed the download for when the
 overlap audit needs them. The outcomes file of RP-245 records that nothing has been fetched.
 
-**GM percussion table:** not checked. The General MIDI 1 document is a member download that nobody has fetched. The "not
+**GM percussion table:** checked against two public lists on 2026-12-13 (rulings §249). Before that: not checked. The General MIDI 1 document is a member download that nobody has fetched. The "not
 document-verified" mark stays. It is an owner question in `findings/RP-245-outcomes.tsv`.
 
 ## RP-189: one list of living documents
