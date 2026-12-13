@@ -85,7 +85,7 @@ the note that says so, its key in the source register and its use in the paper.
   with an access status but no licence, 98 have no lookup on disk, 22 lookups found no record.
 - **1 not applicable:** the project's own experiment X7, which is not literature.
 
-The cells in `sources.csv` itself are still empty. `build_sources.py` fills them only from the OpenAlex cache, so it must learn to
+Since 2026-12-13 `build_sources.py` reads this table (rulings §249). Before that: the cells in `sources.csv` were empty. `build_sources.py` filled them only from the OpenAlex cache, so it must learn to
 read this table. An access status such as "green" is not a licence, so none was guessed from it.
 
 **Corpus fingerprints:** not recorded. The owner approved OpenEWLD and Mutopia with conditions, and timed the download for when the
