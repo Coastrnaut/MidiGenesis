@@ -610,7 +610,12 @@ std::vector<std::vector<std::string>> tableRows(const std::string& doc, const st
 
 void stepDesignNote() {
     namespace evo = mg::evo;
-    const std::string doc = readText(std::string(MG_DOCS_DIR) + "/lab/engineering/rounds/round5/research/anti-gaming-guards.md");
+    // the part of this feature in the page that holds the studio's research notes
+    const std::string page = readText(std::string(MG_DOCS_DIR) + "/lab/engineering/research/studio-research-notes.md");
+    const std::string mark = "<!-- note: MG-622 -->";
+    const auto at = page.find(mark);
+    const auto next = at == std::string::npos ? at : page.find("<!-- note: ", at + mark.size());
+    const std::string doc = at == std::string::npos ? std::string() : page.substr(at, next == std::string::npos ? next : next - at);
     check(!doc.empty(), "design note exists");
     const auto bands = tableRows(doc, "## Guard bands");
     check(bands.size() == evo::defaultGuardBands().size(), "design note lists every band");

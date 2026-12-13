@@ -7,6 +7,7 @@
 #include "midigenesis/orchestration/agent_viz.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/role_tools.h"
+#include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/orchestration/task_dag.h"
 #include "midigenesis/orchestration/task_lifecycle.h"
 #include "midigenesis/workspace/plan_bridge.h"
@@ -124,6 +125,8 @@ std::string RoleCatalogEntry::line() const {
 std::string RoleCatalogEntry::detail() const {
     std::string s = title + " (" + id + ")\nStatus: " + std::string(roleCatalogStatusWord(status)) + " - " + countsText() +
                     "\nStage: " + stage + "\nCapabilities: " + capabilityText(capability);
+    for (const auto& specialist : songSpecialists(aiSongSessionRoles(), {}))  // MG-3517
+        if (specialist.role == id && !specialist.run) s += "\nAI song: not run; " + specialist.reason;
     s += "\nResponsibilities: " + joinList(responsibilities);
     s += "\nOutputs: " + joinList(outputs);
     s += "\nReads: " + joinList(inputs);

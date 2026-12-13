@@ -207,6 +207,7 @@ MG_TEST_MAIN_ARGS(role_tool_use_check, int argc, char** argv) {
         check(notes.ok && notes.content.find("\"pitch\"") != std::string::npos, "notes");
         check(!runSongTool("song.notes", parse(R"({"track":"NOPE","from_bar":1,"to_bar":2})"), t).ok, "unknown track is an error");
         check(!runSongTool("song.harmony", parse(R"({"from_bar":3,"to_bar":1})"), t).ok, "bad range is an error");
+        check(runSongTool("song.metrics", parse(R"({"family":"playing"})"), t).content.find("\"shortened\"") != std::string::npos, "how the parts are played");
         check(runSongTool("song.plan", parse("{}"), t).content.find("TRACK") != std::string::npos, "plan text");
         check(!runSongTool("song.metrics", parse(R"({"family":"no_such_family"})"), t).ok, "unknown family lists the families");
         auto c = runSongTool(kDraftCheckTool, checkInput(), t);

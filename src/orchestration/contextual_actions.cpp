@@ -429,8 +429,8 @@ Result<ContextActionPreview> ContextActionService::preview(std::string_view bran
     const Composition& base = snap.value().envelope.score;
     auto target = resolveContextTarget(base, req.context, req.target);
     if (!target.ok()) return target.error();
-    if (req.action != ContextActionKind::Revise && target.value().tracks.size() > kMaxVariantTracks)
-        return fail("ctx.tracks", "regeneration works on at most 8 tracks at once; select fewer tracks");
+    if (req.action != ContextActionKind::Revise && variantChoices(base, target.value().tracks) > kMaxVariantTracks)
+        return fail("ctx.tracks", "regeneration works on at most 8 tracks or groups of tracks at once; select fewer, or group them");
     if (req.route == ContextRoute::Provider && !providerAvailable)
         return fail("ctx.provider_unavailable", "no provider is available; the offline engine can do this without a model");
 

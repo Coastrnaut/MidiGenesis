@@ -20,6 +20,7 @@
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/expression_report.h"
+#include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/registry_report.h"
 #include "midigenesis/analysis/seam_metrics.h"
@@ -58,6 +59,7 @@ int runListenCommand(int argc, char** argv);  // src/cli/listen_cli.cpp (MG-632)
 int runAdherenceCommand(int argc, char** argv);  // src/cli/adherence_cli.cpp (research mismatch item 11a)
 int runVersionCommand(int argc, char** argv);  // src/cli/version_cli.cpp (MG-645: --version [--json])
 int runRecipesCommand(int argc, char** argv);  // src/cli/recipes_cli.cpp (MG-1068)
+int runLanesCommand(int argc, char** argv);  // src/cli/lanes_cli.cpp (MG-3539, MG-3540)
 
 namespace {
 struct Args {
@@ -75,9 +77,9 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"validate", {{}, {}}},
         {"analyze", {{"weights", "brief"}, {"all"}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
-        {"export", {{"dir", "name"}, {"no-audio", "replace"}}},
+        {"export", {{"dir", "name"}, {"no-audio", "replace", "format-0", "chord-symbols"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
-        {"midi-export", {{"dir", "name", "articulations", "lanes"}, {"exclude-muted"}}},
+        {"midi-export", {{"dir", "name", "articulations", "lanes"}, {"exclude-muted", "preview", "no-program-changes"}}},
         {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
         {"song-from-source", {{"plan", "preset", "seed", "out"}, {"no-transitions"}}},
         {"batch", {{"dir"}, {}}},
@@ -110,9 +112,11 @@ int usage() {
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
                  "  midigenesis render A.mgproj --ab B.mgproj --out A.wav --out-b B.wav [--match-loudness]   (two versions to compare; matching turns the louder one down)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]   (a loop; the lead-in plays once, the file is not changed)\n"
-                 "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace]\n"
+                 "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace] [--format-0] [--chord-symbols]\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
-                 "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]\n"
+                 "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes]\n"
+                 "  midigenesis midi-export FILE.mid|FILE.mgproj --preview [--articulations ...] [--lanes LANES.json] [--exclude-muted]\n"
+                 "  midigenesis lanes list|show|check|copy|set|remove|export ...   (one named track per lane of a DAW set; run: midigenesis lanes)\n"
                  "  midigenesis batch CONFIG.json --dir DIR\n"
                  "  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on|off]\n"
                  "  midigenesis campaign --resume DIR [--max-jobs N]\n"
@@ -423,6 +427,8 @@ int cmdAnalyze(const Args& a) {
     }
     if (const auto expression = analysis::expressionReport(c.value()); !expression.empty())  // MG-1393
         out["expression"] = analysis::expressionReportToJson(expression);
+    if (const auto playing = analysis::playingReport(c.value()); !all && !playing.empty())  // MG-3056
+        out["playing"] = analysis::playingReportToJson(playing);
     const auto statedGenre = c.value().metadata.find("mgl.genre");  // MG-1396: GENRE of the MGL plan
     const bool stated = statedGenre != c.value().metadata.end();
     if (stated || a.has("brief"))
@@ -544,12 +550,9 @@ int cmdRender(const Args& a) {
 }
 
 // MG-1041 (FR-004): an existing bundle is replaced only with --replace (replace = true); otherwise bundle.exists.
-int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::string& dir, const std::string& name, bool audio, bool replace = false) {
+int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::string& dir, const std::string& name, const exporter::BundleOptions& bo) {
     std::error_code ec;
     std::filesystem::create_directories(pathFromUtf8(dir), ec);
-    exporter::BundleOptions bo;
-    bo.renderAudio = audio;
-    bo.replace = replace;
     auto b = exporter::exportBundle(c, req, dir, name, bo);
     if (!b) {
         // Only a bundle or an empty folder can be replaced (MG-1041 amendment 002), so only then --replace is a way out.
@@ -576,16 +579,21 @@ int cmdExport(const Args& a) {
     if (a.positional.size() != 1 || !a.has("dir")) return usage();
     auto c = loadAny(a.positional[0]);
     if (!c) return fail(4, c.error().message);
+    exporter::BundleOptions bo;
+    bo.renderAudio = !a.has("no-audio");
+    bo.replace = a.has("replace");
+    bo.format0Midi = a.has("format-0");  // MG-1523
+    bo.chordSymbols = a.has("chord-symbols");  // MG-2246
     // Projects written by `generate` carry their compose request so the bundle is reproducible.
     auto it = c.value().metadata.find("request");
     if (it != c.value().metadata.end()) {
         auto j = Json::parse(it->second);
         if (j) {
             auto req = exporter::requestFromJson(j.value());
-            return exportOne(c.value(), &req, a.get("dir"), a.get("name", c.value().title), !a.has("no-audio"), a.has("replace"));
+            return exportOne(c.value(), &req, a.get("dir"), a.get("name", c.value().title), bo);
         }
     }
-    return exportOne(c.value(), nullptr, a.get("dir"), a.get("name", c.value().title), !a.has("no-audio"), a.has("replace"));
+    return exportOne(c.value(), nullptr, a.get("dir"), a.get("name", c.value().title), bo);
 }
 
 // MG-296: MG-131 audiovisual package plus the versioned visual feed (visual_feed.json) for an external visualiser.
@@ -623,6 +631,8 @@ int cmdBatch(const Args& a) {
     auto j = Json::parse(text.value());
     if (!j || j.value()["schema"].asString() != "midigenesis.batch") return fail(4, "not a midigenesis.batch config");
     int failures = 0, done = 0;
+    exporter::BundleOptions withoutAudio;
+    withoutAudio.renderAudio = false;
     for (const auto& it : j.value()["items"].asArray()) {
         gen::ComposeRequest r;
         r.preset = it["preset"].asString("progressive_trance");
@@ -631,7 +641,7 @@ int cmdBatch(const Args& a) {
         r.title = it["name"].asString("untitled");
         auto c = gen::composeSong(r);
         if (!c) { ++failures; std::cerr << "item '" << r.title << "' failed: " << c.error().message << "\n"; continue; }
-        if (exportOne(c.value(), &r, a.get("dir"), exporter::safeFileName(r.title), false) != 0) ++failures; else ++done;
+        if (exportOne(c.value(), &r, a.get("dir"), exporter::safeFileName(r.title), withoutAudio) != 0) ++failures; else ++done;
     }
     std::cout << "batch done=" << done << " failed=" << failures << "\n";
     return failures ? 6 : 0;
@@ -930,6 +940,7 @@ int cmdShape(const Args& a) {
 // MG-1066/MG-1418: builds a song from an 8-bar source (project or MIDI file) and a section plan (JSON):
 //   {"sections": [{"label": "intro", "type": "intro", "bars": 8, "energy": 0.4, "roles": ["Drums", "Bass"],
 //                  "carries_source": true, "transition_in": "none|fill|pickup"}, ...], "preset": "synthwave", "seed": 1}
+// "channels": "repeat" allows more than 15 melodic tracks, which then share channels (MG-3546, for a DAW).
 // --preset and --seed override the plan's; --no-transitions leaves out every planned fill and pickup and changes no
 // other note (MG-1418 AC-2). Writes a project (.mgproj) or a MIDI file and prints the build report.
 int cmdSongFromSource(const Args& a) {
@@ -948,6 +959,10 @@ int cmdSongFromSource(const Args& a) {
     const Json& p = plan.value();
     req.preset = p["preset"].asString(req.preset);
     req.seed = static_cast<std::uint64_t>(p["seed"].asInt(static_cast<std::int64_t>(req.seed)));
+    if (p.contains("channels")) {
+        if (p["channels"].asString() != "repeat") return fail(5, "[song_from_source.bad_plan] \"channels\" can only be \"repeat\"");
+        req.repeatChannels = true;
+    }
     for (const auto& s : p["sections"].asArray()) {
         arrange::SourceSection sec;
         sec.label = s["label"].asString();
@@ -994,7 +1009,7 @@ int cmdSongFromSource(const Args& a) {
 }
 
 int cmdMidiExport(const Args& a) {
-    if (a.positional.size() != 1 || !a.has("dir")) return usage();
+    if (a.positional.size() != 1 || (!a.has("dir") && !a.has("preview"))) return usage();
     for (const char* k : {"name", "articulations", "lanes"})
         if (a.has(k) && a.get(k).empty()) return usage();
     auto c = loadAny(a.positional[0]);
@@ -1023,7 +1038,15 @@ int cmdMidiExport(const Args& a) {
         o.lanes = lanes.value();
     }
     o.excludeMuted = a.has("exclude-muted");
+    o.programChanges = !a.has("no-program-changes");  // MG-2246
+    o.createFolders = true;  // MG-1520: as `export` does
     o.name = a.get("name");
+    if (a.has("preview")) {  // MG-1431: the same checks, no file
+        const auto text = exporter::articulationPreview(c.value(), o);
+        if (!text) return fail(5, "[" + text.error().code + "] " + text.error().message);
+        std::cout << text.value();
+        return 0;
+    }
     auto r = exporter::exportProductionMidi(c.value(), a.get("dir"), o);
     if (!r) {
         const auto& code = r.error().code;
@@ -1218,6 +1241,13 @@ int main(int argc, char** argv) {
     if (cmd == "recipes") {
         try {
             return runRecipesCommand(argc, argv);
+        } catch (const std::exception& e) {
+            return fail(2, std::string("invalid argument: ") + e.what());
+        }
+    }
+    if (cmd == "lanes") {
+        try {
+            return runLanesCommand(argc, argv);
         } catch (const std::exception& e) {
             return fail(2, std::string("invalid argument: ") + e.what());
         }

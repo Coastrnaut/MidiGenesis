@@ -1449,7 +1449,7 @@
     {
       "path": "tests/core_standalone/prompt_kit_check.cpp",
       "class": "behaviour",
-      "count": 29,
+      "count": 32,
       "property_check": {
         "test": "core.prompt_kit",
         "what": "every prompt version is reproduced byte for byte and older versions stay available"

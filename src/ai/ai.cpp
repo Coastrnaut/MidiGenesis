@@ -87,6 +87,10 @@ Json planToJson(const SongPlan& p) {
     return j;
 }
 
+namespace {
+constexpr std::size_t kMaxPlanTracks = 32;  // MG-3538: as many as a song may have layers
+}
+
 Result<SongPlan> planFromJson(const Json& j) {
     using R = Result<SongPlan>;
     if (!j.isObject()) return R::fail("plan.not_object", "plan must be a JSON object");
@@ -132,7 +136,7 @@ Result<SongPlan> planFromJson(const Json& j) {
     }
     if (p.totalBars() > 2048) return R::fail("plan.too_long", "plan exceeds 2048 bars");
     const auto& tracks = j["tracks"].asArray();
-    if (tracks.empty() || tracks.size() > 16) return R::fail("plan.tracks", "1..16 tracks required");
+    if (tracks.empty() || tracks.size() > kMaxPlanTracks) return R::fail("plan.tracks", "1..32 tracks required");
     for (const auto& t : tracks) {
         TrackPlan tp;
         auto role = roleFromName(t["role"].asString());

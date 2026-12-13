@@ -55,6 +55,39 @@ const char* kPlanSystemV2 =
     "9. No URLs, paths, code or copied music.\n"
     "Use only the constructs of the reference below.";
 
+// MG-3538: added after the plan prompt only when the person chose a number of layers.
+const char* kPlanLayersV1 =
+    "The person wants a large song with many layers. Write original music with exactly {{LAYERS}} TRACK statements, drums "
+    "and percussion included. Where a rule above speaks of the number of parts or of shared bands, these rules win:\n"
+    "- Compose a few interacting voices first: a main riff, its answer, a bass that moves against them, a lead. Then spread "
+    "and extend these voices over the layers, section by section.\n"
+    "- Never reach the number by copying: no two tracks play the same notes at the same time, also not in another octave.\n"
+    "- Give each track one job that no other track has: for example main riff, second guitar in answer to it, sub bass, "
+    "upper bass line, chords, high pad, pulse, lead, second voice, drum kit, hand percussion, noise hits.\n"
+    "- Name each track after its instrument and its job (GUITAR_RHYTHM_LEFT, GUITAR_LEAD, BASS_SUB, SYNTH_PULSE, PERC_METAL). "
+    "Never tell two tracks apart by a number only.\n"
+    "- If the brief lists instruments, write one track for each of them and use exactly that name, in capital letters and "
+    "with _ for each space.\n"
+    "- Not every layer plays all the time. Decide for each section which layers enter and which rest, and write IN <SECTION> "
+    "{ MUTE } for those that rest. Bring in a few new layers with each new part of the song.\n"
+    "- Every verse has clearly fewer playing layers than every chorus; the last chorus has the most.\n"
+    "- Only one low part holds long notes at a time. Other parts below C3 play short notes, rest or move up.\n"
+    "- Spread the tracks over low, middle and high ranges. Two tracks in the same range play different rhythms or take turns.";
+
+// MG-3546: added after plan.layers only when more than 15 layers are chosen.
+const char* kPlanChannelsV1 =
+    "The song is played in a DAW, where tracks may share a MIDI channel. If more than 15 of the tracks have a ROLE other than "
+    "DRUMS and PERCUSSION, write the line CHANNELS REPEAT directly under the COMPOSITION line. With 15 or fewer such tracks "
+    "leave that line out. Do not write CHANNEL in any track.";
+
+// MG-3538: added after the plan prompt only when the person chose a low tuning.
+const char* kPlanTuningV1 =
+    "The band is tuned low: {{TUNING}}. Write original music for this tuning. It replaces the rule that the bass stays at or "
+    "above E1: the bass may go down to {{BASS_LOW}} and guitars down to {{GUITAR_LOW}}, never below. Write INSTRUMENT {{BASS}} on each "
+    "such bass track and INSTRUMENT {{GUITAR}} on each such guitar track (both are known, although the list of "
+    "instruments does not name them), without PROGRAM, and let their REGISTER start at that note, for example REGISTER "
+    "{{BASS_LOW}}..C3.";
+
 const char* kPlanRepairV1 = "Your previous reply was rejected:\n{{FAILED_CODES}}\nReply with a corrected, complete MGL plan only.";
 
 const char* kPlanRepairV2 =
@@ -322,10 +355,13 @@ std::vector<PromptEntry> buildCatalogue() {
         {"melody.hooks.system", 1, "melody hooks as scale degrees (historical)", "MG-202", kMelodySystemV1},
         {"melody.hooks.system", 2, "melody hooks with chords per beat and the K5 melody rules", "docs/lab/prompt-kit/05-s2-hook-themes.md", kMelodySystemV2},
         {"melody.hooks.user", 2, "melody hooks user turn with chords per beat", "docs/lab/prompt-kit/05-s2-hook-themes.md", kMelodyUserV2},
+        {"plan.channels", 1, "added to the plan prompt when the person chose more than 15 layers", "MG-3546", kPlanChannelsV1},
+        {"plan.layers", 1, "added to the plan prompt when the person chose a number of layers", "MG-3538", kPlanLayersV1},
         {"plan.repair", 1, "plan repair turn naming reason codes (historical)", "MG-593", kPlanRepairV1},
         {"plan.repair", 2, "plan repair turn: check, where, found, required, plus the lint report", kLabPlan, kPlanRepairV2},
         {"plan.system", 1, "song session plan (historical)", "MG-593", kPlanSystemV1},
         {"plan.system", 2, "song session plan with the kit plan rules", kLabPlan, kPlanSystemV2},
+        {"plan.tuning", 1, "added to the plan prompt when the person chose a low tuning", "MG-3538", kPlanTuningV1},
         // MG-628 (research EP-18): songwriter guide, model-reference rules, part excerpts, role prompts, plan v3.
         {"mgl.reference.songwriting", 1, "model-reference additions: theme length, register layout, avoid list", kLabGuide, kMglReferenceSongwriting},
         {"plan.system", 3, "song session plan: kit rules plus the songwriter guide (A/B arm B, opt-in)", kLabGuide, planSystemV3()},

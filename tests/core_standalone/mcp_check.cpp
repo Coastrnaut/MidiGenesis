@@ -321,6 +321,12 @@ int stepMg195() {
     f.setExportAllowed(true);
     auto midi = f.call("export.midi", t);
     CHECK(!midi.isError && midi.structured["bytes"].asInt() > 14 && !midi.structured["provenance"]["written_to_disk"].asBool(true));
+    mg::Json onLanes = t;
+    onLanes["layout"] = mg::Json("general-14");
+    auto lanes = f.call("export.lanes", onLanes);
+    CHECK(!lanes.isError && lanes.structured["tracks"].asInt() > 0 && lanes.structured["lane_report"]["layout"].asString() == "general-14");
+    onLanes["layout"] = mg::Json("no-such-layout");
+    CHECK(f.call("export.lanes", onLanes).isError);
     auto xml = f.call("export.musicxml", t);
     CHECK(!xml.isError && xml.structured["structure_issues"].size() == 0);
     mg::Json p = t;

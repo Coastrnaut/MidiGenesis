@@ -167,9 +167,10 @@ Track emptyLike(const Track& t) {
     return o;
 }
 
-std::optional<Error> finish(Composition& c, const std::vector<int>& fixedChannels) {
+std::optional<Error> finish(Composition& c, const std::vector<int>& fixedChannels, bool repeatChannels = false) {
     // Source tracks keep their channels; new tracks take free melodic channels (drums on the percussion channel).
     std::set<int> used(fixedChannels.begin(), fixedChannels.end());
+    int repeated = 0;
     for (std::size_t i = 0; i < c.tracks.size(); ++i) {
         auto& t = c.tracks[i];
         if (i < fixedChannels.size()) continue;
@@ -179,6 +180,11 @@ std::optional<Error> finish(Composition& c, const std::vector<int>& fixedChannel
         }
         int ch = 0;
         while (ch < 16 && (ch == kPercussionChannel || used.count(ch))) ++ch;
+        if (ch >= 16 && repeatChannels) {  // MG-3546: the same rule as CHANNELS REPEAT of a song plan
+            ch = repeated % 15;                    // 0 to 14 in turn ...
+            if (ch >= kPercussionChannel) ++ch;    // ... without the drum channel
+            ++repeated;
+        }
         if (ch >= 16)
             return Error{"score.channels_exhausted", "more than 15 melodic tracks: MIDI channels exhausted; merge tracks or export per-track files"};
         t.channel = ch;
@@ -398,7 +404,10 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
         return R::fail("song_from_source.too_large", "the song needs " + std::to_string(noteCount) + " notes, above the limit of " + std::to_string(req.maxNotes));
     c.metadata["arrangement"] = std::string("song_from_source");
     c.metadata["preset"] = req.preset;
-    if (auto e = finish(c, channels)) return *e;
+    if (auto e = finish(c, channels, req.repeatChannels)) return *e;
+    const auto melodic = std::count_if(c.tracks.begin(), c.tracks.end(), [](const Track& t) { return t.channel != kPercussionChannel; });
+    if (req.repeatChannels && melodic > 15)
+        rep.notes.push_back(std::to_string(melodic) + " melodic tracks share 15 MIDI channels: the file is for a DAW, where each track has its own instrument");
     auto diags = validateComposition(c);
     if (hasErrors(diags)) return R::fail("song_from_source.invalid", "the song failed validation:\n" + formatDiagnostics(diags));
     const auto roles = sectionRoles(c);

@@ -37,7 +37,8 @@ inline constexpr const char* kVariantStartSchema = "mg.variant.start/1";
 inline constexpr const char* kVariantResultSchema = "mg.variant.result/1";
 inline constexpr const char* kNativeVariantEngine = "native";
 inline constexpr int kMaxVariants = 8;
-inline constexpr std::size_t kMaxVariantTracks = 8;
+inline constexpr std::size_t kMaxVariantTracks = 8;         // choices: a track, or all chosen tracks of one group
+inline constexpr std::size_t kMaxGroupedVariantTracks = 32;  // MG-3538: tracks behind those choices
 inline constexpr std::uint64_t kMaxVariantSeed = (1ull << 53) - 1;
 inline constexpr std::int64_t kMaxVariantRequests = 10000;
 inline constexpr std::int64_t kMaxVariantTokens = 1'000'000'000'000;
@@ -55,7 +56,7 @@ struct VariantJobSpec {
     ws::TaskId task;
     int count = 3;                    // 1..8
     std::uint64_t baseSeed = 1;       // 0..2^53-1
-    std::vector<std::string> tracks;  // 1..8 track names
+    std::vector<std::string> tracks;  // 1..32 track names that make 1..8 choices (variantChoices)
     std::string engine = kNativeVariantEngine;  // "native" or a provider engine label (1..32, [a-z0-9_.:-])
     std::string providerProfile = "offline";    // "offline" for native, else an MG-483 profile id
     std::string model = "native";               // label <= 128 bytes
@@ -68,6 +69,8 @@ struct VariantJobSpec {
 // Field rules without the store. Errors: orch.variant.count, orch.variant.seed, orch.variant.tracks, orch.variant.engine,
 // orch.variant.profile, orch.variant.limits.
 Status validateVariantSpec(const VariantJobSpec& spec);
+// MG-3538: how many choices these tracks are. Tracks with the same group label (the track manager's group) are one choice.
+std::size_t variantChoices(const Composition& song, const std::vector<std::string>& tracks);
 
 enum class VariantOutcome { Stored, Refused, Failed, NotRun };
 std::string_view variantOutcomeName(VariantOutcome o);  // stored | refused | failed | not_run

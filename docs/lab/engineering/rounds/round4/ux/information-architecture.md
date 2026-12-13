@@ -23,9 +23,9 @@ reference); MG-598 (command palette) takes its one-line descriptions from the sa
 The panel reference is generated as [panel-reference.md](../../../../../../tests/resources/generated/engineering/rounds/round4/panel-reference.md) (`mg_repo_check panel-reference`, CTest
 `docs.panel_reference`).
 
-Builds on the Round 3 design: [MG-309 information architecture](../../round3/ux/information-architecture.md) and its
-[capability map](../../round3/ux/capability-map.md), [MG-399 dock consolidation](../../../../../../specs/399-mg-399-dock-consolidation/research.md)
-and [MG-406 shell parity](../../round3/ux/shell-parity.md).
+Builds on the Round 3 design: [MG-309 information architecture](../../../../../../tools/repo_check/data/ux/information-architecture.md) and its
+[capability map](../../../../../../tools/repo_check/data/ux/capability-map.md), [MG-399 dock consolidation](../../../../../../specs/399-mg-399-dock-consolidation/research.md)
+and [MG-406 shell parity](../../round3/performance/measured-results.md#shell-parity-and-default-shell-mg-406).
 
 ## 1. What is wrong today
 

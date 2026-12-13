@@ -1,0 +1,18 @@
+# Analysis: Lane note maps
+
+Read-only check of spec, plan and tasks on 2026-12-12.
+
+| Requirement | Tasks |
+|---|---|
+| FR-001 | T001, T002 |
+| FR-002 | T001, T002 |
+| FR-003 | T003, T004 |
+| FR-004 | T001, T002, T003, T004 |
+| FR-005 | T001 |
+| FR-006 | T001 |
+
+| Finding | Severity | Result |
+|---|---|---|
+| A key switch key could also be a note of the part | medium | The layout check warns when a switch lies inside the range. |
+
+Coverage 6 of 6 requirements. No constitution conflict. No open critical finding.

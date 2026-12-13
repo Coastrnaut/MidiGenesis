@@ -75,23 +75,54 @@ inline bool isInsideDir(const std::filesystem::path& target, const std::filesyst
     return true;
 }
 
-// How the file system treats letter case at `path`, found by reading only: the nearest existing folder is looked up again
-// with the letters of its name in the other case. A name without letters tells nothing, so its parent is asked next;
-// without any answer the platform's usual rule holds.
-inline CaseRule caseRuleAt(const std::filesystem::path& path) {
+// The full name of `p` with links followed where the drive can do that; some drives (memory drives, for example) cannot,
+// and then the absolute name without "." and ".." is used. Never throws.
+inline std::filesystem::path fullPathName(const std::filesystem::path& p) {
     namespace fs = std::filesystem;
     std::error_code ec;
-    fs::path at = fs::weakly_canonical(fs::absolute(path, ec), ec);
-    while (!at.empty()) {
-        std::string other = pathToUtf8(at.filename());
+    fs::path name = fs::absolute(p, ec);
+    if (ec || name.empty()) name = p;
+    const fs::path resolved = fs::weakly_canonical(name, ec);
+    if (!ec && !resolved.empty()) name = resolved;
+    return name.lexically_normal().make_preferred();
+}
+
+// How the file system treats letter case at `path`, found by reading only. The nearest existing folder answers for itself:
+// one of its entries is looked up with the letters of its name in the other case (Windows keeps this rule per folder).
+// A folder without a usable entry is looked up the same way in the folder above it, and so on; without any answer the
+// platform's usual rule holds. Never throws.
+inline CaseRule caseRuleAt(const std::filesystem::path& path) {
+    namespace fs = std::filesystem;
+    // -1: this name tells nothing; 0: Exact; 1: Insensitive.
+    const auto ask = [](const fs::path& existing) {
+        fs::path::string_type other = existing.filename().native();
         bool letters = false;
-        for (char& c : other) {
+        for (auto& c : other) {
             if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'))) continue;
-            c = static_cast<char>(c ^ ('a' - 'A'));
+            c = static_cast<fs::path::value_type>(c ^ ('a' - 'A'));
             letters = true;
         }
-        if (letters && fs::exists(at, ec))
-            return fs::equivalent(at, at.parent_path() / pathFromUtf8(other), ec) ? CaseRule::Insensitive : CaseRule::Exact;
+        if (!letters) return -1;
+        std::error_code ec;
+        const fs::path flipped = existing.parent_path() / fs::path(other);
+        if (!fs::exists(flipped, ec)) return !ec && fs::exists(existing, ec) ? 0 : -1;
+        const bool same = fs::equivalent(existing, flipped, ec);
+        return ec ? -1 : same ? 1 : 0;
+    };
+    const auto rule = [](int answer) { return answer == 1 ? CaseRule::Insensitive : CaseRule::Exact; };
+    std::error_code ec;
+    fs::path at = fullPathName(path);
+    while (!at.empty() && !fs::is_directory(at, ec)) {
+        const fs::path parent = at.parent_path();
+        at = parent == at ? fs::path() : parent;
+    }
+    if (!at.empty()) {
+        fs::directory_iterator entry(at, fs::directory_options::skip_permission_denied, ec);
+        for (; !ec && entry != fs::directory_iterator(); entry.increment(ec))
+            if (const int answer = ask(entry->path()); answer >= 0) return rule(answer);
+    }
+    while (!at.empty()) {
+        if (const int answer = ask(at); answer >= 0) return rule(answer);
         const fs::path parent = at.parent_path();
         if (parent == at) break;
         at = parent;
@@ -111,11 +142,8 @@ inline bool isSameFile(const std::filesystem::path& x, const std::filesystem::pa
         const bool same = fs::equivalent(x, y, ec);
         if (!ec) return same;  // unreadable identity: the names are the best answer left
     }
-    const auto full = [&ec](const fs::path& p) {
-        return fs::weakly_canonical(fs::absolute(p, ec), ec).lexically_normal().make_preferred();
-    };
-    const fs::path fx = full(x);
-    return detail::samePathComponent(fx, full(y), haveX != haveY ? CaseRule::Exact : caseRuleAt(fx));
+    const fs::path fx = fullPathName(x);
+    return detail::samePathComponent(fx, fullPathName(y), haveX != haveY ? CaseRule::Exact : caseRuleAt(fx));
 }
 
 // The nearest folder at or above `start` (absolute, lexically normal) that holds a regular file named `marker`.

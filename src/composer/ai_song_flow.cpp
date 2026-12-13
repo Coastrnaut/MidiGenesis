@@ -71,6 +71,7 @@ void addSentence(std::string& text, const std::string& sentence) {
 std::string planReviewNote(const std::vector<analysis::SongFlag>& flags, const std::vector<orch::PlanPart>& translation,
                            const orch::PlanRepairReport& repair) {
     std::string note = planFlagsNote(flags);
+    if (const std::string used = orch::planValuesUsedText(translation); !used.empty()) addSentence(note, used);  // MG-1280 amendment 001
     std::vector<orch::PlanPart> parts;
     for (const auto& p : translation)
         if (p.part != "tempo" && p.part != "metre") parts.push_back(p);

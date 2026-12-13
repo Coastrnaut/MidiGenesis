@@ -10,6 +10,7 @@
 #include "midigenesis/ai/structured.h"
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/preview.h"
@@ -290,15 +291,23 @@ Json metricRow(const analysis::MetricValue& v) {
     return x;
 }
 
+constexpr const char* kPlayingFamily = "playing";
+
 ai::ToolOutcome metrics(const Json& in, const Composition& c) {
     const std::string family = in["family"].asString();
-    const auto all = analysis::computeSymbolicMetrics(c);
-    const auto vals = familyValues(all, family);
     Json j = Json::object();
     j["family"] = Json(family);
+    if (family == kPlayingFamily) {  // MG-3056: a report of its own, not a registered metric
+        j["playing"] = analysis::playingReportToJson(analysis::playingReport(c));
+        j["aesthetic_judgement"] = Json(false);
+        return ok(j);
+    }
+    const auto all = analysis::computeSymbolicMetrics(c);
+    const auto vals = familyValues(all, family);
     if (vals.empty()) {
         j["metrics"] = Json::array();
         j["available_families"] = familiesOf(all);
+        j["available_families"].push(Json(kPlayingFamily));
         return {false, "orch.songtool.family: unknown metric family '" + family + "'; available: " + j["available_families"].dump()};
     }
     Json rows = Json::array();

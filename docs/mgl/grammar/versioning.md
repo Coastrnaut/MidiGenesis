@@ -7,9 +7,9 @@ often ship in releases whose version number promises compatibility. A stated pol
 
 Current major version: 1 (the header `MGL 1`, JSON `"mgl_version": 1`)
 
-Current schema revision: 4 (`midigenesis mgl schema`, `x-mgl-schema-revision`)
+Current schema revision: 5 (`midigenesis mgl schema`, `x-mgl-schema-revision`)
 
-Current grammar revision: 2 (`revision` in [mgl-1.grammar.json](mgl-1.grammar.json))
+Current grammar revision: 3 (`revision` in [mgl-1.grammar.json](mgl-1.grammar.json))
 
 ## Rules
 
@@ -57,11 +57,12 @@ copies taken from the repository history:
 - revision 2 at d18cb523e (MG-617, override `THEME`)
 - revision 3 at 0d10e3065 (MG-620, `FOLLOW HARMONY` modes)
 - revision 4 (`GENRE`, `PRESSURE` and the THEME item `METER`; MG-1396, MG-1393, MG-1400)
+- revision 5 (`CHANNELS REPEAT`; MG-3546)
 - the R6-004 songs, as they are now
 - round-1 legacy JSON plans
 - two refused future-version documents
 
-For revisions 2, 3 and 4, the new construct existed only as a documentation example at its commit. Each of these
+For revisions 2 to 5, the new construct existed only as a documentation example at its commit. Each of these
 revisions therefore has one or two short plans built around that example. For every document,
 [manifest.json](../../../tests/r6/mgl/versions-v2/manifest.json) records the expected outcome on the current build:
 

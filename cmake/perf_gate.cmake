@@ -1,5 +1,5 @@
 # MG-551 performance gate runner as a CMake script (MG-864): runs every benchmark of
-# docs/lab/engineering/rounds/round3/performance/gate-manifest.json from the Release build into a new run folder, then
+# tools/repo_check/data/performance/gate-manifest.json from the Release build into a new run folder, then
 # compares the run with the recorded baselines (`mg_repo_check performance-gate run`) and validates the summary
 # (`mg_repo_check performance-gate check`, the checks of MG-852).
 #
@@ -42,7 +42,7 @@ if(DEFINED MANIFEST AND NOT MANIFEST STREQUAL "")
     pr_abs(MANIFEST "${REPO}")
     set(MANIFEST_ARGS --manifest "${MANIFEST}")
 else()
-    set(MANIFEST "${REPO}/docs/lab/engineering/rounds/round3/performance/gate-manifest.json")
+    set(MANIFEST "${REPO}/tools/repo_check/data/performance/gate-manifest.json")
 endif()
 if(NOT EXISTS "${MANIFEST}")
     pr_refuse(${NAME} "manifest not found: ${MANIFEST}")

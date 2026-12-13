@@ -146,7 +146,7 @@ function(expected_keys out name)
 endfunction()
 
 # ---- performance gate (User Story 1) ------------------------------------------------------------------------------
-set(MANIFEST_FILE "${MG_ROOT}/docs/lab/engineering/rounds/round3/performance/gate-manifest.json")
+set(MANIFEST_FILE "${MG_ROOT}/tools/repo_check/data/performance/gate-manifest.json")
 file(READ "${MANIFEST_FILE}" manifest)
 string(JSON nrep LENGTH "${manifest}" reports)
 math(EXPR rlast "${nrep} - 1")
@@ -408,13 +408,13 @@ file_has(guides.build "${MG_ROOT}/docs/guides/build.md" "cmake -D[^`]* -P cmake/
     "concurrent compiler processes")
 file_has(guides.campaigns "${MG_ROOT}/docs/lab/reference/guides/campaigns.md" "cmake -D[^\n]* -P cmake/campaign[.]cmake" "nvidia-smi"
     "working set")
-file_has(guides.performance_gate "${MG_ROOT}/docs/lab/engineering/rounds/round3/research/performance-gate.md"
+file_has(guides.performance_gate "${MG_ROOT}/docs/lab/engineering/research/studio-research-notes.md"
     "cmake -P cmake/perf_gate[.]cmake")
 set(gone_rx "run-performance-gate\\.ps1|build_timing\\.ps1|run-campaign\\.ps1")
 set(stale "")
 file(GLOB cmake_files "${MG_ROOT}/cmake/*.cmake")
 foreach(f "${MG_ROOT}/docs/guides/build.md" "${MG_ROOT}/docs/lab/reference/guides/campaigns.md"
-        "${MG_ROOT}/docs/lab/engineering/rounds/round3/research/performance-gate.md"
+        "${MG_ROOT}/docs/lab/engineering/research/studio-research-notes.md"
         "${MG_ROOT}/tests/performance.cmake" ${cmake_files})
     file(READ "${f}" text)
     if(text MATCHES "${gone_rx}")
