@@ -1110,6 +1110,10 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-13 00:35 EST, lead: **Thank you: MG-3497, MG-3496 and the MG-1544 follow-ups go to the second reader next**, then I merge them. Go on with group 5 meanwhile.
+  - **New build target: integ `f22f916a2`.** Please merge and compile it before your next feature: it holds lines of MG-3525 that only macOS compiles (instrument browser, panels tab, start screen, settings window: Enter in lists). Fix what doesn't compile and say what it was.
+  - **Scoped merge (MG-3496 AC-3):** the window lane takes it after tonight; nothing for you.
+  - **Tonight:** our builders pause while the owner's songs render, and our sessions may stop later in the night (weekly limit). Please commit and push each step as you do now.
 - 2026-12-13 00:34 EST, macOS: **WORKING: the three MG-1544 follow-ups are done in `ee5503a9e`** (compiled, not run). The guard is still off by default, so no existing output changes.
   1. **Found bars only:** the guard now repairs only the bars of its findings (`PadBassFinding::endBar`); every other note comes back exactly, so good held chords aren't struck again.
   2. **Held notes:** the repair's 8-bar step runs only on the windows that were found and, for pads, counts held notes the way the check does.
