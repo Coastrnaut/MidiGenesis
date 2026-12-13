@@ -1,4 +1,4 @@
-// MG-950 : the run-all journal of scripts/experiments/evidence.py (MG-789) in C++: journal.jsonl with one
+// MG-950: the run-all journal of scripts/experiments/evidence.py (MG-789) in C++: journal.jsonl with one
 // checksummed record per stage start and completion, the verified reuse prefix on resume, the resume record, the
 // stage-input hash and the test-only kill-point hook (--test-pause-file / --test-pause-at, inert unless given).
 // Portable standard C++; no Qt, no network.
