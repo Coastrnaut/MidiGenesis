@@ -17,6 +17,7 @@
 #include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/parser.h"
+#include "midigenesis/workspace/merge_conflicts.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/selective_merge.h"
 
@@ -366,18 +367,147 @@ int checkSoundsForListening() {
     return 0;
 }
 
-// MG-2232: the record of which engine wrote which bars follows the bars.
-int checkEngineRecords() {
+RevisionEnvelope planned(const Composition& c) {
     const char* plan =
         "MGL 1\nCOMPOSITION \"Merge engines\"\nPPQ 480\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\n"
         "TRACK Bass { ENGINE bass_root_fifth; ROLE bass; REGISTER E1..G3 }\n";
-    const auto planned = [&](const Composition& c) {
-        RevisionEnvelope e = env(c);
-        e.plan = *mg::mgl::parseText(plan).document;
-        e.planState = PlanState::Detached;
-        e.detachReason = "test";
-        return e;
-    };
+    RevisionEnvelope e = env(c);
+    e.plan = *mg::mgl::parseText(plan).document;
+    e.planState = PlanState::Detached;
+    e.detachReason = "test";
+    return e;
+}
+
+// The same answer to every open conflict.
+mg::Result<StagedMerge> answered(const StagedMerge& staged, ConflictChoice choice) {
+    std::vector<ConflictResolution> answers;
+    for (const ConflictRow& row : conflictRows(staged)) answers.push_back({row.key, choice, std::nullopt});
+    return resolveConflicts(staged, answers);
+}
+
+// MG-3552: the mark follows the answer of the person to a conflict about the track.
+int checkSoundsAfterAnswers() {
+    Composition base = song(2);
+    for (const mg::Track& t : base.tracks) mg::markPreviewSound(base, t);
+    const StableId first = base.tracks[0].id, second = base.tracks[1].id;
+    const RevisionEnvelope b = env(base);
+
+    Composition renamed = base, chosen = base;  // one version renames the track, the other one chooses a sound
+    renamed.tracks[0].name = "Low part";
+    mg::chooseSound(chosen, chosen.tracks[0], 40);
+    const auto both = mergeEnvelopes(&b, env(renamed), env(chosen), {});
+    CHECK(both.ok() && both->conflicts.size() == 1 && onlyHeard(both->proposed.score, first));
+    const auto keep = answered(both.value(), ConflictChoice::KeepCurrent), take = answered(both.value(), ConflictChoice::TakeIncoming);
+    const auto before = answered(both.value(), ConflictChoice::TakeBase);
+    CHECK(keep.ok() && take.ok() && before.ok());
+    CHECK(onlyHeard(keep->proposed.score, first) && onlyHeard(before->proposed.score, first));
+    CHECK(!onlyHeard(take->proposed.score, first) && take->proposed.score.tracks[0].program == 40);
+    CHECK(take->proposed.score.metadata.count(mg::previewSoundKey(first)) == 0);
+
+    MergeValue typed;  // a name typed by hand starts from the current version
+    typed.track = renamed.tracks[0];
+    typed.track->notes.clear();
+    typed.track->name = "By hand";
+    const auto byHand = resolveConflicts(both.value(), {{conflictRows(both.value()).front().key, ConflictChoice::Manual, typed}});
+    CHECK(byHand.ok() && byHand->proposed.score.tracks[0].name == "By hand" && onlyHeard(byHand->proposed.score, first));
+
+    // Removed here, given another sound for listening there: the track comes back with the mark, or stays away without one.
+    Composition without = base, heard = base;
+    without.tracks.pop_back();
+    mg::forgetPreviewSound(without, base.tracks[1]);
+    heard.tracks[1].program = 50;
+    mg::markPreviewSound(heard, heard.tracks[1]);
+    const auto gone = mergeEnvelopes(&b, env(without), env(heard), {});
+    CHECK(gone.ok() && gone->conflicts.size() == 1);
+    const auto back = answered(gone.value(), ConflictChoice::TakeIncoming), away = answered(gone.value(), ConflictChoice::KeepCurrent);
+    CHECK(back.ok() && away.ok());
+    CHECK(onlyHeard(back->proposed.score, second));
+    CHECK(away->proposed.score.tracks.size() == 1 && away->proposed.score.metadata.count(mg::previewSoundKey(second)) == 0);
+
+    // Renamed here, removed there, and the removal is accepted: mark and record go with the track.
+    Composition other = base, removed = base;
+    other.tracks[1].name = "High part";
+    other.metadata[mg::engineRecordKey(second)] = "1-4=contour_arch";
+    removed.tracks.pop_back();
+    const auto accepted = mergeEnvelopes(&b, env(other), env(removed), {});
+    CHECK(accepted.ok() && accepted->conflicts.size() == 1);
+    const auto out = answered(accepted.value(), ConflictChoice::TakeIncoming);
+    CHECK(out.ok() && out->proposed.score.tracks.size() == 1);
+    CHECK(out->proposed.score.metadata.count(mg::previewSoundKey(second)) == 0 && out->proposed.score.metadata.count(mg::engineRecordKey(second)) == 0);
+    return 0;
+}
+
+// MG-2232: the engine of a bar follows the notes that the person kept in it; a locked bar keeps its engine.
+int checkEnginesAfterAnswers() {
+    const Composition base = song(1);
+    const std::string key = mg::engineRecordKey(base.tracks[0].id);
+    const RevisionEnvelope b = planned(base);
+    Composition cur = base, inc = base;
+    note(cur, 0, 0).pitch = 50;  // both wrote bar 1 again, only the other version bar 2
+    cur.metadata[key] = "plan;1-1=bass_walking";
+    note(inc, 0, 0).pitch = 55;
+    note(inc, 0, 2).pitch = 56;
+    inc.metadata[key] = "plan;1-2=bass_pedal";
+    const auto both = mergeEnvelopes(&b, planned(cur), planned(inc), {});
+    CHECK(both.ok() && both->conflicts.size() == 1);
+    const auto keep = answered(both.value(), ConflictChoice::KeepCurrent), take = answered(both.value(), ConflictChoice::TakeIncoming);
+    const auto before = answered(both.value(), ConflictChoice::TakeBase);
+    CHECK(keep.ok() && take.ok() && before.ok());
+    CHECK(keep->proposed.score.metadata.at(key) == "1-1=bass_walking;2-2=bass_pedal;3-4=bass_root_fifth");
+    CHECK(take->proposed.score.metadata.at(key) == "1-2=bass_pedal;3-4=bass_root_fifth");
+    CHECK(before->proposed.score.metadata.at(key) == "1-1=bass_root_fifth;2-2=bass_pedal;3-4=bass_root_fifth");
+
+    // The other version wrote the same notes of bar 2 with another engine: it counts, but not when a note of the bar is locked.
+    Composition same = base;
+    same.metadata[key] = "plan;2-2=bass_pedal";
+    const auto open = mergeEnvelopes(&b, planned(base), planned(same), {});
+    CHECK(open.ok() && open->proposed.score.metadata.at(key) == "1-1=bass_root_fifth;2-2=bass_pedal;3-4=bass_root_fifth");
+    Composition locked = base;
+    note(locked, 0, 2).locked = true;
+    const auto held = mergeEnvelopes(&b, planned(locked), planned(same), {});
+    CHECK(held.ok() && held->proposed.score.metadata.count(key) == 0);
+    Composition section = base;  // the same with a locked section, and with a lock for the notes of these bars
+    section.sections.push_back(mg::Section{"verse", "verse", 1, 1, 0.5, 0.5, true});
+    const auto inSection = mergeEnvelopes(&b, planned(section), planned(same), {});
+    CHECK(inSection.ok() && inSection->proposed.score.metadata.count(key) == 0);
+    Composition region = base;
+    mg::RegionLock lock;
+    lock.id = "bar2";
+    lock.start = 1920;
+    lock.end = 2 * 1920;
+    lock.kinds = mg::kRegionNotes;
+    CHECK(mg::setRegionLocks(region, {lock}).ok());
+    const auto inRegion = mergeEnvelopes(&b, planned(region), planned(same), {});
+    CHECK(inRegion.ok() && inRegion->proposed.score.metadata.count(key) == 0);
+
+    // One note changed by hand here, the whole bar written again there: more notes of the bar are from the other version.
+    Composition edited = base, written = base;
+    note(edited, 0, 0).pitch = 50;
+    note(written, 0, 0).pitch = 55;
+    for (mg::Tick start : {480, 1440}) {
+        mg::Note n = note(base, 0, 0);
+        n.id = written.allocateId();
+        n.start = start;
+        written.tracks[0].notes.push_back(n);
+    }
+    written.tracks[0].sortEvents();
+    written.metadata[key] = "plan;1-1=bass_pedal";
+    const auto mixed = mergeEnvelopes(&b, planned(edited), planned(written), {});
+    CHECK(mixed.ok() && mixed->conflicts.size() == 1);
+    const auto kept = answered(mixed.value(), ConflictChoice::KeepCurrent);
+    CHECK(kept.ok() && note(kept->proposed.score, 0, 0).pitch == 50 && kept->proposed.score.metadata.at(key) == "1-1=bass_pedal;2-4=bass_root_fifth");
+
+    // Renamed there without the plan: nobody knows its engines, so the record of the current version stays.
+    Composition renamed = same, recorded = base;
+    renamed.tracks[0].name = "Low part";
+    recorded.metadata[key] = "plan;1-1=bass_walking";
+    const auto unknown = mergeEnvelopes(&b, planned(recorded), planned(renamed), {});
+    CHECK(unknown.ok() && unknown->proposed.score.tracks[0].name == "Low part" && unknown->proposed.score.metadata.at(key) == "plan;1-1=bass_walking");
+    return 0;
+}
+
+// MG-2232: the record of which engine wrote which bars follows the bars.
+int checkEngineRecords() {
     Composition base = song(2);
     const StableId bass = base.tracks[0].id, removed = base.tracks[1].id;
     base.metadata[mg::engineRecordKey(removed)] = "1-4=contour_arch";
@@ -424,6 +554,7 @@ MG_TEST_MAIN(workspace_selective_merge_core_check) {
     if (checkOracle()) return 1;
     if (checkSoundsForListening()) return 1;
     if (checkEngineRecords()) return 1;
+    if (checkSoundsAfterAnswers() || checkEnginesAfterAnswers()) return 1;
     std::puts("workspace_selective_merge_check: OK");
     return 0;
 }

@@ -3,9 +3,14 @@
 // metadata of the song (`preview.sound.<track id>` = the program the app chose), and MIDI files leave the program out again,
 // because in a DAW it would fight with the instrument on the track. Whoever chooses a sound for a track, a person or an AI,
 // takes the mark away, also when it is the sound that was heard already. Qt-free.
+#include <string>
+
 #include "midigenesis/core/score.h"
 
 namespace mg {
+
+// The name of the mark in the metadata of the song.
+std::string previewSoundKey(StableId track);
 
 // Marks the program that the track has now as chosen by the app: it is heard here and not written to MIDI files.
 void markPreviewSound(Composition& song, const Track& track);
