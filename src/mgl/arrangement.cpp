@@ -190,6 +190,22 @@ std::vector<Diagnostic> checkArrangement(const Document& doc, const gen::Generat
                 sink.error("mgl.sem.range", "density " + fmt(*o.density) + " is out of range", op + "/density", t.loc, "allowed: 0..1");
             if (o.variation && !inUnit(*o.variation))
                 sink.error("mgl.sem.range", "variation " + fmt(*o.variation) + " is out of range", op + "/variation", t.loc, "allowed: 0..1");
+            std::set<int> controllers;  // MG-1465
+            for (std::size_t c = 0; c < o.controllers.size(); ++c) {
+                const ControllerCurve& curve = o.controllers[c];
+                const std::string cp = op + "/controllers/" + std::to_string(c);
+                const auto inRange = [&](const char* field, const char* what, int value, int high) {
+                    if (value < 0 || value > high)
+                        sink.error("mgl.sem.range", std::string(what) + " " + std::to_string(value) + " is out of range", cp + "/" + field, t.loc,
+                                   "allowed: 0.." + std::to_string(high) + (high == 119 ? " (120 to 127 are commands, such as all notes off)" : ""));
+                };
+                inRange("controller", "controller", curve.controller, 119);
+                inRange("from", "controller value", curve.from, 127);
+                if (curve.to) inRange("to", "controller value", *curve.to, 127);
+                if (!controllers.insert(curve.controller).second)
+                    sink.error("mgl.arr.duplicate_override", "controller " + std::to_string(curve.controller) + " is set twice in section '" + o.section + "'", cp, t.loc,
+                               "keep one CC " + std::to_string(curve.controller) + " in IN " + o.section);
+            }
             std::optional<gen::StrategyInfo> info;
             bool engineOk = true;
             if (o.engine) {

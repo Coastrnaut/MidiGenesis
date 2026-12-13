@@ -190,6 +190,13 @@ struct FollowSpec {
     std::optional<FollowMode> mode;  // MG-620: `FOLLOW HARMONY <name> SNAP|TRANSPOSE`; only with kind Harmony
 };
 
+// MG-1465: a MIDI controller over one section, on a straight line from `from` to `to`; without `to` one event at its start.
+struct ControllerCurve {
+    int controller = 0;  // 0..119
+    int from = 0;        // 0..127
+    std::optional<int> to;
+};
+
 // MG-154 section-specific strategy of a track (applies only to `section`).
 struct SectionOverride {
     std::string section;
@@ -199,6 +206,7 @@ struct SectionOverride {
     std::optional<double> variation;    // 0..1
     bool mute = false;
     std::optional<std::string> theme;   // MG-617: THEME or PHRASE played in this section (replaces the track's material)
+    std::vector<ControllerCurve> controllers;  // MG-1465: each controller at most once
 };
 
 struct TrackStmt {

@@ -189,11 +189,12 @@ std::vector<GrammarProduction> buildProductions() {
          {"mgl.sem.unknown_param", "mgl.sem.param_range", "mgl.sem.param_integer", "mgl.sem.param_truncated", "mgl.sem.params_without_engine"},
          {}, "MGL 1\nTRACK T { ENGINE bass_octave; PARAM %s }\n", {"octave_jump = 0.5", "length = 4"}, "An engine parameter."});
     add({"override_item", "item",
-         R"("ENGINE" , Identifier | "THEME" , name | "DENSITY" , number | "VARIATION" , number | "PARAM" , param | "MUTE")",
-         "SectionOverride", {"mgl.parse.duplicate_item", "mgl.parse.expected"}, {"mgl.sem.unknown_engine", "mgl.sem.unknown_reference"},
-         {{"ENGINE", kOnce}, {"THEME", kOnce}, {"DENSITY", kOnce}, {"VARIATION", kOnce}, {"PARAM", kRepeatable}, {"MUTE", kOnce}},
+         R"("ENGINE" , Identifier | "THEME" , name | "DENSITY" , number | "VARIATION" , number | "PARAM" , param | "CC" , Integer , "=" , Integer , [ "TO" , Integer ] | "MUTE")",
+         "SectionOverride", {"mgl.parse.duplicate_item", "mgl.parse.expected"}, {"mgl.sem.unknown_engine", "mgl.sem.unknown_reference", "mgl.sem.range", "mgl.arr.duplicate_override"},
+         {{"ENGINE", kOnce}, {"THEME", kOnce}, {"DENSITY", kOnce}, {"VARIATION", kOnce}, {"PARAM", kRepeatable}, {"CC", kRepeatable}, {"MUTE", kOnce}},
          "MGL 1\nSECTION A 4 BARS\nTRACK T { IN A { %s } }\n",
-         {"ENGINE arp_up", "THEME HOOK", "DENSITY 0.4", "VARIATION 0.2", "PARAM rate = 2", "MUTE"}, "MUTE silences the track in that section."});
+         {"ENGINE arp_up", "THEME HOOK", "DENSITY 0.4", "VARIATION 0.2", "PARAM rate = 2", "CC 74 = 20 TO 110", "MUTE"},
+         "MUTE silences the track in that section; CC n = a TO b moves a controller from a to b over the section."});
 
     // ---- patches (second start symbol) ----
     add({"patch", "start", R"("PATCH" , "TRACK" , name , bar_range , "{" , { ";" } , patch_op , { ";" , [ patch_op ] } , "}")", "PatchStmt",

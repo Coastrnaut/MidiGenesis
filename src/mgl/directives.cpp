@@ -83,6 +83,18 @@ void applySectionEnergy(std::vector<Note>& notes, Tick s0, Tick s1, double a, do
     }
 }
 
+std::vector<ControlEvent> controllerCurve(const ControllerCurve& curve, Tick s0, Tick s1, int ppq) {
+    const Tick step = std::max<Tick>(1, ppq / 8);
+    const Tick last = s1 > s0 ? (s1 - s0 - 1) / step : 0;  // the last step inside the section
+    const int to = curve.to.value_or(curve.from);
+    std::vector<ControlEvent> out;
+    for (Tick i = 0; i <= last; ++i) {
+        const int value = last == 0 ? to : static_cast<int>(std::lround(curve.from + double(to - curve.from) * double(i) / double(last)));
+        if (out.empty() || out.back().b != value) out.push_back({s0 + i * step, ControlType::ControlChange, curve.controller, value});
+    }
+    return out;
+}
+
 void applyVelocityCurve(std::vector<Note>& notes, const MusicalTimeline& tl, int startBar, int bars, int from, int to) {
     std::map<int, std::vector<Note*>> inBar;  // bar of the section, from 0; -1 = before it
     for (auto& n : notes) {

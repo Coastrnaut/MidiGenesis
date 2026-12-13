@@ -785,6 +785,13 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
         auto& notes = c.tracks[x.track].notes;
         notes.insert(notes.end(), x.notes.begin(), x.notes.end());
     }
+    // MG-1465: controller curves, before the patches so that exact events replace them and CLEAR CONTROLS removes them
+    for (std::size_t ti = 0; ti < doc.tracks.size(); ++ti)
+        for (const SectionOverride& o : doc.tracks[ti].overrides)
+            for (const ArrangementSection& sec : a.sections)
+                if (!lockedTrack[ti] && sec.name == o.section)
+                    for (const ControllerCurve& curve : o.controllers)
+                        for (const ControlEvent& e : controllerCurve(curve, sec.startTick, sec.endTick, tl.ppq())) c.tracks[ti].controls.push_back(e);
     for (auto& t : c.tracks) t.sortEvents();
 
     // 7. patches (MG-155 rules, including their own lock checks)

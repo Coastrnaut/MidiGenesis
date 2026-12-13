@@ -23,7 +23,7 @@ constexpr std::array<const char*, 7> kThemeItems = {"MOTIF", "RHYTHM", "DEVELOPM
 const std::vector<std::string> kTransformOps = {"transpose", "invert", "retrograde", "augment", "diminish", "fragment", "diatonic"};  // MG-153, MG-1409
 constexpr std::array<const char*, 13> kTrackItems = {"ENGINE", "ROLE",  "FOLLOW",   "REGISTER", "THEME",      "VARIATION", "PARAM",
                                                      "SECTIONS", "CHANNEL", "PROGRAM", "INSTRUMENT", "DENSITY", "IN"};
-constexpr std::array<const char*, 6> kOverrideItems = {"ENGINE", "THEME", "DENSITY", "PARAM", "VARIATION", "MUTE"};  // MG-154, MG-617 THEME
+constexpr std::array<const char*, 7> kOverrideItems = {"ENGINE", "THEME", "DENSITY", "PARAM", "VARIATION", "MUTE", "CC"};  // MG-154, MG-617 THEME
 constexpr std::array<const char*, 8> kDevelopments = {
     "none", "sequential", "inversion", "retrograde", "retrograde_inversion", "augmentation", "diminution", "fragmentation"};
 
@@ -441,7 +441,7 @@ private:
             case Ctx::Section: return "section items: TYPE, ENERGY, TENSION, VELOCITY, HARMONY";
             case Ctx::Theme: return "theme items: MOTIF, INTERVALS, RHYTHM, METER, PICKUP, DEVELOPMENT, TRANSFORM";
             case Ctx::Track: return "track items: ENGINE, ROLE, FOLLOW, REGISTER, THEME, VARIATION, PARAM, SECTIONS, CHANNEL, PROGRAM, INSTRUMENT, DENSITY, IN";
-            case Ctx::Override: return "section override items: ENGINE, THEME, DENSITY, PARAM, VARIATION, MUTE";
+            case Ctx::Override: return "section override items: ENGINE, THEME, DENSITY, PARAM, VARIATION, CC, MUTE";
         }
         return {};
     }
@@ -1203,6 +1203,29 @@ private:
                 const bool ok = block(Ctx::Override, [&]() -> bool {
                     const Token ok2 = cur();
                     bump();
+                    if (ok2.text == "CC") {  // MG-1465
+                        const std::string cp = ovp + "/controllers/" + std::to_string(so.controllers.size());
+                        ControllerCurve curve;
+                        mark(cp, ok2.loc);
+                        mark(cp + "/controller", cur().loc);
+                        auto controller = integer("a controller number 0..119");
+                        if (!controller) return false;
+                        curve.controller = *controller;
+                        if (!isKind(TokenKind::Equals)) return expected("'=' after the controller number (CC 74 = 20 TO 110)");
+                        bump();
+                        mark(cp + "/from", cur().loc);
+                        auto first = integer("the controller value at the start of the section, 0..127");
+                        if (!first) return false;
+                        curve.from = *first;
+                        if (isKw("TO")) {
+                            bump();
+                            mark(cp + "/to", cur().loc);
+                            curve.to = integer("the controller value at the end of the section after TO");
+                            if (!curve.to) return false;
+                        }
+                        so.controllers.push_back(curve);
+                        return true;
+                    }
                     const bool d2 = ok2.text != "PARAM" && duplicateItem(seenOv, ok2);
                     if (ok2.text == "PARAM") mark(ovp + "/params", ok2.loc);
                     else if (ok2.text == "MUTE") mark(ovp + "/mute", ok2.loc);

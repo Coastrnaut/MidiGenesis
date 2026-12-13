@@ -116,6 +116,9 @@ std::vector<ConstructInfo> build() {
     v.push_back(c("override.density", K::Field, "/tracks/*/overrides/*/density", "IN CHORUS { DENSITY 0.9 }", "Density in that section only (MG-164).", R::Compiled, "MG-154"));
     v.push_back(c("override.param", K::Field, "/tracks/*/overrides/*/params/*", "IN CHORUS { PARAM rest = 0.5 }", "Engine parameter merged over the track's parameters in that section.", R::Compiled, "MG-154"));
     v.push_back(c("override.variation", K::Field, "/tracks/*/overrides/*/variation", "IN CHORUS { VARIATION 0.4 }", "Variation in that section only (MG-637, as track VARIATION); a muted, theme or unplayed section warns mgl.compile.no_effect.", R::Compiled, "MG-154"));
+    v.push_back(c("override.controller", K::Field, "/tracks/*/overrides/*/controllers/*/controller", "IN CHORUS { CC 74 = 20 }", "Controller 0..119 that the track sends at the start of that section; PATCH events at the same beat replace it.", R::Compiled, "MG-1465"));
+    v.push_back(c("override.controller_from", K::Field, "/tracks/*/overrides/*/controllers/*/from", "IN CHORUS { CC 74 = 20 }", "Controller value 0..127 at the start of the section.", R::Compiled, "MG-1465"));
+    v.push_back(c("override.controller_to", K::Field, "/tracks/*/overrides/*/controllers/*/to", "IN CHORUS { CC 74 = 20 TO 110 }", "Controller value at the end of the section, on a straight line of at most eight events per quarter note. It stays until the plan sets it again.", R::Compiled, "MG-1465"));
     v.push_back(c("override.mute", K::Field, "/tracks/*/overrides/*/mute", "IN INTRO { MUTE }", "Silences the track in that section.", R::Compiled, "MG-154"));
     // ---- patches ----
     v.push_back(c("patch.region", K::Statement, "/patches/*/track", "PATCH TRACK LEAD BARS 2..3 { ... }", "Exact edits of a composition track inside bars a..b; all-or-nothing; locked material refused.", R::Compiled, "MG-155"));

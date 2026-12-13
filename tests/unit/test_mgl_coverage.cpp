@@ -175,6 +175,10 @@ std::map<std::string, Case> cases() {
     m["override.density"] = {P(S2 + "TRACK T { ENGINE bass_octave; ROLE BASS; IN S { DENSITY 0.5 } }\n"), P(S2 + kEngineTrack)};
     m["override.param"] = {P(S2 + "TRACK T { ENGINE contour_arch; ROLE LEAD; IN S { PARAM rest = 0.4 } }\n"), P(S2 + "TRACK T { ENGINE contour_arch; ROLE LEAD }\n")};
     m["override.variation"] = {P(S1 + "TRACK T { ENGINE bass_octave; ROLE BASS; IN S { VARIATION 1 } }\n"), P(S1 + kEngineTrack)};  // MG-637 realized
+    const auto sweep = [&](const std::string& cc) { return P(S1 + "TRACK T { ENGINE bass_octave; ROLE BASS; IN S { " + cc + " } }\n"); };
+    m["override.controller"] = {sweep("CC 74 = 20"), sweep("CC 1 = 20")};
+    m["override.controller_from"] = {sweep("CC 74 = 20"), sweep("CC 74 = 30")};
+    m["override.controller_to"] = {sweep("CC 74 = 20 TO 110"), sweep("CC 74 = 20")};
     m["override.mute"] = {P(S1 + "TRACK T { ENGINE bass_octave; ROLE BASS; IN S { MUTE } }\n"), P(S1 + kEngineTrack)};
     // patches
     m["patch.region"] = {P(S1 + patchTrack("NOTE C5 AT BAR 1 LENGTH 1/4")), P(S1 + "TRACK T { ROLE LEAD }\n")};

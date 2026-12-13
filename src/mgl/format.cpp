@@ -262,6 +262,8 @@ private:
             if (o.density) ov.push_back("DENSITY " + number(*o.density, op + "/density"));
             for (const auto& [pk, pv] : o.params) ov.push_back("PARAM " + nameOnly(pk, op + "/params/" + pk) + " = " + number(pv, op + "/params/" + pk));
             if (o.variation) ov.push_back("VARIATION " + number(*o.variation, op + "/variation"));
+            for (const auto& curve : o.controllers)
+                ov.push_back("CC " + std::to_string(curve.controller) + " = " + std::to_string(curve.from) + (curve.to ? " TO " + std::to_string(*curve.to) : ""));
             if (o.mute) ov.push_back("MUTE");
             items.push_back("IN " + o.section + " " + block(ov));
         }

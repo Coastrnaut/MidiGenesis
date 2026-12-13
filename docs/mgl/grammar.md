@@ -257,7 +257,7 @@ kitem = "ENGINE" Identifier
       | "DENSITY" number
       | "IN" name "{" oitem { ";" oitem } [";"] "}" ;
 oitem = "ENGINE" Identifier | "THEME" name | "DENSITY" number | "VARIATION" number
-      | "PARAM" Identifier "=" number | "MUTE" ;
+      | "PARAM" Identifier "=" number | "CC" Integer "=" Integer [ "TO" Integer ] | "MUTE" ;
 ```
 
 - `ENGINE` names a registered generator; a track without an engine plays its `THEME` (a theme or a phrase) or stays
@@ -332,7 +332,7 @@ All 53 reserved keywords, with where each is used.
 | `BEND` | PATCH pitch bend |
 | `BPM` | optional unit after TEMPO |
 | `CADENCE` | HARMONY item |
-| `CC` | PATCH controller event |
+| `CC` | PATCH controller event, IN override |
 | `CHANNEL` | TRACK item |
 | `CLEAR` | PATCH operation |
 | `COMPOSITION` | statement (title) |
@@ -370,7 +370,7 @@ All 53 reserved keywords, with where each is used.
 | `TEMPO` | statement |
 | `TENSION` | SECTION item |
 | `THEME` | statement, TRACK item and IN override |
-| `TO` | SECTION ENERGY and VELOCITY |
+| `TO` | SECTION ENERGY and VELOCITY, IN CC |
 | `TRACK` | statement, FOLLOW target, PATCH target |
 | `TRANSFORM` | THEME item |
 | `TYPE` | SECTION item |

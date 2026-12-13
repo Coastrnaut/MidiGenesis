@@ -1,5 +1,6 @@
 // Words of a song plan that are heard. Cases: voicing, announce (MG-1518), diatonic, out_of_key (MG-1409),
-// upbeat, upbeat_sections, upbeat_without_room (MG-1478), velocity_curve (MG-1519).
+// upbeat, upbeat_sections, upbeat_without_room (MG-1478), velocity_curve (MG-1519),
+// controller_curve (MG-1465).
 // Prints "mgl_heard_words_check <case>: OK" on success.
 #include "mg_test_main.h"
 
@@ -584,6 +585,104 @@ int velocityCurve() {
     return 0;
 }
 
+// The events of one controller of a track, read from the MIDI file that the song is written to.
+std::vector<ControlEvent> exported(const mgl::CompileResult& r, const std::string& track, int controller) {
+    std::vector<ControlEvent> out;
+    const auto file = midi::readSmf(midi::writeSmf(midi::compositionToSmf(*r.composition)));
+    midi::ImportReport report;
+    const auto back = file ? midi::smfToComposition(file.value(), report) : Result<Composition>::fail("test", "unreadable");
+    if (!back) return out;
+    for (const auto& t : back->tracks)
+        if (t.name == track)
+            for (const auto& e : t.controls)
+                if (e.type == ControlType::ControlChange && e.a == controller) out.push_back(e);
+    return out;
+}
+
+// A controller moves over a section in one line of the plan.
+int controllerCurveCase() {
+    const auto song = [](const std::string& blocks, const std::string& more = {}, const Composition* base = nullptr) {
+        return play("MGL 1\nPPQ 480\nKEY C_MAJOR\nSECTION INTRO 1 BARS\nSECTION BUILD 2 BARS\nSECTION DROP 1 BARS\nHARMONY { C | Am | F | G }\n"
+                    "TRACK PAD { ENGINE pad_voice_led; ROLE PAD; CHANNEL 4" + blocks + " }\n" + more,
+                    base);
+    };
+    using Events = std::vector<ControlEvent>;
+    const auto cc = [](Tick tick, int controller, int value) { return ControlEvent{tick, ControlType::ControlChange, controller, value}; };
+    const auto plain = song("");
+    const auto up = song("; IN BUILD { CC 74 = 20 TO 110 }");
+    CHECK(plain.ok() && up.ok() && exported(plain, "PAD", 74).empty());
+
+    // BUILD is bars 2 and 3: ticks 1920 to 5760.
+    const Events rise = exported(up, "PAD", 74);
+    CHECK(rise.size() > 2 && rise.front() == cc(1920, 74, 20) && rise.back().b == 110 && rise.back().tick < 5760);
+    for (std::size_t i = 1; i < rise.size(); ++i) {
+        CHECK(rise[i].tick >= rise[i - 1].tick + 60 && rise[i].b > rise[i - 1].b);  // only rises, at most eight per quarter note
+        const double line = 20.0 + 90.0 * static_cast<double>(rise[i].tick - 1920) / (3840 - 60);
+        CHECK(std::abs(rise[i].b - line) <= 0.5001);
+    }
+    CHECK(up.composition->tracks[0].channel == 3);
+    CHECK(up.composition->tracks[0].notes == plain.composition->tracks[0].notes);  // no note changes
+    const Events fall = exported(song("; IN BUILD { CC 11 = 100 TO 0 }"), "PAD", 11);
+    CHECK(fall.front() == cc(1920, 11, 100) && fall.back().b == 0);
+    for (std::size_t i = 1; i < fall.size(); ++i) CHECK(fall[i].b < fall[i - 1].b);
+
+    // One value is one event; two sections have their own events, also when the value is the same.
+    CHECK(exported(song("; IN BUILD { CC 1 = 64 }"), "PAD", 1) == (Events{cc(1920, 1, 64)}));
+    CHECK(exported(song("; IN BUILD { CC 1 = 64 TO 64 }"), "PAD", 1) == (Events{cc(1920, 1, 64)}));
+    CHECK(exported(song("; IN BUILD { CC 1 = 64 }; IN DROP { CC 1 = 64 }"), "PAD", 1) == (Events{cc(1920, 1, 64), cc(5760, 1, 64)}));
+    const auto two = song("; IN BUILD { CC 1 = 0 TO 5; CC 74 = 9 }");
+    CHECK(exported(two, "PAD", 1).size() == 6 && exported(two, "PAD", 74).size() == 1);
+
+    // The function alone: a section without room for two events has the end value at its start.
+    CHECK(mgl::controllerCurve({74, 20, 110}, 100, 130, 480) == (Events{cc(100, 74, 110)}));
+    CHECK(mgl::controllerCurve({74, 20, 110}, 100, 161, 480) == (Events{cc(100, 74, 20), cc(160, 74, 110)}));
+
+    // A section has one name, so a curve belongs to one place of the song: the same name twice is refused as before.
+    const auto twice = mgl::parseText("MGL 1\nSECTION A 1 BARS\nSECTION A 1 BARS\n");
+    CHECK(twice.ok());
+    const auto twiceMade = mgl::compile(*twice.document, {});
+    CHECK(!twiceMade.ok() && twiceMade.diagnostics.front().code == "mgl.sem.duplicate_name");
+
+    // A muted track still moves the controller. A locked track stays as it is.
+    const auto muted = song("; IN BUILD { MUTE; CC 74 = 20 TO 110 }");
+    CHECK(muted.ok() && exported(muted, "PAD", 74) == rise);
+    Composition base = *plain.composition;
+    base.tracks[0].locked = true;
+    const auto locked = song("; IN BUILD { CC 74 = 20 TO 110 }", {}, &base);
+    CHECK(locked.ok() && locked.composition->tracks[0] == base.tracks[0]);
+
+    // Exact events of the person win; clearing the controls of a bar clears the curve there.
+    const auto exact = exported(song("; IN BUILD { CC 74 = 20 TO 110 }", "PATCH TRACK PAD BARS 2..3 { CC 74 = 99 AT BAR 2; CC 74 = 5 AT BAR 3 }\n"), "PAD", 74);
+    CHECK(exact.front() == cc(1920, 74, 99) && std::count(exact.begin(), exact.end(), cc(3840, 74, 5)) == 1);
+    CHECK(std::count_if(exact.begin(), exact.end(), [](const ControlEvent& e) { return e.tick == 1920 || e.tick == 3840; }) == 2);
+    CHECK(exact.size() >= rise.size());
+    const auto cleared = exported(song("; IN BUILD { CC 74 = 20 TO 110 }", "PATCH TRACK PAD BAR 3 { CLEAR CONTROLS }\n"), "PAD", 74);
+    CHECK(!cleared.empty() && cleared.front() == rise.front() && cleared.back().tick < 3840);
+
+    // Refused: numbers and values that a controller does not have, and the same controller twice.
+    const auto refusal = [](const std::string& items) {
+        const auto p = mgl::parseText("MGL 1\nSECTION A 1 BARS\nTRACK T { IN A { " + items + " } }\n");
+        if (!p.ok()) return p.diagnostics.front().code;
+        const auto r = mgl::compile(*p.document, {});
+        return r.ok() ? std::string() : r.diagnostics.front().code + " " + r.diagnostics.front().path;
+    };
+    const std::string at = " /tracks/0/overrides/0/controllers/";
+    CHECK(refusal("CC 120 = 1") == "mgl.sem.range" + at + "0/controller" && refusal("CC -1 = 1") == "mgl.sem.range" + at + "0/controller");
+    CHECK(refusal("CC 7 = 128") == "mgl.sem.range" + at + "0/from" && refusal("CC 7 = 1 TO 128") == "mgl.sem.range" + at + "0/to");
+    CHECK(refusal("CC 7 = 1; CC 7 = 2") == "mgl.arr.duplicate_override" + at + "1");
+
+    // The text form and the JSON form both carry the curves.
+    const auto plan = mgl::parseText("MGL 1\nSECTION A 1 BARS\nTRACK T { IN A { CC 74 = 20 TO 110; CC 1 = 3 } }\n");
+    CHECK(plan.ok() && plan.document->tracks[0].overrides[0].controllers.size() == 2);
+    const auto text = mgl::formatText(*plan.document);
+    CHECK(text.ok() && text.text->find("CC 74 = 20 TO 110") != std::string::npos && mgl::sameAst(*mgl::parseText(*text.text).document, *plan.document));
+    const auto loaded = mgl::loadJson(mgl::toJson(*plan.document).dump());
+    CHECK(loaded.ok() && mgl::sameAst(*loaded.document, *plan.document) && loaded.document->tracks[0].overrides[0].controllers[0].to == 110);
+
+    std::printf("mgl_heard_words_check controller_curve: OK\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(mgl_heard_words_check, int argc, char** argv) {
@@ -596,6 +695,7 @@ MG_TEST_MAIN_ARGS(mgl_heard_words_check, int argc, char** argv) {
     if (which == "upbeat_sections") return upbeatSections();
     if (which == "upbeat_without_room") return upbeatWithoutRoom();
     if (which == "velocity_curve") return velocityCurve();
+    if (which == "controller_curve") return controllerCurveCase();
     std::fprintf(stderr, "unknown case '%s'\n", which.c_str());
     return 2;
 }

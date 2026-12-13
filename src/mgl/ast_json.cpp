@@ -534,7 +534,7 @@ public:
             for (std::size_t k = 0; k < ov->size(); ++k) {
                 const std::string op = at(at(p, "overrides"), k);
                 const Json& o = (*ov)[k];
-                if (!object(o, op, "override", {"density", "engine", "mute", "params", "section", "theme", "variation"}, {"section"})) continue;
+                if (!object(o, op, "override", {"controllers", "density", "engine", "mute", "params", "section", "theme", "variation"}, {"section"})) continue;
                 SectionOverride so;
                 if (auto v = identifier(o, "section", op)) so.section = *v;
                 so.engine = identifier(o, "engine", op);
@@ -546,6 +546,16 @@ public:
                     else so.mute = true;
                 }
                 params(o, op, so.params);
+                if (const JsonArray* cs = array(o, "controllers", op, true))  // MG-1465
+                    for (std::size_t c = 0; c < cs->size(); ++c) {
+                        const std::string cp = at(at(op, "controllers"), c);
+                        if (!object((*cs)[c], cp, "controller curve", {"controller", "from", "to"}, {"controller", "from"})) continue;
+                        ControllerCurve curve;
+                        if (auto v = integer((*cs)[c], "controller", cp)) curve.controller = *v;
+                        if (auto v = integer((*cs)[c], "from", cp)) curve.from = *v;
+                        curve.to = integer((*cs)[c], "to", cp);
+                        so.controllers.push_back(curve);
+                    }
                 t.overrides.push_back(std::move(so));
             }
         }
@@ -927,6 +937,17 @@ Json toJson(const Document& d) {
                     }
                     if (so.variation) oo["variation"] = Json(*so.variation);
                     if (so.mute) oo["mute"] = Json(true);
+                    if (!so.controllers.empty()) {
+                        JsonArray cs;
+                        for (const auto& curve : so.controllers) {
+                            JsonObject co;
+                            co["controller"] = Json(curve.controller);
+                            co["from"] = Json(curve.from);
+                            if (curve.to) co["to"] = Json(*curve.to);
+                            cs.emplace_back(std::move(co));
+                        }
+                        oo["controllers"] = Json(std::move(cs));
+                    }
                     ov.emplace_back(std::move(oo));
                 }
                 e["overrides"] = Json(std::move(ov));
