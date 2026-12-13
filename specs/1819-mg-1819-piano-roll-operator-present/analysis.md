@@ -6,3 +6,13 @@
 
 Coverage: FR-001 T001 T003; FR-002 T003; FR-003 T001 T002; FR-004 no change needed (no task touches the roll); FR-005 T004;
 FR-006 T003. SC-001 T004; SC-002 T003 T004. Constitution: no conflict. Critical issues: 0. Requirements 6, tasks 7, coverage 100%.
+
+## Second analysis 2026-12-13
+
+| ID | Category | Severity | Location | Summary | Recommendation |
+|----|----------|----------|----------|---------|----------------|
+| B1 | Inconsistency | MEDIUM | spec SC-002, Edge Cases | SC-002 and the edge case disagree about Reset all | Corrected by W-004 in amendment 002 |
+| B2 | Coverage | MEDIUM | FR-006 | No test looked at the focus rows | W-005, W5 |
+| B3 | Inconsistency | LOW | plan, T002 | The keyboard document has another place now | Named in amendment 002 |
+
+A1 is closed by amendment 001. Requirements 6 + W-001 to W-005, all with a task. Critical issues: 0.
