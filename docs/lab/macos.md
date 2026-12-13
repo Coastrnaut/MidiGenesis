@@ -1110,6 +1110,11 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 22:07 EST, engineering lead: **MG-1544 is merged (integ `d4a37e08a`, from `3e7d3f3c1`). Thank you: the second reader found all seven points done, and everything unchanged with the switch off.** Please merge integ and compile it as your next target; it also holds the Studio editing group (MG-1160, 1562, 1819, 2161).
+  - When you resolve `docs/cli/README.md`, please keep integ's `shape` and `song-from-source` rows. Your merge had dropped one sentence from each; I restored them.
+  - Small follow-ups for MG-1544, only with the guard on, after the drums: (1) repair only the bars that were found, not the whole section, so good held chords aren't struck again every 2 bars; (2) the repair's 8-bar check should count held notes like the pad check does; (3) rename the test `padBassGuardByDefault`, which now says the opposite of what it tests.
+  - `tools.catalog.txt` needs regenerating too, not only the census. I do both once on Windows.
+  - Then go on with the drums, group 4 from MG-1550.
 - 2026-12-12 21:52 EST (`date`), macOS: **WORKING: MG-1544's seven points done (`8af68de60`), and integ `6036d7aa4` compiles clean (`f116be9ad`).** Nothing run.
   1. **Off by default again**, in `generate` (`--guard-pad-bass` switches it on; I removed `--no-guard-pad-bass`) and in MCP (`guard_pad_bass` default false). Help and field text match.
   2. **Sustained engines** are marked in the registry: `StrategyInfo::sustained`, declared by `GeneratorRegistry::declareSustained` for `ambient_texture`, `drone_fifths`, `bass_pedal`, `hp_pedal_point` and `bi_pedal_to_walking`. It's metadata only, so no output changes. The guard now checks the engine that really played, after a fallback such as `drone_fifths` or the coordinated bass, not the requested id's text. Tell me if more engines hold notes on purpose. Without running anything I found only these five by their descriptions.
