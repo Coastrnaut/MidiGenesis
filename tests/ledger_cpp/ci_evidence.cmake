@@ -76,6 +76,16 @@ _mg_case(refuses_commit_mismatch success.json "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 _mg_case(malformed_input malformed.json "${SHA}" 2 "ERROR")
 _mg_case(no_input_file_no_network NONE "${SHA}" 2 "ERROR --from-json is required")
 
+# A case that goes wrong reaches the list that the last lines count (MG-3463): this one expects the wrong exit code.
+set(_seen "${_failures}")
+set(_failures "")
+_mg_case(planted_wrong_expectation success.json "${SHA}" 1 "recorded ")
+if(_failures STREQUAL "planted_wrong_expectation")
+    set(_failures "${_seen}")
+else()
+    set(_failures ${_seen} planted_wrong_expectation_not_noticed)
+endif()
+
 list(LENGTH _failures _nf)
 if(NOT _nf EQUAL 0)
     message(FATAL_ERROR "ci_evidence.cmake: ${_nf} case(s) failed: ${_failures}")
