@@ -175,8 +175,6 @@ private slots:
         QCOMPARE(axis->currentText(), QString("Beats"));
         QVERIFY2(panel.statusText().endsWith("Axis: beats."), qPrintable(panel.statusText()));
         for (int bar = 0; bar <= 16; ++bar) QCOMPARE(xOf(bv, Tick(bar) * 1920), xOf(av, Tick(bar) * 1920));
-        const std::string beats0 = bv->currentDrawList().digest(), beats1 = av->currentDrawList().digest();
-
         // A click in the middle of bar 12 (after the tempo change) chooses bar 12.
         QSignalSpy chosen(av, &ArrangementTimelineView::rangeSelected);
         auto clickBar12 = [&] {
@@ -187,6 +185,13 @@ private slots:
         QCOMPARE(chosen.size(), 1);
         QCOMPARE(chosen.last().at(0).toLongLong(), qint64(11 * 1920));
         QCOMPARE(chosen.last().at(1).toLongLong(), qint64(12 * 1920));
+
+        // Zoomed in before the switch: going back to beats has to show this again, not the whole song.
+        const std::string whole = av->currentDrawList().digest();
+        av->setFocus();
+        QTest::keyClick(av, Qt::Key_Plus);
+        const std::string beats0 = bv->currentDrawList().digest(), beats1 = av->currentDrawList().digest();
+        QVERIFY(beats1 != whole);
 
         // One key on the list: time. The same second is at most one pixel apart; bars after the tempo change are not.
         axis->setFocus();

@@ -54,7 +54,7 @@ public:
     void compareSongs(const Composition& before, const Composition& after, const QString& beforeLabel, const QString& afterLabel);
     void setOverlay(bool overlay);
     bool overlay() const { return overlay_; }
-    void setTimeAxis(bool time);  // MG-1386; shows the whole longer version again
+    void setTimeAxis(bool time);  // MG-1386; time shows the whole longer version, back to beats shows the bars seen before
     bool timeAxis() const;
     QString differenceText() const;
     QString statusText() const;
@@ -67,6 +67,7 @@ private:
     void syncFrom(ArrangementTimelineView* source);
     void fitLonger();
     void setStatus(const QString& text);  // adds the axis
+    struct BeatPlace;  // the scroll position and zoom of the beat view while the time view is shown
 
     StudioDocument* doc_;
     std::unique_ptr<StudioDocument> beforeDoc_, afterDoc_;  // private read-only copies
@@ -78,6 +79,7 @@ private:
     QComboBox* mode_ = nullptr;
     QComboBox* axis_ = nullptr;
     QString message_;  // the status without the axis
+    std::unique_ptr<BeatPlace> beatPlace_;
     QPushButton* compareBtn_ = nullptr;
     QLabel* beforeLabel_ = nullptr;
     QLabel* afterLabel_ = nullptr;

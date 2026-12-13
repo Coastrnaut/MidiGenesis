@@ -13,7 +13,12 @@ Checked again after the code was written.
 
 Checklist: all ticks read against the spec and confirmed. Analysis: 8 of 8 requirements have a task; no contradiction.
 Code: on the time axis both songs are drawn from copies whose places are seconds with one scale, choices go back to
-bars of the original song, and the beat path is unchanged. No open gap was found.
+bars of the original song, and the beat path is unchanged. No open gap was found on this first reading.
 
 The list of controls has moved to `tools/repo_check/data/ux/capability-map.md`. T010 stays open: the tests were never
 run and nobody has tried the window by hand.
+
+Converge, run once more on its own: one gap that the first reading missed. Going back to beats always fitted the whole
+song, so a musician who had zoomed in before lost that place, although SC-002 asks for the same drawing as before. The
+test switched from the fitted view only and could not see it. Fixed as T011, with a zoom before the switch in the
+test; not run.
