@@ -56,6 +56,7 @@ The musician opens a MIDI file of the album and hears bass, guitars and synths i
 
 - A file that names a program only later in the song: it names one, so nothing is chosen.
 - Program names such as "Lead guitar", "Synth bass", "Sub": the more exact words win.
+- A drum track that names no program in a file where other tracks name one: the standard kit needs no program, so nothing is chosen.
 - A copy of such a track counts as a track of its own: its sound is written to the file.
 
 ## Requirements *(mandatory)*
