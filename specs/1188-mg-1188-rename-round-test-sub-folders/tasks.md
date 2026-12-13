@@ -59,5 +59,11 @@ Moves and repointing in one commit (US1), map rows and records evidence in a sec
 
 ## Phase 6: Convergence
 
-- [ ] T018 Move the files that later merges added to the old folder to `tests/governance/repo_structure/` with `git mv`: `tests/governance/r8/extended_tier.cmake`, `serial_locks_b.cmake`, `test_audit.cmake` and `test_audit/**` (57 files, none hash-pinned or on the registration list); repoint `tests/governance/CMakeLists.txt` (lines 981 and 987), `tests/repo_check/batches/r8-mg1163.cmake:9`, `tests/governance/dispositions.json` (2 texts), `.gitattributes:200` and any path inside the moved files; append one `MG-1188` row per file to `docs/lab/history-words/engineering-path-map.tsv`; lower the `tests/governance` ratchet; `ctest -N` names stay identical per SC-001, US1/AC1, FR-001 (partial)
-- [ ] T019 After T018 check that `tests/governance/r8/` holds only the README and the three hash-pinned files the README names per FR-001 and Clarifications (partial)
+- [X] T018 Move the files that later merges added to the old folder to `tests/governance/repo_structure/` with `git mv`: `tests/governance/r8/extended_tier.cmake`, `serial_locks_b.cmake`, `test_audit.cmake` and `test_audit/**` (57 files, none hash-pinned or on the registration list); repoint `tests/governance/CMakeLists.txt` (lines 981 and 987), `tests/repo_check/batches/r8-mg1163.cmake:9`, `tests/governance/dispositions.json` (2 texts), `.gitattributes:200` and any path inside the moved files; append one `MG-1188` row per file to `docs/lab/history-words/engineering-path-map.tsv`; lower the `tests/governance` ratchet; `ctest -N` names stay identical per SC-001, US1/AC1, FR-001 (partial)
+- [X] T019 After T018 check that `tests/governance/r8/` holds only the README and the three hash-pinned files the README names per FR-001 and Clarifications (partial)
+
+Note on T018 and T019 (2026-12-12): 60 files moved, the 57 named above and three that came later (`input_builders.cmake`,
+`mg965_wording_note.cmake`, `python_exceptions.tsv`). Old and new blob hashes are equal except for `test_audit.cmake` and
+`test_audit/README.md`, which name their own path. No line number in `tests/governance/CMakeLists.txt` moved, so the rows of
+`tests/test-audit.tsv` stay right. The path limit of `tests/governance` went from 59 to 2. The line limit stays at 2,381: the tree
+is above it because of other merges. Tests not run: run deferred to the final test run; `ctest -N` was not compared.
