@@ -8,6 +8,8 @@
 #include <set>
 #include <sstream>
 
+#include "midigenesis/ai/privacy.h"
+#include "midigenesis/core/text.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/theory/low_tuning.h"
 
@@ -802,10 +804,11 @@ Result<CriticReport> parseCriticJson(const std::string& text, const Composition&
 }
 
 std::string summarizeForCritic(const Composition& c) {
+    const auto plain = [](const std::string& name) { return text::cutBetweenLetters(text::oneLine(name), kMaxNameBytes); };  // MG-3551
     std::ostringstream os;
     os << "title: (title withheld)\ntempo: " << c.timeMap.bpmAt(0) << " BPM\nkey: " << theory::spellPitchClass(c.key.tonic, false) << " " << c.key.scale << "\nsections:\n";
     for (const auto& s : c.sections) {
-        os << "- " << s.label << " (" << s.type << ") bars " << s.startBar << "-" << s.startBar + s.bars << " energy " << s.energy << " chords:";
+        os << "- " << plain(s.label) << " (" << plain(s.type) << ") bars " << s.startBar << "-" << s.startBar + s.bars << " energy " << s.energy << " chords:";
         Tick a = c.timeMap.barToTick(s.startBar), b = c.timeMap.barToTick(s.startBar + s.bars);
         int n = 0;
         for (const auto& ch : c.chords) if (ch.start >= a && ch.start < b && n++ < 16) os << " " << ch.roman;
