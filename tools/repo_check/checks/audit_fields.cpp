@@ -1,4 +1,4 @@
-// audit-fields (CTest docs.audit_fields, docs.audit_fields_selftest; batch R6-273, MG-849): recorded-field
+// audit-fields (CTest docs.audit_fields, docs.audit_fields_selftest; MG-849): recorded-field
 // documentation check (fix after MG-180; research paper-code mismatch item 4). Port of the former
 // scripts/audit_fields_doc_check.py with the same rules, lines and exit codes; its assert-based self-test is the set of
 // planted cases below.

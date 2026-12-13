@@ -1,4 +1,4 @@
-// `mg_evidence reproduce` (MG-954, Round 7 OB): scripts/experiments/evidence.py Compare, shadow_root, reproduce and
+// `mg_evidence reproduce` (MG-954): scripts/experiments/evidence.py Compare, shadow_root, reproduce and
 // reproduce_main in C++. The build is checked against the evidence-build record (MG-916); `mg_evidence run-all
 // --rerun-all` re-runs every registered entry into <out>/pipeline; the claim table and the Results v2 tables are
 // re-rendered from the re-run results in a shadow root (MG-911/914) and every value is compared with the committed one

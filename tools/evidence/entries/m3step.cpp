@@ -1,5 +1,5 @@
 // `mg_evidence entry step --entry Exx --step NAME --run DIR --run-id ID [--call N]... [--test-overrides FILE]`
-// (Round 7 M3, MG-938 research J4): a decision of an entry analysis that picks the step list's next studio call, run
+// (M3, MG-938 research J4): a decision of an entry analysis that picks the step list's next studio call, run
 // over the recorded calls named by --call (each must belong to the run id). E64 has two: `perturbations` writes
 // perturbations.json from the recorded `metrics card --all` before any arm runs, `writer` gives the writer-identity
 // status (observed, writer_moved or the failure status) that decides whether the nine perturbation cells run. E44

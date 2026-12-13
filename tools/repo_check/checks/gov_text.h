@@ -1,5 +1,5 @@
 #pragma once
-// Shared support of the governance core batch R6-272 (MG-848): Python-compatible file listing order, the C++ comment
+// Shared support of the governance core MG-848: Python-compatible file listing order, the C++ comment
 // and string strippers of the ported scripts, and planted-case support (`--plant DIR` and `--self-test` run the same
 // plants). Header-only, so the batch adds no entry to a shared source list. Portable standard C++20; no process
 // start, no network. No subcommand is registered here.

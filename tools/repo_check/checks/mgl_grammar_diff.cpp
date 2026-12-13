@@ -1,4 +1,4 @@
-// mgl-grammar-diff (CTest governance.r6_mgl_grammar_diff, MG-727, R6-171): MGL grammar changes are classified and a
+// mgl-grammar-diff (CTest governance.r6_mgl_grammar_diff, MG-727): MGL grammar changes are classified and a
 // structural change needs a grammar revision bump. Contract: docs/mgl/grammar/versioning.md.
 //   mg_repo_check mgl-grammar-diff [--manifest P] [--grammar P]   check the committed grammar against its frozen copy
 //   mg_repo_check mgl-grammar-diff --old A --new B                print the classified changes between two grammars

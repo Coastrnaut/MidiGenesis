@@ -1,4 +1,4 @@
-// Generated pages of the ledger (MG-839, R6-263): the feature evidence index (port of scripts/feature_evidence.py
+// Generated pages of the ledger (MG-839): the feature evidence index (port of scripts/feature_evidence.py
 // render()) and the cumulative owner review (port of ledger.py render_owner_review()), byte for byte. Plus the small
 // Python-behaviour helpers the report, baseline and CI evidence commands share.
 #pragma once

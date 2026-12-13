@@ -1,5 +1,5 @@
 #pragma once
-// Batch R6-270 (MG-846): the glossary model of the ux-glossary check, shared with ux-trust (the Python ux_trust_check.py
+// MG-846: the glossary model of the ux-glossary check, shared with ux-trust (the Python ux_trust_check.py
 // imported parse_glossary, avoided and find_avoided from ux_glossary_check.py).
 #include <map>
 #include <string>

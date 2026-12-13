@@ -1,4 +1,4 @@
-// Python-compatible JSON text for mg_evidence (MG-906, Round 7 G1). The evidence pipeline it replaces writes JSON
+// Python-compatible JSON text for mg_evidence (MG-906). The evidence pipeline it replaces writes JSON
 // with Python's json module in three fixed forms; this writer reproduces those bytes from mg_core's mg::Json (whose
 // objects are sorted maps, so key order equals Python's sort_keys=True: UTF-8 byte order is code point order).
 //

@@ -1,5 +1,5 @@
 // `mg_evidence fixtures e32 [--root DIR] [--out DIR] [--check]` (chore C59, owner option A 2026-12-08; chore C59b, research
-// ruling option ii): the generator of E32's two registered input fixtures (MG-792, R6-105), the route items of
+// ruling option ii): the generator of E32's two registered input fixtures (MG-792), the route items of
 // tools/evidence/entries/e32.cpp:
 //   tests/fixtures/r6/album-reuse/songs/main-NN.reuse-1.mgl, -2.mgl: each original song plus exactly one PATCH statement
 //     of the bible RIFF motif, at a track and start bar drawn from the song's track list and bar count;

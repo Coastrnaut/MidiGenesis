@@ -1,4 +1,4 @@
-// Ordered JSON value with Python json semantics (MG-837, R6-261).
+// Ordered JSON value with Python json semantics (MG-837).
 //
 // Reads what Python's json.loads accepts (NaN/Infinity, lone surrogates, duplicate keys: the last value wins at the
 // first key's position) and writes exactly what json.dumps(value, indent=2) writes (ensure_ascii escapes, Python float

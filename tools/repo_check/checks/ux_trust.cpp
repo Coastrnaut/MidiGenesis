@@ -1,5 +1,5 @@
 // ux-trust (CTest ux.trust_language, ux.trust_language_negative): MG-313 error and trust language check (no false
-// saved, completed, listened or cost claims). Port of scripts/ux_trust_check.py (MG-846, R6-270) with the same rules,
+// saved, completed, listened or cost claims). Port of scripts/ux_trust_check.py (MG-846) with the same rules,
 // order, messages and exit codes.
 //   mg_repo_check ux-trust check  [--root DIR]   # exit 0 ok, 1 defects, 2 unreadable
 //   mg_repo_check ux-trust render [--root DIR]   # rewrite the generated section of trust-language.md

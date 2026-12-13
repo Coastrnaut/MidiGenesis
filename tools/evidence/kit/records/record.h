@@ -1,4 +1,4 @@
-// MG-1044 (Round 8 F46 KIT-03): the kit attempt record as read from a run folder's attempts.jsonl (written by MG-1043
+// MG-1044 (F46 KIT-03): the kit attempt record as read from a run folder's attempts.jsonl (written by MG-1043
 // `kit run`): one line per status change, the last line of an attempt is its terminal state. Lineage fields (`unit`,
 // `retry_of`, `replicate`), the closed status set, the typed `refusal_code`, the evidence redaction and the run folder's
 // index.csv. Internal names are kitrec-prefixed in spirit: everything lives in mgevidence::kit::rec.

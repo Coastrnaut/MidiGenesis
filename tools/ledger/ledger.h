@@ -1,4 +1,4 @@
-// Ledger library (MG-837, R6-261): repository paths, byte-identical load/save, the plan parser and the round and
+// Ledger library (MG-837): repository paths, byte-identical load/save, the plan parser and the round and
 // amendment bookkeeping of scripts/ledger.py that `validate` needs.
 #pragma once
 

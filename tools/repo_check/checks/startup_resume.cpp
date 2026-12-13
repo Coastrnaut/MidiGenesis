@@ -1,6 +1,6 @@
 // startup-resume (CTest perf.startup_resume_checker, perf.startup_resume_record; perf.startup_resume_smoke calls it with
 // --smoke): MG-550 startup/resume reports (schema mg.startup.resume.v1), ported from scripts/startup_resume_check.py
-// with the same rules, order and messages (MG-852, R6-276).
+// with the same rules, order and messages (MG-852).
 //   mg_repo_check startup-resume REPORT [--record | --smoke]
 //   mg_repo_check startup-resume --selftest FIXTURE_DIR
 //     --record  song160, notes100k, notes1m x 5 operations, 5 runs, Release build

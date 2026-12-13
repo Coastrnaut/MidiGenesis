@@ -1,4 +1,4 @@
-// Port of `ledger.py validate` (MG-837, R6-261): every rule and message of validate(), _validate_body(),
+// Port of `ledger.py validate` (MG-837): every rule and message of validate(), _validate_body(),
 // dependency_rules(), round2_rules() and the wording-note rules, with the batched git prefetch.
 #pragma once
 

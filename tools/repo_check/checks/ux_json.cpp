@@ -1,4 +1,4 @@
-// Python-compatible JSON and text helpers of batch R6-268 (MG-844); see ux_json.h.
+// Python-compatible JSON and text helpers of MG-844; see ux_json.h.
 #include "ux_json.h"
 #include "midigenesis/analysis/py_json.h"
 #include "midigenesis/core/platform.h"

@@ -1,4 +1,4 @@
-// MG-1043 (Round 8 F46 KIT-02): the native kit operation registry and the transport seam. An operation is a fixed
+// MG-1043 (F46 KIT-02): the native kit operation registry and the transport seam. An operation is a fixed
 // native function with a stable id and integer version (no script, DSL or workflow engine). Operations reach a
 // provider only through Transport; this feature ships the counting spy only (no network code is linked), so the real
 // send count is 0 by construction. Later features (MG-1109, MG-1061/1062) add rows; the order generator never changes.

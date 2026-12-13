@@ -1,5 +1,5 @@
-// E36 tool-safety enforcement census (MG-797, R6-120; migrated by MG-949, Round 7 M8): the analysis of
-// scripts/experiments/e36/analysis.py up to the R7 rewrite, ported literally over recorded studio results.
+// E36 tool-safety enforcement census (MG-797; migrated by MG-949, M8): the analysis of
+// scripts/experiments/e36/analysis.py before its rewrite, ported literally over recorded studio results.
 //
 // The step list makes the old calls (the catalog, then `toolsafety audit`, `propose-only --role all` and `limits`, each
 // at the three SEEDS) and lists them in steps.json. This file sorts the replies into reports and incomplete calls (exit

@@ -1,4 +1,4 @@
-// guide-audit-facts (CTest docs.guide_audit_facts, docs.guide_audit_facts_negative; batch R6-273, MG-849): user-guide
+// guide-audit-facts (CTest docs.guide_audit_facts, docs.guide_audit_facts_negative; MG-849): user-guide
 // facts against recorded evidence and code (RP-178 bug audit F8-02, F8-03). Port of the former
 // scripts/guide_audit_facts_check.py with the same checks, defect lines and exit codes; its self-test mutations are the
 // planted cases below.

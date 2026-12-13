@@ -1,4 +1,4 @@
-// Starting git and other programs (MG-837, R6-261; MG-987: on the platform seam). See process.h.
+// Starting git and other programs (MG-837; MG-987: on the platform seam). See process.h.
 #include "process.h"
 
 #include "midigenesis/core/platform.h"

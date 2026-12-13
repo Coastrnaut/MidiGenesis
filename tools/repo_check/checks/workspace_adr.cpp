@@ -1,4 +1,4 @@
-// workspace-adr (CTest governance.workspace_adr / governance.workspace_adr_negative; MG-317, ported by MG-869 R6-293):
+// workspace-adr (CTest governance.workspace_adr / governance.workspace_adr_negative; MG-317, ported by MG-869):
 // offline structural check of the Round 3 workspace ADR (docs/lab/engineering/rounds/round3/adr/0001-workspace.md).
 // The C++ port of the retired scripts/workspace_adr_check.py (contract specs/317-mg-317-workspace-adr/contracts/
 // adr-structure.md): same options, output lines and exit codes; parity in tests/repo_check/parity/r6-293.json.

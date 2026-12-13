@@ -1,4 +1,4 @@
-// Ledger library (MG-837, R6-261). See ledger.h. Every rule follows scripts/ledger.py; comments name the function.
+// Ledger library (MG-837). See ledger.h. Every rule follows scripts/ledger.py; comments name the function.
 #include "ledger.h"
 #include "mgid.h"
 

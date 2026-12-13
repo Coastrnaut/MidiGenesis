@@ -1,5 +1,5 @@
-// E35 schema fuzz rejection census (MG-794, R6-119; migrated by MG-949, Round 7 M8): the analysis of
-// scripts/experiments/e35/analysis.py up to the R7 rewrite, ported literally over recorded studio results.
+// E35 schema fuzz rejection census (MG-794; migrated by MG-949, M8): the analysis of
+// scripts/experiments/e35/analysis.py before its rewrite, ported literally over recorded studio results.
 //
 // The step list makes the old calls (`toolsafety audit`, then, when the audit gave a census, one `toolsafety fuzz
 // --tools all --per-tool 200 --seed S` with the run's first seed) and lists them in steps.json. This file reads the

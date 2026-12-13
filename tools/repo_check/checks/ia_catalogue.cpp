@@ -1,5 +1,5 @@
-// ia-catalogue (CTest governance.ia_catalogue, governance.ia_catalogue_negative; batch R6-268, MG-844): MG-584 check
-// of the Round 4 information-architecture catalogue against the UX inventories, and its rendering. Port of
+// ia-catalogue (CTest governance.ia_catalogue, governance.ia_catalogue_negative; MG-844): MG-584 check
+// of the information-architecture catalogue against the UX inventories, and its rendering. Port of
 // scripts/ia_catalogue_check.py with the same rules and output; the planted cases are those of the former
 // tests/scripts/test_ia_catalogue_check.py.
 //   mg_repo_check ia-catalogue [--root DIR] [--gui-inventory FILE] [--docs-view] [--write-md] [--self-test]

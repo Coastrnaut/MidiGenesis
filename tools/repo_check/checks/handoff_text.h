@@ -1,5 +1,5 @@
 #pragma once
-// Shared text rules of the handoff checks (MG-851, R6-275): the parts scripts/round5_handoff_check.py imported from
+// Shared text rules of the handoff checks (MG-851): the parts scripts/round5_handoff_check.py imported from
 // scripts/handoff_check.py (section, FENCE, EMAIL, PROFILE) and the attribution patterns both took from the
 // quality-gate scan (quality_gate.cpp, was scripts/quality_gate.py), plus Python-faithful helpers for the planted
 // cases (ledger edits, literal and line edits).

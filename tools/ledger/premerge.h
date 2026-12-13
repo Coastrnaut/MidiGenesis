@@ -1,4 +1,4 @@
-// Shared pieces of the premerge_check.py port (MG-840, R6-264). The frozen-spec findings live in commands.cpp since
+// Shared pieces of the premerge_check.py port (MG-840). The frozen-spec findings live in commands.cpp since
 // MG-838 (`lint` runs them on HEAD); `mg_ledger premerge` (premerge.cpp) runs them on any --rev with --all/--from.
 // Names follow premerge_check.py (git, resolve, wording_ok, frozen_findings, UsageError).
 #pragma once

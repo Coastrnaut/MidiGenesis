@@ -1,4 +1,4 @@
-// Command dispatch for the MG-839 (R6-263) commands: evidence, owner-review, baseline, ci-evidence. Kept apart from
+// Command dispatch for the MG-839 commands: evidence, owner-review, baseline, ci-evidence. Kept apart from
 // main.cpp so parallel mg_ledger features touch main.cpp by one line.
 #pragma once
 

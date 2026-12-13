@@ -1,5 +1,5 @@
-// E48 critique checker validity, stored-critique support and explanation consistency (MG-804, R6-164; migrated by
-// MG-940, Round 7 M4): the analysis of scripts/experiments/e48/analysis.py up to the R7 rewrite, ported literally over
+// E48 critique checker validity, stored-critique support and explanation consistency (MG-804; migrated by
+// MG-940, M4): the analysis of scripts/experiments/e48/analysis.py before its rewrite, ported literally over
 // recorded studio results.
 //
 // The step list makes the old calls in the old order: the catalog, one `critique check` per stage 1 statement of the

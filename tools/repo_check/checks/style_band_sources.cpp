@@ -1,4 +1,4 @@
-// style-band-sources (MG-866, port of tests/r6/style_bands/check_style_band_sources.py of MG-661, R6-049; CTest
+// style-band-sources (MG-866, port of tests/r6/style_bands/check_style_band_sources.py of MG-661; CTest
 // governance.r6_style_band_sources). Checks the frozen human-reference band file
 // docs/lab/engineering/rounds/round6/style-bands-sources.json against the verified paper literature records
 // (C13.json, C15.json, C16.json; MG-1117: read from the byte-unchanged copies in tests/fixtures/style-bands/literature/,

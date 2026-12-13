@@ -1,4 +1,4 @@
-// Stored (uncompressed) zip archives as Python's zipfile writes them for the evidence bundles (MG-910, Round 7 G2):
+// Stored (uncompressed) zip archives as Python's zipfile writes them for the evidence bundles (MG-910):
 // version 20, flag 0x0800 for non-ASCII names, DOS date 1980-01-01 00:00, made-by 0x0314 (Unix, 2.0), external
 // attributes 0o100644 << 16, no extra fields, no data descriptor, no comment. Archives that would need zip64 are
 // refused. The reader takes stored archives in central-directory order and checks every CRC as zipfile does.

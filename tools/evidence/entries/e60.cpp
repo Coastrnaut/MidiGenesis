@@ -1,4 +1,4 @@
-// MG-947 (Round 7 M7): E60 X4c stale-base refusal on planted edit cases (MG-816, R6-225) as an entry analysis of
+// MG-947 (M7): E60 X4c stale-base refusal on planted edit cases (MG-816) as an entry analysis of
 // mg_evidence. Port of scripts/experiments/e60/analysis.py at the oracle revision (99dda71f1): make_cases (through the
 // core generator of `studio lab lock-cases`, MG-922), editable, the edit plan of run_case, crashed, rate and analyze.
 // The step list (scripts/experiments/e60/analysis.py) keeps the per-case loop: per case `studio info`, `studio snapshot

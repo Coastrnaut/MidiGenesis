@@ -1,4 +1,4 @@
-// read-trace (CTest governance.r8_read_trace_selftest and governance.r8_read_trace_fixture, MG-1006, Round 8
+// read-trace (CTest governance.r8_read_trace_selftest and governance.r8_read_trace_fixture, MG-1006,
 // R8F05-AC03): which programs read files under docs/ and specs/, taken from recorded traces rather than from a text
 // search, so reads whose path is built at run time are found.
 //   mg_repo_check read-trace [--trace FILE ...] [--strace READER=FILE ...] [--reader NAME=SRC[;SRC...] ...] --out DIR

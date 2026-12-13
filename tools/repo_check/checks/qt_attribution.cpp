@@ -1,4 +1,4 @@
-// qt-attribution (CTest governance.qt_attribution, MG-856, R6-281; was scripts/qt_attribution.py, owner decision OD-3,
+// qt-attribution (CTest governance.qt_attribution, MG-856; was scripts/qt_attribution.py, owner decision OD-3,
 // 2026-12-01 "Generate full page"): the complete Qt third-party attribution page of the Windows package.
 //   mg_repo_check qt-attribution generate --qt-docs <Qt>/Docs/Qt-6.11.1 --package <install-prefix> [--out FILE]
 //                                         [--qt-version V]

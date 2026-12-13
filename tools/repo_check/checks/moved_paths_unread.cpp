@@ -1,5 +1,5 @@
 // moved-paths-unread (CTest governance.r8_moved_paths_unread and governance.r8_moved_paths_unread_selftest, MG-1113,
-// Round 8 F43-B): files moved out of docs/ by a reader-migration wave keep their bytes and lose every old-path reader.
+// F43-B): files moved out of docs/ by a reader-migration wave keep their bytes and lose every old-path reader.
 // For each row of each wave table:
 // 1. `resource`, `relinked` and `extract` rows: the old path is gone, the new path exists and its sha256 equals new_sha256 (the
 //    working copy may carry CRLF line ends, so the LF-normalized bytes also count); a `resource` row also needs

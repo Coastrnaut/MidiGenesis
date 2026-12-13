@@ -1,4 +1,4 @@
-// goldens (MG-859, R6-284): the golden front end of MG-651 (RP-170 P2/P3), formerly scripts/update_goldens.py.
+// goldens (MG-859): the golden front end of MG-651 (RP-170 P2/P3), formerly scripts/update_goldens.py.
 //   mg_repo_check goldens check-pins [--root DIR] [--files LIST]
 //   mg_repo_check goldens update --step preflight|mcp|pins|report ...   (driven by cmake/goldens_update.cmake)
 //   mg_repo_check goldens changed-lines DIR_A DIR_B

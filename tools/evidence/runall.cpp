@@ -1,4 +1,4 @@
-// `mg_evidence run-all` (MG-950, Round 7 OA): scripts/experiments/evidence.py's run-all (plan, run_all, run_entry,
+// `mg_evidence run-all` (MG-950): scripts/experiments/evidence.py's run-all (plan, run_all, run_entry,
 // summarize_status and the CLI rules of main) in C++, over the MG-908 registry and selfcheck libraries, the MG-910
 // bundle writer and the journal (journal.cpp). Each entry runs through `mg_evidence run --entry Exx` (MG-951) instead of
 // `python -I run_experiment.py`. The entry child starts through `mg_evidence_poll exec` with evidence.py's 7200 s

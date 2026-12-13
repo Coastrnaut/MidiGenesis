@@ -1,4 +1,4 @@
-// studio-cli (MG-866, port of the former tests/cli/studio/core/studio_cli_check.py; MG-662 R6-061): executable-level
+// studio-cli (MG-866, port of the former tests/cli/studio/core/studio_cli_check.py; MG-662): executable-level
 // checks of the studio command family through midigenesis_ws (temporary persistent project) and
 // midigenesis_studio_core (same input).
 //
@@ -10,7 +10,7 @@
 // and exits 1. mg_repo_check starts no process: every program run is a job of the R6-277 driver
 // (tests/repo_check/drivers/r6-277-jobs.cmake), which empties its own work folder, so the project folders live under
 // --scratch/<mode> (emptied when a mode starts). The steps depend on each other, so the check asks for one run per
-// driver round and replays the recorded results; project-tree hashes taken between two runs are remembered in the work
+// driver pass and replays the recorded results; project-tree hashes taken between two runs are remembered in the work
 // folder so a replay sees the state of the moment they were taken. Offline: runs only the two product executables.
 #include <algorithm>
 #include <iostream>
@@ -93,7 +93,7 @@ public:
         if (r->startFailed) throw Fail{"cannot run " + argv.front() + ": " + r->rcText};
         return {r->exit, r->out, r->err};
     }
-    // tree_hashes(root) at this point of the sequence, remembered across driver rounds.
+    // tree_hashes(root) at this point of the sequence, remembered across driver passes.
     std::map<string, string> treeHashes(const string& key, const fs::path& root) const {
         const fs::path memo = jobs_.work() / "memo" / (prefix_ + "-" + key + ".txt");
         std::map<string, string> out;

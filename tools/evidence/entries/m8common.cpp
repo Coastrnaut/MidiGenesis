@@ -1,4 +1,4 @@
-// Round 7 M8 entry helpers (m8common.h).
+// M8 entry helpers (m8common.h).
 #include "m8common.h"
 
 #include "pyjson.h"
