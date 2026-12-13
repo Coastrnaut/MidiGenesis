@@ -10,8 +10,8 @@
 - [X] T002 [US1] Show no pointer hint while the left button is held in mouseMoveEvent, src/gui/pianoroll_raster.cpp (FR-003)
 - [X] T003 [US1] Call it from LayeredRollEditor::refresh in src/gui/pianoroll_edit.cpp before the scene is replaced (FR-004)
 - [X] T004 [US1] Write slot activeTrackChangeRefusesDrag in tests/gui/test_layered_roll_move.cpp and register backlog.cap_0529.ac01_refuse_drag_on_active_track_change in tests/qt/CMakeLists.txt
-- [ ] T009 [US1] Show the refusal text in the status bar of the Studio window, src/gui/studio_shell.cpp (FR-008)
-- [ ] T010 [US1] Write slot rollRefusalInTheStatusBar in tests/gui/test_studio_pages.cpp and register backlog.cap_0529.ac01_refusal_in_the_status_bar in tests/qt/CMakeLists.txt
+- [X] T009 [US1] Show the refusal text in the status bar of the Studio window, src/gui/studio_shell.cpp (FR-008)
+- [X] T010 [US1] Write slot rollRefusalInTheStatusBar in tests/gui/test_studio_pages.cpp and register backlog.cap_0529.ac01_refusal_in_the_status_bar in tests/qt/CMakeLists.txt
 
 ## Phase 2: User Story 2 (P1)
 
