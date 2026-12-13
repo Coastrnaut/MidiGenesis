@@ -338,6 +338,25 @@ std::optional<std::vector<EngineBars>> mergedEngineBars(const Track& track, cons
     return result;
 }
 
+// MG-3557: the engine record of a track that comes from one version as a whole.
+void takeEngineRecord(Composition& merged, const StagedMerge& staged, const Track& track, const RevisionEnvelope& version) {
+    const std::string key = engineRecordKey(track.id);
+    merged.metadata.erase(key);
+    const Track* there = trackOf(version.score, track.id);
+    if (!there) return;
+    std::optional<std::vector<EngineBars>> bars;
+    const auto record = version.score.metadata.find(key);
+    if (version.plan) {
+        if (!mgl::planLost(*version.plan, version.score, *there)) bars = mgl::engineBars(*version.plan, version.score, *there);
+    } else if (record != version.score.metadata.end()) {
+        const auto read = readEngineRecord(record->second);
+        if (read && !read->exceptPlan) bars = read->bars;
+    }
+    if (!bars) return;
+    if (staged.current.plan) mgl::setEngineBars(*staged.current.plan, merged, track, *bars);
+    else if (record != version.score.metadata.end()) merged.metadata[key] = engineRecordText({false, *bars});
+}
+
 void copyFact(Composition& song, const Composition& from, const std::string& key) {
     const auto found = from.metadata.find(key);
     if (found == from.metadata.end()) song.metadata.erase(key);
@@ -375,8 +394,59 @@ void setTrackFacts(Composition& merged, const StagedMerge& staged, const std::ma
     const CurrentLocks locks = locksOf(current);
     for (const Track& track : merged.tracks) {
         const MergeSide side = sideOfSound(track, base, current, incoming, staged.scope, trackAnswers);
-        copyFact(merged, side == MergeSide::Incoming ? incoming : side == MergeSide::Base ? base : current, previewSoundKey(track.id));
-        if (const auto bars = mergedEngineBars(track, merged, staged, locks)) mgl::setEngineBars(*staged.current.plan, merged, track, *bars);
+        const RevisionEnvelope& version = side == MergeSide::Incoming ? staged.incoming : side == MergeSide::Base ? staged.base : staged.current;
+        copyFact(merged, version.score, previewSoundKey(track.id));
+        const bool asWhole = trackAnswers.count(track.id) != 0 && trackOf(base, track.id) && !trackOf(current, track.id) != !trackOf(incoming, track.id);
+        if (asWhole && side != MergeSide::Current) takeEngineRecord(merged, staged, track, version);
+        else if (asWhole) continue;  // the record of the current version, as it is
+        else if (const auto bars = mergedEngineBars(track, merged, staged, locks)) mgl::setEngineBars(*staged.current.plan, merged, track, *bars);
+    }
+}
+
+bool isWholeTrackConflict(const MergeConflict& conflict) {
+    return conflict.kind == MergeItemKind::Track && conflict.base.track && conflict.current.track.has_value() != conflict.incoming.track.has_value();
+}
+
+std::vector<std::pair<StableId, StableId>> placeWholeTrack(Composition& song, const StagedMerge& staged, StableId track,
+                                                           const std::optional<Track>& whole) {
+    std::size_t place = song.tracks.size();
+    for (std::size_t k = 0; k < song.tracks.size(); ++k)
+        if (song.tracks[k].id == track) place = k;
+    if (place < song.tracks.size()) song.tracks.erase(song.tracks.begin() + static_cast<std::ptrdiff_t>(place));
+    std::vector<std::pair<StableId, StableId>> renumbered;
+    if (!whole) return renumbered;
+
+    const Side before = sideOf(staged.base), now = sideOf(song);
+    const CurrentLocks locks = locksOf(staged.current.score);
+    Track placed = *whole;
+    placed.id = track;
+    for (Note& n : placed.notes) {
+        const MergeValue old = noteValue(before, n.id), used = noteValue(now, n.id);
+        if (!used.note && !now.tracks.count(n.id)) continue;
+        if (used.note && used == old && !locks.noteLocked(used)) {
+            Track& holder = *song.findTrack(used.noteTrack);
+            std::erase_if(holder.notes, [&](const Note& other) { return other.id == n.id; });
+            continue;
+        }
+        const StableId fresh = song.allocateId();
+        renumbered.emplace_back(n.id, fresh);
+        n.id = fresh;
+    }
+    song.tracks.insert(song.tracks.begin() + static_cast<std::ptrdiff_t>(place), std::move(placed));
+    return renumbered;
+}
+
+void placeMovedNotes(RevisionEnvelope& merged, const StagedMerge& staged, StableId removedTrack) {
+    const Side base = sideOf(staged.base), current = sideOf(staged.current), incoming = sideOf(staged.incoming);
+    const Side there = sideOf(merged);
+    for (const auto& [id, moved] : incoming.notes) {
+        const MergeValue before = noteValue(base, id), now = noteValue(current, id);
+        const bool wasInTrack = before.note && before.noteTrack == removedTrack && (!now.note || now.noteTrack == removedTrack);
+        if (!wasInTrack || there.notes.count(id) || !there.tracks.count(moved.second)) continue;
+        MergeValue value;
+        value.note = moved.first;
+        value.noteTrack = moved.second;
+        (void)applyMergeValue(merged, MergeItemKind::Note, std::to_string(id), value);
     }
 }
 
@@ -386,6 +456,9 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
     if (!base) return Error{"ws.merge.no_ancestor", "the common ancestor of the two versions is not available; nothing can be merged"};
     StagedMerge out;
     out.scope = scope;
+    out.base = *base;
+    out.current = current;
+    out.incoming = incoming;
     const Side B = sideOf(*base), C = sideOf(current), I = sideOf(incoming);
     RevisionEnvelope R = current;
     R.score.nextId = std::max(current.score.nextId, incoming.score.nextId);
@@ -415,10 +488,30 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
     std::set<StableId> trackIds;
     for (const auto* side : {&B, &C, &I})
         for (const auto& [id, t] : side->tracks) trackIds.insert(id);
+    // MG-3557: whether the version that still has the track changed the track itself or a note of it. If the incoming version removed
+    // the track, every note counts, because all of them would go; otherwise the notes in the merged region.
+    auto changedSinceBase = [&](StableId id, const Side& version, bool allNotes) {
+        if (!(trackValue(version, id) == trackValue(B, id))) return true;
+        for (const Side* side : {&version, &B})
+            for (const auto& [note, place] : side->notes)
+                if (place.second == id && (allNotes || inRegion(scope, place.first.start)) && !(noteValue(version, note) == noteValue(B, note)))
+                    return true;
+        return false;
+    };
+    std::set<StableId> wholeTracks;  // one question each, and none about their notes
     std::vector<StableId> removeTracks;
     for (StableId id : trackIds) {
         if (!trackInScope(scope, id)) continue;
         const MergeValue b = trackValue(B, id), c = trackValue(C, id), i = trackValue(I, id);
+        if (b.track && c.track.has_value() != i.track.has_value() && changedSinceBase(id, c.track ? C : I, c.track.has_value())) {
+            wholeTracks.insert(id);
+            Composition taken = R.score;  // the current version with the track as the incoming version has it
+            const Track* theirs = trackOf(incoming.score, id);
+            (void)placeWholeTrack(taken, out, id, theirs ? std::optional<Track>(*theirs) : std::nullopt);
+            const bool locked = !orch::lockViolations(current.score, taken).empty();
+            out.conflicts.push_back(MergeConflict{MergeItemKind::Track, std::to_string(id), locked ? "locked" : "delete_modify", b, c, i});
+            continue;
+        }
         if (b.track && c == b && !i.track) {  // incoming removed the track: only when current kept it unchanged
             removeTracks.push_back(id);
             continue;
@@ -442,6 +535,10 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
         for (const MergeValue* v : {&b, &c, &i})
             if (v->note && trackInScope(scope, v->noteTrack) && inRegion(scope, v->note->start)) in = true;
         if (!in) continue;
+        // MG-3557: a note that is in a whole track there comes with that track. Here it stays, unless it is another note with that number.
+        if (i.note && wholeTracks.count(i.noteTrack)) continue;
+        const bool sameNumberOnly = !b.note && c.note && i.note;
+        if (c.note && wholeTracks.count(c.noteTrack) && !sameNumberOnly) continue;
         // Independently created notes that share an id after the fork: the incoming one gets a new id.
         if (!b.note && c.note && i.note && !(c == i)) {
             MergeValue moved = i;
@@ -509,9 +606,6 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
     }
     // MG-3552, MG-2232: whether a sound is only for listening, and which engine wrote which bars. A track with an open conflict has the
     // value of the current version so far, so its facts come from there too.
-    out.base = *base;
-    out.current = current;
-    out.incoming = incoming;
     std::map<StableId, MergeSide> openTracks;
     for (const MergeConflict& c : out.conflicts)
         if (c.kind == MergeItemKind::Track) openTracks[std::stoull(c.identity)] = MergeSide::Current;

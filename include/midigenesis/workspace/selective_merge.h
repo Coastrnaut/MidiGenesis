@@ -83,6 +83,17 @@ struct StagedMerge {
 // applied. Shared with MG-385 resolution. Errors: ws.merge.track (a note's track is not in `e`).
 Status applyMergeValue(RevisionEnvelope& e, MergeItemKind kind, const std::string& identity, const MergeValue& value);
 
+// MG-3557: a track that was there before the versions split and is missing in exactly one of them now. Its answer covers the track and
+// all its notes. Contract: specs/3557-mg-3557-merge-keeps-every-note/contracts/whole-track.md.
+bool isWholeTrackConflict(const MergeConflict& conflict);
+// Puts `whole` with its notes into `song`, in the place of the track with this number, or takes that track out when it is empty. A note
+// whose number is in use gets a new one (returned: old and new number), except a note that the current version left in its old track:
+// that one moves.
+std::vector<std::pair<StableId, StableId>> placeWholeTrack(Composition& song, const StagedMerge& staged, StableId track,
+                                                           const std::optional<Track>& whole);
+// For a track that the incoming version removed and that is gone now: puts its notes into the tracks where that version moved them.
+void placeMovedNotes(RevisionEnvelope& merged, const StagedMerge& staged, StableId removedTrack);
+
 enum class MergeSide { Current, Incoming, Base };
 // Sets what stands beside the tracks in the metadata of the song: whether the sound of a track is only for listening (MG-3552), and
 // which engine wrote which bars (MG-2232). Both follow the version that each track or bar of `merged` really came from; a track that is
