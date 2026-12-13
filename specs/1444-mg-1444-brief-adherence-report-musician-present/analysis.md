@@ -26,3 +26,31 @@ Converge (2026-12-13): code matches FR-001..007 and amendment 001; one test task
 FR-003a (empty preset description) is not testable from the check's interface, which looks presets up in the built-in
 table where none is empty; it holds by the `!presetText.empty()` guard in `checkRecipeDescription` and is left without
 a task.
+
+## Coverage by MUST half (lead rule 2026-12-13 02:17)
+
+Test: `core.recipes.differs_from_preset_stated` (tests/core_standalone/recipe_description_check.cpp), parts named.
+Written and compiled, not run.
+
+| Requirement | Half | Test |
+|---|---|---|
+| FR-001 differences from recipe and preset | role added | part 8 |
+| | role dropped | part 5 |
+| | role changed: strategy | part 8 |
+| | role changed: instrument | part 8 |
+| | tempo range | part 1 (`diffs.back()` is `100-120 bpm`), part 4 |
+| FR-002 a description names a difference | named: role (whole word), strategy, tempo range -> no finding | parts 5, 8 (strategy token), 4 |
+| | not named -> `recipe.description_no_difference` | parts 3, 3b, 5 ("padding") |
+| FR-003 copy of the preset text | contained -> `recipe.description_copies_preset` | part 2 |
+| | not contained -> no copy finding | part 3 |
+| FR-003a empty preset description never "copied" | | missing (no built-in preset has an empty description and the check reads presets from the built-in table; held by the `!presetText.empty()` guard) |
+| FR-004 catalogue check | every recipe, catalogue order | part 9 |
+| | field path with the recipe id | part 6 |
+| FR-005 built-ins | every built-in passes | part 1 |
+| | ids, versions and other fields unchanged | part 10 (ids and versions); roles and ranges: by construction (only two description strings changed) |
+| FR-006 not part of validateRecipe | validateRecipe unchanged | part 7 |
+| | user documents keep validating | part 7 (same codes as the built-in) |
+| FR-007 | deterministic | part 11 |
+| | offline, Qt-free core | the core build (`macos-appleclang-core`) and `governance.qt_free_core` |
+
+Parts 8-11 were added on 2026-12-13 for this table.
