@@ -151,11 +151,14 @@ Result<std::vector<Note>> generateDrums(const DrumSpec& s, const Context& ctx, R
         }
         // Rules 2 (MG-1550): the open hat replaces the closed hat on its step (one hi-hat, one sound at a time).
         // Rules 2 (MG-1493): below energy 0.5 the pattern thins, stepwise and the same way in every style:
-        //   under 0.5:  no closed hat on odd sixteenths;
-        //   under 0.35: closed hats and kicks only on the beats, no open hats, ride on beats 1 and 3;
+        //   under 0.5:  no closed hat between the eighth notes (the 2nd and 4th sixteenth of each beat);
+        //   under 0.35: closed hats and kicks only on the beats (so four_on_floor, whose hats are off the beats, has
+        //               none), no open hats, ride on beats 1 and 3;
         //   under 0.2:  closed hats on beats 1 and 3, one kick per bar (the downbeat), only the bar's last snare
         //               (beat 4 in 4/4), the ride only on beat 1.
-        // So energy 0, 0.25 and 0.5 always differ in hit count, fewer at lower energy, in every style.
+        // In whole 4/4 bars energy 0, 0.25 and 0.5 differ in hit count, fewer at lower energy, in every style. They
+        // can be equal in short metres or parts: ambient_pulse at 0 and 0.25 in 2/4 or in a one-bar part with a
+        // closing fill, and every style in a one-bar 2/4 part with a fill.
         if (s.rules >= 2) {
             int lastSnare = -1;
             for (int i = 0; i < steps; ++i)

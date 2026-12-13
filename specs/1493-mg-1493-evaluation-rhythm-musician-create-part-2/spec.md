@@ -23,10 +23,13 @@ As a musician I want drums at low energy to play fewer hits, not only quieter on
 ## Requirements
 
 - **FR-001**: With drum rules 2, every drum style plays fewer hits at energy 0 than at 0.25, and fewer at 0.25 than at 0.5, and never more hits at a lower energy (0, 0.1, 0.25, 0.3, 0.45, 0.5), ghost notes and fill aside.
-- **FR-002**: The thinning is stepwise and the same in every style: under 0.5 no closed hat on odd sixteenths; under 0.35 hats and kicks only on the beats, no open hats, ride on beats 1 and 3; under 0.2 hats on beats 1 and 3, one kick per bar, only the last snare of the bar (beat 4 in 4/4), ride on beat 1.
+- **FR-002**: The thinning is stepwise and the same in every style: under 0.5 no closed hat between the eighth notes; under 0.35 hats and kicks only on the beats (four_on_floor, whose hats are off the beats, then has none), no open hats, ride on beats 1 and 3; under 0.2 hats on beats 1 and 3, one kick per bar, only the last snare of the bar (beat 4 in 4/4), ride on beat 1.
 - **FR-003**: Ghost-note chance scales with energy below 0.5 and is 0 under 0.2.
 - **FR-004**: Rules 1 stays the default and unchanged (the old behaviour, same base pattern from 0 to 0.5, is kept for stored songs).
 - **FR-005**: Reachable and documented as in MG-1550 (same `rules` parameter).
+
+- **FR-006**: The "fewer hits" ordering holds in whole 4/4 bars. In short metres or parts it can be equal: `ambient_pulse` at 0 and 0.25 in 2/4 or in a one-bar part with a closing fill, and every style in a one-bar 2/4 part with a fill.
+- **FR-007**: `rules` accepts only 1 or 2 (1.5 is refused, `registry.param_integer`); reachable from `generate --drum-rules 2` and MCP `rhythm.drums` `rules`.
 
 ## Success Criteria
 

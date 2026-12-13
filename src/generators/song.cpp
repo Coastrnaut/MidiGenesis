@@ -639,7 +639,7 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
             for (const auto& s : c.sections) {
                 int changed = 0;
                 t.notes = kicksFollowBass(std::move(t.notes), bassAll, c.timeMap, s.startBar, s.bars, &changed);
-                if (changed > 0) rep.notes.push_back("section " + s.label + ": " + t.name + " kicks follow the bass (" + std::to_string(changed) + " kicks moved)");
+                if (changed > 0) rep.notes.push_back("section " + s.label + ": " + t.name + " kicks follow the bass (" + std::to_string(changed) + " kicks added or removed)");
             }
         }
     }
