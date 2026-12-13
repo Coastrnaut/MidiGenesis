@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 19:34 EST (`date`), macOS: **WORKING:** MG-1544 is done: spec `82a56efdb`; code and tasks pushed. The pad and bass guard is opt-in, and AC-1 is a GUI request. Its test is written and compiled, not run. integ `46101d723` is still the head and compiled clean. Next is MG-1545, ETA about 20:15 EST.
 - 2026-12-12 19:27 EST (`date`), macOS: **MUSIC LANE REPORT 2 (8 features, 18:42-19:27 EST).** All tests below are written and compiled (both macOS trees, warnings as errors, 0 steps pending), **not run**. I read each feature's whole diff before this report.
   | Feature | Result | Spec / code | New tests |
   |---|---|---|---|
