@@ -9,6 +9,16 @@
 **Input**: MG-2890 (ledger AC-1): "Old child must never announce new note's ID/name; list-size assertions do not test stale
 handle identity.; stale child check after a large zoom change". Addition to MG-530. Test only.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: When is a name "the same", although words such as "selected" may change? → A: When pitch, position, length and track are the same; state words may change.
+- Q: May a remembered item of a note in view be gone? → A: No; it must still answer for that note.
+- Q: Is a new item needed when a note comes back? → A: Either the old identity or a new one is fine; the name must be the note's own.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A screen reader never reads the wrong note (Priority: P1)
@@ -42,7 +52,9 @@ never reads another note.
 
 - **FR-001**: A test MUST remember the identity and the name of each item, change the view by a large zoom, by scrolling in time
   and by scrolling in pitch, and MUST look up every remembered identity after each change.
-- **FR-002**: For each remembered identity the test MUST accept only two results: nothing, or the same note with the same name.
+- **FR-002**: For each remembered identity the test MUST accept only two results: nothing, or the same note
+  (pitch, position, length and track; state words such as "selected" may change). Nothing is accepted only for a note that is
+  out of view.
 - **FR-003**: The test MUST go back to the first view and check that every item names its own note.
 - **FR-004**: The test MUST include the note with the cursor.
 - **FR-005**: The program itself MUST NOT change, unless the test shows a fault when it is run.
