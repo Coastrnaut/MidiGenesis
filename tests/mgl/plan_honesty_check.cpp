@@ -488,6 +488,12 @@ int repairDroppedMaterial() {
     // Spaces beside a sign mean nothing; those in a text in quotes and between words do.
     PH_CHECK(orch::compareStatements("TRACK BASS { ENGINE bass_octave; ROLE BASS }", "TRACK BASS {ENGINE bass_octave ;\n ROLE  BASS}").empty());
     PH_CHECK(orch::compareStatements("COMPOSITION \"a ; b\"", "COMPOSITION \"a;b\"").size() == 1);
+    // Round brackets and a colon belong to the word or number beside them, so a space there is a real repair.
+    for (const auto& [wrong, right] : std::vector<std::pair<std::string, std::string>>{
+             {"HARMONY main { C7 (b9) | F }", "HARMONY main { C7(b9) | F }"}, {"MOTIF A4 :1/2", "MOTIF A4:1/2"}}) {
+        const auto repaired = orch::compareStatements(wrong, right);
+        PH_CHECK(repaired.size() == 1 && repaired[0].change == "repaired");
+    }
     const auto channels = orch::compareStatements("MGL 1\nTEMPO 120\n", "MGL 1\nCHANNELS REPEAT\nTEMPO 120\n");
     PH_CHECK(channels.size() == 1 && channels[0].statement == "CHANNELS" && channels[0].change == "added");
     const auto renamed = orch::compareStatements("SECTION A 4 BARS\n", "SECTION B 4 BARS\n");
@@ -506,6 +512,22 @@ int repairDroppedMaterial() {
     const auto stored = planner.attempt(out.value().attempt);
     PH_CHECK(stored.ok() && stored.value() && stored.value()->repair == out.value().repair);
     PH_CHECK(orch::planRepairText(stored.value()->repair) == "THEME HOOK, TRACK LEAD");
+
+    // A line that the program adds itself is no repair of the AI: both answers forget CHANNELS REPEAT.
+    std::string wide = kHead + kForm;
+    for (char name = 'A'; name < 'R'; ++name) wide += std::string("TRACK PAD_") + name + " { ENGINE pad_voice_led; ROLE PAD; REGISTER C4..C6 }\n";
+    composer::SongBrief free;
+    free.prompt = "A wide piece with many pads.";
+    ai::ScriptedModelProvider forgetful("scripted-planner", ai::claudeCapabilities(),
+                                        {answer(wide + "TRACK BASS { ENGINE no_such_engine; ROLE BASS; REGISTER E1..G2 }\n"),
+                                         answer(wide + "TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER E1..G2 }\n")});
+    ws::MemoryWorkspaceStore otherStore;
+    auto other = ws::WorkspaceService::create(otherStore, "plan-added-line", ids).take();
+    orch::SongSessionPlanner otherPlanner(other, ids);
+    const auto completed = otherPlanner.run(forgetful, composer::planDraftFromBrief(free), "other-hash");
+    PH_CHECK(completed.ok() && completed.value().status == orch::LlmPlanStatus::Proposed && forgetful.calls() == 2);
+    PH_CHECK(mgl::parseText(completed.value().mgl).document->repeatChannels);
+    PH_CHECK(completed.value().repair.changes.size() == 1 && hasChange(completed.value().repair.changes, "TRACK", "BASS", "repaired"));
     return 0;
 }
 
