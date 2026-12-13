@@ -978,13 +978,13 @@ set_tests_properties(governance.r8_run_honesty PROPERTIES LABELS governance TIME
 # presets leave that tier out and the *-tier-extended presets select it.
 add_test(NAME governance.r8_extended_tier COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}"
     "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
-    -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/extended_tier.cmake")
+    -P "${PROJECT_SOURCE_DIR}/tests/governance/repo_structure/extended_tier.cmake")
 set_tests_properties(governance.r8_extended_tier PROPERTIES LABELS governance TIMEOUT 600
     PASS_REGULAR_EXPRESSION "extended tier: OK \\(")
 # MG-1198 (gate-time plan step 6 part b): the tests taken off RUN_SERIAL keep the lock of their shared resource; reads
 # this build's registry, runs no test, and refuses a planted listing without the multiplicity lock.
 add_test(NAME governance.r8_serial_locks_b COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}"
-    "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>" -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/serial_locks_b.cmake")
+    "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>" -P "${PROJECT_SOURCE_DIR}/tests/governance/repo_structure/serial_locks_b.cmake")
 set_tests_properties(governance.r8_serial_locks_b PROPERTIES LABELS governance TIMEOUT 300
     PASS_REGULAR_EXPRESSION "serial_locks_b: OK \\(")
 
@@ -1021,7 +1021,7 @@ foreach(_mg_wn_test IN ITEMS backlog.r8_492.ac01 backlog.r8_493.ac02)
         "-DNOTE=${PROJECT_SOURCE_DIR}/specs/2765-mg-2765-extends-mg-965-remove-the-duplicated-experiment-python-take/mg-965-wording-note.md"
         "-DLEDGER=${PROJECT_SOURCE_DIR}/.autonomy/ledger.json" "-DID=MG-965"
         "-DWORK=${CMAKE_BINARY_DIR}/governance/${_mg_wn_test}"
-        -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/mg965_wording_note.cmake")
+        -P "${PROJECT_SOURCE_DIR}/tests/governance/repo_structure/mg965_wording_note.cmake")
     set_tests_properties(${_mg_wn_test} PROPERTIES LABELS governance TIMEOUT 120
         PASS_REGULAR_EXPRESSION "mg965 wording note: OK \\(4 facts, 5 planted rejected\\)")
 endforeach()
@@ -1031,7 +1031,7 @@ endforeach()
 # the work folder are refused with their rule. Reads scripts as text; runs no Python.
 add_test(NAME backlog.r8_493.ac01 COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}"
     "-DWORK=${CMAKE_BINARY_DIR}/governance/backlog.r8_493.ac01"
-    -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/input_builders.cmake")
+    -P "${PROJECT_SOURCE_DIR}/tests/governance/repo_structure/input_builders.cmake")
 set_tests_properties(backlog.r8_493.ac01 PROPERTIES LABELS governance TIMEOUT 120
     PASS_REGULAR_EXPRESSION "input builders: OK \\(5 builders, [0-9]+ scripts ordered, 7 planted rejected\\)")
 # MG-1026 (F08-4): no product or tool build compiles an oracle source and no product or tool source includes an oracle
