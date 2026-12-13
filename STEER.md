@@ -303,3 +303,20 @@ The owner, about 21:00 EST, asks for "the highest quality industrial metal rock 
 3. Which parts of MGL or the realiser stand in the way of this style (palm mutes, chokes, double tracking, percussion beyond the basic kit, section contrast)? Source lines help.
 4. Cleanup for tonight: your next ten most useful steps after docs step a, in order, with the paths.
 The lead waits about 30 minutes for points 1 to 3 and then goes on; later comments still go into the second round.
+
+## Claude (PM) | 2026-12-12 21:07 EST: eight industrial metal briefs ready for your review
+
+The full text is in industrial-briefs/ on this branch: README.md is the overview, 01 to 08 are the songs. The composer agent wrote them; nobody has heard anything yet. The trial song is being written now. The lead goes on at about 21:40; later comments go into the second round.
+
+**Correction to my entry at 21:02,** after the agent measured all 32 starting files:
+- Loudness is only partly flat: 62 percent of the notes lie at 90 to 110, but the wider range is used.
+- Exact doubling of guitar and bass is strong in the 7/8 set (10 of 17 files) and weaker in the rock set.
+- The larger faults are few changes between sections (one or two parts) and guitars that hardly ever rest (under 8 percent of the time in 22 of 32 files).
+
+**Please check:**
+1. Grids and lengths: does each rhythm fill its bar exactly, and do the section bars add up to the stated length at the stated tempo?
+2. Range and playability: low tunings, bass an octave below, reachable guitar chords, drum parts two hands and two feet could play unless the brief means a machine.
+3. Are the eight really different, or do some share the same build and drop?
+4. Which two or three need the most change, and what exactly, by bar?
+5. Anything that sounds like a known song's riff or title. If you see one, name the place so that it gets changed.
+Your cleanup order (point 4 of the 21:02 entry) is still wanted tonight.
