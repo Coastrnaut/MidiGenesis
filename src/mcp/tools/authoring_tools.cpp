@@ -156,6 +156,7 @@ ToolOutcome compileSession(const Json& a, ToolContext& ctx, const std::string& s
     r["sections"] = Json(sections);
     r["notes"] = Json(notes);
     r["warnings"] = Json(warnings(compiled.diagnostics));
+    addHeard(r, compiled.diagnostics);
     r["project_changed"] = Json(false);
     for (const auto& [key, value] : reports.asObject()) r[key] = value;
     return ok(std::move(r));
@@ -193,6 +194,7 @@ ToolOutcome compileSong(const Json& a, ToolContext& ctx, const std::string& sour
     r["base_revision"] = Json(base);
     r["approval"] = Json("pending");
     r["warnings"] = Json(warnings(loaded.diagnostics));
+    addHeard(r, loaded.diagnostics);
     addSongReports(r, *loaded.composition, {});
     r["note"] = Json("stored as a candidate on a draft branch; only the person can approve it in the studio; song.export returns it once approved");
     return ok(std::move(r));
@@ -235,6 +237,7 @@ void registerAuthoringTools(ToolRegistry& r) {
             "section":{"type":"string"},"bar":{"type":"integer","minimum":1},"statement":{"type":"integer","minimum":1},"operation":{"type":"string"},"notes":{"type":"integer","minimum":1}}}},
         "motif_occurrences_total":{"type":"integer","minimum":1}}})");
     out["properties"]["flags"] = parse(mgl::songFlagsSchema());
+    out["properties"]["heard"] = heardSchema();
     addTool(r, "mgl.compile_candidate", "Compile MGL text into a candidate",
             "Compiles MGL text with the existing compiler into a candidate. Session target (session_id, optional project_id): a "
             "temporary session candidate; an opened project's locked tracks, notes, chords and sections must stay unchanged; "

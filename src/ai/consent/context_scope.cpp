@@ -1,6 +1,7 @@
 // MG-488 context minimization: scoped, private-aware, metadata-free provider context and the raw-media detector.
 // Core module: no Qt, no network, no I/O. See include/midigenesis/ai/context_scope.h.
 #include "midigenesis/ai/context_scope.h"
+#include "midigenesis/ai/sent_names.h"
 
 #include <algorithm>
 #include <cmath>
@@ -85,7 +86,7 @@ Result<ScopedContext> buildScopedContext(const Composition& c, const ContextScop
     Json music = Json::object();
     music["tempo"] = std::round(c.timeMap.bpmAt(a) * 100.0) / 100.0;
     music["meter"] = std::to_string(meter.numerator) + "/" + std::to_string(meter.denominator);
-    music["key"] = theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale;
+    music["key"] = theory::spellPitchClass(c.key.tonic, false) + " " + plainValue(c.key.scale);
     music["ppq"] = c.timeMap.ppq();
     ctx["music"] = music;
     if (policy.shareTitle) ctx["title"] = nameForProvider(c.title, policy, &rep);  // metadata is never read
@@ -167,8 +168,8 @@ Result<ScopedContext> buildScopedContext(const Composition& c, const ContextScop
         if (ch.start >= b || ch.start + std::max<Tick>(ch.duration, 1) <= a) continue;
         Json cj = Json::object();
         cj["bar"] = c.timeMap.tickToBar(ch.start).bar;
-        cj["symbol"] = redactText(ch.symbol, policy, &rep);
-        cj["roman"] = redactText(ch.roman, policy, &rep);
+        cj["symbol"] = redactText(plainValue(ch.symbol), policy, &rep);
+        cj["roman"] = redactText(plainValue(ch.roman), policy, &rep);
         cj["locked"] = ch.locked;
         if (ch.estimated) cj["estimated"] = true;  // MG-1602
         if (ch.locked) ++lockedChords;

@@ -230,6 +230,7 @@ Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& s
     c.parentCandidateId = fromCandidate;
     c.transactionJson = mgl::transactionToJson(tx).dump();
     c.replay = c.transactionJson;
+    c.notes = receipt.diagnostics;
     auto [it, ok] = s->candidates.emplace(c.id, std::move(c));
     (void)ok;
     return &it->second;

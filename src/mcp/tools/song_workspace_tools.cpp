@@ -8,6 +8,7 @@
 #include <atomic>
 #include <string>
 
+#include "midigenesis/ai/sent_names.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/export/package.h"
@@ -49,7 +50,8 @@ Result<Json> command(ToolContext& ctx, std::string_view name, Json params) {
     return resp["result"];
 }
 
-Json summaryOf(const Composition& c) {
+Json summaryOf(const Composition& song) {
+    const Composition c = ai::songForProvider(song);  // MG-3551: names that came from a file are plain lines
     Json s = Json::object();
     s["title"] = Json(c.title);
     std::int64_t notes = 0;

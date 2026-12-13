@@ -135,6 +135,7 @@ ToolOutcome preview(const Json& args, ToolContext& ctx) {
         r["refusal"] = std::move(j);
     }
     r["summary"] = summaryJson(receipt.ok ? receipt.diff : mgl::ScoreDiff{});
+    if (receipt.ok) addHeard(r, receipt.diagnostics);
     return ok(std::move(r));
 }
 
@@ -161,6 +162,7 @@ ToolOutcome apply(const Json& args, ToolContext& ctx) {
     r["base_revision"] = Json(cand.baseRevision);
     r["revision"] = Json(cand.revision);
     r["summary"] = summaryJson(cand.diff);
+    addHeard(r, cand.notes);
     r["project_changed"] = Json(false);
     r["approval"] = Json(kApproval);
     return ok(std::move(r));
@@ -223,6 +225,7 @@ void registerEditTools(ToolRegistry& r) {
     previewOut["properties"]["base_revision"] = revOut;
     previewOut["properties"]["revision"] = revOut;
     previewOut["properties"]["summary"] = summarySchema();
+    previewOut["properties"]["heard"] = heardSchema();
     addTool(r, "edit.preview", "Preview a patch",
             "Dry run of an MGL patch against an opened project or one of its candidates: returns whether it would be accepted, "
             "the revision it would produce and the change summary, or the refusal (stale base revision, locked material, invalid "
@@ -237,6 +240,7 @@ void registerEditTools(ToolRegistry& r) {
     applyOut["properties"]["base_revision"] = revOut;
     applyOut["properties"]["revision"] = revOut;
     applyOut["properties"]["summary"] = summarySchema();
+    applyOut["properties"]["heard"] = heardSchema();
     addTool(r, "edit.apply", "Apply a patch as a new candidate",
             "Applies an MGL patch all-or-nothing to a copy of an opened project or of one of its candidates and stores the result "
             "as exactly one new temporary candidate. If any operation fails, material is locked, the base revision is stale or "

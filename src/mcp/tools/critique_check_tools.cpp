@@ -38,7 +38,7 @@ ToolOutcome critiqueSupport(const Json& a, ToolContext& ctx) {
         auto t = resolveTarget(a, ctx);
         if (!t.ok()) return fail(t.error());
         orch::CriticInput input;
-        input.score = t.value().project->score;
+        input.score = t.value().shown();
         facts = orch::critiqueFactsFromScore(input.score, orch::critique(input));
         source = "song";
     }

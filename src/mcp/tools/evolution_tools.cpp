@@ -826,7 +826,7 @@ ToolOutcome refineRun(const Json& a, ToolContext& ctx, Composition* bestOut) {
         gr.track = static_cast<std::size_t>(cfg.region.track);
         gr.from = start.timeMap.barToTick(std::max(0, cfg.region.startBar));
         gr.to = cfg.region.bars > 0 ? start.timeMap.barToTick(std::max(0, cfg.region.startBar) + cfg.region.bars) : start.endTick() + 1;
-        gr.label = start.tracks[gr.track].name + " region";
+        gr.label = ai::SentTrackNames(start).at(gr.track) + " region";
         regions.push_back(std::move(gr));
     }
     auto guardOf = [&start, regions](const Composition& c) {

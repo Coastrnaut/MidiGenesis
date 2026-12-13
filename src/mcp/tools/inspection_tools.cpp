@@ -157,7 +157,7 @@ Json summarySchema(const char* schema) {
 ToolOutcome summary(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     Json r = Json::object();
     r["revision"] = Json(t.value().revision);
     r["candidate"] = Json(t.value().candidate);
@@ -193,7 +193,8 @@ ToolOutcome summary(const Json& a, ToolContext& ctx) {
         e["channel"] = Json(tr.channel + 1);
         e["program"] = Json(tr.program);
         e["engine"] = Json(tr.engine);
-        if (auto engines = mgl::engineListJson(t.value().project->plan, c, tr)) e["engines"] = std::move(*engines);  // MG-2232
+        const mgl::Project& pr = *t.value().project;  // the plan knows the tracks by their own names
+        if (auto engines = mgl::engineListJson(pr.plan, pr.score, pr.score.tracks[ti])) e["engines"] = std::move(*engines);  // MG-2232
         e["notes"] = Json(static_cast<std::int64_t>(tr.notes.size()));
         e["low"] = Json(tr.notes.empty() ? -1 : lo);
         e["high"] = Json(hi);
@@ -224,7 +225,7 @@ ToolOutcome summary(const Json& a, ToolContext& ctx) {
 ToolOutcome sections(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     const Page p = pageOf(a, kListDefault);
     const auto [first, last] = pageRange(p, c.sections.size());
     JsonArray items;
@@ -253,8 +254,8 @@ ToolOutcome sections(const Json& a, ToolContext& ctx) {
 ToolOutcome notes(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
-    const std::string name = a["track"].asString();
+    const Composition& c = t.value().shown();
+    const std::string name = t.value().shownTrack(a["track"].asString());
     const Track* tr = nullptr;
     for (const auto& x : c.tracks)
         if (x.name == name) tr = &x;
@@ -295,7 +296,7 @@ ToolOutcome notes(const Json& a, ToolContext& ctx) {
 ToolOutcome harmony(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     auto w = barWindow(a, c);
     if (!w.ok()) return fail(w.error());
     const auto [t0, t1] = w.value();
@@ -332,7 +333,7 @@ ToolOutcome motifs(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
     const mgl::Project& pr = *t.value().project;
-    const Composition& c = pr.score;
+    const Composition& c = t.value().shown();
     const Page p = pageOf(a, kListDefault);
     const auto [first, last] = pageRange(p, c.motifs.size());
     JsonArray items;
@@ -451,7 +452,7 @@ Json pageOut(const char* itemSchema, std::initializer_list<std::pair<const char*
 ToolOutcome screen(const Json& a, ToolContext& ctx) {
     auto t = resolveTarget(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     std::vector<analysis::ScreenSource> sources;
     for (const auto& e : a["references"].asArray()) {
         analysis::ScreenSource s;

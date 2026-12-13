@@ -21,6 +21,7 @@
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/analysis/ranking.h"
+#include "midigenesis/core/text.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
@@ -140,12 +141,13 @@ struct MetricScope {
     std::int64_t trackIndex = -1, fromBar = -1, toBar = -1, notes = 0;
 };
 
-Result<MetricScope> scopeOf(const Json& a, const Composition& c, Composition& scoped) {
+// `c` is t.shown(); the track may be named as in the song or as it was shown.
+Result<MetricScope> scopeOf(const Json& a, const Target& t, const Composition& c, Composition& scoped) {
     MetricScope sc;
     const bool hasTrack = a.contains("track"), hasSection = a.contains("section"), hasBars = a.contains("from_bar") || a.contains("to_bar");
     if (hasSection && hasBars) return Error{"mcp.evaluate.scope", "give either section or from_bar/to_bar, not both"};
     if (hasTrack) {
-        sc.track = a["track"].asString();
+        sc.track = t.shownTrack(a["track"].asString());
         for (std::size_t i = 0; i < c.tracks.size(); ++i)
             if (c.tracks[i].name == sc.track) { sc.trackIndex = static_cast<std::int64_t>(i); break; }
         if (sc.trackIndex < 0) return Error{"mcp.evaluate.unknown_track", "the score has no track '" + sc.track + "'; see score.summary"};
@@ -209,6 +211,7 @@ ToolOutcome gate(const Json& a, ToolContext& ctx) {
         cfg.lockReference = reference;
     }
     const Composition& score = t.value().project->score;
+    const ai::SentTrackNames names(score);
     const auto g = analysis::hardGate(score, cfg);
     std::int64_t errors = 0, warnings = 0;
     JsonArray d;
@@ -219,7 +222,7 @@ ToolOutcome gate(const Json& a, ToolContext& ctx) {
         Json e = Json::object();
         e["severity"] = Json(severityName(x.severity));
         e["code"] = Json(x.code);
-        e["message"] = Json(clip(x.message));
+        e["message"] = Json(clip(text::oneLine(x.message)));
         e["track_id"] = Json(static_cast<std::int64_t>(x.trackId));
         // MG-618: the track's name and 0-based position in the score's track list (the order of score.summary).
         std::string trackName;
@@ -227,7 +230,7 @@ ToolOutcome gate(const Json& a, ToolContext& ctx) {
         if (x.trackId != 0)
             for (std::size_t i = 0; i < score.tracks.size(); ++i)
                 if (score.tracks[i].id == x.trackId) {
-                    trackName = score.tracks[i].name;
+                    trackName = names.at(i);
                     trackIndex = static_cast<std::int64_t>(i);
                     break;
                 }
@@ -274,10 +277,10 @@ ToolOutcome metrics(const Json& a, ToolContext& ctx) {
     const std::string style = a["style"].asString("");
     if (!style.empty() && !knownStyle(style))
         return fail("mcp.evaluate.unknown_style", "unknown style '" + style + "'; see metrics.styles for valid names", "/style");
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     if (auto e = invalidScore(c)) return *e;
     Composition scoped;
-    auto scope = scopeOf(a, c, scoped);  // MG-627
+    auto scope = scopeOf(a, t.value(), c, scoped);  // MG-627
     if (!scope.ok()) {
         const std::string& code = scope.error().code;
         return fail(code, scope.error().message, code == "mcp.evaluate.unknown_track" ? "/track" : code == "mcp.evaluate.unknown_section" ? "/section" : "");
@@ -410,7 +413,7 @@ ToolOutcome styles(const Json&, ToolContext&) {
 ToolOutcome diagnose(const Json& a, ToolContext& ctx) {
     auto t = targetOf(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     if (auto e = invalidScore(c)) return *e;
     analysis::LocalizationOptions opt;
     if (a.contains("kinds")) {
@@ -561,7 +564,7 @@ ToolOutcome uncertainty(const Json& a, ToolContext& ctx) {
     auto t = targetOf(a, ctx);
     if (!t.ok()) return fail(t.error());
     if (auto e = checkIds(a)) return *e;
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     if (auto e = invalidScore(c)) return *e;
     const std::string p = a["perturbation"].asString();
     const auto kind = p == "transpose" ? analysis::Perturbation::Transpose
@@ -624,7 +627,7 @@ ToolOutcome adherence(const Json& a, ToolContext& ctx) {
         return fail("mcp.evaluate.brief", "give exactly one brief: `brief` (fields) or `mgl` (an MGL plan text), or a `plan`");
     auto t = targetOf(a, ctx);
     if (!t.ok()) return fail(t.error());
-    const Composition& c = t.value().project->score;
+    const Composition& c = t.value().shown();
     if (auto bad = invalidScore(c)) return *bad;
     Json r = Json::object();
     r["revision"] = Json(t.value().revision);
