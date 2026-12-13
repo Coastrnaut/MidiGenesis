@@ -199,7 +199,7 @@ score, not judgements of how it sounds.
 ## Export
 
 **File > Guided export...** writes the full song MIDI, one MIDI file per track, stem metadata and audio previews; it
-lists every file first and never changes the song.
+lists every file first and never changes the song. Tick **No program changes** when the sounds are chosen in the DAW.
 
 **File > Export production MIDI...** writes a folder ready to drag into a DAW: the song as `<name>.mid`, one file per
 track under `stems/`, `stems.json` with the stem metadata, and `daw_import_checklist.md`, a DAW import checklist with

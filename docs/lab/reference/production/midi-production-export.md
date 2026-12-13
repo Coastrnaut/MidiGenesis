@@ -6,7 +6,7 @@ applied only to the exported copy.
 
 ```
 midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME]
-        [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]
+        [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes]
 ```
 
 Output: `DIR/NAME/` with `NAME.mid`, `stems/NN-<track>.mid`, `stems.json`, `daw_import_checklist.md`. An existing
@@ -29,6 +29,10 @@ Events are written before the first note of a track and then only when the artic
 together form a chord whose lowest note decides. A keyswitch never starts before tick 0 or before the previous
 keyswitch on the same key ends (such keyswitches are counted as clamped). Percussion-channel tracks are never mapped.
 A track that plays one of the map's keyswitch keys is refused (`articulation.keyswitch_collision`).
+
+`midi-export --preview` lists these events before anything is written: each keyswitch with its key, bar and ticks, each
+controller event with its value, and how many controller, pitch bend and pressure events each track will hold. It takes the
+same options and refuses the same songs as the export; `--dir` is not needed.
 
 User map (`mg.articulation_map` v1):
 
@@ -59,6 +63,9 @@ User map (`mg.articulation_map` v1):
 
 ## stems.json
 
+With `--no-program-changes` no file holds a program change or a bank select (controllers 0 and 32). `options.program_changes` is then `false`, and the
+checklist says that the sounds are chosen in the DAW; without the option that field is not written.
+
 With `--exclude-muted`, muted tracks are left out of the song file, the stems and the clips. `stems.json` still lists them, with
 `excluded: muted` (also when the track is empty). A kept track then stands in the song file after the kept tracks before it, and
 `song.tracks` is the number of tracks in the file. When only muted tracks hold music the export is refused
@@ -69,6 +76,10 @@ track, target, interpolation, event count and `replace`), song file fingerprint.
 file (or `excluded`: `empty` / `muted`), name, role, `muted` flag, channel (1..16), program and General MIDI name, note count
 (keyswitches excluded), keyswitch count and clamps, mixed chords, articulation controller events, pitch range, first
 and last event tick, duration, SHA-256 and size, lanes applied.
+
+A clip (a section written as its own file) starts with the program, the held pedal, the pitch bend and the channel pressure
+that the song has at that moment. `clips[].start_state` lists a bend or pressure that was carried over; other controllers in
+force are listed in `controller_state` and not written.
 
 ## Verification
 

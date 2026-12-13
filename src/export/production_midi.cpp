@@ -352,9 +352,11 @@ Result<ProductionSmf> buildProductionSmf(const Composition& src, const Productio
                 }
                 lastEnd[m.pitch] = k.off;
                 keyswitches[ti].push_back(k);
+                s.added.push_back({art, m.mode, m.pitch, std::clamp(map.velocity, 1, 127), k.on, k.off});
                 ++s.keyswitchCount;
             } else if (m.mode == ArticulationMode::Controller) {
                 artControls.push_back({start, ControlType::ControlChange, m.controller, m.value});
+                s.added.push_back({art, m.mode, m.controller, m.value, start, start});
                 ++s.articulationEvents;
             }
         }
@@ -376,6 +378,12 @@ Result<ProductionSmf> buildProductionSmf(const Composition& src, const Productio
         }
         ev.insert(firstNote, ins.begin(), ins.end());
     }
+    if (!opt.programChanges)
+        for (auto& t : out.song.tracks)
+            std::erase_if(t.events, [](const midi::RawEvent& e) {
+                if (e.isMeta() || e.isSysEx()) return false;
+                return e.kind() == 0xC0 || (e.kind() == 0xB0 && !e.data.empty() && (e.data[0] == 0 || e.data[0] == 32));
+            });
     out.endTick = 0;
     for (const auto& e : out.song.tracks[0].events) out.endTick = std::max(out.endTick, e.tick);
     for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
@@ -432,6 +440,33 @@ midi::SmfFile stemSmf(const ProductionSmf& p, std::size_t trackIndex) {
     midi::namePartFile(f);  // SMF export version 2: the stem's part name is the first track name a DAW sees
     return f;
 }
+
+namespace {
+// MG-3540: one lane alone. It starts at bar 1, ends with the song and holds no tempo, metre, key or marker.
+midi::SmfFile laneSmf(const ProductionSmf& p, std::size_t trackIndex) {
+    midi::SmfFile f = p.song;
+    f.tracks = {p.song.tracks[trackIndex + 1]};
+    return f;
+}
+
+// MG-3540: the song's tempo, metre, key and markers, and one very quiet note over the whole song, because a DAW may read
+// the tempo map only as far as a track has notes.
+midi::SmfFile tempoSmf(const ProductionSmf& p) {
+    const auto meta = [](Tick tick, std::uint8_t type, const std::string& text) {
+        midi::RawEvent e;
+        e.tick = tick;
+        e.status = 0xFF;
+        e.metaType = type;
+        e.data.assign(text.begin(), text.end());
+        return e;
+    };
+    midi::SmfFile f = p.song;
+    midi::RawTrack carrier;
+    carrier.events = {meta(0, 0x03, "Tempo carrier (mute this track)"), chanEvent(0, 0x90, 0, {0, 1}), chanEvent(p.endTick, 0x80, 0, {0, 64}), meta(p.endTick, 0x2F, "")};
+    f.tracks = {p.song.tracks[0], carrier};
+    return f;
+}
+}  // namespace
 
 // MG-1040 (R8F12-AC02): clip file of one track over the half-open region [rec.startTick, rec.endTick).
 bool clipSmf(const ProductionSmf& p, std::size_t trackIndex, ClipRecord& rec, midi::SmfFile& out) {
@@ -491,6 +526,8 @@ bool clipSmf(const ProductionSmf& p, std::size_t trackIndex, ClipRecord& rec, mi
     bool content = false, named = false;
     const midi::RawEvent* program = nullptr;
     std::map<int, int> ccState;  // controller -> value in force before the start
+    int bend = 0, pressure = 0;  // in force before the start, -8192..8191 and 0..127
+    bool ownBend = false, ownPressure = false;  // the song sets a new value on the clip's first tick
     int sustainAtEnd = 0;
     for (std::size_t i = 0; i < ev.size(); ++i) {
         const auto& x = ev[i];
@@ -522,9 +559,13 @@ bool clipSmf(const ProductionSmf& p, std::size_t trackIndex, ClipRecord& rec, mi
         if (x.tick < s) {
             if (x.kind() == 0xC0) program = &x;
             if (x.kind() == 0xB0 && x.data.size() > 1) ccState[x.data[0]] = x.data[1];
+            if (x.kind() == 0xE0 && x.data.size() > 1) bend = (x.data[0] | (x.data[1] << 7)) - 8192;
+            if (x.kind() == 0xD0 && !x.data.empty()) pressure = x.data[0];
             continue;
         }
         if (x.tick >= e) continue;
+        ownBend = ownBend || (x.kind() == 0xE0 && x.tick == s);
+        ownPressure = ownPressure || (x.kind() == 0xD0 && x.tick == s);
         content = true;
         body.push_back(at(x, x.tick - s));
     }
@@ -541,6 +582,15 @@ bool clipSmf(const ProductionSmf& p, std::size_t trackIndex, ClipRecord& rec, mi
     }
     for (const auto& [ctl, v] : ccState)
         if (ctl != 64) rec.controllerState.push_back({tr, ctl, v});
+    if (bend != 0 && !ownBend) {  // MG-3481
+        const int raw = bend + 8192;
+        track.events.push_back(chanEvent(0, 0xE0, ch, {static_cast<std::uint8_t>(raw & 0x7F), static_cast<std::uint8_t>(raw >> 7)}));
+        rec.startState.push_back({tr, LaneTarget::PitchBend, bend});
+    }
+    if (pressure != 0 && !ownPressure) {
+        track.events.push_back(chanEvent(0, 0xD0, ch, {static_cast<std::uint8_t>(pressure)}));
+        rec.startState.push_back({tr, LaneTarget::ChannelPressure, pressure});
+    }
     sustainAtEnd = ccState.count(64) ? ccState[64] : 0;
     for (const auto& x : body) {
         if (!x.isMeta() && !x.isSysEx() && x.kind() == 0xB0 && x.data.size() > 1 && x.data[0] == 64) sustainAtEnd = x.data[1];
@@ -660,12 +710,19 @@ std::string dawImportChecklist(const Json& m) {
     const auto& stems = m["stems"].asArray();
     if (std::any_of(stems.begin(), stems.end(), leftOut))
         o << "- Tracks marked `excluded: muted` in the table below are in neither the song file nor the stems (`--exclude-muted`).\n";
-    o << "- [ ] Every stem file starts at bar 1 and ends at the same time as the song\n"
-      // MG-1039 (R8F12-AC03): host behavior with stems that carry tempo changes is documented, never claimed.
-      << "- Tempo and time-signature changes are written to the song file and to the conductor track of every stem. Whether a DAW "
-         "applies them when only a stem is imported depends on the DAW; import the song file first to set the project tempo map "
-         "(pending human validation).\n\n"
-      << "## Tracks\n\n| # | File | Name | Channel | Program | Notes | Pitch range | Keyswitches | Lanes |\n|---|---|---|---|---|---|---|---|---|\n";
+    if (m["options"].contains("program_changes") && m["lane_layout"].isNull())  // MG-2246
+        o << "- The MIDI files hold no program changes and no bank selects (`options.program_changes` is `false`): choose the sound of each track in the DAW.\n";
+    o << "- [ ] Every stem file starts at bar 1 and ends at the same time as the song\n";
+    const bool lanePack = !m["lane_layout"].isNull();
+    if (lanePack)
+        o << "- The files in `stems/` hold no tempo and no time signature. Take both from one source only: the song file, or `" << m["tempo_file"].asString()
+          << "`, whose only track is a tempo carrier to mute. Whether every tempo change survives the import is untested in Ableton Live; compare "
+             "the last tempo below with the set (pending human validation).\n\n";
+    else  // MG-1039 (R8F12-AC03): host behavior with stems that carry tempo changes is documented, never claimed.
+        o << "- Tempo and time-signature changes are written to the song file and to the conductor track of every stem. Whether a DAW "
+             "applies them when only a stem is imported depends on the DAW; import the song file first to set the project tempo map "
+             "(pending human validation).\n\n";
+    o << "## Tracks\n\n| # | File | Name | Channel | Program | Notes | Pitch range | Keyswitches | Lanes |\n|---|---|---|---|---|---|---|---|---|\n";
     for (const auto& s : stems) {
         std::string range = s["pitch_min"].isNull() ? std::string("-") : keyName(static_cast<int>(s["pitch_min"].asInt()), 4) + ".." + keyName(static_cast<int>(s["pitch_max"].asInt()), 4);
         std::string lanes;
@@ -719,11 +776,38 @@ std::string dawImportChecklist(const Json& m) {
     return o.str();
 }
 
-Result<ProductionResult> exportProductionMidi(const Composition& c, const std::string& parentDir, const ProductionOptions& opt) {
-    using R = Result<ProductionResult>;
+namespace {
+// MG-1520: the folders this export had to make. They are removed again, deepest first and only while empty, unless `keep`.
+struct MadeFolders {
+    std::vector<fs::path> made;  // outermost first
+    bool keep = false;
+    MadeFolders() = default;
+    MadeFolders(const MadeFolders&) = delete;
+    MadeFolders& operator=(const MadeFolders&) = delete;
+    ~MadeFolders() {
+        std::error_code ec;
+        if (!keep)
+            for (auto it = made.rbegin(); it != made.rend(); ++it) fs::remove(*it, ec);
+    }
+};
+
+// The folders of `dir` that do not exist, outermost first. False when the nearest existing part is not a folder, or when
+// nothing of the path exists (a missing drive).
+bool missingFolders(const fs::path& dir, std::vector<fs::path>& missing) {
     std::error_code ec;
-    fs::path parent = pathFromUtf8(parentDir);
-    if (!fs::is_directory(parent, ec)) return R::fail("production.no_parent", "destination directory does not exist: " + parentDir);
+    fs::path at = fs::absolute(dir, ec).lexically_normal();
+    if (ec) return false;
+    if (!at.has_filename()) at = at.parent_path();  // a trailing separator
+    while (!fs::exists(at, ec)) {
+        missing.insert(missing.begin(), at);
+        const fs::path up = at.parent_path();
+        if (up == at || up.empty()) return false;
+        at = up;
+    }
+    return fs::is_directory(at, ec);
+}
+
+Status hasMusic(const Composition& c, const ProductionOptions& opt) {
     bool anyEvents = false;
     bool anyMuted = false;  // a muted track with music that the option leaves out
     for (const auto& t : c.tracks) {
@@ -731,9 +815,66 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
         if (opt.excludeMuted && t.muted) anyMuted = anyMuted || events;
         else anyEvents = anyEvents || events;
     }
-    if (!anyEvents)
-        return R::fail("production.empty", anyMuted ? "every track with notes or controller events is muted, and muted tracks are left out"
-                                                    : "the composition has no notes or controller events");
+    if (anyEvents) return okStatus();
+    return Status::fail("production.empty", anyMuted ? "every track with notes or controller events is muted, and muted tracks are left out"
+                                                     : "the composition has no notes or controller events");
+}
+}  // namespace
+
+Result<std::string> articulationPreview(const Composition& c, const ProductionOptions& opt) {
+    if (auto st = hasMusic(c, opt); !st) return st.error();
+    const auto built = buildProductionSmf(c, opt);
+    if (!built) return built.error();
+    std::ostringstream o;
+    o << "preview map=" << opt.articulation.id << " written=no\n";
+    int switches = 0, controllers = 0;
+    for (const auto& s : built.value().stems) {
+        const std::string track = "track " + std::to_string(s.trackIndex + 1);
+        o << track << " " << Json(displayName(c.tracks[s.trackIndex])).dump();
+        if (!s.excluded.empty()) {
+            o << " not exported (" << s.excluded << ")\n";
+            continue;
+        }
+        o << " articulation=" << s.articulation << "\n";
+        for (const auto& a : s.added) {
+            const bool key = a.mode == ArticulationMode::Keyswitch;
+            if (key) o << track << " keyswitch key=" << a.number << " name=" << keyName(a.number, 4);
+            else o << track << " controller cc=" << a.number << " value=" << a.value;
+            o << " articulation=" << articulationName(a.articulation) << " bar=" << c.timeMap.tickToBar(a.start).bar + 1 << " start=" << a.start;
+            if (key) o << " end=" << a.end << " velocity=" << a.value;
+            o << "\n";
+            ++(key ? switches : controllers);
+        }
+        std::map<int, int> cc;
+        int bends = 0, pressures = 0;
+        for (const auto& e : built.value().song.tracks[s.trackIndex + 1].events) {
+            if (e.isMeta() || e.isSysEx() || e.data.empty()) continue;
+            if (e.kind() == 0xB0) ++cc[e.data[0]];
+            bends += e.kind() == 0xE0 ? 1 : 0;
+            pressures += e.kind() == 0xD0 ? 1 : 0;
+        }
+        if (cc.empty() && bends == 0 && pressures == 0) continue;
+        o << track << " count";
+        for (const auto& [number, n] : cc) o << " cc:" << number << "=" << n;
+        if (bends > 0) o << " pitch_bend=" << bends;
+        if (pressures > 0) o << " channel_pressure=" << pressures;
+        o << "\n";
+    }
+    o << "total keyswitches=" << switches << " articulation_controllers=" << controllers << "\n";
+    return o.str();
+}
+
+Result<ProductionResult> exportProductionMidi(const Composition& c, const std::string& parentDir, const ProductionOptions& opt) {
+    using R = Result<ProductionResult>;
+    std::error_code ec;
+    fs::path parent = pathFromUtf8(parentDir);
+    std::vector<fs::path> missing;
+    if (!fs::is_directory(parent, ec)) {
+        if (!opt.createFolders) return R::fail("production.no_parent", "destination directory does not exist: " + parentDir);
+        if (!missingFolders(parent, missing) || missing.empty())
+            return R::fail("production.no_parent", "the destination folder cannot be made, a part of the path is not a folder: " + parentDir);
+    }
+    if (auto st = hasMusic(c, opt); !st) return st.error();
     const std::string name = safeFileName(opt.name.empty() ? c.title : opt.name);
     // MG-1040 (FR-007): every clip is resolved and checked before anything is written.
     std::vector<ClipRecord> clips;
@@ -777,6 +918,11 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     char token[32];
     std::snprintf(token, sizeof token, "%llx", static_cast<unsigned long long>(std::chrono::steady_clock::now().time_since_epoch().count()));
     fs::path staging = parent / pathFromUtf8(name + ".partial-" + token);
+    MadeFolders folders;  // MG-1520: every check has passed by now
+    for (const auto& dir : missing) {
+        if (fs::create_directory(dir, ec)) folders.made.push_back(dir);  // false without an error: somebody else just made it
+        if (ec) return R::fail("production.io", "cannot make the destination folder: " + ec.message());
+    }
     fs::create_directories(staging / "stems", ec);
     if (ec) return R::fail("production.io", "cannot create staging folder: " + ec.message());
     auto cleanup = [&] { std::error_code e2; fs::remove_all(staging, e2); };
@@ -839,6 +985,7 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     }
     options["lanes"] = lanes;
     options["exclude_muted"] = opt.excludeMuted;
+    if (!opt.programChanges) options["program_changes"] = false;  // written only when they are left out: other files keep their bytes
     meta["options"] = options;
     Json song = Json::object();
     song["file"] = songFile;
@@ -846,6 +993,15 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     song["bytes"] = static_cast<std::int64_t>(songBytes.size());
     song["tracks"] = static_cast<std::int64_t>(songOut.tracks.size());
     meta["song"] = song;
+    const bool lanePack = !opt.laneReport.isNull();
+    if (lanePack) {
+        std::string tempoFile = "tempo.mid", lower = songFile;
+        std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+        if (lower == tempoFile) tempoFile = "tempo carrier.mid";  // the song itself is named "tempo"
+        if (auto st = write(tempoFile, midi::writeSmf(tempoSmf(p))); !st) { cleanup(); return st.error(); }
+        meta["tempo_file"] = tempoFile;
+        meta["lane_layout"] = opt.laneReport;
+    }
 
     Json stems = Json::array();
     for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
@@ -882,8 +1038,9 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
         } else {
             char idx[24];
             std::snprintf(idx, sizeof idx, "%02zu", ti + 1);
-            const std::string rel = "stems/" + std::string(idx) + "-" + safeFileName(displayName(t)) + ".mid";
-            const auto bytes = midi::writeSmf(stemSmf(p, ti));
+            // A lane's name already starts with its number.
+            const std::string rel = "stems/" + (lanePack ? std::string() : std::string(idx) + "-") + safeFileName(displayName(t)) + ".mid";
+            const auto bytes = midi::writeSmf(lanePack ? laneSmf(p, ti) : stemSmf(p, ti));
             if (auto st = write(rel, bytes); !st) { cleanup(); return st.error(); }
             e["file"] = rel;
             e["excluded"] = Json();
@@ -944,6 +1101,17 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
         Json cs = Json::array();
         for (const auto& x : r.controllerState) { Json o = Json::object(); o["track"] = static_cast<std::int64_t>(x.track); o["controller"] = x.controller; o["value"] = x.value; cs.push(o); }
         j["controller_state"] = cs;
+        if (!r.startState.empty()) {  // only then, so that other packs keep their bytes
+            Json st = Json::array();
+            for (const auto& x : r.startState) {
+                Json o = Json::object();
+                o["track"] = static_cast<std::int64_t>(x.track);
+                o["target"] = x.target == LaneTarget::PitchBend ? "pitch_bend" : "channel_pressure";
+                o["value"] = x.value;
+                st.push(o);
+            }
+            j["start_state"] = st;
+        }
         clipsJson.push(j);
     }
     meta["clips"] = clipsJson;
@@ -954,6 +1122,7 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     if (fs::exists(finalDir, ec)) { cleanup(); return R::fail("production.exists", "destination appeared during export: " + pathToUtf8(finalDir)); }
     fs::rename(staging, finalDir, ec);
     if (ec) { cleanup(); return R::fail("production.io", "cannot move the export into place: " + ec.message()); }
+    folders.keep = true;
     res.directory = pathToUtf8(finalDir);
     res.keyswitches = p.keyswitches;
     res.laneEvents = p.laneEvents;

@@ -149,6 +149,33 @@ Result<std::vector<Note>> generateDrums(const DrumSpec& s, const Context& ctx, R
                 ride[u] = i % 4 == 0;
             }
         }
+        // Rules 2 (MG-1550): the open hat replaces the closed hat on its step (one hi-hat, one sound at a time).
+        // Rules 2 (MG-1493): below energy 0.5 the pattern thins, stepwise and the same way in every style:
+        //   under 0.5:  no closed hat on odd sixteenths;
+        //   under 0.35: closed hats and kicks only on the beats, no open hats, ride on beats 1 and 3;
+        //   under 0.2:  closed hats on beats 1 and 3, one kick per bar (the downbeat), only the bar's last snare
+        //               (beat 4 in 4/4), the ride only on beat 1.
+        // So energy 0, 0.25 and 0.5 always differ in hit count, fewer at lower energy, in every style.
+        if (s.rules >= 2) {
+            int lastSnare = -1;
+            for (int i = 0; i < steps; ++i)
+                if (snare[static_cast<std::size_t>(i)]) lastSnare = i;
+            for (int i = 0; i < steps; ++i) {
+                std::size_t u = static_cast<std::size_t>(i);
+                if (open[u]) hat[u] = false;
+                if (s.energy < 0.5 && i % 2 == 1) hat[u] = false;
+                if (s.energy < 0.35) {
+                    if (i % 4 != 0) hat[u] = kick[u] = false;
+                    open[u] = false;
+                    if (i % 8 != 0) ride[u] = false;
+                }
+                if (s.energy < 0.2) {
+                    if (i % 8 != 0) hat[u] = false;
+                    if (i != 0) kick[u] = ride[u] = false;
+                    if (i != lastSnare) snare[u] = false;
+                }
+            }
+        }
         for (int i = 0; i < lastNormal; ++i) {
             std::size_t u = static_cast<std::size_t>(i);
             bool beat = i % 4 == 0;
@@ -157,7 +184,10 @@ Result<std::vector<Note>> generateDrums(const DrumSpec& s, const Context& ctx, R
             if (hat[u]) hit(st(i), gm::ClosedHat, (i % 2 == 0 ? 80 : 65) + rng.range(-8, 8));
             if (open[u]) hit(st(i), gm::OpenHat, 75 + rng.range(-5, 5));
             if (ride[u]) hit(st(i), gm::Ride, 60 + rng.range(-5, 5));
-            if (!snare[u] && !kick[u] && i % 2 == 1 && rng.chance(s.ghostNotes) && s.style != "ambient_pulse") hit(st(i), gm::Snare, 30 + rng.range(0, 12));
+            // Rules 2: the ghost-note chance scales with energy below 0.5 and is 0 under 0.2. Rules 1 keeps the exact
+            // expression and evaluation order of before (the same random draws), so stored songs are unchanged.
+            const double ghost = s.rules >= 2 && s.energy < 0.5 ? (s.energy < 0.2 ? 0.0 : s.ghostNotes * s.energy / 0.5) : s.ghostNotes;
+            if (!snare[u] && !kick[u] && i % 2 == 1 && rng.chance(ghost) && s.style != "ambient_pulse") hit(st(i), gm::Snare, 30 + rng.range(0, 12));
         }
         if (fillBar) {
             if (kick[0] || true) {}

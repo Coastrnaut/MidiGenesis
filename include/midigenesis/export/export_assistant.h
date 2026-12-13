@@ -34,6 +34,7 @@ struct AssistantChoice {
     bool trackMidi = true;
     bool stemMetadata = true;
     bool audioPreviews = false;
+    bool programChanges = true;  // MG-2246: false leaves out program changes and bank selects (ProductionOptions::programChanges)
     std::string name;  // empty = the song title ("Untitled" when empty); always made file-safe
     std::string failAfterFile;  // MG-1077 test hook, passed to ProductionOptions::failAfterFile; empty = off
 };
