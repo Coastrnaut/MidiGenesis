@@ -92,18 +92,24 @@ orch::CompositionBrief toCompositionBrief(const SongBrief& b);
 std::string briefTitle(std::string_view text);
 // MG-1399: the offline song request of a brief: the planner's reading of the text (ai::planFromConstraints), with the
 // structured genre, tempo, meter, mood and duration of the brief in front of it, and briefTitle as the title. No model is
-// contacted. Errors: the first briefIssues() entry, composer.brief.empty, composer.brief.artist_reference.
-Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t seed);
+// contacted. A brief that names no metre gets the one of its genre (a jig runs in 6/8). A non-empty `preset` replaces the
+// genre of the brief and leaves everything else it states; what the brief does not state is left to the preset, its form
+// included. A stated tempo outside the composer's 40..200 BPM is moved to the nearer limit and `tempoNote` says so (empty
+// otherwise). Errors: the first briefIssues() entry, composer.brief.empty,
+// composer.brief.artist_reference, song.unknown_preset.
+Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t seed, const std::string& preset = {},
+                                             std::string* tempoNote = nullptr);
 // EP-25 (2026-12-03): a tempo or metre written only in the prose. tempoFromText finds the first "<n> BPM", "<n>bpm" or
 // "BPM: <n>" (case-insensitive, whole word, 20..300); MG-886 adds "<n> beats per minute", "<n> beats a minute" and
-// "tempo <n>" ("tempo: <n>", "tempo of <n>"); meterFromText finds the first "<n>/<d>" with n 1..32 and d 1, 2,
+// "tempo <n>" ("tempo: <n>", "tempo of <n>"); MG-1408 adds a note value ("dotted quarter = 60" is 90; the forms are in
+// ai/beat_unit.h); meterFromText finds the first "<n>/<d>" with n 1..32 and d 1, 2,
 // 4, 8, 16 or 32 that is not part of a longer number. toCompositionBrief and toPlanBrief use them only when the
 // structured tempo or metre is unset; a structured field always wins.
 std::optional<double> tempoFromText(std::string_view text);
 // MG-886: a tempo-like phrase of the prose as written and the number it states.
 struct TempoPhrase {
     std::string text;
-    double value = 0.0;
+    double value = 0.0;  // quarter notes per minute
 };
 // MG-886: the tempo-like phrases (same forms as tempoFromText) whose value is outside 20..300, in order, when the text
 // states no usable tempo; empty when tempoFromText finds one. Callers announce them instead of defaulting silently.

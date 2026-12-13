@@ -14,6 +14,7 @@
 #include "midigenesis/core/random.h"
 #include "midigenesis/generators/harmonic_progressions.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/generators/pipeline.h"
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/mgl/timeline.h"
 #include "midigenesis/theory/theory.h"
@@ -488,9 +489,8 @@ HarmonyPlanResult planProgressions(const Snapshot& snapshot, const HarmonyReques
     for (std::size_t t = 0; t < maxTries; ++t) {
         const auto& info = strategies[t];
         gen::StrategyInput in;
-        in.ctx.timeMap = c.timeMap;
+        in.ctx = gen::contextFromComposition(c);
         in.ctx.key = key;
-        in.ctx.chords = c.chords;
         in.role = TrackRole::Chords;
         in.startBar = 0;
         in.bars = n * request.chordsPerBar;

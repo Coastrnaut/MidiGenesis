@@ -222,6 +222,32 @@ std::string motifOnly() {
     return {};
 }
 
+// The store keeps equal notes once. A candidate that is the result of two jobs still counts as both sides of a fair pair.
+std::string equalNotes() {
+    World w;
+    auto p = w.make(FairPairRequest{w.track("Lead"), 5, 8, 7, FairSetting::FitsTracks});
+    if (!p.ok()) return p.error().code + ": " + p.error().message;
+    VariantJobService jobs(*w.song, *w.sessions, w.ids, mgtest::StepClock{});
+    VariantJobSpec spec;
+    spec.task = p.value().task;
+    spec.count = 1;
+    spec.baseSeed = 7;
+    spec.tracks = {"Lead"};
+    spec.model = "native, fits the other tracks and repeats the song's motif";
+    auto job = jobs.request(spec, TaskActor::user());
+    FA_CHECK(job.ok());
+    NativeVariantOptions fits;  // the motif changes nothing here: the generator makes the notes of side B once more
+    fits.contextAware = true;
+    auto ran = jobs.run(job.value().id, nativeVariantGenerator(fits), TaskActor::user());
+    FA_CHECK(ran.ok() && ran.value().rows.front().result && ran.value().rows.front().result->candidate == p.value().b);
+    auto both = pairOrigins(*w.song, *w.sessions, p.value().b, p.value().b);
+    FA_CHECK(both.ok());
+    FA_CHECK(both.value().first.made == SideMethod::FitsTracks && both.value().second.made == SideMethod::FitsTracksMotif);
+    FA_CHECK(judgeFairness(both.value().first, both.value().second).fair);
+    FA_CHECK(w.origin(p.value().b).made == SideMethod::FitsTracks);
+    return {};
+}
+
 std::string refusals() {
     World w;
     const std::size_t events = w.events();
@@ -256,7 +282,7 @@ MG_TEST_MAIN(fair_ab_check) {
         std::string (*run)();
     };
     static const Case cases[] = {{"seed locked", seedLocked}, {"whole song", wholeSong}, {"not fair", unfair},
-                                 {"combinations", combinations}, {"motif only", motifOnly}, {"refusals", refusals}};
+                                 {"combinations", combinations}, {"motif only", motifOnly}, {"equal notes", equalNotes}, {"refusals", refusals}};
     int failed = 0;
     for (const auto& c : cases) {
         std::string err;

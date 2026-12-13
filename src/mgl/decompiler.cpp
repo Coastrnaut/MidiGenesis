@@ -608,7 +608,7 @@ DecompileResult decompile(const Composition& c, std::string_view plan) {
     d.severity = Severity::Note;
     d.code = "mgl.decompile.plan_not_used";
     d.message = "the project's own plan no longer gives this song; the plan below holds the exact notes instead";
-    d.hint = "a song compiled with mgl compile and not edited afterwards returns its original plan";
+    d.hint = "the song was edited, or it was compiled with --follow-chords, --drum-feel, --engine-mode or --base, which a plan does not keep";
     r.diagnostics.insert(r.diagnostics.begin(), std::move(d));
     return r;
 }

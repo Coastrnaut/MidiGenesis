@@ -10,6 +10,7 @@
 #include "midigenesis/core/random.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/generators/engine_limits.h"
+#include "midigenesis/generators/pipeline.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/theory/low_tuning.h"
 
@@ -124,9 +125,8 @@ Result<NewPart> composeNewPart(const Composition& song, const NewPartRequest& re
     for (std::size_t i = 0; i < sections->size(); ++i) {
         const Section& section = sections.value()[i];
         gen::StrategyInput in;
-        in.ctx.timeMap = song.timeMap;
+        in.ctx = gen::contextFromComposition(song);  // MG-1645: counts the beats as the song does
         in.ctx.key = keyInBar(song, section.startBar);
-        in.ctx.chords = song.chords;
         in.role = request.role;
         in.startBar = section.startBar;
         in.bars = section.bars;

@@ -44,3 +44,7 @@ T001..T004 already give the second rule (first usable result); T005..T007 make i
 
 - [x] T011 Change the access key of "Keep when switching" from Alt+K, which other panels of the window use, to Alt+Z, which none uses (FR-006)
 - [x] T012 Compile the touched targets in Release without a warning
+
+## Phase 7: Convergence
+
+- [x] T013 Play from the second that the switch named when the sides were switched while stopped, not from the start bar of the new side, in `src/gui/ab_audition_controller.cpp`, with a check in `tests/gui/test_ab_audition.cpp` per FR-002 (contradicts)

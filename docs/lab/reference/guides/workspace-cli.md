@@ -16,8 +16,11 @@ and the restore procedure are in the [workspace format guide](workspace-format.m
 | `midigenesis_ws history DIR [--branch B] [--limit N]` | Versions of a branch, newest first (N 1..1000, default 20) | no |
 | `midigenesis_ws validate DIR` | Database integrity, foreign keys, stored-object hashes, every version decodes | no |
 | `midigenesis_ws export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version; a .mid copy prints its export report (rewrites, approximated keys) on stderr and in `--json` as `export_report` (MG-830) | no |
+| `midigenesis_ws export DIR --out FILE.mgarchive [--format archive] [--overwrite]` | Writes the whole song, every version, into one checked archive file; stored AI transcripts and AI drafts that were refused or not accepted are left out | no |
+| `midigenesis_ws backup DIR [--label TEXT] [--into FOLDER]` | Makes a checked copy of the whole song in `DIR/backups`, or in FOLDER; stored AI transcripts are left out | no |
+| `midigenesis_ws restore BACKUP_FOLDER\|FILE.mgarchive --into NEWDIR` | Makes a new song folder from a backup or an archive | creates a new one |
 | `midigenesis_ws command DIR --request FILE\|-` | Runs one `mg.workspace.command/1` request as you (the person) | only for write commands |
-| `midigenesis_ws compose DIR [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]` | Composes a full song offline with critique/revision rounds as draft proposals ([below](#composing-a-song-with-revision-rounds)) | draft branches only; main unchanged |
+| `midigenesis_ws compose DIR [--brief TEXT\|BRIEF.json] [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]` | Composes a full song offline with critique/revision rounds as draft proposals ([below](#composing-a-song-with-revision-rounds)) | draft branches only; main unchanged |
 | `midigenesis_ws merge DIR --from SOURCE --into BRANCH [--base TOKEN --apply]` | Merges a branch, revision or named version into the branch you name, like the studio's Merge from branch ([below](#merging-and-promoting-from-the-command-line)) | only with `--apply` |
 | `midigenesis_ws promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply]` | Promotes an assistant's candidate into the branch you name, like the studio's Promote candidate | only with `--apply` |
 | `midigenesis_ws reimport DIR FILE.mid [--branch NAME\|ID]` | Brings a MIDI file that was changed in another program back as the next version of this song, with the author `import` and the file's name and SHA-256; the version before it stays ([details](../../../cli/README.md#from-the-daw-back-into-the-song)) | yes, one new version |
@@ -44,9 +47,13 @@ machine-readable document.
 - Exports are copies, never a second master: they are written to a temporary file and renamed into place, are never
   written inside the workspace directory and never replace an existing file unless you pass `--overwrite`.
 - `validate` never repairs. When it finds problems, keep the workspace as it is and export an intact version
-  (`export DIR --revision ID --out FILE`), or recover in the studio with File > Restore Backup as New Workspace
-  (backups are in the workspace's `backups` folder) or File > Import Portable Archive as New Workspace. The command
-  line has no backup or restore command.
+  (`export DIR --revision ID --out FILE`), or recover into a new folder: `restore BACKUP_FOLDER --into NEWDIR` (backups
+  are in the workspace's `backups` folder) or `restore FILE.mgarchive --into NEWDIR`; in the studio File > Restore Backup
+  as New Workspace or File > Import Portable Archive as New Workspace.
+- `backup` and `export` to an archive need the song for themselves: while the studio has it open they are refused (exit 7).
+  `restore` checks the source completely, never opens the original song and never writes into a folder that exists or
+  lies inside the folder of a song. The new
+  folder keeps the song's identity, so the library lists the two as copies of one song.
 
 ## Importing legacy songs (MG-333)
 
@@ -98,6 +105,9 @@ midigenesis_ws library forget  ID --index FILE [--json]
   location is never returned.
 - "Interrupted" means the last session ended without closing the workspace, or the composer session has tasks not
   finished or proposals waiting for a decision. Nothing is resumed or sent automatically.
+- `library rebuild` never loses a damaged library file: it copies it to `FILE.damaged-DATE-TIME` beside it, prints that
+  name, and only then writes the new file. When the copy fails, nothing is changed (exit 3). "Last opened" times and
+  songs outside the given folders may be in the kept copy only.
 - The library file holds identities, titles, counts, times and the locations under the folders you chose to index;
   no song content and no credentials.
 
@@ -168,9 +178,19 @@ without adding findings, and every kept round is stored as a candidate on its ow
 deterministic seeded regeneration (generate and test), not a hand-written note repair.
 
 Without song options it composes the reference study (five minutes, seven tracks, D minor, 128 BPM). `--preset`,
-`--seed`, `--tempo`, `--key`, `--form` (a template id or `label:bars,...`) and `--title` choose another song. Without
-`--title` the song keeps the reference study's title ("Five-minute seven-track study"), so pass one. `compose` needs
-an existing workspace: create it first (on a folder without a workspace it stops with `ws.service.no_workspace` and
+`--seed`, `--tempo`, `--key`, `--form` (a template id or `label:bars,...`) and `--title` choose another song. `--brief`
+describes one in words (or names an `mg.composer.brief/1` file): genre, tempo, key, metre and length are read from it, and
+the options above win over it. What to expect:
+
+- A brief without a metre takes the metre of its genre, so a jig runs in 6/8.
+- With `--preset` the preset replaces the genre only: tempo, key, metre, length and the instruments named in the text still
+  count. What the text does not say is left to the preset, its form included.
+- `--tempo` together with a stated length changes the number of bars, so that the song keeps the length.
+- The composer works from 40 to 200 BPM. A brief that asks for more or less gets a song at the limit and a line that says
+  so ("the brief asks for 220 BPM, the composer's limit is 200; ..."); `--tempo` outside these limits is refused.
+
+Without `--title` the song is named after the brief, else after its preset. `compose`
+needs an existing workspace: create it first (on a folder without a workspace it stops with `ws.service.no_workspace` and
 leaves `workspace.sqlite` and `workspace.lock` behind; delete that folder and run `create`).
 
 ```
