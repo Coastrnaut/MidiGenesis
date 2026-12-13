@@ -56,6 +56,6 @@ Done: T001 to T019; the tests are written and compiled, not run. Next: converge,
 
 ## Phase 6: Convergence
 
-- [ ] T021 Test, then code: a chosen track of a partial merge means only the track of the other version, not another track that has this
+- [x] T021 Test, then code: a chosen track of a partial merge means only the track of the other version, not another track that has this
   number here (`checkChosenTrackAfterTwoMerges`, `src/workspace/selective_merge.cpp`) per FR-004 (contradicts)
-- [ ] T022 Write the sentence in `docs/guides/professional.md`; T019 was ticked too early per plan: guide (missing)
+- [x] T022 Write the sentence in `docs/guides/professional.md`; T019 was ticked too early per plan: guide (missing)

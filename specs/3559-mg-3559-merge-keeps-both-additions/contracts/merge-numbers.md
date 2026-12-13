@@ -6,7 +6,7 @@
    current song has the same item: an equal note in the same track, or a track that is equal with all its notes.
 3. Otherwise it gets the next free number, in ascending order of its old number.
 4. These follow: the notes of a track, `preview.sound.<track>`, `engines.bars.<track>`, tracks in region locks, and the chosen tracks of
-   a partial merge (the number as the other version has it; the number as given counts too).
+   a partial merge (the number as the other version has it; only when it has no such track, the number here counts).
 5. Two new tracks, one in each version, on the same channel other than 10: the incoming one gets the lowest channel, not 10, that neither
    version uses. None free: it keeps its channel.
 6. Result: `renumbered` has the pairs of old and new number of the items that are in the prepared song. The remembered numbers have all.

@@ -40,3 +40,13 @@ No duplicates, no open placeholders, no conflict with the constitution.
 | SC-003 | hand trial | T018 |
 
 Requirements 9, criteria 3, tasks 20, coverage 100%, critical 0. Next: tests, then code.
+
+## Convergence (2026-12-13)
+
+Read against the real code: FR-001 to FR-009 and SC-001 to SC-003. Two findings, both closed: a chosen track of a partial merge could
+also mean another track with the same number here (T021: test `checkChosenTrackAfterTwoMerges`, then code; contract point 4 corrected),
+and the guide sentence was missing although ticked (T022). The four programs and the three test files compile without warnings. Tests
+written, not run; the run is deferred to the final test run (T020).
+
+Findings for later: no command can answer a merge question; region locks and motifs of the other version are not merged; without plans,
+the engine record of a track that only the other version added does not come along.
