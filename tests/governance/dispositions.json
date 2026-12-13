@@ -4655,6 +4655,28 @@
       "reason": "protects a gate and test-honesty invariant (a missing evidence folder is never a pass); kept by default until a review under MG-1021/MG-1087 says otherwise; its own planted listing without the skip code (D2) and the planted exit-1 case (D3) prove it can fail"
     },
     {
+      "test": "governance.removed_pages_in_history",
+      "invariant": "MG-1123: each page the documentation cleanup removed is in the git history with the recorded content",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.removed_pages_selftest",
+      "disposition": "keep",
+      "reason": "the cleanup promises that nothing is lost; this is the proof"
+    },
+    {
+      "test": "governance.removed_pages_selftest",
+      "invariant": "MG-1123: a missing page, other content, a bad id or a missing table fails",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.removed_pages_selftest",
+      "disposition": "keep",
+      "reason": "its planted tables prove that the check can fail"
+    },
+    {
       "test": "governance.repo_search_selftest",
       "invariant": "MG-3448: mg_repo_check search reads only files git tracks, never opens or names a holdout path or an API key file, and tells no match from nothing searched",
       "consumers": [
