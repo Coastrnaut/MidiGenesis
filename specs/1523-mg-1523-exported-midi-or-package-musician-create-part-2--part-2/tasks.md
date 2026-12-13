@@ -23,7 +23,7 @@ No setup task: the folders, targets and test drivers exist.
 
 - [X] T006 Describe the new behaviour in `docs/cli/README.md`
 - [X] T007 Add rows to `tests/test-audit.tsv` and, for `core.` and `cli.` tests, to `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
-- [ ] T008 Compile `midigenesis`, `mg_core_tests`, `mg_oracle_smf` without warnings
+- [X] T008 Compile `midigenesis`, `mg_core_tests`, `mg_oracle_smf` without warnings
 - [ ] T009 Run `core.midi_format0`, `cli.export_format0` (left to the final test run)
 
 ## Dependencies

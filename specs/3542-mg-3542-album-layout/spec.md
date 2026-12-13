@@ -58,17 +58,19 @@ The layout belongs to the album project, so that nobody exports one song with an
 ### Functional Requirements
 
 - **FR-001**: One command MUST export several songs in the given order with one layout; every file MUST have every lane of the layout, also empty ones.
-- **FR-002**: File names MUST start with the song's number in the album, with two digits.
+- **FR-002**: File names MUST start with the song's number in the album, with two digits, or three when there are more than 99 songs. An album has at most 999 songs; the count MUST be checked before a song is read.
 - **FR-003**: An album project MUST be able to store one layout and MUST export all its songs with it.
 - **FR-004**: An album without a stored layout MUST keep its bytes.
 - **FR-005**: A refused or failed album export MUST leave no file.
 - **FR-006**: One report MUST list every song with its placed and unplaced parts.
+- **FR-007**: A part name that is not on the same lane in every song that has it MUST get one report line with the lanes and the songs, and one assignment MUST put it on one lane in every song.
+- **FR-008**: A lane MUST have the same MIDI channel in every song, whatever is on it.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: For an album of 3 songs, the list of lane tracks is the same in all 3 files.
+- **SC-001**: For an album of 3 songs, the list of lane tracks and their channels is the same in all 3 files.
 
 ## Assumptions
 

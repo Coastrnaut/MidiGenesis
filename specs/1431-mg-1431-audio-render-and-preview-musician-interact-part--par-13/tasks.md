@@ -22,7 +22,7 @@ No setup task: the folders, targets and test drivers exist.
 
 - [X] T005 Describe the new behaviour in `docs/cli/README.md` and `docs/lab/reference/production/midi-production-export.md`
 - [X] T006 Add rows to `tests/test-audit.tsv` and, for `core.` and `cli.` tests, to `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
-- [ ] T007 Compile `midigenesis`, `mg_oracle_smf` without warnings
+- [X] T007 Compile `midigenesis`, `mg_oracle_smf` without warnings
 - [ ] T008 Run `cli.midi_export.articulation_preview_matches` (left to the final test run)
 
 ## Dependencies

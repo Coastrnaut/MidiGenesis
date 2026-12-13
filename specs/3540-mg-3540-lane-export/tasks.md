@@ -31,7 +31,7 @@ No setup task: new source files are found by the build.
 
 - [X] T011 Describe it in `docs/cli/README.md` and `docs/lab/reference/production/lane-layouts.md`
 - [X] T012 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
-- [ ] T013 Compile `midigenesis`, `midigenesis_mcp`, `mg_core_tests`, `mg_qt_tests` without warnings
+- [X] T013 Compile `midigenesis`, `midigenesis_mcp`, `mg_core_tests`, `mg_qt_tests` without warnings
 - [ ] T014 Run the new tests (left to the final test run)
 
 ## Dependencies

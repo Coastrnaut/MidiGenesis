@@ -28,8 +28,9 @@ None: it builds on the lane export.
 
 - [X] T005 Describe it in `docs/cli/README.md` and `docs/lab/reference/production/lane-layouts.md`
 - [X] T006 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
-- [ ] T007 Compile `midigenesis`, `mg_core_tests` without warnings
+- [X] T007 Compile `midigenesis`, `mg_core_tests` without warnings
 - [ ] T008 Run the new tests (left to the final test run)
+- [X] T009 Second read: channels from the layout only, one report line and `--assign` for a name on different lanes, 999 songs, files that could not be removed are named, the studio options reach the commands (FR-002, FR-005, FR-007, FR-008)
 
 ## Dependencies
 

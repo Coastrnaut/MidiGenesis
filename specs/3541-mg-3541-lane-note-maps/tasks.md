@@ -28,7 +28,7 @@ None: it builds on the lane export.
 
 - [X] T005 Describe it in `docs/cli/README.md` and `docs/lab/reference/production/lane-layouts.md`
 - [X] T006 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
-- [ ] T007 Compile `midigenesis`, `mg_core_tests` without warnings
+- [X] T007 Compile `midigenesis`, `mg_core_tests` without warnings
 - [ ] T008 Run the new tests (left to the final test run)
 
 ## Dependencies

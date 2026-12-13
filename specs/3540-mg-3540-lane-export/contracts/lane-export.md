@@ -13,7 +13,7 @@ part 1 "GTR L MUTE" -> 12 "Guitar left chug" notes=412 (words)
 lane 12 "Guitar left chug" part notes=398 parts=2 doubled=14
 lane 13 "Guitar right chug" double of lane 12 notes=398
 lane 5 "Toms" empty (no track)
-note: program changes and bank selects are not written (one per part, and 9 later ones), nor are 24 volumes and pans at the start of parts that never move them; choose the sounds in the DAW
+note: program changes and bank selects are not written (one per part, and 9 later ones), nor are 24 volumes and pans that a part sets once at its start; choose the sounds in the DAW
 lanes-export song.mid layout=industrial-26 tracks=18 lanes=17 extra=1 notes=5120 doubled=14 song_sha256=...
 ```
 

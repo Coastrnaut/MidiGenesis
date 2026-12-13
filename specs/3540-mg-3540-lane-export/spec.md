@@ -19,7 +19,7 @@ Answered with documented, reversible defaults (no owner question needed).
 
 - Q: What happens to a part without a lane? → A: It is written after the lanes, so no music is lost, and the report names it.
 - Q: Which channels do the lanes use? → A: A track and a channel are different things. Drum lanes use channel 10, the others take 1 to 9 and 11 to 16 in turn and start again
-  after 15. A DAW plays each track with its own instrument, so that is harmless there; the report says when channels repeat. With the request to keep sounds the
+  after 15. The layout alone decides, so a lane has the same channel in every song; drums assigned to a melodic lane take its channel, and the report says so. A DAW plays each track with its own instrument, so that is harmless there; the report says when channels repeat. With the request to keep sounds the
   file is meant for one synthesizer, so more than 15 such lanes are refused.
 - Q: Is this a second export beside the production export? → A: No. The lanes become the tracks of a temporary song, and the production export writes it: the song file,
   the stems and `stems.json`. See "Relation to other features".
@@ -91,7 +91,7 @@ The musician decides that the voice line belongs on the lead lane.
   together. The command MUST show only what needs attention unless the full list is asked for. It MUST also say for every part where it went and why, for every lane how many notes it has, and everything that was not written.
 - **FR-006**: Empty lanes MUST be left out by default and kept on request; a lane's number MUST stay the same either way.
 - **FR-007**: The number of lanes with music MUST NOT be limited to 16; channels MUST repeat only between tracks of a file that is meant for a DAW, and the report MUST say so.
-- **FR-008**: Program changes, bank selects, and a volume or pan that a part sets at tick 0 and never moves MUST be left out by default, because the instruments are chosen in the DAW; on request they MUST be kept, and then every lane that is no drum lane MUST have a channel
+- **FR-008**: Program changes, bank selects, and a volume or pan that a part sets once at its start (no later than its first note or the first beat) MUST be left out by default, because the instruments are chosen in the DAW; on request they MUST be kept, and then every lane that is no drum lane MUST have a channel
   of its own or the export MUST be refused. The report MUST state which.
 - **FR-009**: The export MUST be offered as a command and as a tool for AI clients, which returns the file and writes nothing to disk.
 - **FR-010**: A refused or failed export MUST leave no file. The song MUST NOT change, nothing MUST be sent anywhere, and every existing export MUST keep its bytes.
