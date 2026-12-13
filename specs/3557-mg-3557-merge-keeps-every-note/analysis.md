@@ -37,3 +37,8 @@ Run on 2026-12-13 over spec.md, plan.md, the contract and tasks.md, before any c
 | SC-003 | hand trial | T010 |
 
 Constitution: no conflict. Requirements 10, criteria 3, tasks 11, coverage 100%, critical 0. Next: implement.
+
+Convergence (2026-12-13), against the code: 10 requirements, 3 criteria, 11 tasks and the plan checked. Three findings, now T012 to T014:
+a note that the changing version had moved to another track still raised a question of its own (FR-001), no test covered it, and the plan
+said that the tests were written before the code, which was not so. FR-005 names this case now. Tests: `checkKeepingATrack` and
+`checkBringingATrackBack`, "moved out before". Rows of the table that name tests were compared with the written tests.

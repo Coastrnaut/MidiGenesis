@@ -33,3 +33,10 @@ Tests go into `tests/core_standalone/workspace_selective_merge_check.cpp` (CTest
 - [ ] T011 Run the tests (quickstart.md). Deferred to the final test run.
 
 T002 before T005 and T007. Nothing runs in parallel: the tasks share three files. First useful step: Phases 1 and 2.
+
+## Phase 5: Convergence
+
+- [ ] T012 [US3] In `src/workspace/selective_merge.cpp`, ask no question about a note that the changing version moved from the removed
+  track to another track; it stays in that other track per FR-001, FR-005 (partial)
+- [ ] T013 [US1] Extend `checkKeepingATrack` and `checkBringingATrackBack` with that moved note, every answer per FR-001, FR-005 (missing)
+- [ ] T014 Correct the sentence about the order of tests and code in `plan.md` per plan: Constitution check V (contradicts)

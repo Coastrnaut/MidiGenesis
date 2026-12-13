@@ -16,6 +16,8 @@ Replaces the line "track removed in i, c unchanged since b" of `specs/384-*/cont
 | manual, empty | | no track |
 
 - No conflict `note:<id>` for a note that is in this track in the current or the incoming version.
+- No conflict either for a note that the changing version moved from this track to another one. It is in that other track with every
+  answer. "Take base" also gives the old track its note back, as a note with a new number.
 - When the track goes because the incoming version removed it, the notes that the incoming version had moved to other tracks are put
   there. A target track that is not in the result is left out.
 - `renumbered` names the old and new numbers of notes whose number was in use.

@@ -106,7 +106,8 @@ I removed a track. The other version renamed or changed it. I take the other ver
   value MUST have the notes of the version that has the track.
 - **FR-005**: A note that the removing version moved to another track MUST be in that other track when the removal is taken, and in the
   old track when the old track is kept. It MUST NOT be lost in either case, unless the
-  person's answers take that other track away as well.
+  person's answers take that other track away as well. A note that the changing version moved to another track stays in that
+  other track with every answer, and there is no question about it.
 - **FR-006**: Bends, controllers, the sound, the mark "only for listening here" and the record of the engines MUST come with the track
   when it comes, and MUST go with it when it goes.
 - **FR-007**: No note of another track may be replaced or removed when a track comes back. A note whose number is in use gets a new

@@ -20,7 +20,7 @@ notes of the three versions, as before
 
 ## Constitution Check
 
-I Qt-free core, same code on all platforms: pass. II offline, same input gives the same result (ordered sets, no clock): pass. III no new edge between modules: pass. IV one merge function for window, command line and assistant: pass. V tests with a counterexample for each requirement, written before the code, not run in this phase. VI the question names the note counts, so nothing is lost silently: pass. VII no data leaves the machine: pass.
+I Qt-free core, same code on all platforms: pass. II offline, same input gives the same result (ordered sets, no clock): pass. III no new edge between modules: pass. IV one merge function for window, command line and assistant: pass. V tests with a counterexample for each requirement, named in the analysis before the code and written right after it, not run in this phase. VI the question names the note counts, so nothing is lost silently: pass. VII no data leaves the machine: pass.
 
 Checked again after the design: no change.
 
