@@ -22,4 +22,7 @@ Replaces the line "track removed in i, c unchanged since b" of `specs/384-*/cont
   there. A target track that is not in the result is left out.
 - `renumbered` names the old and new numbers of notes whose number was in use.
 - The texts of base, current and incoming end with the number of notes, for example `'Bass', channel 1, program 33, 8 notes`.
-- Reason `locked`: only `keep_current`.
+- Amendment 001: answers about single notes are applied first, then all whole tracks. If a note's answer puts it into a whole track, the
+  track brings it; if the answer for that track does not have the same note: `ws.merge.resolution`, and nothing changes.
+- Reason `locked`: the removal would change locked music. `take_incoming` and `manual` are not offered; `take_base` only if it changes
+  nothing that is locked. The same check leaves out `take_base` and `manual` for a single item whose old place is locked now.

@@ -44,3 +44,13 @@ said that the tests were written before the code, which was not so. FR-005 names
 `checkBringingATrackBack`, "moved out before". Rows of the table that name tests were compared with the written tests.
 
 Second look after T012 to T014: nothing open except T011 (the test run).
+
+## Amendment 001 (2026-12-13)
+
+Written after the second reader found five cases. Order: amendment, tests, code. Converge, against the code: 5 requirements, the plan and
+the constitution checked. Two findings, T015 and T016: a note that only moved out of a removed track outside the merged bars was still
+lost, and A-005 did not name locked music that nobody changed. Both done. The table "Tests for each half" of the amendment was compared
+with the written tests; no row is missing. Open: T011 and A106 (the test run).
+
+Known limit: the answers are tried one at a time. Two answers that fit alone and change locked music together are still refused with
+`ws.merge.locked`, and nothing is written.

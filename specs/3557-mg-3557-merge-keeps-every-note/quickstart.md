@@ -25,3 +25,21 @@ outside the repository called the same functions as the app for the answers.
 
 Merges without a question (`edited` into `low`, `low` into `renamed`, `gone` into `low`), stored with the program before and after this
 feature: the same fingerprint of the song each time.
+
+## Hand trial of amendment 001
+
+Done on 2026-12-13 with the same song and a third track (organ, 24 notes). The program before the amendment is the one of c812572a5.
+
+| Case | Answers | Notes before (bass, lead, organ) | Notes now |
+|---|---|---|---|
+| A: the note moved to the bass here and to the organ there, lead removed here | track base, note base | 32, 25, 24 (the note twice) | 32, 24, 24 |
+| A, other answers | track keep, note base | refused, "track 2 of note 37 is not in the result" | refused, names the note and the track LEAD |
+| B: the organ is locked, the other version moved the note there | track base, note keep | 32, 23, 24 (missing) | 32, 24, 24 |
+| C: lead renamed and organ removed here; moved to the organ and lead removed there | lead keep, organ take | 32, 23, 25 (missing in the lead) | 32, 24, 25; one new number |
+| D: only bar 1 merged; lead removed here, renamed there | track take | 32, 23, 24 (missing) | 32, 23, 25 |
+| D: only bar 1 merged; lead removed there | no question | 32, no lead, 24 (missing) | 32, no lead, 25 |
+| D: only bar 1 merged; lead removed here, the note only moved there | no question before, now take | 32, no lead, 24 (missing) | 32, 23, 25 |
+| E: the note moved into the locked organ, lead removed there | keep | refused, whatever the answer | 32, 24, 24; offered: keep, base |
+| E: the lead is locked here and removed there | keep | 32, 24, 24 after 25 questions | 32, 24, 24 after one question |
+
+The table of the first hand trial was repeated: the same numbers. The three merges without a question still have the same fingerprint.
