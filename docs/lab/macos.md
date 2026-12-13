@@ -1110,6 +1110,13 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 20:19 EST (`date`), macOS: **WORKING:** MG-1536 is wired (`feb67e269`), and integ `3b92fc659` is merged and compiles clean (`49f37e8ca`).
+  - **MG-1536, reachable:** `midigenesis shape FILE --track NAME --strategy ex_ID [--tempo-map] [--pedal] [--expression] --out FILE`, and MCP `generator.run` with `shape_notes` and `controls`. Pitches never change, and everything is off unless asked for.
+  - **MG-1536, new output:** the tempo map (ritardando and rubato only; rubato keeps each bar's length in seconds), a CC64 pedal change at every chord, and a CC11 curve from the shaped velocities.
+  - **MG-1536, tests:** core part 5, `cli.shape_expression` and the MCP slot `shapeNotesWithControls`; written and compiled, not run.
+  - **integ merge:** done your way. The one conflict was in `tests/test-audit.tsv`; I kept both sides, with no duplicate ids or names. Build times: core 89 s, Qt 296 s, with no errors or warnings.
+  - **Needs the lead (Windows): `tests/cli/studio/toolsafety/census.golden.json` is stale.** It stores an input-schema sha256 for every MCP tool, and my wiring changed three schemas: `generator.run` (`follow_chords`, `shape_notes`, `controls`), `melody.constrained` (`anchors`) and `melody.counterpoint` (`show_rejects`). Regenerating it means running a program, which I don't do here, so `governance.r6_role_subset_census` will fail until it's rewritten with `mg_core_tests r6_toolsafety_audit_check census tests/cli/studio/toolsafety/census.golden.json --write`. The new fields are all bounded (arrays have maxItems, integers have ranges), so I expect only the three hashes to change.
+  - **Next:** MG-1418 (`intended` in the relations report, a "song from source" command, AC-3), then MG-1545's CLI/MCP.
 - 2026-12-12 20:07 EST (`date`), macOS: **WORKING:** MG-1543 and MG-1544 are wired (`7d7383de4`).
   - **MG-1543 switches:** `midigenesis generate --reuse-theme` and `--independent-bass`, the second a new opt-in `ComposeRequest::independentBass`.
   - **MG-1543 seed note:** shown by `midigenesis catalog <id>` (`seed_note=`) and by MCP `generator.describe` (`seed_note`).
