@@ -510,6 +510,29 @@ int estimate() {
     CHECK(std::any_of(legacy->warnings.begin(), legacy->warnings.end(), [](const std::string& w) { return w.find("chords estimated from the notes: 24") != std::string::npos; }));
     return 0;
 }
+
+// MG-3525. Three small files, each past one limit of the reader: no way to open a file returns a song.
+int refusals() {
+    Bytes late;  // 4097 times the longest wait between two events passes 2^40 ticks
+    for (int i = 0; i < 4097; ++i) late.insert(late.end(), {0xFF, 0xFF, 0xFF, 0x7F, 0xC0, 0x00});
+    const std::pair<std::string, Bytes> files[] = {{"midi.tick_overflow", rawFile(late)},
+                                                   {"midi.meta_too_large", rawFile({0x00, 0xFF, 0x01, 0xC0, 0x80, 0x01})},  // 1048577 bytes of text
+                                                   {"midi.sysex_too_large", rawFile({0x00, 0xF0, 0xC0, 0x80, 0x01})}};
+    const mgtest::ScopedTempDir dir("mg-song-refused-");
+    CHECK(dir.ok());
+    for (const auto& [code, bytes] : files) {
+        std::printf("%s: %zu bytes\n", code.c_str(), bytes.size());
+        CHECK(bytes.size() <= 32 * 1024);
+        const auto plain = openSong(bytes), lenient = openSong(bytes, {}, {true, false});
+        CHECK(!plain && plain.error().code == code);
+        CHECK(!lenient && lenient.error().code == code);
+        const std::string path = pathToUtf8(dir.path() / "refused.mid");
+        CHECK(writeFileAtomic(path, bytes));
+        const auto imported = ws::readLegacy(path, ws::LegacyFormat::Midi);
+        CHECK(!imported && imported.error().code == code);
+    }
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(song_open_check, int argc, char** argv) {
@@ -520,6 +543,7 @@ MG_TEST_MAIN_ARGS(song_open_check, int argc, char** argv) {
     else if (name == "limits") failed = limits();
     else if (name == "lenient") failed = lenient();
     else if (name == "estimate") failed = estimate();
+    else if (name == "refusals") failed = refusals();
     else std::fprintf(stderr, "unknown case '%s'\n", name.c_str());
     if (failed == 0) std::printf("song_open_check: %s OK\n", name.c_str());
     return failed;

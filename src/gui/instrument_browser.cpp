@@ -13,6 +13,8 @@
 
 #include "midigenesis/export/production_midi.h"
 
+#include "mac_enter_activates.h"  // MAC-RUN-011
+
 namespace mg::gui {
 
 namespace {
@@ -72,6 +74,9 @@ InstrumentBrowserPanel::InstrumentBrowserPanel(StudioDocument* doc, qt::Transpor
     connect(pitch_, &QSpinBox::valueChanged, this, syncPitchName);
     connect(search_, &QLineEdit::textChanged, this, [this] { refreshResults(); });
     connect(family_, &QComboBox::currentIndexChanged, this, [this] { refreshResults(); });
+#ifdef Q_OS_MACOS
+    enterActivates(results_);  // MAC-RUN-011
+#endif
     connect(results_, &QListWidget::itemActivated, this, [this] { previewPitch(); });  // Enter or double click
     connect(preview_, &QPushButton::clicked, this, [this] { previewPitch(); });
     connect(stop_, &QPushButton::clicked, this, [this] { stopPreview(); });
