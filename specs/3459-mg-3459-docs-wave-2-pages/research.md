@@ -37,3 +37,13 @@
 Two recorded texts name old schema paths: the reconciliation table of MG-965 (a pinned file) and the equivalence report of
 the orchestration move (named in the ledger). Both keep their text. For that reason the schemas are not in the retired list, which would report the
 pinned file. The text-boundary test guards them instead: an evidence schema that comes back to the old folder fails it.
+
+## Checks made by hand (no test was run)
+
+- Results page: all 479 lines of the eight pages and all 26 observed results are in it; every link of it leads to a file.
+- Deleted paths equal the table rows with another action than `keep` (278); every place named in the table exists and every source
+  number in it is in the register. S399 in the note of MG-309 is the end of a number range, not a source.
+- Changed paths: none on the hold list, the registration list, the pin list or in a frozen record; the execution ledger names no removed page.
+- Old paths outside `specs/` are left only in the two dated inventories of `docs/lab/process/cleanup-2026-12/`. Nine links in spec pages
+  of passed features lead to removed notes and stay, because those pages are closed; no check reads links in `specs/`.
+- `docs/`: 1,234 files before, 957 after.
