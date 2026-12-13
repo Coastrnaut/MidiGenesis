@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <set>
 
+#include "midigenesis/mgl/diagnostic.h"
+
 namespace mg::analysis {
 
 namespace {
@@ -13,6 +15,9 @@ bool isDrumRole(const Track& t) { return t.role == TrackRole::Drums || t.role ==
 // On the General MIDI drum channel a note number names a sound, not a pitch.
 bool isPitched(const Track& t) { return !isDrumRole(t) && t.channel != kPercussionChannel; }
 bool isTunedDrum(const Track& t) { return isDrumRole(t) && t.channel != kPercussionChannel; }
+
+// A name may come from an imported file, and the flags reach the AI as data: it stays short and on one line.
+std::string shownName(const std::string& name) { return mgl::sanitizeText(name, 64); }
 
 std::size_t noteCount(const Composition& song) {
     std::size_t n = 0;
@@ -42,7 +47,7 @@ void addEmptySections(const Composition& song, std::vector<SongFlag>& out) {
         }
         if (sounds) continue;
         if (++total <= kMaxFlagsPerCode)
-            out.push_back({kFlagEmptySection, true, "section " + s.label + " has no notes", s.label, "", s.startBar + 1});
+            out.push_back({kFlagEmptySection, true, "section " + shownName(s.label) + " has no notes", shownName(s.label), "", s.startBar + 1});
     }
     if (total > kMaxFlagsPerCode) out.back().message += "; " + std::to_string(total) + " sections in all have no notes";
 }
@@ -94,10 +99,10 @@ void addDrumOnBass(const Composition& song, std::vector<SongFlag>& out) {
                 if (!seen.insert({bar, semitones}).second) continue;
                 if (++total > kMaxFlagsPerCode) continue;
                 out.push_back({kFlagDrumOnBass, false,
-                               "bar " + std::to_string(bar) + ": the tuned drum track " + t.name + " sounds " +
+                               "bar " + std::to_string(bar) + ": the tuned drum track " + shownName(t.name) + " sounds " +
                                    (semitones == 0 ? std::string("on the bass note") : std::to_string(semitones) + " semitones above the bass note, on one of its harmonics") +
                                    "; tune it to another note or move it",
-                               "", t.name, bar});
+                               "", shownName(t.name), bar});
             }
         }
     }

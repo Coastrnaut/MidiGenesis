@@ -59,12 +59,20 @@ struct PlanSection {
     bool operator==(const PlanSection&) const = default;
 };
 
+// MG-1982: true for a value that nobody chose, so that it is the program's own. It is known only while a draft is made from a
+// brief: it is not stored, and two drafts with the same values are equal.
+struct PlanDefaults {
+    bool tempo = false, metre = false, sections = false;
+    bool operator==(const PlanDefaults&) const { return true; }
+};
+
 struct PlanDraft {
     std::string name = "Plan";
     PlanBrief brief;
     std::vector<PlanSection> sections;
     std::vector<TaskKind> songKinds;     // subset of form, harmony, motif, review (stored in that order)
     std::vector<TaskKind> sectionKinds;  // subset of bass, rhythm, orchestration, expression
+    PlanDefaults defaults;
     bool operator==(const PlanDraft&) const = default;
 };
 // intro 4 / verse 8 / chorus 8, 120 BPM 4/4, every kind enabled, empty prompt.

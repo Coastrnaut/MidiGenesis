@@ -161,7 +161,10 @@ Result<BriefInput> readBriefFile(const Json& params) {
 orch::PlanDraft baseDraft(const BriefInput& in) {
     orch::PlanDraft base = composer::planDraftFromBrief(in.brief);
     if (in.key) base.brief.key = *in.key;
-    if (in.sections) base.sections = *in.sections;
+    if (in.sections) {
+        base.sections = *in.sections;
+        base.defaults.sections = false;
+    }
     if (!in.planGenre.empty()) base.brief.genre = in.planGenre;
     return base;
 }
@@ -293,7 +296,7 @@ Json planJson(const orch::PlanAttemptView& v, const std::string& source) {
     p["status"] = std::string(orch::llmPlanStatusName(v.status));
     p["text_sha256"] = v.mgl.empty() ? Json() : Json(sha256Hex(v.mgl));
     Json div = Json::array();
-    for (const auto& d : v.divergences) div.push(orch::divergenceText(d));
+    for (const auto& d : v.divergences) div.push(orch::divergenceText(d, v.translation));
     p["divergences"] = div;
     if (!v.flags.empty()) p["flags"] = analysis::songFlagsJson(v.flags);  // MG-1982: these three only when there is something to say
     if (!v.translation.empty()) p["translation"] = orch::planTranslationJson(v.translation);

@@ -235,7 +235,7 @@ void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out) {
             // is named here (stored with the proposal). MG-1280: it is used only when the person ticks its choice in the
             // step panel ("Use the plan's ...").
             QString diverged;
-            for (const auto& d : out.divergences) diverged += QLatin1Char(' ') + qs(orch::divergenceText(d));
+            for (const auto& d : out.divergences) diverged += QLatin1Char(' ') + qs(orch::divergenceText(d, out.translation));
             // MG-1982: a plan without notes, what the plan left out of the brief and what a repair removed.
             const std::string review = composer::planReviewNote(out.flags, out.translation, out.repair);
             if (!review.empty()) diverged += QLatin1Char(' ') + qs(review);

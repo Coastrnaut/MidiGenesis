@@ -145,10 +145,16 @@ std::vector<PlanPart> planTranslation(const PlanDraft& draft, const mgl::Documen
     const PlanBrief& brief = draft.brief;
     std::vector<PlanPart> out;
     if (!brief.key.empty()) out.push_back(compared("key", brief.key, plan.key ? plan.key->tonic + " " + plan.key->mode : std::string()));
-    out.push_back(compared("tempo", std::to_string(brief.tempoBpm),
-                           plan.tempos.empty() ? std::string() : std::to_string(static_cast<int>(plan.tempos.front().bpm + 0.5))));
-    out.push_back(compared("metre", metre(brief.meterNumerator, brief.meterDenominator),
-                           plan.meters.empty() ? std::string() : metre(plan.meters.front().numerator, plan.meters.front().denominator)));
+    const auto unlessDefault = [](PlanPart row, bool isDefault) {
+        if (isDefault) row.result = kPartDefault;
+        return row;
+    };
+    out.push_back(unlessDefault(compared("tempo", std::to_string(brief.tempoBpm),
+                           plan.tempos.empty() ? std::string() : std::to_string(static_cast<int>(plan.tempos.front().bpm + 0.5))),
+                                draft.defaults.tempo));
+    out.push_back(unlessDefault(compared("metre", metre(brief.meterNumerator, brief.meterDenominator),
+                           plan.meters.empty() ? std::string() : metre(plan.meters.front().numerator, plan.meters.front().denominator)),
+                                draft.defaults.metre));
     if (brief.targetSeconds > 0) {
         int bars = 0;
         for (const auto& s : plan.sections) bars += s.bars;
@@ -170,7 +176,7 @@ std::vector<PlanPart> planTranslation(const PlanDraft& draft, const mgl::Documen
             row.result = plan.sections[i].bars == wanted.bars ? kPartKept : kPartChanged;
             break;
         }
-        out.push_back(std::move(row));
+        out.push_back(unlessDefault(std::move(row), draft.defaults.sections));
     }
     if (!brief.genre.empty()) out.push_back({"genre", brief.genre, "", kPartNotChecked});
     if (!brief.mood.empty()) out.push_back({"mood", brief.mood, "", kPartNotChecked});

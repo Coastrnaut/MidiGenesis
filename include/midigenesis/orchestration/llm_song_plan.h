@@ -133,7 +133,9 @@ struct PlanDivergence {
     bool operator==(const PlanDivergence&) const = default;
 };
 // "The plan proposes tempo 140 BPM; your brief's 120 BPM is kept (choose the plan's value to use it)."
-std::string divergenceText(const PlanDivergence& d);
+// With the translation of the same plan, a value that nobody chose is not called the brief's (MG-1982):
+// "The plan proposes tempo 140 BPM; you chose none, so 120 BPM is kept (choose the plan's value to use it)."
+std::string divergenceText(const PlanDivergence& d, const std::vector<PlanPart>& translation = {});
 // The person's explicit choice of the plan's value: the draft with that field set to `d.plan`. A malformed value or an
 // unknown field leaves the draft unchanged.
 PlanDraft adoptPlanValue(const PlanDraft& draft, const PlanDivergence& d);

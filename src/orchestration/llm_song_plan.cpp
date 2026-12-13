@@ -396,10 +396,12 @@ std::optional<std::string> extractMgl(std::string_view reply) {
     return std::nullopt;
 }
 
-std::string divergenceText(const PlanDivergence& d) {
+std::string divergenceText(const PlanDivergence& d, const std::vector<PlanPart>& translation) {
     const bool tempo = d.field == kDivergenceTempo;
     const std::string unit = tempo ? " BPM" : "";
-    return "The plan proposes " + std::string(tempo ? "tempo " : "metre ") + d.plan + unit + "; your brief's " + d.brief + unit +
+    const std::string part = tempo ? "tempo" : "metre";
+    const bool chosen = std::none_of(translation.begin(), translation.end(), [&](const PlanPart& p) { return p.part == part && p.result == kPartDefault; });
+    return "The plan proposes " + part + " " + d.plan + unit + (chosen ? "; your brief's " : "; you chose none, so ") + d.brief + unit +
            " is kept (choose the plan's value to use it).";
 }
 
@@ -575,6 +577,7 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
     }
     out.translation = planTranslation(base, doc);  // MG-1982
     d.sections.clear();
+    d.defaults.sections = false;  // they are the plan's from here on
     for (const auto& s : doc.sections) d.sections.push_back(PlanSection{s.name, s.bars});
     for (const auto& p : validatePlanDraft(d))
         if (p.severity == PlanSeverity::Error) addReason(out.reasons, p.code, p.field, p.message);

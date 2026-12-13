@@ -71,7 +71,10 @@ void addSentence(std::string& text, const std::string& sentence) {
 std::string planReviewNote(const std::vector<analysis::SongFlag>& flags, const std::vector<orch::PlanPart>& translation,
                            const orch::PlanRepairReport& repair) {
     std::string note = planFlagsNote(flags);
-    if (const std::string lost = orch::planTranslationText(translation); !lost.empty()) addSentence(note, "Brief and plan differ: " + lost + ".");
+    std::vector<orch::PlanPart> parts;
+    for (const auto& p : translation)
+        if (p.part != "tempo" && p.part != "metre") parts.push_back(p);
+    if (const std::string lost = orch::planTranslationText(parts); !lost.empty()) addSentence(note, "Brief and plan differ: " + lost + ".");
     if (const std::string dropped = orch::planRepairText(repair); !dropped.empty()) addSentence(note, "The repair dropped: " + dropped + ".");
     return note;
 }
@@ -114,7 +117,7 @@ Result<AiFlowSnapshot> flowSnapshot(ws::WorkspaceService& song, std::string_view
             snap.step = v.adoptedPlan ? AiFlowStep::Generate : AiFlowStep::Review;
             // Research mismatch item 11b: a plan tempo or metre that differs from the brief is announced, never adopted silently.
             if (!v.adoptedPlan) {
-                for (const auto& d : v.divergences) addSentence(snap.note, orch::divergenceText(d));
+                for (const auto& d : v.divergences) addSentence(snap.note, orch::divergenceText(d, v.translation));
                 addSentence(snap.note, planReviewNote(v.flags, v.translation, v.repair));  // MG-1982
             }
             break;

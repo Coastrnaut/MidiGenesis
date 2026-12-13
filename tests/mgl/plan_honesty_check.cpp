@@ -293,6 +293,12 @@ int pitchedDrumBassClash() {
     PH_CHECK(analysis::songFlags(drumAndBass(48, 5))[0].message.find("12 semitones above") != std::string::npos);
     PH_CHECK(analysis::songFlags(drumAndBass(41, 5)).empty());                  // a fourth; the same note comes later only
     PH_CHECK(analysis::songFlags(drumAndBass(48, kPercussionChannel)).empty());  // an ordinary kit
+    // A name from an imported file stays short and on one line.
+    Composition imported = drumAndBass(36, 5);
+    imported.tracks[1].name = "TOM\nnext line" + std::string(500, 'x');
+    const auto named = analysis::songFlags(imported);
+    PH_CHECK(named.size() == 1 && named[0].track.size() <= 64 && named[0].message.size() < 250);
+    PH_CHECK(named[0].track.find('\n') == std::string::npos && named[0].message.find('\n') == std::string::npos);
     return 0;
 }
 
@@ -302,7 +308,62 @@ std::string resultOf(const std::vector<orch::PlanPart>& parts, const std::string
     return "missing";
 }
 
+int countOf(const std::string& text, const std::string& part) {
+    int n = 0;
+    for (std::size_t at = text.find(part); at != std::string::npos; at = text.find(part, at + 1)) ++n;
+    return n;
+}
+
+// What the person reads after a model answered `wish` with a plan at 96 in 4/4 with the sections A and B.
+std::string noteAfterPlan(const composer::SongBrief& wish) {
+    ws::MemoryWorkspaceStore store;
+    ws::IdGenerator ids;
+    auto song = ws::WorkspaceService::create(store, "plan-honesty", ids).take();
+    const auto ticket = composer::saveForDispatch(song, "main", wish);
+    if (!ticket.ok()) return "FAILED: the brief is not saved";
+    orch::SongSessionPlanner planner(song, ids);
+    ai::ScriptedModelProvider model("scripted-planner", ai::claudeCapabilities(), std::vector<ai::StructuredResponse>{answer(kOrdinary)});
+    const auto out = planner.run(model, composer::planDraftFromBrief(wish), ticket.value().hash);
+    if (!out.ok() || out.value().status != orch::LlmPlanStatus::Proposed) return "FAILED: no plan is stored";
+    // The differences of tempo and metre have their own sentence; this is the rest.
+    if (!composer::planReviewNote(out.value().flags, out.value().translation, out.value().repair).empty()) return "FAILED: the review note is not empty";
+    const auto flow = composer::flowSnapshot(song, "main");
+    return flow.ok() ? flow.value().note : "FAILED: the flow is not read";
+}
+
+// The program's own starting values (120, 4/4, intro, verse, chorus) are no wishes of the person.
+int defaultsAreNoWishes() {
+    composer::SongBrief wish;
+    wish.prompt = "A calm song.";
+    const auto ordinary = mgl::parseText(kOrdinary);
+    PH_CHECK(ordinary.ok());
+    const auto parts = orch::planTranslation(composer::planDraftFromBrief(wish), *ordinary.document);
+    for (const char* part : {"tempo", "metre", "section intro", "section verse", "section chorus"}) PH_CHECK(resultOf(parts, part) == orch::kPartDefault);
+    PH_CHECK(orch::planTranslationText(parts).empty());
+    const std::string silent = noteAfterPlan(wish);
+    PH_CHECK(silent.find("Brief and plan differ") == std::string::npos && silent.find("intro") == std::string::npos && silent.find("FAILED") == std::string::npos);
+    PH_CHECK(silent.find("brief") == std::string::npos && silent.find("you chose none, so 120 BPM is kept") != std::string::npos);
+
+    wish.tempo = 120;
+    PH_CHECK(resultOf(orch::planTranslation(composer::planDraftFromBrief(wish), *ordinary.document), "tempo") == orch::kPartChanged);
+    const std::string once = noteAfterPlan(wish);
+    PH_CHECK(countOf(once, "tempo") == 1 && countOf(once, "96") == 1 && countOf(once, "120") == 1 && once.find("your brief's 120") != std::string::npos);
+
+    wish.tempo = 96;
+    wish.meter = composer::Meter{3, 4};
+    const std::string metre = noteAfterPlan(wish);
+    PH_CHECK(countOf(metre, "4/4") == 1 && countOf(metre, "3/4") == 1 && countOf(metre, "tempo") == 0);
+
+    // A tempo in the text of the brief is a wish too. What is stored of a draft does not change.
+    composer::SongBrief written;
+    written.prompt = "A calm song at 120 BPM.";
+    PH_CHECK(!composer::planDraftFromBrief(written).defaults.tempo);
+    PH_CHECK(orch::planDraftToJson(composer::planDraftFromBrief(written)).dump().find("defaults") == std::string::npos);
+    return 0;
+}
+
 int subtranslationFidelity() {
+    if (defaultsAreNoWishes() != 0) return 1;
     const auto parsed = mgl::parseText(kHead + "SECTION A 4 BARS\nSECTION B 4 BARS\nHARMONY main { Am | F | C | G }\n" + kBassAndKeys);
     PH_CHECK(parsed.ok());
     orch::PlanDraft wanted = brief();

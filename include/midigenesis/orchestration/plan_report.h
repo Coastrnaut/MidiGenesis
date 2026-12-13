@@ -18,6 +18,7 @@ inline constexpr const char* kPartChanged = "changed";
 inline constexpr const char* kPartDropped = "dropped";
 inline constexpr const char* kPartBriefUsed = "brief_used";    // the plan is silent; the brief's value is used
 inline constexpr const char* kPartNotChecked = "not_checked";  // free text: no program can check it
+inline constexpr const char* kPartDefault = "default";         // nobody chose the brief's value (PlanDraft::defaults)
 
 struct PlanPart {
     std::string part;   // key, tempo, metre, length, "instrument bass", "section Verse", genre, mood, "wish 1"
