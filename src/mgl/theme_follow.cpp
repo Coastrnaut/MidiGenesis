@@ -10,6 +10,7 @@
 #include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/theory/theory.h"
+#include "scale_steps.h"
 
 namespace mg::mgl {
 namespace {
