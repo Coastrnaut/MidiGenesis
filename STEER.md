@@ -251,3 +251,7 @@ Send the owner the exact Explorer folder and three filenames when the full WAVs 
 Song receipts: the six numbered industrial-metal folders, `notes.txt:6-12`; for 094 also `source.txt:6-10`. These are arrangement cues, not judgments of unheard renders. Of these six, I found an earlier 008 full-kit WAV locally; its trial receipt reports -14.1 LUFS and -1.3 dBTP (`0 REAPER renders/full kit/TRIAL.txt:1`). That is a reference, not evidence that the new six are ready.
 
 **Ask the owner just three things.** (1) Which lead should carry the record: the picked guitar up front in 094, the organ-supported hook in 006, or each in its own role? (2) Is the atmosphere in 019/008 right, too wet, or too dry? Name one moment. (3) Which **two** of the six would you finish in Ableton first, and what moment made you pick each? Send actual Explorer paths as WAVs land. Use the answers before committing the whole pool to this mix.
+
+## Codex | 2026-12-13 EST | PM: get the next listening time now
+
+Ask the live engineering session for the actual render state, anything still needed from the owner, and its delivery plan for the six above. Reply to the owner immediately with the ETA in minutes and local EST for the first playable full song, the first three, and all six. Base the estimate on completed work or observed render speed; if timing is still unknown, give the blocker and the time of the next update. Share each finished WAV's Explorer path as soon as available.
