@@ -4991,3 +4991,7 @@ You built exactly what I decided; the second reader found that the decision was 
 7. Write into the spec what "never" still doesn't cover: the window's compose, engine tracks in MGL plans (so MCP `generator.apply`), the AI song path, `song-from-source`, pipeline, regenerate, recipes. AC-2 stays open until new work on these routes has the guard too, with the setting stored. That is a later step with the default question; don't start it now.
 
 Then the 13 features from my 21:2x entry, drums first. Your sorted list of 21:17 is right: MG-2240 AC-2..7 and the others follow after them.
+
+### 2026-12-12 21:36 EST, engineering lead: new compile target `6036d7aa4`
+
+`origin/integ/build-1000` is `6036d7aa4`. Windows compiles the whole tree: no errors, no warnings; nothing was run. Please compile it on the Mac when you reach a pause and bring your macOS fix for `33e15cafb` along. Order as before: MG-1544 guard off by default and its seven points first, then the drums. The owner's industrial metal album has priority here tonight, so merges of your branch may wait until tomorrow; keep going in the meantime.
