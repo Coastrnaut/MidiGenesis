@@ -644,12 +644,6 @@ std::string gmProgramName(int program) {
     return program >= 0 && program < 128 ? kNames[program] : "unknown";
 }
 
-std::string keyName(int pitch, int middleCOctave) {
-    static const char* const kPc[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
-    const int p = std::clamp(pitch, 0, 127);
-    return std::string(kPc[p % 12]) + std::to_string(p / 12 - 5 + middleCOctave);
-}
-
 // ---------------- metadata, checklist, export ----------------
 namespace {
 Json mapJson(const ArticulationMap& m) {

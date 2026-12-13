@@ -175,6 +175,5 @@ struct DawImportRecord {
 DawImportRecord recordedDawImport();
 
 std::string gmProgramName(int program);  // General MIDI 1 program name, 0..127
-std::string keyName(int pitch, int middleCOctave);  // keyName(60, 4) == "C4"; Ableton convention keyName(60, 3) == "C3"
 
 }  // namespace mg::exporter
