@@ -179,24 +179,10 @@ void printByKind(std::ostream& out, const std::string& what, const std::vector<e
     }
 }
 
-// A compressed score counts too, so that it is refused as one and not read as a MIDI file.
-bool isScoreFile(const std::string& path) {
-    std::string ending = pathToUtf8(pathFromUtf8(path).extension());
-    for (char& ch : ending) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
-    return ending == ".musicxml" || ending == ".xml" || ending == ".mxl";
-}
-
 Result<Composition> loadAny(const std::string& path) {
     if (path.size() > 7 && path.substr(path.size() - 7) == ".mgproj") return loadProject(path);
     if (songtext::isSongTextPath(path)) return songtext::loadScore(path, std::cerr);
-    if (isScoreFile(path)) {  // MG-1603
-        auto bytes = midi::readFileBytes(path);
-        if (!bytes) return bytes.error();
-        auto score = exporter::readMusicXml(std::string(bytes.value().begin(), bytes.value().end()));
-        if (!score) return score.error();
-        printFindings(std::cerr, "score_not_read", score.value().notRead);
-        return std::move(score.value().song);
-    }
+    if (exporter::isScorePath(path)) return exporter::loadScoreFile(path, std::cerr);  // MG-1603
     auto opened = midi::openSongFile(path);
     if (!opened) return opened.error();
     for (const auto& w : opened->report.warnings)  // MG-2234
@@ -662,7 +648,7 @@ int cmdScoreCheck(const Args& a) {
     Json out = Json::object();
     out["schema"] = "midigenesis.score_check";
     out["version"] = 1;
-    if (isScoreFile(path)) {
+    if (exporter::isScorePath(path)) {
         auto bytes = midi::readFileBytes(path);
         if (!bytes) return loadError(bytes.error());
         auto score = exporter::readMusicXml(std::string(bytes.value().begin(), bytes.value().end()));

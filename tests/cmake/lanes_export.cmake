@@ -81,6 +81,13 @@ file(READ "${_pack}/stems.json" _stems)
 string(JSON _layout GET "${_stems}" lane_layout layout)
 ps_check("stems.json has no lane report" _layout STREQUAL "industrial-26")
 
+# MG-1603: a score is a song too, and a compressed one is named as such.
+execute_process(COMMAND "${CLI}" export song.mgproj --dir . --name score --no-audio WORKING_DIRECTORY "${WORK}" RESULT_VARIABLE _rc OUTPUT_QUIET ERROR_QUIET)
+ps_check("the score was not made" _rc EQUAL 0)
+lanes(0 "notes=5" export score/score.musicxml --layout industrial-26 --out from-score.mid)
+file(WRITE "${WORK}/packed.mxl" "PK")
+lanes(4 "musicxml" export packed.mxl --layout industrial-26 --out no.mid)
+
 # Refusals write nothing.
 lanes(3 "exists" export song.mgproj --layout industrial-26 --out one.mid)
 lanes(0 "lanes-export" export song.mgproj --layout general-14 --out one.mid --replace)

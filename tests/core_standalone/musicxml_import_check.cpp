@@ -178,6 +178,7 @@ int badFiles() {
         {good.substr(0, good.size() / 2), "musicxml.syntax", "line"},
         {with("</measure>", "</part>"), "musicxml.syntax", "line 5"},
         {with("UTF-8", "UTF-16"), "musicxml.encoding", "line 1"},
+        {std::string("\xFF\xFE<\0?\0", 6), "musicxml.encoding", "UTF-16"},
         {with("partwise.dtd\">", "partwise.dtd\" [<!ENTITY a SYSTEM \"file:///secret\">]>"), "musicxml.doctype", "line 2"},
         {with("Horn", "&a;"), "musicxml.entity", "line 3"},
         {with("Horn", deep), "musicxml.too_deep", "line 3"},

@@ -4,6 +4,7 @@
 // Qt-free, no network.
 #pragma once
 
+#include <iosfwd>
 #include <string>
 #include <vector>
 
@@ -38,6 +39,12 @@ struct ScoreImport {
 // Notes joined by ties become one note. Codes: musicxml.too_large, musicxml.syntax, musicxml.encoding, musicxml.doctype,
 // musicxml.entity, musicxml.too_deep, musicxml.not_partwise, musicxml.no_notes, musicxml.divisions, musicxml.compressed.
 Result<ScoreImport> readMusicXml(const std::string& xml);
+
+// Whether a file's ending says that it is a score: .musicxml, .xml or .mxl in any letter case. A compressed score counts too,
+// so that it is refused as one and not read as a MIDI file.
+bool isScorePath(const std::string& path);
+// The song of a score file. What was not taken over goes to `notes`, one line each starting with "score_not_read:", 20 at most.
+Result<Composition> loadScoreFile(const std::string& path, std::ostream& notes);
 
 // What `score` (the MusicXML of `song`) no longer says, found by reading it back. Kinds: note_missing, note_added,
 // note_start, note_length, broken_tie, dynamics, tempo, articulation, controllers.

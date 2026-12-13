@@ -18,6 +18,7 @@
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/lane_export.h"
+#include "midigenesis/export/musicxml_import.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/production_midi.h"
 #include "midigenesis/midi/smf.h"
@@ -288,6 +289,7 @@ int cmdRemove(const cli::ParsedOptions& p) {
 Result<Composition> loadSong(const std::string& path) {
     if (path.size() > 7 && path.substr(path.size() - 7) == ".mgproj") return loadProject(path);
     if (songtext::isSongTextPath(path)) return songtext::loadScore(path, std::cerr);  // MG-3545
+    if (exporter::isScorePath(path)) return exporter::loadScoreFile(path, std::cerr);     // MG-1603
     auto bytes = midi::readFileBytes(path);
     if (!bytes.ok()) return bytes.error();
     auto smf = midi::readSmf(bytes.value());

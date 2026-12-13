@@ -2,15 +2,18 @@
 #include "midigenesis/export/musicxml_import.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <map>
 #include <numeric>
 #include <optional>
+#include <ostream>
 #include <set>
 #include <stdexcept>
 
+#include "midigenesis/core/fs.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/theory/theory.h"
 
@@ -859,9 +862,29 @@ Json scoreFindingsJson(const std::vector<ScoreFinding>& findings) {
 
 Result<ScoreImport> readMusicXml(const std::string& xml) {
     if (xml.rfind("PK\x03\x04", 0) == 0) return Result<ScoreImport>::fail("musicxml.compressed", "this is a compressed score (.mxl), which is not read; save it as .musicxml in the notation program");
+    if (xml.rfind("\xFF\xFE", 0) == 0 || xml.rfind("\xFE\xFF", 0) == 0 || xml.rfind(std::string("<\0", 2), 0) == 0 || xml.rfind(std::string("\0<", 2), 0) == 0)
+        return Result<ScoreImport>::fail("musicxml.encoding", "this score is in UTF-16; only UTF-8 scores are read");
     auto root = XmlReader(xml).document();
     if (!root.ok()) return root.error();
     return ScoreReader().read(root.value());
+}
+
+bool isScorePath(const std::string& path) {
+    std::string ending = pathToUtf8(pathFromUtf8(path).extension());
+    for (char& ch : ending) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    return ending == ".musicxml" || ending == ".xml" || ending == ".mxl";
+}
+
+Result<Composition> loadScoreFile(const std::string& path, std::ostream& notes) {
+    auto bytes = midi::readFileBytes(path);
+    if (!bytes) return bytes.error();
+    auto score = readMusicXml(std::string(bytes.value().begin(), bytes.value().end()));
+    if (!score) return score.error();
+    const auto& left = score.value().notRead;
+    constexpr std::size_t kShown = 20;
+    for (std::size_t i = 0; i < left.size() && i < kShown; ++i) notes << "score_not_read: " << left[i].text() << "\n";
+    if (left.size() > kShown) notes << "score_not_read: " << left.size() - kShown << " more\n";
+    return std::move(score.value().song);
 }
 
 double ScoreLossReport::f1() const { return notes + kept + other == 0 ? 1.0 : 2.0 * kept / (notes + kept + other); }
