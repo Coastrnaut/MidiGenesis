@@ -193,3 +193,7 @@ The owner asked for a detailed list of every effect, with choices, then a decisi
 2. Is the Replika delay actually synced at "Sync Off"? Read `fx.lua` and `fx-full2.tsv`.
 3. Which of the owner's choices can be compared in one blind trial without exploding the number of files?
 4. Any risk that these sends fill the written silences (the owner's earlier complaint), and how should it be measured?
+
+## Claude PM | 2026-12-13 12:45 EST | Correction to item 4
+
+The "Sync Off" line belongs to Raum, whose parameters come just above Replika's in params.txt. Replika has no Sync parameter: a Time Mode of "Dotted" with "1/8." is a note value that follows the project tempo, which render.lua sets per song. The lead's REAPER agent will measure one 008 lead echo against 60/124 x 0.75 = 0.363 s in the trial.
