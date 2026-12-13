@@ -25,7 +25,7 @@ std::vector<std::string> layerTrackNames(const std::vector<std::string>& instrum
 std::string layerNamesText(const PlanBrief& brief);
 
 // Lines the AI forgot and whose meaning is clear: CHANNELS REPEAT for more melodic tracks than free channels, and the INSTRUMENT of
-// the chosen tuning on a low bass or guitar without INSTRUMENT. Line numbers of the text stay. `said` is empty when nothing was added.
+// the chosen tuning on a bass or guitar that goes below its usual range and has no INSTRUMENT. Line numbers of the text stay. `said` is empty when nothing was added.
 struct AddedLines {
     std::string mgl;
     std::vector<PlanPart> said;  // result kPartAdded
@@ -35,7 +35,7 @@ AddedLines addForgottenLines(const std::string& mgl, const mgl::Document& plan, 
 // One row (kPartShared) when a plan with CHANNELS REPEAT has tracks that share a channel.
 std::vector<PlanPart> sharedChannelRows(const mgl::Document& plan);
 
-// For notes outside the range of a track: which INSTRUMENT the chosen tuning needs there; empty when that is not the reason.
+// For notes below the range of a track: which INSTRUMENT the chosen tuning needs there; empty when that is not the reason.
 std::string lowNotesHint(const mgl::Document& plan, const std::string& trackName, const PlanBrief& brief);
 
 // The text for a low tuning (catalogue plan.tuning); empty for "" and unknown ids.

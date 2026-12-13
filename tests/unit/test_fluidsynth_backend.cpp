@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <fstream>
+#include <map>
 #include <memory>
 
 #include "../core_standalone/fluid_mock.h"
@@ -334,49 +335,124 @@ private slots:
         return c;
     }
 
-    void everyTrackHasItsOwnSound() {
+    // How many tracks a program was sent for on the channel where their notes are played, and how often the SoundFont was loaded.
+    static bool playsAll(const Composition& c, std::size_t channels, int synthChannels) {
+        mgtest::resetMock();
         FluidSynthBackend b(mgtest::mockApi(), cfg(), kSha);
-        auto buf = b.render(layered(24, 2), {});
-        QVERIFY(buf.ok());
+        const auto buf = b.render(c, {});
         const auto& s = mgtest::mockState();
-        QCOMPARE(s.sfloaded.size(), std::size_t(2));  // two synthesizers are enough
-        QCOMPARE(s.programs.size(), std::size_t(26));
-        // Without the seats nine channels would get two programs on one synthesizer. The recorded table does not tell the two
-        // synthesizers apart, so a program change on a channel may come twice, but the drum programs stay on the drum channel.
-        for (const auto& [channel, program] : s.programs) QCOMPARE(channel == 9, program == 0 || (program == 8 && channel == 9));
-        QCOMPARE(s.noteOns, 26);
-        QCOMPARE(s.noteOffs, 26);
-        QCOMPARE(s.liveSynths, 0);
-        QVERIFY(peak(buf.value()) < 1.0);
+        const auto ints = s.ints.find("synth.midi-channels");
+        const bool groups = synthChannels == 16 ? ints == s.ints.end() : ints != s.ints.end() && ints->second == synthChannels;
+        return buf.ok() && groups && s.sfloaded.size() == 1 && s.channelsWithNotes.size() == channels && s.noteOns == int(c.tracks.size()) &&
+               s.noteOffs == s.noteOns && s.liveSynths == 0 && peak(buf.value()) < 1.0;
+    }
+
+    void everyTrackHasItsOwnSound() {
+        QVERIFY(playsAll(layered(24, 2), 26, 32));
+        std::map<int, int> programOf;
+        for (const auto& [channel, program] : mgtest::mockState().programs) QVERIFY(programOf.emplace(channel, program).second);  // one program on each channel
+        const auto& banks = mgtest::mockState().banks;
+        QCOMPARE(int(std::count_if(banks.begin(), banks.end(), [](const auto& b) { return b.second == 128; })), 1);  // the second drum kit has a channel of its own
+        QCOMPARE(mgtest::mockState().channelTypes.size(), std::size_t(1));
+        QCOMPARE(mgtest::mockState().channelTypes[0].second, kFluidDrumChannelType);
+        QVERIFY(playsAll(layered(64, 0), 64, 80));
+    }
+
+    static ControlEvent control(int number, int value, Tick at = 0) {
+        ControlEvent e;
+        e.tick = at;
+        e.type = ControlType::ControlChange;
+        e.a = number;
+        e.b = value;
+        return e;
+    }
+
+    void drumLanesUseOneSoundFont() {
+        auto c = layered(0, 8);  // kick, snare, ... with one kit, each with its own volume and place
+        for (std::size_t i = 0; i < c.tracks.size(); ++i) {
+            c.tracks[i].program = 0;
+            c.tracks[i].controls = {control(7, 60 + int(i)), control(10, 20 + 10 * int(i))};
+        }
+        QVERIFY(playsAll(c, 8, 16));  // the SoundFont is loaded once
+        const auto& banks = mgtest::mockState().banks;
+        QCOMPARE(int(std::count_if(banks.begin(), banks.end(), [](const auto& b) { return b.second == 128; })), 7);
+        // A library without channel types still gets the drum bank.
+        mgtest::resetMock();
+        FluidSynthBackend older(mgtest::mockApi("fluid_synth_set_channel_type"), cfg(), kSha);
+        QVERIFY(older.available() && older.render(c, {}).ok());
+        QVERIFY(mgtest::mockState().channelTypes.empty() && mgtest::mockState().banks.size() == 7);
+    }
+
+    void tooManySoundsAreRefused() {
+        FluidSynthBackend b(mgtest::mockApi(), cfg(), kSha);
+        const auto refused = b.render(layered(260, 0), {});  // pitches are not read: the song is refused first
+        QVERIFY(!refused.ok() && refused.error().code == "fluidsynth.too_many_sounds");
+        QVERIFY(refused.error().message.find("at most 256") != std::string::npos);
+        QCOMPARE(mgtest::mockState().liveSynths, 0);
+    }
+
+    // Two piano hands on one channel, with one program.
+    static Composition twoHands() {
+        auto c = layered(2, 0);
+        for (auto& t : c.tracks) {
+            t.channel = 0;
+            t.program = 1;
+        }
+        return c;
+    }
+    static std::size_t channelsOf(const Composition& c) {
+        mgtest::resetMock();
+        return FluidSynthBackend(mgtest::mockApi(), cfg(), kSha).render(c, {}).ok() ? mgtest::mockState().channelsWithNotes.size() : std::size_t(0);
+    }
+
+    void handsThatBelongTogetherStayTogether() {
+        auto c = twoHands();
+        c.tracks[0].controls = {control(7, 100), control(64, 127)};  // a pedal in one hand holds both
+        c.tracks[1].controls = {control(7, 100)};
+        QCOMPARE(channelsOf(c), std::size_t(1));
+        c.tracks[1].controls = {control(7, 80)};  // another volume at the same time
+        QCOMPARE(channelsOf(c), std::size_t(2));
+        c.tracks[1].controls = {control(7, 80, 1920)};  // only after both hands have ended
+        QCOMPARE(channelsOf(c), std::size_t(1));
+        c.tracks[1].controls = {control(11, 80)};  // another controller
+        QCOMPARE(channelsOf(c), std::size_t(1));
+        ControlEvent bend;
+        bend.type = ControlType::PitchBend;
+        bend.b = 500;
+        c.tracks[0].controls = {bend};
+        c.tracks[1].controls = {};
+        QCOMPARE(channelsOf(c), std::size_t(1));
+        c.tracks[1].controls = {bend};
+        QCOMPARE(channelsOf(c), std::size_t(2));
+        c = twoHands();
+        c.tracks[1].program = 5;
+        QCOMPARE(channelsOf(c), std::size_t(2));
     }
 
     void songsOfTodayKeepTheirSamples() {
-        auto c = layered(15, 1);
-        FluidSynthBackend b(mgtest::mockApi(), cfg(), kSha);
-        QVERIFY(b.render(c, {}).ok());
-        QCOMPARE(mgtest::mockState().sfloaded.size(), std::size_t(1));
+        const auto c = layered(15, 1);
+        QVERIFY(playsAll(c, 16, 16));
         for (const auto& t : c.tracks)
             QVERIFY(std::find(mgtest::mockState().programs.begin(), mgtest::mockState().programs.end(), std::make_pair(t.channel, t.program)) !=
                     mgtest::mockState().programs.end());
-        // Two hands with one program and one pedal stay together; a pedal for each hand, or another program, separates them.
-        const auto channels = [](bool secondPedal, int program) {
-            mgtest::resetMock();
-            auto hands = layered(2, 0);
-            hands.tracks[0].channel = hands.tracks[1].channel = 0;
-            hands.tracks[0].program = 1;
-            hands.tracks[1].program = program;
-            ControlEvent pedal;
-            pedal.type = ControlType::ControlChange;
-            pedal.a = 64;
-            pedal.b = 127;
-            hands.tracks[0].controls.push_back(pedal);
-            if (secondPedal) hands.tracks[1].controls.push_back(pedal);
-            FluidSynthBackend player(mgtest::mockApi(), cfg(), kSha);
-            return player.render(hands, {}).ok() ? mgtest::mockState().channelsWithNotes.size() : std::size_t(0);
-        };
-        QCOMPARE(channels(false, 1), std::size_t(1));
-        QCOMPARE(channels(true, 1), std::size_t(2));
-        QCOMPARE(channels(false, 5), std::size_t(2));
+        FluidSynthBackend b(mgtest::mockApi(), cfg(), kSha);
+        QCOMPARE(QString::fromStdString(b.nameFor(c, {})), QString::fromStdString(b.name()));
+        QCOMPARE(QString::fromStdString(b.nameFor(twoHands(), {})), QString::fromStdString(b.name()));
+        QCOMPARE(QString::fromStdString(b.nameFor(layered(24, 0), {})), QString::fromStdString(b.name() + "+own-channels"));
+    }
+
+    void emptyTrackKeepsItsProgram() {
+        auto c = layered(2, 0);
+        c.tracks[1].channel = 0;
+        c.tracks[1].notes.clear();
+        FluidSynthBackend b(mgtest::mockApi(), cfg(), kSha);
+        QVERIFY(b.render(c, {}).ok());
+        QCOMPARE(mgtest::mockState().programs.size(), std::size_t(1));
+        QCOMPARE(mgtest::mockState().programs[0], std::make_pair(0, c.tracks[0].program));
+        QVERIFY(b.nameFor(c, {}) != b.name());
+        QVERIFY(channelConflictText(c).find("2 tracks") == 0);  // in the MIDI file the empty track still changes the sound
+        c.tracks[1].channel = 1;
+        QVERIFY(channelConflictText(c).empty());
     }
 
     void sharedChannelsAreSaid() {
@@ -384,14 +460,12 @@ private slots:
         const std::string text = channelConflictText(c);
         QVERIFY(text.find("18 tracks") == 0 && text.find("'Layer 1' and 'Layer 16' on channel 1") != std::string::npos);
         QVERIFY(channelConflictText(layered(15, 1)).empty());
-        for (std::size_t i = 15; i < 24; ++i) c.tracks[i].notes.clear();  // silent tracks do not count
-        QVERIFY(channelConflictText(c).empty());
 
         QTemporaryDir dir;
         BundleOptions opt;
         opt.renderAudio = false;
         opt.format0Midi = true;
-        const auto bundle = exportBundle(layered(24, 1), nullptr, dir.path().toStdString(), "layers", opt);
+        const auto bundle = exportBundle(c, nullptr, dir.path().toStdString(), "layers", opt);
         QVERIFY(bundle.ok());
         QCOMPARE(bundle.value().notes.size(), std::size_t(1));
         QVERIFY(bundle.value().notes[0].find("full_composition_format0.mid: 18 tracks") == 0);

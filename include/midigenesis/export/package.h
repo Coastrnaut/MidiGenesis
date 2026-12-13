@@ -26,6 +26,8 @@ class SynthBackend {
 public:
     virtual ~SynthBackend() = default;
     virtual std::string name() const = 0;
+    // The name recorded with a render of this song: name(), and more when the song is played in a special way (MG-3544).
+    virtual std::string nameFor(const Composition&, const audio::RenderOptions&) const { return name(); }
     virtual bool available(std::string* why = nullptr) const = 0;
     virtual Result<audio::Buffer> render(const Composition& c, const audio::RenderOptions& opt) const = 0;
 };

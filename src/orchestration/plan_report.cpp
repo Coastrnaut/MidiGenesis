@@ -5,10 +5,12 @@
 #include <cctype>
 #include <cmath>
 #include <cstddef>
+#include <set>
 
 #include "midigenesis/core/score.h"
 #include "midigenesis/core/text.h"
 #include "midigenesis/mgl/lexer.h"
+#include "midigenesis/orchestration/song_layers.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::orch {
@@ -41,15 +43,37 @@ std::string trackRole(const mgl::TrackStmt& t) {
     return {};
 }
 
-// The name of the first track that plays `wanted`, or "".
-std::string trackPlaying(const mgl::Document& plan, const std::string& wanted) {
+// The name of the first track that plays `wanted`, or "". Tracks in `others` are left out: they have the name of another instrument.
+std::string trackPlaying(const mgl::Document& plan, const std::string& wanted, const std::set<std::string>& others) {
     const std::string wish = plainWords(wanted), usual = usualRole(wish);
     for (const auto& t : plan.tracks) {
+        if (others.count(t.name) != 0) continue;
         const std::string role = trackRole(t);
         if (contains(plainWords(t.name), wish) || contains(plainWords(t.instrument.value_or("")), wish)) return t.name;
         if (contains(role, wish) || contains(wish, role) || (!usual.empty() && role == usual)) return t.name;
     }
     return {};
+}
+
+// The track of each instrument of the brief, or "". The request of a song with a chosen number of layers names the tracks, so these
+// names count first; two equal instruments then have two tracks.
+std::vector<std::string> tracksOfInstruments(const mgl::Document& plan, const PlanBrief& brief) {
+    const auto inPlan = [&plan](const std::string& name) {
+        return std::any_of(plan.tracks.begin(), plan.tracks.end(), [&](const mgl::TrackStmt& t) { return t.name == name; });
+    };
+    std::vector<std::string> tracks(brief.instruments.size());
+    std::set<std::string> found;
+    if (!layerNamesText(brief).empty()) {
+        const std::vector<std::string> given = layerTrackNames(brief.instruments);
+        for (std::size_t i = 0; i < given.size(); ++i)
+            if (inPlan(given[i])) {
+                tracks[i] = given[i];
+                found.insert(given[i]);
+            }
+    }
+    for (std::size_t i = 0; i < tracks.size(); ++i)
+        if (tracks[i].empty()) tracks[i] = trackPlaying(plan, brief.instruments[i], found);
+    return tracks;
 }
 
 std::string metre(int numerator, int denominator) { return std::to_string(numerator) + "/" + std::to_string(denominator); }
@@ -163,8 +187,9 @@ std::vector<PlanPart> planTranslation(const PlanDraft& draft, const mgl::Documen
         out.push_back({"length", std::to_string(brief.targetSeconds) + " s", std::to_string(static_cast<int>(seconds + 0.5)) + " s", near ? kPartKept : kPartChanged});
     }
     if (brief.layers != 0) out.push_back(compared("layers", std::to_string(brief.layers), std::to_string(plan.tracks.size())));  // MG-3538
-    for (const auto& i : brief.instruments) {
-        const std::string track = trackPlaying(plan, i);
+    const std::vector<std::string> tracks = tracksOfInstruments(plan, brief);
+    for (std::size_t k = 0; k < tracks.size(); ++k) {
+        const std::string &i = brief.instruments[k], &track = tracks[k];
         out.push_back({"instrument " + i, i, track.empty() ? std::string() : "track " + track, track.empty() ? kPartDropped : kPartKept});
     }
     std::vector<bool> taken(plan.sections.size(), false);  // a label may occur more than once

@@ -89,7 +89,7 @@ Result<WavReport> renderWav(const Composition& c, const std::string& path, const
     auto bytes = audio::encodeWav16(buf.value());
     if (auto st = midi::writeFileAtomic(path, bytes); !st) return st.error();
     auto d = audio::describe(buf.value());
-    return WavReport{path, buf.value().sampleRate, buf.value().seconds(), d.peakDbfs, d.clippedSamples, b.name()};
+    return WavReport{path, buf.value().sampleRate, buf.value().seconds(), d.peakDbfs, d.clippedSamples, b.nameFor(c, opt)};
 }
 
 // ---------------- MG-101 ----------------

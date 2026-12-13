@@ -182,6 +182,22 @@ int namesMadeByTheProgram() {
     return 0;
 }
 
+// The review finds each instrument by the name the program gave it, also two equal ones and those whose words are turned round.
+int reviewKnowsTheNames() {
+    composer::SongBrief brief;
+    brief.prompt = "An acid piece.";
+    brief.layers = 4;
+    brief.instruments = {"303 acid", "99", "hi hat", "hi hat"};
+    const auto track = [](const std::string& name, const std::string& role) { return "TRACK " + name + " { ENGINE contour_flat; ROLE " + role + "; REGISTER D4..D5 }\n"; };
+    const std::string plan = kHead + track("PART_99", "LEAD") + track("HI_HAT_B", "LEAD") + track("ACID_303", "LEAD");
+    std::vector<std::string> found;
+    const auto check = orch::checkLlmPlanReply(plan, composer::planDraftFromBrief(brief));
+    for (const auto& p : check.translation)
+        if (p.part.rfind("instrument ", 0) == 0) found.push_back(p.result == orch::kPartDropped ? "dropped" : p.plan);
+    SL_CHECK(found == (std::vector<std::string>{"track ACID_303", "track PART_99", "dropped", "track HI_HAT_B"}));
+    return 0;
+}
+
 int forgottenTuning() {
     composer::SongBrief brief;
     brief.prompt = "A low piece.";
@@ -196,6 +212,10 @@ int forgottenTuning() {
     // Nothing is added where the plan names it, where the bass is not low, or where no tuning was chosen.
     const std::string own = bassFrom("C1", "; INSTRUMENT drop_c_bass"), usual = bassFrom("E1", "");
     SL_CHECK(orch::checkLlmPlanReply(own, draft, strict).mgl == own && orch::checkLlmPlanReply(usual, draft, strict).mgl == usual);
+    const std::string tooHigh = kLowSong + "TRACK BASS_MAIN { ENGINE bass_root_fifth; ROLE BASS; REGISTER E1..C7 }\n";
+    const auto high = orch::checkLlmPlanReply(tooHigh, draft, strict);
+    SL_CHECK(!high.ok && !holds(high.mgl, "INSTRUMENT") && orch::planAddedText(high.translation).empty());
+    for (const auto& r : high.reasons) SL_CHECK(!holds(r.hint, "drop_c_bass"));
     brief.tuning.reset();
     SL_CHECK(!orch::checkLlmPlanReply(bassFrom("C1", ""), composer::planDraftFromBrief(brief), strict).ok);
     // Another instrument stays, and the hint names the missing one.
@@ -317,7 +337,7 @@ MG_TEST_MAIN(song_layers_check) {
     unknown.tuning = "drop_z";
     SL_CHECK(!composer::validateBrief(unknown).ok());
 
-    if (lowTuning() != 0 || moreThanFifteenMelodicTracks() != 0 || namesMadeByTheProgram() != 0) return 1;
+    if (lowTuning() != 0 || moreThanFifteenMelodicTracks() != 0 || namesMadeByTheProgram() != 0 || reviewKnowsTheNames() != 0) return 1;
     if (forgottenTuning() != 0 || lowTracksWithOtherRoles() != 0) return 1;
 
     std::printf("song_layers_check: OK\n");

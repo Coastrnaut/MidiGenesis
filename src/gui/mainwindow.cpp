@@ -19,6 +19,7 @@
 #include "context_ai_actions.h"
 #include "ai_activity_view.h"
 
+#include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/export/production_midi.h"
 #include "midigenesis/qt/studioprefs.h"            // MG-833
 #include "midigenesis/workspace/provider_budget.h"  // MG-833
@@ -319,7 +320,10 @@ Status MainWindow::playExternal() {  // MG-523
     // One sound source (FR-007): the in-app transport stops before the external device plays.
     if (transport_->isPlaying()) transport_->stop();
     auto st = midiOutput_->play(doc_->comp());
-    statusBar()->showMessage(st ? tr("Playing on external MIDI device %1").arg(midiOutput_->deviceName())
+    // MG-3546 amendment 001: the device has 16 channels, so tracks that share one have one sound.
+    const std::string shared = exporter::channelConflictText(doc_->comp());
+    const QString mixed = shared.empty() ? QString() : QStringLiteral(". ") + QString::fromStdString(shared);
+    statusBar()->showMessage(st ? tr("Playing on external MIDI device %1").arg(midiOutput_->deviceName()) + mixed
                                 : (st.error().code == "midi.no_output" ? tr("Choose a MIDI output first (Transport > MIDI devices).")
                                                                         : tr("Nothing to play: no unmuted track has notes")));
     return st;

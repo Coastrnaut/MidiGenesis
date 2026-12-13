@@ -789,6 +789,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
         "available": {"type": "array", "items": {"type": "string"}}}},
     "abandoned": {"type": "array", "items": {"type": "string"}},
     "flags": {"type": "array", "items": {"type": "object"}, "description": "from generate on, when the finished song has no notes, a silent section or the like; counts_apart true: not a success"},
+    "shared_channels": {"type": "string", "description": "once the song is made, when tracks with different instruments share a MIDI channel: a sentence that names the first two"},
     "specialists": {"type": "array", "items": {"type": "object"}, "description": "once the song is made: role, run and reason of the harmony, percussion, counterpoint and expression specialists"},
     "output": {"type": "object"}, "plan_output": {"type": "object"}}})js";
 

@@ -562,7 +562,7 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
     if (check.document) {
         mgl::LintReport lint = mgl::lintPlan(*check.document);
         for (auto& f : lint.findings)
-            if (f.rule == "lint.range.role_gate")
+            if (f.tooLow)
                 if (const std::string tuned = lowNotesHint(*check.document, f.track, base.brief); !tuned.empty()) f.hint = tuned;
         out.linted = true;
         out.lintErrors = lint.errors();

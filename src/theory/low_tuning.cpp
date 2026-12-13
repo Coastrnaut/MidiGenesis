@@ -64,7 +64,6 @@ const InstrumentProfile* tunedRange(const LowTuning* tuning, TrackRole role, int
                     InstrumentProfile range = *instrumentForTrack(r, tuned->program).profile;
                     range.name = tuned->name;
                     range.low = std::min(range.low, tuned->low);
-                    range.high = std::max(range.high, tuned->high);
                     all.emplace(std::pair(tuned->name, r), range);
                 }
         return all;

@@ -224,6 +224,7 @@ void checkRanges(Collector& c, const Document& doc, const MotifResolution& motif
                       "track '" + t.name + "' REGISTER " + rangeText(reg->first, reg->second) + " leaves the range the hard gate checks for " + roleText + " (" +
                           gate.name + " " + rangeText(gate.low, gate.high) + ")",
                       "use REGISTER " + pitchName(lo) + ".." + pitchName(std::max(hi, lo)) + " or a ROLE whose range covers the part", t.name);
+                c.out.back().tooLow = reg->first < gate.low;
             }
         }
         if (!t.engine && t.theme) {
@@ -245,6 +246,7 @@ void checkRanges(Collector& c, const Document& doc, const MotifResolution& motif
                                                                      : std::string("narrow the theme's range")) +
                       " or use a ROLE whose range covers it",
                   t.name, {}, *t.theme);
+            c.out.back().tooLow = lo < gate.low;
         }
     }
 }

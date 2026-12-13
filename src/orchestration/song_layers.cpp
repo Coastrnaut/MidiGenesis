@@ -128,8 +128,8 @@ AddedLines addForgottenLines(const std::string& mgl, const mgl::Document& plan, 
         const auto findings = mgl::lintPlan(plan).findings;
         for (const auto& track : plan.tracks) {
             const auto* needed = tunedFor(tuning, track);
-            const bool outside = std::any_of(findings.begin(), findings.end(), [&](const mgl::LintFinding& f) { return f.rule == "lint.range.role_gate" && f.track == track.name; });
-            if (!needed || track.instrument || !outside || !track.loc.known()) continue;
+            const bool tooLow = std::any_of(findings.begin(), findings.end(), [&](const mgl::LintFinding& f) { return f.tooLow && f.track == track.name; });
+            if (!needed || track.instrument || !tooLow || !track.loc.known()) continue;
             const std::size_t brace = mgl.find('{', track.loc.offset);
             if (brace == std::string::npos) continue;
             inserts.push_back({brace + 1, " INSTRUMENT " + needed->name + ";"});
