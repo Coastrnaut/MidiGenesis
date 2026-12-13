@@ -63,6 +63,8 @@ bool isPrefix(const std::vector<std::string>& prefix, const std::vector<std::str
 
 }  // namespace
 
+bool hasSealedName(const std::string& path) { return lower(path).find("holdout") != std::string::npos; }
+
 bool refusedComponent(const std::string& name) {
     const std::string n = lower(name);
     return n == "r6-holdout" || n == "midigenesis-holdout-backup";

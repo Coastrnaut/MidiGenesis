@@ -20,3 +20,5 @@ foreach(batch IN LISTS MG_REPO_CHECK_BATCHES)
 endforeach()
 # MG-1169: glossary and jargon check of the maintained docs (docs.jargon_check, _negative, _selftest).
 include("${PROJECT_SOURCE_DIR}/tests/docs/jargon/jargon.cmake")
+# MG-1909: the benchmark document says what its two "accepted" values mean (docs.bench_field_name).
+include("${PROJECT_SOURCE_DIR}/tests/docs/bench_field_name/bench_field_name.cmake")

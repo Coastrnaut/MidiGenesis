@@ -486,6 +486,9 @@ approves it, leave the session. Contract: `specs/626-mg-626-mcp-authoring-and-ke
   (`mcp.compile.target`); refusals store nothing.
 - `evolve.refine_keep` (candidate.write) runs exactly the refinement of `evolve.refine` (same input, same deterministic report)
   and keeps the best state as a session candidate; `evolve.refine` stays a read-only preview.
+  The request also gives `operators_version`, the set of mutation operators it is for (`evolve.operators` reports it as
+  `catalog_version`). Another set, or none, is refused (`mcp.evolve.operators_version`), so an older `replay` cannot be
+  repeated.
 - The transaction operations and their fields are documented in the `transaction` description of `candidate.create` and the
   `patch` description of `edit.preview`/`edit.apply`: `replace_motif`, `revise_chord`, `regenerate_phrase`, `adjust_track`
   (a test keeps the text equal to the operations the loader accepts).

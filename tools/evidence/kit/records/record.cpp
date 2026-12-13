@@ -2,6 +2,7 @@
 #include "record.h"
 
 #include "canonjson.h"
+#include "refusals.h"
 #include "secret.h"
 #include "midigenesis/core/platform.h"
 
@@ -141,6 +142,19 @@ bool escapesRoot(const std::string& rel) {
     for (std::string seg; std::getline(parts, seg, '/');)
         if (seg == ".." || seg.empty()) return true;
     return false;
+}
+
+fs::path realPlace(const fs::path& file, const std::string& what, const std::optional<fs::path>& root) {
+    std::error_code ec;
+    fs::path place = fs::absolute(file, ec);
+    if (!ec) place = fs::weakly_canonical(place, ec);
+    if (ec) refuse7("path_escape", what + ": its real place cannot be found");
+    if (hasSealedName(pathToUtf8(place))) refuse7("sealed_name", what + ": it is a link to a place with a sealed name");
+    if (root) {
+        const fs::path inside = place.lexically_relative(*root);
+        if (inside.empty() || *inside.begin() == "..") refuse7("path_escape", what + ": it is a link to a place outside the folder");
+    }
+    return place;
 }
 
 std::vector<IndexRow> readIndex(const fs::path& file) {

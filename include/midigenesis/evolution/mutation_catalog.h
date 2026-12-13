@@ -15,7 +15,9 @@
 
 namespace mg::evo {
 
-inline constexpr const char* kMutationCatalogVersion = "mg.mutations.v1";
+// Names the whole set of operators. MG-1507: the first set is gone. Work recorded with it (a kept refinement, a staged
+// campaign) is refused when it is repeated or continued, because the operators would now write other notes.
+inline constexpr const char* kMutationCatalogVersion = "mg.mutations.v2";
 inline constexpr std::size_t kRound1MutationCount = 6;            // MG-089 enum, not part of the catalog
 inline constexpr std::size_t kMaxMutationTrackNotes = 20000;      // size bound after a mutation
 
