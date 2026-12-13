@@ -177,8 +177,9 @@ std::string undeclaredHarmonyHint(const std::string& hint, const mgl::Document& 
     std::string names;
     std::size_t shown = 0;
     for (const auto& h : doc.harmonies) {
-        if (!names.empty() && names.size() + h.name.size() > kListBytes) break;
-        names += (names.empty() ? "" : ", ") + clip(h.name, 64);
+        const std::string next = (names.empty() ? "" : ", ") + clip(h.name, 64);
+        if (names.size() + next.size() > kListBytes) break;
+        names += next;
         ++shown;
     }
     if (shown < doc.harmonies.size()) names += " and " + std::to_string(doc.harmonies.size() - shown) + " more";
