@@ -1,0 +1,26 @@
+#pragma once
+// MG-1645: the options of `midigenesis generate` that state a field of a composer brief (composer/brief.h). Contract:
+// specs/1645-mg-1645-studio-song-cli-musician-create-part-2/contracts. The offline engines use --preset, --tempo, --meter,
+// --duration and --instruments; --mood, --constraints, --layers and --tuning change no note and are said to.
+#include <map>
+#include <string>
+#include <vector>
+
+#include "midigenesis/composer/brief.h"
+#include "midigenesis/core/score.h"
+
+namespace mg::cli {
+
+struct BriefOptions {
+    bool given = false;            // one of --duration, --mood, --instruments, --constraints, --layers, --tuning was given
+    composer::SongBrief brief;     // every brief field that was given, checked by the rules of a brief
+    std::vector<TrackRole> parts;  // the parts named by --instruments
+    std::vector<std::string> unused;  // the options given that change no note ("--mood")
+    int exitCode = 0;              // not 0: refused with `message`
+    std::string message;
+};
+
+// `options` are the options of the command without "--". Nothing is read or checked unless `given` becomes true.
+BriefOptions readBriefOptions(const std::map<std::string, std::string>& options);
+
+}  // namespace mg::cli

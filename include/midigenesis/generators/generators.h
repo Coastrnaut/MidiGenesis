@@ -28,8 +28,8 @@ struct Context {
     Tick beatTicks(int bar = 0) const { return timeMap.ticksPerBeat(bar); }
     // True when the patterns of this bar count dotted beats of three eighths.
     bool compound(int bar) const {
-        const Tick beat = timeMap.ticksPerBeat(bar), eighths = beat > 0 ? timeMap.ticksPerBar(bar) / beat : 0;
-        return compoundBeats && beat * 2 == timeMap.ppq() && eighths > 3 && eighths % 3 == 0;
+        const MeterChange m = timeMap.meterAtBar(bar);
+        return compoundBeats && m.denominator == 8 && m.numerator > 3 && m.numerator % 3 == 0;
     }
 };
 
