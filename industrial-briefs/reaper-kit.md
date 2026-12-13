@@ -1,29 +1,56 @@
-# One REAPER kit for the 200-song pool (draft 1, for discussion)
-Aim: every song through the same Native Instruments sounds, rendered without anybody present, so that the owner can screen 200 songs down to one album. One kit for all songs keeps the sound alike and the comparison fair. Nothing here has been loaded or heard yet.
+# Industrial metal listening kit | version 2
 
-How a sound can be loaded by script (to be proven, best first):
-A. Battery 4 kits (.nbkt) and NKS presets (.nksf, for Massive X, Massive, FM8, Absynth 6, Super 8, Reaktor): put the preset's stored state into the plug-in from a REAPER script.
-B. Kontakt instruments (.nki) and snapshots (.nksn): no known script route to pick a library. Either a stored Kontakt state, or the owner loads it once and we save the track as a template.
-So prefer A where it sounds right and keep the number of B lanes small.
+**Idea.** One neutral screening project. Keep all 26 MIDI tracks and their names. Share the drum instrument, room and bass centre. Let the arrangements supply the differences. For finalists, change one colour at a time in Ableton. These are sound choices and patch recipes. None has been loaded or heard for this review.
 
-| Lane | First choice | Route | Spare |
+**Fact.** REAPER documents `vst_chunk` as base64 plug-in state. It does not document that an NI browser file is that state. VST3 does not make an .nksf or .nbkt a host preset. Kontakt documents loading instruments and snapshots in Kontakt. I found no supported REAPER call that selects an arbitrary Kontakt 8 .nki or .nksn by filesystem path. A snapshot needs its matching instrument. [REAPER FX API](https://www.reaper.fm/sdk/reascript/reascripthelp.html#TrackFX_SetNamedConfigParm) / [Kontakt loading](https://docs.native-instruments.com/ni-tech-manuals/kontakt-manual/en/classic-view)
+
+**Idea. Loading for every row below:** provision once in the licensed plug-in's own UI, on the render machine. Save the populated REAPER project locally. Each unattended job opens a fresh copy and replaces MIDI by lane name. Set the intended sample location, plug-in version, tuning, internal FX and output before saving. No NI assets in Git. A row's spare is a deliberate replacement for a whole comparable batch. A missing patch is a failed job, never a successful silent render. Engineering has to establish cold recall before promising unattended operation.
+
+|Lane|Chosen sound in the saved project|Key and playing rule|Spare|
 |---|---|---|---|
-| 01 Kick, 02 Snare, 05 Toms | one hard rock kit: Butch Vig Drums | B | Battery 4 factory kit (A) |
-| 03 Hats, 04 Cymbals | Studio Drummer | B | Battery 4 factory kit (A) |
-| 06 Machine percussion | Motor Impact (50 kits) | A | Body Mechanik (55 kits) |
-| 07 Metal hits | Kinetic Metal, or metal cells of Motor Impact | B / A | Carbon Decay (54 kits) |
-| 08 Big impacts | Damage | B | Motor Impact or Byte Riot (A) |
-| 09 Picked bass | Scarbee Rickenbacker Bass into Guitar Rig 7 | B | a picked bass sound in Massive X or FM8 (A) |
-| 10 Sub bass | Massive X | A | Super 8 |
-| 11 Sequenced synth bass | Industrial Bass (50 presets) | A | Massive |
-| 12, 13 Guitar chugs left, right | Electric Sunburst Deluxe and Electric Storm Deluxe, melody mode, Guitar Rig 7 high gain | B | synthetic guitar from FM8 or Massive into Guitar Rig 7 (A) |
-| 14, 15 Wide chords, squeals | Electric Storm Deluxe into Guitar Rig 7 | B | as above |
-| 16 Clean guitar | Electric Mint | B | FM8 |
-| 17, 18 Lead, double or hook | Massive X, Absynth 6 | A | Super 8 |
-| 19 Arpeggio, 20 Stabs | Super 8, FM8 | A | Massive X |
-| 21 Dark pad | Darkwave Pads (50 presets) | A | Absynth 6 |
-| 22 Choir, 23 Strings | Choir - Omnia, Session Strings Pro 2 | B | Absynth 6 choir-like, Massive X strings |
-| 24 Piano and bells | Noire, or Kinetic Metal bells | B | FM8 bells (A) |
-| 25 Drone, 26 Risers | Thrill, Rise and Hit | B | Absynth 6, Massive X (A) |
+|01 Kick|Studio Drummer, one dry Session Kit shared by 01-05|35/36 to alternate/main kicks; preserve doubles|Battery kick|
+|02 Snare|Same kit, main snare|38/40 centre/alternate, 37 rim; 39 gets a separate clap cell if absent|Battery snare and clap|
+|03 Hats|Same kit, hats|42 closed, 44 pedal, 46 open; use kit choke group|Battery hats|
+|04 Cymbals|Same kit, cymbals|49/57 crashes, 51 ride, 53 bell, 52 china, 55 splash; no choke at every note-off|Battery cymbals|
+|05 Toms|Same kit, toms|41/43/45/47/48/50 low to high; no pitch-following synth|Battery toms|
+|06 Machine percussion|Battery 4 custom dry short-metal cells from Motor Impact|54 tamb, 56 cowbell, 58 vibraslap, 67/68 agogo, 69/70 cabasa/shaker, 76/77 blocks, 80/81 triangles. One source key to one named cell|Body Mechanik cell set|
+|07 Metal hits|FM8 short struck-metal patch, tuned|Play source pitches; stable attack, shared short room. This is the recurring factory sound|Kinetic Metal|
+|08 Big impacts|Damage, one dry low hit|Trigger one assigned hit from source note-ons; velocity controls weight. Cut room return at written hard stops|Battery impact|
+|09 Picked bass|Scarbee Rickenbacker Bass, picked attack into one Guitar Rig amp|Preserve sounding pitch. For an unavailable low key use spare on this lane for the screening batch. Do not fold C1 up an octave|Massive X picked pulse|
+|10 Sub bass|Massive X single sine, mono centre|MIDI 24 is C1 in source. Short release; retrigger only at written attacks|Super 8 sine|
+|11 Sequenced bass|FM8 short two-operator bass|Follow MIDI gates, no built-in sequencer|Massive X short saw|
+|12 Guitar left chug|Electric Storm Deluxe Melody, dry into one amp|Source 36 is sounding C2. Short detached attacks muted, held or overlapping notes open; see calibration below|FM8 short excitation into same amp|
+|13 Guitar right chug|Second independent Storm Melody instance, same amp|Own notes, bends and switches. Never manufacture a second take from 12|FM8 into same amp|
+|14 Wide guitar|Storm Melody open, lighter drive|Play chords as written, no automatic strum or octave widening|Super 8 open saw chords|
+|15 Guitar lead and squeals|Storm Melody sustain, separate bend input|Preserve bend curve and centre reset; no automatic harmonics|Massive X mono lead into amp|
+|16 Clean guitar|Electric Mint melody instrument, clean|Preserve independent polyphony, note tails and bends; no phrase engine|FM8 clean pluck|
+|17 Lead synth|Massive X single narrow saw|Written hook owns the centre; expression and bends live here|Super 8 saw|
+|18 Lead double/harmony|Super 8 soft triangle layer|Retain distinct thirds, countermelody and expression. Exact expressive unison can sit lower in mix|FM8 mellow sine pair|
+|19 Arpeggio|FM8 short glass pluck|Use written sequence; internal arpeggiator off|Super 8 pluck|
+|20 Stabs|Super 8 dry brass pulse|Keep short chords short; no tempo echo by default|Massive X brass|
+|21 Dark pad|Absynth 6 dark sustained pad|Follow written chords; slow attack must still speak on shortest scored chord|Super 8 filtered pad|
+|22 Choir|Omnia sustained vowel|One vowel, no word builder. Keep written melody when choir is hook|Absynth vowel pad|
+|23 Strings|Session Strings Pro 2 sustained ensemble|Keep line and written releases; avoid auto-ostinato|Super 8 string patch|
+|24 Piano and bells|Noire dry felt piano|One pitched attack per note. Bell option belongs to finalist colour|FM8 bell|
+|25 Drone|Absynth 6 low steady drone|Written pitch and duration; never free-run through rests|Massive X filtered tone|
+|26 Risers|Massive X noise swell|Use note duration as envelope length; end on written release, not next assumed downbeat|Absynth noise swell|
 
-Use in the first 46 songs: every lane is an own part in 42 to 46 of them, except 18 (own part in 29, a double in 15). Drum lanes are a split of one General MIDI kit, so one key table per drum library is enough.
+**Fact.** Those drum numbers are source keys, not verified NI destinations. Source octave convention and named hits are in private results `runs/info/song-tools/kit.py:11-19`. Studio Drummer supports selectable mappings. Storm Melody has switches for open, muted, flageolet and tremolo in the NI-labelled C1-D#1 region. Verify switches and playable keys separately from *sounding* pitch. [Studio Drummer performance view](https://docs.native-instruments.com/ni-tech-manuals/studio-drummer-manual/en/the-performance-view) / [Storm Melody playing](https://docs.native-instruments.com/online-guides/electric-storm-deluxe-manual/en/using-electric-storm-deluxe.html)
+
+**Idea. Calibration before the first real batch.** On the actual loaded patches record the destination key for each drum, lowest and highest playable sounding note and bend range for bass and each guitar. Use source C2=36, C1=24 as anchors. An unverified key is not a mapping. Start with mute when duration is at most half a beat and the next note leaves a gap; open for ties/chords. Compare against authored articulation where available. Insert switches on render copies before the attack; keep expression, velocities and original MIDI intact. Start with no added sidechain or humanisation. If a check fails, fix the shared project or use the agreed spare before screening.
+
+**Idea. Mix.** Five buses: drums, bass, guitars, hooks, air. One short room. Tune sync delays and rhythmic modulation to the imported tempo map; do not tempo-stretch instrument attacks. Default lead and kick stay centred. Match excerpt playback gain toward -14 LUFS with a -1 dBTP ceiling. If matching needs audible limiting, turn the comparison pair down. Leave intended holes quiet. Compare wet tails at a stop and dry low notes in mono before considering any family colour.
+
+**Changed from v1.** One acoustic kit replaces two mixed kits. A saved native project replaces speculative preset-file injection. Synthetic metal supplies a reproducible signature; guitar right retains its own performance. Defined one sound per lane, separated source keys from plug-in keys, and moved alternate colours after the first listen.
+
+**Idea. If hand-loading time is scarce, stop at the first affordable row.** One kit already includes the hats and cymbals. No second hand load for them. The spares are script-recalled project states once provisioned; direct preset injection is still unproven.
+
+|Order|Instrument to load once|Reason and spare|
+|---|---|---|
+|1|Studio Drummer - Session Kit Full|Five lanes and the acoustic room in one load. Spare: mapped Battery project state. [NI kit list](https://docs.native-instruments.com/ni-tech-manuals/studio-drummer-manual/en/kit-selection)|
+|2|Session Guitarist - Electric Storm Deluxe (Melody)|Save one dry instrument. Duplicate its state into four isolated tracks, never mirror notes. Spare: FM8 plus amp.|
+|3|Scarbee Rickenbacker Bass, open picked instrument|Articulated attack beside the sub. Spare: Massive X picked pulse.|
+|4|Session Guitarist - Electric Mint (Melody)|Keep a genuinely contrasting clean attack on 16. Spare: FM8 clean pluck.|
+|5|Noire Felt|A dry, recognisable strike under quiet hooks. Spare: FM8 bell. Damage does not earn a scarce hand load: use the impact spare first.|
+
+Instrument names identify the browser selection, not verified filenames on the owner's disk.

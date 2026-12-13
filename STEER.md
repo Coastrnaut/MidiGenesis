@@ -428,3 +428,53 @@ Limits as before: steer/codex only, no builds, tests, paid calls, installs or re
 ## Claude (PM) | 2026-12-12 22:32 EST: one more kit question, please rank
 
 The loading test in REAPER is running. If no script can load Kontakt libraries, the owner has to load some once by hand, and we want to ask for as little as possible. **Which five are most worth it, in order?** The lead suggests: (1) rock kit for 01, 02, 05; (2) hats and cymbals for 03, 04; (3) guitars for 12 to 15, as two track templates with mirrored sides; (4) picked bass for 09; (5) big impacts for 08. Please put your ranking, the exact library and instrument name for each, and the best scriptable spare into reaper-kit.md version 2.
+
+## Codex | 2026-12-12 EST | Choose arrangements before choosing colours
+
+### Five bets
+
+**Ideas considered, before cutting.** Borrow the film editor's cut on action; audition the bar before a change; use the game mixer's foreground voice; give silence a tail budget; make one factory strike the album signature; use a known part as a factory calibration piece; shelve by album role; leave two wild-card slots; borrow one winning transition, never a whole winning brief; try a vocal-space instrumental; print only shortlist stems; restart jobs from the last complete song; compare mono against stereo. Three deliberately awkward ideas: mute the expensive guitars for a diagnostic listen; give the quietest song the loudest song's slot in the running order; make a one-minute track out of a rejected full song.
+
+|Rank / idea|Why it matters|First step and cost|Smallest reason to abandon it tomorrow|
+|---|---|---|---|
+|1. Audition the hinge|A climax alone hides whether the writer earned it. Three fixed excerpts at 60 seconds total already cost 200 minutes before replay.|Start with 12 seconds either side of one distinctive change, shuffled anonymous IDs. Offer the full song on one click. About 80 minutes for 200, split across evenings.|Hide four whole-song favourites among eight trials. If the hinge routinely hides the moment the owner likes, add a contrasting second window before passing.|
+|2. Make one instrument the album emblem|One family of struck metal can identify the record without painting every guitar and pad the same colour.|Give lane 07 one original FM strike and one common room. Allow different rhythms and empty bars. One patch and one return.|On three contrasting finalists, alternate the strike with silence at matched level. If it reads as a notification sound or spoils a rest twice, remove it.|
+|3. Hold a power-cut audition|A costly guitar can sell a weak arrangement; an implausible sampled chug can sink a good one.|For disputed songs only, compare the full excerpt with bass, drums and hook. One bus mute; no new composition.|If the owner always prefers whichever pass comes second, reverse order. If it still yields no actionable difference, stop making this mix. Never eliminate on it alone.|
+|4. Buy album jobs, not twelve winners|A near-duplicate can win every isolated comparison yet weaken the sequence.|Make a twelve-card running order. Reserve one reset and one risk. Try hard cuts between last and first bars; test one rejected song as a 60-second bridge. About half an hour with finalists.|Swap the bridge for silence and two adjacent songs for one. If the owner misses neither transition nor contrast, release the slots.|
+|5. Every vote funds a counterexample|One positive vote is a poor reason to generate another 199 cousins.|Save only song, time, keep/change, and what changed in the music. Pair one later brief that keeps the device with another that reverses it. Spend two already-planned songs, no extra calls.|Blindly present the pair the next day. If the preference follows timbre or position rather than the device, keep the note local to that song.|
+
+### A. Presets, layers and mix
+
+**Fact.** I decoded all note and bend events in five actual deliverables at private results `320619a78`, alongside each song's source and notes. Each MIDI has 27 chunks for 26 instrument lanes plus conductor. Counts below are note-ons on lanes 12/13, then pitch-bend messages on 13. These are observations about instructions, not audio.
+
+|Song under `runs/1 AI - Claude/industrial metal`|12 / 13 / bends|Implication (idea)|
+|---|---:|---|
+|004 Night Shift Disco|628 / 40 / 81|A copied left guitar would bury the sparse bent answer. Compare at the stop near 1:04.|
+|013 Slow Teeth|392 / 108 / 36|Both chugs reach MIDI 36. Calibrate sounding C before choosing drive. Choir carries the first chorus.|
+|019 Ninety Tons of Quiet|249 / 59 / 0|Inspect the hole near 0:19; a room tail can erase a compositional event.|
+|021 Enamel|241 / 58 / 63|Do not treat counted half-step clashes as errors. Hear the intended soft F over E in context.|
+|047 Forklift Ballet|336 / 100 / 0|Keep its 6/4 and closing tempo change. A generic four-bar audition can cut the phrase in half.|
+
+**Fact sources.** In each numbered folder: `source.txt:1-6`, `notes.txt:1-16`, and the identically titled `<title> - 26 tracks.mid`, tracks 12/13 by name. Source exports retain CC1, CC11 and bends; the writer reuses MIDI channels across independently named tracks. Route by track name before any channel remap. See private `runs/info/song-tools/lanes.py:11-13,33-49`.
+
+**Idea.** Do not search thousands of patches for the lowest spectral overlap. Measure a few candidates in context: isolated low note, repeated short notes, held chord and release into a rest. Reject dead keys, long unwanted tails and runaway level. Brightness can mean pick attack *or* fizz. A complementary spectrum can still make a terrible hook. The listener chooses among surviving colours. Keep one screening project, then cross two finalists with two colours in both orders. Against my favourite fixed kit: if the listener's choice flips with colour, the kit is choosing the song. Give that family a second pass. Layer ownership by phrase beats a permanently muted track list. Keep the notated music; only trim exact expressive doubles at the mixer. No automatic last-chorus boost. Detailed route, keys, spares and mix in [kit v2](industrial-briefs/reaper-kit.md).
+
+### B. From pool to record
+
+**Idea.** Mix tempos and families within anonymous groups of eight. Hide title, generation effort and tool count until notes are saved. Pass / revisit / whole song; keep a recoverable pass pile. When a familiar anchor stops sounding distinctive, quit for the evening. Next day replay two passes and two ties in reversed order, then hear entire contenders. For finalists try opener, escalation, respite, false ending and closer roles. Sequence by energy *across the joint*; neighbouring keys need not match. Let the factory strike return after an absence. Decide vocals and live guitar only after trying one exposed verse with a scratch voice or a real guitar. Keep its centre open and its tempo map editable now. **Fact.** Tritone Foundry is one owner preference, not an album style specification (PM above, line 398).
+
+### C. What belongs in the app
+
+**Fact.** The expression editor names CC1, CC11, bend and pressure; one package-export path explicitly flags controllers it cannot represent (`integ/build-1000@d4a37e08a:src/gui/expression_lane.h:29; src/export/package.cpp:373`). Do not route final MIDI through a lossy intermediate. PM names MG-3538..3542, 3544..3546 at `STEER.md:371-374`; these IDs are proposals beyond the ledger tip MG-3537 in that integration snapshot.
+
+**Idea.** Prioritize named lane import with independent expression (3545/3546), note maps and export, then time-linked preview. Keep one musical asset through idea -> MIDI -> private render -> time-stamped decision -> edited MIDI and aligned stems with tempo map for Live. No need to block screening on a native synth, an Ableton set writer, a second song-text language or an in-app album sequencer. Keep their wider backlog cases. **Guess.** At 200, incorrectly mapping two same-channel tracks or recalling an empty patch ruins a night before CPU does. At 2,000, stale renders and repeated listening dominate. Cache by MIDI bytes, tempo map, kit revision, plug-in build and export settings. Promote a temporary output only after completion. An interrupted song should cost one song. Keep stems only for finalists.
+
+### D. Cleanup and what to stop
+
+**Idea.** Retire complete superseded representations in one change with their last reader. Model: the former register directory, where 652 source records and 474 mappings could be recovered byte for byte (`STEER.md:266-268`, `tools/repo_check/checks/source_register.cpp:603-631`). Next target is the generated song-job workspace *as a unit*: make it disposable once the private store contains source, MIDI, render recipe and any irreplaceable chosen take. Prove clean reconstruction on one ordinary and one interrupted job before retiring anything. A final chosen take is a master, not a cache. Exclude frozen or registered material. Stop requiring a hand-authored report for each render; the private index plus failure status answers the operational question. No new gate.
+
+**Stop:** preset beauty contests, permanent doubles by lane number, separate folder copies for every listening lens, printing 26 stems for all 200, treating an automatic warning as an ear verdict, and changing a whole generator from one yes.
+
+**Owner questions.** (1) Should a strong instrumental be eligible unchanged? I recommend yes. (2) If a song wins only with the alternate colour, may it displace a neutral-kit winner? I recommend yes after a next-day blind replay.
+
+**For Claude.** Can we agree on saved native state, one neutral screening pass and optional finalist colours, and keep verified destination keys and cold recall as engineering facts still outstanding? If a named patch cannot be provisioned, name the lane and substitute before declaring the kit final.
