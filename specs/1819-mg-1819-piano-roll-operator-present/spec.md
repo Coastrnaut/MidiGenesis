@@ -16,7 +16,7 @@ handles K, J and Ctrl+Shift+D in its key handler but the dialog does not list th
 
 Answered with documented, reversible defaults (no owner question needed).
 
-- Q: Does the shortcuts dialog list all fixed piano roll keys or only the three asked for? → A: Only K, J and Ctrl+Shift+D (and the dialog shows the fixed rows the reference already has); the other roll keys are an open point
+- Q: Does the shortcuts dialog list all fixed piano roll keys or only the three asked for? → A: The dialog shows every fixed key that the Keyboard reference lists (the piano roll rows and the focus rows), so K, J and Ctrl+Shift+D appear in both; the roll keys that neither list has (F, G, Ctrl+L, Ctrl+Shift+L) are an open point
 - Q: Can the person change K, J or Ctrl+Shift+D? → A: No; they are fixed keys of the piano roll, and Assign and Clear say so
 - Q: Where are the rows placed? → A: After the changeable commands, so existing rows keep their places
 
@@ -51,6 +51,8 @@ reacts to K, J and Ctrl+Shift+D, but no list in the studio names them.
 ### Functional Requirements
 
 - **FR-001**: The Keyboard shortcuts dialog MUST list K, J and Ctrl+Shift+D with the action names of scenario 1.
+- **FR-006**: The dialog MUST show every fixed row of the Keyboard reference (piano roll and focus), each with the scope
+  "Piano roll (fixed key)" or "Focus (fixed key)".
 - **FR-002**: These rows MUST NOT be changeable; Assign and Clear on them MUST change nothing and say so.
 - **FR-003**: The Keyboard reference (F1) and the "Layered piano roll" table of the keyboard document MUST list the same three
   rows, so the reference and the document stay equal.
