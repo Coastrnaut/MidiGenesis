@@ -18,3 +18,9 @@ titles are right. The song behind them was not always the one described, four ga
 in 4/4 unless the text named the metre; a tempo above 200 became 200 without a word; and the guide still told people
 to pass --title. Known and left: only straight double quotes state a title, so a title in curly or single quotes is
 read as ordinary words. Nothing was run; nobody has heard a song made from a brief with a preset.
+
+Second correction after the lead's read (amendment 001, tasks T014 to T017). Tried by hand with the compiled program
+against one built before the corrections: briefs at 220 and 30 BPM, a brief without details with the presets pop and
+jig, a jig with the preset pop and a brief without a preset give the same project files byte for byte; the first two
+now also say that the tempo was moved to the limit. A jig without a preset differs on purpose: 6/8 instead of 4/4. The
+test was compiled, not run.
