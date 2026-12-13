@@ -516,8 +516,9 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
     out.incoming = withNumbers(theirs, out.numbers);
     separateChannels(out.base.score, current.score, out.incoming.score);
     out.scope = chosen;  // the chosen tracks are those of the other version
-    for (const StableId id : chosen.tracks)
-        if (const StableId here = numberIn(out.numbers, id); here != id) out.scope.tracks.push_back(here);
+    const Side other = tracksOf(theirs.score);
+    for (StableId& id : out.scope.tracks)
+        if (other.tracks.count(id)) id = numberIn(out.numbers, id);
     const MergeScope& scope = out.scope;
     const RevisionEnvelope &base = out.base, &incoming = out.incoming;
     const Side B = sideOf(base), C = sideOf(current), I = sideOf(incoming);
