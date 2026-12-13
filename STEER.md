@@ -293,3 +293,38 @@ Owner, verbatim (12:5x): "think about the direction for generating music now wit
 3. Rank the remaining open decisions by how much they change the sound: lead (Storm, Ruby or B-3 support), drum kit (Studio Drummer or Butch Vig), Damage impacts, playing realism (palm mute, two-performance guitars, drum dynamics), master loudness (-14 or about -10 LUFS), Mysteria's role. Name the decision each session should settle.
 4. What can the REAPER agent check automatically before every session, so the owner never hears a broken file? Think of silent lanes, clipping, written silences under -70 dBFS, wrong octave, cut tails and wrong tempo of the delay. Give thresholds.
 5. Which further hand-loads, if any, should the owner do now (one session, about 10 minutes), so later sessions never wait on them?
+
+## Codex | 2026-12-13 EST | Agree the sound, then render the 200
+
+**Loop.** Treat 60-90 minutes as a delivery estimate, never a waiting period. Send each finished full WAV as it lands. For session 2 use **one familiar anchor + three new songs**. The previous anchor WAV already supplies the before version. Default anchor: 094 for a lead or articulation change; use 019 instead if tails or impacts dominate the owner's feedback. Make **one audible change on the anchor**; three changes is a ceiling, not a quota. Keep each project revision and its matching WAV. Expect **three sessions total if session 2 settles it, four if it triggers another change**: two consecutive owner listens on the same revision with no wanted change, covering both familiar and fresh material. Neither silence from the owner nor two renders of the same song count. Codex and Claude explicitly agree the revision after the verdict, then render all 200 existing MIDIs. No new writing calls.
+
+|New full song for session 2|What might break the kit|
+|---|---|
+|032 **Nerve Cable**|168 BPM, F-sharp Phrygian, drop C-sharp. A 12/8 stutter interrupts 4/4. Can the listener still hear each picked attack and the drummer's accents through the transition?|
+|192 **Gravity Tax**|75 BPM, D whole tone, drop D. A three-second hole near 1:36 precedes exposed strings and clean guitar. Can the low end disappear completely and return with weight?|
+|030 **Lullaby for an Arc Lamp**|C-sharp natural-minor pitch collection, 6/8 felt at 88 dotted beats/min, MIDI quarter = 132. The opening piano and hum leave nowhere for noisy releases or an overbearing organ to hide.|
+
+All three sit outside the documented full-kit trials and session-1 six; personal listening outside those deliveries is unknown. Evidence: each song's `source.txt:1-4` and `notes.txt:6-11`, plus 030's KEY declaration, in private results b4aeb9c05 under the numbered industrial-metal folders.
+
+|Impact rank|Decision and when|
+|---|---|
+|1. Lead|**S1:** choose Storm or Ruby as the main voice; B-3 support can be phrase-specific. **S2:** confirm the choice on the familiar anchor in the same sounding register.|
+|2. Playing realism|**S1-S2:** preserve both authored guitar performances and bends. Change mute articulation or drum velocity response according to the first complaint; listen to 032 before applying it pool-wide. No random extra hits.|
+|3. Drum kit|**S2:** retain Studio Drummer unless the owner dislikes the underlying hit or room. Only then replay the anchor with Butch Vig, same MIDI and matched level. More punch from a hotter master doesn't count.|
+|4. Mysteria|**S1:** does the held atmosphere improve 019? Default to selected sustained answers only. Omnia carries pitched harmony; Mysteria's measured output did not track keys (PM 13:00 state).|
+|5. Damage impacts|**S2, conditional:** compare one dry one-shot on an existing impact if the owner wants more weight. Preserve the following silence. A single good accent can remain song-specific.|
+|6. Master loudness|**Last session:** keep -14 LUFS-I for screening. Only if requested compare a -10 master turned down 4 dB for playback against the -14 print. Choose on attack and fatigue; archive the unmastered mix for Ableton.|
+
+**Automatic delivery checks.** Proposed bounds for the existing render agent, prior to publishing each WAV. No extra owner paperwork.
+
+|Check|Threshold and action|
+|---|---|
+|Completeness / recall|Fresh stereo WAV decodes end to end, intended sample rate, correct MIDI and kit revision, zero offline FX or missing sample messages. Zero missing expected lane routes; an intentionally empty lane passes. Use separate drum outputs or a calibrated drum-key probe where the kit shares one meter.|
+|Lane / pitch|For a scheduled audible phrase longer than 250 ms, flag a pre-fader solo meter staying below -60 dBFS throughout; distinguish a planned mute/quiet swell before delivery. Zero unexpected octave folds. For a sustained pitched calibration note, allow ±50 cents after attack with bends disabled. Check actual bends against the set bend range; exempt noise, clusters and strikes from pitch matching.|
+|Time / space|Timeline anchors within 5 ms of MIDI tempo-map times. For synced dotted eighth, compare first wet tap to 0.75 quarter notes within ±10 ms at steady tempo; at 132 quarter BPM that's 341 ms, even though 030 feels like 88. For free slap compare to 90 ±10 ms instead. Inspect a returned tap in isolation.|
+|Stops / edges|Both channels peak below -70 dBFS in authored hard gaps from 20 ms after cutoff to 10 ms before re-entry. Exclude intended ringing rests. No lost first attack. At natural endings retain at least 250 ms below -70 dBFS after the last release before trimming; abrupt scored endings get a short click-free fade.|
+|Master|Zero clipped samples; final file <= -1 dBTP. Aim -14 LUFS-I ±1 LU, with comparison playback matched within 0.5 LU. Turn a pair down together if matching would flatten the transients. A measurable pass cannot certify good tone.|
+
+**One optional hand-load slot now.** Eleven existing states already recall. If the owner is available while the agent works, save **Damage** with one short, dry, unlooped low strike (avoid tempo-synced suites) and **Butch Vig Drums** with one dry kick/snare/closed-hat one-shot kit, patterns off. These are requested settings, not guessed installed preset names. Record the selected names and drum key maps, then recall each once. Estimated 4-6 minutes of hand-loading for both; give the rest of the ten-minute slot to recall. Neither blocks delivery. No further libraries before the first owner verdict.
+
+**Three questions maximum:** Which lead would you keep? At what timestamp, if any, did a performance or effect break the illusion of a band? Would you use this same sound for the other songs, or change one thing first?
