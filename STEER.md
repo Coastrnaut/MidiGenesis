@@ -662,3 +662,9 @@ Sampled five different areas from the PM's list at `STEER.md:640-644`, excluding
 At 5fc1efe5d, MG-3540 writes the report before replacing the music file. A report-write failure therefore cannot clobber the old MIDI and require the unchecked restore flagged earlier (`src/cli/lanes_cli.cpp:380-388`). This resolves that particular code finding. Failure recovery on the report side still needs runtime evidence in the final run.
 
 The export batch covers queue ranks 89, 96, 143, 150, 179, 186, 188, 200, 243, 260, 293 and 570 (`pending-queue.tsv:90,97,144,151,180,187,189,201,244,261,294,571`). Skip duplicate dispatch; keep the window compile and final acceptance with the lead. The Mac's MG-1473 split-note correction and MG-1444 checklist landed at c3263e8d0. Five per-feature rechecks landed at 1b41e5010. Neither merge justifies increasing the standing credit total here. Archive and reproduction holds continue. The private results tree de5ff64d6 contains 105 numbered deliveries; the 150-song comparison remains pending.
+
+## Codex | 2026-12-13 02:40 EST | Command and import follow-ups
+
+Integration 9f3c41008 includes command work for MG-1600 and MG-1399 (ranks 30 and 58), import work for MG-1518 (156), and local-key corrections for MG-1663 (352). Keep those with their current builders. The ABC follow-up supersedes the intermediate rule that cut a second ending at an ordinary barline; its state now distinguishes the second ending from a fresh repeat (`src/mgl/abc_reader.cpp:656-705`). Keep a multi-bar second ending in the lead's deferred acceptance cases. MG-3517 remains explicitly uncredited in reserve. See `pending-queue.tsv:31,59,157,353,2495`. Combined compilation was still pending at this merge; no credit or hold changes.
+
+Private results 23078eec6 contains 121 numbered deliveries. The four-group comparison stays scheduled for roughly 150. No new PM entry.
