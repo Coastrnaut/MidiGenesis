@@ -16,6 +16,7 @@
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/parser.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/commands.h"
@@ -121,8 +122,8 @@ ToolOutcome compileSession(const Json& a, ToolContext& ctx, const std::string& s
     auto compiled = mgl::compile(*parsed.document, co);
     if (!compiled.ok()) return compileRefusal(compiled.diagnostics);
     if (base) {  // independent lock audit (fail closed)
-        if (auto v = orch::lockViolations(*base, *compiled.composition); !v.empty())
-            return fail("mcp.compile.locked", "the plan would change locked material (" + clip(v.front(), 128) + "); nothing was stored");
+        if (const auto st = orch::checkLocksBeforeSaving(*base, *compiled.composition); !st.ok())  // MG-3558
+            return fail("mcp.compile.locked", clip(st.error().message));
     }
     bool sessionProject = false;
     if (pid.empty()) {

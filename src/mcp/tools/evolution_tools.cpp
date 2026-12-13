@@ -34,6 +34,7 @@
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/state.h"
 #include "../music_context.h"
 #include "tool_support.h"
@@ -343,7 +344,11 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
         ind.tx = transactionOf(genes, ind.genome, baseRevision);
         mgl::Project copy = base;
         const auto receipt = mgl::applyTransaction(copy, ind.tx);
-        if (receipt.ok) {
+        if (receipt.ok && !orch::checkLocksBeforeSaving(base.score, copy.score).ok()) {
+            ind.rejected = "locks.refused";  // MG-3558: turned down here, so the search can go on with others
+            ++rejectedCodes[ind.rejected];
+            ++rejectedByGene[{ind.rejected, ind.rejectedGene}];
+        } else if (receipt.ok) {
             ind.accepted = true;
             ind.metrics = analysis::computeSymbolicMetrics(copy.score);
             std::string reject;

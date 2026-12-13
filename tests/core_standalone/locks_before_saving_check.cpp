@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "mg_test_main.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/compiler.h"
@@ -450,7 +451,7 @@ void unchangedCases(const Commands& x) {
 
 }  // namespace
 
-MG_TEST_MAIN(locks_before_saving_check) {
+MG_TEST_MAIN_ARGS(locks_before_saving_check, int argc, char** argv) {
     const std::string part = argc > 1 ? argv[1] : "";
     if (part == "function") {
         functionCases();
