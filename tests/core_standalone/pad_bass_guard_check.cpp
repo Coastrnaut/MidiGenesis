@@ -237,17 +237,17 @@ MG_TEST_MAIN(pad_bass_guard_check) {
         for (int b = 0; b < 8; ++b) line.push_back({0, ctx.barTick(b), bar, 38, 90});
         for (int b = 8; b < 12; ++b) line.push_back({0, ctx.barTick(b), bar, 41, 80});
         CHECK(!padBassFindings(line, ctx.timeMap, 0, 12).empty());
-        const auto fixed = guardPadBassLine(line, ctx, 0, 12, low, high);
-        CHECK(padBassFindings(fixed, ctx.timeMap, 0, 12).empty());
+        const auto repaired = guardPadBassLine(line, ctx, 0, 12, low, high);
+        CHECK(padBassFindings(repaired, ctx.timeMap, 0, 12).empty());
         for (int b = 8; b < 12; ++b)
-            CHECK(std::count_if(fixed.begin(), fixed.end(), [&](const Note& n) {
+            CHECK(std::count_if(repaired.begin(), repaired.end(), [&](const Note& n) {
                       return n.start == ctx.barTick(b) && n.duration == bar && n.pitch == 41 && n.velocity == 80;
                   }) == 1);
         const Note* lastBefore = nullptr;
-        for (const auto& n : fixed)
+        for (const auto& n : repaired)
             if (n.start < ctx.barTick(8) && (!lastBefore || n.start > lastBefore->start)) lastBefore = &n;
         CHECK(lastBefore && lastBefore->pitch != 41);
-        CHECK(covered(fixed) == covered(line));
+        CHECK(covered(repaired) == covered(line));
     }
     std::printf("pad_bass_guard_check: OK\n");
     return 0;
