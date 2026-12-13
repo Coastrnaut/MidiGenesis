@@ -92,9 +92,13 @@ struct AdditiveDrumSpec {
     Tick unit = 240;                   // ticks > 0; sum(groups) x unit must equal every requested bar's length
     int startBar = 0;                  // >= 0
     int bars = 1;                      // >= 1
+    // MG-3497: closed hats per unit (1..4, default 1 = the pattern as before). The unit (the fineness of the beat) and
+    // the hats' density are set apart: more hats never move a kick or snare. unit must divide by it (rhythm.bad_hats).
+    int hatsPerUnit = 1;
 };
 // Kick 36 on every group start (110 on the bar start, 96 others), snare 38 (100) on the last group start of each bar,
-// closed hat 42 on every unit (84 on group starts, 66 others); each hit lasts min(60, unit); sorted by start, then pitch.
+// closed hat 42 on every unit (84 on group starts, 66 others; with hatsPerUnit k, k - 1 more hats of 58 evenly inside
+// each unit); each hit lasts min(60, unit / k); sorted by start, then pitch.
 // Refusals (no output, no 4/4 fallback): gen.bad_meter (empty or non-positive groups, unit <= 0), rhythm.bad_span,
 // rhythm.meter_mismatch (names the first mismatching bar).
 Result<std::vector<Note>> additiveDrumPattern(const AdditiveDrumSpec& spec, const TimeMap& tm);
@@ -103,5 +107,37 @@ Result<std::vector<Note>> additiveDrumPattern(const AdditiveDrumSpec& spec, cons
 // rhythm.meter_mismatch, rhythm.bad_accent, rhythm.bad_tick (a note before tick 0).
 Result<std::vector<Note>> applyAdditiveAccents(const std::vector<Note>& notes, const std::vector<int>& groups, Tick unit, const TimeMap& tm,
                                                int accent = 24);
+
+// MG-3497 AC-2: counts read from the notes (never from the request): kicks (35/36), kicks on a group start, snares
+// (38/40), hats (42/44/46) and hats on a group start, over the bars the notes touch. Same refusals as the accents.
+struct AdditiveHitCount {
+    int kicks = 0, kickAccents = 0, snares = 0, hats = 0, hatAccents = 0;
+};
+Result<AdditiveHitCount> countAdditiveHits(const std::vector<Note>& notes, const std::vector<int>& groups, Tick unit, const TimeMap& tm);
+
+// MG-3497 AC-3: the hats (42/44/46) of `drums` in the spec's bars are replaced by the spec's hats; every other note
+// (kicks, snares, toms, anything outside the span) is kept exactly, so writing the hats again never moves a kick, and
+// other tracks (bass) are untouched by construction. Same refusals as additiveDrumPattern.
+Result<std::vector<Note>> rewriteAdditiveHats(const std::vector<Note>& drums, const AdditiveDrumSpec& spec, const TimeMap& tm);
+
+// MG-3497 AC-1: one request (`base`: unit, span, hats per unit, plus optional other parts) under two groupings. Per
+// grouping and role (kick, snare, hats, and each named part accented with applyAdditiveAccents) the report gives the
+// stated places (offsets in the bar: group starts; the last group start for the snare) and the places read from the
+// notes (kick and snare onsets, the louder hats, the onsets whose velocity the accent raised), and whether they agree.
+// `differ` names the roles whose places differ between the two groupings.
+struct AdditiveRolePlaces {
+    std::string role;
+    std::vector<Tick> stated, placed;
+    bool atStatedPlaces = false;
+};
+struct AdditiveGroupingComparison {
+    std::vector<int> groupsA, groupsB;
+    std::vector<AdditiveRolePlaces> a, b;
+    AdditiveHitCount countA, countB;
+    std::vector<std::string> differ;
+};
+Result<AdditiveGroupingComparison> compareAdditiveGroupings(const AdditiveDrumSpec& base, const std::vector<int>& groupsA,
+                                                            const std::vector<int>& groupsB, const TimeMap& tm,
+                                                            const std::vector<std::pair<std::string, std::vector<Note>>>& parts = {});
 
 }  // namespace mg::gen

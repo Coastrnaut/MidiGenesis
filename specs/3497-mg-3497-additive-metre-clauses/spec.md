@@ -1,0 +1,44 @@
+# Feature Specification: MG-3497 7/8 groupings by role, hat density apart, hats rewritten alone
+
+**Feature**: `3497-mg-3497-additive-metre-clauses` · **Created**: 2026-12-12 · **Status**: Implemented (tests written, not run)
+**Input**: ledger AC-1..AC-3 of MG-3497 (clauses of MG-1065 its work did not cover); lead 2026-12-12 21:19 EST ("7/8 groupings per role, new hats").
+
+## User Scenarios & Testing
+
+### User Story 1 (Priority: P1)
+
+As a musician writing in 7/8 I want to hear and read how 3+2+2 and 2+2+3 place each part's accents, so I can choose
+the grouping.
+
+**Acceptance Scenarios**:
+
+1. **Given** `midigenesis additive-compare --groups 3+2+2 --with 2+2+3`, **Then** for each grouping and role (kick, snare, hats) the stated places, the places read from the notes and whether they agree are printed, and the roles that differ are named (AC-1).
+2. **Given** `--hats-per-unit 2`, **Then** the hats double while kicks, kick accents and snares stay as with 1; every count is read from the notes (AC-2).
+3. **Given** a drum part, **When** its hats are written again with another density, **Then** every kick, snare and other note is kept exactly (AC-3).
+
+### Edge Cases
+
+- Groupings that fill different bar lengths, non-numeric or empty groups: refused (exit 5, `additive.bad_groups`).
+- Hats per unit outside 1..4 or not dividing the unit: refused (`rhythm.bad_hats`).
+- A part with no note on a group start is stated nowhere there (only its notes on group starts are stated).
+- `hatsPerUnit` 1 gives exactly the MG-1065 pattern (existing outputs unchanged).
+
+## Requirements
+
+- **FR-001**: `AdditiveDrumSpec::hatsPerUnit` (1..4, default 1, unchanged output at 1).
+- **FR-002**: `countAdditiveHits` reads kicks, kick accents, snares, hats and hat accents from notes.
+- **FR-003**: `rewriteAdditiveHats` replaces only the hats in the span.
+- **FR-004**: `compareAdditiveGroupings` reports per grouping and role the stated and found places, and the roles that differ; other parts are accented with `applyAdditiveAccents`.
+- **FR-005**: `midigenesis additive-compare` prints the comparison (exit 0 / 1 / 5).
+
+## Success Criteria
+
+- **SC-001**: `generators.additive_groupings_by_role`, `generators.additive_counts_from_notes`, `generators.additive_hats_rewrite_keeps_kicks` and `cli.additive_compare` pass in the owner's final test run.
+- **SC-002**: The MG-1065 tests and every existing x/8 output are unchanged.
+
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: "for each role" covers which roles? → A: kick, snare and hats of the additive drum part, plus any part passed to the comparison (the core test passes a bass); the command compares the drum roles.
+- Q: Should `song-from-source` take the hats density now? → A: not yet: its additive groups are not reachable from the plan file either; a later step (noted in the report).
