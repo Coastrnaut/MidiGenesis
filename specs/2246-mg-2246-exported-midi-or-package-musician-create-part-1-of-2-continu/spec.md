@@ -10,6 +10,17 @@
 MIDI without program changes. AC-4: production MIDI and bundle are offered in the guided export and as a `studio export` format. AC-2 and AC-5 were dropped from the
 ledger as duplicates.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Are chord symbols on by default? → A: No (confirmed by the lead). Existing scores keep their bytes.
+- Q: Why are bank selects left out with the program changes? → A: A bank select only prepares the next program change and could switch the producer's sound later.
+- Q: Does `--overwrite` replace a production folder? → A: No. The production export never replaces a folder; the message says to choose another one.
+- Q: In which part do the chord symbols stand? → A: In the first part that is not drums, once for the score.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Chord symbols in the score (Priority: P1)

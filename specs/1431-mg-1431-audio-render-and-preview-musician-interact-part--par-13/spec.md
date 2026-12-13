@@ -9,6 +9,16 @@
 **Input**: MG-1431: Before exporting, an articulation preview lists the keyswitch notes and controllers that each track will get, equal to what the export then
 writes.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: A separate command or an option? → A: An option of `midi-export`; the other options then mean the same in both.
+- Q: Are controllers listed one by one? → A: Those of the articulation map, yes. Lanes and the song's own controllers are counted per track, because a drawn
+  curve can have thousands.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Check the keyswitches first (Priority: P1)

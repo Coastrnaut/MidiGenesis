@@ -9,6 +9,16 @@
 **Input**: MG-1520: `midigenesis midi-export` with a `--dir` whose folders do not exist creates them and writes the files, as `midigenesis export` does.
 Today it stops with `production.no_parent`.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: When are the folders made? → A: After every check of the song and the options, directly before the first file. A refusal then has nothing to
+  clean up.
+- Q: Does the Studio create folders too? → A: No. It has a folder chooser, and three routes share one tested message for this case.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Export into a new folder (Priority: P1)

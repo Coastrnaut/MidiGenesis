@@ -9,6 +9,15 @@
 **Input**: MG-3481: A section clip that starts after a pitch bend and a program change carries both at its start. Today the clip starts with the bend at the
 centre. Other controllers in force are written or listed in the report.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Are other controllers written now? → A: No, listed as today. Writing them would change the bytes of existing clips, and the text allows the list.
+- Q: Does the report get a new format number? → A: No. The new entry appears only when there is something to list, so other reports keep their bytes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A clip sounds like the song (Priority: P1)

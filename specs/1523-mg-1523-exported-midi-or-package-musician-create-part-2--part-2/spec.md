@@ -8,6 +8,15 @@
 
 **Input**: MG-1523: Exporting with format 0 writes a valid single-track MIDI file that the importer reads back with the same notes.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Replace the usual file or add one? → A: Add. The manifest, the other checks and the reproduction of the bundle then stay valid.
+- Q: Shorten notes instead of refusing? → A: No. The text asks for the same notes; the message says which track to move to another channel.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A file for a hardware player (Priority: P1)
