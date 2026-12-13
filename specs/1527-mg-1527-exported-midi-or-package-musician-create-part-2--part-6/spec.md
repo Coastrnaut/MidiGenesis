@@ -37,21 +37,25 @@ A musician exports a song with `--song-marks`, works on the MIDI file elsewhere 
 
 - A mark with a wrong number, an unknown form or a length of zero is left out with a warning that names track and tick.
 - The lock of a chord is not written: a lock belongs to the project.
+- A chord without a length is not written. A chord that breaks another limit of the [data model](data-model.md), such as a name of
+  more than 64 bytes, is written, and the import leaves it out with the same warning.
+- A damaged mark is named by `midigenesis validate` with its text and counted in the warnings of `studio` commands. `analyze` shows
+  no import warnings, as for every other event that an import leaves out.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The export MUST offer an option that writes each chord with symbol, Roman numeral, root, bass, notes and length at its start.
+- **FR-001**: `midigenesis export`, `midigenesis midi-export` and `studio export` (formats mid and package) MUST offer an option that writes each chord with symbol, Roman numeral, root, bass, notes and length at its start.
 - **FR-002**: The import MUST read these chords back unchanged and in time order.
-- **FR-003**: A text that is no valid chord mark MUST NOT become a chord and MUST be reported when it carries the mark's name.
+- **FR-003**: A text that is no valid chord mark MUST NOT become a chord and MUST be reported in the warnings of the import when it carries the mark's name.
 - **FR-004**: Without the option the files MUST keep their bytes.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: 100 % of the chords of the checked songs come back equal.
+- **SC-001**: All chords of the test song come back equal: with a bass note, a Roman numeral, an unusual name and four notes.
 - **SC-002**: A file without marks gives 0 chords.
 
 ## Assumptions
