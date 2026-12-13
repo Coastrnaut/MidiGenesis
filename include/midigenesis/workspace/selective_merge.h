@@ -60,6 +60,8 @@ struct MergeConflict {
     std::string identity;  // note/track id, chord start tick, section start bar, constraint id, "plan"
     std::string reason;    // both_changed | delete_modify | add_add | locked | plan_not_merged | missing_track
     MergeValue base, current, incoming;
+    // MG-3557 amendment 001: whether this answer leaves the locked music of the current version as it is.
+    bool incomingFits = true, baseFits = true;
     bool operator==(const MergeConflict&) const = default;
 };
 
@@ -83,7 +85,24 @@ struct StagedMerge {
 // applied. Shared with MG-385 resolution. Errors: ws.merge.track (a note's track is not in `e`).
 Status applyMergeValue(RevisionEnvelope& e, MergeItemKind kind, const std::string& identity, const MergeValue& value);
 
+// MG-3557: a track that was there before the versions split and is missing in exactly one of them now. Its answer covers the track and
+// all its notes. Contract: specs/3557-mg-3557-merge-keeps-every-note/contracts/whole-track.md.
+bool isWholeTrackConflict(const MergeConflict& conflict);
 enum class MergeSide { Current, Incoming, Base };
+// The answer to a question about a whole track: the version it follows, and the track with all its notes (empty: no track).
+struct WholeTrackAnswer {
+    StableId track = 0;
+    MergeSide side = MergeSide::Current;
+    std::optional<Track> value;
+    bool removedByHand = false;  // a typed "no track"
+};
+WholeTrackAnswer wholeTrackAnswer(const StagedMerge& staged, StableId track, MergeSide side);
+// Puts all whole tracks of a merge in their place, or takes them out (amendment 001). `merged` has the answers about single notes
+// already. A track that stays keeps its notes and their numbers; a note whose number is in use elsewhere gets a new one (returned: old
+// and new number). A note that the chosen version has in another track goes there when its track goes.
+std::vector<std::pair<StableId, StableId>> placeWholeTracks(RevisionEnvelope& merged, const StagedMerge& staged,
+                                                            const std::vector<WholeTrackAnswer>& answers);
+
 // Sets what stands beside the tracks in the metadata of the song: whether the sound of a track is only for listening (MG-3552), and
 // which engine wrote which bars (MG-2232). Both follow the version that each track or bar of `merged` really came from; a track that is
 // gone takes both along, and locked bars keep theirs. `trackAnswers`: the side chosen for each track with a conflict. To be called when
