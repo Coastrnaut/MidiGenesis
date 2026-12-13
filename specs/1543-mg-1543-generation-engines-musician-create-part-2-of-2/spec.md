@@ -73,10 +73,12 @@ Autonomous run: each answer is the recommended reversible default (no blocking q
 
 ### Functional Requirements
 
-- **FR-001**: `seedIndependenceNote(registry, info)` MUST return: declared policy independent/limited → "seed-independent
-  (declared): <reason>" / "seed-limited (declared): <reason>"; measured same notes → "seed-independent (measured: seeds
-  1 and 2 give the same notes on the catalogue fixture)"; refused → "seed effect unknown (the engine refuses the
-  catalogue fixture)"; measured different → empty.
+- **FR-001**: `seedIndependenceNote(registry, info)` MUST return: declared policy independent → "seed-independent
+  (declared): <reason>"; otherwise from the measurement: refused → "seed effect unknown (the engine refuses the
+  catalogue fixture)"; same notes → "seed-independent (measured: seeds 1 and 2 give the same notes on the catalogue
+  fixture)"; different notes → empty for an open policy, "seed-limited (declared): <reason>" for a limited one. A
+  limited policy's reason is appended to the unknown and same-notes texts, so a limited engine that ignores the seed on
+  the fixture is still said to be seed-independent there.
 - **FR-002**: A predicate MUST tell pitched engines apart (a role other than Drums and Percussion).
 - **FR-003**: `ComposeRequest::reuseTheme` (default false) MUST make each later section of an earlier section's type
   and length restate that section's final theme-track notes, shifted, with the MG-621 strong-beat re-fit, and add a
