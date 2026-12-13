@@ -23,3 +23,5 @@ Tried by hand on 2026-12-13 with the built command line: a song of 20 parts on 9
 came back, one per channel. `studio export --export-report` wrote the report for mid, musicxml and package with the same version token, and refused production. The tests were not run.
 
 Coverage 7 of 7 requirements. No constitution conflict. One finding is open and waits for a decision.
+
+A finding that came in later, and its correction: [amendments/001.md](amendments/001.md).

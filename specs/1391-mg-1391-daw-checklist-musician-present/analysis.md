@@ -18,3 +18,5 @@ Read-only check of spec, plan and tasks on 2026-12-12.
 | The checklist of every export changes its text | low | Asked for by the acceptance text; song, stems and `stems.json` do not change. |
 
 Coverage 7 of 7 requirements. No constitution conflict. No open critical finding.
+
+A finding that came in later, and its correction: [amendments/001.md](amendments/001.md).

@@ -19,3 +19,5 @@ The documents of this feature were first written by script in one pass, and chec
 The window was not tried by hand, because no window may be opened on this machine tonight; code and tests were read. The side by side comparison has no fold and was looked at for that reason. The tests were not run.
 
 Coverage 4 of 4 requirements. No constitution conflict. No open finding.
+
+A finding that came in later, and its correction: [amendments/001.md](amendments/001.md).
