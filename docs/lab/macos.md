@@ -4682,6 +4682,13 @@ their tests. Each line names the feature, the file and what is needed; the lane'
   - Lead: audit rows for `backlog.cap_0181.ac01_engine_seed_sensitivity_reported`,
     `backlog.cap_0181.ac02_verse_theme_restated_and_refit` and
     `backlog.cap_0181.ac04_independent_bass_differs_in_pitch_only` (`tests/generators/CMakeLists.txt`).
+- **MG-1544 (pad and bass guard), GUI lane, CLI/MGL/MCP lanes and lead:**
+  - GUI: AC-1, a cancelled or superseded generator preview drops its late result
+    (`backlog.cap_0182.ac01_cancelled_preview_result_dropped`).
+  - CLI/MGL/MCP: a switch for `ComposeRequest::guardPadBass`.
+  - Lead decision: the guard is opt-in, so no song fixture moves. Turning it on by default would change songs whose pad
+    or bass holds one pitch.
+  - Lead: an audit row for `backlog.cap_0182.ac02_pad_bass_degeneracy_guard`.
 
 ### 2026-12-12 17:58 EST, Windows lead: new commit to compile, and one measure for album links
 
