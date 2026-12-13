@@ -8,25 +8,30 @@
 
 ## Requirement Completeness
 
-- [x] CHK001 Are all ways covered in which bars get another engine: plan, assistant, window, variant, edit placed again? [Completeness, Spec §FR-003]
-- [x] CHK002 Is it stated when no list is shown? [Completeness, Spec §Edge Cases]
+- [ ] CHK001 Are all ways covered in which bars get another engine: plan, assistant, window, variant, edit placed again? [Completeness, Spec §FR-003]
+- [ ] CHK002 Is it stated when no list is shown? [Completeness, Spec §Edge Cases]
 
 ## Requirement Clarity
 
-- [x] CHK003 Is it clear from which number bars are counted and whether the last one is included? [Clarity, Spec §FR-001]
-- [x] CHK004 Is it stated which engine bars without notes, theme bars and silent bars have? [Clarity, Spec §Clarifications]
+- [ ] CHK003 Is it clear from which number bars are counted and whether the last one is included? [Clarity, Spec §FR-001]
+- [ ] CHK004 Is it stated which engine bars without notes, theme bars and silent bars have? [Clarity, Spec §Clarifications]
 
 ## Requirement Consistency
 
-- [x] CHK005 Do FR-001 (list when the engine was only renamed) and FR-004 (same answer as before) agree? [Consistency]
+- [ ] CHK005 Do FR-001 (list when the engine was only renamed) and FR-004 (same answer as before) agree? [Consistency]
 
 ## Scenario Coverage
 
-- [x] CHK006 Are moved sections, songs without a plan and unreadable records covered? [Coverage, Spec §Edge Cases]
+- [ ] CHK006 Are moved sections, songs without a plan and unreadable records covered? [Coverage, Spec §Edge Cases]
 
 ## Acceptance Criteria Quality
 
-- [x] CHK007 Can "each bar once" be decided from the answer alone? [Measurability, Spec §SC-001]
+- [ ] CHK007 Can "each bar once" be decided from the answer alone? [Measurability, Spec §SC-001]
+
+## Questions added in the run of its own (2026-12-13)
+
+- [ ] CHK008 Is it said what becomes of the record when two versions of a song are merged? [Gap, Spec FR-003]
+- [ ] CHK009 Is it said which bars a regeneration counts for when locked notes stay inside a bar? [Clarity, Spec FR-003]
 
 ## Notes
 

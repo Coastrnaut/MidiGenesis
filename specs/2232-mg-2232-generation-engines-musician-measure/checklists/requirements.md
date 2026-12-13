@@ -6,38 +6,38 @@
 
 ## Content Quality
 
-- [x] No implementation details (languages, frameworks, APIs)
-- [x] Focused on user value and business needs
-- [x] Written for non-technical stakeholders
-- [x] All mandatory sections completed
+- [ ] No implementation details (languages, frameworks, APIs)
+- [ ] Focused on user value and business needs
+- [ ] Written for non-technical stakeholders
+- [ ] All mandatory sections completed
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain
-- [x] Requirements are testable and unambiguous
-- [x] Success criteria are measurable
-- [x] Success criteria are technology-agnostic (no implementation details)
-- [x] All acceptance scenarios are defined
-- [x] Edge cases are identified
-- [x] Scope is clearly bounded
-- [x] Dependencies and assumptions identified
+- [ ] No [NEEDS CLARIFICATION] markers remain
+- [ ] Requirements are testable and unambiguous
+- [ ] Success criteria are measurable
+- [ ] Success criteria are technology-agnostic (no implementation details)
+- [ ] All acceptance scenarios are defined
+- [ ] Edge cases are identified
+- [ ] Scope is clearly bounded
+- [ ] Dependencies and assumptions identified
 
 ## Feature Readiness
 
-- [x] All functional requirements have clear acceptance criteria
-- [x] User scenarios cover primary flows
-- [x] Feature meets measurable outcomes defined in Success Criteria
-- [x] No implementation details leak into specification
+- [ ] All functional requirements have clear acceptance criteria
+- [ ] User scenarios cover primary flows
+- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [ ] No implementation details leak into specification
 
 ## Points of this feature
 
-- [x] It is named which overview is meant
-- [x] The form of the answer is exact (FR-001)
-- [x] What stays the same is named (FR-004, SC-002)
-- [x] The story has Given/When/Then
-- [x] Whole parts, broken records and removed parts are covered
-- [x] Known limits are stated (Assumptions)
-- [x] No [NEEDS CLARIFICATION] marker
+- [ ] It is named which overview is meant
+- [ ] The form of the answer is exact (FR-001)
+- [ ] What stays the same is named (FR-004, SC-002)
+- [ ] The story has Given/When/Then
+- [ ] Whole parts, broken records and removed parts are covered
+- [ ] Known limits are stated (Assumptions)
+- [ ] No [NEEDS CLARIFICATION] marker
 
 ## Notes
 
