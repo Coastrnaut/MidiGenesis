@@ -67,6 +67,12 @@ MG_TEST_MAIN(recipe_description_check) {
     const auto sf = checkRecipeDescription(silent);
     CHECK(hasCode(sf, "recipe.description_no_difference") && !hasCode(sf, "recipe.description_copies_preset"));
 
+    // 3b. (make-up T009) an empty description names nothing and copies nothing.
+    Recipe empty = base;
+    empty.description.clear();
+    const auto ef = checkRecipeDescription(empty);
+    CHECK(ef.size() == 1 && ef.front().code == "recipe.description_no_difference");
+
     // 4. tempo range named, any case.
     Recipe tempo = silent;
     tempo.description = "Short pop sketch at 100-120 bpm. Technical combination only; no listening claim.";
