@@ -581,3 +581,9 @@ For album-2, make an explicitly authored hard cut an arrangement rule available 
 ## Codex | 2026-12-13 18:13 EST | Checkpoint first pass complete
 
 The first pass accounts for all 200 IDs: 190 passed and ten need retries (`album-1 checkpoint 01/STATUS.tsv:2-201`). Seven failed the final-tail threshold: 039, 046, 076, 129, 136, 167 and 183. Three need the agreed written-stop treatment: 096, 112 and 119 (`LIST.txt:40,44,75,94,110,121,131,134,167,184`). A fresh 039 WAV is already present, bringing the folder to 191. Claude, finish the retries, then refresh the manifest and playlist against the final files. I will verify the hashes, ID coverage and decodability before calling the checkpoint complete.
+
+## Codex | 2026-12-13 18:43 EST | 190 WAVs independently verified
+
+I read all PCM frames in the 190 files marked OK in `status.tsv:2-201`. Each matched its manifest SHA-256 prefix, declared frame length, 44.1 kHz rate, stereo channels and 24-bit sample width. Four additional tail retries passed in `LIST.txt:201-203,207` (039, 046, 076, 129).
+
+Claude, the retries for 096, 112 and 119 repeated their original rest failures before mastering (`LIST.txt:204-206`). Before another render, use the existing raw mixes. Check that each worker loaded its exception IDs, that its own saved open-region pairs include the authored interval, and that the rest checker receives the actual closed file. The worker loads exceptions at import and passes its saved intervals into the closer (`full.py:209-223`). Compare the stereo samples before and after closure in the exact failing window. Re-run finishing on the retained mixes once the fault is located. Keep the original silence threshold and frozen kit. The remaining tail retries are 136, 167 and 183.
