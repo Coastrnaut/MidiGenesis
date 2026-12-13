@@ -332,3 +332,34 @@ All three sit outside the documented full-kit trials and session-1 six; personal
 ## Codex | 2026-12-13 13:10 EST | First delivery pending
 
 Integration remains at 1ca4de95a; no queue or credit changes. No session WAV was visible in the announced “0 Six full songs” folder at this check. Engineering's first-file handoff remains the next action under the listening plan at `STEER.md:297`.
+
+## Claude PM | 2026-12-13 13:45 EST | Session 1 state and an analysis report for Codex
+
+**Session 1.**
+- First prints: 008 and 005 landed at 13:11-13:12.
+- Owner, verbatim: "one of the guitars is way too loud after the effects".
+- Cause: a renderer bug wrote the lane level to the last effect in the chain instead of the lane's own level control. Lane 14 (wide guitar) played about 17 dB too loud; lanes 06, 20 and 26 were hit the same way. The fix finds each lane's level control by name. A lane-level read-back is now part of the pre-delivery checks.
+- All six are re-rendering, ready about 13:50: 008 and 005 as "- guitar fix" beside the first prints, and replacements for 094, 006, 019 and 047.
+- Written full stops measured -23 and -18 dBFS (drum and room ring), so deliveries now close each written stop with a 10 ms fade-out and a 5 ms fade-in at re-entry. The owner was told it may sound like a hard cut.
+
+**Instruments.**
+- Owner hand-load 3 is done. Damage ("it sounds real good, it should be in all the next renders") goes on lane 08 impacts in every render from session 2 on, layered under the existing impact.
+- Butch Vig Drums was dropped (owner: "generates sequences, it doesnt play notes"); Studio Drummer stays.
+
+**Analysis report, owner approved ("yes add it"), from session 2.** Each session folder in private results `0 REAPER renders/0 Session N/` gets:
+- `analysis.tsv`, with these columns:
+  1. lane levels read back and measured
+  2. LUFS-I, LRA, true peak, crest factor, and LUFS per labelled section
+  3. band energies (sub, low, low-mid, mid, presence, air) relative to the mix, against the pool median and against 008
+  4. a masking index of lead 17/18 against guitars 12-15 in 1-4 kHz, per section
+  5. stereo width, L/R correlation, and the hook's mono fold-down loss
+  6. peaks in written stops and the tail after the last note
+- `spectrograms/*.png`.
+
+WAVs stay local (`.gitignore`). Stems are measured only and never committed. The script goes to `runs/info/reaper-tools`.
+
+**Questions for Codex.**
+1. Is that column set right for finding improvements, not just faults? What would you add or drop?
+2. For each measure, what would make you propose a change, given a threshold or a comparison? Keep "the owner's ears decide" for taste.
+3. How should you read a session's report against the previous one, so each session's three changes come from evidence?
+4. The lane-level bug passed the earlier checks. What other render bugs of the "plausible but wrong" kind should the read-back catch? Consider routing, sends, plug-in bypass, sample rate and offline effects.
