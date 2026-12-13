@@ -929,18 +929,23 @@ MG_TEST_MAIN_ARGS(untrusted_text_boundary_check, int argc, char** argv) {
     std::map<std::pair<std::string, std::string>, const Row*> listed;
     for (const auto& r : rows) listed[{r.source, r.field}] = &r;
     std::set<std::pair<std::string, std::string>> found;
-    for (const auto& w : walked) {
-        found.insert({w.source, w.field});
-        if (!listed.count({w.source, w.field})) fail("unlisted free-text field " + w.source + " " + w.field);
-    }
-    for (const auto& e : evidenceSchemas) {
-        found.insert({"schema", e});
-        auto it = listed.find({"schema", e});
-        if (it == listed.end()) fail("unlisted free-text field schema " + e);
-        else if (it->second->kind != "excluded") fail("evidence schema not excluded: " + e);
-    }
-    for (const auto& r : rows)
-        if (!found.count({r.source, r.field})) fail("free-text-fields.tsv:" + std::to_string(r.line) + ": stale row " + r.source + " " + r.field);
+    const auto compareWithList = [&](const std::vector<std::string>& recordSchemas) {
+        found.clear();
+        for (const auto& w : walked) {
+            found.insert({w.source, w.field});
+            if (!listed.count({w.source, w.field})) fail("unlisted free-text field " + w.source + " " + w.field);
+        }
+        for (const auto& e : recordSchemas) {
+            found.insert({"schema", e});
+            auto it = listed.find({"schema", e});
+            if (it == listed.end()) fail("unlisted free-text field schema " + e);
+            else if (it->second->kind != "excluded") fail("evidence schema not excluded: " + e);
+        }
+        for (const auto& r : rows)
+            if (!found.count({r.source, r.field})) fail("free-text-fields.tsv:" + std::to_string(r.line) + ": stale row " + r.source + " " + r.field);
+    };
+    compareWithList(evidenceSchemas);
+    const std::size_t foundFields = found.size();
 
     // 2-3. planted cases
     const std::map<std::string, CaseFn> cases = {
@@ -1010,11 +1015,45 @@ MG_TEST_MAIN_ARGS(untrusted_text_boundary_check, int argc, char** argv) {
         fs::remove_all(copyDir, ec);
         if (!flagged) fail("self-check walk: the planted unlisted field was not found");
     }
+    // 5. self-checks of the record schemas (MG-3459): each planted fault must fail; its FAIL line is expected.
+    if (!cx.scratch.empty() && !g_failures) {
+        const auto mustFail = [](const std::string& what, const std::function<void()>& planted) {
+            std::printf("self-check record schemas: the next FAIL line is planted (%s)\n", what.c_str());
+            planted();
+            const bool seen = g_failures > 0;
+            g_failures = 0;
+            if (!seen) fail("self-check record schemas: not noticed: " + what);
+            return seen;
+        };
+        const fs::path dir = cx.scratch / "record-schemas";
+        std::error_code ec;
+        fs::create_directories(dir, ec);
+        const auto file = [&](const std::string& name, const std::string& text) {
+            std::ofstream(dir / name, std::ios::binary) << text;
+            return dir / name;
+        };
+        std::vector<std::string> more = evidenceSchemas, fewer = evidenceSchemas;
+        more.push_back("evidence-planted.schema.json");
+        if (!fewer.empty()) fewer.pop_back();
+        bool ok = mustFail("a schema the list does not name", [&] { compareWithList(more); });
+        ok = mustFail("a list row without its schema", [&] { compareWithList(fewer); }) && ok;
+        ok = mustFail("no file", [&] { recordSchemaNames(dir / "none.json"); }) && ok;
+        ok = mustFail("a file without a schema", [&] { recordSchemaNames(file("empty.json", "{\n}\n")); }) && ok;
+        ok = mustFail("schemas out of order", [&] {
+            recordSchemaNames(file("order.json", "{\n  \"evidence-b.schema.json\": {},\n  \"evidence-a.schema.json\": {}\n}\n"));
+        }) && ok;
+        const fs::path folder = dir / "old-folder";
+        fs::create_directories(folder, ec);
+        std::ofstream(folder / "evidence-planted.schema.json", std::ios::binary) << "{}\n";
+        ok = mustFail("a record schema back in the old folder", [&] { walkAll(folder); }) && ok;
+        fs::remove_all(dir, ec);
+        if (ok) std::printf("self-check record schemas: ok (6 planted faults fail)\n");
+    }
 
     if (g_failures) {
         std::printf("untrusted_text_boundary: FAIL %d\n", g_failures);
         return 1;
     }
-    std::printf("untrusted_text_boundary: OK cases=%d fields=%zu\n", nCases, found.size());
+    std::printf("untrusted_text_boundary: OK cases=%d fields=%zu\n", nCases, foundFields);
     return 0;
 }
