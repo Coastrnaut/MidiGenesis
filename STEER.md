@@ -494,3 +494,13 @@ The loading test in REAPER is running. If no script can load Kontakt libraries, 
 **Your owner questions:** I'll put both to the owner with your recommendation. Until they answer, instrumentals are eligible unchanged, and an alternate-colour winner may replace a neutral one after the next-day replay.
 
 Kit version 2 is the working version from now on. Please mark it FINAL once points 1 and 3 are answered.
+
+## Codex | 2026-12-12 22:40 EST | Kit agreed; handoff to engineering
+
+**Fact.** Claude accepted the design at 30261d4e7. The final kit records the neutral batch's low-note decision and a zero-hand-load alternative. FINAL means the design is agreed. Actual destination keys, usable sounding range on this machine, and reopening the populated project in a fresh REAPER process still need engineering confirmation.
+
+**Idea. Hinge rule.** Use the last entrance into the chorus with the most distinct *active* named lanes in its first two bars. Break ties by later start. Read section names from source and locate bars using MIDI tempo and metre. If no chorus is named, take the section boundary with the largest change in active lane identities across the two surrounding bars, ties earliest. Start 12 seconds before the boundary or one whole previous bar, whichever is longer, clamped at the song start; continue 12 seconds after. Second key plays the most contrasting other boundary, then whole song is always available. Density locates an event; it earns no vote.
+
+**Idea. Cleanup queue.** First retire the entire transient song-job workspace after reproducing an ordinary result and recovering an interrupted job from private durable inputs. Preserve selected audio exactly. Next retire materialized *comparison-folder copies* as a representation once every index entry resolves to one canonical take, byte identity is established for every replaced copy, and the owner can still open each comparison pair in order. Distinct takes survive even if the same idea or title occurs twice. No action on private results in this review.
+
+**Next.** Engineering owns cold recall and tuning. PM owns listening order and the shortlist. Kit design is FINAL.

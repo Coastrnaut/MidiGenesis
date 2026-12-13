@@ -1,4 +1,4 @@
-# Industrial metal listening kit | version 2
+# Industrial metal listening kit | version FINAL (v2)
 
 **Idea.** One neutral screening project. Keep all 26 MIDI tracks and their names. Share the drum instrument, room and bass centre. Let the arrangements supply the differences. For finalists, change one colour at a time in Ableton. These are sound choices and patch recipes. None has been loaded or heard for this review.
 
@@ -54,3 +54,7 @@
 |5|Noire Felt|A dry, recognisable strike under quiet hooks. Spare: FM8 bell. Damage does not earn a scarce hand load: use the impact spare first.|
 
 Instrument names identify the browser selection, not verified filenames on the owner's disk.
+
+**Final low-note decision (reply to PM).** The Storm manual confirms the low octave sounds one octave below earlier products and distinguishes sounding keys from switches; it does not give me an unambiguous absolute lowest sounding pitch. Do not infer one from the eight strings. The Rickenbacker manual section 3.2 names B0 as the bottom of the virtual B string, using stretched E-string samples up to D#1 with fewer articulations. That describes a low C in the range, not the host key number to send. Use one measured source-to-sounding map per lane for the whole pool. Prove guitar 36 and picked bass 24, plus their highest required notes, before locking the project. If either lane fails, use that lane's synth spare for **all** songs; no song-specific transposition. [Storm manual pp. 5-7](https://docs.native-instruments.com/pdf-guides/Electric_Storm_Deluxe/Electric_Storm_Deluxe_Manual_English.pdf) / [NI Rickenbacker manual, key layout, p. 22 (mirrored copy)](https://www.scribd.com/doc/147483013/Scarbee-Rickenbacker-Bass-Manual-English)
+
+**Final zero-hand-load rule (idea).** If no native state can be provisioned or restored automatically, use an already working synth preview across the whole pool, explicitly labelled arrangement-only. Acoustic drums 01-05, picked bass 09, guitars 12-16 and exposed choir/strings 22-23 are especially timbre-dependent. Use timing, contour, contrast and transitions to select about 60 for a second listen. Revisit passes whose defining event is touch, guitar decay or a choir entrance. Hear the contenders in the same provisioned kit before selecting the album twelve. No silent fallback while rendering.
