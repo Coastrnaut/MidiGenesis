@@ -1031,7 +1031,8 @@ int cmdBeatFeel(const Args& a) {
     if (track->locked) return fail(5, "[beat_feel.locked] track '" + track->name + "' is locked");
     // MG-3496 follow-up (lead 2026-12-13 00:53): notes starting in a locked section stay exactly as they are (held as
     // locked while the feel is applied, their own lock flags restored after), as the energy tools leave locked
-    // sections alone.
+    // sections alone. locked_kept counts every held note the feel would have moved (locked notes and notes in locked
+    // sections); locked_section_notes counts the notes in locked sections.
     const std::vector<Note> original = track->notes;
     int inLockedSections = 0;
     for (auto& n : track->notes)
@@ -1070,7 +1071,7 @@ int cmdBeatFeel(const Args& a) {
     track->sortEvents();
     if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
     std::cout << "beat_feel track=" << track->name << " delayed=" << rep.delayed << " swung=" << rep.swung << " unchanged=" << rep.unchanged
-              << " locked_kept=" << (rep.lockedKept - inLockedSections) << " locked_section_notes_kept=" << inLockedSections
+              << " locked_kept=" << rep.lockedKept << " locked_section_notes=" << inLockedSections
               << " other_tracks_unchanged=true\n";
     for (std::size_t i = 0; i < regionResults.size(); ++i) {
         const auto& r = regionResults[i];
