@@ -42,3 +42,22 @@
 ## Dependencies
 
 T001 before all others; T002 before T003; T004 before T005; T007 after the code of the five features. Story 1 alone is already useful.
+
+## State on 2026-12-13, 03:10 EST (for whoever goes on)
+
+Done: the code of MG-1409, 1478, 1519, 1465 and 1404, integ/build-1000 merged, grammar revision 4 and schema revision 6 with the generated
+grammar, schema, coverage and reference texts. No test was run. The last full build that ended (b39) had one error, in
+tests/unit/test_mgl_coverage.cpp; it is fixed in be305b78a. Build b40 of the merged head was running: log
+C:/GIT/MidiGenesis-tmp/b1000-e-b40.log, its last line is "exit N".
+
+Next, in this order:
+
+1. Read b40. After exit 0 tick the compiled tasks of MG-1409, 1478, 1519, 1465, 1404, 1518, 1604 (amendment), 3551, 2169, 3076, 1633, 1614,
+   2495, 1602, 1819, 2161, 1562 and 2234. Tasks that say "run the tests" stay open.
+2. The recorded MIDI hash of r6-example-heard-words in tests/r6/mgl/versions-v2/manifest.json is older than MG-1404 T013 and is WRONG. Copy
+   the new command line tool out and run, from the worktree, `python -I C:/GIT/MidiGenesis-tmp/b1000-e-records.py --b <tool>`. Then put the
+   sha of the records commit in place of PENDING in both manifests.
+3. Compare the output of `midigenesis mgl schema`, `grammar --json`, `grammar`, `coverage` and `examples` with the committed files.
+4. Regenerate resources/mgl/diagnostics.json and its sha256 in resources/MANIFEST.json (MG-1518 T017), and
+   tests/resources/generated/mcp/tool-catalog.md with `midigenesis_mcp --print-catalog`.
+5. The table docs mgl-diagnostic-quality.md is written by a test program, so it waits for the final test run.

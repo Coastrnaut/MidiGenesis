@@ -267,6 +267,29 @@
     "override": {
       "additionalProperties": false,
       "properties": {
+        "controllers": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "controller": {
+                "$ref": "#/$defs/int32"
+              },
+              "from": {
+                "$ref": "#/$defs/int32"
+              },
+              "to": {
+                "$ref": "#/$defs/int32"
+              }
+            },
+            "required": [
+              "controller",
+              "from"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
         "density": {
           "type": "number"
         },
@@ -498,6 +521,32 @@
         "harmony": {
           "$ref": "#/$defs/identifier"
         },
+        "levels": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "$ref": "#/$defs/int32"
+              },
+              "intensity": {
+                "type": "number"
+              },
+              "polyphony": {
+                "$ref": "#/$defs/int32"
+              },
+              "to": {
+                "$ref": "#/$defs/int32"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
         "name": {
           "$ref": "#/$defs/identifier"
         },
@@ -506,6 +555,12 @@
         },
         "type": {
           "$ref": "#/$defs/enumWord"
+        },
+        "velocity": {
+          "$ref": "#/$defs/int32"
+        },
+        "velocity_to": {
+          "$ref": "#/$defs/int32"
         }
       },
       "required": [
@@ -577,6 +632,9 @@
         "name": {
           "$ref": "#/$defs/identifier"
         },
+        "pickup": {
+          "$ref": "#/$defs/duration"
+        },
         "rhythm": {
           "items": {
             "$ref": "#/$defs/duration"
@@ -606,6 +664,15 @@
         "density": {
           "type": "number"
         },
+        "drum_map": {
+          "items": {
+            "maximum": 127,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
         "engine": {
           "$ref": "#/$defs/identifier"
         },
@@ -614,6 +681,9 @@
         },
         "instrument": {
           "$ref": "#/$defs/identifier"
+        },
+        "max_leap": {
+          "$ref": "#/$defs/int32"
         },
         "name": {
           "$ref": "#/$defs/identifier"
@@ -675,11 +745,15 @@
             "retrograde",
             "augment",
             "diminish",
-            "fragment"
+            "fragment",
+            "diatonic"
           ],
           "type": "string"
         },
         "semitones": {
+          "$ref": "#/$defs/int32"
+        },
+        "steps": {
           "$ref": "#/$defs/int32"
         },
         "to": {
@@ -743,6 +817,9 @@
     "ppq": {
       "$ref": "#/$defs/int32"
     },
+    "scale": {
+      "$ref": "#/$defs/enumWord"
+    },
     "sections": {
       "items": {
         "$ref": "#/$defs/section"
@@ -778,5 +855,5 @@
   ],
   "title": "MGL plan, version 1",
   "type": "object",
-  "x-mgl-schema-revision": 5
+  "x-mgl-schema-revision": 6
 }
