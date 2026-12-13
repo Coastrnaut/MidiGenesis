@@ -75,6 +75,12 @@ MG_TEST_MAIN(plain_names_check) {
     const std::string name = nameForProvider(std::string(190, 'x') + " open-sesame-now", share);
     CHECK(name.size() <= kMaxNameBytes && !has(name, "open"));
     CHECK(nameForProvider(std::string(150, 'y') + "\n" + std::string(150, 'z'), share).size() == kMaxNameBytes);
+    // The same holds for the critic's summary; this key is made up and stands across the cut.
+    const std::string key = std::string("sk-") + "ant-api03-" + std::string(40, 'A');
+    CHECK(!has(summarizeForCritic(song(std::string(180, 'x') + " " + key, "Lead")), "sk-ant"));
+    // A name the person does not share stays out, also when it is tricky.
+    const std::string withheld = minimalScoreContext(song("Verse", trick), PrivacyPolicy{});
+    CHECK(!has(withheld, "Organ") && has(withheld, "- " + roleName(TrackRole::Lead) + " 1 ["));
     // A name of control characters only: the track is named by its role.
     CHECK(has(minimalScoreContext(song("A", "\n\t"), share), "- " + roleName(TrackRole::Lead) + " 1 ["));
     // Plain names are sent as before.
