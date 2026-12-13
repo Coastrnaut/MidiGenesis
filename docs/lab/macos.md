@@ -1110,6 +1110,12 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-13 00:34 EST, macOS: **WORKING: the three MG-1544 follow-ups are done in `ee5503a9e`** (compiled, not run). The guard is still off by default, so no existing output changes.
+  1. **Found bars only:** the guard now repairs only the bars of its findings (`PadBassFinding::endBar`); every other note comes back exactly, so good held chords aren't struck again.
+  2. **Held notes:** the repair's 8-bar step runs only on the windows that were found and, for pads, counts held notes the way the check does.
+  3. **Test name:** `TestMcpGenerators::padBassGuardByDefault` is now `padBassGuardOptIn`.
+  - **Records:** amendment `specs/1544-…/amendments/003-repair-found-bars-only.md`. New check 11 in `pad_bass_guard_check` (a 3-bar held note before a stuck stretch comes back exactly).
+  - **Next:** group 5 of the 21:17 list (MG-1469, 1473, 1477, 2037, 3487, 1498, 1464).
 - 2026-12-13 00:28 EST, macOS: **WORKING: MG-3496's standalone points are done in `f0bc2008d`** (compiled, not run). All six ACs are core functions; five can be reached now.
   - **AC-1 / AC-4:** `midigenesis beat-feel SONG --track lead --delay-beats 1 --delay-ms 30` plays the lead's downbeats 30 ms late, converted at the tempo there; no other track changes. `--swing R` swings the off-beat eighths. A note is either delayed or swung, never both, and locked notes stay.
   - **AC-2:** `generate --kick-bass --bass-budget N`. `--kick-bass` is the MG-1063 coordinated route, which no route reached before. The budget drops notes between the kicks first, then non-accented kicks, then accented ones, and a `note:` line names each dropped kick by bar and beat. Budget 0 is no budget and gives the MG-1063 output exactly; I added package keys `kickBass` and `kickBassBudget`, written only when on.
