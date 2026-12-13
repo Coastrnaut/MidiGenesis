@@ -21,7 +21,7 @@ No setup task: the folders, targets and test drivers exist.
 ## Phase 4: Polish
 
 - [X] T005 Describe the new behaviour in `docs/lab/reference/production/midi-production-export.md`
-- [ ] T006 Add rows to `tests/test-audit.tsv` and, for `core.` and `cli.` tests, to `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
+- [X] T006 Add rows to `tests/test-audit.tsv` and, for `core.` and `cli.` tests, to `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
 - [ ] T007 Compile `mg_core_tests`, `mg_oracle_smf` without warnings
 - [ ] T008 Run `export.smf_pack_clips` (left to the final test run)
 
