@@ -68,13 +68,14 @@ public:
             skipSemis();
             if (atEnd()) break;
             const Token& tok = cur();
-            const bool genre = tok.kind == TokenKind::Identifier && tok.text == "GENRE";  // MG-1396: not a reserved word
-            if (genre || (tok.kind == TokenKind::Keyword && contains(kStatementKeywords, tok.text))) {
+            // MG-1396, MG-3546: GENRE and CHANNELS are not reserved words
+            const bool plainWord = tok.kind == TokenKind::Identifier && (tok.text == "GENRE" || tok.text == "CHANNELS");
+            if (plainWord || (tok.kind == TokenKind::Keyword && contains(kStatementKeywords, tok.text))) {
                 const int line = tok.loc.line;
                 if (!statement(doc)) syncStatement(line);
                 continue;
             }
-            std::string hint = "statements start with MGL, COMPOSITION, GENRE, PPQ, PICKUP, TEMPO, KEY, METER, SECTION, HARMONY, THEME, PHRASE, TRACK or PATCH";
+            std::string hint = "statements start with MGL, COMPOSITION, GENRE, CHANNELS, PPQ, PICKUP, TEMPO, KEY, METER, SECTION, HARMONY, THEME, PHRASE, TRACK or PATCH";
             if ((tok.kind == TokenKind::Identifier) && contains(kStatementKeywords, upper(tok.text)))
                 hint = "keywords are uppercase: write " + upper(tok.text);
             sink_.error("mgl.parse.unexpected_token", "unexpected " + describe(tok) + " at the start of a statement", {}, tok.loc, hint);
@@ -304,6 +305,16 @@ private:
             auto v = word("a genre id (list them with `midigenesis presets`)");
             if (!v) return false;
             if (!dup) doc.genre = *v;
+            return true;
+        }
+        if (k == "CHANNELS") {  // MG-3546
+            const bool dup = duplicateStatement(kw);
+            if (!isNameToken() || cur().text != "REPEAT") return expected("REPEAT", "write CHANNELS REPEAT: more than 15 melodic tracks then share channels");
+            if (!dup) {
+                mark("/channels", cur().loc);
+                doc.repeatChannels = true;
+            }
+            bump();
             return true;
         }
         if (k == "PPQ") {

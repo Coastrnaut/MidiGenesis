@@ -25,7 +25,7 @@ Field rules (contract: specs/309-mg-309-information-architecture/contracts/capab
 
 Cross-reference hooks:
 
-- MG-302 (baseline UX inventory, produced concurrently): when `docs/lab/engineering/rounds/round3/ux/*inventory*.json` is merged, the
+- MG-302 (baseline UX inventory, produced concurrently): when `tools/repo_check/data/ux/*inventory*.json` is merged, the
   checker also requires every `objectName` in it to be mapped. Until then it prints "MG-302 cross-check: skipped".
 - MG-303 (task analysis): verify discovery paths against the journey flows when merged; duplicated provider controls
   flagged below are input for consolidation.
@@ -401,6 +401,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `briefMeterNumerator` | control | Not yet placed (song brief panel, MG-447) | Compose | Both | Compose workspace > Brief once the studio shell hosts it (MG-402..406) | 2 | MG-447 beats per bar or not set; not docked yet |
 | `briefMeterDenominator` | control | Not yet placed (song brief panel, MG-447) | Compose | Both | Compose workspace > Brief once the studio shell hosts it (MG-402..406) | 2 | MG-447 beat unit; not docked yet |
 | `briefSeconds` | control | Not yet placed (song brief panel, MG-447) | Compose | Both | Compose workspace > Brief once the studio shell hosts it (MG-402..406) | 2 | MG-447 target duration or not set; not docked yet |
+| `briefLayers` | control | Song brief panel (MG-447) | Compose | Both | Compose workspace > Brief | 2 | MG-3538 number of tracks of an AI song, drums included, or not set |
+| `briefTuning` | control | Song brief panel (MG-447) | Compose | Both | Compose workspace > Brief | 2 | MG-3538 low tuning of bass and guitars, or standard |
 | `briefInstruments` | control | Not yet placed (song brief panel, MG-447) | Compose | Both | Compose workspace > Brief once the studio shell hosts it (MG-402..406) | 2 | MG-447 instruments, one per line; not docked yet |
 | `briefConstraints` | control | Not yet placed (song brief panel, MG-447) | Compose | Both | Compose workspace > Brief once the studio shell hosts it (MG-402..406) | 2 | MG-447 constraints, one per line; not docked yet |
 | `briefIssues` | control | Not yet placed (song brief panel, MG-447) | Compose | Both | Compose workspace > Brief once the studio shell hosts it (MG-402..406) | 2 | MG-447 field problems and imitation warning; not docked yet |
@@ -902,6 +904,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `reviewerDashboardStatus` | control | Studio 2.0 shell, Roles dock (reviewer dashboard panel, MG-480) | Analyze | Both | View > Roles > Review coverage | 2 | MG-480 status |
 | `providerTimeout` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `qualityDashboard` | control | Quality dock content | Analyze | Both | Analyze workspace (default) | 1 |  |
+| `qualityPlaying` | status | Quality dock content | Analyze | Both | Analyze workspace (default) | 1 | MG-3056 how long each part sounds, rests or plays shortened notes |
 | `removeApiKey` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `removeLocalProfile` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `removeProvider` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
@@ -1168,6 +1171,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `costTotals` | control | Studio 2.0 AI composer dock, tab Cost and tokens | Compose | Both | View menu > Panels > Composer session, then the Cost and tokens tab | 2 | MG-463 totals; lower bound when costs are unknown |
 | `aiSongSteps` | control | Studio 2.0 AI composer dock, tab Compose with AI | Compose | Both | View menu > Panels > Composer session, then the Compose with AI tab | 2 | MG-592 the five steps as text (done, current step, to do) |
 | `aiSongStatus` | control | Studio 2.0 AI composer dock, tab Compose with AI | Compose | Both | View menu > Panels > Composer session, then the Compose with AI tab | 2 | MG-592 what happened and what to do next; the fallback announcement |
+| `aiSongLayers` | control | Studio 2.0 AI composer dock, tab Compose with AI (steps 1 and 2) | Compose | Both | View menu > Panels > Composer session, then the Compose with AI tab | 3 | MG-3538 number of tracks of the AI song, the same value as in the Brief tab; limits and cost are shown beside it before anything is sent |
+| `aiSongLayersInfo` | status | Studio 2.0 AI composer dock, tab Compose with AI (steps 1 and 2) | Compose | Both | View menu > Panels > Composer session, then the Compose with AI tab | 3 | MG-3538 answer tokens, limit of the connection and cost estimate of the plan with the chosen layers |
 | `aiSongPrimary` | control | Studio 2.0 AI composer dock, tab Compose with AI | Compose | Both | View menu > Panels > Composer session, then the Compose with AI tab | 3 | MG-592 the step's action (Ask AI for a plan, Approve plan and generate, Show the changes) |
 | `aiSongNewPlan` | control | Studio 2.0 AI composer dock, tab Compose with AI (shown only at plan review when the plan has no notes, a section without notes or one pitch class) | Compose | Both | View menu > Panels > Composer session, then the Compose with AI tab | 3 | MG-1982 asks the AI for a new plan instead of the flagged one; nothing is asked until it is pressed |
 | `aiSongOffline` | control | Studio 2.0 AI composer dock, tab Compose with AI (shown only after an announced fallback) | Compose | Both | View menu > Panels > Composer session, then the Compose with AI tab | 3 | MG-592 the built-in offline plan, only after the announcement |

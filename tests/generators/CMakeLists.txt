@@ -296,6 +296,14 @@ add_test(NAME backlog.cap_0186.ac01_techno_hihat_no_collision COMMAND mg_core_te
 add_test(NAME backlog.cap_0161.ac02_drum_density_below_half_energy COMMAND mg_core_tests drum_rules_check density)
 set_tests_properties(backlog.cap_0186.ac01_techno_hihat_no_collision backlog.cap_0161.ac02_drum_density_below_half_energy
                      PROPERTIES PASS_REGULAR_EXPRESSION "drum_rules_check: OK" TIMEOUT 300)
+# MG-2073: drums follow the bass (opt-in) and fills at section edges. Written, not run.
+mg_test_program(mg_core_tests drums_follow_bass_check core_standalone/drums_follow_bass_check.cpp)
+target_link_libraries(drums_follow_bass_check PRIVATE mg_core)
+mg_apply_flags(drums_follow_bass_check)
+add_test(NAME backlog.cap_0477c.ac01_drums_conditioned_on_bass_chords COMMAND mg_core_tests drums_follow_bass_check bass)
+add_test(NAME backlog.cap_0477c.ac02_drum_fill_at_section_edges COMMAND mg_core_tests drums_follow_bass_check fill)
+set_tests_properties(backlog.cap_0477c.ac01_drums_conditioned_on_bass_chords backlog.cap_0477c.ac02_drum_fill_at_section_edges
+                     PROPERTIES PASS_REGULAR_EXPRESSION "drums_follow_bass_check: OK" TIMEOUT 300)
 
 # MG-1545: engine control-response report, one section per acceptance item. Written and compiled; run in the owner's
 # final test run.
@@ -373,3 +381,9 @@ target_link_libraries(recipe_tools_check PRIVATE mg_mcp)
 mg_apply_flags(recipe_tools_check)
 add_test(NAME mcp.recipe_tools COMMAND mg_core_tests recipe_tools_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(mcp.recipe_tools PROPERTIES PASS_REGULAR_EXPRESSION "recipe_tools_check: OK" TIMEOUT 300)
+# MG-2072 (AC-4): a feel for each drum by its place in the bar. Qt-free. Written and compiled, not run.
+mg_test_program(mg_core_tests drum_feel_check "${CMAKE_CURRENT_LIST_DIR}/drum_feel/drum_feel_check.cpp")
+target_link_libraries(drum_feel_check PRIVATE mg_core)
+mg_apply_flags(drum_feel_check)
+add_test(NAME engines.drum_feel COMMAND mg_core_tests drum_feel_check)
+set_tests_properties(engines.drum_feel PROPERTIES PASS_REGULAR_EXPRESSION "drum_feel_check: OK" TIMEOUT 300)

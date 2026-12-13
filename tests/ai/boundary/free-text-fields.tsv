@@ -312,6 +312,7 @@ schema	mcp:recipe.validate:in/recipe/schema	data-only	mcp-args	-
 schema	mcp:recipe.validate:in/recipe/use_case	data-only	mcp-args	-
 schema	mcp:rhythm.apply:in/base_revision	data-only	mcp-args	-
 schema	mcp:rhythm.apply:in/candidate_id	data-only	mcp-args	-
+schema	mcp:rhythm.apply:in/fill_before	data-only	mcp-args	-
 schema	mcp:rhythm.apply:in/project_id	data-only	mcp-args	-
 schema	mcp:rhythm.apply:in/section	data-only	mcp-args	-
 schema	mcp:rhythm.apply:in/session_id	data-only	mcp-args	-
@@ -495,6 +496,11 @@ tool-result	mcp:evaluate.metrics:out/items/*/family	data-only	mcp-results	-
 tool-result	mcp:evaluate.metrics:out/items/*/id	data-only	mcp-results	-
 tool-result	mcp:evaluate.metrics:out/items/*/kind	data-only	mcp-results	-
 tool-result	mcp:evaluate.metrics:out/items/*/units	data-only	mcp-results	-
+tool-result	mcp:evaluate.metrics:out/playing/about	data-only	mcp-results	-
+tool-result	mcp:evaluate.metrics:out/playing/bounds/kind	data-only	mcp-results	-
+tool-result	mcp:evaluate.metrics:out/playing/left_out/*	data-only	mcp-results	-
+tool-result	mcp:evaluate.metrics:out/playing/tracks/*/role	data-only	mcp-results	-
+tool-result	mcp:evaluate.metrics:out/playing/tracks/*/track	data-only	mcp-results	-
 tool-result	mcp:evaluate.metrics:out/revision	data-only	mcp-results	-
 tool-result	mcp:evaluate.metrics:out/scope/section	data-only	mcp-results	-
 tool-result	mcp:evaluate.metrics:out/scope/track	data-only	mcp-results	-

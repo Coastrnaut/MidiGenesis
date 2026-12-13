@@ -36,6 +36,7 @@ inline constexpr std::size_t kMaxPlanFieldBytes = 64;      // genre, mood, key
 inline constexpr std::size_t kMaxPlanListItems = 32;       // instruments, constraints
 inline constexpr std::size_t kMaxPlanConstraintBytes = 500;
 inline constexpr std::size_t kMaxPlanRationaleBytes = 2000;
+inline constexpr int kMinSongLayers = 2, kMaxSongLayers = 32;  // MG-3538
 inline constexpr int kMinPlanTempo = 20;
 inline constexpr int kMaxPlanTempo = 300;
 inline constexpr int kMaxPlanTargetSeconds = 3600;
@@ -50,6 +51,8 @@ struct PlanBrief {
     int targetSeconds = 0;  // 0 = unspecified
     std::vector<std::string> instruments;
     std::vector<std::string> constraints;
+    int layers = 0;  // MG-3538: the number of TRACKs the person chose; 0 = none chosen (not written to the stored draft)
+    std::string tuning;  // MG-3538: theory::lowTunings() id; "" = standard (not written)
     bool operator==(const PlanBrief&) const = default;
 };
 
@@ -63,6 +66,9 @@ struct PlanSection {
 // brief: it is not stored, and two drafts with the same values are equal.
 struct PlanDefaults {
     bool tempo = false, metre = false, sections = false;
+    // MG-1280 amendment 001: such a tempo or metre takes the plan's value. false = the rule before (the program's value stays and
+    // the difference is shown); only the client of the registered runs uses it.
+    bool planDecides = true;
     bool operator==(const PlanDefaults&) const { return true; }
 };
 

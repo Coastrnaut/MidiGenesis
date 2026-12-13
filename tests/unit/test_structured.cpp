@@ -48,10 +48,10 @@ ProviderCapabilities unconstrainedCaps() {
     c.structuredOutput = false;
     return c;
 }
-// Seventeen tracks: schema-valid (the provider subset has no maxItems), semantically invalid (1..16 tracks).
-std::string seventeenTracks() {
+// One track more than allowed: schema-valid (the provider subset has no maxItems), semantically invalid (1..32 tracks, MG-3538).
+std::string tooManyTracks() {
     std::string tracks;
-    for (int i = 0; i < 17; ++i) tracks += std::string(i ? "," : "") + R"({"role":"lead","engine":"contour_wave"})";
+    for (int i = 0; i < 33; ++i) tracks += std::string(i ? "," : "") + R"({"role":"lead","engine":"contour_wave"})";
     return withField(kGoodPlan, R"([{"role":"drums","engine":"drums_rock"},{"role":"bass","engine":"bass_octave"},{"role":"lead","engine":"contour_wave"}])",
                      "[" + tracks + "]");
 }
@@ -216,7 +216,7 @@ void TestStructured::schemaValidSemanticallyInvalidPlansFail() {
         {withField(kGoodPlan, R"("tempo":100)", R"("tempo":999)"), "plan.tempo"},
         {withField(kGoodPlan, R"("bars":8)", R"("bars":0)"), "plan.section"},
         {withField(kGoodPlan, R"({"role":"drums","engine":"drums_rock"})", R"({"role":"drums","engine":"drums_rock","instrument":"kazoo-9000"})"), "plan.instrument"},
-        {seventeenTracks(), "plan.tracks"},
+        {tooManyTracks(), "plan.tracks"},
     };
     for (const auto& f : faults) {
         // Independent precondition: the reply is valid against the published schema.

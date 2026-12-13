@@ -99,6 +99,7 @@ public:
     void refresh();
     int metricRows() const;
     int unknownWarnings() const;
+    QString playingText() const;  // MG-3056: how long each part sounds, rests or plays shortened notes
     void setWeight(const std::string& metric, double w);   // recomputes the candidate ranking only
     void setCandidates(std::vector<evo::Candidate>* c) { cands_ = c; rank(); }
     std::vector<std::size_t> ranking() const { return ranking_; }
@@ -107,6 +108,7 @@ public:
 private:
     StudioDocument* doc_;
     QTableWidget* table_;
+    QLabel* playing_;
     analysis::WeightProfile profile_;
     std::vector<evo::Candidate>* cands_ = nullptr;
     std::vector<std::size_t> ranking_;

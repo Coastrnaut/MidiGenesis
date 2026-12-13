@@ -45,14 +45,16 @@ inline bool contains(std::string_view s, std::string_view needle) { return s.fin
 // One note of a page that holds several (docs/lab/engineering/research/studio-research-notes.md): the text between the
 // line `<!-- note: <id> -->` and the next such line or the end. A page without any such line is one note and is
 // returned whole (the planted single-note files). A page with note lines but without this id gives an empty text, so
-// the caller fails instead of checking another feature's note.
+// the caller fails instead of checking another feature's note; so does a page that has the line of this id twice.
 inline std::string notePart(const std::string& page, const std::string& id) {
     const std::string open = "<!-- note: ";
     if (page.find(open) == std::string::npos) return page;
-    const std::string mine = open + id + " -->\n";
+    const std::string mine = open + id + " -->";
     const auto at = page.find(mine);
-    if (at == std::string::npos) return {};
-    const auto begin = at + mine.size();
+    if (at == std::string::npos || page.find(mine, at + 1) != std::string::npos) return {};
+    const auto lineEnd = page.find('\n', at);
+    if (lineEnd == std::string::npos) return {};
+    const auto begin = lineEnd + 1;
     const auto next = page.find(open, begin);
     return page.substr(begin, next == std::string::npos ? std::string::npos : next - begin);
 }

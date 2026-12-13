@@ -106,6 +106,9 @@ public:
     // The same chain without touching the policy or asking anything (for labels); null provider when not configured.
     Route peek(qt::ProviderEntryPoint entry);
     AiSongFlow::Connection songConnection();
+    // MG-3538: the answer limit and the cost estimate of a plan with this many layers, for the person to read before anything
+    // is sent. Reads the settings only.
+    QString planLimitsText(int layers) const;
     // MG-594 provider route: one structured request per alternative (mg.role.result/1 schema) through route().
     Result<orch::ContextProviderReply> contextReply(const orch::ContextProviderCall& call);
     // Keeps the contextual AI actions' seam and labels current (re-bound on every configuration change).

@@ -643,6 +643,6 @@ void selfTest(Cases& c, const Context& ctx) {
 
 }  // namespace
 
-MG_REPO_CHECK(ux_glossary, "ux-glossary", "MG-310 glossary terms and label consistency in round3/ux", run, selfTest);
+MG_REPO_CHECK(ux_glossary, "ux-glossary", "MG-310 glossary terms and label consistency in tools/repo_check/data/ux", run, selfTest);
 
 }  // namespace mg::repo_check::glossary

@@ -1,6 +1,7 @@
 #include "panels.h"
 #include "text_scale.h"
 
+#include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/qt/provider_profiles.h"
 #include "editors.h"
@@ -242,6 +243,13 @@ QualityDashboard::QualityDashboard(StudioDocument* doc, QWidget* parent) : QWidg
     note->setWordWrap(true);
     lay->addWidget(note);
     lay->addWidget(table_);
+    playing_ = new QLabel(this);
+    playing_->setObjectName("qualityPlaying");
+    playing_->setAccessibleName(tr("How the parts are played"));
+    playing_->setTextFormat(Qt::PlainText);
+    playing_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    playing_->setWordWrap(true);
+    lay->addWidget(playing_);
     profile_ = analysis::weightProfileFor("progressive_trance").value();
     connect(doc_, &StudioDocument::changed, this, &QualityDashboard::refresh, Qt::QueuedConnection);
     refresh();
@@ -249,6 +257,7 @@ QualityDashboard::QualityDashboard(StudioDocument* doc, QWidget* parent) : QWidg
 void QualityDashboard::refresh() {
     auto p = doc_->comp().metadata.find("preset");
     if (p != doc_->comp().metadata.end()) { auto w = analysis::weightProfileFor(p->second); if (w) profile_ = w.value(); }
+    playing_->setText(QString::fromStdString(analysis::playingReportText(analysis::playingReport(doc_->comp()))));
     auto m = analysis::computeMetrics(doc_->comp());
     table_->setRowCount(static_cast<int>(m.size()));
     for (int i = 0; i < table_->rowCount(); ++i) {
@@ -263,6 +272,7 @@ void QualityDashboard::refresh() {
     }
     rank();
 }
+QString QualityDashboard::playingText() const { return playing_->text(); }
 int QualityDashboard::metricRows() const { return table_->rowCount(); }
 int QualityDashboard::unknownWarnings() const {
     int n = 0;

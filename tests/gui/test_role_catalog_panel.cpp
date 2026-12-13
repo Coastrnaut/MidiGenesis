@@ -111,6 +111,12 @@ private slots:
         for (int r = 0; r < panel.roleCount(); ++r) QVERIFY(!orch::containsPercentOrEstimate(panel.roleText(r).toStdString()));
         QVERIFY(panel.statusText().contains("1 completed"));
 
+        // MG-3517: the details say which specialists an AI song does not use.
+        panel.selectRole(harmony);
+        QVERIFY2(panel.detailText().contains("AI song: not run"), qPrintable(panel.detailText()));
+        panel.selectRole(theorist);
+        QVERIFY2(!panel.detailText().contains("AI song: not run"), qPrintable(panel.detailText()));
+
         // Keyboard: Down moves the current role, the detail follows.
         panel.selectRole(0);
         auto* list = panel.findChild<QWidget*>("roleCatalogList");

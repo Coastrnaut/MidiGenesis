@@ -18,12 +18,14 @@
 #include "midigenesis/ai/consent_policy.h"
 #include "midigenesis/ai/model_parameters.h"
 #include "midigenesis/orchestration/result_ingestion.h"
+#include "midigenesis/orchestration/song_layers.h"
 #include "midigenesis/qt/claude_connect_service.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/qt/provider_profiles.h"
+#include "midigenesis/qt/studioprefs.h"
 #include "panels.h"
 
 namespace mg::gui {
@@ -354,6 +356,18 @@ AiSongFlow::Connection StudioAiConnection::songConnection() {
     // fixed 4096, so a local reasoning model is not cut off by its reasoning.
     if (r.provider) c.maxTokens = std::max(1, providerSettings().limits.maxOutputTokens);
     return c;
+}
+
+QString StudioAiConnection::planLimitsText(int layers) const {
+    const qt::ProviderSettings ps = providerSettings();
+    if (ps.provider == qt::ProviderChoice::Offline)
+        return QString::fromStdString(orch::songLayersLimitText(layers, 0)) + QLatin1Char(' ') +
+               tr("No AI model is connected; the built-in planner makes its own smaller number of layers.");
+    const int limit = std::max(1, ps.limits.maxOutputTokens);
+    const QString model = ps.provider == qt::ProviderChoice::LocalCompatible ? ps.localModel : ps.claudeModel;
+    auto s = openSettings(settingsFile_);
+    return QString::fromStdString(orch::songLayersLimitText(layers, limit)) + QLatin1Char(' ') +
+           tr("Cost of one request at most: %1. One repair request may follow.").arg(qt::worstCaseCostText(qt::loadStudioProviderPrefs(*s), model, limit));
 }
 
 Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::ContextProviderCall& call) {

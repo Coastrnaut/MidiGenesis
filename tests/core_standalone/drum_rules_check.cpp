@@ -7,7 +7,8 @@
 //     3. through the registry, drums_four_on_floor with rules 2 at energy 0.7 and 0.9: no closed and open hat on the
 //        same tick, open hats still present;
 //     4. rules 2, every style, energies 0.05..1: no step has both hats;
-//     5. rules 2 at energy >= 0.5 (no ghost notes): the onsets are rules 1's minus the closed hats under open hats.
+//     5. rules 2 at energy >= 0.5 (no ghost notes): the onsets are rules 1's minus the closed hats under open hats;
+//     5b. rules 1.5 is refused (registry.param_integer), never played as 2.
 //   density (backlog.cap_0161.ac02_drum_density_below_half_energy, MG-1493):
 //     6. rules 2, every style, no ghost notes, no fill: hits at energy 0 < 0.25 < 0.5, and never more at a lower
 //        energy across 0, 0.1, 0.25, 0.3, 0.45, 0.5; rules 1 plays the same onsets at 0, 0.25 and 0.5 (the defect);
@@ -85,6 +86,15 @@ int partCollision() {
         CHECK(r.ok());
         CHECK(!bothHats(r.value()));
         CHECK(std::any_of(r.value().begin(), r.value().end(), [](const Note& n) { return n.pitch == gm::OpenHat; }));
+    }
+    {  // lead 22:57: a fractional value is refused, never played as 2
+        StrategyInput in;
+        in.ctx = ctx;
+        in.role = TrackRole::Drums;
+        in.bars = 2;
+        in.params["rules"] = 1.5;
+        auto r = GeneratorRegistry::builtin().run("drums_four_on_floor", in, RandomStream(5));
+        CHECK(!r.ok() && r.error().code == "registry.param_integer");
     }
     for (const auto& style : drumStyles())
         for (double e : {0.05, 0.15, 0.3, 0.45, 0.55, 0.7, 0.85, 1.0}) {

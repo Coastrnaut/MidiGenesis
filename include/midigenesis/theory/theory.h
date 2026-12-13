@@ -185,7 +185,7 @@ const std::vector<InstrumentProfile>& instruments();
 Result<InstrumentProfile> findInstrument(const std::string& name);
 const InstrumentProfile& defaultInstrumentFor(TrackRole r);
 // MG-618: the catalogued instrument with this role AND GM program, else the role default; `source` says which.
-enum class RangeSource { Program, RoleDefault };
+enum class RangeSource { Program, RoleDefault, Tuning };  // Tuning: MG-3538, see low_tuning.h
 struct ResolvedInstrument {
     const InstrumentProfile* profile = nullptr;
     RangeSource source = RangeSource::RoleDefault;

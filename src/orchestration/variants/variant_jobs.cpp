@@ -285,11 +285,22 @@ std::string_view variantJobStateName(VariantJobState s) {
     return "requested";
 }
 
+std::size_t variantChoices(const Composition& song, const std::vector<std::string>& tracks) {
+    std::set<std::string> groups;
+    std::size_t single = 0;
+    for (const auto& name : tracks) {
+        const Track* t = trackByName(song, name);
+        if (t && !t->group.empty()) groups.insert(t->group);
+        else ++single;
+    }
+    return single + groups.size();
+}
+
 Status validateVariantSpec(const VariantJobSpec& s) {
     if (s.count < 1 || s.count > kMaxVariants) return fail("orch.variant.count", "the number of variants must be 1 to 8");
     if (s.baseSeed > kMaxVariantSeed - static_cast<std::uint64_t>(s.count - 1))
         return fail("orch.variant.seed", "the seed must be 0 to 2^53-1 for every variant (base + index)");
-    if (s.tracks.empty() || s.tracks.size() > kMaxVariantTracks) return fail("orch.variant.tracks", "choose 1 to 8 tracks");
+    if (s.tracks.empty() || s.tracks.size() > kMaxGroupedVariantTracks) return fail("orch.variant.tracks", "choose 1 to 8 tracks or groups of tracks");
     std::set<std::string> seen;
     for (const auto& t : s.tracks) {
         if (t.empty() || t.size() > kMaxTrackNameBytes) return fail("orch.variant.tracks", "track names are 1 to 64 bytes");
@@ -453,6 +464,8 @@ Result<VariantJobView> VariantJobService::request(const VariantJobSpec& spec, co
     const auto* t = view.value().task(spec.task);
     auto base = song_->snapshotAt(t->assignment.baseRevision.str());
     if (!base.ok()) return base.error();
+    if (variantChoices(base.value().envelope.score, spec.tracks) > kMaxVariantTracks)
+        return fail("orch.variant.tracks", "choose 1 to 8 tracks or groups of tracks; put tracks that belong together into one group");
     const auto& scopeTracks = t->assignment.scope.tracks;
     for (const auto& name : spec.tracks) {
         const Track* tr = trackByName(base.value().envelope.score, name);

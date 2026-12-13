@@ -17,6 +17,8 @@
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/lead_composer.h"
 #include "midigenesis/orchestration/prompt_kit.h"
+#include "midigenesis/orchestration/song_layers.h"
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/workspace/content_hash.h"
 
 namespace mg::orch {
@@ -169,7 +171,7 @@ int harmonyBars(const std::vector<mgl::HarmonyBar>& bars) {
 std::string at(const mgl::SourceLocation& l) { return l.known() ? std::to_string(l.line) + ":" + std::to_string(l.column) : std::string(); }
 
 // The kit rules (lab K4 guards) over a loaded plan; every finding names the rule, where, what was found and the fix.
-std::vector<PlanReason> kitFindings(const mgl::Document& doc) {
+std::vector<PlanReason> kitFindings(const mgl::Document& doc, const theory::LowTuning* tuning) {
     std::vector<PlanReason> out;
     auto add = [&](const char* code, std::string where, std::string message, std::string hint) {
         addReason(out, code, std::move(where), message, hint);
@@ -199,7 +201,8 @@ std::vector<PlanReason> kitFindings(const mgl::Document& doc) {
             add("plan.kit.unrealised", at(t.loc), "track '" + t.name + "' uses FOLLOW or VARIATION, which are recorded but not realised",
                 "create contrast with IN <SECTION> { ENGINE ...; DENSITY ...; MUTE } instead");
     }
-    if (!bass) add("plan.kit.no_bass", "", "the plan has no BASS track", "add a TRACK with ROLE BASS and a REGISTER at or above E1");
+    if (!bass) add("plan.kit.no_bass", "", "the plan has no BASS track", tuning ? "add a TRACK with ROLE BASS, INSTRUMENT " + tuning->bass.name + " and a REGISTER at or above " + theory::midiPitchName(tuning->bass.low)
+                         : std::string("add a TRACK with ROLE BASS and a REGISTER at or above E1"));
     if (!lead) add("plan.kit.no_lead", "", "the plan has no LEAD track", "add a TRACK with ROLE LEAD and a REGISTER");
     if (!harmonyPart) add("plan.kit.no_harmony_part", "", "the plan has no harmony part", "add a PAD, PIANO, CHORDS, STRINGS or ARPEGGIO track");
     for (const auto& h : doc.harmonies)
@@ -329,7 +332,9 @@ ai::StructuredRequest llmPlanRequest(const PlanDraft& base, const std::string& m
     ai::StructuredRequest r;
     r.model = model;
     r.system = systemPrompt(version);
-    r.maxTokens = maxTokens > 0 ? maxTokens : kDefaultLlmPlanMaxTokens;
+    if (base.brief.layers != 0) r.system += "\n\n" + songLayersPrompt(base.brief.layers);  // MG-3538
+    if (!base.brief.tuning.empty()) r.system += "\n\n" + songTuningPrompt(base.brief.tuning);
+    r.maxTokens = maxTokens > 0 ? maxTokens : planTokensForLayers(base.brief.layers);
     r.reasoning = ai::validReasoningSetting(options.reasoning) ? options.reasoning : std::string(kDefaultPlanReasoning);
     std::string user = "Brief for the song session:\n" + planBriefText(base) + "\n\nReply with the MGL plan for this song only.";
     if (!repairReasons.empty()) {
@@ -438,6 +443,19 @@ PlanDraft adoptPlanValue(const PlanDraft& draft, const PlanDivergence& d) {
     return out;
 }
 
+namespace {
+// Whether the plan's value can be used: it can be read, and the plan editor would accept it.
+bool planValueFits(const PlanDraft& draft, const PlanDivergence& d) {
+    const PlanDraft next = adoptPlanValue(draft, d);
+    if (!usesPlanValue(next, d)) return false;
+    const auto errors = [](const PlanDraft& x) {
+        const auto found = validatePlanDraft(x);
+        return std::count_if(found.begin(), found.end(), [](const PlanDiagnostic& p) { return p.severity == PlanSeverity::Error; });
+    };
+    return errors(next) <= errors(draft);
+}
+}  // namespace
+
 bool usesPlanValue(const PlanDraft& draft, const PlanDivergence& d) {
     if (d.field == kDivergenceTempo) return std::to_string(draft.brief.tempoBpm) == d.plan;
     if (d.field == kDivergenceMeter) return meterText(draft.brief.meterNumerator, draft.brief.meterDenominator) == d.plan;
@@ -539,9 +557,11 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
             if (f.severity == mgl::Severity::Error) addReason(lintErrors, f.rule, where, f.message, f.hint);
             else addReason(out.advisories, f.rule, where, f.message, f.hint);
         }
-        kit = kitFindings(*check.document);
+        kit = kitFindings(*check.document, theory::findLowTuning(base.brief.tuning));
         for (const auto& k : kit)
             if (out.advisories.size() < kMaxLlmPlanReasons) out.advisories.push_back(k);
+        if (base.brief.layers != 0)
+            for (const auto& f : songLayerFindings(*check.document)) addReason(out.advisories, f.code, f.where, f.message, f.hint);
     }
     const auto addPolicy = [&]() {
         if (options.lintErrorsRefuse)
@@ -563,19 +583,38 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
     PlanDraft d = base;  // the person's brief (tempo and metre included), kinds and constraints stay
     if (doc.title && !trimmed(*doc.title).empty()) d.name = clip(trimmed(*doc.title), kMaxPlanNameBytes);
     if (d.brief.key.empty() && doc.key) d.brief.key = clip(doc.key->tonic + " " + doc.key->mode, kMaxPlanFieldBytes);
-    // Research mismatch item 11b: the plan's TEMPO and METER are compared with the brief, never silently adopted.
+    // Research mismatch item 11b: the plan's TEMPO and METER are compared with the brief, never silently adopted. MG-1280
+    // amendment 001: a value that nobody chose is the plan's to decide, and the note says so.
+    PlanDraft wanted = base;  // the brief, with the values the plan decided
+    std::vector<std::string> decidedByPlan;
+    const auto compareValue = [&](const PlanDivergence& difference, bool nobodyChose, const char* part) {
+        if (nobodyChose && base.defaults.planDecides && planValueFits(wanted, difference)) {
+            wanted = adoptPlanValue(wanted, difference);
+            decidedByPlan.push_back(part);
+        } else {
+            out.divergences.push_back(difference);
+        }
+    };
     if (!doc.tempos.empty()) {
         const int bpm = static_cast<int>(doc.tempos.front().bpm + 0.5);
         if (bpm != d.brief.tempoBpm)
-            out.divergences.push_back(PlanDivergence{kDivergenceTempo, std::to_string(d.brief.tempoBpm), std::to_string(bpm)});
+            compareValue(PlanDivergence{kDivergenceTempo, std::to_string(d.brief.tempoBpm), std::to_string(bpm)}, base.defaults.tempo, "tempo");
     }
     if (!doc.meters.empty()) {
         const int n = doc.meters.front().numerator, den = doc.meters.front().denominator;
         if (n != d.brief.meterNumerator || den != d.brief.meterDenominator)
-            out.divergences.push_back(
-                PlanDivergence{kDivergenceMeter, meterText(d.brief.meterNumerator, d.brief.meterDenominator), meterText(n, den)});
+            compareValue(PlanDivergence{kDivergenceMeter, meterText(d.brief.meterNumerator, d.brief.meterDenominator), meterText(n, den)},
+                         base.defaults.metre, "metre");
     }
-    out.translation = planTranslation(base, doc);  // MG-1982
+    d.brief.tempoBpm = wanted.brief.tempoBpm;
+    d.brief.meterNumerator = wanted.brief.meterNumerator;
+    d.brief.meterDenominator = wanted.brief.meterDenominator;
+    out.translation = planTranslation(wanted, doc);  // MG-1982
+    for (auto& row : out.translation)
+        if (std::find(decidedByPlan.begin(), decidedByPlan.end(), row.part) != decidedByPlan.end()) {
+            row.brief.clear();
+            row.result = kPartPlanUsed;
+        }
     d.sections.clear();
     d.defaults.sections = false;  // they are the plan's from here on
     for (const auto& s : doc.sections) d.sections.push_back(PlanSection{s.name, s.bars});
