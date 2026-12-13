@@ -1,0 +1,349 @@
+# The class of each of the 346 governance and docs tests of 2026-12-09: a first assignment for QA review, not a final disposition.
+# From planning/F03-governance-retirement.md at 39f95550a; what each class means: design-questions.md, F03. Input for MG-1087.
+test	class
+docs.r6_studio_action_audit	keep
+governance.r6_cli_parity	keep
+governance.r6_cli_parity_planted	keep
+governance.r6_studio_action_audit	keep
+governance.r6_studio_catalog_covers_entries	keep
+docs.round5_journey_oracles	keep
+docs.round5_journey_oracles_negative	keep
+governance.oracle_independence	keep
+governance.r6_oracle_metric_family_parity	keep
+governance.r6_oracle_smf_parity	keep
+governance.r6_oracle_stats_parity	keep
+governance.r6_stats_parity	keep
+governance.r6_theory_reference	keep
+governance.r6_theory_reference_frozen	keep
+governance.r6_theory_reference_selftest	keep
+governance.r7_generator_independence	keep
+governance.r7_test_oracle_allowlist	keep
+governance.architecture	keep
+governance.architecture_negative	keep
+governance.qt_forward_decl	keep
+governance.qt_forward_decl_negative	keep
+governance.qt_free_core	keep
+governance.qt_free_core_selftest	keep
+governance.r6_auto_dependency_direction	keep
+governance.r7_evidence_no_qt	keep
+governance.cmake_script_policy	keep
+governance.cmake_script_policy_selftest	keep
+governance.msvc_flags_guard	keep
+governance.r6_repo_check_helpers	keep
+governance.r6_tooling_portable	keep
+governance.r6_tooling_portable_selftest	keep
+governance.r7_cmake_scripts_portable	keep
+governance.r7_fp_flags	keep
+governance.r7_linux_presets	keep
+governance.r7_repo_check_portable	keep
+governance.r7_source_bytes	keep
+governance.r7_source_bytes_selftest	keep
+governance.temp_cleanup	keep
+governance.temp_cleanup_selftest	keep
+governance.temp_leak	keep
+governance.distribution	keep
+governance.qt_attribution	keep
+governance.r6_install_without_python	keep
+governance.sbom	keep
+governance.generated_staleness_labels	keep
+governance.r6_cli_reference_complete	keep
+governance.r6_cli_reference_deterministic	keep
+governance.r6_generated_files_regenerated	keep
+governance.r6_mgl_diag_registry_fresh	keep
+governance.r6_mgl_grammar_fresh	keep
+governance.r6_studio_client_catalog	keep
+governance.r6_studio_client_schema	keep
+governance.offline_probe_negative	keep
+governance.offline_probe_selftest	keep
+governance.provider_privacy	keep
+governance.provider_privacy_negative	keep
+governance.r6_fuzz_oracle_selftest	keep
+governance.r6_injection_corpus_manifest	keep
+governance.r6_mgl_mine_diagnostics	keep
+governance.r6_mgl_mine_diagnostics_redaction	keep
+governance.r6_multikey_redaction	keep
+governance.r6_role_subset_census	keep
+governance.owner_scripts	keep
+governance.owner_scripts_selftest	keep
+governance.quality_gate	keep
+governance.quality_gate_negative	keep
+governance.r6_bench_report_schema	keep
+governance.r6_fault_set_manifest	keep
+governance.r6_fixture_manifest	keep
+governance.r6_mcp_interop_structural	keep
+governance.r6_owner_tools_cmake	keep
+governance.r6_perf_runner_cmake	keep
+governance.r6_pin_manifest	keep
+governance.r6_repin_cause	keep
+governance.r6_update_goldens_report	keep
+governance.qt_tests_headless	keep
+governance.r6_gate_known_flaky	keep
+governance.r6_musicxml_xsd_skip_reason	keep
+governance.r6_test_honesty	keep
+governance.r6_test_lists_per_area	keep
+governance.r7_windows_only_labels	keep
+governance.r6_holdout_after_freeze	keep
+governance.r6_holdout_sealed	keep
+governance.r6_holdout_unsealed	keep
+governance.r7_recorded_inputs_no_peek	keep
+governance.r7_tests_no_holdout_names	keep
+governance.reconcile_no_side_effects	keep
+governance.workspace_access	keep
+governance.workspace_access_negative	keep
+governance.workspace_access_negative_sql	keep
+governance.workspace_envelope_oracle	keep
+governance.workspace_fault_oracle	keep
+governance.workspace_schema_oracle	keep
+governance.workspace_sqlite_oracle	keep
+governance.r6_brief_robustness_selftest	relabel
+governance.r6_bundle_canonical	relabel
+governance.r6_bundle_verify	relabel
+governance.r6_bundle_volatile_split	relabel
+governance.r6_claim_table_no_instrument_backing	relabel
+governance.r6_claim_table_rules	relabel
+governance.r6_claim_table_rules_frozen	relabel
+governance.r6_claim_table_weights	relabel
+governance.r6_cleanroom_compare	relabel
+governance.r6_cleanroom_planted_diff	relabel
+governance.r6_construct_stats	relabel
+governance.r6_corpus_census	relabel
+governance.r6_corpus_loader	relabel
+governance.r6_critique_stored_corpus	relabel
+governance.r6_critique_validation_set	relabel
+governance.r6_deviation_planted	relabel
+governance.r6_deviation_report	relabel
+governance.r6_drift_clean	relabel
+governance.r6_drift_planted	relabel
+governance.r6_drift_unmarked	relabel
+governance.r6_evidence_build_after_products	relabel
+governance.r6_evidence_build_configurations	relabel
+governance.r6_evidence_build_record	relabel
+governance.r6_experiment_freeze	relabel
+governance.r6_experiment_scaffold	relabel
+governance.r6_experiment_script_lint	relabel
+governance.r6_family_holm_once	relabel
+governance.r6_journal_atomic	relabel
+governance.r6_journal_kill_points	relabel
+governance.r6_journal_kill_points_2	relabel
+governance.r6_journal_kill_points_3	relabel
+governance.r6_journal_kill_points_4	relabel
+governance.r6_journal_resume	relabel
+governance.r6_journal_torn_record	relabel
+governance.r6_lineage_chain	relabel
+governance.r6_lineage_check	relabel
+governance.r6_lineage_prov_schema	relabel
+governance.r6_mtmm_stats	relabel
+governance.r6_multiplicity_claim_families	relabel
+governance.r6_multiplicity_registry	relabel
+governance.r6_multiplicity_unregistered_refused	relabel
+governance.r6_multiverse	relabel
+governance.r6_null_wording	relabel
+governance.r6_operator_clock	relabel
+governance.r6_operator_exit_codes	relabel
+governance.r6_operator_replay_detects	relabel
+governance.r6_operator_replay_identity	relabel
+governance.r6_operator_transcript_chain	relabel
+governance.r6_operator_transcript_dirty	relabel
+governance.r6_operator_transcript_redaction	relabel
+governance.r6_operator_transcript_schema	relabel
+governance.r6_operator_wrapper_schema	relabel
+governance.r6_operator_wrapper_table	relabel
+governance.r6_paraphrase_set	relabel
+governance.r6_paraphrase_targets	relabel
+governance.r6_paraphrase_typology	relabel
+governance.r6_pipeline_not_run	relabel
+governance.r6_pipeline_order	relabel
+governance.r6_pipeline_plan	relabel
+governance.r6_pipeline_reuse	relabel
+governance.r6_release_complete	relabel
+governance.r6_release_reuse	relabel
+governance.r6_release_verify	relabel
+governance.r6_reproduce_planted_difference	relabel
+governance.r6_reproduce_rebuilds	relabel
+governance.r6_reproduce_timing_tolerated	relabel
+governance.r6_reproduce_wrong_build	relabel
+governance.r6_runner	relabel
+governance.r6_runner_bin_root	relabel
+governance.r6_runner_method_gate	relabel
+governance.r6_runner_null_report	relabel
+governance.r6_runner_raw_p_only	relabel
+governance.r6_runner_refuses_changed_hash	relabel
+governance.r6_runner_refuses_unvalidated_method	relabel
+governance.r6_runner_wrong_build	relabel
+governance.r6_selfcheck_planted	relabel
+governance.r6_selfcheck_postflight	relabel
+governance.r6_selfcheck_preflight	relabel
+governance.r6_stats_cluster_bootstrap_sim	relabel
+governance.r6_stats_effects	relabel
+governance.r6_stats_power	relabel
+governance.r6_stats_reference_values	relabel
+governance.r6_stats_tost	relabel
+governance.r6_tables_all_outcomes	relabel
+governance.r6_tables_deterministic	relabel
+governance.r6_tables_render	relabel
+governance.r7_corpus_single_reader	relabel
+governance.r7_stats_binding	relabel
+governance.r7_stats_no_std_distributions	relabel
+governance.baseline_integrity	owner decides
+governance.baseline_negative	owner decides
+governance.baseline_report	owner decides
+governance.build_token	owner decides
+governance.ci_evidence	owner decides
+governance.gate_evidence	owner decides
+governance.gate_evidence_negative	owner decides
+governance.job_run	owner decides
+governance.ledger_extend_negative	owner decides
+governance.ledger_extend_round5_negative	owner decides
+governance.ledger_extend_round6	owner decides
+governance.ledger_validator	owner decides
+governance.ledger_wording	owner decides
+governance.owner_review	owner decides
+governance.r6_agent_slot_cmake	owner decides
+governance.r6_agent_slot_refusals	owner decides
+governance.r6_gate_redact_home	owner decides
+governance.r6_gate_workflow_manifest_equal	owner decides
+governance.r6_gate_workflow_resume	owner decides
+governance.r6_ledger_cpp_bind_diff	owner decides
+governance.r6_ledger_cpp_bind_start_failure	owner decides
+governance.r6_ledger_cpp_evidence_diff	owner decides
+governance.r6_ledger_cpp_lint_diff	owner decides
+governance.r6_ledger_cpp_negative	owner decides
+governance.r6_ledger_cpp_record_diff	owner decides
+governance.r6_ledger_cpp_roundtrip	owner decides
+governance.r6_ledger_cpp_set_diff	owner decides
+governance.r6_ledger_cpp_validate_diff	owner decides
+governance.r6_ledger_lint	owner decides
+governance.r6_ledger_repath	owner decides
+governance.r6_merge_order	owner decides
+governance.r6_mg_ledger_commands	owner decides
+governance.r6_premerge_freshness	owner decides
+governance.r6_spec_frozen_at_gate	owner decides
+governance.round2_audit	owner decides
+governance.round6_amend_sequence	owner decides
+governance.round6_bootstrap	owner decides
+docs.check	replace
+docs.check_negative	replace
+docs.guide_ai_composer	replace
+docs.guide_audit_facts	replace
+docs.guide_audit_facts_negative	replace
+docs.guide_developer_architecture	replace
+docs.guide_facts_negative	replace
+docs.guide_privacy_security	replace
+docs.mgl_grammar_complete	replace
+docs.mgl_grammar_complete_negative	replace
+docs.online_offer_policy	replace
+docs.panel_reference	replace
+docs.panel_reference_negative	replace
+docs.r6_cli_cookbook_runs	replace
+docs.r6_model_reference_pickup	replace
+docs.r6_operator_desktop_walkthrough	replace
+docs.r6_operator_guide_commands	replace
+docs.r6_operator_walkthrough_no_settings	replace
+governance.accessibility_claims	replace
+governance.accessibility_claims_negative	replace
+governance.accessibility_review	replace
+governance.accessibility_review_negative	replace
+governance.active_scope	replace
+governance.active_scope_negative	replace
+governance.daw_ableton_reports	replace
+governance.daw_reaper_reports	replace
+governance.edit_paths	replace
+governance.edit_paths_negative	replace
+governance.evaluation_protocol	replace
+governance.evaluation_protocol_negative	replace
+governance.handoff	replace
+governance.handoff_negative	replace
+governance.ia_catalogue	replace
+governance.ia_catalogue_negative	replace
+governance.keyboard_journey	replace
+governance.keyboard_journey_negative	replace
+governance.owner_walkthrough	replace
+governance.owner_walkthrough_negative	replace
+governance.protocol	replace
+governance.protocol_negative	replace
+governance.r6_cli_docs	replace
+governance.r6_mgl_grammar_diff	replace
+governance.r6_model_ref_single_source	replace
+governance.r6_operator_skills_commands	replace
+governance.r6_operator_skills_cover	replace
+governance.r6_operator_skills_lint	replace
+governance.r6_readme_status	replace
+governance.r6_studio_catalog_docs	replace
+governance.r6_studio_cli_reference	replace
+governance.release_docs	replace
+governance.release_docs_negative	replace
+governance.release_readiness	replace
+governance.release_readiness_negative	replace
+governance.research_register	replace
+governance.screenshot_inventory	replace
+governance.screenshot_inventory_selftest	replace
+governance.source_register_duplicates	replace
+governance.source_register_negative	replace
+governance.threat_model	replace
+governance.threat_model_negative	replace
+governance.workspace_adr	replace
+governance.workspace_adr_negative	replace
+docs.artwork	retire after X06
+docs.audit_fields	retire after X06
+docs.audit_fields_selftest	retire after X06
+docs.prompt_kit_ab_mg625	retire after X06
+docs.prompt_kit_ab_negative	retire after X06
+docs.r6_engines_determinism_scope	retire after X06
+docs.r6_readme_loopback_wording	retire after X06
+docs.r6_spec215_soft_tempo	retire after X06
+docs.round3_guide_mg572	retire after X06
+docs.round3_guide_mg573	retire after X06
+docs.round3_guide_mg574	retire after X06
+docs.round3_guides_negative	retire after X06
+docs.round4_guide_mg604	retire after X06
+docs.round4_research_mg583	retire after X06
+docs.round4_research_negative	retire after X06
+docs.round4_scripted_journeys	retire after X06
+docs.round4_scripted_journeys_negative	retire after X06
+docs.round5_handoff	retire after X06
+docs.round5_handoff_negative	retire after X06
+docs.round5_research_mg613	retire after X06
+docs.round5_research_negative	retire after X06
+docs.song_album_guide_mg640	retire after X06
+docs.song_album_guide_negative	retire after X06
+docs.songwriter_guide_ab_mg628	retire after X06
+docs.songwriter_guide_ab_negative	retire after X06
+governance.lab_bin_drop	retire after X06
+governance.r6_repo_check_batch_parity	retire after X06
+governance.r6_retired_checks_recorded	retire after X06
+governance.round4_accessibility_gate	retire after X06
+governance.round4_accessibility_gate_negative	retire after X06
+governance.round5_journey_record_hygiene	retire after X06
+governance.round6_migration	retire after X06
+docs.r6_validity_summary	retire after X06
+governance.r6_boundary_engine_heldout	retire after X06
+governance.r6_boundary_transition_heldout	retire after X06
+governance.r6_citations_cache_hashes	retire after X06
+governance.r6_citations_keys	retire after X06
+governance.r6_citations_recount	retire after X06
+governance.r6_citations_source_pins	retire after X06
+governance.r6_construct_levels_frozen	retire after X06
+governance.r6_metric_validity_table	retire after X06
+governance.r6_order_profiles_frozen	retire after X06
+governance.r6_results_registry	retire after X06
+governance.r6_seam_contract_frozen	retire after X06
+governance.r6_style_band_sources	retire after X06
+governance.r6_theory_definitions_frozen	retire after X06
+governance.r6_theory_definitions_v2	retire after X06
+governance.r6_theory_fixtures_manifest	retire after X06
+governance.r6_validity_cards_cite_results	retire after X06
+docs.r7_track_b_runbook	retire after X06
+governance.r6_no_python_tooling	retire after X06
+governance.r6_no_python_tooling_selftest	retire after X06
+governance.r7_build_record_parity	retire after X06
+governance.r7_equivalence_report	retire after X06
+governance.r7_experiment_scripts	retire after X06
+governance.r7_fixture_regeneration	retire after X06
+governance.r7_freeze_parity	retire after X06
+governance.r7_harness_mutation_driver	retire after X06
+governance.r7_linux_dev_only	retire after X06
+governance.r7_no_duplicate_checks	retire after X06
+governance.r7_residual_python	retire after X06
+governance.r7_runner_parity	retire after X06
+governance.r7_skills_executables	retire after X06
+governance.r7_thin_wrappers	retire after X06
