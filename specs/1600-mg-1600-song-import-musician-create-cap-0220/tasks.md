@@ -45,3 +45,9 @@ T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007 -> T008 -> T009 -> T010 -> 
 - [X] T017 A `:|` that closes a second ending repeats nothing; it played the second ending twice per US1/AC2 (contradicts)
 - [X] T018 A line of music that starts with a note and a repeat sign (`G:|`) is read as music, not as a field, and the spacer `y20` is skipped per FR-004 (partial)
 - [X] T019 Cases for T016 to T018 in tests/core_standalone/note_import_check.cpp (written, not run)
+
+## Phase 8: Convergence (amendment 001)
+
+- [X] T020 End the second ending at its first bar line or at a new first ending, so that a later `:|` without `|:` is repeated, src/mgl/abc_reader.cpp per amendments/001.md point 2 (contradicts)
+- [X] T021 Read a line that starts with `z:|`, `x:|`, `Z:|` or `y:|` as music, src/mgl/abc_reader.cpp per amendments/001.md point 3 (partial)
+- [X] T022 One case per rule in tests/core_standalone/note_import_check.cpp (written, not run)
