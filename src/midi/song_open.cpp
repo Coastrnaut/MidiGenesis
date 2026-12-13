@@ -10,6 +10,7 @@
 #include "midigenesis/analysis/import_estimate.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/text.h"
+#include "midigenesis/midi/song_marks.h"
 
 namespace mg::midi {
 
@@ -63,6 +64,14 @@ std::string readableText(const std::string& s) {
     return out;
 }
 
+// MG-1532: the file says itself which part plays which role, so nothing is guessed.
+bool marksRoles(const SmfFile& file) {
+    for (const RawTrack& t : file.tracks)
+        for (int channel = 0; channel < 16; ++channel)
+            if (markedRole(t, channel)) return true;
+    return false;
+}
+
 std::string titleText(const std::string& raw) {
     std::string out;
     for (const char c : readableText(raw))
@@ -105,6 +114,7 @@ std::string titleFromFile(const SmfFile& file, const std::string& path) {
 }
 
 bool assignBassByRegister(Composition& song, const SmfFile& file, ImportReport& report) {
+    if (marksRoles(file)) return false;
     Track* lowest = nullptr;
     int lowestPitch = kBassBelowPitch;
     const Tick overlap = song.timeMap.ppq() / 8;

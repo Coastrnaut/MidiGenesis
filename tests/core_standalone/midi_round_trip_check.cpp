@@ -11,6 +11,7 @@
 #include "midigenesis/export/ai_provenance.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_marks.h"
+#include "midigenesis/midi/song_open.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -182,6 +183,14 @@ int roles() {
     midi::addSongMarks(other, disputed);
     CHECK(!midi::markedRole(disputed.tracks[1], 0).has_value());
     CHECK(midi::markedRole(disputed.tracks[2], 1) == TrackRole::Arpeggio);
+
+    // Opening a file as a song takes a low single line for the bass, but not when the file names the roles.
+    Composition low = fullSong();
+    low.tracks = {part(low, "Low line", TrackRole::Lead, 0, 80, {{{}, 0, 480, 40, 90}, {{}, 480, 480, 43, 90}})};
+    const auto guessed = midi::openSong(exported(low));
+    const auto kept = midi::openSong(exported(low, true));
+    CHECK(guessed.ok() && guessed.value().song.tracks.size() == 1 && guessed.value().song.tracks[0].role == TrackRole::Bass);
+    CHECK(kept.ok() && kept.value().song.tracks.size() == 1 && kept.value().song.tracks[0].role == TrackRole::Lead);
     return 0;
 }
 

@@ -1,4 +1,5 @@
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/midi/song_marks.h"
 #include "midigenesis/core/call_guard.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
@@ -643,6 +644,14 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
 }
 
 namespace {
+// MG-1532: the text of an AI mark (exporter::AiProvenanceMark::text()), or nothing.
+std::optional<std::string> aiMarkText(const RawEvent& e) {
+    if (!e.isMeta() || e.metaType != 0x01) return std::nullopt;
+    std::string text(e.data.begin(), e.data.end());
+    if (text.rfind("MidiGenesis AI provenance:", 0) != 0) return std::nullopt;
+    return text;
+}
+
 TrackRole inferRole(int channel, int program) {
     if (channel == kPercussionChannel) return TrackRole::Drums;
     if (program < 8) return TrackRole::Piano;
@@ -843,6 +852,8 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
             if (e.isMeta()) {
                 if (e.metaType == 0x03) name = std::string(e.data.begin(), e.data.end());
                 else if (isKeyText(e)) continue;  // F3-03: key information (pass 1), not an unsupported meta event
+                else if (isSongMark(e)) continue;  // MG-1527, MG-1532: chords (readChordMarks) and roles (markedRole)
+                else if (const auto mark = aiMarkText(e)) c.metadata["ai_provenance"] = *mark;
                 else if (e.metaType != 0x51 && e.metaType != 0x58 && e.metaType != 0x59 && e.metaType != 0x2F && e.metaType != 0x06) {
                     ++rep.droppedMeta;
                     rep.warnings.push_back({"import.meta_unsupported", "unsupported meta type " + std::to_string(e.metaType) + " not preserved", static_cast<int>(ti), e.tick});
@@ -911,13 +922,14 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
             if (tr.notes.empty() && tr.controls.empty()) continue;
             tr.id = c.allocateId();
             for (auto& n : tr.notes) n.id = c.allocateId();
-            tr.role = inferRole(ch, tr.program);
+            tr.role = markedRole(smf.tracks[ti], ch).value_or(inferRole(ch, tr.program));
             tr.name = name.empty() ? roleName(tr.role) : (byChannel.size() > 1 ? name + " ch" + std::to_string(ch + 1) : name);
             tr.engine = "import";
             tr.sortEvents();
             c.tracks.push_back(std::move(tr));
         }
     }
+    readChordMarks(smf, c, rep);
     c.metadata["source"] = "smf-import";
     // MG-879: bars from the start to the last event tick (a tick on a bar line ends the bar before it).
     if (fileEnd > 0) {
