@@ -89,7 +89,7 @@ Counts are reported per kind and never summed.
 | `melody.constrained` | Generate a constrained melody | read_only | catalog.read | seed | anchors, bars, beam_width, bpm, chord_tones_on_strong_beats, chords, end_pitch_class, high, key, low, max_leap, meter, notes_per_beat, start_bar |
 | `melody.counterpoint` | Write first-species counterpoint | read_only | catalog.read | cantus, seed | bpm, high, key, low, meter, show_rejects, show_rules, start_bar, strict |
 | `melody.motif` | Generate a motif | read_only | catalog.read | seed | bars, bpm, chords, high, key, length, low, meter, start_bar |
-| `melody.phrase` | Develop a phrase pair | read_only | catalog.read | seed | bars_each, bpm, chords, high, key, length, low, meter, start_bar, type |
+| `melody.phrase` | Develop a phrase pair | read_only | catalog.read | seed | bars_each, bpm, cadence_on_chord, chords, high, key, length, low, meter, start_bar, type |
 | `melody.vary` | Vary a melodic line | read_only | catalog.read | notes, seed | bars, bpm, chords, high, key, low, meter, neighbor, octave, ornament, passing, start_bar, syncopation |
 | `metrics.catalog` | Browse the metric catalog | read_only | catalog.read | - | family, kind, limit, offset |
 | `metrics.styles` | List interpretation styles | read_only | catalog.read | - | - |

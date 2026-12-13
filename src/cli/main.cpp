@@ -32,12 +32,15 @@
 #include "midigenesis/core/loop_region.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/evolution/campaign.h"
 #include "midigenesis/export/ab_loudness.h"
 #include "midigenesis/export/loop_audition.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/production_midi.h"
+#include "midigenesis/generators/harmonize.h"
+#include "midigenesis/generators/restyle.h"
 #include "midigenesis/generators/rhythm_guide.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/preset_alias.h"
@@ -82,6 +85,8 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
                       {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "drums-follow-bass", "kick-bass"}}},
         {"beat-feel", {{"track", "delay-beats", "delay-ms", "swing", "regions", "out"}, {}}},
         {"bass-lag", {{"bass", "drums", "window"}, {}}},
+        {"harmonize", {{"melody", "grammar", "name", "out"}, {"no-split"}}},
+        {"restyle", {{"track", "bars", "seed", "ornament", "passing", "neighbor", "syncopation", "octave", "out"}, {}}},
         {"validate", {{}, {"lenient"}}},
         {"analyze", {{"weights", "brief"}, {"all"}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
@@ -115,7 +120,7 @@ int usage() {
     std::cout << "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
                  "usage:\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj]\n"
                  "  midigenesis validate FILE.mid [--lenient]\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -143,6 +148,8 @@ int usage() {
                  "  midigenesis shape FILE.mgproj|FILE.mid --track NAME --strategy ex_ID [--seed N] [--tempo-map] [--pedal] [--expression] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis beat-feel FILE.mgproj|FILE.mid --track NAME [--delay-beats B[,B]] [--delay-ms MS] [--swing R | --regions A-B:R[,...]] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis bass-lag FILE.mgproj|FILE.mid --bass NAME --drums NAME [--window TICKS]\n"
+                 "  midigenesis harmonize FILE.mgproj|FILE.mid --melody NAME [--grammar pop|classical|jazz|trance|ambient|modal] [--name TRACK] [--no-split] --out FILE.mgproj|FILE.mid\n"
+                 "  midigenesis restyle FILE.mgproj|FILE.mid --track NAME --bars A-B [--seed N] [--ornament X] [--passing X] [--neighbor X] [--syncopation X] [--octave X] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis song-from-source SOURCE.mgproj|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT)   (brief adherence JSON)\n";
     return 2;
@@ -243,6 +250,9 @@ Result<gen::ComposeRequest> requestFrom(const Args& a) {
     // MG-3496 AC-2: --kick-bass guides each section's bass by its kick (MG-1063 route, off by default); --bass-budget N
     // caps the bass notes per section and names every dropped kick.
     r.coordinatedKickBass = a.has("kick-bass");
+    // MG-3496 follow-up: the bass following the kick and the kick following the bass would chase each other.
+    if (r.coordinatedKickBass && r.drumsFollowBass)
+        return R::fail("cli.kick_bass_conflict", "--kick-bass (the bass follows the kick) and --drums-follow-bass (the kick follows the bass) cannot be combined");
     if (a.has("bass-budget")) {
         if (!r.coordinatedKickBass) return R::fail("cli.bass_budget", "--bass-budget needs --kick-bass");
         auto v = cli::wholeOption("bass-budget", a.get("bass-budget"), true, nullptr);
@@ -301,9 +311,12 @@ int cmdGenerate(const Args& a) {
         for (const auto& n : report.notes)
             if (n.find(" kicks follow the bass (") != std::string::npos) std::cout << "note: " << n << "\n";
     // MG-3496 AC-2: only with --bass-budget, one line per kick (and per section's in-between notes) the budget dropped.
-    if (req.value().kickBassBudget > 0)
+    // MG-3496 follow-up: with --kick-bass, a section whose bass fell back to its ordinary engine is named too (the budget
+    // does not apply there).
+    if (req.value().coordinatedKickBass)
         for (const auto& n : report.notes)
-            if (n.find(": bass budget ") != std::string::npos) std::cout << "note: " << n << "\n";
+            if (n.find(": bass budget ") != std::string::npos || n.find(": coordinated bass fell back to ") != std::string::npos)
+                std::cout << "note: " << n << "\n";
     for (const auto& r : report.padBassRepairs) {
         std::cout << "pad_bass_repair: section=" << r.section << " track=" << r.track << " bars=" << (r.startBar + 1) << "-"
                   << (r.startBar + r.bars) << " engine=" << r.engine << " reasons=";
@@ -1020,6 +1033,19 @@ int cmdBeatFeel(const Args& a) {
     auto track = std::find_if(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == a.get("track"); });
     if (track == comp.tracks.end()) return fail(5, "no track named '" + a.get("track") + "'");
     if (track->locked) return fail(5, "[beat_feel.locked] track '" + track->name + "' is locked");
+    // MG-3496 follow-up (lead 2026-12-13 00:53): notes starting in a locked section stay exactly as they are (held as
+    // locked while the feel is applied, their own lock flags restored after), as the energy tools leave locked
+    // sections alone. locked_kept counts every held note the feel would have moved (locked notes and notes in locked
+    // sections); locked_section_notes counts the notes in locked sections.
+    const std::vector<Note> original = track->notes;
+    int inLockedSections = 0;
+    for (auto& n : track->notes)
+        for (const auto& sec : comp.sections)
+            if (sec.locked && n.start >= comp.timeMap.barToTick(sec.startBar) && n.start < comp.timeMap.barToTick(sec.startBar + sec.bars)) {
+                if (!n.locked) ++inLockedSections;
+                n.locked = true;
+                break;
+            }
     gen::BeatFeelReport rep;
     auto felt = gen::applyBeatFeel(track->notes, comp.timeMap, spec, &rep);
     if (!felt) return fail(5, "[" + felt.error().code + "] " + felt.error().message);
@@ -1043,9 +1069,14 @@ int cmdBeatFeel(const Args& a) {
         if (!sw) return fail(5, "[" + sw.error().code + "] " + sw.error().message);
         track->notes = sw.value();
     }
+    // Both steps keep the notes' order and count; restore each note's own lock flag, then put the notes in time order.
+    if (track->notes.size() != original.size()) return fail(6, "beat-feel changed the number of notes");
+    for (std::size_t i = 0; i < original.size(); ++i) track->notes[i].locked = original[i].locked;
+    track->sortEvents();
     if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
     std::cout << "beat_feel track=" << track->name << " delayed=" << rep.delayed << " swung=" << rep.swung << " unchanged=" << rep.unchanged
-              << " locked_kept=" << rep.lockedKept << " other_tracks_unchanged=true\n";
+              << " locked_kept=" << rep.lockedKept << " locked_section_notes=" << inLockedSections
+              << " other_tracks_unchanged=true\n";
     for (std::size_t i = 0; i < regionResults.size(); ++i) {
         const auto& r = regionResults[i];
         std::cout << "region " << (i + 1) << " bars " << (comp.timeMap.tickToBar(r.region.start).bar + 1) << "-" << comp.timeMap.tickToBar(r.region.end).bar
@@ -1083,6 +1114,159 @@ int cmdBassLag(const Args& a) {
     } else {
         std::cout << "constant lag: none\n";
     }
+    return 0;
+}
+
+// MG-1469: a chord track written under a melody. The song's chord list becomes the new chords over the melody's bars
+// and a chord track (role Chords, default name "Harmony") is added; every other track is unchanged.
+// "C major" for a key the song does not declare (harmonize, restyle).
+std::string assumedKeyText(const KeySignature& k) {
+    static const char* names[12] = {"C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"};
+    return std::string(names[((k.tonic % 12) + 12) % 12]) + " " + k.scale;
+}
+
+int cmdHarmonize(const Args& a) {
+    if (a.positional.size() != 1 || !a.has("melody") || !a.has("out")) return usage();
+    if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
+    auto loaded = loadAny(a.positional[0]);
+    if (!loaded) return fail(4, loaded.error().message);
+    Composition comp = std::move(loaded).value();
+    auto mel = std::find_if(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == a.get("melody"); });
+    if (mel == comp.tracks.end()) return fail(5, "no track named '" + a.get("melody") + "'");
+    if (mel->role == TrackRole::Drums || mel->role == TrackRole::Percussion || mel->channel == 9)
+        return fail(5, "[harmonize.drum_melody] track '" + mel->name + "' is a drum track, not a melody");
+    if (mel->notes.empty()) return fail(5, "[harmonize.empty] track '" + mel->name + "' has no notes");
+    const std::string melName = mel->name;
+    const std::vector<Note> melody = mel->notes;  // copies: the track list grows below
+    const std::string name = a.has("name") ? a.get("name") : "Harmony";
+    if (std::any_of(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == name; }))
+        return fail(5, "[harmonize.name_taken] a track named '" + name + "' already exists; pass --name");
+    int channel = -1;
+    {
+        std::set<int> used;
+        for (const auto& x : comp.tracks) used.insert(x.channel);
+        for (int ch = 0; ch < 16 && channel < 0; ++ch)
+            if (ch != 9 && !used.count(ch)) channel = ch;
+    }
+    if (channel < 0) return fail(5, "[harmonize.no_channel] every melodic MIDI channel is taken; remove or merge a track first");
+    gen::HarmonizeOptions o;
+    if (a.has("grammar")) o.grammar = a.get("grammar");
+    o.splitBars = !a.has("no-split");
+    o.strongTolerance = std::max<Tick>(1, comp.timeMap.ppq() / 8);  // a 32nd note: played timing still counts
+    // Lead 2026-12-13: only the melody's own bars, from its first bar to its last; every other chord stays.
+    const auto [firstBar, lastBar] = gen::melodyBarRange(melody, comp.timeMap, o.strongTolerance);
+    if (!comp.keyDeclared) std::cout << "note: the file declares no key; harmonizing in " << assumedKeyText(comp.key) << " (assumed)\n";
+    gen::HarmonizeReport rep;
+    auto chords = gen::harmonizeMelody(melody, comp.timeMap, comp.key, firstBar, lastBar - firstBar + 1, o, &rep);
+    if (!chords) return fail(5, "[" + chords.error().code + "] " + chords.error().message);
+    // Protected: locked chords, locked sections and region locks that cover chords keep what they have.
+    std::vector<std::pair<Tick, Tick>> prot;
+    for (const auto& c : comp.chords)
+        if (c.locked) prot.push_back({c.start, c.start + std::max<Tick>(c.duration, 1)});
+    for (const auto& l : lockedSectionRegions(comp)) prot.push_back({l.start, l.end});
+    if (auto locks = regionLocksOf(comp))
+        for (const auto& l : locks.value())
+            if (l.kinds & kRegionChords) prot.push_back({l.start, l.end});
+    const Tick a0 = comp.timeMap.barToTick(firstBar), b0 = comp.timeMap.barToTick(lastBar + 1);
+    auto merged = gen::mergeHarmonizedChords(comp.chords, chords.value(), a0, b0, prot);
+    comp.chords = merged.chords;
+    Track t;
+    t.name = name;
+    t.role = TrackRole::Chords;
+    t.channel = channel;
+    t.program = 0;
+    t.engine = "harmonize";
+    t.notes = gen::chordTrackNotes(merged.added, o.low, o.high);
+    t.id = comp.allocateId();
+    for (auto& n : t.notes) n.id = comp.allocateId();
+    std::vector<std::string> oldPlayers;  // tracks that still play the chords from before
+    for (const auto& x : comp.tracks)
+        if ((x.role == TrackRole::Chords || x.role == TrackRole::Pad || x.role == TrackRole::Piano || x.role == TrackRole::Strings ||
+             x.role == TrackRole::Guitar) &&
+            x.name != melName &&
+            std::any_of(x.notes.begin(), x.notes.end(), [&](const Note& n) { return n.start >= a0 && n.start < b0; }))
+            oldPlayers.push_back(x.name);
+    comp.tracks.push_back(std::move(t));
+    if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
+    std::cout << "harmonize melody=" << melName << " grammar=" << o.grammar << " bars=" << (firstBar + 1) << "-" << (lastBar + 1)
+              << " spans=" << rep.spans << " strong_notes=" << rep.strongNotes << " chord_tones=" << rep.strongChordTones << " share=";
+    if (rep.strongNotes == 0) {
+        std::cout << "none_found";
+    } else {
+        char share[16];
+        std::snprintf(share, sizeof share, "%.2f", rep.strongShare);
+        std::cout << share;
+    }
+    std::cout << " distinct_chords=" << rep.distinctChords << " tolerance_ticks=" << o.strongTolerance << " chords_replaced=" << merged.replaced
+              << " protected_spans=" << prot.size() << "\nprogression:";
+    for (const auto& r : rep.romans) std::cout << " " << r;
+    std::cout << "\n";
+    if (rep.strongNotes == 0) std::cout << "note: no melody note falls on a strong beat (within " << o.strongTolerance << " ticks), so no share was measured\n";
+    for (const auto& n : oldPlayers) std::cout << "note: track '" << n << "' still plays the chords from before in these bars\n";
+    return 0;
+}
+
+// MG-1473: restyle bars A-B (1-based, inclusive) of one track; notes outside them stay, and repetitions and sequences
+// between the selected bars stay repetitions and sequences. Prints the relations kept.
+int cmdRestyle(const Args& a) {
+    if (a.positional.size() != 1 || !a.has("track") || !a.has("bars") || !a.has("out")) return usage();
+    if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
+    const std::string range = a.get("bars");
+    const auto dash = range.find('-');
+    if (dash == std::string::npos) return fail(2, "--bars needs FIRST-LAST (bars from 1), not '" + range + "'");
+    auto b0 = cli::wholeOption("bars", range.substr(0, dash), true, nullptr), b1 = cli::wholeOption("bars", range.substr(dash + 1), true, nullptr);
+    if (auto* f = std::get_if<cli::ParseFailure>(&b0)) return fail(f->exitCode, f->message);
+    if (auto* f = std::get_if<cli::ParseFailure>(&b1)) return fail(f->exitCode, f->message);
+    const long long first = std::get<long long>(b0), last = std::get<long long>(b1);
+    if (first < 1 || last < first || last > 100000) return fail(5, "[restyle.bad_bars] bars run from 1 and FIRST <= LAST: '" + range + "'");
+    std::uint64_t seed = 1;
+    if (a.has("seed")) {
+        auto v = cli::wholeOption("seed", a.get("seed"), true, nullptr);
+        if (auto* f = std::get_if<cli::ParseFailure>(&v)) return fail(f->exitCode, f->message);
+        if (std::get<long long>(v) < 0) return fail(2, "--seed needs a whole number >= 0");
+        seed = static_cast<std::uint64_t>(std::get<long long>(v));
+    }
+    gen::VariationOptions o;
+    for (const auto& [opt, target] : {std::pair<const char*, double*>{"ornament", &o.ornament}, {"passing", &o.passing}, {"neighbor", &o.neighbor},
+                                      {"syncopation", &o.syncopation}, {"octave", &o.octave}}) {
+        if (!a.has(opt)) continue;
+        if (!parseReal(a.get(opt), *target)) return fail(2, std::string("--") + opt + " needs a number, not '" + a.get(opt) + "'");
+        if (*target < 0.0 || *target > 1.0) return fail(5, std::string("[restyle.bad_amount] --") + opt + " must lie in 0..1");
+    }
+    auto loaded = loadAny(a.positional[0]);
+    if (!loaded) return fail(4, loaded.error().message);
+    Composition comp = std::move(loaded).value();
+    auto track = std::find_if(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == a.get("track"); });
+    if (track == comp.tracks.end()) return fail(5, "no track named '" + a.get("track") + "'");
+    if (track->locked) return fail(5, "[restyle.locked] track '" + track->name + "' is locked");
+    // Lead 2026-12-13: drums are not melodies; locked sections are left alone; the selection must lie inside the song.
+    if (track->role == TrackRole::Drums || track->role == TrackRole::Percussion || track->channel == 9)
+        return fail(5, "[restyle.drum_track] track '" + track->name + "' is a drum track; restyle works on pitched lines");
+    {
+        Tick songEnd = 0;
+        for (const auto& t : comp.tracks)
+            for (const auto& n : t.notes) songEnd = std::max(songEnd, n.start + std::max<Tick>(n.duration, 1));
+        for (const auto& sec : comp.sections) songEnd = std::max(songEnd, comp.timeMap.barToTick(sec.startBar + sec.bars));
+        const long long songBars = songEnd > 0 ? comp.timeMap.tickToBar(songEnd - 1).bar + 1 : 0;
+        if (last > songBars) return fail(5, "[restyle.bad_bars] the song has " + std::to_string(songBars) + " bars; --bars " + range + " goes past its end");
+    }
+    const Tick selA = comp.timeMap.barToTick(static_cast<int>(first - 1)), selB = comp.timeMap.barToTick(static_cast<int>(last));
+    for (const auto& l : lockedSectionRegions(comp))
+        if (l.start < selB && l.end > selA) return fail(5, "[restyle.locked_section] section '" + l.reason + "' is locked and lies in bars " + range);
+    if (!comp.keyDeclared) std::cout << "note: the file declares no key; restyling in " << assumedKeyText(comp.key) << " (assumed)\n";
+    RandomStream rng(seed);
+    gen::RestyleReport rep;
+    auto out = gen::restyleBars(track->notes, gen::contextFromComposition(comp), static_cast<int>(first - 1), static_cast<int>(last - 1), o, rng, &rep);
+    if (!out) return fail(5, "[" + out.error().code + "] " + out.error().message);
+    track->notes = out.value();
+    for (auto& n : track->notes)
+        if (n.id == 0) n.id = comp.allocateId();
+    if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
+    std::cout << "restyle track=" << track->name << " bars=" << first << "-" << last << " seed=" << seed << " notes_in=" << rep.notesIn
+              << " notes_out=" << rep.notesOut << " outside_kept=" << rep.outsideKept << " kept_original=" << rep.keptOriginal << "\n";
+    for (const auto& r : rep.relations)
+        std::cout << "kept: bar " << (r.bar + 1) << " " << (r.steps == 0 ? std::string("repeats") : "is a sequence (" + std::string(r.steps > 0 ? "+" : "") + std::to_string(r.steps) + " steps) of")
+                  << " bar " << r.bar << "\n";
     return 0;
 }
 
@@ -1536,6 +1720,8 @@ int main(int argc, char** argv) {
         if (cmd == "shape") return cmdShape(a);
         if (cmd == "beat-feel") return cmdBeatFeel(a);
         if (cmd == "bass-lag") return cmdBassLag(a);
+        if (cmd == "harmonize") return cmdHarmonize(a);
+        if (cmd == "restyle") return cmdRestyle(a);
         if (cmd == "song-from-source") return cmdSongFromSource(a);
         if (cmd == "batch") return cmdBatch(a);
         if (cmd == "campaign") return cmdCampaign(a);
