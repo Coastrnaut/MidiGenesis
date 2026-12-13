@@ -64,6 +64,9 @@ struct SeamResult {
     bool windowShort = false;
     std::map<std::string, SeamMetricResult> metrics;  // every albumSeamFieldIds() id
     std::string cadenceSubtype;                       // from the seam report ("" unknown)
+    // MG-1418 AC-1: the plan marks this join as intended (album::PairRelation::intended). It describes the plan, not
+    // the connection quality, and changes no measured value; written to the report only when true.
+    bool intended = false;
 };
 
 struct SongInput {

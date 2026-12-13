@@ -24,3 +24,9 @@
 - [X] T009 Read the whole diff (default compose route untouched)
 - [X] T010 Record MG-1538 as merged here in the report
 - [ ] T011 Deferred to the owner's final test run: run the three tests; until then "written, not run"
+
+## Phase: Wiring (lead 2026-12-12 19:43 EST: done means reachable)
+
+- [X] T012 `midigenesis generate --reuse-theme --independent-bass` (`src/cli/main.cpp`), opt-in `ComposeRequest::independentBass` in the song engine, package request fields `reuseTheme`/`independentBass` written only when on (`src/export/package.cpp`); seed note in `midigenesis catalog <id>` and MCP `generator.describe`; `docs/cli/README.md`
+- [X] T013 Spec amendment: AC-2 as built (strong beats re-fitted, off-beats kept, with the reason); `restateSection` factored out of `composeSong` (same notes) and tested on chords that really differ
+- [X] T014 Tests (written and compiled, not run): `cli.generate_song_switches` (`tests/cli/generate_song_switches.cmake`), slot `describeSeedNote` in `test_mcp_generators`, parts 6-7 of `backlog.cap_0181.ac02_verse_theme_restated_and_refit`

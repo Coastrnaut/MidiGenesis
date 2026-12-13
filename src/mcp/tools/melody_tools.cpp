@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "midigenesis/generators/generators.h"
+#include "midigenesis/generators/melody_search.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
@@ -249,6 +250,34 @@ ToolOutcome constrained(const Json& a, ToolContext&) {
         if (!pc.ok()) return fail("mcp.melody.bad_pitch_class", "unknown pitch class", "/end_pitch_class");
         c.endPitchClass = pc.value();
     }
+    // MG-1537: with anchors, the melody keeps every anchor note exactly and is searched on the beat grid around them
+    // (gen::search::anchoredMelody); notes_per_beat, end_pitch_class, chord_tones_on_strong_beats and beam_width are not
+    // used then, so giving any of them together with anchors is refused (never ignored without a word; lead 2026-12-12).
+    // Without anchors the route is unchanged.
+    if (a.contains("anchors")) {
+        for (const char* unused : {"end_pitch_class", "notes_per_beat", "chord_tones_on_strong_beats", "beam_width"})
+            if (a.contains(unused))
+                return fail("mcp.melody.anchors_conflict",
+                            std::string(unused) + " is not used by the anchored search; give anchors or " + unused + ", not both", std::string("/") + unused);
+        const Span s = spanOf(bc.input);
+        std::vector<gen::search::MelodyAnchor> anchors;
+        const auto& list = a["anchors"].asArray();
+        for (std::size_t i = 0; i < list.size(); ++i) {
+            gen::search::MelodyAnchor an;
+            an.start = list[i]["start"].asInt();
+            an.duration = list[i]["duration"].asInt();
+            an.pitch = static_cast<int>(list[i]["pitch"].asInt());
+            an.velocity = static_cast<int>(list[i]["velocity"].asInt(96));
+            if (an.start < s.t0 || an.start + an.duration > s.t1)
+                return fail("mcp.melody.span", "anchor " + std::to_string(i) + " lies outside the bar span", "/anchors/" + std::to_string(i));
+            anchors.push_back(an);
+        }
+        auto anchored = gen::search::anchoredMelody(bc.input, anchors, c.maxLeap, rng);
+        if (!anchored.ok()) return fail(anchored.error());
+        if (auto e = tooMany(anchored.value().size())) return *e;
+        return ok(melodyResult("melody.constrained", anchored.value(), bc, seed,
+                               {{"max_leap", Json(c.maxLeap)}, {"anchors", Json(static_cast<std::int64_t>(anchors.size()))}}));
+    }
     auto notes = gen::constrainedMelody(c, bc.input.ctx, rng);
     if (!notes.ok()) return fail(notes.error());
     if (auto e = tooMany(notes.value().size())) return *e;
@@ -313,7 +342,19 @@ ToolOutcome counterpoint(const Json& a, ToolContext&) {
     opt.highLimit = bc.input.high;
     const std::int64_t seed = a["seed"].asInt();
     RandomStream rng(static_cast<std::uint64_t>(seed));
-    auto counter = theory::generateFirstSpecies(cantus, bc.input.ctx.key, opt, rng);
+    // MG-1541: with show_rejects the traced search runs instead; it takes the same random draws, so the counterpoint is
+    // the same, and the result adds the rejected candidates (at most 256 listed, all counted).
+    const bool showRejects = a["show_rejects"].asBool(false);
+    std::optional<theory::CounterpointTrace> trace;
+    Result<std::vector<int>> counter = Result<std::vector<int>>::fail("counterpoint.none", "not run");
+    if (showRejects) {
+        auto traced = theory::generateFirstSpeciesTraced(cantus, bc.input.ctx.key, opt, rng);
+        if (!traced.ok()) return fail(traced.error());
+        trace = traced.value();
+        counter = Result<std::vector<int>>(trace->chosen);
+    } else {
+        counter = theory::generateFirstSpecies(cantus, bc.input.ctx.key, opt, rng);
+    }
     if (!counter.ok()) return fail(counter.error());
     const auto violations = theory::checkFirstSpecies(cantus, counter.value(), opt);
     const TimeMap& tm = bc.input.ctx.timeMap;
@@ -337,8 +378,43 @@ ToolOutcome counterpoint(const Json& a, ToolContext&) {
         e["rule"] = Json(v.rule);
         vs.push_back(std::move(e));
     }
-    return ok(melodyResult("melody.counterpoint", std::move(notes), bc, seed, {{"above", Json(true)}, {"strict", Json(opt.strict)}},
-                           {{"counter", Json(std::move(cp))}, {"cantus_notes", notesJson(cn, tm)}, {"violations", Json(std::move(vs))}}));
+    Json result = melodyResult("melody.counterpoint", std::move(notes), bc, seed, {{"above", Json(true)}, {"strict", Json(opt.strict)}},
+                               {{"counter", Json(std::move(cp))}, {"cantus_notes", notesJson(cn, tm)}, {"violations", Json(std::move(vs))}});
+    if (trace) {
+        JsonArray rj;
+        for (const auto& x : trace->rejected) {
+            Json e = Json::object();
+            e["index"] = Json(static_cast<std::int64_t>(x.index));
+            e["pitch"] = Json(x.pitch);
+            e["previous"] = Json(x.previous);
+            e["rule"] = Json(x.rule);
+            rj.push_back(std::move(e));
+        }
+        result["rejected"] = Json(std::move(rj));
+        result["rejected_total"] = Json(static_cast<std::int64_t>(trace->totalRejected));
+    }
+    // MG-1545 AC-4 (only with show_rules): every hard rule with its failure count and every soft rule with its
+    // violation count, kept apart (soft violations never count as hard failures).
+    if (a["show_rules"].asBool(false)) {
+        const auto rules = theory::counterpointRules(cantus, counter.value(), bc.input.ctx.key, opt);
+        auto list = [](const std::vector<std::pair<std::string, int>>& v) {
+            JsonArray out;
+            for (const auto& [rule, count] : v) {
+                Json e = Json::object();
+                e["rule"] = Json(rule);
+                e["count"] = Json(static_cast<std::int64_t>(count));
+                out.push_back(std::move(e));
+            }
+            return Json(std::move(out));
+        };
+        Json rj = Json::object();
+        rj["hard"] = list(rules.hard);
+        rj["soft"] = list(rules.soft);
+        rj["soft_violations"] = Json(static_cast<std::int64_t>(rules.softViolations));
+        rj["hard_ok"] = Json(rules.hardOk);
+        result["rules"] = std::move(rj);
+    }
+    return ok(std::move(result));
 }
 
 ToolOutcome applyMotif(const Json& a, ToolContext& ctx) {
@@ -436,17 +512,27 @@ void registerMelodyTools(ToolRegistry& r) {
             melodyOutput({{"first_generated", parse(R"({"type":"integer","minimum":0})")}, {"first_end_degree", parse(R"({"type":"integer"})")},
                           {"second_end_degree", parse(R"({"type":"integer"})")}}),
             {"catalog.read"}, SideEffect::ReadOnly, phrase);
-    addTool(r, "melody.constrained", "Generate a constrained melody",
-            std::string("Searches for a melody over the chords that keeps to the register, never leaps more than max_leap semitones, ends on "
-                        "the requested pitch class (default the tonic) and, by default, puts chord tones on strong beats.") + spanText,
-            melodyInput({{"notes_per_beat", intSchema(1, 4, "grid density (default 1)")}, {"max_leap", intSchema(1, 12, "largest leap in semitones (default 7)")},
-                         {"end_pitch_class", stringSchema(1, 2, "final pitch class, e.g. D or F#", "^[A-G](#|b)?$")},
-                         {"chord_tones_on_strong_beats", parse(R"({"type":"boolean"})")}, {"beam_width", intSchema(1, 256, "search width (default 32)")}},
-                        {}),
-            melodyOutput({}), {"catalog.read"}, SideEffect::ReadOnly, constrained);
     Json noteIn = objectSchema({{"start", intSchema(0, 1000000000, "start tick (PPQ 480)")}, {"duration", intSchema(1, 1000000000, "duration in ticks")},
                                 {"pitch", intSchema(0, 127, "MIDI pitch")}, {"velocity", intSchema(1, 127, "velocity (default 90)")}},
                                {"start", "duration", "pitch"});
+    // MG-1537: anchor notes the constrained melody must keep (start, duration, pitch exactly; velocity default 96).
+    Json anchorsIn = Json::object();
+    anchorsIn["type"] = Json("array");
+    anchorsIn["minItems"] = Json(1);
+    anchorsIn["maxItems"] = Json(64);
+    anchorsIn["items"] = objectSchema({{"start", intSchema(0, 1000000000, "start tick (PPQ 480)")}, {"duration", intSchema(1, 1000000000, "duration in ticks")},
+                                       {"pitch", intSchema(0, 127, "MIDI pitch")}, {"velocity", intSchema(1, 127, "velocity (default 96)")}},
+                                      {"start", "duration", "pitch"});
+    addTool(r, "melody.constrained", "Generate a constrained melody",
+            std::string("Searches for a melody over the chords that keeps to the register, never leaps more than max_leap semitones, ends on "
+                        "the requested pitch class (default the tonic) and, by default, puts chord tones on strong beats. With anchors, every "
+                        "anchor note is kept exactly and the melody is searched on the beat grid around them.") + spanText,
+            melodyInput({{"notes_per_beat", intSchema(1, 4, "grid density (default 1)")}, {"max_leap", intSchema(1, 12, "largest leap in semitones (default 7)")},
+                         {"end_pitch_class", stringSchema(1, 2, "final pitch class, e.g. D or F#", "^[A-G](#|b)?$")},
+                         {"chord_tones_on_strong_beats", parse(R"({"type":"boolean"})")}, {"beam_width", intSchema(1, 256, "search width (default 32)")},
+                         {"anchors", anchorsIn}},
+                        {}),
+            melodyOutput({}), {"catalog.read"}, SideEffect::ReadOnly, constrained);
     Json notesIn = Json::object();
     notesIn["type"] = Json("array");
     notesIn["minItems"] = Json(1);
@@ -470,10 +556,19 @@ void registerMelodyTools(ToolRegistry& r) {
     addTool(r, "melody.counterpoint", "Write first-species counterpoint",
             std::string("Writes a first-species counterpoint above a cantus firmus, one note per bar from the start bar, "
                         "inside the counterpoint register (default 48..84), and reports any rule violations found by the checker.") + spanText,
-            melodyInput({{"cantus", cantus}, {"strict", parse(R"({"type":"boolean"})")}}, {"cantus"}, false, false),
+            melodyInput({{"cantus", cantus}, {"strict", parse(R"({"type":"boolean"})")},
+                         {"show_rejects", parse(R"js({"type":"boolean","description":"also list the candidates the search rejected (MG-1541; same counterpoint)"})js")},
+                         {"show_rules", parse(R"js({"type":"boolean","description":"also list every hard rule and the soft-rule violation count, kept apart (MG-1545; same counterpoint)"})js")}},
+                        {"cantus"}, false, false),
             melodyOutput({{"counter", parse(R"({"type":"array","items":{"type":"integer","minimum":0,"maximum":127}})")},
                           {"cantus_notes", parse(R"({"type":"array","items":{"type":"object"}})")},
-                          {"violations", parse(R"({"type":"array","items":{"type":"object","required":["index","rule"],"properties":{"index":{"type":"integer"},"rule":{"type":"string"}}}})")}},
+                          {"violations", parse(R"({"type":"array","items":{"type":"object","required":["index","rule"],"properties":{"index":{"type":"integer"},"rule":{"type":"string"}}}})")},
+                          {"rejected", parse(R"({"type":"array","maxItems":256,"items":{"type":"object","required":["index","pitch","previous","rule"],"properties":{"index":{"type":"integer"},"pitch":{"type":"integer"},"previous":{"type":"integer"},"rule":{"type":"string"}}}})")},
+                          {"rejected_total", parse(R"({"type":"integer","minimum":0})")},
+                          {"rules", parse(R"({"type":"object","required":["hard","soft","soft_violations","hard_ok"],"properties":{
+                            "hard":{"type":"array","maxItems":32,"items":{"type":"object","required":["rule","count"],"properties":{"rule":{"type":"string"},"count":{"type":"integer","minimum":0}}}},
+                            "soft":{"type":"array","maxItems":32,"items":{"type":"object","required":["rule","count"],"properties":{"rule":{"type":"string"},"count":{"type":"integer","minimum":0}}}},
+                            "soft_violations":{"type":"integer","minimum":0},"hard_ok":{"type":"boolean"}}})")}},
                          {"counter", "cantus_notes", "violations"}),
             {"catalog.read"}, SideEffect::ReadOnly, counterpoint);
 

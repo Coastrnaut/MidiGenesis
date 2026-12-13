@@ -11,6 +11,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/composer/autonomous_album_plan.h"
@@ -158,6 +159,24 @@ const std::vector<OrderProfile>& orderProfiles();
 bool isOrderProfile(std::string_view name);
 // Score (lower is better) of `readings` in the given order; nullopt for an unknown profile name.
 std::optional<std::size_t> orderProfileScore(std::string_view name, const std::vector<TrackReadings>& readings, double margin);
+
+// ---------------- user order profile (MG-1418 AC-3) ----------------
+// A musician's own order profile, read from a JSON file:
+//   {"schema": "mg.album.order_profile/1", "name": "my-profile",
+//    "bands": {"energy_step": [-0.2, 0.3], "tempo_ratio": [0.9, 1.25], "key_distance": [0, 2]}}
+// Each band (all optional, at least one) bounds every adjacent pair of an order: energy_step = energy(next) -
+// energy(this) (combined energy, 0..1), tempo_ratio = tempo(next) / tempo(this), key_distance = steps around the circle
+// of fifths (a pair whose key cannot be read is not checked for that band). Bounds inclusive, low <= high.
+// Errors: ws.album.order_profile_file (schema, name, bands).
+inline constexpr const char* kUserOrderProfileSchema = "mg.album.order_profile/1";
+struct UserOrderProfile {
+    std::string name;
+    std::optional<std::pair<double, double>> energyStep, tempoRatio, keyDistance;
+};
+Result<UserOrderProfile> parseUserOrderProfile(const Json& j);
+Json userOrderProfileJson(const UserOrderProfile& p);
+// Positions p (0-based, pair p..p+1) of `ordered` that break a band; empty when every adjacent pair meets the profile.
+std::vector<std::size_t> userOrderProfileBreaks(const UserOrderProfile& p, const std::vector<TrackReadings>& ordered);
 
 // ---------------- arc template ----------------
 enum class Outcome { Pass, Fail, NotApplicable };

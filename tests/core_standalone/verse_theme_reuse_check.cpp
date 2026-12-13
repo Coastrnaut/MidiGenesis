@@ -7,7 +7,11 @@
 //      the lead's sounding range (computed here from the chords);
 //   4. where a verse 2 strong-beat chord differs from verse 1's, the note is fitted to verse 2's chord, not copied
 //      verbatim when verse 1's pitch is no tone of it;
-//   5. with theme reuse off no section is reported as restated, and the same request twice gives the same song.
+//   5. with theme reuse off no section is reported as restated, and the same request twice gives the same song;
+//   6. the step itself over chords that really differ (lead 2026-12-12 19:43): on the catalogue fixture bars 1-4 hold
+//      i and VI, bars 5-8 III and VII; a line restated from bar 1 to bar 5 keeps its rhythm and off-beat pitches, every
+//      strong-beat note becomes a tone of its new chord, and the D on beat 1 (no tone of F major) is re-fitted;
+//   7. a package request keeps the switches (requestToJson / requestFromJson) and omits them when off.
 // Written and compiled; run in the owner's final test run (2026-12-12 direction). Usage: verse_theme_reuse_check.
 #include "mg_test_main.h"
 
@@ -17,6 +21,8 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/export/package.h"
+#include "midigenesis/generators/math.h"
 #include "midigenesis/generators/song.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -124,6 +130,52 @@ MG_TEST_MAIN(verse_theme_reuse_check) {
         const auto& y = plain2.value().tracks[t].notes;
         CHECK(x.size() == y.size());
         for (std::size_t i = 0; i < x.size(); ++i) CHECK(x[i].start == y[i].start && x[i].pitch == y[i].pitch && x[i].duration == y[i].duration);
+    }
+
+    // 6. restatement over different chords.
+    {
+        const Context fx = catalogFixtureContext();
+        const Tick beat = fx.beatTicks(0);
+        std::vector<Note> line;
+        // bars 1-4 (0-based 0-3): beat 1 and 3 chord tones of i (D F A) and VI (Bb D F); beats 2 and 4 passing tones.
+        const int strong[4][2] = {{62, 65}, {62, 69}, {70, 62}, {65, 70}};
+        const int weak[4][2] = {{64, 67}, {64, 67}, {72, 64}, {67, 72}};
+        for (int b = 0; b < 4; ++b)
+            for (int k = 0; k < 4; ++k) {
+                const int pitch = k % 2 == 0 ? strong[b][k / 2] : weak[b][k / 2];
+                line.push_back({0, fx.barTick(b) + k * beat, beat, pitch, 90});
+            }
+        int refit = 0;
+        const auto moved = restateSection(line, fx, fx.barTick(0), fx.barTick(4), fx.barTick(4) - fx.barTick(0), 55, 79, &refit);
+        CHECK(moved.size() == line.size());
+        const ChordEvent* bar5 = fx.chordAt(fx.barTick(4));
+        CHECK(bar5 && fx.chordAt(fx.barTick(0)) && bar5->root != fx.chordAt(fx.barTick(0))->root);  // the chords really differ
+        for (std::size_t i = 0; i < line.size(); ++i) {
+            CHECK(moved[i].start == line[i].start + (fx.barTick(4) - fx.barTick(0)));
+            CHECK(moved[i].duration == line[i].duration && moved[i].velocity == line[i].velocity);
+            const Tick pos = (moved[i].start - fx.barTick(0)) % (4 * beat);
+            const bool isStrong = pos == 0 || pos == 2 * beat;
+            if (!isStrong) {
+                CHECK(moved[i].pitch == line[i].pitch);
+                continue;
+            }
+            const ChordEvent* ch = fx.chordAt(moved[i].start);
+            CHECK(ch != nullptr && tone(*ch, moved[i].pitch));
+        }
+        CHECK(moved.front().pitch != 62);  // D on beat 1 of bar 5 (F major) re-fitted
+        CHECK(refit >= 1);
+    }
+
+    // 7. package request keeps the switches.
+    {
+        ComposeRequest on = request(true);
+        on.independentBass = true;
+        on.guardPadBass = true;
+        const auto back = mg::exporter::requestFromJson(mg::exporter::requestToJson(on));
+        CHECK(back.reuseTheme && back.independentBass && back.guardPadBass);
+        const Json off = mg::exporter::requestToJson(request(false));
+        CHECK(!off.contains("reuseTheme") && !off.contains("independentBass") && !off.contains("guardPadBass"));
+        CHECK(!mg::exporter::requestFromJson(off).reuseTheme);
     }
 
     std::printf("verse_theme_reuse_check: OK\n");

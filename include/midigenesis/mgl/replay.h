@@ -40,8 +40,9 @@ struct Replay {
 // Load (MGL text or JSON), compile with `seed`, export SMF version 3; the bytes `midigenesis mgl compile --seed S --out`
 // writes for the same plan on the same build. MG-760: `engineMode` is the `--engine-mode` of both commands.
 // MG-897: `engineFamily` is the `--engine-family` of studio reproduce (Declared: unchanged output).
+// followChords (MG-1539): the compile option of the same name (off by default).
 Replay replayPlan(std::string_view source, std::uint64_t seed, gen::EngineMode engineMode = gen::EngineMode::Default,
-                  gen::EngineFamily engineFamily = gen::EngineFamily::Declared);
+                  gen::EngineFamily engineFamily = gen::EngineFamily::Declared, bool followChords = false);
 
 // Per-track hashes of SMF bytes (one entry per MTrk chunk, in file order). Empty when `smf` is not a well-formed SMF
 // (header MThd of length >= 6 followed by complete chunks).

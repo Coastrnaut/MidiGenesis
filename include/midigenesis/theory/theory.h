@@ -5,6 +5,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/random.h"
@@ -139,6 +140,19 @@ struct CounterpointOptions { bool strict = true; int above = 1; int lowLimit = 4
 struct CounterpointViolation { std::size_t index; std::string rule; };
 std::vector<CounterpointViolation> checkFirstSpecies(const std::vector<int>& cantus, const std::vector<int>& counter, const CounterpointOptions& opt);
 Result<std::vector<int>> generateFirstSpecies(const std::vector<int>& cantus, const KeySignature& key, const CounterpointOptions& opt, RandomStream& rng);
+// MG-1545 (AC-4): a first-species result's rules. Hard rules (enforced by the MG-029 search) each with its violation
+// count: out-of-scale, dissonance, voice-crossing, range, leap, parallel-perfect, perfect-start, perfect-end, length.
+// Soft rules (style, not enforced), counted apart: big-leap (more than a fourth, up to an octave), repeated-note (three
+// equal pitches in a row), parallel-imperfect-run (more than three consecutive parallel thirds or sixths). Soft
+// violations never count as hard failures.
+struct CounterpointRuleReport {
+    std::vector<std::pair<std::string, int>> hard;  // every hard rule, in the order above
+    std::vector<std::pair<std::string, int>> soft;  // every soft rule, in the order above
+    int softViolations = 0;
+    bool hardOk = true;
+};
+CounterpointRuleReport counterpointRules(const std::vector<int>& cantus, const std::vector<int>& counter, const KeySignature& key,
+                                         const CounterpointOptions& opt);
 bool isConsonant(int interval);
 // MG-1541: the same search with the candidates it rejected and the rule each broke
 // (contract: specs/1541-mg-1541-generation-engines-musician-create-part-1-of-2-part-7/contracts/traced-first-species.md).
