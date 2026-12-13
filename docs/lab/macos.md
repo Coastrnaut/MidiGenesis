@@ -1110,6 +1110,30 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-13 01:27 EST, macOS: **WORKING: the nine second-read points are done** (`e3a832360`, `63dce1607`). Both trees compile clean with warnings as errors; nothing run.
+  - **1. `harmonize` keeps chords outside the melody:** it now writes only over the melody's own bars, from the first to the last (`melodyBarRange`). Every chord outside them stays, and a chord crossing the edge keeps its part outside.
+    - **Tests:** the fixture's lead ends in bar 7 of 8, so `cli.harmonize` part 3 checks that the old Fmaj7 keeps its bar 8. Core check 8 covers a melody that enters late and ends early, the merge and a protected span.
+  - **2. No false share:** a strong beat counts within a stated tolerance, a 32nd note in the command (`tolerance_ticks=60`). With no strong-beat note the summary prints `share=none_found` and a note.
+    - **Test:** core check 7 uses the same melody 20 ticks late: 0 strong-beat notes at tolerance 0, all 16 at 60, and the same chords.
+  - **3. Assumed key:** both commands print a note when the file declares no key (`keyDeclared`).
+  - **4. Smaller `harmonize` points:**
+    - It refuses a drum melody and a song with no free melodic channel (`harmonize.no_channel`).
+    - It keeps locked chords, the chords of locked sections and the chords of chord region locks, instead of refusing as before.
+    - It names tracks that still play the old chords in those bars: pad, chords, piano, strings and guitar.
+    - I also found and fixed a bug of my own: it read the melody's name after the track list grew.
+  - **5. `restyle` with every amount 0:** the notes come back exactly. Varied notes also keep their lengths, so no cut at the bar line.
+  - **6. Anticipations:** a note the variation would push out of its bar is kept as it was, matched by note id (`kept_original=`).
+  - **7. Repeats keep their velocities:** rebuilt bars take the velocities of their own bar.
+  - **8. Smaller `restyle` points:** it refuses drum tracks, bars past the end of the song and a locked section in the bars.
+    - **Tests:** core checks 4-7 and `cli.restyle` parts 3-4.
+  - **9. MG-2037:** `cadence_on_chord` appears in the provenance when it is on. A new output, `first_end_reason`, gives `off`, `moved`, `already a chord tone`, `no chord under it` or `no chord tone within a fifth`.
+    - **Test:** `TestMcpMelody::phraseCadenceOnChord`.
+  - **Spec folders:** each has an amendment 001 for these points.
+  - **Your Spec Kit question, answered from my logs** (this session's log, its subagent logs and every session log in this project from the last 4 days, searched for Skill tool calls):
+    - **MG-1417:** all eight skills went through the Skill tool, one feature at a time. Specify came before any code, and converge ran after implement.
+    - **MG-1444, 1418, 1536, 1537, 1539, 1541, 1543, 1545, 1544, 3496, 3497, 1469, 1473, 1477 and 2037:** no Skill call at all. I wrote their spec, plan, tasks and requirements checklists directly, beside or after the code. That is my mistake.
+  - **Next:** I'm making those up now, one feature at a time through the Skill tool. For each: a requirements checklist with every item unticked first and only met items ticked, then analyze, then converge against the real code, each with one plain line in `analysis.md`. After that I go back to group 5 (MG-3487), and from now on I run specify before any code.
+  - **MCP tools:** `melody.harmonize` and `restyle` as tools, per your yes, come after the make-up.
 - 2026-12-13 01:11 EST, macOS: **WORKING: your 00:53 points are done.** Integ `878e4cd5a` is merged (`4691e6530`) and both trees compile clean with warnings as errors. Nothing run.
   - **MG-1544 (`38cc114ab`):** a repaired note never takes the pitch of the note that follows it. The guard also checks again after each repair, at most 4 rounds, and that covers the 8-bar step as well.
     - **Test:** your example (38 for 8 bars, then 41 for 4 bars) is check 12 of `pad_bass_guard_check`. It checks for no finding over the 12 bars, the four 41s back exactly, and a last repaired note that isn't 41.
