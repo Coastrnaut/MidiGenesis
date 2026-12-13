@@ -710,6 +710,8 @@ std::string dawImportChecklist(const Json& m) {
     const auto& stems = m["stems"].asArray();
     if (std::any_of(stems.begin(), stems.end(), leftOut))
         o << "- Tracks marked `excluded: muted` in the table below are in neither the song file nor the stems (`--exclude-muted`).\n";
+    if (m["options"].contains("program_changes") && m["lane_layout"].isNull())  // MG-2246
+        o << "- The MIDI files hold no program changes and no bank selects (`options.program_changes` is `false`): choose the sound of each track in the DAW.\n";
     o << "- [ ] Every stem file starts at bar 1 and ends at the same time as the song\n";
     const bool lanePack = !m["lane_layout"].isNull();
     if (lanePack)

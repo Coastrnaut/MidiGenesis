@@ -1,5 +1,5 @@
 // MG-691 (R6-069): album, export, analyze and metrics commands on workspace revisions (studio family mg.studio.cli/1).
-//   studio export --format mid|musicxml|mgproj|archive|package [--revision ID | --branch B] --out DIR
+//   studio export --format mid|musicxml|mgproj|archive|package|production [--revision ID | --branch B] --out DIR
 //   studio analyze [--all] [--seeds LIST] [--mgl FILE]      studio metrics [--seeds LIST] [--mgl FILE]
 //   studio album create|add-track|order|check|export|lanes|export-lanes        (persistent project only)
 // Every export calls the mg_core function the studio calls for the same revision (byte-identical outputs) and writes an
@@ -193,14 +193,14 @@ Result<Json> writeManifest(Invocation& inv, const ManifestPlace& place, const st
 
 // ---------------- studio export ----------------
 const std::vector<std::string>& exportFormats() {
-    static const std::vector<std::string> f = {"archive", "mgproj", "mid", "musicxml", "package"};
+    static const std::vector<std::string> f = {"archive", "mgproj", "mid", "musicxml", "package", "production"};
     return f;
 }
 
 Result<Json> cmdExport(Invocation& inv) {
     const std::string format = str(inv.params, "format");
     if (std::find(exportFormats().begin(), exportFormats().end(), format) == exportFormats().end())
-        return Result<Json>::fail("studio.usage.format", "give --format mid, musicxml, mgproj, archive or package");
+        return Result<Json>::fail("studio.usage.format", "give --format mid, musicxml, mgproj, archive, package or production");
     // MG-893: the studio window's bundle option (BundleOptions.originalityScreen); it only means something for the bundle.
     const bool originalityScreen = inv.params["originality_screen"].isBool() && inv.params["originality_screen"].asBool();
     if (originalityScreen && format != "package")
@@ -209,6 +209,13 @@ Result<Json> cmdExport(Invocation& inv) {
     const bool aiRequested = inv.params["ai_provenance"].isBool() && inv.params["ai_provenance"].asBool();
     if (aiRequested && format != "mid" && format != "musicxml" && format != "package")
         return Result<Json>::fail("studio.usage.ai_provenance", "--ai-provenance is valid only with --format mid, musicxml or package");
+    const auto given = [&](const char* name) { return inv.params[name].isBool() && inv.params[name].asBool(); };
+    const bool chordSymbols = given("chord_symbols");  // MG-2246
+    if (chordSymbols && format != "musicxml" && format != "package")
+        return Result<Json>::fail("studio.usage.chord_symbols", "--chord-symbols is valid only with --format musicxml or package");
+    const std::string articulations = str(inv.params, "articulations");
+    if (format != "production" && (given("exclude_muted") || given("no_program_changes") || !articulations.empty()))
+        return Result<Json>::fail("studio.usage.production_option", "--articulations, --exclude-muted and --no-program-changes are valid only with --format production");
     auto dir = outFolder(inv);
     if (!dir.ok()) return Result<Json>(dir.error());
     auto snap = addressed(inv);
@@ -219,7 +226,7 @@ Result<Json> cmdExport(Invocation& inv) {
     const std::string manifestName = std::string(kSongStem) + "." + format + ".manifest.json";
     const ManifestPlace place = manifestPlace(inv, dir.value(), manifestName);
     std::vector<Json> files;
-    Json bundleNotes = Json::array();  // MG-1041 amendment 001: BundleResult::notes of a package
+    Json bundleNotes = Json::array();  // MG-1041 amendment 001: BundleResult::notes of a package; MG-2246: chords left out, rewritten notes
     bool written = !inv.dryRun;
 
     if (format == "mid" || format == "musicxml" || format == "mgproj") {
@@ -232,9 +239,11 @@ Result<Json> cmdExport(Invocation& inv) {
             bytes.assign(smf.begin(), smf.end());
             ext = ".mid";
         } else if (format == "musicxml") {
-            auto mx = exporter::toMusicXml(score, aiMark ? &*aiMark : nullptr);  // score.musicxml of the studio bundle
+            auto mx = exporter::toMusicXml(score, aiMark ? &*aiMark : nullptr, {chordSymbols});  // score.musicxml of the studio bundle
             if (!mx.ok()) return Result<Json>::fail("studio.export.musicxml", "[" + mx.error().code + "] " + mx.error().message);
             bytes = mx->xml;
+            for (const auto& d : mx->drops)
+                if (d.kind == "chord_symbol") bundleNotes.push(d.detail);
             ext = ".musicxml";
         } else {
             bytes = projectText(score);  // the studio's project save
@@ -263,6 +272,7 @@ Result<Json> cmdExport(Invocation& inv) {
             exporter::BundleOptions opt;
             opt.originalityScreen = originalityScreen;
             opt.aiProvenance = aiMark;
+            opt.chordSymbols = chordSymbols;
             // MG-1041: --overwrite is the person's explicit replace choice (checkTargets already refused without it).
             opt.replace = inv.params["overwrite"].asBool();
             auto b = exporter::exportBundle(score, nullptr, pathToUtf8(dir.value()), folder, opt);
@@ -271,6 +281,33 @@ Result<Json> cmdExport(Invocation& inv) {
             for (const auto& rel : b->files) {
                 auto bytes = readText(pathToUtf8(dir.value() / pathFromUtf8(folder) / pathFromUtf8(rel)), kMaxReadBackBytes);
                 if (!bytes.ok()) return manifestNotSaved(place, "export", "studio.io.output", "cannot read back the written bundle file " + rel);
+                files.push_back(fileEntry(folder + "/" + rel, static_cast<std::uint64_t>(bytes->size()), sha256Hex(bytes.value())));
+            }
+        }
+    } else if (format == "production") {  // MG-2246: the folder of `midi-export --name song`
+        const std::string folder = kSongStem;
+        std::error_code ec;
+        if (fs::exists(dir.value() / pathFromUtf8(folder), ec))  // --overwrite is no way out: the folder may hold a DAW's own files
+            return Result<Json>::fail("studio.output.exists", "the output '" + folder + "' already exists; it was not changed and is never replaced, so choose another folder");
+        if (auto s = checkTargets(inv, dir.value(), {manifestName}); !s.ok()) return Result<Json>(s.error());
+        exporter::ProductionOptions opt;
+        opt.name = folder;
+        opt.excludeMuted = given("exclude_muted");
+        opt.programChanges = !given("no_program_changes");
+        auto map = exporter::builtinArticulationMap(articulations.empty() ? "none" : articulations, score.timeMap.ppq());
+        if (!map.ok()) return Result<Json>::fail("studio.usage.production_option", map.error().message);
+        opt.articulation = map.value();
+        if (inv.dryRun) {
+            if (auto built = exporter::buildProductionSmf(score, opt); !built.ok())
+                return Result<Json>::fail("studio.export.production", "[" + built.error().code + "] " + built.error().message);
+            files.push_back(fileEntry(folder + "/", std::nullopt, std::nullopt));
+        } else {
+            auto p = exporter::exportProductionMidi(score, pathToUtf8(dir.value()), opt);
+            if (!p.ok()) return Result<Json>::fail("studio.export.production", "[" + p.error().code + "] " + p.error().message);
+            for (const auto& n : p->midiReport.describe()) bundleNotes.push(n);
+            for (const auto& rel : p->files) {
+                auto bytes = readText(pathToUtf8(dir.value() / pathFromUtf8(folder) / pathFromUtf8(rel)), kMaxReadBackBytes);
+                if (!bytes.ok()) return manifestNotSaved(place, "export", "studio.io.output", "cannot read back the written file " + rel);
                 files.push_back(fileEntry(folder + "/" + rel, static_cast<std::uint64_t>(bytes->size()), sha256Hex(bytes.value())));
             }
         }
@@ -324,7 +361,7 @@ Result<Json> cmdExport(Invocation& inv) {
     j["engine_version"] = std::string(ws::kEngineVersion);
     j["written"] = written;
     if (aiRequested) j["ai_provenance"] = manifest["ai_provenance"];
-    if (bundleNotes.size() > 0) j["notes"] = bundleNotes;  // MG-1041 amendment 001: only after an interrupted export
+    if (bundleNotes.size() > 0) j["notes"] = bundleNotes;  // only when there is something to say
     return j;
 }
 
@@ -975,7 +1012,11 @@ CatalogInfo exportCatalog() {
     CatalogInfo c;
     c.params = schemaOf(fill(R"js({"type": "object", "additionalProperties": false, "required": ["format", "out"], "properties": {
         @ADDR@,
-        "format": {"type": "string", "enum": ["mid", "musicxml", "mgproj", "archive", "package"], "description": "what to export"},
+        "format": {"type": "string", "enum": ["mid", "musicxml", "mgproj", "archive", "package", "production"], "description": "what to export; production: the MIDI folder for a DAW that midi-export writes"},
+        "chord_symbols": {"type": "boolean", "description": "musicxml and package: write the song's chords above the first part (off by default)"},
+        "articulations": {"type": "string", "enum": ["none", "keyswitch-basic", "cc-basic"], "description": "production only: the articulation map (default none)"},
+        "exclude_muted": {"type": "boolean", "description": "production only: leave muted tracks out"},
+        "no_program_changes": {"type": "boolean", "description": "production only: no program changes and no bank selects; the sounds are chosen in the DAW"},
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "existing output folder outside the project"},
         "overwrite": {"type": "boolean", "description": "replace existing outputs"},
         "originality_screen": {"type": "boolean", "description": "package only: add originality_screen.json as the studio window's bundle does (no reference sources: not_screened)"},
@@ -1005,7 +1046,9 @@ CatalogInfo exportCatalog() {
                   {{"studio", "export", "--input", "{song}", "--format", "mid", "--originality-screen", "--out", "{outdir}", "--json"}, 2,
                    "--originality-screen is for the package bundle only (studio.usage.originality_screen)"},
                   {{"studio", "export", "--input", "{song}", "--format", "mgproj", "--ai-provenance", "--out", "{outdir}", "--json"}, 2,
-                   "--ai-provenance is for mid, musicxml and package only (studio.usage.ai_provenance)"}};
+                   "--ai-provenance is for mid, musicxml and package only (studio.usage.ai_provenance)"},
+                  {{"studio", "export", "--input", "{song}", "--format", "production", "--no-program-changes", "--out", "{outdir}", "--json"}, 0,
+                   "the song and its stems as MIDI files for a DAW, without sound changes"}};
     return c;
 }
 
@@ -1103,7 +1146,7 @@ CommandRow row(std::string name, std::string summary, std::function<bool(const J
 }  // namespace
 
 void addAlbumExportCommands(Registry& r) {
-    r.add(row("export", "the studio's export of one revision (--format mid|musicxml|mgproj|archive|package --out DIR) plus a manifest",
+    r.add(row("export", "the studio's export of one revision (--format mid|musicxml|mgproj|archive|package|production --out DIR) plus a manifest",
               nullptr, false, {0, 1, 2, 3, 4, 5, 6, 7}, cmdExport, exportCatalog()));
     r.add(row("analyze", "registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite); diagnostic, not quality",
               nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdAnalyze, analyzeCatalog()));

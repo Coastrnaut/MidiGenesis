@@ -18,6 +18,8 @@
 #include "export_assistant_dialog.h"
 #include "mainwindow.h"
 
+#include "midigenesis/midi/smf.h"
+
 using namespace mg;
 using namespace mg::gui;
 
@@ -136,6 +138,40 @@ private slots:
         QCOMPARE(toJson(w.document()->comp()).dump(), before);
         // No staging folder is left behind.
         for (const auto& e : QDir(out.path()).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot)) QVERIFY2(!e.contains(".assistant-"), qPrintable(e));
+    }
+
+    void noProgramChanges() {  // MG-2246: off by default, remembered, and no file holds a program change
+        QTemporaryDir d, out;
+        MainWindow w(opts(d));
+        w.document()->setComposition(song(), "test");
+        auto* dlg = w.exportAssistant();
+        dlg->setFolder(out.path());
+        dlg->prepare();
+        auto* box = dlg->findChild<QCheckBox*>("exportNoProgramChanges");
+        QVERIFY(box && !box->isChecked() && dlg->choice().programChanges);
+        dlg->findChild<QLineEdit*>("exportName")->setText("Usual");
+        QVERIFY(dlg->run().ok());
+        box->setChecked(true);
+        QVERIFY(!dlg->choice().programChanges);
+        dlg->findChild<QLineEdit*>("exportName")->setText("Plain");
+        QVERIFY(dlg->run().ok());
+        const auto programs = [&](const QString& file) {
+            const QByteArray bytes = read(out.filePath(file));
+            const auto f = midi::readSmf({bytes.begin(), bytes.end()});
+            int n = 0;
+            if (f.ok())
+                for (const auto& t : f.value().tracks)
+                    for (const auto& e : t.events) n += !e.isMeta() && !e.isSysEx() && e.kind() == 0xC0 ? 1 : 0;
+            return f.ok() ? n : -1;
+        };
+        for (const char* f : {".mid", ""}) {
+            const QString file = *f ? "%1/%1.mid" : "%1/stems/01-Keys.mid";
+            QVERIFY(programs(file.arg("Usual")) > 0);
+            QCOMPARE(programs(file.arg("Plain")), 0);
+        }
+        box->setChecked(false);
+        dlg->prepare();
+        QVERIFY(box->isChecked());  // the last export's choice
     }
 
     void audioPreviewsAndNaming() {  // FR-007, FR-009

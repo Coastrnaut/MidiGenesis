@@ -6,7 +6,7 @@ applied only to the exported copy.
 
 ```
 midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME]
-        [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]
+        [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted] [--no-program-changes]
 ```
 
 Output: `DIR/NAME/` with `NAME.mid`, `stems/NN-<track>.mid`, `stems.json`, `daw_import_checklist.md`. An existing
@@ -62,6 +62,9 @@ User map (`mg.articulation_map` v1):
   track is refused unless `"replace": true`. Limits: 1 MiB file, 64 lanes, 200,000 events.
 
 ## stems.json
+
+With `--no-program-changes` no file holds a program change or a bank select (controllers 0 and 32). `options.program_changes` is then `false`, and the
+checklist says that the sounds are chosen in the DAW; without the option that field is not written.
 
 With `--exclude-muted`, muted tracks are left out of the song file, the stems and the clips. `stems.json` still lists them, with
 `excluded: muted` (also when the track is empty). A kept track then stands in the song file after the kept tracks before it, and

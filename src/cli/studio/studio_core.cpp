@@ -408,6 +408,7 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                        "simulate",        // MG-905: stats validate --simulate
                                        "originality-screen",  // MG-893: export --originality-screen
                                        "ai-provenance",       // MG-1225: export --ai-provenance
+                                       "chord-symbols", "no-program-changes",  // MG-2246: export
                                        "batch",           // MG-928: theory key --batch
                                        "composite",       // MG-895: studio analyze --composite
                                        "no-regenerate", "self-test",  // MG-926: theory fixtures check
