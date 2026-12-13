@@ -12,3 +12,9 @@ Analysis: FR-001 T001, T002; FR-002 T002, T003; FR-003 T002; FR-004 T004; FR-005
 SC-002 T008. 6 of 6 requirements have a task and every named file exists. The contract answers the open point of the
 checklist: the longest item gives up at most half, again and again, until the bar fits. 0 critical, 0 high, 0 medium,
 0 low.
+
+Converge: 6 requirements, 4 scenarios and 4 edge cases read in directives.cpp, compiler.cpp, lint.cpp and the test.
+The fitting itself is right, also for a metre change inside the section, a theme made with FROM and a note over two
+bars. One gap, closed: the list of theme statements (MG-1982) called a fitted theme "as written" and never said when
+it was cut at the section end. It now says both. Nothing was run; nobody has listened to a theme whose bars were
+fitted, and a theme in fast notes gets a few very short ones.

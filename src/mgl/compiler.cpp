@@ -604,7 +604,8 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 if (std::string_view(kind) == "theme")
                     for (const auto& step : motifs.motifs.at(theme).lineage) operation += ", from " + step;
                 if (followsHarmony(ts)) operation += ", fitted to the harmony";
-                if (!meterBars && placed < static_cast<std::size_t>(whole)) operation += ", cut at the section end";
+                if (meterBars && regrouped != played) operation += ", its bars fitted to the metre of the section";  // MG-1400
+                if (placed < static_cast<std::size_t>(whole)) operation += ", cut at the section end";
                 if (placed > 0)
                     out.motifOccurrences.push_back({theme, at.name, sec.name, c.timeMap.tickToBar(statementStart).bar + 1, static_cast<int>(statement) + 1, operation, placed});
             }
