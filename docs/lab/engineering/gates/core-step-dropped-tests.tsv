@@ -17,6 +17,11 @@ backlog.cap_0177.ac05_plain_mid_export_report	same test, same sources, runs in t
 backlog.cap_0177.ac06_export_report_names_revision	same test, same sources, runs in test-release	yes
 backlog.cap_0177.ac07_file_list_follows_track_choice	same test, same sources, runs in test-release	yes
 backlog.cap_0178.ac02_ai_marks_round_trip	same test, same sources, runs in test-release	yes
+backlog.cap_0193.ac04_velocity_ramp_time_vs_note_order	same test, same sources, runs in test-release	yes
+backlog.cap_0193.ac06_new_note_reuses_last_length	same test, same sources, runs in test-release	yes
+backlog.cap_0199.ac04_zoom_history_back_to_fit	same test, same sources, runs in test-release	yes
+backlog.cap_0199.ac06_trackpad_zoom_anchor	same test, same sources, runs in test-release	yes
+backlog.cap_0199.ac07_transform_preview_reasons	same test, same sources, runs in test-release	yes
 backlog.cap_0220.ac04_musicxml_import_round_trip	same test, same sources, runs in test-release	yes
 backlog.cap_0228.ac04_disjoint_stale_edit_rebased	same test, same sources, runs in test-release	yes
 backlog.cap_0500b.ac01_musicxml_round_trip_losses	same test, same sources, runs in test-release	yes

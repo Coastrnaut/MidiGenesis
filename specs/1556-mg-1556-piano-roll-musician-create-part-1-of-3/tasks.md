@@ -14,14 +14,14 @@ None.
 
 **Independent test**: the first task of this phase.
 
-- [ ] T001 [US1] Write `tests/gui/test_layered_roll_tools.cpp`, `crescendoPreview` (FR-001 to FR-004)
-- [ ] T002 [US1] Add the list of changes to `src/pianoroll/velocity.cpp` (FR-001, FR-002)
-- [ ] T003 [US1] Show numbers and hold a ramp in `src/gui/velocity_lane.cpp` (FR-001, FR-003, FR-004)
+- [x] T001 [US1] Write `tests/gui/test_layered_roll_tools.cpp`, `crescendoPreview` (FR-001 to FR-004)
+- [x] T002 [US1] Add the list of changes to `src/pianoroll/velocity.cpp` (FR-001, FR-002)
+- [x] T003 [US1] Show numbers and hold a ramp in `src/gui/velocity_lane.cpp` (FR-001, FR-003, FR-004)
 
 ## Phase 4: Polish
 
-- [ ] T004 Describe it in `docs/lab/reference/production/piano-roll-tools.md` and `src/gui/shortcut_help.cpp`
-- [ ] T005 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
+- [x] T004 Describe it in `docs/lab/reference/production/piano-roll-tools.md` and `src/gui/shortcut_help.cpp`
+- [x] T005 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
 - [ ] T006 Compile the window, the core tests and the window tests without warnings
 - [ ] T007 Run the new tests (left to the final test run)
 

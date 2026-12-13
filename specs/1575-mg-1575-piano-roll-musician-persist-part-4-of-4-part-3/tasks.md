@@ -14,14 +14,14 @@ None.
 
 **Independent test**: the first task of this phase.
 
-- [ ] T001 [US1] Write `tests/core_standalone/pianoroll_tools_check.cpp`, mode `selection_history`, and `tests/gui/test_layered_roll_tools.cpp`, `earlierSelection` (FR-001 to FR-004)
-- [ ] T002 [US1] Add the history to `src/pianoroll/select.cpp` (FR-001, FR-004)
-- [ ] T003 [US1] Add key and menu entry in `src/gui/pianoroll_raster.cpp` and `src/gui/roll_resize_bar.cpp` (FR-001, FR-003)
+- [x] T001 [US1] Write `tests/core_standalone/pianoroll_tools_check.cpp`, mode `selection_history`, and `tests/gui/test_layered_roll_tools.cpp`, `earlierSelection` (FR-001 to FR-004)
+- [x] T002 [US1] Add the history to `src/pianoroll/select.cpp` (FR-001, FR-004)
+- [x] T003 [US1] Add key and menu entry in `src/gui/pianoroll_raster.cpp` and `src/gui/roll_resize_bar.cpp` (FR-001, FR-003)
 
 ## Phase 4: Polish
 
-- [ ] T004 Describe it in `docs/lab/reference/production/piano-roll-tools.md` and `src/gui/shortcut_help.cpp`
-- [ ] T005 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
+- [x] T004 Describe it in `docs/lab/reference/production/piano-roll-tools.md` and `src/gui/shortcut_help.cpp`
+- [x] T005 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
 - [ ] T006 Compile the window, the core tests and the window tests without warnings
 - [ ] T007 Run the new tests (left to the final test run)
 

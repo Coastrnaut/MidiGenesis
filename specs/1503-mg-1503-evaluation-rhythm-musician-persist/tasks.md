@@ -14,14 +14,14 @@ None.
 
 **Independent test**: the first task of this phase.
 
-- [ ] T001 [US1] Write `tests/core_standalone/pianoroll_tools_check.cpp`, mode `fold`, and `tests/gui/test_layered_roll_tools.cpp`, `foldedDrums` (FR-001, FR-002, FR-003, FR-004)
-- [ ] T002 [US1] Add the rows to `src/pianoroll/viewport.cpp`, `src/pianoroll/drums.cpp` and `src/pianoroll/render_cache.cpp` (FR-001, FR-002)
-- [ ] T003 [US1] Add the two menu entries in `src/gui/roll_resize_bar.cpp` and the state in `src/gui/pianoroll_raster.cpp` (FR-001, FR-003, FR-004)
+- [x] T001 [US1] Write `tests/core_standalone/pianoroll_tools_check.cpp`, mode `fold`, and `tests/gui/test_layered_roll_tools.cpp`, `foldedDrums` (FR-001, FR-002, FR-003, FR-004)
+- [x] T002 [US1] Add the rows to `src/pianoroll/viewport.cpp`, `src/pianoroll/drums.cpp` and `src/pianoroll/render_cache.cpp` (FR-001, FR-002)
+- [x] T003 [US1] Add the two menu entries in `src/gui/roll_resize_bar.cpp` and the state in `src/gui/pianoroll_raster.cpp` (FR-001, FR-003, FR-004)
 
 ## Phase 4: Polish
 
-- [ ] T004 Describe it in `docs/lab/reference/production/piano-roll-tools.md` and `src/gui/shortcut_help.cpp`
-- [ ] T005 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
+- [x] T004 Describe it in `docs/lab/reference/production/piano-roll-tools.md` and `src/gui/shortcut_help.cpp`
+- [x] T005 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
 - [ ] T006 Compile the window, the core tests and the window tests without warnings
 - [ ] T007 Run the new tests (left to the final test run)
 
