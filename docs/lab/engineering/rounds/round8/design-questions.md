@@ -102,6 +102,9 @@ Specs: [MG-1004](../../../../../specs/1004-mg-1004-disposition-table-every-gover
 | Replace | 62 | Doc-dependent checks. Some guard a real invariant (offline offer policy, privacy guide facts, release readiness, threat model, MGL grammar reference, CLI cookbook commands); most check prose | for each: name the invariant, move it to typed data or a product test (AC02), move command/link checks to the F44 docs check, retire the prose police |
 | Retire after X06 | 64 | Round 3-5 guide/research/handoff police, Round 7 migration police (Python-oracle parity, thin wrappers, residual Python, equivalence report) and R6 registered-experiment freezes and the paper pipeline | retire with a recorded last verdict once their subject is gone (X06 closeout, Round 8 removal of the Python) |
 
+The class of each test is in [planning/census/governance-classes.tsv](planning/census/governance-classes.tsv), a first assignment for QA review, not a
+final disposition.
+
 By prefix: `governance.*` is 91 keep, 89 keep-relabel, 37 owner, 44 replace and 37 retire. `docs.*` is 3 keep, 18 replace
 and 27 retire. No `docs.*` test survives F43 as a docs-tree check unless F44 takes it over.
 
@@ -346,6 +349,9 @@ Specs: [MG-1031](../../../../../specs/1031-mg-1031-boundary-secret-scanner-repla
 
 ### Risks
 
+- Rule for the one pattern table (from the design part of the note): any intended difference between the patterns is a
+  reviewed decision recorded in the feature, not an accident; widening redaction is allowed, narrowing it needs explicit
+  approval.
 - Redaction is a privacy guard. Any narrowing is a defect. The parity test plus leak tests must pass before the old
   regex passes are removed, and the old code stays until a full gate on the integration branch.
 - Real secret material must never appear in fixtures; use obviously fake values (for example `sk-ant-FAKE...`).
@@ -583,7 +589,8 @@ Specs: [MG-1008](../../../../../specs/1008-mg-1008-build-timing-tooling/spec.md)
 ### Open questions
 
 Answered by the lead 2026-12-09 (recorded here):
-1. T017 binaries: the 8 tools listed in section 5; only mg_evidence_poll matched. Localise on a new pair of dev
+1. T017 binaries: mg_evidence, mg_evidence_poll, mg_qt_tests, mg_repo_check, midigenesis, midigenesis_studio_core,
+   midigenesis_ws and midigenesis_ws_mcp; only mg_evidence_poll matched. Localise on a new pair of dev
    rebuilds after the paid window; never read out/r6-evidence.
 2. Fixed build root: only for the post-X06 study build, never the RC1 record. Agreed.
 3. Push cadence: owner decision; recommendation stays "keep cancel-in-progress, macOS warm shards non-blocking,
@@ -689,7 +696,53 @@ Specs: [MG-1054](../../../../../specs/1054-mg-1054-finding-type-location-format-
 
 ## Allocation of the ids MG-1000 to MG-1101
 
-The accepted rows are in [round8-plan.md](round8-plan.md).
+The accepted rows are in [round8-plan.md](round8-plan.md). Almost every row there uses the codes below. They stand here word for word
+as in the draft; its "§3" is the table of shared files.
+
+### Codes in the rows: start, predecessors, files
+
+- **Start** says when the feature may begin:
+  - **PRE**: may start before Sat Dec 12 23:59 EST on round8/* branches. It needs no paid path, measurement host, quiet
+    window or RC1 output. Per CLAUDE.md nothing merges into main and no full gate runs before then.
+  - **WIN**: starts after Dec 12 23:59 EST. It needs the measurement host, a quiet window or DAW hosts, or it touches
+    code the RC1 runs use (mg_evidence defaults, mg_evidence_poll, holdout readers).
+  - **X06**: waits for the X06 closeout. This covers the paid path, live runner semantics, retirement of
+    freeze/holdout/paper checks, real deletion of specs/, and Python removal.
+  - A split value applies per AC.
+- **Predecessors** use proposed ids. "chore" means the four-digit id chore verified and merged into round8/integ.
+  "(soft)" means implement may start, but the predecessor is needed before pass.
+- Cross-slot predecessors use schedule rule 2 (pipelined Spec Kit): specify..tasks may run at once, and implement
+  waits until the predecessor reports done.
+- **Files** lists what the feature owns. Shared files and their write order are listed in §3 and referenced by key
+  (S1..S20).
+
+### Shared files: one writer at a time, in this order (S1 to S21)
+
+| Key | File(s) | Order |
+|---|---|---|
+| S1 | tools/repo_check/CMakeLists.txt and check registration list; tests/governance/r8/ | MG-1000 creates the folder; later rows append in merge order. Each row owns its own check .cpp |
+| S2 | tools/ledger/{validate,commands,premerge,reports,main}.cpp | chore -> MG-1001 -> MG-1003 -> MG-1086 |
+| S3 | .github/workflows/*.yml | MG-1011 -> MG-1012 -> MG-1014 (tier jobs) -> MG-1094 (sanitizer jobs, written by F27 on request) |
+| S4 | CMakePresets.json (filters, tiers, timing presets) | MG-1008 (timing) -> MG-1014 -> MG-1036 -> MG-1087 |
+| S5 | root CMakeLists.txt, cmake/MidiGenesisCompilerFlags.cmake | MG-1012 (repro flags) -> MG-1013 (options) -> MG-1018 (embed function) -> MG-1081 -> MG-1084 |
+| S6 | src/CMakeLists.txt targets | MG-1013 (tools/tests options) -> MG-1029/1030 (product split) -> MG-1081 |
+| S7 | tests/CMakeLists.txt, tests/cmake/MidiGenesisTestRunners.cmake, tests/** layout | MG-1014 -> MG-1033 -> MG-1034 -> MG-1035 -> MG-1083 -> MG-1084 |
+| S8 | entry catalog, tools/evidence/entries, scripts/experiments/eNN, frozen.json/evidence_registry.json rows | MG-1015 -> MG-1016 -> MG-1050 (E51/E52 call sites) -> MG-1082 -> MG-1085 |
+| S9 | tools/evidence/** (non-entry) | MG-1023 -> MG-1027 (poll) -> MG-1022 (defaults) -> MG-1019 -> MG-1017 -> MG-1042..1046 (kit, in order) |
+| S10 | tools/daw/**, cmake/owner/*_import.cmake | MG-1020 (move) -> MG-1088 -> MG-1090 -> MG-1091 |
+| S11 | tests/governance/CMakeLists.txt | MG-1004 -> MG-1021 -> MG-1026 -> MG-1048 -> MG-1050 -> MG-1033 -> MG-1083 -> MG-1087 |
+| S12 | src/midi/smf.cpp, src/platform/** I/O, src/core/project.cpp | MG-1025 (I/O) -> MG-1038 (error text, clip helpers) -> MG-1093 (name rule by request) |
+| S13 | src/generators/edit.cpp, edit.h | MG-1030 (move) -> MG-1059 -> MG-1060 -> MG-1061. F16 does not edit it |
+| S13b | src/generators/song.cpp, song.h, rhythm_arrangement.cpp, include/.../generators/math.h | MG-1063 -> MG-1065 -> MG-1066 -> MG-1067; math.h: MG-1063 -> MG-1061 |
+| S14 | src/orchestration/variant_jobs.cpp | MG-1030 (move) -> MG-1059 (nativeVariantGenerator) -> MG-1072 -> MG-1062 |
+| S15 | src/ai/privacy.cpp and redaction call sites | MG-1031 -> MG-1080 |
+| S16 | src/export/production_midi.cpp | MG-1039 -> MG-1040 -> MG-1091 (:475-518 text) -> MG-1077 (dialog only, no edit here) |
+| S17 | src/export/package.cpp | MG-1041 -> MG-1068 (recipe field in the manifest) -> MG-1077 consumes |
+| S18 | cmake/OracleIndependence.cmake, tests/oracles/OracleIndependenceTest.cmake | MG-1047 -> MG-1048 -> MG-1049 |
+| S19 | src/gui/mainwindow.cpp, src/shell/inspector.cpp/.h | MG-1059 (regenerateSelection only) -> MG-1055 (findings data) -> MG-1074 -> MG-1075 -> MG-1076 -> MG-1077 -> MG-1095 |
+| S20 | src/cli/main.cpp option table and dispatch | MG-1030 (move) -> MG-1055 (--findings) -> MG-1068 (recipes) |
+| S20b | src/mcp/melody_tools.cpp | MG-1071 -> MG-1072 |
+| S21 | src/qt/consent.cpp, src/cli/studio_provider.cpp | MG-896 (if finished as MG-896 after X06, Q3) -> MG-1078 |
 
 ### Not allocated here
 

@@ -24,7 +24,8 @@ shift thinking from rounds to backlog."
   scopes and acceptance ids from `docs/lab/engineering/rounds/round8/round8-plan.md` (after
   `docs/lab/engineering/autocreator.md`), and `extend --check-manifest` compares it with
   `docs/lab/engineering/rounds/round8/ledger-append.json`. Both files keep their paths and bytes; this backlog
-  cites them and never copies their entries as a second editable list.
+  cites them and never copies their entries as a second editable list. The codes in the plan's entries (PRE, WIN, X06,
+  S1 to S21) are explained in `docs/lab/engineering/rounds/round8/design-questions.md`, section "Allocation of the ids".
 - **Old section citations still resolve.** Ledger acceptance fields, feature specs and code comments cite
   "round8-master-plan.md section 6", "§4.2" or "12.1 item 1". Part B keeps that text verbatim with its section
   numbers, so such a citation means the same-numbered section of Part B. Folded text in Parts B and C keeps its
@@ -96,6 +97,7 @@ Not yet items with ids. Each needs an owner decision quote and an `mg_ledger ext
 | FB-030 | Part C, "Not placed" | a later wave |
 | FB-032 | Part C, "Not placed" | held until E65's result |
 | R8F38 optional research network utility | Part B §6 (R8F38, deferred) | deferred, not allocated |
+| Review of 54 rows in tests/governance/dispositions.json: they got the default "keep" when they were added; the owning features still owe a review of each invariant text and mutation group | commit 34085a108 (MG-1004) | open, no id |
 | CLAUDE.md "Authoritative scope" still names the master plan path; repoint it to this file | this chore | lead edit (engineering section of CLAUDE.md) |
 | Rerun the 11 corpus entries (E02, E04, E07, E13, E29, E44, E48, E56, E57, E58, E59) on the X38 regenerated corpus on a later build (Round 8 or the 400 USD study), labelled as such; needs a corpus route the frozen runner lacks, and E48's rebuilt stored manifest | deviation item 42 (74acb434b); owner 'Run as frozen (Recommended)', PM session 2026-12-09 21:44 EST | backlog; Round 8 or the 400 USD study |
 | Binary fix for the unhonoured `real_validation fullsong --dry-run` (NEW-1: refuse before any dispatch on fullsong, resume, resolve and connect) and silently ignored unknown options (NEW-2: strict per-command argument allowlist in the CLIs); until then the MIDI-lane wrapper mw.sh refuses them (exit 97) and the frozen and reserve binaries stay untouched | owner 'Wrapper guard now (Recommended)', PM session 2026-12-09; lead steer 12.2 input NEW-1/NEW-2 | Round 8 binary fix; allocation at the amendment window |
@@ -383,7 +385,7 @@ Branch `round8/mg-1011-1014-buildci`, slot-3: in progress.
 | Id | Title | Status | Predecessors | Spec Kit folder | Acceptance |
 |---|---|---|---|---|---|
 | MG-1011 | F27-A CI signal: concurrency and cancel policy | pending | none | `specs/1011-mg-1011-ci-signal-concurrency-cancel-policy/` (on `round8/mg-1011-1014-buildci`) | R8F27-AC04, AC05 (Part B §6) |
-| MG-1012 | F27-B Byte-equal release-folder manifest | pending | MG-1011 | `specs/1012-mg-1012-byte-equal-release-folder-manifest/` (on `round8/mg-1011-1014-buildci`) | R8F27 repro item (F27 note §5; master plan AC to be added in the amendment window) (Part B §6) |
+| MG-1012 | F27-B Byte-equal release-folder manifest | pending | MG-1011 | `specs/1012-mg-1012-byte-equal-release-folder-manifest/` (on `round8/mg-1011-1014-buildci`) | R8F27 repro item (`specs/1012-mg-1012-byte-equal-release-folder-manifest/spec.md`; master plan AC to be added in the amendment window) (Part B §6) |
 | MG-1013 | F27-C Tools, tests and research-tools build option split | pending | MG-1006 | `specs/1013-mg-1013-tools-tests-research-tools-build/` (on `round8/mg-1011-1014-buildci`) | R8F27-AC01, AC02, AC03, AC06 (Part B §6) |
 | MG-1014 | F27-D (F26) Tiers T0 fast, T1 gate, T2 extended, T3 release | pending | MG-1007 | `specs/1014-mg-1014-test-tiers/` (on `round8/mg-1011-1014-buildci`) | R8F26-AC05, AC06 (Part B §6) |
 
@@ -496,7 +498,7 @@ Branch `round8/mg-1023-1027-errors-helpers`, slot-8: in progress (MG-1027 Window
 | MG-1055 | F13-b Inspector findings and opt-in findings JSON | pending | MG-1038, MG-1054 | `specs/1055-mg-1055-inspector-findings/` (not created yet) | R8F21-AC01, AC02, AC03 (Part B §6) |
 | MG-1056 | G3 hooks Hook checks on actual notes (POP-01) | pending | MG-1054 | `specs/1056-mg-1056-hook-checks-actual-notes/` (not created yet) | POP-01, R8F13-AC03 advisory (Part B §6) |
 | MG-1057 | F13-c Repair inside protected scope refused | pending | MG-1054 | `specs/1057-mg-1057-repair-inside-protected-scope-refused/` (not created yet) | R8F21-AC04 (Part B §6) |
-| MG-1058 | F13-d Metric relations: accent_alignment fix and declaration check | pending | MG-1054 | `specs/1058-mg-1058-metric-relations-accent-alignment-fix/` (not created yet) | metric relations (§6 of the F13 note) (Part B §6) |
+| MG-1058 | F13-d Metric relations: accent_alignment fix and declaration check | pending | MG-1054 | `specs/1058-mg-1058-metric-relations-accent-alignment-fix/` (not created yet) | metric relations (`specs/1058-mg-1058-metric-relations-accent-alignment-fix/spec.md`) (Part B §6) |
 | MG-1104 | REV12 C_F/C_W Distinct composite names and a planted gaming case | pending | MG-1058 | `specs/1104-mg-1104-distinct-composite-names-gaming-case/` (not created yet) | `docs/lab/research-review-audit/rev12-construct-checks.md` (research/paper at 51932a979) sections 3.3 and 5 (risk 1): distinct names in CLI output and reports, refusal of the old name with a pointer, and the F-rep/F-CT1 planted case |
 | MG-1105 | REV12 C_W Weight-profile composite on SMF input without silent renormalisation | pending | MG-1104 | `specs/1105-mg-1105-weight-composite-smf-no-renormalisation/` (not created yet) | `docs/lab/research-review-audit/rev12-construct-checks.md` (research/paper at 51932a979) sections 3.4, 3.11, 3.12 and 5 (risk 3): unknown weight units reported, energy_arc_fit and role_separation undefined with a reason on those inputs |
 | MG-1107 | FB-024 One melody-line rule across metric families | pending | MG-1058 | `specs/1107-mg-1107-one-melody-line-rule/` (not created yet) | `docs/lab/paper/findings-backlog.md` (research/paper at c26ed7ecb) FB-024: on the dev set, report the share of songs where the lines differ and the metric deltas; after the change all families read the same line |
