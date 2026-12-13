@@ -35,7 +35,7 @@ Tests are written and compiled; they run at the one full test run.
 ## Phase 7: Polish
 
 - [X] T011 Compare the changed paths with the hold list, the registration list and the pin list; count `docs/`; confirm that nothing under `src/` or `include/` changed (FR-010, FR-011, SC-001, SC-006)
-- [ ] T012 Compile `mg_repo_check` and `untrusted_text_boundary_check`
+- [X] T012 Compile `mg_repo_check` and `untrusted_text_boundary_check`
 - [ ] T013 Run `governance.r8_moved_paths_unread`, its self-test, `ai.untrusted_text_boundary` and the docs checks - written, not run: run deferred to the final test run
 
 ## Dependencies
