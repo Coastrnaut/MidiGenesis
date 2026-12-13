@@ -615,9 +615,10 @@ int cmdRender(const Args& a) {
 // MG-1041 (FR-004): an existing bundle is replaced only with --replace (replace = true); otherwise bundle.exists.
 int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::string& dir, const std::string& name, const exporter::BundleOptions& bo) {
     std::error_code ec;
-    std::filesystem::create_directories(pathFromUtf8(dir), ec);
+    const bool madeFolder = std::filesystem::create_directories(pathFromUtf8(dir), ec);
     auto b = exporter::exportBundle(c, req, dir, name, bo);
     if (!b) {
+        if (madeFolder) std::filesystem::remove(pathFromUtf8(dir), ec);  // a refused export leaves no empty folder; remove() keeps a folder with content
         // Only a bundle or an empty folder can be replaced (MG-1041 amendment 002), so only then --replace is a way out.
         const auto there = exporter::existingBundle(dir, name);
         const bool replaceable = there == exporter::ExistingBundle::Bundle || there == exporter::ExistingBundle::EmptyFolder;
