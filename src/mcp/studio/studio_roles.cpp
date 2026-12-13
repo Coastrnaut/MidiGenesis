@@ -251,6 +251,12 @@ R cmdRoleRun(Invocation& inv) {
         Json ids = Json::array();
         for (const auto& a : attempts) ids.push(Json(a));
         out["provider_attempts"] = ids;
+        if (const auto& u = charged.unsettledAttempt()) {  // MG-1134
+            out["unsettled_attempt"] = u->id.str();
+            out["unsettled_code"] = u->code;
+            inv.warnings.push_back("the cost of provider attempt " + u->id.str() + " could not be recorded in the workspace (" + u->code +
+                                   "); it stays booked at its worst case");
+        }
     }
 
     if (inv.params["events"].asBool(false) && inv.err)

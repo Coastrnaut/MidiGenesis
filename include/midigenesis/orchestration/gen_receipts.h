@@ -13,13 +13,14 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/orchestration/fullsong_records.h"
 
 namespace mg::orch {
 
 // Bytes of a delivered output kept in its row (the retention rule; replay compares hashes, never the kept bytes).
-constexpr std::size_t kGenReceiptKeepBytes = 4096;
+constexpr std::size_t kGenReceiptKeepBytes = kToolResultKeepBytes;
 // The tool-result log file of a run folder.
-constexpr const char* kGenToolResultLog = "tool-results.jsonl";
+constexpr const char* kGenToolResultLog = kToolResultLog;
 
 struct GenReceipt {
     int order = 0;  // 1-based call order in the run

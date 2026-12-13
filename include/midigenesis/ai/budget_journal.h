@@ -58,12 +58,18 @@ struct JournalTotals {
     std::int64_t cap = 0;
     bool holds = true;  // kappa(S + H) + R <= cap
 };
+// What the journal books for one named request (MG-1134 FR-021).
+struct JournalRequest {
+    std::int64_t micros = 0;  // reserved, held or charged, and the amounts added by bookMore
+    bool refused = false;     // the provider refused it for its rate or its credit: booked at 0
+};
 struct JournalReadOut {
     std::map<std::string, JournalTotals> pots;
     JournalTotals global;
     int quarantined = 0;   // lines quarantined in this replay
     int keysRefused = 0;   // settlements with outcome spend_refused
     int uncertain = 0;     // dispatched requests whose cost is not known
+    std::map<std::string, JournalRequest> requests;  // by the caller's name; amounts without a name are only in the sums
 };
 
 struct JournalOptions {
@@ -100,9 +106,10 @@ public:
     Result<std::string> reserveRequest(const std::string& pot, std::int64_t worstMicros, const PriceStamp& stamp,
                                        std::optional<std::int64_t> potCapMicros = std::nullopt);
     // reserveRequest and dispatch in one call: both lines under one lock in one flushed append (a torn append keeps
-    // the reservation counted, the safe side). Same codes as reserveRequest.
+    // the reservation counted, the safe side). Same codes as reserveRequest. `request` is the caller's own name of the
+    // request, kept on the reservation line when it is not empty.
     Result<std::string> reserveAndDispatch(const std::string& pot, std::int64_t worstMicros, const PriceStamp& stamp,
-                                           std::optional<std::int64_t> potCapMicros = std::nullopt);
+                                           std::optional<std::int64_t> potCapMicros = std::nullopt, const std::string& request = {});
     // A whole block's amount (MG-1150); as above plus journal.headroom.
     Result<std::string> reserveBlock(const std::string& pot, const std::string& blockId, const std::string& blockKind,
                                      std::int64_t amountMicros, std::int64_t verifiedHeadroomMicros,
@@ -115,6 +122,9 @@ public:
     // Settles a request once (uncertain keeps it in H and may be followed by one final settlement).
     // journal.unknown_id, journal.already_settled, journal.invalid.
     Status settle(const std::string& requestId, SettleOutcome outcome, std::int64_t costMicros = 0);
+    // A correction a person asked for (MG-1134 FR-024): one more `opening` line adds `micros` to the settled amount of the
+    // pot, for the named request when `request` is not empty. Nothing is lowered or rewritten. journal.invalid, io codes.
+    Status bookMore(const std::string& pot, std::int64_t micros, const std::string& request = {});
     // Releases a block's unspent R; returns the released micros.
     Result<std::int64_t> releaseRemainder(const std::string& blockReservationId);
     Result<JournalReadOut> readOut();

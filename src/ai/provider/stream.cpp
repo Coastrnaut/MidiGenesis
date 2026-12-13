@@ -88,6 +88,26 @@ bool MessageStreamAccumulator::fail(FailureKind k, const std::string& code, cons
     return false;
 }
 
+// The counts of one message; those of a later message replace the earlier ones. The usage is reported only when every
+// count is an integer of 0 or more (MG-1134 FR-027). A count left out or null changes nothing: a cache count then stays
+// 0. The output count is final only in the closing message (message_delta), so the first value is not read.
+void MessageStreamAccumulator::readUsage(const Json& usage, bool closing) {
+    const auto read = [](const Json& value, std::int64_t& count, bool& ok) {
+        if (value.isNull()) return;
+        ok = value.isInt() && value.asInt() >= 0;
+        count = ok ? value.asInt() : 0;
+    };
+    read(usage["input_tokens"], usage_.inputTokens, inputKnown_);
+    if (closing) read(usage["output_tokens"], usage_.outputTokens, outputKnown_);
+    read(usage["cache_creation_input_tokens"], usage_.cacheCreationInputTokens, cacheWriteOk_);
+    read(usage["cache_read_input_tokens"], usage_.cacheReadInputTokens, cacheReadOk_);
+    if (const Json& detail = usage["cache_creation"]; detail.isObject())
+        read(detail["ephemeral_1h_input_tokens"], usage_.cacheCreation1hInputTokens, cacheHourOk_);
+    else if (!detail.isNull())
+        cacheHourOk_ = false;
+    usage_.reported = inputKnown_ && outputKnown_ && cacheWriteOk_ && cacheReadOk_ && cacheHourOk_;
+}
+
 bool MessageStreamAccumulator::onEvent(const SseEvent& e) {
     if (state_ == State::Failed) return false;
     ++events_;
@@ -105,8 +125,14 @@ bool MessageStreamAccumulator::onEvent(const SseEvent& e) {
     if (type == "error") {
         const Json& err = d["error"];
         const std::string et = err["type"].asString();
-        return fail(kindForErrorType(et), "claude." + (et.empty() ? std::string("stream_error") : clip(et, 64)),
-                    "error event in stream: " + clip(et, 64) + ": " + clip(err["message"].asString(), 300));
+        fail(kindForErrorType(et), "claude." + (et.empty() ? std::string("stream_error") : clip(et, 64)),
+             "error event in stream: " + clip(et, 64) + ": " + clip(err["message"].asString(), 300));
+        // The answer had started (HTTP 200). Without a status an invalid request counts as refused before the send. The
+        // other kinds keep none: the retry rule reads the status of a server error.
+        if (failure_.kind == FailureKind::InvalidRequest) failure_.httpStatus = 200;
+        // A rate limit is the one failure that is sent again without asking: not when its answer had started.
+        if (failure_.kind == FailureKind::RateLimited) failure_.retryable = false;
+        return false;
     }
     if (state_ == State::Complete) return true;  // trailing events after message_stop are ignored
     if (type == "message_start") {
@@ -116,11 +142,8 @@ bool MessageStreamAccumulator::onEvent(const SseEvent& e) {
         id_ = m["id"].asString();
         const Json& u = m["usage"];
         if (u.isObject()) {
-            usage_.inputTokens = u["input_tokens"].asInt();
-            usage_.outputTokens = u["output_tokens"].asInt();
-            usage_.cacheCreationInputTokens = u["cache_creation_input_tokens"].asInt();
-            usage_.cacheReadInputTokens = u["cache_read_input_tokens"].asInt();
-            usage_.reported = true;
+            readUsage(u, false);
+            usage_.serviceTier = knownServiceTier(u["service_tier"].asString());
         }
         state_ = State::InMessage;
         return true;
@@ -197,14 +220,7 @@ bool MessageStreamAccumulator::onEvent(const SseEvent& e) {
         const Json& delta = d["delta"];
         if (delta["stop_reason"].isString()) stopRaw_ = delta["stop_reason"].asString();
         if (delta["stop_details"].isObject()) stopCategory_ = delta["stop_details"]["category"].asString();
-        const Json& u = d["usage"];  // documented as cumulative: replace, never add
-        if (u.isObject()) {
-            if (u.contains("output_tokens")) usage_.outputTokens = u["output_tokens"].asInt();
-            if (u.contains("input_tokens")) usage_.inputTokens = u["input_tokens"].asInt();
-            if (u.contains("cache_creation_input_tokens")) usage_.cacheCreationInputTokens = u["cache_creation_input_tokens"].asInt();
-            if (u.contains("cache_read_input_tokens")) usage_.cacheReadInputTokens = u["cache_read_input_tokens"].asInt();
-            usage_.reported = true;
-        }
+        if (const Json& u = d["usage"]; u.isObject()) readUsage(u, true);  // documented as cumulative: replace, never add
         return true;
     }
     // message_stop

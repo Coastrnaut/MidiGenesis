@@ -14,6 +14,7 @@
 
 #include "midigenesis/ai/gen_census.h"
 #include "midigenesis/ai/toolloop.h"
+#include "midigenesis/core/platform.h"
 
 namespace mgrv {
 // Hard total Claude spend cap of every real run of this tool across the shared spend ledger, in USD. Owner approval
@@ -42,7 +43,9 @@ void setCampaignEnd(std::optional<std::int64_t> utcMillis);
 // --key-ring-ledger, --cap, --allowance-usd, --timeout, --out), then sends `sends` fixed fake requests through a fresh
 // Claude wire guard per thread over a scripted mock adapter. Each result holds the refusal code ("ok" when answered,
 // "crashed" when the adapter stopped after the dispatch line), the request's worst case and the run's adapter sends.
-enum class WireProbeMode { Answer, TimeoutAfterDispatch, CrashAfterDispatch };
+// ErrorInsideAnswer: an error event inside a started answer, without a count of its tokens. CutOffWithUsage: an answer cut
+// off at the output limit, with its usage. LongPrompt: an answer to a prompt whose upper estimate is above 100,000 tokens.
+enum class WireProbeMode { Answer, TimeoutAfterDispatch, CrashAfterDispatch, ErrorInsideAnswer, CutOffWithUsage, LongPrompt };
 struct WireProbeResult {
     std::string code;
     double worstUsd = 0;
@@ -75,6 +78,11 @@ bool providerPinRefuses(const std::string& runProvider, const std::string& runMo
 void plantGenTools(std::function<std::vector<mg::ai::ClientTool>(const std::string& role)> tools);
 void setCensusBinaryPath(const QString& path);
 void setBuildTokenDir(std::optional<QString> dir);
+// MG-1134: called by the scripted mock adapter at each request, with its 1-based number, before the answer (empty = none).
+void setMockSendHook(std::function<void(int)> hook);
+// MG-1134: the next write to a file whose name contains `file`, of a line with this `event` ("" = any write), fails as
+// the fault of the durable append says. It fires once; AppendFault::None takes it back.
+void plantRecordFault(const QString& file, const std::string& event, mg::platform::AppendFault fault);
 // MG-1146: replaces the shared facts the GEN route checks tool constraints against (nullopt = the built-in facts).
 void setGenSharedFacts(std::optional<std::string> facts);
 // MG-1145: one tool loop over a scripted mock that always calls probe_tool (returning resultBytes bytes), behind the GEN
