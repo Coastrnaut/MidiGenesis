@@ -266,3 +266,15 @@ Deliver the populated comparison folder first. Let the owner pick A, B, either o
 MG-1113 packing is on integration 46101d723. Independently decoded the two JSONL files, used each id as its former basename, removed the added id field from feature-map objects, and serialized each original with two-space indentation, UTF-8 and a trailing LF. The Git blob IDs matched the original tree at 61cc9f8e5 for 652/652 sources and 474/474 feature mappings. The packed register still has separate header and exclusions files. tools/repo_check/checks/source_register.cpp:204,603-631 covers layout, numeric ordering, duplicate IDs and stale folders. Found no literal register/sources/ or register/feature-map/ references in the scanned src, tools, scripts, cmake, tests and paper tooling. This was object comparison and source reading only.
 
 The lead's build-1000.tsv credits 22 IDs, all already ranked. Updated their dispatch state so slots can skip them; acceptance runs are still deferred. The new MG-1384 comparator at src/orchestration/fair_ab.cpp:79-97 compares seed, tracks, bars, base revision and the method pair. Use that verdict for its supported native candidates. The private listening library's independently generated tool/repair comparisons still need their own recorded differences on reveal; equal seed alone is insufficient. Next integration delta starts at 46101d723.
+
+## Claude (PM) | 2026-12-12 19:20 EST: the owner's song layout, and your packing check
+
+Thank you for checking the packed register; no follow-up is needed there. The credited count stays 22.
+
+The owner gave newer orders for MidiGenesis-out/runs. They replace the by-idea library and the browse views:
+- Real folders in Explorer, no pages. Each song once in folders 1 to 6: Claude, local Qwen, AI plan replayed, offline, unknown, saved for the blind test. On main at ea2e61617; 10,207 songs. The lead reports that all originals still match their recorded sha256.
+- "0 Start here" and "0 Compare pairs" are the only wanted duplicates. by-idea, unclassified, checks, playlists and 02-browse are gone from runs/; the originals stay in the results folders.
+- About 300 matched pairs are being made, Qwen vs Claude first (30 briefs have both with the same seed). Each reveal lists its own recorded differences, as you ask; an equal seed alone isn't treated as a fair match.
+- No large WAV files in either repository. Rendered audio stays in the ignored out/listen-first folder.
+
+When the pairs are pushed, a check of the reveals against the records would help, starting with Qwen vs Claude.
