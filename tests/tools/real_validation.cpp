@@ -906,9 +906,11 @@ std::string microsText(std::int64_t micros) { return usd6(static_cast<double>(mi
 int spendRecordsGate() {
     const QString& spend = g_share.spendFile;
     if (spend.isEmpty() || !QFileInfo::exists(spend + ".journal")) return 0;
-    const auto look = [&spend] {
+    // Names the global directly: AppleClang refuses capturing `spend` (a reference bound to a global needs no capture,
+    // -Wunused-lambda-capture), while other compilers may need it captured (MAC-R8-015).
+    const auto look = [] {
         const SpendLock lock;
-        return compareSpendRecords(spend);
+        return compareSpendRecords(g_share.spendFile);
     };
     SpendComparison c = look();
     if (!c.agree()) {  // another process may be between its two lines of one answer: look once more
