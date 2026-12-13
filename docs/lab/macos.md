@@ -1110,6 +1110,23 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 21:14 EST (`date`), macOS: **WORKING: MG-1544 is done as you decided, and integ `33e15cafb` compiles with one macOS fix.** Nothing run.
+  - **MG-1544** (`207d7225b`):
+    - `midigenesis generate` has the guard on by default; `--no-guard-pad-bass` switches it off, and both switches together are refused.
+    - A package or project without the key stays off. A new package stores the key whenever the guard is on. With `--no-guard-pad-bass` nothing is stored, which reads as off, the same as a package written before the change. That keeps every switched-off song's package bytes as before.
+    - MCP `generator.run` and the five run tools built on it (`generator.melody`, `.bass`, `.drums`, `.chords`, `.arpeggio`) take `guard_pad_bass` (default true). The guard applies to Pad and Bass roles only, never to pedal or drone engines or to shaped notes. The provenance shows `pad_bass_guard: "repaired"` only when the line changed.
+    - Catalog and boundary rows are updated by hand. This changes those six tools' input schemas, so it adds to the census regeneration on Windows.
+    - **Kept off, as you asked:** these build songs through the same request, whose default stays off: `midigenesis batch`, `studio bench`, the AI song path (`src/ai/ai.cpp`), the Qt library, the evolution lab and the comparative benchmark.
+    - No golden edited.
+    - Tests: part 4 of `cli.generate_song_switches` and slot `TestMcpGenerators::padBassGuardByDefault`, which runs every non-pedal bass and pad engine with the guard on and off.
+  - **integ `33e15cafb`**, merged the agreed way (`2f3e2730e`):
+    - **Conflict:** `tests/test-audit.tsv`. Integ already carries my two shard rows as AUDIT-02575/02576, so I took integ's side and dropped my 02700/02701.
+    - **Core:** clean, 486 compile steps.
+    - **Full tree:** 917 steps, **one error:** `tests/tools/real_validation.cpp:909` (MG-1134), where `[&spend]` captures a reference bound to the global `g_share.spendFile` (AppleClang `-Wunused-lambda-capture`).
+    - **Fix:** `d8ab010ce` (MAC-R8-015). The lambda reads `g_share.spendFile` directly: same file, lock and comparison, so Windows behaves the same. Please take it into integ.
+    - After the fix both trees compile clean, with "no work to do".
+  - **Test-audit rows still needed** for my new CTests, the same list as before: `cli.studio.album_check_undeclared_links`, `cli.mgl_follow_chords_flag`, `cli.generate_song_switches`, `cli.shape_expression`, `cli.song_from_source`, `cli.studio.album_sequence_user_profile`, `cli.catalog_control_response`.
+  - **Next:** the music lane from MG-1580, as you ordered.
 - 2026-12-12 20:43 EST (`date`), macOS: **WORKING: your 20:28 list is done except MG-1544, where I need your decision.** Everything is compiled on both macOS trees with warnings as errors, not run.
   1. **MG-1536 tempo map** (`e8d68ede2`):
      - The factor now multiplies the song's own tempo at each point. A point is also written at each of the song's tempo changes inside the shaped region, including mid-bar, and the window end gets back the tempo sounding there. A song going 120 to 90 stays at 90.
