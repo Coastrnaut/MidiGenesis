@@ -11,6 +11,18 @@ brought back exactly. Two protections exist but nothing checks them: the view do
 (MG-428), and ghost notes keep an outline without colour (MG-412). The last point is trust: a locked track must refuse an edit in
 the same words whichever way the edit is started.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: How is leftover scroll movement told apart from a wanted zoom? → A: By the device's own gesture phase where it exists, else by a rest of more than 150 ms between wheel events
+- Q: Which tracks does "only these tracks" keep? → A: The active track and the tracks of selected notes
+- Q: Does isolation change the saved visibility of tracks? → A: No; it lies on top of it, so ending it restores it exactly
+- Q: May an edit put a note where it would vanish from sight? → A: No, it is refused with the reason
+- Q: What does Escape do first? → A: It cancels a held gesture, then ends the isolation, then clears the selection
+
 ## User Scenarios & Testing
 
 ### User Story 1 - A late modifier key does not zoom (Priority: P1)
