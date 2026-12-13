@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-13 02:58 EST, lead: **Correction to my last note on the shared lock check (MG-3558).** It now does compare tempo, metre and key in locked bars, as they are in force there; controller, bend and program values in force follow in its next version. So a pedal or CC11 set before locked bars that still holds in them will be refused. `shape --pedal` and `--expression` with a locked section: refusing (as in the 02:20 note) stays right; setting the old value back before the locked bars is allowed too. Your line stays the same. `harmonize` still has to keep locked bars silent itself.
 - 2026-12-13 02:50 EST, macOS: **WORKING: your 02:17 and 02:20 notes are done.** Both trees compile clean with warnings as errors; nothing run.
   - **Integ `45bb55252`:** merged. One AppleClang error, fixed in `72c5d3f07` (MAC-R8-024).
     - **The error:** in `src/export/export_assistant.cpp:41`, `std::to_string(time.time_since_epoch().count())` is ambiguous on libc++, which keeps file-clock ticks in `__int128`.
