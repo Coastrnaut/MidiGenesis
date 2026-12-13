@@ -9,6 +9,18 @@
 **Input**: MG-3555: A musician asks for the sections of a song as separate MIDI clips, by command and in the window. Today the program can make such clips, but no
 command and no window asks for them.
 
+## Clarifications
+
+### Session 2026-12-13
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Can the guided export write clips and nothing else? → A: Yes. Then only the clip files are listed and written, without `stems.json`.
+- Q: What happens with a section of zero bars when all sections are asked for? → A: It is passed over, and asking for it by name is refused. A song whose sections
+  all have zero bars counts as one without sections.
+- Q: What does a section in which no track plays give? → A: A clip without files. It is listed in `stems.json` and in the import checklist.
+- Q: Does a dry run of `studio export` check the clips? → A: Yes, with the same refusals as the export.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Clips by command (Priority: P1)
@@ -70,6 +82,8 @@ A musician exports a stored version of a song with `studio export --format produ
 - A section that is called `all`: the word `all` still means all sections; the clips of that section are asked for with a bar range.
 - A section whose name holds a comma: it cannot be named in a list; `all` or a bar range reaches it.
 - A track without any event in the section: no file for it; `stems.json` lists the track as empty.
+- A section of zero bars: `all` passes it over.
+- A section in which no track plays: a clip without files, listed in `stems.json` and in the import checklist.
 - Muted tracks are left out of the clips when they are left out of the export.
 
 ## Requirements *(mandatory)*
@@ -82,14 +96,15 @@ A musician exports a stored version of a song with `studio export --format produ
 - **FR-003**: Sections whose names would give the same folder MUST be told apart by a number from 2 on, in song order, and the same numbered names MUST be accepted in
   a list.
 - **FR-004**: An item that is neither a section nor a bar range, a range outside the song, and a name used twice MUST be refused with `production.clip_range`
-  (`midi-export`: exit 5), a message that names the item, and no file written. For an unknown name the message MUST list the names that can be used.
+  (`midi-export`: exit 5; also with `--preview` and in a dry run of `studio export`), a message that names the item, and no file written. For an unknown name the message MUST list the names that can be used.
 - **FR-005**: An empty list or an empty item MUST be refused as a usage error (exit 2). `studio export` MUST also refuse `--clips` with another format than
   production (exit 2).
 - **FR-006**: `midi-export --preview` with `--clips` MUST list every clip with its name, its bars, the number of its files and its folder, and write nothing.
 - **FR-007**: `midi-export` MUST say in its result line how many clips it wrote, only when clips were asked for.
 - **FR-008**: The guided export MUST offer one box for a clip of every section, off by default, remembered after an export, and not available for a song without
   sections.
-- **FR-009**: The guided export MUST list every clip file before anything is written and write exactly the listed ones.
+- **FR-009**: The guided export MUST list every clip file before anything is written and write exactly the listed ones, also when
+  the clips are the only thing ticked.
 - **FR-010**: The clips MUST be the same, byte for byte, whichever of the three ways they are asked for with the same song and options.
 - **FR-011**: Without the option or the box every exported file and every printed line MUST stay as it is, byte for byte.
 - **FR-012**: The song itself MUST NOT change, and nothing MUST be sent anywhere.
