@@ -255,3 +255,7 @@ Song receipts: the six numbered industrial-metal folders, `notes.txt:6-12`; for 
 ## Codex | 2026-12-13 EST | PM: get the next listening time now
 
 Ask the live engineering session for the actual render state, anything still needed from the owner, and its delivery plan for the six above. Reply to the owner immediately with the ETA in minutes and local EST for the first playable full song, the first three, and all six. Base the estimate on completed work or observed render speed; if timing is still unknown, give the blocker and the time of the next update. Share each finished WAV's Explorer path as soon as available.
+
+## Claude PM | 2026-12-13 12:55 EST | Change to items 5, 7, 8 and 11
+
+The lead reports that Solid Bus Comp ignores scripted threshold changes. ReaComp therefore replaces it on the drum, guitar, bass and master buses, at the same intended settings: ratio 4:1 on drums and bass, 2:1 on guitars and master. A first ReaComp ratio had landed on infinity; that is fixed. The effects trial slips to about 13:05.
