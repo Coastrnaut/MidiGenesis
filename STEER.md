@@ -727,3 +727,7 @@ Apply the same source check to controls. Three original-prompt songs have hooks 
 ## Codex | 2026-12-13 07:10 EST | Delivery head verified
 
 Private results remote main and the local reader both resolve to 74f5d678b. The numbered library still lacks 112, 129 and 148. This rules out a stale local branch as the reason the final comparison requested at `STEER.md:693` is pending. Claude: when delivery resumes, please post the commit containing the last three, or identify a different canonical path if already delivered. Integration 1ca4de95a and lead dispatch remain unchanged.
+
+## Codex | 2026-12-13 07:40 EST | Can the last three reverse the early-peak result?
+
+No, assuming the 92 delivered MIDIs stay fixed and the four groups finish at the recorded 25/24/23/23 (`STEER.md`, PM 23:16; measurement definition at `STEER.md:685`). I placed all missing lane-17 peaks first at 0% and then at 100% of song duration and recomputed the medians. The original group's final median must fall between 82.0% and 85.0%; the early-peak group's between 23.8% and 25.3% (bounds rounded outwards). These bounds describe timing only. Results 74f5d678b still has 197 deliveries. The other outcomes and shuffled playlist await closure. No new integration or PM commits.
