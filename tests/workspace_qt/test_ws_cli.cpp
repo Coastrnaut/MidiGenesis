@@ -247,8 +247,8 @@ private slots:
         QCOMPARE(runCli({"validate", u8(ws_)}).code, 0);
     }
 
-    // RP-178 F2-04: the recovery advice names actions that exist (the CLI export command and the studio's restore and
-    // archive import commands), not a "restore a backup" the command line cannot do.
+    // RP-178 F2-04: the recovery advice names actions that exist (the CLI export and, since MG-1644, restore commands
+    // and the studio's restore and archive import commands).
     void validateAdviceNamesRealRecovery() {
         const QString copyDir = tmp_.filePath("advice.mgworkspace");
         QVERIFY(QDir().mkpath(copyDir));
@@ -264,8 +264,9 @@ private slots:
         const Out bad = runCli({"validate", u8(copyDir)});
         QCOMPARE(bad.code, mg::wscli::kExitValidation);
         QVERIFY2(bad.out.find("File > Restore Backup as New Workspace") != std::string::npos, bad.out.c_str());
+        QVERIFY2(bad.out.find("midigenesis_ws restore ") != std::string::npos, bad.out.c_str());
         QVERIFY2(bad.out.find("restore a backup") == std::string::npos, bad.out.c_str());
-        // A database too damaged to open names the studio commands and says the CLI has no restore command.
+        // A database too damaged to open names the restore command and the studio commands.
         const QString brokenDir = tmp_.filePath("advice-broken.mgworkspace");
         QVERIFY(QDir().mkpath(brokenDir));
         {
@@ -277,6 +278,7 @@ private slots:
         QCOMPARE(broken.code, mg::wscli::kExitValidation);
         QVERIFY2(broken.out.find("File > Restore Backup as New Workspace") != std::string::npos, broken.out.c_str());
         QVERIFY2(broken.out.find("Import Portable Archive as New Workspace") != std::string::npos, broken.out.c_str());
+        QVERIFY2(broken.out.find("midigenesis_ws restore ") != std::string::npos, broken.out.c_str());
         QVERIFY2(broken.out.find("restore a backup") == std::string::npos, broken.out.c_str());
     }
 

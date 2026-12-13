@@ -16,6 +16,9 @@ and the restore procedure are in the [workspace format guide](workspace-format.m
 | `midigenesis_ws history DIR [--branch B] [--limit N]` | Versions of a branch, newest first (N 1..1000, default 20) | no |
 | `midigenesis_ws validate DIR` | Database integrity, foreign keys, stored-object hashes, every version decodes | no |
 | `midigenesis_ws export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version; a .mid copy prints its export report (rewrites, approximated keys) on stderr and in `--json` as `export_report` (MG-830) | no |
+| `midigenesis_ws export DIR --out FILE.mgarchive [--format archive] [--overwrite]` | Writes the whole song, every version, into one checked archive file | no |
+| `midigenesis_ws backup DIR [--label TEXT] [--into FOLDER]` | Makes a checked copy of the whole song in `DIR/backups`, or in FOLDER | no |
+| `midigenesis_ws restore BACKUP_FOLDER\|FILE.mgarchive --into NEWDIR` | Makes a new song folder from a backup or an archive | creates a new one |
 | `midigenesis_ws command DIR --request FILE\|-` | Runs one `mg.workspace.command/1` request as you (the person) | only for write commands |
 | `midigenesis_ws compose DIR [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]` | Composes a full song offline with critique/revision rounds as draft proposals ([below](#composing-a-song-with-revision-rounds)) | draft branches only; main unchanged |
 | `midigenesis_ws merge DIR --from SOURCE --into BRANCH [--base TOKEN --apply]` | Merges a branch, revision or named version into the branch you name, like the studio's Merge from branch ([below](#merging-and-promoting-from-the-command-line)) | only with `--apply` |
@@ -44,9 +47,12 @@ machine-readable document.
 - Exports are copies, never a second master: they are written to a temporary file and renamed into place, are never
   written inside the workspace directory and never replace an existing file unless you pass `--overwrite`.
 - `validate` never repairs. When it finds problems, keep the workspace as it is and export an intact version
-  (`export DIR --revision ID --out FILE`), or recover in the studio with File > Restore Backup as New Workspace
-  (backups are in the workspace's `backups` folder) or File > Import Portable Archive as New Workspace. The command
-  line has no backup or restore command.
+  (`export DIR --revision ID --out FILE`), or recover into a new folder: `restore BACKUP_FOLDER --into NEWDIR` (backups
+  are in the workspace's `backups` folder) or `restore FILE.mgarchive --into NEWDIR`; in the studio File > Restore Backup
+  as New Workspace or File > Import Portable Archive as New Workspace.
+- `backup` and `export` to an archive need the song for themselves: while the studio has it open they are refused (exit 7).
+  `restore` checks the source completely, never opens the original song and never writes into a folder that exists. The new
+  folder keeps the song's identity, so the library lists the two as copies of one song.
 
 ## Importing legacy songs (MG-333)
 

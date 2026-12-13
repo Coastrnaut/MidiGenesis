@@ -29,6 +29,9 @@
 #include "midigenesis/orchestration/full_song_workflow.h"
 #include "midigenesis/theory/theory.h"
 #include "midigenesis/workspace/album_store.h"
+#include "midigenesis/workspace/archive.h"
+#include "midigenesis/workspace/archive_import.h"
+#include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/commands.h"
@@ -38,6 +41,7 @@
 #include "midigenesis/workspace/library_index.h"
 #include "midigenesis/workspace/merge_action.h"
 #include "midigenesis/workspace/midi_reimport.h"
+#include "midigenesis/workspace/restore.h"
 #include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/service.h"
@@ -81,6 +85,8 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"validate", {{}, {"json"}}},
         {"export", {{"out", "branch", "revision", "format"}, {"overwrite", "json"}}},
         {"create", {{"title"}, {"json"}}},
+        {"backup", {{"label", "into"}, {"json"}}},
+        {"restore", {{"into"}, {"json"}}},
         {"command", {{"request", "min-free-mb"}, {"json", "allow-lock-override"}}},
         {"import", {{"into", "journal", "format", "title", "seed", "min-free-mb"}, {"json"}}},
         {"reimport", {{"branch", "min-free-mb"}, {"json"}}},
@@ -156,6 +162,9 @@ int usage(std::ostream& o) {
          "  midigenesis_ws history DIR [--branch NAME|ID] [--limit N] [--json]\n"
          "  midigenesis_ws validate DIR [--json]\n"
          "  midigenesis_ws export DIR --out FILE [--branch NAME|ID | --revision ID] [--format mid|mgproj|json] [--overwrite] [--json]\n"
+         "  midigenesis_ws export DIR --out FILE.mgarchive [--format archive] [--overwrite] [--json]   (the whole song in one file)\n"
+         "  midigenesis_ws backup DIR [--label TEXT] [--into FOLDER] [--json]   (a checked copy in DIR/backups, or in FOLDER)\n"
+         "  midigenesis_ws restore BACKUP_FOLDER|FILE.mgarchive --into NEWDIR [--json]   (makes a new song; never replaces one)\n"
          "  midigenesis_ws command DIR --request FILE|- [--min-free-mb N] [--allow-lock-override]   (mg.workspace.command/1 request;\n"
          "                 response on stdout; a change that clears a lock is refused without --allow-lock-override)\n"
          "  midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl|songtext] [--title TEXT] [--seed N] [--min-free-mb N] [--json]\n"
@@ -334,9 +343,9 @@ int cmdValidate(Ctx& c, const Args& a) {
         } else {
             c.out << "problem: " << problem << "\n"
                   << "the workspace database could not be opened for checking; nothing was changed. Keep it as it is and "
-                     "recover into a new workspace in the studio: File > Restore Backup as New Workspace (backups are in "
-                     "this workspace's backups folder) or File > Import Portable Archive as New Workspace; this command "
-                     "line has no restore command\n";
+                     "recover into a new workspace: midigenesis_ws restore BACKUP_FOLDER|FILE.mgarchive --into NEWDIR, or in the "
+                     "studio File > Restore Backup as New Workspace (backups are in this workspace's backups folder) or "
+                     "File > Import Portable Archive as New Workspace\n";
         }
         return kExitValidation;
     }
@@ -386,8 +395,9 @@ int cmdValidate(Ctx& c, const Args& a) {
         for (const auto& p : problems) c.out << "problem: " << p << "\n";
         if (!clean)
             c.out << "nothing was changed; keep this workspace as it is and export an intact version (midigenesis_ws export DIR "
-                     "--revision ID --out FILE), or in the studio use File > Restore Backup as New Workspace (backups are "
-                     "in this workspace's backups folder)\n";
+                     "--revision ID --out FILE), or recover into a new workspace (midigenesis_ws restore BACKUP_FOLDER --into "
+                     "NEWDIR, or in the studio File > Restore Backup as New Workspace; backups are in this workspace's backups "
+                     "folder)\n";
     }
     return clean ? kExitOk : kExitValidation;
 }
@@ -415,6 +425,8 @@ std::string lowerExt(const fs::path& p) {
     return e;
 }
 
+int exportWholeSong(Ctx& c, const std::string& dir, const fs::path& target, bool overwrite);  // MG-1644
+
 int cmdExport(Ctx& c, const Args& a) {
     if (a.positional.size() != 1 || !a.has("out")) return usage(c.err);
     if (a.has("branch") && a.has("revision")) return refuse(c, {"ws.cli.usage", "give either --branch or --revision, not both"}, kExitUsage);
@@ -423,11 +435,16 @@ int cmdExport(Ctx& c, const Args& a) {
     std::string format = a.get("format");
     if (format.empty()) {
         const std::string e = lowerExt(target);
-        format = (e == ".mid" || e == ".midi") ? "mid" : e == ".mgproj" ? "mgproj" : e == ".json" ? "json" : "";
+        format = (e == ".mid" || e == ".midi") ? "mid" : e == ".mgproj" ? "mgproj" : e == ".json" ? "json" : e == kArchiveExtension ? "archive" : "";
     }
-    if (format != "mid" && format != "mgproj" && format != "json")
-        return refuse(c, {"ws.cli.usage", "unknown export format; use --format mid, mgproj or json (or a .mid, .mgproj or .json file name)"},
+    if (format != "mid" && format != "mgproj" && format != "json" && format != "archive")
+        return refuse(c, {"ws.cli.usage", "unknown export format; use --format mid, mgproj, json or archive (or a .mid, .mgproj, .json or "
+                                          ".mgarchive file name)"},
                       kExitUsage);
+    if (format == "archive" && (a.has("branch") || a.has("revision")))
+        return refuse(c, {"ws.cli.usage", "an archive holds the whole song with every version; leave out --branch and --revision"}, kExitUsage);
+    if (format == "archive" && lowerExt(target) != kArchiveExtension)
+        return refuse(c, {"ws.cli.usage", "the name of an archive must end with .mgarchive"}, kExitUsage);
     std::error_code ec;
     if (insideDir(target, pathFromUtf8(dir)))
         return refuse(c, {"ws.cli.inside_workspace",
@@ -436,6 +453,7 @@ int cmdExport(Ctx& c, const Args& a) {
         return refuse(c, {"ws.cli.exists", "the target file already exists and was not changed; pass --overwrite to replace it"});
     const fs::path parent = fs::absolute(target, ec).parent_path();
     if (!fs::is_directory(parent, ec)) return refuse(c, {"ws.cli.io", "the target folder does not exist; create it first"});
+    if (format == "archive") return exportWholeSong(c, dir, target, a.has("overwrite"));
 
     auto store = openReadOnly(dir);
     if (!store.ok()) return refuse(c, store.error());
@@ -501,6 +519,112 @@ Result<OpenedWorkspace> openExistingForWrite(const std::string& dir) {
     if (!fs::is_regular_file(p / kDatabaseFileName, ec))
         return R::fail("ws.cli.not_workspace", "'" + dir + "' holds no song workspace; nothing was created (run create first for a new workspace)");
     return openForWrite(dir);
+}
+
+// ---------------- backup, whole-song archive, restore (MG-1644) ----------------
+// The checked copies of the studio (backup.h, archive.h, restore.h, archive_import.h) with their own exit codes: 7 the
+// target exists, 5 damaged content, 3 not found or not writable, 2 a bad label; any other code as everywhere.
+int refuseCopy(Ctx& c, const Error& e) {
+    const auto endsWith = [&](std::string_view s) { return e.code.size() >= s.size() && e.code.compare(e.code.size() - s.size(), s.size(), s) == 0; };
+    const auto startsWith = [&](std::string_view s) { return e.code.compare(0, s.size(), s) == 0; };
+    int exit = -1;
+    if (e.code == "ws.backup.label") exit = kExitUsage;
+    else if (endsWith(".exists")) exit = kExitRefused;
+    else if (endsWith(".io") || endsWith(".root") || endsWith(".target") || endsWith(".scratch") || e.code == kArchivePathTooLong ||
+             e.code == kArchiveNoSafeName || e.code == "ws.archive.too_large")
+        exit = kExitIo;
+    else if (startsWith("ws.backup.") || startsWith("ws.archive.") || startsWith("ws.restore.")) exit = kExitValidation;
+    return refuse(c, e, exit);
+}
+
+int cmdBackup(Ctx& c, const Args& a) {
+    if (a.positional.size() != 1) return usage(c.err);
+    const std::string dir = a.positional[0];
+    auto opened = openExistingForWrite(dir);
+    if (!opened.ok()) return refuse(c, opened.error());
+    BackupRequest request;
+    request.root = a.get("into", pathToUtf8(pathFromUtf8(dir) / kBackupDirectoryName));
+    request.reason = a.has("label") ? BackupReason::Named : BackupReason::Manual;
+    request.label = a.get("label");
+    auto info = createBackup(*opened->store, request, sqliteStoreOpener());
+    if (!info.ok()) return refuseCopy(c, info.error());
+    const BackupManifest& m = info->manifest;
+    if (c.json) {
+        Json j = Json::object();
+        j["ok"] = true;
+        j["backup"] = info->directory;
+        j["label"] = m.label;
+        j["bytes"] = Json(m.fileBytes);
+        j["sha256"] = m.fileSha256;
+        c.out << j.dump(1) << "\n";
+    } else {
+        c.out << "backup made and checked: " << info->directory << " (" << m.fileBytes << " bytes)\n";
+    }
+    return kExitOk;
+}
+
+int exportWholeSong(Ctx& c, const std::string& dir, const fs::path& target, bool overwrite) {
+    auto opened = openExistingForWrite(dir);
+    if (!opened.ok()) return refuse(c, opened.error());
+    ArchiveRequest request;
+    request.target = pathToUtf8(target);
+    request.replace = overwrite;
+    auto report = exportArchive(*opened->store, request, sqliteStoreOpener());
+    if (!report.ok()) return refuseCopy(c, report.error());
+    if (!report->folderNotFlushed.empty())
+        c.err << "warning: the archive is complete, but its folder could not be saved to the disk yet (" << report->folderNotFlushed
+              << "); after a power failure it may be missing\n";
+    if (c.json) {
+        Json j = Json::object();
+        j["ok"] = true;
+        j["format"] = "archive";
+        j["bytes"] = Json(report->bytes);
+        j["sha256"] = report->sha256;
+        c.out << j.dump(1) << "\n";
+    } else {
+        c.out << "exported the whole song as an archive and checked it (" << report->bytes << " bytes)\n";
+    }
+    return kExitOk;
+}
+
+int cmdRestore(Ctx& c, const Args& a) {
+    if (a.positional.size() != 1 || !a.has("into")) return usage(c.err);
+    const std::string source = a.positional[0];
+    const fs::path from = pathFromUtf8(source);
+    std::string into = a.get("into");
+    while (into.size() > 1 && (into.back() == '/' || into.back() == static_cast<char>(fs::path::preferred_separator))) into.pop_back();
+    std::error_code ec;
+    if (!fs::exists(from, ec)) return refuse(c, {"ws.cli.not_found", "'" + source + "' does not exist; nothing was created"}, kExitIo);
+    const bool folder = fs::is_directory(from, ec);
+    if (folder ? !fs::exists(from / kBackupManifestFile, ec) : lowerExt(from) != kArchiveExtension)
+        return refuse(c, {"ws.cli.usage", "'" + source + "' is neither a backup folder nor an .mgarchive file; the backups of a song are the "
+                                          "folders inside its backups folder. Nothing was created"},
+                      kExitUsage);
+    if (folder && insideDir(pathFromUtf8(into), from))
+        return refuse(c, {"ws.cli.inside_workspace", "a song is never restored into its backup folder; choose a path outside it"}, kExitRefused);
+
+    RestoreReport report;
+    if (folder) {
+        auto restored = restoreBackupAsNewWorkspace(source, into, kDatabaseFileName, sqliteStoreOpener());
+        if (!restored.ok()) return refuseCopy(c, restored.error());
+        report = std::move(restored).take();
+    } else {
+        auto imported = importArchiveAsNewWorkspace(source, into, kDatabaseFileName, sqliteStoreOpener());
+        if (!imported.ok()) return refuseCopy(c, imported.error());
+        report = imported->restore;
+    }
+    if (c.json) {
+        Json j = Json::object();
+        j["ok"] = true;
+        j["workspace"] = report.manifest.snapshot.workspaceId;
+        j["directory"] = into;
+        j["versionsChecked"] = Json(static_cast<std::uint64_t>(report.versionsChecked));
+        c.out << j.dump(1) << "\n";
+    } else {
+        c.out << "restored as a new song folder: " << into << " (" << report.versionsChecked << " versions checked)\n"
+              << "the original song was not opened; the new folder is a copy with the same song identity\n";
+    }
+    return kExitOk;
 }
 
 // ---------------- create ----------------
@@ -1795,6 +1919,8 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
         if (sub == "validate") return cmdValidate(c, a);
         if (sub == "export") return cmdExport(c, a);
         if (sub == "create") return cmdCreate(c, a);
+        if (sub == "backup") return cmdBackup(c, a);
+        if (sub == "restore") return cmdRestore(c, a);
         if (sub == "command") return cmdCommand(c, a, in);
         if (sub == "import") return cmdImport(c, a);
         if (sub == "reimport") return cmdReimport(c, a);
