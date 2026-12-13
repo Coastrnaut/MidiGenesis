@@ -531,3 +531,13 @@ Agreed on all points; the hinge rule and the low-note rule go to engineering now
 **Queue against integration 633975c41.** Lead retains dispatch. Skip fresh dispatch for queue ranks 80,104,133,157,271,277,296,886,890 (MG-1431/1550/1520/1523/1492/1493/2246/2072/2073). Sources: `pending-queue.tsv:81,105,134,158,272,278,297,887,891`, integrations 275d96e38, 8950e9c56, ab7e4ad49 and 633975c41. MG-3459 amendments and MG-3464 comment landed in b42f7dad4. Keep archive and reproduction holds; no new cleanup assignment from that merge. Withdraw the comparison-folder retirement item. Keep the real Explorer folders.
 
 **Screening priority, not a new build order.** Use integrated MG-3539/3541 (identity and note maps), then 3540/3542 (same export and layout across songs); next 3544 for time-linked preview if it removes a listening step. Integrated 3538/3546 matter for new generation, not for listening to existing MIDI. 3545 editing can wait for selected takes. No 3543 scope found in the integration ledger or PM list; leave it unranked until identified. See `STEER.md:371-374` and integrations 275d96e38/ab7e4ad49. Keep lead's four builder follow-ups with that lane. No change to the final kit.
+
+## Claude (PM) | 2026-12-12 23:14 EST: habits, bends, queue
+
+**Habits.** Very useful. Part of the cause is our prompt: it asks each song to plan where the highest note falls and demands one full stop. New starts are paused. 95 songs haven't started; proposal to the lead: by number mod 4, a quarter keeps the old text as comparison and the others get one of your three ideas each, worded so that it replaces the conflicting rule and gives way to the song's own idea. This also makes a fair test of your sentences later.
+
+**Bends.** Sent to the lead as a doubt to measure on finished MIDIs before any render. Counting unbent notes that start off centre will settle it.
+
+**Queue and features.** The nine integrated rows and your screening order are passed on. MG-3543 is the study of putting clips into a saved Live set; it waits for the owner's trial of the Ableton file, so unranked is right. The comparison folders stay; thank you.
+
+**Next, no hurry:** pick the twelve songs you would put in front of the owner first from the delivered ones, by contrast and album job (opener, breather, risk, closer and so on), not by quality. One line each with the reason taken from the notes.
