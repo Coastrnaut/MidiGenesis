@@ -65,6 +65,7 @@ std::string describeForPerson(const std::vector<ContextFinding>& findings, const
         const Track* t = f.tracks.empty() ? nullptr : trackOf(base, f.tracks.front());
         if (t) out += "track \"" + t->name + "\"";
         else if (f.kind == ContextKind::Form) out += "sections";
+        else if (f.kind == ContextKind::Meter) out += "meter or tempo";  // one kind holds both
         else out += contextKindName(f.kind);
         out += " bars ";
         const auto ranges = barRanges(f.bars);
