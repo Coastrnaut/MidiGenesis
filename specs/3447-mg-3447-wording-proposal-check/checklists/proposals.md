@@ -17,8 +17,16 @@ work is done. Evaluated on 2026-12-12 at the lead's request.
 - [x] CHK006 - Does each failure have its own reason that a planted case can compare? [Measurability, Spec SC-002, contract]
 - [x] CHK007 - Are the parts left to people (recounting numbers, applying, free-text proposals) named? [Scope, Spec Assumptions]
 
+## Questions added on 2026-12-13
+
+- [x] CHK008 - Is it said on which branch the review files lie and who runs the check there? [Dependency, Spec §FR-004, Amendment 001]
+- [x] CHK009 - Is it clear whether the old text must stand in the named place or anywhere in the target file? [Ambiguity, Spec §FR-005]
+- [x] CHK010 - Is it said how differences in line ends are treated? [Clarity, Spec §FR-005]
+
 ## Notes
 
 - Evaluated on 2026-12-12 against spec.md and plan.md.
 - CHK005 failed at first: the spec did not say what a named file without proposals means. Added to Edge Cases.
 - `/speckit-implement` reads checklist state but does not modify markers.
+- Checked again on 2026-12-13, after the code was written, every item from the start. CHK008, CHK009 and CHK010 were open in the spec and are
+  answered by amendment 001.

@@ -25,3 +25,4 @@
 ## Notes
 
 - Evaluated on 2026-12-12. Command, tool and test names in the spec are product-facing names.
+- Evaluated again on 2026-12-13 from the start. Two items failed at first: requirements without an acceptance scenario and a name from the code in "Role prompts". Amendment 003 answers both.
