@@ -45,10 +45,10 @@ T001 before all others.
   `<cleaned, cut> #<track id>`, at most 64 bytes" (FR-007, FR-008)
 - [ ] T012 [US3] Give the filter for withheld names the cleaned form too, in src/ai/consent/privacy.cpp (FR-010)
 - [ ] T013 [US3] Build the default instruction from action, bars and roles in src/orchestration/contextual_actions.cpp (FR-006)
-- [ ] T014 [US3] Send the names in src/orchestration/region_instructions.cpp (scope, notes, chord names, key) through T011 (FR-007, FR-009)
+- [ ] T014 [US3] Send the names in src/orchestration/region_instructions.cpp (scope, notes, chord names, key; in the readable scope text also left-out tracks and locked sections and chords) through T011 (FR-007, FR-009)
 - [ ] T015 [US3] The same in src/orchestration/roles/role_context.cpp and src/orchestration/context_compression.cpp (FR-007, FR-009)
 - [ ] T016 [US3] The same in src/orchestration/song_tools.cpp, with the track an assistant asks for read back (FR-007, FR-008)
-- [ ] T017 [US3] Turn the track an answer names into the track of the song in src/orchestration/result_ingestion.cpp, before its checks; the limit of 64
+- [ ] T017 [US3] Turn the track an answer names into the track of the song in src/orchestration/result_ingestion.cpp, before its checks, for region and role answers; the limit of 64
   bytes for a name in an answer stays (FR-008)
 - [ ] T018 [US3] The same for the tools for outside assistants: src/mcp/resources.cpp and the tools in src/mcp/tools that show or take a track name, with
   backlog.mg_3551.ac03_mcp_names_are_plain in tests/mcp (FR-007, FR-008)
