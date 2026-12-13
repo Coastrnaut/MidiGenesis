@@ -9,6 +9,7 @@
 #include <sstream>
 
 #include "midigenesis/core/validate.h"
+#include "midigenesis/theory/low_tuning.h"
 
 namespace mg::ai {
 
@@ -722,7 +723,7 @@ Result<PhraseOutcome> generatePhraseWithModel(PlanProvider& p, Composition& c, S
     if (!t) return R::fail("phrase.no_track", "unknown track");
     if (t->locked) return R::fail("phrase.locked", "track is locked; regeneration refused");
     // Hard limits are the instrument's playable range (orchestration lanes are only arrangement guidance).
-    const auto& inst = theory::defaultInstrumentFor(t->role);
+    const auto& inst = theory::roleRangeInSong(c, t->role, t->program);  // MG-3547
     int low = inst.low, high = inst.high;
     Tick a = c.timeMap.barToTick(req.startBar), b = c.timeMap.barToTick(req.startBar + req.bars);
     auto replaceRegion = [&](const std::vector<Note>& fresh) {

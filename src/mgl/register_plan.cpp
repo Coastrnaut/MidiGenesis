@@ -17,6 +17,7 @@
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/timeline.h"
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::mgl {
@@ -334,7 +335,8 @@ RegisterPlan planRegisters(const Document& doc, const RegisterPlanOptions& optio
         p.role = a.tracks[i].role;
         p.engines = trackEngines(doc.tracks[i]);
         p.engine = !p.engines.empty();
-        const auto& prof = *theory::instrumentForTrack(p.role, a.tracks[i].program).profile;
+        const auto* tuned = theory::tunedRange(planTuning(doc), p.role, a.tracks[i].program);  // MG-3547
+        const auto& prof = tuned ? *tuned : *theory::instrumentForTrack(p.role, a.tracks[i].program).profile;
         p.gate = {std::max(0, prof.low), std::min(127, prof.high)};
         p.current = writtenRegister(doc.tracks[i]);
         p.observed = observedBand(*cur.first, doc.tracks[i].name);

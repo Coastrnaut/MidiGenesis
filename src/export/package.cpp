@@ -21,6 +21,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/theory/low_tuning.h"
 
 #include "bundle_recovery.h"
 
@@ -107,7 +108,7 @@ Result<Composition> makeVariation(const Composition& base, const Variation& v, s
     ctx.timeMap = c.timeMap; ctx.key = c.key; ctx.chords = c.chords;
     int lo = 127, hi = 0;
     for (auto& n : t->notes) { lo = std::min(lo, n.pitch); hi = std::max(hi, n.pitch); }
-    const auto& inst = theory::defaultInstrumentFor(t->role);
+    const auto& inst = theory::roleRangeInSong(c, t->role, t->program);  // MG-3547
     if (lo > hi) { lo = inst.low; hi = inst.high; }
     std::vector<Note> fresh;
     for (auto& n : t->notes) if (n.locked) fresh.push_back(n);

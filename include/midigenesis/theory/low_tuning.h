@@ -36,6 +36,9 @@ const LowTuning* tuningOfSong(const Composition& song);  // nullptr = standard t
 // lowest string and keeps its upper end. nullptr = the tuning changes nothing for this track.
 const InstrumentProfile* tunedRange(const LowTuning* tuning, TrackRole role, int program);
 
+// The notes a track of this role may have in its song: tunedRange, else the usual range of the role (MG-3547).
+const InstrumentProfile& roleRangeInSong(const Composition& song, TrackRole role, int program);
+
 // instrumentForTrack, but with tunedRange of the song's tuning.
 ResolvedInstrument instrumentInSong(const Composition& song, TrackRole role, int program);
 

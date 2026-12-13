@@ -10,6 +10,7 @@
 #include <unordered_map>
 
 #include "midigenesis/core/validate.h"
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::evo {
@@ -766,7 +767,7 @@ Status arrPedalTonic(Ctx& x) {
     long long sum = 0;
     for (const auto& m : x.t->notes) { lowest = std::min(lowest, m.pitch); sum += m.velocity; }
     int vel = std::clamp(static_cast<int>(std::llround(double(sum) / double(x.t->notes.size()))), 1, 127);
-    int instLow = theory::defaultInstrumentFor(x.t->role).low;
+    int instLow = theory::roleRangeInSong(x.c, x.t->role, x.t->program).low;  // MG-3547
     auto tonicPitch = [&](int tonic) {
         int p = lowest - 1;
         while (p >= 0 && pc(p) != tonic) --p;
@@ -1124,7 +1125,7 @@ Result<MutationReport> applyMutation(Composition& c, const std::string& opId, co
             return np.start != nq.start ? np.start < nq.start : np.pitch < nq.pitch;
         });
         if (noteLevel(op) && x.e.empty()) return R::fail("mutation.locked", "no editable note in the region");
-        const auto& inst = theory::defaultInstrumentFor(x.t->role);
+        const auto& inst = theory::roleRangeInSong(x.c, x.t->role, x.t->program);
         x.lo = inst.low; x.hi = inst.high;
         for (std::size_t i : x.e) { x.lo = std::min(x.lo, x.t->notes[i].pitch); x.hi = std::max(x.hi, x.t->notes[i].pitch); }
         x.lo = std::max(0, x.lo); x.hi = std::min(127, x.hi);

@@ -73,6 +73,11 @@ const InstrumentProfile* tunedRange(const LowTuning* tuning, TrackRole role, int
     return it == widened.end() ? nullptr : &it->second;
 }
 
+const InstrumentProfile& roleRangeInSong(const Composition& song, TrackRole role, int program) {
+    const InstrumentProfile* tuned = tunedRange(tuningOfSong(song), role, program);
+    return tuned ? *tuned : defaultInstrumentFor(role);
+}
+
 ResolvedInstrument instrumentInSong(const Composition& song, TrackRole role, int program) {
     if (const InstrumentProfile* tuned = tunedRange(tuningOfSong(song), role, program)) return {tuned, RangeSource::Tuning};
     return instrumentForTrack(role, program);

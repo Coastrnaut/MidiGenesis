@@ -44,10 +44,10 @@ struct OrcAssignment {
     int low = 0, high = 127;
     int maxPolyphony = 1;
     std::vector<Articulation> articulations;
-    std::string source;  // plan | program | role_default | rhythm
+    std::string source;  // tuning | plan | program | role_default | rhythm
 };
 
-// Resolution order (spec Clarifications): plan INSTRUMENT with a matching program, the first instrument of the
+// Resolution order (spec Clarifications): the low tuning of the plan (MG-3547), plan INSTRUMENT with a matching program, the first instrument of the
 // track's role with its program, the role default. Rhythm tracks resolve to the role default with source "rhythm".
 OrcAssignment resolveInstrument(const mgl::Document& plan, const Track& track);
 
