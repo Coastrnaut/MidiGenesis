@@ -131,7 +131,8 @@ struct BundleResult { std::string directory; std::vector<std::string> files; std
                       std::vector<std::string> midiRewritten;
                       ExportDropReport dropReport;  // MG-648: also written to export_report.json in the bundle
                       // MG-1041 amendment 001: sentences about an earlier interrupted export (old bundle put back, older
-                      // copy kept). Empty for a normal export; callers show them.
+                      // copy kept), and one about instruments that share a channel of the format 0 file (MG-3546 amendment 001).
+                      // Empty for a normal export; callers show them.
                       std::vector<std::string> notes; };
 // MG-648: merges the score items, the MIDI rewrites and key approximations of each written MIDI file (target name, report)
 // and the structure check of the score (when `score` is given) into one sorted report.

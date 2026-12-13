@@ -7,6 +7,9 @@
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <memory>
+#include <tuple>
+#include <utility>
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
@@ -144,6 +147,62 @@ Status probeSoundFont(const FluidApi& api, const std::string& sf) {
     return okStatus();
 }
 
+// ---------------- several synthesizers for one song (MG-3544) ----------------
+namespace {
+bool isHeard(const Track& t, bool anySolo, bool respectMute) { return !(respectMute && (t.muted || (anySolo && !t.solo))); }
+
+// Two tracks may stay on one channel, as in the MIDI file: they have the same program, and only one of them, or none, has
+// controllers, bends or program changes. (A pedal in the left hand's track then still holds the right hand's notes.)
+bool mayShareChannel(const Track& a, const Track& b) { return a.program == b.program && (a.controls.empty() || b.controls.empty()); }
+
+// Where a track is played: the number of its synthesizer, from 0, and the channel there.
+struct Seat {
+    int synth = 0;
+    int channel = 0;
+    bool operator<(const Seat& o) const { return std::tie(synth, channel) < std::tie(o.synth, o.channel); }
+};
+
+// The seat of each track. A track keeps the channel of the song unless another track there would change its sound; then it gets
+// the next free channel, on another synthesizer when the first is full. A drum track needs channel 9 there, the drum channel.
+// Tracks without notes keep their channel: their controllers act there as they always did.
+std::vector<Seat> seatsOf(const Composition& c, bool respectMute) {
+    const bool anySolo = std::any_of(c.tracks.begin(), c.tracks.end(), [](const Track& t) { return t.solo; });
+    std::vector<Seat> seats;
+    std::map<Seat, std::vector<const Track*>> taken;  // an entry without tracks: a channel of the song itself
+    for (const Track& t : c.tracks) {
+        seats.push_back({0, std::clamp(t.channel, 0, 15)});
+        taken[seats.back()];
+    }
+    for (std::size_t i = 0; i < c.tracks.size(); ++i) {
+        const Track& t = c.tracks[i];
+        if (t.notes.empty() || !isHeard(t, anySolo, respectMute)) continue;
+        const auto& neighbours = taken[seats[i]];
+        if (!std::all_of(neighbours.begin(), neighbours.end(), [&](const Track* other) { return mayShareChannel(*other, t); })) {
+            Seat free{0, 0};
+            const bool drums = seats[i].channel == 9;
+            while ((free.channel == 9) != drums || taken.count(free)) {
+                if (++free.channel < 16) continue;
+                free.channel = 0;
+                ++free.synth;
+            }
+            seats[i] = free;
+        }
+        taken[seats[i]].push_back(&t);
+    }
+    return seats;
+}
+
+// Many players together can be too loud: one factor for the whole song, so that the balance of the tracks stays.
+void turnDownToFit(std::vector<float>& samples) {
+    constexpr float kLoudest = 0.9f;
+    float peak = 0.0f;
+    for (float v : samples) peak = std::max(peak, std::fabs(v));
+    if (peak <= kLoudest) return;
+    const float factor = kLoudest / peak;
+    for (auto& v : samples) v *= factor;
+}
+}  // namespace
+
 // ---------------- backend ----------------
 FluidSynthBackend::FluidSynthBackend(std::shared_ptr<const FluidApi> api, FluidSynthConfig cfg, std::string sha)
     : api_(std::move(api)), cfg_(std::move(cfg)), sha_(std::move(sha)) {}
@@ -182,37 +241,49 @@ Result<audio::Buffer> FluidSynthBackend::render(const Composition& c, const audi
     if (endSec > opt.maxSeconds) return R::fail("audio.too_long", "render exceeds maximum duration");
     const FluidApi& api = *api_;
 
-    FluidSession s(api);
-    if (auto st = openSession(s, double(opt.sampleRate), cfg_.gain); !st) return st.error();
-    if (api.sfload(s.synth, cfg_.soundFontPath.c_str(), 1) < 0)
-        return R::fail("soundfont.load_failed", "FluidSynth could not load the SoundFont");
+    // MG-3544: tracks that would disturb each other on one channel get channels of their own, on more synthesizers if needed.
+    const std::vector<Seat> seats = seatsOf(c, opt.respectMute);
+    int synthCount = 1;
+    bool moved = false;
+    for (std::size_t i = 0; i < seats.size(); ++i) {
+        synthCount = std::max(synthCount, seats[i].synth + 1);
+        moved = moved || seats[i].synth > 0 || seats[i].channel != std::clamp(c.tracks[i].channel, 0, 15);
+    }
+    std::vector<std::unique_ptr<FluidSession>> synths;
+    for (int i = 0; i < synthCount; ++i) {
+        synths.push_back(std::make_unique<FluidSession>(api));
+        if (auto st = openSession(*synths.back(), double(opt.sampleRate), cfg_.gain); !st) return st.error();
+        if (api.sfload(synths.back()->synth, cfg_.soundFontPath.c_str(), 1) < 0)
+            return R::fail("soundfont.load_failed", "FluidSynth could not load the SoundFont");
+    }
 
     // Active tracks: identical mute/solo rule to the oscillator (MG-097).
     const bool anySolo = std::any_of(c.tracks.begin(), c.tracks.end(), [](const Track& t) { return t.solo; });
-    std::map<StableId, bool> activeNote;
-    struct Ev { std::size_t sample; int kind; int a, b, ch; };  // kind: 0 control, 1 note off, 2 note on, 3 CC, 4 bend
+    std::map<StableId, Seat> seatOfNote;  // the notes of active tracks
+    struct Ev { std::size_t sample; int kind; int a, b, ch, synth; };  // kind: 0 control, 1 note off, 2 note on, 3 CC, 4 bend
     std::vector<Ev> evs;
     auto toSample = [&](Tick t) { return static_cast<std::size_t>(std::llround(c.timeMap.tickToSeconds(t) * opt.sampleRate)); };
-    for (const auto& t : c.tracks) {
-        const bool active = !(opt.respectMute && (t.muted || (anySolo && !t.solo)));
-        for (const auto& n : t.notes) activeNote[n.id] = active;
-        if (!active) continue;
-        const int ch = std::clamp(t.channel, 0, 15);
-        if (ch != 9) (void)api.bankSelect(s.synth, ch, 0);
-        (void)api.programChange(s.synth, ch, std::clamp(t.program, 0, 127));
+    for (std::size_t i = 0; i < c.tracks.size(); ++i) {
+        const Track& t = c.tracks[i];
+        if (!isHeard(t, anySolo, opt.respectMute)) continue;
+        const auto [synth, ch] = seats[i];
+        for (const auto& n : t.notes) seatOfNote[n.id] = seats[i];
+        void* const player = synths[static_cast<std::size_t>(synth)]->synth;
+        if (ch != 9) (void)api.bankSelect(player, ch, 0);
+        (void)api.programChange(player, ch, std::clamp(t.program, 0, 127));
         for (const auto& ce : t.controls) {
             switch (ce.type) {
-                case ControlType::ProgramChange: evs.push_back({toSample(ce.tick), 0, std::clamp(ce.a, 0, 127), 0, ch}); break;
-                case ControlType::ControlChange: evs.push_back({toSample(ce.tick), 3, std::clamp(ce.a, 0, 127), std::clamp(ce.b, 0, 127), ch}); break;
-                case ControlType::PitchBend: evs.push_back({toSample(ce.tick), 4, std::clamp(ce.b + 8192, 0, 16383), 0, ch}); break;
+                case ControlType::ProgramChange: evs.push_back({toSample(ce.tick), 0, std::clamp(ce.a, 0, 127), 0, ch, synth}); break;
+                case ControlType::ControlChange: evs.push_back({toSample(ce.tick), 3, std::clamp(ce.a, 0, 127), std::clamp(ce.b, 0, 127), ch, synth}); break;
+                case ControlType::PitchBend: evs.push_back({toSample(ce.tick), 4, std::clamp(ce.b + 8192, 0, 16383), 0, ch, synth}); break;
                 default: break;  // pressure messages are not part of the bound table
             }
         }
     }
     for (const auto& e : schedule(c, opt.sampleRate)) {
-        auto it = activeNote.find(e.note);
-        if (it == activeNote.end() || !it->second) continue;
-        evs.push_back({e.sample, e.noteOn ? 2 : 1, std::clamp(e.pitch, 0, 127), std::clamp(e.velocity, 1, 127), std::clamp(e.channel, 0, 15)});
+        const auto it = seatOfNote.find(e.note);
+        if (it == seatOfNote.end()) continue;
+        evs.push_back({e.sample, e.noteOn ? 2 : 1, std::clamp(e.pitch, 0, 127), std::clamp(e.velocity, 1, 127), it->second.channel, it->second.synth});
     }
     // Controls before note offs before note ons at the same sample; otherwise schedule order is kept.
     std::stable_sort(evs.begin(), evs.end(), [](const Ev& x, const Ev& y) {
@@ -227,28 +298,38 @@ Result<audio::Buffer> FluidSynthBackend::render(const Composition& c, const audi
     std::size_t frames = static_cast<std::size_t>(std::llround(endSec * opt.sampleRate));
     if (!evs.empty()) frames = std::max(frames, evs.back().sample);
     b.samples.assign(frames * 2, 0.0f);
+    constexpr std::size_t kBlock = 4096;
+    std::vector<float> block(synthCount > 1 ? kBlock * 2 : 0);
     std::size_t pos = 0;
     auto renderTo = [&](std::size_t target) {
         target = std::min(target, frames);
         while (pos < target) {
-            int n = static_cast<int>(std::min<std::size_t>(target - pos, 4096));
+            const std::size_t count = std::min(target - pos, kBlock);
+            const int n = static_cast<int>(count);
             float* base = b.samples.data() + pos * 2;
-            (void)api.writeFloat(s.synth, n, base, 0, 2, base, 1, 2);
-            pos += static_cast<std::size_t>(n);
+            (void)api.writeFloat(synths.front()->synth, n, base, 0, 2, base, 1, 2);
+            for (std::size_t i = 1; i < synths.size(); ++i) {  // the others are added to the first
+                std::fill(block.begin(), block.end(), 0.0f);
+                (void)api.writeFloat(synths[i]->synth, n, block.data(), 0, 2, block.data(), 1, 2);
+                for (std::size_t k = 0; k < count * 2; ++k) base[k] += block[k];
+            }
+            pos += count;
         }
     };
     for (const auto& e : evs) {
         renderTo(e.sample);
+        void* const player = synths[static_cast<std::size_t>(e.synth)]->synth;
         switch (e.kind) {
-            case 0: (void)api.programChange(s.synth, e.ch, e.a); break;
-            case 1: (void)api.noteoff(s.synth, e.ch, e.a); break;
-            case 2: (void)api.noteon(s.synth, e.ch, e.a, e.b); break;
-            case 3: (void)api.cc(s.synth, e.ch, e.a, e.b); break;
-            case 4: (void)api.pitchBend(s.synth, e.ch, e.a); break;
+            case 0: (void)api.programChange(player, e.ch, e.a); break;
+            case 1: (void)api.noteoff(player, e.ch, e.a); break;
+            case 2: (void)api.noteon(player, e.ch, e.a, e.b); break;
+            case 3: (void)api.cc(player, e.ch, e.a, e.b); break;
+            case 4: (void)api.pitchBend(player, e.ch, e.a); break;
             default: break;
         }
     }
     renderTo(frames);
+    if (moved) turnDownToFit(b.samples);
     if (opt.limiter)
         for (auto& v : b.samples) v = static_cast<float>(0.98 * std::tanh(double(v)));
     return b;
@@ -277,6 +358,28 @@ std::vector<ChannelConflict> channelProgramConflicts(const Composition& c) {
         if (differs) out.push_back({ch, list});
     }
     return out;
+}
+
+std::string channelConflictText(const Composition& song) {
+    Composition heard;
+    for (const auto& t : song.tracks)
+        if (!t.notes.empty()) {
+            Track part;
+            part.id = t.id;
+            part.name = t.name;
+            part.channel = t.channel;
+            part.program = t.program;
+            heard.tracks.push_back(std::move(part));
+        }
+    const auto conflicts = channelProgramConflicts(heard);
+    if (conflicts.empty()) return {};
+    std::size_t count = 0;
+    for (const auto& conflict : conflicts) count += conflict.tracks.size();
+    const auto& first = conflicts.front();
+    const auto other = std::find_if(first.tracks.begin(), first.tracks.end(), [&](const auto& t) { return t.second != first.tracks.front().second; });
+    return std::to_string(count) + " tracks share a MIDI channel with a track that has another instrument, first '" + heard.findTrack(first.tracks.front().first)->name +
+           "' and '" + heard.findTrack(other->first)->name + "' on channel " + std::to_string(first.channel + 1) +
+           ". A single synthesizer that plays the MIDI file gives them one sound; in a DAW, give each track its own instrument.";
 }
 
 namespace {

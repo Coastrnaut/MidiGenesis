@@ -31,7 +31,12 @@ const InstrumentProfile* tunedInstrument(const LowTuning* tuning, TrackRole role
 inline constexpr const char* kLowTunedMetadata = "mgl.low_tuned";
 const LowTuning* tuningOfSong(const Composition& song);  // nullptr = standard tuning
 
-// instrumentForTrack, but every bass and guitar of a low tuned song has the range of its tuning, whatever its program is.
+// The range of a track in a song of this tuning: a bass or guitar has the range of its tuning, whatever its program is. Every
+// other role except drums and percussion, when it sounds with the tuned bass or guitar (its program), may go down to the same
+// lowest string and keeps its upper end. nullptr = the tuning changes nothing for this track.
+const InstrumentProfile* tunedRange(const LowTuning* tuning, TrackRole role, int program);
+
+// instrumentForTrack, but with tunedRange of the song's tuning.
 ResolvedInstrument instrumentInSong(const Composition& song, TrackRole role, int program);
 
 }  // namespace mg::theory

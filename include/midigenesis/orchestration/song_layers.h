@@ -17,6 +17,27 @@ int planTokensForLayers(int layers);
 // The text added to the plan prompt (catalogue plan.layers); empty without a chosen number.
 std::string songLayersPrompt(int layers);
 
+// One track name for each instrument of a brief, in the same order: valid MGL names that all differ, made by the program so that
+// the AI has nothing to work out. "808 bass" gives BASS_808, a second "hi hat" gives HI_HAT_B.
+std::vector<std::string> layerTrackNames(const std::vector<std::string>& instruments);
+
+// The lines of the request that give these names next to the person's own; empty without a chosen number or instruments.
+std::string layerNamesText(const PlanBrief& brief);
+
+// Lines the AI forgot and whose meaning is clear: CHANNELS REPEAT for more melodic tracks than free channels, and the INSTRUMENT of
+// the chosen tuning on a low bass or guitar without INSTRUMENT. Line numbers of the text stay. `said` is empty when nothing was added.
+struct AddedLines {
+    std::string mgl;
+    std::vector<PlanPart> said;  // result kPartAdded
+};
+AddedLines addForgottenLines(const std::string& mgl, const mgl::Document& plan, const PlanBrief& brief);
+
+// One row (kPartShared) when a plan with CHANNELS REPEAT has tracks that share a channel.
+std::vector<PlanPart> sharedChannelRows(const mgl::Document& plan);
+
+// For notes outside the range of a track: which INSTRUMENT the chosen tuning needs there; empty when that is not the reason.
+std::string lowNotesHint(const mgl::Document& plan, const std::string& trackName, const PlanBrief& brief);
+
 // The text for a low tuning (catalogue plan.tuning); empty for "" and unknown ids.
 std::string songTuningPrompt(const std::string& tuning);
 

@@ -3,8 +3,12 @@
 
 #include <algorithm>
 #include <map>
+#include <utility>
 
 #include "midigenesis/core/text.h"
+#include "midigenesis/mgl/arrangement.h"
+#include "midigenesis/mgl/lexer.h"
+#include "midigenesis/mgl/lint.h"
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/orchestration/prompt_kit.h"
 #include "midigenesis/theory/low_tuning.h"
@@ -46,7 +50,107 @@ std::string withoutNumber(std::string name) {
     return name;
 }
 
+// "12-string guitar" gives STRING_GUITAR_12.
+std::string trackNameFor(const std::string& instrument) {
+    constexpr std::size_t kLongest = 40;
+    std::string name;
+    for (char c : instrument) {
+        const bool letter = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'), digit = c >= '0' && c <= '9';
+        if (letter) name += static_cast<char>(c >= 'a' ? c - 'a' + 'A' : c);
+        else if (digit) name += c;
+        else if (!name.empty() && name.back() != '_') name += '_';
+    }
+    if (name.size() > kLongest) name.resize(kLongest);
+    while (!name.empty() && name.back() == '_') name.pop_back();
+    const std::size_t digits = std::min(name.find_first_not_of("0123456789"), name.size());
+    if (digits > 0) {  // a name starts with a letter
+        std::string rest = name.substr(digits);
+        while (!rest.empty() && rest.front() == '_') rest.erase(0, 1);
+        name = (rest.empty() ? std::string("PART") : rest) + "_" + name.substr(0, digits);
+    }
+    if (name.empty()) return "PART";
+    return mgl::isKeyword(name) ? name + "_PART" : name;
+}
+
+// The track with this written ROLE in a low tuning: the instrument it needs, or nullptr.
+const theory::InstrumentProfile* tunedFor(const theory::LowTuning* tuning, const mgl::TrackStmt& track) {
+    const std::string role = text::asciiLower(track.role.value_or(""));
+    if (!tuning) return nullptr;
+    return role == "bass" ? &tuning->bass : role == "guitar" ? &tuning->guitar : nullptr;
+}
+
 }  // namespace
+
+std::vector<std::string> layerTrackNames(const std::vector<std::string>& instruments) {
+    std::vector<std::string> names;
+    const auto taken = [&names](const std::string& name) { return std::find(names.begin(), names.end(), name) != names.end(); };
+    for (const auto& instrument : instruments) {
+        const std::string base = trackNameFor(instrument);
+        std::string name = base;
+        for (char letter = 'B'; taken(name) && letter <= 'Z'; ++letter) name = base + "_" + letter;
+        for (int number = 27; taken(name); ++number) name = base + "_" + std::to_string(number);
+        names.push_back(name);
+    }
+    return names;
+}
+
+std::string layerNamesText(const PlanBrief& brief) {
+    if (brief.layers < kMinSongLayers || brief.instruments.empty()) return {};
+    const auto names = layerTrackNames(brief.instruments);
+    std::string text = "Track names for the listed instruments:";
+    for (std::size_t i = 0; i < names.size(); ++i) text += "\n- " + brief.instruments[i] + ": " + names[i];
+    return text;
+}
+
+std::string lowNotesHint(const mgl::Document& plan, const std::string& trackName, const PlanBrief& brief) {
+    const theory::LowTuning* tuning = theory::findLowTuning(brief.tuning);
+    if (!tuning || mgl::planTuning(plan)) return {};
+    for (const auto& track : plan.tracks)
+        if (const auto* needed = track.name == trackName ? tunedFor(tuning, track) : nullptr)
+            return "write INSTRUMENT " + needed->name + " on this track, because the song is tuned to " + tuning->title;
+    return {};
+}
+
+std::vector<PlanPart> sharedChannelRows(const mgl::Document& plan) {
+    if (!plan.repeatChannels) return {};
+    for (const auto& d : mgl::assignChannels(plan).diagnostics)
+        if (d.code == "mgl.arr.channel_conflict")
+            return {{"shared channels", "", "In the MIDI file " + d.message + ": play it in a DAW, where each track has its own instrument", kPartShared}};
+    return {};
+}
+
+AddedLines addForgottenLines(const std::string& mgl, const mgl::Document& plan, const PlanBrief& brief) {
+    AddedLines out{mgl, {}};
+    std::vector<std::pair<std::size_t, std::string>> inserts;  // place in the text, text
+
+    const theory::LowTuning* tuning = theory::findLowTuning(brief.tuning);
+    if (tuning && !mgl::planTuning(plan)) {
+        const auto findings = mgl::lintPlan(plan).findings;
+        for (const auto& track : plan.tracks) {
+            const auto* needed = tunedFor(tuning, track);
+            const bool outside = std::any_of(findings.begin(), findings.end(), [&](const mgl::LintFinding& f) { return f.rule == "lint.range.role_gate" && f.track == track.name; });
+            if (!needed || track.instrument || !outside || !track.loc.known()) continue;
+            const std::size_t brace = mgl.find('{', track.loc.offset);
+            if (brace == std::string::npos) continue;
+            inserts.push_back({brace + 1, " INSTRUMENT " + needed->name + ";"});
+            out.said.push_back({"tuning", tuning->title, "INSTRUMENT " + needed->name + " to track " + track.name, kPartAdded});
+        }
+    }
+
+    const auto channels = mgl::assignChannels(plan).diagnostics;
+    if (std::any_of(channels.begin(), channels.end(), [](const mgl::Diagnostic& d) { return d.code == "mgl.arr.too_many_tracks"; })) {
+        const std::size_t header = mgl.find("MGL");
+        const std::size_t version = header == std::string::npos ? header : mgl.find_first_of("0123456789", header);
+        if (version != std::string::npos) {
+            inserts.push_back({std::min(mgl.find_first_not_of("0123456789.", version), mgl.size()), " CHANNELS REPEAT"});
+            out.said.push_back({"channels", "", "CHANNELS REPEAT, because more than 15 melodic tracks have to share MIDI channels", kPartAdded});
+        }
+    }
+
+    std::sort(inserts.begin(), inserts.end());
+    for (auto it = inserts.rbegin(); it != inserts.rend(); ++it) out.mgl.insert(it->first, it->second);  // from the end, so that places stay right
+    return out;
+}
 
 int planTokensForLayers(int layers) {
     return kDefaultLlmPlanMaxTokens + kTokensPerLayer * std::max(0, std::min(layers, kMaxSongLayers) - kUsualLayers);

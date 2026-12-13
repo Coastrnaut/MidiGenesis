@@ -59,11 +59,11 @@ TrackRole resolveRole(const TrackStmt& t) {
 // (src/mgl/arrangement.cpp resolveProgram): PROGRAM, else the INSTRUMENT's program, else the role default's.
 // This is the single place the lint reads the gate range from.
 const theory::InstrumentProfile& gateRange(const TrackStmt& t, TrackRole role, const theory::LowTuning* tuning) {
-    if (const auto* tuned = theory::tunedInstrument(tuning, role)) return *tuned;  // MG-3538: as instrumentInSong
     int program = theory::defaultInstrumentFor(role).program;
     if (t.program) program = *t.program;
     else if (t.instrument)
         if (auto p = theory::findInstrument(*t.instrument); p.ok()) program = p.value().program;
+    if (const auto* tuned = theory::tunedRange(tuning, role, program)) return *tuned;  // MG-3538: as instrumentInSong
     return *theory::instrumentForTrack(role, program).profile;
 }
 

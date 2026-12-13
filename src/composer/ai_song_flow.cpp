@@ -72,6 +72,7 @@ std::string planReviewNote(const std::vector<analysis::SongFlag>& flags, const s
                            const orch::PlanRepairReport& repair) {
     std::string note = planFlagsNote(flags);
     if (const std::string used = orch::planValuesUsedText(translation); !used.empty()) addSentence(note, used);  // MG-1280 amendment 001
+    addSentence(note, orch::planAddedText(translation));  // MG-3546 amendment 001
     std::vector<orch::PlanPart> parts;
     for (const auto& p : translation)
         if (p.part != "tempo" && p.part != "metre") parts.push_back(p);

@@ -209,6 +209,15 @@ std::string planValuesUsedText(const std::vector<PlanPart>& parts) {
     return "Tempo " + tempo + " and metre " + metreText + " from the plan.";
 }
 
+std::string planAddedText(const std::vector<PlanPart>& parts) {
+    std::string s;
+    for (const auto& p : parts) {
+        if (p.result == kPartAdded) s += (s.empty() ? "" : " ") + ("The program added " + p.plan + ".");
+        if (p.result == kPartShared) s += (s.empty() ? "" : " ") + p.plan + ".";
+    }
+    return s;
+}
+
 Json planTranslationJson(const std::vector<PlanPart>& parts) {
     Json list = Json::array();
     for (const auto& p : parts) {

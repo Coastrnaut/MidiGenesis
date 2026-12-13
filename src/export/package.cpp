@@ -19,6 +19,7 @@
 #include "midigenesis/core/file_names.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/midi/smf.h"
 
 #include "bundle_recovery.h"
@@ -996,10 +997,12 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     };
     const midi::SmfFile full = midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport);
     MG_TRY(writeBytes("full_composition.mid", marked(full)));
+    std::vector<std::string> formatNotes;
     if (opt.format0Midi) {
         auto one = midi::joinTracks(full, c.timeMap);
         if (!one) { cleanup(); return failed(one.error()); }
         MG_TRY(writeBytes("full_composition_format0.mid", marked(std::move(one.value()))));
+        if (std::string mixed = channelConflictText(c); !mixed.empty()) formatNotes.push_back("full_composition_format0.mid: " + mixed);  // MG-3546 amendment 001
     }
     Json chords = Json::array();
     for (const auto& ch : c.chords) { Json e = Json::object(); e["start"] = static_cast<std::int64_t>(ch.start); e["duration"] = static_cast<std::int64_t>(ch.duration); e["symbol"] = ch.symbol; e["roman"] = ch.roman; chords.push(e); }
@@ -1161,6 +1164,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
             aboutEarlier.push_back("the replaced folder could not be fully removed; what is left is in '" + notRemoved + "'");
         }
     }
+    aboutEarlier.insert(aboutEarlier.end(), formatNotes.begin(), formatNotes.end());
     if (std::string kept = detail::keptCopiesNote(target.value(), notRemoved); !kept.empty()) aboutEarlier.push_back(std::move(kept));
     written.push_back("manifest.json");
     return BundleResult{pathToUtf8(finalDir), written, sha256Hex(manText), musicXml ? musicXml->unsupported : std::vector<std::string>{}, midiReport.describe(), std::move(dropReport), std::move(aboutEarlier)};

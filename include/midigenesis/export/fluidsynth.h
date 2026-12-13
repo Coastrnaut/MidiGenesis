@@ -64,7 +64,8 @@ public:
     std::string name() const override;
     bool available(std::string* why = nullptr) const override;
     // Same schedule as the oscillator (MG-097), mute/solo, channel program/bank, CC and pitch bend; reverb and chorus
-    // off, one CPU core. Errors: fluidsynth.unavailable, fluidsynth.settings_failed, fluidsynth.synth_failed,
+    // off, one CPU core. MG-3544: tracks on one channel with different programs, or both with controllers, are played by
+    // synthesizers of their own, and a mix of several that is too loud is turned down as a whole. Errors: fluidsynth.unavailable, fluidsynth.settings_failed, fluidsynth.synth_failed,
     // soundfont.load_failed, audio.bad_rate, audio.too_long.
     Result<audio::Buffer> render(const Composition& c, const audio::RenderOptions& opt) const override;
     std::string version() const;
@@ -87,10 +88,13 @@ struct InstrumentIdentity {
 };
 InstrumentIdentity instrumentIdentity(const SynthBackend& backend, const Track& track);
 
-// Channels shared by tracks with different programs: a synth has one program per channel, so the last program
-// change wins during a render. Reported (render report, studio) rather than silently ignored.
+// Channels shared by tracks with different programs: a synthesizer that plays the MIDI file has one program per channel, so the
+// last program change wins there. Reported (render report, studio) rather than silently ignored.
 struct ChannelConflict { int channel = 0; std::vector<std::pair<StableId, int>> tracks; };  // (track id, program)
 std::vector<ChannelConflict> channelProgramConflicts(const Composition& c);
+// One sentence for the person about such tracks that have notes; "" when there are none (MG-3546 amendment 001). The exported MIDI
+// file is meant: render() gives every track its own sound (MG-3544).
+std::string channelConflictText(const Composition& c);
 
 enum class PreviewMode { Phrase, Excerpt };
 struct PreviewRequest {

@@ -1,6 +1,10 @@
 // MG-3538: see include/midigenesis/theory/low_tuning.h.
 #include "midigenesis/theory/low_tuning.h"
 
+#include <algorithm>
+#include <map>
+#include <utility>
+
 namespace mg::theory {
 
 namespace {
@@ -45,8 +49,32 @@ const LowTuning* tuningOfSong(const Composition& song) {
     return it == song.metadata.end() ? nullptr : findLowTuning(it->second);
 }
 
+const InstrumentProfile* tunedRange(const LowTuning* tuning, TrackRole role, int program) {
+    if (!tuning || role == TrackRole::Drums || role == TrackRole::Percussion) return nullptr;
+    if (const InstrumentProfile* own = tunedInstrument(tuning, role)) return own;
+    const InstrumentProfile* sound = program == tuning->bass.program ? &tuning->bass : program == tuning->guitar.program ? &tuning->guitar : nullptr;
+    if (!sound) return nullptr;
+    // One entry for each tuning, sound and role, made once: callers keep the pointer.
+    static const std::map<std::pair<std::string, TrackRole>, InstrumentProfile> widened = [] {
+        std::map<std::pair<std::string, TrackRole>, InstrumentProfile> all;
+        for (const auto& t : lowTunings())
+            for (const InstrumentProfile* tuned : {&t.bass, &t.guitar})
+                for (TrackRole r : {TrackRole::Piano, TrackRole::Lead, TrackRole::Pad, TrackRole::Strings, TrackRole::Arpeggio, TrackRole::Winds, TrackRole::Brass,
+                                    TrackRole::Chords, TrackRole::Other}) {
+                    InstrumentProfile range = *instrumentForTrack(r, tuned->program).profile;
+                    range.name = tuned->name;
+                    range.low = std::min(range.low, tuned->low);
+                    range.high = std::max(range.high, tuned->high);
+                    all.emplace(std::pair(tuned->name, r), range);
+                }
+        return all;
+    }();
+    const auto it = widened.find({sound->name, role});
+    return it == widened.end() ? nullptr : &it->second;
+}
+
 ResolvedInstrument instrumentInSong(const Composition& song, TrackRole role, int program) {
-    if (const InstrumentProfile* tuned = tunedInstrument(tuningOfSong(song), role)) return {tuned, RangeSource::Tuning};
+    if (const InstrumentProfile* tuned = tunedRange(tuningOfSong(song), role, program)) return {tuned, RangeSource::Tuning};
     return instrumentForTrack(role, program);
 }
 
