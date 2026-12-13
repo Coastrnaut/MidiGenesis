@@ -78,7 +78,11 @@ std::string titleText(const std::string& raw) {
 
 }  // namespace
 
-bool isOpenNote(const std::string& code) { return code == kBassFromRegister || code == kSectionsEstimated || code == kChordsEstimated; }
+bool isOpenNote(const std::string& code) {
+    for (const char* note : {kBassFromRegister, kSectionsEstimated, kChordsEstimated, kNotEstimated, kTracksLeftOut, kBytesLeftOut})
+        if (code == note) return true;
+    return false;
+}
 
 Result<std::vector<std::uint8_t>> readMidiFile(const std::string& path, std::size_t maxBytes) {
     auto bytes = readFileBytes(path, maxBytes);
@@ -122,6 +126,7 @@ bool assignBassByRegister(Composition& song, const SmfFile& file, ImportReport& 
 
 Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::string& path, const OpenOptions& options) {
     OpenedSong opened;
+    const auto note = [&opened](const char* code, const std::string& message) { opened.report.warnings.push_back({code, message, -1, 0, {}}); };
     auto file = readSmf(bytes);
     if (options.lenient) {
         auto lenient = readSmfLenient(bytes);
@@ -144,11 +149,18 @@ Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::s
         s.label = readableText(s.label);
         s.type = readableText(s.type);
     }
+    if (const std::size_t n = file->tracksLeftOut; n > 0)
+        note(kTracksLeftOut, "the file has " + std::to_string(n) + (n == 1 ? " more track" : " more tracks") +
+                                 " than its header names, not imported; midigenesis_ws import --lenient reads all tracks");
+    if (const std::size_t n = file->bytesLeftOut; n > 0)
+        note(kBytesLeftOut, std::to_string(n) + (n == 1 ? " byte" : " bytes") + " after the end mark of a track not read");
     assignBassByRegister(opened.song, file.value(), opened.report);
     if (options.estimate) {
         const analysis::ImportEstimate made = analysis::estimateImportedForm(opened.song);
-        if (made.sections > 0) opened.report.warnings.push_back({kSectionsEstimated, "sections estimated from the notes: " + std::to_string(made.sections), -1, 0, {}});
-        if (made.chords > 0) opened.report.warnings.push_back({kChordsEstimated, "chords estimated from the notes: " + std::to_string(made.chords), -1, 0, {}});
+        if (made.sections > 0) note(kSectionsEstimated, "sections estimated from the notes: " + std::to_string(made.sections));
+        else note(kNotEstimated, "no sections estimated: " + made.whyNoSections);
+        if (made.chords > 0) note(kChordsEstimated, "chords estimated from the notes: " + std::to_string(made.chords));
+        else note(kNotEstimated, "no chords estimated: " + made.whyNoChords);
     }
     return opened;
 }

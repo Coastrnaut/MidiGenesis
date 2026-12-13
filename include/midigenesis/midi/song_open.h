@@ -17,7 +17,12 @@ inline constexpr const char* kBassFromRegister = "import.bass_from_register";
 // MG-1602: how many sections and chords were estimated.
 inline constexpr const char* kSectionsEstimated = "import.sections_estimated";
 inline constexpr const char* kChordsEstimated = "import.chords_estimated";
-// Whether a report line says what opening a file added (the codes above), in contrast to a warning about the file.
+// MG-1602: an estimate was asked for, and no sections or no chords were made (one line each, with the reason).
+inline constexpr const char* kNotEstimated = "import.not_estimated";
+// MG-1604: what a normal import read past (SmfFile::tracksLeftOut, bytesLeftOut).
+inline constexpr const char* kTracksLeftOut = "import.tracks_left_out";
+inline constexpr const char* kBytesLeftOut = "import.bytes_left_out";
+// Whether a report line comes from opening the file (the codes above), in contrast to a warning about its events.
 bool isOpenNote(const std::string& code);
 inline constexpr int kBassBelowPitch = 48;  // the middle pitch of the line is below C3
 

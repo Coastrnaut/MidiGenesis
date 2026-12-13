@@ -311,6 +311,7 @@ ToolOutcome harmony(const Json& a, ToolContext& ctx) {
         e["pitch_classes"] = intArray(ch.pitchClasses);
         e["bass"] = Json(ch.bass);
         e["locked"] = Json(ch.locked);
+        if (ch.estimated) e["estimated"] = Json(true);  // MG-1602
         items.push_back(std::move(e));
     }
     return ok(pageResult(p, sel.size(), std::move(items)));
@@ -530,7 +531,8 @@ void registerInspectionTools(ToolRegistry& r) {
               "roman_source":{"type":"string","enum":["score","derived","none"]},
               "index":{"type":"integer","minimum":0},"start":{"type":"integer","minimum":0},"duration":{"type":"integer","minimum":0},"bar":{"type":"integer","minimum":1},
               "symbol":{"type":"string"},"roman":{"type":"string"},"root":{"type":"integer","minimum":0,"maximum":11},
-              "pitch_classes":{"type":"array","items":{"type":"integer","minimum":0,"maximum":11}},"bass":{"type":"integer","minimum":-1,"maximum":11},"locked":{"type":"boolean"}}})"),
+              "pitch_classes":{"type":"array","items":{"type":"integer","minimum":0,"maximum":11}},"bass":{"type":"integer","minimum":-1,"maximum":11},"locked":{"type":"boolean"},
+              "estimated":{"type":"boolean","description":"true: a guess made at the import; absent otherwise"}}})"),
             scoreCaps(), SideEffect::ReadOnly, harmony);
     addTool(r, "score.motifs", "List motifs and themes",
             "Lists the motif definitions of the score (id, scale degrees, durations, provenance), paged, and the themes of the MGL "

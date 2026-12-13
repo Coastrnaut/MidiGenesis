@@ -88,10 +88,18 @@ TrackRole roleOf(const Composition& c, const std::string& name) {
     return TrackRole::Percussion;  // no file here has one
 }
 
+std::string noteText(const ImportReport& report, const char* code) {
+    for (const ImportWarning& w : report.warnings)
+        if (w.code == code) return w.message;
+    return {};
+}
+
 // MG-2234
+const std::vector<int> low = {36, 36, 43, 41, 40, 36};
+Bytes lowKeys() { return file({line("Keys low", 0, low), chords("Keys", 1, 60)}); }
+
 int bassRole() {
-    const std::vector<int> low = {36, 36, 43, 41, 40, 36};
-    const Bytes plain = file({line("Keys low", 0, low), chords("Keys", 1, 60)});
+    const Bytes plain = lowKeys();
     const Opened r = open(plain);
     CHECK(roleOf(r.song, "Keys low") == TrackRole::Bass);
     CHECK(roleOf(r.song, "Keys") == TrackRole::Piano);
@@ -325,17 +333,35 @@ int lenient() {
     CHECK(open->report.danglingNoteOns == 2 && open->report.hasWarning("import.dangling_note_on"));
     CHECK(open->song.tracks.size() == 1 && open->song.tracks[0].notes[1].end() == 2 * kQuarter);
 
+    // A text or system message longer than the rest of the track is damage, also when its length would be over the limit of 1 MiB.
+    b = note;
+    b.insert(b.end(), {0x00, 0xFF, 0x01, 0xC0, 0x80, 0x01});
+    CHECK(rescues("broken text", rawFile(b), {60}, {{"midi.track_cut", 6}}));
+    b = note;
+    b.insert(b.end(), {0x00, 0xF0, 0xC0, 0x80, 0x01});
+    CHECK(rescues("broken system message", rawFile(b), {60}, {{"midi.track_cut", 5}}));
+
     CHECK(rescues("no end mark", rawFile(note), {60}, {{"midi.track_end_missing", 1}}));
     b = note;
     b.insert(b.end(), {0x00, 0xFF, 0x2F, 0x00, 1, 2, 3});
     CHECK(rescues("bytes after the end mark", rawFile(b), {60}, {{"midi.bytes_skipped", 3}}, false));
+    CHECK(noteText(openSong(rawFile(b))->report, kBytesLeftOut).find("3 bytes") == 0);
+    CHECK(noteText(openSong(rawFile(b), {}, {true})->report, kBytesLeftOut).empty());
 
     // The header: too few tracks, too many, a wrong length.
     b = good;
     b[11] = 2;
     CHECK(rescues("too few tracks named", b, all, {{"midi.track_count_wrong", 1}}, false));
+    CHECK(pitchesOf(openSong(b)->song) == std::vector<int>({60, 62, 64}));
+    CHECK(noteText(openSong(b)->report, kTracksLeftOut).find("the file has 1 more track ") == 0);
+    CHECK(noteText(openSong(b, {}, {true})->report, kTracksLeftOut).empty() && noteText(openSong(good)->report, kTracksLeftOut).empty());
     b[11] = 5;
     CHECK(rescues("too many tracks named", b, all, {{"midi.track_count_wrong", 2}}));
+    b = good;
+    b[9] = 0;  // format 0 has one track
+    CHECK(rescues("wrong format", b, all, {{"midi.format_wrong", 1}}));
+    b[11] = 1;
+    CHECK(rescues("wrong format and one track named", b, all, {{"midi.format_wrong", 1}, {"midi.track_count_wrong", 2}}, false));
     for (const std::uint8_t length : {std::uint8_t{0}, std::uint8_t{9}}) {
         b = good;
         b[7] = length;
@@ -356,8 +382,13 @@ int lenient() {
     CHECK(rescues("broken track", b, {72, 74}, {{"midi.track_cut", good[lengthAt]}}));
 
     // Still refused, with the same error: limits, other kinds of file, nothing to read.
-    CHECK(refusedAlike(rawFile({0x00, 0xFF, 0x01, 0xC0, 0x80, 0x01})));
-    CHECK(refusedAlike(rawFile({0x00, 0xF0, 0xC0, 0x80, 0x01})));
+    for (const Bytes& start : {Bytes{0x00, 0xFF, 0x01, 0xC0, 0x80, 0x01}, Bytes{0x00, 0xF0, 0xC0, 0x80, 0x01}}) {
+        b = note;
+        b.insert(b.end(), start.begin(), start.end());
+        b.insert(b.end(), 1048577, 'x');  // the whole message is there
+        b.insert(b.end(), {0x00, 0xFF, 0x2F, 0x00});
+        CHECK(refusedAlike(rawFile(b)) && isOverLimit(openSong(rawFile(b), {}, {true}).error().code));
+    }
     CHECK(refusedAlike(rawFile({0x00, 0xF5, 0x00})));
     CHECK(refusedAlike({'n', 'o', 't', ' ', 'm', 'i', 'd', 'i'}));
     b = good;
@@ -447,6 +478,7 @@ int estimate() {
 
     // Without asking: no sections, no chords, no mark in the saved song. Asking adds nothing else.
     const Composition before = openSong(plain)->song;
+    CHECK(noteText(openSong(plain)->report, kNotEstimated).empty() && noteText(asked->report, kNotEstimated).empty());
     CHECK(before.sections.empty() && before.chords.empty() && projectText(before).find("estimated") == std::string::npos);
     Composition stripped = song;
     stripped.sections.clear();
@@ -462,6 +494,7 @@ int estimate() {
     const Bytes withMarker = writeSmf(marked);
     const Composition own = openSong(withMarker)->song, both = openSong(withMarker, {}, guess)->song;
     CHECK(own.sections.size() == 1 && own.sections[0].label == "Verse" && both.sections == own.sections && both.chords.size() == 24);
+    CHECK(noteText(openSong(withMarker, {}, guess)->report, kNotEstimated) == "no sections estimated: the file names its own sections");
 
     // The same music all along; a short song; a change inside a bar; a bar with one pitch; a very long song.
     const auto padFile = [&](int bars, const std::string& symbol) {
@@ -482,8 +515,11 @@ int estimate() {
     RawTrack late;
     addChordAt(late, 0, 0, kBar, "C");
     addNote(late, 0, 1024 * kBar, kQuarter, 60);
-    const Composition longSong = openSong(file({late}), {}, guess)->song;
-    CHECK(longSong.sections.empty() && longSong.chords.empty());
+    const auto tooLong = openSong(file({late}), {}, guess);
+    CHECK(tooLong->song.sections.empty() && tooLong->song.chords.empty());
+    CHECK(noteText(tooLong->report, kNotEstimated).find("the song has 1025 bars") != std::string::npos);
+    const auto onePitch = openSong(file({line("One", 0, {60, 60, 60, 60})}), {}, guess);
+    CHECK(onePitch->song.chords.empty() && noteText(onePitch->report, kNotEstimated) == "no chords estimated: no chord fits the notes");
 
     // The mark is saved, shown, and goes when the person sets the symbol, also to the same one.
     auto reopened = compositionFromJson(toJson(song));
@@ -544,6 +580,7 @@ MG_TEST_MAIN_ARGS(song_open_check, int argc, char** argv) {
     else if (name == "lenient") failed = lenient();
     else if (name == "estimate") failed = estimate();
     else if (name == "refusals") failed = refusals();
+    else if (name == "write_low_keys" && argc > 2) failed = writeFileAtomic(argv[2], lowKeys()) ? 0 : 1;  // for cli.open_notes
     else std::fprintf(stderr, "unknown case '%s'\n", name.c_str());
     if (failed == 0) std::printf("song_open_check: %s OK\n", name.c_str());
     return failed;

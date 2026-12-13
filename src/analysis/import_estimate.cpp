@@ -241,10 +241,12 @@ ImportEstimate estimateImportedForm(Composition& song) {
     Tick end = 0;
     for (const Track& t : song.tracks)
         for (const Note& n : t.notes) end = std::max(end, n.end());
-    if (end <= 0) return {};
+    const auto none = [](const std::string& why) { return ImportEstimate{0, 0, why, why}; };
+    if (end <= 0) return none("the song has no notes");
     const BarPosition last = song.timeMap.tickToBar(end);
     const int bars = last.bar + (last.tickInBar > 0 ? 1 : 0);
-    if (bars < 1 || bars > kEstimateMaxBars) return {};
+    if (bars < 1 || bars > kEstimateMaxBars)
+        return none("the song has " + std::to_string(bars) + " bars, an estimate is made for at most " + std::to_string(kEstimateMaxBars));
 
     const std::vector<Tick> at = halfStarts(song, bars);
     const std::vector<Half> halves = whatSounds(song, at);
@@ -252,10 +254,15 @@ ImportEstimate estimateImportedForm(Composition& song) {
     if (song.sections.empty()) {
         estimateSections(song, halves, bars);
         made.sections = static_cast<int>(song.sections.size());
+    } else {
+        made.whyNoSections = "the file names its own sections";
     }
     if (song.chords.empty()) {
         estimateChords(song, halves, at);
         made.chords = static_cast<int>(song.chords.size());
+        if (made.chords == 0) made.whyNoChords = "no chord fits the notes";
+    } else {
+        made.whyNoChords = "the song has chords of its own";
     }
     return made;
 }

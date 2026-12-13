@@ -117,16 +117,18 @@ import):
 - **Title** (MG-1657): the name of the file's first track; when it has none, the file name without its extension.
 - **Bass** (MG-2234): when no track with notes has a bass program, the lowest track that plays one note at a time, with its middle pitch
   below C3 (MIDI note 48), is imported as the bass. Only its role changes. `midigenesis validate` and `midigenesis_ws import` report it as
-  `import.bass_from_register`.
+  `import.bass_from_register`; the other commands print it as a `note:` in the error output.
 - **Limits** (MG-1601): 64 MiB, 256 tracks, 4,000,000 events, 1 MiB for one text or system message, time up to 2^40 ticks. A file over a
   limit is refused; the message has the actual value and the limit.
 - **Damaged files** (MG-1604): refused, unless you ask for what can be read. With `--lenient`, `midigenesis validate` and `midigenesis_ws
   import` keep every note up to the damage in each track and list each loss with a code and a count, for example
   `midi.track_cut` (bytes not read) and `midi.open_note_closed` (notes without an end, closed at the end of their track). The Studio
-  shows the same list and asks first. `reimport` always refuses a damaged file. The limits hold here too.
+  shows the same list and asks first. `reimport` always refuses a damaged file. The limits hold here too. A normal import reads only the
+  tracks the header names; when the file has more, or bytes after the end mark of a track, it says so (`import.tracks_left_out`,
+  `import.bytes_left_out`).
 - **Sections and chords** (MG-1602): markers become sections. When a file names none, `midigenesis_ws import --estimate` and the check box
   "Estimate sections and chords" in the Studio's "Develop an idea" panel fill in a guess. Guessed chords are marked as estimated until you set
-  their symbol. The guess is a starting point; how often it is right has not been measured.
+  their symbol. When nothing can be guessed, `import.not_estimated` says why. The guess is a starting point; how often it is right has not been measured.
 
 ## Adherence
 
