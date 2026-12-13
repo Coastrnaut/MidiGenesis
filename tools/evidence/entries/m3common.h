@@ -1,4 +1,4 @@
-// Helpers of the Round 7 M3 entry analyses (MG-938 E03/E64, MG-939 E01/E07/E44), kept beside the M1 common code
+// Helpers of the M3 entry analyses (MG-938 E03/E64, MG-939 E01/E07/E44), kept beside the M1 common code
 // (entry.h, recorded.h) in their own file so the groups edit disjoint files: the status of one recorded studio call as
 // the old scripts classed it, the required-key readers for the envelope of an exit-0 call, Python equality of JSON
 // values and small converters.

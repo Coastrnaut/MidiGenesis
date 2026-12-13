@@ -1,4 +1,4 @@
-// MG-1045 (Round 8 F46 KIT-04/05): the kit's independent paired checks and the blind listening packet.
+// MG-1045 (F46 KIT-04/05): the kit's independent paired checks and the blind listening packet.
 //   kit check    product-side note tuples, lock set, P, D_lock, E, round trip and fault flags (rev10 S-1..S-3)
 //   kit compare  product JSON against oracle JSON, field by field (computes nothing)
 //   kit paired   the exact paired report of two arms over every planned unit (all-attempt denominator)

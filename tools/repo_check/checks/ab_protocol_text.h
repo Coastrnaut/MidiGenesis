@@ -1,6 +1,6 @@
 #pragma once
-// Batch R6-279 (MG-855): Python-compatible text helpers shared by the two plan-quality A/B protocol checks
-// (prompt-kit-ab, songwriter-guide-ab) and the Round 4 scripted journeys check: the `re.M | re.S` section scanner of
+// MG-855: Python-compatible text helpers shared by the two plan-quality A/B protocol checks
+// (prompt-kit-ab, songwriter-guide-ab) and the scripted journeys check: the `re.M | re.S` section scanner of
 // the former scripts (`^## <title>\s*$(.*?)(?=^## |\Z)`) and its replace form, table rows, the prompt pin parser,
 // case-insensitive word-list search with Python word boundaries and line-wise edits. Header-only, so the batch adds no
 // entry to a shared source list; no subcommand is registered here. Standard C++20 only; no process start, no network.

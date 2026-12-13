@@ -1,4 +1,4 @@
-# mg_repo_check: one Qt-free C++20 program that hosts the repository checks as subcommands (MG-836, R6-260).
+# mg_repo_check: one Qt-free C++20 program that hosts the repository checks as subcommands (MG-836).
 # A check is one source file in checks/ that registers its own subcommand (MG_REPO_CHECK in repo_check.h), so a new
 # batch adds files and edits no shared list. Re-run `cmake --preset ...` after adding a check (glob; regeneration is
 # suppressed in the presets). Links mg_core only for its Qt-free JSON reader (include/midigenesis/core/json.h).
@@ -31,20 +31,20 @@ target_include_directories(mg_repo_check PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 if(MSVC)
     target_sources(mg_repo_check PRIVATE utf8_arguments.manifest)
 endif()
-# MG-867 (R6-291): the Round 6 migration audit (checks/migration_audit.cpp) uses the ordered Python-semantics JSON, the
+# MG-867: the Round 6 migration audit (checks/migration_audit.cpp) uses the ordered Python-semantics JSON, the
 # round6_bootstrap ports and the in-process ledger validator of mg_ledger_lib (tools/ledger; Qt-free, no process start
 # on that path). Link only: its headers are included as "ledger/<name>.h" from tools/, because its include folder holds a
 # process.h that would shadow the CRT <process.h> (needed by <thread>).
 target_link_libraries(mg_repo_check PRIVATE mg_core $<LINK_ONLY:mg_ledger_lib>)
 target_include_directories(mg_repo_check PRIVATE "${PROJECT_SOURCE_DIR}/tools")
 mg_apply_flags(mg_repo_check)
-# MG-857 (R6-282), MG-988: the offline probe's platform layer (checks/offline_probe_os_windows.cpp, allowlisted) reads
+# MG-857, MG-988: the offline probe's platform layer (checks/offline_probe_os_windows.cpp, allowlisted) reads
 # the Windows connection tables and runs a loopback proxy sink; off Windows checks/offline_probe_os_posix.cpp reads /proc.
 target_link_libraries(mg_repo_check PRIVATE mg_offline_os)
 if(WIN32)
     target_link_libraries(mg_offline_os PUBLIC iphlpapi ws2_32)
 endif()
-# MG-862 (R6-280): the DAW report comparers (checks/daw_reports.cpp) read MIDI with the independent SMF reader of the
+# MG-862: the DAW report comparers (checks/daw_reports.cpp) read MIDI with the independent SMF reader of the
 # file-format oracles (MG-861), never mg_core's reader; both sources are standard C++ only.
 target_sources(mg_repo_check PRIVATE
     "${PROJECT_SOURCE_DIR}/tests/oracles/fileformat/smf.cpp")

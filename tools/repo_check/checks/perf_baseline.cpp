@@ -1,6 +1,6 @@
 // perf-baseline (CTest perf.studio_baseline_checker, perf.studio_baseline_record; perf.studio_baseline_smoke calls it
 // with --smoke): MG-542 studio performance baseline reports (schema mg.studio.baseline.v1), ported from
-// scripts/perf_baseline_check.py with the same rules, order and messages (MG-852, R6-276).
+// scripts/perf_baseline_check.py with the same rules, order and messages (MG-852).
 //   mg_repo_check perf-baseline REPORT [REPORT ...] [--baseline | --smoke]
 //   mg_repo_check perf-baseline --selftest FIXTURE_DIR
 //     --baseline  a recorded baseline: build_config must be Release and every journey needs reps >= 10

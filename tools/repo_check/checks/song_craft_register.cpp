@@ -121,8 +121,8 @@ std::vector<std::string> check(const std::string& text, const py::Value& reg, co
         }
     const py::Value* fmapV = reg.find("feature_map");
     const bool fmapOk = fmapV && fmapV->isObj();
-    const auto round5 = round5Ids();
-    const std::set<std::string> round5Set(round5.begin(), round5.end());
+    const auto planIds = round5Ids();
+    const std::set<std::string> planIdSet(planIds.begin(), planIds.end());
 
     const auto rows = table(notetext::sectionOr(secs, "Traceability matrix"));
     std::map<std::string, int> seen;
@@ -135,7 +135,7 @@ std::vector<std::string> check(const std::string& text, const py::Value& reg, co
             continue;
         }
         const std::string& fid = r[0];
-        if (!round5Set.count(fid)) {
+        if (!planIdSet.count(fid)) {
             errs.push_back("ERROR row: feature '" + fid + "' is not a Round 5 ID (MG-612..MG-643)");
             continue;
         }
@@ -172,7 +172,7 @@ std::vector<std::string> check(const std::string& text, const py::Value& reg, co
         if (!lab && !anyRegistered)
             errs.push_back("ERROR evidence: " + fid + " cites neither a docs/lab path nor a registered source");
     }
-    for (const auto& fid : round5) {
+    for (const auto& fid : planIds) {
         const int n = seen.count(fid) ? seen[fid] : 0;
         if (n == 0) errs.push_back("ERROR coverage: " + fid + " has no traceability row");
         else if (n > 1) errs.push_back("ERROR coverage: " + fid + " has " + std::to_string(n) + " traceability rows");
@@ -246,7 +246,7 @@ std::vector<std::string> check(const std::string& text, const py::Value& reg, co
     if (st) {
         st->rows = static_cast<int>(rows.size());
         st->features = 0;
-        for (const auto& f : round5)
+        for (const auto& f : planIds)
             if (seen.count(f) && seen[f] == 1) ++st->features;
         st->newCited = 0;
         for (const auto& s : newIds)

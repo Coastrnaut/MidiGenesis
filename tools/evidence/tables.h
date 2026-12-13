@@ -1,4 +1,4 @@
-// The Results v2 tables and the manuscript drift check (MG-911, Round 7 G2): evidence.py tables (MG-821) and
+// The Results v2 tables and the manuscript drift check (MG-911): evidence.py tables (MG-821) and
 // drift-check (MG-824) in C++. Tables are rendered only from the result files (through the results registry), the
 // experiments file, the table specs and the claims family table; drift compares a manuscript with the rendered
 // fragments and inline numbers and writes nothing.

@@ -1,5 +1,5 @@
-// E47 critique counterfactual fault recall (MG-803, R6-163; migrated by MG-941, Round 7 M4): the analysis of
-// scripts/experiments/e47/analysis.py up to the R7 rewrite, ported literally over recorded studio results.
+// E47 critique counterfactual fault recall (MG-803; migrated by MG-941, M4): the analysis of
+// scripts/experiments/e47/analysis.py before its rewrite, ported literally over recorded studio results.
 //
 // The step list makes the old calls (catalog; one `studio critique counterfactual` per R6-004 song with the runner's
 // first seed or 20261203) and lists them in steps.json. This file reads the recorded replies and returns the old

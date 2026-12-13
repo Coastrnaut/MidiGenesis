@@ -1,5 +1,5 @@
 // model-ref-single-source (CTest governance.r6_model_ref_single_source; MG-651 User Story 2, ported from
-// tests/r6/goldens/test_model_ref_single_source.py by MG-859, R6-284).
+// tests/r6/goldens/test_model_ref_single_source.py by MG-859).
 //   mg_repo_check model-ref-single-source [--root DIR] [--files LIST] [--with-planted]
 //  1. the literal values of kModelReferenceSha256 and kMglSchemaSha256 occur in exactly one repository file under
 //     tests/, include/ and src/ each (their header); the MCP goldens carry @MODEL_REF_SHA@ / @SCHEMA_SHA@ instead;

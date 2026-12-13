@@ -1,5 +1,5 @@
-// MG-840 (R6-264): `mg_ledger [--root DIR] generated-files list|check [--root DIR] [--all]`, port of
-// scripts/generated_files.py (MG-652, R6-250). Generated files are regenerated after a merge, never resolved by hand.
+// MG-840: `mg_ledger [--root DIR] generated-files list|check [--root DIR] [--all]`, port of
+// scripts/generated_files.py (MG-652). Generated files are regenerated after a merge, never resolved by hand.
 //
 //   list   one line per generated file kind: kind<TAB>path<TAB>regeneration command
 //   check  the UX inventory Markdown must equal the rendering of the committed inventory JSON (ux_render.cpp);

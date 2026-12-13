@@ -1,4 +1,4 @@
-// journey-record-hygiene (MG-866, port of the former tests/r6/hardening/check_journey_record_hygiene.py; MG-658 R6-251)
+// journey-record-hygiene (MG-866, port of the former tests/r6/hardening/check_journey_record_hygiene.py; MG-658)
 // governance.round5_journey_record_hygiene: direct test of MG-641 FR-006 ("Records MUST be deterministic: fixed seeds,
 // fixed clocks, no time stamps, random identifiers or absolute paths in the record") and SC-005 ("Regenerating all
 // oracles takes one command and reproduces byte-identical files on a second run").
@@ -231,7 +231,7 @@ int run(const Context& ctx) {
         const auto f = scan("oracles/" + name, data);
         findings.insert(findings.end(), f.begin(), f.end());
     }
-    // Queue both regenerations (in-process, then process journey, per run) in one round.
+    // Queue both regenerations (in-process, then process journey, per run) in one pass.
     struct Step {
         string id;
         string what;

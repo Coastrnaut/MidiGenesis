@@ -1,5 +1,5 @@
-// E42 brief-paraphrase robustness of the offline parser (MG-799, R6-144; migrated by MG-941, Round 7 M4): the analysis
-// of scripts/experiments/e42/analysis.py up to the R7 rewrite, ported literally over recorded studio results.
+// E42 brief-paraphrase robustness of the offline parser (MG-799; migrated by MG-941, M4): the analysis
+// of scripts/experiments/e42/analysis.py before its rewrite, ported literally over recorded studio results.
 //
 // The step list makes the old calls in the old order (the neutral probe, then per brief the original and each
 // paraphrase as `song create --brief FILE --until generate --plan-out FILE`, then the mock pipeline check) and writes

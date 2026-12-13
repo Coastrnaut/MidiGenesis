@@ -48,7 +48,7 @@ std::map<std::string, mg::Json> constantsWith(const EntryDef& e, const Args& a, 
     if (!doc || !doc->isObject())
         throw EvidenceError(kExitValidation, "entry.validation.overrides", "test overrides: not a JSON object " + why);
     for (const auto& [name, v] : doc->asObject()) {
-        if (name == kPlantedRaise) {  // the R8 test-mode throw hook (entry.h): a type name, never a constant
+        if (name == kPlantedRaise) {  // the test-mode throw hook (entry.h): a type name, never a constant
             if (!v.isString() || v.asString().empty())
                 throw EvidenceError(kExitValidation, "entry.validation.override_fixed",
                                     std::string("test overrides: ") + kPlantedRaise + " must name a Python exception type");
@@ -154,7 +154,7 @@ Command analyzeCommand() {
             throw EvidenceError(kExitUsage, "entry.usage.stage", "--stage " + in.stage + ": no stage of that name for " + e.id);
         if (const auto code = a.value("code")) in.code = *code;
         EntryOutput out;
-        if (in.overrides.isObject() && in.overrides.contains(kPlantedRaise))  // R8 test-mode throw hook (dry only)
+        if (in.overrides.isObject() && in.overrides.contains(kPlantedRaise))  // the test-mode throw hook (dry only)
             throw EvidenceError(kExitInternal, "entry.analysis_error",
                                 in.overrides[kPlantedRaise].asString() + ": planted raise (test overrides)");
         try {
@@ -163,7 +163,7 @@ Command analyzeCommand() {
             throw;
         } catch (const AnalysisError& ex) {
             throw EvidenceError(kExitInternal, "entry.analysis_error", ex.type + ": " + ex.what());
-        } catch (const std::overflow_error& ex) {  // R8: Python's names for the C++ exceptions of the stats port
+        } catch (const std::overflow_error& ex) {  // Python's names for the C++ exceptions of the stats port
             throw EvidenceError(kExitInternal, "entry.analysis_error", std::string("OverflowError: ") + ex.what());
         } catch (const std::domain_error& ex) {
             throw EvidenceError(kExitInternal, "entry.analysis_error", std::string("ValueError: ") + ex.what());

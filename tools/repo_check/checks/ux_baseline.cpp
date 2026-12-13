@@ -1,5 +1,5 @@
 // ux-baseline (CTest ux.usability_baseline, ux.usability_baseline_negative): MG-314 usability baseline writer, renderer
-// and checker, ported from scripts/ux_baseline.py with the same rules, order and messages (MG-845, R6-269); the negative
+// and checker, ported from scripts/ux_baseline.py with the same rules, order and messages (MG-845); the negative
 // harness tests/scripts/test_ux_baseline.py is folded into --self-test and the MG-303 plan-table reader of
 // scripts/task_analysis_check.py it borrowed is ported here.
 //   mg_repo_check ux-baseline verify [--json J] [--md M] [--tasks T] [--inventory I]

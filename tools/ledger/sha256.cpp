@@ -1,4 +1,4 @@
-// SHA-256 (FIPS 180-4) (MG-837, R6-261). See sha256.h.
+// SHA-256 (FIPS 180-4) (MG-837). See sha256.h.
 #include "sha256.h"
 
 #include <algorithm>

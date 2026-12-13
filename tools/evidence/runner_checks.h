@@ -1,4 +1,4 @@
-// Runner checks of scripts/experiments/run_experiment.py (MG-915, Round 7 G6): the preflight steps (Run.check_freeze
+// Runner checks of scripts/experiments/run_experiment.py (MG-915): the preflight steps (Run.check_freeze
 // .. Run.check_methods, in that order, first failure ends the preflight), the cluster-count gate, validate() and the
 // MG-708 wording guard. Step details, refusal codes and reasons are run_experiment.py's texts.
 #pragma once

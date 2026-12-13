@@ -1,4 +1,4 @@
-// owner-walkthrough (CTest governance.owner_walkthrough, governance.owner_walkthrough_negative; batch R6-271, MG-847):
+// owner-walkthrough (CTest governance.owner_walkthrough, governance.owner_walkthrough_negative; MG-847):
 // MG-569 offline checker for the owner walkthrough checklist (personal audition and usability). Port of the former
 // scripts/owner_walkthrough_check.py with the same rules, defect lines and exit codes; its self-test plants are the
 // planted cases below.

@@ -1,4 +1,4 @@
-// The entry analyses of mg_evidence (Round 7 M1-M3, shared design D1-D9 in specs/930-mg-930-migrate-e02-to-cli/
+// The entry analyses of mg_evidence (M1-M3, shared design D1-D9 in specs/930-mg-930-migrate-e02-to-cli/
 // research.md). An entry's Python file under scripts/experiments/eNN/ is a short step list: it makes the studio calls
 // (recorded by MG-909), writes steps.json naming which recorded call is which unit, and calls
 //   mg_evidence entry analyze --entry Exx --run DIR --mode dry|registered [--test-overrides FILE]
@@ -44,7 +44,7 @@ struct EntryInput {
     const RecordedInputs* recorded = nullptr;
     std::map<std::string, mg::Json> constants;
     mg::Json overrides;                     // the applied overrides object, or null
-    // Round 7 M5 (MG-942 R1): `--root DIR`, the repository root an entry reads frozen files from (read-only; empty when
+    // M5 (MG-942 R1): `--root DIR`, the repository root an entry reads frozen files from (read-only; empty when
     // not given), `--stage NAME` (default "full") and `--code C` (E50's per-code stages).
     fs::path root;
     std::string stage = "full";
@@ -89,7 +89,7 @@ EntryDef e02Entry();  // MG-930
 EntryDef e17Entry();  // MG-932
 EntryDef e29Entry();  // MG-933
 EntryDef e59Entry();  // MG-934
-// Round 7 M2 (MG-935..937, wave 2)
+// M2 (MG-935..937, wave 2)
 EntryDef e43Entry();  // MG-935
 EntryDef e63Entry();  // MG-936
 EntryDef e57Entry();  // MG-936
@@ -105,20 +105,20 @@ EntryDef e64Entry();  // MG-938 (M3)
 EntryDef e01Entry();  // MG-939 (M3)
 EntryDef e07Entry();  // MG-939 (M3)
 EntryDef e44Entry();  // MG-939 (M3)
-// Round 7 M6 (MG-945 E05/E08, MG-946 E09/E11/E10)
+// M6 (MG-945 E05/E08, MG-946 E09/E11/E10)
 EntryDef e05Entry();
 EntryDef e08Entry();
 EntryDef e09Entry();
 EntryDef e11Entry();
 EntryDef e10Entry();
-// Round 7 M5 (MG-942..944, wave 5)
+// M5 (MG-942..944, wave 5)
 EntryDef e39Entry();  // MG-942
 EntryDef e32Entry();  // MG-942
 EntryDef e50Entry();  // MG-943
 EntryDef e04Entry();  // MG-943
 EntryDef e58Entry();  // MG-944
 EntryDef e56Entry();  // MG-944
-// Round 7 M7 (MG-947/948, wave 7: infrastructure)
+// M7 (MG-947/948, wave 7: infrastructure)
 EntryDef e13Entry();  // MG-947 (M7)
 EntryDef e60Entry();  // MG-947 (M7)
 EntryDef e14Entry();  // MG-947 (M7)
@@ -159,7 +159,7 @@ void writeRawTable(const EntryInput& in, EntryOutput& out, const std::vector<mg:
 // `entry.refused.outside_run` before anything is read.
 std::optional<std::string> readRunInput(const EntryInput& in, EntryOutput& out, const std::string& rel);
 
-// MG-943 T015 / MG-944 T015 (R8 test-mode throw hook): the reserved test override `__raise` (a Python exception type
+// MG-943 T015 / MG-944 T015 (test-mode throw hook): the reserved test override `__raise` (a Python exception type
 // name such as "ZeroDivisionError") makes `entry analyze` end as a raising statistic does: exit 1
 // `entry.analysis_error` "<type>: planted raise (test overrides)". Test overrides are refused in registered mode, so
 // the hook never reaches a run of record; `entry describe` does not list it as a constant.

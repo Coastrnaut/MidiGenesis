@@ -1,4 +1,4 @@
-// MG-1103 (Round 8 REV10 S-10, group G10): the 0 USD negative and positive controls N1-N4, P1, P2 (P3 parked) and the
+// MG-1103 (REV10 S-10, group G10): the 0 USD negative and positive controls N1-N4, P1, P2 (P3 parked) and the
 // comparison of product and oracle values with research's expectation files (contract:
 // specs/1103-mg-1103-negative-positive-controls/contracts/cli.md).
 //   kit controls generate --briefs DIR --seed N --out DIR [--expect DIR] [--expect-commit REV]

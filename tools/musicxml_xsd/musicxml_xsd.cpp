@@ -1,4 +1,4 @@
-// mg_musicxml_xsd: validate MusicXML files against the vendored MusicXML 4.0 XSD with libxml2 (MG-860, R6-285).
+// mg_musicxml_xsd: validate MusicXML files against the vendored MusicXML 4.0 XSD with libxml2 (MG-860).
 // Development tool, never installed. Replaces scripts/validate_musicxml.ps1 (MSXML 6 / .NET).
 //
 // Usage: mg_musicxml_xsd --xsd <dir with musicxml.xsd, xml.xsd, xlink.xsd> <file> [<file>...]

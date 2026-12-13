@@ -1,5 +1,5 @@
 // panel-reference (CTest docs.panel_reference, docs.panel_reference_negative): MG-605 generate and check the panel
-// reference from the Round 4 IA catalogue. Port of scripts/panel_reference.py (MG-855, R6-279) with the same rendering
+// reference from the IA catalogue. Port of scripts/panel_reference.py (MG-855) with the same rendering
 // (byte for byte, LF), defect lines and exit codes; the cases of the former tests/scripts/test_panel_reference.py are
 // the planted cases below.
 //   mg_repo_check panel-reference [--root DIR] [--write] [--self-test] [--plant DIR]

@@ -1,4 +1,4 @@
-// research-register (CTest governance.research_register; MG-140; batch R6-278, MG-854): the offline structural check of
+// research-register (CTest governance.research_register; MG-140; MG-854): the offline structural check of
 // the research source register, ported from scripts/research_check.py with the same rules, ERROR lines, summary and
 // exit codes; its harness (tests/scripts/test_research_check.py, which was the CTest itself) is the self-test, which
 // also runs the check on the live register first.

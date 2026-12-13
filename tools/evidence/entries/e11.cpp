@@ -1,5 +1,5 @@
-// E11 X7b selection comparison and missingness audit (MG-782, R6-052; migrated by MG-946, Round 7 M6): the analysis
-// of scripts/experiments/e11/analysis.py up to the R7 rewrite (with chores C28 and C29), ported literally over
+// E11 X7b selection comparison and missingness audit (MG-782; migrated by MG-946, M6): the analysis
+// of scripts/experiments/e11/analysis.py before its rewrite (with chores C28 and C29), ported literally over
 // recorded studio results.
 //
 // `entry step --step pools` gives the 48 frozen pools (id <song>-<block>, song, SEED_BASE + offset + i). The step list

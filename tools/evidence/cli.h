@@ -1,4 +1,4 @@
-// mg_evidence command line (MG-906, Round 7 G1): the command table, option parsing, the mg.evidence.cli/1 envelope
+// mg_evidence command line (MG-906): the command table, option parsing, the mg.evidence.cli/1 envelope
 // and the R6-061 exit table. Later features add commands to builtinCommands() (commands.cpp); the envelope, the exit
 // table and the output rules below stay fixed (a change needs a new envelope schema version).
 //

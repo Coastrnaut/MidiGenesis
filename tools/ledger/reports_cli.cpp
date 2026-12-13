@@ -1,4 +1,4 @@
-// MG-839 (R6-263) commands. See reports_cli.h and contracts/cli.md of the feature spec.
+// MG-839 commands. See reports_cli.h and contracts/cli.md of the feature spec.
 //
 //   mg_ledger [--root DIR] evidence [--check] [--stdout] [--out FILE]      feature_evidence.py
 //   mg_ledger [--root DIR] owner-review [--write|--check] [--out FILE]     ledger.py owner-review

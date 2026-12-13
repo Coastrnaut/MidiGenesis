@@ -1,4 +1,4 @@
-// Round 7 M7 entry helpers (m7common.h).
+// M7 entry helpers (m7common.h).
 #include "m7common.h"
 
 #include "canonjson.h"

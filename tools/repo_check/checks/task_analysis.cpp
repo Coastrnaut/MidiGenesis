@@ -1,10 +1,10 @@
 // task-analysis (CTest ux.task_analysis, ux.task_analysis_negative): MG-303 check of
 // docs/lab/engineering/rounds/round3/ux/task-analysis.md against the committed MG-302 UX inventory. Port of
-// scripts/task_analysis_check.py (MG-846, R6-270) with the same parsing, messages and exit codes.
+// scripts/task_analysis_check.py (MG-846) with the same parsing, messages and exit codes.
 //   mg_repo_check task-analysis [--root DIR] [--doc PATH] [--inventory PATH] [--self-test]
 // Checks the six journeys J1..J6 (goal, preconditions, "Completable today", one Mermaid diagram, novice, experienced
 // and failure tables), consecutive step ids, inventory references, methods, primary flags, who-values, "addressed by"
-// feature ids, diagram node ids, the summary and the Round 3 targets tables, and that novices and experienced users
+// feature ids, diagram node ids, the summary and the targets tables, and that novices and experienced users
 // are each affected by at least one failure point. Exit 0 ok, 1 violations ('ERROR ...' lines then
 // 'FAIL: <n> problem(s)'), 2 unreadable input. The self-test plants the 13 cases of the former
 // tests/scripts/test_task_analysis_check.py.

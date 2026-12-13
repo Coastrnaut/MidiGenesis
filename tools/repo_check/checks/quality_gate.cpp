@@ -1,4 +1,4 @@
-// quality-gate (CTest governance.quality_gate and governance.quality_gate_negative; MG-858, R6-283; was
+// quality-gate (CTest governance.quality_gate and governance.quality_gate_negative; MG-858; was
 // scripts/quality_gate.py of MG-291 and its harness tests/scripts/test_quality_gate.py): the quality release gate.
 // Aggregates the release-quality criteria a machine can check, lists the owner-blocked criteria as blocked (never
 // passed) and states the release status.

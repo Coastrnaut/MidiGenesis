@@ -1,4 +1,4 @@
-// MG-947 (Round 7 M7): E14 mocked provider fault grid (MG-777, R6-033) as an entry analysis of mg_evidence. Port of
+// MG-947 (M7): E14 mocked provider fault grid (MG-777) as an entry analysis of mg_evidence. Port of
 // scripts/experiments/e14/analysis.py at the oracle revision (99dda71f1): expected, schedule, mock_script, find,
 // discover, cell_args, run_manifest, terminal_state, observe, judge, key, classify, same_columns, rt_c12_2 and analyze.
 // The step list (scripts/experiments/e14/analysis.py) makes the catalog call, asks `entry step --step grid` for the

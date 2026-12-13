@@ -1,4 +1,4 @@
-// sbom (CTest governance.sbom, MG-856, R6-281; was scripts/sbom.py, MG-133): SPDX 2.3 SBOM generator and release-hold
+// sbom (CTest governance.sbom, MG-856; was scripts/sbom.py, MG-133): SPDX 2.3 SBOM generator and release-hold
 // check.
 //   mg_repo_check sbom [--root DIR] [--package DIR] [--out FILE] [--created ISO-8601-UTC]
 //   mg_repo_check sbom --self-test | --plant DIR

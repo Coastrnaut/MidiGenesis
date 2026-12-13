@@ -1,5 +1,5 @@
 #pragma once
-// Platform layer of `mg_repo_check offline-probe` (MG-857, R6-282). The offline proof has to read the operating
+// Platform layer of `mg_repo_check offline-probe` (MG-857). The offline proof has to read the operating
 // system's connection tables (TCP and UDP rows with their owning process) and its process tree, start the watched
 // program with captured output, and run a loopback proxy sink. Standard C++ offers none of that, so this interface is
 // the one place where the tooling depends on the operating system (reversible lead decision, plan A1): the Windows
