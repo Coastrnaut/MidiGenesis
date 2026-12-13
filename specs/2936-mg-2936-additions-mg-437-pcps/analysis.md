@@ -12,3 +12,8 @@
 
 Constitution issues: none. Unmapped tasks: none. Requirements 5, success criteria 3, tasks 6, coverage 100%, critical 0,
 open findings 0.
+
+## Second analysis 2026-12-13
+
+The first analysis was made before the code and in one go with other steps, so it was made again, with the code at hand. No new finding. 5 of 5
+requirements have a task; the checks at 150 and 200 percent come from the existing runs test_responsive_layout_150 and _200 of the whole program.
