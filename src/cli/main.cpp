@@ -73,7 +73,7 @@ struct Args {
 const std::map<std::string, cli::OptionTable>& commandOptions() {
     static const std::map<std::string, cli::OptionTable> t = {
         {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title", "one-note-riff"},
-                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass"}}},
+                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "drums-follow-bass"}}},
         {"validate", {{}, {}}},
         {"analyze", {{"weights", "brief"}, {"all"}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
@@ -106,7 +106,7 @@ int usage() {
     std::cout << "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
                  "usage:\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj]\n"
                  "  midigenesis validate FILE.mid\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -225,6 +225,7 @@ Result<gen::ComposeRequest> requestFrom(const Args& a) {
     }
     r.reuseTheme = a.has("reuse-theme");            // MG-1543 (off by default)
     r.independentBass = a.has("independent-bass");  // MG-1543 (off by default)
+    r.drumsFollowBass = a.has("drums-follow-bass");  // MG-2073 (off by default)
     // MG-1544 (lead 2026-12-12 21:23: off by default again): --guard-pad-bass switches the pad and bass guard on;
     // --one-note-riff names the roles whose one-note line is intended (left alone by the guard).
     r.guardPadBass = a.has("guard-pad-bass");
@@ -265,6 +266,10 @@ int cmdGenerate(const Args& a) {
     if (!c) return fail(6, c.error().message);
     for (const auto& f : report.fallbacks) std::cout << "fallback: " << gen::describeFallback(f.detail, f.track, f.section) << "\n";  // MG-636
     // MG-1544: every section the pad and bass guard repaired, with its bars, the engine that played and the reasons.
+    // MG-2073: only with --drums-follow-bass, one line per section whose kicks moved (other notes stay unprinted).
+    if (req.value().drumsFollowBass)
+        for (const auto& n : report.notes)
+            if (n.find(" kicks follow the bass (") != std::string::npos) std::cout << "note: " << n << "\n";
     for (const auto& r : report.padBassRepairs) {
         std::cout << "pad_bass_repair: section=" << r.section << " track=" << r.track << " bars=" << (r.startBar + 1) << "-"
                   << (r.startBar + r.bars) << " engine=" << r.engine << " reasons=";

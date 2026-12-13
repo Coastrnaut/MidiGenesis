@@ -85,6 +85,9 @@ struct ComposeRequest {
     // MG-1543 independent bass (opt-in; false = the exact existing route): each Bass section is passed through
     // bassint::independentBassLine (same rhythm, own chord tones); reported per section.
     bool independentBass = false;
+    // MG-2073 drums follow the bass (opt-in; false = the exact existing route): after every track is built, each
+    // section's kicks are moved to the bass onsets on the eighth-note grid (kicksFollowBass); reported per section.
+    bool drumsFollowBass = false;
     // MG-1068 opt-in recipe seam: explicit roles (strategy, instrument, declared range, minimum energy, track name).
     // Empty = the preset roles path, unchanged. Non-empty: exactly these roles (`roles` must be empty, else
     // song.bad_roles); a role with low/high >= 0 passes that range to its engine and, after arrangement, pitched notes
@@ -134,6 +137,13 @@ std::string padBassReason(const PadBassFinding& f);  // "<code> bar <1-based bar
 // [low, high], then re-pitches the last start of any single-pitch window left. Starts, durations and velocities kept.
 std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, int startBar, int bars, int low, int high,
                                    bool wholeChord = false);
+// MG-2073: the kicks (GM 35/36) of `drums` in bars [startBar, startBar + bars) follow `bass`: in a bar where the bass
+// has onsets on the eighth-note grid, every such onset gets a kick and a kick elsewhere goes, except the bar's
+// downbeat. A bar without such bass onsets and every non-kick note (hats, snares, the closing fill's toms) are
+// unchanged. A new kick takes the median velocity of the bar's kicks (100 if none) and duration 60. `changed` counts
+// kicks added plus removed.
+std::vector<Note> kicksFollowBass(std::vector<Note> drums, const std::vector<Note>& bass, const TimeMap& tm, int startBar, int bars,
+                                  int* changed = nullptr);
 // Notes per bar for a track inside a section (used by tests and analysis).
 double sectionDensity(const Composition& c, const Track& t, const Section& s);
 
