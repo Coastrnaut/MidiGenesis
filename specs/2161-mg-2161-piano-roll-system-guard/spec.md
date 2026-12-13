@@ -67,6 +67,7 @@ plan and compare.
 - The earlier active track no longer exists: the message says "a track that was removed".
 - A click without a drag, a lasso or a new note being drawn while the track changes: handled like a drag.
 - The song changes during a drag but the active track stays: as before, the drag is dropped.
+- A refusal of the roll for any other reason, such as a locked note: its text appears in the Studio window's status bar too.
 - An engine that makes no notes on the test song: it passes, and the check prints its name.
 - An engine that refuses every seed of the test song: the check fails and names it, because nothing was checked.
 
@@ -85,6 +86,8 @@ plan and compare.
   kept list, in both directions.
 - **FR-006**: The same check MUST prove scenarios 3 and 4 of story 2 for every part.
 - **FR-007**: No engine's notes, no export rule and no plan rule may change in this feature.
+- **FR-008**: In the Studio window every refusal of the layered roll MUST also be shown as text in the window's status bar, with the
+  same words. Until now only screen readers got it.
 
 ### Key Entities
 
