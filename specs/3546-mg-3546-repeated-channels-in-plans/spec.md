@@ -11,6 +11,16 @@ gives the same song, byte for byte.
 
 The owner, 2026-12-12: "i want to be able to build large comprehesive multlayered songs for an album in ableton ... export like 20 layers for each midi file ... i also need the midis to have more channels".
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: How is the line written? → A: `CHANNELS REPEAT`, after the title and before the tracks, at most once. CHANNELS is no reserved word, so older plans may use it as a name.
+- Q: Are channels repeated from the first track on? → A: No. Free channels are used up first, so a plan with up to 15 melodic tracks sounds right on one synthesizer too.
+- Q: What about tracks that name their channel? → A: They keep it, as today, and the channel counts as used.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Plan a song with 30 layers (Priority: P1)
