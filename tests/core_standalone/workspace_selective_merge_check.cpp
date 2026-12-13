@@ -980,10 +980,12 @@ int checkRemovedTracksAgainstOracle() {
             for (const mg::Track& from : chosen.tracks)
                 for (const mg::Note& n : from.notes) {
                     if (holds(trackIn(done.value(), from.id), n)) continue;
-                    // Only a note that the chosen version left alone may be elsewhere: where the other version, or with "take base" one
-                    // of the two, moved it.
-                    CHECK(from.id != id && findNote(base, n.id) && *findNote(base, n.id) == n && findNote(done->proposed.score, n.id));
-                    CHECK(choice == ConflictChoice::TakeBase || findNote(other, n.id));
+                    // Only a note that the chosen version left alone may be missing here: another version moved or deleted it.
+                    const auto old = std::find_if(base.tracks.begin(), base.tracks.end(), [&](const mg::Track& x) { return x.id == from.id; });
+                    const bool leftAlone = std::find(old->notes.begin(), old->notes.end(), n) != old->notes.end();
+                    CHECK(from.id != id && leftAlone);
+                    const bool deleted = !findNote(other, n.id) || (choice == ConflictChoice::TakeBase && !findNote(incoming, n.id));
+                    CHECK(deleted || findNote(done->proposed.score, n.id));
                 }
         }
     }
