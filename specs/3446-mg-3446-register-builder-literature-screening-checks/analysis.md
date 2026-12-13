@@ -18,3 +18,20 @@ Run on 2026-12-12 over spec.md, plan.md and tasks.md. The lead asked for the res
 Constitution: no conflict. Unmapped tasks: none. Dependency: MG-3444 T001.
 Metrics: 14 FR, 4 SC, 9 tasks, coverage 100%, ambiguities 1 (fixed), duplications 0, critical 0.
 Next: implement.
+
+## Second analysis (2026-12-13)
+
+Checked again after the code was written, with `/speckit-analyze` over spec.md, plan.md, tasks.md and amendment 001.
+
+| ID | Category | Severity | Location | Summary | Result |
+|---|---|---|---|---|---|
+| I1 | Inconsistency | HIGH | spec SC-001, table of known breaks | The table describes records that research has repaired since; a run on `research/paper` would fail with 462 lines | A-001, task A002 |
+| I2 | Inconsistency | MEDIUM | spec US2, plan, quickstart | They name a test and a place on main that are gone since the records moved | amendment 001, A-002, task A003 |
+
+Requirements: 14 FR, 4 SC, 2 of the amendment; all have a task. Constitution: no conflict. Unmapped tasks, duplications, critical: 0.
+Open until the final test run: T006, A004.
+
+Convergence (`/speckit-converge`, 2026-12-13): the code was compared with spec.md, the contract, plan.md and amendment 001; no further gap, no new task. The nine
+rules were also written a second time as a throw-away script from the spec alone. On the records as they were before they left main it
+gave the old table line by line (566 lines); the new table (108 lines) comes from the same script and the records of `research/paper`. The tests are written and
+compiled, not run.

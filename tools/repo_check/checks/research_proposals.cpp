@@ -1,9 +1,12 @@
-// The part `proposals` of research-records (MG-3447, governance.research_proposals): wording proposals in the review
+// The part `proposals` of research-records (MG-3447): wording proposals in the review
 // files (review*.json) beside the claim records. A proposal names a place, the new text and mostly the old text.
 // Without a file name the form of every committed proposal is checked. With --proposal <file> the old text of each
 // proposal of that file is also looked up, word for word, in the claim record or argument node it names; that is done
 // before a proposal is applied, because the old text of an applied proposal is rightly gone. Recounting the numbers of
 // a new wording stays a step for people.
+// The review files are on branch research/paper only, so research runs this part there by hand:
+//   mg_repo_check research-records --part proposals --root <research checkout> [--proposal <review file>]
+// Its planted cases run in governance.research_records_selftest.
 #include <algorithm>
 #include <iostream>
 

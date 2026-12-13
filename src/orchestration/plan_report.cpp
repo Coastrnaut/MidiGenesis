@@ -120,12 +120,29 @@ std::string withoutComments(std::string_view text) {
     return out;
 }
 
+// The text without the spaces that stand beside a sign, which mean nothing to the plan language. Texts in quotes stay as they are.
+std::string withoutIdleSpaces(const std::string& text) {
+    const auto isSign = [](char c) { return std::string_view("{}[]();:,|=").find(c) != std::string_view::npos; };
+    std::string out;
+    bool quoted = false;
+    for (std::size_t i = 0; i < text.size(); ++i) {
+        const char c = text[i];
+        if (c == '"') quoted = !quoted;
+        const bool idle = c == ' ' && !quoted && (out.empty() || i + 1 == text.size() || isSign(out.back()) || isSign(text[i + 1]));
+        if (!idle) out += c;
+    }
+    return out;
+}
+
 std::string firstWord(const std::string& line, std::size_t& at) {
     while (at < line.size() && line[at] == ' ') ++at;
     const std::size_t from = at;
     while (at < line.size() && isWordCharacter(line[at])) ++at;
     return line.substr(from, at - from);
 }
+
+// CHANNELS starts a statement too, but the plan language does not reserve the word.
+bool startsStatement(const std::string& word) { return mgl::isKeyword(word) || word == "CHANNELS"; }
 
 // SECTION and TRACK never stand inside another statement, so they also end one whose closing brace is missing.
 bool neverInside(const std::string& keyword) { return keyword == "SECTION" || keyword == "TRACK"; }
@@ -144,7 +161,7 @@ std::vector<Statement> statementsOf(std::string_view text) {
         if (line.empty()) continue;
         std::size_t at = 0;
         const std::string keyword = firstWord(line, at);
-        if (mgl::isKeyword(keyword) && (depth <= 0 || neverInside(keyword))) {
+        if (startsStatement(keyword) && (depth <= 0 || neverInside(keyword))) {
             depth = 0;
             out.push_back({keyword, firstWord(line, at), {}});
         }
@@ -276,7 +293,7 @@ std::vector<StatementChange> compareStatements(std::string_view before, std::str
             continue;
         }
         match->used = true;
-        if (match->text != old.text) out.push_back({old.keyword, old.name, "repaired"});
+        if (withoutIdleSpaces(match->text) != withoutIdleSpaces(old.text)) out.push_back({old.keyword, old.name, "repaired"});
     }
     for (const auto& s : second)
         if (!s.used) out.push_back({s.keyword, s.name, "added"});
