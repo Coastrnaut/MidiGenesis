@@ -485,6 +485,11 @@ int repairDroppedMaterial() {
     const auto fromBroken = orch::compareStatements(broken, kOrdinary);
     PH_CHECK(fromBroken.size() == 1 && hasChange(fromBroken, "TRACK", "LEAD", "dropped"));
     PH_CHECK(orch::compareStatements(kOrdinary, "// a comment\n" + kOrdinary).empty());
+    // Spaces beside a sign mean nothing; those in a text in quotes and between words do.
+    PH_CHECK(orch::compareStatements("TRACK BASS { ENGINE bass_octave; ROLE BASS }", "TRACK BASS {ENGINE bass_octave ;\n ROLE  BASS}").empty());
+    PH_CHECK(orch::compareStatements("TITLE \"a ; b\"", "TITLE \"a;b\"").size() == 1);
+    const auto renamed = orch::compareStatements("SECTION A 4 BARS\n", "SECTION B 4 BARS\n");
+    PH_CHECK(renamed.size() == 2 && hasChange(renamed, "SECTION", "A", "dropped") && hasChange(renamed, "SECTION", "B", "added"));
     PH_CHECK(hasChange(orch::compareStatements(kNoTrack, kOrdinary), "TRACK", "BASS", "added"));
 
     // Through the planner: stored with the failed checks and read again.
@@ -549,6 +554,12 @@ int identicalRanges() {
     PH_CHECK(acts.ok());
     const auto acting = mgl::identicalOutputRanges(*acts.document);
     PH_CHECK(acting.compiled && acting.valuesTried == 1 && acting.ranges.empty());
+    // A value that counts in one section only is tried too.
+    const auto inOne = mgl::parseText(kHead + kForm + "TRACK KEYS { ENGINE comp_block; ROLE PIANO; IN B { DENSITY 0.9 } }\n");
+    PH_CHECK(inOne.ok());
+    const auto oneSection = mgl::identicalOutputRanges(*inOne.document);
+    PH_CHECK(oneSection.compiled && oneSection.valuesTried == 1);
+    for (const auto& range : oneSection.ranges) PH_CHECK(range.path == "/tracks/0/overrides/0/density" && range.what == "track KEYS IN B DENSITY");
     // A limit leaves numbers out and says so.
     const auto two = mgl::parseText(kHead + "SECTION A 4 BARS { ENERGY 0.5; TENSION 0.8 }\nHARMONY main { Am | F | C | G }\n" + kBassAndKeys);
     PH_CHECK(two.ok());

@@ -778,7 +778,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "draft": {"type": "string"}, "brief_sha256": {"type": "string"}, "brief_file": {"type": "object"}, "seed": {"type": "integer"},
     "layers": {"type": "object", "description": "when a number was chosen: chosen, plan_max_tokens (the answer tokens the plan may take), cost"},
     "resumed": {"type": "boolean"}, "calls": {"type": "integer"},
-    "plan": {"type": "object", "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source), translation (what became of each part of the brief); from_plan (the tempo or metre that nobody chose and that the plan decided), flags (no notes, silent section, ...) and repair (failed checks, changed and dropped statements) when there are any"},
+    "plan": {"type": "object", "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source), translation (what became of each part of the brief); from_plan (the tempo or metre that nobody chose and that the plan decided), flags (no notes, silent section, ...; no flag is no proof of a good song) and repair (failed checks, changed and dropped statements) when there are any"},
     "review": {"type": "object", "description": "restored: the brief fields restored on the reviewed plan"},
     "generation_plan_sha256": {"type": "string"},
     "revision": {"type": "object", "description": "branch, id, content_hash of the draft head"},
@@ -788,7 +788,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
         "requested": {"type": "string"}, "used": {"type": "string"}, "fallback_announced": {"type": "boolean"}, "default": {"type": "string"},
         "available": {"type": "array", "items": {"type": "string"}}}},
     "abandoned": {"type": "array", "items": {"type": "string"}},
-    "flags": {"type": "array", "items": {"type": "object"}, "description": "from generate on, when the finished song has no notes, a silent section or the like; counts_apart true: not a success"},
+    "flags": {"type": "array", "items": {"type": "object"}, "description": "from generate on, when the finished song has no notes, a silent section or the like; counts_apart true: not a success; no flag is no proof of a good song"},
     "shared_channels": {"type": "string", "description": "once the song is made, when tracks with different instruments share a MIDI channel: a sentence that names the first two"},
     "specialists": {"type": "array", "items": {"type": "object"}, "description": "once the song is made: role, run and reason of the harmony, percussion, counterpoint and expression specialists"},
     "output": {"type": "object"}, "plan_output": {"type": "object"}}})js";

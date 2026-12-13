@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <map>
 #include <optional>
 
 #include "midigenesis/generators/math.h"
@@ -35,9 +36,24 @@ std::optional<Tracks> notesOf(const Document& plan, std::uint64_t seed) {
     return out;
 }
 
+using Params = std::map<std::string, double>;
+
+// The engine values that the plan names, for an engine of the app. `place` finds the values in another copy of the plan.
+void addParams(std::vector<Number>& out, const std::string& engineId, const Params& given, const std::string& path, const std::string& what,
+               const std::function<Params&(Document&)>& place) {
+    const auto engine = gen::GeneratorRegistry::builtin().info(engineId);
+    if (!engine.ok()) return;
+    for (const auto& spec : engine.value().params) {
+        const auto value = given.find(spec.name);
+        if (value == given.end()) continue;
+        const std::string name = spec.name;
+        out.push_back({path + "/params/" + name, what + " PARAM " + name, value->second, spec.min, spec.max, spec.integer,
+                       [place, name](Document& d, double v) { place(d)[name] = v; }});
+    }
+}
+
 std::vector<Number> numbersOf(const Document& plan) {
     std::vector<Number> out;
-    const auto& engines = gen::GeneratorRegistry::builtin();
     for (std::size_t i = 0; i < plan.sections.size(); ++i) {
         const SectionStmt& s = plan.sections[i];
         const std::string path = "/sections/" + std::to_string(i);
@@ -49,15 +65,14 @@ std::vector<Number> numbersOf(const Document& plan) {
         const std::string path = "/tracks/" + std::to_string(i);
         if (t.density) out.push_back({path + "/density", "track " + t.name + " DENSITY", *t.density, 0.0, 1.0, false, [i](Document& d, double v) { d.tracks[i].density = v; }});
         if (t.variation) out.push_back({path + "/variation", "track " + t.name + " VARIATION", *t.variation, 0.0, 1.0, false, [i](Document& d, double v) { d.tracks[i].variation = v; }});
-        if (!t.engine) continue;
-        const auto engine = engines.info(*t.engine);
-        if (!engine.ok()) continue;
-        for (const auto& spec : engine.value().params) {
-            const auto given = t.params.find(spec.name);
-            if (given == t.params.end()) continue;
-            const std::string name = spec.name;
-            out.push_back({path + "/params/" + name, "track " + t.name + " PARAM " + name, given->second, spec.min, spec.max, spec.integer,
-                           [i, name](Document& d, double v) { d.tracks[i].params[name] = v; }});
+        if (t.engine) addParams(out, *t.engine, t.params, path, "track " + t.name, [i](Document& d) -> Params& { return d.tracks[i].params; });
+        for (std::size_t k = 0; k < t.overrides.size(); ++k) {  // changes for one section
+            const SectionOverride& o = t.overrides[k];
+            const std::string inSection = path + "/overrides/" + std::to_string(k), what = "track " + t.name + " IN " + o.section;
+            if (o.density) out.push_back({inSection + "/density", what + " DENSITY", *o.density, 0.0, 1.0, false, [i, k](Document& d, double v) { d.tracks[i].overrides[k].density = v; }});
+            if (o.variation) out.push_back({inSection + "/variation", what + " VARIATION", *o.variation, 0.0, 1.0, false, [i, k](Document& d, double v) { d.tracks[i].overrides[k].variation = v; }});
+            const std::string engine = o.engine.value_or(t.engine.value_or(""));
+            addParams(out, engine, o.params, inSection, what, [i, k](Document& d) -> Params& { return d.tracks[i].overrides[k].params; });
         }
     }
     return out;
