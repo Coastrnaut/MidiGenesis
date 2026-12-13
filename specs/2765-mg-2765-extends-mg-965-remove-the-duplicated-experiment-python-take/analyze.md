@@ -18,3 +18,10 @@
 
 Constitution: no conflict (CMake script, no Python, offline, Qt-free core untouched). Unmapped tasks: none.
 Metrics: 5 FR, 3 SC, 5 tasks, coverage 100%, 0 ambiguities, 0 duplicates, 0 critical. Proceed to implement.
+
+## 2026-12-13
+
+Checked again after the code was written.
+
+Checklist: 11 of 11 and 16 of 16 items read again and met. The four facts were compared with commit fa57165b3 and with
+amendment 003 of MG-965 once more and are right.
