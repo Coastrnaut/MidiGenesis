@@ -136,6 +136,14 @@ inline constexpr std::uint64_t kCatalogFixtureSeed = 2026;
 // MG-1262: runs strategy `id` on `input` with seeds 1 and 2 and compares the catalog fingerprints. true = the seed
 // changes the notes, false = both seeds give the same notes, nullopt = a run was refused (sensitivity unknown).
 std::optional<bool> measureSeedSensitivity(const GeneratorRegistry& reg, const std::string& id, const StrategyInput& input);
+// MG-1543 (contract: specs/1543-mg-1543-generation-engines-musician-create-part-2-of-2/contracts/mg-1543.md). A pitched
+// engine has a role other than Drums and Percussion. seedIndependenceNote says whether the seed matters, for display:
+// a declared independent policy gives "seed-independent (declared): <reason>"; otherwise the MG-1262 measurement on
+// the catalogue fixture: refused -> "seed effect unknown (...)", same notes -> "seed-independent (measured: ...)",
+// different notes -> empty for an open policy, "seed-limited (declared): <reason>" for a limited one. A limited
+// policy's reason is appended to the unknown and same-notes texts.
+bool isPitchedEngine(const StrategyInfo& s);
+std::string seedIndependenceNote(const GeneratorRegistry& reg, const StrategyInfo& s);
 
 // ---------------- MG-052 fractal ----------------
 struct FractalSpec { int depth = 3; int branching = 2; std::size_t maxEvents = 512; double keepProbability = 0.85; };
