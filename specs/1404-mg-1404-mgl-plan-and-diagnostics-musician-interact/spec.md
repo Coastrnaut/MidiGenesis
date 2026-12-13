@@ -74,7 +74,8 @@ The lead decided in advance that the documented default is taken where it can be
   note stay longest; a held note ends where a new one needs its place.
 - **FR-004**: A track MUST be able to declare the drum notes of its kit and the largest leap in semitones. The compiled song, including exact notes,
   MUST be checked against them, and each break MUST be reported as a warning with its bar. The notes are not changed.
-- **FR-005**: A plan MUST be able to name a scale beside its key. The engines use the scale; chord numerals and key changes use the key.
+- **FR-005**: A plan MUST be able to name a scale beside its key. The engines, the steps of
+  MG-1409 and DEVELOPMENT use the scale; chord numerals and key changes use the key.
 - **FR-006**: Reading and writing a plan MUST keep all these words and values.
 - **FR-007**: Plans without these words MUST give the same notes and hash as before.
 
