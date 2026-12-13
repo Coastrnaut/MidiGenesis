@@ -73,6 +73,7 @@ export	analysis	1	cycle
 export	core	19	
 export	generators	1	
 export	midi	7	
+export	theory	1	
 generators	analysis	1	cycle
 generators	core	11	
 generators	midi	1	cycle

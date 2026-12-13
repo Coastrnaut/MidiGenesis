@@ -3,6 +3,7 @@
 // specs/3545-mg-3545-open-song-texts/) as a song. The notes equal those that `build_song.py` writes from the same text.
 // The file is only read: its text is data, never run and never followed. No Qt, no network.
 #include <cstddef>
+#include <iosfwd>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -39,8 +40,9 @@ struct SongText {
 // (no statement of the format was read), songtext.no_notes.
 Result<SongText> read(std::string_view text, const Limits& limits = {});
 Result<SongText> readFile(const std::string& path, const Limits& limits = {});
-// Only the song, for the commands that take any song file.
-Result<Composition> loadScore(const std::string& path);
+// Only the song, for the commands that take any song file. Every line that was not read, and every remark, is written to `report`,
+// one line each.
+Result<Composition> loadScore(const std::string& path, std::ostream& report);
 
 // True for a file name that ends in .txt (any letter case).
 bool isSongTextPath(std::string_view path);

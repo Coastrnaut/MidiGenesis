@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
+#include <sstream>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -170,7 +171,10 @@ int refusals(const std::string& folder) {
     ST_CHECK(codeOf(cut) == "ok");
 
     ST_CHECK(songtext::isSongTextPath("a/Source.TXT") && !songtext::isSongTextPath(".txt") && !songtext::isSongTextPath("a.mid"));
-    ST_CHECK(!songtext::loadScore(folder + "/no_such_file.txt").ok());
+    std::ostringstream report;
+    ST_CHECK(!songtext::loadScore(folder + "/no_such_file.txt", report).ok() && report.str().empty());
+    ST_CHECK(songtext::loadScore(folder + "/planted_mistakes.txt", report).ok());
+    ST_CHECK(report.str().find("not read: line 2: ") == 0);  // the command line names every line it left out
     return 0;
 }
 

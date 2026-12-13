@@ -139,7 +139,7 @@ int usage() {
 
 Result<Composition> loadAny(const std::string& path) {
     if (path.size() > 7 && path.substr(path.size() - 7) == ".mgproj") return loadProject(path);
-    if (songtext::isSongTextPath(path)) return songtext::loadScore(path);
+    if (songtext::isSongTextPath(path)) return songtext::loadScore(path, std::cerr);
     auto bytes = midi::readFileBytes(path);
     if (!bytes) return bytes.error();
     auto smf = midi::readSmf(bytes.value());

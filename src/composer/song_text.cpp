@@ -2,6 +2,7 @@
 #include "midigenesis/composer/song_text.h"
 
 #include <algorithm>
+#include <ostream>
 
 #include "midigenesis/core/text.h"
 #include "midigenesis/midi/smf.h"
@@ -153,9 +154,10 @@ Result<SongText> readFile(const std::string& path, const Limits& limits) {
     return read(std::string(bytes.value().begin(), bytes.value().end()), limits);
 }
 
-Result<Composition> loadScore(const std::string& path) {
+Result<Composition> loadScore(const std::string& path, std::ostream& report) {
     auto read = readFile(path);
     if (!read.ok()) return read.error();
+    for (const LineNote& note : read.value().notes) report << (note.leftOut ? "not read: " : "remark: ") << describe(note) << "\n";
     return std::move(read).take().song;
 }
 
