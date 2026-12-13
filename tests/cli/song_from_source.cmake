@@ -5,7 +5,8 @@
 #   2. the build exits 0, writes a project of 24 bars and says transitions=on; the same build twice is byte-identical;
 #   3. with --no-transitions it exits 0, says transitions=off and names each join left out; the two songs differ;
 #   4. a plan whose bars are not whole sources or a plan file that is not a sections object exits 5;
-#   5. --out naming the source or the plan, also by another spelling, exits 2 and leaves both as they were (MG-1387).
+#   5. --out naming the source or the plan, also by another spelling, exits 2 and leaves both as they were (MG-1387);
+#   6. MG-3497 plan keys additive_groups and hats_per_unit on a 7/8 source; refusals exit 5.
 #   cmake -DEXE=<midigenesis> -DWORK=<scratch dir> -P song_from_source.cmake
 cmake_minimum_required(VERSION 3.25)
 foreach(_v EXE WORK)
@@ -87,6 +88,35 @@ foreach(_case "source=source.mgproj" "source=./source.mgproj" "plan=plan.json" "
         fail("5: --out ${_out} names the ${_what}: exit ${_rs} (want 2, both files unchanged): ${_es}")
     endif()
 endforeach()
+
+# 6. MG-3497 plan keys: a 7/8 source with "additive_groups" [3, 2, 2] and "hats_per_unit" 2 builds; hats_per_unit on
+#    the 4/4 source, a group that is not a whole number, or 5 hats per unit exit 5.
+execute_process(COMMAND "${EXE}" generate --preset pop --seed 11 --bars 8 --meter 7/8 --out "${WORK}/source78.mid"
+                --project "${WORK}/source78.mgproj" OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _r78)
+file(WRITE "${WORK}/plan78.json" [=[{"seed": 2, "additive_groups": [3, 2, 2], "hats_per_unit": 2, "sections": [
+  {"label": "a", "type": "verse", "bars": 8, "energy": 0.6, "roles": ["Drums", "Bass"], "carries_source": true}]}]=])
+file(WRITE "${WORK}/plan44_hats.json" [=[{"hats_per_unit": 2, "sections": [{"label": "a", "type": "verse", "bars": 8, "roles": ["Drums"]}]}]=])
+file(WRITE "${WORK}/plan78_bad_group.json" [=[{"additive_groups": [3, 2.5, 2], "sections": [{"label": "a", "type": "verse", "bars": 8, "roles": ["Drums"]}]}]=])
+file(WRITE "${WORK}/plan78_bad_hats.json" [=[{"additive_groups": [3, 2, 2], "hats_per_unit": 5, "sections": [{"label": "a", "type": "verse", "bars": 8, "roles": ["Drums"]}]}]=])
+if(NOT _r78 EQUAL 0)
+    fail("6: could not make the 7/8 source (exit ${_r78})")
+else()
+    execute_process(COMMAND "${EXE}" song-from-source "${WORK}/source78.mgproj" --plan "${WORK}/plan78.json" --out "${WORK}/song78.mid"
+                    OUTPUT_QUIET ERROR_VARIABLE _e78 RESULT_VARIABLE _rs78)
+    if(NOT _rs78 EQUAL 0)
+        fail("6: the 7/8 plan with additive_groups and hats_per_unit exits ${_rs78}: ${_e78}")
+    endif()
+    foreach(_case "source.mgproj|plan44_hats" "source78.mgproj|plan78_bad_group" "source78.mgproj|plan78_bad_hats")
+        string(REPLACE "|" ";" _pair "${_case}")
+        list(GET _pair 0 _src)
+        list(GET _pair 1 _pl)
+        execute_process(COMMAND "${EXE}" song-from-source "${WORK}/${_src}" --plan "${WORK}/${_pl}.json" --out "${WORK}/${_pl}.mid"
+                        OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _rbad)
+        if(NOT _rbad EQUAL 5)
+            fail("6: ${_pl} on ${_src} exits ${_rbad} (want 5)")
+        endif()
+    endforeach()
+endif()
 
 if(_failures GREATER 0)
     message(FATAL_ERROR "song_from_source: ${_failures} failure(s)")

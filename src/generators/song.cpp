@@ -194,7 +194,8 @@ std::vector<PadBassFinding> padBassFindings(const std::vector<Note>& notes, cons
         while (j + 1 < v.size() && v[j + 1].pitch == v[i].pitch) end = std::max(end, v[++j].end());
         const int bar = tm.tickToBar(v[i].start).bar;
         const bool chord = wholeChord && 4 * accompanied(v[i].pitch, v[i].start, end) >= 3 * (end - v[i].start);
-        if (!chord && end - v[i].start > tm.barToTick(bar + 4) - tm.barToTick(bar)) out.push_back({"pad_bass.long_run", bar, v[i].pitch});
+        if (!chord && end - v[i].start > tm.barToTick(bar + 4) - tm.barToTick(bar))
+            out.push_back({"pad_bass.long_run", bar, v[i].pitch, tm.tickToBar(end - 1).bar + 1});
         i = j + 1;
     }
     for (int k = startBar; k + 8 <= startBar + bars; ++k) {
@@ -209,7 +210,7 @@ std::vector<PadBassFinding> padBassFindings(const std::vector<Note>& notes, cons
                 pitches.insert(n.pitch);  // a chord held into the window counts with all its pitches
             }
         }
-        if (starts >= 2 && pitches.size() == 1) out.push_back({"pad_bass.single_pitch_window", k, *pitches.begin()});
+        if (starts >= 2 && pitches.size() == 1) out.push_back({"pad_bass.single_pitch_window", k, *pitches.begin(), k + 8});
     }
     return out;
 }
@@ -219,8 +220,19 @@ std::string padBassReason(const PadBassFinding& f) {
 }
 
 std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, int startBar, int bars, int low, int high, bool wholeChord) {
-    if (padBassFindings(notes, ctx.timeMap, startBar, bars, wholeChord).empty()) return notes;
+    const auto found = padBassFindings(notes, ctx.timeMap, startBar, bars, wholeChord);
+    if (found.empty()) return notes;
     const TimeMap& tm = ctx.timeMap;
+    // Lead 2026-12-12 21:36: only the bars of the findings are repaired; every note starting elsewhere stays as it was.
+    std::vector<std::pair<Tick, Tick>> ranges;
+    std::set<int> foundWindows;
+    for (const auto& f : found) {
+        ranges.push_back({tm.barToTick(f.bar), tm.barToTick(std::max(f.endBar, f.bar + 1))});
+        if (f.code == "pad_bass.single_pitch_window") foundWindows.insert(f.bar);
+    }
+    auto inFound = [&](Tick t) {
+        return std::any_of(ranges.begin(), ranges.end(), [&](const auto& r) { return t >= r.first && t < r.second; });
+    };
     auto twoBars = [&](Tick t) {
         const int bar = tm.tickToBar(t).bar;
         return tm.barToTick(bar + 2) - tm.barToTick(bar);
@@ -241,6 +253,10 @@ std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, 
     };
     std::vector<Note> v;
     for (const auto& n : notes) {
+        if (!inFound(n.start)) {
+            v.push_back(n);
+            continue;
+        }
         Tick s = n.start;
         const Tick e = n.end();
         for (;;) {
@@ -266,22 +282,26 @@ std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, 
             runStart = n.start;
             continue;
         }
-        if (n.start - runStart < twoBars(runStart)) continue;
+        if (n.start - runStart < twoBars(runStart) || !inFound(n.start)) continue;
         n.pitch = otherPitch(n.pitch, n.start);
         runPitch = n.pitch;
         runStart = n.start;
     }
-    for (int k = startBar; k + 8 <= startBar + bars; ++k) {
+    for (int k : foundWindows) {
+        if (k < startBar || k + 8 > startBar + bars) continue;
         const Tick a = tm.barToTick(k), b = tm.barToTick(k + 8);
         std::set<int> pitches;
         Note* last = nullptr;
         int starts = 0;
-        for (auto& n : v)
+        for (auto& n : v) {
             if (n.start >= a && n.start < b) {
                 ++starts;
                 pitches.insert(n.pitch);
                 last = &n;
+            } else if (wholeChord && n.start < b && n.end() > a) {
+                pitches.insert(n.pitch);  // lead 2026-12-12: a held note counts as in padBassFindings
             }
+        }
         if (starts >= 2 && pitches.size() == 1) last->pitch = otherPitch(last->pitch, last->start);
     }
     return v;
@@ -498,10 +518,22 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
                     auto g = makeRhythmGuide(d->second, c.timeMap, a, b);
                     if (g) {
                         auto gs = root.substream(t.name + "#" + std::to_string(si));
-                        auto gb = guidedBass(g.value(), in, GuidedBassControls{std::clamp(s.energy, 0.0, 1.0), 0.25}, gs);
+                        GuidedBassReport gbr;
+                        auto gb = guidedBass(g.value(), in, GuidedBassControls{std::clamp(s.energy, 0.0, 1.0), 0.25, std::max(0, req.kickBassBudget)}, gs, &gbr);
                         if (gb) {
                             guided = SectionRun{};
                             guided->notes = gb.value();
+                            // MG-3496 AC-2: every kick whose bass note the budget dropped is named (bar and beat, 1-based).
+                            for (const auto& dk : gbr.droppedKicks) {
+                                const auto pos = c.timeMap.tickToBar(dk.tick);
+                                const Tick beat = c.timeMap.ticksPerBeat(pos.bar);
+                                rep.notes.push_back("section " + s.label + ": bass budget " + std::to_string(gbr.budget) + " dropped the bass note on the " +
+                                                    (dk.accent ? "accented " : "") + "kick at bar " + std::to_string(pos.bar + 1) + " beat " +
+                                                    std::to_string(beat > 0 ? pos.tickInBar / beat + 1 : 1) + " (tick " + std::to_string(dk.tick) + ")");
+                            }
+                            if (gbr.droppedComplementary > 0)
+                                rep.notes.push_back("section " + s.label + ": bass budget " + std::to_string(gbr.budget) + " dropped " +
+                                                    std::to_string(gbr.droppedComplementary) + " notes between the kicks");
                         } else {
                             why = gb.error().code;
                         }
