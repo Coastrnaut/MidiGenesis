@@ -21,6 +21,18 @@ std::string engineInSection(const TrackStmt& t, const std::string& section) {
     return t.engine.value_or("");
 }
 
+// False when sections of the song were moved, added or made longer without the plan: then the bars of the plan are not those of the song.
+bool sameSections(const Document& plan, const Composition& song) {
+    if (plan.sections.size() != song.sections.size()) return false;
+    int bar = 0;
+    for (std::size_t i = 0; i < plan.sections.size(); ++i) {
+        const Section& s = song.sections[i];
+        if (s.label != plan.sections[i].name || s.startBar != bar || s.bars != plan.sections[i].bars) return false;
+        bar += s.bars;
+    }
+    return true;
+}
+
 }  // namespace
 
 std::vector<EngineBars> plannedEngineBars(const Document& plan, const std::string& track) {
@@ -56,6 +68,7 @@ void setEngineBars(const Document& plan, Composition& song, const Track& track, 
 }
 
 std::optional<Json> engineListJson(const Document& plan, const Composition& song, const Track& track) {
+    if (!sameSections(plan, song)) return std::nullopt;
     const auto bars = engineBars(plan, song, track);
     if (!bars) return std::nullopt;
     std::vector<std::string> engines;  // each once, in the order of the first bar

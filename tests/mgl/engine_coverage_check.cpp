@@ -141,6 +141,12 @@ int songsKeepTheirEngines() {
     EC_CHECK(setRegionLocks(locked.score, {lock}).ok() && edit::regenerateRegion(locked.score, spec).ok());
     EC_CHECK(locked.score.metadata.at(engineRecordKey(bassId)) == "plan;5-5=bass_walking;7-8=bass_walking");
 
+    // Two sections of the song changed places without the plan: no list is better than a wrong one.
+    Composition moved = outside.score;
+    EC_CHECK(mgl::engineListJson(outside.plan, moved, *trackNamed(moved, "BASS")));
+    std::swap(moved.sections[0].label, moved.sections[1].label);
+    EC_CHECK(!mgl::engineListJson(outside.plan, moved, *trackNamed(moved, "BASS")));
+
     // A record that cannot be read gives no list, and is left alone.
     for (const char* damaged : {"1-4", "4-1=a", "1-4=a;3-8=b", "x-4=a", "1-4=", "1-4=a;;"}) {
         p.score.metadata[engineRecordKey(bassId)] = damaged;

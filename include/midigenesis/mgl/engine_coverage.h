@@ -27,7 +27,8 @@ std::optional<std::vector<EngineBars>> engineBars(const Document& plan, const Co
 void setEngineBars(const Document& plan, Composition& song, const Track& track, const std::vector<EngineBars>& bars);
 
 // [{engine, bars: [{from, to}]}] in the order of their first bar; nullopt when one engine wrote the track and the track
-// names it, or when the record cannot be read.
+// names it, when the record cannot be read, or when the
+// sections of the song are no longer those of the plan.
 std::optional<Json> engineListJson(const Document& plan, const Composition& song, const Track& track);
 const char* engineListSchema();
 
