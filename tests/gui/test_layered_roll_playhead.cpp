@@ -1,6 +1,6 @@
 // MG-428 playhead synchronization through real widgets (offscreen): LayeredRollWidget bound to a StudioDocument, a
 // logical MG-512 TransportService (no device) and RollTransportBridge. The roll shows the song transport position at
-// the exact tick; another owner does not move it; F / G / Ctrl+L / Ctrl+Shift+L / Shift+double-click produce exactly
+// the exact tick; another owner does not move it; F / G / L / Shift+L / Shift+double-click produce exactly
 // one request each; a manual Shift+wheel scroll while playing suspends follow and F resumes it; 1,000 playhead
 // updates with follow, loop and seeks leave the song bytes, the undo state and the document change count untouched.
 #include "mg_test_main.h"
@@ -122,16 +122,16 @@ void TestLayeredRollPlayhead::requestsAreSingleAndRefusedWithoutSong() {
     QCOMPARE(seeks.count(), 3);
     QCOMPARE(seeks.last().at(0).value<mg::Tick>(), Tick(3200) + r.view.viewport().scrollX * 8);
     QCOMPARE(r.view.playhead().tick, Tick(3200) + r.view.viewport().scrollX * 8);
-    // Ctrl+L without a selection: no request; with a selection: one request with the span.
-    key(&r.view, Qt::Key_L, Qt::ControlModifier);
+    // L without a selection: no request; with a selection: one request with the span.
+    key(&r.view, Qt::Key_L);
     QCOMPARE(loops.count(), 0);
     const StableId first = r.doc.comp().tracks[0].notes[0].id, second = r.doc.comp().tracks[0].notes[1].id;
     r.view.adoptSelection({first, second});
-    key(&r.view, Qt::Key_L, Qt::ControlModifier);
+    key(&r.view, Qt::Key_L);
     QCOMPARE(loops.count(), 1);
     QCOMPARE(r.view.playhead().loop.begin, Tick(0));
     QCOMPARE(r.view.playhead().loop.end, Tick(960));
-    key(&r.view, Qt::Key_L, Qt::ControlModifier | Qt::ShiftModifier);
+    key(&r.view, Qt::Key_L, Qt::ShiftModifier);
     QCOMPARE(clears.count(), 1);
     QVERIFY(r.view.playhead().loop.empty());
 }

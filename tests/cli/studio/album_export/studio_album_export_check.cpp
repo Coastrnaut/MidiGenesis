@@ -18,9 +18,9 @@
 
 #include "midigenesis/composer/album.h"
 #include "midigenesis/composer/album_metrics.h"
+#include "midigenesis/core/daw_layout.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
-#include "midigenesis/export/daw_layout.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/workspace/album_store.h"

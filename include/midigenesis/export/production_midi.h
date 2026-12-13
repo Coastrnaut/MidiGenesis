@@ -6,9 +6,11 @@
 // midi::writeSmf(midi::compositionToSmf(c)).
 #include <cstdint>
 #include <map>
+#include <functional>
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/articulation_names.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -24,7 +26,6 @@ struct ArticulationMapping {
     int controller = 0;  // controller 0..119, never reserved
     int value = 0;       // controller value 0..127
 };
-inline constexpr int kArticulationCount = 6;  // Normal, Staccato, Legato, Accent, Tenuto, Marcato
 struct ArticulationMap {
     std::string id = "none";
     Tick leadTicks = 0;    // keyswitch lead before the note (resolved to >= 1)
@@ -34,7 +35,6 @@ struct ArticulationMap {
     const ArticulationMapping& at(Articulation a) const { return entries[static_cast<int>(a)]; }
     bool isNone() const;
 };
-std::string articulationName(Articulation a);
 std::vector<std::string> builtinArticulationProfiles();  // none, keyswitch-basic, cc-basic
 Result<ArticulationMap> builtinArticulationMap(const std::string& name, int ppq);
 Result<ArticulationMap> parseArticulationMap(const std::string& jsonText, int ppq);
@@ -80,6 +80,7 @@ struct ProductionOptions {
     std::string name;  // folder / song file stem; empty = composition title
     bool createFolders = false;  // MG-1520: make the missing folders of parentDir; they are removed again if the export fails
     bool programChanges = true;  // MG-2246: false leaves out program changes and bank selects (controllers 0 and 32)
+    bool songMarks = false;  // MG-1527: midi::addSongMarks, also in each track's own file
     // MG-3540: set for a song whose tracks are the lanes of a DAW layout (export/lane_export.h). The files are then named
     // after their lanes, hold no tempo and no metre, tempo.mid carries both, and stems.json holds this report as lane_layout.
     Json laneReport;
@@ -175,6 +176,12 @@ struct DawImportRecord {
 DawImportRecord recordedDawImport();
 
 std::string gmProgramName(int program);  // General MIDI 1 program name, 0..127
-std::string keyName(int pitch, int middleCOctave);  // keyName(60, 4) == "C4"; Ableton convention keyName(60, 3) == "C3"
+
+// MG-3540: a report beside the music, both or neither. Writes `report`, then calls `music`, which must write the music in one
+// last step or leave everything as it was. So music that stood there before never has to be put back. If either step fails, the
+// report is taken back: the file that stood there before, or none. The message says that nothing changed, or which file holds
+// what when that fails too. `write` is midi::writeFileAtomic unless a test gives another one.
+using FileWriter = std::function<Status(const std::string& path, const std::vector<std::uint8_t>& bytes)>;
+Status writeReportThenMusic(const std::string& report, const std::string& text, const std::function<Status()>& music, const FileWriter& write = {});
 
 }  // namespace mg::exporter

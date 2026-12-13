@@ -50,4 +50,10 @@ if(VALIDATOR)
 else()
     message("export_chord_symbols: no schema validator in this build, the schema was not checked")
 endif()
+# A bass track and a chord that is stored without its notes: the bundle's bass variation is made from the root.
+ps_track(_bass 20 Bass bass 1 33 false "[21,0,960,36,90,0,false,\"\"]" "")
+ps_project("${WORK}/bass.mgproj" 2 "${_c1}" "${_bass}")
+execute_process(COMMAND "${CLI}" export "${WORK}/bass.mgproj" --dir "${WORK}/bass" --name song --no-audio --chord-symbols
+                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+ps_check("chord without notes: exit ${_rc}: ${_err}" _rc EQUAL 0 AND EXISTS "${WORK}/bass/song/variations/alternative_bass.mid")
 message("export_chord_symbols: OK")

@@ -139,6 +139,8 @@ int sameNameOtherLane() {
     }
     const auto named = parseLaneAssignments("A=B=3,KIT=12");  // the last '=' counts
     CHECK(named.ok() && named.value().size() == 2 && named.value()[0].part == "A=B" && named.value()[1].lane == 12);
+    const auto comma = parseLaneAssignments("Bells, high=24, Choir=22");  // a comma ends an item only after "=NUMBER"
+    CHECK(comma.ok() && comma.value().size() == 2 && comma.value()[0].part == "Bells, high" && comma.value()[0].lane == 24 && comma.value()[1].part == "Choir");
     for (const char* bad : {"", "Glow", "Glow=", "=3", "Glow=0", "Glow=x", "Glow=100", "Glow=3,"}) CHECK(!parseLaneAssignments(bad).ok());
     return 0;
 }

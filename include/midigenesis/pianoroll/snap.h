@@ -73,6 +73,9 @@ struct QuantizeOptions {
     bool starts = true;
     bool ends = false;          // also snap note ends (duration follows)
     int strengthPercent = 100;  // 1..100: move this share of the distance (rounded toward the grid)
+    // MG-1560: 0 = straight; 50..75 = every second grid position of a bar lies at this share of its pair of steps.
+    int swingPercent = 0;
+    TickRange window{};  // MG-1560: only notes that start in it; empty = all
     bool operator==(const QuantizeOptions&) const = default;
 };
 struct QuantizeChange {
@@ -83,11 +86,15 @@ struct QuantizeChange {
 struct QuantizePreview {
     std::vector<QuantizeChange> changes;  // only notes that would change, ascending note ID
     std::size_t unchanged = 0;            // targets already on the grid
-    std::string summary() const;          // "Quantize to 1/16: 3 notes move, 1 already on the grid"
+    std::size_t outside = 0;              // MG-1560: targets that start outside the window (not looked at)
+    std::string summary() const;          // "3 notes move, 1 already on the grid[, 2 outside the time range]"
 };
-// Errors: pianoroll.grid_bad_division, pianoroll.quantize_bad_strength, pianoroll.note_missing.
+// Errors: pianoroll.grid_bad_division, pianoroll.quantize_bad_strength, pianoroll.quantize_bad_swing, pianoroll.note_missing.
 Result<QuantizePreview> quantizePreview(const Composition& song, const std::vector<NoteTarget>& targets,
                                         const QuantizeOptions& opt);
+// MG-1566: why each note of the preview changes, in its order: "C4 in bar 2: 10 ticks later, to the nearest grid line".
+// Unchanged notes are only counted (summary()).
+std::vector<std::string> quantizeReasons(const QuantizePreview& p, const Composition& song, const QuantizeOptions& opt);
 NoteEdit quantizeEdit(const QuantizePreview& p, const std::string& scopeToken);  // EditKind::Timing
 
 }  // namespace mg::roll

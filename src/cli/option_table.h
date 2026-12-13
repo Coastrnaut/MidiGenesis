@@ -60,12 +60,19 @@ inline std::string nearestOption(const std::string& name, const OptionTable& t) 
     return {};
 }
 
+// The name in front of "=": what follows it may be a key or another secret and is never printed.
+inline std::string optionNameOnly(const std::string& name) { return name.substr(0, name.find('=')); }
+inline std::string spaceHint(const std::string& name) {
+    return name.find('=') == std::string::npos ? std::string() : "; write --name VALUE, not --name=VALUE";
+}
+
 inline std::string unknownOptionMessage(const std::string& name, const std::string& command, const OptionTable& t) {
-    std::string m = "unknown option --" + name + " for " + command;
-    const std::string near = nearestOption(name, t);
-    if (!near.empty()) m += " (did you mean --" + near + "?)";
+    const std::string shown = optionNameOnly(name);
+    std::string m = "unknown option --" + shown + (shown == name ? "" : "=") + " for " + command;
+    const std::string near = nearestOption(shown, t);
+    if (!near.empty() && near != shown) m += " (did you mean --" + near + "?)";
     else if (t.valued.empty() && t.flags.empty()) m += " (it takes no options)";
-    return m;
+    return m + spaceHint(name);
 }
 
 inline bool looksLikeOption(const std::string& s) { return s.size() >= 2 && s.rfind("--", 0) == 0; }

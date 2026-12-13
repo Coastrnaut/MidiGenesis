@@ -20,3 +20,5 @@ Read-only check of spec, plan and tasks on 2026-12-12.
 | Two parts on one lane lose the second part's bend when both bend | medium | A track has one course only. The report names the part and the count; an assignment to another lane avoids it. |
 
 Coverage 10 of 10 requirements. No constitution conflict. No open critical finding.
+
+The documents were first written by script in one pass, and checked again on 2026-12-13; the result is in [amendments/002.md](amendments/002.md).
