@@ -14,19 +14,19 @@ None.
 
 **Goal**: no pair is left out. **Independent test**: the pair part of `cli.auto_album_saves_album`.
 
-- [ ] T001 [US1] Look up the six expected pairs in the result of `studio album duplicates` in `tests/cli/studio/auto_album/auto_album_saves_album.cmake`: each once, in either order, with a verdict; doubles, unknown and missing pairs named (FR-001, FR-002)
+- [X] T001 [US1] Look up the six expected pairs in the result of `studio album duplicates` in `tests/cli/studio/auto_album/auto_album_saves_album.cmake`: each once, in either order, with a verdict; doubles, unknown and missing pairs named (FR-001, FR-002)
 
 ## Phase 4: User Story 2 - Export what was checked (P1)
 
 **Goal**: check and export speak about the same songs. **Independent test**: the export part of the same test.
 
-- [ ] T002 [US2] Compare the album revision and the song version of every track between check and export in `tests/cli/studio/auto_album/auto_album_saves_album.cmake` (FR-003)
-- [ ] T003 [US2] Compare the files on disk with the expected list and the command's list in `tests/cli/studio/auto_album/auto_album_saves_album.cmake` (FR-004)
-- [ ] T004 [US2] Add the two refused exports (complete folder, one planted file) with checksums before and after in `tests/cli/studio/auto_album/auto_album_saves_album.cmake` (FR-005)
+- [X] T002 [US2] Compare the album revision and the song version of every track between check and export in `tests/cli/studio/auto_album/auto_album_saves_album.cmake` (FR-003)
+- [X] T003 [US2] Compare the files on disk with the expected list and the command's list in `tests/cli/studio/auto_album/auto_album_saves_album.cmake` (FR-004)
+- [X] T004 [US2] Add the two refused exports (complete folder, one planted file) with checksums before and after in `tests/cli/studio/auto_album/auto_album_saves_album.cmake` (FR-005)
 
 ## Phase 5: Polish
 
-- [ ] T005 Describe the new checks in the head of `tests/cli/studio/auto_album/auto_album_saves_album.cmake`
+- [X] T005 Describe the new checks in the head of `tests/cli/studio/auto_album/auto_album_saves_album.cmake`
 - [ ] T006 Run `cli.auto_album_saves_album` (left to the final test run) (FR-006)
 
 ## Dependencies
