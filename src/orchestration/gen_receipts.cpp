@@ -71,11 +71,7 @@ Result<GenReceipt> receiptFromJson(const Json& j) {
 }
 
 Status appendReceipt(const std::filesystem::path& log, const GenReceipt& r) {
-    std::ofstream f(log, std::ios::binary | std::ios::app);
-    if (!f) return Status::fail("gen.receipt_log_unwritable", "cannot open the tool-result log");
-    f << receiptToJson(r).dump() << '\n';
-    f.flush();
-    if (!f) return Status::fail("gen.receipt_log_unwritable", "cannot write the tool-result log");
+    if (!appendToolResultRow(log, receiptToJson(r)).ok()) return Status::fail("gen.receipt_log_unwritable", "cannot write the tool-result log");
     return okStatus();
 }
 

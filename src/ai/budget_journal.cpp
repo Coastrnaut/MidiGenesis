@@ -84,6 +84,9 @@ struct Entry {
     bool final = false;
     bool uncertain = false;
     std::string parent;  // the block a request was dispatched in (empty for an own request)
+    std::string request;  // the caller's name of the request
+    I64 cost = 0;         // the charged cost of a settled request
+    bool refused = false;
 };
 
 struct State {
@@ -91,6 +94,7 @@ struct State {
     bool headerOk = false;
     std::map<std::string, I64> settled;  // S per pot
     std::map<std::string, I64> quarantinedHeld;
+    std::map<std::string, I64> bookedMore;  // per named request, part of `settled`
     std::map<std::string, Entry> entries;
     int lines = 0;  // physical lines, header included
     int quarantined = 0;
@@ -166,6 +170,8 @@ bool apply(State& s, const Json& j) {
         const std::string pot = j["pot"].asString();
         if (!s.header.pots.count(pot) || !amountOf("amount_micros", a)) return false;
         if (!addOk(s.settled[pot], a, s.settled[pot])) s.overflow = true;
+        if (const std::string request = j["request"].asString(); !request.empty() && !addOk(s.bookedMore[request], a, s.bookedMore[request]))
+            s.overflow = true;
         return true;
     }
     if (ev == "reserve") {
@@ -174,6 +180,7 @@ bool apply(State& s, const Json& j) {
         if (id.empty() || s.entries.count(id) || !s.header.pots.count(pot) || (kind != "request" && kind != "block") || !amountOf("amount_micros", a))
             return false;
         s.entries[id] = Entry{pot, kind, a, 0, false, false};
+        s.entries[id].request = j["request"].asString();
         return true;
     }
     if (ev == "dispatch") {
@@ -207,9 +214,11 @@ bool apply(State& s, const Json& j) {
         if (outcome == "charged") {
             if (e.held == 0) return false;
             if (!addOk(s.settled[e.pot], cost, s.settled[e.pot])) s.overflow = true;
+            e.cost = cost;
         } else if (outcome == "rate_limited" || outcome == "spend_refused" || outcome == "not_sent") {
             if (cost != 0) return false;
             if (outcome == "spend_refused") ++s.keysRefused;
+            e.refused = outcome != "not_sent";
         } else {
             return false;
         }
@@ -377,13 +386,12 @@ JournalTotals totalsOf(const Rational& k, const Sums& x, I64 cap) {
 }
 
 Status appendLine(const fs::path& path, const State& s, const Json& line, JournalOptions& options,
-                  const Json* second = nullptr, bool flush = true) {
+                  const Json* second = nullptr) {
     std::string bytes = s.endsWithNewline ? std::string() : std::string("\n");  // never glue onto a partial line
     bytes += line.dump() + "\n";
     if (second) bytes += second->dump() + "\n";  // two lines, one durable append (one flush)
     platform::AppendOptions ao;
     ao.failAt = options.failNextAppend;
-    ao.flush = flush;
     options.failNextAppend = platform::AppendFault::None;
     auto st = platform::appendDurable(path, bytes, ao);
     if (!st) return Status::fail(ioCode(st.error().code), st.error().message);
@@ -521,7 +529,8 @@ namespace {
 Result<std::string> reserveLocked(const fs::path& path, JournalOptions& options, const std::string& pot, const std::string& kind,
                                   const std::string& blockId, const std::string& blockKind, I64 amount,
                                   const std::optional<I64>& headroom, const PriceStamp& stamp,
-                                  const std::optional<I64>& potCapOverride = std::nullopt, bool dispatchToo = false) {
+                                  const std::optional<I64>& potCapOverride = std::nullopt, bool dispatchToo = false,
+                                  const std::string& request = {}) {
     using R = Result<std::string>;
     auto st = replay(path);
     if (!st) return R::fail(st.error().code, st.error().message);
@@ -549,6 +558,7 @@ Result<std::string> reserveLocked(const fs::path& path, JournalOptions& options,
     j["id"] = id;
     j["pot"] = pot;
     j["kind"] = kind;
+    if (!request.empty()) j["request"] = request;
     if (kind == "block") {
         j["block_id"] = blockId;
         j["block_kind"] = blockKind;
@@ -580,10 +590,10 @@ Result<std::string> BudgetJournal::reserveRequest(const std::string& pot, I64 wo
 }
 
 Result<std::string> BudgetJournal::reserveAndDispatch(const std::string& pot, I64 worstMicros, const PriceStamp& stamp,
-                                                      std::optional<I64> potCapMicros) {
+                                                      std::optional<I64> potCapMicros, const std::string& request) {
     LockGuard g(lockName_, options_.lockWait);
     if (!g.held()) return Result<std::string>(lockTimeout(path_).error());
-    return reserveLocked(path_, options_, pot, "request", {}, {}, worstMicros, std::nullopt, stamp, potCapMicros, true);
+    return reserveLocked(path_, options_, pot, "request", {}, {}, worstMicros, std::nullopt, stamp, potCapMicros, true, request);
 }
 
 Result<std::string> BudgetJournal::reserveBlock(const std::string& pot, const std::string& blockId, const std::string& blockKind,
@@ -654,9 +664,22 @@ Status BudgetJournal::settle(const std::string& requestId, SettleOutcome outcome
     j["cost_micros"] = costMicros;
     if (outcome == SettleOutcome::SpendRefused) j["key_refused"] = true;
     j["utc"] = nowUtc();
-    // Not flushed (SC-007): a settlement lost to a power cut leaves the request held at its worst case (never
-    // under-counted), and the next flushed reservation of this journal persists it. FR-004 flushes reservations.
-    return appendLine(path_, st.value(), j, options_, nullptr, false);
+    return appendLine(path_, st.value(), j, options_);  // flushed: the caller records the same answer elsewhere too
+}
+
+Status BudgetJournal::bookMore(const std::string& pot, I64 micros, const std::string& request) {
+    LockGuard g(lockName_, options_.lockWait);
+    if (!g.held()) return lockTimeout(path_);
+    auto st = replay(path_);
+    if (!st) return Status::fail(st.error().code, st.error().message);
+    if (!st.value().header.pots.count(pot) || micros <= 0) return Status::fail("journal.invalid", "a correction needs a known pot and an amount above 0");
+    Json j = Json::object();
+    j["event"] = "opening";
+    j["pot"] = pot;
+    j["amount_micros"] = micros;
+    if (!request.empty()) j["request"] = request;
+    j["utc"] = nowUtc();
+    return appendLine(path_, st.value(), j, options_);
 }
 
 Result<I64> BudgetJournal::releaseRemainder(const std::string& blockId) {
@@ -713,6 +736,17 @@ Result<JournalReadOut> BudgetJournal::readOut() {
     out.keysRefused = s.keysRefused;
     for (const auto& [id, e] : s.entries)
         if (e.uncertain || (e.held > 0 && !e.final)) ++out.uncertain;
+    for (const auto& [id, e] : s.entries) {
+        if (e.request.empty()) continue;
+        JournalRequest& r = out.requests[e.request];
+        for (const I64 part : {e.held, e.reserved, e.cost})
+            if (!addOk(r.micros, part, r.micros)) return R::fail("journal.overflow", "a request's amount does not fit in 64-bit micro-USD arithmetic");
+        r.refused = r.refused || e.refused;
+    }
+    for (const auto& [request, more] : s.bookedMore) {
+        JournalRequest& r = out.requests[request];
+        if (!addOk(r.micros, more, r.micros)) return R::fail("journal.overflow", "a request's amount does not fit in 64-bit micro-USD arithmetic");
+    }
     return out;
 }
 

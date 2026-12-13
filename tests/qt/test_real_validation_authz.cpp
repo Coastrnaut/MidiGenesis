@@ -61,6 +61,7 @@ private slots:
     void records();
     void options();
     void consentAndPin();
+    void paidRunsNeedACheckpoint();
     void resultRecordsCarrySpy();
     void optionTableIsComplete();
     void optionRowsPerCommand();
@@ -189,7 +190,7 @@ void TestRealValidationAuthz::consentAndPin() {
     QCOMPARE(run("fullsong", {"--provider", "claude", "--mock", "yes", "--consent", "denied", "--out", out, "--spend-file", path("c-spend.jsonl")}), 3);
     QVERIFY(spyZero());
     QCOMPARE(QString::fromStdString(readJson(QDir(out).filePath("authorization-refused.json"))["code"].asString()), QString("consent.denied"));
-    QCOMPARE(run("fullsong", {"--provider", "claude", "--consent", "maybe", "--out", out}), 2);
+    QCOMPARE(run("fullsong", {"--provider", "claude", "--consent", "maybe", "--checkpoint", path("consent-cp.jsonl"), "--out", out}), 2);
     // A local run with consent denied is unaffected (dry run: nothing sent, no cloud chain).
     QCOMPARE(run("fullsong", {"--provider", "local", "--consent", "denied", "--dry-run", "yes", "--out", path("consent-local")}), 0);
     QVERIFY(spyZero());
@@ -198,6 +199,28 @@ void TestRealValidationAuthz::consentAndPin() {
     QVERIFY(mgrv::testing::providerPinRefuses("claude", "m1", true, "m2"));
     QVERIFY(mgrv::testing::providerPinRefuses("local", "q1", true, "q1"));  // a local run reaching Claude
     QVERIFY(!mgrv::testing::providerPinRefuses("local", "q1", false, ""));
+}
+
+void TestRealValidationAuthz::paidRunsNeedACheckpoint() {
+    // MG-1134 FR-022: without --checkpoint a paid run is a usage error before anything is made. With one the same command
+    // gets as far as the authorization, which it does not have; so nothing is ever built or sent here.
+    for (const QString cmd : {"fullsong", "bench", "aisong"}) {
+        const QString out = path("cp-" + cmd);
+        const QStringList paid = {"--provider", "claude", "--out", out};
+        QCOMPARE(run(cmd, paid), 2);
+        QVERIFY(spyZero());
+        QVERIFY(!QFileInfo::exists(out));
+        const QString checkpoint = path("cp-" + cmd + ".jsonl");
+        QCOMPARE(run(cmd, paid + QStringList{"--checkpoint", checkpoint}), 3);
+        QVERIFY(spyZero());
+        QCOMPARE(QString::fromStdString(readJson(QDir(out).filePath("authorization-refused.json"))["code"].asString()), QString("auth.missing"));
+        QVERIFY(!QFileInfo::exists(checkpoint));
+        // A local run and a mock run are asked for nothing new: both reach the authorization without a checkpoint.
+        for (const QStringList& unpaid : {QStringList{"--provider", "local"}, QStringList{"--provider", "claude", "--mock", "yes"}}) {
+            QCOMPARE(run(cmd, unpaid + QStringList{"--require-authorization", "yes", "--out", path("cp-free-" + cmd)}), 3);
+            QVERIFY(spyZero());
+        }
+    }
 }
 
 void TestRealValidationAuthz::resultRecordsCarrySpy() {

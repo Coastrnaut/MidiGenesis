@@ -467,7 +467,7 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
     a.waitBeforeMs = waited;
     if (accountLabel_) a.account = accountLabel_();
     a.failureCode = r.ok ? std::string() : r.failure.code;
-    a.sent = r.ok || !failedBeforeSending(r.failure);
+    a.sent = r.ok || r.usage.reported || !failedBeforeSending(r.failure);  // reported usage proves an answer
     a.usage = r.usage;
     a.usageReported = r.usage.reported;
     if (!a.sent) {

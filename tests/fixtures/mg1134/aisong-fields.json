@@ -1,0 +1,65 @@
+{
+ "_comment": "Field names and JSON types of the aisong writer's generation and final blocks that a fullsong result.json repeats (MG-1134 FR-004). See README.md.",
+ "generation": {
+  "status": "string",
+  "provider_calls": "integer",
+  "tool_calls": "integer",
+  "usage": "object"
+ },
+ "generation_usage": {
+  "reported": "boolean",
+  "input_tokens": "integer",
+  "output_tokens": "integer"
+ },
+ "final": {
+  "revision": "string",
+  "score_hash": "string",
+  "metrics": "object",
+  "song_kept": "boolean",
+  "songs_folder": "string"
+ },
+ "fullsong_generation": {
+  "effort": "string",
+  "latency_ms": "object",
+  "truncated": "integer",
+  "replayed": "integer",
+  "uncertain": "integer"
+ },
+ "fullsong_usage": {
+  "cache_creation_tokens": "integer",
+  "cache_read_tokens": "integer",
+  "reasoning_tokens": "integer"
+ },
+ "fullsong_before": {
+  "command": "string",
+  "approval": "string",
+  "provider": "string",
+  "model": "string",
+  "variant": "string",
+  "windows": "string",
+  "max_tokens": "integer",
+  "effort": "string",
+  "workers": "integer",
+  "system_suffix": "string",
+  "check_draft_instruction": "boolean",
+  "repairs": "integer",
+  "critique_rounds": "integer",
+  "wall_ms": "integer",
+  "chain_build_failures": "integer",
+  "backend": "string",
+  "attempt": "integer",
+  "price_source": "string",
+  "report": "object",
+  "transport_attempts_delta": "integer",
+  "wire": "object",
+  "wire_log_totals": "object",
+  "checkpoint": "object",
+  "form": "object",
+  "final_turn_without_tools": "boolean",
+  "mock": "boolean",
+  "song_cap_usd": "null",
+  "charged_usd": "number",
+  "credit_gate_usd": "null",
+  "stop_reason": "string"
+ }
+}
