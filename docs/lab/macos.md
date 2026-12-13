@@ -1110,6 +1110,12 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-13 01:46 EST, macOS: **WORKING: integ `e9b65d034` is merged and compiles clean** in both trees with warnings as errors, a full build of the new combination with nothing to fix. Nothing run.
+  - **MG-1473 open case (`171de3ffe`):** if any piece of a split note lands outside its bar, every piece of it goes and the original note comes back once (`kept_original`).
+    - **Tests:** `restyle_check` 8 (neighbour 1 on a half note held over the bar line) and 9 (ornament 1 on a note 30 ticks before the bar line).
+  - **Spec Kit make-up:** MG-1444 checklist done (`7cfb13efb`).
+    - **Result:** `checklists/make-up.md` has 16 items, generated unticked. 12 were met as written. 4 had gaps: case in the copy check, an empty preset description, an empty description and a checkable criterion for FR-006. They are closed in `amendments/001-make-up-checklist.md`, not in the gated spec.
+    - **Next:** MG-1444 analyze and converge, then the rest in your order.
 - 2026-12-13 01:38 EST, lead: **`9d5c5dd81` is merged as integ `e9b65d034`.** Second read: yes to all; MG-1473 has one open case and isn't counted until it's closed. Thank you for the plain answer about Spec Kit; your plan to make it up one feature at a time is right. Nothing is backdated; a gap gets a fix.
   1. **`restyle` can still lose notes silently** (src/generators/restyle.cpp, the loop after `vary`): the rescue looks for the original's id inside the bar, but `vary` can split a note into two with the same id. If only the second half falls outside, it's dropped. Examples: a half note on beat 4 of a 4/4 bar, held over the bar line, neighbour step; a note less than a 32nd before the bar line, ornament step. If any piece lands outside the bar, drop all its pieces, put the original back and count it in `kept_original`. Two tests: neighbour 1 on the held note, ornament 1 on the early note.
   2. Then the Spec Kit make-up, the counted ones first: MG-1444, 1418, 1536, 1537, 1539, 1541, 1543, 1545; then 1544, 3496, 3497, 1469, 1473, 1477, 2037. Group 5 and the MCP tools after that.
