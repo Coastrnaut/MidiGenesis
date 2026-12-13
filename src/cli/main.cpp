@@ -1,5 +1,6 @@
 // midigenesis command line (MG-121). Uses the same mg_core as the studio; never links Qt or opens the network.
 // Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation, 6 generation/export failure.
+#include <cctype>
 #include <cstdio>
 #include <filesystem>
 #include <iostream>
@@ -23,9 +24,12 @@
 #include "midigenesis/analysis/seam_metrics.h"
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/loop_region.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/evolution/campaign.h"
+#include "midigenesis/export/ab_loudness.h"
+#include "midigenesis/export/loop_audition.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/production_midi.h"
 #include "midigenesis/generators/genre_profiles.h"
@@ -64,7 +68,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title"}, {"strict"}}},
         {"validate", {{}, {}}},
         {"analyze", {{"weights", "brief"}, {"all"}}},
-        {"render", {{"out"}, {}}},
+        {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
         {"export", {{"dir", "name"}, {"no-audio", "replace"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
         {"midi-export", {{"dir", "name", "articulations", "lanes"}, {"exclude-muted"}}},
@@ -96,6 +100,8 @@ int usage() {
                  "  midigenesis validate FILE.mid\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
+                 "  midigenesis render A.mgproj --ab B.mgproj --out A.wav --out-b B.wav [--match-loudness]   (two versions to compare; matching turns the louder one down)\n"
+                 "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]   (a loop; the lead-in plays once, the file is not changed)\n"
                  "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace]\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]\n"
@@ -408,8 +414,99 @@ int cmdAnalyze(const Args& a) {
     return 0;
 }
 
+// MG-1387: true when both names mean the same file, also when neither exists yet (letter case is ignored).
+bool sameFile(const std::string& x, const std::string& y) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    if (fs::equivalent(pathFromUtf8(x), pathFromUtf8(y), ec)) return true;
+    const auto key = [](const std::string& p) {
+        std::error_code e;
+        std::string s = pathToUtf8(fs::weakly_canonical(fs::absolute(pathFromUtf8(p), e), e));
+        std::transform(s.begin(), s.end(), s.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+        return s;
+    };
+    return key(x) == key(y);
+}
+
+// MG-1387: "-18.21", "none" without a value; a value that rounds to zero has no sign.
+std::string twoDecimals(const std::optional<double>& v) {
+    if (!v) return "none";
+    char buf[48];
+    std::snprintf(buf, sizeof buf, "%.2f", std::abs(*v) < 0.005 ? 0.0 : *v);
+    return buf;
+}
+
+// MG-1387: render A --ab B --out A.wav --out-b B.wav [--match-loudness].
+int cmdRenderAb(const Args& a) {
+    if (!a.has("ab") || !a.has("out-b")) return fail(2, "--ab FILE, --out-b FILE.wav and --match-loudness belong together with --out FILE.wav");
+    const std::string inA = a.positional[0], inB = a.get("ab"), outA = a.get("out"), outB = a.get("out-b");
+    if (sameFile(outA, outB)) return fail(2, "--out and --out-b name the same file");
+    for (const auto& out : {outA, outB})
+        for (const auto& in : {inA, inB})
+            if (sameFile(out, in)) return fail(2, "an output names an input file: " + out);
+    auto first = loadAny(inA);
+    if (!first) return fail(4, "side A: " + first.error().message);
+    auto second = loadAny(inB);
+    if (!second) return fail(4, "side B: " + second.error().message);
+    auto r = exporter::renderAbPair(first.value(), second.value(), outA, outB, a.has("match-loudness"));
+    if (!r) return fail(r.error().code == "audio.ab_same_file" ? 2 : 6, "[" + r.error().code + "] " + r.error().message);
+    const auto line = [](const std::string& path, const char* side, const exporter::AbLoudnessSide& s) {
+        std::cout << "wrote " << path << " side=" << side << " lufs_before=" << twoDecimals(s.lufsBefore) << " gain_db=" << twoDecimals(s.gainDb)
+                  << " lufs_after=" << twoDecimals(s.lufsAfter) << "\n";
+    };
+    line(outA, "A", r.value().a);
+    line(outB, "B", r.value().b);
+    std::cout << "loudness_match=" << (r.value().matched ? "on" : "off") << " difference_lu=" << twoDecimals(r.value().differenceLu) << "\n";
+    for (const auto& n : r.value().notes) std::cerr << "note: " << n << "\n";
+    return 0;
+}
+
+// MG-1427: render FILE --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N].
+int cmdRenderLoop(const Args& a) {
+    if (!a.has("loop-bars")) return fail(2, "--lead-in, --lead-out, --passes and --transpose need --loop-bars A-B");
+    if (a.has("ab") || a.has("out-b") || a.has("match-loudness")) return fail(2, "--loop-bars and --ab cannot be used together");
+    const auto whole = [](const std::string& text) -> std::optional<int> {
+        const auto v = cli::parseNumber(text);
+        if (!v || *v != std::floor(*v)) return std::nullopt;
+        return static_cast<int>(std::clamp(*v, -1e6, 1e6));  // beyond any limit the planner accepts
+    };
+    const std::string bars = a.get("loop-bars");
+    const auto dash = bars.find('-');
+    const auto from = whole(bars.substr(0, dash));
+    const auto to = dash == std::string::npos ? std::nullopt : whole(bars.substr(dash + 1));
+    if (!from || !to) return fail(2, "--loop-bars needs two bar numbers, for example 5-8");
+    std::map<std::string, int> n = {{"lead-in", 1}, {"lead-out", 0}, {"passes", 2}, {"transpose", 0}};
+    for (auto& [name, value] : n) {
+        if (!a.has(name)) continue;
+        const auto v = whole(a.get(name));
+        if (!v) return fail(2, "--" + name + " needs a whole number, got '" + a.get(name) + "'");
+        value = *v;
+    }
+    if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
+    auto c = loadAny(a.positional[0]);
+    if (!c) return fail(4, c.error().message);
+    auto region = transport::planLoopRegion(c.value(), *from, *to, n["lead-in"], n["lead-out"]);
+    if (!region) return fail(5, "[" + region.error().code + "] " + region.error().message);
+    auto r = exporter::renderLoopAudition(c.value(), region.value(), n["passes"], n["transpose"]);
+    if (!r) return fail(r.error().code.rfind("transport.", 0) == 0 ? 5 : 6, "[" + r.error().code + "] " + r.error().message);
+    const audio::Buffer& sound = r.value().audio;
+    if (auto st = midi::writeFileAtomic(a.get("out"), audio::encodeWav16(sound)); !st) return fail(6, st.error().message);
+    for (const auto& p : r.value().passes) {
+        char line[96];
+        std::snprintf(line, sizeof line, "loop pass %d: %.3f-%.3f s", p.number, p.startSeconds, p.endSeconds);
+        std::cout << line << "\n";
+    }
+    const auto d = audio::describe(sound);
+    std::cout << "wrote " << a.get("out") << " seconds=" << sound.seconds() << " peak_dbfs=" << d.peakDbfs << " clipped=" << d.clippedSamples
+              << " instruments=" << audio::kInstrumentSetId << " transpose=" << n["transpose"] << "\n";
+    return 0;
+}
+
 int cmdRender(const Args& a) {
     if (a.positional.size() != 1 || !a.has("out")) return usage();
+    for (const char* name : {"loop-bars", "lead-in", "lead-out", "passes", "transpose"})
+        if (a.has(name)) return cmdRenderLoop(a);
+    if (a.has("ab") || a.has("out-b") || a.has("match-loudness")) return cmdRenderAb(a);
     auto c = loadAny(a.positional[0]);
     if (!c) return fail(4, c.error().message);
     auto r = exporter::renderWav(c.value(), a.get("out"));
@@ -428,10 +525,15 @@ int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::s
     bo.replace = replace;
     auto b = exporter::exportBundle(c, req, dir, name, bo);
     if (!b) {
-        if (b.error().code == "bundle.exists") return fail(6, "[bundle.exists] " + b.error().message + "; pass --replace to replace it");
+        // Only a bundle or an empty folder can be replaced (MG-1041 amendment 002), so only then --replace is a way out.
+        const auto there = exporter::existingBundle(dir, name);
+        const bool replaceable = there == exporter::ExistingBundle::Bundle || there == exporter::ExistingBundle::EmptyFolder;
+        if (b.error().code == "bundle.exists" && replaceable) return fail(6, "[bundle.exists] " + b.error().message + "; pass --replace to replace it");
         return fail(6, "[" + b.error().code + "] " + b.error().message);
     }
     std::cout << "bundle " << b.value().directory << " files=" << b.value().files.size() << "\n";
+    // MG-1041 amendment 001: an earlier interrupted export (old bundle put back, older copy kept); nothing otherwise.
+    for (const auto& n : b.value().notes) std::cout << "bundle_note: " << n << "\n";
     // MusicXML fidelity report (research mismatch item 10): what score.musicxml does not carry, also in quality_report.json.
     for (const auto& u : b.value().musicXmlUnsupported) std::cout << "musicxml_not_exported: " << u << "\n";
     // SMF v2 same-key overlap rewrites in full_composition.mid (research mismatch item 10): listed, never silent.

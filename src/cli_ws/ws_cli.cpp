@@ -37,6 +37,7 @@
 #include "midigenesis/workspace/legacy_import.h"
 #include "midigenesis/workspace/library_index.h"
 #include "midigenesis/workspace/merge_action.h"
+#include "midigenesis/workspace/midi_reimport.h"
 #include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/service.h"
@@ -82,6 +83,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"create", {{"title"}, {"json"}}},
         {"command", {{"request", "min-free-mb"}, {"json", "allow-lock-override"}}},
         {"import", {{"into", "journal", "format", "title", "seed", "min-free-mb"}, {"json"}}},
+        {"reimport", {{"branch", "min-free-mb"}, {"json"}}},
         {"health", {{"min-free-mb"}, {"json"}}},
         {"compose", {{"brief", "preset", "seed", "tempo", "key", "form", "title", "rounds", "min-free-mb"}, {"json"}}},
         {"merge", {{"from", "into", "base", "min-free-mb"}, {"apply", "json"}}},
@@ -157,6 +159,8 @@ int usage(std::ostream& o) {
          "  midigenesis_ws command DIR --request FILE|- [--min-free-mb N] [--allow-lock-override]   (mg.workspace.command/1 request;\n"
          "                 response on stdout; a change that clears a lock is refused without --allow-lock-override)\n"
          "  midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl] [--title TEXT] [--seed N] [--min-free-mb N] [--json]\n"
+         "  midigenesis_ws reimport DIR FILE.mid [--branch NAME|ID] [--min-free-mb N] [--json]   (a MIDI file edited in a DAW, as a new\n"
+         "                 version of this song; the version before it stays in the history)\n"
          "  midigenesis_ws library rebuild|list|resolve|opened|forget ... --index FILE   (see docs/cli/README.md)\n"
          "  midigenesis_ws health DIR [--min-free-mb N] [--json]\n"
          "  midigenesis_ws album show|set|add-track|sequence|check|metrics|history|export DIR ...   (MG-629; `album` alone lists the options)\n"
@@ -764,6 +768,57 @@ int cmdImport(Ctx& c, const Args& a) {
               << mg::ws::kSchemaVersion << "; "
               << (dropped.empty() ? std::string("nothing dropped") : std::to_string(dropped.size()) + " items dropped") << "\n";  // MG-878
         c.out << "the source files were not changed\n";
+    }
+    return kExitOk;
+}
+
+// ---------------- reimport (MG-1392) ----------------
+int cmdReimport(Ctx& c, const Args& a) {
+    if (a.positional.size() != 2 || (a.has("branch") && a.get("branch").empty())) return usage(c.err);
+    const std::string dir = a.positional[0], file = a.positional[1];
+    if (sameOrInside(pathFromUtf8(file), pathFromUtf8(dir)))
+        return refuse(c, {"ws.cli.inside_workspace", "the MIDI file lies inside the song's folder; save it elsewhere. Nothing was changed"});
+    auto opened = openExistingForWrite(dir);
+    if (!opened.ok()) return refuse(c, opened.error());
+    auto g = guardedStore(*opened->store, dir, a);
+    if (!g.ok()) return refuse(c, g.error(), kExitUsage);
+    auto guard = std::move(g).take();
+    if (auto refusal = guard->recheck(guardIntegrity(*opened->store)); !refusal.ok()) return refuse(c, refusal.error());
+    auto svc = WorkspaceService::open(*guard);
+    if (!svc.ok()) return refuse(c, svc.error());
+    auto r = reimportMidi(svc.value(), file, a.get("branch", "main"), hostActor(Host::Cli));
+    if (!r.ok()) return refuse(c, r.error());
+    const MidiReimport& v = r.value();
+    if (c.json) {
+        Json j = Json::object();
+        j["ok"] = true;
+        j["revision"] = v.commit.revision.str();
+        j["sequence"] = Json(v.commit.sequence);
+        j["branch"] = v.branch.name;
+        j["previous_revision"] = v.previous.str();
+        j["previous_sequence"] = Json(v.previousSequence);
+        j["author"] = std::string(kImportAuthor);
+        Json source = Json::object();
+        source["file"] = v.source.fileName;
+        source["sha256"] = v.source.sourceSha256;
+        j["source"] = source;
+        Json dropped = Json::array();
+        for (const auto& d : v.source.dropped) {
+            Json x = Json::object();
+            x["where"] = d.where;
+            x["what"] = d.what;
+            dropped.push(x);
+        }
+        j["dropped"] = dropped;
+        Json warnings = Json::array();
+        for (const auto& w : v.source.warnings) warnings.push(w);
+        j["warnings"] = warnings;
+        c.out << j.dump(1) << "\n";
+    } else {
+        c.out << "imported midi " << v.source.fileName << " as version #" << v.commit.sequence << " on branch " << v.branch.name << " by "
+              << kImportAuthor << " (version #" << v.previousSequence << " " << v.previous.str() << " is kept)\n";
+        for (const auto& d : v.source.dropped) c.out << "not imported: " << d.where << " - " << d.what << "\n";
+        for (const auto& w : v.source.warnings) c.out << "warning: " << w << "\n";
     }
     return kExitOk;
 }
@@ -1730,6 +1785,7 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
         if (sub == "create") return cmdCreate(c, a);
         if (sub == "command") return cmdCommand(c, a, in);
         if (sub == "import") return cmdImport(c, a);
+        if (sub == "reimport") return cmdReimport(c, a);
         if (sub == "health") return cmdHealth(c, a);
         if (sub == "compose") return cmdCompose(c, a);
         if (sub == "merge") return cmdMergeOrPromote(c, a, false);

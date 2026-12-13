@@ -59,8 +59,47 @@ tests/... (callers re-exporting into one folder)  # set replace explicitly where
 5. Callers: CLI `{"export", {{"dir","name"}, {"no-audio","replace"}}}`; Studio uses `QMessageBox::question` with
    Replace/Cancel (default Cancel).
 
+## Design of amendment 001 (interrupted replace, 2026-12-12)
+
+6. **No new file on disk.** The folder names are the checkpoints: `<safe>.partial-T` (new copy being written or finished)
+   and `<safe>.previous-T` (old bundle moved aside) already say how far a replace came. The exporter rolls back, never
+   forward.
+7. New file `src/export/bundle_recovery.cpp` with the private header `src/export/bundle_recovery.h`, so `package.cpp` only calls it:
+   - token form check (three lower-case hex groups, no leading zeros, the second at least 8 digits), so dates and
+     words a person types after `.previous-` never match;
+   - search for `<safe>.previous-T` folders; the file system itself compares the names (`fs::equivalent`), so letter case
+     follows the volume's rule;
+   - completeness: `manifest.json` has schema `midigenesis.bundle` and every listed file is a regular file;
+   - put back by one rename, only when the target is missing and one complete folder is the only candidate.
+8. **Lock**: the existing `platform::NamedProcessLock` (Windows mutex, POSIX flock), named from the SHA-256 of the
+   canonical parent path and the user name. The system releases it when its holder ends. `exportBundle` holds it from the
+   last check of the target until the old bundle is removed; the search in step 7 runs again under it. Waiting is
+   bounded (`BundleOptions::swapWaitMs`, default 30 s), then `bundle.busy`.
+9. **Where the lock does not reach** (other user or computer on a shared folder): a folder rename onto an existing
+   bundle fails on every platform, so either the first export's second move or the put-back wins, never both. The
+   first export's failure branch now also accepts "the other side already put the old bundle back".
+10. `BundleResult::notes` carries plain sentences: bundle put back, left-over previous folder kept. The CLI prints them
+    as `bundle_note:` lines, `studio export` as an optional `notes` list, the Studio in its question and status bar.
+    Nothing is printed or written for a normal export, and no file in the bundle changes.
+11. The Studio calls `recoverInterruptedBundle` before it looks whether the target exists. The recovery catalogue gets
+    sentences for `bundle.interrupted` and `bundle.busy`.
+12. Tests: `BundleOptions::onSwapStep` (test hook, empty by default) is called at `before_moves`, `between_moves` and
+    `after_moves`. A child process ends itself there with `platform::terminateNow`, or waits there for the
+    two-exporter case. New file `tests/export/bundle_safety/bundle_interrupted_cases.cpp` in the same test program, with
+    its lines in the same hand-typed `expected.txt`.
+
+Constitution re-check for the amendment: pass (no deletion of a person's data, Qt-free core, hand-typed outcomes first, no
+new dependency, normal export bytes unchanged).
+
+## Design of amendment 002 (only a bundle may be replaced, 2026-12-12)
+
+13. `existingBundle(parentDir, name)` in `bundle_recovery.cpp` answers nothing, bundle, empty folder or other. `exportBundle`
+    refuses "other" at both of its checks; the CLI gives its `--replace` hint, and the Studio its question, only for a bundle
+    or an empty folder. The recovery catalogue gets a wording for "not a bundle".
+
 ## Complexity Tracking
 
 | Item | Why |
 |------|-----|
 | Edits outside the plan's file list (cli/main.cpp, gui/mainwindow.cpp, test callers) | FR-004 needs the consent at the callers; each edit is a few lines; reported to the lead (S19 note). |
+| Lock plus rename rules (amendment 001) | The lock alone does not reach other users or computers; the rename rules alone would let a second export disturb the first. |

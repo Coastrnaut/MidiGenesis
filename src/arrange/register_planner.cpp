@@ -113,7 +113,6 @@ bool bassLowest(const std::vector<const Track*>& ts, const std::vector<int>& shi
     return true;
 }
 
-std::string pitchName(int midi) { return theory::midiPitchName(midi); }
 
 CollisionStats statsFor(std::size_t pitchedNotes, const Masks& mk, const std::vector<int>& shift, const std::vector<std::size_t>& index) {
     CollisionStats s;
@@ -133,8 +132,6 @@ CollisionStats statsFor(std::size_t pitchedNotes, const Masks& mk, const std::ve
 }
 
 }  // namespace
-
-std::string bandText(const RegisterBand& b) { return b.valid() ? pitchName(b.low) + ".." + pitchName(b.high) : std::string(); }
 
 const std::vector<RegisterLane>& registerLanes() {
     static const std::vector<RegisterLane> lanes{{"low", {28, 45}}, {"mid", {43, 67}}, {"melody", {60, 84}}, {"high", {79, 93}}};
@@ -157,21 +154,6 @@ const RegisterLane& laneForRole(TrackRole role) {
         default: return lane("mid");
     }
 }
-
-RegisterBand roleWindow(TrackRole role) {
-    switch (role) {
-        case TrackRole::Bass: return {28, 52};
-        case TrackRole::Lead:
-        case TrackRole::Winds:
-        case TrackRole::Brass: return {55, 81};
-        case TrackRole::Pad:
-        case TrackRole::Strings: return {45, 91};
-        case TrackRole::Arpeggio: return {52, 91};
-        default: return {45, 79};
-    }
-}
-
-bool isPitchedTrack(const Track& t) { return t.role != TrackRole::Drums && t.role != TrackRole::Percussion; }
 
 CollisionStats registerCollisions(const Composition& c) {
     std::vector<const Track*> ts;

@@ -155,6 +155,29 @@ private slots:
         QVERIFY(!why.isEmpty());
         QVERIFY(dlg.summaryText().startsWith("Not applied"));
         QCOMPARE(dump(doc.comp()), dump(edited));
+        QVERIFY(!dlg.summaryText().contains("harmony"));  // MG-1623: no warning when no chord or key changed
+    }
+
+    // MG-1623: chords written over the planned bars after the dialog opened are named; nothing is applied.
+    void staleHarmonyIsNamed() {
+        StudioDocument doc;
+        doc.setComposition(crowded(), "load");
+        RegisterPlannerDialog dlg(&doc);
+        QVERIFY(dlg.plan().changed);
+        Composition edited = crowded();
+        ChordEvent e;
+        e.start = edited.timeMap.barToTick(1);
+        e.duration = edited.timeMap.ticksPerBar(1);
+        e.symbol = "F";
+        e.root = 5;
+        e.pitchClasses = {5, 9, 0};
+        edited.chords.push_back(e);
+        doc.setComposition(edited, "chord");
+        QString why;
+        QVERIFY(!dlg.applyProposal(&why));
+        QVERIFY2(dlg.summaryText().startsWith("Not applied") && why.endsWith("The harmony under this part changed after it was prepared: chords bars 2."),
+                 qPrintable(why));
+        QCOMPARE(dump(doc.comp()), dump(edited));
     }
 };
 

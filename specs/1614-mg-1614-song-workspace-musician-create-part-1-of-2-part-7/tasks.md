@@ -1,0 +1,38 @@
+# Tasks: Try another seed for a duplicate variant
+
+**Input**: design documents in `specs/1614-mg-1614-song-workspace-musician-create-part-1-of-2-part-7/`
+
+**Tests**: written and compiled, not run; every run is deferred to the final test run.
+
+## Phase 1: Setup
+
+- [X] T001 Register `backlog.cap_0223.ac07_duplicate_take_try_another_seed` for the slot `tryAnotherSeed` in the CMake list
+  of the window tests under tests/
+
+## Phase 2: User Story 1 - Replace a wasted variant (P1)
+
+**Independent test**: planted duplicate, use the action, other notes and another seed; earlier job unchanged.
+
+- [X] T002 [US1] Write the slot `tryAnotherSeed` in tests/gui/test_variant_generation_panel.cpp (SC-001, SC-004, FR-001, FR-009)
+- [X] T003 [US1] Add the button, the unused seed, the request and the comparison to src/gui/variant_generation_panel.h and .cpp
+  (FR-001 to FR-004, FR-008, FR-009)
+
+## Phase 3: User Story 2 - No endless or surprising retries (P1)
+
+**Independent test**: a generator that ignores the seed stops after 3; a provider-like one is called once.
+
+- [X] T004 [US2] Extend the slot with the two generators, read-only, another engine and a failed try (SC-002, SC-003)
+- [X] T005 [US2] Add the bounded repeat and the availability rules to src/gui/variant_generation_panel.cpp (FR-005 to FR-007)
+
+## Phase 4: Polish
+
+- [X] T006 Compile the touched targets, warnings as errors
+- [ ] T007 Run the new test (run deferred to the final test run)
+
+## Dependencies
+
+T003 before T005; T002 before T004.
+
+## Implementation Strategy
+
+Both stories ship together.

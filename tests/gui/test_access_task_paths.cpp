@@ -483,8 +483,17 @@ void TestAccessTaskPaths::focusCases() {
         QVERIFY(!p->exportButton()->isVisible());
         QWidget* expected = w.studioShell()->focusRecovery()->targetAfterLoss(p->exportButton());
         QVERIFY(expected && expected != p->exportButton());
-        QTRY_VERIFY(focus() == expected);
-        QVERIFY(record(w, QStringLiteral("hidden_by_state_export"), expected));
+        // MAC-TEST-008: the recovery runs on the next event-loop turn (FocusRecovery::schedule). When the offline job
+        // finishes first, Export MIDI is shown again before it runs, and the recovery correctly moves nothing
+        // (FocusRecovery::run: "shown again ... nothing lost"). Seen on loaded CI runners; each order is checked strictly.
+        QTRY_VERIFY(focus() == expected || p->exportButton()->isVisible());
+        if (focus() == expected) {
+            QVERIFY(record(w, QStringLiteral("hidden_by_state_export"), expected));
+        } else {
+            QVERIFY(p->flow().state() != FlowState::Creating);
+            QString why;
+            QVERIFY2(focusValid(w, &why), qPrintable(why));
+        }
         QVERIFY(waitFor([&] { return p->flow().state() != FlowState::Creating; }));
     }
     {  // dialog_closed: unsaved changes, Import MIDI idea, Escape on the question -> focus back on the opener

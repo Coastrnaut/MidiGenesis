@@ -28,6 +28,14 @@ int metricWeight(const Context& ctx, Tick t);
 // Errors: expr.infeasible, expr.budget, expr.unknown_strategy.
 Result<std::vector<Note>> expressionStrategy(const std::string& id, const StrategyInput& in, RandomStream& rng);
 
+// MG-1536: applies strategy `id`'s rule to given notes instead of a generated line
+// (contract: specs/1536-mg-1536-generation-engines-musician-create-part-1-of-2-part-2/contracts/shape-expression.md).
+// Note i of the result is note i of `notes`; only velocity, start, duration and articulation change, never the pitch,
+// and no note is added or removed. Durations stay >= 1. No ex_* rule shapes tempo map, sustain pedal or controllers.
+// Errors: expr.unknown_strategy, expr.infeasible (fewer than one bar or two beats per bar), expr.outside_window (a note
+// starting outside bars [in.startBar, in.startBar + in.bars)).
+Result<std::vector<Note>> shapeExpression(const std::string& id, const std::vector<Note>& notes, const StrategyInput& in, RandomStream& rng);
+
 // Appends the six MG-248 strategies (ex_*). Called at the end of registerBuiltinStrategies.
 void registerExpressionStrategies(GeneratorRegistry& r);
 

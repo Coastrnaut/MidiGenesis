@@ -7,6 +7,7 @@
 // the whole window [leadIn start, leadOut end) on the transport; nothing about the song, the mixer or the material
 // changes (the same render is reused). Pure: no Qt, no audio device, no network; part of mg_core.
 #include <string>
+#include <vector>
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -25,5 +26,22 @@ struct LoopRegion {
 // Errors: transport.loop_bars (fromBar < 1, toBar < fromBar or beyond the song), transport.loop_context (negative
 // lead-in/out or more than 8 bars each).
 Result<LoopRegion> planLoopRegion(const Composition& song, int fromBar, int toBar, int leadInBars = 1, int leadOutBars = 1);
+
+// MG-1427: an audition of several passes. The lead-in is heard once; every pass ends after the lead-out.
+inline constexpr int kMaxLoopPasses = 64;
+inline constexpr int kMaxLoopTranspose = 24;  // semitones up or down
+struct LoopPass {
+    int number = 1;            // 1-based
+    Tick start = 0, end = 0;   // on the song's timeline, half open
+    double startSeconds = 0, endSeconds = 0;
+};
+// Pass 1 starts at the lead-in (region.contextStart), every later pass at region.regionStart; all end at
+// region.contextEnd. Error: transport.loop_passes (not 1..kMaxLoopPasses).
+Result<std::vector<LoopPass>> planLoopPasses(const LoopRegion& region, int passes);
+// A copy of `song` in which the notes that start in [regionStart, regionEnd) are shifted by `semitones`; only their
+// pitch changes. Drum tracks (channel 10 or the Drums role) keep their notes: there a number names an instrument.
+// Errors: transport.loop_transpose (beyond kMaxLoopTranspose), transport.loop_transpose_range (a shifted note would
+// leave 0..127; names the track, the bar and the note).
+Result<Composition> transposedAudition(const Composition& song, const LoopRegion& region, int semitones);
 
 }  // namespace mg::transport

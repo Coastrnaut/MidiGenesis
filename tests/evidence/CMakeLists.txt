@@ -500,3 +500,27 @@ add_test(NAME evidence.kit_regen_arms
          COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit"
                  "-DWORK=${CMAKE_BINARY_DIR}/evidence/kit_regen_arms" -P "${CMAKE_CURRENT_LIST_DIR}/kit/regen_arms.cmake")
 set_tests_properties(evidence.kit_regen_arms PROPERTIES LABELS evidence TIMEOUT 600)
+
+# MG-1506: kit verify on split bundles, SHA256SUMS lists and sealed names; mg_kit_plant_bundle writes the planted bundle
+# folders.
+add_executable(mg_kit_plant_bundle "${CMAKE_CURRENT_LIST_DIR}/kit/records/plant_bundle.cpp")
+target_link_libraries(mg_kit_plant_bundle PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_kit_plant_bundle)
+foreach(_mg_rec bundle_parts sha256sums sealed_names)
+    add_test(NAME evidence.kit_records_${_mg_rec}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DPLANT=$<TARGET_FILE:mg_kit_plant_bundle>"
+                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit" "-DWORK=${CMAKE_BINARY_DIR}/evidence/kit_records_${_mg_rec}"
+                     -DMODE=${_mg_rec} -P "${CMAKE_CURRENT_LIST_DIR}/kit/records.cmake")
+    set_tests_properties(evidence.kit_records_${_mg_rec} PROPERTIES LABELS evidence TIMEOUT 600)
+endforeach()
+
+# MG-1510: harmonise-compare on a planted eight-bar melody: several families of chord methods, and the refusal when only
+# one family is left.
+add_executable(mg_evidence_harmonise_test "${CMAKE_CURRENT_LIST_DIR}/harmonise/test_harmonise.cpp")
+target_link_libraries(mg_evidence_harmonise_test PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_harmonise_test)
+foreach(_mg_harm families one_family_refused)
+    add_test(NAME evidence.harmonise_${_mg_harm}
+             COMMAND mg_evidence_harmonise_test ${_mg_harm} "${CMAKE_BINARY_DIR}/evidence/harmonise_${_mg_harm}")
+    set_tests_properties(evidence.harmonise_${_mg_harm} PROPERTIES LABELS evidence TIMEOUT 300)
+endforeach()

@@ -7,6 +7,7 @@
 #include "cli.h"
 #include "experiments.h"
 #include "pyfmt.h"
+#include "refusals.h"
 #include "midigenesis/core/platform.h"
 
 #include <algorithm>
@@ -593,6 +594,53 @@ Json bundleWrite(const fs::path& run, const fs::path& out) {
 }
 
 Json bundleVerify(const fs::path& zip) { return verifyArchive(readArchive(zip), bundleName(zip)); }
+
+BundleContent bundleVerifyBytes(const std::string& bytes) {
+    BundleContent out;
+    const auto [archive, zipError] = zipRead(bytes);
+    if (!archive) {
+        out.error = zipError.message;
+        return out;
+    }
+    Listed list;
+    try {
+        list = readManifest(*archive, "bundle.zip");
+    } catch (const EvidenceError& e) {
+        out.error = e.what();
+        return out;
+    }
+    out.manifest = *archive->find("bundle-manifest.json");
+    std::set<std::string> listed;
+    std::vector<Json> rows;
+    for (const auto& [path, row] : list.rows) {
+        rows.push_back(row);
+        const std::string name = path.asString();
+        listed.insert(name);
+        if (hasSealedName(name)) {
+            ++out.skipped;
+            continue;
+        }
+        bool goodCrc = true;
+        const std::string* data = archive->find(name, &goodCrc);
+        if (!data) {
+            out.mismatches.push_back({name, "missing"});
+            continue;
+        }
+        ++out.files;
+        if (!goodCrc) out.mismatches.push_back({name, "damaged (check sum of the archive)"});
+        else if (!pyEqual(Json(static_cast<std::int64_t>(data->size())), row["size"])) out.mismatches.push_back({name, "size"});
+        else if (!pyEqual(Json(sha256(*data)), row["sha256"])) out.mismatches.push_back({name, "sha256"});
+    }
+    for (const auto& entry : archive->entries) {
+        const std::string& name = entry.first;
+        if (name == "bundle-manifest.json" || listed.count(name)) continue;
+        if (hasSealedName(name)) ++out.skipped;
+        else out.mismatches.push_back({name, "unlisted"});
+    }
+    for (const std::string part : {"content", "environment"})
+        if (!pyEqual(Json(partRoot(rows, part)), list.man[part + "_root"])) out.mismatches.push_back({part + "_root", "root"});
+    return out;
+}
 
 std::map<std::string, std::string> openBundle(const fs::path& zip) {
     const ZipArchive z = readArchive(zip);

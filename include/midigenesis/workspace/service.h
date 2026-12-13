@@ -40,6 +40,10 @@ inline constexpr const char* kLockOverrideAuthor = "user:lock-override";        
 inline constexpr const char* kLockOverrideScriptAuthor = "script:lock-override";       // no terminal, no agent marker
 inline constexpr const char* kLockOverrideAgentSessionAuthor = "agent-session:lock-override";  // an agent's shell
 
+// MG-1392: author of a version read from a file that was changed in another program (midi_reimport.h). Read back as a
+// person (RevisionMetadata::authorType User).
+inline constexpr const char* kImportAuthor = "import";
+
 // MG-1226: who drives a command-line caller (cli_driver.h classifies it; never read from a request payload).
 enum class CliDriver { Person, Script, AgentSession };
 std::string_view cliDriverName(CliDriver d);  // person | script | agent_session
@@ -59,7 +63,10 @@ struct Actor {
     bool lockOverride = false;
     // MG-1226: the real driver of a command-line caller; the library default is Script (never the person).
     CliDriver driver = CliDriver::Script;
-    std::string label() const;  // "user" | "agent:<role>" | "system"
+    // MG-1392: the person brings in a file that was changed in another program. Every rule for a person applies; only
+    // the recorded author differs ("import"), so the history tells an imported version from an edit made here.
+    bool fileImport = false;
+    std::string label() const;  // "user" | "import" | "agent:<role>" | "system"
     static Actor user() { return {ActorKind::User, {}}; }
     static Actor agent(std::string role) { return {ActorKind::Agent, std::move(role)}; }
     static Actor system() { return {ActorKind::System, {}}; }

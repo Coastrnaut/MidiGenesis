@@ -16,7 +16,7 @@ Counts are reported per kind and never summed.
 | Mutation operators | 66 | `evolve.operators` |
 | Crossover kinds | 5 | `evolve.operators` |
 | Arrangement templates (aliases not counted) | 108 | `arrangement.templates` |
-| Metrics (measurements, not operations; not counted toward the target) | 132 | `metrics.catalog` |
+| Metrics (measurements, not operations; not counted toward the target) | 133 | `metrics.catalog` |
 
 - Aliases: 0 (two tools with equal input schema, output schema, capabilities and class; must be 0).
 - Variants: 5 (same output schema, capabilities and class as another tool, with a strict subset of its inputs; counted as tool
@@ -65,7 +65,7 @@ Counts are reported per kind and never summed.
 | `evolve.rank` | Rank versions on objectives | read_only | score.read | objectives, project_id, session_id | candidates, guards, include_project, require_gate, unknown_policy |
 | `evolve.recombine` | Preview a recombination | read_only | score.read | kind, project_id, seed, session_id | candidate_a, candidate_b, track |
 | `evolve.refine` | Preview a local refinement | read_only | score.read | method, objectives, project_id, seed, session_id | bars, candidate_id, guards, iterations, ops, require_gate, start_bar, track |
-| `evolve.refine_keep` | Refine and keep the best as a candidate | candidate_write | candidate.write, score.read | method, objectives, project_id, seed, session_id | bars, candidate_id, guards, iterations, ops, require_gate, start_bar, track |
+| `evolve.refine_keep` | Refine and keep the best as a candidate | candidate_write | candidate.write, score.read | method, objectives, project_id, seed, session_id | bars, candidate_id, guards, iterations, operators_version, ops, require_gate, start_bar, track |
 | `evolve.search` | Run a bounded evolutionary search | candidate_write | candidate.write, score.read | base_revision, genes, objectives, project_id, seed, session_id | candidate_id, compact, generations, guards, keep, max_evaluations, population, require_gate |
 | `export.audio_preview` | Render a local audio preview | export | export.render, score.read | project_id, session_id | candidate_id, include_wav, seconds |
 | `export.midi` | Export a Standard MIDI File | export | export.render, score.read | project_id, session_id | candidate_id |

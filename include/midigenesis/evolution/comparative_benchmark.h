@@ -87,7 +87,7 @@ inline constexpr std::size_t kMaxTurnDiagnostics = 100;
 struct TurnRecord {
     int turn = 0;                          // 1-based
     std::string kind;                      // "first" | "repair"
-    bool accepted = false;
+    bool accepted = false;                 // yes/no: this plan answer passed its checks (Cell::accepted is a count)
     std::vector<std::string> diagnostics;  // <= kMaxTurnDiagnostics
     int diagnosticCount = 0;
     bool operator==(const TurnRecord&) const = default;
@@ -100,6 +100,8 @@ struct Cell {
     std::string error;
     std::map<std::string, std::optional<double>> outcomes;   // O1..O5 -> value (nullopt = unknown)
     std::string midiSha256;
+    // `accepted` counts the refinement proposals the search kept. It is not a number of accepted songs; arms without
+    // refinement have 0.
     int evaluations = 0, proposals = 0, accepted = 0;
     double fitnessStart = 0.0, fitnessEnd = 0.0;
     std::string note;

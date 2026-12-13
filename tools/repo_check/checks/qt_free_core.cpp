@@ -233,6 +233,9 @@ Result check(const fs::path& root) {
         const auto lines = splitLines(text);
         for (std::size_t ln = 0; ln < lines.size(); ++ln) {
             const std::string& line = lines[ln];
+            // Both patterns below need the literal "include"; skipping the other lines changes no result (MAC-TT-1:
+            // the per-line regex searches were most of this check's time and of the repo_check self-test).
+            if (line.find("include") == std::string::npos) continue;
             std::vector<std::string> hits;
             std::smatch m;
             if (std::regex_search(line, m, includeRe, std::regex_constants::match_continuous))

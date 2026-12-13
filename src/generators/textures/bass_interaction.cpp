@@ -302,6 +302,68 @@ RV bassInteraction(const std::string& id, const StrategyInput& in, RandomStream&
     return it->second(g.value(), rng);
 }
 
+// MG-1543: independent bass line over a root line's rhythm.
+RV independentBassLine(const std::vector<Note>& rootLine, const StrategyInput& in) {
+    if (in.low > in.high) return RV::fail("bass_interaction.infeasible", "the bass register is empty");
+    V line = rootLine;
+    std::stable_sort(line.begin(), line.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
+    V out = line;
+    if (line.empty()) return out;
+    // The chord a note belongs to: the first chord starting while it sounds (an anticipation), else the chord at its start.
+    auto chordOf = [&](const Note& n) -> const ChordEvent* {
+        const ChordEvent* next = nullptr;
+        for (const auto& ch : in.ctx.chords)
+            if (ch.start > n.start && ch.start < n.end() && (!next || ch.start < next->start)) next = &ch;
+        return next ? next : in.ctx.chordAt(n.start);
+    };
+    auto tonesOf = [&](const ChordEvent& ch, bool root) {
+        std::vector<int> v;
+        for (int p = std::max(0, in.low); p <= std::min(127, in.high); ++p)
+            if (hasPc(ch.pitchClasses, p) && (pc(p) == pc(ch.root)) == root) v.push_back(p);
+        return v;
+    };
+    std::vector<const ChordEvent*> chords(line.size(), nullptr);
+    std::vector<bool> firstUnder(line.size(), false);
+    int prev = -1;
+    const ChordEvent* prevChord = nullptr;
+    for (std::size_t i = 0; i < line.size(); ++i) {
+        const ChordEvent* ch = chordOf(line[i]);
+        chords[i] = ch;
+        if (!ch || ch->pitchClasses.empty()) {
+            prev = out[i].pitch;
+            prevChord = ch;
+            continue;
+        }
+        firstUnder[i] = ch != prevChord;
+        const int ref = prev < 0 ? line[i].pitch : prev;
+        const auto roots = tonesOf(*ch, true), others = tonesOf(*ch, false);
+        std::vector<int> cands = firstUnder[i] ? roots : (others.empty() ? roots : others);
+        if (cands.empty()) cands = others;
+        if (!cands.empty()) {
+            cands = byDistance(cands, ref);
+            int p = cands.front();
+            if (!firstUnder[i] && p == prev && cands.size() > 1) p = cands[1];
+            out[i].pitch = p;
+        }
+        prev = out[i].pitch;
+        prevChord = ch;
+    }
+    bool same = true;
+    for (std::size_t i = 0; i < line.size() && same; ++i) same = out[i].pitch == line[i].pitch;
+    if (same) {
+        // One note takes a non-root chord tone: the first note that is not first under its chord, else any.
+        for (int pass = 0; pass < 2 && same; ++pass)
+            for (std::size_t i = 0; i < line.size() && same; ++i) {
+                if (!chords[i] || (pass == 0 && firstUnder[i])) continue;
+                const auto others = tonesOf(*chords[i], false);
+                if (others.empty()) continue;
+                out[i].pitch = byDistance(others, line[i].pitch).front();
+                same = out[i].pitch == line[i].pitch;
+            }
+    }
+    return out;
+}
+
 void registerBassInteractionStrategies(GeneratorRegistry& r) {
     struct Def { const char* id; const char* name; const char* desc; };
     const Def defs[] = {

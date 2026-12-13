@@ -117,6 +117,26 @@ add_test(NAME cli.midi_export_bad_map COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_F
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_negative.cmake")
 set_tests_properties(cli.midi_export_reserved_lane cli.midi_export_bad_profile cli.midi_export_bad_map PROPERTIES
     FIXTURES_REQUIRED production_midi_pkg PASS_REGULAR_EXPRESSION "midi_export_negative: OK")
+# MG-1390: one muted track with music, one without; the song file, the stems, stems.json and the checklist agree.
+add_test(NAME cli.midi_export.exclude_muted_song_file COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DORACLE=$<TARGET_FILE:mg_oracle_smf>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/midi_export_exclude_muted"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_exclude_muted.cmake")
+set_tests_properties(cli.midi_export.exclude_muted_song_file PROPERTIES TIMEOUT 120
+    PASS_REGULAR_EXPRESSION "midi_export_exclude_muted: OK")
+# MG-1387: two versions rendered for an A/B comparison, loudness matched or not.
+mg_test_program(mg_core_tests render_ab_loudness_check core_standalone/render_ab_loudness_check.cpp)
+target_link_libraries(render_ab_loudness_check PRIVATE mg_core)
+mg_apply_flags(render_ab_loudness_check)
+add_test(NAME cli.render.ab_loudness_match COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DTESTS=$<TARGET_FILE:mg_core_tests>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/render_ab_loudness"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/render_ab_loudness.cmake")
+set_tests_properties(cli.render.ab_loudness_match PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "render_ab_loudness: OK")
+# MG-1427: the loop audition command (the passes and the shift themselves: core.loop_region.lead_in_first_pass_and_transpose).
+add_test(NAME cli.render.loop_audition COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/render_loop_audition" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/render_loop_audition.cmake")
+set_tests_properties(cli.render.loop_audition PROPERTIES TIMEOUT 120
+    PASS_REGULAR_EXPRESSION "render_loop_audition: OK")
 # C++ oracles since MG-861 (R6-286): mg_oracle_smf (independent SMF reader and production oracle, its built-in reader
 # self-test) and the CMake negative-control driver that tampers copies of the reference export (tests/oracles/fileformat).
 add_test(NAME oracle.production_midi COMMAND mg_oracle_smf
@@ -143,6 +163,64 @@ target_link_libraries(recipes_check PRIVATE mg_core)
 mg_apply_flags(recipes_check)
 add_test(NAME core.recipes COMMAND mg_core_tests recipes_check)
 set_tests_properties(core.recipes PROPERTIES PASS_REGULAR_EXPRESSION "recipes_check: OK" TIMEOUT 300)
+
+# MG-1444: recipe descriptions state where they differ from the base preset; copied preset text and descriptions naming
+# no difference are caught by the catalogue check. Written and compiled; run in the owner's final test run.
+mg_test_program(mg_core_tests recipe_description_check core_standalone/recipe_description_check.cpp)
+target_link_libraries(recipe_description_check PRIVATE mg_core)
+mg_apply_flags(recipe_description_check)
+add_test(NAME core.recipes.differs_from_preset_stated COMMAND mg_core_tests recipe_description_check)
+set_tests_properties(core.recipes.differs_from_preset_stated PROPERTIES PASS_REGULAR_EXPRESSION "recipe_description_check: OK" TIMEOUT 300)
+
+# MG-1536: the six ex_* expression strategies shape a given part without changing pitches or adding notes.
+# Written and compiled; run in the owner's final test run.
+mg_test_program(mg_core_tests expression_shaping_check core_standalone/expression_shaping_check.cpp)
+target_link_libraries(expression_shaping_check PRIVATE mg_core)
+mg_apply_flags(expression_shaping_check)
+add_test(NAME backlog.cap_0180.ac02_expression_shapes_existing_notes COMMAND mg_core_tests expression_shaping_check)
+set_tests_properties(backlog.cap_0180.ac02_expression_shapes_existing_notes PROPERTIES PASS_REGULAR_EXPRESSION "expression_shaping_check: OK" TIMEOUT 300)
+
+# MG-1537: melody generation keeps fixed anchor notes and joins them inside the register with leaps of at most 7.
+# Written and compiled; run in the owner's final test run.
+mg_test_program(mg_core_tests melody_anchor_check core_standalone/melody_anchor_check.cpp)
+target_link_libraries(melody_anchor_check PRIVATE mg_core)
+mg_apply_flags(melody_anchor_check)
+add_test(NAME backlog.cap_0180.ac03_melody_keeps_anchor_notes COMMAND mg_core_tests melody_anchor_check)
+set_tests_properties(backlog.cap_0180.ac03_melody_keeps_anchor_notes PROPERTIES PASS_REGULAR_EXPRESSION "melody_anchor_check: OK" TIMEOUT 300)
+
+# MG-1539: every built-in lead engine follows the chords in chord-following mode (strong beats on chord tones).
+# Runs every lead engine three times; written and compiled; run in the owner's final test run.
+mg_test_program(mg_core_tests lead_chord_follow_check core_standalone/lead_chord_follow_check.cpp)
+target_link_libraries(lead_chord_follow_check PRIVATE mg_core)
+mg_apply_flags(lead_chord_follow_check)
+add_test(NAME backlog.cap_0180.ac05_every_lead_engine_follows_chords COMMAND mg_core_tests lead_chord_follow_check)
+set_tests_properties(backlog.cap_0180.ac05_every_lead_engine_follows_chords PROPERTIES PASS_REGULAR_EXPRESSION "lead_chord_follow_check: OK" TIMEOUT 600)
+
+# MG-1541: the backtracking cantus harmonisation reports the candidates it rejected and the rule each broke.
+# Written and compiled; run in the owner's final test run.
+mg_test_program(mg_core_tests cantus_trace_check core_standalone/cantus_trace_check.cpp)
+target_link_libraries(cantus_trace_check PRIVATE mg_core)
+mg_apply_flags(cantus_trace_check)
+add_test(NAME backlog.cap_0180.ac07_cantus_backtracking_shows_rejects COMMAND mg_core_tests cantus_trace_check)
+set_tests_properties(backlog.cap_0180.ac07_cantus_backtracking_shows_rejects PROPERTIES PASS_REGULAR_EXPRESSION "cantus_trace_check: OK" TIMEOUT 300)
+
+# MG-1543 (MG-1538 merged): seed notes, verse theme reuse with re-fit, independent bass line.
+# Written and compiled; run in the owner's final test run.
+mg_test_program(mg_core_tests seed_note_check core_standalone/seed_note_check.cpp)
+target_link_libraries(seed_note_check PRIVATE mg_core)
+mg_apply_flags(seed_note_check)
+add_test(NAME backlog.cap_0181.ac01_engine_seed_sensitivity_reported COMMAND mg_core_tests seed_note_check)
+set_tests_properties(backlog.cap_0181.ac01_engine_seed_sensitivity_reported PROPERTIES PASS_REGULAR_EXPRESSION "seed_note_check: OK" TIMEOUT 900)
+mg_test_program(mg_core_tests verse_theme_reuse_check core_standalone/verse_theme_reuse_check.cpp)
+target_link_libraries(verse_theme_reuse_check PRIVATE mg_core)
+mg_apply_flags(verse_theme_reuse_check)
+add_test(NAME backlog.cap_0181.ac02_verse_theme_restated_and_refit COMMAND mg_core_tests verse_theme_reuse_check)
+set_tests_properties(backlog.cap_0181.ac02_verse_theme_restated_and_refit PROPERTIES PASS_REGULAR_EXPRESSION "verse_theme_reuse_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests independent_bass_check core_standalone/independent_bass_check.cpp)
+target_link_libraries(independent_bass_check PRIVATE mg_core)
+mg_apply_flags(independent_bass_check)
+add_test(NAME backlog.cap_0181.ac04_independent_bass_differs_in_pitch_only COMMAND mg_core_tests independent_bass_check)
+set_tests_properties(backlog.cap_0181.ac04_independent_bass_differs_in_pitch_only PROPERTIES PASS_REGULAR_EXPRESSION "independent_bass_check: OK" TIMEOUT 300)
 # MG-1069 (Round 8 F19-b): recipe lifecycle rules (promotion, refusals, staleness, demotion, pairs, retirement).
 mg_test_program(mg_core_tests recipe_lifecycle_check core_standalone/recipe_lifecycle_check.cpp)
 target_link_libraries(recipe_lifecycle_check PRIVATE mg_core)

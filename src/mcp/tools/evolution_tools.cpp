@@ -899,8 +899,16 @@ ToolOutcome refinePreview(const Json& a, ToolContext& ctx) { return refineRun(a,
 
 // MG-626 (MCP trial P1): the same deterministic refinement as evolve.refine, then its best state is kept as a session
 // candidate (origin evolve_refine; the request is its replay). Refused with nothing stored when the run changed nothing
-// or when locked material would change.
+// or when locked material would change. MG-1507: the request names the operator set it was made for. Another one, or none,
+// is refused: the same request would give other notes than the candidate it is meant to re-create.
 ToolOutcome refineKeep(const Json& a, ToolContext& ctx) {
+    const std::string operators = a["operators_version"].asString("");
+    if (operators != evo::kMutationCatalogVersion)
+        return fail("mcp.evolve.operators_version",
+                    (operators.empty() ? std::string("the request names no operators_version")
+                                       : "the request was made for operators_version " + operators + ", which this version does not have") +
+                        "; give " + evo::kMutationCatalogVersion + " to start a new refinement. An older request cannot be repeated; "
+                        "the songs made so far stay valid. Nothing was stored", "/operators_version");
     Composition best;
     ToolOutcome o = refineRun(a, ctx, &best);
     if (o.isError) return o;
@@ -1105,6 +1113,10 @@ void registerEvolutionTools(ToolRegistry& r) {
             {"score.read"}, SideEffect::ReadOnly, refinePreview);
     {  // MG-626: keep the refinement's best state as a candidate
         Json keepIn = r.find("evolve.refine")->inputSchema;
+        // Not in `required`: the schema check would refuse a request without it with no word about the reason (refineKeep says it).
+        keepIn["properties"]["operators_version"] =
+            stringSchema(1, 32, std::string("always give this: the set of mutation operators the request is for, now ") + evo::kMutationCatalogVersion,
+                         "^[a-z0-9.]{1,32}$");
         Json keepOut = r.find("evolve.refine")->outputSchema;
         keepOut["properties"]["candidate_id"] = parse(R"({"type":"string","pattern":"^c_[0-9a-f]{32}$"})");
         keepOut["properties"]["candidate_revision"] = parse(R"({"type":"string","maxLength":67})");

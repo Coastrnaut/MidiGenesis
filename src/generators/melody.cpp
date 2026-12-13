@@ -159,6 +159,23 @@ StrategyFn withChordSnap(StrategyFn fn) {
     };
 }
 
+// MG-1539: chord-following mode for any registered strategy (no engine is changed).
+bool isLeadEngine(const StrategyInfo& s) { return std::find(s.roles.begin(), s.roles.end(), TrackRole::Lead) != s.roles.end(); }
+
+Result<std::vector<Note>> runFollowingChords(const GeneratorRegistry& reg, const std::string& id, StrategyInput input,
+                                             const RandomStream& seedStream) {
+    auto info = reg.info(id);
+    if (!info) return info.error();
+    const auto& params = info.value().params;
+    if (std::any_of(params.begin(), params.end(), [](const ParamSpec& p) { return p.name == "chord_snap"; }))
+        input.params["chord_snap"] = 1.0;
+    auto out = reg.run(id, input, seedStream);
+    if (!out) return out;
+    std::vector<Note> notes = std::move(out).value();
+    snapStrongBeatsToChordTones(notes, input.ctx, input.low, input.high);
+    return notes;
+}
+
 // ---------------- MG-031 ----------------
 Result<std::vector<Note>> generatePhrase(const PhraseSpec& s, const Context& ctx, RandomStream& rng) {
     using R = Result<std::vector<Note>>;

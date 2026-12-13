@@ -10,6 +10,7 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/evolution/mutation_catalog.h"
 #include "midigenesis/evolution/staged_campaign.h"
 
 using namespace mg;
@@ -173,6 +174,38 @@ private slots:
         QVERIFY(writeTextAtomic(cpPath, saved, false).ok());
         QVERIFY(writeTextAtomic(dir + "/jobs/synthwave-0/evolve.json", "{}", false).ok());
         QCOMPARE(resumeStagedCampaign(dir).error().code, std::string("campaign.artifact_mismatch"));
+    }
+    void anotherOperatorSetIsNotContinued() {
+        // MG-1507: the variation operators changed, so a campaign of the first set cannot go on; its songs stay usable.
+        const std::string dir = freshDir("operators");
+        StagedOptions five; five.maxStages = 5;  // the first job is finished, the second is not
+        QVERIFY(runStagedCampaign(smallCampaign(), dir, five).ok());
+        const std::string path = dir + "/checkpoint.json";
+        const std::string saved = readFile(path);
+        QCOMPARE(Json::parse(saved).value()["operatorsVersion"].asString(), std::string(kMutationCatalogVersion));
+        for (const bool named : {true, false}) {
+            QVERIFY(writeTextAtomic(path, saved, false).ok());
+            rewriteIntegrity(path, [named](Json& j) {
+                if (named) {
+                    j["operatorsVersion"] = "mg.mutations.v1";
+                    return;
+                }
+                Json without = Json::object();
+                for (const auto& [key, value] : j.asObject()) if (key != "operatorsVersion") without[key] = value;
+                j = without;
+            });
+            const std::string planted = readFile(path);
+            for (const auto& refused : {resumeStagedCampaign(dir), runStagedCampaign(smallCampaign(), dir)}) {
+                QVERIFY(!refused.ok());
+                QCOMPARE(refused.error().code, std::string("campaign.operators_version"));
+                QVERIFY(refused.error().message.find("start the campaign again") != std::string::npos);
+                QVERIFY(refused.error().message.find("songs made so far stay valid") != std::string::npos);
+            }
+            QCOMPARE(readFile(path), planted);  // refused before anything ran
+            const auto songs = exportFinalists(dir, 1);
+            QVERIFY2(songs.ok(), songs.ok() ? "" : songs.error().message.c_str());
+            QCOMPARE(songs->finalists.size(), std::size_t(1));
+        }
     }
     void configErrors() {
         auto code = [](const auto& r) { return r.ok() ? std::string("ok") : r.error().code; };

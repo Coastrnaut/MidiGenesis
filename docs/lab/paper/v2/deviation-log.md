@@ -265,3 +265,12 @@ Approval: Owner in the research session, 2026-12-09 23:09 EST ('yes i approve th
 
 69. **2026-12-12, E15: the operator-log reason is corrected by an appended line (follows item 65).** operator.log:133 (E15-r4) and :19 (E15-r3) give "runner timeout". Item 65 and research §171/§172 give the recorded reason: the end-of-run bundle failure ('would need zip64') after all steps completed. On 2026-12-12 at 13:37:35 EST the lead appended a correction line to C:/GIT/MidiGenesis-out/rc1/offline/operator.log. The earlier lines are not rewritten. E15 stays not_run for RC1. In the results registry, E15 shows not_run with an empty reason, because there is no result.json.
    - *Approval.* Research XC-09 discrepancy 2 (xc08-10-checks.md) and §171/§172; lead record, append-only.
+
+74. **2026-12-12, Linux reproduction, leg A-L3: entries E05 and E10 ran in a second attempt.** Label beside both outcomes: "stopped by our own check; second attempt".
+   - *What happened.* A helper check of ours compared a relative source folder as text and didn't resolve it. It stopped E05 and E10 after about 2 seconds each, although the folder was right. Neither attempt produced a result file, so nothing had been compared. Both stopped folders are kept (A-L3/E-05 and A-L3/E-10).
+   - *Second attempt.* Run once into the separate folder A-L3-a2, 18:40:51 to 18:42:31 EST, with the same commands, programs, inputs and time limits. Only the check was corrected (watch_root2.py, sha256 619f0e56d76a65c62459c7ac04c73cd683dae45bd1da72f0ec3e37ee400e6f2c), and it was shown to still stop a folder outside the allowed one. Research allowed this before the start, because no result existed that a rerun could replace.
+   - *Results.* E05 support in the record and on Linux; E10 null in both. Every value of result.json is equal except the labels `mode` and `of_record`. For E10, raw.json and all 288 songs are equal too.
+   - *Counts of the main group.* 28 of 30 entries ended in the first attempt, 2 in the second. The timing group (E06, E29, E41, E46, E49) is still open. No paid request, and the five spend files are unchanged.
+   - *Numbering.* Items 67 to 73 are only in docs/lab/paper/deviations.md. This item is in both logs, as research asked.
+   - *Approval.* Research rulings §229 (allowed), §235 and §237 (accepted), research/paper 8518991d6; lead record, append-only.
+   - *Correction to "Numbering", 2026-12-12.* It was right on main when it was written. On the integration branch, items 67 to 69 are in this log too, so only items 70 to 73 are missing here.
