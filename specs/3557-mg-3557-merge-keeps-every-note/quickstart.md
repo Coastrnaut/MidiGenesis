@@ -7,4 +7,18 @@
 
 ## Hand trial
 
-To be filled in by task T010.
+Done on 2026-12-13 with a made-up song (bass 32 notes, lead 24 notes) in a new workspace. `midigenesis_ws command` made the versions:
+`renamed` (other name and one bend), `edited` (one note changed), `gone` (lead removed), `low` (one bass note changed).
+
+| Merge | Questions before | Questions now | Keep current | Take incoming | Take base |
+|---|---|---|---|---|---|
+| `gone` into `renamed` | 1 (track) | 1 (track) | 24 notes, 1 bend | no track | 24 notes |
+| `renamed` into `gone` | 1 (track) | 1 (track) | no track | 24 notes, 1 bend | 24 notes |
+| `gone` into `edited` | 2 (track, note) | 1 (track) | 24 notes | no track | 24 notes |
+| `edited` into `gone` | 1 (note only) | 1 (track) | no track | 24 notes | 24 notes |
+
+The bass had 32 notes in every result. The questions were read with `midigenesis_ws merge`. No command can answer them, so a small helper
+outside the repository called the same functions as the app for the answers.
+
+Merges without a question (`edited` into `low`, `low` into `renamed`, `gone` into `low`), stored with the program before and after this
+feature: the same fingerprint of the song each time.
