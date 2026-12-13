@@ -35,11 +35,45 @@ std::string_view aiFlowStepLabel(AiFlowStep s) {
 
 int aiFlowStepNumber(AiFlowStep s) { return static_cast<int>(s) + 1; }
 
-// MG-1982: "" without flags.
-static std::string planFlagsNote(const std::vector<analysis::SongFlag>& flags) {
-    if (flags.empty()) return {};
-    return std::string(analysis::countsApart(flags) ? "This plan is valid, but it is not counted as a success: " : "Please check the plan: ") +
-           analysis::songFlagsText(flags) + ".";
+namespace {
+
+// The first three messages; the status line of the window has to stay readable.
+std::string firstMessages(const std::vector<std::string>& messages) {
+    constexpr std::size_t kShown = 3;
+    std::string s;
+    for (std::size_t i = 0; i < messages.size() && i < kShown; ++i) s += (i == 0 ? "" : "; ") + messages[i];
+    if (messages.size() > kShown) s += "; and " + std::to_string(messages.size() - kShown) + " more";
+    return s;
+}
+
+std::string planFlagsNote(const std::vector<analysis::SongFlag>& flags) {
+    std::vector<std::string> problems, hints;
+    bool noNotes = false;
+    for (const auto& f : flags) {
+        (f.countsApart ? problems : hints).push_back(f.message);
+        if (f.code == analysis::kFlagNoNotes) noNotes = true;
+    }
+    std::string s;
+    if (!problems.empty())
+        s = "Look at this plan before you approve it: " + firstMessages(problems) + ". Ask for a new plan, or approve this one and " +
+            (noNotes ? "add a track with notes yourself." : "write the missing or other notes yourself.");
+    if (!hints.empty()) s += (s.empty() ? "" : " ") + std::string("Hint: ") + firstMessages(hints) + ".";
+    return s;
+}
+
+void addSentence(std::string& text, const std::string& sentence) {
+    if (!text.empty() && !sentence.empty()) text += " ";
+    text += sentence;
+}
+
+}  // namespace
+
+std::string planReviewNote(const std::vector<analysis::SongFlag>& flags, const std::vector<orch::PlanPart>& translation,
+                           const orch::PlanRepairReport& repair) {
+    std::string note = planFlagsNote(flags);
+    if (const std::string lost = orch::planTranslationText(translation); !lost.empty()) addSentence(note, "Brief and plan differ: " + lost + ".");
+    if (const std::string dropped = orch::planRepairText(repair); !dropped.empty()) addSentence(note, "The repair dropped: " + dropped + ".");
+    return note;
 }
 
 Result<AiFlowSnapshot> flowSnapshot(ws::WorkspaceService& song, std::string_view branch) {
@@ -79,15 +113,9 @@ Result<AiFlowSnapshot> flowSnapshot(ws::WorkspaceService& song, std::string_view
         case orch::LlmPlanStatus::NeedsRepair:
             snap.step = v.adoptedPlan ? AiFlowStep::Generate : AiFlowStep::Review;
             // Research mismatch item 11b: a plan tempo or metre that differs from the brief is announced, never adopted silently.
-            if (!v.adoptedPlan)
-                for (const auto& d : v.divergences) snap.note += (snap.note.empty() ? "" : " ") + orch::divergenceText(d);
-            snap.note += (snap.note.empty() || v.flags.empty() ? "" : " ") + planFlagsNote(v.flags);
-            // MG-1982: before the plan is used, say what it left out of the brief and what a repair removed.
             if (!v.adoptedPlan) {
-                if (const std::string lost = orch::planTranslationText(v.translation); !lost.empty())
-                    snap.note += (snap.note.empty() ? "" : " ") + std::string("Brief and plan differ: ") + lost + ".";
-                if (const std::string dropped = orch::planRepairText(v.repair); !dropped.empty())
-                    snap.note += (snap.note.empty() ? "" : " ") + std::string("The repair dropped: ") + dropped + ".";
+                for (const auto& d : v.divergences) addSentence(snap.note, orch::divergenceText(d));
+                addSentence(snap.note, planReviewNote(v.flags, v.translation, v.repair));  // MG-1982
             }
             break;
     }

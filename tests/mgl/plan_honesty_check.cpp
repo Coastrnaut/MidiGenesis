@@ -249,7 +249,8 @@ int flaggedPlanIsStored() {
     // The person reads it.
     const auto flow = composer::flowSnapshot(song, "main");
     PH_CHECK(flow.ok() && flow.value().step == composer::AiFlowStep::Review);
-    PH_CHECK(flow.value().note.find("not counted as a success: song.no_notes: the song has no notes: there is no track") != std::string::npos);
+    PH_CHECK(flow.value().note.find("the song has no notes: there is no track. Ask for a new plan, or approve this one and add a track") != std::string::npos);
+    PH_CHECK(composer::planReviewNote({}, {}, {}).empty());  // nothing to say about an ordinary plan
     PH_CHECK(flow.value().note.find("instrument bass dropped") != std::string::npos);
     return 0;
 }

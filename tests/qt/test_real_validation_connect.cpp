@@ -64,6 +64,7 @@ private slots:
     void connectBlockedWithoutKeyFile();
     void aisongClaudeMockEndToEnd();
     void aisongLocalMockEndToEnd();
+    void aisongFlaggedPlan();
     void aisongPlanFailureIsRecordedNoFallback();
     void aisongCapRefusesBeforeSending();
     void aisongUnknownOutcomeNotResent();
@@ -230,6 +231,24 @@ void TestRealValidationConnect::aisongClaudeMockEndToEnd() {
     QVERIFY(r["wire"]["charged_usd_this_run"].asDouble() > 0.0);  // priced like Claude, even for the mock
     QCOMPARE(r["mock_adapter_calls"].asInt(), r["wire"]["sends"].asInt());
     QVERIFY(readLines(spend).size() >= 2);  // dispatch + result lines in the shared spend file
+}
+
+// MG-1982: a plan without notes is a real answer of the model, and the record says that it is flagged.
+void TestRealValidationConnect::aisongFlaggedPlan() {
+    const QString out = path("aisong-flagged");
+    (void)run({"aisong", "--out", out, "--work", path("work-flagged"), "--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes",
+               "--mock-script", "plan_no_notes"});
+    const Json plan = readJson(QDir(out).filePath("result.json"))["plan"];
+    QCOMPARE(QString::fromStdString(plan["status"].asString()), QString("proposed"));
+    QCOMPARE(QString::fromStdString(plan["real_path"].asString()), QString("ok"));
+    QVERIFY(plan["flagged"].asBool());
+    QCOMPARE(plan["flags"].asArray().size(), std::size_t(1));
+    QCOMPARE(QString::fromStdString(plan["flags"].asArray()[0]["code"].asString()), QString("song.no_notes"));
+    // A plan with notes has neither field.
+    const QString usual = path("aisong-unflagged");
+    QCOMPARE(run({"aisong", "--out", usual, "--work", path("work-unflagged"), "--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes"}), 0);
+    const Json usualPlan = readJson(QDir(usual).filePath("result.json"))["plan"];
+    QVERIFY(!usualPlan.contains("flags") && !usualPlan.contains("flagged"));
 }
 
 void TestRealValidationConnect::aisongLocalMockEndToEnd() {

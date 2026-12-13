@@ -119,6 +119,7 @@ bool AiSongFlow::begin() {
         o.mgl = s.latest->mgl;
         o.provenance = s.latest->provenance;
         o.divergences = s.latest->divergences;  // MG-1280: the conflicts are offered again (choices off)
+        o.flags = s.latest->flags;              // MG-1982: the panel offers a new plan for a plan without notes
         proposal_ = o;
         attempt_ = qs(o.attempt);
     }
@@ -136,7 +137,8 @@ bool AiSongFlow::begin() {
             break;
         case composer::AiFlowStep::Review:
             setStatus(tr("Step 3 of 5: review the stored plan from %1 in Plan card and Plan editor, then choose Approve plan and generate.")
-                          .arg(sourceText(proposal_->provenance)));
+                          .arg(sourceText(proposal_->provenance)) +
+                      (s.note.empty() ? QString() : QLatin1Char(' ') + qs(s.note)));
             emit planReady(proposal_->draft, qs(proposal_->mgl), sourceText(proposal_->provenance));
             break;
         case composer::AiFlowStep::Generate:
@@ -234,6 +236,9 @@ void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out) {
             // step panel ("Use the plan's ...").
             QString diverged;
             for (const auto& d : out.divergences) diverged += QLatin1Char(' ') + qs(orch::divergenceText(d));
+            // MG-1982: a plan without notes, what the plan left out of the brief and what a repair removed.
+            const std::string review = composer::planReviewNote(out.flags, out.translation, out.repair);
+            if (!review.empty()) diverged += QLatin1Char(' ') + qs(review);
             setStatus(tr("Step 3 of 5: a plan from %1 is stored (%2 sections, %3 repair turn(s)). Review it in Plan card and Plan "
                          "editor, then choose Approve plan and generate.")
                           .arg(src)
@@ -491,6 +496,9 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     offline_ = new QPushButton(tr("Continue offline"), this);
     offline_->setObjectName(QStringLiteral("aiSongOffline"));
     offline_->setAccessibleName(tr("Continue offline with the built-in planner"));
+    newPlan_ = new QPushButton(tr("Ask for a new plan"), this);
+    newPlan_->setObjectName(QStringLiteral("aiSongNewPlan"));
+    newPlan_->setAccessibleName(tr("Ask the AI for a new plan instead of this one"));
     refused_ = new QPushButton(tr("Show refused plan"), this);
     refused_->setObjectName(QStringLiteral("aiSongRefused"));
     refused_->setAccessibleName(tr("Show the refused plan and its reasons to repair it locally"));
@@ -498,6 +506,7 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     cancel->setObjectName(QStringLiteral("aiSongCancel"));
     cancel->setAccessibleName(tr("Cancel the running step"));
     row->addWidget(primary_);
+    row->addWidget(newPlan_);
     row->addWidget(offline_);
     row->addWidget(refused_);
     row->addWidget(cancel);
@@ -506,6 +515,7 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     lay->addStretch(1);
     connect(primary_, &QPushButton::clicked, this, [this] { (void)triggerPrimary(); });
     connect(offline_, &QPushButton::clicked, flow_, [this] { (void)flow_->continueOffline(); });
+    connect(newPlan_, &QPushButton::clicked, flow_, [this] { (void)flow_->askForPlan(); });
     connect(refused_, &QPushButton::clicked, this, [this] { (void)openRefusedPlan(); });
     connect(cancel, &QPushButton::clicked, flow_, &AiSongFlow::cancel);
     connect(flow_, &AiSongFlow::stepChanged, this, [this] { refresh(); });
@@ -593,6 +603,10 @@ void AiSongFlowPanel::refresh() {
     }
     primary_->setAccessibleName(primary_->text());
     primary_->setEnabled(!flow_->isBusy());
+    // MG-1982: the status line advises a new plan, so the step offers one. Nothing is asked until the button is pressed.
+    const auto& plan = flow_->proposal();
+    newPlan_->setVisible(flow_->step() == composer::AiFlowStep::Review && plan && analysis::countsApart(plan->flags));
+    newPlan_->setEnabled(!flow_->isBusy());
     offline_->setVisible(flow_->fallbackAnnounced());
     refused_->setVisible(flow_->hasRefusedPlan() && flow_->step() == composer::AiFlowStep::Plan);
     // The status line above is the announcement; it counts as shown once this panel is on screen.

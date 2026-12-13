@@ -660,7 +660,7 @@ Result<std::vector<SummaryCell>> parseCellList(const std::string& text, const fs
 
 Json fullsongSummary(const std::vector<SummaryCell>& cells, const std::optional<fs::path>& songsRoot) {
     struct Route {
-        std::int64_t planned = 0, run = 0, completed = 0, qualified = 0;
+        std::int64_t planned = 0, run = 0, completed = 0, qualified = 0, flagged = 0;
     };
     std::map<std::string, Route> routes;
     Json rows = Json::array();
@@ -705,7 +705,10 @@ Json fullsongSummary(const std::vector<SummaryCell>& cells, const std::optional<
         if (!check.detail.empty()) j["check_detail"] = check.detail;
         if (check.result != "ok") ++failures;
         if (status == "completed") ++route.completed;
-        if (status == "completed" && kept && check.result == "ok") ++route.qualified;
+        // MG-1982: a completed song that is flagged (no notes, a section without notes) is counted as "flagged" and not as "qualified".
+        const bool flagged = r["final"]["flagged"].asBool();
+        if (flagged) j["flagged"] = true;
+        if (status == "completed" && kept && check.result == "ok") ++(flagged ? route.flagged : route.qualified);
         rows.push(j);
     }
     Json out = Json::object();
@@ -718,6 +721,7 @@ Json fullsongSummary(const std::vector<SummaryCell>& cells, const std::optional<
         j["run"] = r.run;
         j["completed"] = r.completed;
         j["qualified"] = r.qualified;
+        if (r.flagged > 0) j["flagged"] = r.flagged;
         j["completion_rate"] = static_cast<double>(r.completed) / static_cast<double>(r.planned);
         j["qualification_rate"] = static_cast<double>(r.qualified) / static_cast<double>(r.planned);
         rj[name] = j;
