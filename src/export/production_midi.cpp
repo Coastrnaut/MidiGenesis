@@ -18,7 +18,6 @@ namespace mg::exporter {
 namespace fs = std::filesystem;
 
 namespace {
-const char* const kArtNames[kArticulationCount] = {"normal", "staccato", "legato", "accent", "tenuto", "marcato"};
 
 Tick defaultLead(int ppq) { return std::max<Tick>(1, ppq / 16); }
 
@@ -72,7 +71,6 @@ bool ArticulationMap::isNone() const {
     return true;
 }
 
-std::string articulationName(Articulation a) { return kArtNames[static_cast<int>(a)]; }
 std::vector<std::string> builtinArticulationProfiles() { return {"none", "keyswitch-basic", "cc-basic"}; }
 
 bool isReservedController(int c) { return c == 0 || c == 32 || c == 6 || c == 38 || (c >= 96 && c <= 101) || c >= 120; }
@@ -125,7 +123,7 @@ Result<ArticulationMap> parseArticulationMap(const std::string& text, int ppq) {
     for (const auto& [key, v] : d["articulations"].asObject()) {
         int idx = -1;
         for (int i = 0; i < kArticulationCount; ++i)
-            if (key == kArtNames[i]) idx = i;
+            if (key == kArticulationNames[i]) idx = i;
         if (idx < 0) return R::fail("artmap.unknown_articulation", "unknown articulation '" + key + "'");
         if (!v.isObject()) return R::fail("artmap.format", "mapping for '" + key + "' must be an object");
         std::string mode = v["mode"].asString();
@@ -667,7 +665,7 @@ Json mapJson(const ArticulationMap& m) {
         if (e.mode == ArticulationMode::None) x["mode"] = "none";
         else if (e.mode == ArticulationMode::Keyswitch) { x["mode"] = "keyswitch"; x["pitch"] = e.pitch; }
         else { x["mode"] = "cc"; x["controller"] = e.controller; x["value"] = e.value; }
-        entries[kArtNames[i]] = x;
+        entries[kArticulationNames[i]] = x;
     }
     j["entries"] = entries;
     return j;

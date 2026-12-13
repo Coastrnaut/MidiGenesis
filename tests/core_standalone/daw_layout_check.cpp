@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-#include "midigenesis/export/daw_layout.h"
+#include "midigenesis/core/daw_layout.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 

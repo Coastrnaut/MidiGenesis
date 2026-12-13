@@ -15,10 +15,10 @@
 #include <vector>
 
 #include "midigenesis/composer/autonomous_album_plan.h"
+#include "midigenesis/core/daw_layout.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
-#include "midigenesis/export/daw_layout.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/midi/smf.h"
 

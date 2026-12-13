@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/articulation_names.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -24,7 +25,6 @@ struct ArticulationMapping {
     int controller = 0;  // controller 0..119, never reserved
     int value = 0;       // controller value 0..127
 };
-inline constexpr int kArticulationCount = 6;  // Normal, Staccato, Legato, Accent, Tenuto, Marcato
 struct ArticulationMap {
     std::string id = "none";
     Tick leadTicks = 0;    // keyswitch lead before the note (resolved to >= 1)
@@ -34,7 +34,6 @@ struct ArticulationMap {
     const ArticulationMapping& at(Articulation a) const { return entries[static_cast<int>(a)]; }
     bool isNone() const;
 };
-std::string articulationName(Articulation a);
 std::vector<std::string> builtinArticulationProfiles();  // none, keyswitch-basic, cc-basic
 Result<ArticulationMap> builtinArticulationMap(const std::string& name, int ppq);
 Result<ArticulationMap> parseArticulationMap(const std::string& jsonText, int ppq);

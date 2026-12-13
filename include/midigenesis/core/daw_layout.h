@@ -1,7 +1,8 @@
 #pragma once
 // MG-3539 DAW lane layout: a reusable, named list of the lanes (tracks) of one DAW set. A song is exported onto the lanes
 // with export/lane_export.h. Contract: specs/3539-mg-3539-daw-lane-layout/contracts/layout-commands.md. The file format is
-// JSON, schema "mg.daw_layout" version 1, with one written form. Pure C++20 (mg_core): no Qt, no network, no file access.
+// JSON, schema "mg.daw_layout" version 1, with one written form. Pure C++20 (mg_core): no Qt, no network, no file access. It
+// lives in core because an album stores it as well as the export; the names stay in mg::exporter.
 #include <optional>
 #include <string>
 #include <utility>

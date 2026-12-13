@@ -1,12 +1,12 @@
-// MG-3539 DAW lane layout: the strict JSON form, its check and the two shipped layouts. See export/daw_layout.h.
-#include "midigenesis/export/daw_layout.h"
+// MG-3539 DAW lane layout: the strict JSON form, its check and the two shipped layouts. See core/daw_layout.h.
+#include "midigenesis/core/daw_layout.h"
 
 #include <algorithm>
 #include <cctype>
 #include <map>
 #include <set>
 
-#include "midigenesis/export/production_midi.h"
+#include "midigenesis/core/articulation_names.h"
 
 namespace mg::exporter {
 

@@ -12,10 +12,10 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/daw_layout.h"
 #include "midigenesis/core/exit_codes.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
-#include "midigenesis/export/daw_layout.h"
 #include "midigenesis/export/lane_export.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/production_midi.h"
