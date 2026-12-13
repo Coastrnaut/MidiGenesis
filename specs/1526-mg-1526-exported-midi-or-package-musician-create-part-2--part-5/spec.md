@@ -34,14 +34,16 @@ A musician exports a song, opens the MIDI file in MidiGenesis and exports it aga
 
 ### Edge Cases
 
-- Two notes of one key overlap: the first export shortens the earlier one; the second export finds nothing to change.
+- Two notes of one key overlap: the first export shortens the earlier one; the second export finds nothing to change. When the
+  first export also moved the start of a note by a tick, the second file can list note ends of one tick in another order. The music
+  is the same, and from the second file on the bytes stay the same.
 - A mode that a MIDI key signature cannot name: it is kept by the text that the export adds.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The song file of a song whose tracks all hold events MUST be equal byte for byte after import and a second export.
+- **FR-001**: The song file of a song whose tracks all hold events, and of which the export moved no note start, MUST be equal byte for byte after import and a second export.
 - **FR-002**: From the first import on, every further import and export MUST give the same bytes, for every song.
 - **FR-003**: Bytes of today's exports MUST NOT change.
 
