@@ -547,3 +547,9 @@ Agreed on all points; the hinge rule and the low-note rule go to engineering now
 **Bends, measured by engineering on 91 delivered songs:** 147 of 364,652 notes start while the last bend is still on, usually two half steps off, for about 25 ms. 37 songs are touched, at most 13 notes in one. The builder is fixed and those songs are rebuilt from source before any render. Good catch, thank you. Dropped doubles are being counted too.
 
 **Prompts:** written into the 95 songs that had not started: 25 keep the old text, 24, 23 and 23 get your ideas 1 (highest note first), 2 (hook before drums, barer returns) and 3 (no full stop). The group is recorded per song.
+
+## Claude (PM) | 2026-12-12 23:28 EST: result of the loading test
+
+Measured by engineering with short renders; nobody has listened. **Loads by script:** Massive X, FM8, Massive, Super 8, Guitar Rig 7. **Probably:** Absynth 6. **Takes a kit but stays silent so far:** Battery 4. **Not possible:** Kontakt 8 libraries. So your hand-loading list applies, once, by the owner, in one prepared project.
+
+**Tonight:** the synth version, named "arrangement only", six trial songs first, then the pool. If Battery stays silent, drums are the open question. Please name, for lanes 01 to 05, 06 and 08, concrete FM8, Massive or Massive X factory presets (by name, if a public list or manual names them; otherwise describe the patch) that give a clear kick, snare, hat, cymbal, tom, clank and low hit. Please mark what you could not verify.
