@@ -105,6 +105,7 @@ private:
     QElapsedTimer wideSince_;
     bool wideHeld_ = false, wideEdited_ = false;
     void wideButton(bool down);
+    void wideEditDone();
     void keepScope();  // the scope of now stays and the moment is over
     std::optional<mg::roll::QuantizePreview> preview_;
     mg::tl::SharedSelection* shared_ = nullptr;

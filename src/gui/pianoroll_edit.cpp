@@ -338,6 +338,7 @@ Status LayeredRollEditor::submitExpression(const ExpressionEdit& edit, const Edi
     const bool ok = doc_->apply(QString::fromStdString(edit.label()),
                                 [&](Composition& c) { return applyExpressionEdit(c, edit, scope); }, &error);
     if (!ok) return Status::fail("pianoroll.apply_failed", error.toStdString());
+    wideEditDone();
     return okStatus();
 }
 
@@ -352,9 +353,13 @@ Status LayeredRollEditor::submit(const NoteEdit& edit, const EditScope&) {
     const bool ok = doc_->apply(QString::fromStdString(describeEdit(doc_->comp(), edit)),
                                 [&](Composition& c) { return applyEdit(c, edit, scope); }, &error);
     if (!ok) return Status::fail("pianoroll.apply_failed", error.toStdString());
-    wideEdited_ = true;  // MG-1574: a clicked moment ends with its edit, a held one with the release
-    if (!wideHeld_) endWideScope();
+    wideEditDone();
     return okStatus();
+}
+
+void LayeredRollEditor::wideEditDone() {
+    wideEdited_ = true;  // a clicked moment ends with its edit, a held one with the release
+    if (!wideHeld_) endWideScope();
 }
 
 void LayeredRollEditor::quantizeFromView(int swingPercent) {

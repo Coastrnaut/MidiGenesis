@@ -15,6 +15,7 @@
 
 #include "../core_standalone/pianoroll_multitrack_fixture.h"
 #include "document.h"
+#include "midigenesis/pianoroll/expression.h"
 #include "pianoroll_edit.h"
 #include "pianoroll_keyboard.h"
 #include "pianoroll_raster.h"
@@ -506,6 +507,20 @@ void TestLayeredRollTools::momentaryScope() {
     QVERIFY(!r.view.wideScope() && !all->isChecked());
     QCOMPARE(r.view.gesture().scope().token(), before);
     r.doc.undo();
+
+    // A curve in the controller lane is an edit too.
+    all->click();
+    const EditScope wide = r.view.gesture().scope();
+    QVERIFY(r.editor->submitExpression(drawEdit(r.B, controllerLane(11), {{0, 40}, {480, 90}}, wide.token()), wide).ok());
+    QVERIFY(!r.view.wideScope() && !all->isChecked());
+    QCOMPARE(r.view.gesture().scope().token(), before);
+    r.doc.undo();
+    QCOMPARE(r.json(), song);
+
+    // Another song ends it.
+    all->click();
+    emit r.doc.projectOpened();
+    QVERIFY(!r.view.wideScope() && !all->isChecked());
 
     // Escape or a second click ends it without an edit.
     all->click();
