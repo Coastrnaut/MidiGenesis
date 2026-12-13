@@ -6,6 +6,7 @@
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
+#include <optional>
 #include <set>
 #include <sstream>
 
@@ -1135,6 +1136,37 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     res.metadata = meta;
     res.clips = clips;
     return res;
+}
+
+Status writeReportThenMusic(const std::string& report, const std::string& text, const std::function<Status()>& music, const FileWriter& write) {
+    const FileWriter put = write ? write : FileWriter(midi::writeFileAtomic);
+    const fs::path file = pathFromUtf8(report);
+    std::error_code ec;
+    std::optional<std::vector<std::uint8_t>> before;
+    if (fs::exists(file, ec)) {
+        auto old = midi::readFileBytes(report);
+        if (!old) return old.error();
+        before = std::move(old).take();
+    }
+    const auto failed = [&](const Error& why) {
+        std::error_code e;
+        std::string left;
+        if (before) {
+            const auto now = midi::readFileBytes(report);
+            if (!now || now.value() != *before)
+                if (const auto st = put(report, *before); !st)
+                    left = report + " no longer holds what it held, but the report of this failed export, and could not be put back: " + st.error().message;
+        } else if (!fs::remove(file, e) && fs::exists(file, e)) {
+            left = report + " holds the report of this failed export and could not be removed";
+        }
+        return Status::fail(why.code, why.message + "; " + (left.empty() ? "no file was changed" : left + "; no other file was changed"));
+    };
+    if (const auto st = put(report, {text.begin(), text.end()}); !st) return failed(st.error());
+    if (const auto st = music(); !st) {
+        if (st.error().code == "io.folder_flush") return st;  // the music is in place, so its report stays
+        return failed(st.error());
+    }
+    return okStatus();
 }
 
 }  // namespace mg::exporter

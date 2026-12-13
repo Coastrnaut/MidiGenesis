@@ -343,10 +343,46 @@ int assignmentsAndDoubles() {
     CHECK(!none.ok() && none.error().code == "lanes.empty");
     return 0;
 }
+
+// A report beside the music: both or neither, and music that stood there before is written over last.
+int reportAndMusic() {
+    namespace fs = std::filesystem;
+    const fs::path dir = fs::temp_directory_path() / ("mg_lane_report_" + std::to_string(std::random_device{}()));
+    const mgtest::TempGuard guard(dir);
+    fs::create_directories(dir);
+    const std::string report = pathToUtf8(dir / "r.json"), music = pathToUtf8(dir / "m.mid"), nowhere = pathToUtf8(dir / "none" / "r.json");
+    const auto bytes = [](const std::string& s) { return std::vector<std::uint8_t>(s.begin(), s.end()); };
+    const auto holds = [&](const std::string& path, const std::string& s) {
+        const auto r = midi::readFileBytes(path);
+        return r.ok() && r.value() == bytes(s);
+    };
+    const auto has = [](const Status& st, const std::string& s) { return !st.ok() && st.error().message.find(s) != std::string::npos; };
+    const auto good = [&] { return midi::writeFileAtomic(music, bytes("new")); };
+    const auto locked = [] { return Status::fail("io.rename", "the music is open in another program"); };
+
+    // The report cannot be written: the music is not even tried.
+    CHECK(midi::writeFileAtomic(music, bytes("old")).ok());
+    int calls = 0;
+    CHECK(has(writeReportThenMusic(nowhere, "{}", [&] { ++calls; return good(); }), "no file was changed"));
+    CHECK(calls == 0 && holds(music, "old"));
+    // The music cannot be written: a new report goes away, an old one comes back.
+    CHECK(has(writeReportThenMusic(report, "{}", locked), "open in another program; no file was changed") && !fs::exists(dir / "r.json"));
+    CHECK(midi::writeFileAtomic(report, bytes("mine")).ok());
+    CHECK(has(writeReportThenMusic(report, "{}", locked), "no file was changed") && holds(report, "mine"));
+    // The way back fails too: the message names the file and what it holds.
+    int writes = 0;
+    const FileWriter once = [&](const std::string& path, const std::vector<std::uint8_t>& b) { return ++writes == 1 ? midi::writeFileAtomic(path, b) : Status::fail("io.write", "the disk is full"); };
+    const auto stuck = writeReportThenMusic(report, "{}", locked, once);
+    CHECK(has(stuck, report + " no longer holds what it held, but the report of this failed export") && has(stuck, "the disk is full") && has(stuck, "no other file was changed"));
+    CHECK(holds(report, "{}") && holds(music, "old"));
+    // Both.
+    CHECK(writeReportThenMusic(report, "{ }", good).ok() && holds(report, "{ }") && holds(music, "new"));
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN(lane_export_check) {
-    if (albumSong() || soundHints() || takenLanes() || drumsApart() || lossesAreNamed() || folderForm() || joinedNotes() || manyParts() || controllersAndSounds() || assignmentsAndDoubles()) return 1;
+    if (albumSong() || soundHints() || takenLanes() || drumsApart() || lossesAreNamed() || folderForm() || joinedNotes() || manyParts() || controllersAndSounds() || assignmentsAndDoubles() || reportAndMusic()) return 1;
     std::printf("lane_export_check: OK\n");
     return 0;
 }

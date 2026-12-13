@@ -6,6 +6,7 @@
 // midi::writeSmf(midi::compositionToSmf(c)).
 #include <cstdint>
 #include <map>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -175,5 +176,12 @@ struct DawImportRecord {
 DawImportRecord recordedDawImport();
 
 std::string gmProgramName(int program);  // General MIDI 1 program name, 0..127
+
+// MG-3540: a report beside the music, both or neither. Writes `report`, then calls `music`, which must write the music in one
+// last step or leave everything as it was. So music that stood there before never has to be put back. If either step fails, the
+// report is taken back: the file that stood there before, or none. The message says that nothing changed, or which file holds
+// what when that fails too. `write` is midi::writeFileAtomic unless a test gives another one.
+using FileWriter = std::function<Status(const std::string& path, const std::vector<std::uint8_t>& bytes)>;
+Status writeReportThenMusic(const std::string& report, const std::string& text, const std::function<Status()>& music, const FileWriter& write = {});
 
 }  // namespace mg::exporter
