@@ -352,9 +352,11 @@ Result<ProductionSmf> buildProductionSmf(const Composition& src, const Productio
                 }
                 lastEnd[m.pitch] = k.off;
                 keyswitches[ti].push_back(k);
+                s.added.push_back({art, m.mode, m.pitch, std::clamp(map.velocity, 1, 127), k.on, k.off});
                 ++s.keyswitchCount;
             } else if (m.mode == ArticulationMode::Controller) {
                 artControls.push_back({start, ControlType::ControlChange, m.controller, m.value});
+                s.added.push_back({art, m.mode, m.controller, m.value, start, start});
                 ++s.articulationEvents;
             }
         }
@@ -524,6 +526,8 @@ bool clipSmf(const ProductionSmf& p, std::size_t trackIndex, ClipRecord& rec, mi
     bool content = false, named = false;
     const midi::RawEvent* program = nullptr;
     std::map<int, int> ccState;  // controller -> value in force before the start
+    int bend = 0, pressure = 0;  // in force before the start, -8192..8191 and 0..127
+    bool ownBend = false, ownPressure = false;  // the song sets a new value on the clip's first tick
     int sustainAtEnd = 0;
     for (std::size_t i = 0; i < ev.size(); ++i) {
         const auto& x = ev[i];
@@ -555,9 +559,13 @@ bool clipSmf(const ProductionSmf& p, std::size_t trackIndex, ClipRecord& rec, mi
         if (x.tick < s) {
             if (x.kind() == 0xC0) program = &x;
             if (x.kind() == 0xB0 && x.data.size() > 1) ccState[x.data[0]] = x.data[1];
+            if (x.kind() == 0xE0 && x.data.size() > 1) bend = (x.data[0] | (x.data[1] << 7)) - 8192;
+            if (x.kind() == 0xD0 && !x.data.empty()) pressure = x.data[0];
             continue;
         }
         if (x.tick >= e) continue;
+        ownBend = ownBend || (x.kind() == 0xE0 && x.tick == s);
+        ownPressure = ownPressure || (x.kind() == 0xD0 && x.tick == s);
         content = true;
         body.push_back(at(x, x.tick - s));
     }
@@ -574,6 +582,15 @@ bool clipSmf(const ProductionSmf& p, std::size_t trackIndex, ClipRecord& rec, mi
     }
     for (const auto& [ctl, v] : ccState)
         if (ctl != 64) rec.controllerState.push_back({tr, ctl, v});
+    if (bend != 0 && !ownBend) {  // MG-3481
+        const int raw = bend + 8192;
+        track.events.push_back(chanEvent(0, 0xE0, ch, {static_cast<std::uint8_t>(raw & 0x7F), static_cast<std::uint8_t>(raw >> 7)}));
+        rec.startState.push_back({tr, LaneTarget::PitchBend, bend});
+    }
+    if (pressure != 0 && !ownPressure) {
+        track.events.push_back(chanEvent(0, 0xD0, ch, {static_cast<std::uint8_t>(pressure)}));
+        rec.startState.push_back({tr, LaneTarget::ChannelPressure, pressure});
+    }
     sustainAtEnd = ccState.count(64) ? ccState[64] : 0;
     for (const auto& x : body) {
         if (!x.isMeta() && !x.isSysEx() && x.kind() == 0xB0 && x.data.size() > 1 && x.data[0] == 64) sustainAtEnd = x.data[1];
@@ -787,7 +804,63 @@ bool missingFolders(const fs::path& dir, std::vector<fs::path>& missing) {
     }
     return fs::is_directory(at, ec);
 }
+
+Status hasMusic(const Composition& c, const ProductionOptions& opt) {
+    bool anyEvents = false;
+    bool anyMuted = false;  // a muted track with music that the option leaves out
+    for (const auto& t : c.tracks) {
+        const bool events = !t.notes.empty() || !t.controls.empty();
+        if (opt.excludeMuted && t.muted) anyMuted = anyMuted || events;
+        else anyEvents = anyEvents || events;
+    }
+    if (anyEvents) return okStatus();
+    return Status::fail("production.empty", anyMuted ? "every track with notes or controller events is muted, and muted tracks are left out"
+                                                     : "the composition has no notes or controller events");
+}
 }  // namespace
+
+Result<std::string> articulationPreview(const Composition& c, const ProductionOptions& opt) {
+    if (auto st = hasMusic(c, opt); !st) return st.error();
+    const auto built = buildProductionSmf(c, opt);
+    if (!built) return built.error();
+    std::ostringstream o;
+    o << "preview map=" << opt.articulation.id << " written=no\n";
+    int switches = 0, controllers = 0;
+    for (const auto& s : built.value().stems) {
+        const std::string track = "track " + std::to_string(s.trackIndex + 1);
+        o << track << " " << Json(displayName(c.tracks[s.trackIndex])).dump();
+        if (!s.excluded.empty()) {
+            o << " not exported (" << s.excluded << ")\n";
+            continue;
+        }
+        o << " articulation=" << s.articulation << "\n";
+        for (const auto& a : s.added) {
+            const bool key = a.mode == ArticulationMode::Keyswitch;
+            if (key) o << track << " keyswitch key=" << a.number << " name=" << keyName(a.number, 4);
+            else o << track << " controller cc=" << a.number << " value=" << a.value;
+            o << " articulation=" << articulationName(a.articulation) << " bar=" << c.timeMap.tickToBar(a.start).bar + 1 << " start=" << a.start;
+            if (key) o << " end=" << a.end << " velocity=" << a.value;
+            o << "\n";
+            ++(key ? switches : controllers);
+        }
+        std::map<int, int> cc;
+        int bends = 0, pressures = 0;
+        for (const auto& e : built.value().song.tracks[s.trackIndex + 1].events) {
+            if (e.isMeta() || e.isSysEx() || e.data.empty()) continue;
+            if (e.kind() == 0xB0) ++cc[e.data[0]];
+            bends += e.kind() == 0xE0 ? 1 : 0;
+            pressures += e.kind() == 0xD0 ? 1 : 0;
+        }
+        if (cc.empty() && bends == 0 && pressures == 0) continue;
+        o << track << " count";
+        for (const auto& [number, n] : cc) o << " cc:" << number << "=" << n;
+        if (bends > 0) o << " pitch_bend=" << bends;
+        if (pressures > 0) o << " channel_pressure=" << pressures;
+        o << "\n";
+    }
+    o << "total keyswitches=" << switches << " articulation_controllers=" << controllers << "\n";
+    return o.str();
+}
 
 Result<ProductionResult> exportProductionMidi(const Composition& c, const std::string& parentDir, const ProductionOptions& opt) {
     using R = Result<ProductionResult>;
@@ -799,16 +872,7 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
         if (!missingFolders(parent, missing) || missing.empty())
             return R::fail("production.no_parent", "the destination folder cannot be made, a part of the path is not a folder: " + parentDir);
     }
-    bool anyEvents = false;
-    bool anyMuted = false;  // a muted track with music that the option leaves out
-    for (const auto& t : c.tracks) {
-        const bool events = !t.notes.empty() || !t.controls.empty();
-        if (opt.excludeMuted && t.muted) anyMuted = anyMuted || events;
-        else anyEvents = anyEvents || events;
-    }
-    if (!anyEvents)
-        return R::fail("production.empty", anyMuted ? "every track with notes or controller events is muted, and muted tracks are left out"
-                                                    : "the composition has no notes or controller events");
+    if (auto st = hasMusic(c, opt); !st) return st.error();
     const std::string name = safeFileName(opt.name.empty() ? c.title : opt.name);
     // MG-1040 (FR-007): every clip is resolved and checked before anything is written.
     std::vector<ClipRecord> clips;
@@ -1035,6 +1099,17 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
         Json cs = Json::array();
         for (const auto& x : r.controllerState) { Json o = Json::object(); o["track"] = static_cast<std::int64_t>(x.track); o["controller"] = x.controller; o["value"] = x.value; cs.push(o); }
         j["controller_state"] = cs;
+        if (!r.startState.empty()) {  // only then, so that other packs keep their bytes
+            Json st = Json::array();
+            for (const auto& x : r.startState) {
+                Json o = Json::object();
+                o["track"] = static_cast<std::int64_t>(x.track);
+                o["target"] = x.target == LaneTarget::PitchBend ? "pitch_bend" : "channel_pressure";
+                o["value"] = x.value;
+                st.push(o);
+            }
+            j["start_state"] = st;
+        }
         clipsJson.push(j);
     }
     meta["clips"] = clipsJson;

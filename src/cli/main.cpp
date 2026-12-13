@@ -78,7 +78,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
         {"export", {{"dir", "name"}, {"no-audio", "replace"}}},
         {"av", {{"dir", "name", "fps"}, {}}},
-        {"midi-export", {{"dir", "name", "articulations", "lanes"}, {"exclude-muted"}}},
+        {"midi-export", {{"dir", "name", "articulations", "lanes"}, {"exclude-muted", "preview"}}},
         {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
         {"song-from-source", {{"plan", "preset", "seed", "out"}, {"no-transitions"}}},
         {"batch", {{"dir"}, {}}},
@@ -114,6 +114,7 @@ int usage() {
                  "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace]\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]\n"
+                 "  midigenesis midi-export FILE.mid|FILE.mgproj --preview [--articulations ...] [--lanes LANES.json] [--exclude-muted]\n"
                  "  midigenesis lanes list|show|check|copy|set|remove|export ...   (one named track per lane of a DAW set; run: midigenesis lanes)\n"
                  "  midigenesis batch CONFIG.json --dir DIR\n"
                  "  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on|off]\n"
@@ -972,7 +973,7 @@ int cmdSongFromSource(const Args& a) {
 }
 
 int cmdMidiExport(const Args& a) {
-    if (a.positional.size() != 1 || !a.has("dir")) return usage();
+    if (a.positional.size() != 1 || (!a.has("dir") && !a.has("preview"))) return usage();
     for (const char* k : {"name", "articulations", "lanes"})
         if (a.has(k) && a.get(k).empty()) return usage();
     auto c = loadAny(a.positional[0]);
@@ -1003,6 +1004,12 @@ int cmdMidiExport(const Args& a) {
     o.excludeMuted = a.has("exclude-muted");
     o.createFolders = true;  // MG-1520: as `export` does
     o.name = a.get("name");
+    if (a.has("preview")) {  // MG-1431: the same checks, no file
+        const auto text = exporter::articulationPreview(c.value(), o);
+        if (!text) return fail(5, "[" + text.error().code + "] " + text.error().message);
+        std::cout << text.value();
+        return 0;
+    }
     auto r = exporter::exportProductionMidi(c.value(), a.get("dir"), o);
     if (!r) {
         const auto& code = r.error().code;

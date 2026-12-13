@@ -71,9 +71,10 @@ like `{"schema":"midigenesis.pins","version":1,"pins":{"<strategy id>":<seed>}}`
 ```text
 midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME]
         [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]
+midigenesis midi-export FILE.mid|FILE.mgproj --preview [the same options]
 ```
 
-Writes `DIR/NAME/` with `NAME.mid`, `stems/NN-<track>.mid`, `stems.json` and `daw_import_checklist.md`, ready to
+`--preview` lists the keyswitches and controller events the export would add, and writes nothing. Without it the command writes `DIR/NAME/` with `NAME.mid`, `stems/NN-<track>.mid`, `stems.json` and `daw_import_checklist.md`, ready to
 drag into a DAW. Missing folders of `DIR` are made, and removed again if the export fails. It never changes the project and never overwrites an existing `DIR/NAME` (exit 3). `--exclude-muted`
 leaves muted tracks out of the song file and the stems. Articulation maps and controller lanes: [production MIDI export](../lab/reference/production/midi-production-export.md).
 

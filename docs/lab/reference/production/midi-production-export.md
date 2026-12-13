@@ -30,6 +30,10 @@ together form a chord whose lowest note decides. A keyswitch never starts before
 keyswitch on the same key ends (such keyswitches are counted as clamped). Percussion-channel tracks are never mapped.
 A track that plays one of the map's keyswitch keys is refused (`articulation.keyswitch_collision`).
 
+`midi-export --preview` lists these events before anything is written: each keyswitch with its key, bar and ticks, each
+controller event with its value, and how many controller, pitch bend and pressure events each track will hold. It takes the
+same options and refuses the same songs as the export; `--dir` is not needed.
+
 User map (`mg.articulation_map` v1):
 
 ```json
@@ -69,6 +73,10 @@ track, target, interpolation, event count and `replace`), song file fingerprint.
 file (or `excluded`: `empty` / `muted`), name, role, `muted` flag, channel (1..16), program and General MIDI name, note count
 (keyswitches excluded), keyswitch count and clamps, mixed chords, articulation controller events, pitch range, first
 and last event tick, duration, SHA-256 and size, lanes applied.
+
+A clip (a section written as its own file) starts with the program, the held pedal, the pitch bend and the channel pressure
+that the song has at that moment. `clips[].start_state` lists a bend or pressure that was carried over; other controllers in
+force are listed in `controller_state` and not written.
 
 ## Verification
 

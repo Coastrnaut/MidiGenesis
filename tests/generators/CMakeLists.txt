@@ -129,6 +129,12 @@ add_test(NAME cli.midi_export.creates_folders COMMAND ${CMAKE_COMMAND} "-DCLI=$<
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_creates_folders.cmake")
 set_tests_properties(cli.midi_export.creates_folders PROPERTIES TIMEOUT 120
     PASS_REGULAR_EXPRESSION "midi_export_creates_folders: OK")
+# MG-1431: the preview of the articulation events lists what the export writes.
+add_test(NAME cli.midi_export.articulation_preview_matches COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DORACLE=$<TARGET_FILE:mg_oracle_smf>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/midi_export_preview"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_preview.cmake")
+set_tests_properties(cli.midi_export.articulation_preview_matches PROPERTIES TIMEOUT 120
+    PASS_REGULAR_EXPRESSION "midi_export_preview: OK")
 # MG-3539: the DAW lane layouts, their file form and their commands.
 mg_test_program(mg_core_tests daw_layout_check core_standalone/daw_layout_check.cpp)
 target_link_libraries(daw_layout_check PRIVATE mg_core)

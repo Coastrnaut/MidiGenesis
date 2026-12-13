@@ -54,6 +54,7 @@ timebase_planted timebase_ac04 timebase_meter_bar.txt
 #   a request is NAME:START:BARS (1-based start bar) or NAME:@section
 clips clips_basic chorus:@chorus
 clips clips_timebase tb:5:2
+clips clips_bend chorus:@chorus
 clips_invalid start0 a:0:4
 clips_invalid bars0 b:1:0
 clips_invalid barsneg c:1:-1
@@ -64,3 +65,4 @@ clips_none clips_basic
 clips_planted clips_basic chorus:@chorus clips_tail_not_cut.txt
 clips_planted clips_basic chorus:@chorus clips_pickup_written.txt
 clips_planted clips_basic chorus:@chorus clips_wrong_length.txt
+clips_planted clips_bend chorus:@chorus clips_bend_lost.txt
