@@ -450,6 +450,13 @@ void TestDevelopIdeaTaskPath::songTextOpened() {
     doc->undo();
     QCOMPARE(edit::canonicalEventHash(doc->comp()), before);
 
+    // MG-3549: the tuning is the choice of the person, one undo step.
+    QVERIFY(w.setSongTuning("drop_c"));
+    QCOMPARE(doc->comp().metadata.at("mgl.low_tuned"), std::string("drop_c"));
+    QVERIFY(!w.setSongTuning("drop_c"));
+    doc->undo();
+    QCOMPARE(doc->comp().metadata.count("mgl.low_tuned"), std::size_t(0));
+
     // Save never writes an opened song text, or an imported MIDI file, over the project that was open before.
     const QString project = files.filePath("a.mgproj"), hook = files.filePath("idea.mid");
     const auto bytes = midi::writeSmf(midi::compositionToSmf(hookComposition()));

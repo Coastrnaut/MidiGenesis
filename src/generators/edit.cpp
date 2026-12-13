@@ -5,8 +5,11 @@
 #include <array>
 #include <cmath>
 #include <iterator>
+#include <tuple>
 
 #include "midigenesis/analysis/findings.h"
+#include "midigenesis/core/engine_record.h"
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/time.h"
@@ -119,7 +122,7 @@ Status setTrackProgram(Composition& c, StableId tid, int program) {
     // MG-520 (MG-515 follow-up): the instrument is track content; a locked track keeps it (as setTrackInstrument does).
     if (t->locked) return Status::fail("edit.locked", "the track is locked: unlock it to change its instrument");
     if (program < 0 || program > 127) return Status::fail("edit.range", "program must be 0..127");
-    t->program = program;
+    chooseSound(c, *t, program);  // MG-3552
     return okStatus();
 }
 
@@ -227,6 +230,26 @@ Result<Protection> protectionOf(const Composition& c) {
     return p;
 }
 
+// MG-3472: the locks that together cover every moment of [a, b) on this track, in words; "" when a moment is free.
+std::string locksCovering(const Composition& c, const Protection& p, StableId track, Tick a, Tick b) {
+    struct Span { Tick start, end; std::string name; };
+    std::vector<Span> spans;
+    for (const auto& s : c.sections)
+        if (s.locked) spans.push_back({c.timeMap.barToTick(s.startBar), c.timeMap.barToTick(s.startBar + s.bars), "section '" + s.label + "'"});
+    for (const auto& l : p.regions)
+        if ((l.kinds & kRegionNotes) && regionLockCovers(l, track)) spans.push_back({l.start, l.end, "lock " + l.id + (l.reason.empty() ? "" : " (" + l.reason + ")")});
+    std::sort(spans.begin(), spans.end(), [](const Span& x, const Span& y) { return std::tie(x.start, x.end, x.name) < std::tie(y.start, y.end, y.name); });
+    std::string names;
+    Tick free = a;  // everything before it is locked
+    for (const Span& s : spans) {
+        if (s.start > free || free >= b) break;
+        if (s.end <= free) continue;
+        free = s.end;
+        names += (names.empty() ? "" : ", ") + s.name;
+    }
+    return free >= b ? names : std::string();
+}
+
 bool contains(const std::vector<StableId>& v, StableId id) { return std::find(v.begin(), v.end(), id) != v.end(); }
 
 }  // namespace
@@ -293,6 +316,11 @@ Status checkScopedResult(const Composition& before, const Composition& after, co
         for (auto& t : x.tracks)
             if (contains(scope.tracks, t.id))
                 if (const Track* bt = findTrackC(before, t.id)) t.notes = bt->notes;
+        for (StableId id : scope.tracks) {  // MG-2232: the record of who wrote the bars follows the notes
+            const auto old = before.metadata.find(engineRecordKey(id));
+            if (old == before.metadata.end()) x.metadata.erase(engineRecordKey(id));
+            else x.metadata[engineRecordKey(id)] = old->second;
+        }
         if (projectText(x) != projectText(before)) {
             // Name the first differing note of an unselected track when there is one.
             for (std::size_t i = 0; i < before.tracks.size(); ++i) {
@@ -338,6 +366,39 @@ Status checkScopedResult(const Composition& before, const Composition& after, co
     return okStatus();
 }
 
+Status checkRegenReport(const Composition& before, const Composition& after, const RegenReport& report) {
+    const auto wrong = [](const std::string& what) { return Status::fail("regen.report_wrong", "the report does not match the song: " + what); };
+    if (report.log.size() != report.tracks.size()) return wrong("it needs one line for each track");
+    int removedInAll = 0, addedInAll = 0;
+    for (StableId id : report.scope.tracks) {
+        const Track* was = findTrackC(before, id);
+        const Track* is = findTrackC(after, id);
+        if (!was || !is) return wrong("track " + std::to_string(id) + " is missing");
+        std::vector<StableId> old, now;
+        for (const auto& n : was->notes) old.push_back(n.id);
+        for (const auto& n : is->notes) now.push_back(n.id);
+        std::sort(old.begin(), old.end());
+        std::sort(now.begin(), now.end());
+        std::vector<StableId> gone, fresh;
+        std::set_difference(old.begin(), old.end(), now.begin(), now.end(), std::back_inserter(gone));
+        std::set_difference(now.begin(), now.end(), old.begin(), old.end(), std::back_inserter(fresh));
+        const int removed = static_cast<int>(gone.size()), added = static_cast<int>(fresh.size());
+        const auto entry = std::find_if(report.tracks.begin(), report.tracks.end(), [id](const RegenTrackReport& t) { return t.track == id; });
+        if (entry == report.tracks.end()) return wrong("track '" + was->name + "' has no entry");
+        if (entry->removed != removed || entry->added != added)
+            return wrong("track '" + was->name + "' lost " + std::to_string(removed) + " and got " + std::to_string(added) + " notes, the report says " +
+                         std::to_string(entry->removed) + " and " + std::to_string(entry->added));
+        const std::string& line = report.log[static_cast<std::size_t>(entry - report.tracks.begin())];  // names can occur twice, so the place counts
+        const bool saysRegenerated = line.rfind("regenerated " + was->name + " bars ", 0) == 0;
+        if (saysRegenerated != (removed + added > 0)) return wrong("track '" + was->name + "' is " + (saysRegenerated ? "called regenerated but did not change" : "changed but not named"));
+        removedInAll += removed;
+        addedInAll += added;
+    }
+    if (report.tracks.size() != report.scope.tracks.size()) return wrong("it has an entry for a track outside the scope");
+    if (report.notesRemoved != removedInAll || report.notesAdded != addedInAll) return wrong("the sums are wrong");
+    return okStatus();
+}
+
 Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec) {
     return regenerateRegion(c, spec, gen::GeneratorRegistry::builtin());
 }
@@ -353,30 +414,39 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
                         *spec.registerLow > *spec.registerHigh))
         return R::fail("regen.bad_register", "a hard register needs 0 <= low <= high <= 127");
     RegenReport rep;
-    for (StableId id : spec.tracks) {
+    std::vector<StableId> tracks;  // each one once, in the order of the request
+    for (StableId id : spec.tracks)
+        if (!contains(tracks, id)) tracks.push_back(id);
+    for (StableId id : tracks) {
         const Track* t = findTrackC(c, id);
         if (!t) return R::fail("regen.no_track", "unknown track");
         if (t->locked) return R::fail("regen.locked", "track '" + t->name + "' is locked");
     }
     auto prot = protectionOf(c);
     if (!prot) return prot.error();
-    for (StableId id : spec.tracks) {
+    for (StableId id : tracks) {
         auto rs = resolveStoredStrategy(*findTrackC(c, id), spec.strategy, reg);
         if (!rs) return rs.error();
         rep.strategies.emplace_back(id, rs.value());
     }
     Tick a = c.timeMap.barToTick(spec.startBar), b = c.timeMap.barToTick(spec.endBar);
-    rep.scope.tracks = spec.tracks;
+    for (StableId id : tracks)
+        if (const std::string locks = locksCovering(c, prot.value(), id, a, b); !locks.empty())
+            return R::fail("regen.locked", "track '" + findTrackC(c, id)->name + "', bars " + std::to_string(spec.startBar + 1) + "-" + std::to_string(spec.endBar) +
+                                               ": all of it is locked by " + locks + "; nothing was regenerated" +
+                                               (tracks.size() > 1 ? "; leave this track out to regenerate the others" : ""));
+    rep.scope.tracks = tracks;
     std::sort(rep.scope.tracks.begin(), rep.scope.tracks.end());
-    rep.scope.tracks.erase(std::unique(rep.scope.tracks.begin(), rep.scope.tracks.end()), rep.scope.tracks.end());
     rep.scope.begin = a;
     rep.scope.end = b;
     const gen::Context ctx = gen::contextFromComposition(c);
     RandomStream root(spec.seed);
     Composition next = c;  // FR-005: built on a copy, assigned only after the post-check
-    for (std::size_t k = 0; k < spec.tracks.size(); ++k) {
-        StableId id = spec.tracks[k];
+    for (std::size_t k = 0; k < tracks.size(); ++k) {
+        StableId id = tracks[k];
         Track& t = *next.findTrack(id);
+        RegenTrackReport entry{id, t.name};
+        const int removedBefore = rep.notesRemoved, addedBefore = rep.notesAdded, leftOutBefore = rep.leftOutProtected;
         const std::string& strategy = rep.strategies[k].second.id;
         const auto& inst = theory::roleRangeInSong(c, t.role, t.program);  // MG-3538: low parts stay low
         int lo = 127, hi = 0;
@@ -443,10 +513,21 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
         }
         t.notes = std::move(kept);
         t.sortEvents();
-        rep.log.push_back("regenerated " + t.name + " bars " + std::to_string(spec.startBar) + "-" + std::to_string(spec.endBar) +
-                          " with " + rep.strategies[k].second.text());
+        entry.removed = rep.notesRemoved - removedBefore;
+        entry.added = rep.notesAdded - addedBefore;
+        entry.leftOutForLocks = rep.leftOutProtected - leftOutBefore;
+        const std::string where = t.name + " bars " + std::to_string(spec.startBar + 1) + "-" + std::to_string(spec.endBar);  // from 1, as a person counts
+        rep.log.push_back((entry.changed() ? "regenerated " + where + " with " + rep.strategies[k].second.text()
+                                           : "unchanged " + where + ": no note was removed or written") +
+                          (entry.leftOutForLocks > 0 ? "; " + std::to_string(entry.leftOutForLocks) + " new notes were left out because of locks" : ""));
+        // MG-2232: the bars in which this engine could write, with a locked bar between them left out.
+        if (entry.added > 0 || entry.removed > 0)
+            for (int bar = spec.startBar; bar < spec.endBar; ++bar)
+                if (locksCovering(c, prot.value(), id, c.timeMap.barToTick(bar), c.timeMap.barToTick(bar + 1)).empty()) noteEngineBars(next, id, bar + 1, bar + 1, strategy);
+        rep.tracks.push_back(std::move(entry));
     }
     if (auto st = checkScopedResult(c, next, rep.scope); !st) return st.error();
+    if (auto st = checkRegenReport(c, next, rep); !st) return st.error();  // MG-3472
     rep.eventHash = canonicalEventHash(next, rep.scope.tracks);
     // Commit into the caller's track storage so pointers and references to its tracks stay valid (as before MG-1059).
     std::vector<Track> storage = std::move(c.tracks);

@@ -36,6 +36,7 @@ QString rowStateText(const mg::orch::VariantRow& row) {
         case VariantRowState::Refused:
             return QObject::tr("refused: %1").arg(QString::fromStdString(row.result ? row.result->code : std::string()));
         case VariantRowState::Failed:
+            if (row.result && !row.result->message.empty()) return QObject::tr("failed: %1").arg(QString::fromStdString(row.result->message));
             return QObject::tr("failed: %1").arg(QString::fromStdString(row.result ? row.result->code : std::string()));
         case VariantRowState::NotRun: {
             const std::string code = row.result ? row.result->code : std::string();

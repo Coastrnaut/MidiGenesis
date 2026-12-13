@@ -19,4 +19,7 @@ struct StudyEligibility {
 
 StudyEligibility studyEligibility(const Composition& c);
 
+// The song was read from a MIDI file or a song text (and may have been changed since).
+bool readFromFile(const Composition& c);
+
 }  // namespace mg

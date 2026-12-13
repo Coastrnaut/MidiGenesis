@@ -12,7 +12,8 @@
 #include "midigenesis/core/text.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/originality_screen.h"
-#include "midigenesis/analysis/song_flags.h"
+#include "midigenesis/mgl/engine_coverage.h"
+#include "midigenesis/mgl/song_flags.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mcp/harmony_view.h"
 #include "midigenesis/mcp/music_tools.h"
@@ -142,7 +143,14 @@ bool activeIn(const Track& t, const Composition& c, const Section& s) {
 // MG-1982: an output schema with the optional list of song flags.
 Json withSongFlags(const char* schema) {
     Json s = parse(schema);
-    s["properties"]["flags"] = parse(analysis::songFlagsSchema());
+    s["properties"]["flags"] = parse(mgl::songFlagsSchema());
+    return s;
+}
+
+// MG-2232: score.summary also has the optional list of engines of a track.
+Json summarySchema(const char* schema) {
+    Json s = withSongFlags(schema);
+    s["properties"]["tracks"]["items"]["properties"]["engines"] = parse(mgl::engineListSchema());
     return s;
 }
 
@@ -154,7 +162,7 @@ ToolOutcome summary(const Json& a, ToolContext& ctx) {
     r["revision"] = Json(t.value().revision);
     r["candidate"] = Json(t.value().candidate);
     r["title"] = Json(clip(c.title));
-    if (const auto flags = analysis::songFlags(c); !flags.empty()) r["flags"] = analysis::songFlagsJson(flags);  // MG-1982
+    if (const auto flags = mgl::songFlags(c); !flags.empty()) r["flags"] = mgl::songFlagsJson(flags);  // MG-1982
     Json key = Json::object();
     key["tonic"] = Json(theory::spellPitchClass(c.key.tonic, theory::keyPrefersFlats(c.key.tonic, c.key.scale)));
     key["scale"] = Json(c.key.scale);
@@ -185,6 +193,7 @@ ToolOutcome summary(const Json& a, ToolContext& ctx) {
         e["channel"] = Json(tr.channel + 1);
         e["program"] = Json(tr.program);
         e["engine"] = Json(tr.engine);
+        if (auto engines = mgl::engineListJson(t.value().project->plan, c, tr)) e["engines"] = std::move(*engines);  // MG-2232
         e["notes"] = Json(static_cast<std::int64_t>(tr.notes.size()));
         e["low"] = Json(tr.notes.empty() ? -1 : lo);
         e["high"] = Json(hi);
@@ -483,10 +492,11 @@ void registerInspectionTools(ToolRegistry& r) {
     addTool(r, "score.summary", "Summarize a score",
             "Summarizes an opened project (or one of its candidates): revision, title, key, tempo, meter, PPQ, bars, counts and "
             "per track name, role, channel, program, engine, note count, pitch range, lock/mute flags, 0-based index (as gate "
-            "track_index), stable id (as gate track_id) and active_sections (sections in which the track has a note onset); flags when "
+            "track_index), stable id (as gate track_id) and active_sections (sections in which the track has a note onset), engines with "
+            "their bars when more than one engine wrote the track or when its engine was changed but its notes were not written again; flags when "
             "the song or a section has no notes or every pitched track repeats one pitch class. Read only.",
             targetSchema({}),
-            withSongFlags(R"({"type":"object","required":["revision","candidate","title","key","bpm","meter","ppq","bars","end_tick","seed","counts","tracks"],
+            summarySchema(R"({"type":"object","required":["revision","candidate","title","key","bpm","meter","ppq","bars","end_tick","seed","counts","tracks"],
               "properties":{"revision":{"type":"string"},"candidate":{"type":"boolean"},"title":{"type":"string"},
               "key":{"type":"object","required":["tonic","scale"],"properties":{"tonic":{"type":"string"},"scale":{"type":"string"}}},
               "bpm":{"type":"number"},"meter":{"type":"object","required":["numerator","denominator"],"properties":{"numerator":{"type":"integer"},"denominator":{"type":"integer"}}},

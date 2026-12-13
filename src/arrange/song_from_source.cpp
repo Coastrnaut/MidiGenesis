@@ -8,6 +8,7 @@
 #include <set>
 #include <tuple>
 
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/generators/generators.h"
@@ -15,6 +16,7 @@
 #include "midigenesis/generators/rhythm_guide.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/theory/low_tuning.h"
 
 namespace mg::arrange {
 
@@ -154,6 +156,7 @@ Composition skeleton(const Composition& source, const std::vector<SourceSection>
     c.tempoDeclared = source.tempoDeclared;
     if (const auto beats = source.metadata.find(gen::kBeatsMetadata); beats != source.metadata.end()) c.metadata.insert(*beats);  // MG-1645
     c.sections = toSections(sections);
+    if (const auto* tuning = theory::tuningOfSong(source)) c.metadata[theory::kLowTunedMetadata] = tuning->id;  // MG-3549
     for (const auto& s : c.sections) {
         auto ch = tile(source.chords, c.timeMap, s.startBar, s.bars, [](ChordEvent& e) -> Tick& { return e.start; },
                        [](ChordEvent& e) -> Tick& { return e.duration; });
@@ -169,7 +172,8 @@ Track emptyLike(const Track& t) {
     return o;
 }
 
-std::optional<Error> finish(Composition& c, const std::vector<int>& fixedChannels, bool repeatChannels = false) {
+// The first tracks are those of the source, in its order.
+std::optional<Error> finish(Composition& c, const Composition& source, const std::vector<int>& fixedChannels, bool repeatChannels = false) {
     // Source tracks keep their channels; new tracks take free melodic channels (drums on the percussion channel).
     std::set<int> used(fixedChannels.begin(), fixedChannels.end());
     int repeated = 0;
@@ -197,6 +201,8 @@ std::optional<Error> finish(Composition& c, const std::vector<int>& fixedChannel
         for (auto& n : t.notes) n.id = c.allocateId();
         t.sortEvents();
     }
+    for (std::size_t i = 0; i < source.tracks.size() && i < c.tracks.size(); ++i)
+        if (hasOnlyPreviewSound(source, source.tracks[i])) markPreviewSound(c, c.tracks[i]);  // MG-3552
     return std::nullopt;
 }
 
@@ -238,7 +244,7 @@ Composition repeatOnly(const Composition& source, const std::vector<SourceSectio
         c.tracks.push_back(std::move(o));
     }
     c.metadata["arrangement"] = std::string("repeat_only");
-    (void)finish(c, channels);  // every track keeps its source channel: nothing to exhaust
+    (void)finish(c, source, channels);  // every track keeps its source channel: nothing to exhaust
     return c;
 }
 
@@ -405,7 +411,7 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
         return R::fail("song_from_source.too_large", "the song needs " + std::to_string(noteCount) + " notes, above the limit of " + std::to_string(req.maxNotes));
     c.metadata["arrangement"] = std::string("song_from_source");
     c.metadata["preset"] = req.preset;
-    if (auto e = finish(c, channels, req.repeatChannels)) return *e;
+    if (auto e = finish(c, src, channels, req.repeatChannels)) return *e;
     const auto melodic = std::count_if(c.tracks.begin(), c.tracks.end(), [](const Track& t) { return t.channel != kPercussionChannel; });
     if (req.repeatChannels && melodic > 15)
         rep.notes.push_back(std::to_string(melodic) + " melodic tracks share 15 MIDI channels: the file is for a DAW, where each track has its own instrument");

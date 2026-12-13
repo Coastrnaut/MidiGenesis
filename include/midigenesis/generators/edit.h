@@ -73,6 +73,15 @@ bool isEngineSentinel(const std::string& engine);
 Result<ResolvedStrategy> resolveStoredStrategy(const Track& t, const std::string& explicitStrategy,
                                                const gen::GeneratorRegistry& registry);
 
+// MG-3472: what happened to one track. Notes are counted by their ids; a written note always has a new one.
+struct RegenTrackReport {
+    StableId track = 0;
+    std::string name;
+    int removed = 0, added = 0;
+    int leftOutForLocks = 0;  // new notes that would sound in a locked section or bar
+    bool changed() const { return removed > 0 || added > 0; }
+};
+
 struct RegenReport {
     int notesRemoved = 0;
     int notesAdded = 0;
@@ -93,7 +102,8 @@ struct RegenReport {
     std::vector<std::pair<StableId, ResolvedStrategy>> strategies;  // per selected track
     std::string eventHash;          // canonicalEventHash of the result over the selected tracks
     RegenScope scope;
-    std::vector<std::string> log;
+    std::vector<RegenTrackReport> tracks;  // one entry for each selected track
+    std::vector<std::string> log;          // one line for each entry: "regenerated ..." only when notes changed, else "unchanged ..."
 };
 
 // MG-1059 FR-004: the collision and clip rule as a pure function. `retained` are the notes kept on the track (never
@@ -105,7 +115,8 @@ inline constexpr Tick kMinCollisionRemainder = 30;
 
 // Only unlocked, unprotected notes whose onset lies inside the region are replaced; new notes are clipped to the region
 // end and follow the collision rule. Every event with an onset outside the region, every other track, chords, controls,
-// metadata and every protected note stay byte-identical. MG-1059 FR-005: validates everything first, builds the result
+// metadata and every protected note stay byte-identical. MG-3472: regen.locked when locked sections and bars cover the whole
+// region on a selected track, because then nothing could be done there. MG-1059 FR-005: validates everything first, builds the result
 // on a copy, verifies it (checkScopedResult) and mutates `c` only on success; it never commits a version.
 Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec);
 // MG-1062b: the same rules with strategies resolved and run from `registry` (internal seam; tests use a local registry).
@@ -119,6 +130,10 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
 // offending note ("T<track>:<bar.beat.tick> [<start>,<end>)").
 Status checkScopedResult(const Composition& before, const Composition& after, const RegenScope& scope,
                          const std::vector<StableId>& extraProtected = {});
+
+// MG-3472: counts removed and added notes again, from the two versions alone, and compares them with the report.
+// regen.report_wrong names the first track whose entry is wrong, missing or not part of the scope.
+Status checkRegenReport(const Composition& before, const Composition& after, const RegenReport& report);
 
 // MG-1059 FR-007: lowercase SHA-256 of the canonical note list: per track in ascending id, "track <id>" then
 // "<start> <duration> <pitch> <velocity>" per note sorted by those fields; note ids excluded. Empty = every track.

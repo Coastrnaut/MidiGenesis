@@ -9,6 +9,7 @@
 #include <set>
 #include <unordered_map>
 
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/theory.h"
@@ -811,7 +812,7 @@ Status arrChangeProgram(Ctx& x) {
     if (progs.empty()) return na("no other program for this role");
     std::vector<int> v(progs.begin(), progs.end());
     int prev = x.t->program;
-    x.t->program = pick(x, v);
+    chooseSound(x.c, *x.t, pick(x, v));
     x.parameter = x.t->program; x.desc = "program " + std::to_string(prev) + " -> " + std::to_string(x.t->program);
     return okStatus();
 }

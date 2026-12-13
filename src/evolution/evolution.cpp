@@ -1,5 +1,6 @@
 // MG-087..MG-091 batch candidates, selection, mutation, crossover and refinement.
 #include "midigenesis/evolution/evolution.h"
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/generators/pipeline.h"
 #include "midigenesis/theory/low_tuning.h"
 
@@ -191,7 +192,7 @@ MutationResult mutate(Composition& c, Mutation m, RandomStream& rng) {
             for (const auto& p : theory::instruments()) if (p.role == t.role && p.program != t.program) programs.push_back(p.program);
             if (programs.empty()) programs.push_back((t.program + 1) % 128);
             int prev = t.program;
-            t.program = programs[static_cast<std::size_t>(rng.below(programs.size()))];
+            chooseSound(c, t, programs[static_cast<std::size_t>(rng.below(programs.size()))]);
             return {true, "program " + std::to_string(prev) + " -> " + std::to_string(t.program) + " on " + t.name};
         }
         default: return {false, "unsupported"};

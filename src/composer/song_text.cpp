@@ -4,8 +4,10 @@
 #include <algorithm>
 #include <ostream>
 
+#include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/text.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/theory/opened_song.h"
 #include "midigenesis/theory/theory.h"
 #include "song_text_parse.h"
 
@@ -111,6 +113,11 @@ Composition songOf(Sheet& sheet, Performance& played) {
     }
     for (int i = 0; i < kLanes; ++i) song.tracks.push_back(trackOf(i, sheet, std::move(played.lanes[static_cast<std::size_t>(i)]), song));
     song.metadata["source"] = "song-text-import";
+    for (int i = 0; i < kLanes; ++i) {  // MG-3552: the sound of a lane is for listening in the app, unless a SOUND line names its program
+        const auto given = sheet.sounds.find(i);
+        if (given == sheet.sounds.end() || !given->second.count("program")) markPreviewSound(song, song.tracks[static_cast<std::size_t>(i)]);
+    }
+    for (const std::string& remark : theory::completeOpenedSong(song, {})) sheet.say(0, false, remark);  // MG-3549: the tuning
     return song;
 }
 

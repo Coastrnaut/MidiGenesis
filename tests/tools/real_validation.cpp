@@ -179,7 +179,7 @@
 #include "midigenesis/qt/local_detect.h"
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/metric_registry.h"
-#include "midigenesis/analysis/song_flags.h"
+#include "midigenesis/mgl/song_flags.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/toolloop.h"
@@ -5041,10 +5041,10 @@ Json metricsSummary(const Composition& c);
 
 // MG-1982: writes `flags`, and `flagged` true when one of them keeps the song out of the success count. Nothing is written
 // for a song without flags, so its record keeps its bytes.
-void addSongFlags(Json& record, const std::vector<analysis::SongFlag>& flags) {
+void addSongFlags(Json& record, const std::vector<mgl::SongFlag>& flags) {
     if (flags.empty()) return;
-    record["flags"] = analysis::songFlagsJson(flags);
-    if (analysis::countsApart(flags)) record["flagged"] = true;
+    record["flags"] = mgl::songFlagsJson(flags);
+    if (mgl::countsApart(flags)) record["flagged"] = true;
 }
 
 // MG-1134: one finished fullsong run, as its record blocks need it.
@@ -5125,7 +5125,7 @@ int addFullsongRecords(const FullsongRun& x, const Result<orch::FullSongReport>&
     fin["revision"] = committed ? Json(head->revision.id.str()) : Json();
     fin["score_hash"] = committed ? Json(head->revision.scoreHash) : Json();
     fin["metrics"] = committed ? metricsSummary(head->envelope.score) : Json::object();
-    if (committed) addSongFlags(fin, analysis::songFlags(head->envelope.score));  // MG-1982
+    if (committed) addSongFlags(fin, mgl::songFlags(head->envelope.score));  // MG-1982
     SongKeeper::Kept kept;
     bool songKept = false;
     if (committed) {
@@ -7310,7 +7310,7 @@ int cmdAiSong(const Args& a) {
         fj["score_hash"] = head.value().revision.scoreHash;
     }
     fj["metrics"] = metricsSummary(finalScore);
-    addSongFlags(fj, analysis::songFlags(finalScore));  // MG-1982
+    addSongFlags(fj, mgl::songFlags(finalScore));  // MG-1982
     SongKeeper::Kept kept;
     // MG-1219: CLI songs in their own arm (owner Q5, never pooled with the API arm)
     const std::string songArm = g_cli && !(provider.size() >= 4 && provider.compare(provider.size() - 4, 4, "-cli") == 0) ? provider + "-cli" : provider;

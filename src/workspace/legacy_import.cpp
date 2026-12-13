@@ -15,6 +15,7 @@
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/workspace/content_hash.h"
+#include "midigenesis/theory/opened_song.h"
 
 namespace mg::ws {
 
@@ -182,6 +183,7 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
                 if (midi::isOpenNote(w.code)) r.warnings.push_back(w.code + ": " + w.message);  // MG-2234, MG-1602
             }
             for (const auto& [code, n] : codes) r.warnings.push_back(code + " x" + std::to_string(n));
+            for (std::string& remark : theory::completeOpenedSong(opened->song, rep.tracksWithoutProgram)) r.warnings.push_back(std::move(remark));  // MG-3549, MG-3552
             return finish(std::move(r), std::move(opened->song), path);
         }
         case LegacyFormat::Mgl: {

@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-#include "midigenesis/analysis/song_flags.h"
+#include "midigenesis/mgl/song_flags.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
 #include "midigenesis/mgl/compiler.h"
@@ -80,7 +80,7 @@ std::int64_t noteCount(const Composition& c) {
 constexpr std::size_t kMaxOccurrences = 200;
 
 void addSongReports(Json& r, const Composition& song, const std::vector<mgl::MotifOccurrence>& occurrences) {
-    if (const auto flags = analysis::songFlags(song); !flags.empty()) r["flags"] = analysis::songFlagsJson(flags);
+    if (const auto flags = mgl::songFlags(song); !flags.empty()) r["flags"] = mgl::songFlagsJson(flags);
     if (occurrences.empty()) return;
     Json list = Json::array();
     for (std::size_t i = 0; i < occurrences.size() && i < kMaxOccurrences; ++i) {
@@ -234,7 +234,7 @@ void registerAuthoringTools(ToolRegistry& r) {
             "required":["motif","track","section","bar","statement","operation","notes"],"properties":{"motif":{"type":"string"},"track":{"type":"string"},
             "section":{"type":"string"},"bar":{"type":"integer","minimum":1},"statement":{"type":"integer","minimum":1},"operation":{"type":"string"},"notes":{"type":"integer","minimum":1}}}},
         "motif_occurrences_total":{"type":"integer","minimum":1}}})");
-    out["properties"]["flags"] = parse(analysis::songFlagsSchema());
+    out["properties"]["flags"] = parse(mgl::songFlagsSchema());
     addTool(r, "mgl.compile_candidate", "Compile MGL text into a candidate",
             "Compiles MGL text with the existing compiler into a candidate. Session target (session_id, optional project_id): a "
             "temporary session candidate; an opened project's locked tracks, notes, chords and sections must stay unchanged; "

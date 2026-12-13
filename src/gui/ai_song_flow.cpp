@@ -647,7 +647,7 @@ void AiSongFlowPanel::refresh() {
     primary_->setEnabled(!flow_->isBusy());
     // MG-1982: the status line advises a new plan, so the step offers one. Nothing is asked until the button is pressed.
     const auto& plan = flow_->proposal();
-    newPlan_->setVisible(flow_->step() == composer::AiFlowStep::Review && plan && analysis::countsApart(plan->flags));
+    newPlan_->setVisible(flow_->step() == composer::AiFlowStep::Review && plan && mgl::countsApart(plan->flags));
     newPlan_->setEnabled(!flow_->isBusy());
     offline_->setVisible(flow_->fallbackAnnounced());
     refused_->setVisible(flow_->hasRefusedPlan() && flow_->step() == composer::AiFlowStep::Plan);
