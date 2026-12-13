@@ -14,14 +14,14 @@ None.
 
 **Independent test**: the first task of this phase.
 
-- [ ] T001 [US1] Write `tests/core_standalone/midi_round_trip_check.cpp`, mode `reexport` (FR-001, FR-002)
-- [ ] T002 [US1] Correct `src/midi/smf.cpp` only where reading the code shows a difference; none found so far (FR-001, FR-003)
+- [x] T001 [US1] Write `tests/core_standalone/midi_round_trip_check.cpp`, mode `reexport` (FR-001, FR-002)
+- [x] T002 [US1] Correct `src/midi/smf.cpp` only where reading the code shows a difference; one found: the order of note ends of one tick after a moved start; not changed, because today's bytes stay (FR-001, FR-003)
 
 ## Phase 4: Polish
 
-- [ ] T003 Describe it in `docs/cli/README.md` and `docs/lab/reference/production/round-trip.md`
-- [ ] T004 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
-- [ ] T005 Compile the core tests and the command lines without warnings
+- [x] T003 Describe it in `docs/cli/README.md` and `docs/lab/reference/production/round-trip.md`
+- [x] T004 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
+- [x] T005 Compile the core tests and the command lines without warnings
 - [ ] T006 Run the new tests (left to the final test run)
 
 ## Dependencies

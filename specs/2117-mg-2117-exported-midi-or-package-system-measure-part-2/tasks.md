@@ -14,15 +14,15 @@ None.
 
 **Independent test**: the first task of this phase.
 
-- [ ] T001 [US1] Extend `tests/core_standalone/musicxml_import_check.cpp`, mode `losses` (FR-001, FR-002, FR-003)
-- [ ] T002 [US1] Add the comparison in `src/export/musicxml_import.cpp` (FR-001, FR-002)
-- [ ] T003 [US1] Add `score-check` in `src/cli/main.cpp` (FR-001, FR-003)
+- [x] T001 [US1] Extend `tests/core_standalone/musicxml_import_check.cpp`, mode `losses` (FR-001, FR-002, FR-003)
+- [x] T002 [US1] Add the comparison in `src/export/musicxml_import.cpp` (FR-001, FR-002)
+- [x] T003 [US1] Add `score-check` in `src/cli/main.cpp` (FR-001, FR-003)
 
 ## Phase 4: Polish
 
-- [ ] T004 Describe it in `docs/cli/README.md` and `docs/lab/reference/production/round-trip.md`
-- [ ] T005 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
-- [ ] T006 Compile the core tests and the command lines without warnings
+- [x] T004 Describe it in `docs/cli/README.md` and `docs/lab/reference/production/round-trip.md`
+- [x] T005 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
+- [x] T006 Compile the core tests and the command lines without warnings
 - [ ] T007 Run the new tests (left to the final test run)
 
 ## Dependencies
