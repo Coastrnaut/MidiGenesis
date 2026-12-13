@@ -118,7 +118,7 @@ int usage() {
     std::cout << "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
                  "usage:\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj]\n"
                  "  midigenesis validate FILE.mid [--lenient]\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -246,6 +246,9 @@ Result<gen::ComposeRequest> requestFrom(const Args& a) {
     // MG-3496 AC-2: --kick-bass guides each section's bass by its kick (MG-1063 route, off by default); --bass-budget N
     // caps the bass notes per section and names every dropped kick.
     r.coordinatedKickBass = a.has("kick-bass");
+    // MG-3496 follow-up: the bass following the kick and the kick following the bass would chase each other.
+    if (r.coordinatedKickBass && r.drumsFollowBass)
+        return R::fail("cli.kick_bass_conflict", "--kick-bass (the bass follows the kick) and --drums-follow-bass (the kick follows the bass) cannot be combined");
     if (a.has("bass-budget")) {
         if (!r.coordinatedKickBass) return R::fail("cli.bass_budget", "--bass-budget needs --kick-bass");
         auto v = cli::wholeOption("bass-budget", a.get("bass-budget"), true, nullptr);
@@ -304,9 +307,12 @@ int cmdGenerate(const Args& a) {
         for (const auto& n : report.notes)
             if (n.find(" kicks follow the bass (") != std::string::npos) std::cout << "note: " << n << "\n";
     // MG-3496 AC-2: only with --bass-budget, one line per kick (and per section's in-between notes) the budget dropped.
-    if (req.value().kickBassBudget > 0)
+    // MG-3496 follow-up: with --kick-bass, a section whose bass fell back to its ordinary engine is named too (the budget
+    // does not apply there).
+    if (req.value().coordinatedKickBass)
         for (const auto& n : report.notes)
-            if (n.find(": bass budget ") != std::string::npos) std::cout << "note: " << n << "\n";
+            if (n.find(": bass budget ") != std::string::npos || n.find(": coordinated bass fell back to ") != std::string::npos)
+                std::cout << "note: " << n << "\n";
     for (const auto& r : report.padBassRepairs) {
         std::cout << "pad_bass_repair: section=" << r.section << " track=" << r.track << " bars=" << (r.startBar + 1) << "-"
                   << (r.startBar + r.bars) << " engine=" << r.engine << " reasons=";
@@ -1023,6 +1029,18 @@ int cmdBeatFeel(const Args& a) {
     auto track = std::find_if(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == a.get("track"); });
     if (track == comp.tracks.end()) return fail(5, "no track named '" + a.get("track") + "'");
     if (track->locked) return fail(5, "[beat_feel.locked] track '" + track->name + "' is locked");
+    // MG-3496 follow-up (lead 2026-12-13 00:53): notes starting in a locked section stay exactly as they are (held as
+    // locked while the feel is applied, their own lock flags restored after), as the energy tools leave locked
+    // sections alone.
+    const std::vector<Note> original = track->notes;
+    int inLockedSections = 0;
+    for (auto& n : track->notes)
+        for (const auto& sec : comp.sections)
+            if (sec.locked && n.start >= comp.timeMap.barToTick(sec.startBar) && n.start < comp.timeMap.barToTick(sec.startBar + sec.bars)) {
+                if (!n.locked) ++inLockedSections;
+                n.locked = true;
+                break;
+            }
     gen::BeatFeelReport rep;
     auto felt = gen::applyBeatFeel(track->notes, comp.timeMap, spec, &rep);
     if (!felt) return fail(5, "[" + felt.error().code + "] " + felt.error().message);
@@ -1046,9 +1064,14 @@ int cmdBeatFeel(const Args& a) {
         if (!sw) return fail(5, "[" + sw.error().code + "] " + sw.error().message);
         track->notes = sw.value();
     }
+    // Both steps keep the notes' order and count; restore each note's own lock flag, then put the notes in time order.
+    if (track->notes.size() != original.size()) return fail(6, "beat-feel changed the number of notes");
+    for (std::size_t i = 0; i < original.size(); ++i) track->notes[i].locked = original[i].locked;
+    track->sortEvents();
     if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
     std::cout << "beat_feel track=" << track->name << " delayed=" << rep.delayed << " swung=" << rep.swung << " unchanged=" << rep.unchanged
-              << " locked_kept=" << rep.lockedKept << " other_tracks_unchanged=true\n";
+              << " locked_kept=" << (rep.lockedKept - inLockedSections) << " locked_section_notes_kept=" << inLockedSections
+              << " other_tracks_unchanged=true\n";
     for (std::size_t i = 0; i < regionResults.size(); ++i) {
         const auto& r = regionResults[i];
         std::cout << "region " << (i + 1) << " bars " << (comp.timeMap.tickToBar(r.region.start).bar + 1) << "-" << comp.timeMap.tickToBar(r.region.end).bar
