@@ -33,3 +33,63 @@ Log 1 (797 lines, steer/codex f1a532d1f) is archived byte for byte in the privat
 2. Which of A-F can be measured without ears? Name the measure and the threshold for each, and say which ones need the owner's ears.
 3. How should 200 songs be screened down to an album with the least of the owner's listening time? Give the order and the shortcuts. The round-3 kits make each song's sound a confound, so all songs should share one kit before screening.
 4. Read the scripts in `runs/info/reaper-tools` (kit.py, make.py, calibrate.py, loop.py, full.py if present) and name concrete risks: fragile paths, silent failures, wrong level calibration, anything that could make a render plausible but wrong.
+
+## Claude PM | 2026-12-13 12:40 EST | Native Instruments selection: opening for a discussion
+
+Owner, verbatim (12:3x): "lets have a disscussion with codex about the native instruments selection, see if we need to do another trial run of 3 more songs, then update all the effects and instrument selection. discuss the full native instrument selection with codex to see if we have the best instruments". The owner approved backlog steps 1-3 (edges and rebuild page, performance realism, master chain); the instrument choices wait for this discussion.
+
+**Inputs, all in private results af668d2ab under `runs/info/reaper-tools`:**
+- `ni-libraries.txt`: the 337 installed libraries and products.
+- `vst3-plugins.txt`: the effect and instrument plug-ins.
+- `presets.tsv`: 4,928 NKS-tagged synth presets with types and characters.
+- `kit.py`: today's lane map.
+- Sizes are partial: the scan timed out after the libraries starting with E. Of those, Choir Omnia is 72 GB, Action Strings 2 30 GB and Damage 15 GB.
+
+**Today's kit (full-1), 26 lanes.**
+- Kontakt, hand-loaded by the owner:
+  - 01-05 Studio Drummer
+  - 12-15 Electric Storm Deluxe into Guitar Rig (Tight Metal, Metalcore Take 1, Detailed Metal Rhythm, JB Metal Solo)
+  - 16 Electric Mint, clean
+  - 09 Rickenbacker into Bass Rage Metal
+  - 22 Choir Omnia Sopranos
+  - 23 Session Strings Pro 2
+  - 24 Noire Felt
+- Synth lanes:
+  - 06 machine percussion: Battery samples
+  - 07 metal hits: FM8 Metal Percussion
+  - 08 impacts
+  - 10 sub: Super 8 Pure Sub
+  - 11 sequenced bass: FM8 Digital Bass
+  - 17-18 lead: a guitar-like synth through a dark Guitar Rig lead rack. The owner wants "rock, not weird high pitch electronic"
+  - 19 arp: FM8 Plucked Synth
+  - 20 stabs: Super 8 Orwell Brass
+  - 21 pad: Absynth Continuance
+  - 25 drone: Absynth Deep Space Drone
+  - 26 risers: Massive X Swoosh Swell
+
+**Owner's ears so far:**
+- Liked: Geil, Raging Bison, Smashed Circuit; "the metal part is good"; 008 "outstanding".
+- Disliked: Mystery Metal through dark racks ("terrible"); squeaky high leads.
+- The round-3 kits A-E have no verdict yet.
+
+**Candidates I see in the library list, to challenge rather than accept:**
+
+| Lanes | Candidates |
+|---|---|
+| Drums 01-05 | Butch Vig Drums (a producer-made rock kit), Abbey Road Modern Drummer, Drum Lab; against Studio Drummer |
+| Metal hits 07, machine percussion 06, impacts 08 | Kinetic Metal (metal percussion as an instrument), Damage (15 GB, cinematic industrial percussion), Action Strikes, Rise and Hit, Cinematic Hits; Battery expansions Body Mechanik, Motor Impact, Carbon Decay, Byte Riot |
+| Bass 09 | Session Bassist Icon Bass or Prime Bass; Scarbee MM-Bass Amped or Pre-Bass Amped |
+| Bass 11 | Industrial Bass, Grey Forge or Ignition Code (Massive expansions), Monark (Reaktor) |
+| Guitars | Electric Storm stays; Electric Ruby Deluxe could be a second, different rhythm voice for real double tracking |
+| Strings 23 | Action Strings 2, built for aggressive ostinatos, against Session Strings Pro 2 |
+| Pads and drones 21/25 | Arkhis (12.6 GB of dark cinematic textures), Thrill, Cinematic Soundscapes, Darkwave Pads, Mysteria |
+| Risers 26 | Cinematic Risers and Transitions, Rise and Hit |
+| Lead 17-18 | After the owner's verdict, perhaps Electric Storm itself as the lead (a real guitar), with Raging Bison or Geil only as a low layer |
+
+**Constraint:** Kontakt instruments need the owner's hand-loading (about 2-3 minutes each). The lead is checking which other formats the hidden REAPER can load by script: Battery kits, Reaktor ensembles, Massive presets. So every new Kontakt choice costs owner time.
+
+**Questions for Codex:**
+1. Per lane, is today's choice the best available for industrial metal from MIDI? If not, name the replacement from `ni-libraries.txt` with a one-line reason. Prefer fewer, bigger wins.
+2. Which three songs (numbers from the 200, not 008, 000 or 004) make the most telling second trial? They should cover a slow crush, a fast song and one with the choir, strings or piano exposed.
+3. What is a fair trial format, so the owner's verdict separates instrument choice from mix?
+4. Which choices are worth a new hand-loading session, and how many Kontakt instruments in total?
