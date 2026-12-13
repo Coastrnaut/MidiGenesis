@@ -33,4 +33,12 @@ The code was compared with spec.md, plan.md and the contract. Found and done:
 - [x] T013 The Plan editor has no field for layers and tuning; the approval takes them from the proposal, so that they are not lost.
 - [x] T014 Field counts in `tests/fixtures/pins-manifest.json` and the recorded MCP prompt list follow the two new texts and arguments.
 
-Left open on purpose: the recorded run client keeps its own limits; more than 15 pitched tracks wait for MG-3540.
+Left open on purpose: the recorded run client keeps its own limits.
+
+## Phase 5: Second read (2026-12-12)
+
+- [x] T015 More than 15 melodic layers: the line `CHANNELS REPEAT` (MG-3546) is asked for and accepted
+- [x] T016 The mock connection allows the answer tokens of 32 layers; cases with 9 and 32 layers in `tests/cli/studio/song/song_cli_check.cpp`
+- [x] T017 One range for each tuning, the repair hint, "regenerate these bars", PROGRAM together with a tuning
+- [x] T018 Cases: a cut answer with layers, a low tuned song through plan, compile, gate and one edit, more than 8 tracks without a group
+- The remaining places that use an instrument range are MG-3547.

@@ -4,7 +4,7 @@ Run on 2026-12-12 over spec.md, plan.md and tasks.md. Fixes were made at once.
 
 | ID | Category | Severity | Location(s) | Summary | Resolution |
 |----|----------|----------|-------------|---------|------------|
-| A1 | Conflict | HIGH | spec Edge Cases, MG-3540 | 32 pitched layers do not compile today | Said in Clarifications; the limit belongs to MG-3540 |
+| A1 | Conflict | HIGH | spec Edge Cases, MG-3540 | 32 pitched layers do not compile today | Said in Clarifications; MG-3546 allows them |
 | A2 | Coverage | MEDIUM | FR-009 | `song status` finds a song by its brief hash, so it needs the number too | `--layers` there as well |
 | A3 | Ambiguity | MEDIUM | FR-005 | Whose limit wins? | The connection's; the program only warns |
 | A4 | Coverage | HIGH | FR-011 | The prompt alone is not enough: lint and hard gate would report the low notes | Both use the low tuned instruments |
