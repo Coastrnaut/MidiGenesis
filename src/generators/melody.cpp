@@ -397,6 +397,30 @@ Result<PhrasePairResult> generatePhrasePair(PhrasePair type, const Motif& seed, 
     return r;
 }
 
+Result<PhrasePairResult> generatePhrasePair(PhrasePair type, const Motif& seed, Tick start, int barsEach, const Context& ctx, int tonicPitch, RandomStream& rng,
+                                            const PhrasePairOptions& options) {
+    auto r = generatePhrasePair(type, seed, start, barsEach, ctx, tonicPitch, rng);
+    if (!r || !options.cadenceOnChord || r.value().first.empty()) return r;
+    PhrasePairResult out = std::move(r).value();
+    Note& last = out.first.back();
+    const ChordEvent* ch = ctx.chordAt(last.start);
+    if (!ch || ch->pitchClasses.empty()) return out;
+    auto inChord = [&](int pitch) { return std::find(ch->pitchClasses.begin(), ch->pitchClasses.end(), pc(pitch)) != ch->pitchClasses.end(); };
+    if (inChord(last.pitch)) return out;
+    const Scale s = ctx.scale();
+    const int tonic = tonicNear(ctx, tonicPitch);
+    for (int dist = 1; dist <= 4; ++dist)
+        for (int d : {out.firstEndDegree - dist, out.firstEndDegree + dist}) {
+            const int p = theory::degreeToPitch(d, tonic, s);
+            if (p < 0 || p > 127 || !inChord(p)) continue;
+            last.pitch = p;
+            out.firstEndDegree = d;
+            out.firstEndMoved = true;
+            return out;
+        }
+    return out;
+}
+
 // ---------------- MG-035 ----------------
 std::vector<Note> vary(const std::vector<Note>& in, const Context& ctx, const VariationOptions& opt, RandomStream& rng) {
     std::vector<Note> notes = in;

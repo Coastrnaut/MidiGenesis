@@ -297,12 +297,17 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
                                                         {PhrasePair::QuestionAnswer, "question_answer"}};
     for (auto [type, nm] : pairs) {
         add(r, S(nm, std::string("Phrase pair: ") + nm, "phrase", kLead, std::string("Builds paired two-bar phrases (") + nm + ") from a seed motif with an open first ending and tonic resolution.",
-                 "Classical phrase structure (period forms); original implementation", {chordSnapParam()}),
+                 "Classical phrase structure (period forms); original implementation",
+                 {chordSnapParam(),
+                  // MG-2037: opt-in; 0 keeps every stored song.
+                  {"cadence_on_chord", 0.0, 1.0, 0.0, "1 = the first phrase's ending (the half cadence) is a tone of the chord sounding under it (0 = the fixed degree)", true, true}}),
             withChordSnap([type](const StrategyInput& in, RandomStream& rng) -> R {
                 V out;
                 Motif m = makeMotif(rng, 4, beatOf(in));
+                const auto cp = in.params.find("cadence_on_chord");
+                const PhrasePairOptions po{cp != in.params.end() && cp->second >= 0.5};
                 for (int b = in.startBar; b + 4 <= in.startBar + in.bars; b += 4) {
-                    auto p = generatePhrasePair(type, m, in.ctx.barTick(b), 2, in.ctx, tonicIn(in), rng);
+                    auto p = generatePhrasePair(type, m, in.ctx.barTick(b), 2, in.ctx, tonicIn(in), rng, po);
                     if (!p) return p.error();
                     out.insert(out.end(), p.value().first.begin(), p.value().first.end());
                     out.insert(out.end(), p.value().second.begin(), p.value().second.end());

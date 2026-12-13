@@ -218,7 +218,8 @@ ToolOutcome phrase(const Json& a, ToolContext&) {
     const gen::Motif m = gen::makeMotif(rng, length, bc.input.ctx.beatTicks(bc.input.startBar), "m");
     const int tonic = tonicPitchFor(bc);
     const std::string type = a["type"].asString("antecedent_consequent");
-    auto pair = gen::generatePhrasePair(phraseType(type), m, bc.input.ctx.barTick(bc.input.startBar), barsEach, bc.input.ctx, tonic, rng);
+    const gen::PhrasePairOptions po{a["cadence_on_chord"].asBool(false)};  // MG-2037, off by default
+    auto pair = gen::generatePhrasePair(phraseType(type), m, bc.input.ctx.barTick(bc.input.startBar), barsEach, bc.input.ctx, tonic, rng, po);
     if (!pair.ok()) return fail(pair.error());
     std::vector<Note> notes = pair.value().first;
     const std::size_t firstCount = notes.size();
@@ -228,7 +229,8 @@ ToolOutcome phrase(const Json& a, ToolContext&) {
                            {{"type", Json(type)}, {"length", Json(length)}, {"bars_each", Json(barsEach)}, {"tonic_pitch", Json(tonic)}},
                            {{"first_generated", Json(static_cast<std::int64_t>(firstCount))},
                             {"first_end_degree", Json(pair.value().firstEndDegree)},
-                            {"second_end_degree", Json(pair.value().secondEndDegree)}}));
+                            {"second_end_degree", Json(pair.value().secondEndDegree)},
+                            {"first_end_moved", Json(pair.value().firstEndMoved)}}));
 }
 
 ToolOutcome constrained(const Json& a, ToolContext&) {
@@ -507,10 +509,11 @@ void registerMelodyTools(ToolRegistry& r) {
             std::string("Develops a seed motif into two phrases (call and response, antecedent and consequent, or question and answer) of "
                         "bars_each bars each, starting at the start bar; the span is 2 x bars_each bars.") + spanText,
             melodyInput({{"type", enumSchema({"antecedent_consequent", "call_response", "question_answer"}, "phrase pair type")},
-                         {"length", intSchema(2, 16, "seed motif length (default 4)")}, {"bars_each", intSchema(1, 8, "bars per phrase (default 2)")}},
+                         {"length", intSchema(2, 16, "seed motif length (default 4)")}, {"bars_each", intSchema(1, 8, "bars per phrase (default 2)")},
+                         {"cadence_on_chord", parse(R"J({"type":"boolean","description":"the first ending (half cadence) is a tone of the chord sounding under it (default false)"})J")}},
                         {}, false),
             melodyOutput({{"first_generated", parse(R"({"type":"integer","minimum":0})")}, {"first_end_degree", parse(R"({"type":"integer"})")},
-                          {"second_end_degree", parse(R"({"type":"integer"})")}}),
+                          {"second_end_degree", parse(R"({"type":"integer"})")}, {"first_end_moved", parse(R"({"type":"boolean"})")}}),
             {"catalog.read"}, SideEffect::ReadOnly, phrase);
     Json noteIn = objectSchema({{"start", intSchema(0, 1000000000, "start tick (PPQ 480)")}, {"duration", intSchema(1, 1000000000, "duration in ticks")},
                                 {"pitch", intSchema(0, 127, "MIDI pitch")}, {"velocity", intSchema(1, 127, "velocity (default 90)")}},

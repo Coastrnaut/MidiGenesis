@@ -30,11 +30,11 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 |  |  | Alternates the motif with its retrograde (reversed pitch and rhythm order). |  |  |  |  |  |  |
 | 12 | `motif_augmentation_cycle` | Augmentation cycle | 1 | motif | lead | length [3.00..8.00]; chord_snap [0.00..1.00] | Classical motivic development technique; original implementation | `09790f9b4d6f` |
 |  |  | Cycles the motif through original, augmented (double length) and transposed-augmented statements. |  |  |  |  |  |  |
-| 13 | `call_response` | Phrase pair: call_response | 1 | phrase | lead | chord_snap [0.00..1.00] | Classical phrase structure (period forms); original implementation | `e30251655753` |
+| 13 | `call_response` | Phrase pair: call_response | 1 | phrase | lead | chord_snap [0.00..1.00]; cadence_on_chord [0.00..1.00] | Classical phrase structure (period forms); original implementation | `e30251655753` |
 |  |  | Builds paired two-bar phrases (call_response) from a seed motif with an open first ending and tonic resolution. |  |  |  |  |  |  |
-| 14 | `antecedent_consequent` | Phrase pair: antecedent_consequent | 1 | phrase | lead | chord_snap [0.00..1.00] | Classical phrase structure (period forms); original implementation | `2e09cf46cde0` |
+| 14 | `antecedent_consequent` | Phrase pair: antecedent_consequent | 1 | phrase | lead | chord_snap [0.00..1.00]; cadence_on_chord [0.00..1.00] | Classical phrase structure (period forms); original implementation | `2e09cf46cde0` |
 |  |  | Builds paired two-bar phrases (antecedent_consequent) from a seed motif with an open first ending and tonic resolution. |  |  |  |  |  |  |
-| 15 | `question_answer` | Phrase pair: question_answer | 1 | phrase | lead | chord_snap [0.00..1.00] | Classical phrase structure (period forms); original implementation | `35f04ad3077f` |
+| 15 | `question_answer` | Phrase pair: question_answer | 1 | phrase | lead | chord_snap [0.00..1.00]; cadence_on_chord [0.00..1.00] | Classical phrase structure (period forms); original implementation | `35f04ad3077f` |
 |  |  | Builds paired two-bar phrases (question_answer) from a seed motif with an open first ending and tonic resolution. |  |  |  |  |  |  |
 | 16 | `ornamented_phrase` | Ornamented phrase | 1 | melody | lead | amount [0.00..1.00] | Ornamentation practice; original implementation | `d9da02b144b3` |
 |  |  | Arch-contour phrases elaborated with grace notes, passing and neighbor tones, syncopation and octave displacement. |  |  |  |  |  |  |
