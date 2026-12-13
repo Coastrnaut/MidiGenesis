@@ -19,3 +19,8 @@ three new keys. No open gap was found.
 
 The list of keys has moved to `tools/repo_check/data/ux/keyboard.md`; its four rows are there. T012 stays open: the
 tests were never run and nobody has tried the window by hand.
+
+Converge, run once more on its own: 8 requirements, the 8 user-story scenarios, 11 edge cases read
+line by line in the code. Looked at a second time, because a first reading passes over them easily: the question
+closed with the window, another song opened while it is open, and the outcome line after Yes (nothing clears it before
+the person can read it). All three hold. No new task.
