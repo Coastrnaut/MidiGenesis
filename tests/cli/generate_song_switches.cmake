@@ -3,7 +3,8 @@
 # Written, not run (owner direction 2026-12-12).
 #   1. each switch alone and all three together exit 0 and write a file; the project file stores them;
 #   2. without switches two runs are byte-identical, and the project file names none of them;
-#   3. catalog catalan_contour (declared seed-independent) prints a seed_note line; contour_arch prints none.
+#   3. catalog catalan_contour (declared seed-independent) prints a seed_note line; contour_arch prints none;
+#   5. --drum-rules 2 is stored as drumRules; 1.5 and 3 are refused.
 #   cmake -DEXE=<midigenesis> -DWORK=<scratch dir> -P generate_song_switches.cmake
 cmake_minimum_required(VERSION 3.25)
 foreach(_v EXE WORK)
@@ -90,6 +91,24 @@ endif()
 if(NOT _r2 EQUAL 0 OR NOT _n2 EQUAL -1)
     fail("3: contour_arch prints a seed note (exit ${_r2})")
 endif()
+
+# MG-1550/MG-1493 (lead 22:57): --drum-rules 2 is stored as drumRules; 1.5 and 3 are refused; the default stores nothing.
+generate(_rc_dr dr --drum-rules 2)
+if(NOT _rc_dr EQUAL 0)
+    fail("5: --drum-rules 2 exit ${_rc_dr} (want 0)")
+elseif(EXISTS "${WORK}/dr.mgproj")
+    file(READ "${WORK}/dr.mgproj" _proj)
+    string(FIND "${_proj}" "drumRules" _at)
+    if(_at EQUAL -1)
+        fail("5: the --drum-rules 2 project does not store drumRules")
+    endif()
+endif()
+generate(_rc_dr15 dr15 --drum-rules 1.5)
+generate(_rc_dr3 dr3 --drum-rules 3)
+if(_rc_dr15 EQUAL 0 OR _rc_dr3 EQUAL 0)
+    fail("5: --drum-rules 1.5 or 3 was accepted (${_rc_dr15}/${_rc_dr3})")
+endif()
+
 
 if(_failures GREATER 0)
     message(FATAL_ERROR "generate_song_switches: ${_failures} failure(s)")
