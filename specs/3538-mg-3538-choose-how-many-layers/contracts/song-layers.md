@@ -9,3 +9,5 @@
 - `studio song create --layers N`: result field `layers` {`chosen`, `plan_max_tokens`, `cost`}; also on a dry run (`would_send`). `studio song status --brief FILE --layers N` finds the same song.
 - MCP prompt `compose_with_midigenesis`: argument `layers` ("2" to "32").
 - Window: `briefLayers` (Brief tab), `aiSongLayers` (AI start step; same value), `aiSongLayersInfo` (limits and cost).
+- Tuning: brief and draft field `tuning`, code `composer.brief.tuning`; prompt text `plan.tuning` version 1 (values `TUNING`, `BASS_LOW`, `GUITAR_LOW`); instruments `low_tuned_bass` (program 34, B0 to G4) and `low_tuned_guitar` (program 30, B1 to E6); song metadata `mgl.low_tuned` = "on"; window `briefTuning`.
+- Variants: `orch.variant.tracks` when the tracks make more than 8 choices.

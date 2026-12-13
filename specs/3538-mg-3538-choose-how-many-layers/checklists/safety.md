@@ -6,3 +6,5 @@
 - [x] CHK004 Is it said what happens when the AI returns another number? [FR-007, Clarifications]
 - [x] CHK005 Is the dependency on the channel limit stated, with the behaviour until then? [Clarifications]
 - [x] CHK006 Are the token numbers marked as an estimate? [Assumptions]
+- [x] CHK007 Is the unchanged floor without a tuning stated for prompt, plan check and song check? [FR-011]
+- [x] CHK008 Is it said why the album limit of 16 songs stays? [Clarifications]

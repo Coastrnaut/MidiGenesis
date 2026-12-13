@@ -5,3 +5,5 @@
 - **R3 advisories.** MUTE inside `IN <SECTION>` and a `SECTIONS` list say which tracks play in a section. "Low" is a register that starts below C3 and a role that holds notes (pad, strings, organ, brass, winds); a bass counts too. Hand-set rule, from the lead's order, no listening evidence.
 - **R4 roles.** `compressContext` already sends name, role, engine, program and range of each track, so clear names are enough. Nothing changes in the role context; its hashes stay.
 - **R5 album bible.** "4 to 8 parts" is sent only by the research tool `mg_real_validation`. It stays.
+- **R6 tuning.** The floor stands in the prompt, in the plan's range lint and in the hard gate, which takes its range from role and program. Changing the range of an existing bass would change results of stored songs, so two instruments of their own are used. The register planner still uses the general range; it moves nothing below E1.
+- **R7 variants.** Tracks already have a group label (track manager, MG-438). Counting it needs no new field in the stored job.

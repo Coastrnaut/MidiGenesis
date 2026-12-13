@@ -14,6 +14,11 @@
 - [ ] T007 [US2] Argument `layers` in `src/mcp/resources.cpp`; protocol page, recorded prompt list, `tests/unit/test_mcp_resources.cpp`
 - [ ] T008 [US2] Brief tab and AI start step with limits and cost; capability map; `tests/gui/test_ai_song_flow.cpp`
 
+## Phase 2b: Tuning and further limits (US4)
+
+- [ ] T011 [US4] Add `low_tuning.{h,cpp}`; use it in lint, compile, range gate, brief, draft, prompt, command, MCP and Brief tab (FR-011)
+- [ ] T012 Raise the two limits and count groups for variants (FR-012); adapt `tests/unit/test_structured.cpp` and `tests/core_standalone/variant_jobs_check.cpp`
+
 ## Phase 3: Finish
 
 - [ ] T009 Register the test and its audit row; compile by targets

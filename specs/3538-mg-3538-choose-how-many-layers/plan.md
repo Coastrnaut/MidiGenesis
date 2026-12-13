@@ -8,6 +8,8 @@
 | Prompt text | `src/orchestration/prompt_kit.cpp` |
 | Brief and draft field | `src/composer/brief.cpp`, `src/orchestration/plan_editing.cpp` and their headers |
 | Request, check, review row | `src/orchestration/llm_song_plan.cpp`, `src/orchestration/plan_report.cpp` |
+| Tuning | new `include/midigenesis/theory/low_tuning.h`, `src/theory/low_tuning.cpp`; `src/mgl/lint.cpp`, `src/mgl/compiler.cpp`, `src/analysis/analysis.cpp` |
+| Further limits | `src/ai/ai.cpp`, `src/composer/album.*`, `src/orchestration/variants/variant_jobs.cpp`, `src/orchestration/contextual_actions.cpp` |
 | Command | `src/cli/studio/studio_song.cpp`, command catalog page |
 | MCP | `src/mcp/resources.cpp`, protocol page, recorded prompt list |
 | Window | `src/gui/brief_panel.*`, `src/gui/ai_song_flow.*`, `src/gui/ai_connection.*`, `src/gui/studio_shell.cpp`, capability map |
