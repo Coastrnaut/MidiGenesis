@@ -54,6 +54,7 @@ src/gui/export_assistant_dialog.h, .cpp          # the box
 tests/cmake/midi_export_clips.cmake              # new
 tests/cli/studio/export/studio_export_production.cmake
 tests/unit/test_production_midi.cpp
+tests/core_standalone/export_assistant_check.cpp
 tests/gui/test_export_assistant.cpp
 docs/cli/README.md, docs/lab/reference/guides/daw-compatibility.md, docs/guides/professional.md
 ```
