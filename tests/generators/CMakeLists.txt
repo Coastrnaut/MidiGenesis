@@ -161,6 +161,14 @@ target_link_libraries(melody_anchor_check PRIVATE mg_core)
 mg_apply_flags(melody_anchor_check)
 add_test(NAME backlog.cap_0180.ac03_melody_keeps_anchor_notes COMMAND mg_core_tests melody_anchor_check)
 set_tests_properties(backlog.cap_0180.ac03_melody_keeps_anchor_notes PROPERTIES PASS_REGULAR_EXPRESSION "melody_anchor_check: OK" TIMEOUT 300)
+
+# MG-1539: every built-in lead engine follows the chords in chord-following mode (strong beats on chord tones).
+# Runs every lead engine three times; written and compiled; run in the owner's final test run.
+mg_test_program(mg_core_tests lead_chord_follow_check core_standalone/lead_chord_follow_check.cpp)
+target_link_libraries(lead_chord_follow_check PRIVATE mg_core)
+mg_apply_flags(lead_chord_follow_check)
+add_test(NAME backlog.cap_0180.ac05_every_lead_engine_follows_chords COMMAND mg_core_tests lead_chord_follow_check)
+set_tests_properties(backlog.cap_0180.ac05_every_lead_engine_follows_chords PROPERTIES PASS_REGULAR_EXPRESSION "lead_chord_follow_check: OK" TIMEOUT 600)
 # MG-1069 (Round 8 F19-b): recipe lifecycle rules (promotion, refusals, staleness, demotion, pairs, retirement).
 mg_test_program(mg_core_tests recipe_lifecycle_check core_standalone/recipe_lifecycle_check.cpp)
 target_link_libraries(recipe_lifecycle_check PRIVATE mg_core)

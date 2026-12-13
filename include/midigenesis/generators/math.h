@@ -120,6 +120,14 @@ private:
 };
 void registerBuiltinStrategies(GeneratorRegistry& r);  // implemented in catalog.cpp
 
+// MG-1539 chord-following mode (contract: specs/1539-mg-1539-generation-engines-musician-create-part-1-of-2-part-5/
+// contracts/follow-chords.md). A lead engine is a strategy whose roles include Lead. runFollowingChords runs `id`
+// through reg.run with chord_snap = 1 when the strategy declares it, then applies snapStrongBeatsToChordTones over
+// the result. Engine defaults are unchanged; errors from info and run are returned as they are.
+bool isLeadEngine(const StrategyInfo& s);
+Result<std::vector<Note>> runFollowingChords(const GeneratorRegistry& reg, const std::string& id, StrategyInput input,
+                                             const RandomStream& seedStream);
+
 // Catalog fixtures (MG-059): standard input per strategy and a stable output fingerprint.
 Context catalogFixtureContext();                           // D minor, 128 BPM, 4/4, i-VI-III-VII over 8 bars
 StrategyInput catalogFixtureInput(const StrategyInfo& s);  // range chosen from the strategy's first role
