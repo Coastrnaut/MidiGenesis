@@ -8,25 +8,30 @@
 
 ## Requirement Completeness
 
-- [x] CHK001 Is each request named that changes, and each that stays the same? [Completeness, Spec §FR-004]
-- [x] CHK002 Is the reason given with its limits, so that nobody takes it for a proven benefit? [Assumption, Spec §Input]
+- [ ] CHK001 Is each request named that changes, and each that stays the same? [Completeness, Spec §FR-004]
+- [ ] CHK002 Is the reason given with its limits, so that nobody takes it for a proven benefit? [Assumption, Spec §Input]
 
 ## Requirement Clarity
 
-- [x] CHK003 Is the end of a long list of names exact? [Clarity, Spec §Clarifications]
-- [x] CHK004 Is it clear that the program never puts a name in? [Clarity, Spec §FR-003]
+- [ ] CHK003 Is the end of a long list of names exact? [Clarity, Spec §Clarifications]
+- [ ] CHK004 Is it clear that the program never puts a name in? [Clarity, Spec §FR-003]
 
 ## Requirement Consistency
 
-- [x] CHK005 Do FR-002 and the "did you mean" hint agree on what comes first? [Consistency, Spec §Edge Cases]
+- [ ] CHK005 Do FR-002 and the "did you mean" hint agree on what comes first? [Consistency, Spec §Edge Cases]
 
 ## Scenario Coverage
 
-- [x] CHK006 Are a plan without harmonies, an unnamed harmony and a track that follows a harmony covered? [Coverage, Spec §Edge Cases]
+- [ ] CHK006 Are a plan without harmonies, an unnamed harmony and a track that follows a harmony covered? [Coverage, Spec §Edge Cases]
 
 ## Acceptance Criteria Quality
 
-- [x] CHK007 Can the criteria be decided without a real model? [Measurability, Spec §SC-001, §SC-002]
+- [ ] CHK007 Can the criteria be decided without a real model? [Measurability, Spec §SC-001, §SC-002]
+
+## Questions added in the run of its own (2026-12-13)
+
+- [ ] CHK008 Does the limit of the list say whether separators and the words at its end count? [Clarity, Spec Clarifications]
+- [ ] CHK009 Is it said which way of asking counts as a request of the app, also when the person sends the text by hand? [Clarity, Spec FR-001]
 
 ## Notes
 
