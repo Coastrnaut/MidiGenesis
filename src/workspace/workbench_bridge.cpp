@@ -5,6 +5,7 @@
 #include <set>
 
 #include "midigenesis/mgl/diagnostic.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/workspace/plan_bridge.h"
 
 namespace mg::ws {
@@ -66,6 +67,8 @@ Result<SavedCandidate> saveCandidate(WorkspaceService& service, const Snapshot& 
         return Result<SavedCandidate>::fail("ws.service.not_permitted", "only the person can lock or unlock material");
     if (auto v = orch::lockViolations(head.envelope.score, candidate.score); !v.empty())
         return Result<SavedCandidate>::fail("ws.service.locked", "change alters locked material: " + v.front());
+    if (auto st = orch::checkHeardAsBefore(head.envelope.score, candidate.score); !st.ok())  // MG-3561
+        return Result<SavedCandidate>::fail("ws.service.locked", st.error().message);
     // MG-560 (finding F3): a process that stopped between creating the draft branch and committing the candidate left an
     // empty draft of this stem forked at `head`; reuse it rather than leaving it behind and creating another.
     std::optional<std::string> leftover;

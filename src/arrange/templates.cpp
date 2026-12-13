@@ -11,6 +11,7 @@
 #include <sstream>
 #include <utility>
 
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/timeline/hierarchy.h"
 
@@ -99,6 +100,7 @@ std::vector<std::string> lockKeys(const orch::LockSummary& l) {
 std::vector<std::string> brokenLocks(const Composition& before, const Composition& after) {
     std::set<std::string> out;
     for (auto& v : orch::lockViolations(before, after)) out.insert(v);
+    for (auto& v : orch::heardOtherwiseKeys(before, after)) out.insert(v);  // MG-3561
     const auto a = lockKeys(orch::lockSummaryOf(before));
     const auto b = lockKeys(orch::lockSummaryOf(after));
     std::vector<std::string> diff;

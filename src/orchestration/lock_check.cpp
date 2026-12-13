@@ -119,6 +119,24 @@ KeySignature keyInForce(const Composition& c, Tick tick) {
     return latest ? latest->key : c.key;
 }
 
+// Which of tempo, metre and key differ at a tick.
+struct TimingDifference {
+    bool tempo = false, metre = false, key = false;
+    bool any() const { return tempo || metre || key; }
+};
+
+TimingDifference timingAt(const Composition& before, const Composition& after, Tick at) {
+    const BarPosition was = before.timeMap.tickToBar(at), now = after.timeMap.tickToBar(at);
+    const MeterChange wasMeter = before.timeMap.meterAtBar(was.bar), nowMeter = after.timeMap.meterAtBar(now.bar);
+    TimingDifference d;
+    d.tempo = before.timeMap.microsAt(at) != after.timeMap.microsAt(at) || before.timeMap.ppq() != after.timeMap.ppq();
+    d.metre = wasMeter.numerator != nowMeter.numerator || wasMeter.denominator != nowMeter.denominator || was.tickInBar != now.tickInBar;
+    d.key = keyInForce(before, at) != keyInForce(after, at);
+    return d;
+}
+
+bool timingDiffersAt(const Composition& before, const Composition& after, Tick at) { return timingAt(before, after, at).any(); }
+
 // "its tempo and key would change from bar 9" when the tempo, the metre or the key heard in [lock.start, lock.end) differs,
 // otherwise empty. Compared is what is in force at the start and at every change in between. So a change that lies before the
 // locked bars and still holds in them counts, and one that is taken back before them does not.
@@ -132,15 +150,11 @@ std::string timingChange(const Composition& before, const Composition& after, co
     Tick first = lock.end;
     bool tempo = false, metre = false, key = false;
     for (auto at = places.lower_bound(lock.start); at != places.end() && *at < lock.end; ++at) {
-        const BarPosition was = before.timeMap.tickToBar(*at), now = after.timeMap.tickToBar(*at);
-        const MeterChange wasMeter = before.timeMap.meterAtBar(was.bar), nowMeter = after.timeMap.meterAtBar(now.bar);
-        const bool otherTempo = before.timeMap.microsAt(*at) != after.timeMap.microsAt(*at) || before.timeMap.ppq() != after.timeMap.ppq();
-        const bool otherMetre = wasMeter.numerator != nowMeter.numerator || wasMeter.denominator != nowMeter.denominator || was.tickInBar != now.tickInBar;
-        const bool otherKey = keyInForce(before, *at) != keyInForce(after, *at);
-        if (otherTempo || otherMetre || otherKey) first = std::min(first, *at);
-        tempo = tempo || otherTempo;
-        metre = metre || otherMetre;
-        key = key || otherKey;
+        const TimingDifference d = timingAt(before, after, *at);
+        if (d.any()) first = std::min(first, *at);
+        tempo = tempo || d.tempo;
+        metre = metre || d.metre;
+        key = key || d.key;
     }
     std::vector<std::string> names;
     if (tempo) names.push_back("tempo");
@@ -315,7 +329,8 @@ std::vector<std::pair<std::string, RegionLock>> lockedBars(const Composition& c)
 }
 
 // What to do about a refused change. Stands before the list of locks, because the MCP tools cut a long text at its end.
-std::string advice(const Composition& before, const Composition& after, ControllerSource controllers) {
+// `again` adds that the material can be locked again afterwards, which only the song workspace says.
+std::string advice(const Composition& before, const Composition& after, ControllerSource controllers, bool again = false) {
     bool entering = false, inside = false;  // controllers set before locked bars, and in them
     for (auto& [key, lock] : lockedBars(before)) {
         entering = entering || !enteringChanges(before, after, lock).empty();
@@ -324,6 +339,12 @@ std::string advice(const Composition& before, const Composition& after, Controll
     }
     if (controllers == ControllerSource::PlanOnly && (entering || inside))
         return "It has controllers, and compiling a plan keeps none but those that a PATCH in the plan writes. Unlock it, or change the song with a patch instead: ";
+    if (again) {
+        bool earlier = entering;  // the change begins before the locked bars, so the old value can be set where they begin
+        for (const auto& [key, lock] : lockedBars(before)) earlier = earlier || timingDiffersAt(before, after, lock.start);
+        return std::string("Unlock it first, change it and lock it again, or leave it out of the change") +
+               (earlier ? ", or set the old value again where the locked bars begin: " : ": ");
+    }
     if (entering) return "Unlock it first, leave it out of the change, or set the value back before the locked bars: ";
     return "Unlock it first, or leave it out of the change: ";
 }
@@ -375,6 +396,19 @@ std::vector<std::string> lostRegionLocks(const Composition& before, const Compos
     return out;
 }
 
+Status refusal(const std::string& whatToDo, const std::vector<std::string>& parts) {
+    std::string text = "the change touches locked material, so nothing was saved. " + whatToDo;
+    for (std::size_t i = 0; i < parts.size(); ++i) {
+        if (i == kMaxParts) {
+            text += " and " + std::to_string(parts.size() - i) + " more";
+            break;
+        }
+        if (i > 0) text += "; ";
+        text += parts[i];
+    }
+    return Status::fail("locks.refused", text + ".");
+}
+
 }  // namespace
 
 Status checkLocksBeforeSaving(const Composition& before, const Composition& after, ControllerSource controllers) {
@@ -388,16 +422,39 @@ Status checkLocksBeforeSaving(const Composition& before, const Composition& afte
         if (!seen.count(key) && heardOtherwise(before, after, lock) && seen.insert(key).second) parts.push_back(partOf(before, after, key));
     for (auto& lost : lostRegionLocks(before, after)) parts.push_back(std::move(lost));
     if (parts.empty()) return okStatus();
-    std::string text = "the change touches locked material, so nothing was saved. " + advice(before, after, controllers);
-    for (std::size_t i = 0; i < parts.size(); ++i) {
-        if (i == kMaxParts) {
-            text += " and " + std::to_string(parts.size() - i) + " more";
-            break;
-        }
-        if (i > 0) text += "; ";
-        text += parts[i];
-    }
-    return Status::fail("locks.refused", text + ".");
+    return refusal(advice(before, after, controllers), parts);
 }
+
+std::vector<std::string> heardOtherwiseKeys(const Composition& before, const Composition& after) {
+    std::vector<std::string> out;
+    for (const auto& [key, lock] : lockedBars(before))
+        if (std::find(out.begin(), out.end(), key) == out.end() && heardOtherwise(before, after, lock)) out.push_back(key);
+    return out;
+}
+
+Status checkHeardAsBefore(const Composition& before, const Composition& after, ControllerSource controllers) {
+    std::vector<std::string> parts;
+    for (const auto& key : heardOtherwiseKeys(before, after)) parts.push_back(partOf(before, after, key));
+    if (parts.empty()) return okStatus();
+    return refusal(advice(before, after, controllers, true), parts);
+}
+
+bool trackHeardOtherwise(const Composition& current, const Track& incoming) {
+    const auto locked = lockedBars(current);
+    if (locked.empty()) return false;
+    Composition merged = current;
+    Track* at = merged.findTrack(incoming.id);
+    if (!at) return false;  // a new track has no part in what is locked
+    Track changed = incoming;
+    changed.notes = at->notes;
+    *at = std::move(changed);
+    for (auto [key, lock] : locked) {
+        if (!enteringChanges(current, merged, lock).empty()) return true;
+        lock.kinds &= kRegionControls;
+        if (lock.kinds != 0 && regionMaterialChanged(current, merged, lock)) return true;
+    }
+    return false;
+}
+
 
 }  // namespace mg::orch

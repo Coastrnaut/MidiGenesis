@@ -9,6 +9,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/timeline/hierarchy.h"
 #include "midigenesis/workspace/document_bridge.h"
 
@@ -46,7 +47,8 @@ Result<StoredAlternative> saveTemplateAlternative(ws::WorkspaceService& service,
     if (auto enc = ws::encodeEnvelope(env.value()); !enc.ok()) return enc.error();
     // Same rule the commit applies, checked before a branch exists so a refusal leaves nothing behind.
     if (orch::lockSummaryToJson(head.envelope.locks).dump() != orch::lockSummaryToJson(env->locks).dump() ||
-        !orch::lockViolations(head.envelope.score, env->score).empty())
+        !orch::lockViolations(head.envelope.score, env->score).empty() ||
+        !orch::heardOtherwiseKeys(head.envelope.score, env->score).empty())  // MG-3561
         return R::fail("template.locked", "the alternative would change locked material; unlock it first or choose another template");
     auto name = freeName(service, a.branchStem(), head.revision.sequence);
     if (!name.ok()) return name.error();

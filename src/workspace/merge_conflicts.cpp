@@ -7,6 +7,7 @@
 #include <sstream>
 
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/theory/checkers.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/orchestration/state.h"
@@ -166,6 +167,7 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
     }
     const auto violations = orch::lockViolations(staged.current.score, finalEnv.score);
     if (!violations.empty()) return Error{"ws.merge.locked", "the choices would change locked material: " + violations.front()};
+    if (auto st = orch::checkHeardAsBefore(staged.current.score, finalEnv.score); !st.ok()) return Error{"ws.merge.locked", st.error().message};  // MG-3561
     StagedMerge out = staged;
     out.proposed = std::move(finalEnv);
     out.conflicts.clear();

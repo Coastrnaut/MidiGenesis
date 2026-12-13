@@ -8,6 +8,7 @@
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
@@ -620,6 +621,8 @@ ToolRunVerdict ingestToolRun(ws::WorkspaceService& song, const ws::Snapshot& bas
         for (auto& i : pr.issues) local.add(i.code, path + i.path, i.message);
         ScopeCheck(base.envelope.score, scope).footprint(local, c.footprint);
         for (const auto& lv : lockViolations(base.envelope.score, cand)) local.add("ingest.lock", path + "/lock:" + lv, "the change alters locked material");
+        for (const auto& lv : heardOtherwiseKeys(base.envelope.score, cand))  // MG-3561
+            local.add("ingest.lock", path + "/lock:" + lv, "the change would let locked bars be heard with another tempo, metre, key or controller value");
         if (env.value().constraints != base.envelope.constraints) local.add("ingest.scope", path, "the candidate changes the song constraints");
         for (auto& i : local.list) is.add(i.code, i.path, i.message);
         c.valid = ok && local.empty();

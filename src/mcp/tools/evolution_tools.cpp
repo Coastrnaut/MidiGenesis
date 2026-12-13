@@ -23,6 +23,7 @@
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/ranking.h"
+#include "midigenesis/core/section_place.h"
 #include "midigenesis/evolution/crossover_catalog.h"
 #include "midigenesis/evolution/diversity_search.h"
 #include "midigenesis/evolution/evolution.h"
@@ -283,8 +284,22 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
         const bool hasSection = g.contains("section"), hasBars = g.contains("from_bar") || g.contains("to_bar");
         if (hasSection == hasBars || (hasBars && (!g.contains("from_bar") || !g.contains("to_bar") || g["from_bar"].asInt() > g["to_bar"].asInt())))
             return fail("mcp.evolve.region", "give either section or from_bar <= to_bar", path);
-        if (hasSection) gene.section = g["section"].asString();
-        else {
+        if (hasSection) {
+            // A name that fits two sections is refused, "Chorus, bar 17" names one of them (MG-3561). A place is turned into its
+            // bars, which the plan understands. A name that no section has is refused by the plan, as before.
+            const Composition& song = t.value().project->score;
+            gene.section = g["section"].asString();
+            if (const auto at = findSection(song.sections, *gene.section); at.ok()) {
+                const Section& s = song.sections[at.value()];
+                if (s.label != *gene.section) {
+                    gene.section.reset();
+                    gene.from = s.startBar - song.sections.front().startBar + 1;
+                    gene.to = gene.from + s.bars - 1;
+                }
+            } else if (at.error().code == "section.several") {
+                return fail("mcp.evolve.region", at.error().message, path + "/section");
+            }
+        } else {
             gene.from = static_cast<int>(g["from_bar"].asInt());
             gene.to = static_cast<int>(g["to_bar"].asInt());
         }
