@@ -7,8 +7,6 @@ A tick says that the requirement is written well enough, not that the code is do
 
 ## Items
 
-## Questions added in the run of its own (2026-12-13)
-
 - [x] CHK001 Is it stated for each kind of item whether two new ones can be mixed up? [Completeness, Spec What can have the same number]
 - [x] CHK002 Is it defined which of two items keeps its number? [Clarity, Spec FR-003]
 - [x] CHK003 Is it defined with checkable facts when two new tracks are the same track? [Clarity, Spec FR-007]
