@@ -74,9 +74,14 @@ struct ComposeRequest {
     // earlier section's type and bar count restates that section's final notes, moved to its start, with strong-beat
     // notes re-fitted to the chords now under them (MG-621 snap). One report note per restated section.
     bool reuseTheme = false;
-    // MG-1544 pad and bass guard (opt-in; false = the exact existing route): each section of a Pad or Bass track whose
-    // engine id contains neither "pedal" nor "drone" is passed through guardPadBassLine; repaired sections are reported.
+    // MG-1544 pad and bass guard (opt-in; false = the exact existing route; lead 2026-12-12 21:23): each section of a
+    // Pad or Bass track is passed through guardPadBassLine unless the engine that really played it (after any
+    // fallback) is declared sustained (StrategyInfo::sustained) or the role is in oneNoteRiff; a Pad is judged by its
+    // whole chord. Every repair is listed in ComposeReport::padBassRepairs.
     bool guardPadBass = false;
+    // MG-1544: roles whose one-note line is intended (a metal or techno riff); the guard leaves them alone. Stored in
+    // packages only when non-empty.
+    std::vector<TrackRole> oneNoteRiff;
     // MG-1543 independent bass (opt-in; false = the exact existing route): each Bass section is passed through
     // bassint::independentBassLine (same rhythm, own chord tones); reported per section.
     bool independentBass = false;
@@ -94,6 +99,13 @@ struct ComposeReport {
     struct Fallback { std::string track, section; EngineFallback detail; };
     std::vector<Fallback> fallbacks;
     std::map<std::string, int> rangeMoves;  // MG-1068: track name -> notes moved into the declared range (roleSpecs only)
+    // MG-1544: one entry per section whose pad or bass line the guard repaired (guardPadBass only).
+    struct PadBassRepair {
+        std::string track, section, engine;  // engine: the one that really played the section
+        int startBar = 0, bars = 0;           // 0-based first bar and length of the section
+        std::vector<std::string> reasons;     // finding codes with their bar and pitch, e.g. "pad_bass.long_run bar 5 pitch 38"
+    };
+    std::vector<PadBassRepair> padBassRepairs;
 };
 
 Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report = nullptr);
@@ -113,11 +125,15 @@ struct PadBassFinding {
     int bar = 0;    // absolute bar where the run or window starts
     int pitch = 0;  // the repeated pitch
 };
-std::vector<PadBassFinding> padBassFindings(const std::vector<Note>& notes, const TimeMap& tm, int startBar, int bars);
+// wholeChord (pads, lead 2026-12-12): a run is not stuck while other pitches sound with it for at least 3/4 of its
+// span (a held chord), and an 8-bar window counts every pitch sounding in it, not only the new starts.
+std::vector<PadBassFinding> padBassFindings(const std::vector<Note>& notes, const TimeMap& tm, int startBar, int bars, bool wholeChord = false);
+std::string padBassReason(const PadBassFinding& f);  // "<code> bar <1-based bar> pitch <pitch>"
 // Returns `notes` unchanged when there is no finding; otherwise splits notes longer than 2 bars at 2-bar steps, gives a
 // note that continues a same-pitch run already 2 bars old the nearest other chord tone (else scale pitch) inside
 // [low, high], then re-pitches the last start of any single-pitch window left. Starts, durations and velocities kept.
-std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, int startBar, int bars, int low, int high);
+std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, int startBar, int bars, int low, int high,
+                                   bool wholeChord = false);
 // Notes per bar for a track inside a section (used by tests and analysis).
 double sectionDensity(const Composition& c, const Track& t, const Section& s);
 

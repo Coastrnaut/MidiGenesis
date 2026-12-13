@@ -11,11 +11,13 @@
 #include <QListWidget>
 #include <QNetworkAccessManager>
 #include <QSignalSpy>
+#include <QStatusBar>
 #include <QTemporaryDir>
 #include <QtTest>
 
 #include "command_palette.h"
 #include "document.h"
+#include "editors.h"
 #include "keymap.h"
 #include "mainwindow.h"
 
@@ -71,6 +73,7 @@ private slots:
     void availabilityMatchesState();
     void keyboardRunsOnceAndRefusesUnavailable();
     void escapeRunsNothing();
+    void lockRefusalSameFromKeyAndSearch();
 };
 
 void TestCommandPalette::opensWithCtrlKInBothShells() {
@@ -216,6 +219,43 @@ void TestCommandPalette::escapeRunsNothing() {
     QCOMPARE(p->results()->currentRow(), p->results()->count() - 1);
     QTest::keyClick(p->query(), Qt::Key_Escape);
     QCOMPARE(ran.count(), 0);
+}
+
+// MG-1562 FR-011: "Regenerate selection" on a locked track is refused in the same words from its key and from here.
+void TestCommandPalette::lockRefusalSameFromKeyAndSearch() {
+    QTemporaryDir d;
+    MainWindow w(opts(d, QString()));
+    Composition c = song();
+    c.tracks.front().name = "Lead";
+    c.tracks.front().locked = true;
+    const StableId track = c.tracks.front().id;
+    w.document()->setComposition(c, "seed");
+    w.show();
+    QVERIFY(QTest::qWaitForWindowActive(&w));
+    w.pianoRoll()->setTrack(track);
+    w.timeline()->setSelection(0, w.document()->comp().timeMap.barToTick(1));
+    const std::string before = toJson(w.document()->comp()).dump();
+    QSignalSpy ran(w.findChild<QAction*>(QStringLiteral("actionRegenerate")), &QAction::triggered);
+
+    w.setFocus();
+    w.statusBar()->clearMessage();
+    QTest::keyClick(&w, Qt::Key_R, Qt::ControlModifier);
+    QCOMPARE(ran.count(), 1);
+    const QString fromKey = w.statusBar()->currentMessage();
+    QVERIFY2(fromKey.contains(QStringLiteral("locked")), qPrintable(fromKey));
+    QCOMPARE(toJson(w.document()->comp()).dump(), before);
+
+    w.statusBar()->clearMessage();
+    CommandPalette* p = openPalette(w);
+    QVERIFY(p);
+    QTest::keyClicks(p->query(), QStringLiteral("regenerate selection"));
+    const int row = rowOf(p, QStringLiteral("actionRegenerate"));
+    QVERIFY(row >= 0);
+    while (p->results()->currentRow() < row) QTest::keyClick(p->query(), Qt::Key_Down);
+    QTest::keyClick(p->query(), Qt::Key_Return);
+    QCOMPARE(ran.count(), 2);
+    QCOMPARE(w.statusBar()->currentMessage(), fromKey);
+    QCOMPARE(toJson(w.document()->comp()).dump(), before);
 }
 
 MG_QTEST_MAIN(test_command_palette, TestCommandPalette)

@@ -38,6 +38,7 @@ SectionEditPanel::SectionEditPanel(StudioDocument* doc, QWidget* parent) : QWidg
     operation_->addItem(tr("Duplicate after itself"), int(SectionOp::Duplicate));
     operation_->addItem(tr("Resize to a number of bars"), int(SectionOp::Resize));
     operation_->addItem(tr("Split after a number of bars"), int(SectionOp::Split));
+    operation_->addItem(tr("Delete with its bars"), int(SectionOp::Delete));
     form->addRow(tr("&Operation"), operation_);
 
     target_ = new QComboBox(this);
@@ -135,6 +136,7 @@ arrange::SectionEditRequest SectionEditPanel::request() const {
     r.op = static_cast<SectionOp>(operation_->currentData().toInt());
     r.section = static_cast<std::size_t>(std::max(0, section_->currentData().toInt()));
     r.value = r.op == SectionOp::Move ? target_->currentData().toInt() : value_->value();
+    if (r.op == SectionOp::Delete) return r;  // its material always goes with it
     r.notes = static_cast<ContentPolicy>(notes_->currentData().toInt());
     r.harmony = static_cast<ContentPolicy>(harmony_->currentData().toInt());
     return r;
@@ -145,7 +147,7 @@ void SectionEditPanel::updateControls() {
     const auto op = static_cast<SectionOp>(operation_->currentData().toInt());
     target_->setEnabled(any && op == SectionOp::Move);
     value_->setEnabled(any && (op == SectionOp::Resize || op == SectionOp::Split));
-    const bool content = op != SectionOp::Split;
+    const bool content = op != SectionOp::Split && op != SectionOp::Delete;
     notes_->setEnabled(any && content);
     harmony_->setEnabled(any && content);
     preview_->setEnabled(any);

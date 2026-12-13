@@ -9,6 +9,7 @@
 // Anchored zoom keeps the tick (and pitch row) under the anchor pixel under it (MG-408 zoomedAt); a pan by +n then -n
 // pixels restores the viewport exactly; wheel deltas accumulate so high-resolution wheels behave like notched ones.
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -40,9 +41,12 @@ class WheelNavigator {
 public:
     // Returns the new viewport. Zoom moves one ladder step per full notch (remainders accumulate per direction);
     // scrolls move proportionally (remainders accumulate so 8 x 15 units == 1 x 120 units exactly).
+    // MG-1562: `continuesScroll` says that this movement belongs to the one before (same touchpad gesture, or no rest in
+    // between). If that one scrolled, Ctrl or Alt pressed meanwhile does not zoom; the scroll goes on in its direction.
     Viewport apply(const Viewport& vp, int angleDx, int angleDy, bool ctrl, bool shift, bool alt, std::int64_t anchorX,
-                   std::int64_t anchorY);
+                   std::int64_t anchorY, bool continuesScroll = false);
     void reset() {
+        lastScroll_.reset();
         accZoomH_ = accZoomV_ = 0;
         accScrollX_ = accScrollY_ = 0;
     }
@@ -50,6 +54,7 @@ public:
 private:
     int accZoomH_ = 0, accZoomV_ = 0;
     std::int64_t accScrollX_ = 0, accScrollY_ = 0;
+    std::optional<WheelAction> lastScroll_;  // the last movement when it scrolled; empty after a zoom
 };
 
 // Fit: the largest ladder zoom that shows [begin, end) inside the width minus `marginPx` on each side, scrolled so
