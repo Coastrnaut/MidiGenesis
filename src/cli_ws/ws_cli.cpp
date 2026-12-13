@@ -524,6 +524,21 @@ Result<OpenedWorkspace> openExistingForWrite(const std::string& dir) {
 }
 
 // ---------------- backup, whole-song archive, restore (MG-1644) ----------------
+// What a copy of a song does not hold (ArchiveTranscripts::Excluded and BackupRequest::includeTranscripts = false).
+constexpr const char* kLeftOutOfBackup = "stored AI transcripts";
+constexpr const char* kLeftOutOfArchive = "stored AI transcripts and AI drafts that were refused or not accepted";
+
+// True when a folder above `target` is a song folder: a restored song never lies inside another one.
+bool insideAnySong(const fs::path& target) {
+    std::error_code ec;
+    fs::path folder = fs::weakly_canonical(fs::absolute(target, ec), ec);
+    while (folder.has_relative_path()) {
+        folder = folder.parent_path();
+        if (fs::exists(folder / kDatabaseFileName, ec)) return true;
+    }
+    return false;
+}
+
 // The checked copies of the studio (backup.h, archive.h, restore.h, archive_import.h) with their own exit codes: 7 the
 // target exists, 5 damaged content, 3 not found or not writable, 2 a bad label; any other code as everywhere.
 int refuseCopy(Ctx& c, const Error& e) {
@@ -556,11 +571,13 @@ int cmdBackup(Ctx& c, const Args& a) {
         j["ok"] = true;
         j["backup"] = info->directory;
         j["label"] = m.label;
+        j["leftOut"] = kLeftOutOfBackup;
         j["bytes"] = Json(m.fileBytes);
         j["sha256"] = m.fileSha256;
         c.out << j.dump(1) << "\n";
     } else {
-        c.out << "backup made and checked: " << info->directory << " (" << m.fileBytes << " bytes)\n";
+        c.out << "backup made and checked: " << info->directory << " (" << m.fileBytes << " bytes)\n"
+              << "left out: " << kLeftOutOfBackup << "\n";
     }
     return kExitOk;
 }
@@ -580,11 +597,13 @@ int exportWholeSong(Ctx& c, const std::string& dir, const fs::path& target, bool
         Json j = Json::object();
         j["ok"] = true;
         j["format"] = "archive";
+        j["leftOut"] = kLeftOutOfArchive;
         j["bytes"] = Json(report->bytes);
         j["sha256"] = report->sha256;
         c.out << j.dump(1) << "\n";
     } else {
-        c.out << "exported the whole song as an archive and checked it (" << report->bytes << " bytes)\n";
+        c.out << "exported the whole song as an archive and checked it (" << report->bytes << " bytes)\n"
+              << "left out: " << kLeftOutOfArchive << "\n";
     }
     return kExitOk;
 }
@@ -604,6 +623,9 @@ int cmdRestore(Ctx& c, const Args& a) {
                       kExitUsage);
     if (folder && insideDir(pathFromUtf8(into), from))
         return refuse(c, {"ws.cli.inside_workspace", "a song is never restored into its backup folder; choose a path outside it"}, kExitRefused);
+
+    if (!fs::exists(pathFromUtf8(into), ec) && insideAnySong(pathFromUtf8(into)))
+        return refuse(c, {"ws.cli.inside_workspace", "a song is never restored inside the folder of a song; choose a path outside it"}, kExitRefused);
 
     RestoreReport report;
     if (folder) {
@@ -1087,7 +1109,10 @@ int cmdLibrary(Ctx& c, const std::vector<std::string>& args) {
                            "folders may be in the kept copy only";
         }
         LibraryIndex idx = rebuildLibrary(seen, bad, previous, utcNow());
-        if (auto s = saveLibrary(indexPath, idx); !s.ok()) return refuse(c, {"ws.cli.io", "cannot write the library file: " + s.error().message}, kExitIo);
+        if (auto s = saveLibrary(indexPath, idx); !s.ok())
+            return refuse(c, {"ws.cli.io", "cannot write the library file: " + s.error().message +
+                                               (damaged ? "; the damaged library file was kept as " + keptCopy : std::string())},
+                          kExitIo);
         std::size_t missing = 0, ambiguous = 0;
         for (const auto& e : idx.entries) {
             missing += e.state == EntryState::Missing;

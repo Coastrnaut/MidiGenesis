@@ -10,6 +10,7 @@
 #include <sstream>
 
 #include "midigenesis/core/validate.h"
+#include "midigenesis/generators/pipeline.h"
 #include "midigenesis/theory/low_tuning.h"
 
 namespace mg::ai {
@@ -772,9 +773,7 @@ Result<PhraseOutcome> generatePhraseWithModel(PlanProvider& p, Composition& c, S
         return out;
     }
     gen::StrategyInput in;
-    in.ctx.timeMap = c.timeMap;
-    in.ctx.key = c.key;
-    in.ctx.chords = c.chords;
+    in.ctx = gen::contextFromComposition(c);
     in.role = t->role;
     in.startBar = req.startBar;
     in.bars = req.bars;

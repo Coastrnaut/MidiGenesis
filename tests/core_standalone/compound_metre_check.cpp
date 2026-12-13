@@ -10,7 +10,9 @@
 #include <vector>
 
 #include "midigenesis/export/package.h"
+#include "midigenesis/generators/edit.h"
 #include "midigenesis/generators/generators.h"
+#include "midigenesis/generators/pipeline.h"
 #include "midigenesis/generators/song.h"
 
 using namespace mg;
@@ -193,6 +195,35 @@ void wholeSong() {
         for (std::size_t i = 0; i < song.value().tracks.size(); ++i)
             check(same(song.value().tracks[i].notes, again.value().tracks[i].notes), "the stored request makes the same track " + std::to_string(i));
 }
+
+// The song keeps its counting: bars made again later, and a variation, count like the rest. With the mark taken away the
+// same call plays the old pattern, so the check can fail.
+void laterNotes() {
+    ComposeRequest r;
+    r.preset = "house";
+    r.seed = 5;
+    r.meterNumerator = 6;
+    r.meterDenominator = 8;
+    const auto old = composeSong(r);
+    check(old.ok() && old.value().metadata.count(kBeatsMetadata) == 0 && !contextFromComposition(old.value()).compoundBeats, "a song with the old counting has no mark");
+    r.compoundBeats = true;
+    const auto song = composeSong(r);
+    if (!song.ok()) return check(false, "the song of the later notes");
+    check(contextFromComposition(song.value()).compoundBeats, "the song says that it counts dotted beats");
+    edit::RegenSpec spec;
+    for (const Track& t : song.value().tracks)
+        if (t.role == TrackRole::Drums) spec.tracks.push_back(t.id);
+    spec.startBar = 0;
+    spec.endBar = song.value().totalBars();
+    spec.seed = 11;
+    Composition counted = song.value(), unmarked = song.value();
+    unmarked.metadata.erase(kBeatsMetadata);
+    const auto a = edit::regenerateRegion(counted, spec), b = edit::regenerateRegion(unmarked, spec);
+    check(a.ok() && a.value().notesAdded > 0 && clapsOnSecondBeat(counted), "new drum bars count dotted beats");
+    check(b.ok() && !clapsOnSecondBeat(unmarked), "the check rejects new bars with the old counting");
+    const auto varied = exporter::makeVariation(song.value(), {"other_drums", TrackRole::Drums, "drums_four_on_floor"}, 3);
+    check(varied.ok() && clapsOnSecondBeat(varied.value()), "a variation counts dotted beats");
+}
 }  // namespace
 
 MG_TEST_MAIN(compound_metre_check) {
@@ -200,6 +231,7 @@ MG_TEST_MAIN(compound_metre_check) {
     pitchedPatterns();
     otherMetres();
     wholeSong();
+    laterNotes();
     if (failures) {
         std::printf("compound_metre_check: %d failures\n", failures);
         return 1;

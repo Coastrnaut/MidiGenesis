@@ -2,6 +2,7 @@
 // MG-1645: the options of `midigenesis generate` that state a field of a composer brief (composer/brief.h). Contract:
 // specs/1645-mg-1645-studio-song-cli-musician-create-part-2/contracts. The offline engines use --preset, --tempo, --meter,
 // --duration and --instruments; --mood, --constraints, --layers and --tuning change no note and are said to.
+// An item of --instruments is exactly one of the known words (a plural s is fine); a prompt keeps its looser rule.
 #include <map>
 #include <string>
 #include <vector>

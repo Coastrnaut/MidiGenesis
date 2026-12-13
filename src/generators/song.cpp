@@ -704,6 +704,7 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
     c.metadata["preset"] = preset.id;
     c.metadata["form"] = formSpec;
     c.metadata["engine"] = "algorithmic";
+    if (req.compoundBeats) c.metadata[kBeatsMetadata] = kDottedBeats;  // MG-1645
     for (const auto& [k, v] : rep.engines) c.metadata["engine." + k] = v;
     auto diags = validateComposition(c);
     if (hasErrors(diags)) return R::fail("song.invalid", "generated composition failed validation:\n" + formatDiagnostics(diags));

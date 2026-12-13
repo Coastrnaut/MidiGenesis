@@ -74,8 +74,14 @@ BriefOptions readBriefOptions(const std::map<std::string, std::string>& options)
         duration = secondsFrom(*v);
         if (!duration) return refuse(kExitUsage, "--duration needs seconds or minutes:seconds, for example 90 or 1:30, got '" + *v + "'");
     }
-    if (const auto v = value("instruments")) instruments = itemsOf(*v, ',');
-    if (const auto v = value("constraints")) constraints = itemsOf(*v, ';');
+    if (const auto v = value("instruments")) {
+        instruments = itemsOf(*v, ',');
+        if (instruments.empty()) return refuse(kExitUsage, "--instruments needs at least one instrument, for example piano,flute");
+    }
+    if (const auto v = value("constraints")) {
+        constraints = itemsOf(*v, ';');
+        if (constraints.empty()) return refuse(kExitUsage, "--constraints needs at least one rule, for example \"no drums in the intro\"");
+    }
     if (const auto v = value("layers")) {
         const auto n = parseNumber(*v);
         if (!n || *n != std::floor(*n) || std::abs(*n) > 1e6) return refuse(kExitUsage, "--layers needs a whole number, got '" + *v + "'");
@@ -91,7 +97,7 @@ BriefOptions readBriefOptions(const std::map<std::string, std::string>& options)
         for (char& c : lower) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
         bool known = false;
         for (const auto& [word, part] : ai::instrumentWords()) {
-            if (lower.find(word) == std::string::npos) continue;
+            if (lower != word && lower != word + "s") continue;
             known = true;
             if (std::find(out.parts.begin(), out.parts.end(), part) == out.parts.end()) out.parts.push_back(part);
         }

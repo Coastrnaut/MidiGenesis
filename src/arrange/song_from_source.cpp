@@ -11,6 +11,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/generators/generators.h"
+#include "midigenesis/generators/pipeline.h"
 #include "midigenesis/generators/rhythm_guide.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/midi/smf.h"
@@ -151,6 +152,7 @@ Composition skeleton(const Composition& source, const std::vector<SourceSection>
     c.key = source.key;
     c.keyDeclared = source.keyDeclared;
     c.tempoDeclared = source.tempoDeclared;
+    if (const auto beats = source.metadata.find(gen::kBeatsMetadata); beats != source.metadata.end()) c.metadata.insert(*beats);  // MG-1645
     c.sections = toSections(sections);
     for (const auto& s : c.sections) {
         auto ch = tile(source.chords, c.timeMap, s.startBar, s.bars, [](ChordEvent& e) -> Tick& { return e.start; },
@@ -324,10 +326,7 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
         c.tracks.push_back(std::move(o));
     }
     // Generated roles: the preset roles the source lacks, per listed section, with the song engine's runner steps.
-    gen::Context ctx;
-    ctx.timeMap = c.timeMap;
-    ctx.key = c.key;
-    ctx.chords = c.chords;
+    const gen::Context ctx = gen::contextFromComposition(c);
     const auto& reg = gen::GeneratorRegistry::builtin();
     RandomStream root(req.seed);
     for (const auto& rs : preset.value().roles) {

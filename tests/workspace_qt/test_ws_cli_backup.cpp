@@ -75,6 +75,7 @@ private slots:
         const Out made = runCli({"backup", u8(song_), "--label", "before the mix", "--json"});
         QVERIFY2(made.code == 0, made.out.c_str());
         QCOMPARE(made.json()["label"].asString(), std::string("before the mix"));
+        QVERIFY(made.json()["leftOut"].asString().find("AI transcripts") != std::string::npos);
         const QString backup = QString::fromStdString(made.json()["backup"].asString());
         QCOMPARE(QFileInfo(backup).dir(), QDir(QDir(song_).filePath("backups")));
         QCOMPARE(versionsOf(song_).size(), 3);  // a backup adds no version
@@ -96,6 +97,11 @@ private slots:
         }
         QCOMPARE(runCli({"restore", u8(backup), "--into", u8(QDir(backup).filePath("inside"))}).code, mg::wscli::kExitRefused);
         QVERIFY(!QFileInfo::exists(QDir(backup).filePath("inside")));
+        // Nowhere inside a song's folder, also two levels down.
+        for (const char* inside : {"new", "backups/new", "backups/deep/new"}) {
+            QCOMPARE(runCli({"restore", u8(backup), "--into", u8(QDir(song_).filePath(inside))}).code, mg::wscli::kExitRefused);
+            QVERIFY(!QFileInfo::exists(QDir(song_).filePath(inside)));
+        }
 
         // One changed byte.
         const QString copy = QDir(backup).filePath("backup.sqlite");
@@ -115,6 +121,9 @@ private slots:
         const Out made = runCli({"export", u8(song_), "--out", u8(file), "--json"});
         QVERIFY2(made.code == 0, made.out.c_str());
         QCOMPARE(made.json()["format"].asString(), std::string("archive"));
+        QVERIFY(made.json()["leftOut"].asString().find("AI transcripts") != std::string::npos);
+        QCOMPARE(runCli({"restore", u8(file), "--into", u8(QDir(song_).filePath("from-archive"))}).code, mg::wscli::kExitRefused);
+        QVERIFY(!QFileInfo::exists(QDir(song_).filePath("from-archive")));
         const Out restored = runCli({"restore", u8(file), "--into", u8(at("from-archive"))});
         QVERIFY2(restored.code == 0, restored.err.c_str());
         QCOMPARE(versionsOf(at("from-archive")), versionsOf(song_));

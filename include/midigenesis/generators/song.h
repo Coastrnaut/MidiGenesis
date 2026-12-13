@@ -92,7 +92,7 @@ struct ComposeRequest {
     // section's kicks are moved to the bass onsets on the eighth-note grid (kicksFollowBass); reported per section.
     bool drumsFollowBass = false;
     // MG-1645 (opt-in; false = the exact existing route): in 6/8, 9/8 and 12/8 the pattern engines count dotted beats
-    // (Context::compoundBeats). `generate --meter` switches it on.
+    // (Context::compoundBeats). `generate --beats dotted` switches it on; the song keeps it (kBeatsMetadata).
     bool compoundBeats = false;
     // MG-1068 opt-in recipe seam: explicit roles (strategy, instrument, declared range, minimum energy, track name).
     // Empty = the preset roles path, unchanged. Non-empty: exactly these roles (`roles` must be empty, else

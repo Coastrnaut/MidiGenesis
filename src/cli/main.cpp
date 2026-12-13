@@ -78,7 +78,7 @@ struct Args {
 const std::map<std::string, cli::OptionTable>& commandOptions() {
     static const std::map<std::string, cli::OptionTable> t = {
         {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title", "one-note-riff", "drum-rules",
-                       "bass-budget", "duration", "mood", "instruments", "constraints", "layers", "tuning"},
+                       "bass-budget", "duration", "mood", "instruments", "constraints", "layers", "tuning", "beats"},
                       {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "drums-follow-bass", "kick-bass"}}},
         {"beat-feel", {{"track", "delay-beats", "delay-ms", "swing", "regions", "out"}, {}}},
         {"bass-lag", {{"bass", "drums", "window"}, {}}},
@@ -115,7 +115,7 @@ int usage() {
     std::cout << "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
                  "usage:\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass] [--drum-rules 1|2] [--guard-pad-bass [--one-note-riff ROLE[,ROLE]]] --out FILE.mid [--project FILE.mgproj]\n"
                  "  midigenesis validate FILE.mid [--lenient]\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -191,6 +191,19 @@ Status applyBriefOptions(gen::ComposeRequest& r, const cli::BriefOptions& b) {
     return okStatus();
 }
 
+// "parts: piano, winds (asked for); drums, bass, lead (kept from the profile house)": MG-1645, with --instruments only.
+std::string partsLine(const gen::ComposeRequest& r, const std::vector<TrackRole>& asked) {
+    const auto preset = gen::findPreset(r.preset);
+    std::string named, kept, added;
+    for (const TrackRole role : r.roles) {
+        const bool own = preset.ok() && std::any_of(preset.value().roles.begin(), preset.value().roles.end(), [&](const gen::RoleSpec& rs) { return rs.role == role; });
+        std::string& list = std::find(asked.begin(), asked.end(), role) != asked.end() ? named : own ? kept : added;
+        list += (list.empty() ? "" : ", ") + roleName(role);
+    }
+    return "parts: " + named + " (asked for)" + (kept.empty() ? "" : "; " + kept + " (kept from the profile " + r.preset + ")") +
+           (added.empty() ? "" : "; " + added + " (from --strategy)");
+}
+
 Result<gen::ComposeRequest> requestFrom(const Args& a, const cli::BriefOptions& brief) {
     using R = Result<gen::ComposeRequest>;
     gen::ComposeRequest r;
@@ -227,7 +240,12 @@ Result<gen::ComposeRequest> requestFrom(const Args& a, const cli::BriefOptions& 
     if (a.has("bars")) r.totalBars = static_cast<int>(std::clamp(std::floor(*cli::parseNumber(a.get("bars"))), -1.0, 1e6));
     if (a.has("meter")) {
         std::tie(r.meterNumerator, r.meterDenominator) = *parseMeter(a.get("meter"));
-        r.compoundBeats = r.meterDenominator == 8 && r.meterNumerator > 3 && r.meterNumerator % 3 == 0;  // MG-1645
+    }
+    if (a.has("beats")) {  // MG-1645: opt-in; the metre may come from --meter, the profile or the prompt
+        r.compoundBeats = r.meterDenominator == 8 && (r.meterNumerator == 6 || r.meterNumerator == 9 || r.meterNumerator == 12);
+        if (!r.compoundBeats)
+            return R::fail("cli.beats", "--beats dotted needs a metre of 6/8, 9/8 or 12/8; this song is in " + std::to_string(r.meterNumerator) + "/" +
+                                            std::to_string(r.meterDenominator));
     }
     if (auto st = applyBriefOptions(r, brief); !st.ok()) return st.error();
     if (a.has("title")) r.title = a.get("title");
@@ -310,6 +328,7 @@ int cmdGenerate(const Args& a) {
         if (auto* f = std::get_if<cli::ParseFailure>(&b)) return fail(f->exitCode, f->message);
     }
     if (a.has("meter") && !parseMeter(a.get("meter"))) return fail(2, "--meter needs N/D, for example 3/4, got '" + a.get("meter") + "'");
+    if (a.has("beats") && a.get("beats") != gen::kDottedBeats) return fail(2, "--beats takes only the word dotted, got '" + a.get("beats") + "'");
     const auto brief = cli::readBriefOptions(a.opts);  // MG-1645
     if (brief.exitCode != 0) return fail(brief.exitCode, brief.message);
     auto req = requestFrom(a, brief);
@@ -374,6 +393,7 @@ int cmdGenerate(const Args& a) {
         else
             std::cout << "prompt preset: " << res.announcement << "\n";
     }
+    if (!brief.parts.empty()) std::cout << partsLine(req.value(), brief.parts) << "\n";  // MG-1645
     if (brief.brief.durationSeconds) {  // MG-1645: whole bars, so the length made stands beside the length asked for
         const int bars = c.value().totalBars();
         char made[32];

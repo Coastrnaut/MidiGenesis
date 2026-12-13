@@ -144,6 +144,7 @@ Result<FollowResult> followLayer(const std::vector<Note>& source, const Context&
 // Note i takes the timing and velocity of rhythm note i and the pitch of pitch note (i mod |pitch|), canonical order.
 Result<std::vector<Note>> combineRhythmPitch(const std::vector<Note>& rhythm, const std::vector<Note>& pitch);
 
+// Time, key, chords and beat counting (kBeatsMetadata) of a song: the context for every note made for an existing song.
 Context contextFromComposition(const Composition& c);
 Json pipelineResultJson(const PipelineResult& r);
 

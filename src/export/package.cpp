@@ -20,6 +20,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/fluidsynth.h"
+#include "midigenesis/generators/pipeline.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/theory/low_tuning.h"
 
@@ -104,8 +105,7 @@ Result<Composition> makeVariation(const Composition& base, const Variation& v, s
     for (auto& x : c.tracks) if (x.role == v.role) { t = &x; break; }
     if (!t) return Result<Composition>::fail("variation.no_role", "composition has no " + roleName(v.role) + " track");
     if (t->locked) return Result<Composition>::fail("variation.locked", "track is locked");
-    gen::Context ctx;
-    ctx.timeMap = c.timeMap; ctx.key = c.key; ctx.chords = c.chords;
+    const gen::Context ctx = gen::contextFromComposition(c);
     int lo = 127, hi = 0;
     for (auto& n : t->notes) { lo = std::min(lo, n.pitch); hi = std::max(hi, n.pitch); }
     const auto& inst = theory::roleRangeInSong(c, t->role, t->program);  // MG-3547

@@ -14,6 +14,11 @@ namespace mg::gen {
 
 using theory::Scale;
 
+// MG-1645: a song made with dotted beats says so in its metadata ("beats" = "dotted"), so that notes made for it later
+// count the same way (contextFromComposition in pipeline.h reads it). Other songs have no such entry.
+inline constexpr const char* kBeatsMetadata = "beats";
+inline constexpr const char* kDottedBeats = "dotted";
+
 // Common harmonic/temporal context for generators.
 struct Context {
     TimeMap timeMap{480};
