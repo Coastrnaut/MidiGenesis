@@ -114,6 +114,7 @@ HarmonyLane buildHarmonyLane(const Composition& song) {
         it.description = positionText(it.pos) + ", " + c.symbol + (c.roman.empty() ? std::string(" (numeral unknown)") : " (" + c.roman + ")") + ", " +
                          (it.lengthBeats > 0 ? std::to_string(it.lengthBeats) + " beats" : std::to_string(c.duration) + " ticks") + ", key " + it.keyName;
         if (c.bass >= 0 && c.bass < 12 && c.bass != c.root) it.description += std::string(", bass ") + kPitchNames[c.bass];
+        if (c.estimated) it.description += ", estimated";
         if (it.locked) it.description += ", locked";
         if (it.overlaps) it.description += ", overlaps another chord";
         if (it.zeroLength) it.description += ", no length";
@@ -157,7 +158,7 @@ Result<HarmonyPreview> previewHarmonyEdit(const Composition& song, const Harmony
         case HarmonyEditKind::SetSymbol: {
             const ChordEvent& old = song.chords[i];
             if (old.locked) return R::fail("harmony.locked", "chord " + chordText(old) + " is locked; unlock it first");
-            if (e.symbol == old.symbol) return R::fail("harmony.no_change", "the chord already has that symbol");
+            if (e.symbol == old.symbol && !old.estimated) return R::fail("harmony.no_change", "the chord already has that symbol");
             if (!theory::parseChordSymbol(e.symbol)) {
                 auto p = theory::parseChordSymbol(e.symbol);
                 return R::fail("harmony.bad_symbol", "'" + e.symbol + "' is not a chord symbol: " + p.error().message);
@@ -165,7 +166,7 @@ Result<HarmonyPreview> previewHarmonyEdit(const Composition& song, const Harmony
             auto region = edit::setChordSymbol(c, i, e.symbol);
             if (!region) return R::fail("harmony.bad_symbol", region.error().message);
             pv.region = region.value();
-            pv.label = "Change chord " + chordText(old) + " to '" + e.symbol + "'";
+            pv.label = e.symbol == old.symbol ? "Confirm chord " + chordText(old) : "Change chord " + chordText(old) + " to '" + e.symbol + "'";
             break;
         }
         case HarmonyEditKind::SetSpan: {

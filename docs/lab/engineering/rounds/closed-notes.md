@@ -1,4 +1,4 @@
-# Closed working notes of rounds 7 and 8
+# Closed working notes
 
 Six working notes whose work is done: the plan for moving experiment logic from Python to C++, the ledger commands of one amendment
 window, the Linux trial with its fix briefs, and the two reviews of old branches. Nobody needs to act on them. They stay because other records
@@ -14,6 +14,14 @@ branch names are those of the day.
 | `round7/linux-fix-briefs.md` | [Linux fix briefs for chores C45-C48 (2026-12-07, read-only investigation)](#linux-fix-briefs-for-chores-c45-c48-2026-12-07-read-only-investigation) |
 | `round8/planning/kept-branches-audit.md` | [Kept branches audit (Round 8 planning, 2026-12-09)](#kept-branches-audit-round-8-planning-2026-12-09) |
 | `round8/planning/unique-branches-review.md` | [Unique branches review (Round 8 planning, 2026-12-09)](#unique-branches-review-round-8-planning-2026-12-09) |
+| `rounds/round6/midi-for-ableton-plan.md` | [MIDI for Ableton: engineering-share run plan (exploratory, 2026-12-09)](#midi-for-ableton-engineering-share-run-plan-exploratory-2026-12-09) |
+| `reports/final-report.md` | [MidiGenesis final reconciliation report (MG-136)](#midigenesis-final-reconciliation-report-mg-136) |
+| `release/final-reconciliation-scope.md` | [Final reconciliation: scope and procedure (MG-301, MG-580)](#final-reconciliation-scope-and-procedure-mg-301-mg-580) |
+| `research/native-inference.md` | [Native inference strategy (MG-075)](#native-inference-strategy-mg-075) |
+| `chores/ledger-batch-amend.md` | [Chore: batch ledger edits (`allocate --from-tsv`, `amend-acceptance`, `note`)](#chore-batch-ledger-edits-allocate---from-tsv-amend-acceptance-note) |
+| `rounds/round6/retired-checks-mg869.md` | [Retired checks (MG-869, R6-293)](#retired-checks-mg-869-r6-293) |
+
+The last 6 parts were added later (commit 38bf53cae).
 
 ## Round 7 design inventory: moving experiment logic from Python to C++ and the CLI
 
@@ -1724,3 +1732,408 @@ packaging, open blockers, MAC-SEC-001 state), or remove it. Until X06, keep the 
    - the 80 vs 415 USD cap wording.
 4. **macos.md:** one history-preserving merge at X06, then a short status file or removal under F43 (default), or keep
    the branch indefinitely.
+
+## MIDI for Ableton: engineering-share run plan (exploratory, 2026-12-09)
+
+Owner decisions: 2026-12-07 (lead session) "MIDI for Ableton gets $400. Engineering runs full songs and albums with
+the newest Opus, from a copied main build. Every song is kept as a .mid under out/ with a sha256 index"; 2026-12-09
+(engineering session) "approved recommended" for this plan and a 2-song pilot; 2026-12-09 (PM session, relayed)
+"Yes, as proposed" and, for money left after the pilot, "Decide after pilot". Runs are exploratory (owner 2026-12-09,
+via the PM): usable MIDI, not paper evidence. Spend comes only from the engineering share of the key ring.
+
+### Limits
+
+- Engineering share: 400 USD (`real_validation spend-total`, 14:20 EST: 0 spent). The 100 USD reserve and the
+  research share are never used. No new approval is needed inside the 400.
+- Hard stop: Sat 2026-12-12 23:59 EST (every key-ring dispatch is refused from then on).
+- Build: a copy of the frozen MG-769 build (candidate d477a5040), never the gate worktree or an active slot.
+- Order: only after the candidate gate passes, the three CIs are green, the freeze is made, and the PM gives its GO.
+- Never `fullsong --dry-run` as a no-send probe; the only no-send probe is `--preflight yes`. Never through the
+  operator's `op run` (900 s whole-entry bound).
+- One key-ring run at a time per machine (`MidiGenesisRealKeyRingRun`, tried without waiting): a second run exits at
+  once instead of queueing. Engineering and research paid runs therefore run one at a time, never both at once. The
+  PM schedules the lane: research's registered entries go first, and engineering runs only between them, starting a
+  song only when no research run holds the lock.
+
+### Command
+
+One song per run, `real_validation aisong` (MG-607: brief, plan, approval, the coordinator with the role tool loop,
+final song) on the newest Opus, from the copied build:
+
+    real_validation aisong --share engineering --cap <S+2.40> --timeout 600 --seed N --brief-id <genre>-<n> --brief "<brief text>"
+        --out out/midi-for-ableton/<batch>/<id>_s<N> --keep-copy out/midi-for-ableton/<batch>/songs
+
+- Before each batch: `--preflight yes` (no send: caps, hard stop, active key) and `--dry-run yes` (worst-case USD per
+  run from the price table; nothing sent). A batch starts only when its worst case fits the share's remainder.
+- `--keep-copy` writes every kept song (.mid and its plan .mgl) with index.csv (path, sha256, brief_id, arm,
+  engine_seed, model_id, cost_usd, plan sha256) and re-verifies every sha256 (exit 4 on a mismatch).
+- Per song, in the batch notes next to index.csv: the frozen build's sha (d477a5040, or the freeze commit), the
+  sha256 of the copied real_validation binary (mg_qt_tests.exe, which hosts it), and the exact model id the API
+  returned (`model_id_used`), never only "newest Opus".
+- TEMP, TMP and every work folder for these runs lie outside every repository (C:/GIT/MidiGenesis-tmp and
+  out/midi-for-ableton under it or a folder outside the checkout), as for the research runs.
+- Outputs stay under out/ (gitignored). The sha256 index goes to MidiGenesis-out after the runs (OD-R8-2); only the
+  paths and hashes are committed here.
+- Briefs: original one-sentence texts for the five existing genre fixtures (tests/fixtures/mgl/genres): lofi hip-hop
+  (F major, 74 BPM), pop (C major, 112), R&B (Eb major, 80), rock (E major, 120) and trap (C# minor, 140), all 4/4,
+  each with a mood and a section shape (for example "a warm, unhurried lofi hip-hop song in F major at 74 BPM with a
+  dusty drum loop, a soft Rhodes and a bass that follows the root"). Several seeds per brief. No artist or song names,
+  no imitation, no copied material; the holdout is never read.
+- Per-request bound: `--timeout 600` (the code's ceiling; the default is 300 s for a non-streamed request of up to
+  8192 output tokens). A request that still times out is charged its worst case, recorded as failed and never resent.
+- Budget: `--cap` is compared with the share's CUMULATIVE spend (verified 2026-12-09 with a no-send preflight on the
+  candidate's binary: research at 59.32 USD spent is refused at `--cap 50` and ready at `--cap 99.32`). So a song's
+  cap is `S + 2.40`, where S is the engineering share's spent USD read from `spend-total` right before that song (the
+  Round 5 stop line of 2.40 USD per song, as an increment); a song whose worst case does not fit S + 2.40 is refused
+  before sending. Its `--dry-run yes` runs with the same `--cap S + 2.40`, so the worst case is checked against the
+  2.40 increment. A batch's limit is computed the same way: at most 50 USD of worst case above S read before the batch,
+  checked with `--dry-run yes` before the batch starts.
+
+### Steps
+
+1. Pilot, 2 songs (two prompts, seed 1). Expected well under 3 USD in all (Round 5 measured 0.53-0.68 USD per Claude
+   AI song). Record the real cost and wall time per song.
+2. Size the batches from the pilot: songs = remaining share / (measured cost per song x 1.25 margin), limited by the
+   time left in the lane before the hard stop. These are estimates until the pilot measures them.
+3. Batches of about 20 songs, with a `spend-total` reading after each batch. Stop rule: stop at 95% of the share, at
+   the hard stop, or after 3 failed songs in a row (failures are recorded, never resent: an uncertain request stays
+   failed).
+4. After the pilot (Thursday morning), report to the PM: the measured cost and wall time per song and how much of the
+   400 can realistically be spent by the hard stop. The owner then decides about the rest (lapse or move to
+   research).
+5. After the runs: verify every index sha256, push the songs and the index to MidiGenesis-out, and record the totals
+   (songs kept, failures, USD, hours) in a short result note here.
+
+### Known risks
+
+- Lane time, not money, is the likely limit: at about 5-15 min per song in one lane, 400 USD (several hundred songs)
+  does not fit before Sat 23:59 if research also needs the lane. Unspent engineering money lapses when the keys expire,
+  unless the owner moves it (an owner decision).
+- Albums (owner 2026-12-07 "full songs and albums"; PM 2026-12-09): after the pilot, if the cost per song allows,
+  at least one small album batch, a few connected songs with one album bible, through the existing `real_validation
+  production` path (the MG-642 S0-S8 stages with an album bible). No new code. Its size goes in the Thursday-morning
+  report.
+
+## MidiGenesis final reconciliation report (MG-136)
+
+Date: 2026-11-30. Scope: historical round 1, the 136-feature [archived AutoCreator](archive/autocreator-round1.md). Historical ledger snapshot: [6de8bf2](https://github.com/Coastrnaut/MidiGenesis/blob/6de8bf2f4e02b6348db4dfc4ac038e554c20a8cb/.autonomy/ledger.json) (`python -I scripts/ledger.py validate` passed at that snapshot). Per-feature tests and evidence:
+[feature-evidence.md](../reports/feature-evidence.md).
+
+### 1. Reconciliation of all 136 IDs
+
+| State | Count | IDs |
+|---|---|---|
+| pass | 132 | MG-001–007, 009–101, 103–127, 129–134, 136 |
+| blocked | 4 | MG-008, MG-102, MG-128, MG-135 |
+| failed | 0 | — |
+| missing | 0 | all 136 IDs are present, in order, with Spec Kit artifacts under `specs/` |
+
+Ledger rules enforced by the validator:
+- **Ordering:** a feature passes only after its predecessor passes, unless a divergence note records why it is independent. MG-103, MG-129 and MG-130–133 carry such notes.
+- **Evidence:** every pass needs a native-Windows gate log whose SHA-256 matches its manifest.
+- **Revision:** the source revision of every pass must be an ancestor of HEAD.
+
+#### Blocked features (owner actions)
+
+| ID | Why blocked | What unblocks it |
+|---|---|---|
+| MG-008 CI | Running the workflow requires pushing to GitHub; that is not authorised. `.github/workflows/windows-ci.yml` is committed but has never run | Authorise a push. Confirm the SHA pin for the install-qt action |
+| MG-102 MusicXML | Well-formedness, structural checks and fixtures pass. Formal MusicXML 4.0 XSD validation needs the W3C XSD, which is not available offline | Approve obtaining the official XSD |
+| MG-128 Hybrid composition | No LLM or neural model is approved or configured. The offline fallback is validated, and the studio LLM path is gated and tested against a local fake server | Approve one exact model, e.g. a Qwen3 instruct build in LM Studio on 127.0.0.1, and configure it as the local endpoint in the Models panel (the repository model manifest was removed on 2026-12-03). A real run then records model id, runtime and timings |
+| MG-135 Release candidate | The ZIP builds and launches with Qt and the toolchain removed from PATH. Acceptance requires an install on a clean Windows machine, and tagging needs your authorisation. Distribution is on license hold | Run the ZIP on a clean Windows 11 VM, resolve the license-hold actions, authorise the `v0.1.0` tag |
+
+### 2. Real versus mock or automated-only
+
+Automated gates never count mocks as real model, DAW, device or listening results. These real-world checks
+are recorded as separate sub-gates:
+
+| Item | State | Note |
+|---|---|---|
+| MG-063 Qwen planning, MG-070–074 neural adapters, MG-075 native inference | blocked | No rights review was done; no weights or runtime are installed (no CUDA toolkit, PyTorch or ONNX Runtime). Adapters run only against the mock worker |
+| MG-098 FluidSynth | blocked | Not installed or approved; no approved SoundFont. The original oscillator synth is used |
+| MG-104 DAW import | blocked | No DAW installed. An independent Python SMF parser validates every bundle |
+| MG-130 VisualCore/projectM | blocked | Neither is installed. A v1 interchange and a stdlib sample adapter are delivered |
+| MG-093 blind listening | blocked | Requires human participants |
+| MG-092, MG-127 listening reviews | pending | No human listening was done |
+| MG-099 device audio | pending | The API-level smoke on the default output ("Remote Audio") consumed 142,404 bytes. Audibility was not confirmed by a person |
+| MG-119 manual accessibility | pending | Automated QtTest smoke passes. No screen-reader or keyboard-only walkthrough by a person yet |
+| MG-123 clean VM | pending | Only a clean-PATH launch on the dev host was done |
+| MG-129 overnight campaign | pending | A real 8-job campaign (about 48 s) was interrupted and resumed with measured CPU and GPU. No overnight run was done |
+
+### 3. Measured performance
+
+Measured on an i9-14900K with 64 GB RAM and an RTX A6000 (unused by the engines), MSVC Release.
+Details: [Performance and memory](../metrics-studies/studies.md#performance-and-memory).
+
+**Reference song** (160 bars, about 5 min, 6,963 notes), 30 runs. These ran while other compiles were
+in progress; p50 is representative.
+
+| Stage | p50 |
+|---|---|
+| Compose | 7.4 ms |
+| Analysis | 20.9 ms |
+| WAV render | 1.55 s |
+| Full bundle export | 1.69 s |
+| MIDI re-read | 1.3 ms |
+
+Peak working set: 272 MiB.
+
+**Other measurements:**
+- Compose alone with no concurrent load: p50 8.63 ms, p95 9.06 ms.
+- Mock worker IPC round trip: p50 53.7 µs. This measures IPC only, not inference.
+- Campaign (8 full-length jobs, population 32): 48.2 s wall and 47.5 s CPU. It used one core, about 3.1 % of the machine. GPU utilisation stayed at or below 14 %, whole-device, not caused by the engine.
+
+### 4. Build, test and package status (MG-134 clean regression, HEAD of the run)
+
+All 15 steps passed from an empty build tree. Evidence: `.autonomy/evidence/MG-134/20261130T050905Z/`.
+1. Preflight.
+2. Debug build and CTest: 55/55.
+3. Release build and CTest: 55/55.
+4. Qt-free core build and CTest: 27/27.
+5. Install stage.
+6. Clean-PATH launch of the installed CLI and studio.
+7. CPack ZIP (`MidiGenesis-0.1.0-win64.zip`), extracted and launched.
+8. Reproducible rebuild (`/Brepro`).
+9. Ledger validation.
+
+**SBOM** (`scripts/sbom.py`): 0 unresolved files in the package.
+
+**Release hold:** remains until the license actions in
+[review-register.md](../licenses-review/review-register.md) are resolved:
+- the LGPL corresponding-source mechanism for Qt 6.11.1 and FFmpeg 7.1.3;
+- confirmation of the VC++ redistribution terms.
+
+### 5. Known limitations
+
+- **Audio:** previews use an original oscillator synth (no samples or SoundFonts), so it is not production audio.
+- **Engines:** all 118 strategies are algorithmic and run on the CPU. There is no neural generation until a model is approved.
+- **MusicXML:** covers notes, meter, key, parts and ties. Unsupported expression is listed in `quality_report.json`.
+- **Studio:** the studio is functional (timeline, piano roll, chords, tracks, transport, variations, library, extensions, local-LLM gating). A first-time-user usability review has not been done.
+- **Testing order:** for GUI-only features MG-107–109, 114–119 and 122, the tests were written after the widgets. The ledger records this as a test-first divergence.
+- **Wiring gaps, now fixed:** the MG-126 documentation review found studio wiring gaps (recovery prompt, variations, library, export request, LLM path, extensions UI). They were fixed and re-gated in MG-134.
+- **Platforms:** Windows x64 MSVC is the only built and tested platform. See [Portability audit](../../reference/architecture/decisions.md#portability-audit-mg-132).
+
+### 6. Owner actions (consolidated)
+
+1. **Models:** approve one model license and configure a loopback endpoint (unblocks MG-128 and MG-063). For MG-070–075, do rights reviews, then approve a runtime and specific downloads.
+2. **CI:** authorise a push so CI can run (MG-008).
+3. **MusicXML:** approve obtaining the MusicXML 4.0 XSD (MG-102).
+4. **Clean install:** run the ZIP on a clean Windows 11 VM (MG-123, MG-135).
+5. **License hold:** decide the LGPL source-offer mechanism and confirm the VC++ redistribution terms.
+6. **Human checks:** listening review (MG-092, MG-127), blind listening (MG-093), screen-reader walkthrough (MG-119), DAW imports (MG-104), and audibility on a local speaker (MG-099).
+7. **Optional installs:** install and approve FluidSynth plus a SoundFont (MG-098), and VisualCore/projectM (MG-130).
+8. **Release:** after 1–5, authorise tagging `v0.1.0` (MG-135). No tag has been created and nothing has been published.
+
+### 7. Exact next step
+
+Start the local LLM server in LM Studio on `127.0.0.1:1234` and provide the exact model id, quantisation,
+license and approval. Then configure it as the local LLM endpoint in the Models panel (the repository model
+manifest was removed on 2026-12-03; the endpoint is gated by loopback validation, network mode and consent) and run
+`ctest --preset windows-msvc-release` plus a studio "Plan with local LLM" composition. Record MG-128
+with the model identity and timings.
+
+
+> This report is historical round-1 evidence. The active round-2 plan and appended pending ledger are described in [round2-migration.md](migrations.md#round-2-scope-migration); this report does not claim any round-2 implementation or current release readiness.
+
+## Final reconciliation: scope and procedure (MG-301, MG-580)
+
+Status 2026-12-07: `scripts/final_reconcile.py` was retired with its tests by MG-867 (owner decision 2026-12-04;
+last verdicts in [retired-checks.md](round6/retired-checks.md)). This page and the committed
+[final-reconciliation.md](../release/final-reconciliation.md) are kept as the MG-301/MG-580 record; the commands below no longer
+run.
+
+`scripts/final_reconcile.py` writes [final-reconciliation.md](../release/final-reconciliation.md) and `.json`. This page explains
+how its scope is chosen and what the lead runs at the end of a round. The tool reads; it never edits the ledger,
+contacts a network service, tags or publishes.
+
+### Scope
+
+- **Extended scope (MG-580).** When `.autonomy/ledger.json` has a `round3` block with integer `baseline_count` and
+  `new_count` (written at Round 3 activation: 301 + 280), every ID MG-001..MG-581 is reconciled. Round 3 IDs
+  (MG-302..MG-581) must be defined exactly once in `autocreator.md` (feature heading and index row) and nowhere in the
+  archives, and follow the Round 2 rules (one `specs/NNN-mg-NNN-*` directory unless still pending; pass evidence with a
+  source revision in the current history).
+- **MG-301 scope.** Without that block the tool behaves exactly as for MG-301 (MG-001..MG-301; later records out of
+  scope). The MG-301 negative suite (`governance.final_reconcile_negative`) checks this, unchanged.
+
+### Rules
+
+R1 plan definitions and index rows; R2 ledger presence, order and names; R3 spec directories; R4 pass evidence (checks,
+native Windows check, exit 0, logs and digests, source revision); R5 real-validation evidence present with digest; R6
+not-applicable reasons and blocked notes; R7 mock evidence labelled real; R8 blockers, release hold, MG-135, tags; R9
+commit messages (no attribution, no forbidden wording); R10 next actions. Extended scope adds:
+
+- R11: `docs/lab/engineering/reports/feature-evidence.md` exists and lists every ID. A stale index (its generator's `--check` fails) is a
+  next action, not an error.
+- R12: the MG-571 release readiness gate runs without integrity errors. Its verdict (go, pending, no-go per area) and
+  the release decision (HOLD) are reported; a no-go area does not change the reconciliation result.
+
+Also reported: per-round state counts and distinct source revisions, the owner review freshness, every pending
+real-validation sub-gate as an owner action with its note (never as passed), blocked items with blockers.
+
+### Result
+
+`complete` only when every in-scope feature is pass or an owner hold (MG-010 withdrawn, MG-135 release candidate) and
+there is no integrity error; `incomplete` while any feature is pending; `fail` on any integrity error. While Round 3
+features are still waiting for their gate the expected live result is **incomplete**. A complete result is not a
+listening verdict and not a release: the release stays on HOLD (owner decision OD-4).
+
+### Lead procedure at the end of the round
+
+1. Gate and record the last features on clean main (`python scripts/ledger.py record ...`).
+2. `python -I scripts/feature_evidence.py` and `python scripts/ledger.py owner-review --write`.
+3. `build/windows-msvc/Release/mg_repo_check.exe release-readiness write` (MG-857; was `scripts/release_readiness.py write`).
+4. `python -I scripts/final_reconcile.py verify --require-complete` (or `verify`, accepting "incomplete" with the
+   listed reasons), then `python -I scripts/final_reconcile.py write`.
+5. Commit the reports, then `python -I scripts/final_reconcile.py check` and `mg_repo_check release-readiness check`.
+
+Until step 4 the committed report is the MG-301 one and `check` reports it as stale; `governance.final_reconcile`
+(verify) keeps passing with "incomplete".
+
+## Native inference strategy (MG-075)
+
+Status: **evaluation only — no inference backend integrated.** The core stays native MSVC and model-free.
+
+### Measured on the reference host (evidence: `.autonomy/evidence/MG-075/`)
+| Item | Value | Kind |
+|---|---|---|
+| GPU | NVIDIA RTX A6000, 49 140 MiB, compute capability 8.6, driver 596.72 | real hardware (`nvidia-smi`) |
+| CUDA toolkit | not installed | probe |
+| Python onnxruntime / torch | not installed | probe |
+| ONNX Runtime DLL | `C:\Windows\System32\onnxruntime.dll` present (OS component, not evaluated or linked) | probe |
+| Algorithmic composition, 160-bar reference song | p50 8.63 ms, p95 9.06 ms (n=10, Release, 1 thread, ~6 981 notes) | real CPU measurement |
+| Worker protocol round trip | p50 53.7 µs, p95 65.4 µs (n=200, Release) | **mock worker — IPC overhead only** |
+
+No model-inference latency or throughput is reported because no approved model or backend is installed.
+
+### Options
+1. **Isolated worker process (chosen architecture, MG-068).** Any runtime (ONNX Runtime, a Python
+   sidecar, a vendor SDK) runs out of process behind the JSON-lines protocol. GUI/core remain native MSVC;
+   crashes and leaks are contained; licenses stay separable.
+2. **In-process ONNX Runtime (C++ API).** Lowest latency, but adds a large binary dependency and couples
+   process stability to the model runtime. Would live only in `mg_qtsupport`/a plugin, never `mg_core`.
+3. **Python sidecar (PyTorch/Transformers).** Fastest path to research models; heavy install; must remain
+   optional and approved per AutoCreator §2–3.
+
+### Decision
+Keep option 1. Before any real backend work the owner must (a) approve a specific model in
+`models/manifests/`, (b) approve installing its runtime, and (c) approve
+downloading weights. Then benchmark installed backend vs CPU fallback with `bench_tool` and record real
+evidence separately from mocks.
+
+## Chore: batch ledger edits (`allocate --from-tsv`, `amend-acceptance`, `note`)
+
+Lead tooling chore of 2026-12-12, branch `chore/mg-ledger-batch-amend`. It has no MG id: it changes only the ledger
+tool and its tests, so this note stands in for a `specs/` folder.
+
+### Why
+
+The owner's full review needs about 1,700 ledger edits. Each `mg_ledger allocate --apply` or `set` call loads the
+whole ledger (about 6 MB), checks it twice and writes it again. Run one by one, the edits take 3 to 4 hours.
+
+### What
+
+- `mg_ledger allocate --from-tsv FILE [--apply]` reads one entry per row (tab-separated: key, name,
+  slug, deps, scope, acceptance, note, and an optional phase that defaults to `Backlog`). It loads the ledger once,
+  gives every row its id, checks every row and writes once. It prints `key<TAB>id` for each row.
+- `mg_ledger amend-acceptance --from-tsv FILE [--apply]` reads rows of mg_id, mode (`add` or `replace`), ac_text and
+  note. `add` appends ` | ac_text` to the record's acceptance and `replace` sets it. The note is added to the
+  record's notes.
+- `mg_ledger note --from-tsv FILE [--apply]` reads rows of id and note. Each row does what `mg_ledger set ID <its
+  current state> --note NOTE` does today: it appends the note, fills `started_utc` from the bind when it is empty and
+  sets `updated_utc`. Passed ids are allowed. The state and every other field stay as they are.
+- Without `--apply`, all three commands are dry runs and write nothing.
+
+### Rules
+
+- **Same result as single calls.** A batch writes exactly what the same rows given one at a time to `allocate
+  --apply` would write: the same ids in order, the same `ledger.json` and `docs/lab/engineering/backlog/plan.md`,
+  and no other file. Since MG-3434 (one consolidated backlog) allocate raises the ledger's `backlog` count and writes
+  no round manifest; `--manifest` is a usage error. A row may name an id given to an earlier row as a
+  dependency. The single command shares the same check and plan-text code and behaves as before.
+- **UTF-8 only.** A file with a line that is not valid UTF-8 (for example one saved as Windows-1252) is refused with
+  the line number, and nothing is written.
+- **Two runs at once.** Every command that writes the ledger takes one lock per ledger before it loads, so a second run
+  waits (up to 10 minutes) and then works on the new ledger. The system frees the lock when a run ends, also after a
+  crash. If the system cannot create the lock at all, the run says so at once. Just before every attempt to put a new
+  file in place, the plan or the ledger is checked again. If another program changed it, the run refuses and leaves that
+  text alone.
+- **After a crash.** The ledger and the plan are always the old or the new file, never a part. If a run ended between
+  the plan and the ledger, or a merge dropped the new records, `validate` and `allocate` report "plan ids without a
+  ledger record" with the ids. They first wait for a run that is still writing and read both files again. To repair it,
+  run `validate` again. If the message stays, look for a commit that has the records and restore them from it. Delete
+  the entries from the plan file, and allocate them again, only when no commit has the records.
+- **A fixed time is announced.** `MG_LEDGER_NOW` is for tests. A run that uses it prints a warning on stderr.
+- **Dry runs check the same things.** Each dry run calls the validator, so it refuses what `--apply` would refuse.
+- **All or nothing.** Any bad row (wrong field count, bad slug, unknown dependency, unknown id, bad mode, empty note,
+  or a new validator problem) refuses the whole batch, and nothing is written.
+- **Passed features stay closed.** `amend-acceptance` refuses a passed id and any id recorded on a gate (evidence or
+  source_revision set), because a change to a passed feature is a new id (cycle-time rule 8). It never changes the
+  state. It changes only the record's `acceptance` and `notes`. Allocated plan entries are never edited, so the record's notes say where an acceptance text came from.
+
+### Tests
+
+CTest `governance.ledger_batch` (`tests/ledger_cpp/planning/batch.cmake`) runs on copies of this checkout's
+ledger and plan:
+
+- Five rows given to one batch give the same files, byte for byte, as five single allocates, raise the backlog count
+  by five and leave the round block and every round manifest (4, 5, 6 and 8) unchanged. The rows include
+  a phase change and a dependency on an earlier row.
+- The dry run, a batch with one bad row and a usage error write nothing.
+- Three rows given to `note` (a passed id twice and an open id) give a ledger byte for byte equal to three single
+  `set ID <state> --note` calls. The passed id keeps its state. An unknown id refuses the batch with nothing written.
+- `amend-acceptance` refuses a passed id, a gate-recorded id and an unknown id. One bad row leaves the good rows
+  unwritten. A good batch changes only `acceptance` and `notes`.
+- A 500-row allocate and a 500-row amend are timed and the times are written to `timing.log` in the test's scratch
+  folder. The target is under 30 s each; the test logs the times and does not fail on them.
+
+CTest `governance.ledger_crash_safety` (`tests/ledger_cpp/planning/crash.cmake`) starts three writers at once, plants a
+failed save and crashes, and tries the repair. On Windows it also holds the ledger and the plan open in another program,
+which changes them while the write is being tried again; that change must stay. The switches that plant them (`MG_LEDGER_TEST_FAULT`,
+`MG_LEDGER_TEST_RACE_FROM`, `MG_PLAN_TEST_RACE_FROM`) are refused unless the file's folder holds a file named
+`mg_ledger_test_copy`, so they cannot touch the real ledger or plan.
+
+The test uses copies of the live ledger rather than a small fixture, because allocation needs the real Round 8 plan
+and append declaration. The existing `governance.r8_ledger_backlog` test does the same.
+
+## Retired checks (MG-869, R6-293)
+
+MG-869 (reduced scope, lead split of 2026-12-05) deletes `scripts/run-gates.ps1`, whose successor is the portable gate
+runner `cmake/gate.cmake` (`cmake --workflow --preset gate`, MG-841). The harness that tested the PowerShell runner's
+gate worktree mode is retired with it, not ported: the CMake runner's worktree mode is covered by
+`governance.r6_gate_workflow_manifest_equal` and `governance.r6_gate_workflow_resume` (MG-841).
+
+The retired CTest registration was run once with its registered command (`ctest --preset windows-msvc-release -R
+^governance\.run_gates_worktree$ -V`) on the feature's base (main 177d0c630, before any deletion). The output is stored
+under `.autonomy/evidence/MG-869/retired/` (home paths redacted to `%USERPROFILE%`); the sha256 is that of its LF text.
+Script blob is `git rev-parse <commit>:<script>`; the harness blob is
+`e4407bad2404658f579fe7a4a99e2a1fd06dae75` (`tests/scripts/test_run_gates_worktree.py`). This page is separate from
+`retired-checks.md`, whose check (`governance.r6_retired_checks_recorded`) is pinned to the 17 names MG-867 retired.
+
+| CTest name | script | verdict | exit | output sha256 | output | commit | script blob |
+|---|---|---|---|---|---|---|---|
+| governance.run_gates_worktree | scripts/run-gates.ps1 | pass | 0 | 79a14ffae39709210544c26080872a1dfff2f4f807c5030ae6e8bdb6a76f8bcc | .autonomy/evidence/MG-869/retired/governance.run_gates_worktree.log | 177d0c630b04744ca92d2a82ed3e09308ef84b4a | b07e2e0abcb2ebf371b7ed8e2d7c5d26f0dc20f4 |
+
+## E32 (MG-792, R6-105): pre-build divergence note
+
+Folder: `tests/r6/e32/`
+
+How to run it: build the Release preset and run `ctest --preset windows-msvc-release`; the E32 research test runs on a
+simulated studio command line only.
+
+`research.r6_e32` drives `scripts/experiments/e32/analysis.py` on a simulated studio CLI only. The run of record has
+not happened and waits for:
+
+- MG-768 (`studio auto album`) and MG-769 (evidence build freeze);
+- the studio route items the analysis checks before any call (missing on main 2026-12-06; see
+  specs/792-mg-792-e32-near-duplicate-guard-calibration-and-album-d/plan.md, Studio route):
+  `lab plant` with the copy types `exact` and `section_transplant` (and the transform enum in its catalog),
+  `album add-track --song` (a planted composition as an album track), `auto album --guard off|on`;
+  chore C57 (2026-12-08) adds these three routes: `lab plant` lists `transform` as an enum and plants `exact` and
+  `section_transplant` (src/analysis/transform_suite_copies.cpp), `album add-track --song FILE` takes the .mgproj that
+  `lab plant --out` writes (an MGL `--song` is compiled at the lab default seed 20261203), and `auto album --guard
+  off|on` switches the MG-746 guard in the album loop (absent = on, as before);
+- the frozen fixtures `tests/fixtures/r6/album-reuse/pairs.json` (intended-reuse and unrelated pairs per fold) and
+  `tests/fixtures/r6/album-briefs/*.json` (E31 arm-A album briefs).
+
+Until then a run ends `not_run: route_missing: ...` with every missing item named (spec FR-002), never a partial result.

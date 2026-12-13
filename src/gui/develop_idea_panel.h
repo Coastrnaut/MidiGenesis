@@ -13,6 +13,7 @@
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/workspace/stale_edit.h"
 
+class QCheckBox;
 class QLabel;
 class QListWidget;
 class QPushButton;
@@ -27,6 +28,7 @@ public:
     explicit DevelopIdeaPanel(MainWindow* window, QWidget* parent = nullptr);
 
     QPushButton* importButton() const { return import_; }
+    QCheckBox* estimateBox() const { return estimate_; }  // MG-1602
     QListWidget* trackList() const { return tracks_; }
     QPushButton* lockHookButton() const { return lock_; }
     QPushButton* accompanyButton() const { return accompany_; }
@@ -54,6 +56,7 @@ public slots:
 private:
     MainWindow* w_;
     QPushButton* import_;
+    QCheckBox* estimate_;
     QListWidget* tracks_;
     QPushButton* lock_;
     QPushButton* accompany_;

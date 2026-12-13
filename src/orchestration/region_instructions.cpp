@@ -184,6 +184,7 @@ Result<InstructionPayload> instructionPayload(const Composition& song, const Reg
             o["symbol"] = Json(ch.symbol);
             o["start"] = Json(static_cast<std::int64_t>(ch.start));
             o["duration"] = Json(static_cast<std::int64_t>(ch.duration));
+            if (ch.estimated) o["estimated"] = Json(true);  // MG-1602
             chords.push(o);
         }
     ctx["chords"] = chords;

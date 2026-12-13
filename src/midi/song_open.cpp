@@ -1,0 +1,174 @@
+// See midi/song_open.h.
+#include "midigenesis/midi/song_open.h"
+
+#include <algorithm>
+#include <array>
+#include <filesystem>
+#include <system_error>
+#include <utility>
+
+#include "midigenesis/analysis/import_estimate.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/text.h"
+
+namespace mg::midi {
+
+namespace {
+
+// The middle one of the pitches in order; the lower of two middle ones. `notes` is not empty.
+int middlePitch(const std::vector<Note>& notes) {
+    std::array<std::size_t, 128> count{};
+    for (const Note& n : notes) ++count[static_cast<std::size_t>(std::clamp(n.pitch, 0, 127))];
+    std::size_t seen = 0;
+    for (std::size_t p = 0; p < count.size(); ++p) {
+        seen += count[p];
+        if (seen * 2 >= notes.size()) return static_cast<int>(p);
+    }
+    return 127;
+}
+
+// One note at a time: no note starts while an earlier one has more than `overlap` left. `notes` is sorted by start.
+bool oneVoice(const std::vector<Note>& notes, Tick overlap) {
+    Tick end = 0;
+    for (std::size_t i = 0; i < notes.size(); ++i) {
+        if (i > 0 && end - notes[i].start > overlap) return false;
+        end = std::max(end, notes[i].end());
+    }
+    return true;
+}
+
+bool couldBeBass(const Track& t) {
+    constexpr int timpani = 47, firstPercussionProgram = 112;
+    return !t.notes.empty() && t.role != TrackRole::Drums && t.channel != kPercussionChannel && t.program != timpani &&
+           t.program < firstPercussionProgram;
+}
+
+bool fileNamesTrack(const SmfFile& file, const std::string& name) {
+    for (const RawTrack& t : file.tracks)
+        for (const RawEvent& e : t.events)
+            if (e.isMeta() && e.metaType == 0x03 && std::string(e.data.begin(), e.data.end()) == name) return true;
+    return false;
+}
+
+// The text as it is when it is valid UTF-8, else read as Latin-1 (one byte per letter, as older programs write it).
+std::string readableText(const std::string& s) {
+    if (text::isValidUtf8(s)) return s;
+    std::string out;
+    for (const char c : s) {
+        const auto b = static_cast<unsigned char>(c);
+        if (b < 0x80) { out.push_back(c); continue; }
+        out.push_back(static_cast<char>(0xC0 | (b >> 6)));
+        out.push_back(static_cast<char>(0x80 | (b & 0x3F)));
+    }
+    return out;
+}
+
+std::string titleText(const std::string& raw) {
+    std::string out;
+    for (const char c : readableText(raw))
+        if (static_cast<unsigned char>(c) >= 0x20 && c != 0x7F) out.push_back(c);
+    out = text::trim(out);
+    if (out.size() > kMaxTitleBytes) {
+        std::size_t end = kMaxTitleBytes;
+        while (end > 0 && (static_cast<unsigned char>(out[end]) & 0xC0) == 0x80) --end;  // not inside a letter
+        out = text::trim(out.substr(0, end));
+    }
+    return text::asciiLower(out) == "untitled" ? std::string() : out;
+}
+
+}  // namespace
+
+bool isOpenNote(const std::string& code) {
+    for (const char* note : {kBassFromRegister, kSectionsEstimated, kChordsEstimated, kNotEstimated, kTracksLeftOut, kBytesLeftOut})
+        if (code == note) return true;
+    return false;
+}
+
+Result<std::vector<std::uint8_t>> readMidiFile(const std::string& path, std::size_t maxBytes) {
+    auto bytes = readFileBytes(path, maxBytes);
+    if (bytes || bytes.error().code != "io.too_large") return bytes;
+    std::error_code ec;
+    const auto size = std::filesystem::file_size(pathFromUtf8(path), ec);
+    const std::string actual = ec ? "more than " + std::to_string(maxBytes) : std::to_string(size);
+    return Result<std::vector<std::uint8_t>>::fail(
+        "io.too_large", "file exceeds size limit: " + actual + " bytes, limit " + std::to_string(maxBytes) + " bytes");
+}
+
+std::string titleFromFile(const SmfFile& file, const std::string& path) {
+    std::string title;
+    if (!file.tracks.empty())
+        for (const RawEvent& e : file.tracks[0].events)
+            if (e.isMeta() && e.metaType == 0x03)
+                if (std::string name = titleText(std::string(e.data.begin(), e.data.end())); !name.empty()) title = std::move(name);
+    if (title.empty() && !path.empty()) title = titleText(pathToUtf8(pathFromUtf8(path).stem()));
+    return title.empty() ? Composition().title : title;
+}
+
+bool assignBassByRegister(Composition& song, const SmfFile& file, ImportReport& report) {
+    Track* lowest = nullptr;
+    int lowestPitch = kBassBelowPitch;
+    const Tick overlap = song.timeMap.ppq() / 8;
+    for (Track& t : song.tracks) {
+        if (t.role == TrackRole::Bass && !t.notes.empty()) return false;
+        if (!couldBeBass(t) || !oneVoice(t.notes, overlap)) continue;
+        const int middle = middlePitch(t.notes);
+        if (middle >= lowestPitch) continue;
+        lowest = &t;
+        lowestPitch = middle;
+    }
+    if (!lowest) return false;
+    if (lowest->name == roleName(lowest->role) && !fileNamesTrack(file, lowest->name)) lowest->name = roleName(TrackRole::Bass);
+    lowest->role = TrackRole::Bass;
+    report.warnings.push_back({kBassFromRegister, "track '" + lowest->name + "' plays one low note at a time, and no track has a bass program; it is imported as the bass",
+                               static_cast<int>(lowest - song.tracks.data()), 0, {}});
+    return true;
+}
+
+Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::string& path, const OpenOptions& options) {
+    OpenedSong opened;
+    const auto note = [&opened](const char* code, const std::string& message) { opened.report.warnings.push_back({code, message, -1, 0, {}}); };
+    auto file = readSmf(bytes);
+    if (options.lenient) {
+        auto lenient = readSmfLenient(bytes);
+        if (!lenient) return lenient.error();
+        opened.losses = std::move(lenient->losses);
+        file = std::move(lenient->file);
+    }
+    if (!file) return file.error();
+    opened.format = file->format;
+    auto song = smfToComposition(file.value(), opened.report);
+    if (!song) return song.error();
+    opened.song = std::move(song).take();
+    if (const int open = opened.report.danglingNoteOns; options.lenient && open > 0)
+        opened.losses.push_back({"midi.open_note_closed",
+                                 std::to_string(open) + (open == 1 ? " note has no end; it was closed with its track" : " notes have no end; they were closed with their tracks"),
+                                 -1, 0, static_cast<std::size_t>(open)});
+    opened.song.title = titleFromFile(file.value(), path);
+    for (Track& t : opened.song.tracks) t.name = readableText(t.name);
+    for (Section& s : opened.song.sections) {
+        s.label = readableText(s.label);
+        s.type = readableText(s.type);
+    }
+    if (const std::size_t n = file->tracksLeftOut; n > 0)
+        note(kTracksLeftOut, "the file has " + std::to_string(n) + (n == 1 ? " more track" : " more tracks") +
+                                 " than its header names, not imported; midigenesis_ws import --lenient reads all tracks");
+    if (const std::size_t n = file->bytesLeftOut; n > 0)
+        note(kBytesLeftOut, std::to_string(n) + (n == 1 ? " byte" : " bytes") + " after the end mark of a track not read");
+    assignBassByRegister(opened.song, file.value(), opened.report);
+    if (options.estimate) {
+        const analysis::ImportEstimate made = analysis::estimateImportedForm(opened.song);
+        if (made.sections > 0) note(kSectionsEstimated, "sections estimated from the notes: " + std::to_string(made.sections));
+        else note(kNotEstimated, "no sections estimated: " + made.whyNoSections);
+        if (made.chords > 0) note(kChordsEstimated, "chords estimated from the notes: " + std::to_string(made.chords));
+        else note(kNotEstimated, "no chords estimated: " + made.whyNoChords);
+    }
+    return opened;
+}
+
+Result<OpenedSong> openSongFile(const std::string& path, const OpenOptions& options) {
+    auto bytes = readMidiFile(path);
+    if (!bytes) return bytes.error();
+    return openSong(bytes.value(), path, options);
+}
+
+}  // namespace mg::midi

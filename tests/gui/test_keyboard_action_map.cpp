@@ -393,7 +393,9 @@ private slots:
         QVERIFY(table && edit && status);
         QStringList before;
         for (const auto& b : w.keyActionMap()->bindings()) before << b.id + "=" + b.key.toString();
-        const QStringList wanted[] = {{"Scale guide on or off", "K"},
+        const QStringList wanted[] = {{"Follow the playback: resume, off, on", "F"},
+                                      {"Move the playback position to the note cursor", "G"},
+                                      {"Scale guide on or off", "K"},
                                       {"Chord guide on or off", "J"},
                                       {"Pitch view or drum lanes for percussion tracks", "Ctrl+Shift+D"}};
         for (const QStringList& want : wanted) {
