@@ -17,6 +17,8 @@ Today `build_song.py` turns a song text into a MIDI file, and only that MIDI fil
 - Q: What does the app add? → A: The preview sound of each lane, and its volume and pan at the start, so that the song sounds balanced in the app. The MIDI file of `build_song.py` leaves them out, because they fight with the instruments in a DAW.
 - Q: What about a line that can't be read? → A: It is left out, as `build_song.py` does, and reported with its number, its text and the reason. Remarks about lines that were read are kept apart from that.
 - Q: Are parts of the older format (`PART` lines and two-letter lane names) read? → A: Yes; one of the owner's songs uses them.
+- Q: A menu entry of its own? → A: No. File > Open and File > Import MIDI accept `.txt` files as well, so nobody has to search for it.
+- Q: What about notes a text asks for outside the range of MIDI, or notes that ring on after the end? → A: `build_song.py` leaves the first out without a word and writes the second past the end of the file. The reader leaves the first out too and says how many; the second stop where the song ends, with a remark.
 - Q: Can the app write a song text? → A: No, only read. See "Writing back" below.
 
 ## User Scenarios & Testing

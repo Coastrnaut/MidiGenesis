@@ -9,4 +9,4 @@
 
 Workspace: source format `songtext`; every left-out line is a dropped item `line N`, every remark a warning.
 
-Studio: File > Import song text..., object name `actionImportSongText`. Left-out lines are listed in the window `songTextReport`.
+Studio: File > Open... and File > Import MIDI... accept `.txt`. Left-out lines are listed in the message box `songTextReport`; remarks are counted in the status bar and listed in its tool tip. Refusals: `import.not_midi` (neither a MIDI file nor a song text), `import.empty`.

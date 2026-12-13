@@ -1,7 +1,7 @@
 #pragma once
 // MG-1060 (Round 8 F14-b) FR-008: study eligibility of a song from its provenance. An imported MIDI file (metadata
-// `source` = `smf-import`, or `song-text-import` for a song text, MG-3545) is not eligible for a study or a run of record unless a person marked its rights as
-// `owned-shareable` (`source.rights`). Nothing sets that value automatically. Qt-free.
+// `source` = `smf-import`) or song text (`song-text-import`, MG-3545) is not eligible for a study or a run of record
+// unless a person marked its rights as `owned-shareable` (`source.rights`). Nothing sets that value automatically. Qt-free.
 #include <string>
 
 #include "midigenesis/core/score.h"

@@ -13,7 +13,7 @@
 
 - [ ] T007 [US1] Format `songtext` in `src/workspace/legacy_import.cpp` and its callers (FR-005)
 - [ ] T008 [US1] `src/cli/main.cpp` reads song texts (FR-005)
-- [ ] T009 [US1] Menu entry and report window in `src/gui/mainwindow.cpp`, capability map, test (FR-004, FR-005)
+- [ ] T009 [US1] `.txt` in File > Open and File > Import MIDI, report box in `src/gui/mainwindow.cpp`, capability map, test (FR-004, FR-005)
 - [ ] T010 Register the test and its audit row; compile
 - [ ] T011 Run the tests of quickstart.md. Run deferred to the final test run.
 

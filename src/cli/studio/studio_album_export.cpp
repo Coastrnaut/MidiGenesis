@@ -632,7 +632,7 @@ Result<Json> cmdAlbumAddTrack(Invocation& inv) {
     if (!songPath.empty()) {
         const auto f = ws::legacyFormatForPath(songPath);
         if (!f || *f == ws::LegacyFormat::Journal)
-            return Result<Json>::fail("studio.usage.song_format", "--song must be a .mgproj, .mid, .midi, .mgl or .json file");
+            return Result<Json>::fail("studio.usage.song_format", "--song must be a .mgproj, .mid, .midi, .mgl, .json or song text (.txt) file");
         format = *f;
         // the lab song readers' compile seed (lab plant --song compiles an MGL song at it, so an MGL original and its planted
         // copies are the same realisation)

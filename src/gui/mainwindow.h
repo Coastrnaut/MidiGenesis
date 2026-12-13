@@ -7,6 +7,7 @@
 #include <memory>
 #include <set>
 
+#include "midigenesis/composer/song_text.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/credentials.h"
@@ -212,7 +213,10 @@ public:
     // MG-1075: File > Import MIDI. Reads a standard MIDI file into the song as one undoable change (title from the file
     // name). Asks first when an unsaved legacy song would be replaced (Save / Discard / Cancel). Refusals, in words with
     // the file name only: import.cancelled (no file chosen or the question cancelled), import.not_midi, import.empty.
+    // A song text (.txt, MG-3545) is read by importSongText.
     Status importMidiFile(const QString& path);
+    // MG-3545: opens a song text as one undoable change; lines that could not be read are listed in songTextReport.
+    Status importSongText(const QString& path);
     Status importMidiFileCommand();  // chooses the file (the provider or the dialog), then importMidiFile
     void setImportPathProvider(std::function<QString()> f) { importPathProvider_ = std::move(f); }
     // File > Save: attached song workspace = store pending edits now and report the committed version; unattached =
@@ -297,6 +301,11 @@ protected:
     bool focusNextPrevChild(bool next) override;  // MG-528
 
 private:
+    // MG-3545, File > Open and File > Import MIDI. False when the person cancels; Save and Discard go on.
+    Status askAboutUnsavedSong(const QString& title);
+    static QString songTextLines(const std::vector<songtext::LineNote>& notes);
+    void showSongTextReport(const QString& name, const QString& lines, int leftOut);
+
     void applyMemoryBudget();                 // MG-548
     void postMemoryNotice(const QString& text);
     QStringList memoryNotices_;

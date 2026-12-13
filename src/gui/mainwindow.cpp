@@ -715,8 +715,9 @@ void MainWindow::buildMenus() {
     auto* file = menuBar()->addMenu(tr("&File"));
     act(file, tr("&New"), "actionNew", QKeySequence::New, [this] { newSongCommand(); });
     act(file, tr("&Open..."), "actionOpen", QKeySequence::Open, [this] {
-        QString p = QFileDialog::getOpenFileName(this, tr("Open project"), QString(), tr("MidiGenesis projects (*.mgproj)"));
-        if (!p.isEmpty()) openProject(p);
+        QString p = QFileDialog::getOpenFileName(this, tr("Open project"), QString(), tr("MidiGenesis projects and song texts (*.mgproj *.txt)"));
+        if (songtext::isSongTextPath(p.toStdString())) (void)importSongText(p);  // MG-3545
+        else if (!p.isEmpty()) openProject(p);
     });
     act(file, tr("&Save"), "actionSave", QKeySequence::Save, [this] { (void)saveCommand(); });
     // MG-1075: bring a MIDI idea in (the current song stays in Undo).
@@ -1667,7 +1668,7 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
 
 Status MainWindow::importMidiFileCommand() {
     const QString path = importPathProvider_ ? importPathProvider_()
-                                             : QFileDialog::getOpenFileName(this, tr("Import MIDI"), QString(), tr("MIDI files (*.mid *.midi)"));
+                                             : QFileDialog::getOpenFileName(this, tr("Import MIDI"), QString(), tr("MIDI files and song texts (*.mid *.midi *.txt)"));
     if (path.isEmpty()) {
         statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
         return Status::fail("import.cancelled", "no file chosen");
@@ -1675,7 +1676,72 @@ Status MainWindow::importMidiFileCommand() {
     return importMidiFile(path);
 }
 
+Status MainWindow::askAboutUnsavedSong(const QString& title) {
+    if (doc_->dirty() && !doc_->attached()) {
+        QMessageBox box(QMessageBox::Question, title, tr("The song has unsaved changes."),
+                        QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, this);
+        box.setObjectName(QStringLiteral("importUnsavedBox"));
+        box.setInformativeText(tr("Save them first, or discard them (Undo still brings the current song back)."));
+        box.setDefaultButton(QMessageBox::Save);
+        box.setEscapeButton(QMessageBox::Cancel);
+        const int answer = box.exec();
+        if (answer != QMessageBox::Save && answer != QMessageBox::Discard) {
+            statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
+            return Status::fail("import.cancelled", "the question was cancelled");
+        }
+        if (answer == QMessageBox::Save && !saveCommand()) return Status::fail("import.cancelled", "the song was not saved");
+    }
+    return okStatus();
+}
+
+Status MainWindow::importSongText(const QString& path) {
+    const QString name = QFileInfo(path).fileName();
+    auto read = songtext::readFile(path.toStdString());
+    if (!read.ok()) {
+        const QString why = QString::fromStdString(read.error().message);
+        statusBar()->showMessage(tr("Not imported: %1: %2. The song is unchanged.").arg(name, why));
+        return Status::fail(read.error().code == "songtext.no_notes" ? "import.empty" : "import.not_midi", read.error().message);
+    }
+    if (const Status kept = askAboutUnsavedSong(tr("Open song text")); !kept.ok()) return kept;
+    const songtext::SongText text = std::move(read).take();
+    int notes = 0, leftOut = 0;
+    for (const auto& t : text.song.tracks) notes += static_cast<int>(t.notes.size());
+    for (const auto& n : text.notes) leftOut += n.leftOut ? 1 : 0;
+    doc_->setComposition(text.song, tr("Open song text"));
+    const auto remarks = static_cast<int>(text.notes.size()) - leftOut;
+    statusBar()->showMessage(tr("Opened %1: %2 tracks, %3 notes, %4 remarks, %5 lines not read completely.")
+                                 .arg(name).arg(text.song.tracks.size()).arg(notes).arg(remarks).arg(leftOut));
+    const QString lines = songTextLines(text.notes);
+    statusBar()->setToolTip(lines);
+    if (leftOut > 0) showSongTextReport(name, lines, leftOut);
+    return okStatus();
+}
+
+QString MainWindow::songTextLines(const std::vector<songtext::LineNote>& notes) {
+    constexpr int kMostLines = 500;
+    QStringList lines;
+    for (const bool missing : {true, false}) {  // what is missing comes first
+        for (const auto& n : notes)
+            if (n.leftOut == missing && lines.size() < kMostLines) lines += (missing ? tr("Not read: ") : tr("Remark: ")) + QString::fromStdString(songtext::describe(n));
+    }
+    const auto more = static_cast<int>(notes.size()) - static_cast<int>(lines.size());
+    if (more > 0) lines += tr("%1 more lines are not listed here.").arg(more);
+    return lines.join(QLatin1Char('\n'));
+}
+
+void MainWindow::showSongTextReport(const QString& name, const QString& lines, int leftOut) {
+    auto* box = new QMessageBox(QMessageBox::Warning, tr("Song text"), QString(), QMessageBox::Ok, this);
+    box->setObjectName(QStringLiteral("songTextReport"));
+    box->setAttribute(Qt::WA_DeleteOnClose);
+    box->setTextFormat(Qt::PlainText);
+    box->setText(tr("%1 is open, but %2 lines could not be read completely.").arg(name).arg(leftOut));
+    box->setInformativeText(tr("The details name each line. The text file itself is not changed."));
+    box->setDetailedText(lines);
+    box->open();
+}
+
 Status MainWindow::importMidiFile(const QString& path) {
+    if (songtext::isSongTextPath(path.toStdString())) return importSongText(path);
     const QString name = QFileInfo(path).fileName();
     auto refuse = [&](const char* code, const QString& why) {
         statusBar()->showMessage(tr("Not imported: %1 %2. The song is unchanged.").arg(name, why));
@@ -1691,20 +1757,7 @@ Status MainWindow::importMidiFile(const QString& path) {
     int notes = 0;
     for (const auto& t : c.value().tracks) notes += static_cast<int>(t.notes.size());
     if (notes == 0) return refuse("import.empty", tr("has no notes"));
-    if (doc_->dirty() && !doc_->attached()) {
-        QMessageBox box(QMessageBox::Question, tr("Import MIDI"), tr("The song has unsaved changes."),
-                        QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, this);
-        box.setObjectName(QStringLiteral("importUnsavedBox"));
-        box.setInformativeText(tr("Save them first, or discard them (Undo still brings the current song back)."));
-        box.setDefaultButton(QMessageBox::Save);
-        box.setEscapeButton(QMessageBox::Cancel);
-        const int answer = box.exec();
-        if (answer != QMessageBox::Save && answer != QMessageBox::Discard) {
-            statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
-            return Status::fail("import.cancelled", "the question was cancelled");
-        }
-        if (answer == QMessageBox::Save && !saveCommand()) return Status::fail("import.cancelled", "the song was not saved");
-    }
+    if (const Status kept = askAboutUnsavedSong(tr("Import MIDI")); !kept.ok()) return kept;
     Composition song = std::move(c.value());
     song.title = QFileInfo(path).completeBaseName().toStdString();
     const int tracks = static_cast<int>(song.tracks.size());
