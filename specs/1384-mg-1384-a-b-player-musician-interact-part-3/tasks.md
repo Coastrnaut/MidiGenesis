@@ -53,3 +53,7 @@ T001..T005 give the fair pair; T006..T008 make it visible for every pair.
 ## Phase 7: Convergence
 
 - [x] T018 Say that both sides have the same notes when the setting changed nothing, instead of refusing side B as "made the same way" (the store keeps equal notes once), in `src/orchestration/fair_ab.cpp` and `src/gui/compare_dock.cpp`, with the case `equal notes` in `tests/core_standalone/fair_ab_check.cpp` per Edge Cases (contradicts)
+
+## Phase 9: Amendment 001
+
+The tasks and what is still open are in `amendments/001.md`.
