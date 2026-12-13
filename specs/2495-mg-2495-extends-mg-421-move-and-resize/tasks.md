@@ -42,3 +42,7 @@ T003 before T004, T004 before T005; T002 and T006 need T004. US2 is independent.
 ## Implementation Strategy
 
 US1 first; US2 is a test change only.
+
+## Phase 5: Convergence
+
+- [ ] T011 Plant one click with snapping off (one beat) in the slot `clickResizeMatchesSnappedDrag` of tests/gui/test_layered_roll_move.cpp per FR-001, spec Edge Cases (partial: in the code, not in a test)
