@@ -120,6 +120,7 @@ private slots:
     void readOnlyWindowNeverWrites();
     void missingTracksAreDropped();
     void anotherSongShowsAllTracks();
+    void undoAcrossSongsInAWorkspace();
 };
 
 void TestSessionViewRestore::workspaceReopenRestoresWithoutNewRevision() {
@@ -318,6 +319,46 @@ void TestSessionViewRestore::anotherSongShowsAllTracks() {
     QVERIFY(w.document()->apply("rename", [](Composition& c) { c.tracks[0].name = "Lead"; return okStatus(); }));
     settle();
     QVERIFY(hidden().empty());  // no other part of the window still hides it
+}
+
+// The same in a song workspace, where every step is a stored version; also for an earlier version that is restored.
+void TestSessionViewRestore::undoAcrossSongsInAWorkspace() {
+    QTemporaryDir d;
+    MainWindow w(opts(d.path(), d.filePath("song.mgworkspace")));
+    w.resize(1600, 1000);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    StudioDocument* doc = w.document();
+    QVERIFY(doc->attached());
+    const auto hidden = [&w] {
+        settle();
+        return w.studioShell()->captureViewSession().hiddenTracks.size();
+    };
+    const auto hide = [&] {
+        w.studioShell()->applyViewSession(distinctView(w));
+        return hidden();
+    };
+    doc->loadSong(song(), "Compose");
+    const QString first = QString::fromStdString(doc->bridge()->head().revision.id.str());
+    QCOMPARE(hide(), std::size_t(1));
+    doc->loadSong(song(3), "Import MIDI");
+    QCOMPARE(doc->comp().tracks.size(), std::size_t(3));
+    QCOMPARE(hidden(), std::size_t(0));
+    QCOMPARE(hide(), std::size_t(1));
+    QVERIFY(doc->apply("rename", [](Composition& c) { c.title = "Renamed"; return okStatus(); }));
+    doc->undo();
+    QCOMPARE(hidden(), std::size_t(1));  // an ordinary undo
+    doc->undo();
+    QCOMPARE(doc->comp().tracks.size(), std::size_t(4));
+    QCOMPARE(hidden(), std::size_t(0));
+    QCOMPARE(hide(), std::size_t(1));
+    doc->redo();
+    QCOMPARE(doc->comp().tracks.size(), std::size_t(3));
+    QCOMPARE(hidden(), std::size_t(0));
+    QCOMPARE(hide(), std::size_t(1));
+    QVERIFY(doc->restoreVersion(first));
+    QCOMPARE(doc->comp().tracks.size(), std::size_t(4));
+    QCOMPARE(hidden(), std::size_t(0));
 }
 
 MG_QTEST_MAIN(test_session_view_restore, TestSessionViewRestore)

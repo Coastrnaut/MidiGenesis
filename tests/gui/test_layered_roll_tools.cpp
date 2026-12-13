@@ -116,6 +116,7 @@ private slots:
     void momentaryScope();
     void earlierSelection();
     void otherSongStartsUnselected();
+    void undoAcrossSongs();
 };
 
 // MG-1503
@@ -727,6 +728,63 @@ void TestLayeredRollTools::otherSongStartsUnselected() {
         QCOMPARE(r.json(), loaded);
     }
     r.editor->setSharedSelection(nullptr);
+}
+
+// MG-1562: undo and redo of an edit keep the selection and the hidden tracks; undo and redo to another song do not.
+void TestLayeredRollTools::undoAcrossSongs() {
+    Rig r;
+    Composition other = r.song;
+    other.title = "Another";
+    for (Track& t : other.tracks)
+        for (Note& n : t.notes) n.start += 240;
+    const std::set<StableId> one = {r.a[1]};
+    const auto choose = [&r] {
+        TrackLayerModel layers = r.editor->layers();
+        const bool hid = layers.setVisible(r.B, false).ok();
+        r.editor->setLayers(layers);
+        r.view.adoptSelection({r.a[1]});
+        return hid;
+    };
+    const auto shown = [&r] { return r.editor->layers().find(r.B)->visible; };
+    const auto edit = [&r] {
+        return r.doc.apply(QStringLiteral("louder"), [](Composition& c) {
+            c.tracks[0].notes[0].velocity += 1;
+            return okStatus();
+        });
+    };
+    const auto keeps = [&] { return chosen(r) == one && !shown(); };
+    const std::string first = r.json();
+    QSignalSpy told(&r.doc, &gui::StudioDocument::songLoaded);
+    QVERIFY(choose() && keeps());
+    QVERIFY(edit() && keeps());
+    r.doc.undo();
+    QCOMPARE(r.json(), first);
+    QVERIFY(keeps());
+    r.doc.redo();
+    QVERIFY(keeps());
+    r.doc.undo();
+    QCOMPARE(told.count(), 0);
+
+    r.doc.loadSong(other, QStringLiteral("Import MIDI"));
+    QVERIFY(chosen(r).empty() && shown());
+    QVERIFY(choose() && keeps());
+    QVERIFY(edit());
+    r.doc.undo();
+    QVERIFY(keeps());
+    QCOMPARE(told.count(), 1);
+    r.doc.undo();  // back to the first song
+    QCOMPARE(r.json(), first);
+    QVERIFY(chosen(r).empty() && shown());
+    QCOMPARE(told.count(), 2);
+    QVERIFY(choose() && keeps());
+    r.doc.redo();  // and to the other one again
+    QCOMPARE(r.json(), toJson(other).dump());
+    QVERIFY(chosen(r).empty() && shown());
+    QCOMPARE(told.count(), 3);
+    QVERIFY(choose() && keeps());
+    r.doc.redo();  // an edit of this song
+    QVERIFY(keeps());
+    QCOMPARE(told.count(), 3);
 }
 
 MG_QTEST_MAIN(test_layered_roll_tools, TestLayeredRollTools)

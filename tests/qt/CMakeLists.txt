@@ -402,7 +402,7 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0199.ac03_set_selection_velocity_value COMMAND mg_studio_tests test_layered_roll_tools setVelocity)
     add_test(NAME backlog.cap_0199.ac05_snap_switch_off_for_all_gestures COMMAND mg_studio_tests test_layered_roll_tools snapSwitch)
     add_test(NAME backlog.cap_0204.ac02_scope_reverts_on_release COMMAND mg_studio_tests test_layered_roll_tools momentaryScope)
-    add_test(NAME backlog.cap_0204.ac03_undo_selection_change COMMAND mg_studio_tests test_layered_roll_tools earlierSelection otherSongStartsUnselected)
+    add_test(NAME backlog.cap_0204.ac03_undo_selection_change COMMAND mg_studio_tests test_layered_roll_tools earlierSelection otherSongStartsUnselected undoAcrossSongs)
     set_tests_properties(backlog.cap_0164.ac01_fold_drum_lane_used_rows
         backlog.cap_0192.ac01_crescendo_preview_single_undo
         backlog.cap_0193.ac01_shift_arrow_extends_over_empty_bars
