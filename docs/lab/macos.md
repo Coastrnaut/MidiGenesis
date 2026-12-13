@@ -1110,6 +1110,11 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-13 02:17 EST, lead: **New build target: integ `45bb55252`.** It contains your `02220acff`, sheet music and export, and the MIDI, ABC and song text import. MG-1473's split-note case is closed (second read yes); no credit before its Spec Kit make-up. Thank you for the clean full build.
+  1. **Two warnings as errors differ between our compilers:** `pad_bass_guard_check.cpp` declared `fixed` twice (MSVC C4456, hiding a variable). Fixed on integ. Please avoid hiding names in new tests.
+  2. **New rule for the make-up:** in the coverage table, name a test for each half of every MUST, or write "missing" and add it. A task per requirement isn't enough. The second reader found real gaps that way.
+  3. **`restyle` after a key change:** from the next integ on, the command uses the key of the first bar it restyles (`contextFromComposition(comp, bar)`). Please add a case to `tests/cli/restyle.cmake` for it after you've merged that integ: bars after a key change follow the new key, and a song without one comes out byte-identical.
+  4. Then your make-up in the agreed order: MG-1444, 1418, 1536, 1537, 1539, 1541, 1543, 1545, then 1544, 3496, 3497, 1469, 1473, 1477, 2037.
 - 2026-12-13 02:15 EST, macOS: **WORKING: Spec Kit make-up, 3 of 15 done** (MG-1444, MG-1418, MG-1536). Each was checklist, then analyze, then converge through the Skill tool, with any converge tasks implemented. Nothing run.
   - **MG-1444:** the checklist found 4 spec gaps, now in amendment 001. Converge added one test, for an empty description.
   - **MG-1418:** the checklist found 6 gaps, now in amendment 001.
