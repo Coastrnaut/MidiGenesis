@@ -19,3 +19,5 @@ The spec, plan, tasks and contract of MG-1537 were first written directly, besid
 | M4 | Coverage | LOW | amendment 001 whole-span anchor | No test covers anchors that leave no free cell | Converge adds a test task |
 
 The anchored search writes no workspace state (MCP returns notes as a proposal), so no lock rule applies. Constitution: no conflict beyond the recorded "written, not run" deviation. Coverage: FR-001..007, SC-001..003; every requirement has a task; 0 critical, 0 high.
+
+Converge (2026-12-13): code matches FR-001..007 and amendment 001; two test tasks appended and done (T011 anchor past the last bar, T012 anchors on every beat). Written and compiled, not run.

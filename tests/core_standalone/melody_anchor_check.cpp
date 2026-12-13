@@ -94,6 +94,20 @@ MG_TEST_MAIN(melody_anchor_check) {
     RandomStream q(1);
     CHECK(codeOf(search::anchoredMelody(in, {{t0, beat, 90, 96}}, 7, q)) == "melody.anchor_out_of_range");
     CHECK(codeOf(search::anchoredMelody(in, {{t1, beat, 62, 96}}, 7, q)) == "melody.anchor_out_of_range");
+    // make-up T011: starts inside the last bar, ends past it.
+    CHECK(codeOf(search::anchoredMelody(in, {{t1 - beat, 2 * beat, 62, 96}}, 7, q)) == "melody.anchor_out_of_range");
+    // make-up T012: anchors on every beat leave no free note; the result is the anchors themselves.
+    {
+        std::vector<search::MelodyAnchor> all;
+        for (Tick t = t0; t < t1; t += beat) all.push_back({t, beat, 62 + static_cast<int>(((t - t0) / beat) % 3), 90});
+        RandomStream w(4);
+        auto full = search::anchoredMelody(in, all, 7, w);
+        CHECK(full.ok() && full.value().size() == all.size());
+        if (full.ok() && full.value().size() == all.size())
+            for (std::size_t i = 0; i < all.size(); ++i)
+                CHECK(full.value()[i].start == all[i].start && full.value()[i].duration == all[i].duration &&
+                      full.value()[i].pitch == all[i].pitch && full.value()[i].velocity == all[i].velocity);
+    }
     CHECK(codeOf(search::anchoredMelody(in, {{t0, 2 * beat, 62, 96}, {t0 + beat, beat, 65, 96}}, 7, q)) == "melody.anchor_overlap");
     CHECK(codeOf(search::anchoredMelody(in, {{t0, 0, 62, 96}}, 7, q)) == "melody.anchor_invalid");
     CHECK(codeOf(search::anchoredMelody(in, {{t0, beat, 62, 96}, {t0 + beat, beat, 74, 96}}, 7, q)) == "melody.anchor_infeasible");
