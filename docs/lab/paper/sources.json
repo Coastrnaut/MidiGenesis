@@ -2403,7 +2403,7 @@
      "reason": "C02-R2",
      "verdict": "partial",
      "review_verdict": "partial",
-     "directness": "indirect",
+     "directness": "direct",
      "round": 1
     },
     {
@@ -6090,7 +6090,7 @@
      "reason": "C06-R4",
      "verdict": "partial",
      "review_verdict": "partial",
-     "directness": "direct",
+     "directness": "indirect",
      "round": 2
     }
    ],
@@ -11710,7 +11710,7 @@
      "reason": "C01-R3",
      "verdict": "partial",
      "review_verdict": "partial",
-     "directness": "direct",
+     "directness": "indirect",
      "round": 2
     },
     {
@@ -12489,7 +12489,7 @@
      "reason": "C01-R3",
      "verdict": "partial",
      "review_verdict": "partial",
-     "directness": "direct",
+     "directness": "indirect",
      "round": 2
     },
     {
@@ -13382,7 +13382,7 @@
      "reason": "C12-R3",
      "verdict": "partial",
      "review_verdict": "partial",
-     "directness": "direct",
+     "directness": "indirect",
      "round": 2
     }
    ],
@@ -17463,7 +17463,7 @@
      "reason": "C02-R3",
      "verdict": "partial",
      "review_verdict": "partial",
-     "directness": "direct",
+     "directness": "indirect",
      "round": 2
     }
    ],
@@ -22911,7 +22911,7 @@
      "reason": "C07-R1",
      "verdict": "partial",
      "review_verdict": "partial",
-     "directness": "direct",
+     "directness": "indirect",
      "round": 2
     },
     {
@@ -22919,7 +22919,7 @@
      "reason": "C07-R3",
      "verdict": "partial",
      "review_verdict": "partial",
-     "directness": "direct",
+     "directness": "indirect",
      "round": 2
     },
     {
@@ -23254,7 +23254,7 @@
      "reason": "C19-R2",
      "verdict": "partial",
      "review_verdict": "partial",
-     "directness": "direct",
+     "directness": "indirect",
      "round": 1
     },
     {
