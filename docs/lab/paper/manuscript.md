@@ -1443,9 +1443,9 @@ T1b, RR-1, P3, protocol O and P2 (rulings §246, §248).
   apart from O and never pooled into O's primary (one labelled pooled sensitivity row only, §99). P3 ran RR with more seeds, on key 3 until a credit refusal moved one line to key 5 (cap 60 USD). P5 is a 5 USD cost and API
   pilot on key 5, a pricing input only, on the optimised build, so its costs may not hold for the frozen build. All
   four are exploratory production and cost records, not evidence and not RC1; they set no verdict and are never
-  pooled with RC1 or with each other, and never with any study above except one labelled pooled sensitivity row each for P2 (with O) and P3 (with RR-1)
-  with O (rulings §99). Slot K reports per lane only intended, attempted, completed
-  and missing songs with reasons, and cost; songs not sent after a lane's key refusal are "not run (funds)".
+  pooled with RC1 or with each other, and never with any study above except one labelled pooled sensitivity row each
+  for P2 (with O, rulings §99) and P3 (with RR-1). Slot K reports per lane intended, attempted, completed
+  and missing songs with reasons, and cost, and for P2 and P3 also the paired estimate; songs not sent after a lane's key refusal are "not run (funds)".
 
 **Slot K. Post-RC1 studies.** All rows are exploratory. None is part of RC1, and no row is pooled with RC1 or with another row.
 Sources per number: `research-review-audit/slot-k-notes.md`.
