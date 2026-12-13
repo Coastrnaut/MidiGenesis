@@ -32,6 +32,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/evaluation/CMakeLists.txt")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/generators/CMakeLists.txt")
 
+include("${CMAKE_CURRENT_SOURCE_DIR}/midi/CMakeLists.txt")  # MG-3545
+
 include("${CMAKE_CURRENT_SOURCE_DIR}/playback/CMakeLists.txt")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/orchestration/CMakeLists.txt")

@@ -243,6 +243,7 @@ Result<Rendered> renderOne(const std::string& midBytes, const exporter::SynthBac
         auto r = backend.render(c, ro);
         if (!r) return RR::fail("listen.render_failed", r.error().code + ": " + r.error().message);
         whole = std::move(r).take();
+        if (const std::string name = backend.nameFor(c, ro); name != backend.name()) out.log.push_back("renderer=" + name);  // MG-3544
         if (whole.sampleRate != kRate || whole.channels != 2)
             return RR::fail("listen.render_failed", "the renderer did not return 44100 Hz stereo");
     }

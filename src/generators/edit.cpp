@@ -377,8 +377,7 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
         StableId id = spec.tracks[k];
         Track& t = *next.findTrack(id);
         const std::string& strategy = rep.strategies[k].second.id;
-        const auto* tuned = theory::tunedInstrument(theory::tuningOfSong(c), t.role);  // MG-3538: low parts stay low
-        const auto& inst = tuned ? *tuned : theory::defaultInstrumentFor(t.role);
+        const auto& inst = theory::roleRangeInSong(c, t.role, t.program);  // MG-3538: low parts stay low
         int lo = 127, hi = 0;
         for (auto& n : t.notes) { lo = std::min(lo, n.pitch); hi = std::max(hi, n.pitch); }
         gen::StrategyInput in;

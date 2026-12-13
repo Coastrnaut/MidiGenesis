@@ -7,6 +7,7 @@
 
 #include "midigenesis/core/validate.h"
 #include "midigenesis/evolution/mutation_catalog.h"
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::evo {
@@ -148,7 +149,8 @@ public:
     // folds into the A track's role range, clips at unitEnd; returns whether anything changed
     bool repairNote(int ti, Note& n, Tick unitEnd) {
         bool changed = false;
-        const auto& inst = theory::defaultInstrumentFor(a_.tracks[static_cast<std::size_t>(ti)].role);
+        const Track& target = a_.tracks[static_cast<std::size_t>(ti)];
+        const auto& inst = theory::roleRangeInSong(a_, target.role, target.program);  // MG-3547
         int p = n.pitch;
         while (p < inst.low && p + 12 <= 127) p += 12;
         while (p > inst.high && p - 12 >= 0) p -= 12;

@@ -1,0 +1,70 @@
+# Invented for the test of MG-3545. Nothing here comes from a real song.
+SONG "Cold Press"
+TEMPO 132
+METRE 7/8
+SEED 7
+KEY D Eb F G A Bb C
+SOUND LEAD 80 vol=90 pan=60 rev=40 cho=10
+SOUND KIT 24
+SOUND PIANO vol=77
+LAYER LEAD2 from LEAD steps=-2 vel=-12 in "Press A" "Last press"
+LAYER SUB from BASS min=2 up=-12
+
+PAT beat KIT            ; seven eighths
+kick X...x... X.x..o
+snare ....X... ....g.
+hat (x.)x7
+BAR 2
+kick X.x.X.x. X.x.X.
+tom3 ........ ..x.X.
+PAT beatTwo = beat vel=-8
+CLEAR 2:9-14
+DROP hat
+BAR 2
+open X.......|......
+PAT machine KIT unit=0.5 metre=7/8
+block (x.x.x...)x3 x.x.
+shaker g.g.g.g.g.g.g.g.g.g.g.g.g.g.
+PAT lone MACH
+vibra ..x...x...x...
+PAT press ANVIL
+A A....... a.....
+A ....f... ....a.
+PAT riff GTL
+G X.xxX.xx O-----: D2*6 Eb2++
+G O------- X.x.X.: D2+ F2t D2 Eb2!
+PAT riffRight = riff
+BARS 1
+PAT riffWide GTW unit=2
+G O---... : D2f~
+PAT bass BASS len=0.9
+G X-x-X-x- O----- : D1 D1 Eb1 F1 D1
+G X.x.o.g. x.X--- : D1
+PAT squeal GTS
+M r 8 A4!/ 2 [D4 A4]~ 4
+M (F4' 1 G4 1)x4 A4\ 6
+
+SECTION "Intro machine" bars=4
+TEMPO 1-2 96 > 132
+1-4 machine loop, press
+2-4 lone
+3-4 beat once
+
+SECTION "Press A" bars=8 metre=7/8
+1-8 beat fade=60>110, riff, bass skip=4,8
+1-8 riffRight up=12 vel=-10 from=2
+5-8 riffWide
+4 beatTwo over
+8 squeal
+5-8 GTR from GTL vel=-6 later=0.25
+8:9-14 mute KIT ring
+METRE 8 5/8+6/8
+TEMPO 5 138
+
+SECTION "Last press" bars=3
+1-3 beat, riff, press
+3:8-14 mute ALL
+3 bass
+TEMPO 3 132 > 88
+END OF SONG
+this line is after the end and is never read

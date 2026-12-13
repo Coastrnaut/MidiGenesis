@@ -59,11 +59,11 @@ TrackRole resolveRole(const TrackStmt& t) {
 // (src/mgl/arrangement.cpp resolveProgram): PROGRAM, else the INSTRUMENT's program, else the role default's.
 // This is the single place the lint reads the gate range from.
 const theory::InstrumentProfile& gateRange(const TrackStmt& t, TrackRole role, const theory::LowTuning* tuning) {
-    if (const auto* tuned = theory::tunedInstrument(tuning, role)) return *tuned;  // MG-3538: as instrumentInSong
     int program = theory::defaultInstrumentFor(role).program;
     if (t.program) program = *t.program;
     else if (t.instrument)
         if (auto p = theory::findInstrument(*t.instrument); p.ok()) program = p.value().program;
+    if (const auto* tuned = theory::tunedRange(tuning, role, program)) return *tuned;  // MG-3538: as instrumentInSong
     return *theory::instrumentForTrack(role, program).profile;
 }
 
@@ -224,6 +224,7 @@ void checkRanges(Collector& c, const Document& doc, const MotifResolution& motif
                       "track '" + t.name + "' REGISTER " + rangeText(reg->first, reg->second) + " leaves the range the hard gate checks for " + roleText + " (" +
                           gate.name + " " + rangeText(gate.low, gate.high) + ")",
                       "use REGISTER " + pitchName(lo) + ".." + pitchName(std::max(hi, lo)) + " or a ROLE whose range covers the part", t.name);
+                c.out.back().tooLow = reg->first < gate.low;
             }
         }
         if (!t.engine && t.theme) {
@@ -245,6 +246,7 @@ void checkRanges(Collector& c, const Document& doc, const MotifResolution& motif
                                                                      : std::string("narrow the theme's range")) +
                       " or use a ROLE whose range covers it",
                   t.name, {}, *t.theme);
+            c.out.back().tooLow = lo < gate.low;
         }
     }
 }

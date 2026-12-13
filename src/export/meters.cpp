@@ -105,7 +105,7 @@ Result<MeterTimeline> measureTrackMeters(const Composition& song, const PreviewM
     MeterTimeline tl;
     tl.sampleRate = opt.sampleRate;
     tl.windowFrames = wf;
-    tl.instrument = backend ? backend->name() : std::string(audio::kInstrumentSetId);
+    tl.instrument = backend ? backend->nameFor(song, opt) : std::string(audio::kInstrumentSetId);
     audio::RenderOptions stemOpt = opt;
     stemOpt.limiter = false;     // per-track level before the master limiter
     stemOpt.respectMute = true;  // the other tracks are muted in the stem input
