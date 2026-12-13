@@ -1,5 +1,9 @@
 # T1 and T2 reports (RP-210): shells, filled after T6
 
+> **Superseded 2026-12-12 (23:39 EST, research lead).** This form stays empty on purpose. The results are kept in one place each: T1 in
+> `../t1-report.md`, T2 in `../agents-1210b/t2-result/t2-analysis.md`, and both in the manuscript, Slot K. They were recomputed with
+> separate code on 2026-12-12 (rulings §244). Only the last section of this file, on coverage and cost, is filled.
+
 Status: **shell, no result read**. Doc-only research record, 2026-12-10 (EST). Spec: `specs/rp-210-t1-t2-reports/`.
 Both studies are MIDI-lane exploratory studies, **not evidence**; nothing here is pooled with RC1, with the other
 study or with any other lane, and no quality or listening claim is made.
