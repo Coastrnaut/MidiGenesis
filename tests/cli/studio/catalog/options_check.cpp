@@ -143,6 +143,8 @@ int wholeProgram(const fs::path& scratch) {
     CHECK(r.find("2 ") == 0 && r.find("sk-secret") == std::string::npos && r.find("--api-key") != std::string::npos, r);
     r = run({"snapshot", "--input", song, "--branch", "main", "--params", R"({"branch": "idea"})"});
     CHECK(r.find("2 ") == 0 && r.find("option --branch and branch in --params have different values") != std::string::npos, r);
+    r = run({"bench", "run", "--iterations", "2", "--warmup", "0"});
+    CHECK(r.find("0 ") == 0 && r.find("\"iterations\": 2") != std::string::npos && r.find("\"warmup\": 0") != std::string::npos, "the report shows what was asked for");
     r = run({"bench", "run", "--iterations", "none"});
     CHECK(r.find("2 ") == 0 && r.find("iterations") != std::string::npos, r);
     return 0;
