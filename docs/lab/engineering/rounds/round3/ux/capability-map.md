@@ -1028,6 +1028,11 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `editPage` | control | Studio 2.0 shell, Edit workspace | Edit | Both | Edit tab or Ctrl+2 | 1 | MG-393 |
 | `editViews` | control | Studio 2.0 shell, Edit workspace | Edit | Both | Edit tab; Layered roll and Single-track roll tabs | 1 | MG-393 keeps the classic single-track roll and timeline |
 | `layeredRollArea` | control | Studio 2.0 shell, Edit workspace > Layered roll | Edit | Both | Edit tab (default editor) | 1 | MG-393 hosts `layeredPianoRoll` with `pianoKeyboard` |
+| `rollResizeBar` | control | Studio 2.0 shell, Edit workspace > Layered roll, right end of the editor tab row | Edit | Both | Edit tab, beside the editor tabs | 1 | MG-2495 resize the selected notes with clicks; hidden for the single-track roll |
+| `rollStartEarlier` | control | Studio 2.0 shell, Edit workspace > Layered roll, right end of the editor tab row | Edit | Both | Edit tab > select a note > Start, left arrow; also Alt+Ctrl+Left | 1 | MG-2495 start one grid step earlier |
+| `rollStartLater` | control | Studio 2.0 shell, Edit workspace > Layered roll, right end of the editor tab row | Edit | Both | Edit tab > select a note > Start, right arrow; also Alt+Ctrl+Right | 1 | MG-2495 start one grid step later |
+| `rollEndEarlier` | control | Studio 2.0 shell, Edit workspace > Layered roll, right end of the editor tab row | Edit | Both | Edit tab > select a note > End, left arrow; also Alt+Shift+Left | 1 | MG-2495 end one grid step earlier |
+| `rollEndLater` | control | Studio 2.0 shell, Edit workspace > Layered roll, right end of the editor tab row | Edit | Both | Edit tab > select a note > End, right arrow; also Alt+Shift+Right | 1 | MG-2495 end one grid step later |
 | `arrangePage` | control | Studio 2.0 shell, Arrange workspace | Arrange | Both | Arrange tab or Ctrl+3 | 1 | MG-393 hosts `arrangementTimelineView` |
 | `analyzePage` | control | Review page, Analysis section, Summary view (MG-600 hub) | Analyze | Both | Review tab, then Alt+5 | 2 | MG-393; MG-596 x MG-600 Review hub view |
 | `analyzeSummary` | control | Studio 2.0 shell, Analyze workspace | Analyze | Both | Analyze tab | 1 | Song summary at the current revision |

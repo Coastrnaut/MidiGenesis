@@ -706,3 +706,12 @@ now switches `UI_General` together with the 6 effects.
   meters the bar number can overflow. Pasting checks the range in ticks and isn't affected.
 - **Contrast ratios (design system):** they hold for flat colours only. Anti-aliasing, opacity and display calibration
   aren't modelled.
+
+### How the track colours were chosen (design system)
+
+Candidates: every sRGB colour on a 17-step grid with contrast ≥ 3.2 against all canvas colours of the theme and
+CIELAB chroma ≥ 25 (light: L* ≥ 30; dark: L* ≤ 86). Greedy farthest-point selection from a seed (light #0055BB,
+dark #77AAFF) maximising the minimum ΔE76 over normal, protan, deutan and tritan views. Results: light minimum ΔE
+16.2, dark 17.9 (recomputed by the checker). The values are this project's own; the search script was a one-off
+agent tool and is described here rather than committed; the committed checker independently verifies the result.
+

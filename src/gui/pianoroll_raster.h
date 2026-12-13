@@ -218,6 +218,9 @@ public:
 public slots:
     void fitSelection();  // MG-418: Z
     void fitSong();       // MG-418: X
+    // MG-2495: the MG-421 keyboard resize as a call (one edit; the start or the end edge, in grid steps, or beats without
+    // snapping). Refusals are shown like those of the keys.
+    void resizeSelection(bool endEdge, int steps);
 
 signals:
     // MG-416: the viewport (scroll, zoom, size) changed; companion views (piano keyboard) re-read viewport().

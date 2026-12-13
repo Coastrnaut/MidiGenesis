@@ -58,3 +58,8 @@ MG-1541	395e25276; 3e76ec05f	backlog.cap_0180.ac07_cantus_backtracking_shows_rej
 MG-1543	a517d2a8d; 7d7383de4	backlog.cap_0181.ac01, ac02, ac04; cli.generate_song_switches	yes, on the Mac	written, not run; strong beats are fitted to the chords, not each note	yes
 MG-1536	64ece8e67; feb67e269; e8d68ede2	backlog.cap_0180.ac02_expression_shapes_existing_notes; cli.shape_expression	yes, on the Mac	written, not run	yes
 MG-1545	2c416d90b; f105955ab	cli.catalog_control_response; backlog.cap_0183.ac01_mark_coupling_setting_giving_identic; backlog.cap_0183.ac02_mark_engine_restart_fixation_bars; backlog.cap_0183.ac03_show_declared_effect_control; backlog.cap_0183.ac04_show_hard_soft_rule_engine; backlog.cap_0183.ac05_show_lead_engine_chord_responsivenes; backlog.cap_0183.ac06_show_named_bars_changed_engine_param	yes, on the Mac	written, not run; effects are declared by the caller, measured on the built-in example	yes
+MG-2495	0f53392be	backlog.r8_222.ac01; resizeButtonsInTheEditPage	yes	written, not run	yes
+MG-2890	2104e0f75	backlog.mg_2890.ac01_stale_item_after_zoom	yes	written, not run; a test only, as its spec asks	yes
+MG-2936	4fabded25	backlog.mg_2936.ac01_duplicate_with_locked_drums, ac01_section_panel_at_1280x720	yes	written, not run; tests only, as its spec asks	yes
+MG-2169	f98931b5c	backlog.cap_0534.ac02_stale_candidate_check, ac02_stale_proposal_merged_when_asked	yes	written, not run; a refusal changes no song but stores one refused event	yes
+MG-3076	360ad79fb	backlog.mg_3076.ac01_planted_rejections, ac01_outside_and_distance	yes	written, not run; the outside-window check is tested directly, not through a role	yes
