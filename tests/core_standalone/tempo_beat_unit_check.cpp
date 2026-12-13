@@ -9,6 +9,7 @@
 
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/composer/brief.h"
+#include "midigenesis/generators/song.h"
 
 using namespace mg;
 
@@ -80,20 +81,45 @@ MG_TEST_MAIN(tempo_beat_unit_check) {
     const auto fromField = composer::requestFromBrief(brief, 1);
     check(fromField.ok() && fromField.value().tempo && std::abs(*fromField.value().tempo - 100) < 1e-9, "the tempo field wins");
 
-    // MG-1399: a brief without a metre takes the one of its genre; a preset replaces the genre only; a fast tempo is kept.
+    // MG-1399: a brief without a metre takes the one of its genre; a preset replaces the genre only.
     brief.tempo.reset();
     const auto jig = composer::requestFromBrief(brief, 1);
     check(jig.ok() && jig.value().meterNumerator == 6 && jig.value().meterDenominator == 8, "the song of a jig runs in 6/8");
     brief.prompt = "a rock song in 3/4 at 220 bpm, 2 minutes";
-    const auto waltz = composer::requestFromBrief(brief, 1, "pop");
+    std::string note;
+    const auto waltz = composer::requestFromBrief(brief, 1, "pop", &note);
     int bars = 0;
     if (waltz.ok())
         for (const auto& s : waltz.value().sections) bars += s.bars;
     check(waltz.ok() && waltz.value().preset == "pop" && waltz.value().meterNumerator == 3 && waltz.value().tempo &&
-              std::abs(*waltz.value().tempo - 220) < 1e-9,
-          "a preset keeps the metre and the tempo of the brief");
-    check(std::abs(bars - 147) <= 1, "2 minutes at 220 in 3/4 are 147 bars, got " + std::to_string(bars));
+              std::abs(*waltz.value().tempo - 200) < 1e-9,
+          "a preset keeps the metre of the brief; 220 BPM is moved to the limit of 200");
+    check(std::abs(bars - 133) <= 1, "2 minutes at 200 in 3/4 are 133 bars, got " + std::to_string(bars));
     check(!composer::requestFromBrief(brief, 1, "no_such_preset").ok(), "an unknown preset is refused");
+    check(note == "the brief asks for 220 BPM, the composer's limit is 200; the song runs at 200 BPM", "the tempo note: '" + note + "'");
+
+    // The songs themselves: both tempos outside the limits give a song, and a preset keeps its form when the brief states no length.
+    const struct {
+        const char* text;
+        const char* preset;
+        double tempo;  // 0: the preset's own
+        bool noted;
+    } songs[] = {{"a rock song at 220 bpm", "", 200, true},
+                 {"a slow song at 30 bpm", "", 40, true},
+                 {"a jig at 120 bpm", "", 120, false},
+                 {"a song about the rain", "pop", 0, false}};
+    for (const auto& s : songs) {
+        brief.prompt = s.text;
+        const auto request = composer::requestFromBrief(brief, 1, s.preset, &note);
+        const auto song = request.ok() ? gen::composeSong(request.value()) : Result<Composition>(request.error());
+        check(song.ok(), std::string("'") + s.text + "' gives a song: " + (song.ok() ? std::string() : song.error().message));
+        if (!song.ok()) continue;
+        check(note.empty() != s.noted, std::string("'") + s.text + "': the tempo note is '" + note + "'");
+        const auto preset = gen::findPreset(request.value().preset);
+        const double wanted = s.tempo > 0 ? s.tempo : preset.value().tempoDefault;
+        check(std::abs(6e7 / song.value().timeMap.tempos().front().microsPerQuarter - wanted) < 0.01, std::string("'") + s.text + "' runs at the wrong tempo");
+        check((song.value().metadata.at("form") == preset.value().form) == (*s.preset != 0), std::string("'") + s.text + "': form " + song.value().metadata.at("form"));
+    }
 
     // The tempo note shows the words as written and the converted value.
     ai::FallbackReport report;

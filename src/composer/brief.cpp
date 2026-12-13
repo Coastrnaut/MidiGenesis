@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <optional>
 #include <set>
@@ -519,7 +520,14 @@ std::string briefTitle(std::string_view text) {
     return title;
 }
 
-Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t seed, const std::string& preset) {
+static std::string showTempo(double bpm) {
+    char text[32];
+    std::snprintf(text, sizeof text, "%g", bpm);
+    return text;
+}
+
+Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t seed, const std::string& preset, std::string* tempoNote) {
+    if (tempoNote) tempoNote->clear();
     if (briefIsEmpty(b)) return err("composer.brief.empty", "Describe the song or set at least one musical field first.");
     if (auto st = validateBrief(b); !st.ok()) return st.error();
     if (auto ref = briefArtistReference(b))
@@ -533,13 +541,22 @@ Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t s
     if (b.durationSeconds) c.durationSeconds = b.durationSeconds;
     if (!c.meter && c.genre)
         if (const auto g = gen::findGenreProfile(*c.genre); g.ok()) c.meter = std::make_pair(g.value().meterNumerator, g.value().meterDenominator);
-    // The planner stops at 40 and 200 BPM; a tempo the brief states outside keeps its value, and the song its stated length.
-    const std::optional<double> stated = c.tempo && *c.tempo >= 20 && *c.tempo <= 300 ? c.tempo : std::nullopt;
-    if (stated && c.durationSeconds) *c.durationSeconds *= *stated / std::clamp(*stated, 40.0, 200.0);
     auto plan = ai::planFromConstraints(c, seed);
     if (!plan.ok()) return plan.error();
     gen::ComposeRequest r = ai::requestFromPlan(plan.value(), seed);
-    if (stated) r.tempo = stated;
+    if (tempoNote && c.tempo && std::abs(*c.tempo - plan.value().tempo) > 1e-9) {
+        const std::string limit = showTempo(plan.value().tempo);
+        *tempoNote = "the brief asks for " + showTempo(*c.tempo) + " BPM, the composer's limit is " + limit + "; the song runs at " + limit + " BPM";
+    }
+    if (!preset.empty()) {  // the preset's own form, parts, tempo and key where the brief states none
+        if (!c.durationSeconds) r.sections.clear();
+        if (c.instruments.empty()) {
+            r.roles.clear();
+            r.strategyOverride.clear();
+        }
+        if (!c.tempo) r.tempo.reset();
+        if (!c.key) r.key.reset();
+    }
     std::string title = briefTitle(b.prompt);
     if (title.empty()) title = briefTitle(b.genre.value_or(b.mood.value_or("Song")) + " " + briefHash(b).substr(0, 6));
     r.title = title;

@@ -1645,14 +1645,16 @@ int cmdCompose(Ctx& c, const Args& a) {
     gen::ComposeRequest req = orch::referenceStudyRequest();
     const bool custom = a.has("preset") || a.has("seed") || a.has("tempo") || a.has("key") || a.has("form") || a.has("title") || a.has("brief");
     // MG-1399: a song written from a brief has its own title; only the reference study itself keeps the reference title.
-    std::string title = req.title;
+    std::string title = req.title, tempoNote;
+    if (a.has("preset") && !gen::findPreset(a.get("preset")))
+        return refuse(c, {"ws.cli.usage", "unknown preset '" + a.get("preset") + "' (see: midigenesis presets)"}, kExitUsage);
     if (a.has("brief")) {
         auto brief = briefOption(a.get("brief"));
         if (!brief.ok()) return refuse(c, brief.error(), kExitUsage);
         // --preset and --tempo win over the brief, but keep what else it states; the tempo also sets how many bars its length takes.
         if (a.has("tempo"))
             if (const double t = std::strtod(a.get("tempo").c_str(), nullptr); t >= 20 && t <= 300) brief.value().tempo = t;
-        auto request = composer::requestFromBrief(brief.value(), req.seed, a.has("preset") ? a.get("preset") : std::string());
+        auto request = composer::requestFromBrief(brief.value(), req.seed, a.has("preset") ? a.get("preset") : std::string(), &tempoNote);
         if (!request.ok()) return refuse(c, request.error(), kExitUsage);
         req = std::move(request).take();
         title = req.title;
@@ -1662,7 +1664,6 @@ int cmdCompose(Ctx& c, const Args& a) {
     try {
         if (a.has("preset") && !a.has("brief")) {
             req.preset = a.get("preset");
-            if (!gen::findPreset(req.preset)) return refuse(c, {"ws.cli.usage", "unknown preset '" + req.preset + "' (see: midigenesis presets)"}, kExitUsage);
             req.roles.clear();
             req.strategyOverride.clear();
             req.tempo.reset();
@@ -1731,6 +1732,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         j["proposal"] = Json(JsonObject{{"branch", Json(review)}, {"hash", Json(reviewHash)}, {"composed_branch", Json(rep.finalBranch)}});
         j["main_unchanged"] = mainUnchanged;
         j["provider_calls"] = rep.calls;
+        if (!tempoNote.empty()) j["tempo_note"] = tempoNote;
         j["next"] = "listen with: midigenesis_ws export DIR --branch " + review + " --out FILE.mid; approve the draft in the studio to make it main";
         c.out << j.dump(1) << "\n";
     } else {
@@ -1738,8 +1740,9 @@ int cmdCompose(Ctx& c, const Args& a) {
               << rep.stages.size() << " stages (critique stop: " << (rep.critiqueStop.empty() ? std::string("none") : rep.critiqueStop);
         if (!rep.critiqueStop.empty())  // MG-834 (RP-178 F5-09): how many rounds ran and why they stopped
             c.out << "; " << rep.roundsRun << " of " << o.critiqueRounds << " rounds ran; " << rep.critiqueDetail;
-        c.out << ")\n"
-              << "proposal on draft branch " << review << " (" << reviewHash.substr(0, 12) << "); main "
+        c.out << ")\n";
+        if (!tempoNote.empty()) c.out << "note: " << tempoNote << "\n";
+        c.out << "proposal on draft branch " << review << " (" << reviewHash.substr(0, 12) << "); main "
               << (mainUnchanged ? "unchanged" : "CHANGED") << "; no provider was contacted\n"
               << "listen: midigenesis_ws export " << dir << " --branch " << review << " --out FILE.mid; approve it in the studio to make it main\n";
     }

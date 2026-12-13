@@ -180,7 +180,16 @@ deterministic seeded regeneration (generate and test), not a hand-written note r
 Without song options it composes the reference study (five minutes, seven tracks, D minor, 128 BPM). `--preset`,
 `--seed`, `--tempo`, `--key`, `--form` (a template id or `label:bars,...`) and `--title` choose another song. `--brief`
 describes one in words (or names an `mg.composer.brief/1` file): genre, tempo, key, metre and length are read from it, and
-the options above win over it. Without `--title` the song is named after the brief, else after its preset. `compose`
+the options above win over it. What to expect:
+
+- A brief without a metre takes the metre of its genre, so a jig runs in 6/8.
+- With `--preset` the preset replaces the genre only: tempo, key, metre, length and the instruments named in the text still
+  count. What the text does not say is left to the preset, its form included.
+- `--tempo` together with a stated length changes the number of bars, so that the song keeps the length.
+- The composer works from 40 to 200 BPM. A brief that asks for more or less gets a song at the limit and a line that says
+  so ("the brief asks for 220 BPM, the composer's limit is 200; ..."); `--tempo` outside these limits is refused.
+
+Without `--title` the song is named after the brief, else after its preset. `compose`
 needs an existing workspace: create it first (on a folder without a workspace it stops with `ws.service.no_workspace` and
 leaves `workspace.sqlite` and `workspace.lock` behind; delete that folder and run `create`).
 
