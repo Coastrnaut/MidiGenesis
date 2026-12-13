@@ -12,7 +12,7 @@ analysis	core	76
 analysis	evolution	1	cycle
 analysis	export	2	cycle
 analysis	generators	3	cycle
-analysis	mgl	5	cycle
+analysis	mgl	5	
 analysis	midi	5	cycle
 analysis	theory	9	cycle
 arrange	analysis	1	
