@@ -18,3 +18,6 @@ The first analysis was made before the code and in one go with the other steps, 
 | E2 | Medium | No test holds a locked note or a cadence against the voicing (FR-006). | New task. |
 
 6 of 6 requirements have a task; FR-006 has no test of its own. No conflict with the constitution.
+
+Reader's findings, 2026-12-13: the changed sound was announced nowhere, a replay could call the builds the same, and the check of AI plans still asked
+to leave VOICING out. FR-007 to FR-010 and T011 to T019 were added before the code.

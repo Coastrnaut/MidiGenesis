@@ -16,6 +16,10 @@ the check of the plan said so.
 - Q: What if the voicing leaves the range or lands on a note that still sounds? -> A: The same shape is tried an octave higher, then an octave
   lower; if neither fits, the chord stays as it was.
 - Q: Which parts follow it? -> A: Parts that play chords. Leads, winds, brass, bass and drums do not.
+- Q: How does the person learn that an old plan with VOICING now sounds different? (reader, 2026-12-13) -> A: One note each time such a plan is
+  made, when one region of an older song is made again, and when a stored song is replayed.
+- Q: How is an older song recognised? -> A: A song made with a heard voicing carries a mark. A song whose plan has a heard voicing but no mark
+  was made before.
 
 ## User Scenarios & Testing
 
@@ -43,7 +47,23 @@ A musician writes VOICING DROP2 and hears open, guitar-like chords instead of cl
 2. **Given** a chord track whose range has no room for the voicing, **When** the song is made, **Then** the chords stay as they were and the
    warning says so if this is true for all of them.
 
+### User Story 3 - The change is announced (Priority: P1)
+
+A musician has a song with VOICING from an earlier version. Making it again gives other chords, and the program says why.
+
+**Independent Test**: take the mark away from a song and make one region again; replay it.
+
+**Acceptance Scenarios**:
+
+1. **Given** a plan whose VOICING is heard, **When** the song is made, **Then** there is one note: "VOICING now shapes the chords; songs made
+   before this version sound different".
+2. **Given** a song from before with such a plan, **When** one region of a chord track is made again, **Then** a note says that the other bars keep
+   the old chords; a song made with this version gets no such note.
+3. **Given** a stored song from before, **When** it is replayed, **Then** the builds are never called the same, and the reason is named.
+
 ### Edge Cases
+
+- A voicing that is not heard (no chord track, no room): no note, no mark; the warning of User Story 2 stands.
 
 - Fewer than three different notes at a time, such as an arpeggio: unchanged.
 - A doubled note: the highest of the doubles is the voice, the others stay where they are.
@@ -63,10 +83,18 @@ A musician writes VOICING DROP2 and hears open, guitar-like chords instead of cl
 - **FR-004**: A plan without VOICING MUST give the same notes and the same hash as before.
 - **FR-005**: The warning that VOICING has no effect MUST appear when no chord was changed or found in the named voicing, and otherwise not.
 - **FR-006**: The notes of a CADENCE goal and locked notes MUST win over the voicing.
+- **FR-007**: Making a song in which a chord follows VOICING MUST give exactly one note with the text of User Story 3, also when a plan file is
+  imported or replayed, and MUST mark the song. A plan without a heard voicing MUST get neither, so its saved song stays byte for byte the same.
+- **FR-008**: Making one region of a chord track again in a song without the mark, with a VOICING for these bars, MUST say that the rest of the
+  song keeps its old chords. The note MUST be seen in the comparison of the proposal before it is accepted.
+- **FR-009**: A replay of a stored song without the mark, whose plan has a heard voicing, MUST NOT report the same build; it MUST name the reason.
+- **FR-010**: The check of a plan written by the AI MUST NOT ask to leave VOICING out. The texts the AI reads change in a new version of them
+  (task T019); the registered versions stay as they are.
 
 ### Key Entities
 
 - **Voicing**: how the voices of one chord are spread over the octaves.
+- **Mark**: a word stored with the song that says that its chords follow VOICING.
 
 ## Success Criteria
 
@@ -76,4 +104,4 @@ A musician writes VOICING DROP2 and hears open, guitar-like chords instead of cl
 ## Assumptions
 
 - A saved plan with VOICING gives other notes when it is made again. That is the purpose of the request; saved songs keep their notes.
-- The texts for the AI are changed together for all new words of this group.
+- The texts for the AI are changed together for all new words of this group, in a new version made by the owner of these texts.
