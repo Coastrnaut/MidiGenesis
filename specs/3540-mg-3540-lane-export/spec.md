@@ -91,7 +91,7 @@ The musician decides that the voice line belongs on the lead lane.
   together. The command MUST show only what needs attention unless the full list is asked for. It MUST also say for every part where it went and why, for every lane how many notes it has, and everything that was not written.
 - **FR-006**: Empty lanes MUST be left out by default and kept on request; a lane's number MUST stay the same either way.
 - **FR-007**: The number of lanes with music MUST NOT be limited to 16; channels MUST repeat only between tracks of a file that is meant for a DAW, and the report MUST say so.
-- **FR-008**: Program changes and bank selects MUST be left out by default, because the instruments are chosen in the DAW; on request they MUST be kept, and then every lane that is no drum lane MUST have a channel
+- **FR-008**: Program changes, bank selects, and a volume or pan that a part sets at tick 0 and never moves MUST be left out by default, because the instruments are chosen in the DAW; on request they MUST be kept, and then every lane that is no drum lane MUST have a channel
   of its own or the export MUST be refused. The report MUST state which.
 - **FR-009**: The export MUST be offered as a command and as a tool for AI clients, which returns the file and writes nothing to disk.
 - **FR-010**: A refused or failed export MUST leave no file. The song MUST NOT change, nothing MUST be sent anywhere, and every existing export MUST keep its bytes.
