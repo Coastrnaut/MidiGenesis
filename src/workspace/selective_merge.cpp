@@ -535,7 +535,8 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
     for (const auto* side : {&B, &C, &I})
         for (const auto& [id, n] : side->notes) noteIds.insert(id);
     for (StableId id : noteIds) {
-        const MergeValue b = noteValue(B, id), c = noteValue(C, id), i = noteValue(I, id);
+        MergeValue b = noteValue(B, id);
+        const MergeValue c = noteValue(C, id), i = noteValue(I, id);
         bool in = false;
         for (const MergeValue* v : {&b, &c, &i})
             if (v->note && trackInScope(scope, v->noteTrack) && inRegion(scope, v->note->start)) in = true;
@@ -544,6 +545,13 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
         if (i.note && wholeTracks.count(i.noteTrack)) continue;
         const bool sameNumberOnly = !b.note && c.note && i.note;
         if (c.note && wholeTracks.count(c.noteTrack) && !sameNumberOnly) continue;
+        // A note that went only because its whole track was removed there. If it is in another track here, it stays; if the incoming
+        // version moved it to another track, it comes like a new note.
+        if (b.note && wholeTracks.count(b.noteTrack)) {
+            const bool removedInIncoming = !I.tracks.count(b.noteTrack);
+            if (removedInIncoming && !i.note) continue;
+            if (!removedInIncoming && !c.note) b = MergeValue{};
+        }
         // Independently created notes that share an id after the fork: the incoming one gets a new id.
         if (!b.note && c.note && i.note && !(c == i)) {
             MergeValue moved = i;

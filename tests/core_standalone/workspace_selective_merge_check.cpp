@@ -629,6 +629,21 @@ int checkKeepingATrack() {
         CHECK(done.ok() && done->proposed.score.tracks[0].notes == base.tracks[0].notes);
     }
 
+    // Moved out before: the person renamed the track and moved one of its notes to the bass. There it stays with every answer.
+    Composition emptier = renamed;
+    emptier.tracks[0].notes.push_back(note(base, 1, 2));
+    emptier.tracks[0].sortEvents();
+    emptier.tracks[1].notes.erase(emptier.tracks[1].notes.begin() + 2);
+    const StagedMerge out = mergeOf(base, emptier, gone);
+    CHECK(out.conflicts.size() == 1);
+    const auto outKeep = answered(out, ConflictChoice::KeepCurrent), outTake = answered(out, ConflictChoice::TakeIncoming);
+    const auto outBase = answered(out, ConflictChoice::TakeBase);
+    CHECK(outKeep.ok() && outTake.ok() && outBase.ok());
+    CHECK(outKeep->proposed.score.tracks == emptier.tracks);
+    CHECK(outTake->proposed.score.tracks.size() == 1 && outTake->proposed.score.tracks[0] == emptier.tracks[0]);
+    CHECK(outBase->proposed.score.tracks[0] == emptier.tracks[0] && trackIn(outBase.value(), id)->notes.size() == 8);
+    CHECK(outBase->renumbered.size() == 1 && outBase->renumbered[0].first == note(base, 1, 2).id);
+
     // A locked note: the person can only keep the track.
     Composition locked = base;
     note(locked, 1, 0).locked = true;
@@ -717,6 +732,21 @@ int checkBringingATrackBack() {
     const auto came = answered(guests, ConflictChoice::TakeIncoming), stayed = answered(guests, ConflictChoice::KeepCurrent);
     CHECK(came.ok() && came->renumbered.empty() && came->proposed.score.tracks == gathered.tracks);
     CHECK(stayed.ok() && stayed->proposed.score.tracks == gone.tracks);
+
+    // Moved out before: the other version renamed the track and moved one of its notes to the bass. It is there with every answer.
+    Composition emptier = renamed;
+    emptier.tracks[0].notes.push_back(note(base, 1, 2));
+    emptier.tracks[0].sortEvents();
+    emptier.tracks[1].notes.erase(emptier.tracks[1].notes.begin() + 2);
+    const StagedMerge out = mergeOf(base, gone, emptier);
+    CHECK(out.conflicts.size() == 1);
+    const auto outKeep = answered(out, ConflictChoice::KeepCurrent), outTake = answered(out, ConflictChoice::TakeIncoming);
+    const auto outBase = answered(out, ConflictChoice::TakeBase);
+    CHECK(outKeep.ok() && outTake.ok() && outBase.ok());
+    CHECK(outKeep->proposed.score.tracks.size() == 1 && outKeep->proposed.score.tracks[0] == emptier.tracks[0]);
+    CHECK(outTake->proposed.score.tracks == emptier.tracks && outTake->renumbered.empty());
+    CHECK(outBase->proposed.score.tracks[0] == emptier.tracks[0] && trackIn(outBase.value(), id)->notes.size() == 8);
+    CHECK(outBase->renumbered.size() == 1);
     return 0;
 }
 
@@ -744,6 +774,7 @@ int checkRemovedTracksAgainstOracle() {
                 }
             }
         }
+        t.sortEvents();
         if (t == base.tracks[static_cast<std::size_t>(removed)]) continue;  // an added note was taken away again: nothing changed
         const bool mine = rng() % 2 == 0;  // which of the two is the current version
         const StagedMerge staged = mine ? mergeOf(base, changed, gone) : mergeOf(base, gone, changed);
