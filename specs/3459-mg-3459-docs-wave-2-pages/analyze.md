@@ -27,3 +27,6 @@ measurement pages were not in the list of retired pages, so one that came back w
 text-boundary test had the rules of FR-007 but a planted fault for none of them (T015, compiled). FR-008: the cases
 retired-page-back-fails, program-names-retired-page-fails and docs-may-name-a-retired-page. FR-001 to FR-003, FR-010
 and FR-012 have no test; they describe this one change and were compared by hand. No test was run.
+
+Correction to the last paragraph: the hashes were compared for the tables of the base commits; for the 65 research
+files of amendment 006 only that none is back was looked at today.
