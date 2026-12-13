@@ -71,13 +71,13 @@ Counts are reported per kind and never summed.
 | `export.midi` | Export a Standard MIDI File | export | export.render, score.read | project_id, session_id | candidate_id |
 | `export.musicxml` | Export MusicXML | export | export.render, score.read | project_id, session_id | candidate_id |
 | `generator.apply` | Regenerate a track region as a candidate | candidate_write | candidate.write, score.read | base_revision, project_id, seed, session_id, strategy, track | candidate_id, from_bar, section, to_bar |
-| `generator.arpeggio` | Generate an arpeggio | read_only | catalog.read | seed | bars, bpm, chords, high, key, low, meter, params, start_bar, strategy |
-| `generator.bass` | Generate a bass line | read_only | catalog.read | seed | bars, bpm, chords, high, key, low, meter, params, start_bar, strategy |
-| `generator.chords` | Generate a chord part | read_only | catalog.read | seed | bars, bpm, chords, high, key, low, meter, params, start_bar, strategy |
+| `generator.arpeggio` | Generate an arpeggio | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |
+| `generator.bass` | Generate a bass line | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |
+| `generator.chords` | Generate a chord part | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |
 | `generator.describe` | Describe a generator strategy | read_only | catalog.read | strategy | chord_response, chord_shift, control, declares, values |
-| `generator.drums` | Generate a drum part | read_only | catalog.read | seed | bars, bpm, chords, high, key, low, meter, params, start_bar, strategy |
-| `generator.melody` | Generate a melody | read_only | catalog.read | seed | bars, bpm, chords, high, key, low, meter, params, start_bar, strategy |
-| `generator.run` | Run a generator strategy | read_only | catalog.read | seed, strategy | bars, bpm, chords, controls, follow_chords, high, key, low, meter, params, role, shape_notes, start_bar |
+| `generator.drums` | Generate a drum part | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |
+| `generator.melody` | Generate a melody | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |
+| `generator.run` | Run a generator strategy | read_only | catalog.read | seed, strategy | bars, bpm, chords, controls, follow_chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, role, shape_notes, start_bar |
 | `guide.read` | Read MidiGenesis reference material | read_only | catalog.read | uri | - |
 | `harmony.apply` | Revise harmony bars as a candidate | candidate_write | candidate.write, score.read | base_revision, harmony, project_id, revisions, session_id | candidate_id |
 | `harmony.cadence` | Plan a cadence | read_only | catalog.read | seed, type | bars, key, style |

@@ -18,9 +18,17 @@ tests. Tests are written and compiled, never run ("written, not run").
 - **Tempo map, sustain pedal and controllers** (AC-2's remaining kinds of expression) are produced, opt-in, by
   `ex::expressionControls`, which reads the shaped notes and the context and never reads or changes a pitch:
   - tempo map: only the two strategies that shape time give one. `ex_cadence_ritardando` slows the window's last bar
-    beat by beat (base x (1 - 0.2 x ritardando map)); `ex_rubato_compensation` takes each bar's first half at base /
-    1.1 and its second half at base / 0.9, so each bar keeps its length in seconds. Both restore the base tempo at the
-    window end. The other four give no tempo change.
+    beat by beat (factor 1 - 0.2 x ritardando map); `ex_rubato_compensation` takes each bar's first half at factor
+    1 / 1.1 and its second half at 1 / 0.9, so a bar at a steady tempo keeps its length in seconds. The factor
+    multiplies the song's own tempo sounding at each point (lead second read 2026-12-12: never the bar-1 tempo for the
+    whole song); a change is also written at each of the song's own tempo changes inside the shaped region, also in the
+    middle of a bar, and the window end gets back the tempo sounding there. The other four give no tempo change.
+  - no double timing: with the tempo map the notes keep their given timing (the tempo carries the strategy's timing);
+    velocity and articulation are still shaped.
+  - a second run: `midigenesis shape` records each run in the project (`shape.<track>`) and refuses a run with
+    controls after any earlier run, or any run after one with controls (`shape.already_shaped`, exit 5, nothing
+    written); new pedal and CC11 replace the track's existing ones. A MIDI file keeps no record, so this needs a
+    project.
   - sustain pedal (CC64): a legato pedal change at every chord onset (up at the onset, down a 32nd later), up at the
     window end; one change per bar line when the part has no chords.
   - expression (CC11): per beat with an onset, the mean velocity of the notes starting in it (1..127), written only

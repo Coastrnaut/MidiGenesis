@@ -934,6 +934,11 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
     ex::registerExpressionStrategies(r);               // MG-248
     tr::registerTransitionStrategies(r);               // MG-249
     applySeedPolicies(r);                              // MG-253 (metadata only; outputs unchanged)
+    // MG-1544 (lead 2026-12-12 21:23): engines that hold pitches on purpose; the pad and bass guard leaves them alone.
+    // ambient_texture holds tonic and fifth for 8 bars; drone_fifths re-articulates a tonic-fifth drone every 4 bars;
+    // the pedal engines hold a pedal point by design.
+    for (const char* id : {"ambient_texture", "drone_fifths", "bass_pedal", "hp_pedal_point", "bi_pedal_to_walking"})
+        if (auto st = r.declareSustained(id); !st) throw std::logic_error("sustained: " + st.error().message);
 }
 
 std::optional<bool> measureSeedSensitivity(const GeneratorRegistry& reg, const std::string& id, const StrategyInput& input) {

@@ -14,3 +14,19 @@
 
 - [X] T008 `midigenesis generate --guard-pad-bass` (`src/cli/main.cpp`) sets `ComposeRequest::guardPadBass`; the package request stores `guardPadBass` when on (`src/export/package.cpp`); `docs/cli/README.md` (landed with MG-1543's wiring commit 7d7383de4)
 - [X] T009 Test `cli.generate_song_switches` covers `--guard-pad-bass` (exit 0, stored in the project); written and compiled, not run
+
+## Phase: Default on (lead decision 2026-12-12 20:48 EST)
+
+- [X] T010 `generate` on by default, `--no-guard-pad-bass` (`src/cli/main.cpp`, `docs/cli/README.md`); other composeSong callers keep the request default (off)
+- [X] T011 MCP `generator.run` and the run tools: `guard_pad_bass` (default true), Pad and Bass roles, pedal/drone exempt, provenance `pad_bass_guard` (`src/mcp/tools/generator_tools.cpp`); catalog and boundary rows
+- [X] T012 Tests (written and compiled, not run): `cli.generate_song_switches` part 4; slot `TestMcpGenerators::padBassGuardByDefault`
+
+## Phase: Second read (lead 2026-12-12 21:23 EST: off by default again, seven points)
+
+- [X] T013 Defaults off again in `generate` and MCP, help and field text (`src/cli/main.cpp`, `src/mcp/tools/generator_tools.cpp`, `docs/cli/README.md`)
+- [X] T014 `StrategyInfo::sustained` with `GeneratorRegistry::declareSustained` (`include/midigenesis/generators/math.h`, `src/generators/engines/math_engines.cpp`, `src/generators/catalog.cpp`); the guard checks the engine that played (`src/generators/song.cpp`)
+- [X] T015 Pads judged by their whole chord (`padBassFindings`/`guardPadBassLine` `wholeChord`)
+- [X] T016 Intended one-note parts: `ComposeRequest::oneNoteRiff`, `--one-note-riff`, MCP `one_note_riff`, packages (`src/export/package.cpp`)
+- [X] T017 Repairs named: `ComposeReport::padBassRepairs`, `pad_bass_repair:` lines, MCP `pad_bass_repairs`
+- [X] T018 Tests (written and compiled, not run): `pad_bass_guard_check` parts 7-10, `cli.generate_song_switches` part 4, `TestMcpGenerators::padBassGuardByDefault`
+- [X] T019 Spec: the routes "never" does not cover yet
