@@ -118,6 +118,7 @@ GestureResult RollGesture::press(const Scene& scene, const LayerOrder& order, co
         // before MG-419); Shift adds and Ctrl toggles what the lasso covers on release.
         const bool cleared = !additive && !shift_ && !selection_.empty();
         if (cleared) selection_.clear();
+        if (!additive && !shift_) timeRange_ = {};
         state_ = State::Marquee;
         marqueeRange_ = alt_;
         marqueeMode_ = additive ? SelectMode::Toggle : shift_ ? SelectMode::Add : SelectMode::Replace;
@@ -183,6 +184,10 @@ void RollGesture::move(const Scene& scene, const Viewport& vp, std::int64_t x, s
         }
         curX_ = x;
         curY_ = y;
+        if (lastLength_ > 0 && std::abs(x - pressX_) <= kDragThresholdPx) {  // MG-1560: not dragged yet
+            draw_.duration = std::clamp<Tick>(lastLength_, 1, kMaxTick - draw_.start);
+            return;
+        }
         const Tick tp = std::clamp<Tick>(vp.firstTickAtX(x), 0, kMaxTick);
         const Tick end = snapping() ? snapTick(tp, snap_.division, *snapMap_) : tp;
         draw_.duration = std::clamp<Tick>(end - draw_.start, draw_.minDuration, kMaxTick - draw_.start);
@@ -196,7 +201,7 @@ void RollGesture::move(const Scene& scene, const Viewport& vp, std::int64_t x, s
     if (state_ == State::Pressed && std::abs(x - pressX_) <= kDragThresholdPx && std::abs(y - pressY_) <= kDragThresholdPx) return;
     state_ = State::Dragging;
     Tick dt = vp.firstTickAtX(x) - vp.firstTickAtX(pressX_);
-    int dp = vp.pitchAtY(y) - vp.pitchAtY(pressY_);
+    int dp = vp.dragPitchAtY(y) - vp.dragPitchAtY(pressY_);
     Tick minStart = std::numeric_limits<Tick>::max(), maxEnd = 0, minDur = std::numeric_limits<Tick>::max();
     int minPitch = kMaxPitch, maxPitch = kMinPitch;
     preview_.notes.clear();
@@ -290,8 +295,10 @@ GestureResult RollGesture::release(const Scene& scene, const Viewport& vp, std::
         GestureResult r;
         if (dragged) {
             const PixelRect rc = marqueeRect();
+            const TickRange span{vp.firstTickAtX(rc.x), vp.firstTickAtX(rc.x + rc.w)};
+            if (marqueeRange_) timeRange_ = {std::clamp<Tick>(span.begin, 0, kMaxTick), std::clamp<Tick>(span.end, 0, kMaxTick)};
             const std::vector<NoteTarget> picked =
-                marqueeRange_ ? notesStartingIn(scene, scope_, {vp.firstTickAtX(rc.x), vp.firstTickAtX(rc.x + rc.w)})
+                marqueeRange_ ? notesStartingIn(scene, scope_, span)
                               : notesInRect(scene, scope_, vp, rc);
             std::vector<NoteTarget> next = combineSelection(marqueeBase_, picked, marqueeMode_);
             const bool c = next != selection_;
@@ -307,6 +314,7 @@ GestureResult RollGesture::release(const Scene& scene, const Viewport& vp, std::
     if (state_ == State::Dragging && nonzero) {
         r.kind = GestureResult::Kind::Edit;
         r.edit = makeEdit(pressKind_);
+        rememberLength(scene, pressNote_, r.edit);
     }
     reset();
     return r;
@@ -375,6 +383,7 @@ GestureResult RollGesture::nudge(const Scene& scene, Tick deltaTick, int deltaPi
     if (preview_.deltaTick != 0 || preview_.deltaPitch != 0) {
         r.kind = GestureResult::Kind::Edit;
         r.edit = makeEdit(EditKind::Move);
+        rememberLength(scene, selection_.front().noteId, r.edit);
     }
     preview_ = DragPreview{};
     return r;
@@ -424,9 +433,39 @@ GestureResult RollGesture::extendCursorTo(const Scene& scene, bool first) {
 
 GestureResult RollGesture::clearSelection() {
     cancel();
+    timeRange_ = {};
     if (selection_.empty()) return {};
     selection_.clear();
     return changed(true);
+}
+
+GestureResult RollGesture::extendTimeRange(const Scene& scene, int steps) {
+    cancel();
+    TickRange r = timeRange_;
+    if (r.empty()) {
+        r = {kMaxTick, 0};
+        for (const NoteTarget& t : selection_)
+            if (const NoteItem* n = scene.findNote(t.noteId)) r = {std::min(r.begin, n->start), std::max(r.end, n->end())};
+    }
+    if (r.empty()) return refuse("pianoroll.no_time_range", "Select notes first, or hold Alt and drag over empty space to set a time range.");
+    const Tick beat = snapMap_ ? snapMap_->ppq() : 480;
+    const auto next = [&](Tick t) { return snapping() ? gridNext(t, snap_.division, *snapMap_) : t + beat; };
+    const auto before = [&](Tick t) { return t <= 0 ? Tick(0) : snapping() ? gridFloor(t - 1, snap_.division, *snapMap_) : t - beat; };
+    for (int i = 0; i < std::abs(steps); ++i) r.end = steps > 0 ? next(r.end) : before(r.end);
+    r.end = std::min(std::max(r.end, next(r.begin)), kMaxTick);
+    timeRange_ = r;
+    const std::vector<NoteTarget> was = selection_;
+    selection_ = notesStartingIn(scene, scope_, r);
+    return changed(selection_ != was);
+}
+
+void RollGesture::rememberLength(const Scene& scene, StableId note, const NoteEdit& edit) {
+    const NoteItem* n = scene.findNote(note);
+    if (!n) return;
+    Tick length = n->duration;
+    if (edit.kind == EditKind::Resize) length += edit.deltaDuration;
+    if (edit.kind == EditKind::ResizeStart) length -= edit.deltaTick;
+    lastLength_ = std::max<Tick>(1, length);
 }
 
 GestureResult RollGesture::selectIds(const Scene& scene, const std::vector<StableId>& ids, SelectMode mode, IdSelection* report) {
@@ -461,7 +500,8 @@ GestureResult RollGesture::startDraw(const Scene&, const Viewport& vp, std::int6
     const Tick start = snap ? std::min(gridFloor(t, snap_.division, *snapMap_), kMaxTick - 1) : t;
     Tick len = snap ? gridNext(start, snap_.division, *snapMap_) - start : beatTicks(snapMap_);
     len = std::clamp<Tick>(len, 1, kMaxTick - start);
-    draw_ = DrawPreview{true, activeTrack_, start, len, len, pitch, defaultVelocity_};
+    const Tick initial = lastLength_ > 0 ? std::clamp<Tick>(lastLength_, 1, kMaxTick - start) : len;  // MG-1560
+    draw_ = DrawPreview{true, activeTrack_, start, initial, len, pitch, defaultVelocity_};
     state_ = State::Drawing;
     pressX_ = curX_ = x;
     pressY_ = curY_ = y;
@@ -484,6 +524,7 @@ GestureResult RollGesture::createAtCursor(const Scene& scene, const Viewport& vp
     }
     start = std::min(start, kMaxTick - 1);
     Tick len = snap ? gridNext(start, snap_.division, *snapMap_) - start : beatTicks(snapMap_);
+    if (lastLength_ > 0) len = lastLength_;  // MG-1560
     len = std::clamp<Tick>(len, 1, kMaxTick - start);
     GestureResult r;
     r.kind = GestureResult::Kind::Edit;
@@ -629,6 +670,7 @@ GestureResult RollGesture::resizeEdge(const Scene& scene, Edge edge, int steps) 
         r.kind = GestureResult::Kind::Edit;
         r.edit = makeEdit(EditKind::ResizeStart);
         r.edit.deltaTick = delta;
+        rememberLength(scene, anchor->noteId, r.edit);
     } else {
         delta = std::min(delta, kMaxTick - maxEnd);
         if (minDur + delta < 1) return tooShort();
@@ -636,6 +678,7 @@ GestureResult RollGesture::resizeEdge(const Scene& scene, Edge edge, int steps) 
         r.kind = GestureResult::Kind::Edit;
         r.edit = makeEdit(EditKind::Resize);
         r.edit.deltaDuration = delta;
+        rememberLength(scene, anchor->noteId, r.edit);
     }
     return r;
 }

@@ -126,6 +126,15 @@ public:
                             IdSelection* report = nullptr);
     StableId cursor() const { return cursor_; }
 
+    // MG-1560: the time range, set by Alt and dragging over empty space. extendTimeRange moves its end by `steps` grid
+    // positions (one beat each without snapping), also where no note is, and selects the notes that start in it. Without a
+    // range it starts from the span of the selection; refused (pianoroll.no_time_range) when there is neither. It stays at
+    // least one step long. Escape (clearSelection) and a plain press on empty space remove it.
+    TickRange timeRange() const { return timeRange_; }
+    GestureResult extendTimeRange(const Scene& scene, int steps);
+    // MG-1560: the length of the note that was moved or resized last, which a new note takes over; 0 = the grid step.
+    Tick lastLength() const { return lastLength_; }
+
     // MG-420 draw tool. In Draw mode a press that does not hit an editable note of the scope starts a new note in the
     // active track (refused when that track is not in the scope: locked, hidden, not editable, ...); moves preview
     // the length; release yields exactly one Create edit; cancel (Escape, focus loss, leaving the pitch range) none.
@@ -153,6 +162,11 @@ public:
     bool pressed() const { return state_ != State::Idle; }
     bool dragging() const { return state_ == State::Dragging; }
     const DragPreview& preview() const { return preview_; }
+    StableId pressedNote() const { return pressNote_; }  // MG-1560: the note the drag started on
+    void forgetSong() {  // another song was opened: its time range and last length mean nothing there
+        timeRange_ = {};
+        lastLength_ = 0;
+    }
 
 private:
     enum class State : std::uint8_t { Idle, Pressed, Dragging, Marquee, Drawing };
@@ -181,6 +195,9 @@ private:
     StableId activeTrack_ = 0;
     int defaultVelocity_ = 100;
     DrawPreview draw_{};
+    TickRange timeRange_{};
+    Tick lastLength_ = 0;
+    void rememberLength(const Scene& scene, StableId note, const NoteEdit& edit);
     GestureResult startDraw(const Scene& scene, const Viewport& vp, std::int64_t x, std::int64_t y);
     GestureResult refuseDraw() const;
     SnapSettings snap_{};
