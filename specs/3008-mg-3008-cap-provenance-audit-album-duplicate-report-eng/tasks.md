@@ -27,7 +27,7 @@ None: the command and its registered test exist.
 ## Phase 5: Polish
 
 - [X] T006 [P] Describe the completeness check in `tests/r6/autonomy/album_duplicates/README.md`
-- [ ] T007 Compile `midigenesis_ws` without warnings
+- [X] T007 Compile `midigenesis_ws` without warnings
 - [ ] T008 Run `cli.r6_album_duplicates` and the command catalogue check (left to the final test run)
 
 ## Dependencies

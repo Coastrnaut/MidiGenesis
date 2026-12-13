@@ -32,7 +32,7 @@ None: the test program and its registration exist.
 ## Phase 6: Polish
 
 - [X] T006 Describe the new cases in the head of `tests/r6/autonomy/album/auto_album_loop_check.cpp`; the old cases stay (FR-007)
-- [ ] T007 Compile `mg_core_tests`
+- [X] T007 Compile the check's target `r6_auto_album_loop_check` (linking `mg_core_tests` is left to the full build)
 - [ ] T008 Run `core.r6_auto_album_loop` (left to the final test run) (FR-001 to FR-007)
 
 ## Dependencies

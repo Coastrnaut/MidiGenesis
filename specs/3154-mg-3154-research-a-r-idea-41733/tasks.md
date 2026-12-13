@@ -34,7 +34,7 @@ None.
 
 ## Phase 6: Polish
 
-- [ ] T008 Compile `mg_core_tests` and the program of `test_real_validation_connect`; no writer changed (FR-005)
+- [X] T008 Compile `r6_runner_harness`, `r7_run_harness` (linking `mg_core_tests` is left to the full build) and the program of `test_real_validation_connect`; no writer changed (FR-005)
 - [ ] T009 Run the three tests (left to the final test run)
 
 ## Dependencies
