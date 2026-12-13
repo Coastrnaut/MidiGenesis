@@ -41,6 +41,8 @@ The lead decided in advance that the documented default is taken where it can be
 - The accents would pass 1 or 127: they are made smaller until all fit; the mean stays.
 - ENERGY or TENSION in the same section: the curve is applied after them and decides how loud each bar is.
 - A bar without notes: nothing happens.
+- An end value without a start value: the plan is refused.
+- Notes of an upbeat before the section (MG-1478): they get the start value as a bar of their own.
 - A value outside 1 to 127: the plan is refused.
 
 ## Requirements
