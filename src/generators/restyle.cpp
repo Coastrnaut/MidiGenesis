@@ -107,27 +107,28 @@ Result<std::vector<Note>> restyleBars(const std::vector<Note>& notes, const Cont
             }
         } else {
             if (!src.empty()) rep.chainHeads.push_back(b);
-            std::set<StableId> seen;
             V varied = src.empty() ? V{} : vary(src, ctx, options, rng);
+            // Lead 2026-12-13 01:38: vary may split a note into pieces that share its id. If any piece of an original
+            // note lands outside the bar (an anticipation pushed onto the bar line, a held note's second half), every
+            // piece of it is dropped and the original note is kept as it was (kept_original). Matched by id, so this
+            // needs ids (project notes have them; id-0 notes are not tracked).
+            std::set<StableId> escaped;
+            for (const auto& m : varied)
+                if (m.id != 0 && (m.start < ba || m.start >= bz)) escaped.insert(m.id);
+            std::set<StableId> seen;
             for (Note n : varied) {
-                if (n.start < ba || n.start >= bz) continue;  // moved out of the bar: handled below
+                if (n.start < ba || n.start >= bz) continue;
+                if (n.id != 0 && escaped.count(n.id)) continue;
                 n.locked = false;
-                // The first note carrying an original id keeps it; added notes (grace, passing, neighbour) get new ids.
+                // The first piece carrying an original id keeps it; added pieces (grace, passing, neighbour) get new ids.
                 if (n.id != 0 && !seen.insert(n.id).second) n.id = 0;
                 made.push_back(n);
             }
-            // Lead 2026-12-13: a note the variation moved out of the bar (an anticipation pushed onto the bar line) is
-            // kept as it was instead of vanishing.
-            // Notes are matched by id, so this needs ids (project notes have them; id-0 notes are not tracked).
-            for (const auto& o : src) {
-                if (o.id == 0) continue;
-                const bool present = std::any_of(made.begin(), made.end(), [&](const Note& m) { return m.id == o.id; });
-                const bool movedOut = std::any_of(varied.begin(), varied.end(), [&](const Note& m) { return m.id == o.id && (m.start < ba || m.start >= bz); });
-                if (!present && movedOut) {
+            for (const auto& o : src)
+                if (o.id != 0 && escaped.count(o.id)) {
                     made.push_back(o);
                     ++rep.keptOriginal;
                 }
-            }
         }
         out.insert(out.end(), made.begin(), made.end());
         rep.notesOut += static_cast<int>(made.size());
