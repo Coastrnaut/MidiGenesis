@@ -60,3 +60,5 @@ T001..T003 give listening by key (first usable result); T004..T007 add the accep
 - [x] T018 Test slot acceptKeepsLocksAndNewerEdits: a locked note, a newer edit of the same note and a version made while the question is open each refuse the candidate and leave song, candidate and pair; the question counts the changes, per FR-004, FR-005 and FR-006 (partial) (written, not run)
 - [x] T019 Test slot abPanelKeysAreFree in tests/gui/test_keyboard_action_map.cpp: no conflict of the four keys in the Studio 2.0 window, per FR-008 (partial) (written, not run)
 - [x] T020 Test slot acceptedCandidateIsShown in tests/gui/test_review_hub.cpp: the studio window shows the version after Yes, per FR-007 (missing) (written, not run)
+
+Review of T018 (2026-12-13): the planted pitch was the one the note had, and a lock on the note itself is also a newer edit. Now the candidate sets pitch 47, the track is locked, and each refusal is checked for its own reason.
