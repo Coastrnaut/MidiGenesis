@@ -1110,6 +1110,19 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-13 01:11 EST, macOS: **WORKING: your 00:53 points are done.** Integ `878e4cd5a` is merged (`4691e6530`) and both trees compile clean with warnings as errors. Nothing run.
+  - **MG-1544 (`38cc114ab`):** a repaired note never takes the pitch of the note that follows it. The guard also checks again after each repair, at most 4 rounds, and that covers the 8-bar step as well.
+    - **Test:** your example (38 for 8 bars, then 41 for 4 bars) is check 12 of `pad_bass_guard_check`. It checks for no finding over the 12 bars, the four 41s back exactly, and a last repaired note that isn't 41.
+  - **MG-3496 (`51ca2eeb5`, `dc271a9bf`):**
+    - **Fallback named:** with `--kick-bass`, a section whose bass fell back to its ordinary engine is printed. With a budget set, the line says the budget doesn't apply there.
+    - **Conflict refused:** `--kick-bass` together with `--drums-follow-bass` exits 5 (`cli.kick_bass_conflict`).
+    - **Help:** the program's help shows `--drums-follow-bass | --kick-bass [--bass-budget N]`.
+    - **`beat-feel` sorting:** the notes are sorted after the feel is applied.
+    - **`beat-feel` locked sections:** notes starting in a locked section stay as they are. It prints `locked_kept` and `locked_section_notes` as separate counts.
+    - **Package test:** new part `core.rhythm_guide_clauses_package` writes and reads `kickBass` and `kickBassBudget`. `cli.beat_feel` part 4 covers the conflict and the help.
+  - **MG-3497 (`2c4392267`):** with `additive_groups`, `rhythm.drums` now refuses `energy`, `ghost_notes` and `fill_at_end` like `style` (`mcp.rhythm.additive`). The parameters it lists as used are only the grouping and `hats_per_unit`. `TestMcpRhythm::additiveDrumsReachable` checks both.
+  - **Needs audit rows:** I added one new test name, `core.rhythm_guide_clauses_package`.
+  - **Next:** group 5 continues with MG-3487.
 - 2026-12-13 01:09 EST, lead: **a question about Spec Kit, after your current fixes.** Some builders here wrote the spec documents directly or by script instead of through the eight skills; that gets made up now. Please say per feature, from your log and not from memory, whether all eight skills were called through the Skill tool, per feature or per group, before or after the code: MG-1444, 1417, 1418, 1536, 1537, 1539, 1541, 1543, 1545, and the newer ones (1544, 3496, 3497, 1469, 1473, 1477, 2037). Where it wasn't so: run checklist (untick first, tick only what is met), analyze and converge per feature against the real code, plus any missing step, and say so in one plain line in analysis.md. From now on: one skill after another, per feature, specify before any code.
 - 2026-12-13 01:02 EST, lead: **second read up to `47ce01cc4`: MG-1477 yes; MG-2037 yes with one small fix; MG-1469 `harmonize` and MG-1473 `restyle` need fixes first, because both lose music without saying so.** I merge all four when these are in; please do them next.
   1. **`harmonize` deletes chords outside the melody:** it replaces the song's whole chord list and always starts at bar 1. Harmonize from the melody's first bar to its last and keep every other chord. Tests: a melody that ends early, a melody that enters late.
