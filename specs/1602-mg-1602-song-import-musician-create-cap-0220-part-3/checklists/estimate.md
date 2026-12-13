@@ -29,3 +29,11 @@ Each item was read against spec.md, plan.md and the contracts where there are an
 - CHK006: Met: 3 starts, 24 roots
 - CHK007: Met: same content and fingerprint
 - CHK008: Met: accuracy on real songs is not measured
+
+## Second review 2026-12-13
+
+All items unticked in thought and read again against the spec with its amendments, then the code and both tests.
+
+- CHK001, CHK003 to CHK008: Met; the third place that offers the estimate is in amendment 002.
+- CHK002: Met in words ("what the assistant reads"), not in the code: two texts for the AI had no mark, and a copied chord lost it.
+  Corrected with amendment 004. The contract's line about `score.harmony` is replaced by amendment 001.

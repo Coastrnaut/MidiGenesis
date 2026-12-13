@@ -168,6 +168,10 @@ set_tests_properties(core.lane_export PROPERTIES PASS_REGULAR_EXPRESSION "lane_e
 add_test(NAME cli.lanes.export COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DORACLE=$<TARGET_FILE:mg_oracle_smf>"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/lanes_export" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/lanes_export.cmake")
 set_tests_properties(cli.lanes.export PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "lanes_export: OK")
+# MG-2117: what the score of a song lost, on the command line.
+add_test(NAME cli.score_check COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/score_check"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/score_check.cmake")
+set_tests_properties(cli.score_check PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "score_check: OK")
 # MG-3541: note map, range and key switches of a lane.
 mg_test_program(mg_core_tests lane_note_maps_check core_standalone/lane_note_maps_check.cpp)
 target_link_libraries(lane_note_maps_check PRIVATE mg_core)
@@ -387,6 +391,12 @@ target_link_libraries(drum_feel_check PRIVATE mg_core)
 mg_apply_flags(drum_feel_check)
 add_test(NAME engines.drum_feel COMMAND mg_core_tests drum_feel_check)
 set_tests_properties(engines.drum_feel PROPERTIES PASS_REGULAR_EXPRESSION "drum_feel_check: OK" TIMEOUT 300)
+# MG-1645: dotted beats in 6/8, 9/8 and 12/8. Written and compiled, not run.
+mg_test_program(mg_core_tests compound_metre_check core_standalone/compound_metre_check.cpp)
+target_link_libraries(compound_metre_check PRIVATE mg_core)
+mg_apply_flags(compound_metre_check)
+add_test(NAME generators.compound_metre_grouping COMMAND mg_core_tests compound_metre_check)
+set_tests_properties(generators.compound_metre_grouping PROPERTIES PASS_REGULAR_EXPRESSION "compound_metre_check: OK" TIMEOUT 300)
 # MG-3497: additive groupings by role, hat density, hats rewritten alone. Written, not run.
 mg_test_program(mg_core_tests additive_groupings_check core_standalone/additive_groupings_check.cpp)
 target_link_libraries(additive_groupings_check PRIVATE mg_core)
@@ -396,3 +406,27 @@ add_test(NAME generators.additive_counts_from_notes COMMAND mg_core_tests additi
 add_test(NAME generators.additive_hats_rewrite_keeps_kicks COMMAND mg_core_tests additive_groupings_check hats)
 set_tests_properties(generators.additive_groupings_by_role generators.additive_counts_from_notes generators.additive_hats_rewrite_keeps_kicks
                      PROPERTIES PASS_REGULAR_EXPRESSION "additive_groupings_check: OK" TIMEOUT 300)
+# MG-1469: a chord track under a given melody. Written, not run.
+mg_test_program(mg_core_tests harmonize_check core_standalone/harmonize_check.cpp)
+target_link_libraries(harmonize_check PRIVATE mg_core)
+mg_apply_flags(harmonize_check)
+add_test(NAME core.harmony.harmonize_melody COMMAND mg_core_tests harmonize_check)
+set_tests_properties(core.harmony.harmonize_melody PROPERTIES PASS_REGULAR_EXPRESSION "harmonize_check: OK" TIMEOUT 300)
+# MG-1473: restyle selected bars keeping motif relations. Written, not run.
+mg_test_program(mg_core_tests restyle_check core_standalone/restyle_check.cpp)
+target_link_libraries(restyle_check PRIVATE mg_core)
+mg_apply_flags(restyle_check)
+add_test(NAME core.melody.restyle_bars_keeps_relations COMMAND mg_core_tests restyle_check)
+set_tests_properties(core.melody.restyle_bars_keeps_relations PROPERTIES PASS_REGULAR_EXPRESSION "restyle_check: OK" TIMEOUT 300)
+# MG-1477: the harmonicity dial of chord_tone_weighted. Written, not run.
+mg_test_program(mg_core_tests harmonicity_dial_check core_standalone/harmonicity_dial_check.cpp)
+target_link_libraries(harmonicity_dial_check PRIVATE mg_core)
+mg_apply_flags(harmonicity_dial_check)
+add_test(NAME core.melody.harmonicity_dial COMMAND mg_core_tests harmonicity_dial_check)
+set_tests_properties(core.melody.harmonicity_dial PROPERTIES PASS_REGULAR_EXPRESSION "harmonicity_dial_check: OK" TIMEOUT 300)
+# MG-2037: the half-cadence note follows the bar's chord (opt-in). Written, not run.
+mg_test_program(mg_core_tests half_cadence_chord_check core_standalone/half_cadence_chord_check.cpp)
+target_link_libraries(half_cadence_chord_check PRIVATE mg_core)
+mg_apply_flags(half_cadence_chord_check)
+add_test(NAME backlog.cap_0455.ac01_choose_half_cadence_note_bar_chord COMMAND mg_core_tests half_cadence_chord_check)
+set_tests_properties(backlog.cap_0455.ac01_choose_half_cadence_note_bar_chord PROPERTIES PASS_REGULAR_EXPRESSION "half_cadence_chord_check: OK" TIMEOUT 300)

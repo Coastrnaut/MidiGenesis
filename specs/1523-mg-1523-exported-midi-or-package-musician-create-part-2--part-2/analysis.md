@@ -17,3 +17,5 @@ Read-only check of spec, plan and tasks on 2026-12-12.
 | Two drum tracks on channel 10 may meet the refusal more often than other songs | medium | The message names the pair and the remedy; the usual file is not affected. Stated in the contract. |
 
 Coverage 7 of 7 requirements. No constitution conflict. No open critical finding.
+
+The documents were first written by script in one pass, and checked again on 2026-12-13; the result is in [amendments/001.md](amendments/001.md).

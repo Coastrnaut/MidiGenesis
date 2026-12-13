@@ -11,6 +11,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/midi/smf.h"
@@ -209,7 +210,7 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
             if (!compiled.ok()) return planError(compiled.diagnostics);
             r.familyCounts = compiled.familyCounts;
             for (const auto& d : compiled.diagnostics)
-                if (d.severity == mgl::Severity::Warning) r.warnings.push_back(d.code + ": " + d.message);
+                if (d.severity == mgl::Severity::Warning || d.code == mgl::kVoicingHeardCode) r.warnings.push_back(d.code + ": " + d.message);
             mgl::Project project{*parsed.document, *compiled.composition};
             const Composition score = project.score;
             r.title = score.title.empty() ? stemOf(path) : score.title;

@@ -9,8 +9,9 @@
 
 ## Phase 2: User Story 1 - accurate MG-965 record (P1)
 
-- [ ] T002 [US1] Add the ledger wording note: `mg_ledger --root . wording MG-965 --note "<note text, one line, F1..F4>"`, then `mg_ledger validate` (FR-002)
+- [X] T002 [US1] Add the ledger wording note: `mg_ledger --root . wording MG-965 --note "<note text, one line, F1..F4>"`, then `mg_ledger validate` (FR-002)
   (Note 2026-12-12: the note was recorded and validated on this branch, then dropped with the merge of integ/build-1000: feature branches make no ledger edits. The lead runs the command; until then `backlog.r8_492.ac01` and `backlog.r8_493.ac02` fail on the missing ledger note)
+  (Note 2026-12-13: done; the lead recorded the note on 2026-12-12 at 17:53 EST, and all four facts stand in it)
 - [X] T003 [US1] Write `tests/governance/r8/mg965_wording_note.cmake` per contracts/wording-note-check.md: record slice from `"id": "<ID>"` to the next `"id": "MG-`, `string(JSON)` over its `notes`, fixed-phrase search, planted `ledger-reverted` and `note-no-F1..F4` written under WORK, OK/FAILED lines (FR-003, FR-004)
 - [X] T004 [US1] Register `backlog.r8_492.ac01` (LABELS governance, TIMEOUT 120, PASS_REGULAR_EXPRESSION `mg965 wording note: OK`) in `tests/governance/CMakeLists.txt`; add its row to `tests/test-audit.tsv` with `mg_repo_check test-audit --write` if the audit requires it
   (Note 2026-12-12: the test is registered; its row in tests/test-audit.tsv is present since the merge of integ/build-1000 at 85110d850)

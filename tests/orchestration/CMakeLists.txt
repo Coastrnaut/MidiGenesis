@@ -86,6 +86,13 @@ mg_apply_flags(privacy_summary_check)
 add_test(NAME core.privacy_summary COMMAND mg_core_tests privacy_summary_check)
 set_tests_properties(core.privacy_summary PROPERTIES PASS_REGULAR_EXPRESSION "privacy_summary_check: OK")
 
+# MG-3551: names that come from files stand as one plain line each in what the AI reads; the notes stay.
+mg_test_program(mg_core_tests plain_names_check core_standalone/plain_names_check.cpp)
+target_link_libraries(plain_names_check PRIVATE mg_core)
+mg_apply_flags(plain_names_check)
+add_test(NAME backlog.mg_3551.ac01_names_are_plain_for_ai COMMAND mg_core_tests plain_names_check)
+set_tests_properties(backlog.mg_3551.ac01_names_are_plain_for_ai PROPERTIES PASS_REGULAR_EXPRESSION "plain_names_check: OK")
+
 # Chore F6-1: redactText on long input never crashes or leaks (libstdc++/libc++ regex recursion; every preset incl. core-only).
 mg_test_program(mg_core_tests redaction_long_input_check core_standalone/redaction_long_input_check.cpp)
 target_link_libraries(redaction_long_input_check PRIVATE mg_core)

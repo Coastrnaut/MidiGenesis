@@ -105,7 +105,7 @@ private slots:
     void followChordsSwitch();
     void describeSeedNote();
     void shapeNotesWithControls();
-    void padBassGuardByDefault();
+    void padBassGuardOptIn();
     void describeControlAndChordResponse();
 };
 
@@ -222,7 +222,7 @@ void TestMcpGenerators::describeControlAndChordResponse() {
 // lists no repair; with it, every non-sustained bass engine (role Bass) and pad engine (role Pad, judged by its whole
 // chord) returns a line with no finding, and pad_bass_repairs is present exactly when the notes changed; a sustained
 // engine (ambient_texture, drone_fifths) and one_note_riff give the unguarded notes. Written and compiled, not run.
-void TestMcpGenerators::padBassGuardByDefault() {
+void TestMcpGenerators::padBassGuardOptIn() {
     mgtest::McpWorkspaceFixture f({});
     int checked = 0;
     for (const auto& s : gen::GeneratorRegistry::builtin().list())

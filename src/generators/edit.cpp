@@ -14,6 +14,7 @@
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/time.h"
 #include "midigenesis/generators/motif_context.h"
+#include "midigenesis/generators/pipeline.h"
 #include "midigenesis/generators/region_context.h"
 #include "midigenesis/theory/low_tuning.h"
 
@@ -449,8 +450,7 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
     std::sort(rep.scope.tracks.begin(), rep.scope.tracks.end());
     rep.scope.begin = a;
     rep.scope.end = b;
-    gen::Context ctx;
-    ctx.timeMap = c.timeMap; ctx.key = keyInBar(c, spec.startBar); ctx.chords = c.chords;  // MG-1663: the key of these bars
+    const gen::Context ctx = gen::contextFromComposition(c, spec.startBar);  // MG-1663: the key of these bars
     RandomStream root(spec.seed);
     Composition next = c;  // FR-005: built on a copy, assigned only after the post-check
     for (std::size_t k = 0; k < tracks.size(); ++k) {

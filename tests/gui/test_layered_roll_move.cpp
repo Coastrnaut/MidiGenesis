@@ -274,6 +274,16 @@ void TestLayeredRollMove::clickResizeMatchesSnappedDrag() {
         QCOMPARE(r.note(r.n1)->duration, Tick(440));
         QCOMPARE(undoSteps(r.doc), steps + 1);
     }
+    // Snapping off: one click is one beat.
+    {
+        Rig r(false, false);
+        gui::RollResizeBar bar(&r.view);
+        QTest::mouseClick(&r.view, Qt::LeftButton, {}, r.body(r.n0));
+        QTest::mouseClick(bar.findChild<QToolButton*>(QStringLiteral("rollEndLater")), Qt::LeftButton);
+        QCOMPARE(r.note(r.n0)->start, Tick(960));
+        QCOMPARE(r.note(r.n0)->duration, Tick(960));
+        QCOMPARE(undoSteps(r.doc), steps + 1);
+    }
     // A locked note cannot be selected, so the buttons stay off.
     {
         Rig r(true, true);
@@ -387,6 +397,39 @@ void TestLayeredRollMove::activeTrackChangeRefusesDrag() {
         QVERIFY(r.editor->setActiveTrack(r.A).ok());
         QCOMPARE(refused.count(), 1);
     }
+    // A press without a drag, a lasso and a note being drawn are given up in the same way.
+    enum class Held { Press, Lasso, NewNote };
+    for (const Held held : {Held::Press, Held::Lasso, Held::NewNote}) {
+        Rig r, plain;
+        for (Rig* one : {&r, &plain}) {
+            QTest::mouseClick(&one->view, Qt::LeftButton, {}, one->body(one->n1));
+            if (held == Held::NewNote) one->view.setTool(RollTool::Draw);
+        }
+        const std::string before = toJson(r.doc.comp()).dump();
+        const int steps = undoSteps(r.doc);
+        QSignalSpy refused(&r.view, &gui::LayeredRollWidget::editRefused);
+        const QPoint empty = r.body(r.n1) + QPoint(60, 8);  // one row below and after the last note
+        QTest::mousePress(&r.view, Qt::LeftButton, {}, held == Held::Press ? r.body(r.n0) : empty);
+        if (held != Held::Press) r.moveTo(empty + QPoint(20, held == Held::Lasso ? 10 : 0), Qt::LeftButton, {});
+        QVERIFY(r.view.gesture().pressed());
+        QVERIFY(r.editor->setActiveTrack(r.doc.comp().tracks[1].id).ok());
+        QCOMPARE(refused.count(), 1);
+        QVERIFY(!r.view.gesture().pressed());
+        QTest::mouseRelease(&r.view, Qt::LeftButton, {}, empty + QPoint(20, 10));
+        QCOMPARE(toJson(r.doc.comp()).dump(), before);
+        QCOMPARE(undoSteps(r.doc), steps);
+        // The selection is the one a track change leaves when no button was pressed at all.
+        QVERIFY(plain.editor->setActiveTrack(plain.doc.comp().tracks[1].id).ok());
+        QCOMPARE(r.view.gesture().selectedIds(), plain.view.gesture().selectedIds());
+    }
+    // A lasso that is given up with Escape brings the selection back as well.
+    Rig r;
+    QTest::mouseClick(&r.view, Qt::LeftButton, {}, r.body(r.n1));
+    const QPoint empty = r.body(r.n1) + QPoint(60, 8);
+    QTest::mousePress(&r.view, Qt::LeftButton, {}, empty);
+    QVERIFY(r.view.gesture().marqueeActive() && r.view.gesture().selectedIds().empty());
+    QTest::keyClick(&r.view, Qt::Key_Escape);
+    QCOMPARE(r.view.gesture().selectedIds(), std::vector<StableId>{r.n1});
 }
 
 MG_QTEST_MAIN(test_layered_roll_move, TestLayeredRollMove)

@@ -2,7 +2,7 @@
 # a new edge is a reviewed change to this table (module_edges.cmake)
 # note cycle marks both rows of a cycle
 # from	to	files	note
-ai	core	40	
+ai	core	41	
 ai	generators	3	
 ai	mgl	1	MG-1254: the local model gets the MGL grammar; reviewed by the lead
 ai	theory	3	
@@ -13,7 +13,7 @@ analysis	evolution	1	cycle
 analysis	export	2	cycle
 analysis	generators	5	cycle
 analysis	mgl	6	
-analysis	midi	5	
+analysis	midi	5	cycle
 analysis	theory	15	cycle
 arrange	analysis	2	
 arrange	core	20	
@@ -24,14 +24,14 @@ arrange	pianoroll	1
 arrange	theory	6	
 arrange	timeline	9	
 arrange	workspace	5	
-cli	ai	13	
+cli	ai	14	
 cli	analysis	35	
 cli	arrange	3	
-cli	composer	12	
-cli	core	50	
+cli	composer	13	
+cli	core	51	
 cli	evolution	2	
-cli	export	7	
-cli	generators	8	
+cli	export	8	
+cli	generators	9	
 cli	mgl	13	
 cli	midi	13	
 cli	orchestration	13	
@@ -71,14 +71,14 @@ evolution	orchestration	2	cycle
 evolution	theory	3	
 evolution	workspace	1	
 export	analysis	1	cycle
-export	core	29	
+export	core	30	
 export	generators	3	
-export	midi	12	
-export	theory	1	
+export	midi	14	
+export	theory	2	cycle of three: export -> theory -> analysis -> export. MG-2117 the score reader spells pitches and reads chord symbols with the theory library; package.cpp already gets it through generators
 generators	analysis	3	cycle
-generators	core	29	
+generators	core	31	
 generators	midi	1	cycle
-generators	theory	8	
+generators	theory	10	
 gui	ai	23	
 gui	analysis	6	
 gui	arrange	14	
@@ -91,7 +91,7 @@ gui	mcp	3
 gui	mgl	5	
 gui	midi	5	
 gui	orchestration	67	
-gui	pianoroll	23	
+gui	pianoroll	24	
 gui	qt	28	
 gui	shell	33	
 gui	theory	4	
@@ -114,7 +114,8 @@ mgl	core	51
 mgl	generators	13	
 mgl	midi	5	
 mgl	theory	14	
-midi	core	7	
+midi	analysis	1	cycle
+midi	core	8	
 midi	generators	1	cycle
 midi	orchestration	1	cycle
 midi	theory	1	

@@ -22,3 +22,8 @@
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005 -> T006.
+
+## Phase 4: Convergence
+
+- [X] T009 Plant a real one-note change in tests/cli/mgl_plan_level_roundtrip.cmake; only a changed title was tested per SC-002, US2/AC1 (partial)
+- [X] T010 Name the compile options that no plan keeps in the hint of `mgl.decompile.plan_not_used` and in docs/lab/reference/mgl/README.md; it blamed an edit that never happened per FR-003 (contradicts)

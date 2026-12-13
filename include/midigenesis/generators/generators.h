@@ -14,15 +14,28 @@ namespace mg::gen {
 
 using theory::Scale;
 
+// MG-1645: a song made with dotted beats says so in its metadata ("beats" = "dotted"), so that notes made for it later
+// count the same way (contextFromComposition in pipeline.h reads it). Other songs have no such entry.
+inline constexpr const char* kBeatsMetadata = "beats";
+inline constexpr const char* kDottedBeats = "dotted";
+
 // Common harmonic/temporal context for generators.
 struct Context {
     TimeMap timeMap{480};
     KeySignature key{0, "major"};
     std::vector<ChordEvent> chords;  // harmony timeline (may be empty)
+    // MG-1645: drums, bass, arpeggio and accompaniment patterns count three eighths as one beat in 6/8, 9/8 and 12/8
+    // (bars with a multiple of 3 eighths, more than 3). false = every eighth is a beat, as in stored songs.
+    bool compoundBeats = false;
     Scale scale() const;
     const ChordEvent* chordAt(Tick t) const;
     Tick barTick(int bar) const { return timeMap.barToTick(bar); }
     Tick beatTicks(int bar = 0) const { return timeMap.ticksPerBeat(bar); }
+    // True when the patterns of this bar count dotted beats of three eighths.
+    bool compound(int bar) const {
+        const MeterChange m = timeMap.meterAtBar(bar);
+        return compoundBeats && m.denominator == 8 && m.numerator > 3 && m.numerator % 3 == 0;
+    }
 };
 
 // ---------------- MG-031 contour ----------------
@@ -64,8 +77,23 @@ MotifDef toMotifDef(const Motif& m, const std::string& provenance);
 
 // ---------------- MG-034 phrase development ----------------
 enum class PhrasePair { CallResponse, AntecedentConsequent, QuestionAnswer };
-struct PhrasePairResult { std::vector<Note> first, second; int firstEndDegree; int secondEndDegree; };
+struct PhrasePairResult {
+    std::vector<Note> first, second;
+    int firstEndDegree;
+    int secondEndDegree;
+    bool firstEndMoved = false;  // MG-2037: the first ending moved to a tone of the chord sounding under it
+    // MG-2037 (lead 2026-12-13): why it moved or not: "off", "moved", "already a chord tone", "no chord under it",
+    // "no chord tone within a fifth".
+    std::string firstEndReason = "off";
+};
 Result<PhrasePairResult> generatePhrasePair(PhrasePair type, const Motif& seed, Tick start, int barsEach, const Context& ctx, int tonicPitch, RandomStream& rng);
+// MG-2037 (opt-in): with cadenceOnChord the first phrase's ending note (the half cadence or open ending) is a tone of
+// the chord sounding at its start: when the fixed degree is not one, it moves to the nearest scale degree that is
+// (ties go down), and firstEndDegree reports the degree used. No chord there, or no scale tone of the chord within a
+// fifth: the fixed degree stays. Off (default): the output every stored song was made with.
+struct PhrasePairOptions { bool cadenceOnChord = false; };
+Result<PhrasePairResult> generatePhrasePair(PhrasePair type, const Motif& seed, Tick start, int barsEach, const Context& ctx, int tonicPitch, RandomStream& rng,
+                                            const PhrasePairOptions& options);
 
 // ---------------- MG-035 variation ----------------
 struct VariationOptions { double ornament = 0.2, passing = 0.3, neighbor = 0.2, syncopation = 0.2, octave = 0.1; };

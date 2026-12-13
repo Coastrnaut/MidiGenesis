@@ -65,6 +65,10 @@ void ComparisonStrip::paintEvent(QPaintEvent*) {
 
 // ---------------- panel ----------------
 
+struct TimelineComparisonPanel::BeatPlace {
+    mg::roll::Viewport viewport;
+};
+
 TimelineComparisonPanel::TimelineComparisonPanel(StudioDocument* doc, QWidget* parent)
     : QWidget(parent), doc_(doc), beforeDoc_(std::make_unique<StudioDocument>()), afterDoc_(std::make_unique<StudioDocument>()) {
     setObjectName("timelineComparePanel");
@@ -224,6 +228,7 @@ void TimelineComparisonPanel::compareSongs(const Composition& before, const Comp
     beforeView_->setAccessibleName(tr("Before: %1").arg(beforeLabel));
     afterView_->setAccessibleName(tr("After: %1").arg(afterLabel));
     diff_->setPlainText(q(cmp_.text()));
+    beatPlace_.reset();  // it belonged to the versions shown before
     fitLonger();
     strip_->setComparison(&cmp_, &afterDoc_->comp(), afterView_);
     setStatus(cmp_.identical() ? tr("The two versions are identical.")
@@ -248,9 +253,15 @@ void TimelineComparisonPanel::setTimeAxis(bool time) {
     }
     if (time == timeAxis()) return;
     const auto axis = time ? ArrangementTimelineView::Axis::Time : ArrangementTimelineView::Axis::Beats;
+    if (time) beatPlace_ = std::make_unique<BeatPlace>(BeatPlace{afterView_->viewport()});
     beforeView_->setAxis(axis);
     afterView_->setAxis(axis);
-    fitLonger();
+    if (!time && beatPlace_) {
+        afterView_->setViewport(beatPlace_->viewport);
+        syncFrom(afterView_);
+    } else {
+        fitLonger();
+    }
     setStatus(message_);
 }
 

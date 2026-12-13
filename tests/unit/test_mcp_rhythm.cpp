@@ -109,6 +109,7 @@ private slots:
     void applyKeepsMeterAndLength();
     void applyRefusals();
     void fillBeforeSectionLastBarOnly();
+    void additiveDrumsReachable();
 };
 
 void TestMcpRhythm::toolsRegistered() {
@@ -470,6 +471,41 @@ void TestMcpRhythm::fillBeforeSectionLastBarOnly() {
     QVERIFY(!undo.structured["project_changed"].asBool());
     QCOMPARE(s->candidates.size(), std::size_t{0});
     QCOMPARE(mgl::revisionOf(s->open.at(o.project).project), o.revision);
+}
+
+// MG-3497 (lead 2026-12-12 23:48): the AI reaches the additive pattern through rhythm.drums: in 7/8 from bar 1 with
+// additive_groups [3,2,2] and hats_per_unit 2 the kicks fall on eighths 1, 4 and 6 of each bar and there are 14
+// hats per bar; hats_per_unit without groups, groups with a style, and groups that do not fill the bar are
+// refused. Written and compiled, not run.
+void TestMcpRhythm::additiveDrumsReachable() {
+    mgtest::McpWorkspaceFixture f({});
+    const Meter m{7, 8, 1, 2};
+    JsonArray g{Json(3), Json(2), Json(2)};
+    auto r = f.call("rhythm.drums", with(passageArgs(m), {{"seed", Json(1)}, {"additive_groups", Json(g)}, {"hats_per_unit", Json(2)}}));
+    QVERIFY2(!r.isError, r.text.c_str());
+    int kicks = 0, hats = 0;
+    for (const auto& n : r.structured["notes"].asArray()) {
+        const std::int64_t in = n["start"].asInt() % barTicks(m);
+        if (n["pitch"].asInt() == 36) {
+            ++kicks;
+            QVERIFY(in == 0 || in == 720 || in == 1200);
+        }
+        if (n["pitch"].asInt() == 42) ++hats;
+    }
+    QCOMPARE(kicks, 6);
+    QCOMPARE(hats, 28);
+    QVERIFY(r.structured["provenance"]["params"]["style"].asString().rfind("additive 3+2+2", 0) == 0);
+    QVERIFY(f.call("rhythm.drums", with(passageArgs(m), {{"seed", Json(1)}, {"hats_per_unit", Json(2)}})).isError);
+    QVERIFY(f.call("rhythm.drums", with(passageArgs(m), {{"seed", Json(1)}, {"additive_groups", Json(g)}, {"style", Json("rock")}})).isError);
+    // Lead 2026-12-13 00:53: energy, ghost_notes and fill_at_end are refused with additive_groups and not listed as used.
+    QVERIFY(f.call("rhythm.drums", with(passageArgs(m), {{"seed", Json(1)}, {"additive_groups", Json(g)}, {"energy", Json(0.5)}})).isError);
+    QVERIFY(f.call("rhythm.drums", with(passageArgs(m), {{"seed", Json(1)}, {"additive_groups", Json(g)}, {"ghost_notes", Json(0.2)}})).isError);
+    QVERIFY(f.call("rhythm.drums", with(passageArgs(m), {{"seed", Json(1)}, {"additive_groups", Json(g)}, {"fill_at_end", Json(true)}})).isError);
+    const Json& used = r.structured["provenance"]["params"];
+    QVERIFY(!used.contains("energy") && !used.contains("ghost_notes") && !used.contains("fill_at_end"));
+    QCOMPARE(used["hats_per_unit"].asInt(), std::int64_t{2});
+    JsonArray wrong{Json(2), Json(2)};
+    QVERIFY(f.call("rhythm.drums", with(passageArgs(m), {{"seed", Json(1)}, {"additive_groups", Json(wrong)}})).isError);
 }
 
 MG_QTEST_MAIN(test_mcp_rhythm, TestMcpRhythm)

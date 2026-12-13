@@ -15,13 +15,13 @@ person and names the changed bars. Fail: the part commits silently over the new 
 
 Answered with documented, reversible defaults (no owner question needed).
 
-- Q: May the person commit the part anyway after the warning? â†’ A: No. The existing out-of-date refusal stays; they make a
+- Q: May the person commit the part anyway after the warning? → A: No. The existing out-of-date refusal stays; they make a
   new proposal (or re-prepare it, MG-1633, when nothing it read has changed).
-- Q: Does a key change before the part's first bar count? â†’ A: Only in the bars of the part: a changed key that still
+- Q: Does a key change before the part's first bar count? → A: Only in the bars of the part: a changed key that still
   applies there is named there, earlier bars are not listed.
-- Q: Which bars does a whole-song result have? â†’ A: From its first to its last changed note; the declared bars are used
+- Q: Which bars does a whole-song result have? → A: From its first to its last changed note; the declared bars are used
   when a proposal has them.
-- Q: Is a meter, form or note change reported too? â†’ A: No. This feature warns about harmony; other changes keep the
+- Q: Is a meter, form or note change reported too? → A: No. This feature warns about harmony; other changes keep the
   general message.
 
 ## User Scenarios & Testing *(mandatory)*

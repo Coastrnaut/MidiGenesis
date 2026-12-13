@@ -215,7 +215,7 @@ std::vector<DiagnosticSeed> buildSeeds() {
           {"LEADX", "SOLO", "TOP"}, {}, "-");
     }
     S("lint.directive.no_effect", "plan",
-      lintSong(kLintSections, "HARMONY loop { C | Am | F | G; <<VOICING>> {v} }\n", kLintTheme, kLintPad), {"OPEN", "CLOSE"}, {}, "-");
+      lintSong(kLintSections, "HARMONY loop { C | Am | F | G; <<VOICING>> {v} }\n", kLintTheme, "TRACK LEAD { ROLE LEAD; THEME HOOK; PROGRAM 81 }\n"), {"OPEN", "CLOSE"}, {}, "-");
     S("lint.names.duplicate", "plan", lintSong(std::string(kLintSections) + "SECTION <<{v}>> 8 BARS { TYPE VERSE; HARMONY loop }\n", kLintHarmony, kLintTheme, kLintPad),
       {"VERSE", "CHORUS"});
     S("lint.range.role_gate", "plan", lintSong(kLintSections, kLintHarmony, kLintTheme, std::string(kLintPad) + "TRACK <<{v}>> { ENGINE bass_octave; ROLE BASS; REGISTER C1..E2; PROGRAM 33 }"),
@@ -257,6 +257,9 @@ std::vector<DiagnosticSeed> buildSeeds() {
     S("mgl.compile.no_sections", "plan", "TRACK <<{v}>> { ROLE pad }", {"T", "LEAD", "PAD"}, "-", "-");
     S("mgl.compile.pickup_empty", "plan", "PICKUP <<1/4>>\n" + song + "TRACK L { ROLE lead; THEME T; CHANNEL {v} }", {"1", "2", "3"}, {}, "-");
     S("mgl.compile.unrealized", "plan", song + "TRACK <<{v}>> { ENGINE bass_octave; THEME T }", {"BASS", "LINE", "B2"}, {}, "-");
+    S("mgl.compile.voicing_heard", "plan",
+      "KEY C_MAJOR\nSECTION A 4 BARS\n<<HARMONY>> { C | Am | F | G; VOICING {v} }\nTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C2..C7 }",
+      {"CLOSE", "OPEN", "DROP2"}, {}, "-");
     S("mgl.compile.theme_loop", "plan",
       "KEY C_MAJOR\nTEMPO 100\nMETER 4/4\nSECTION A 4 BARS { HARMONY h }\nHARMONY h { C | Am | F | G }\n"
       "THEME T { MOTIF C5 E5 G5; RHYTHM 1/1 1/1 1/1 }\nTRACK <<{v}>> { ROLE lead; THEME T; FOLLOW HARMONY h }",

@@ -1,4 +1,5 @@
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/midi/song_marks.h"
 #include "midigenesis/core/call_guard.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
@@ -14,6 +15,7 @@
 #include <map>
 #include <optional>
 #include <set>
+#include <tuple>
 
 namespace mg::midi {
 
@@ -644,6 +646,14 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
 }
 
 namespace {
+// MG-1532: the text of an AI mark (exporter::AiProvenanceMark::text()), or nothing.
+std::optional<std::string> aiMarkText(const RawEvent& e) {
+    if (!e.isMeta() || e.metaType != 0x01) return std::nullopt;
+    std::string text(e.data.begin(), e.data.end());
+    if (text.rfind("MidiGenesis AI provenance:", 0) != 0) return std::nullopt;
+    return text;
+}
+
 TrackRole inferRole(int channel, int program) {
     if (channel == kPercussionChannel) return TrackRole::Drums;
     if (program < 8) return TrackRole::Piano;
@@ -670,6 +680,7 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
     // Pass 1: global meta from all tracks (format 0 puts everything in one track).
     struct PendingMeter { Tick tick; int num; int den; };
     std::vector<PendingMeter> meters;
+    std::vector<TempoChange> tempos;
     // OPP-14: the key and tempo count as declared only when the file has the event at tick 0.
     c.keyDeclared = false;
     c.tempoDeclared = false;
@@ -697,7 +708,7 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
                                                 " BPM kept as written",
                                             track, e.tick, std::to_string(us) + " us/quarter (" + bpm + " BPM)"});
                 }
-                c.timeMap.setTempoMicros(e.tick, us);
+                tempos.push_back({e.tick, us});
                 if (e.tick == 0) c.tempoDeclared = true;
             } else if (e.metaType == 0x58 && e.data.size() >= 2) {
                 // MG-879: the values the reader replaces are reported with what was used instead.
@@ -727,12 +738,13 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
             }
         }
     }
+    c.timeMap.setTempos(tempos);
     std::stable_sort(meters.begin(), meters.end(), [](const PendingMeter& a, const PendingMeter& b) { return a.tick < b.tick; });
     for (const auto& m : meters) {
         auto pos = c.timeMap.tickToBar(m.tick);
         if (pos.tickInBar != 0) {
             rep.warnings.push_back({"import.meter_misaligned", "time signature not on bar boundary; moved to next bar", -1, m.tick});
-            pos.bar += 1;
+            pos.bar = std::min(pos.bar + 1, kLastBar);
         }
         try {
             c.timeMap.setMeter(pos.bar, m.num, m.den);
@@ -744,18 +756,29 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
     auto barAtOrAfter = [&](Tick tick, bool& misaligned) {
         const auto pos = c.timeMap.tickToBar(tick);
         misaligned = pos.tickInBar != 0;
-        return pos.bar + (misaligned ? 1 : 0);
+        return std::min(pos.bar + (misaligned ? 1 : 0), kLastBar);
     };
     // F3-03 / MG-830: the exact key of a V3 "mg:key" text replaces the signature it agrees with on its track and tick.
-    for (auto& k : keys)
-        for (auto& kt : keyTexts)
-            if (!kt.used && kt.tick == k.tick && kt.track == k.track && kt.key) {
-                const WrittenKey w = v3KeySignature(*kt.key);
-                if (signatureKey(w.sf, w.minor) == k.key) {
-                    k.key = *kt.key;
-                    kt.used = true;
-                }
-            }
+    // MG-3550: the texts wait in one queue per tick, track and written signature. A signature takes texts until one names another
+    // scale than the signature itself; no further text can agree with it then.
+    using Place = std::tuple<Tick, int, int, std::string>;  // tick, track, tonic and scale of the written signature
+    std::map<Place, std::deque<PendingKeyText*>> textsAt;
+    for (auto& kt : keyTexts)
+        if (kt.key) {
+            const WrittenKey w = v3KeySignature(*kt.key);
+            const KeySignature written = signatureKey(w.sf, w.minor);
+            textsAt[{kt.tick, kt.track, written.tonic, written.scale}].push_back(&kt);
+        }
+    for (auto& k : keys) {
+        const KeySignature written = k.key;
+        const auto waiting = textsAt.find({k.tick, k.track, written.tonic, written.scale});
+        if (waiting == textsAt.end()) continue;
+        while (!waiting->second.empty() && k.key == written) {
+            k.key = *waiting->second.front()->key;
+            waiting->second.front()->used = true;
+            waiting->second.pop_front();
+        }
+    }
     for (const auto& kt : keyTexts)
         if (!kt.used)
             rep.warnings.push_back({"import.key_text_ignored",
@@ -764,18 +787,18 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
     // (latest tick); every key that is not kept is reported.
     std::stable_sort(keys.begin(), keys.end(), [](const PendingKey& a, const PendingKey& b) { return a.tick != b.tick ? a.tick < b.tick : a.track < b.track; });
     std::map<int, PendingKey> changes;  // bar -> kept key
+    std::size_t first = 0;              // the first key at the tick of keys[i]
     for (std::size_t i = 0; i < keys.size(); ++i) {
         const PendingKey& k = keys[i];
         if (i > 0 && keys[i - 1].tick == k.tick) {
-            // the first key of this tick (lowest track) is kept; find it
-            std::size_t first = i;
-            while (first > 0 && keys[first - 1].tick == k.tick) --first;
+            // the first key of this tick (lowest track) is kept
             if (!(keys[first].key == k.key))
                 rep.warnings.push_back({"import.key_conflict", "key " + keyLabel(k.key) + " on track " + std::to_string(k.track + 1) + " ignored; " +
                                                                     keyLabel(keys[first].key) + " on track " + std::to_string(keys[first].track + 1) +
                                                                     " at the same tick is kept", k.track, k.tick});
             continue;
         }
+        first = i;
         if (k.tick == 0) {
             c.key = k.key;
             c.keyDeclared = true;
@@ -836,7 +859,7 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
     for (std::size_t ti = 0; ti < smf.tracks.size(); ++ti) {
         std::string name;
         std::map<int, Track> byChannel;
-        std::set<int> programAtZero;  // F3-05: channels whose tick-0 program became the track program
+        std::set<int> hasProgram;  // channels that have had a program change
         std::map<std::pair<int, int>, std::deque<std::pair<Tick, int>>> open;  // (ch,pitch) -> (start,vel)
         Tick lastTick = 0;
         for (const auto& e : smf.tracks[ti].events) {
@@ -844,6 +867,8 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
             if (e.isMeta()) {
                 if (e.metaType == 0x03) name = std::string(e.data.begin(), e.data.end());
                 else if (isKeyText(e)) continue;  // F3-03: key information (pass 1), not an unsupported meta event
+                else if (isSongMark(e)) continue;  // MG-1527, MG-1532: chords (readChordMarks) and roles (markedRole)
+                else if (const auto mark = aiMarkText(e)) c.metadata["ai_provenance"] = *mark;
                 else if (e.metaType != 0x51 && e.metaType != 0x58 && e.metaType != 0x59 && e.metaType != 0x2F && e.metaType != 0x06) {
                     ++rep.droppedMeta;
                     rep.warnings.push_back({"import.meta_unsupported", "unsupported meta type " + std::to_string(e.metaType) + " not preserved", static_cast<int>(ti), e.tick});
@@ -881,8 +906,8 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
                 tr.notes.push_back(n);
             } else if (kind == 0xC0) {
                 // F3-05: the first tick-0 program is the track program even after tick-0 controls (bank select).
-                const bool earlierProgram = std::any_of(tr.controls.begin(), tr.controls.end(), [](const ControlEvent& ce) { return ce.type == ControlType::ProgramChange; });
-                if (e.tick == 0 && !earlierProgram && programAtZero.insert(ch).second) tr.program = e.data[0];
+                const bool firstProgram = hasProgram.insert(ch).second;
+                if (e.tick == 0 && firstProgram) tr.program = e.data[0];
                 else tr.controls.push_back({e.tick, ControlType::ProgramChange, e.data[0], 0});
             } else if (kind == 0xB0) {
                 tr.controls.push_back({e.tick, ControlType::ControlChange, e.data[0], e.data[1]});
@@ -913,14 +938,15 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
             tr.id = c.allocateId();
             for (auto& n : tr.notes) n.id = c.allocateId();
             const bool changesProgram = std::any_of(tr.controls.begin(), tr.controls.end(), [](const ControlEvent& ce) { return ce.type == ControlType::ProgramChange; });
-            if (!changesProgram && programAtZero.count(ch) == 0) rep.tracksWithoutProgram.push_back(tr.id);
-            tr.role = inferRole(ch, tr.program);
+            if (!changesProgram && hasProgram.count(ch) == 0) rep.tracksWithoutProgram.push_back(tr.id);
+            tr.role = markedRole(smf.tracks[ti], ch).value_or(inferRole(ch, tr.program));
             tr.name = name.empty() ? roleName(tr.role) : (byChannel.size() > 1 ? name + " ch" + std::to_string(ch + 1) : name);
             tr.engine = "import";
             tr.sortEvents();
             c.tracks.push_back(std::move(tr));
         }
     }
+    readChordMarks(smf, c, rep);
     c.metadata["source"] = "smf-import";
     // MG-879: bars from the start to the last event tick (a tick on a bar line ends the bar before it).
     if (fileEnd > 0) {

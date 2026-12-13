@@ -12,6 +12,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/generators/generators.h"
+#include "midigenesis/generators/pipeline.h"
 #include "midigenesis/generators/rhythm_guide.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/midi/smf.h"
@@ -153,6 +154,7 @@ Composition skeleton(const Composition& source, const std::vector<SourceSection>
     c.key = source.key;
     c.keyDeclared = source.keyDeclared;
     c.tempoDeclared = source.tempoDeclared;
+    if (const auto beats = source.metadata.find(gen::kBeatsMetadata); beats != source.metadata.end()) c.metadata.insert(*beats);  // MG-1645
     c.sections = toSections(sections);
     if (const auto* tuning = theory::tuningOfSong(source)) c.metadata[theory::kLowTunedMetadata] = tuning->id;  // MG-3549
     for (const auto& s : c.sections) {
@@ -293,6 +295,8 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
     } else if (meter.denominator == 8) {
         groups = defaultGroups(meter.numerator);
     }
+    if (req.additiveHatsPerUnit != 1 && groups.empty())  // MG-3497: never silently ignored
+        return R::fail("song_from_source.bad_groups", "hats_per_unit applies to the additive drums of an x/8 source only");
     if (req.pickupTicks < 0 || req.pickupTicks > src.timeMap.ticksPerBar(kSourceBars - 1))
         return R::fail("song_from_source.bad_pickup", "the pickup must be 0..one bar of ticks");
     if (req.pickupPolicy != "repeat" && req.pickupPolicy != "into_next")
@@ -328,10 +332,7 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
         c.tracks.push_back(std::move(o));
     }
     // Generated roles: the preset roles the source lacks, per listed section, with the song engine's runner steps.
-    gen::Context ctx;
-    ctx.timeMap = c.timeMap;
-    ctx.key = c.key;
-    ctx.chords = c.chords;
+    const gen::Context ctx = gen::contextFromComposition(c);
     const auto& reg = gen::GeneratorRegistry::builtin();
     RandomStream root(req.seed);
     for (const auto& rs : preset.value().roles) {
@@ -350,7 +351,7 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
             if (auto e = stop()) return *e;
             if (rs.role == TrackRole::Drums && !groups.empty()) {
                 // MG-1067: x/8 drums on the MG-1065 additive unit (eighth = unit), scaled like every generated part.
-                gen::AdditiveDrumSpec spec{groups, c.timeMap.ppq() / 2, s.startBar, s.bars};
+                gen::AdditiveDrumSpec spec{groups, c.timeMap.ppq() / 2, s.startBar, s.bars, req.additiveHatsPerUnit};
                 auto pat = gen::additiveDrumPattern(spec, c.timeMap);
                 if (!pat) return pat.error();
                 for (const auto& n : gen::scaleSectionVelocity(pat.value(), s.energy)) t.notes.push_back(n);

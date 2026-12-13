@@ -518,6 +518,15 @@ private slots:
         ab.stop();
         QVERIFY(ab.setStartBar(3).ok());
         QCOMPARE(ab.alignment(), exporter::AbAlignment::ElapsedTime);
+        // Stopped at bar 3 of the slower side (5.3 s): the other side plays from the same second, not from its own bar 3 (4 s).
+        if (ab.active() == AbSide::A) QVERIFY(ab.switchTo(AbSide::B).ok());
+        ab.stop();
+        const double landed = ab.position();
+        QVERIFY(landed > 5.0);
+        QVERIFY(ab.switchTo(AbSide::A).ok());
+        QVERIFY(ab.play().ok());
+        QVERIFY2(std::abs(ab.position() - landed) <= 0.05, qPrintable(QString::number(ab.position())));
+        ab.stop();
         QVERIFY(ab.setStartBar(1).ok());
         ab.cancel();
         QCOMPARE(choice->currentText(), QString("Same elapsed time"));

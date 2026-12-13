@@ -42,4 +42,19 @@ inline Page read(const std::string& text) {
     return page;
 }
 
+// The link end of a record's heading, as GitHub makes it: "## ADR 0002: MGL lives in the core" gives
+// "adr-0002-mgl-lives-in-the-core". Empty when the record has no heading.
+inline std::string headingAnchor(const std::string& record) {
+    const std::size_t at = record.compare(0, 3, "## ") == 0 ? 0 : record.find("\n## ");
+    if (at == std::string::npos) return {};
+    const std::size_t begin = at == 0 ? 3 : at + 4;
+    std::string out;
+    for (const char c : record.substr(begin, record.find('\n', begin) - begin)) {
+        if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '_') out += c;
+        else if (c >= 'A' && c <= 'Z') out += static_cast<char>(c - 'A' + 'a');
+        else if (c == ' ') out += '-';
+    }
+    return out;
+}
+
 }  // namespace mg::repo_check::decisions

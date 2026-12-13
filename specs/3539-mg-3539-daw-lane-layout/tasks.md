@@ -8,7 +8,7 @@ No setup task: new source files are found by the build.
 
 ## Phase 2: Foundational
 
-- [X] T001 Declare the layout, its limits and functions in `include/midigenesis/export/daw_layout.h`
+- [X] T001 Declare the layout, its limits and functions in `include/midigenesis/core/daw_layout.h`
 
 ## Phase 3: User Story 1 - One layout for every song
 
@@ -16,7 +16,7 @@ No setup task: new source files are found by the build.
 
 - [X] T002 [US1] Write `tests/core_standalone/daw_layout_check.cpp` (`core.daw_layout`): both shipped layouts, one written form, every refusal with lane and field, no product name (FR-001, FR-002, FR-005, FR-006)
 - [X] T003 [US1] Write `tests/cmake/lanes_layouts.cmake` (`cli.lanes.layouts`): list, show, copy, check, existing file (FR-003, FR-006, FR-007)
-- [X] T004 [US1] Implement format, check and shipped layouts in `src/export/daw_layout.cpp` (FR-001, FR-002, FR-005, FR-006)
+- [X] T004 [US1] Implement format, check and shipped layouts in `src/core/daw_layout.cpp` (FR-001, FR-002, FR-005, FR-006)
 - [X] T005 [US1] Implement list, show, check and copy in `src/cli/lanes_cli.cpp` and the dispatch in `src/cli/main.cpp` (FR-003)
 
 ## Phase 4: User Story 2 - Change a layout

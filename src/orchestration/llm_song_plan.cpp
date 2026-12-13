@@ -221,9 +221,6 @@ std::vector<PlanReason> kitFindings(const mgl::Document& doc, const theory::LowT
                          : std::string("add a TRACK with ROLE BASS and a REGISTER at or above E1"));
     if (!lead) add("plan.kit.no_lead", "", "the plan has no LEAD track", "add a TRACK with ROLE LEAD and a REGISTER");
     if (!harmonyPart) add("plan.kit.no_harmony_part", "", "the plan has no harmony part", "add a PAD, PIANO, CHORDS, STRINGS or ARPEGGIO track");
-    for (const auto& h : doc.harmonies)
-        if (h.voicing)
-            add("plan.kit.unrealised", at(h.loc), "HARMONY " + h.name + " uses VOICING, which is recorded but not realised", "leave VOICING out");
     for (const auto& sec : doc.sections) {
         const std::string type = upper(sec.type.value_or(""));
         const bool edge = type == "INTRO" || type == "OUTRO";

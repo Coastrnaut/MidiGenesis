@@ -15,10 +15,10 @@ try-another-seed action that produces a different take." A "take" here is a gene
 
 Answered with documented, reversible defaults (no owner question needed).
 
-- Q: Compare with the duplicate only or with every variant of the task? â†’ A: Every stored variant of the task.
-- Q: Does the studio repeat by itself? â†’ A: Only with the offline engine, at most 3 seeds; never with a provider engine.
-- Q: Is the new variant added to the old job? â†’ A: No, it is a job of its own; stored jobs do not change.
-- Q: Which limits apply? â†’ A: Those shown in the window at that moment, as for Generate.
+- Q: Compare with the duplicate only or with every variant of the task? → A: Every stored variant of the task.
+- Q: Does the studio repeat by itself? → A: Only with the offline engine, at most 3 seeds; never with a provider engine.
+- Q: Is the new variant added to the old job? → A: No, it is a job of its own; stored jobs do not change.
+- Q: Which limits apply? → A: Those shown in the window at that moment, as for Generate.
 
 ## User Scenarios & Testing *(mandatory)*
 

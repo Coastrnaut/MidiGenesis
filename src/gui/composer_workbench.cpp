@@ -439,6 +439,7 @@ void ComposerWorkbench::showPreview() {
     }
     const auto& d = pv.diff;
     s << tr("candidate revision: %1").arg(qs(pv.afterRevision));
+    for (const auto& n : pv.diagnostics) s << tr("note: %1").arg(qs(n.message));
     s << tr("notes: %1 added, %2 removed, %3 modified")
              .arg(static_cast<qulonglong>(d.notesAdded.size()))
              .arg(static_cast<qulonglong>(d.notesRemoved.size()))

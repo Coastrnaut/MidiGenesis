@@ -29,3 +29,8 @@ Each item was read against spec.md, plan.md and the contracts where there are an
 - CHK006: Met: nothing.
 - CHK007: Met: those of the layout test.
 - CHK008: Met: Commit is the Apply of the record.
+
+## Second review 2026-12-13
+
+All items were unticked and read again, with both new test slots and src/gui/section_edit_panel.h at hand. All eight are met: the refusal, the named
+track, the allowed case, "reachable", "collapsed", folding, the scales (those of the layout test) and Apply = Commit are in the spec, and the slots check them.

@@ -16,3 +16,5 @@ Read-only check of spec, plan and tasks on 2026-12-12.
 | A key switch key could also be a note of the part | medium | The layout check warns when a switch lies inside the range. |
 
 Coverage 6 of 6 requirements. No constitution conflict. No open critical finding.
+
+The documents were first written by script in one pass, and checked again on 2026-12-13; the result is in [amendments/001.md](amendments/001.md).

@@ -89,7 +89,7 @@ Counts are reported per kind and never summed.
 | `melody.constrained` | Generate a constrained melody | read_only | catalog.read | seed | anchors, bars, beam_width, bpm, chord_tones_on_strong_beats, chords, end_pitch_class, high, key, low, max_leap, meter, notes_per_beat, start_bar |
 | `melody.counterpoint` | Write first-species counterpoint | read_only | catalog.read | cantus, seed | bpm, high, key, low, meter, show_rejects, show_rules, start_bar, strict |
 | `melody.motif` | Generate a motif | read_only | catalog.read | seed | bars, bpm, chords, high, key, length, low, meter, start_bar |
-| `melody.phrase` | Develop a phrase pair | read_only | catalog.read | seed | bars_each, bpm, chords, high, key, length, low, meter, start_bar, type |
+| `melody.phrase` | Develop a phrase pair | read_only | catalog.read | seed | bars_each, bpm, cadence_on_chord, chords, high, key, length, low, meter, start_bar, type |
 | `melody.vary` | Vary a melodic line | read_only | catalog.read | notes, seed | bars, bpm, chords, high, key, low, meter, neighbor, octave, ornament, passing, start_bar, syncopation |
 | `metrics.catalog` | Browse the metric catalog | read_only | catalog.read | - | family, kind, limit, offset |
 | `metrics.styles` | List interpretation styles | read_only | catalog.read | - | - |
@@ -106,7 +106,7 @@ Counts are reported per kind and never summed.
 | `recipe.validate` | Validate a recipe | read_only | catalog.read | recipe | - |
 | `rhythm.accent` | Accent a line | read_only | catalog.read | notes, pattern | amount, bars, bpm, medium, meter, pulses, rotation, start_bar, steps, strong, weak |
 | `rhythm.apply` | Regenerate a drum region as a candidate | candidate_write | candidate.write, score.read | base_revision, project_id, seed, session_id, strategy, track | candidate_id, fill_before, from_bar, section, to_bar |
-| `rhythm.drums` | Generate a drum part | read_only | catalog.read | seed | bars, bpm, energy, feel_percent, fill_at_end, ghost_notes, meter, rules, start_bar, style |
+| `rhythm.drums` | Generate a drum part | read_only | catalog.read | seed | additive_groups, bars, bpm, energy, feel_percent, fill_at_end, ghost_notes, hats_per_unit, meter, rules, start_bar, style |
 | `rhythm.fill` | Generate a drum fill | read_only | catalog.read | - | bars, bpm, meter, start_bar, window_beats |
 | `rhythm.groove` | Apply a groove to a line | read_only | catalog.read | notes, seed | amount, bars, bpm, chords, feel, high, key, low, meter, start_bar, template |
 | `rhythm.polyrhythm` | Generate a polyrhythm | read_only | catalog.read | ratios | bars, bpm, cycle_bars, gate, meter, pitches, start_bar |

@@ -49,3 +49,7 @@ T001..T005 give the fair pair; T006..T008 make it visible for every pair.
 - [x] T015 Refuse a track whose name isn't unique before anything is stored (Edge Cases)
 - [x] T016 One self-test case for each wrong combination in `tests/core_standalone/fair_ab_check.cpp`, and the refusal after a failed save in `fairPairInPanel`
 - [x] T017 Compile the touched targets in Release without a warning
+
+## Phase 7: Convergence
+
+- [x] T018 Say that both sides have the same notes when the setting changed nothing, instead of refusing side B as "made the same way" (the store keeps equal notes once), in `src/orchestration/fair_ab.cpp` and `src/gui/compare_dock.cpp`, with the case `equal notes` in `tests/core_standalone/fair_ab_check.cpp` per Edge Cases (contradicts)

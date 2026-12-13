@@ -666,6 +666,8 @@ Context contextFromComposition(const Composition& c, int bar) {
     ctx.timeMap = c.timeMap;
     ctx.key = edit::keyInBar(c, bar);
     ctx.chords = c.chords;
+    const auto beats = c.metadata.find(kBeatsMetadata);
+    ctx.compoundBeats = beats != c.metadata.end() && beats->second == kDottedBeats;  // MG-1645
     return ctx;
 }
 

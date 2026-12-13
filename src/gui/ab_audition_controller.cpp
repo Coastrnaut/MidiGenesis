@@ -270,6 +270,7 @@ Status AbAuditionController::switchTo(AbSide side) {
     if (alignment_ == exporter::AbAlignment::ElapsedTime) {
         const double targetOrigin = plan_ ? plan_->originSeconds[static_cast<std::size_t>(indexOf(side))] : 0.0;
         plan = exporter::planElapsedSwitch(to, pos, wasPlaying, side, targetOrigin, loopA, loopB);
+        stopped_ = false;  // the next Play starts where this switch landed, not at the start bar
     }
     if (output_ == Output::ExternalMidi) {
         if (externalPlaying_ && midi_) midi_->stop();  // the boundary: safe reset before the other side

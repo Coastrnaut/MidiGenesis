@@ -16,13 +16,13 @@ only when the person approves it. Overlapping edits get no offer. History links 
 
 Answered with documented, reversible defaults (no owner question needed).
 
-- Q: Staged proposal or new branch? â†’ A: Staged proposal in the same window; the branch is left out (Assumptions).
-- Q: Does an edit to the hook count as an overlap? â†’ A: Yes, in the bars of the part. The part was made around the hook.
-- Q: What if the person added their own track of the same role? â†’ A: No offer; a second bass or drums track would be a
+- Q: Staged proposal or new branch? → A: Staged proposal in the same window; the branch is left out (Assumptions).
+- Q: Does an edit to the hook count as an overlap? → A: Yes, in the bars of the part. The part was made around the hook.
+- Q: What if the person added their own track of the same role? → A: No offer; a second bass or drums track would be a
   surprise. Making a new proposal says what is missing.
-- Q: How are both versions linked, since a version has one parent here? â†’ A: The parent is the version it was placed on,
+- Q: How are both versions linked, since a version has one parent here? → A: The parent is the version it was placed on,
   and the history text names both.
-- Q: Is the offer kept when the song changes again? â†’ A: It is checked again at every song change and again when chosen.
+- Q: Is the offer kept when the song changes again? → A: It is checked again at every song change and again when chosen.
 
 ## User Scenarios & Testing *(mandatory)*
 

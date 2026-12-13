@@ -39,3 +39,7 @@ T001, T002, T003, T004, then T005 and T006; T007..T010 last.
 ## Implementation strategy
 
 T001..T004 give the switch; T005 and T006 make the time view fully usable.
+
+## Phase 6: Convergence
+
+- [x] T011 Show the same bars again after time and back to beats when the musician had zoomed or scrolled before, in `src/gui/timeline_compare_panel.cpp`, with a zoom before the switch in `beatAndTimeViews` per SC-002 (contradicts)

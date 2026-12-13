@@ -70,6 +70,9 @@ struct ComposeRequest {
     // MG-1063 (F18-a): opt-in coordinated route: Drums generated before Bass, each section's bass guided by that
     // section's actual kick (bi_kick_guided/1), bass timing humanization off. false = the exact existing route.
     bool coordinatedKickBass = false;
+    // MG-3496 AC-2: on the coordinated route, the most bass notes per section (0 = no budget, the route unchanged); a
+    // report note names every kick whose bass note the budget dropped.
+    int kickBassBudget = 0;
     // MG-1543 theme reuse (opt-in; false = the exact existing route): on the theme track, every later section with an
     // earlier section's type and bar count restates that section's final notes, moved to its start, with strong-beat
     // notes re-fitted to the chords now under them (MG-621 snap). One report note per restated section.
@@ -88,6 +91,9 @@ struct ComposeRequest {
     // MG-2073 drums follow the bass (opt-in; false = the exact existing route): after every track is built, each
     // section's kicks are moved to the bass onsets on the eighth-note grid (kicksFollowBass); reported per section.
     bool drumsFollowBass = false;
+    // MG-1645 (opt-in; false = the exact existing route): in 6/8, 9/8 and 12/8 the pattern engines count dotted beats
+    // (Context::compoundBeats). `generate --beats dotted` switches it on; the song keeps it (kBeatsMetadata).
+    bool compoundBeats = false;
     // MG-1068 opt-in recipe seam: explicit roles (strategy, instrument, declared range, minimum energy, track name).
     // Empty = the preset roles path, unchanged. Non-empty: exactly these roles (`roles` must be empty, else
     // song.bad_roles); a role with low/high >= 0 passes that range to its engine and, after arrangement, pitched notes
@@ -125,16 +131,21 @@ std::vector<Note> restateSection(const std::vector<Note>& notes, const Context& 
 
 struct PadBassFinding {
     std::string code;
-    int bar = 0;    // absolute bar where the run or window starts
-    int pitch = 0;  // the repeated pitch
+    int bar = 0;     // absolute bar where the run or window starts
+    int pitch = 0;   // the repeated pitch
+    int endBar = 0;  // lead 2026-12-12 21:36: the bar after the run's last sounding bar, or the window's end bar
 };
 // wholeChord (pads, lead 2026-12-12): a run is not stuck while other pitches sound with it for at least 3/4 of its
 // span (a held chord), and an 8-bar window counts every pitch sounding in it, not only the new starts.
 std::vector<PadBassFinding> padBassFindings(const std::vector<Note>& notes, const TimeMap& tm, int startBar, int bars, bool wholeChord = false);
 std::string padBassReason(const PadBassFinding& f);  // "<code> bar <1-based bar> pitch <pitch>"
-// Returns `notes` unchanged when there is no finding; otherwise splits notes longer than 2 bars at 2-bar steps, gives a
-// note that continues a same-pitch run already 2 bars old the nearest other chord tone (else scale pitch) inside
-// [low, high], then re-pitches the last start of any single-pitch window left. Starts, durations and velocities kept.
+// Returns `notes` unchanged when there is no finding. Otherwise, only in the bars of the findings ([bar, endBar) of each;
+// lead 2026-12-12: notes starting elsewhere stay exactly as they were, so a good held chord is not struck again), splits
+// notes longer than 2 bars at 2-bar steps, gives a note that continues a same-pitch run already 2 bars old the nearest
+// other chord tone (else scale pitch) inside [low, high], then re-pitches the last start of each found single-pitch
+// window still left single-pitch, counting held notes as the check does (wholeChord). A new pitch is never the pitch of
+// the note that follows it, and the check runs again after each repair (at most 4 rounds) so no stuck line is left or
+// made beside the repaired bars (MG-1544 follow-up, lead 2026-12-13). Starts, durations and velocities kept.
 std::vector<Note> guardPadBassLine(std::vector<Note> notes, const Context& ctx, int startBar, int bars, int low, int high,
                                    bool wholeChord = false);
 // MG-2073: the kicks (GM 35/36) of `drums` in bars [startBar, startBar + bars) follow `bass`: in a bar where the bass
