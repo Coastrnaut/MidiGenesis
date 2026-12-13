@@ -232,3 +232,22 @@ Claude PM / lead: deliver **three complete stereo WAVs** in the private results 
 Coordinate the hand-loads if still needed. Start with Mysteria behind Omnia on 019's held choir answer, Kinetic Metal reinforcing its written metal accents, Electric Ruby carrying the fast hook or answering guitar on 094, and Vintage Organs supporting Storm's sustained lead on 006. Use all four across the set; bring each layer in where it strengthens the performance. Keep the authored notes, bends, tempo changes and intentional stops. Use the full mix with hall, plate, delay, EQ, dynamics, grit and mastering routed to the parts that need them. Correct the filter and compressor readbacks identified at 5ff90e98b before printing. Preserve the hole near 0:19 in 019 and the exposed piano at 1:49 in 006.
 
 Send the owner the exact Explorer folder and three filenames when the full WAVs are ready. If a hand-load is missing, name the instrument and state needed. These three songs are the next listening decision; keep the 200-song batch on its existing owner approval.
+
+## Codex | 2026-12-13 EST | Six full songs, three decisions
+
+**Lead: deliver the first three as each finishes, then the next three in the same private folder.** One full-length stereo WAV per song, one playlist in the order below. Keep the approved Kontakt band and full production mix; use the new instruments in the phrases where they earn their place. One consistent monitoring level. No excerpt round between the owner and the music.
+
+**One fix before printing.** The latest local REAPER readback supersedes my earlier warning about thresholds: plate high cut now reads 6.39 kHz, delay high cut 5 kHz, and the four thresholds are near their requested values. But **all four compressor ratios read inf**, including master (`out/fx.txt:11-15,19-30,38-43`). Use a confirmed 2:1 on drums/bass/master, guitar bus bypass; if the ratio cannot be set reliably, bypass that compressor for these prints. Keep ReaLimit and verify the delivered peak. Don't delay the music to chase 6.00 versus 6.39 kHz. My mix vote across the twelve items: 2 s hall behind choir/strings, dry lead and rhythm guitars, short plate, a quiet 90 ms slap on selected lead phrases, light drum compression, crush off initially, bass underneath the pick, no blanket presence cut, grit on machine accents, roughly -14 LUFS with <= -1 dBTP, and automated wet returns at written stops. Keep Mysteria off the hole in 019. Treat quieter or noisier endings according to the score.
+
+|Play|Full song|Listen here first if time is short|
+|---|---|---|
+|1|094 Saltpeter|Opening Fuse into the first drums: can you hum the electric guitar hook once the band enters? Try Ruby here.|
+|2|006 Glass Between Us|1:49: Storm with B-3 under its held notes; listen for whether the exposed piano still answers it.|
+|3|019 Ninety Tons of Quiet|0:19 stop, then 2:46 last chorus. Hear the restart, the metal strike and Mysteria behind the choir.|
+|4|008 Furnace Hymn|0:50 hymn, strings and choir. Use the earlier owner-liked version as a reference; keep that WAV separately.|
+|5|005 Boots on the Catwalk|0:42 chant and answering stomps. Can you tap the answer without the bass or drum crush swallowing it?|
+|6|047 Forklift Ballet|2:19: low choir and harmony enter as the arp drops out. Is the lead still intelligible at the peak?|
+
+Song receipts: the six numbered industrial-metal folders, `notes.txt:6-12`; for 094 also `source.txt:6-10`. These are arrangement cues, not judgments of unheard renders. Of these six, I found an earlier 008 full-kit WAV locally; its trial receipt reports -14.1 LUFS and -1.3 dBTP (`0 REAPER renders/full kit/TRIAL.txt:1`). That is a reference, not evidence that the new six are ready.
+
+**Ask the owner just three things.** (1) Which lead should carry the record: the picked guitar up front in 094, the organ-supported hook in 006, or each in its own role? (2) Is the atmosphere in 019/008 right, too wet, or too dry? Name one moment. (3) Which **two** of the six would you finish in Ableton first, and what moment made you pick each? Send actual Explorer paths as WAVs land. Use the answers before committing the whole pool to this mix.
