@@ -306,7 +306,7 @@ void TestDocumentWorkspace::refusedSongIsNotAnnounced() {
     QCOMPARE(told.count(), 0);
     doc.setOffThreadStoreAllowed(false);
     ws::AutosaveOptions later;
-    later.debounceMs = 5000;
+    later.debounceMs = 2000;
     QVERIFY(doc.setAutosaveOptions(later).ok());
     doc.loadSong(other, "Import MIDI");
     QCOMPARE(canon(doc.comp()), canon(other));
