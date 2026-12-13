@@ -17,6 +17,12 @@ work is done. Evaluated on 2026-12-12 at the lead's request.
 - [ ] CHK006 - Does each failure have its own reason that a planted case can compare? [Measurability, Spec SC-002, contract]
 - [ ] CHK007 - Are the parts left to people (recounting numbers, applying, free-text proposals) named? [Scope, Spec Assumptions]
 
+## Questions added on 2026-12-13
+
+- [ ] CHK008 - Is it said on which branch the review files lie and who runs the check there? [Dependency, Spec §FR-004, Amendment 001]
+- [ ] CHK009 - Is it clear whether the old text must stand in the named place or anywhere in the target file? [Ambiguity, Spec §FR-005]
+- [ ] CHK010 - Is it said how differences in line ends are treated? [Clarity, Spec §FR-005]
+
 ## Notes
 
 - Evaluated on 2026-12-12 against spec.md and plan.md.
