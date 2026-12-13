@@ -744,6 +744,7 @@ int checkRemovedTracksAgainstOracle() {
                 }
             }
         }
+        if (t == base.tracks[static_cast<std::size_t>(removed)]) continue;  // an added note was taken away again: nothing changed
         const bool mine = rng() % 2 == 0;  // which of the two is the current version
         const StagedMerge staged = mine ? mergeOf(base, changed, gone) : mergeOf(base, gone, changed);
         CHECK(staged.conflicts.size() == 1);
