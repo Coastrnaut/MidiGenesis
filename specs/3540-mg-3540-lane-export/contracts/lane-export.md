@@ -25,6 +25,3 @@ Refusals: `lanes.empty` (no notes), `lanes.assign` (unknown part or lane), `lane
 
 Tool `export.lanes` (needs the export permission): the project or candidate, `layout` (a shipped name, or the text of a layout file), `keep_empty`, `keep_sounds`, `exclude_muted`, `assign`
 (list of part and lane); returns the file as base64 text with its hash and the same report. Nothing is written to disk.
-
-Song plan: the header line `CHANNELS REPEAT` gives a melodic track without a free channel one of the channels 1 to 9 and 11 to 16 again, in order. Without it
-`mgl.arr.too_many_tracks` stays, and its hint names the line.

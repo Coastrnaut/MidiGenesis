@@ -14,7 +14,7 @@
 - [X] CHK003 Is a doubled note defined by key, part and distance in time? [Clarity, Spec §Clarifications]
 - [X] CHK004 Are muted parts, empty songs and existing files addressed? [Edge Case, Spec §Edge Cases]
 - [X] CHK005 Do the default for sounds and the request to keep them avoid a conflict? [Consistency, Spec §FR-007, §FR-008]
-- [X] CHK006 Is the plan statement limited to new plans, so that stored songs are safe? [Coverage, Spec §FR-011]
+- [X] CHK006 Is the treatment of song plans with many tracks assigned to a feature? [Scope, Spec §Relation to other features]
 - [X] CHK007 Can completeness of the notes be measured? [Measurability, Spec §SC-002]
 
 ## Notes

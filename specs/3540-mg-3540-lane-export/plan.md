@@ -14,7 +14,7 @@ Parts are placed on lanes by fixed rules; a temporary song with one track per la
 
 **Storage**: the files named in the contract
 
-**Testing**: CTest: `core.lane_export`, `cli.lanes.export`, `core.mgl_repeat_channels`; written and compiled, not run in this build phase
+**Testing**: CTest: `core.lane_export`, `cli.lanes.export`; written and compiled, not run in this build phase
 
 **Target Platform**: all; Windows x64 is the record platform
 
@@ -43,7 +43,6 @@ Re-checked after design: no violation.
 include/midigenesis/export/lane_export.h, src/export/lane_export.cpp      # placing, joining, report
 src/cli/lanes_cli.cpp                                                    # lanes export
 src/mcp/tools/export_tools.cpp                                           # export.lanes
-src/mgl/                                                                 # CHANNELS REPEAT (own part, last)
 ```
 
 **Structure Decision**: small files beside the existing exporters; the commands have their own source file.

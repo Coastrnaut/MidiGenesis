@@ -14,10 +14,9 @@ Read-only check of spec, plan and tasks on 2026-12-12.
 | FR-008 | T002, T004 |
 | FR-009 | T005, T006 |
 | FR-010 | T003, T005, T007 |
-| FR-011 | T009, T010 |
 
 | Finding | Severity | Result |
 |---|---|---|
 | Two parts on one lane lose the second part's bend when both bend | medium | A track has one course only. The report names the part and the count; an assignment to another lane avoids it. |
 
-Coverage 11 of 11 requirements. No constitution conflict. No open critical finding.
+Coverage 10 of 10 requirements. No constitution conflict. No open critical finding.

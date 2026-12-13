@@ -27,7 +27,6 @@ Answered with documented, reversible defaults (no owner question needed).
 - Q: When are two notes one doubled note? → A: Same key, different parts of one lane, starts not more than a 64th note apart. Inside one part nothing is joined.
 - Q: When do two parts share a lane? → A: When the same phrase recognises both, as "GTR L MUTE" and "GTR L OPEN", or when the musician assigns them. A part that another phrase or
   only its role brings to an occupied lane gets its own track after the lanes.
-- Q: How does a song plan say that it is for a DAW? → A: By the word `REPEAT` in its channel setting; the exact form is in the plan documents. Nothing is derived from the number of tracks.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -60,23 +59,16 @@ The musician decides that the voice line belongs on the lead lane.
 1. **Given** a part without a lane, **When** it is assigned to lane 17, **Then** its notes are on lane 17 and the report says "assigned".
 2. **Given** an assignment to a lane that does not exist, **When** the export is asked for, **Then** it is refused and nothing is written.
 
-### User Story 3 - Plan a song with more than 15 melodic tracks (Priority: P3)
-
-A song plan for a DAW may name 20 or 30 tracks; channel numbers then repeat.
-
-**Why this priority**: today such a plan is refused, although a DAW does not need different channels.
-
-**Independent Test**: compile a plan with 20 melodic tracks that says that it is for a DAW, and the same plan without that statement.
-
-**Acceptance Scenarios**:
-
-1. **Given** a plan with 20 melodic tracks that says it is for a DAW, **When** it is compiled, **Then** the song has 20 tracks and no refusal.
-2. **Given** the same plan without the statement, **When** it is compiled, **Then** it is refused as today, and the message names the statement.
-
 ### Edge Cases
 
 - Two parts on one lane play the same key at the same moment, as a layered guitar does: one note is written, as long and as loud as the longer and the louder one; the report counts it.
-- Two parts on one lane both move the same controller: a track can hold one course only; the first part's is written and the report names the other.
+- Two parts on one lane both move the same controller: a track can hold one course only; the first part's is written and the report names the other, and says which
+  courses of one part now act on both. The pitch bend and the parameter numbers count as one course.
+- A part of a lane plays a key again while the same key of another part still sounds: the earlier note ends early and the report counts it.
+- A drum part and another part fit the same lane: the drum part gets it; they share a lane only when the musician assigns both. Several drum parts share the lanes of
+  their drum groups.
+- The report file, the song, the layout and the output: no file that is read is ever written over, and other existing files only on request; every path is checked first.
+- A song that is named like the tempo file: the tempo file gets another name.
 - A muted part is exported and marked as muted in the report; it can be left out on request.
 - A song without notes: refused, nothing written.
 - An existing file: refused unless replacing is asked for.
@@ -103,8 +95,6 @@ A song plan for a DAW may name 20 or 30 tracks; channel numbers then repeat.
   of its own or the export MUST be refused. The report MUST state which.
 - **FR-009**: The export MUST be offered as a command and as a tool for AI clients, which returns the file and writes nothing to disk.
 - **FR-010**: A refused or failed export MUST leave no file. The song MUST NOT change, nothing MUST be sent anywhere, and every existing export MUST keep its bytes.
-- **FR-011**: A song plan that says it is for a DAW MUST compile with more than 15 melodic tracks, and the two other places that give out channels (building a song, building
-  one from a source song) MUST follow the same statement in the song; a plan without it and every stored song MUST behave as before.
 
 ## Success Criteria *(mandatory)*
 
@@ -129,4 +119,6 @@ A song plan for a DAW may name 20 or 30 tracks; channel numbers then repeat.
 | MG-3481 clip start bend | Separate: it is about section clips. Lane files start at bar 1, so they hold every bend from the beginning. |
 | MG-3482 one part as a clip with an audition sound | Separate: one part and one section with a sound file. Nothing of it is built here. |
 | MG-2246 export without program changes | Its option for the production export is built here and used by both. |
+| MG-3546 more than 15 melodic tracks in song plans | Its own feature; this export has no such limit. |
+| MG-3541 note maps | Uses the same tracks. |
 | MG-3543 writing into a Live set | A study only; not used here. |
