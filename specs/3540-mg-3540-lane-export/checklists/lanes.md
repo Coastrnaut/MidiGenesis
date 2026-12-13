@@ -19,4 +19,5 @@
 
 ## Notes
 
-- All items were met by the spec as written after `/speckit-clarify`; no spec change was needed.
+- The spec was changed after a review on 2026-12-12 (two forms, kinds of lanes, channels, one tempo source, relation to other features). All items were read again against the
+  new text.

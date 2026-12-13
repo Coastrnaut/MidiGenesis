@@ -2,7 +2,7 @@
 
 ## R1 Reuse of the MIDI writer
 
-- Decision: The lanes become tracks of a temporary copy of the song, which the usual writer turns into a file; program changes are taken out afterwards.
+- Decision: The lanes become tracks of a temporary copy of the song, which the production export (MG-295) writes as song file, stems and `stems.json`.
 - Rationale: Tempo, metre, key, markers and the rule for overlapping notes stay the same everywhere.
 - Alternatives considered: An own writer: a second place for the same rules.
 

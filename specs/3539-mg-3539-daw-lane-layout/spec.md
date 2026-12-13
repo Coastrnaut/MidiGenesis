@@ -59,7 +59,7 @@ The musician renames a lane, gives it a range, a colour or words to recognise it
 
 ### Functional Requirements
 
-- **FR-001**: A layout MUST hold a name, a title and 1 to 64 lanes; each lane MUST have a unique number from 1 to 99 and a unique name, and MAY have roles, drum groups, words to recognise parts, a colour, a note range, a note map and key switches.
+- **FR-001**: A layout MUST hold a name, a title and 1 to 64 lanes; each lane MUST have a unique number from 1 to 99 and a unique name, and MAY have a description, roles, drum groups, words to recognise parts, a colour, a note range, a note map and key switches.
 - **FR-002**: Two layouts MUST be shipped: "industrial-26" with the 26 lanes of the owner's album list, and "general-14". Neither may name a product.
 - **FR-003**: Commands MUST list, show, check and copy layouts.
 - **FR-004**: Commands MUST change one lane, add a lane and remove a lane of a layout file; every other value MUST stay as it was.

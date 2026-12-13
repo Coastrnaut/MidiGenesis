@@ -6,7 +6,8 @@
 
 **Status**: Draft
 
-**Input**: MG-3540: any song is exported to one MIDI file with one named track per lane of a layout, in fixed order, without a limit of 16 parts.
+**Input**: MG-3540: any song is exported with one named track per lane of a layout, in fixed order, without a limit of 16 parts: as one file, and as a folder with one
+file per lane.
 
 The owner, 2026-12-12: "i want to be able to build large comprehesive multlayered songs for an album in ableton ... export like 20 layers for each midi file ... 20 or 30 reusable instrutment configs in ableton ... i also need the midis to have more channels".
 
@@ -17,9 +18,15 @@ The owner, 2026-12-12: "i want to be able to build large comprehesive multlayere
 Answered with documented, reversible defaults (no owner question needed).
 
 - Q: What happens to a part without a lane? → A: It is written after the lanes, so no music is lost, and the report names it.
-- Q: Which channel do the lanes use? → A: All use channel 1, the one a fresh instrument listens to. The request to keep sounds restores the parts' channels and program changes.
+- Q: Which channels do the lanes use? → A: A track and a channel are different things. Drum lanes use channel 10, the others take 1 to 9 and 11 to 16 in turn and start again
+  after 15. A DAW plays each track with its own instrument, so that is harmless there; the report says when channels repeat. With the request to keep sounds the
+  file is meant for one synthesizer, so more than 15 such lanes are refused.
+- Q: Is this a second export beside the production export? → A: No. The lanes become the tracks of a temporary song, and the production export writes it: the song file,
+  the stems and `stems.json`. See "Relation to other features".
+- Q: Where is the tempo? → A: In the song file. The lane files hold none, and a small file `tempo.mid` holds the same tempo and metre for a person who imports only lane files.
 - Q: When are two notes one doubled note? → A: Same key, different parts of one lane, starts not more than a 64th note apart. Inside one part nothing is joined.
-- Q: May two parts share a lane because they have the same role? → A: No. A role fills a free lane only; words and assignments may put several parts on one lane on purpose.
+- Q: When do two parts share a lane? → A: When the same phrase recognises both, as "GTR L MUTE" and "GTR L OPEN", or when the musician assigns them. A part that another phrase or
+  only its role brings to an occupied lane gets its own track after the lanes.
 - Q: How does a song plan say that it is for a DAW? → A: By the word `REPEAT` in its channel setting; the exact form is in the plan documents. Nothing is derived from the number of tracks.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -79,17 +86,22 @@ A song plan for a DAW may name 20 or 30 tracks; channel numbers then repeat.
 
 ### Functional Requirements
 
-- **FR-001**: The export MUST write one type 1 MIDI file: first the tempo, metre, key and section markers, then one track per lane in the order and with the number and name of the layout.
+- **FR-001**: The export MUST offer two forms with the same music: one type 1 MIDI file with the tempo, metre, key and section markers and then one track per lane, in the order
+  and with the number and name of the layout; and a folder with that file and one file per lane with music. Every file MUST start at bar 1 with its silence kept.
+  In the folder only the song file and `tempo.mid` may hold tempo and metre.
 - **FR-002**: A part MUST be placed by, in this order: an assignment of the musician; the words of a lane that are in the part's name, most words first; the drum group of each note for drum parts; a lane of the same role that has no part yet.
 - **FR-003**: A part or drum group without a lane MUST be written on a track of its own after the lanes.
 - **FR-004**: Every note of the exported parts MUST be written, except that a note doubled by another part on the same lane MUST be written once; the report MUST count these.
-- **FR-005**: The report MUST say for every part where it went and why, for every lane how many notes it has, and everything that was not written.
+- **FR-005**: The report MUST say for every lane whether it holds a part, a split of a drum kit, a double of another lane or nothing; a lane whose notes equal those of another
+  lane MUST be named as its double. It MUST also say for every part where it went and why, for every lane how many notes it has, and everything that was not written.
 - **FR-006**: Empty lanes MUST be left out by default and kept on request; a lane's number MUST stay the same either way.
-- **FR-007**: The number of lanes with music MUST NOT be limited to 16; all lanes MUST use the same channel by default, so that each track stands alone.
-- **FR-008**: Program changes and bank selects MUST be left out by default, because the instruments are chosen in the DAW; on request they and the parts' channels MUST be kept. The report MUST state which.
+- **FR-007**: The number of lanes with music MUST NOT be limited to 16; channels MUST repeat only between tracks of a file that is meant for a DAW, and the report MUST say so.
+- **FR-008**: Program changes and bank selects MUST be left out by default, because the instruments are chosen in the DAW; on request they MUST be kept, and then every lane that is no drum lane MUST have a channel
+  of its own or the export MUST be refused. The report MUST state which.
 - **FR-009**: The export MUST be offered as a command and as a tool for AI clients, which returns the file and writes nothing to disk.
 - **FR-010**: A refused or failed export MUST leave no file. The song MUST NOT change, nothing MUST be sent anywhere, and every existing export MUST keep its bytes.
-- **FR-011**: A song plan that says it is for a DAW MUST compile with more than 15 melodic tracks; a plan without this statement and every stored song MUST behave as before.
+- **FR-011**: A song plan that says it is for a DAW MUST compile with more than 15 melodic tracks, and the two other places that give out channels (building a song, building
+  one from a source song) MUST follow the same statement in the song; a plan without it and every stored song MUST behave as before.
 
 ## Success Criteria *(mandatory)*
 
@@ -101,5 +113,17 @@ A song plan for a DAW may name 20 or 30 tracks; channel numbers then repeat.
 
 ## Assumptions
 
-- The DAW names its tracks after the track names in the file. No DAW is started or tested here.
+- The DAW names its tracks after the track names in the file. No DAW is started or tested here. Where Ableton Live takes the tempo from, and whether a tempo change survives
+  an import, is described from its manual and is untested in Live.
+- Sound previews and live output keep their limit of 16 channels.
 - The window for this export comes later.
+
+## Relation to other features
+
+| Feature | Relation |
+|---|---|
+| MG-295 production export | Extended, not copied: its song file, stems and `stems.json` are written from the lane tracks. |
+| MG-3481 clip start bend | Separate: it is about section clips. Lane files start at bar 1, so they hold every bend from the beginning. |
+| MG-3482 one part as a clip with an audition sound | Separate: one part and one section with a sound file. Nothing of it is built here. |
+| MG-2246 export without program changes | Its option for the production export is built here and used by both. |
+| MG-3543 writing into a Live set | A study only; not used here. |

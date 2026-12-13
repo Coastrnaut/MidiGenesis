@@ -8,6 +8,7 @@
 | lanes | 1 to 64, unique numbers, unique names, written in number order |
 | lane.number | 1 to 99 |
 | lane.name | 1 to 48 characters, no control characters |
+| lane.description | up to 120 characters, for the musician |
 | lane.roles | track roles of the program, or empty |
 | lane.drums | any of kick, snare, hats, cymbals, toms, percussion; each group in at most one lane |
 | lane.words | up to 24 phrases of 1 to 48 characters |

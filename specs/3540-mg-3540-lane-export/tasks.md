@@ -8,7 +8,7 @@ No setup task: new source files are found by the build.
 
 ## Phase 2: Foundational
 
-- [ ] T001 Declare the export, its options and its report in `include/midigenesis/export/lane_export.h`
+- [ ] T001 Add `programChanges` and the lane pack (stem names, tempo file, `lane_layout`) to `src/export/production_midi.cpp` (FR-001, FR-008) and declare the export, its options and its report in `include/midigenesis/export/lane_export.h`
 
 ## Phase 3: User Story 1 - One file for the DAW set
 
@@ -32,7 +32,8 @@ No setup task: new source files are found by the build.
 **Independent test**: the first task of this phase.
 
 - [ ] T009 [US3] Write `tests/core_standalone/mgl_repeat_channels_check.cpp` (`core.mgl_repeat_channels`): 20 tracks with and without the line, written form, plan as JSON (FR-011)
-- [ ] T010 [US3] Add the header line to parser, writer, JSON form, schema and channel assignment in `src/mgl/` (FR-011)
+- [ ] T010 [US3] Add the header line to parser, writer, JSON form, schema and channel assignment in `src/mgl/`, and follow the statement in `src/core/validate.cpp` and
+  `src/arrange/song_from_source.cpp` (FR-011)
 
 ## Phase 6: Polish
 
