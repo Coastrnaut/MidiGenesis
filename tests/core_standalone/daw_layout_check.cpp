@@ -37,6 +37,7 @@ int shippedLayouts() {
                 for (const auto& d : lane.drums) lanes += d == group ? 1 : 0;
             CHECK(lanes == 1);
         }
+        for (const auto& lane : l.value().lanes) CHECK(lane.noteMap.empty() && lane.keySwitches.empty());  // MG-3541
         const auto again = parseLayout(layoutText(l.value()));
         CHECK(again.ok());
         CHECK(again.value() == l.value());
