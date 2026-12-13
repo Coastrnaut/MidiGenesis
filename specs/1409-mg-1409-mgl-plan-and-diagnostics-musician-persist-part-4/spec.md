@@ -10,6 +10,14 @@ Musicians mostly want the same shape one scale step higher, D F A. The plan lang
 
 ## Clarifications
 
+### Session 2026-12-13
+
+The lead decided in advance that the documented default is taken where it can be changed later.
+
+- Q: Which word says the new move? → A: the same kind of item as the move by semitones, named DIATONIC, with a whole number of scale steps.
+- Q: What happens to a note outside the scale? → A: it moves with the scale note below it and keeps its distance to it.
+- Q: Is a warning or an error right for notes that leave the key? → A: a warning; many good pieces do this on purpose.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - The motif moves inside the key (Priority: P1)
