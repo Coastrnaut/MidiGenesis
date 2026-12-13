@@ -29,11 +29,11 @@ A musician plans an album with a set of instruments and a motif. When the songs 
 
 **Why this priority**: the run stops when its checks hold, so a check that is silently missing ends the work too early.
 
-**Independent Test**: run the album loop with a palette that covers the songs and a motif that one of them plays, and read the recorded check items.
+**Independent Test**: run the album loop with a palette that covers the songs and a motif that each of them plays, and read the recorded check items.
 
 **Acceptance Scenarios**:
 
-1. **Given** four songs, a palette with every instrument they use and a motif played in one song, **When** the loop checks the album, **Then** the record holds one
+1. **Given** four songs, a palette with every instrument they use and a motif played in each song, **When** the loop checks the album, **Then** the record holds one
    palette item per song and one motif item, all true, beside the six items for pairs, and the run is satisfied without a repair.
 2. **Given** that run repeated, **When** the records are compared, **Then** the items and the order percentile are the same.
 
@@ -43,7 +43,7 @@ When the songs use other instruments than planned, or the motif is in none of th
 
 **Why this priority**: a check proven only on good input may never fail.
 
-**Independent Test**: run the same songs with a palette none of them keeps and a motif none of them plays.
+**Independent Test**: run four songs with a palette none of them keeps and a motif none of them plays.
 
 **Acceptance Scenarios**:
 
@@ -66,7 +66,7 @@ The recorded check names where the album's order stands among all orders, and no
 
 ### Edge Cases
 
-- The motif is played in one song only: the item is true, because one use is more than chance explains here.
+- A motif in one song only can be within chance: the item then says false, by the rule of the motif map. This is why the good plan has it in each song.
 - An album without palette and motif: no such item exists, as today.
 
 ## Requirements *(mandatory)*
@@ -75,7 +75,7 @@ The recorded check names where the album's order stands among all orders, and no
 
 - **FR-001**: A test MUST run the album loop with a palette and a motif that the songs keep, and check that each expected item exists, is true, and that no other
   item exists.
-- **FR-002**: A test MUST run the same songs with a palette and a motif that they miss, and check that exactly the palette and motif items are false.
+- **FR-002**: A test MUST run the four development songs as they are with a palette and a motif that they miss, and check that exactly the palette and motif items are false.
 - **FR-003**: The test MUST confirm by its own reading of the notes that the motif is, or is not, in the songs.
 - **FR-004**: The test MUST check that the outcome is satisfied in the first case and not in the second, and that a failed item is never held.
 - **FR-005**: The recorded check MUST name the percentile of the album's own order among all orders, on the scale 0 to 100 of the order report; today the value is
@@ -95,5 +95,6 @@ The recorded check names where the album's order stands among all orders, and no
 
 - The product already makes the palette and motif checks; the feature adds their proof. Only the percentile needs a correction.
 - Records of earlier runs keep their empty value. A reader must go on accepting an empty percentile, which also stays right for fewer than two songs.
-- The four development songs of the existing album test are used again; one of them plays an eight-step riff, which serves as the planned motif.
+- The four development songs of the existing album test are used again; for the good plan each of them gets one more part that
+  plays the planned motif in its first verse.
 - The default relation plan is used, whose key and tempo relations are measured only and give no item, as the existing test states.
