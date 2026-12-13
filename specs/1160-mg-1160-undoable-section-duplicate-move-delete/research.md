@@ -11,3 +11,5 @@
 - **Decision**: refuse when a locked range of bars would change, with the same comparison the workspace uses at commit. **Rationale**: the
   workspace would refuse the commit anyway; the preview must not promise what the commit refuses.
 - **Found in the code**: no command line or MCP tool performs section edits; songs have no lyrics; sections are the only markers.
+- **Limit, not changed here**: at any tick but 0 the song model and the MIDI export place a program change before a bank select of the same tick. A bank
+  and program carried to the cut therefore need the next program change before the new bank sounds.

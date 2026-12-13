@@ -17,8 +17,8 @@
 
 ## Phase 3: Checks
 
-- [ ] T006 Add the row of the new test to tests/test-audit.tsv
-- [ ] T007 Compile mg_core, mg_gui and the touched test programs, warnings as errors
+- [X] T006 Add the row of the new test to tests/test-audit.tsv
+- [X] T007 Compile mg_core, mg_gui and the touched test programs, warnings as errors
 - [ ] T008 Run the tests (run deferred to the final test run)
 
 ## Dependencies
