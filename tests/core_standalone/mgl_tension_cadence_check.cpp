@@ -272,9 +272,9 @@ MG_TEST_MAIN(mgl_tension_cadence_check) {
         CHECK(shortSec.ok() && count(shortSec.diagnostics, kNoEffectCode, "/harmonies/0/cadences") == 1);
         auto themeOnly = run(kHead + "SECTION S 2 BARS\nHARMONY { V | I; CADENCE AUTHENTIC }\nTHEME M { MOTIF C5 D5 }\nTRACK L { ROLE LEAD; THEME M }\n");
         CHECK(themeOnly.ok() && count(themeOnly.diagnostics, kNoEffectCode, "/harmonies/0/cadences") == 1);
-        // VOICING keeps its warning
+        // VOICING is heard in the pad (MG-1518), so it has no warning
         auto voicing = run(kHead + "SECTION S 2 BARS\nHARMONY { V | I; VOICING OPEN; CADENCE AUTHENTIC }\n" + kTracks);
-        CHECK(voicing.ok() && count(voicing.diagnostics, kNoEffectCode, "/harmonies/0/voicing") == 1 &&
+        CHECK(voicing.ok() && count(voicing.diagnostics, kNoEffectCode, "/harmonies/0/voicing") == 0 &&
               count(voicing.diagnostics, kNoEffectCode, "/harmonies/0/cadences") == 0);
         // deterministic
         auto a = run(kHead + "SECTION S 4 BARS\nHARMONY { I | IV | V | I; CADENCE AUTHENTIC }\n" + kTracks, 5);

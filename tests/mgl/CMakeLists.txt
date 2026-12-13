@@ -128,6 +128,12 @@ target_link_libraries(mgl_pressure_check PRIVATE mg_core)
 mg_apply_flags(mgl_pressure_check)
 add_test(NAME backlog.cap_0103.ac01_express_pressure_mpe_mgl COMMAND mg_core_tests mgl_pressure_check)
 set_tests_properties(backlog.cap_0103.ac01_express_pressure_mpe_mgl PROPERTIES PASS_REGULAR_EXPRESSION "mgl_pressure_check: OK")
+# MG-1518, MG-1409, MG-1478: words of a plan that are heard. Written and compiled, not run.
+mg_test_program(mg_core_tests mgl_heard_words_check core_standalone/mgl_heard_words_check.cpp)
+target_link_libraries(mgl_heard_words_check PRIVATE mg_core)
+mg_apply_flags(mgl_heard_words_check)
+add_test(NAME backlog.cap_0172.ac02_mgl_voicing_drop2_realised COMMAND mg_core_tests mgl_heard_words_check voicing)
+set_tests_properties(backlog.cap_0172.ac02_mgl_voicing_drop2_realised PROPERTIES PASS_REGULAR_EXPRESSION "mgl_heard_words_check voicing: OK")
 # MG-1400: a theme written in 4/4 (THEME item METER) fits the bars of a 3/4 section.
 mg_test_program(mg_core_tests mgl_theme_meter_check core_standalone/mgl_theme_meter_check.cpp)
 target_link_libraries(mgl_theme_meter_check PRIVATE mg_core)

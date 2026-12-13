@@ -1,0 +1,130 @@
+// Words of a song plan that are heard. Cases: voicing (MG-1518).
+// Prints "mgl_heard_words_check <case>: OK" on success.
+#include "mg_test_main.h"
+
+#include <algorithm>
+#include <cstdio>
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/project.h"
+#include "midigenesis/midi/smf.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/directives.h"
+#include "midigenesis/mgl/parser.h"
+
+using namespace mg;
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+namespace {
+
+mgl::CompileResult play(const std::string& plan) {
+    const auto parsed = mgl::parseText(plan);
+    if (!parsed.ok()) {
+        for (const auto& d : parsed.diagnostics) std::fprintf(stderr, "%s\n", formatDiagnostic(d).c_str());
+        return {};
+    }
+    auto r = mgl::compile(*parsed.document);
+    if (!r.ok())
+        for (const auto& d : r.diagnostics) std::fprintf(stderr, "%s\n", formatDiagnostic(d).c_str());
+    return r;
+}
+
+std::string songHash(const Composition& c) { return sha256Hex(midi::writeSmf(midi::compositionToSmf(c))); }
+
+std::size_t warnings(const mgl::CompileResult& r, const std::string& code, const std::string& path) {
+    return static_cast<std::size_t>(std::count_if(r.diagnostics.begin(), r.diagnostics.end(), [&](const mgl::Diagnostic& d) {
+        return d.code == code && d.path == path && d.severity == mgl::Severity::Warning;
+    }));
+}
+
+// The different pitch classes of the chords of a track, each at its highest pitch, from the top down.
+std::map<Tick, std::vector<int>> voicesOf(const Track& t) {
+    std::map<Tick, std::vector<int>> all;
+    for (const auto& n : t.notes) all[n.start].push_back(n.pitch);
+    for (auto& [start, pitches] : all) {
+        std::sort(pitches.rbegin(), pitches.rend());
+        std::vector<int> voices;
+        for (const int p : pitches)
+            if (std::none_of(voices.begin(), voices.end(), [&](int v) { return (v - p) % 12 == 0; })) voices.push_back(p);
+        pitches = voices;
+    }
+    return all;
+}
+
+Note noteAt(Tick start, Tick length, int pitch) {
+    Note n;
+    n.start = start;
+    n.duration = length;
+    n.pitch = pitch;
+    return n;
+}
+
+int voicing() {
+    // The shapes, on one seventh chord written as B4 G4 E4 C4 with a doubled C3.
+    const std::vector<Note> chord = {noteAt(0, 480, 48), noteAt(0, 480, 60), noteAt(0, 480, 64), noteAt(0, 480, 67), noteAt(0, 480, 71)};
+    const std::map<std::string, std::vector<int>> want = {{"close", {48, 60, 64, 67, 71}},
+                                                          {"open", {48, 60, 76, 67, 71}},
+                                                          {"drop2", {48, 60, 64, 55, 71}},
+                                                          {"drop3", {48, 60, 52, 67, 71}},
+                                                          {"spread", {48, 48, 64, 67, 71}}};
+    for (const auto& [shape, pitches] : want) {
+        std::vector<Note> notes = chord;
+        if (shape == "spread") notes.erase(notes.begin());  // the doubled C3 is where the lowest voice goes
+        CHECK(mgl::applyVoicing(notes, shape, 0, 127) == 1);
+        const std::size_t skip = chord.size() - notes.size();
+        for (std::size_t i = 0; i < notes.size(); ++i) {
+            CHECK(notes[i].pitch == pitches[i + skip]);
+            CHECK(notes[i].start == 0 && notes[i].duration == 480 && notes[i].velocity == chord[i + skip].velocity);
+        }
+    }
+    // No room: the range, a note that still sounds (G3), and fewer than three different notes.
+    std::vector<Note> narrow = chord;
+    CHECK(mgl::applyVoicing(narrow, "drop2", 60, 72) == 0 && narrow == chord);
+    std::vector<Note> busy = {noteAt(0, 960, 55), noteAt(480, 480, 62), noteAt(480, 480, 67), noteAt(480, 480, 71)};
+    const std::vector<Note> busyBefore = busy;
+    CHECK(mgl::applyVoicing(busy, "drop2", 52, 71) == 0 && busy == busyBefore);
+    std::vector<Note> two = {noteAt(0, 480, 60), noteAt(0, 480, 64), noteAt(0, 480, 72)};
+    CHECK(mgl::applyVoicing(two, "drop2", 0, 127) == 0);
+
+    // A song: every chord has the second voice from the top an octave lower than with CLOSE, and another hash.
+    const std::string head = "MGL 1\nKEY C_MAJOR\nSECTION A 4 BARS\n";
+    const std::string pad = "TRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C2..C7 }\n";
+    const auto plain = play(head + "HARMONY { C | Am | F | G }\n" + pad);
+    const auto close = play(head + "HARMONY { C | Am | F | G; VOICING CLOSE }\n" + pad);
+    const auto drop2 = play(head + "HARMONY { C | Am | F | G; VOICING DROP2 }\n" + pad);
+    CHECK(plain.ok() && close.ok() && drop2.ok());
+    CHECK(songHash(*close.composition) != songHash(*drop2.composition));
+    CHECK(plain.composition->tracks[0].notes.size() == drop2.composition->tracks[0].notes.size());
+    CHECK(warnings(drop2, mgl::kNoEffectCode, "/harmonies/0/voicing") == 0);
+    const auto closeVoices = voicesOf(close.composition->tracks[0]), dropVoices = voicesOf(drop2.composition->tracks[0]);
+    CHECK(closeVoices.size() == dropVoices.size() && closeVoices.size() >= 4);
+    for (const auto& [start, voices] : closeVoices) {
+        CHECK(voices.size() >= 3 && voices.front() - voices.back() < 12);
+        std::vector<int> expected = voices;
+        expected[1] -= 12;
+        std::sort(expected.rbegin(), expected.rend());
+        CHECK(dropVoices.at(start) == expected);
+    }
+
+    // The word does nothing: no chord track, and a range without room.
+    const auto alone = play(head + "HARMONY { C | Am | F | G; VOICING DROP2 }\nTRACK B { ENGINE bass_octave; ROLE BASS }\n");
+    CHECK(alone.ok() && warnings(alone, mgl::kNoEffectCode, "/harmonies/0/voicing") == 1);
+    const auto tight = play(head + "HARMONY { C | Am | F | G; VOICING SPREAD }\nTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C4..E5 }\n");
+    CHECK(tight.ok() && warnings(tight, mgl::kNoEffectCode, "/harmonies/0/voicing") == 1);
+
+    std::printf("mgl_heard_words_check voicing: OK\n");
+    return 0;
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(mgl_heard_words_check, int argc, char** argv) {
+    const std::string which = argc > 1 ? argv[1] : "";
+    if (which == "voicing") return voicing();
+    std::fprintf(stderr, "unknown case '%s'\n", which.c_str());
+    return 2;
+}

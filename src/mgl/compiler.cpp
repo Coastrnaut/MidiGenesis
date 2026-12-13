@@ -150,7 +150,7 @@ void reportUnrealized(const Document& doc, std::vector<Diagnostic>& ds) {
                 note(ds, code, "track " + t.name + " in " + o.section + ": THEME is ignored because the IN block has an ENGINE", op + "/theme", at);
         }
     }
-    // MG-637: ENERGY ... TO, VARIATION, DEVELOPMENT, section TENSION and CADENCE are realized; VOICING (and the cases where a
+    // MG-637: ENERGY ... TO, VARIATION, DEVELOPMENT, section TENSION and CADENCE are realized (VOICING since MG-1518; the cases where a
     // realized directive cannot act) are warnings from directiveNoEffectDiagnostics.
     // MODULATE is realized (chord spelling and score key changes, research mismatch item 10): no note.
     for (std::size_t i = 0; i < doc.phrases.size(); ++i)
@@ -351,6 +351,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     const std::vector<CadencePoint> cadences = cadencePoints(doc, harm.spans);  // research mismatch item 14
     // MG-673 (R6-013): per cadence point, the check of every pitched ENGINE cell that plays it (track name, result).
     std::vector<std::vector<std::pair<std::string, CadenceCheck>>> cadenceChecks(cadences.size());
+    std::map<std::size_t, std::size_t> voicedChords;  // MG-1518: per harmony with VOICING that a chord track plays
     std::size_t total = 0, clipped = 0;
     // MG-1271: the key of a cell's random streams. Name (default) keeps today's "mgl/<track>/<section>" so every output
     // stays byte-identical; Position uses the track index and the index of the first section entry with that name, so
@@ -493,6 +494,11 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
             // MG-637 step above draws exactly as before).
             if (sec.tension)
                 gen::applyTensionShape(out1.notes, *sec.tension, at.role, ctx, in.low, in.high, root.substream(cellKey(cell) + "/tension_shape"));
+            // MG-1518: the voicing that the harmony of the section names, before CADENCE so that a cadence keeps its top voice.
+            if (followsVoicing(at.role))
+                for (std::size_t hi = 0; hi < doc.harmonies.size(); ++hi)
+                    if (const HarmonyStmt& h = doc.harmonies[hi]; h.voicing && h.name == sec.harmony.value_or("main"))
+                        voicedChords[hi] += applyVoicing(out1.notes, *h.voicing, in.low, in.high);  // starts at 0
             const bool pitchedRole = at.role != TrackRole::Drums && at.role != TrackRole::Percussion;
             for (std::size_t ci = 0; ci < cadences.size(); ++ci) {
                 const CadencePoint& cp = cadences[ci];
@@ -648,6 +654,13 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
              "give a pitched ENGINE track notes in the cadence bar and a register that holds the cadence target");
         ds.back().severity = Severity::Warning;
     }
+    for (const auto& [hi, chords] : voicedChords)
+        if (chords == 0) {
+            const HarmonyStmt& h = doc.harmonies[hi];
+            note(ds, kNoEffectCode, "harmony " + h.name + ": VOICING has no effect (no chord of three notes that start together has room for it)",
+                 idx("harmonies", hi) + "/voicing", h.loc, "widen the REGISTER of a chord track, or choose an engine that plays whole chords");
+            ds.back().severity = Severity::Warning;
+        }
     if (clipped > 0)
         note(ds, "mgl.compile.clipped", std::to_string(clipped) + " engine notes outside their section were dropped or shortened to the section end", "", doc.loc);
     for (std::size_t i = 0; i < doc.tracks.size(); ++i)

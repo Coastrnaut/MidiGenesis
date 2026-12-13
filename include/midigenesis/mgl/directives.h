@@ -100,6 +100,16 @@ std::vector<CadencePoint> cadencePoints(const Document& doc, const std::vector<C
 // bottom (two or more notes). Drums and Percussion: unchanged. A pitch already starting at the same tick: unchanged.
 void applyCadence(std::vector<Note>& notes, const CadencePoint& cp, TrackRole role, int low, int high);
 
+// MG-1518: HARMONY VOICING. Whether a track of this role plays chords that follow it.
+bool followsVoicing(TrackRole role);
+// Moves the voices of every chord (notes with the same start and three or more pitch classes) into the named shape. A
+// voice is the highest note of a pitch class; lower doubles stay. The shape is built on the close position below the
+// highest voice: close; open (second voice from the bottom up an octave); drop2 and drop3 (second or third voice from
+// the top down an octave, three voices: the second); spread (lowest voice down an octave). It is tried as it is, an
+// octave higher and an octave lower; a chord that then leaves [low, high] or falls on a note that still sounds stays.
+// Starts, lengths, velocities and the order of `notes` are unchanged. Returns the number of chords in the named shape.
+std::size_t applyVoicing(std::vector<Note>& notes, const std::string& voicing, int low, int high);
+
 // MG-673 (R6-013): target pitch classes of a cadence point (as applyCadence uses them).
 std::vector<int> cadenceTargets(const CadencePoint& cp);
 // MG-673: whether one pitched cell's notes meet a cadence point after realisation. Lead, Winds, Brass: the last note
@@ -116,7 +126,7 @@ std::vector<Diagnostic> tensionRealisationDiagnostics(const Document& doc, const
 
 // Warnings kNoEffectCode, plan order: ENERGY a TO a; VARIATION 0, or VARIATION whose cells play no engine material (theme
 // cells, muted or absent sections); DEVELOPMENT NONE, or DEVELOPMENT of a theme no engine-less active cell plays, or whose
-// every playing section holds only one statement; every HARMONY VOICING; every HARMONY with CADENCE goals.
+// every playing section holds only one statement; HARMONY VOICING that no chord track plays (the compiler also warns when no chord could be voiced); every HARMONY with CADENCE goals.
 std::vector<Diagnostic> directiveNoEffectDiagnostics(const Document& doc, const Arrangement& a, const MotifResolution& motifs, const MusicalTimeline& tl);
 
 }  // namespace mg::mgl
