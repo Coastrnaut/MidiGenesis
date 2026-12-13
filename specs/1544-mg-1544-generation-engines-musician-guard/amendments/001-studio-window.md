@@ -44,10 +44,10 @@ interruption and the edits during a preview are stated. No requirement contradic
 
 ## Tasks
 
-- [ ] W1 Run previews on one worker with a number in src/gui/generator_browser.cpp and src/gui/generator_browser.h (W-001, W-002, W-005)
-- [ ] W2 Add the button `generatorStop` and its row in docs/lab/engineering/rounds/round3/ux/capability-map.md (W-003, W-004)
-- [ ] W3 Write `backlog.cap_0182.ac01_cancelled_preview_result_dropped` and `backlog.cap_0182.ac01_close_during_preview` in
+- [X] W1 Run previews on one worker with a number in src/gui/generator_browser.cpp and src/gui/generator_browser.h (W-001, W-002, W-005)
+- [X] W2 Add the button `generatorStop` and its row in docs/lab/engineering/rounds/round3/ux/capability-map.md (W-003, W-004)
+- [X] W3 Write `backlog.cap_0182.ac01_cancelled_preview_result_dropped` and `backlog.cap_0182.ac01_close_during_preview` in
   tests/gui/test_generator_browser.cpp; wait for the result in `keyboardPreviewCompareApplyUndo` (W-006, W-007)
-- [ ] W4 Register both in tests/qt/CMakeLists.txt, with rows in tests/test-audit.tsv
+- [X] W4 Register both in tests/qt/CMakeLists.txt, with rows in tests/test-audit.tsv
 - [ ] W5 Compile the touched targets, warnings as errors
 - [ ] W6 Run the tests (run deferred to the final test run)
