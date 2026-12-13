@@ -98,6 +98,7 @@ A person merges an idea into the main version, goes on working on the idea, and 
 - The other version adds a note in locked music, and its number is in use here: a question with "keep current" only, as for any other
   note there. Until now the whole merge was refused.
 - The note about numbers of an earlier merge is missing or cannot be read: the merge works as without it.
+- An older program opens the merged song as any other. It keeps the remembered numbers and does not use them.
 
 ## Requirements *(mandatory)*
 
@@ -118,6 +119,9 @@ A person merges an idea into the main version, goes on working on the idea, and 
   record which command made a track.
 - **FR-008**: New numbers MUST be remembered in the merged song, with the version that they belong to, also for what was left out. A later merge between the two lines
   of work, in either direction, MUST find the same tracks and notes by it.
+
+- **FR-009**: The same rules MUST count when a candidate of an assistant is taken, as a whole or in part. What is checked there about the
+  taken notes (clashes, notes outside the selection) MUST look at the right notes, whatever number they have.
 
 ### Key Entities
 
