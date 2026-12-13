@@ -35,15 +35,17 @@ A musician wants to know before sending a score what it does not say.
 
 ### Edge Cases
 
-- A song without notes has nothing to lose.
+- A song without notes has nothing to lose; its F1 is 1.
+- A song with thousands of losses: the text shows the first five of each kind in each part and how many more there are; `--json` lists all.
+- Metre, key and chord names are not compared. Chord names are written only with `--chord-symbols`, and the export itself names the ones it leaves out.
 - A `.musicxml` file has no source to compare with; its notation mistakes and unread markings are listed.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The check MUST list missing, added, moved and changed notes, broken ties, dynamics and tempo with part and bar.
-- **FR-002**: It MUST state how many notes were kept and the note F1.
+- **FR-001**: The check MUST list missing, added, moved and changed notes and broken ties with part and bar, and tempo changes with the bar. Velocities, articulations and controller events are counted once per part, without a bar.
+- **FR-002**: It MUST state how many notes were kept and the note F1: twice the kept notes, divided by the notes of the song plus the notes of the score. A note is kept when pitch, start and length are the same.
 - **FR-003**: It MUST NOT write a file or change the song.
 
 ## Success Criteria *(mandatory)*

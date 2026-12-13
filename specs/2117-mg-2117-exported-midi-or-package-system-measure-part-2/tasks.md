@@ -32,3 +32,8 @@ The stories follow in order. Within a story the test is written before the code.
 ## Parallel example
 
 The documents can be written beside the code.
+
+## Phase 5: Second pass of checklist, analysis and convergence (2026-12-13)
+
+- [x] T008 [US1] Write `tests/cmake/score_check.cmake` (`cli.score_check`): the shown and the counted losses, `--json`, no file written, a score file, refusals (FR-001, FR-002, FR-003)
+- [ ] T009 Add its rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
