@@ -189,7 +189,9 @@ private:
             return true;
         }
         while (at_ < s_.size()) {
-            if (starts("</")) {
+            if (s_[at_] != '<') {
+                if (!character(e.text)) return false;
+            } else if (starts("</")) {
                 at_ += 2;
                 std::string closing;
                 if (!name(closing)) return false;
@@ -208,11 +210,9 @@ private:
                 at_ = from;
                 if (!skipPast("]]>")) return false;
                 e.text += s_.substr(from, at_ - 3 - from);
-            } else if (s_[at_] == '<') {
+            } else {
                 e.children.emplace_back();
                 if (!element(e.children.back(), depth + 1)) return false;
-            } else if (!character(e.text)) {
-                return false;
             }
         }
         return syntax("<" + e.name + "> does not end");
