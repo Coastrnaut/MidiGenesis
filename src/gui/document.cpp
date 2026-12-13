@@ -178,7 +178,7 @@ bool StudioDocument::commitEdit(const Composition& next, const QString& label, Q
     }
     const Error e = r.error ? *r.error : Error{"ws.autosave.flush", "the edit was not stored"};
     if (e.code == "ws.service.stale") ws_->bridge->refresh();
-    emit changed();
+    tellChanged();
     return fail(qs(e.code), qs(e.message), error);
 }
 
@@ -199,12 +199,12 @@ bool StudioDocument::flushPending(QString* error) {
     auto r = ws_->autosave->flush();
     emit saveStateChanged();
     if (r.outcome == ws::FlushOutcome::Committed || r.outcome == ws::FlushOutcome::NoChange) {
-        if (r.shownReplaced) emit changed();  // observers re-read the stored head
+        if (r.shownReplaced) tellChanged();  // observers re-read the stored head
         return true;
     }
     const Error e = r.error ? *r.error : Error{"ws.autosave.flush", "pending edits were not stored"};
     if (e.code == "ws.service.stale") ws_->bridge->refresh();
-    emit changed();
+    tellChanged();
     return fail(qs(e.code), qs(e.message), error);
 }
 
@@ -246,7 +246,7 @@ ws::FlushResult StudioDocument::settleStore(bool fromFlush) {
     } else if (r.error) {
         lastErrorCode_ = qs(r.error->code);
     }
-    if (r.shownReplaced) emit changed();
+    if (r.shownReplaced) tellChanged();
     return r;
 }
 
@@ -277,14 +277,14 @@ void StudioDocument::onSaveTimer() {
     emit saveStateChanged();
     if (r.outcome == ws::FlushOutcome::Committed || r.outcome == ws::FlushOutcome::NoChange) {
         ok();
-        if (r.shownReplaced) emit changed();  // observers re-read the stored head (no reference to a freed copy)
+        if (r.shownReplaced) tellChanged();  // observers re-read the stored head (no reference to a freed copy)
         return;
     }
     if (r.error) {
         if (r.error->code == "ws.service.stale") ws_->bridge->refresh();
         lastErrorCode_ = qs(r.error->code);
     }
-    emit changed();
+    tellChanged();
 }
 
 Status StudioDocument::setAutosaveOptions(const ws::AutosaveOptions& options) {
@@ -335,7 +335,7 @@ bool StudioDocument::retrySave(QString* error) {
         return true;
     }
     const Error e = r.error ? *r.error : Error{"ws.autosave.flush", "pending edits were not stored"};
-    emit changed();
+    tellChanged();
     return fail(qs(e.code), qs(e.message), error);
 }
 
@@ -403,6 +403,12 @@ void StudioDocument::loadSong(const Composition& c, const QString& label) {
 void StudioDocument::startSong() {
     song_ = ++songs_;
     songOf_[versionKey(comp())] = song_;
+}
+
+// For the answers of the store: a loaded song that it refuses later gives the last song back.
+void StudioDocument::tellChanged() {
+    emit changed();
+    tellWhenOtherSong();
 }
 
 // A version that this session has not seen yet counts as one of the song shown.

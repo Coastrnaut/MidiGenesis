@@ -79,6 +79,8 @@ private slots:
     void undoRedoExportAndReadOnly();
     void composerSessionApprovesThroughDocument();
     void newOnAttachedSongDoesNotEmptyMain();
+    void refusedSongIsNotAnnounced();
+    void recoveredSongIsAnnounced();
 };
 
 void TestDocumentWorkspace::editsAreVersionsAndReopen() {
@@ -283,6 +285,54 @@ void TestDocumentWorkspace::newOnAttachedSongDoesNotEmptyMain() {
     QCOMPARE(canon(w.document()->comp()), song);
     w.setCloseDecider([] { return 1; });
     QVERIFY(w.close());
+}
+
+// MG-1562: a song that the store refuses because of a lock is not shown, so nobody is told that another song is there.
+// With a delay the new song is shown until the store refuses it; then the last one is back, and that is told.
+void TestDocumentWorkspace::refusedSongIsNotAnnounced() {
+    QTemporaryDir dir;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path()).ok());
+    doc.setComposition(seed(), "seed");
+    QVERIFY(doc.apply("lock", [](Composition& c) { c.tracks.front().notes[1].locked = true; return okStatus(); }));
+    const std::string last = canon(doc.comp());
+    Composition other = seed();
+    other.title = "Another";
+    bump(other, 1, 5);
+    QSignalSpy told(&doc, &StudioDocument::songLoaded);
+    doc.loadSong(other, "Import MIDI");
+    QCOMPARE(doc.lastErrorCode(), QString("ws.service.locked"));
+    QCOMPARE(canon(doc.comp()), last);
+    QCOMPARE(told.count(), 0);
+    doc.setOffThreadStoreAllowed(false);
+    ws::AutosaveOptions later;
+    later.debounceMs = 5000;
+    QVERIFY(doc.setAutosaveOptions(later).ok());
+    doc.loadSong(other, "Import MIDI");
+    QCOMPARE(canon(doc.comp()), canon(other));
+    QCOMPARE(told.count(), 1);
+    QVERIFY(!doc.flushAutosave());
+    QCOMPARE(doc.lastErrorCode(), QString("ws.service.locked"));
+    QCOMPARE(canon(doc.comp()), last);
+    QCOMPARE(told.count(), 2);
+}
+
+void TestDocumentWorkspace::recoveredSongIsAnnounced() {
+    QTemporaryDir dir;
+    const QString journal = dir.filePath("recovery.mgj");
+    {
+        StudioDocument before;
+        before.setJournalPath(journal);
+        before.setComposition(seed(), "seed");
+        QVERIFY(before.autosave().ok());
+    }
+    StudioDocument doc;
+    doc.setJournalPath(journal);
+    QVERIFY(doc.hasRecovery());
+    QSignalSpy told(&doc, &StudioDocument::songLoaded);
+    QVERIFY(doc.recover().ok());
+    QCOMPARE(canon(doc.comp()), canon(seed()));
+    QCOMPARE(told.count(), 1);
 }
 
 MG_QTEST_MAIN(test_document_workspace, TestDocumentWorkspace)
