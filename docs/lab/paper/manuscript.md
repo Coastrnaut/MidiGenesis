@@ -866,8 +866,10 @@ only. All 183 realisations were byte-identical on rerun and identical to the has
 realisations, gave version-1 bytes equal to the recorded hash. No row drifted and none was incomparable. The roundtrip
 lost 8 note events in the same two plans and added none, all 8 same-pitch overlaps that the decompiler reported. As in X5,
 this roundtrip serialises notes into an engine-free plan; it does not recover the model's plan.
+One of the 183 (Qwen direct, prompt P019, seed 2026) realised to a song with no notes. It was accepted and counts as
+realised here, but its byte identity and roundtrip say nothing about notes.
 
-*Compile ok means accepted, not realised as written.* In 79 of 183 plans (38 of 54, 23 of 55, 5 of 46 and 13 of 28 by
+*Compile ok means accepted, not realised as written, and not that the song holds notes.* In 79 of 183 plans (38 of 54, 23 of 55, 5 of 46 and 13 of 28 by
 arm) the compiler noted constructs it validates but does not generate, namely energy-ramp ends and cadence goals.
 
 **Stated attributes (measure 5).** The benchmark kept no per-attribute adherence for its other arms, and MGL has no
@@ -899,7 +901,7 @@ every parser miss lies in a specific phrasing: a hyphenated accidental ("F-sharp
 parser read the stated key in 18 of 30 prompts (its 20 scored hits include 2 that coincide with default keys;
 technical report Section 6.8), so the contrast is a deterministic property of the rule parser's
 coverage, not a sampled effect or musicianship (exploratory tests in technical report Section 6.8). Also *post hoc*, notes stay inside
-the declared scale (duration-weighted median share 0.98-1.00 per LLM arm; 2 of 45 scorable Qwen direct plans below
+the declared scale (duration-weighted median share 0.98-1.00 per LLM arm; 2 of 45 scorable Qwen direct plans (the plan with no notes cannot be scored) below
 0.8), but P-text, whose declared key was wrong for 10 prompts, also scores 0.98, so the share checks that declaration
 and notes agree, not the key.
 
