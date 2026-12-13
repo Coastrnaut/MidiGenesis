@@ -14,3 +14,9 @@
 - [X] T005 Build both macOS trees with warnings as errors
 - [X] T006 Read the whole diff
 - [ ] T007 Deferred to the owner's final test run: run the test; until then "written, not run"
+
+## Phase: Wiring (lead 2026-12-12 19:43 EST: done means reachable)
+
+- [X] T008 Compile option `followChords` in `include/midigenesis/mgl/compiler.h` / `src/mgl/compiler.cpp` (lead-engine cells: chord_snap = 1 when declared, then the strong-beat snap; fallback sections untouched) and `--follow-chords` on `midigenesis mgl compile` (`src/cli/mgl_cli.cpp`)
+- [X] T009 MCP `generator.run` `follow_chords` (`src/mcp/tools/generator_tools.cpp`): `gen::runFollowingChords` for lead engines, refusal `mcp.generator.not_lead_engine` otherwise, provenance `follow_chords`; MCP catalog row updated
+- [X] T010 Tests (written and compiled, not run): `cli.mgl_follow_chords_flag` (`tests/cli/follow_chords_flag.cmake`, `tests/cli/CMakeLists.txt`) and slot `followChordsSwitch` in `tests/unit/test_mcp_generators.cpp` (CTest `test_mcp_generators`); spec scope note states the opt-in and the within-a-fourth exception

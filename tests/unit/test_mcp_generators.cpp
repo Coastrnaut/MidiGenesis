@@ -101,7 +101,36 @@ private slots:
     void applyRefusals();
     void boundedResults();
     void failuresAreTyped();
+    void followChordsSwitch();
 };
+
+// MG-1539: generator.run follow_chords runs a lead engine in chord-following mode: same timing and note count as the
+// plain run, provenance says so; a non-lead engine is refused; without the switch the result is unchanged.
+// Written and compiled, not run (owner direction 2026-12-12).
+void TestMcpGenerators::followChordsSwitch() {
+    mgtest::McpWorkspaceFixture f({{"a.mgl", mgtest::kSmallPlan}});
+    auto call = [&](const char* strategy, bool follow) {
+        Json a = args({{"strategy", Json(strategy)}, {"seed", Json(3)}, {"bars", Json(4)},
+                       {"chords", Json(JsonArray{Json("Dm"), Json("Bb"), Json("F"), Json("C")})}});
+        if (follow) a["follow_chords"] = Json(true);
+        return f.call("generator.run", a);
+    };
+    auto plain = call("contour_arch", false);
+    auto follow = call("contour_arch", true);
+    QVERIFY2(!plain.isError && !follow.isError, follow.text.c_str());
+    QVERIFY(!plain.structured["provenance"].contains("follow_chords"));
+    QVERIFY(follow.structured["provenance"]["follow_chords"].asBool());
+    const auto& a = plain.structured["notes"].asArray();
+    const auto& b = follow.structured["notes"].asArray();
+    QCOMPARE(a.size(), b.size());
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        QCOMPARE(a[i]["start"].asInt(), b[i]["start"].asInt());
+        QCOMPARE(a[i]["duration"].asInt(), b[i]["duration"].asInt());
+    }
+    auto bass = call("bass_octave", true);
+    QVERIFY(bass.isError);
+    QVERIFY2(bass.text.find("mcp.generator.not_lead_engine") != std::string::npos, bass.text.c_str());
+}
 
 void TestMcpGenerators::failuresAreTyped() {
     mgtest::McpWorkspaceFixture f({{"a.mgl", mgtest::kSmallPlan}});

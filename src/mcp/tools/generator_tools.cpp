@@ -100,7 +100,15 @@ ToolOutcome runStrategy(const std::string& tool, const std::string& id, const Js
     }
     bc.input.params = given;
     const std::uint64_t seed = static_cast<std::uint64_t>(a["seed"].asInt());
-    auto notes = registry().run(id, bc.input, RandomStream(seed));
+    // MG-1539: follow_chords runs a lead engine in chord-following mode (gen::runFollowingChords); other engines are
+    // refused, never silently run plain. Without it the route is unchanged.
+    const bool follow = a["follow_chords"].asBool(false);
+    if (follow && !gen::isLeadEngine(s))
+        return fail("mcp.generator.not_lead_engine", "follow_chords needs a lead engine; " + s.id + " has no Lead role", "/follow_chords");
+    if (follow)
+        for (const auto& p : s.params)
+            if (p.name == "chord_snap") given["chord_snap"] = 1.0;  // reported as used
+    auto notes = follow ? gen::runFollowingChords(registry(), id, bc.input, RandomStream(seed)) : registry().run(id, bc.input, RandomStream(seed));
     if (!notes.ok()) return registryFailure(notes.error());
     if (notes.value().size() > kMaxGeneratedNotes)
         return fail("mcp.generator.too_many_notes", "the strategy produced " + std::to_string(notes.value().size()) + " notes (limit " +
@@ -119,6 +127,7 @@ ToolOutcome runStrategy(const std::string& tool, const std::string& id, const Js
     prov["method_origin"] = Json(clip(s.provenance));
     prov["context"] = bc.summary;
     prov["fingerprint"] = Json(gen::catalogFingerprint(notes.value()));
+    if (follow) prov["follow_chords"] = Json(true);
     Json r = Json::object();
     r["notes"] = notesJson(notes.value(), bc.input.ctx.timeMap);
     r["note_count"] = Json(static_cast<std::int64_t>(notes.value().size()));
@@ -294,7 +303,13 @@ void registerGeneratorTools(ToolRegistry& r) {
             "Runs any registered strategy over a stated musical context (key, meter, tempo, chords one per bar as symbols or roman "
             "numerals, start bar, bars, register, role) with an explicit seed and validated parameters. Returns the notes and a "
             "provenance record (strategy, version, seed, parameters used, method origin, context, fingerprint). Changes nothing.",
-            runInputSchema(strategyIdSchema(), true, true), runOutputSchema(), {"catalog.read"}, SideEffect::ReadOnly,
+            [] {
+                Json s = runInputSchema(strategyIdSchema(), true, true);
+                s["properties"]["follow_chords"] =
+                    parse(R"js({"type":"boolean","description":"run a lead engine in chord-following mode (MG-1539; default false)"})js");
+                return s;
+            }(),
+            runOutputSchema(), {"catalog.read"}, SideEffect::ReadOnly,
             [](const Json& a, ToolContext&) { return runStrategy("generator.run", a["strategy"].asString(), a, {}); });
     const std::vector<Convenience> conv = {
         {"generator.melody", "Generate a melody", "melody", {TrackRole::Lead}, "contour_arch", nullptr},

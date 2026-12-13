@@ -12,6 +12,15 @@ the test fails for any engine that ignores chords. Test `backlog.cap_0180.ac05_e
 [fail: one lead engine ignores the chords and still passes]. Lane rules (lead, 2026-12-12 15:15 EST): code only in
 src/generators, src/arrange, src/composer, src/theory and their tests; tests written and compiled, not run.
 
+## Scope note (amendment 2026-12-12, lead 19:43 EST)
+
+- The chord-following mode is opt-in and off by default, so every default output stays byte-identical. It is reached
+  through `midigenesis mgl compile --follow-chords` (compile option `followChords`) and the MCP tool `generator.run`
+  with `follow_chords: true` (lead engines only; any other engine is refused with `mcp.generator.not_lead_engine`).
+- "Every lead engine places chord tones on the strong beats" holds with one stated exception: a strong-beat note may
+  stay off the chord when no chord tone lies within a fourth (5 semitones) of it inside the register, for example in a
+  narrow register. The shared snap never leaves the register, and the check accepts exactly those notes (FR-004).
+
 ## Clarifications
 
 ### Session 2026-12-12

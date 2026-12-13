@@ -282,6 +282,16 @@ if(TARGET midigenesis AND TARGET midigenesis_studio_core)
     set_tests_properties(cli.r6_engine_mode_flag PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-1539: `--follow-chords` on `mgl compile` (cmake -P; exit code). Written and compiled, not run.
+if(TARGET midigenesis)
+    add_test(NAME cli.mgl_follow_chords_flag
+        COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>"
+                "-DSONG=${PROJECT_SOURCE_DIR}/tests/r6/boundary_melody/songs/two_sections.mgl"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mgl_follow_chords_flag"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/follow_chords_flag.cmake")
+    set_tests_properties(cli.mgl_follow_chords_flag PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mgl_follow_chords_flag: OK"
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-766 (R6-201): the same `--engine-mode boundary-aware` selects the transition step (compile and reproduce; cmake -P).
 if(TARGET midigenesis AND TARGET midigenesis_studio_core)
     add_test(NAME cli.r6_engine_mode_transition
