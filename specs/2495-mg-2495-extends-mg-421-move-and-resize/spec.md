@@ -39,8 +39,10 @@ arrow. The note ends one grid step later, exactly as if its edge had been dragge
    line, **Then** both notes have the same start, length, pitch and number, and both histories have one more step.
 3. **Given** a click has resized a note, **When** the person chooses Undo once, **Then** the song is as before the click.
 4. **Given** nothing is selected, **When** the person looks at the buttons, **Then** they cannot be used.
-5. **Given** a selected note that is locked, **When** the person clicks a button, **Then** nothing changes and the reason is
-   shown.
+5. **Given** a locked note, **When** the person clicks it, **Then** it is not selected, the reason is shown and the buttons stay
+   unavailable, as today for a drag.
+6. **Given** a selected note that was locked afterwards, **When** the person clicks a button, **Then** nothing changes and the
+   reason is shown.
 
 ### User Story 2 - A cancelled drag leaves nothing behind (Priority: P2)
 
