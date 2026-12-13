@@ -798,7 +798,10 @@ int checkMovedNoteAndBase() {
     const Composition here = movedNote(base, 1, 2, 0);
     for (const Composition& there : {movedNote(base, 1, 2, 2), withoutNote(base, 1, 2)})
         for (const bool mineRemoved : {true, false}) {
+            const bool deleted = !findNote(there, x.id);
+            if (deleted && !mineRemoved) continue;  // then it went with its track, and nobody can tell that it was deleted before
             const StagedMerge staged = mineRemoved ? mergeOf(base, withoutTrack(here, 1), there) : mergeOf(base, here, withoutTrack(there, 1));
+            CHECK(staged.conflicts.size() == 2);
             const auto all = answered(staged, ConflictChoice::TakeBase);
             CHECK(all.ok() && eachNumberOnce(all->proposed.score));
             CHECK(all->proposed.score.tracks.size() == 3 && all->renumbered.empty());
