@@ -145,12 +145,13 @@ std::vector<ConstructInfo> build() {
             {"augmentation", "Every second statement doubles its durations."},
             {"diminution", "Every second statement halves its durations."},
             {"fragmentation", "Every second statement keeps its first half."}});
-    values("voicing", "/harmonies/*/voicing", "VOICING ", R::Recorded, "MG-152",
-           {{"close", "Intent: chord tones within one octave."},
-            {"open", "Intent: chord tones spread beyond an octave."},
-            {"drop2", "Intent: second-highest voice dropped an octave."},
-            {"drop3", "Intent: third-highest voice dropped an octave."},
-            {"spread", "Intent: wide spacing across registers."}});
+    // MG-1518: the chords of ENGINE tracks that play chords; without such a track it warns mgl.compile.no_effect.
+    values("voicing", "/harmonies/*/voicing", "VOICING ", R::Compiled, "MG-152",
+           {{"close", "Chord tones within one octave below the highest."},
+            {"open", "Close, with the second voice from the bottom an octave higher."},
+            {"drop2", "Close, with the second voice from the top an octave lower."},
+            {"drop3", "Close, with the third voice from the top an octave lower (three voices: the second)."},
+            {"spread", "Close, with the lowest voice an octave lower."}});
     values("cadence", "/harmonies/*/cadences/*/type", "CADENCE ", R::Validated, "MG-152",
            {{"authentic", "The cadence bar must move dominant to tonic (mgl.harm.cadence_mismatch otherwise); the melody lands on the tonic by step."},
             {"half", "The cadence bar must end on the dominant; the melody lands on its root or fifth."},

@@ -25,3 +25,11 @@ Each item was read against spec.md, plan.md and the contracts where there are an
 - CHK004: Met: notes, program, channel, controllers; a name from the file
 - CHK005: Met: four places, and the plain reader of the scoring tools
 - CHK006: Met: one reported line with its code
+
+## Second review 2026-12-13
+
+All items unticked in thought and read again against the spec, then the code and the tests, with both amendments.
+
+- CHK001, CHK002, CHK004, CHK006: Met; each number has a test on both sides.
+- CHK003: Not met for two tracks with the same middle pitch; W-005 of amendment 002 closes it. The code already took the first.
+- CHK005: Not met after the lane commands were added, and amendment 001 named `adherence` wrongly; W-003 and W-004 close it.

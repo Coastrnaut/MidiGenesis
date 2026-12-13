@@ -26,6 +26,7 @@ Drum parts come before the others, so a kit always gets its lanes. A drum part a
 assign them to one.
 
 1. `--assign "VOICE LINE=18,3=9"`: the part with this name, or with this number in the song, goes to this lane.
+   A name may hold a comma: an entry ends at the comma after its number.
 2. **Words.** A phrase of a lane occurs in the part's name ("gtr l" in "GTR L MUTE"). The phrase with the most words wins;
    of two equal ones, the lane that fits the part's sound. "bell" and "bells" are the same word.
    Parts recognised by the same phrase share the lane; a part that another phrase brings to a taken lane goes on to the next rules.
@@ -69,7 +70,8 @@ midigenesis lanes album 01.mgproj 02.mgproj 03.mgproj --layout my-set.json --dir
 
 writes `01 Title.mid`, `02 Title.mid` and so on. Every file has every lane, also the empty ones, so one DAW set with your
 instruments fits all songs. Either every song is written or none; existing files are never replaced. An album has at most 999
-songs; with more than 99 the names start with three digits, `001 Title.mid`.
+songs; with more than 99 the names start with three digits, `001 Title.mid`. The file name holds the song's title: after a new title
+the next export writes a new file and leaves the old one where it is. Export into an empty folder to see only this album.
 
 A lane has the same MIDI channel in every song: drum lanes channel 10, the others 1 to 9 and 11 to 16 in turn. Drums that you
 put on another lane are played on that lane's channel, and the report says so.

@@ -123,8 +123,12 @@ macro(expect_complete env what)
         fail("${what}: the alert lacks: ${_found}")
     endif()
 endmacro()
-# A planted alert (env with one change, made by string(JSON)) must be rejected.
+# A planted alert (env with one change, made by string(JSON) with ERROR_VARIABLE _e) must be rejected. A change that
+# could not be made proves nothing and fails.
 macro(expect_rejected env what)
+    if(_e)
+        fail("planting failed: ${what}: ${_e}")
+    endif()
     alert_gaps("${env}" _found)
     if(NOT _found)
         fail("planted alert accepted: ${what}")

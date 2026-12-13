@@ -33,3 +33,13 @@ Each item was read against spec.md, plan.md and the contracts where there are an
 - CHK008: Met: only reported ones.
 - CHK009: Met: listed, not changed.
 - CHK010: Met: reported as open.
+
+## Second review 2026-12-13
+
+Every item was unticked and read again against spec.md, the gesture code, the roll, the editor, the Studio window and the tests.
+
+- CHK001, CHK002, CHK004, CHK006 to CHK010: met as written. The engine list is still not measured; T008 says so.
+- CHK003, CHK005: the words are there, but the program did not keep them for a lasso: its press clears the selection, and giving it up did not bring the
+  selection back. Corrected in amendment 001; the requirement itself is right and stays ticked.
+- Clicking another part of the program takes the focus from the roll first. The drag is then given up by that older rule, without this message; with the
+  button held that needs a second pointer. Written down in amendment 001 as a limit of FR-004.

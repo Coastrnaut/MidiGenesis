@@ -6,6 +6,7 @@
 //   scope, IDs, owning tracks, track and note locks) and applied as ONE StudioDocument::apply step (one undo step).
 // Seam for MG-327: the workspace service will implement EditSink with its durable revision transaction; the widget
 // and gesture code do not change. Not wired into MainWindow (the old single-track roll stays the default editor).
+#include <QElapsedTimer>
 #include <QObject>
 #include <memory>
 #include <optional>
@@ -75,6 +76,12 @@ public slots:
     void toggleTrackIsolation();  // the active track and the tracks of selected notes, or off
     void toggleBarIsolation();    // the bars in which the selected notes sound, or off
     void endIsolation();          // both
+    // MG-1560: previews the selection on the view's grid, inside its time range; 0 = straight, 50..75 = swing percent.
+    void quantizeFromView(int swingPercent);
+    // MG-1574: every visible, unlocked track can be edited for a moment. Afterwards mode, chosen tracks and confirmation are
+    // as before. Holding the button keeps it on until the release; a short click keeps it on for one edit.
+    void beginWideScope();
+    void endWideScope();
     void refresh();  // rebuild scene from the document, reconcile layers, push scene/layers/scope to the view
 
 private:
@@ -89,6 +96,17 @@ private:
     mg::roll::EditMode mode_ = mg::roll::EditMode::Focus;
     std::vector<StableId> chosen_;
     std::string confirmed_;
+    struct Narrow {  // MG-1574: the scope to return to
+        mg::roll::EditMode mode;
+        std::vector<StableId> chosen;
+        std::string confirmed;
+    };
+    std::optional<Narrow> narrow_;
+    QElapsedTimer wideSince_;
+    bool wideHeld_ = false, wideEdited_ = false;
+    void wideButton(bool down);
+    void wideEditDone();
+    void keepScope();  // the scope of now stays and the moment is over
     std::optional<mg::roll::QuantizePreview> preview_;
     mg::tl::SharedSelection* shared_ = nullptr;
     std::size_t sharedToken_ = 0;

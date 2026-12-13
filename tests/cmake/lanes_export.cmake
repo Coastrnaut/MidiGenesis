@@ -81,9 +81,24 @@ file(READ "${_pack}/stems.json" _stems)
 string(JSON _layout GET "${_stems}" lane_layout layout)
 ps_check("stems.json has no lane report" _layout STREQUAL "industrial-26")
 
+# MG-1603: a score is a song too, and a compressed one is named as such.
+execute_process(COMMAND "${CLI}" export song.mgproj --dir . --name score --no-audio WORKING_DIRECTORY "${WORK}" RESULT_VARIABLE _rc OUTPUT_QUIET ERROR_QUIET)
+ps_check("the score was not made" _rc EQUAL 0)
+lanes(0 "notes=5" export score/score.musicxml --layout industrial-26 --out from-score.mid)
+file(WRITE "${WORK}/packed.mxl" "PK")
+lanes(4 "musicxml" export packed.mxl --layout industrial-26 --out no.mid)
+
 # Refusals write nothing.
 lanes(3 "exists" export song.mgproj --layout industrial-26 --out one.mid)
 lanes(0 "lanes-export" export song.mgproj --layout general-14 --out one.mid --replace)
+# A report that cannot be written (its name is too long for a file): the file that --replace would write over stays.
+string(REPEAT "x" 300 _long)
+file(SHA256 "${WORK}/one.mid" _a)
+lanes(3 "no file was changed" export song.mgproj --layout industrial-26 --out one.mid --replace --report ${_long}.json)
+file(SHA256 "${WORK}/one.mid" _b)
+ps_check("the old file changed although the report failed" _a STREQUAL _b)
+lanes(3 "no file was changed" export song.mgproj --layout industrial-26 --dir later --name song --report ${_long}.json)
+ps_check("a folder was left although the report failed" NOT EXISTS "${WORK}/later")
 lanes(3 "the song itself" export one.mid --layout general-14 --out one.mid --replace)
 lanes(2 "--replace belongs to --out" export song.mgproj --layout industrial-26 --dir packs --name again --replace)
 lanes(3 "does not exist" export song.mgproj --layout industrial-26 --dir packs --name again --report nowhere/report.json)

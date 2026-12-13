@@ -428,6 +428,18 @@ private slots:
         QStringList after;
         for (const auto& b : w.keyActionMap()->bindings()) after << b.id + "=" + b.key.toString();
         QCOMPARE(after, before);
+        // Every fixed row, also those for focus, is there and stays when the changeable keys are reset.
+        for (int pass = 0; pass < 2; ++pass) {
+            if (pass == 1) dlg.findChild<QPushButton*>("keymapReset")->click();
+            const QList<KeyReferenceRow> fixed = fixedKeyRows();
+            const int first = table->rowCount() - static_cast<int>(fixed.size());
+            QCOMPARE(first, static_cast<int>(w.keyActionMap()->bindings().size()));
+            for (int i = 0; i < fixed.size(); ++i) {
+                QCOMPARE(table->item(first + i, 0)->text(), fixed[i].command);
+                QCOMPARE(table->item(first + i, 1)->text(), fixed[i].section + " (fixed key)");
+                QCOMPARE(table->item(first + i, 2)->text(), fixed[i].keys);
+            }
+        }
     }
     void trackListEnterSelectsTrack() {
         QTemporaryDir d;

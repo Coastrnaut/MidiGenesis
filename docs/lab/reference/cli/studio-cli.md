@@ -47,7 +47,9 @@ Run options:
   given next to it must equal the request's `command`.
 
 Parameter options (shorthand for `params`): `--params JSON`, `--branch B`, `--revision ID`, `--out FILE`,
-`--format mid|json|mgproj`, `--overwrite`, `--base-revision ID`.
+`--format mid|json|mgproj`, `--overwrite`, `--base-revision ID`. Every parameter of a command is also an option; write
+`--name VALUE`, not `--name=VALUE`. An option and `--params` may name the same parameter only with the same value.
+`--score`, `--clock` and `--seed` are accepted by every command, also where they have no effect.
 
 ## Envelope
 

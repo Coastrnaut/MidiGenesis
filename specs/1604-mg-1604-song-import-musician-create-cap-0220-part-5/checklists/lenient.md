@@ -27,3 +27,12 @@ Each item was read against spec.md, plan.md and the contracts where there are an
 - CHK005: Met: refused exactly as before
 - CHK006: Met: nothing changes
 - CHK007: Met: not MIDI, format 2, time division, no channel event, limits
+
+## Second review 2026-12-13
+
+All items unticked in thought and read again against the spec with amendment 001, then the code and both tests.
+
+- CHK001, CHK002, CHK003: Met; each kind of damage and each code of the data model has a case in the test with its count.
+- CHK004: Met with W-002: a message that is really over the limit stays refused, a broken length is damage.
+- CHK005: Met; the strict reader shares only the event loop, and the rescue switch is off there.
+- CHK006, CHK007: Met; the Studio test holds Cancel, agreement and a file with nothing to read.

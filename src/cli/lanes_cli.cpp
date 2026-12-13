@@ -13,14 +13,16 @@
 #include <vector>
 
 #include "midigenesis/composer/song_text.h"
+#include "midigenesis/core/daw_layout.h"
 #include "midigenesis/core/exit_codes.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
-#include "midigenesis/export/daw_layout.h"
 #include "midigenesis/export/lane_export.h"
+#include "midigenesis/export/musicxml_import.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/production_midi.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/midi/song_open.h"
 #include "option_table.h"
 
 using namespace mg;
@@ -216,7 +218,7 @@ Status applyOptions(const cli::ParsedOptions& p, exporter::Lane& lane) {
         lane.roles.clear();
         for (const auto& name : items(*v)) {
             auto role = roleFromName(name);
-            if (!role.ok()) return role.error();
+            if (!role.ok()) return Status::fail("layout.roles", "lane " + std::to_string(lane.number) + " \"" + lane.name + "\", roles: " + exporter::unknownLaneRole(name));
             lane.roles.push_back(role.value());
         }
     }
@@ -288,12 +290,12 @@ int cmdRemove(const cli::ParsedOptions& p) {
 Result<Composition> loadSong(const std::string& path) {
     if (path.size() > 7 && path.substr(path.size() - 7) == ".mgproj") return loadProject(path);
     if (songtext::isSongTextPath(path)) return songtext::loadScore(path, std::cerr);  // MG-3545
-    auto bytes = midi::readFileBytes(path);
-    if (!bytes.ok()) return bytes.error();
-    auto smf = midi::readSmf(bytes.value());
-    if (!smf.ok()) return smf.error();
-    midi::ImportReport report;
-    return midi::smfToComposition(smf.value(), report);
+    if (exporter::isScorePath(path)) return exporter::loadScoreFile(path, std::cerr);     // MG-1603
+    auto opened = midi::openSongFile(path);  // MG-2234: roles and title as everywhere a person opens a MIDI file
+    if (!opened.ok()) return opened.error();
+    for (const auto& w : opened->report.warnings)
+        if (midi::isOpenNote(w.code)) std::cerr << "note: " << w.message << "\n";
+    return std::move(opened).take().song;
 }
 
 // Why `path` must not be written, or empty. `read` are the files the export reads (the song, the layout).
@@ -309,31 +311,34 @@ std::string pathProblem(const std::string& path, const std::vector<std::string>&
     return {};
 }
 
-// Writes the single file; returns an exit code.
-int writeLaneFile(const exporter::LaneSong& lanes, const std::string& out, std::string& sha) {
+// The music that was written: its file or folder, the song file's hash and what the MIDI format could not hold.
+struct WrittenLanes {
+    std::string where, sha, songFile;
+    midi::SmfExportReport midiReport;
+};
+
+Status writeLaneFile(const exporter::LaneSong& lanes, const std::string& out, WrittenLanes& done) {
     const auto built = exporter::buildProductionSmf(lanes.song, exporter::laneProductionOptions(lanes));
-    if (!built.ok()) return lanesFail(built.error());
+    if (!built.ok()) return built.error();
     const auto bytes = midi::writeSmf(built.value().song);
-    if (auto st = midi::writeFileAtomic(out, bytes); !st.ok()) return lanesFail(exitcode::kIo, st.error().message);
-    sha = sha256Hex(bytes);
-    exporter::printMidiExportReport(std::cerr, out, built.value().midiReport);
-    return exitcode::kOk;
+    if (auto st = midi::writeFileAtomic(out, bytes); !st.ok()) return st;
+    done = {out, sha256Hex(bytes), out, built.value().midiReport};
+    return okStatus();
 }
 
-int writeLaneFolder(const exporter::LaneSong& lanes, const std::string& dir, const std::string& name, std::string& where, std::string& sha) {
+Status writeLaneFolder(const exporter::LaneSong& lanes, const std::string& dir, const std::string& name, WrittenLanes& done) {
     auto options = exporter::laneProductionOptions(lanes);
     options.name = name;
     options.createFolders = true;
     const auto r = exporter::exportProductionMidi(lanes.song, dir, options);
-    if (!r.ok()) {
-        const std::string& code = r.error().code;
-        const bool file = code == "production.exists" || code == "production.no_parent" || code == "production.io" || code.rfind("io.", 0) == 0;
-        return lanesFail(file ? exitcode::kIo : exitcode::kValidation, "[" + code + "] " + r.error().message);
-    }
-    where = r.value().directory;
-    sha = r.value().songSha256;
-    exporter::printMidiExportReport(std::cerr, r.value().files.front(), r.value().midiReport);
-    return exitcode::kOk;
+    if (!r.ok()) return r.error();
+    done = {r.value().directory, r.value().songSha256, r.value().files.front(), r.value().midiReport};
+    return okStatus();
+}
+
+int writeFailed(const Error& e) {
+    const bool file = e.code == "production.exists" || e.code == "production.no_parent" || e.code == "production.io" || e.code.rfind("io.", 0) == 0;
+    return lanesFail(file ? exitcode::kIo : exitcode::kValidation, "[" + e.code + "] " + e.message);
 }
 
 std::string optionValue(const cli::ParsedOptions& p, const char* option) {
@@ -343,7 +348,7 @@ std::string optionValue(const cli::ParsedOptions& p, const char* option) {
 
 int cmdExport(const cli::ParsedOptions& p) {
     const auto value = [&p](const char* option) { return optionValue(p, option); };
-    std::string out = value("out");
+    const std::string out = value("out");
     const std::string dir = value("dir");
     if (p.positional.size() != 1 || value("layout").empty() || out.empty() == dir.empty())
         return lanesFail(exitcode::kUsage, "export needs one song, --layout and either --out FILE.mid or --dir DIR");
@@ -375,31 +380,20 @@ int cmdExport(const cli::ParsedOptions& p) {
         if (const std::string problem = path.empty() ? path : pathProblem(path, read, replace, dir.empty()); !problem.empty()) return lanesFail(exitcode::kIo, problem);
     if (!out.empty() && !report.empty() && isSameFile(pathFromUtf8(out), pathFromUtf8(report)))
         return lanesFail(exitcode::kIo, "--out and --report name the same file");
-    std::optional<std::vector<std::uint8_t>> before;  // the file that --replace writes over
-    std::error_code ec;
-    if (!out.empty() && fs::exists(pathFromUtf8(out), ec)) {
-        auto bytes = midi::readFileBytes(out);
-        if (!bytes.ok()) return lanesFail(exitcode::kIo, bytes.error().message);
-        before = std::move(bytes.value());
-    }
 
-    std::string sha;
-    const int rc = dir.empty() ? writeLaneFile(lanes.value(), out, sha) : writeLaneFolder(lanes.value(), dir, value("name"), out, sha);
-    if (rc != exitcode::kOk) return rc;
-    if (!report.empty())
-        if (auto st = writeText(report, exporter::laneReportJson(lanes.value()).dump(1) + "\n"); !st.ok()) {
-            if (before) (void)midi::writeFileAtomic(out, *before);
-            else fs::remove_all(pathFromUtf8(out), ec);  // the file or the folder this command has just made
-            const bool left = !before && fs::exists(pathFromUtf8(out), ec);
-            return lanesFail(exitcode::kIo, st.error().message + (left ? "; " + out + " could not be removed again" : std::string()));
-        }
+    // The music comes last: then a file that --replace writes over never has to be put back.
+    WrittenLanes done;
+    const auto music = [&] { return dir.empty() ? writeLaneFile(lanes.value(), out, done) : writeLaneFolder(lanes.value(), dir, value("name"), done); };
+    const Status st = report.empty() ? music() : exporter::writeReportThenMusic(report, exporter::laneReportJson(lanes.value()).dump(1) + "\n", music);
+    if (!st.ok()) return writeFailed(st.error());
+    exporter::printMidiExportReport(std::cerr, done.songFile, done.midiReport);
     for (const auto& line : exporter::laneReportLines(lanes.value(), p.flags.count("verbose") > 0)) std::cout << line << "\n";
     if (!p.flags.count("verbose") && !p.values.count("report")) std::cout << "every part and lane: --verbose, or --report FILE.json\n";
     int extra = 0;
     for (const auto& l : lanes.value().lanes) extra += l.extra ? 1 : 0;
     const int tracks = static_cast<int>(lanes.value().song.tracks.size());
-    std::cout << "lanes-export " << out << " layout=" << layout.value().name << " tracks=" << tracks << " lanes=" << tracks - extra << " extra=" << extra
-              << " notes=" << lanes.value().notesOut << " doubled=" << lanes.value().doubled << " song_sha256=" << sha << "\n";
+    std::cout << "lanes-export " << done.where << " layout=" << layout.value().name << " tracks=" << tracks << " lanes=" << tracks - extra << " extra=" << extra
+              << " notes=" << lanes.value().notesOut << " doubled=" << lanes.value().doubled << " song_sha256=" << done.sha << "\n";
     return exitcode::kOk;
 }
 
@@ -453,8 +447,9 @@ int cmdAlbum(const cli::ParsedOptions& p) {
     for (const auto& path : paths)
         if (const std::string problem = pathProblem(path, read, false, false); !problem.empty()) return undo(problem);
     for (std::size_t i = 0; i < files.value().size(); ++i) {
-        if (auto st = midi::writeFileAtomic(paths[i], files.value()[i].bytes); !st.ok()) return undo(st.error().message);
-        written.push_back(paths[i]);
+        const auto st = midi::writeFileAtomic(paths[i], files.value()[i].bytes);
+        if (st.ok() || st.error().code == "io.folder_flush") written.push_back(paths[i]);  // the second: in place, but not confirmed by the disk
+        if (!st.ok()) return undo(st.error().message);
     }
     if (!report.empty())
         if (auto st = writeText(report, exporter::laneAlbumReportJson(layout.value(), files.value()).dump(1) + "\n"); !st.ok()) return undo(st.error().message);

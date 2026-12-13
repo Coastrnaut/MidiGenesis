@@ -423,7 +423,7 @@ std::vector<ControlEvent> joinControls(const Composition& c, const Target& t, bo
     std::map<std::size_t, std::string> actsOnAll;  // part -> what it moves for the other parts too
     for (const auto& [course, from] : courses)
         if (alike[course] < seen.size() && !from.second.empty() && (keepSounds || !isSound(course))) actsOnAll[from.first] += (actsOnAll.count(from.first) ? ", " : "") + course;
-    for (const auto& [part, what] : actsOnAll) notes.push_back(where + "the " + what + " of part " + std::to_string(part + 1) + " now act on every part of the lane");
+    for (const auto& [part, what] : actsOnAll) notes.push_back(where + "part " + std::to_string(part + 1) + " decides the " + what + " of every part of the lane");
     std::vector<ControlEvent> out;
     for (const auto& [course, from] : courses) out.insert(out.end(), from.second.begin(), from.second.end());
     return out;
@@ -471,11 +471,17 @@ Result<std::vector<LaneAssignment>> parseLaneAssignments(const std::string& text
         return s.erase(0, std::min(s.find_first_not_of(' '), s.size()));
     };
     for (std::size_t from = 0, to = 0; from <= text.size(); from = to + 1) {
-        to = std::min(text.find(',', from), text.size());
-        const std::string item = trimmed(text.substr(from, to - from));
-        const auto at = std::min(item.rfind('='), item.size());
-        const std::string part = trimmed(item.substr(0, at)), lane = at < item.size() ? trimmed(item.substr(at + 1)) : std::string();
-        const bool number = !lane.empty() && lane.size() <= 2 && lane.find_first_not_of("0123456789") == std::string::npos;
+        std::string item, part, lane;
+        bool number = false;
+        for (to = from;; ++to) {  // a comma without "=NUMBER" before it belongs to the part's name
+            to = std::min(text.find(',', to), text.size());
+            item = trimmed(text.substr(from, to - from));
+            const auto at = std::min(item.rfind('='), item.size());
+            part = trimmed(item.substr(0, at));
+            lane = at < item.size() ? trimmed(item.substr(at + 1)) : std::string();
+            number = !lane.empty() && lane.size() <= 2 && lane.find_first_not_of("0123456789") == std::string::npos;
+            if (number || to == text.size()) break;
+        }
         if (part.empty() || !number || lane == "0" || lane == "00") return Error{"lanes.assign", "'" + item + "' is not of the form PART=LANE"};
         out.push_back({part, std::stoi(lane)});
     }

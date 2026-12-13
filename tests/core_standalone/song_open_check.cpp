@@ -10,13 +10,16 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/ai/ai.h"
 #include "midigenesis/arrange/harmony_lane.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/text.h"
+#include "midigenesis/evolution/mutation_catalog.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_open.h"
+#include "midigenesis/orchestration/context_compression.h"
 #include "midigenesis/theory/theory.h"
 #include "midigenesis/workspace/legacy_import.h"
 
@@ -137,6 +140,8 @@ int bassRole() {
     // Two low lines: the lower one. A track without a name is called after its role.
     const Opened two = open(file({line("Higher", 0, {45, 45, 45}), line("Lower", 1, {33, 33, 33})}));
     CHECK(roleOf(two.song, "Lower") == TrackRole::Bass && roleOf(two.song, "Higher") == TrackRole::Piano);
+    const Opened equal = open(file({line("First", 0, {40, 33, 45}), line("Second", 1, {40, 40, 40})}));  // the same middle pitch
+    CHECK(roleOf(equal.song, "First") == TrackRole::Bass && roleOf(equal.song, "Second") == TrackRole::Piano);
     const Opened unnamed = open(file({line("", 0, low)}));
     CHECK(unnamed.song.tracks.size() == 1 && unnamed.song.tracks[0].role == TrackRole::Bass);
     CHECK(unnamed.song.tracks[0].name == roleName(TrackRole::Bass));
@@ -535,6 +540,26 @@ int estimate() {
     confirm.ref = arrange::chordRef(confirmed->result, 0).value();
     auto again = arrange::previewHarmonyEdit(confirmed->result, confirm);
     CHECK(!again && again.error().code == "harmony.no_change");
+
+    // What the AI reads names the guess, for a phrase and for a role; a chord of the person has no mark.
+    ai::MockProvider model({R"({"notes":[{"start":0,"duration":480,"pitch":72,"velocity":90}]})"});
+    Composition asking = set;
+    CHECK(ai::generatePhraseWithModel(model, asking, asking.tracks[0].id, {0, 0, 0, 3, asking.tracks[0].role, "pad"}, "contour_wave", 1));
+    CHECK(model.lastUser().find("chords: C (estimated) Dm F (estimated) ") != std::string::npos);
+    orch::Snapshot read;
+    read.project.score = set;
+    read.timeline.totalBars = 24;
+    const std::string context = orch::compressContext(read, {}).text;
+    CHECK(context.find("\"C (estimated)\"") != std::string::npos && context.find("\"Dm\"") != std::string::npos);
+
+    // A guess that a variation copies to another bar is still a guess, and a copied chord of the person is none.
+    for (const int bar : {1, 2}) {
+        Composition varied = set;
+        RandomStream rng(1);
+        CHECK(evo::applyMutation(varied, "harmony.repeat_previous", {0, bar, 1}, rng));
+        const auto at = static_cast<std::size_t>(bar);
+        CHECK(varied.chords[at].symbol == set.chords[at - 1].symbol && varied.chords[at].estimated == (bar == 1));
+    }
 
     // The import into a song folder: on request, and it says so.
     const mgtest::ScopedTempDir dir("mg-song-estimate-");
