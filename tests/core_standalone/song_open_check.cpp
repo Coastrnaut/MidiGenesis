@@ -137,6 +137,8 @@ int bassRole() {
     // Two low lines: the lower one. A track without a name is called after its role.
     const Opened two = open(file({line("Higher", 0, {45, 45, 45}), line("Lower", 1, {33, 33, 33})}));
     CHECK(roleOf(two.song, "Lower") == TrackRole::Bass && roleOf(two.song, "Higher") == TrackRole::Piano);
+    const Opened equal = open(file({line("First", 0, {40, 33, 45}), line("Second", 1, {40, 40, 40})}));  // the same middle pitch
+    CHECK(roleOf(equal.song, "First") == TrackRole::Bass && roleOf(equal.song, "Second") == TrackRole::Piano);
     const Opened unnamed = open(file({line("", 0, low)}));
     CHECK(unnamed.song.tracks.size() == 1 && unnamed.song.tracks[0].role == TrackRole::Bass);
     CHECK(unnamed.song.tracks[0].name == roleName(TrackRole::Bass));
