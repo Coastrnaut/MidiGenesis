@@ -858,6 +858,7 @@ Json scoreFindingsJson(const std::vector<ScoreFinding>& findings) {
 }
 
 Result<ScoreImport> readMusicXml(const std::string& xml) {
+    if (xml.rfind("PK\x03\x04", 0) == 0) return Result<ScoreImport>::fail("musicxml.compressed", "this is a compressed score (.mxl), which is not read; save it as .musicxml in the notation program");
     auto root = XmlReader(xml).document();
     if (!root.ok()) return root.error();
     return ScoreReader().read(root.value());

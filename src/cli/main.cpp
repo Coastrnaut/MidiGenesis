@@ -151,10 +151,11 @@ void printFindings(std::ostream& out, const std::string& what, const std::vector
     if (findings.size() > kShown) out << what << ": " << findings.size() - kShown << " more\n";
 }
 
+// A compressed score counts too, so that it is refused as one and not read as a MIDI file.
 bool isScoreFile(const std::string& path) {
     std::string ending = pathToUtf8(pathFromUtf8(path).extension());
     for (char& ch : ending) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
-    return ending == ".musicxml" || ending == ".xml";
+    return ending == ".musicxml" || ending == ".xml" || ending == ".mxl";
 }
 
 Result<Composition> loadAny(const std::string& path) {

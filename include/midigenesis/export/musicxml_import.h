@@ -27,15 +27,16 @@ Json scoreFindingsJson(const std::vector<ScoreFinding>& findings);
 
 struct ScoreImport {
     Composition song;
-    // What the reader did not take over: grace_note, microtone, repeat, unpitched, rounded, meter, key, chord_symbol, and
-    // not_read for markings that a song does not hold (lyrics, slurs, hairpins, ...), one entry per part and marking.
+    // What the reader did not take over: grace_note, microtone, repeat, unpitched, rounded, meter, key, chord_symbol, tempo,
+    // pitch, length, and not_read for markings that a song does not hold (cue notes, lyrics, slurs, hairpins, ...), one entry
+    // per part and marking.
     std::vector<ScoreFinding> notRead;
     // Mistakes in the notation: spelling (a note of the key written on another note's line, such as F for E# in F# major),
     // overfull_bar (a voice holds more than the bar) and broken_tie (a tie that does not reach a note of the same pitch).
     std::vector<ScoreFinding> notation;
 };
 // Notes joined by ties become one note. Codes: musicxml.too_large, musicxml.syntax, musicxml.encoding, musicxml.doctype,
-// musicxml.entity, musicxml.too_deep, musicxml.not_partwise, musicxml.no_notes.
+// musicxml.entity, musicxml.too_deep, musicxml.not_partwise, musicxml.no_notes, musicxml.divisions, musicxml.compressed.
 Result<ScoreImport> readMusicXml(const std::string& xml);
 
 // What `score` (the MusicXML of `song`) no longer says, found by reading it back. Kinds: note_missing, note_added,

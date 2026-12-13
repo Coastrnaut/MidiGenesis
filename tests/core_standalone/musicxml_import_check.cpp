@@ -174,6 +174,7 @@ int badFiles() {
     for (int i = 0; i < 100; ++i) deep += "<a>";
     const struct { std::string text, code, line; } bad[] = {
         {"", "musicxml.syntax", "line 1"},
+        {std::string("PK\x03\x04 an archive"), "musicxml.compressed", "save it as .musicxml"},
         {good.substr(0, good.size() / 2), "musicxml.syntax", "line"},
         {with("</measure>", "</part>"), "musicxml.syntax", "line 5"},
         {with("UTF-8", "UTF-16"), "musicxml.encoding", "line 1"},

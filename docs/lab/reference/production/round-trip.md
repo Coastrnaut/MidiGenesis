@@ -28,7 +28,9 @@ song's information after an import.
 
 `midigenesis` reads MusicXML scores (`.musicxml`, `.xml`) wherever it takes a MIDI file. Tied notes become one note. Keys, metres,
 tempo, dynamics, chord symbols, staccato, accent, tenuto, marcato and drums are read. Grace notes, repeats, lyrics, slurs and
-other signs are not; each is listed. Compressed scores (`.mxl`) are not read: save the score uncompressed first.
+other signs are not; each is listed. Compressed scores (`.mxl`) are refused: save the score as `.musicxml` first.
+A note, rest or step with a wrong length is left out and named, and so is a note without a readable octave. The metre of the first
+part holds for the whole song; another metre in a later part is named.
 
 ```text
 midigenesis score-check song.mgproj
