@@ -139,6 +139,7 @@ struct ImportReport {
     int danglingNoteOns = 0;
     int droppedSysEx = 0;
     int droppedMeta = 0;
+    std::vector<StableId> tracksWithoutProgram;  // MG-3552: tracks for which the file names no program anywhere
     bool hasWarning(const std::string& code) const;
 };
 Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& report);

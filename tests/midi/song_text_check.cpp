@@ -13,6 +13,7 @@
 
 #include "midigenesis/composer/song_text.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/theory/opened_song.h"
 
 using namespace mg;
 
@@ -200,6 +201,20 @@ int refusals(const std::string& folder) {
     // A note that starts again at once is a remark: its line was read.
     const auto twice = songtext::read("SONG \"Twice\"\nTEMPO 100\nMETRE 4/4\nPAT a SEQ\nN 1:2:D4:100 1:2:D4:90 5:2:D4:90\nSECTION \"A\" bars=1\n1 a\nEND OF SONG\n");
     ST_CHECK(twice.ok() && twice.value().notes.size() == 1 && !twice.value().notes[0].leftOut && twice.value().notes[0].what.rfind("1 notes were left out", 0) == 0);
+
+    // MG-3552: a MIDI file without programs gets the sounds and roles that the lanes of a song text have.
+    for (const auto& t : twice.value().song.tracks) {
+        const auto sound = theory::soundOfName(t.name, t.channel == kPercussionChannel);
+        if (!sound || sound->program != t.program || sound->role != t.role) std::printf("other sound: %s\n", t.name.c_str());
+        ST_CHECK(sound && sound->program == t.program && sound->role == t.role);
+    }
+    // The exported file names only the program of a SOUND line.
+    const auto sounds = songtext::read("SONG \"One\"\nTEMPO 100\nMETRE 4/4\nSOUND LEAD 80\nPAT a SEQ\nN 1:2:D4:100\nSECTION \"A\" bars=1\n1 a\nEND OF SONG\n");
+    ST_CHECK(sounds.ok());
+    int programs = 0;
+    for (const auto& track : midi::compositionToSmf(sounds.value().song).tracks)
+        for (const auto& e : track.events) programs += !e.isMeta() && e.kind() == 0xC0 ? 1 : 0;
+    ST_CHECK(programs == 1);
 
     // A text that was cut off before its last line is still read.
     const std::string cut = good.substr(0, good.find("END OF SONG"));

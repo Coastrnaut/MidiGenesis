@@ -50,7 +50,7 @@
 #include "midigenesis/generators/pipeline.h"
 #include "midigenesis/generators/strategy_browser.h"
 #include "midigenesis/midi/smf.h"
-#include "midigenesis/theory/low_tuning.h"
+#include "midigenesis/theory/opened_song.h"
 #include "option_table.h"
 #include "param_parse.h"
 
@@ -151,7 +151,7 @@ Result<Composition> loadAny(const std::string& path) {
     midi::ImportReport rep;
     auto song = midi::smfToComposition(smf.value(), rep);
     if (!song) return song;
-    if (const std::string remark = theory::setTuningFromNotes(song.value()); !remark.empty()) std::cerr << "remark: " << remark << "\n";  // MG-3549
+    for (const std::string& remark : theory::completeOpenedSong(song.value(), rep.tracksWithoutProgram)) std::cerr << "remark: " << remark << "\n";  // MG-3549, MG-3552
     return song;
 }
 

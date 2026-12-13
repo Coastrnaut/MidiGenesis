@@ -1,5 +1,5 @@
-// MG-3549: what a song that is read from a file does not say itself. Its low tuning follows from its lowest notes. All songs are
-// made up for this test; nothing here is a song of the owner.
+// MG-3549 and MG-3552: what a song that is read from a file does not say itself. Its low tuning follows from its lowest notes, and
+// the sounds of its tracks, when the file names none, from the names of the tracks. All songs are made up for this test; nothing here is a song of the owner.
 #include "mg_test_main.h"
 
 #include <algorithm>
@@ -9,7 +9,9 @@
 
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/core/provenance_rights.h"
+#include "midigenesis/midi/smf.h"
 #include "midigenesis/theory/low_tuning.h"
+#include "midigenesis/theory/opened_song.h"
 
 using namespace mg;
 
@@ -113,10 +115,113 @@ int thePersonDecides() {
     return 0;
 }
 
+// ---------------- MG-3552 ----------------
+
+// The programs that a MIDI file names, as "track name: program", in the order of the file.
+std::vector<std::string> programsIn(const midi::SmfFile& file) {
+    std::vector<std::string> found;
+    for (const auto& track : file.tracks) {
+        std::string name;
+        for (const auto& e : track.events) {
+            if (e.isMeta() && e.metaType == 3) name.assign(e.data.begin(), e.data.end());
+            if (!e.isMeta() && e.kind() == 0xC0) found.push_back(name + ": " + std::to_string(e.data[0]));
+        }
+    }
+    return found;
+}
+
+// A file with one track for each name; programs are left out except those of `kept`.
+midi::SmfFile fileWith(const std::vector<std::string>& names, const std::vector<std::string>& kept = {}) {
+    Composition song;
+    int channel = 0;
+    for (const auto& name : names) {
+        const bool drums = name.find("Kick") != std::string::npos || name.find("Shaker") != std::string::npos;
+        song.tracks.push_back(trackOf(song, name, drums ? TrackRole::Drums : TrackRole::Piano, drums ? kPercussionChannel : channel++, 0, {40, 45, 50, 45}));
+    }
+    midi::SmfFile file = midi::compositionToSmf(song);
+    for (auto& track : file.tracks) {
+        std::string name;
+        for (const auto& e : track.events)
+            if (e.isMeta() && e.metaType == 3) name.assign(e.data.begin(), e.data.end());
+        if (std::find(kept.begin(), kept.end(), name) != kept.end()) continue;
+        std::erase_if(track.events, [](const midi::RawEvent& e) { return !e.isMeta() && e.kind() == 0xC0; });
+    }
+    return file;
+}
+
+struct Opened {
+    Composition song, plain;  // plain: as the file says it, without the choices of the app
+    std::vector<std::string> remarks;
+};
+Opened openFile(const midi::SmfFile& file) {
+    midi::ImportReport report;
+    Opened o;
+    o.plain = midi::smfToComposition(midi::readSmf(midi::writeSmf(file)).value(), report).value();
+    o.song = o.plain;
+    o.remarks = theory::completeOpenedSong(o.song, report.tracksWithoutProgram);
+    return o;
+}
+
+int soundsComeFromTheNames() {
+    const Opened o = openFile(fileWith({"09 Picked bass", "GUITAR right", "Choirs", "Subway", "01 Kick"}));
+    const auto& t = o.song.tracks;
+    OS_CHECK(t.size() == 5 && o.remarks.size() == 1);
+    OS_CHECK(t[0].program == 34 && t[0].role == TrackRole::Bass);
+    OS_CHECK(t[1].program == 29 && t[1].role == TrackRole::Guitar);
+    OS_CHECK(t[2].program == 52 && t[2].role == TrackRole::Pad);
+    OS_CHECK(t[3].program == 0 && t[3].role == TrackRole::Piano);  // only whole words count: this name is unknown
+    OS_CHECK(t[4].program == 16 && t[4].role == TrackRole::Drums);
+    OS_CHECK(o.remarks[0].find("sounds chosen from the track names for 4 tracks, 1 with other names") != std::string::npos);
+    for (std::size_t i = 0; i < t.size(); ++i) OS_CHECK(t[i].notes == o.plain.tracks[i].notes);
+
+    // The bass that got its sound from its name also gives the tuning.
+    midi::SmfFile low = fileWith({"Bass"});
+    for (auto& track : low.tracks)
+        for (auto& e : track.events)
+            if (!e.isMeta()) e.data[0] = 26;
+    const Opened tuned = openFile(low);
+    OS_CHECK(tuned.remarks.size() == 2 && theory::tuningOfSong(tuned.song) == theory::findLowTuning("drop_d"));
+    return 0;
+}
+
+int namedProgramsStay() {
+    // Program 0 in the file is a piano, whatever the name says; the other track has no program and gets a sound.
+    const Opened one = openFile(fileWith({"Bass", "Choir", "Kick"}, {"Bass"}));
+    OS_CHECK(one.song.tracks[0] == one.plain.tracks[0] && one.song.tracks[1].program == 52);
+    OS_CHECK(one.song.tracks[2] == one.plain.tracks[2]);  // the file names programs; drums without one play the standard kit
+    OS_CHECK(programsIn(midi::compositionToSmf(one.song)) == std::vector<std::string>{"Bass: 0"});
+
+    // Programs everywhere: nothing is added to the song.
+    const Opened all = openFile(fileWith({"Bass", "Choir"}, {"Bass", "Choir"}));
+    OS_CHECK(all.remarks.empty() && all.song.tracks == all.plain.tracks && all.song.metadata == all.plain.metadata);
+
+    // A program that comes later is a program of the file as well.
+    midi::SmfFile later = fileWith({"Bass"}, {"Bass"});
+    for (auto& track : later.tracks)
+        for (auto& e : track.events)
+            if (!e.isMeta() && e.kind() == 0xC0) e.tick = 480;
+    OS_CHECK(openFile(later).remarks.empty());
+    return 0;
+}
+
+int exportedFilesNameOnlyTheChoiceOfThePerson() {
+    Opened o = openFile(fileWith({"Bass", "Choir", "Other", "Kick"}));
+    OS_CHECK(programsIn(midi::compositionToSmf(o.song)).empty());
+    o.song.tracks[1].program = 91;  // the person chooses another sound
+    OS_CHECK(programsIn(midi::compositionToSmf(o.song)) == std::vector<std::string>{"Choir: 91"});
+    o.song.tracks[1].program = 0;  // and takes it away again
+    OS_CHECK(programsIn(midi::compositionToSmf(o.song)).empty());
+    Composition made = o.song;  // the same tracks in a song that names its sounds: written as always
+    std::erase_if(made.metadata, [](const auto& entry) { return entry.first.rfind("preview.sound.", 0) == 0; });
+    OS_CHECK(programsIn(midi::compositionToSmf(made)).size() == 4);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(opened_song_check) {
     if (theFourthLowestNoteDecides() != 0 || lowNotesAreNoLongerReported() != 0 || thePersonDecides() != 0) return 1;
+    if (soundsComeFromTheNames() != 0 || namedProgramsStay() != 0 || exportedFilesNameOnlyTheChoiceOfThePerson() != 0) return 1;
     std::printf("opened_song_check: OK\n");
     return 0;
 }

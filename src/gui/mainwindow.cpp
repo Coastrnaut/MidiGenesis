@@ -82,6 +82,7 @@
 #include "midigenesis/shell/integration.h"
 #include "midigenesis/shell/theme.h"
 #include "midigenesis/theory/low_tuning.h"
+#include "midigenesis/theory/opened_song.h"
 #include <QActionGroup>
 #include <QGuiApplication>
 #include <QStyleHints>
@@ -1789,12 +1790,13 @@ Status MainWindow::importMidiFile(const QString& path) {
     Composition song = std::move(c.value());
     song.title = QFileInfo(path).completeBaseName().toStdString();
     const int tracks = static_cast<int>(song.tracks.size());
-    const QString remark = QString::fromStdString(theory::setTuningFromNotes(song));  // MG-3549
+    QStringList remarks;  // MG-3549, MG-3552
+    for (const std::string& remark : theory::completeOpenedSong(song, report.tracksWithoutProgram)) remarks += QString::fromStdString(remark);
     doc_->setComposition(song, tr("Import MIDI"));
     doc_->detachPath();  // as for a song text
     statusBar()->showMessage(tr("Imported %1: %2 tracks, %3 notes, %4 import warnings.").arg(name).arg(tracks).arg(notes).arg(report.warnings.size()) +
-                             (remark.isEmpty() ? QString() : tr(" Remark: %1.").arg(remark)));
-    statusBar()->setToolTip(remark);
+                             (remarks.isEmpty() ? QString() : tr(" Remark: %1.").arg(remarks.join(QStringLiteral("; ")))));
+    statusBar()->setToolTip(remarks.join(QLatin1Char('\n')));
     return okStatus();
 }
 

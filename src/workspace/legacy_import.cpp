@@ -15,7 +15,7 @@
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/workspace/content_hash.h"
-#include "midigenesis/theory/low_tuning.h"
+#include "midigenesis/theory/opened_song.h"
 
 namespace mg::ws {
 
@@ -182,7 +182,7 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
             for (const auto& w : rep.warnings)  // MG-879: one line per implausible value, with its location
                 if (midi::isPlausibilityWarning(w.code)) r.warnings.push_back(midi::describeImportWarning(w));
             for (const auto& [code, n] : codes) r.warnings.push_back(code + " x" + std::to_string(n));
-            if (const std::string remark = theory::setTuningFromNotes(score.value()); !remark.empty()) r.warnings.push_back(remark);  // MG-3549
+            for (std::string& remark : theory::completeOpenedSong(score.value(), rep.tracksWithoutProgram)) r.warnings.push_back(std::move(remark));  // MG-3549, MG-3552
             return finish(std::move(r), std::move(score).take(), path);
         }
         case LegacyFormat::Mgl: {
