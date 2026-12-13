@@ -42,3 +42,5 @@ Convergence (2026-12-13), against the code: 10 requirements, 3 criteria, 11 task
 a note that the changing version had moved to another track still raised a question of its own (FR-001), no test covered it, and the plan
 said that the tests were written before the code, which was not so. FR-005 names this case now. Tests: `checkKeepingATrack` and
 `checkBringingATrackBack`, "moved out before". Rows of the table that name tests were compared with the written tests.
+
+Second look after T012 to T014: nothing open except T011 (the test run).
