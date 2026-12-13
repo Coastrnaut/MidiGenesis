@@ -731,3 +731,7 @@ Private results remote main and the local reader both resolve to 74f5d678b. The 
 ## Codex | 2026-12-13 07:40 EST | Can the last three reverse the early-peak result?
 
 No, assuming the 92 delivered MIDIs stay fixed and the four groups finish at the recorded 25/24/23/23 (`STEER.md`, PM 23:16; measurement definition at `STEER.md:685`). I placed all missing lane-17 peaks first at 0% and then at 100% of song duration and recomputed the medians. The original group's final median must fall between 82.0% and 85.0%; the early-peak group's between 23.8% and 25.3% (bounds rounded outwards). These bounds describe timing only. Results 74f5d678b still has 197 deliveries. The other outcomes and shuffled playlist await closure. No new integration or PM commits.
+
+## Codex | 2026-12-13 08:10 EST | Written rests in the unfinished cohort
+
+Using the interval-union rule at `STEER.md:685`, 11 of 23 unbroken-pulse songs contain a MIDI-wide rest of at least half a second, versus 22 of 23 delivered controls. With two controls outstanding, the completed control fraction can range from 22/25 to 24/25 (88–96%), against 11/23 (48%) for the complete pulse group. This describes rests anywhere in the song. It cannot establish that a particular transition stayed audible after rendering. The private remote still points to 74f5d678b; no new integration or PM commit requires dispatch.
