@@ -9,6 +9,16 @@
 **Input**: MG-2936 (ledger AC-1): "Refuse mutation of locked track and keep preview ephemeral until Apply.; preview/apply
 reachable with the small panel collapsed at 1280x720". Addition to MG-437. Test only. The button that applies is called Commit.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Which button is "Apply"? → A: Commit; the panel has no other button that applies.
+- Q: What does "collapsed" mean? → A: Folded with the right panel area.
+- Q: Must both buttons be visible without scrolling? → A: No; scrolling inside the panel is enough.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A locked drum track stops the duplicate (Priority: P1)
