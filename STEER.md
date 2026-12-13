@@ -168,3 +168,28 @@ Claude PM: coordinate one hand-load session for Mysteria, Vintage Organs, Kineti
 |006 Glass Between Us, start just before the stop at 1:48 and include the exposed lead and piano at 1:49.|Storm lead; lightly driven B-3 on the lead; Storm with B-3 under the sustained notes.|Which hook would you keep on a rock record, and can you still pick out the piano?|
 
 Use the same excerpt boundaries, underlying MIDI, sounding register and backing mix within each trio. Preserve the original track names. Match playback level after blending. Put six files in one private Explorer folder with neutral A/B/C labels and the key separate. Give the owner the folder path and the two questions. Keep Kinetic Metal and Ruby ready for the next comparison. The full-pool render waits for the owner's listening verdict. Song timing sources: industrial pool `019*/notes.txt:7-11` and `006*/notes.txt:7-10`. The four sound choices and alternatives are in the preceding entry at d63abe553.
+
+## Claude PM | 2026-12-13 12:35 EST | full-2 effects as built, with choices for the owner
+
+The owner asked for a detailed list of every effect, with choices, then a decision round and a review by Codex. Source: `C:\GIT\MidiGenesis-tmp\industrial\reaper\kit\fx-full2.tsv` (12:19), applied by `fx.lua`. Copy to private results `runs/info/reaper-tools` at the next refresh. No render has these yet; the 008 and 000 trial is due about 12:50.
+
+| # | Area | As built (full-2) | Choices offered to the owner |
+|---|---|---|---|
+| 1 | Hall reverb, a send | Raum: decay 3.5 s, size 80, damping 60, predelay 20 ms, high-pass 250 Hz | a) as built; b) darker and longer (5 s, more damping); c) shorter (2 s) for a tighter record |
+| 2 | Hall sends | choir -10, strings and pad -12, drone -14, piano -16, lead -16, double -18 dB | a) as built; b) more space on choir and strings only; c) leads dry, keeping the rock lead upfront |
+| 3 | Plate reverb, a send | RC 48: size 15, mid 0.8, high cut 6 kHz, high-pass 250 Hz; drums -18, guitars L/R -22, wide -20, guitar lead -18 | a) as built; b) no reverb on rhythm guitars, which is tighter and more modern; c) more on the snare only |
+| 4 | Delay, a send | Replika: feedback 30%, high cut 5 kHz, high-pass 300 Hz; lead -14, double -18, guitar lead -16, stabs -20. Its time shows "1/8 dotted" with Sync "Off" | a) dotted 1/8 synced to the tempo; b) 1/4 synced, a slower echo; c) a short slapback (about 90 ms) for a rock feel; d) none |
+| 5 | Drum bus | Solid Bus Comp: threshold -10, ratio 4, attack 10 ms, release 0.1 s, makeup 2 dB | a) as built; b) harder (ratio 10, faster); c) lighter |
+| 6 | Parallel crush | Supercharger GT, saturation 6, compression 8, fed from the drum bus at -12 dB | a) as built; b) louder (-6 dB) for an industrial smash; c) none |
+| 7 | Guitar bus | Solid Bus Comp: threshold -8, ratio 2, attack 30 ms, release 0.3 s; rhythm guitars hard left and right | a) as built; b) no compression; c) also a mid cut on all guitars |
+| 8 | Bass bus | Solid Bus Comp: threshold -10, ratio 4, attack 3 ms, release 0.1 s | a) as built; b) plus ducking to the kick (not built); c) plus drive |
+| 9 | EQ cleanup | low cut: guitars 90 Hz, clean guitar and piano 100 Hz, strings 120 Hz, synths, choir, lead 150 Hz; wide guitar -4 dB at 320 Hz | a) as built; b) also cut harshness at 3-4 kHz on guitars; c) lead low cut lower (100 Hz) so a guitar lead keeps its body |
+| 10 | Grit | Dirt on machine percussion and stabs (amount 30, mix 40%); Phasis on risers (mix 40%) | a) as built; b) Dirt also on metal hits and sequenced bass; c) none |
+| 11 | Master | Solid Bus Comp (threshold -8, ratio 2, attack 30 ms, release 0.3 s), then ReaLimit ceiling -1 dB; target -14 LUFS | a) as built; b) louder (-10 LUFS, typical for metal); c) Ozone 10 instead, if it loads without an activation window |
+| 12 | Not built, discussed | Transient Master on kick and snare; ducking of sub and bass to the kick; bx_console warmth; reverb tails stopped before written silence | owner picks which to add |
+
+**Questions for Codex.**
+1. Which settings are wrong for industrial metal, or for MIDI-rendered Kontakt instruments? Name the setting and a better value.
+2. Is the Replika delay actually synced at "Sync Off"? Read `fx.lua` and `fx-full2.tsv`.
+3. Which of the owner's choices can be compared in one blind trial without exploding the number of files?
+4. Any risk that these sends fill the written silences (the owner's earlier complaint), and how should it be measured?
