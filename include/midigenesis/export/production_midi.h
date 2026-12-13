@@ -88,6 +88,7 @@ struct ProductionOptions {
     // MG-1077 test hook (as BundleOptions::failAfterFile): after writing this relative file the export fails with
     // production.io and removes its staging folder; empty = off (outputs byte-identical).
     std::string failAfterFile;
+    std::function<void()> beforeFailure;  // MG-1520 test hook: called just before that simulated failure; empty = off
 };
 // MG-1040: what one clip holds and what its edges did (stems.json v3 `clips[]`). Ticks of pickups and tails are
 // absolute song ticks; sustain edge ticks are local clip ticks.
