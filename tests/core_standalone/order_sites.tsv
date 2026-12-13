@@ -98,8 +98,6 @@ src/analysis/transform_suite_constructs.cpp	2	values	whole numbers	std::sort(p.u
 src/composer/song_text.cpp	1	values	whole numbers	std::sort(above.begin(), above.end());
 src/composer/song_text_play.cpp	1	values	key, start, length and loudness; nothing else of a note is set here	std::sort(lane.notes.begin(), lane.notes.end(), [](const Note& a, const Note& b) {
 src/core/region_locks.cpp	1	total	the number in the lock id is unique; a duplicate id is refused	std::sort(locks.begin(), locks.end(), [](const RegionLock& a, const RegionLock& b) {
-src/core/time.cpp	1	total	one meter change per bar; a second one replaces the first	std::sort(meters_.begin(), meters_.end(), [](const MeterChange& a, const MeterChange& b) { return a.bar < b.bar; });
-src/core/time.cpp	1	total	one tempo change per tick; a second one replaces the first	std::sort(tempos_.begin(), tempos_.end(), [](const TempoChange& a, const TempoChange& b) { return a.tick < b.tick; });
 src/core/validate.cpp	1	values	whole numbers	std::sort(all.begin(), all.end());
 src/evolution/diversity_search.cpp	1	values	numbers; 0.0 and -0.0 count as one value	std::partial_sort(dist.begin(), dist.begin() + static_cast<std::ptrdiff_t>(k), dist.end());
 src/evolution/lab_commands.cpp	1	open-tie	MG-3466: of two notes with one onset and pitch the first is kept, and their durations may differ	std::sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch > b.pitch; });
