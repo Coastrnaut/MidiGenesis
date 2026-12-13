@@ -17,7 +17,7 @@ mg_add_repo_check(NAME docs.ia_catalogue_view CHECK ia-catalogue ARGS --docs-vie
 # MG-302: baseline UX inventory (was scripts/ux_inventory.py). Needs the studio enumeration tool, so it exists only in
 # builds with the Qt studio tests, as before. ux.inventory_drift runs the tool offscreen three times through
 # r6-268/ux_inventory_driver.cmake (never shown, no network, temporary settings) and fails on any drift of
-# docs/lab/engineering/rounds/round3/ux/inventory.*; regenerate with the same driver and -DMODE=generate.
+# tools/repo_check/data/ux/inventory.*; regenerate with the same driver and -DMODE=generate.
 if(MIDIGENESIS_BUILD_QT)  # same guard as the Qt studio tests (tests/qt); the runner target is created later
     mg_add_repo_check(NAME ux.inventory_negative CHECK ux-inventory ARGS --self-test)
     add_test(NAME ux.inventory_drift

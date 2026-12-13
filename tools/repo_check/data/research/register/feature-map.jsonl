@@ -418,13 +418,13 @@
 {"id": "MG-565", "sources": ["S922", "S923"]}
 {"id": "MG-566", "sources": ["S924"]}
 {"id": "MG-567", "sources": ["S925"]}
-{"id": "MG-568", "sources": [], "rationale": "No external source needed: reuses S410, S411, S412 and S783..S785 for the keyboard-only journey and owner checks; the decisions rest on the repository's own tests (research note docs/lab/engineering/rounds/round3/research/mg-568-accessibility-usability-test.md)."}
-{"id": "MG-569", "sources": [], "rationale": "No external source needed: reuses S410..S413 and the AI Song Contest co-creation study cited in autocreator.md section 3; the checklist links the existing owner scripts (research note docs/lab/engineering/rounds/round3/research/mg-569-owner-walkthrough-protocol.md)."}
+{"id": "MG-568", "sources": [], "rationale": "No external source needed: reuses S410, S411, S412 and S783..S785 for the keyboard-only journey and owner checks; the decisions rest on the repository's own tests (research note docs/lab/engineering/research/studio-research-notes.md)."}
+{"id": "MG-569", "sources": [], "rationale": "No external source needed: reuses S410..S413 and the AI Song Contest co-creation study cited in autocreator.md section 3; the checklist links the existing owner scripts (research note docs/lab/engineering/research/studio-research-notes.md)."}
 {"id": "MG-570", "sources": ["S940", "S941", "S942"]}
-{"id": "MG-571", "sources": [], "rationale": "No external source needed: the gate aggregates the repository's own recorded evidence (ledger, MG-551 manifest, MG-570 reports reusing S940..S942, MG-299 packaging review reusing S170, S171, S200, S201); research note docs/lab/engineering/rounds/round3/research/mg-571-release-readiness-gate.md."}
+{"id": "MG-571", "sources": [], "rationale": "No external source needed: the gate aggregates the repository's own recorded evidence (ledger, MG-551 manifest, MG-570 reports reusing S940..S942, MG-299 packaging review reusing S170, S171, S200, S201); research note docs/lab/engineering/research/studio-research-notes.md."}
 {"id": "MG-579", "sources": ["S970", "S971", "S972"]}
-{"id": "MG-580", "sources": [], "rationale": "No external source needed: extends the repository's own MG-301 reconciliation to the ledger-declared 581-ID scope and reads the evidence index, owner review and MG-571 readiness gate; research note docs/lab/engineering/rounds/round3/research/mg-580-final-reconciliation.md."}
-{"id": "MG-581", "sources": [], "rationale": "No external source needed: the handoff collects the repository's own ledger states, evidence and divergence notes; research note docs/lab/engineering/rounds/round3/research/mg-581-handoff-and-next-steps.md."}
+{"id": "MG-580", "sources": [], "rationale": "No external source needed: extends the repository's own MG-301 reconciliation to the ledger-declared 581-ID scope and reads the evidence index, owner review and MG-571 readiness gate; research note docs/lab/engineering/research/studio-research-notes.md."}
+{"id": "MG-581", "sources": [], "rationale": "No external source needed: the handoff collects the repository's own ledger states, evidence and divergence notes; research note docs/lab/engineering/research/studio-research-notes.md."}
 {"id": "MG-583", "sources": ["S990", "S991", "S992", "S993", "S994", "S995", "S996", "S997", "S998", "S999", "S1000", "S1001", "S1002", "S1003", "S1004", "S1005", "S1006", "S1007", "S1008", "S1009"]}
 {"id": "MG-584", "sources": ["S997", "S998", "S999", "S1006", "S1007", "S1008", "S1009"]}
 {"id": "MG-585", "sources": ["S1003", "S1009"]}

@@ -148,7 +148,7 @@ MidiGenesis derives each value in this order:
 
 1. what the provider reports about the model (the Claude model list fields `max_input_tokens`, `max_tokens` and
    `capabilities`, or the context length the local server reports)
-2. a documented table of Claude model families, cited in `docs/lab/engineering/rounds/round4/research/mg-588-automatic-provider-parameters.md`
+2. a documented table of Claude model families, cited in `docs/lab/engineering/research/studio-research-notes.md`
 3. a conservative default
 
 **Declared, not probed.** Capability checks (tool use, structured output, system prompt, output limit) use the

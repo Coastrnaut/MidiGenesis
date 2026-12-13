@@ -88,17 +88,17 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 |  |  | Sixteenth-note chord arpeggio using the random ordering with gate control. |  |  |  |  |  |  |
 | 41 | `arp_evolving` | Arpeggio: evolving | 1 | arpeggio | arpeggio | gate [0.10..1.00] | Arpeggiator conventions; original implementation | `4fcaeab6d3a8` |
 |  |  | Sixteenth-note chord arpeggio using the evolving ordering with gate control. |  |  |  |  |  |  |
-| 42 | `drums_four_on_floor` | Drums: four_on_floor | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00] | Genre drum conventions; original patterns | `2e79c0ec33b2` |
+| 42 | `drums_four_on_floor` | Drums: four_on_floor | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00]; rules [1.00..2.00] | Genre drum conventions; original patterns | `2e79c0ec33b2` |
 |  |  | General MIDI drum pattern in four_on_floor style with accents, ghost notes and a closing fill. |  |  |  |  |  |  |
-| 43 | `drums_breakbeat` | Drums: breakbeat | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00] | Genre drum conventions; original patterns | `3192ff64b427` |
+| 43 | `drums_breakbeat` | Drums: breakbeat | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00]; rules [1.00..2.00] | Genre drum conventions; original patterns | `3192ff64b427` |
 |  |  | General MIDI drum pattern in breakbeat style with accents, ghost notes and a closing fill. |  |  |  |  |  |  |
-| 44 | `drums_half_time` | Drums: half_time | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00] | Genre drum conventions; original patterns | `78aa33a8a103` |
+| 44 | `drums_half_time` | Drums: half_time | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00]; rules [1.00..2.00] | Genre drum conventions; original patterns | `78aa33a8a103` |
 |  |  | General MIDI drum pattern in half_time style with accents, ghost notes and a closing fill. |  |  |  |  |  |  |
-| 45 | `drums_rock` | Drums: rock | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00] | Genre drum conventions; original patterns | `eb24748b85c9` |
+| 45 | `drums_rock` | Drums: rock | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00]; rules [1.00..2.00] | Genre drum conventions; original patterns | `eb24748b85c9` |
 |  |  | General MIDI drum pattern in rock style with accents, ghost notes and a closing fill. |  |  |  |  |  |  |
-| 46 | `drums_broken_beat` | Drums: broken_beat | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00] | Genre drum conventions; original patterns | `aef716b53845` |
+| 46 | `drums_broken_beat` | Drums: broken_beat | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00]; rules [1.00..2.00] | Genre drum conventions; original patterns | `aef716b53845` |
 |  |  | General MIDI drum pattern in broken_beat style with accents, ghost notes and a closing fill. |  |  |  |  |  |  |
-| 47 | `drums_ambient_pulse` | Drums: ambient_pulse | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00] | Genre drum conventions; original patterns | `5b6f861b9cdb` |
+| 47 | `drums_ambient_pulse` | Drums: ambient_pulse | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00]; rules [1.00..2.00] | Genre drum conventions; original patterns | `5b6f861b9cdb` |
 |  |  | General MIDI drum pattern in ambient_pulse style with accents, ghost notes and a closing fill. |  |  |  |  |  |  |
 | 48 | `euclidean_melody` | Euclidean melody | 1 | rhythm | lead | pulses [3.00..13.0] | Toussaint (2005), Euclidean rhythms; original implementation | `7d78d80c7198` |
 |  |  | Sixteenth-note Euclidean onset pattern E(k,16) carrying a stepwise scale walk on its onsets. |  |  |  |  |  |  |

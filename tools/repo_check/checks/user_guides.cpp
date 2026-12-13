@@ -61,16 +61,16 @@ const std::vector<std::pair<std::string, std::string>> kObsoletePaths = {
     {"View > Composer workbench",
      "Round 3 first-run step; proposals are reviewed in the AI composer Approvals tab (MG-592)"}};
 const char* kSchemaDir = "src/workspace/schema";
-const char* kKeyboard = "docs/lab/engineering/rounds/round3/ux/keyboard.md";
-const char* kInventory = "docs/lab/engineering/rounds/round3/ux/inventory.json";
+const char* kKeyboard = "tools/repo_check/data/ux/keyboard.md";
+const char* kInventory = "tools/repo_check/data/ux/inventory.json";
 // Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); guide images are tracked under docs/guides/images/.
 const std::vector<std::string> kShotDirs = {"docs/guides/images/", ".autonomy/evidence/MG-302/",
                                            "docs/lab/engineering/rounds/round3/ux/screenshots/"};
 const std::vector<std::string> kFileSuffixes = {".sqlite", ".lock", ".json", ".md",   ".sql", ".mid",  ".midi",
                                                 ".mgproj", ".mgarchive", ".mgl", ".cpp", ".h",   ".py",   ".png",
                                                 ".txt",    ".log",  ".exe",  ".mgj"};
-const std::vector<std::string> kInputs = {"src/workspace/schema", "docs/lab/engineering/rounds/round3/ux/keyboard.md",
-                                          "docs/lab/engineering/rounds/round3/ux/inventory.json",
+const std::vector<std::string> kInputs = {"src/workspace/schema", "tools/repo_check/data/ux/keyboard.md",
+                                          "tools/repo_check/data/ux/inventory.json",
                                           "resources/ux/ia-catalogue.json"};
 
 const std::regex& fenceRe() {

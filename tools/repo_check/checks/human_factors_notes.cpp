@@ -651,6 +651,9 @@ std::string profile308(Ctx& ctx) {
 }
 
 // ---- features ----
+// The page that holds the five notes; notetext::notePart takes the part of one feature.
+const char* const kNotesPage = "docs/lab/engineering/research/studio-research-notes.md";
+
 struct Feature {
     std::string fid, doc;
     std::vector<std::string> sources, sections;
@@ -659,15 +662,15 @@ struct Feature {
 
 const std::vector<Feature>& features() {
     static const std::vector<Feature> f = {
-        {"MG-304", "docs/lab/engineering/rounds/round3/research/human-ai-guidelines.md", {"S310", "S311"},
+        {"MG-304", kNotesPage, {"S310", "S311"},
          {"## Traceability matrix", "## Trade-offs"}, profile304},
-        {"MG-305", "docs/lab/engineering/rounds/round3/research/usability-heuristics.md", {"S313", "S315", "S316", "S317"},
+        {"MG-305", kNotesPage, {"S313", "S315", "S316", "S317"},
          {"## Heuristic coverage", "## Findings", "## Positive observations"}, profile305},
-        {"MG-306", "docs/lab/engineering/rounds/round3/research/daw-editing.md", {"S320", "S321", "S322", "S323", "S325"},
+        {"MG-306", kNotesPage, {"S320", "S321", "S322", "S323", "S325"},
          {"## Convention comparison", "## Alternatives", "## Assets and copying"}, profile306},
-        {"MG-307", "docs/lab/engineering/rounds/round3/research/music-co-creation.md",
+        {"MG-307", kNotesPage,
          {"S326", "S327", "S328", "S329", "S330", "S331", "S332"}, {"## Studies", "## Synthesis"}, profile307},
-        {"MG-308", "docs/lab/engineering/rounds/round3/research/accessibility.md",
+        {"MG-308", kNotesPage,
          {"S335", "S336", "S337", "S340", "S341", "S342"}, {"## Desktop checklist", "## Contrast measurements"}, profile308},
     };
     return f;
@@ -738,8 +741,8 @@ FeatureResult evaluate(const Feature& spec, const fs::path& root, const Register
     } else {
         std::string err;
         auto t = notetext::readUtf8(notetext::joinPath(root, spec.doc), &err);
-        if (!t) return {{"ERROR " + spec.fid + " cannot read " + spec.doc + ": " + err}, std::nullopt};
-        text = std::move(*t);
+        if (t && (text = notetext::notePart(*t, spec.fid)).empty()) err = "no note part for this feature";
+        if (text.empty()) return {{"ERROR " + spec.fid + " cannot read " + spec.doc + ": " + err}, std::nullopt};
     }
     Ctx ctx{spec.fid, root, text, &reg, {}};
     const std::size_t n = common(ctx, spec);
@@ -1046,7 +1049,8 @@ bool loadInputs(const fs::path& root, std::map<std::string, std::string>* notes,
     for (const auto& f : features()) {
         auto t = notetext::readUtf8(notetext::joinPath(root, f.doc), &err);
         if (!t) return false;
-        (*notes)[f.fid] = std::move(*t);
+        (*notes)[f.fid] = notetext::notePart(*t, f.fid);
+        if ((*notes)[f.fid].empty()) return false;
     }
     auto r = sreg::loadRegister(notetext::joinPath(root, kResearchDir), &err);
     if (!r) return false;
@@ -1074,10 +1078,13 @@ int plant(const fs::path& root, const fs::path& out) {
                      bool dropNote) {
         const fs::path dir = out / notetext::caseDir(name);
         notetext::writeFile(dir, "tools/repo_check/data/research/sources.json", sreg::legacyText(r));
+        std::string page;  // all notes of the case in the one page they share
         for (const auto& f : features()) {
             if (f.fid == mutFid && dropNote) continue;
-            notetext::writeFile(dir, f.doc, (f.fid == mutFid && text) ? *text : notes.at(f.fid));
+            const std::string& body = (f.fid == mutFid && text) ? *text : notes.at(f.fid);
+            page += "<!-- note: " + f.fid + " -->\n" + body + (body.ends_with('\n') ? "" : "\n");
         }
+        notetext::writeFile(dir, kNotesPage, page);
         for (const auto& rel : refs) notetext::copyFile(notetext::joinPath(root, rel), notetext::joinPath(dir, rel));
     };
     write("clean copy", "", nullptr, reg, false);

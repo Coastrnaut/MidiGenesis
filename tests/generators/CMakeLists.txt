@@ -288,6 +288,14 @@ target_link_libraries(pad_bass_guard_check PRIVATE mg_core)
 mg_apply_flags(pad_bass_guard_check)
 add_test(NAME backlog.cap_0182.ac02_pad_bass_degeneracy_guard COMMAND mg_core_tests pad_bass_guard_check)
 set_tests_properties(backlog.cap_0182.ac02_pad_bass_degeneracy_guard PROPERTIES PASS_REGULAR_EXPRESSION "pad_bass_guard_check: OK" TIMEOUT 300)
+# MG-1550 / MG-1493: drum rules 2 (no closed hat under an open hat; thinner pattern at low energy), opt-in. Written, not run.
+mg_test_program(mg_core_tests drum_rules_check core_standalone/drum_rules_check.cpp)
+target_link_libraries(drum_rules_check PRIVATE mg_core)
+mg_apply_flags(drum_rules_check)
+add_test(NAME backlog.cap_0186.ac01_techno_hihat_no_collision COMMAND mg_core_tests drum_rules_check collision)
+add_test(NAME backlog.cap_0161.ac02_drum_density_below_half_energy COMMAND mg_core_tests drum_rules_check density)
+set_tests_properties(backlog.cap_0186.ac01_techno_hihat_no_collision backlog.cap_0161.ac02_drum_density_below_half_energy
+                     PROPERTIES PASS_REGULAR_EXPRESSION "drum_rules_check: OK" TIMEOUT 300)
 
 # MG-1545: engine control-response report, one section per acceptance item. Written and compiled; run in the owner's
 # final test run.

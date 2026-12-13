@@ -117,4 +117,4 @@ manifest was removed on 2026-12-03; the endpoint is gated by loopback validation
 with the model identity and timings.
 
 
-> This report is historical round-1 evidence. The active round-2 plan and appended pending ledger are described in [round2-migration.md](../rounds/round2/migration.md); this report does not claim any round-2 implementation or current release readiness.
+> This report is historical round-1 evidence. The active round-2 plan and appended pending ledger are described in [round2-migration.md](../rounds/migrations.md#round-2-scope-migration); this report does not claim any round-2 implementation or current release readiness.

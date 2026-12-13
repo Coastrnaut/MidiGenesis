@@ -80,7 +80,7 @@ void TestShortcutHelp::rowsMatchLiveMap() {
 }
 
 void TestShortcutHelp::rollRowsMatchKeyboardDoc() {
-    QFile f(QString(MG_FIXTURE_DIR) + "/../../docs/lab/engineering/rounds/round3/ux/keyboard.md");
+    QFile f(QString(MG_FIXTURE_DIR) + "/../../tools/repo_check/data/ux/keyboard.md");
     QVERIFY(f.open(QIODevice::ReadOnly | QIODevice::Text));
     QList<QPair<QString, QString>> doc;
     bool inRoll = false;

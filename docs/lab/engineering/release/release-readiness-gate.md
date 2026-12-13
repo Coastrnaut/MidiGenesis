@@ -43,7 +43,7 @@ commit id.
 |---|---|---|---|
 | Workspace and durability | MG-317..MG-356 | MG-351 power cut | - |
 | Provider safety and privacy | MG-357..MG-376, MG-566, MG-576 | MG-286, MG-375 full real comparison, MG-496 | - |
-| Performance | MG-542..MG-551 | MG-429 GPU and Remote Desktop | every `blockers` entry of `docs/lab/engineering/rounds/round3/performance/gate-manifest.json` |
+| Performance | MG-542..MG-551 | MG-429 GPU and Remote Desktop | every `blockers` entry of `tools/repo_check/data/performance/gate-manifest.json` |
 | Accessibility | MG-537..MG-541, MG-568 | MG-540 Narrator, MG-541 walkthrough | - |
 | Fault suites | MG-558..MG-567 | MG-567 clean machine transfer | - |
 | Journeys | MG-466, MG-481, MG-511, MG-552..MG-557 | MG-431, MG-569 owner walkthrough | - |

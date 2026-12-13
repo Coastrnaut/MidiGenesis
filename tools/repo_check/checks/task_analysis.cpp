@@ -1,5 +1,5 @@
 // task-analysis (CTest ux.task_analysis, ux.task_analysis_negative): MG-303 check of
-// docs/lab/engineering/rounds/round3/ux/task-analysis.md against the committed MG-302 UX inventory. Port of
+// tools/repo_check/data/ux/task-analysis.md against the committed MG-302 UX inventory. Port of
 // scripts/task_analysis_check.py (MG-846) with the same parsing, messages and exit codes.
 //   mg_repo_check task-analysis [--root DIR] [--doc PATH] [--inventory PATH] [--self-test]
 // Checks the six journeys J1..J6 (goal, preconditions, "Completable today", one Mermaid diagram, novice, experienced
@@ -20,8 +20,8 @@
 namespace mg::repo_check {
 namespace {
 
-constexpr const char* kDoc = "docs/lab/engineering/rounds/round3/ux/task-analysis.md";
-constexpr const char* kInventory = "docs/lab/engineering/rounds/round3/ux/inventory.json";
+constexpr const char* kDoc = "tools/repo_check/data/ux/task-analysis.md";
+constexpr const char* kInventory = "tools/repo_check/data/ux/inventory.json";
 const std::vector<std::pair<int, std::string>> kJourneys = {{1, "First song"},       {2, "Edit"},    {3, "Revise"},
                                                             {4, "Pause and resume"}, {5, "Recover"}, {6, "Export"}};
 const std::set<std::string> kMethods = {"menu", "button", "shortcut", "typing", "dialog", "selection", "view"};
