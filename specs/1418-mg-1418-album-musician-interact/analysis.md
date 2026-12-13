@@ -38,3 +38,5 @@ The spec, plan, tasks and contract of MG-1418 were first written directly, besid
 | M4 | Coverage | LOW | amendment 001 AC-2 refusals | `cli.song_from_source` part 4 plants a bad-bars plan and a non-object plan; an unknown role in a section is not planted | Converge adds a test task |
 
 Constitution: no conflict (principle V deviation by owner direction, as A1). Coverage: 8 FR, 5 SC (SC-005 from amendment 001), 16 tasks; every requirement has a task; 0 critical, 0 high.
+
+Converge (2026-12-13): code matches FR-001..008 and both amendments (transitions off at src/arrange/song_from_source.cpp:382 and :466; intended parsed and written only when true; report key only when true); one test task appended and done (T017, unknown role).

@@ -52,3 +52,7 @@ MVP is US1 (AC-2, fully in lane). US2 adds the plan field the requested report l
 - [X] T014 AC-2: `midigenesis song-from-source` with `--no-transitions` (`src/cli/main.cpp`, `docs/cli/README.md`); test `cli.song_from_source` (`tests/cli/song_from_source.cmake`)
 - [X] T015 AC-3: user order profile (`album::parseUserOrderProfile`, `userOrderProfileBreaks` in `src/composer/album.cpp`) and `studio album sequence --profile-file` (`src/cli/studio/studio_album_sequence.cpp`); test `cli.studio.album_sequence_user_profile` (mode `profile` of `r6_studio_album_export_check`)
 - [ ] T016 Lead (Windows): regenerate the studio command catalog golden (the `album sequence` parameters gain `profile_file`) and add test-audit rows for `cli.song_from_source` and `cli.studio.album_sequence_user_profile`
+
+## Phase 5: Convergence
+
+- [X] T017 Plant a plan with an unknown role in a section (`bad_role`) in `tests/cli/song_from_source.cmake` part 4 and expect exit 5 with no file, written and compiled, not run, per amendment 001 AC-2 refusals (partial)

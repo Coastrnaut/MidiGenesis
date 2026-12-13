@@ -4,7 +4,8 @@
 #   1. an 8-bar source from `midigenesis generate --bars 8`, a three-section plan with a fill and a pickup join;
 #   2. the build exits 0, writes a project of 24 bars and says transitions=on; the same build twice is byte-identical;
 #   3. with --no-transitions it exits 0, says transitions=off and names each join left out; the two songs differ;
-#   4. a plan whose bars are not whole sources or a plan file that is not a sections object exits 5;
+#   4. a plan whose bars are not whole sources, a plan file that is not a sections object or a section with an unknown
+#      role exits 5;
 #   5. --out naming the source or the plan, also by another spelling, exits 2 and leaves both as they were (MG-1387);
 #   6. MG-3497 plan keys additive_groups and hats_per_unit on a 7/8 source; refusals exit 5.
 #   cmake -DEXE=<midigenesis> -DWORK=<scratch dir> -P song_from_source.cmake
@@ -65,7 +66,9 @@ endif()
 
 file(WRITE "${WORK}/bad_bars.json" [=[{"sections": [{"label": "a", "bars": 0, "roles": ["Bass"]}]}]=])
 file(WRITE "${WORK}/bad_shape.json" [=[{"plan": []}]=])
-foreach(_bad bad_bars bad_shape)
+# MG-1418 make-up T017: an unknown role in a section is refused too.
+file(WRITE "${WORK}/bad_role.json" [=[{"sections": [{"label": "a", "bars": 8, "roles": ["Kazoo"]}]}]=])
+foreach(_bad bad_bars bad_shape bad_role)
     execute_process(COMMAND "${EXE}" song-from-source "${WORK}/source.mgproj" --plan "${WORK}/${_bad}.json" --out "${WORK}/${_bad}.mgproj"
                     OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _rb)
     if(NOT _rb EQUAL 5 OR EXISTS "${WORK}/${_bad}.mgproj")
