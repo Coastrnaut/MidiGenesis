@@ -395,10 +395,16 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
                                    {"velocity", 0.25, 1.5, 1.0, "scales every hit velocity (1 = unchanged), independent of the pattern", false, true},
                                    {"energy_velocity", 0.0, 1.0, 1.0,
                                     "1 = energy also scales hit velocities continuously; 0 = pattern thresholds only (the full-song engine sets 0 because it "
-                                    "applies its own continuous section dynamics to every engine)", true, true}});
+                                    "applies its own continuous section dynamics to every engine)", true, true},
+                                   // MG-1550/MG-1493: the newer drum rules are opt-in, so every stored song and seed keeps its notes.
+                                   {"rules", 1.0, 2.0, 1.0,
+                                    "drum rules: 1 = the pattern every stored song was made with; 2 = a closed hat never sounds under an open hat, "
+                                    "and below energy 0.5 the pattern thins (no odd-sixteenth hats; under 0.35 hats and kicks only on the beats, no open "
+                                    "hats, ride on beats 1 and 3; under 0.2 hats on beats 1 and 3, one kick per bar, only the last snare of the bar (beat 4 in 4/4), ride on beat 1, "
+                                    "no ghost notes; ghost notes scale with energy below 0.5)", true, true}});
         drumInfo.version = 2;
         add(r, std::move(drumInfo),
-            [style](const StrategyInput& in, RandomStream& rng) -> R { DrumSpec s; s.style = style; s.startBar = in.startBar; s.bars = in.bars; s.energy = in.param("energy"); s.velocityScale = in.param("velocity"); s.energyVelocity = in.param("energy_velocity") >= 0.5; return generateDrums(s, in.ctx, rng); });
+            [style](const StrategyInput& in, RandomStream& rng) -> R { DrumSpec s; s.style = style; s.startBar = in.startBar; s.bars = in.bars; s.energy = in.param("energy"); s.velocityScale = in.param("velocity"); s.energyVelocity = in.param("energy_velocity") >= 0.5; s.rules = static_cast<int>(std::lround(in.param("rules"))); return generateDrums(s, in.ctx, rng); });
     }
     // ---------------- rhythm family (MG-038..MG-040) ----------------
     add(r, S("euclidean_melody", "Euclidean melody", "rhythm", kLead, "Sixteenth-note Euclidean onset pattern E(k,16) carrying a stepwise scale walk on its onsets.",
