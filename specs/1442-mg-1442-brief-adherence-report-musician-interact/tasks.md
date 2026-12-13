@@ -20,7 +20,7 @@ No setup task: the folders, targets and test drivers exist.
 ## Phase 4: Polish
 
 - [X] T004 Describe the options in `docs/cli/README.md`
-- [ ] T005 Add rows to `tests/test-audit.tsv`
+- [X] T005 Add rows to `tests/test-audit.tsv`
 - [ ] T006 Compile midigenesis without warnings
 - [ ] T007 Run `cli.presets.search_and_meter_filter` (left to the final test run)
 

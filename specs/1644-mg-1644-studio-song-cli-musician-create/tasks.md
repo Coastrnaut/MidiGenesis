@@ -27,7 +27,7 @@ None.
 ## Phase 5: Polish
 
 - [X] T005 Describe the commands in `docs/cli/README.md` and `docs/lab/reference/guides/workspace-cli.md`; add them to `tests/cli/studio/audit/coverage-map.json` and the generated action list
-- [ ] T006 Add rows to `tests/test-audit.tsv`
+- [X] T006 Add rows to `tests/test-audit.tsv`
 - [ ] T007 Compile midigenesis_ws and the test programs without warnings
 - [ ] T008 Run `backlog.cap_0232.ac01_ws_cli_backup_restore_as_new`, `test_ws_cli` (left to the final test run)
 
