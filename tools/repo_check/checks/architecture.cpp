@@ -13,6 +13,7 @@
 #include <regex>
 #include <set>
 
+#include "checks/decisions_page.h"
 #include "checks/gov_text.h"
 
 namespace mg::repo_check {
@@ -21,7 +22,8 @@ namespace {
 using py::Value;
 
 const std::set<std::string> kSrcSuffixes = {".cpp", ".h", ".hpp", ".cc", ".cxx", ".inl"};
-const char* const kAdrSections[] = {"## Status", "## Context", "## Decision", "## Consequences", "## Rules"};
+const char* const kAdrSections[] = {"\n### Status\n", "\n### Context\n", "\n### Decision\n", "\n### Consequences\n",
+                                    "\n### Rules\n"};
 constexpr const char* kRules = "docs/architecture/dependency-rules.json";
 
 const std::regex& includeRe() {
@@ -127,27 +129,31 @@ std::vector<std::regex> compile(const std::vector<Value>& pats) {
 }
 
 std::size_t checkAdrs(const fs::path& root, const Value& rules, std::vector<std::string>& problems) {
-    const fs::path adrDir = root / "docs" / "lab" / "reference" / "architecture" / "adr";
-    std::map<std::string, fs::path> adrs;  // sorted(adrs.items()) by stem
-    for (const auto& p : gov::globExt(adrDir, ".md")) adrs[utf8(p.stem())] = p;
+    const auto page = decisions::read(gov::readUniversal(root / pathFromUtf8(decisions::kPage)));
+    const auto& adrs = page.records;
+    for (const auto& name : page.doubled) problems.push_back("ADR " + name + " stands twice in " + decisions::kPage);
+    if (page.headings != static_cast<int>(adrs.size()))
+        problems.push_back(std::string("ADR ") + decisions::kPage + " has " + std::to_string(page.headings) +
+                           " headings '## ADR' and " + std::to_string(adrs.size()) + " decision marks");
     std::vector<Value> all = list(rules, "include_rules");
     for (const char* k : {"link_rules", "construct_rules"})
         for (auto& r : list(rules, k)) all.push_back(r);
     static const std::regex listed(R"((?:^|\n)-[ \t\f\v]+([a-z0-9-]+)[ \t\f\v]*(?=\n|$))");
-    for (const auto& [stem, p] : adrs) {
-        const std::string text = gov::readUniversal(p);
+    for (const auto& [stem, text] : adrs) {
         for (const char* sec : kAdrSections)
-            if (text.find(sec) == std::string::npos)
-                problems.push_back("ADR " + stem + " missing section '" + sec + "'");
+            if (text.find(sec) == std::string::npos) {
+                const std::string name = sec;
+                problems.push_back("ADR " + stem + " missing section '" + name.substr(1, name.size() - 2) + "'");
+            }
         std::string status;
-        if (const auto s = text.find("## Status"); s != std::string::npos) {
-            status = text.substr(s + 9);
-            if (const auto e = status.find("##"); e != std::string::npos) status = status.substr(0, e);
+        if (const auto s = text.find("\n### Status\n"); s != std::string::npos) {
+            status = text.substr(s + 12);
+            if (const auto e = status.find("\n### "); e != std::string::npos) status = status.substr(0, e);
         }
         if (status.find("Accepted") == std::string::npos) problems.push_back("ADR " + stem + " status is not Accepted");
         std::set<std::string> ids;
-        if (const auto s = text.find("## Rules"); s != std::string::npos) {
-            const std::string tail = text.substr(s + 8);
+        if (const auto s = text.find("\n### Rules\n"); s != std::string::npos) {
+            const std::string tail = text.substr(s + 10);
             for (std::sregex_iterator it(tail.begin(), tail.end(), listed), end; it != end; ++it) ids.insert((*it)[1].str());
         }
         for (const auto& r : all) {
@@ -290,7 +296,7 @@ using Edit = std::function<void(const fs::path&)>;
 
 void setUp(const fs::path& d, const fs::path& repo) {
     gov::copyFile(repo / pathFromUtf8(kRules), d / pathFromUtf8(kRules));
-    py::copyTree(repo / "docs" / "lab" / "reference" / "architecture" / "adr", d / "docs" / "lab" / "reference" / "architecture" / "adr");
+    gov::copyFile(repo / pathFromUtf8(decisions::kPage), d / pathFromUtf8(decisions::kPage));
     gov::writeFile(d, "src/CMakeLists.txt", kBaseSrc);
     gov::writeFile(d, "src/qt/CMakeLists.txt", "target_link_libraries(mg_qtsupport PUBLIC mg_core Qt6::Core Qt6::Network)\n");
     gov::writeFile(d, "src/gui/CMakeLists.txt",
@@ -375,15 +381,19 @@ std::vector<gov::Plant> plants() {
                               {"src/gui/x.cpp", "// store.grant(r, s) only in comments\nbool granted = true;\n"}})));
     p.push_back(plant("construct_rule_must_be_listed_in_adr", 1,
                       P{"ADR 0007-unified-provider-factory", "network-objects-transport-only"}, [](const fs::path& d) {
-                          replaceIn(d / "docs" / "lab" / "reference" / "architecture" / "adr" / "0007-unified-provider-factory.md",
+                          replaceIn(d / pathFromUtf8(decisions::kPage),
                                     "- network-objects-transport-only", "");
                       }));
-    p.push_back(plant("adr_must_be_accepted", 1, P{"ADR", "0001"}, [](const fs::path& d) {
-        for (const auto& f : gov::globExt(d / "docs" / "lab" / "reference" / "architecture" / "adr", ".md"))
-            if (utf8(f.filename()).rfind("0001-", 0) == 0) {
-                replaceIn(f, "Accepted", "Proposed");
-                break;
-            }
+    p.push_back(plant("adr_must_be_accepted", 1, P{"ADR 0001-qt-free-network-free-core status is not Accepted"}, [](const fs::path& d) {
+        replaceIn(d / pathFromUtf8(decisions::kPage), "Accepted (2026-11-30, MG-143)", "Proposed");
+    }));
+    p.push_back(plant("decision_without_mark", 1, P{"9 headings", "8 decision marks"}, [](const fs::path& d) {
+        const fs::path page = d / pathFromUtf8(decisions::kPage);
+        gov::writeFile(d, decisions::kPage, gov::readUniversal(page) + "\n## ADR 0009: no mark\n");
+    }));
+    p.push_back(plant("decision_mark_twice", 1, P{"0002-mgl-in-core stands twice"}, [](const fs::path& d) {
+        const fs::path page = d / pathFromUtf8(decisions::kPage);
+        gov::writeFile(d, decisions::kPage, gov::readUniversal(page) + "\n<!-- decision: 0002-mgl-in-core -->\n## ADR 0002: again\n");
     }));
     p.push_back(plant("rule_must_cite_existing_adr", 1, P{"9999-missing"}, [](const fs::path& d) {
         replaceIn(d / pathFromUtf8(kRules), "0005-mcp-tool-service-process", "9999-missing");

@@ -830,7 +830,7 @@ Review baseline: [main d477a50408c3](https://github.com/Coastrnaut/MidiGenesis/c
 - [root CMake](https://github.com/Coastrnaut/MidiGenesis/blob/d477a50408c34717d60576c90b9ffc6bac817763/CMakeLists.txt) adds tools and tests together with MIDIGENESIS_BUILD_TESTS; default [gate](https://github.com/Coastrnaut/MidiGenesis/blob/d477a50408c34717d60576c90b9ffc6bac817763/cmake/gate.cmake) configures/builds/tests full and core Release, retry reporting. CTest labels alone do not isolate compilation or exclude campaigns. Preserve approved tokens in CLAUDE.md/build_token.cmake: four builds, three tests, gate holds gate.lock and limits to three/two while active, no preemption. Confirm actual rules; shared sccache is approved, not shared build output.
 - E06/E29 serial comparison [446f59f233bd](https://github.com/Coastrnaut/MidiGenesis/commit/446f59f233bddd459f0c0c7738e665ac8b3b9a0a) reported passed, identical run folders, 1961/2574 s and ~2.5x slowdown; blocker lifted. The updated [runner-slim report](https://github.com/Coastrnaut/MidiGenesis/blob/36d8461e58509da1b8b8b920d177347dca19c893/docs/lab/engineering/rounds/round7/equivalence/runner-slim.md) explicitly says these extra dry runs are opt-in, off on the gate; the ordinary gate compares entry analyses, so the 75m35s combined serial time is not a recurring gate saving. Measure actual critical path. Repack [87f1272dae](https://github.com/Coastrnaut/MidiGenesis/commit/87f1272dae) reported 23 entries, 14,538 blobs, 14,784 files equal by names/hashes, 76.4→10.6 MB. Do not redo repack.
 - Source manuscript reports 183 accepted recorded model plans from 229 cells, narrow deterministic replay and overlap/metric/parser issues, not evidence of good music or provider superiority. Read actual latest paper and authorized findings.
-- The previously missing [MIDI-for-Ableton plan](https://github.com/Coastrnaut/MidiGenesis/blob/36d8461e58509da1b8b8b920d177347dca19c893/docs/lab/engineering/rounds/round6/midi-for-ableton-plan.md) is now on main: existing engineering-share exploratory two-song pilot, subsequent owner disposition after pilot, research priority on shared paid lane, five original-brief genres, actual .mid/.mgl + verified SHA index. It distinguishes the current $400 engineering share from the later study. Its five fixture briefs use lo-fi F major 74, pop C major 112, R&B Eb major 80, rock E major 120 and trap C# minor 140 (all 4/4); eventual outputs are separate real baseline inputs, not synthetic DEV table or paper evidence. Actual execution/results remain unverified. The newly documented --cap is cumulative, not incremental: current operator derives song limit from spend-total plus 2.40 and batch limit from starting balance plus 50, subject to approved share and deadline. Future F39/F46 must model cumulative and incremental limits explicitly and test this confusion, not change live rules. Use current operator contract for commands; this plan grants no run authorization.
+- The previously missing [MIDI-for-Ableton plan](https://github.com/Coastrnaut/MidiGenesis/blob/36d8461e58509da1b8b8b920d177347dca19c893/docs/lab/engineering/rounds/closed-notes.md) is now on main: existing engineering-share exploratory two-song pilot, subsequent owner disposition after pilot, research priority on shared paid lane, five original-brief genres, actual .mid/.mgl + verified SHA index. It distinguishes the current $400 engineering share from the later study. Its five fixture briefs use lo-fi F major 74, pop C major 112, R&B Eb major 80, rock E major 120 and trap C# minor 140 (all 4/4); eventual outputs are separate real baseline inputs, not synthetic DEV table or paper evidence. Actual execution/results remain unverified. The newly documented --cap is cumulative, not incremental: current operator derives song limit from spend-total plus 2.40 and batch limit from starting balance plus 50, subject to approved share and deadline. Future F39/F46 must model cumulative and incremental limits explicitly and test this confusion, not change live rules. Use current operator contract for commands; this plan grants no run authorization.
 
 - Main delta from 36d8461e5850 to 3190b5597e03 includes freeze candidate fixes (VS MSBuild fallback and frozen mg_qt_tests real_validation), not proof of a new native test baseline. PM must verify live RC1 evidence. [REAPER compatibility guide](https://github.com/Coastrnaut/MidiGenesis/blob/3190b5597e03c27e7654af6060f7b9c455e4675c/docs/lab/reference/guides/daw-compatibility.md) records REAPER 7.86/x64 portable on 2026-12-01, 41 files twice; version 2 export fixed stem naming and overlap shortening with explicit rewrite reporting. Version 3 changes modal key metadata, bank/program ordering and absent key/tempo handling; previous version 2 evidence does not qualify version 3. Ableton Live 12.4.16 Standard automated attempt was incomplete, not a pass. Existing CMake launcher, ReaScript report and C++ report comparator are reusable; actual installed versions/access must be checked.
 
@@ -2701,3 +2701,171 @@ They are listed for a decision at the next amendment window.
 8. **The Spec Kit rule and the constitution's canonical folders vs a retarget. Moot until the pilot.**
    - Q5 keeps the eight skills and the current folders.
    - A CLAUDE.md or constitution change comes up only with the owner's amendment at the DV-09 pilot (11.10 item 2).
+
+## Part E: open proposals from other pages
+
+Open ideas that had pages of their own until 12 December 2026. None has been dropped; none has started.
+
+### Round 7 backlog (engineering, proposals only)
+
+Status 2026-12-07: the owner started the Round 7 engineering items on 2026-12-06 (Linux support and moving experiment
+logic into C++; [round7-plan.md](rounds/round7/round7-plan.md), MG-898..MG-993, before the MG-769 freeze). The proposals below are
+not in that scope and stay backlog until the owner schedules them.
+
+Proposals stay backlog until the owner starts Round 7; none of them is in Round 6 scope. Source of the research
+handoff: docs/lab/eng-support/opportunities.md (research/paper, 4dfaf356b; "Engineering handoff" holds the task briefs with finding, evidence,
+proposed change, acceptance test and size).
+
+#### RP-177 top 8 (research handoff 2026-12-04)
+
+| Rank | Id | Score | Direction | Code gap named by research |
+|------|----|-------|-----------|----------------------------|
+| 1 | OPP-01 | 3.00 | Minimal conflict sets for infeasible constraint requests (QuickXplain over engine constraints) | src/generators/melody_search.cpp:19, melody_tools.cpp:203 |
+| 2 | OPP-02 | 2.85 | Harmony-relative abstract theme melody (DEGREES item realised by the MG-222 solver) | see opportunities.md |
+| 3 | OPP-03 | 2.85 | Similarity-banded motif development plans across sections and album tracks | see opportunities.md |
+| 4 | OPP-04 | 2.85 | Measure-then-claim contract for role results and critic diffs | result_ingestion.cpp:259 |
+| 5 | OPP-05 | 2.85 | Held-out audit metrics withheld from optimising loops, with a gap report | see opportunities.md |
+| 6 | OPP-06 | 2.65 | Phrase/section structure by minimum description length, scored against the plan | see opportunities.md |
+| 7 | OPP-07 | 2.65 | Set-versus-set comparison that states its n and what it can detect | see opportunities.md |
+| 8 | OPP-08 | 2.65 | Note-level authorship ledger, per track and section and in the export | see opportunities.md |
+
+#### Owner decisions needed
+
+- OPP-24 verifier-gated local-first Qwen to Claude cascade: changes provider scope (no silent switch between providers
+  is a standing rule), so it waits for an owner decision.
+
+#### Taken as Round 6 chores instead (not Round 7)
+
+- Wizard Complexity/Creativity sliders have no effect (RP-177 D).
+- Synthetic calibration held-out leak, set v2 (RP-177 C-06).
+- Prompt-kit "recorded but not generated" keyword list out of date (RP-177 A).
+- OPP-14 SMF export invents a key signature and 120 qpm tempo for songs that declare neither.
+
+Broader Round 7 themes from research (docs/lab/eng-support/opportunities.md, research/paper, 4dfaf356b): OPP-15 (D-03) declared and measured
+effect for every steering control, OPP-03 (A-06) planned motif development per occurrence.
+
+### Post-experiments sweep (queued 2026-12-08)
+
+Owner 2026-12-08 (engineering session): "queue it up for after the runs" / "after the experiments". Nothing here
+starts before the paid experiment window closes (Sat Dec 12 23:59 EST) and the runs of record are recorded. No
+preparation branches before then; the build-input merge ban of the evidence window (owner steering 2026-12-06) holds.
+Items get MG ids when the sweep starts, are grouped about 5 per slot agent with the full Spec Kit workflow, and land
+through one batch gate.
+
+#### Build and test items
+
+| # | Item | Source | Done when |
+|---|---|---|---|
+| 1 | `real_validation fullsong` honours `--dry-run yes` (today it ignores the flag and sends real requests) | X38 accidental partial MG-375 run, deviations.md item 25 | a dry run sends nothing and prints a worst-case preflight like bench and production; a test proves zero transport attempts |
+| 2 | research.r7_runner_slim flake | gate GD (passed only on the rerun) | isolation, RUN_SERIAL or timeout fix; out of the known-flaky list |
+| 3 | `mg_oracle_*` targets get the shared warning flags (`mg_add_oracle_target` never calls `mg_apply_flags`) | C4505 chore hand-back | oracle targets build clean with /W4 /w14505 /w15245 and GCC/Clang -Wall |
+| 4 | MG-962 open items D16 and D18 | MG-962 merge 548367eec | both closed or given a reasoned disposition |
+| 5 | research.r6_pin_manifest runtime on 3-core macOS runners (600 s timeout hit) | macos-ci 48132869664 | only if the freeze fix round did not already settle it |
+| 10 | linux-ci information-only "runner vs pin set" record step (as macos-ci has), so a new ubuntu-latest glibc shows up before tests fail | Linux-failures hand-back 2026-12-08 (glibc-2.43 set) | linux-ci prints the runner glibc and whether a matching pin set exists, without failing |
+
+#### Spec-first items (rulings needed before implement)
+
+| # | Item | Needs |
+|---|---|---|
+| 6 | MG-965 follow-up: T007-T009 and T013 and T018 (remove freeze.py, validity.py, run_experiment.py, studio.py residuals) | amendments 001-003; T009 not applicable before MG-769 (owner option A, amendment 002), T018 narrowing of the studio.py and run_experiment.py residuals (amendment 003) |
+| 7 | MG-642 album-bible (AB) stage output limit 4096 is too small for the current model (X38 regen: response.truncated, stop_reason max_tokens, AB held) | research and owner ruling: it changes the stage table of a recorded experiment |
+| 8 | MG-896 | the run results |
+| 9 | Round 8, all remaining Python to C++ (about 45-55 features) | design after the runs of record; research's oracle-independence note |
+| 11 | macOS branch retirement (owner-confirmed 2026-12-08 17:20 EST, "confirmed", relayed by the PM; the plan only, not the deletion): the Mac session (6ad5f17e6, 2026-12-08 17:19) says platform/macos-arm64 is never merged into main (its history holds the old C55 merge cc1501292 with the licence texts the owner's term scan forbids; about 300 commits already cherry-picked). After the runs: the Mac confirms nothing unpicked is left; the lead takes docs/lab/macos.md as a docs-only commit; a new branch is cut from main (suggested platform/macos-arm64-r8) with a macos-ci on.push.branches edit for the lead to pick; deleting the old branch needs the owner's confirmation | runs only after the runs of record; platform/macos-arm64 is never merged; deleting the old remote branch needs a separate owner confirmation at that time; until then cherry-picks only |
+| 12 | mg_evidence entry analyze: refuse a recorded call whose config or program differs from the plan (MG-976 amendment 002: no mutation case for the E43/E17 calls groups because the check does not exist) | new MG id under tools/; mutation case for the calls groups |
+| 13 | E31 B = C: decide with research whether B = C should give a not_estimable B-C secondary (the merged MG-937 contract gives an ordinary row, b_c_by_construction true; MG-977 evidence/equivalence-notes.md) | research ruling, then a new MG id if the contract changes |
+| 14 | E42 registered-mode pair-fields refusal (parked in MG-978 amendment 002) | new MG id under tools/ |
+| 15 | Windows redaction of very long text: the MSVC regex has no size bound, so redacting text over about 1 MB takes minutes (redaction_long_input_check case 4 passed 600 s on windows-ci); bound or withhold, with a measured limit | product change in src/ai/privacy.cpp with its own MG id |
+| 16 | Shrink the MG-976..982 recorded test fixtures (owner 2026-12-09 "approve all recommended"): replace the tests/r6/eNN/recorded.tar.gz recordings of full old-harness runs (about 77 MB before the pre-gate tar.gz repack) with small cases generated in C++ at test time, then retire the archives | research conditions (2026-12-09, via the PM): (1) before removing anything, archive the tar.gz files with their manifests and sha256s at a fixed place (the private MidiGenesis-out repo, or a named commit) and cite it in the round-7 equivalence report; (2) the small cases keep every assertion, so each mutation-map group still has a case. With both, no old-versus-new re-proof is needed |
+| 17 | `mg_evidence run` (registered mode) loads freeze-env.json and refuses `environment_mismatch` on any pinned-field difference (operator-contract section 8 item 9 is a mechanical runbook refusal until then; research ruling 2026-12-09) | new MG id under tools/evidence; may land before the runs only if gated with the candidate, never as a separate change in the evidence window |
+
+### v0.1.0-rc.2 platform packages: input notes
+
+These are input notes for the two packaging features planned after the Round 6 runs of record (after 2026-12-12 23:59 EST): Linux x64 and macOS arm64. They are not a spec. The features get new MG ids and run the full Spec Kit workflow. Nothing here changes a build input before the MG-769 candidate SHA, and v0.1.0-rc.1 is the Windows package only (MG-135).
+
+Owner decisions on 2026-12-08, made in the PM session ("all recommended"):
+
+- Both packages ship as v0.1.0-rc.2, around 2026-12-13 to 14.
+- The Linux TGZ is a linux-ci workflow artifact only.
+- macOS uses ad-hoc signing, with no Developer ID.
+- No GitHub Release page and no binary upload (OD-4 still holds them).
+
+#### Shared
+
+- Windows build inputs stay byte-identical. Everything new sits under `if(APPLE)` / `elseif(UNIX)` in `cmake/MidiGenesisInstall.cmake`. The Windows zip is proved unchanged by its package hash.
+- Package names:
+  - Linux: `MidiGenesis-<version>-linux-x64`
+  - macOS: `MidiGenesis-<version>-macos-arm64`
+- Every package carries:
+  - LICENSE;
+  - THIRD_PARTY_NOTICES;
+  - the LGPL written offer (OD-1);
+  - the Qt licence texts, taken from the per-platform Qt root. The current copy is `if(WIN32)` only.
+- If the Linux or macOS build ships FFmpeg, the FFmpeg notice and the same written offer go with it. OD-2 (the VC++ runtime) applies to Windows only.
+
+#### macOS (notes from the Mac session, 2026-12-08)
+
+1. On macOS, `qt_generate_deploy_app_script` deploys only `MACOSX_BUNDLE` targets. With `NO_UNSUPPORTED_PLATFORM_ERROR`, the other tools are skipped silently and would ship without Qt: `midigenesis_ws`, `midigenesis_ws_mcp` and `midigenesis_visualhost`. Plan:
+   - put those tools inside `MidiGenesis.app/Contents/MacOS`;
+   - run `macdeployqt` once, with one `-executable=` per tool.
+2. Build the package on macos-ci from the official Qt kit: Qt 6.8.3 on the macos-26 runner. Do not use a local Homebrew Qt, whose dylibs can target a newer macOS than the runner.
+3. Ad-hoc signing comes after deploy, because `macdeployqt` breaks the linker signatures. Either:
+   - use `-codesign=-`, or
+   - run a final `codesign --force --deep -s -`.
+
+   CI then checks the result with `codesign --verify --deep --strict`.
+4. Set `INSTALL_RPATH @executable_path/../Frameworks` with `MACOSX_RPATH ON`. CI runs `otool -L` on every binary and fails on any `/opt/homebrew` or runner path.
+5. Release notes, first-open text: on macOS 15 and later, Control-click → Open no longer bypasses Gatekeeper. Give two ways in:
+   - System Settings → Privacy & Security → "Open Anyway";
+   - `xattr -dr com.apple.quarantine MidiGenesis.app`.
+6. THIRD_PARTY_NOTICES also covers the plugins that `macdeployqt` adds: platforms/cocoa, imageformats and multimedia.
+7. No Python goes in the bundle.
+8. Smoke test, all run from inside the `.app`:
+   - run `--version --json`;
+   - `codesign --verify`;
+   - the `otool` path scan.
+
+#### Linux
+
+- Use CPACK_GENERATOR `TGZ` with `INSTALL_RPATH $ORIGIN/../lib`, and deploy Qt through the same deploy script (C45 made it run off Windows).
+- The smoke test runs on WSL Ubuntu-24.04 from a clone outside `/mnt/c`, and on linux-ci. It extracts the TGZ, then runs `--version --json` with no Qt on `PATH` or `LD_LIBRARY_PATH`.
+
+### Proposed CLAUDE.md "Authoritative scope" paragraph (CR-19 (c))
+
+**Status:** proposal only. CLAUDE.md is not changed by this branch. The new wording needs the owner's own words in
+the lead session (steer.md section 4, item 3; closure item CR-19). Once approved, the same change re-pins
+`tests/governance/r8/authority.json` (entry `CLAUDE-round8-scope`, which cites the current line) and the anchor of any
+evidence disposition that quotes it.
+
+#### Current paragraph (first line of CLAUDE.md, unchanged)
+
+Starts: "Authoritative scope: Owner 2026-12-09: Round 8 (`docs/lab/engineering/rounds/round8/round8-master-plan.md` on
+`round8/refactor`, OD-R8-16) is the active plan ..."; it names the round plans, their id ranges and the archive.
+
+#### Proposed replacement
+
+> Authoritative scope: Owner 2026-12-10 (steer.md section 4, "we need to move away from using the term rounds and move
+> into using a traditional ever changin backlog of features"): work is one living backlog of features. Its status
+> record is `.autonomy/ledger.json` (the only status record); `mg_ledger backlog` lists the open features with their
+> predecessors and group and start labels, and `docs/lab/engineering/backlog.md` is the readable view, with an
+> "unallocated" section for proposals that have no id yet. New work gets the next MG id only through
+> `mg_ledger allocate` (dry run by default; `--apply` in the owner's allocation window) and is bound and specified
+> through the Spec Kit workflow below; branches are named `feat/mg-NNNN-<slug>`. A converged feature is never
+> reopened: later work gets a new id or `amendments/NNN.md`. The coverage index is
+> `docs/lab/engineering/backlog/coverage-index.tsv` (lead-written). Steering: `docs/lab/engineering/steer.md`.
+> History keeps its names: the ledger's round2..round8 blocks, the plans under `docs/lab/engineering/rounds/` (the
+> four-digit entries in `rounds/round8/round8-plan.md`, the earlier plans in `docs/lab/engineering/autocreator.md` and
+> `rounds/archive/`), frozen and dated records and the registration paths of `tools/ledger/repath.cpp`.
+> Constitution: `.specify/memory/constitution.md`.
+
+The two lines that follow the paragraph today (execution ledger, and regenerating `mg_ledger evidence` and
+`mg_ledger owner-review --write` after every ledger update) stay as they are.
+
+#### Points for the owner
+
+1. The "Round 8 ... stays on branches until the X06 closeout" clause is dropped: the 2026-12-10 13:20 amendment
+   already merges round8/* into main through batch gates.
+2. Other CLAUDE.md sections still use round wording in dated amendments (Round 3 Studio 2.0 rules, Round 5 freeze and
+   so on). They are dated history and are left as they are; only the scope paragraph changes.
+3. The governance re-pin (`tests/governance/r8/authority.json`) lands in the same commit as the CLAUDE.md change, so
+   the authority check never sees one without the other.

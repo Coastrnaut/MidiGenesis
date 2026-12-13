@@ -19,7 +19,7 @@ are reported as information. Current numbers always come from the ledger and the
 - Release readiness (MG-571) at writing time: engineering verdict **no-go** (performance targets missed, hosted CI
   refused, several areas pending their gate records); licensing area on hold (OD-3 open, MG-135 held).
 - Final reconciliation (MG-580): **complete** with 0 integrity errors after gate 16 (2026-12-02); the two blocked
-  records are owner holds ([scope and procedure](../../release/final-reconciliation-scope.md)).
+  records are owner holds ([scope and procedure](../closed-notes.md#final-reconciliation-scope-and-procedure-mg-301-mg-580)).
 - Owner decisions reflected: real provider runs approved up to a 30 USD cap (lead, 2026-12-01; recorded spend 1.45 USD
   in the MG-375 note); REAPER installed and its import observed (MG-104, MG-295); Qwen (`qwen/qwen3.8-27b` in LM Studio)
   named as the tested local model (OD-5); no human-participant study (human-only gates owner-pending or not
@@ -49,7 +49,7 @@ Then start Claude Code in the repository and paste the one-shot prompt below. Th
 You are the lead agent for MidiGenesis (native Windows x64, C++20, MSVC, CMake presets, Qt 6 Widgets). Read CLAUDE.md,
 .specify/memory/constitution.md, .autonomy/ledger.json (current, next_action, every feature not in state pass), the
 newest checkpoint under .autonomy/checkpoints/, docs/lab/engineering/rounds/round3/handoff.md, docs/lab/engineering/release/release-readiness.md and
-docs/lab/engineering/release/final-reconciliation-scope.md. Round 3 (MG-302..MG-581) is the active scope. Do not re-append ledger entries
+docs/lab/engineering/rounds/closed-notes.md. Round 3 (MG-302..MG-581) is the active scope. Do not re-append ledger entries
 or rewrite historical records.
 
 1. Finish the open Round 3 features listed in docs/lab/engineering/rounds/round3/handoff.md "Open work": merge any finished agent branches,

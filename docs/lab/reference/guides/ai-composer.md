@@ -44,7 +44,7 @@ different answer, for Claude and local models alike.
 
 MidiGenesis has two places where roles compose. They save differently.
 
-- **Composer session panel** (the older dock described in the [composer session guide](composer-session.md)). It runs
+- **Composer session panel** (the older dock described in the [composer session guide](tutorial.md#composer-session-panel-mg-221)). It runs
   in memory. Its staged changes live only in the running studio until you approve them; an approval then becomes one
   version of the song. It works without a workspace project.
 - **Song session of a workspace project** (Round 3). Everything below in "Modes", "What is saved and when" and
@@ -276,9 +276,9 @@ Mock providers in tests are labelled "protocol test, not a real model" and are n
 - [Provider operations](provider-operations.md): every pipeline layer, budgets, failover, audit, transcripts and resume
   in reference depth, including [resume after an interruption](provider-operations.md#resume-after-an-interruption-mg-494).
 - [Provider privacy notice](provider-privacy-notice.md): recipients and what each provider says it keeps.
-- [Composer session panel](composer-session.md): the older in-memory session dock.
+- [Composer session panel](tutorial.md#composer-session-panel-mg-221): the older in-memory session dock.
 - [Workspace command line](workspace-cli.md): workspace projects from the command line.
-- [API and MCP setup](api-mcp-setup.md): enabling providers and the MCP tool server.
+- [API and MCP setup](../mcp/host-configuration.md#api-and-mcp-setup): enabling providers and the MCP tool server.
 
 ## Source facts
 

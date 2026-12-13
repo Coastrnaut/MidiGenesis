@@ -20,6 +20,7 @@
 #include <set>
 
 #include "a11y_text.h"
+#include "checks/decisions_page.h"
 #include "helpers/py_json.h"
 #include "repo_check.h"
 #include "ux_json.h"
@@ -445,11 +446,10 @@ const std::vector<std::pair<std::string, std::string>> kRuleKinds = {
     {"include_rules", "include"}, {"link_rules", "link"}, {"construct_rules", "construct"}};
 const std::vector<std::string> kDepHeader = {"Rule", "Kind", "ADR", "What it forbids"};
 const std::vector<std::string> kAdrHeader = {"ADR", "Decision"};
-// RP-186 (owner 2026-12-05): the ADRs moved to docs/lab/reference/architecture/adr/, and the three guides checked here
-// are read from their full lab copies under docs/lab/reference/guides/ (the public pages were trimmed; their Source
+// RP-186 (owner 2026-12-05): the ADRs moved to docs/lab/reference/architecture/ (one page, decisions_page.h), and the
+// three guides checked here are read from their full lab copies under docs/lab/reference/guides/ (the public pages were trimmed; their Source
 // facts, threat-model, dependency-rule and ADR-index tables are lab-only).
-const char* kAdrDir = "docs/lab/reference/architecture/adr";
-const std::vector<std::string> kAdrDirs = {kAdrDir, "docs/lab/engineering/rounds/round3/adr"};
+const std::string kRound3AdrDir = "docs/lab/engineering/rounds/round3/adr";
 const std::vector<std::string> kArchRequiredNames = {"core-no-qt", "core-links-no-qt", "workspace-writes-service-only",
                                                      "workspace-open-hosts-only", "governance.architecture",
                                                      "governance.edit_paths"};
@@ -506,21 +506,29 @@ Findings adrIndexRule(const std::string& text, Repo& repo) {
         return {{0, "adr-index", "ADR index header " + reprHeader(table) + " != " + ux::pyReprList(kAdrHeader)}};
     const fs::path base = resolved(repo.root() / "docs" / "lab" / "reference" / "guides");
     std::set<std::string> linked;
+    std::set<std::string> numbers;  // the four digits of every decision that a row links by its heading
+    const std::string page = pathKey(resolved(repo.root() / pathFromUtf8(decisions::kPage)));
     for (const auto& [_, cells] : table.rows)
         for (const auto& target : links(ux::join(cells, " | "))) {
-            const std::string file = target.substr(0, target.find('#'));
-            linked.insert(pathKey(resolved(base / pathFromUtf8(file))));
+            const auto hash = target.find('#');
+            const std::string key = pathKey(resolved(base / pathFromUtf8(target.substr(0, hash))));
+            linked.insert(key);
+            if (key == page && hash != std::string::npos && target.compare(hash, 5, "#adr-") == 0)
+                numbers.insert(target.substr(hash + 5, 4));
         }
-    for (const auto& d : kAdrDirs) {
-        std::vector<fs::path> found;
-        std::error_code ec;
-        for (fs::directory_iterator it(repo.root() / pathFromUtf8(d), ec), end; !ec && it != end; it.increment(ec))
-            if (it->is_regular_file() && pySuffix(utf8(it->path())) == ".md") found.push_back(it->path());
-        std::sort(found.begin(), found.end());
-        for (const auto& p : found)
-            if (!linked.count(pathKey(resolved(p))))
-                f.push_back({0, "adr-index", relPosix(repo.root(), p) + " is not linked from the ADR index"});
-    }
+    const auto& text0 = repo.text(decisions::kPage);
+    const auto records = decisions::read(text0 ? *text0 : std::string()).records;
+    if (records.empty()) f.push_back({0, "adr-index", std::string(decisions::kPage) + " has no decisions"});
+    for (const auto& [name, _] : records)
+        if (!numbers.count(name.substr(0, 4))) f.push_back({0, "adr-index", "decision " + name + " is not linked from the ADR index"});
+    std::vector<fs::path> found;
+    std::error_code ec;
+    for (fs::directory_iterator it(repo.root() / pathFromUtf8(kRound3AdrDir), ec), end; !ec && it != end; it.increment(ec))
+        if (it->is_regular_file() && pySuffix(utf8(it->path())) == ".md") found.push_back(it->path());
+    std::sort(found.begin(), found.end());
+    for (const auto& p : found)
+        if (!linked.count(pathKey(resolved(p))))
+            f.push_back({0, "adr-index", relPosix(repo.root(), p) + " is not linked from the ADR index"});
     return f;
 }
 
@@ -727,14 +735,21 @@ Findings checkGuide(const Guide& cfg, const std::string& text, Repo& repo, Stats
         for (std::sregex_iterator m(ln.begin(), ln.end(), adrRe), e; m != e; ++m) {
             const bool r3 = (*m)[1].matched;
             const std::string num = (*m)[2].str();
-            const std::string dir = r3 ? "docs/lab/engineering/rounds/round3/adr" : kAdrDir;
             bool found = false;
-            std::error_code ec;
-            for (fs::directory_iterator it(repo.root() / pathFromUtf8(dir), ec), end; !ec && it != end; it.increment(ec)) {
-                const std::string name = utf8(it->path().filename());
-                if (name.rfind(num + "-", 0) == 0 && ux::endsWith(name, ".md")) found = true;
+            if (r3) {
+                std::error_code ec;
+                for (fs::directory_iterator it(repo.root() / pathFromUtf8(kRound3AdrDir), ec), end; !ec && it != end; it.increment(ec)) {
+                    const std::string name = utf8(it->path().filename());
+                    if (name.rfind(num + "-", 0) == 0 && ux::endsWith(name, ".md")) found = true;
+                }
+            } else {
+                const auto& text0 = repo.text(decisions::kPage);
+                const auto records = decisions::read(text0 ? *text0 : std::string()).records;
+                const auto it = records.lower_bound(num + "-");
+                found = it != records.end() && it->first.compare(0, 5, num + "-") == 0;
             }
-            if (!found) err(i, "adr", "ADR " + std::string(r3 ? "R3-" : "") + num + " has no file in " + dir);
+            if (!found)
+                err(i, "adr", "ADR " + std::string(r3 ? "R3-" : "") + num + " is not in " + (r3 ? kRound3AdrDir : std::string(decisions::kPage)));
         }
         for (const auto& phrase : blanket)
             if (low.find(phrase) != std::string::npos && !std::regex_search(ln, attribRe))
