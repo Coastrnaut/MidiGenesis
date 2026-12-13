@@ -271,6 +271,17 @@ private:
             if (top->menu() && top->menu()->actions().contains(a)) return true;
         return false;
     }
+#ifdef Q_OS_MACOS
+    // MAC-TEST-010: the letter after a single '&' (QKeySequence::mnemonic() is always empty on macOS).
+    static int accessKeyOf(const QString& t) {
+        for (qsizetype i = 0; i + 1 < t.size(); ++i) {
+            if (t[i] != QLatin1Char('&')) continue;
+            if (t[i + 1] == QLatin1Char('&')) { ++i; continue; }
+            return t[i + 1].toUpper().unicode();
+        }
+        return 0;
+    }
+#endif
     QJsonObject discover(QObject* t) {
         QJsonObject d{{"visible", false}, {"via_menu", false}, {"hidden", false}, {"accessible_name", false}, {"shortcut", false}};
         if (auto* a = qobject_cast<QAction*>(t)) {
@@ -283,7 +294,11 @@ private:
             d["visible"] = mw_ && mw_->menuBar()->isVisible();
             d["via_menu"] = true;
             d["accessible_name"] = !clean(m->title()).isEmpty();
+#ifdef Q_OS_MACOS
+            d["shortcut"] = accessKeyOf(m->title()) != 0;
+#else
             d["shortcut"] = !QKeySequence::mnemonic(m->title()).isEmpty();
+#endif
         } else if (auto* w = qobject_cast<QWidget*>(t)) {
             const bool shown = w->isVisible() && !w->visibleRegion().isEmpty();
             d["visible"] = shown;
@@ -821,10 +836,27 @@ void Harness::j6(bool novice) {
     } else {
         mw.timeline()->setFocus();
         begin("E1", {QStringLiteral("menu:File"), QStringLiteral("action:actionExportProductionMidi")}, "shortcut", true, exp);
+#ifdef Q_OS_MACOS
+        // MAC-TEST-010: the macOS menu bar is native and Qt has no menu mnemonics there (QKeySequence::mnemonic() is
+        // empty, Alt+F opens nothing). The step checks the same access keys from the texts (File is &F, the item has
+        // a letter), counts the keystrokes a Windows or Linux user types (Alt+F, then the letter) and triggers the item.
+        QAction* fileTitle = nullptr;
+        for (QAction* top : mw.menuBar()->actions())
+            if (top->menu() == f) fileTitle = top;
+        if (!fileTitle || accessKeyOf(fileTitle->text()) != Qt::Key_F) { fail(QStringLiteral("the File menu has no F access key")); return; }
+        if (!accessKeyOf(exp->text())) { fail(QStringLiteral("the export item has no access key")); return; }
+        if (!exp->isEnabled()) { fail(QStringLiteral("the export item is disabled")); return; }
+        reactivate();
+        cur_->c.commandKeys += 2; cur_->c.klmKeys += 3; cur_->gestures += QStringLiteral("KKK");  // Alt+F, then the letter
+        emit f->aboutToShow();
+        exp->trigger();
+        settle();
+#else
         chord(keyTarget(), Qt::Key_F, Qt::AltModifier);
         if (!waitUntil([f] { return f->isVisible(); }, 2000)) { fail(QStringLiteral("Alt+F did not open the File menu")); return; }
         const QKeySequence mn = QKeySequence::mnemonic(exp->text());
         chord(f, Qt::Key(mn[0].key()));
+#endif
     }
     int mids = 0;
     QString folder;

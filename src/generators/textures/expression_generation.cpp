@@ -151,6 +151,100 @@ Result<std::vector<Note>> expressionStrategy(const std::string& id, const Strate
     return sorted(v);
 }
 
+// MG-1536: the six rules applied to given notes (a separate path: expressionStrategy above is unchanged).
+Result<std::vector<Note>> shapeExpression(const std::string& id, const std::vector<Note>& notes, const StrategyInput& in, RandomStream& rng) {
+    static const char* ids[] = {"ex_phrase_crescendo", "ex_cadence_ritardando", "ex_articulation_contrast",
+                                "ex_accent_shaping", "ex_rubato_compensation", "ex_ensemble_timing"};
+    if (std::find_if(std::begin(ids), std::end(ids), [&](const char* x) { return id == x; }) == std::end(ids))
+        return RV::fail("expr.unknown_strategy", "no expression strategy '" + id + "'");
+    if (in.bars < 1) return RV::fail("expr.infeasible", "expression shaping needs at least one bar");
+    for (int b = in.startBar; b < in.startBar + in.bars; ++b) {
+        const Tick len = in.ctx.barTick(b + 1) - in.ctx.barTick(b), beat = in.ctx.timeMap.ticksPerBeat(b);
+        if (beat < 2 || len / beat < 2) return RV::fail("expr.infeasible", "expression shaping needs at least two beats per bar");
+    }
+    const Tick t0 = barStart(in, 0), t1 = barStart(in, in.bars);
+    for (const auto& n : notes)
+        if (n.start < t0 || n.start >= t1)
+            return RV::fail("expr.outside_window", "expression shaping needs every note to start inside the given bars");
+    std::vector<Note> v = notes;
+    if (v.empty()) return v;
+    // Time order (start, then pitch, then input position) for the rules that look at neighbours.
+    std::vector<std::size_t> order(v.size());
+    for (std::size_t i = 0; i < order.size(); ++i) order[i] = i;
+    std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) {
+        return v[a].start != v[b].start ? v[a].start < v[b].start : v[a].pitch < v[b].pitch;
+    });
+    // Moves start and end by `map` and keeps the duration positive.
+    auto retime = [&](const auto& map) {
+        for (auto& n : v) {
+            const Tick s = map(n.start), e = map(n.end());
+            n.start = s;
+            n.duration = std::max<Tick>(1, e - s);
+        }
+    };
+    if (id == "ex_phrase_crescendo") {
+        for (auto& n : v) {
+            int p = barOf(in, n.start) / 2;
+            Tick ps = barStart(in, 2 * p), pe = barStart(in, std::min(2 * p + 2, in.bars));
+            n.velocity = 56 + static_cast<int>(std::lround(48.0 * static_cast<double>(n.start - ps) / static_cast<double>(pe - ps)));
+        }
+        return v;
+    }
+    if (id == "ex_accent_shaping") {
+        std::vector<int> velocity(v.size());
+        for (std::size_t k = 0; k < order.size(); ++k) {
+            const Note& n = v[order[k]];
+            const bool peak = k > 0 && k + 1 < order.size() && n.pitch > v[order[k - 1]].pitch && n.pitch > v[order[k + 1]].pitch;
+            velocity[order[k]] = 60 + 12 * metricWeight(in.ctx, n.start) + (peak ? 12 : 0);
+        }
+        for (std::size_t i = 0; i < v.size(); ++i) v[i].velocity = velocity[i];
+        return v;
+    }
+    if (id == "ex_articulation_contrast") {
+        for (auto& n : v) {
+            const bool leg = (in.bars - 1 - barOf(in, n.start)) % 2 == 0;
+            if (!leg) n.duration = std::max<Tick>(1, n.duration / 2);
+            n.articulation = leg ? Articulation::Legato : Articulation::Staccato;
+        }
+        return v;
+    }
+    if (id == "ex_cadence_ritardando") {
+        retime([&](Tick t) {
+            const int b = barOf(in, t);
+            if (b < 0 || b >= in.bars || !(b % 4 == 3 || b == in.bars - 1)) return t;
+            return mapOnset(in, t, ritardandoMap(rel(in, t)));
+        });
+        return v;
+    }
+    if (id == "ex_rubato_compensation") {
+        static const double rs[3] = {0.1, 0.2, 0.3};
+        std::vector<double> r;
+        for (int b = 0; b < in.bars; ++b) r.push_back(rs[pick(rng, 3)]);
+        retime([&](Tick t) {
+            const int b = barOf(in, t);
+            if (b < 0 || b >= in.bars) return t;
+            return mapOnset(in, t, rubatoMap(rel(in, t), r[static_cast<std::size_t>(b)]));
+        });
+        return v;
+    }
+    // ex_ensemble_timing: shared deviations on non-bar-line beats; notes on such a beat move by it, ends stay.
+    std::vector<std::pair<Tick, Tick>> dev;  // beat tick, deviation
+    for (int b = 0; b < in.bars; ++b) {
+        const Tick beat = in.ctx.timeMap.ticksPerBeat(in.startBar + b), d = beat / 16;
+        for (Tick T = barStart(in, b); T < barStart(in, b + 1); T += beat)
+            dev.push_back({T, T == barStart(in, b) ? 0 : (pick(rng, 2) == 0 ? -d : d)});
+    }
+    for (auto& n : v)
+        for (const auto& [T, delta] : dev)
+            if (n.start == T) {
+                const Tick end = n.end();
+                n.start += delta;
+                n.duration = std::max<Tick>(1, end - n.start);
+                break;
+            }
+    return v;
+}
+
 void registerExpressionStrategies(GeneratorRegistry& r) {
     using namespace mg::gen::detail;
     struct Def { const char* id; const char* name; const char* desc; };

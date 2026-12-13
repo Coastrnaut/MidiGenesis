@@ -1,0 +1,113 @@
+// MG-1536 backlog.cap_0180.ac02_expression_shapes_existing_notes: the six ex_* expression strategies shape a given part
+// (velocity, timing, duration, articulation) without changing any pitch and without generating their own line
+// (specs/1536-mg-1536-generation-engines-musician-create-part-1-of-2-part-2).
+// On a fixed four-bar 4/4 part (a melody plus one two-note chord), for every id:
+//   1. same note count, and note i keeps the pitch of note i;
+//   2. every duration positive, every start inside the bars;
+//   3. at least one velocity, start, duration or articulation changed;
+//   4. identical when run twice from the same seed;
+// planted failure: the generating strategy (expressionStrategy) gives other pitches or another count;
+// a note outside the bars gives expr.outside_window; an unknown id gives expr.unknown_strategy; an empty part gives an
+// empty result.
+// Written and compiled; run in the owner's final test run (2026-12-12 direction). Usage: expression_shaping_check.
+#include "mg_test_main.h"
+
+#include <cstdio>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/random.h"
+#include "midigenesis/generators/expression_generation.h"
+#include "midigenesis/generators/generators.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+using namespace mg;
+using namespace mg::gen;
+
+namespace {
+
+const std::vector<std::string> kIds = {"ex_phrase_crescendo", "ex_cadence_ritardando", "ex_articulation_contrast",
+                                       "ex_accent_shaping", "ex_rubato_compensation", "ex_ensemble_timing"};
+
+bool sameNotes(const std::vector<Note>& a, const std::vector<Note>& b) {
+    if (a.size() != b.size()) return false;
+    for (std::size_t i = 0; i < a.size(); ++i)
+        if (a[i].start != b[i].start || a[i].duration != b[i].duration || a[i].pitch != b[i].pitch ||
+            a[i].velocity != b[i].velocity || a[i].articulation != b[i].articulation)
+            return false;
+    return true;
+}
+
+}  // namespace
+
+MG_TEST_MAIN(expression_shaping_check) {
+    StrategyInput in;
+    in.ctx = catalogFixtureContext();
+    in.role = TrackRole::Lead;
+    in.startBar = 0;
+    in.bars = 4;
+    in.low = 55;
+    in.high = 84;
+    const Tick beat = in.ctx.timeMap.ticksPerBeat(0);
+    const Tick bar = in.ctx.barTick(1) - in.ctx.barTick(0);
+    CHECK(beat > 0 && bar == 4 * beat);
+
+    // The given part: quarter notes over four bars (D minor), with a two-note chord on beat 3 of bar 2.
+    const int line[16] = {62, 64, 65, 67, 69, 67, 65, 64, 62, 65, 69, 72, 70, 69, 67, 62};
+    std::vector<Note> part;
+    for (int i = 0; i < 16; ++i) part.push_back({0, static_cast<Tick>(i) * beat, beat, line[i], 80});
+    part.push_back({0, 6 * beat, 2 * beat, 57, 72});  // chord tone under the melody note at 6 beats
+    const Tick end = in.ctx.barTick(4);
+
+    for (const auto& id : kIds) {
+        RandomStream rng(17);
+        auto shaped = ex::shapeExpression(id, part, in, rng);
+        if (!shaped.ok()) std::fprintf(stderr, "%s: %s\n", id.c_str(), shaped.error().message.c_str());
+        CHECK(shaped.ok());
+        const auto& v = shaped.value();
+        // 1. count and pitches kept, in order.
+        CHECK(v.size() == part.size());
+        bool changed = false;
+        for (std::size_t i = 0; i < v.size(); ++i) {
+            CHECK(v[i].pitch == part[i].pitch);
+            // 2. positive durations inside the bars.
+            CHECK(v[i].duration >= 1);
+            CHECK(v[i].start >= 0 && v[i].start < end);
+            if (v[i].velocity != part[i].velocity || v[i].start != part[i].start || v[i].duration != part[i].duration ||
+                v[i].articulation != part[i].articulation)
+                changed = true;
+        }
+        // 3. the strategy shaped the part.
+        if (!changed) std::fprintf(stderr, "%s changed nothing\n", id.c_str());
+        CHECK(changed);
+        // 4. deterministic.
+        RandomStream again(17);
+        auto twice = ex::shapeExpression(id, part, in, again);
+        CHECK(twice.ok() && sameNotes(twice.value(), v));
+
+        // Planted failure: the generating strategy writes its own line, so it fails the pitch rule.
+        RandomStream gen(17);
+        auto generated = ex::expressionStrategy(id, in, gen);
+        CHECK(generated.ok());
+        bool samePitches = generated.value().size() == part.size();
+        for (std::size_t i = 0; samePitches && i < part.size(); ++i) samePitches = generated.value()[i].pitch == part[i].pitch;
+        CHECK(!samePitches);
+    }
+
+    // Refusals and the empty part.
+    std::vector<Note> outside = part;
+    outside.push_back({0, end, beat, 62, 80});
+    RandomStream r1(1);
+    auto o = ex::shapeExpression("ex_accent_shaping", outside, in, r1);
+    CHECK(!o.ok() && o.error().code == "expr.outside_window");
+    RandomStream r2(1);
+    auto u = ex::shapeExpression("ex_not_a_strategy", part, in, r2);
+    CHECK(!u.ok() && u.error().code == "expr.unknown_strategy");
+    RandomStream r3(1);
+    auto e = ex::shapeExpression("ex_phrase_crescendo", {}, in, r3);
+    CHECK(e.ok() && e.value().empty());
+
+    std::printf("expression_shaping_check: OK\n");
+    return 0;
+}

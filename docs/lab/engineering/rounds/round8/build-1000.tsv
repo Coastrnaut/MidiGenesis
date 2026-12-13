@@ -49,3 +49,4 @@ MG-1391	34d80e891; 95e6a34ef	governance.daw_checklist_record	yes, on the branch	
 MG-1392	e349bdd9b; e50a35df9; 5f6b2594e	ws.import.daw_reimport_provenance	yes, on the branch	written, not run; real REAPER import (T013) open	yes
 MG-1387	361735132; 831d5a533	cli.render.ab_loudness_match	yes, on the branch	written, not run	yes
 MG-1427	3f1a54259; ea26e484f	core.loop_region.lead_in_first_pass_and_transpose; cli.render.loop_audition	yes, on the branch	written, not run	yes
+MG-1444	6cb87563e	core.recipes.differs_from_preset_stated	yes, on the Mac	written, not run	yes

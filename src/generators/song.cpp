@@ -358,6 +358,37 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
                 t.notes.push_back(n);
             }
             rep.notes.push_back("theme " + theme.id + " recurs in " + std::to_string(rec.value().instances.size()) + " sections");
+            // MG-1543 theme reuse (only with req.reuseTheme): a later section of an earlier section's type and length
+            // restates the earlier section's final notes, re-fitted to its own chords.
+            if (req.reuseTheme) {
+                for (std::size_t j = 0; j < c.sections.size(); ++j) {
+                    const auto& later = c.sections[j];
+                    if (later.type.empty()) continue;
+                    std::size_t i = 0;
+                    while (i < j && !(c.sections[i].type == later.type && c.sections[i].bars == later.bars)) ++i;
+                    if (i == j) continue;
+                    const auto& first = c.sections[i];
+                    const Tick a0 = c.timeMap.barToTick(first.startBar), a1 = c.timeMap.barToTick(first.startBar + first.bars);
+                    const Tick b0 = c.timeMap.barToTick(later.startBar), b1 = c.timeMap.barToTick(later.startBar + later.bars);
+                    std::vector<Note> copy;
+                    for (const auto& n : t.notes)
+                        if (n.start >= a0 && n.start < a1) {
+                            Note m = n;
+                            m.start += b0 - a0;
+                            copy.push_back(m);
+                        }
+                    std::stable_sort(copy.begin(), copy.end(), [](const Note& x, const Note& y) { return x.start < y.start; });
+                    t.notes.erase(std::remove_if(t.notes.begin(), t.notes.end(), [&](const Note& n) { return n.start >= b0 && n.start < b1; }), t.notes.end());
+                    std::vector<int> before;
+                    for (const auto& n : copy) before.push_back(n.pitch);
+                    snapStrongBeatsToChordTones(copy, ctx, low, high);
+                    int moved = 0;
+                    for (std::size_t k = 0; k < copy.size(); ++k) moved += copy[k].pitch != before[k] ? 1 : 0;
+                    t.notes.insert(t.notes.end(), copy.begin(), copy.end());
+                    rep.notes.push_back("section " + later.label + ": restates " + first.label + " (theme reuse, " + std::to_string(moved) +
+                                        " strong-beat notes re-fitted)");
+                }
+            }
         }
         rep.engines[t.name] = rs.strategy;
         built[ri] = std::move(t);
