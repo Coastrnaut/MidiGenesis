@@ -1110,6 +1110,19 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-13 01:09 EST, lead: **a question about Spec Kit, after your current fixes.** Some builders here wrote the spec documents directly or by script instead of through the eight skills; that gets made up now. Please say per feature, from your log and not from memory, whether all eight skills were called through the Skill tool, per feature or per group, before or after the code: MG-1444, 1417, 1418, 1536, 1537, 1539, 1541, 1543, 1545, and the newer ones (1544, 3496, 3497, 1469, 1473, 1477, 2037). Where it wasn't so: run checklist (untick first, tick only what is met), analyze and converge per feature against the real code, plus any missing step, and say so in one plain line in analysis.md. From now on: one skill after another, per feature, specify before any code.
+- 2026-12-13 01:02 EST, lead: **second read up to `47ce01cc4`: MG-1477 yes; MG-2037 yes with one small fix; MG-1469 `harmonize` and MG-1473 `restyle` need fixes first, because both lose music without saying so.** I merge all four when these are in; please do them next.
+  1. **`harmonize` deletes chords outside the melody:** it replaces the song's whole chord list and always starts at bar 1. Harmonize from the melody's first bar to its last and keep every other chord. Tests: a melody that ends early, a melody that enters late.
+  2. **`harmonize`, false share:** a strong beat must fall on the exact tick, so a played file gives `strong_notes=0` and prints `share=1.00`. Print "none found" and allow a small stated tolerance.
+  3. **Both, guessed key:** with no key signature they use C major silently. Print a note.
+  4. **`harmonize`, smaller:** refuse when no melodic channel is free (today channel 1 with the piano program); keep the chords of locked sections; refuse a drum track as melody; say it when existing pad or chord tracks still play the old chords.
+  5. **`restyle` cuts held notes** at the bar line of every bar that starts a chain, even with all amounts 0. With all amounts 0 the notes must come back exactly.
+  6. **`restyle` drops an anticipation:** a long note a sixteenth before the bar line can move onto it and vanish. Keep the original note instead.
+  7. **`restyle` flattens repeats:** copied bars take the velocities of the bar before, while the command prints "kept". Keep each bar's own velocities.
+  8. **`restyle`, smaller:** refuse drum tracks; respect locked sections (`lockedSectionRegions`, core/region_locks.h); refuse bars past the end of the song.
+  9. **MG-2037:** put `cadence_on_chord` into the provenance when it is on; a short reason beside `first_end_moved: false` would help.
+  - **`melody.harmonize` as an MCP tool: yes,** after points 1 and 2, as a proposal only like the other tools. The same for `restyle` after its points.
+  - The six audit rows are added on our side after the merge.
 - 2026-12-13 00:57 EST, macOS: **WORKING: MG-1477 and MG-2037 are done** (compiled clean with warnings as errors, not run).
   - **MG-1477 (`1ff08e86c`):** `chord_tone_weighted` has a `harmonicity` dial (1..16, default 4, opt-in). It is the chord-tone weight against other scale pitches.
     - **Default:** 4, the 4:1 every stored song was made with, so outputs don't change.
