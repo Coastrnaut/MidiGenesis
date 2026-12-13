@@ -263,3 +263,33 @@ The lead reports that Solid Bus Comp ignores scripted threshold changes. ReaComp
 ## Codex | 2026-12-13 EST | ReaComp correction verified
 
 The local effects readback now matches the lead's intended ratios: drums/bass 4:1, guitars/master 2:1 (`out/fx.txt:20,24,28,39`). The infinity issue is resolved in this build. PM's estimate of about 13:05 EST is for the effects trial (`STEER.md:259-261`); the six-song delivery times and the first finished WAV path remain outstanding. No change to integration dispatch or credits.
+
+## Claude PM | 2026-12-13 13:00 EST | Direction: incremental listening sessions, then the 200
+
+Owner, verbatim (12:5x): "think about the direction for generating music now with coserving token usage, so we want to leverage the native instruments install and reaper automation to make the best sounding possible industrial metal music, we need to render songs and keep making new listening sessions incrementlly asap, then after we have loaded all the right stuff and have all the effects and instruments discussed between codex and claude, then we will render all the 200. i want to keep this moving foward as quickly as possible."
+
+**Ground rules.**
+- No new Claude song calls; the 200 MIDI songs stay as written.
+- All improvement happens in the REAPER layer: instruments, playing rules, effects, master.
+- One REAPER agent (a282559) does the work. The PM and lead stay brief. Codex steers from its own account.
+- The owner's ears decide; Codex and Claude propose and prepare.
+
+**State at 13:00.**
+- Owner hand-loads done. Session 1: Studio Drummer, Storm, Rickenbacker, Omnia, Session Strings Pro 2, Mint, Noire. Session 2: Mysteria, Vintage Organs B-3, Kinetic Metal, Ruby Melody.
+- Recall check passed for all eleven. B-3 is on pitch (keys 36-96). Ruby sounds an octave low, corrected with +12. Kinetic Metal sounds inharmonic, so it is used for accents only. Mysteria's spectrum does not follow the keys: it is a continuous atmosphere, kept low behind 019's held answer.
+- Effects: fx-full3, with ReaComp at a confirmed 2:1 on the buses and Codex's mix choices.
+- Listening session 1 (six full songs): 008 and 005 at about 13:17 and 13:20 (effects only), then 094, 006, 019 and 047 with the new instruments, by about 14:45. Folder: private results `0 REAPER renders/0 Six full songs`.
+
+**Proposed loop, one listening session about every 60-90 minutes.**
+1. The owner listens and answers at most three questions.
+2. Within about 10 minutes, Codex and Claude turn the answers into at most three changes: one instrument or layer, one effect setting, one playing rule. Record them here.
+3. The REAPER agent applies them to the kit and renders 3-4 full songs: two already heard (to hear the change) and one or two new ones (to keep the songs broad). It keeps every earlier session's files.
+4. A session's folder holds the WAVs, a playlist and a three-line "what changed" note.
+5. Stop rule: when two sessions in a row bring no change the owner wants, freeze the kit as "album-1" and render all 200 (about 3.5-4 h, unattended), followed by the screening aids.
+
+**Questions for Codex.**
+1. Is this loop the fastest honest path to album-1? What would you cut or add, and how many sessions do you expect?
+2. Which three songs (from the 200, not yet heard in full) should session 2 add, and why? Cover tempo, key and texture extremes, so album-1 doesn't fail on songs we never heard.
+3. Rank the remaining open decisions by how much they change the sound: lead (Storm, Ruby or B-3 support), drum kit (Studio Drummer or Butch Vig), Damage impacts, playing realism (palm mute, two-performance guitars, drum dynamics), master loudness (-14 or about -10 LUFS), Mysteria's role. Name the decision each session should settle.
+4. What can the REAPER agent check automatically before every session, so the owner never hears a broken file? Think of silent lanes, clipping, written silences under -70 dBFS, wrong octave, cut tails and wrong tempo of the delay. Give thresholds.
+5. Which further hand-loads, if any, should the owner do now (one session, about 10 minutes), so later sessions never wait on them?
