@@ -50,8 +50,10 @@ def analyze(ctx):
         # MG-3154: another song under the same arm, unit and seed (one byte more; the writers never read the notes)
         (tmp / "plan2.mid").write_bytes((tmp / "plan.mid").read_bytes() + b"\0")
         kept2 = ctx.keep_song(tmp / "plan2.mid", "A", "u1", 7)
+        shutil.copyfile(tmp / "plan.mid", tmp / "plan3.mid")  # the first song once more, with the same bytes
+        kept3 = ctx.keep_song(tmp / "plan3.mid", "A", "u1", 7)
         rows.append({"route": "keep_song", "first": kept1.name if kept1 else None,
-                     "second": kept2.name if kept2 else None})
+                     "second": kept2.name if kept2 else None, "third": kept3.name if kept3 else None})
         p = ctx.song_path("B arm", "u/2", 9, ".mgl")
         shutil.copyfile(mgl, p)
         rows.append({"route": "song_path", "name": p.name, "kept": ctx.keep_song(p, "B arm", "u/2", 9) is not None})

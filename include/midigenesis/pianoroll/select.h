@@ -15,35 +15,39 @@
 
 namespace mg::roll {
 
+// MG-1503: whether a pitch has a row in the view. `rows` as in Viewport: empty = all pitches are shown. Every tool below that
+// gets `rows` leaves out notes without one, so nobody changes notes that the folded drum view hides.
+bool pitchShown(const std::vector<int>& rows, int pitch);
+
 enum class SelectMode : std::uint8_t { Replace, Add, Toggle };
 
 // Notes whose noteRect intersects `r` (viewport-relative, half-open), via the scene's interval index. Ascending ID.
 std::vector<NoteTarget> notesInRect(const Scene& scene, const EditScope& scope, const Viewport& vp, const PixelRect& r);
 // Notes whose start lies in [r.begin, r.end) (any pitch). Ascending ID.
-std::vector<NoteTarget> notesStartingIn(const Scene& scene, const EditScope& scope, TickRange r);
+std::vector<NoteTarget> notesStartingIn(const Scene& scene, const EditScope& scope, TickRange r, const std::vector<int>& rows = {});
 // Replace: picked; Add: union; Toggle: symmetric difference. Inputs and output ascending by note ID.
 std::vector<NoteTarget> combineSelection(const std::vector<NoteTarget>& current, const std::vector<NoteTarget>& picked,
                                          SelectMode mode);
 
 // Keyboard note cursor. Order: (start, pitch, ID) over the scope's editable notes.
-std::vector<NoteTarget> scopeOrder(const Scene& scene, const EditScope& scope);
+std::vector<NoteTarget> scopeOrder(const Scene& scene, const EditScope& scope, const std::vector<int>& rows = {});
 enum class CursorStep : std::uint8_t { Next, Prev, Up, Down };
 // Next/Prev: neighbour in scope order (none at the ends: the cursor stays). Up/Down: among notes sounding at the
 // cursor note's start tick, the next higher/lower pitch; otherwise the note with the nearest start among higher/lower
 // pitches (ties: earlier start, then lower ID). Without a valid cursor: the first (Next/Up/Down) or last (Prev) note.
 // Returns 0 when the scope has no editable notes.
-StableId stepCursor(const Scene& scene, const EditScope& scope, StableId cursor, CursorStep step);
+StableId stepCursor(const Scene& scene, const EditScope& scope, StableId cursor, CursorStep step, const std::vector<int>& rows = {});
 
 struct IdRejection {
     StableId id = 0;
-    std::string reason;  // missing | out_of_scope | locked
+    std::string reason;  // missing | out_of_scope | locked | hidden_row
     bool operator==(const IdRejection&) const = default;
 };
 struct IdSelection {
     std::vector<NoteTarget> selected;  // ascending, unique
     std::vector<IdRejection> rejected; // in input order, unique
 };
-IdSelection resolveIds(const Scene& scene, const EditScope& scope, const std::vector<StableId>& ids);
+IdSelection resolveIds(const Scene& scene, const EditScope& scope, const std::vector<StableId>& ids, const std::vector<int>& rows = {});
 
 inline constexpr std::size_t kSummaryMaxIds = 8;
 struct SelectionSummary {
@@ -59,8 +63,8 @@ public:
     static constexpr std::size_t kCapacity = 50;
     void record(const std::vector<NoteTarget>& now);  // after a finished gesture or command; nothing when it is unchanged
     // The last earlier selection of which something is left and that differs from the present one. Notes that are gone,
-    // locked or outside the scope are left out. Empty when there is none.
-    std::optional<std::vector<NoteTarget>> back(const Scene& scene, const EditScope& scope);
+    // locked, outside the scope or without a row are left out. Empty when there is none.
+    std::optional<std::vector<NoteTarget>> back(const Scene& scene, const EditScope& scope, const std::vector<int>& rows = {});
     void clear();
 
 private:

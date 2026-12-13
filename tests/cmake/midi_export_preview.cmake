@@ -5,9 +5,9 @@ set(PS_TEST midi_export_preview)
 include("${CMAKE_CURRENT_LIST_DIR}/production_song.cmake")
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}/in" "${WORK}/out")
-# Lead: staccato at the start and in bar 1, legato in bar 3, one bend. Pad is muted. Drums never get keyswitches.
+# Lead: staccato at the start and in bar 1, legato in bar 3, one bend, one channel pressure. Pad is muted. Drums never get keyswitches.
 ps_track(_lead 10 Lead lead 0 4 false
-    "[1,0,240,60,90,1,false,\"\"],[2,480,240,62,90,0,false,\"\"],[3,3840,480,64,90,2,false,\"\"]" "[0,1,11,90],[1920,2,0,200],[3840,1,11,70]")
+    "[1,0,240,60,90,1,false,\"\"],[2,480,240,62,90,0,false,\"\"],[3,3840,480,64,90,2,false,\"\"]" "[0,1,11,90],[1920,2,0,200],[2400,3,0,55],[3840,1,11,70]")
 ps_track(_pad 11 Pad pad 1 88 true "[4,0,960,48,80,1,false,\"\"]" "")
 ps_track(_drums 12 Drums drums 9 0 false "[5,0,120,36,100,1,false,\"\"]" "")
 ps_project("${WORK}/in/song.mgproj" 4 "" "${_lead},${_pad},${_drums}")
@@ -41,6 +41,8 @@ function(facts_of_file out path)
             list(APPEND _facts "track ${_track} event cc:${_num}")
         elseif(_kind STREQUAL "bend")
             list(APPEND _facts "track ${_track} event pitch_bend")
+        elseif(_kind STREQUAL "pressure")
+            list(APPEND _facts "track ${_track} event channel_pressure")
         endif()
     endforeach()
     list(SORT _facts)
@@ -93,6 +95,16 @@ foreach(_map keyswitch-basic cc-basic)
 endforeach()
 execute_process(COMMAND "${CLI}" midi-export "${WORK}/in/song.mgproj" --preview --articulations keyswitch-basic OUTPUT_VARIABLE _out RESULT_VARIABLE _rc)
 ps_check("staccato in bar 1: ${_out}" _out MATCHES "track 1 keyswitch key=25 name=C#1 articulation=staccato bar=1 start=0 end=")
+
+execute_process(COMMAND "${CLI}" midi-export "${WORK}/in/song.mgproj" --preview --articulations cc-basic OUTPUT_VARIABLE _out RESULT_VARIABLE _rc)
+foreach(_line "staccato bar=1 start=0" "normal bar=1 start=480" "legato bar=3 start=3840")
+    ps_check("no controller line '${_line}': ${_out}" _out MATCHES "track 1 controller cc=20 value=[0-9]+ articulation=${_line}\r?\n")
+endforeach()
+# Without a map nothing is added; the song's own controllers, bend and pressure are still counted.
+execute_process(COMMAND "${CLI}" midi-export "${WORK}/in/song.mgproj" --preview OUTPUT_VARIABLE _out RESULT_VARIABLE _rc)
+ps_check("no map: exit ${_rc}: ${_out}" _rc EQUAL 0 AND _out MATCHES "track 1 \"Lead\" articulation=none" AND _out MATCHES "track 2 \"Pad\" articulation=none")
+ps_check("no map: counts: ${_out}" _out MATCHES "track 1 count cc:11=2 pitch_bend=1 channel_pressure=1\r?\n")
+ps_check("no map: an articulation event is listed: ${_out}" NOT _out MATCHES "keyswitch key=|controller cc=" AND _out MATCHES "total keyswitches=0 articulation_controllers=0")
 
 # Refused like the export: a played key that is a keyswitch, an unknown map, no music.
 ps_track(_low 10 Low bass 0 33 false "[1,0,240,25,90,1,false,\"\"]" "")

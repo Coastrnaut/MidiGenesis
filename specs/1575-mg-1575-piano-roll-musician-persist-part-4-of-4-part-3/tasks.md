@@ -37,4 +37,4 @@ The document can be written beside the code.
 
 - [x] T008 [US1] Remember a selection that was lost without a gesture, in `src/gui/pianoroll_raster.cpp` (FR-001)
 - [x] T009 [US1] Add the change of the active track to `earlierSelection` in `tests/gui/test_layered_roll_tools.cpp` (FR-001, FR-004)
-- [ ] T010 Compile the window and the window tests
+- [x] T010 Compile the window and the window tests

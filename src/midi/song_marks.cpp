@@ -45,12 +45,14 @@ std::optional<ChordEvent> chordOf(Tick start, const std::string& text) {
     const Json& j = parsed.value();
     const bool names = j["symbol"].isString() && j["symbol"].asString().size() <= kMaxName && j["roman"].isString() && j["roman"].asString().size() <= kMaxName;
     const bool numbers = pitchClass(j["root"], 0) && pitchClass(j["bass"], -1) && j["length"].isInt() && j["length"].asInt() > 0 && j["length"].asInt() <= kMaxLength;
+    if (j.contains("estimated") && !j["estimated"].isBool()) return std::nullopt;
     if (!names || !numbers || !j["notes"].isArray() || j["notes"].size() > 12) return std::nullopt;
     ChordEvent c;
     c.start = start;
     c.duration = j["length"].asInt();
     c.symbol = j["symbol"].asString();
     c.roman = j["roman"].asString();
+    c.estimated = j["estimated"].asBool();
     c.root = static_cast<int>(j["root"].asInt());
     c.bass = static_cast<int>(j["bass"].asInt());
     for (const auto& n : j["notes"].asArray()) {
@@ -75,6 +77,7 @@ void addSongMarks(const Composition& c, SmfFile& f) {
         Json notes = Json::array();
         for (int n : chord.pitchClasses) notes.push(Json(n));
         j["notes"] = notes;
+        if (chord.estimated) j["estimated"] = true;  // a guess does not come back as the person's own chord
         addBeforeEnd(f.tracks.front(), textEvent(chord.start, kChord + j.dump()));
     }
     for (std::size_t i = 0; i < c.tracks.size() && i + 1 < f.tracks.size(); ++i)

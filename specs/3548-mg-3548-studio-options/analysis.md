@@ -21,7 +21,9 @@ The documents of this feature were first written by script in one pass, and chec
 | `studio do` is left out of the comparison with `--params`, and the spec did not say so. | low | Edge case. |
 | The quickstart asked for 1 iteration; the command takes at least 2. | low | Corrected. |
 
-Tried by hand on 2026-12-13: a misspelled option, an option with `=VALUE`, `bench run` with 3 iterations. They behave as the scenarios say. The order by `--profile-file` was not tried, because it needs an
-album; no test covers it beyond the parameter. The tests were not run.
+Tried by hand on 2026-12-13: a misspelled option, an option with `=VALUE`, `bench run` with 3 iterations. They behave as the scenarios say. The order by `--profile-file` was not tried by hand, because it
+needs an album; `studio_album_export_check` covers it (a rising profile, one that never fits, a damaged file, and both options together). The tests were not run.
 
 Coverage 7 of 7 requirements. No constitution conflict. No open finding.
+
+Which test covers which half of a requirement: [amendments/001.md](amendments/001.md).

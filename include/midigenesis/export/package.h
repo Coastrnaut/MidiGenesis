@@ -89,8 +89,9 @@ struct ExportDropReport {
 struct MusicXmlReport { std::string xml; std::vector<std::string> unsupported; int parts = 0; int measures = 0; std::vector<ExportDrop> drops; };
 // MG-1225: `aiProvenance` (opt-in, default none) adds the mark as the identification field
 // <miscellaneous-field name="midigenesis-ai-provenance">; without it the score bytes are unchanged.
-// MG-2246: `chordSymbols` (off by default) writes the song's chords above the first part, each at its own beat. A chord after
-// the last measure or without length is left out and is an item of drops (kind chord_symbol).
+// MG-2246: `chordSymbols` (off by default) writes the song's chords above the first part that is not drums (above the first
+// part of a song with drums only), each at its own beat. A chord after the last measure or without length is left out and
+// is an item of drops (kind chord_symbol).
 struct ScoreOptions { bool chordSymbols = false; };
 Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* aiProvenance = nullptr, const ScoreOptions& options = {});
 // Structural check against the MusicXML partwise element order this exporter relies on (not a substitute for XSD).

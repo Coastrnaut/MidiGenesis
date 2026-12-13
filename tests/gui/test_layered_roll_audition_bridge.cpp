@@ -13,6 +13,7 @@
 #include "editors.h"
 #include "key_audition.h"
 #include "mainwindow.h"
+#include "pianoroll_edit.h"
 #include "pianoroll_keyboard.h"
 #include "pianoroll_raster.h"
 #include "roll_audition_bridge.h"
@@ -105,6 +106,37 @@ private slots:
         QVERIFY(idle(t));
         QCOMPARE(r.w->keyAuditioner()->lastStopReason(), QString("release"));
         QCOMPARE(r.w->document()->comp().tracks, before.tracks);  // auditioning never edits
+    }
+
+    void draggedNoteSoundsWithTheActiveTrack() {  // MG-1560
+        Rig r;
+        auto* t = r.w->transport();
+        auto* doc = r.w->document();
+        const Track track = doc->comp().tracks[0];
+        const Note note = track.notes[0];
+        LayeredRollEditor editor(doc, &r.roll);
+        QVERIFY(editor.setActiveTrack(track.id).ok());
+        roll::Viewport vp = r.roll.viewport();
+        vp.zoom = {1, 4};
+        vp.rowHeight = 12;
+        vp.scrollX = 0;
+        vp.scrollY = std::int64_t(127 - note.pitch - 6) * vp.rowHeight;
+        r.roll.setViewport(vp);
+        r.roll.setAuditionOutput(r.out.get());
+        r.roll.setHearMoves(true);
+        const QPoint at(int(r.roll.viewport().xOfTick(note.start + note.duration / 2)), int(r.roll.viewport().yOfPitch(note.pitch)) + 6);
+        const QPoint up = at - QPoint(0, vp.rowHeight);
+        QTest::mousePress(&r.roll, Qt::LeftButton, {}, at);
+        QMouseEvent move(QEvent::MouseMove, QPointF(up), r.roll.mapToGlobal(QPointF(up)), Qt::NoButton, Qt::LeftButton, {});
+        QCoreApplication::sendEvent(&r.roll, &move);
+        QVERIFY(t->isOwner(TransportOwner::InstrumentPreview));
+        QVERIFY(t->snapshot().contentKey.find("program:48") != std::string::npos);
+        QVERIFY(t->snapshot().contentKey.find("pitch:" + std::to_string(note.pitch + 1) + "/") != std::string::npos);
+        QTest::keyClick(&r.roll, Qt::Key_Escape);
+        QTest::mouseRelease(&r.roll, Qt::LeftButton, {}, up);
+        QVERIFY(idle(t));
+        QCOMPARE(doc->comp().tracks[0], track);
+        r.roll.setAuditionOutput(nullptr);
     }
 
     void everyStopPathLeavesNothingPlaying() {

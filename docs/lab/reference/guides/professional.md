@@ -77,14 +77,16 @@ and `core.pianoroll_palette`.
 Drag a lasso (Shift adds, Ctrl toggles), Shift+click to add a note, Ctrl+click to toggle. With the keyboard,
 <kbd>Ctrl+Right</kbd> and <kbd>Ctrl+Left</kbd> move the note cursor (and select it), <kbd>Ctrl+Up</kbd> and
 <kbd>Ctrl+Down</kbd> move within a chord, <kbd>Ctrl+Space</kbd> toggles, <kbd>Ctrl+Shift+Home</kbd> and
-<kbd>Ctrl+Shift+End</kbd> extend, <kbd>Ctrl+A</kbd> selects all and <kbd>Esc</kbd> clears. Where several notes
+<kbd>Ctrl+Shift+End</kbd> extend, <kbd>Ctrl+A</kbd> selects all
+that have a row in the view (the folded drum view hides some) and <kbd>Esc</kbd> clears. Where several notes
 overlap, the roll asks which one you mean: Up and Down choose, Enter selects, Escape cancels; picking never edits.
 
 Tested by `test_layered_roll_selection` and `test_layered_roll_overlap`.
 
 ### Create, move and resize
 
-<kbd>B</kbd> toggles the draw tool: click to add a note to the active track, drag to set its length.
+<kbd>B</kbd> toggles the draw tool: click to add a note to the active track, drag to set its length. Without a drag it gets
+the length of the note you moved or resized last, before that one grid step.
 <kbd>Ctrl+Enter</kbd> adds a note after the note cursor. Drag a note to move it, or either edge to resize it;
 <kbd>Esc</kbd> during a drag puts everything back exactly. With the keyboard: <kbd>Up</kbd> and <kbd>Down</kbd> move
 the pitch (with <kbd>Shift</kbd> an octave), <kbd>Right</kbd> and <kbd>Left</kbd> move in time by one grid step,

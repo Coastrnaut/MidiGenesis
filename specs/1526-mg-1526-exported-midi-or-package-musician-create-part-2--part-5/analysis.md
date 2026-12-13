@@ -19,3 +19,5 @@ Tried by hand on 2026-12-13 with the built command line: the eight example songs
 a title differed only in the title line, and their second and third files were equal. The tests were not run.
 
 Coverage 3 of 3 requirements. No constitution conflict. No open finding.
+
+Which test covers which half of a requirement: [amendments/001.md](amendments/001.md).

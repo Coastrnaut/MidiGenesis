@@ -330,11 +330,16 @@ public:
         for (std::size_t i = 0; i < parts.size(); ++i) readPart(*parts[i], static_cast<int>(i) + 1);
         if (c.tracks.empty()) return Result<ScoreImport>::fail("musicxml.no_notes", "the score has no notes");
         placeChords();
-        for (const auto& [tick, bpm] : tempi_) {
-            if (tick > 0 && TempoChange::microsFromBpm(bpm) == c.timeMap.microsAt(tick)) continue;  // every part repeats the tempo
-            c.timeMap.setTempo(tick, bpm);
+        std::vector<TempoChange> changes;
+        std::uint32_t last = c.timeMap.microsAt(0);
+        for (const auto& [tick, bpm] : tempi_) {  // in time order
+            const std::uint32_t micros = TempoChange::microsFromBpm(bpm);
+            if (tick > 0 && micros == last) continue;  // not a change
+            changes.push_back({tick, micros});
+            last = micros;
             if (tick == 0) c.tempoDeclared = true;
         }
+        c.timeMap.setTempos(changes);
         c.metadata["source"] = "musicxml-import";
         return std::move(out_);
     }

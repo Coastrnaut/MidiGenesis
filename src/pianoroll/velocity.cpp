@@ -6,6 +6,7 @@
 #include <tuple>
 
 #include "midigenesis/pianoroll/gesture.h"  // pitchName
+#include "midigenesis/pianoroll/select.h"   // pitchShown
 
 namespace mg::roll {
 
@@ -31,7 +32,7 @@ std::vector<VelocityBar> velocityBars(const Scene& scene, const LayerOrder& orde
         const bool context = !scope.contains(lv.trackId);
         for (const NoteItem& n : t->items) {
             const std::int64_t x = vp.xOfTick(n.start);
-            if (x < 0 || x >= vp.width) continue;
+            if (x < 0 || x >= vp.width || !pitchShown(vp.rows, n.pitch)) continue;  // MG-1503: no bar for a note that the folded view hides
             VelocityBar b;
             b.noteId = n.noteId;
             b.trackId = n.trackId;
