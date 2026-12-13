@@ -15,6 +15,8 @@
 //   9. an intended one-note bass (oneNoteRiff = {Bass}) is left alone: the Bass track equals the guard-off one;
 //  10. every repair is named: a Pad or Bass section changes between guard on and off exactly when padBassRepairs has
 //      an entry for it, and each entry names the engine, the bars inside the song and at least one reason.
+// Lead 2026-12-12 21:36:
+//  11. only the bars of the findings are repaired: a good held note before a stuck stretch comes back exactly.
 // Written and compiled; run in the owner's final test run (2026-12-12 direction). Usage: pad_bass_guard_check.
 #include "mg_test_main.h"
 
@@ -210,6 +212,22 @@ MG_TEST_MAIN(pad_bass_guard_check) {
         }
     }
 
+    // 11. lead 2026-12-12 21:36: only the found bars are repaired. A 3-bar held note in bars 1-3 (which a whole-line
+    //     repair would split at 2 bars) is followed by one pitch for 8 bars; the held note comes back exactly, and the
+    //     line has no finding afterwards.
+    {
+        std::vector<Note> line{{0, ctx.barTick(0), 3 * bar, 43, 85}};
+        for (int b = 3; b < 11; ++b) line.push_back({0, ctx.barTick(b), bar, 38, 90});
+        const auto before = padBassFindings(line, ctx.timeMap, 0, 11);
+        CHECK(has(before, "pad_bass.long_run"));
+        for (const auto& x : before) CHECK(x.bar >= 1 && x.endBar > x.bar);
+        const auto onlyFound = guardPadBassLine(line, ctx, 0, 11, low, high);
+        CHECK(padBassFindings(onlyFound, ctx.timeMap, 0, 11).empty());
+        CHECK(std::count_if(onlyFound.begin(), onlyFound.end(), [&](const Note& n) {
+                  return n.start == ctx.barTick(0) && n.duration == 3 * bar && n.pitch == 43 && n.velocity == 85;
+              }) == 1);
+        CHECK(std::none_of(onlyFound.begin(), onlyFound.end(), [&](const Note& n) { return n.start > ctx.barTick(0) && n.start < ctx.barTick(3); }));
+    }
     std::printf("pad_bass_guard_check: OK\n");
     return 0;
 }
