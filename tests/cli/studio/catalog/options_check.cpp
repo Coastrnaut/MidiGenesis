@@ -105,6 +105,7 @@ int oneCommand() {
     CHECK(both(*bench, {{"iterations", {"3"}}, {"params", {R"({"iterations": 4})"}}}).find("option --iterations and iterations in --params have different values") == 0, "new option");
     CHECK(both(*stats, {{"seed", {"7"}}, {"params", {R"({"seed": 7.0})"}}}).empty() && !both(*stats, {{"seed", {"7"}}, {"params", {R"({"seed": 8})"}}}).empty(), "older option");
     CHECK(both(*stats, {{"seed", {"7"}}, {"params", {R"({"resamples": 8})"}}}).empty(), "another parameter");
+    CHECK(!both(*stats, {{"seed", {"9007199254740993"}}, {"params", {R"({"seed": 9007199254740992})"}}}).empty(), "large seeds that differ by one");
     CHECK(refused({{"json", {"true"}}, {"spec", {"a.mgl"}}, {"seed", {"1"}}}, true).empty(), "program options");
     return 0;
 }

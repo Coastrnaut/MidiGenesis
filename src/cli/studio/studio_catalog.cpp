@@ -280,7 +280,11 @@ Json optionValue(const Json& schema, const std::vector<std::string>& values) {
     return json.ok() && !json.value().isString() ? json.value() : Json(last);
 }
 
-bool sameValue(const Json& a, const Json& b) { return a.isNumber() && b.isNumber() ? a.asDouble() == b.asDouble() : a == b; }
+// Two whole numbers are compared as such: a large seed has more digits than a decimal number keeps.
+bool sameValue(const Json& a, const Json& b) {
+    const bool decimal = a.isNumber() && b.isNumber() && !(a.isInt() && b.isInt());
+    return decimal ? a.asDouble() == b.asDouble() : a == b;
+}
 
 // What --params holds; empty for `do`, where it holds the parameters of the workspace command, and when there is none.
 Json paramsOption(const CommandRow& row, const std::map<std::string, std::vector<std::string>>& options) {
