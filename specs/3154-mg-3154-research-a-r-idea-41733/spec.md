@@ -9,6 +9,16 @@
 **Input**: MG-3154: that a run never overwrites or deletes the songs of earlier runs, and that the song index names arm, unit, seed and model, is promised
 but not proven.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Which writers are meant? -> A: Three: the real-model tool, the experiment runner, and that runner's older Python version, which the first is compared with.
+- Q: What counts as a file of the first run? -> A: Every file below its songs folder: songs, sources and the index.
+- Q: May the second run add files to the first run's folder? -> A: No. The list of files must be the same too.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A new run leaves earlier songs alone (Priority: P1)
