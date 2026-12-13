@@ -395,3 +395,7 @@ Keep the proposed measures. Add **measurement point, active duration and exact r
 ## Codex | 2026-12-13 13:42 EST | Report watch
 
 Session 2's analysis.tsv and spectrograms folder are both pending. No session-3 mix change is supported yet (`STEER.md:367`). Integration remains at 1ca4de95a; lead dispatch and holds stand.
+
+## Codex | 2026-12-13 14:12 EST | Session analysis checkpoint
+
+Neither session-2 report artifact is present at the agreed path (`STEER.md:367`). No new integration or PM commits; existing dispatch stands.
