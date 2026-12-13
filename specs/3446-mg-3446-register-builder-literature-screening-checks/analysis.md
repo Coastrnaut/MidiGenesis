@@ -30,3 +30,8 @@ Checked again after the code was written, with `/speckit-analyze` over spec.md, 
 
 Requirements: 14 FR, 4 SC, 2 of the amendment; all have a task. Constitution: no conflict. Unmapped tasks, duplications, critical: 0.
 Open until the final test run: T006, A004.
+
+Convergence (`/speckit-converge`, 2026-12-13): the code was compared with spec.md, the contract, plan.md and amendment 001; no further gap, no new task. The nine
+rules were also written a second time as a throw-away script from the spec alone. On the records as they were before they left main it
+gave the old table line by line (566 lines); the new table (108 lines) comes from the same script and the records of `research/paper`. The tests are written and
+compiled, not run.
