@@ -50,3 +50,8 @@ User Story 1 and 2 belong in one change: an option is either passed on or refuse
 - [x] T012 Cases in tests/cli/studio/catalog/options_check.cpp and tests/scripts/cli_option_check.cpp (written, not run)
 - [x] T013 Compile
 - [ ] T014 Run core.r6_studio_options and the option tests of the two other programs
+
+## Phase 7: Second pass of checklist, analysis and convergence (2026-12-13)
+
+- [x] T015 [US1] Add a case to `tests/cli/studio/catalog/options_check.cpp` that the report of `bench run` shows the iterations and the warm-up that were asked for (FR-001, User Story 1, scenario 2)
+- [ ] T016 Compile the changed test
