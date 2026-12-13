@@ -8,6 +8,17 @@
 A song made from a MIDI file is called "Untitled" when the file is of format 0 or its first track has no name. The Studio uses the file
 name instead and ignores a name inside the file. So one file has three possible titles, depending on where it is opened.
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Which name wins when the first track has several? → A: The last one that is not blank, as today for format 1
+- Q: Does the Studio still use the file name first? → A: No; the same rule everywhere, so the name in the file wins
+- Q: What if the first track is called after its instrument? → A: It is the title; the person can rename the song
+- Q: Who hashes the title? → A: The stored version and its score hash contain it; nothing stored is recomputed
+
 ## User Scenarios & Testing
 
 ### User Story 1 - The song has its name (Priority: P1)
