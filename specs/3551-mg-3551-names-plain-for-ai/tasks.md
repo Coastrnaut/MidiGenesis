@@ -26,3 +26,8 @@
 ## Dependencies
 
 T001 before all others.
+
+## Phase 5: Convergence
+
+- [X] T008 Replace secrets in section names before they are cut, in summarizeForCritic in src/ai/ai.cpp, with a check in tests/core_standalone/plain_names_check.cpp per FR-003 (partial)
+- [X] T009 Check in tests/core_standalone/plain_names_check.cpp that a withheld track name stays withheld per FR-005 (partial)
