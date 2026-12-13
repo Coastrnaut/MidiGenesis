@@ -80,6 +80,35 @@ string(REGEX REPLACE "[0-9]+,$" "100," other_note "${note}")
 string(REPLACE "${note}" "${other_note}" edited "${body}")
 expect_notes(note "${edited}" "NOTE E7 ")
 
+# A kept plan that no longer compiles counts as one that does not match.
+string(REPLACE "ENGINE contour_arch" "ENGINE no_such_engine" broken_header "${header}")
+if(broken_header STREQUAL header)
+    message(FATAL_ERROR "the project header does not hold the plan")
+endif()
+file(CONFIGURE OUTPUT "${DIR}/broken.mgproj" CONTENT "@broken_header@\n@body@" @ONLY NEWLINE_STYLE UNIX)
+run(decompile "${DIR}/broken.mgproj" --out "${DIR}/broken.mgl")
+file(READ "${DIR}/broken.mgl" plan)
+if(NOT LAST_ERR MATCHES "mgl.decompile.plan_not_used" OR plan MATCHES "no_such_engine" OR NOT plan MATCHES "PATCH TRACK BASS")
+    message(FATAL_ERROR "a project with a plan that does not compile did not fall back to its notes:\n${LAST_ERR}\n${plan}")
+endif()
+
+# The plan stands in the header only, so the song is the same as without it. A project without a plan has no such entry
+# and gives its notes without the remark.
+if(body MATCHES "mglPlan")
+    message(FATAL_ERROR "the plan is part of the song data")
+endif()
+execute_process(COMMAND "${EXE}" generate --preset synthwave --form a:2 --seed 3 --out "${DIR}/own.mid" --project "${DIR}/own.mgproj"
+                RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE out)
+if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "generate exited ${rc}\n${out}")
+endif()
+file(STRINGS "${DIR}/own.mgproj" own_header LIMIT_COUNT 1)
+run(decompile "${DIR}/own.mgproj" --out "${DIR}/own.mgl")
+file(READ "${DIR}/own.mgl" plan)
+if(own_header MATCHES "mglPlan" OR LAST_ERR MATCHES "plan_not_used" OR plan MATCHES "ENGINE" OR NOT plan MATCHES "PATCH TRACK")
+    message(FATAL_ERROR "a project without a plan is not read as its notes:\n${own_header}\n${LAST_ERR}\n${plan}")
+endif()
+
 # A compile option that no plan keeps: the plan alone would give another song, so it is not returned either.
 run(compile "${PLAN}" --seed 7 --drum-feel 50 --out "${DIR}/feel.mid" --project "${DIR}/feel.mgproj")
 run(decompile "${DIR}/feel.mgproj" --out "${DIR}/feel.mgl")
