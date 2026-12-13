@@ -4653,6 +4653,14 @@ their tests. Each line names the feature, the file and what is needed; the lane'
   - CLI/MCP (`src/mcp/tools/melody_tools.cpp` calls `generateFirstSpecies`) and GUI: show the trace beside the
     result, using `generateFirstSpeciesTraced` and `counterpointTraceLines`.
   - Lead: audit rows for `backlog.cap_0180.ac07_cantus_backtracking_shows_rejects` (`tests/generators/CMakeLists.txt`).
+- **MG-1543 (seed notes, verse theme reuse, independent bass; MG-1538 merged here), GUI/CLI/MGL/MCP lanes and lead:**
+  - GUI (generator browser) and CLI (`studio describe`): show `seedIndependenceNote` beside the seed policy, so an
+    engine that ignores the seed says so.
+  - CLI/MGL/MCP: a switch for `ComposeRequest::reuseTheme` on song requests, and a way to ask for
+    `bassint::independentBassLine`.
+  - Lead: audit rows for `backlog.cap_0181.ac01_engine_seed_sensitivity_reported`,
+    `backlog.cap_0181.ac02_verse_theme_restated_and_refit` and
+    `backlog.cap_0181.ac04_independent_bass_differs_in_pitch_only` (`tests/generators/CMakeLists.txt`).
 
 ### 2026-12-12 17:58 EST, Windows lead: new commit to compile, and one measure for album links
 
