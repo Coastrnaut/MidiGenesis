@@ -9,6 +9,9 @@
 #   5. --out naming the input, also by another spelling, exits 2 and leaves the input as it was (MG-1387);
 #   6. (make-up T012, locks) a locked lead track exits 5 with no file; a locked first lead note keeps its velocity,
 #      start and duration while the track is shaped; --tempo-map with a locked section exits 5 with no file.
+#   7. (lead 2026-12-13 02:20) with section a (bars 1-4) locked and no control option, the lead's notes in section a
+#      stay as they were and its notes in section b change; --pedal and --expression with a locked section exit 5 with
+#      no file; a region lock on the lead's notes in bar 1 (locks.regions) makes shape exit 5 (shape.lock_violation).
 #   cmake -DEXE=<midigenesis> -DSRC=<fixture.mgproj> -DWORK=<scratch dir> -P shape_expression.cmake
 cmake_minimum_required(VERSION 3.25)
 foreach(_v EXE SRC WORK)
@@ -130,17 +133,40 @@ endforeach()
 
 # 6. Locks. lock_copy writes DST from SRC with the JSON members at the given path set to true and the content hash
 # renewed (the project body is the text after the first line, hashed without its final newline).
-function(lock_copy dst)
+function(edit_copy dst value)
     file(READ "${SRC}" _all)
     string(FIND "${_all}" "\n" _nl)
     math(EXPR _b "${_nl} + 1")
     string(SUBSTRING "${_all}" 0 ${_nl} _head)
     string(SUBSTRING "${_all}" ${_b} -1 _body)
     string(REGEX REPLACE "\n$" "" _body "${_body}")
-    string(JSON _body SET "${_body}" ${ARGN} true)
+    string(JSON _body SET "${_body}" ${ARGN} "${value}")
     string(SHA256 _h "${_body}")
     string(REGEX REPLACE "\"contentSha256\":\"[0-9a-f]+\"" "\"contentSha256\":\"${_h}\"" _head "${_head}")
     file(WRITE "${dst}" "${_head}\n${_body}\n")
+endfunction()
+function(lock_copy dst)
+    edit_copy("${dst}" true ${ARGN})
+endfunction()
+# "start:duration:velocity" of every lead note starting before tick UNTIL (or from it on when FROM is set).
+function(lead_notes_part out path until from)
+    file(READ "${path}" _all)
+    string(FIND "${_all}" "\n" _nl)
+    math(EXPR _b "${_nl} + 1")
+    string(SUBSTRING "${_all}" ${_b} -1 _body)
+    lead_index(_li "${path}")
+    string(JSON _k LENGTH "${_body}" tracks ${_li} notes)
+    math(EXPR _kl "${_k} - 1")
+    set(_p "")
+    foreach(_j RANGE ${_kl})
+        string(JSON _st GET "${_body}" tracks ${_li} notes ${_j} 1)
+        string(JSON _du GET "${_body}" tracks ${_li} notes ${_j} 2)
+        string(JSON _ve GET "${_body}" tracks ${_li} notes ${_j} 4)
+        if((from AND _st GREATER_EQUAL until) OR (NOT from AND _st LESS until))
+            list(APPEND _p "${_st}:${_du}:${_ve}")
+        endif()
+    endforeach()
+    set(${out} "${_p}" PARENT_SCOPE)
 endfunction()
 function(lead_index out path)
     file(READ "${path}" _all)
@@ -190,6 +216,38 @@ execute_process(COMMAND "${EXE}" shape "${WORK}/locked_section.mgproj" --track l
                         --out "${WORK}/ls_out.mgproj" OUTPUT_QUIET ERROR_VARIABLE _e12 RESULT_VARIABLE _r12)
 if(NOT _r12 EQUAL 5 OR EXISTS "${WORK}/ls_out.mgproj" OR NOT _e12 MATCHES "shape\\.locked_section")
     fail("6: --tempo-map with a locked section: exit ${_r12} (want 5, shape.locked_section, no file): ${_e12}")
+endif()
+
+# 7. Locked section without controls; controls with a locked section; a region lock.
+lead_notes_part(_a_before "${WORK}/locked_section.mgproj" 7680 OFF)
+lead_notes_part(_b_before "${WORK}/locked_section.mgproj" 7680 ON)
+execute_process(COMMAND "${EXE}" shape "${WORK}/locked_section.mgproj" --track lead --strategy ex_accent_shaping
+                        --out "${WORK}/ls_plain.mgproj" OUTPUT_QUIET ERROR_VARIABLE _e13 RESULT_VARIABLE _r13)
+if(NOT _r13 EQUAL 0)
+    fail("7: a locked section without controls: exit ${_r13} (want 0): ${_e13}")
+else()
+    lead_notes_part(_a_after "${WORK}/ls_plain.mgproj" 7680 OFF)
+    lead_notes_part(_b_after "${WORK}/ls_plain.mgproj" 7680 ON)
+    if(NOT _a_after STREQUAL _a_before)
+        fail("7: notes in the locked section changed")
+    endif()
+    if(_b_after STREQUAL _b_before)
+        fail("7: notes outside the locked section were not shaped")
+    endif()
+endif()
+foreach(_opt pedal expression)
+    execute_process(COMMAND "${EXE}" shape "${WORK}/locked_section.mgproj" --track lead --strategy ex_accent_shaping --${_opt}
+                            --out "${WORK}/ls_${_opt}.mgproj" OUTPUT_QUIET ERROR_VARIABLE _e14 RESULT_VARIABLE _r14)
+    if(NOT _r14 EQUAL 5 OR EXISTS "${WORK}/ls_${_opt}.mgproj" OR NOT _e14 MATCHES "shape\\.locked_section")
+        fail("7: --${_opt} with a locked section: exit ${_r14} (want 5, shape.locked_section, no file): ${_e14}")
+    endif()
+endforeach()
+set(_rl [=["[{\"end\":1920,\"id\":\"rl1\",\"kinds\":[\"notes\"],\"reason\":\"keep bar 1\",\"scope\":\"range\",\"start\":0,\"tracks\":[]}]"]=])
+edit_copy("${WORK}/region.mgproj" "${_rl}" metadata locks.regions)
+execute_process(COMMAND "${EXE}" shape "${WORK}/region.mgproj" --track lead --strategy ex_accent_shaping
+                        --out "${WORK}/rg_out.mgproj" OUTPUT_QUIET ERROR_VARIABLE _e15 RESULT_VARIABLE _r15)
+if(NOT _r15 EQUAL 5 OR EXISTS "${WORK}/rg_out.mgproj" OR NOT _e15 MATCHES "shape\\.lock_violation")
+    fail("7: a region lock on bar 1: exit ${_r15} (want 5, shape.lock_violation, no file): ${_e15}")
 endif()
 
 if(_failures GREATER 0)

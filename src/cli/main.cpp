@@ -57,6 +57,7 @@
 #include "midigenesis/generators/strategy_browser.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_open.h"
+#include "midigenesis/orchestration/state.h"
 #include "midigenesis/theory/opened_song.h"
 #include "option_table.h"
 #include "param_parse.h"
@@ -992,6 +993,16 @@ int cmdStrategies(const Args& a) {
 // MG-1536: shapes the notes of one track with an ex_* expression strategy (velocity, timing, duration and articulation;
 // pitches, order and count never change) and, opt-in, writes its tempo map (--tempo-map), sustain pedal (--pedal, CC64)
 // and expression controller (--expression, CC11). Writes a project (.mgproj) or a MIDI file; the input is not changed.
+// Lead 2026-12-13 02:20: the last check before a song command saves. Every lock of the song before the change (locked
+// tracks, notes, sections and region locks, all kinds) must hold in the song after it; otherwise nothing is written.
+int refuseLockViolations(const std::string& code, const Composition& before, const Composition& after) {
+    const auto v = orch::lockViolations(before, after);
+    if (v.empty()) return 0;
+    std::string list;
+    for (const auto& k : v) list += (list.empty() ? "" : ", ") + k;
+    return fail(5, "[" + code + "] the change would alter locked material (" + list + "); nothing was written");
+}
+
 int cmdShape(const Args& a) {
     if (a.positional.size() != 1 || !a.has("track") || !a.has("strategy") || !a.has("out")) return usage();
     if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
@@ -1005,18 +1016,23 @@ int cmdShape(const Args& a) {
     auto loaded = loadAny(a.positional[0]);
     if (!loaded) return fail(4, loaded.error().message);
     Composition comp = std::move(loaded).value();
+    const Composition before = comp;
     auto track = std::find_if(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == a.get("track"); });
     if (track == comp.tracks.end()) return fail(5, "no track named '" + a.get("track") + "'");
-    // MG-1536 make-up (amendment 001 FR-008): locks before the change. A locked track is refused; a tempo map changes
-    // how every section sounds, so it is refused while any section is locked; locked notes come back as given.
+    // MG-1536 make-up (amendment 001 FR-008, lead 2026-12-13 02:20): locks before the change. A locked track is refused;
+    // controls are refused while any section is locked; locked notes and notes sounding in a locked section come back
+    // as given; and the song before and after must keep every lock (refuseLockViolations, also region locks).
     if (track->locked) return fail(5, "[shape.locked] track '" + track->name + "' is locked");
     gen::ex::ExpressionControlOptions o;
     o.tempo = a.has("tempo-map");
-    if (o.tempo && !lockedSectionRegions(comp).empty())
-        return fail(5, "[shape.locked_section] --tempo-map changes the tempo of the whole song and the song has a locked section");
     o.pedal = a.has("pedal");
     o.expression = a.has("expression");
     const bool controlsAsked = o.tempo || o.pedal || o.expression;
+    const auto lockedSections = lockedSectionRegions(comp);
+    // A tempo change, a pedal or a CC11 value set before the locked bars still sounds in them, so any control is refused
+    // while a section is locked (restoring the values at the locked bars can come later; lead 2026-12-13 02:20).
+    if (controlsAsked && !lockedSections.empty())
+        return fail(5, "[shape.locked_section] --tempo-map, --pedal and --expression reach into the locked section of the song; shape without them");
     // Lead 2026-12-12: a second run would scale an already scaled tempo map and pile pedal and CC11 on the first run's.
     // Each run is recorded (metadata "shape.<track>"); a run with controls after any earlier run, or any run after one
     // with controls, is refused: shape the unshaped song instead.
@@ -1041,7 +1057,9 @@ int cmdShape(const Args& a) {
     // timing against the other tracks); velocity and articulation still change.
     std::vector<Note> result = o.tempo && gen::ex::shapesTime(id) ? gen::ex::keepTiming(shaped.value(), track->notes) : shaped.value();
     for (std::size_t i = 0; i < result.size(); ++i)
-        if (track->notes[i].locked) result[i] = track->notes[i];  // a locked note is never reshaped
+        if (track->notes[i].locked ||
+            std::any_of(lockedSections.begin(), lockedSections.end(), [&](const RegionLock& l) { return noteSoundsIn(track->notes[i], l); }))
+            result[i] = track->notes[i];  // a locked note, or one sounding in a locked section, is never reshaped
     track->notes = std::move(result);
     std::size_t tempos = 0, controls = 0;
     if (controlsAsked) {
@@ -1059,6 +1077,7 @@ int cmdShape(const Args& a) {
         controls = ec.value().controls.size();
     }
     comp.metadata[markerKey] = id + (o.tempo ? ";tempo-map" : "") + (o.pedal ? ";pedal" : "") + (o.expression ? ";expression" : "");
+    if (int rc = refuseLockViolations("shape.lock_violation", before, comp); rc != 0) return rc;
     const std::string out = a.get("out");
     const std::string inPath = a.positional[0];
     if (controlsAsked && !(inPath.size() > 7 && inPath.substr(inPath.size() - 7) == ".mgproj"))
@@ -1225,6 +1244,7 @@ int cmdHarmonize(const Args& a) {
     auto loaded = loadAny(a.positional[0]);
     if (!loaded) return fail(4, loaded.error().message);
     Composition comp = std::move(loaded).value();
+    const Composition before = comp;
     auto mel = std::find_if(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == a.get("melody"); });
     if (mel == comp.tracks.end()) return fail(5, "no track named '" + a.get("melody") + "'");
     if (mel->role == TrackRole::Drums || mel->role == TrackRole::Percussion || mel->channel == 9)
@@ -1281,6 +1301,7 @@ int cmdHarmonize(const Args& a) {
             std::any_of(x.notes.begin(), x.notes.end(), [&](const Note& n) { return n.start >= a0 && n.start < b0; }))
             oldPlayers.push_back(x.name);
     comp.tracks.push_back(std::move(t));
+    if (int rc = refuseLockViolations("harmonize.lock_violation", before, comp); rc != 0) return rc;
     if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
     std::cout << "harmonize melody=" << melName << " grammar=" << o.grammar << " bars=" << (firstBar + 1) << "-" << (lastBar + 1)
               << " spans=" << rep.spans << " strong_notes=" << rep.strongNotes << " chord_tones=" << rep.strongChordTones << " share=";
@@ -1330,6 +1351,7 @@ int cmdRestyle(const Args& a) {
     auto loaded = loadAny(a.positional[0]);
     if (!loaded) return fail(4, loaded.error().message);
     Composition comp = std::move(loaded).value();
+    const Composition before = comp;
     auto track = std::find_if(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == a.get("track"); });
     if (track == comp.tracks.end()) return fail(5, "no track named '" + a.get("track") + "'");
     if (track->locked) return fail(5, "[restyle.locked] track '" + track->name + "' is locked");
@@ -1355,6 +1377,7 @@ int cmdRestyle(const Args& a) {
     track->notes = out.value();
     for (auto& n : track->notes)
         if (n.id == 0) n.id = comp.allocateId();
+    if (int rc = refuseLockViolations("restyle.lock_violation", before, comp); rc != 0) return rc;
     if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
     std::cout << "restyle track=" << track->name << " bars=" << first << "-" << last << " seed=" << seed << " notes_in=" << rep.notesIn
               << " notes_out=" << rep.notesOut << " outside_kept=" << rep.outsideKept << " kept_original=" << rep.keptOriginal << "\n";
