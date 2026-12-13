@@ -80,7 +80,7 @@ A musician or the AI exports a stored version with `studio export --format produ
 
 - **FR-001**: With `--chord-symbols`, the score MUST hold one chord symbol for each chord inside the score, at the chord's stored beat.
 - **FR-002**: Root, kind and a different bass note MUST match the chord; a kind that MusicXML cannot name exactly MUST keep the chord's own text.
-- **FR-003**: A chord that is left out MUST be listed in the export report.
+- **FR-003**: A chord that is left out MUST be listed in the bundle's export report; `studio export --format musicxml`, which has no such report, MUST name it in its notes.
 - **FR-004**: The score MUST stay valid against the MusicXML 4.0 schema.
 - **FR-005**: `export --chord-symbols` and `studio export --format musicxml|package --chord-symbols` MUST both offer the option; it is off unless asked for.
 - **FR-006**: With `--no-program-changes`, no production MIDI file MUST hold a program change or bank select; notes and other events stay.
