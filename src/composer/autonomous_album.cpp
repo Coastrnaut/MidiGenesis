@@ -526,7 +526,8 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
         Json fj = Json::array();
         for (const auto& f : st.faults) fj.push(f.toJson());
         ev["faults"] = fj;
-        ev["sequence_percentile"] = st.report["sequence"]["percentile"];
+        // MG-3062: the place of the album's own order among all orders (null with fewer than two measured songs)
+        ev["sequence_percentile"] = st.report["sequence"]["current"]["percentile"];
         Json c = Json::object();
         c["round"] = round;
         c["items"] = st.report["items"];
