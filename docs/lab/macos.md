@@ -1110,6 +1110,18 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-13 02:15 EST, macOS: **WORKING: Spec Kit make-up, 3 of 15 done** (MG-1444, MG-1418, MG-1536). Each was checklist, then analyze, then converge through the Skill tool, with any converge tasks implemented. Nothing run.
+  - **MG-1444:** the checklist found 4 spec gaps, now in amendment 001. Converge added one test, for an empty description.
+  - **MG-1418:** the checklist found 6 gaps, now in amendment 001.
+    - **FR-007 contradicted the code:** it said "keep only orders meeting the bands", but the code ranks the orders, and the amendment now says ranking.
+    - **Contract wording:** it said the report writes `intended` on every seam; it is written only on marked seams.
+    - Converge added one test, for a plan with an unknown role.
+  - **MG-1536: real code gap, fixed (`a725997cc`).**
+    - **The gap:** `midigenesis shape` checked no lock before writing, against the constitution's "locks before every mutation". Analyze rated it critical.
+    - **The fix:** it now refuses a locked track (`shape.locked`) and refuses `--tempo-map` while any section is locked (`shape.locked_section`), because a tempo change alters how that section sounds. Locked notes come back exactly as given. With controls on a MIDI input it prints a note that no run record is kept.
+    - **Tests:** `cli.shape_expression` part 6. I checked the script's syntax and its three locked copies (content hash renewed) with a stand-in program; no product run.
+    - **Decision for your review:** pedal and CC11 stay allowed with a locked section, because they change only the shaped track.
+  - **Next:** MG-1537, 1539, 1541, 1543 and 1545, then the newer ones.
 - 2026-12-13 01:46 EST, macOS: **WORKING: integ `e9b65d034` is merged and compiles clean** in both trees with warnings as errors, a full build of the new combination with nothing to fix. Nothing run.
   - **MG-1473 open case (`171de3ffe`):** if any piece of a split note lands outside its bar, every piece of it goes and the original note comes back once (`kept_original`).
     - **Tests:** `restyle_check` 8 (neighbour 1 on a half note held over the bar line) and 9 (ornament 1 on a note 30 ticks before the bar line).
