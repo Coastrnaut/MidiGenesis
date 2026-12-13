@@ -1,6 +1,13 @@
 {
   "errors": 0,
   "findings": [],
+  "flags": [
+    {
+      "code": "song.no_notes",
+      "counts_apart": true,
+      "message": "the song has no notes: its one track plays no note"
+    }
+  ],
   "ok": true,
   "rulesRun": [
     "lint.names.duplicate",

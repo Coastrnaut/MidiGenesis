@@ -24,6 +24,7 @@ SongFlag noNotes(const Composition& song) {
     std::string why;
     if (song.sections.empty()) why = "there is no section";
     else if (song.tracks.empty()) why = "there is no track";
+    else if (song.tracks.size() == 1) why = "its one track plays no note";
     else why = "none of its " + std::to_string(song.tracks.size()) + " tracks plays a note";
     return {kFlagNoNotes, true, "the song has no notes: " + why, "", "", 0};
 }
