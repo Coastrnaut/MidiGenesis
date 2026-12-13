@@ -27,3 +27,6 @@ Checked again after the code was written, with `/speckit-analyze` over spec.md, 
 
 Requirements: 11 FR, 3 SC, 1 of the amendment; all have a task. Constitution: no conflict. Unmapped tasks, duplications, critical: 0.
 Open until the final test run: T003 and T005 (their tests), A004.
+
+Convergence (`/speckit-converge`, 2026-12-13): the code was compared with spec.md, the contract, plan.md and amendment 001; no further gap, tasks.md unchanged. The
+current ledger was read with a throw-away script that follows the same rules: 771 items, 0 failures. The tests are written and compiled, not run.
