@@ -282,6 +282,10 @@ void VelocityLaneWidget::keyPressEvent(QKeyEvent* e) {
         case Qt::Key_E: {
             dropHeld();
             const auto sel = editableSelection();
+            if (sel.empty()) {
+                setStatus(tr("Nothing is selected."));
+                return;
+            }
             const bool byNotes = e->modifiers().testFlag(Qt::ShiftModifier);
             const NoteEdit edit = velocityEdit(sc, sel, byNotes ? rampByNoteOrder(sc, sel) : rampSelection(sc, sel), token);
             if (edit.targets.empty()) {

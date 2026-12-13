@@ -177,6 +177,11 @@ void TestLayeredRollTools::crescendoPreview() {
     const std::string song = r.json();
     r.view.adoptSelection(r.a);
     QSignalSpy changed(&r.doc, &gui::StudioDocument::changed);
+    // Without a selection the lane says so, not that the notes are straight already.
+    r.view.adoptSelection({});
+    QTest::keyClick(&lane, Qt::Key_E);
+    QVERIFY(!lane.heldRamp() && lane.accessibleDescription().contains(QStringLiteral("Nothing is selected.")));
+    r.view.adoptSelection(r.a);
     QTest::keyClick(&lane, Qt::Key_E);
     QVERIFY(lane.heldRamp().has_value());
     QCOMPARE(lane.changeLines(), QStringList{QStringLiteral("D4: 45 to 70")});
