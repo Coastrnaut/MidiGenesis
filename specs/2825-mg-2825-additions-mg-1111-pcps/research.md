@@ -19,3 +19,4 @@
 ## R4 Refused second export
 
 - Decision: take a checksum of every file, export again without `--overwrite`, expect exit code 7 with `studio.output.exists` and compare the checksums.
+- A folder that holds one planted file with the name of an export file: refused the same way, and the planted file stays the only one.

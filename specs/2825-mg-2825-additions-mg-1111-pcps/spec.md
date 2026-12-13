@@ -66,7 +66,8 @@ The musician exports the album and gets the files of the same songs that the che
 - **FR-002**: It MUST check that the duplicate check lists each pair of the album's tracks exactly once, in either order, each with a verdict.
 - **FR-003**: It MUST check that the duplicate check and the export name the same album revision and, per track, the same song version.
 - **FR-004**: It MUST check that the export writes one MIDI file and one plan file per track, that every listed file exists, and that no other file appears.
-- **FR-005**: It MUST check that a second export into the same folder without permission to replace is refused and leaves every file as it was.
+- **FR-005**: It MUST check that a second export into the same folder without permission to replace is refused and leaves every file as it was, and
+  that an export into a folder holding just one file of the same name is refused before any other file appears.
 - **FR-006**: The existing checks of the automatic album MUST stay.
 
 ## Success Criteria *(mandatory)*
