@@ -3,7 +3,7 @@
 // negative cases are those of the former tests/scripts/test_provider_privacy_check.py.
 //   mg_repo_check provider-privacy [--root DIR] [--self-test] [--plant DIR]
 // Reads docs/lab/reference/guides/provider-privacy-notice.md (moved there by RP-186),
-// docs/lab/engineering/rounds/round3/research/provider-privacy-review.md and the research register (tools/repo_check/data/research/register/, one file per entry; a legacy sources.json is
+// docs/lab/engineering/rounds/round3/research/provider-privacy-review.md and the research register (tools/repo_check/data/research/register/; a single sources.json is
 // read too). Rejects missing notice/review sections, provider sections lacking a labelled part or an explicit
 // "unknown", missing per-provider source IDs, an offline section without "no provider", a missing check date, blanket
 // privacy or retention claims unless the same line cites a register source informing MG-495 and attributes the words

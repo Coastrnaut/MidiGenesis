@@ -15,6 +15,7 @@
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/mgl/motif.h"
 #include "midigenesis/mgl/patch.h"
+#include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/theory/theory.h"
 
@@ -54,6 +55,7 @@ public:
     SemanticResult run() {
         hasPickup_ = d_.pickup.has_value();
         timing();
+        genre();
         key();
         symbols();
         sections();
@@ -153,15 +155,28 @@ private:
         for (std::size_t i = 0; i < d_.meters.size(); ++i) {
             const MeterStmt& m = d_.meters[i];
             const std::string p = idx("meters", i);
-            if (m.numerator < 1 || m.numerator > 64) range(p + "/numerator", m.loc, "meter numerator", std::to_string(m.numerator), "1..64");
-            const bool pow2 = m.denominator >= 1 && m.denominator <= 64 && (m.denominator & (m.denominator - 1)) == 0;
-            if (!pow2) range(p + "/denominator", m.loc, "meter denominator", std::to_string(m.denominator), "a power of two 1..64");
+            meterRange(m, p);
             if (m.bar && *m.bar < 1) range(p + "/bar", m.loc, "meter bar", std::to_string(*m.bar), ">= 1");
             auto [it, inserted] = meterAt.emplace(m.bar.value_or(1), i);
             if (!inserted)
                 err("mgl.sem.contradiction", "two meters start at bar " + std::to_string(m.bar.value_or(1)) + " (also " + idx("meters", it->second) + ")",
                     p, m.loc, "keep one METER per bar");
         }
+    }
+
+    void meterRange(const MeterStmt& m, const std::string& p) {
+        if (m.numerator < 1 || m.numerator > 64) range(p + "/numerator", m.loc, "meter numerator", std::to_string(m.numerator), "1..64");
+        const bool pow2 = m.denominator >= 1 && m.denominator <= 64 && (m.denominator & (m.denominator - 1)) == 0;
+        if (!pow2) range(p + "/denominator", m.loc, "meter denominator", std::to_string(m.denominator), "a power of two 1..64");
+    }
+
+    void genre() {  // MG-1396
+        if (!d_.genre || gen::findGenreProfile(*d_.genre).ok()) return;
+        std::vector<std::string> ids;
+        for (const auto& g : gen::genreProfiles()) ids.push_back(g.preset.id);
+        auto s = nearestName(*d_.genre, ids);
+        err("mgl.sem.unknown_genre", "unknown genre '" + *d_.genre + "'", "/genre", d_.loc,
+            s ? "did you mean " + *s + "?" : "list the genres with `midigenesis presets`");
     }
 
     void key() {
@@ -247,6 +262,7 @@ private:
             const std::string p = idx("themes", i);
             if (t.from && !sym_.themes.count(*t.from))
                 unknownRef("theme", *t.from, sym_.themes, p + "/from", t.loc, "declare THEME " + *t.from + " { ... }");
+            if (t.meter) meterRange(*t.meter, p + "/meter");  // MG-1400
             for (std::size_t k = 0; k < t.motif.size(); ++k) {
                 if (t.motif[k] == kRest) continue;
                 if (!pitchToMidi(t.motif[k]).ok()) range(p + "/motif/" + std::to_string(k), t.loc, "pitch", t.motif[k], "MIDI 0..127 (C-1..G9)");

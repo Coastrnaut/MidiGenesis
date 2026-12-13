@@ -5,7 +5,8 @@
 //    working copy may carry CRLF line ends, so the LF-normalized bytes also count); a `resource` row also needs
 //    base_sha256 == new_sha256 (an unchanged move); a `relinked` row needs them to differ (only its own path or a
 //    relative link was updated; the reviewer reads the diff). A `living` row is data that features keep editing (the
-//    research register): its hashes record the move, and only the old and new paths are checked.
+//    research register, whose rows name the record file that holds them now): its hashes record the move, and only the
+//    old and new paths are checked.
 // 2. No file under src, include, tools, tests, cmake, scripts or .github (or the root CMake files and .gitattributes)
 //    names a moved old path. The wave tables and the moved files themselves are not searched.
 // 3. `no-reader` rows (new path `-`) are not moved and are only listed for MG-1125.

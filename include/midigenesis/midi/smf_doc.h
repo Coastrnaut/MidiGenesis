@@ -20,6 +20,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/core/time.h"
 
 namespace mg::midi::doc {
 
@@ -87,5 +88,34 @@ struct ControlNote {
     std::int64_t onset = 0, pitch = 0, duration = 0, velocity = 0;
 };
 Result<std::vector<std::uint8_t>> writeControl(std::int64_t tempoUsec, int num, int den, const std::vector<ControlNote>& notes);
+
+// ---- one cell of a song file (MG-3436, shared with MG-3437) ----
+// Contract: specs/3436-mg-3436-plan-cell-edit-isolation/contracts/cell-scope.md.
+// Bars count from 1 at tick 0 of the file, so a pickup bar is bar 1. A time signature starts a new bar; 4/4 before the
+// first one. A note belongs to the cell when its note-on lies in the cell; every other event is outside.
+inline constexpr int kMaxScopeBar = 1'000'000;
+
+struct BarScope {
+    std::string track;  // the exact track name bytes
+    int from = 1;
+    int to = 1;  // inclusive
+    bool operator==(const BarScope&) const = default;
+};
+// "TRACK:N" or "TRACK:N-M"; the last ':' separates the bars. Anything else: smf.scope.syntax.
+Result<BarScope> parseBarScope(const std::string& text);
+std::string barScopeText(const BarScope& s);
+
+struct CellTicks {
+    std::size_t track = 0;  // index into Doc::tracks
+    Tick begin = 0;
+    Tick end = 0;  // half open
+};
+// smf.scope.unknown_track, smf.scope.ambiguous_track (two tracks with that name), smf.scope.metre (no usable bar lines).
+Result<CellTicks> locateCell(const Doc& d, const BarScope& s);
+
+// Everything outside the cell, for a byte comparison of two files: each chunk as it is in the file, except the cell's
+// track, where every event that is not a note of the cell is written as its absolute tick and its bytes. Equal results
+// mean that nothing outside the cell changed; they do not say which notes inside the cell changed.
+Result<std::vector<std::uint8_t>> outsideBytes(const std::vector<std::uint8_t>& smf, const BarScope& s);
 
 }  // namespace mg::midi::doc

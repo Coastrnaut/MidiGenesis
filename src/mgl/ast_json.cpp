@@ -23,7 +23,7 @@ constexpr std::array<const char*, 8> kDevelopments = {
 const std::vector<const char*> kVoicings = {"close", "open", "drop2", "drop3", "spread"};      // MG-152
 const std::vector<const char*> kCadences = {"authentic", "half", "plagal", "deceptive"};       // MG-152
 const std::vector<const char*> kTransformOps = {"transpose", "invert", "retrograde", "augment", "diminish", "fragment"};  // MG-153
-const std::vector<const char*> kPatchOps = {"clear", "note", "velocity", "articulation", "cc", "bend"};                 // MG-155
+const std::vector<const char*> kPatchOps = {"clear", "note", "velocity", "articulation", "cc", "bend", "pressure"};     // MG-155, MG-1393
 const std::vector<const char*> kClearTargets = {"notes", "controls", "all"};                                            // MG-155
 const std::vector<const char*> kArticulations = {"normal", "staccato", "legato", "accent", "tenuto", "marcato"};        // MG-155
 
@@ -388,7 +388,7 @@ public:
         Document d;
         const std::string root;
         object(j, root, "document",
-               {"harmonies", "key", "meters", "mgl_version", "patches", "phrases", "pickup", "ppq", "sections", "tempos", "themes", "title", "tracks"},
+               {"genre", "harmonies", "key", "meters", "mgl_version", "patches", "phrases", "pickup", "ppq", "sections", "tempos", "themes", "title", "tracks"},
                {"mgl_version"});
         if (auto t = string(j, "title", root)) {
             if (t->empty() || t->size() > kMaxTitleBytes) {
@@ -399,6 +399,7 @@ public:
                 d.title = *t;
             }
         }
+        d.genre = enumWord(j, "genre", root);
         d.ppq = integer(j, "ppq", root);
         if (const Json* p = field(j, "pickup", root)) d.pickup = duration(*p, "/pickup");
         if (const Json* k = field(j, "key", root)) {
@@ -465,7 +466,7 @@ public:
             for (std::size_t i = 0; i < a->size() && !sink_.full(); ++i) {
                 const std::string p = at("/themes", i);
                 const Json& e = (*a)[i];
-                if (!object(e, p, "theme", {"development", "from", "intervals", "motif", "name", "rhythm", "transforms"}, {"name"})) continue;
+                if (!object(e, p, "theme", {"development", "from", "intervals", "meter", "motif", "name", "rhythm", "transforms"}, {"name"})) continue;
                 ThemeStmt t;
                 if (auto v = identifier(e, "name", p)) t.name = *v;
                 t.from = identifier(e, "from", p);
@@ -496,6 +497,12 @@ public:
                 }
                 t.intervals = intervals(e, p);
                 t.transforms = transforms(e, p);
+                if (const Json* tm = field(e, "meter", p); tm && object(*tm, at(p, "meter"), "theme meter", {"denominator", "numerator"}, {"denominator", "numerator"})) {
+                    MeterStmt meter;  // MG-1400
+                    if (auto v = integer(*tm, "numerator", at(p, "meter"))) meter.numerator = *v;
+                    if (auto v = integer(*tm, "denominator", at(p, "meter"))) meter.denominator = *v;
+                    t.meter = meter;
+                }
                 d.themes.push_back(std::move(t));
             }
         }
@@ -716,6 +723,7 @@ Json toJson(const Document& d) {
     JsonObject o;
     o["mgl_version"] = Json(d.version);
     if (d.title) o["title"] = Json(*d.title);
+    if (d.genre) o["genre"] = Json(*d.genre);
     if (d.ppq) o["ppq"] = Json(*d.ppq);
     if (d.pickup) o["pickup"] = Json(d.pickup->toString());
     if (d.key) {
@@ -830,6 +838,12 @@ Json toJson(const Document& d) {
                 e["intervals"] = Json(std::move(iv));
             }
             if (!t.transforms.empty()) e["transforms"] = transformsJson(t.transforms);
+            if (t.meter) {
+                JsonObject tm;
+                tm["numerator"] = Json(t.meter->numerator);
+                tm["denominator"] = Json(t.meter->denominator);
+                e["meter"] = Json(std::move(tm));
+            }
             a.emplace_back(std::move(e));
         }
         o["themes"] = Json(std::move(a));
