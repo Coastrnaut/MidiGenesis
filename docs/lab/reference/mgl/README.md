@@ -21,7 +21,7 @@ not edited by hand; it states the rules for `BPM`, `TENSION`, harmony `LOCK` and
 ## Commands
 
 ```text
-midigenesis mgl validate PLAN [--lint [--json]]
+midigenesis mgl validate PLAN [--lint] [--json] [--value-ranges]
 midigenesis mgl format PLAN [--json] [--out FILE] [--check]
 midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]
 midigenesis mgl inspect PLAN [--base FILE.mgproj]
@@ -49,6 +49,12 @@ section, bar sums and bar-line crossings, theme strong beats against the plan's 
 channel budget. Each finding prints its rule id, severity, line and a fix hint; `--json` prints the structured report.
 Lint errors exit 5, warnings alone exit 0, and lint never changes the plan. Rules and severities:
 `specs/619-mg-619-mgl-plan-lint/contracts/lint.md`.
+
+`validate` and `compile` (MG-1982) print a line `flag: CODE: message` for a valid plan whose song has no notes
+(`song.no_notes`), has a section without notes (`song.empty_section`) or repeats one pitch class on every pitched track
+(`song.one_pitch_class`). Such a song is kept and the exit code stays 0, but it does not count as a success.
+`song.pitched_drum_on_bass` is a hint: a tuned drum sounds on the bass note or one of its harmonics. No flag is no proof of a
+good song. `validate --value-ranges` lists numbers of the plan whose neighbours give the same notes, so a change has no effect.
 
 `import` (MG-1600) turns an ABC tune or a JSON note list (`mg.theory.notes/1`) into a plan of exact notes, checks and
 compiles it like any other plan and writes the plan (`--out`, else standard output) and the song (`--project`). A value

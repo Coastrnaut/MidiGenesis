@@ -381,6 +381,16 @@ int checkSummary(const fs::path& dir) {
     CHECK(s["cells"].asArray()[2]["status"].asString() == "unrun");
     CHECK(s["routes"]["local"]["planned"].asInt() == 3 && s["routes"]["local"]["qualified"].asInt() == 2);
     CHECK(s["routes"]["local"]["completion_rate"].asDouble() == 2.0 / 3.0);
+    CHECK(!s["routes"]["local"].contains("flagged") && !s["cells"].asArray()[0].contains("flagged"));
+    // MG-1982: the same run with a flagged song is completed but not qualified; it is counted apart.
+    const std::string plain = read(dir / "run-a" / "result.json");
+    std::string withFlag = plain;
+    withFlag.insert(withFlag.find(R"("song_kept")"), R"("flagged":true,)");
+    write(dir / "run-a" / "result.json", withFlag);
+    s = fullsongSummary(cells.value(), songs);
+    CHECK(s["cells"].asArray()[0]["flagged"].asBool() && s["routes"]["local"]["flagged"].asInt() == 1);
+    CHECK(s["routes"]["local"]["completed"].asInt() == 2 && s["routes"]["local"]["qualified"].asInt() == 1);
+    write(dir / "run-a" / "result.json", plain);
     // One changed byte in the kept song, then in the run folder's own copy, then a lost file.
     write(songs / "run-b.mid", "Song run-b");
     s = fullsongSummary(cells.value(), songs);

@@ -1,5 +1,5 @@
 // manuscript-markers (CTest governance.r8_manuscript_markers and governance.r8_manuscript_markers_selftest, MG-1120,
-// Round 8 F43-D6): the table and number markers that `mg_evidence tables` and the drift check read
+// F43-D6): the table and number markers that `mg_evidence tables` and the drift check read
 // (`<!-- r6:table <id> ... -->`, `<!-- r6:num <id> -->`) may not sit under an `## Appendix` heading of the paper's
 // manuscript, nor in any extra file given with --also (research's topic-3 file once MG-1121 lands), because research's
 // merge map moves the appendices out of the manuscript. Prints one line per marker

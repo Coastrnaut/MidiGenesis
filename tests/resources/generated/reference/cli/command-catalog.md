@@ -10781,6 +10781,10 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "catalog_version": {
+      "description": "a1: the set of mutation operators",
+      "type": "string"
+    },
     "iteration": {
       "type": "object"
     },
@@ -10879,6 +10883,10 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "catalog_version": {
+      "description": "the set of mutation operators",
+      "type": "string"
+    },
     "evaluations": {
       "type": "integer"
     },
@@ -12297,6 +12305,13 @@ Output schema (`result`):
       ],
       "type": "object"
     },
+    "flags": {
+      "description": "from generate on, when the finished song has no notes, a silent section or the like; counts_apart true: not a success",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "generation_plan_sha256": {
       "type": "string"
     },
@@ -12343,7 +12358,7 @@ Output schema (`result`):
       "type": "object"
     },
     "plan": {
-      "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source)",
+      "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source), translation (what became of each part of the brief); flags (no notes, silent section, ...) and repair (failed checks, changed and dropped statements) when there are any",
       "type": "object"
     },
     "plan_output": {
@@ -14736,12 +14751,25 @@ Output schema (`result`):
     "report": {
       "description": "mg.album.duplicates/1",
       "type": "object"
+    },
+    "tracks": {
+      "description": "one row per album track: its branch and the song version compared (both null without a song)",
+      "items": {
+        "required": [
+          "id",
+          "branch",
+          "song_revision"
+        ],
+        "type": "object"
+      },
+      "type": "array"
     }
   },
   "required": [
     "outcome",
     "album",
     "order",
+    "tracks",
     "report",
     "note"
   ],

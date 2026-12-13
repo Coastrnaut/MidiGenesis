@@ -1,4 +1,4 @@
-// Helpers of the Round 7 M7 entry analyses (MG-947 E13/E60/E14, MG-948 E15/E26), in their own file so the migration
+// Helpers of the M7 entry analyses (MG-947 E13/E60/E14, MG-948 E15/E26), in their own file so the migration
 // groups edit disjoint files: kept files (a file a studio call wrote with --out, or a run output the step list names in
 // steps.json with its sha256; research Y4/Y6 of specs/947), Python `%` of ints and the Python repr of an exit code.
 #pragma once

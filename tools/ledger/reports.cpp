@@ -1,4 +1,4 @@
-// Generated ledger pages (MG-839, R6-263). See reports.h. Every helper mirrors the Python expression named beside it.
+// Generated ledger pages (MG-839). See reports.h. Every helper mirrors the Python expression named beside it.
 #include "reports.h"
 
 #include "ledger.h"
@@ -161,7 +161,7 @@ std::optional<std::string> testSource(const EvidenceCtx& c, const std::string& t
     for (const char* p : {"cli.", "studio.", "governance.", "policy."})
         if (startsWith(token, p)) return std::string("tests/CMakeLists.txt");
     if (token == "package") {
-        // MG-856 (R6-281): the package check is cmake/check_package.cmake.
+        // MG-856: the package check is cmake/check_package.cmake.
         if (exists(c.root, "cmake/check_package.cmake")) return std::string("cmake/check_package.cmake");
         return std::nullopt;
     }

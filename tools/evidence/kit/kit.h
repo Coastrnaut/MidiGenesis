@@ -1,4 +1,4 @@
-// MG-1042 (Round 8 F46 KIT-01): typed kit experiment definitions for mg_evidence (contract:
+// MG-1042 (F46 KIT-01): typed kit experiment definitions for mg_evidence (contract:
 // specs/1042-mg-1042-kit-definitions/contracts/cli.md). A definition (mg.kit.definition/1) is a data file; operation
 // ids and brief sets resolve only through two explicit catalog files. Every refusal exits 5 with a code from the closed
 // evidence.kit.* set and a message that starts with the JSON field path of the fault ("$" for the whole document).

@@ -1,4 +1,4 @@
-// MG-947 (Round 7 M7): E13 telemetry and stored-attempt mining (MG-778, R6-046) as an entry analysis of mg_evidence.
+// MG-947 (M7): E13 telemetry and stored-attempt mining (MG-778) as an entry analysis of mg_evidence.
 // Port of scripts/experiments/e13/analysis.py at the oracle revision (99dda71f1): call_class, classify, parity, share,
 // cost_table, audit_export (reading the recorded call), paper_comparison and analyze.
 //

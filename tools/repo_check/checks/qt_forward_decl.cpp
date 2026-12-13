@@ -1,5 +1,5 @@
 // qt-forward-decl (CTest governance.qt_forward_decl, governance.qt_forward_decl_negative): no elaborated `class QXxx*`
-// inside a namespace. Port of scripts/qt_forward_decl_check.py (MG-848, R6-272) with the same rules and messages.
+// inside a namespace. Port of scripts/qt_forward_decl_check.py (MG-848) with the same rules and messages.
 //   mg_repo_check qt-forward-decl [--root DIR] [--self-test] [--plant DIR]
 // An elaborated type specifier such as `class QLabel* status_;` inside `namespace mg::gui { ... }` declares
 // `mg::gui::QLabel` when no `::QLabel` has been declared before it. It compiles only when an earlier Qt header happens

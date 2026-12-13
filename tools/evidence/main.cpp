@@ -1,4 +1,4 @@
-// mg_evidence: the Round 7 evidence tool (MG-906 skeleton; owner Q2: a separate tool beside mg_ledger). Qt-free and
+// mg_evidence: the evidence tool (MG-906 skeleton; owner Q2: a separate tool beside mg_ledger). Qt-free and
 // network-free repository tooling that ports the evidence governance of scripts/experiments/evidence.py, freeze.py and
 // studio.py into C++; it links mg_core (JSON, sha256, statistics) and mg_ledger_lib (process helper) only.
 //

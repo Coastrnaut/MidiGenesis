@@ -813,10 +813,14 @@ int cmdReimport(Ctx& c, const Args& a) {
         Json warnings = Json::array();
         for (const auto& w : v.source.warnings) warnings.push(w);
         j["warnings"] = warnings;
+        Json leftOut = Json::array();
+        for (const auto& name : v.leftOutTracks) leftOut.push(name);
+        j["left_out_tracks"] = leftOut;
         c.out << j.dump(1) << "\n";
     } else {
         c.out << "imported midi " << v.source.fileName << " as version #" << v.commit.sequence << " on branch " << v.branch.name << " by "
               << kImportAuthor << " (version #" << v.previousSequence << " " << v.previous.str() << " is kept)\n";
+        for (const auto& name : v.leftOutTracks) c.out << "not in the file: " << name << " (version #" << v.previousSequence << " keeps it)\n";
         for (const auto& d : v.source.dropped) c.out << "not imported: " << d.where << " - " << d.what << "\n";
         for (const auto& w : v.source.warnings) c.out << "warning: " << w << "\n";
     }

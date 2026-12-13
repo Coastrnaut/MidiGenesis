@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/paths.h"
 #include "midigenesis/export/loudness_bs1770.h"
 #include "midigenesis/midi/smf.h"
 
@@ -55,13 +56,9 @@ fs::file_type kindOf(const fs::path& p) {
 }
 bool isFree(const fs::path& p) { return kindOf(p) == fs::file_type::not_found; }
 
-bool sameExistingFile(const fs::path& x, const fs::path& y) {
-    std::error_code ec;
-    const bool same = fs::equivalent(x, y, ec);
-    return !ec && same;
-}
-
+// Windows drops dots and spaces at the end of a file name, so "a.wav.old-part." is the working file "a.wav.old-part".
 bool hasWorkingEnding(std::string name) {
+    while (!name.empty() && (name.back() == '.' || name.back() == ' ')) name.pop_back();
     for (char& c : name)
         if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
     return name.ends_with(kFreshEnding) || name.ends_with(kPreviousEnding);
@@ -84,18 +81,18 @@ Status checkTarget(const Staged& s) {
 // an empty working file is written for A and looked up under B's name; both are gone again before anything is rendered.
 Status checkPair(const Staged& a, const Staged& b) {
     const auto oneFile = [&] { return Status::fail("audio.ab_same_file", a.name + " and " + b.name + " name the same file"); };
-    if (sameExistingFile(a.target, b.target)) return oneFile();
+    if (isSameFile(a.target, b.target)) return oneFile();
     if (auto st = checkTarget(a); !st) return st;
     if (auto st = checkTarget(b); !st) return st;
+    // Both names were free above, so whatever lies there now is this check's own file, also after a failed write (the
+    // file can be in place while its folder could not be flushed).
+    Status written = midi::writeFileAtomic(pathToUtf8(a.fresh), {});
+    const bool same = written.ok() && isSameFile(a.fresh, b.fresh);
+    if (written.ok() && !same) written = midi::writeFileAtomic(pathToUtf8(b.fresh), {});
     std::error_code ec;
-    if (auto st = midi::writeFileAtomic(pathToUtf8(a.fresh), {}); !st) return st;
-    const bool same = sameExistingFile(a.fresh, b.fresh);
-    Status second = okStatus();
-    if (!same) second = midi::writeFileAtomic(pathToUtf8(b.fresh), {});
     fs::remove(a.fresh, ec);
-    if (same) return oneFile();
     fs::remove(b.fresh, ec);
-    return second;
+    return same ? oneFile() : written;
 }
 
 // Puts the finished file in place. The target is looked at again: rendering takes time.
@@ -192,7 +189,7 @@ Result<AbLoudness> renderAbPair(const Composition& a, const Composition& b, cons
     if (done) done = midi::writeFileAtomic(pathToUtf8(second.fresh), audio::encodeWav16(bufferB.value()));
     if (done) done = place(first);
     if (done && beforeSecond) beforeSecond();
-    if (done && sameExistingFile(first.target, second.target))
+    if (done && isSameFile(first.target, second.target))
         done = Status::fail("audio.ab_same_file", pathA + " and " + pathB + " name the same file");
     if (done) done = place(second);
     if (!done) {

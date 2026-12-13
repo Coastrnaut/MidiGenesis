@@ -1,5 +1,5 @@
-// E04 detector calibration (MG-770, R6-020; migrated by MG-943, Round 7 M5): the analysis of
-// scripts/experiments/e04/analysis.py up to the R7 rewrite (main 99dda71f1, chore C36 included), ported literally over
+// E04 detector calibration (MG-770; migrated by MG-943, M5): the analysis of
+// scripts/experiments/e04/analysis.py before its rewrite (main 99dda71f1, chore C36 included), ported literally over
 // recorded studio results.
 //
 // The step list makes the studio calls in the old order and asks two stages what to call:

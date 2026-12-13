@@ -1,5 +1,5 @@
 // ux-inventory (CTest ux.inventory_drift through tests/repo_check/r6-268/ux_inventory_driver.cmake, and
-// ux.inventory_negative; batch R6-268, MG-844): MG-302 baseline UX inventory. Port of scripts/ux_inventory.py: merge
+// ux.inventory_negative; MG-844): MG-302 baseline UX inventory. Port of scripts/ux_inventory.py: merge
 // the live studio enumeration with a source scan, render and drift-check it, with the same output bytes and lines.
 // The program starts no process: the CMake driver runs the studio enumeration tool (three times, offscreen, without
 // the developer API key variable) and passes the live JSON files here.

@@ -1,5 +1,5 @@
-// E06 X4b edit contracts under several principals (MG-775, R6-031; migrated by MG-931, Round 7 M9): the geometry,
-// pair rows and analysis of scripts/experiments/e06/analysis.py up to the R7 rewrite, ported literally (bar_ticks,
+// E06 X4b edit contracts under several principals (MG-775; migrated by MG-931, M9): the geometry,
+// pair rows and analysis of scripts/experiments/e06/analysis.py before its rewrite, ported literally (bar_ticks,
 // end, sounds_in, geometry, windows, lock_window, far, pick, concurrent_target, note_change, new_velocity,
 // case_changes, rt_setup, present, locked_material, lock_id_of, refusal_class, cli_apply, mcp_apply, run_pair, rate,
 // false_refusal, summarize, analyze).

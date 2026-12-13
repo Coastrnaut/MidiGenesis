@@ -1,5 +1,5 @@
 // fixture-manifest (CTest governance.r6_fixture_manifest; MG-866 port of tests/r6/fixture_manifest/
-// check_fixture_manifest.py, MG-659 R6-004): the frozen main fixture set of Round 6 under tests/fixtures/r6/
+// check_fixture_manifest.py, MG-659): the frozen main fixture set of Round 6 under tests/fixtures/r6/
 // (contract specs/659-mg-659-frozen-brief-and-fixture-sets/contracts/fixture-manifest.md).
 //   mg_repo_check fixture-manifest [--all | --self-test | --write-manifest | --write-seeds]
 //  1. manifest.json equals its regeneration: every listed file recomputes to its sha256 and size, no file under main/
@@ -13,7 +13,7 @@
 //  6. The R6-245 seal file is referenced by its sha256 and set hash; no main fixture hash appears in the seal; no path
 //     other than sealed.sha256 is under holdout/ (after the MG-776 unseal: the listed paths and unseal.json). Sealed
 //     files themselves are never opened, and the shared holdout directory (out/r6-holdout) is never read.
-//  7. Every Round 6 result JSON that records fixture_set_sha256 or fixture_manifest_sha256 matches the current
+//  7. Every experiment result JSON that records fixture_set_sha256 or fixture_manifest_sha256 matches the current
 //     manifest, or a deviations.md in its folder or the parent folder names the current hash.
 //  8. No imitation request in briefs or songs; no CR byte in any fixture.
 // The text rules follow the Python regular expressions (lookbehind, word boundaries, code-point windows) by hand.

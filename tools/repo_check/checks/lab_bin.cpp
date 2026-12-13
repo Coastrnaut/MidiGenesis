@@ -1,4 +1,4 @@
-// lab-bin (CTest governance.lab_bin_drop; build proposal B5, ported from scripts/lab_bin_drop.py by MG-859, R6-284):
+// lab-bin (CTest governance.lab_bin_drop; build proposal B5, ported from scripts/lab_bin_drop.py by MG-859):
 // the research binary drop. After each merge to main the lead publishes the research-facing executables from the
 // Release build tree to out/lab-bin/<short-sha>/ (out/ is gitignored):
 //   cmake -P cmake/lab_bin_drop.cmake [-DDRY_RUN=ON] [-DALLOW_STALE=ON] [-DKEEP=10] [-DNO_WINDEPLOYQT=ON] ...

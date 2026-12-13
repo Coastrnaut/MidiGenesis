@@ -1,4 +1,4 @@
-// `mg_evidence reproduce label` (Round 8 MG-1162). Reads one leg input (mg.reproduce_leg_input/1), the leg's MG-954
+// `mg_evidence reproduce label` (MG-1162). Reads one leg input (mg.reproduce_leg_input/1), the leg's MG-954
 // track document (midigenesis.r7.reproduce_track.v1 or .v2) when it ran, and the RP-222 leg map (protocol.tsv), and writes one
 // leg record (mg.reproduce_leg/1). The rules, first match wins (FR-016):
 //

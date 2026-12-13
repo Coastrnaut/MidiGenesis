@@ -1,5 +1,5 @@
-// E56 descriptive re-analysis of the MG-286 recorded arms (MG-811, R6-198; migrated by MG-944, Round 7 M5): the analysis
-// of scripts/experiments/e56/analysis.py up to the R7 rewrite, ported literally over recorded studio results.
+// E56 descriptive re-analysis of the MG-286 recorded arms (MG-811; migrated by MG-944, M5): the analysis
+// of scripts/experiments/e56/analysis.py before its rewrite, ported literally over recorded studio results.
 //
 // The step list lists the MG-286 sources absent from this checkout (corpus.missing_local_sources, as E04, E29, E57 and
 // E58), records `studio corpus read --root R --kind cell` when none is absent, and asks

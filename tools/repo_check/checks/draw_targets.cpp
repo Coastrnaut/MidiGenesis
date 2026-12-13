@@ -1,4 +1,4 @@
-// draw-targets (MG-866; former tests/r6/fixture_manifest/draw_targets.py, MG-659 R6-004): the seeded redraw of the
+// draw-targets (MG-866; former tests/r6/fixture_manifest/draw_targets.py, MG-659): the seeded redraw of the
 // brief targets of the frozen main fixture set (checks/draw_targets.h, CPython random.Random in checks/py_random.h).
 //   mg_repo_check draw-targets            print the 24 drawn sidecars as one JSON list (json.dumps(docs, indent=2))
 //   mg_repo_check draw-targets --write    write tests/fixtures/r6/main/sidecars/main-NN.targets.json

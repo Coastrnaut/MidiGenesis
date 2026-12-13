@@ -1,4 +1,4 @@
-// Ports of the writing and change-judging commands of scripts/ledger.py (MG-838, R6-262). Function and variable names
+// Ports of the writing and change-judging commands of scripts/ledger.py (MG-838). Function and variable names
 // follow ledger.py (cmd_record, cmd_set, cmd_wording, cmd_lint, lint_transitions, cmd_extend, plan_extend,
 // round_records, id_map_notes, proposal_notes, build_record, build_manifest, _id_problems) and premerge_check.py
 // (frozen_findings, resolve, blob_ids, wording_ok, note_names) so the two can be read side by side.
@@ -514,7 +514,7 @@ int cmdWording(const Paths& P, const WordingArgs& a) {
 
 namespace {
 
-// MG-840 (R6-264): the frozen-spec helpers below are shared with `mg_ledger premerge` (premerge.h); unchanged behaviour.
+// MG-840: the frozen-spec helpers below are shared with `mg_ledger premerge` (premerge.h); unchanged behaviour.
 using Finding = PremergeFinding;
 using UsageError = PremergeUsageError;
 
@@ -1263,7 +1263,7 @@ std::pair<std::optional<Value>, std::vector<std::string>> planExtend(const Value
 
 }  // namespace
 
-// MG-840 (R6-264): the extend machinery for `mg_ledger round bootstrap dry-run` and `amend-round6` (thin wrappers,
+// MG-840: the extend machinery for `mg_ledger round bootstrap dry-run` and `amend-round6` (thin wrappers,
 // behaviour unchanged)
 std::pair<std::vector<Value>, std::vector<std::string>> extendRoundRecords(const std::vector<PlanFeature>& plan,
                                                                            const std::vector<Value>& priorIds,

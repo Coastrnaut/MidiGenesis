@@ -541,6 +541,11 @@ orch::PlanBrief toPlanBrief(const SongBrief& b, orch::PlanBrief base) {
 }
 
 orch::PlanDraft planDraftFromBrief(const SongBrief& b, orch::PlanDraft base) {
+    const orch::PlanDraft usual = orch::defaultPlanDraft();
+    base.defaults.tempo = !b.tempo && !tempoFromText(b.prompt) && base.brief.tempoBpm == usual.brief.tempoBpm;
+    base.defaults.metre = !b.meter && !meterFromText(b.prompt) && base.brief.meterNumerator == usual.brief.meterNumerator &&
+                          base.brief.meterDenominator == usual.brief.meterDenominator;
+    base.defaults.sections = base.sections == usual.sections;  // a brief has no field for sections
     base.brief = toPlanBrief(b, std::move(base.brief));
     return base;
 }

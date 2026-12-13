@@ -1,4 +1,4 @@
-// SHA-256 (FIPS 180-4) of bytes and files, lowercase hex (MG-837, R6-261). Standard C++ only.
+// SHA-256 (FIPS 180-4) of bytes and files, lowercase hex (MG-837). Standard C++ only.
 #pragma once
 
 #include <filesystem>

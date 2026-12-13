@@ -1,4 +1,4 @@
-// mg_ledger commands that write the ledger or judge a change to it (MG-838, R6-262): ports of cmd_record, cmd_set,
+// mg_ledger commands that write the ledger or judge a change to it (MG-838): ports of cmd_record, cmd_set,
 // cmd_wording, cmd_lint (with premerge_check.frozen_findings) and cmd_extend of scripts/ledger.py. Each returns the
 // process exit code after printing what ledger.py prints; where ledger.py raises, PythonError is thrown (main prints
 // the reason on stderr and exits 1; nothing is saved).
@@ -61,7 +61,7 @@ struct RealArgs {
 int cmdReal(const Paths& paths, const RealArgs& a);
 int cmdSummary(const Paths& paths);
 
-// MG-840 (R6-264): the extend machinery shared with `mg_ledger round bootstrap dry-run` (round6_bootstrap.round6_cfg)
+// MG-840: the extend machinery shared with `mg_ledger round bootstrap dry-run` (round6_bootstrap.round6_cfg)
 // and `amend-round6`. RoundCfg is the shape of ledger.py ROUND4/ROUND5/ROUND6.
 struct RoundCfg {
     long long round, first, last, baseline;

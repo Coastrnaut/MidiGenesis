@@ -1,4 +1,4 @@
-// The MG-706 deviation report of run_experiment.py (MG-915, Round 7 G6): deviation_findings, deviation_report
+// The MG-706 deviation report of run_experiment.py (MG-915): deviation_findings, deviation_report
 // (schema midigenesis.r6.deviations.v1), run_inputs, render_section, merge_section and render_summary, with
 // run_experiment.py's texts and order.
 #pragma once

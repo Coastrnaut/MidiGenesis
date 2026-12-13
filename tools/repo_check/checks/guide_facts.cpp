@@ -1,5 +1,5 @@
 // guide-facts (CTest docs.guide_ai_composer, docs.guide_privacy_security, docs.guide_developer_architecture,
-// docs.guide_facts_negative; batch R6-273, MG-849): MG-575..MG-577 offline fact checker for the Round 3 guides. Port of
+// docs.guide_facts_negative; MG-849): MG-575..MG-577 offline fact checker for the studio guides. Port of
 // the former scripts/guide_facts_check.py with the same rules, defect lines and exit codes; its self-test mutations are
 // the planted cases below.
 //   mg_repo_check guide-facts --guide NAME [--root DIR] [--text FILE]

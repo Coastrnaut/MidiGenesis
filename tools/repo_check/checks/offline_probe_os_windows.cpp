@@ -1,4 +1,4 @@
-// Windows platform layer of `mg_repo_check offline-probe` (MG-857, R6-282; MG-988: split from offline_probe_os.cpp, body
+// Windows platform layer of `mg_repo_check offline-probe` (MG-857; MG-988: split from offline_probe_os.cpp, body
 // unchanged, built only on Windows); see offline_probe_os.h. With its POSIX counterpart offline_probe_os_posix.cpp it is
 // the only tooling code that calls the operating system directly (plan A1, allowlisted for the portability guard):
 // Windows IP Helper tables (GetExtendedTcpTable / GetExtendedUdpTable with owner pid, layouts from tcpmib.h/udpmib.h),

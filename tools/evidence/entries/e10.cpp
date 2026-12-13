@@ -1,5 +1,5 @@
-// E10 composite exploitation probe (MG-781, R6-051; migrated by MG-946, Round 7 M6): the analysis of
-// scripts/experiments/e10/analysis.py up to the R7 rewrite, ported literally.
+// E10 composite exploitation probe (MG-781; migrated by MG-946, M6): the analysis of
+// scripts/experiments/e10/analysis.py before its rewrite, ported literally.
 //
 // `entry step --step campaigns` writes <run>/campaigns/<arm>.json from the R6-004 sidecars and the frozen genre map
 // (byte-identical to the old `campaign()`), the step list runs the legacy `midigenesis campaign CFG --dir DIR --guard

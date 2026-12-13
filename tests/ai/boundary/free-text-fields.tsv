@@ -727,6 +727,14 @@ tool-result	mcp:mgl.compile_candidate:out/candidate_branch	data-only	mcp-results
 tool-result	mcp:mgl.compile_candidate:out/candidate_hash	data-only	mcp-results	-
 tool-result	mcp:mgl.compile_candidate:out/candidate_id	data-only	mcp-results	-
 tool-result	mcp:mgl.compile_candidate:out/candidate_revision	data-only	mcp-results	-
+tool-result	mcp:mgl.compile_candidate:out/flags/*/code	data-only	mcp-results	-
+tool-result	mcp:mgl.compile_candidate:out/flags/*/message	data-only	mcp-results	-
+tool-result	mcp:mgl.compile_candidate:out/flags/*/section	data-only	mcp-results	-
+tool-result	mcp:mgl.compile_candidate:out/flags/*/track	data-only	mcp-results	-
+tool-result	mcp:mgl.compile_candidate:out/motif_occurrences/*/motif	data-only	mcp-results	-
+tool-result	mcp:mgl.compile_candidate:out/motif_occurrences/*/operation	data-only	mcp-results	-
+tool-result	mcp:mgl.compile_candidate:out/motif_occurrences/*/section	data-only	mcp-results	-
+tool-result	mcp:mgl.compile_candidate:out/motif_occurrences/*/track	data-only	mcp-results	-
 tool-result	mcp:mgl.compile_candidate:out/note	data-only	mcp-results	-
 tool-result	mcp:mgl.compile_candidate:out/origin_branch	data-only	mcp-results	-
 tool-result	mcp:mgl.compile_candidate:out/project_id	data-only	mcp-results	-
@@ -747,6 +755,10 @@ tool-result	mcp:mgl.lint:out/findings/*/rule	data-only	mcp-results	-
 tool-result	mcp:mgl.lint:out/findings/*/section	data-only	mcp-results	-
 tool-result	mcp:mgl.lint:out/findings/*/theme	data-only	mcp-results	-
 tool-result	mcp:mgl.lint:out/findings/*/track	data-only	mcp-results	-
+tool-result	mcp:mgl.lint:out/flags/*/code	data-only	mcp-results	-
+tool-result	mcp:mgl.lint:out/flags/*/message	data-only	mcp-results	-
+tool-result	mcp:mgl.lint:out/flags/*/section	data-only	mcp-results	-
+tool-result	mcp:mgl.lint:out/flags/*/track	data-only	mcp-results	-
 tool-result	mcp:mgl.lint:out/rulesSkipped/*/reason	data-only	mcp-results	-
 tool-result	mcp:mgl.lint:out/rulesSkipped/*/rule	data-only	mcp-results	-
 tool-result	mcp:mgl.registers:out/candidates/*/failure	data-only	mcp-results	-
@@ -786,6 +798,10 @@ tool-result	mcp:mgl.validate:out/diagnostics/*/fixes/*/rationale	data-only	mcp-r
 tool-result	mcp:mgl.validate:out/diagnostics/*/hint	data-only	mcp-results	-
 tool-result	mcp:mgl.validate:out/diagnostics/*/message	data-only	mcp-results	-
 tool-result	mcp:mgl.validate:out/diagnostics/*/path	data-only	mcp-results	-
+tool-result	mcp:mgl.validate:out/flags/*/code	data-only	mcp-results	-
+tool-result	mcp:mgl.validate:out/flags/*/message	data-only	mcp-results	-
+tool-result	mcp:mgl.validate:out/flags/*/section	data-only	mcp-results	-
+tool-result	mcp:mgl.validate:out/flags/*/track	data-only	mcp-results	-
 tool-result	mcp:permissions.status:out/audit/*/capabilities/*	data-only	mcp-results	-
 tool-result	mcp:permissions.status:out/audit/*/side_effect	data-only	mcp-results	-
 tool-result	mcp:permissions.status:out/audit/*/tool	data-only	mcp-results	-
@@ -852,6 +868,10 @@ tool-result	mcp:score.screen:out/screen/threshold/status	data-only	mcp-results	-
 tool-result	mcp:score.sections:out/items/*/active_tracks/*	data-only	mcp-results	-
 tool-result	mcp:score.sections:out/items/*/label	data-only	mcp-results	-
 tool-result	mcp:score.sections:out/items/*/type	data-only	mcp-results	-
+tool-result	mcp:score.summary:out/flags/*/code	data-only	mcp-results	-
+tool-result	mcp:score.summary:out/flags/*/message	data-only	mcp-results	-
+tool-result	mcp:score.summary:out/flags/*/section	data-only	mcp-results	-
+tool-result	mcp:score.summary:out/flags/*/track	data-only	mcp-results	-
 tool-result	mcp:score.summary:out/key/scale	data-only	mcp-results	-
 tool-result	mcp:score.summary:out/key/tonic	data-only	mcp-results	-
 tool-result	mcp:score.summary:out/revision	data-only	mcp-results	-

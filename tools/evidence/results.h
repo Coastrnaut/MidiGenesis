@@ -1,4 +1,4 @@
-// The Round 6 results registry (MG-912, Round 7 G2): evidence.py results_build / results_md / results_write /
+// The experiment results registry (MG-912): evidence.py results_build / results_md / results_write /
 // results_check in C++, byte-identical registry.json and registry.md. MG-911's claim and paper tables read the rows.
 #pragma once
 

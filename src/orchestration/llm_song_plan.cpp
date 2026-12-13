@@ -79,6 +79,26 @@ Json divergencesToJson(const std::vector<PlanDivergence>& ds) {
     return a;
 }
 
+// MG-1982: each field is written only when it holds something, so records without them keep their bytes.
+void putPlanReports(Json& p, const LlmPlanOutcome& out) {
+    if (!out.flags.empty()) p["flags"] = analysis::songFlagsJson(out.flags);
+    if (!out.translation.empty()) p["translation"] = planTranslationJson(out.translation);
+    if (!out.repair.empty()) p["repair"] = planRepairJson(out.repair);
+}
+
+void readPlanReports(const Json& p, PlanAttemptView& v) {
+    v.flags = analysis::songFlagsFromJson(p["flags"]);
+    v.translation = planTranslationFromJson(p["translation"]);
+    v.repair = planRepairFromJson(p["repair"]);
+}
+
+PlanRepairReport repairReport(const std::vector<PlanReason>& failed, std::string_view before, std::string_view after) {
+    PlanRepairReport r;
+    for (const auto& f : failed) r.failedChecks.push_back({f.code, f.where, f.message});
+    r.changes = compareStatements(before, after);
+    return r;
+}
+
 std::vector<PlanDivergence> divergencesFromJson(const Json& a) {
     std::vector<PlanDivergence> out;
     if (!a.isArray()) return out;
@@ -376,10 +396,12 @@ std::optional<std::string> extractMgl(std::string_view reply) {
     return std::nullopt;
 }
 
-std::string divergenceText(const PlanDivergence& d) {
+std::string divergenceText(const PlanDivergence& d, const std::vector<PlanPart>& translation) {
     const bool tempo = d.field == kDivergenceTempo;
     const std::string unit = tempo ? " BPM" : "";
-    return "The plan proposes " + std::string(tempo ? "tempo " : "metre ") + d.plan + unit + "; your brief's " + d.brief + unit +
+    const std::string part = tempo ? "tempo" : "metre";
+    const bool chosen = std::none_of(translation.begin(), translation.end(), [&](const PlanPart& p) { return p.part == part && p.result == kPartDefault; });
+    return "The plan proposes " + part + " " + d.plan + unit + (chosen ? "; your brief's " : "; you chose none, so ") + d.brief + unit +
            " is kept (choose the plan's value to use it).";
 }
 
@@ -533,6 +555,7 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
         return out;
     }
     const mgl::Document& doc = *check.document;
+    out.flags = check.flags;  // MG-1982: from the one compile of the check
     if (doc.sections.empty()) {
         addReason(out.reasons, "plan.llm.no_sections", "", "The plan has no SECTION statement.");
         return out;
@@ -552,7 +575,9 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
             out.divergences.push_back(
                 PlanDivergence{kDivergenceMeter, meterText(d.brief.meterNumerator, d.brief.meterDenominator), meterText(n, den)});
     }
+    out.translation = planTranslation(base, doc);  // MG-1982
     d.sections.clear();
+    d.defaults.sections = false;  // they are the plan's from here on
     for (const auto& s : doc.sections) d.sections.push_back(PlanSection{s.name, s.bars});
     for (const auto& p : validatePlanDraft(d))
         if (p.severity == PlanSeverity::Error) addReason(out.reasons, p.code, p.field, p.message);
@@ -707,6 +732,9 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
             out.draft = std::move(check.draft);
             out.mgl = std::move(check.mgl);
             out.divergences = std::move(check.divergences);
+            out.flags = std::move(check.flags);  // MG-1982: accepted with its flags, no further request
+            out.translation = std::move(check.translation);
+            if (ask.repairTurns > 0) out.repair = repairReport(ask.rejectedReasons, ask.rejectedMgl, out.mgl);
         } else if (ask.repairTurns < kMaxLlmPlanRepairTurns) {
             // One repair turn: the new request is recorded before it is handed back for sending.
             ai::StructuredRequest next = llmPlanRequest(ask.base, ask.who.model, ask.request.maxTokens, check.reasons, ask.options, check.lintText);
@@ -715,6 +743,8 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
             if (!rec.ok()) return rec.error();
             ask.turn += 1;
             ask.repairTurns += 1;
+            ask.rejectedMgl = check.mgl;  // MG-1982
+            ask.rejectedReasons = check.reasons;
             ask.request = std::move(next);
             ask.digest = digest;
             ask.digests.push_back(digest);
@@ -755,6 +785,7 @@ Result<LlmPlanOutcome> SongSessionPlanner::storeResult(const std::string& attemp
     p["reasons"] = reasonsToJson(out.reasons);
     p["provenance"] = out.provenance.toJson();
     if (hasPlan && !out.divergences.empty()) p["divergences"] = divergencesToJson(out.divergences);  // item 11b
+    if (hasPlan) putPlanReports(p, out);  // MG-1982
     const bool keepRefused = out.status == LlmPlanStatus::Refused && !out.refusedMgl.empty();
     if (keepRefused) p[kLocalOnlyDraftField] = Json(ws::contentHash(ws::BlobKind::Draft, out.refusedMgl));
     if (out.status == LlmPlanStatus::ProviderFailed) {
@@ -826,6 +857,8 @@ Result<LlmPlanOutcome> SongSessionPlanner::planOffline(const PlanDraft& base, st
     out.draft = std::move(check.draft);
     out.mgl = std::move(check.mgl);
     out.divergences = std::move(check.divergences);  // the built-in planner follows the brief, so normally none
+    out.flags = std::move(check.flags);  // MG-1982
+    out.translation = std::move(check.translation);
     out.provenance.source = kPlanSourceOffline;
     out.provenance.provider = "offline";
     out.provenance.providerKind = ai::providerKindName(ai::ProviderKind::Offline);
@@ -862,6 +895,9 @@ Result<LlmPlanOutcome> SongSessionPlanner::repairRefused(std::string_view attemp
         out.draft = std::move(check.draft);
         out.mgl = std::move(check.mgl);
         out.divergences = std::move(check.divergences);
+        out.flags = std::move(check.flags);  // MG-1982
+        out.translation = std::move(check.translation);
+        out.repair = repairReport(view.reasons, view.refusedMgl, out.mgl);
         draftBytes = planDraftToJson(out.draft).dump();
         out.provenance.personRepaired = true;
         out.provenance.mglHash = ws::contentHash(ws::BlobKind::Brief, out.mgl);
@@ -881,6 +917,7 @@ Result<LlmPlanOutcome> SongSessionPlanner::repairRefused(std::string_view attemp
     p[kLocalOnlyDraftField] = Json(ws::contentHash(ws::BlobKind::Draft, edit));
     if (check.ok) p["provenance"] = out.provenance.toJson();
     if (check.ok && !out.divergences.empty()) p["divergences"] = divergencesToJson(out.divergences);  // item 11b
+    if (check.ok) putPlanReports(p, out);  // MG-1982
     auto tx = song_->store().write();
     if (!tx.ok()) return mapTxError(tx.error());
     auto& w = *tx.value();
@@ -962,6 +999,7 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::history() {
             v.failureKind = p["failure"]["kind"].asString();
             v.failureCode = p["failure"]["code"].asString();
             v.divergences = divergencesFromJson(p["divergences"]);
+            readPlanReports(p, v);
             readPlan();
             readKept();
         } else if (e.kind == kLlmPlanRepairEvent) {
@@ -974,6 +1012,7 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::history() {
                 v.status = LlmPlanStatus::Proposed;
                 v.provenance = provenanceFromJson(p["provenance"]);
                 v.divergences = divergencesFromJson(p["divergences"]);
+                readPlanReports(p, v);
                 readPlan();
                 if (!v.draft) v.status = LlmPlanStatus::Refused;  // the plan blobs are not in this copy
             }

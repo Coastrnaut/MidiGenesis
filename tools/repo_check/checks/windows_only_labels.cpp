@@ -1,4 +1,4 @@
-// windows-only-labels (CTest governance.r7_windows_only_labels, MG-992, Round 7 L4): Windows-only tests carry the
+// windows-only-labels (CTest governance.r7_windows_only_labels, MG-992): Windows-only tests carry the
 // `windows_only` label and a named reason (test property MG_SKIP_REASON), run unchanged on Windows and are disabled
 // (reported "Not Run (Disabled)", never passed) everywhere else. tests/windows_only.cmake is the one registry.
 //   mg_repo_check windows-only-labels --ctest-json FILE --registry FILE --platform windows|posix

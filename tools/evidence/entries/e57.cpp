@@ -1,5 +1,5 @@
-// E57 LLM plan plus engines vs the parser-only route (MG-812, R6-221; migrated by MG-936, Round 7 M2): the analysis of
-// scripts/experiments/e57/analysis.py up to the R7 rewrite, ported literally over recorded studio results.
+// E57 LLM plan plus engines vs the parser-only route (MG-812; migrated by MG-936, M2): the analysis of
+// scripts/experiments/e57/analysis.py before its rewrite, ported literally over recorded studio results.
 //
 // The step list loads the R6-220 cells (corpus.py), realises every bindable plan (`studio snapshot`) and reads it with
 // `studio adherence`, runs the six stand-ins (`studio lab arm`, then adherence) at every (prompt, seed) with an LLM cell,

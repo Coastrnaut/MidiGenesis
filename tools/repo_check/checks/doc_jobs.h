@@ -11,7 +11,7 @@
 //      else is printed; defects of an incomplete pass are discarded). The driver runs every job in order with
 //      execute_process (stdout, stderr and exit code to <work>/results/<id>.out|.err|.rc) and calls the check again
 //      with N + 1. Any other exit ends the loop; the test passes on 0.
-// Ids are deterministic ([A-Za-z0-9_.-]), so later rounds find the results of earlier ones (MCP pagination, self-test
+// Ids are deterministic ([A-Za-z0-9_.-]), so later passes find the results of earlier ones (MCP pagination, self-test
 // trees built from product output).
 #include <algorithm>
 #include <cstdlib>

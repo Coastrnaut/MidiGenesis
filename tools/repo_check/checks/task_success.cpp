@@ -1,6 +1,6 @@
 // task-success (CTest usability.task_success_checker, usability.*_record; the usability.task_success_smoke driver):
 // MG-552 task success report checker (contract: specs/552-mg-552-task-success-harness/contracts/task-success-report.md).
-// Port of scripts/task_success_check.py (MG-846, R6-270) with the same rules, messages and exit codes.
+// Port of scripts/task_success_check.py (MG-846) with the same rules, messages and exit codes.
 //   mg_repo_check task-success REPORT [--require id,id] [--record] [--require-acceptance journey:condition=status;...]
 //   mg_repo_check task-success --selftest DIR
 // The report comes from tests/tools/task_harness (scripted automation of the real studio). The checker recomputes

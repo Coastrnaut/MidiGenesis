@@ -1,5 +1,5 @@
 // prompt-kit-ab (CTest docs.prompt_kit_ab_mg625, docs.prompt_kit_ab_negative): the MG-625 6-brief plan-quality A/B
-// protocol is defined before any benefit is claimed. Port of scripts/prompt_kit_ab_check.py (MG-855, R6-279) with the
+// protocol is defined before any benefit is claimed. Port of scripts/prompt_kit_ab_check.py (MG-855) with the
 // same rules, lines and exit codes.
 //   mg_repo_check prompt-kit-ab [--root DIR] [--self-test] [--plant DIR]
 // Reads specs/625-mg-625-prompt-kit-in-the-product/contracts/ab-protocol.md: exactly 6 briefs B1..B6 (text, no imitation

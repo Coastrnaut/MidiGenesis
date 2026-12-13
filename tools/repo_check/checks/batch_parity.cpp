@@ -1,4 +1,4 @@
-// batch-parity (CTest governance.r6_repo_check_batch_parity, MG-836, R6-260): the committed parity records of every
+// batch-parity (CTest governance.r6_repo_check_batch_parity, MG-836): the committed parity records of every
 // porting batch (tests/repo_check/parity/*.json) agree with the registrations written at configure time
 // (<build>/repo_check/registrations.txt, one `<ctest name>\t<subcommand>` line per mg_add_repo_check call).
 //   mg_repo_check batch-parity --registrations FILE [--parity-dir DIR]

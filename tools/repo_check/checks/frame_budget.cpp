@@ -1,6 +1,6 @@
 // frame-budget (CTest perf.frame_budget_checker, perf.frame_budget_record; perf.frame_budget_smoke calls it with
 // --smoke): MG-544 frame-budget reports (schema mg.frame.budget.v1), ported from scripts/frame_budget_check.py with the
-// same rules, order and messages (MG-852, R6-276).
+// same rules, order and messages (MG-852).
 //   mg_repo_check frame-budget REPORT [--record | --smoke]
 //   mg_repo_check frame-budget --selftest FIXTURE_DIR
 //     --record  all 3 cases x 3 gestures x 2 paths, 3 runs, >= 120 frames per run (notes1m >= 24), Release build

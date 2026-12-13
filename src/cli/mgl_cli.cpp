@@ -35,6 +35,7 @@
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/lint.h"
+#include "midigenesis/mgl/value_ranges.h"
 #include "midigenesis/mgl/note_import.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/preview.h"
@@ -54,7 +55,9 @@ int code(CliExit e) { return static_cast<int>(e); }
 int usage(const std::string& why = {}) {
     if (!why.empty()) std::cerr << "error: " << why << "\n";
     std::cerr << "usage:\n"
-                 "  midigenesis mgl validate PLAN\n"
+                 "  midigenesis mgl validate PLAN [--lint] [--json] [--value-ranges]\n"
+                 "      --value-ranges lists numbers of the plan that can be changed without changing a note\n"
+                 "      validate and compile print 'flag:' lines for a song without notes and the like; no flag is no proof of a good song\n"
                  "  midigenesis mgl format PLAN [--json] [--out FILE] [--check]\n"
                  "  midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]\n"
                  "      [--engine-mode default|boundary-aware] [--follow-chords]\n"
@@ -219,8 +222,29 @@ std::optional<std::string> planText(const mgl::Document& d, bool json, const std
     return *f.text;
 }
 
+// MG-1982: one line for each flag of the song; the exit code does not change.
+void printFlags(const std::vector<analysis::SongFlag>& flags) {
+    for (const auto& f : flags) std::cout << "flag: " << f.code << ": " << f.message << "\n";
+    if (analysis::countsApart(flags)) std::cout << "this song is valid, but it is not counted as a success\n";
+}
+
+// MG-1982: `validate --value-ranges`.
+int printValueRanges(const mgl::Document& plan) {
+    const auto report = mgl::identicalOutputRanges(plan);
+    if (!report.compiled) {
+        std::cerr << "error: the plan does not compile, so no value was tried\n";
+        return code(CliExit::Generation);
+    }
+    for (const auto& r : report.ranges) std::cout << mgl::formatValueRange(r) << "\n";
+    std::cout << "value ranges: " << report.ranges.size() << " of " << report.valuesTried << " numbers have neighbours with the same notes";
+    if (report.valuesLeft > 0) std::cout << "; " << report.valuesLeft << " numbers were not tried";
+    std::cout << "\n";
+    return 0;
+}
+
 int cmdValidate(const Args& a) {
     if (a.positional.size() != 1) return usage("validate takes exactly one PLAN");
+    if (a.has("json") && a.has("value-ranges")) return usage("--value-ranges prints text; leave --json out");
     int ec = 0;
     auto text = readInput(a.positional[0], ec);
     if (!text) return ec;
@@ -234,6 +258,7 @@ int cmdValidate(const Args& a) {
         Json out = Json::object();
         out["ok"] = Json(check.ok());
         out["diagnostics"] = diagnosticsJson(check.diagnostics);
+        if (!check.flags.empty()) out["flags"] = analysis::songFlagsJson(check.flags);  // MG-1982
         std::cout << out.dump(2) << "\n";
         if (!check.document) {
             CliExit e = mgl::cliExitCode(check.diagnostics);
@@ -254,6 +279,7 @@ int cmdValidate(const Args& a) {
             Json out = mgl::lintReportJson(lint);
             out["validation"] = diagnosticsJson(r.diagnostics);
             out["validationOk"] = Json(r.ok);
+            if (!check.flags.empty()) out["flags"] = analysis::songFlagsJson(check.flags);  // MG-1982
             std::cout << out.dump(2) << "\n";
         } else {
             for (const auto& f : lint.findings) std::cout << a.positional[0] << ": " << mgl::formatLintFinding(f) << "\n";
@@ -271,7 +297,8 @@ int cmdValidate(const Args& a) {
         notes += d.severity == mgl::Severity::Note;
     }
     std::cout << "ok " << a.positional[0] << " warnings=" << warnings << " notes=" << notes << "\n";
-    return 0;
+    printFlags(check.flags);
+    return a.has("value-ranges") ? printValueRanges(*doc) : 0;
 }
 
 int cmdFormat(const Args& a) {
@@ -371,6 +398,7 @@ int cmdCompile(const Args& a) {
     std::size_t notes = 0;
     for (const auto& t : c.tracks) notes += t.notes.size();
     std::cout << "wrote " << a.get("out") << " tracks=" << c.tracks.size() << " notes=" << notes << " bars=" << c.totalBars() << " seed=" << o.seed << "\n";
+    printFlags(analysis::songFlags(c));
     // MG-618: run the hard gate with the plan's REGISTERs and list every reason when it fails (the compile still succeeded).
     analysis::GateConfig gc;
     for (const auto& ts : doc->tracks)
@@ -707,7 +735,7 @@ int runMglCommand(int argc, char** argv) {
         return cmdImport(i);
     }
     const std::set<std::string> valued = {"out", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode"};
-    const std::set<std::string> boolean = {"json", "check", "dry-run", "lint", "follow-chords"};
+    const std::set<std::string> boolean = {"json", "check", "dry-run", "lint", "value-ranges", "follow-chords"};
     Args a = parseArgs(argc, argv, 3, valued, boolean);
     if (!a.error.empty()) return usage(a.error);
     if (sub == "validate") return cmdValidate(a);

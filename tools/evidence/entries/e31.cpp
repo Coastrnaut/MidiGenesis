@@ -1,5 +1,5 @@
-// E31 album coherence: album loop vs shared bible vs independent songs (MG-788, R6-104; migrated by MG-937, Round 7
-// M2): the analysis of scripts/experiments/e31/analysis.py up to the R7 rewrite, ported literally over recorded studio
+// E31 album coherence: album loop vs shared bible vs independent songs (MG-788; migrated by MG-937,
+// M2): the analysis of scripts/experiments/e31/analysis.py before its rewrite, ported literally over recorded studio
 // results.
 //
 // The step list derives the album briefs (album i = songs i..i+5 of the main set, wrapping; keys and tempos from the

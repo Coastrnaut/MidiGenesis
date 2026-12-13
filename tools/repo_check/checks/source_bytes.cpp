@@ -1,4 +1,4 @@
-// source-bytes (CTest governance.r7_source_bytes, chore C45, Round 7 L5a, WSL finding B3): tracked C++ and CMake
+// source-bytes (CTest governance.r7_source_bytes, chore C45, WSL finding B3): tracked C++ and CMake
 // sources hold no raw CR byte that is not followed by LF and no NUL byte. Editors once wrote lone CRs (CR CR LF line
 // ends); git then treats the file as binary (`git ls-files --eol`: i/-text) and GCC counts the lone CR as a line end,
 // so its line numbers differ from MSVC's.

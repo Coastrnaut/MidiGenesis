@@ -1,6 +1,6 @@
 #pragma once
 // Static inventory of the studio's named Qt objects in src/gui (MG-309), shared by ux-capability and ia-catalogue
-// (batch R6-268, MG-844; was scripts/ux_gui_inventory.py). Reads source text only.
+// (MG-844; was scripts/ux_gui_inventory.py). Reads source text only.
 #include <filesystem>
 #include <string>
 #include <utility>

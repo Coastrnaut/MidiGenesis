@@ -101,12 +101,24 @@ struct SourceMap {
     const SourceMapEntry* forNote(StableId id) const;
 };
 
+// MG-1982: one time a theme or phrase is played, with what was done to it. `operation` is "as written", the DEVELOPMENT of
+// the theme ("inversion", "sequential, step 2", ...), and what else holds: where the theme was derived from, that it was
+// fitted to the harmony, or that the section ended before it did.
+struct MotifOccurrence {
+    std::string motif, track, section;
+    int bar = 1;        // in the score, from 1
+    int statement = 1;  // in this section, from 1
+    std::string operation;
+    std::size_t notes = 0;
+};
+
 struct CompileResult {
     std::optional<Composition> composition;  // set iff no error diagnostics
     std::vector<Diagnostic> diagnostics;     // errors, warnings and notes of every stage
     SourceMap sourceMap;
     PatchReport patchReport;
     FamilyCounts familyCounts;  // MG-897
+    std::vector<MotifOccurrence> motifOccurrences;  // MG-1982: in compile order; none for a locked base track
     bool ok() const { return composition.has_value(); }
 };
 

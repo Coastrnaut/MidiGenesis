@@ -129,6 +129,15 @@ std::vector<std::string> csvRow(const std::string& line) {
     return out;
 }
 
+// Every file below `dir`: relative path and bytes.
+std::map<std::string, std::string> filesBelow(const fs::path& dir) {
+    std::map<std::string, std::string> out;
+    std::error_code ec;
+    for (auto it = fs::recursive_directory_iterator(dir, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec))
+        if (it->is_regular_file()) out[it->path().lexically_relative(dir).generic_string()] = mgh::readBytes(it->path());
+    return out;
+}
+
 void checkSongs(mgh::Report& rep, const Planted& pl, const JsonValue& man, const std::string& run) {
     const fs::path songs = pl.root / "out/experiments/E-93" / run / "songs";
     const fs::path mid = songs / "release" / "reference_plan_s7.mid";
@@ -299,10 +308,13 @@ int caseRunner(const Env& env) {
         }
     }
     checkSongs(rep, pl, man, "20261204T000000Z");
+    const fs::path firstSongs = pl.root / "out/experiments/E-93/20261204T000000Z";
+    const auto songFiles = filesBelow(firstSongs);  // MG-3154
     r = pl.run({"E93", "--dev-bin", dev, "--clock", "2026-12-04T00:00:00Z"}, other);
     checkSongs(rep, pl, readJson(d / "manifest.json"), "20261204T000000Z-2");
     rep.check(fs::is_regular_file(pl.root / "out/experiments/E-93/20261204T000000Z/songs/release/reference_plan_s7.mid"),
               "RN-023", "the second run removed the first run's song");
+    rep.check(!songFiles.empty() && filesBelow(firstSongs) == songFiles, "RN-024", "the second run changed a file of the first run's songs");
     fs::remove(pl.root / "tests/fixtures/r6/manifest.json");
     r = pl.run({"E93", "--dev-bin", dev});
     man = readJson(d / "manifest.json");

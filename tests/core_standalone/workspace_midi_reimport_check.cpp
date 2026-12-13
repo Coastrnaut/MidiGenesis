@@ -143,6 +143,7 @@ MG_TEST_MAIN(workspace_midi_reimport_check) {
     CHECK(r->previous == before->revision.id);
     CHECK(r->previousSequence == before->revision.sequence);
     CHECK(readAll(file) == bytes);  // the file is only read
+    CHECK(r->leftOutTracks.empty());
 
     const auto after = svc->snapshot("main");
     CHECK(after.ok());
@@ -157,6 +158,9 @@ MG_TEST_MAIN(workspace_midi_reimport_check) {
     CHECK(after->envelope.score.title == "Round trip");  // the song keeps its own title
     CHECK(after->envelope.constraints == before->envelope.constraints && after->envelope.constraints.size() == 1);
     CHECK(after->envelope.score.tracks.size() == 2);
+    // The marker came back as a section: label and place. Chord names did not come back.
+    CHECK(after->envelope.score.sections.size() == 1 && after->envelope.score.sections[0].label == "a");
+    CHECK(after->envelope.score.sections[0].startBar == 0 && after->envelope.score.chords.empty());
     CHECK(after->envelope.score.tracks[1].notes.size() == 9);
     CHECK(sameMidiMusic(after->envelope.score, mg::ws::readLegacy(mg::pathToUtf8(file), LegacyFormat::Midi)->envelope.score));
 
@@ -177,6 +181,25 @@ MG_TEST_MAIN(workspace_midi_reimport_check) {
     CHECK(svc->snapshotAt(after->revision.id.str()).ok());  // and the imported version stays too
     const auto report = svc->verifyGraph(true);
     CHECK(report.ok());
+
+    // A file without one of the tracks, as --exclude-muted writes it: the missing track is named, and the version before
+    // keeps it. A track that only has a new name is not missing.
+    mg::Composition fewer = before->envelope.score;
+    fewer.tracks.erase(fewer.tracks.begin());
+    const fs::path part = temp.path() / "without-keys.mid";
+    CHECK(writeSong(part, fewer));
+    const auto partial = reimportMidi(svc.value(), mg::pathToUtf8(part), "main", Actor::user());
+    CHECK(partial.ok() && partial->leftOutTracks == std::vector<std::string>{"Keys"});
+    CHECK(svc->snapshot("main")->envelope.score.tracks.size() == 1);
+    CHECK(svc->snapshotAt(partial->previous.str())->envelope.score.tracks.size() == 2);
+    mg::Composition renamed = before->envelope.score;
+    renamed.tracks[0].name = "Piano from the other program";
+    const fs::path named = temp.path() / "renamed.mid";
+    CHECK(writeSong(named, renamed));
+    const auto back = reimportMidi(svc.value(), mg::pathToUtf8(named), "main", Actor::user());
+    CHECK(back.ok() && back->leftOutTracks.empty());
+    const auto head = svc->snapshot("main");
+    CHECK(head.ok() && svc->restore("main", head->token.str(), before->revision.id.str(), ChangeKind::Restore, "back to the first song", Actor::user()).ok());
 
     // Refusals store nothing: no MIDI file, a missing file, an unknown branch.
     const std::size_t count = versions(svc.value());

@@ -1,4 +1,4 @@
-// retirement (CTest governance.r8_retirement, governance.r8_retirement_selftest; MG-1087, Round 8 F03-c, master plan
+// retirement (CTest governance.r8_retirement, governance.r8_retirement_selftest; MG-1087, F03-c, master plan
 // R8F03, acceptance R8F03-AC01).
 //
 // The record of retired and relabelled governance tests: tests/governance/retirement.json (schema mg.r8.retirement/1)

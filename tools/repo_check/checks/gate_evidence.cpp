@@ -1,4 +1,4 @@
-// gate-evidence (CTest governance.gate_evidence and governance.gate_evidence_negative; MG-858, R6-283; was
+// gate-evidence (CTest governance.gate_evidence and governance.gate_evidence_negative; MG-858; was
 // scripts/gate_evidence_check.py of MG-570): offline check of recorded native gate manifests, "no pass on missing
 // tests" against a `ctest -N` list of the same revision, and the hosted windows-ci run of the gated commit.
 //
