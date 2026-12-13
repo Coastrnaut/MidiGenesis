@@ -732,6 +732,7 @@ Json requestJsonImpl(const gen::ComposeRequest& r) {
     if (r.independentBass) j["independentBass"] = true;
     if (r.guardPadBass) j["guardPadBass"] = true;
     if (r.drumsFollowBass) j["drumsFollowBass"] = true;  // MG-2073: written only when on
+    if (r.compoundBeats) j["compoundBeats"] = true;      // MG-1645: written only when on
     // MG-1550/MG-1493: drum rules 2 (generate --drum-rules 2), written only when asked for.
     if (auto d = r.roleParams.find(TrackRole::Drums); d != r.roleParams.end())
         if (auto x = d->second.find("rules"); x != d->second.end() && x->second == 2.0) j["drumRules"] = 2;
@@ -757,6 +758,7 @@ gen::ComposeRequest requestFromImpl(const Json& j) {
     r.independentBass = j["independentBass"].asBool(false);  // MG-1543
     r.guardPadBass = j["guardPadBass"].asBool(false);        // MG-1544
     r.drumsFollowBass = j["drumsFollowBass"].asBool(false);  // MG-2073
+    r.compoundBeats = j["compoundBeats"].asBool(false);      // MG-1645
     if (j["drumRules"].asInt(1) == 2) r.roleParams[TrackRole::Drums]["rules"] = 2.0;  // MG-1550/MG-1493
     for (const auto& ro : j["oneNoteRiff"].asArray()) { auto x = roleFromName(ro.asString()); if (x) r.oneNoteRiff.push_back(x.value()); }
     return r;

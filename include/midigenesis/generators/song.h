@@ -88,6 +88,9 @@ struct ComposeRequest {
     // MG-2073 drums follow the bass (opt-in; false = the exact existing route): after every track is built, each
     // section's kicks are moved to the bass onsets on the eighth-note grid (kicksFollowBass); reported per section.
     bool drumsFollowBass = false;
+    // MG-1645 (opt-in; false = the exact existing route): in 6/8, 9/8 and 12/8 the pattern engines count dotted beats
+    // (Context::compoundBeats). `generate --meter` switches it on.
+    bool compoundBeats = false;
     // MG-1068 opt-in recipe seam: explicit roles (strategy, instrument, declared range, minimum energy, track name).
     // Empty = the preset roles path, unchanged. Non-empty: exactly these roles (`roles` must be empty, else
     // song.bad_roles); a role with low/high >= 0 passes that range to its engine and, after arrangement, pitched notes

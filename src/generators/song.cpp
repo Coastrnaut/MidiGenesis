@@ -442,6 +442,7 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
     ctx.timeMap = c.timeMap;
     ctx.key = key;
     ctx.chords = c.chords;
+    ctx.compoundBeats = req.compoundBeats;  // MG-1645
 
     // Main theme and where it recurs
     auto themeRng = root.substream("theme");

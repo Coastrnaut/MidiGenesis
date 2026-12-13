@@ -172,6 +172,11 @@ std::string keyAnnouncement(const ConstraintSet& c, const KeySignature& used, co
 std::string tempoAnnouncement(const ConstraintSet& c, double used, const std::string& preset);
 
 // ---------------- MG-065 hierarchical planner ----------------
+// The instrument words that a prompt and `generate --instruments` know, with their parts ("flute" -> Winds).
+const std::vector<std::pair<std::string, TrackRole>>& instrumentWords();
+// The parts of a song with these instruments: the preset's parts that are named, its drums, bass, lead and pad, and one
+// part for every named instrument that the preset does not have. Without instruments: every part of the preset.
+std::vector<TrackPlan> partsForInstruments(const gen::GenrePreset& preset, const std::vector<TrackRole>& instruments);
 Result<SongPlan> planFromConstraints(const ConstraintSet& c, std::uint64_t seed);  // algorithmic, deterministic
 gen::ComposeRequest requestFromPlan(const SongPlan& p, std::uint64_t seed);
 struct PhraseRequest { int track; int section; int startBar; int bars; TrackRole role; std::string instruction; };

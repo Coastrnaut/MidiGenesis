@@ -597,12 +597,7 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
     else if (std::regex_search(s, m, std::regex(R"((\d+)\s*(?:seconds|second|secs|sec)\b)"))) c.durationSeconds = std::stod(m[1]);
     if (std::regex_search(s, m, std::regex(R"(\b(\d{1,2})\s*/\s*(2|4|8|16)\b)"))) c.meter = std::make_pair(std::stoi(m[1]), std::stoi(m[2]));
     else if (s.find("waltz") != std::string::npos) c.meter = std::make_pair(3, 4);
-    const std::vector<std::pair<std::string, TrackRole>> inst = {
-        {"piano", TrackRole::Piano}, {"keys", TrackRole::Piano}, {"strings", TrackRole::Strings}, {"arpeggio", TrackRole::Arpeggio}, {"arp", TrackRole::Arpeggio},
-        {"bass", TrackRole::Bass}, {"drum", TrackRole::Drums}, {"percussion", TrackRole::Drums}, {"pad", TrackRole::Pad}, {"lead", TrackRole::Lead},
-        {"guitar", TrackRole::Guitar}, {"brass", TrackRole::Brass}, {"trumpet", TrackRole::Brass}, {"horn", TrackRole::Brass}, {"flute", TrackRole::Winds},
-        {"woodwind", TrackRole::Winds}, {"chords", TrackRole::Chords}};
-    for (const auto& [kw, role] : inst)
+    for (const auto& [kw, role] : instrumentWords())
         if (s.find(kw) != std::string::npos && std::find(c.instruments.begin(), c.instruments.end(), role) == c.instruments.end()) c.instruments.push_back(role);
     for (const char* mood : {"dark", "bright", "happy", "sad", "calm", "energetic", "melancholic", "uplifting", "tense", "dreamy", "nostalgic", "epic"})
         if (s.find(mood) != std::string::npos) { c.mood = mood; break; }
@@ -623,6 +618,26 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
 }
 
 // ---------------- MG-065 ----------------
+
+const std::vector<std::pair<std::string, TrackRole>>& instrumentWords() {
+    static const std::vector<std::pair<std::string, TrackRole>> words = {
+        {"piano", TrackRole::Piano}, {"keys", TrackRole::Piano}, {"strings", TrackRole::Strings}, {"arpeggio", TrackRole::Arpeggio}, {"arp", TrackRole::Arpeggio},
+        {"bass", TrackRole::Bass}, {"drum", TrackRole::Drums}, {"percussion", TrackRole::Drums}, {"pad", TrackRole::Pad}, {"lead", TrackRole::Lead},
+        {"guitar", TrackRole::Guitar}, {"brass", TrackRole::Brass}, {"trumpet", TrackRole::Brass}, {"horn", TrackRole::Brass}, {"flute", TrackRole::Winds},
+        {"woodwind", TrackRole::Winds}, {"chords", TrackRole::Chords}};
+    return words;
+}
+
+std::vector<TrackPlan> partsForInstruments(const gen::GenrePreset& preset, const std::vector<TrackRole>& instruments) {
+    std::vector<TrackPlan> parts;
+    const std::set<TrackRole> wanted(instruments.begin(), instruments.end());
+    for (const auto& rs : preset.roles)
+        if (wanted.empty() || wanted.count(rs.role) || rs.role == TrackRole::Drums || rs.role == TrackRole::Bass || rs.role == TrackRole::Lead || rs.role == TrackRole::Pad)
+            parts.push_back({rs.role, rs.strategy, rs.instrument, ""});
+    for (TrackRole r : instruments)
+        if (std::none_of(parts.begin(), parts.end(), [&](const TrackPlan& t) { return t.role == r; })) parts.push_back({r, defaultStrategyFor(r), "", "added from prompt"});
+    return parts;
+}
 
 Result<SongPlan> planFromConstraints(const ConstraintSet& c, std::uint64_t seed) {
     std::string genre = c.genre.value_or("progressive_trance");
@@ -651,12 +666,7 @@ Result<SongPlan> planFromConstraints(const ConstraintSet& c, std::uint64_t seed)
         assigned += bars;
         p.sections.push_back({form[i].label, form[i].type, std::max(1, bars), form[i].energy, ""});
     }
-    std::set<TrackRole> wanted(c.instruments.begin(), c.instruments.end());
-    for (const auto& rs : preset.roles)
-        if (wanted.empty() || wanted.count(rs.role) || rs.role == TrackRole::Drums || rs.role == TrackRole::Bass || rs.role == TrackRole::Lead || rs.role == TrackRole::Pad)
-            p.tracks.push_back({rs.role, rs.strategy, rs.instrument, ""});
-    for (TrackRole r : c.instruments)
-        if (std::none_of(p.tracks.begin(), p.tracks.end(), [&](const TrackPlan& t) { return t.role == r; })) p.tracks.push_back({r, defaultStrategyFor(r), "", "added from prompt"});
+    p.tracks = partsForInstruments(preset, c.instruments);
     p.themes = {"main theme: seed-derived 6-note motif recurring in high-energy sections (seed " + std::to_string(seed) + ")"};
     if (c.creativity > 0.7) p.themes.push_back("adventurous variation: wider transformations");
     p.provenance = "algorithmic";
