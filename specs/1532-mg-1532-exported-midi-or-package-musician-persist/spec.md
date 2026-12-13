@@ -63,17 +63,19 @@ A musician exports a MIDI file with `--export-report` and reads which notes were
 ### Edge Cases
 
 - Two marks give one track different roles: neither is used.
-- A format 0 file holds all parts in one track: the role is found by the channel.
+- A format 0 file holds all parts in one track: the role is found by the channel. Parts that share a channel become one part there; when their roles differ, none is used.
+- More parts than channels, in the usual file with one track per part: every part keeps its role, also when channels repeat.
+- A song read from a file with `--input` gets a new version id in every run; the version token is the same for the same music.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: With the marks option the export MUST write each part's role, and the import MUST restore it.
-- **FR-002**: With an articulation map a bank select MUST come before a program change of the same time.
+- **FR-002**: In a production export with an articulation map a bank select MUST come before a program change of the same time.
 - **FR-003**: Solo MUST NOT change any exported byte, and export MUST NOT change the song.
-- **FR-004**: The import MUST keep the text of an AI mark.
-- **FR-005**: `studio export --export-report` MUST write a report for MIDI, score and package that lists every difference and names the version.
+- **FR-004**: The import MUST keep the text of an AI mark, and a later export MUST NOT write it again without `--ai-provenance`.
+- **FR-005**: `studio export --export-report` MUST write a report for MIDI, score and package that lists every difference and names the version. With another format it MUST be refused before anything is written.
 - **FR-006**: The guided export MUST offer to leave out muted tracks, and its list MUST equal the written files.
 - **FR-007**: Without these options exported bytes MUST NOT change.
 
@@ -81,7 +83,7 @@ A musician exports a MIDI file with `--export-report` and reads which notes were
 
 ### Measurable Outcomes
 
-- **SC-001**: 100 % of the roles come back.
+- **SC-001**: 100 % of the roles come back from a file with one track per part.
 - **SC-002**: The report lists 100 % of the planted differences.
 - **SC-003**: The shown and the written lists are equal in every checked choice.
 

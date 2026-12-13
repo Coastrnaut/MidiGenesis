@@ -4,7 +4,7 @@
 
 ## Summary
 
-Roles are written with the marks of MG-1527 and read back by channel. The production export sorts bank selects before programs when a map is used. Solo is covered by a test. A report file is added on request. The guided export gets one check box.
+Roles are written with the marks of MG-1527 and read back by channel. The production export sorts bank selects before programs when a map is used. Solo is never read by an export; a test holds that. A report file is added on request. The guided export gets one check box.
 
 ## Technical Context
 
