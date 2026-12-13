@@ -49,6 +49,8 @@ The lead decided in advance that the documented default is taken where it can be
 
 - The theme enters later than bar 1: its first upbeat would fall into the section before, so it is left out; the downbeat is on the first bar of the
   section.
+- The end of a section cuts the theme as before; an upbeat that falls into its last beats still sounds and leads into the next section.
+- A track that develops its theme (DEVELOPMENT): the first statement is the plain theme, so the same rule holds.
 - A track that plays the theme in bar 1 is muted there: nothing sounds in bar 0 either, and the warning about a silent pickup stays.
 - The stated upbeat does not end at the end of a note, or is as long as the whole theme: the plan is refused with the reason.
 - A theme with an upbeat and its own meter (METER): refused, because each rule places the bars in its own way.
