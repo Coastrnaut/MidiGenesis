@@ -67,6 +67,9 @@ struct LaneLayout {
 const std::vector<std::string>& drumGroupNames();
 std::string drumGroup(int key);  // the group of a General MIDI drum key; "percussion" for every other key
 
+// "unknown role 'x' (allowed: drums, bass, ...)" for a role that a layout file or an option names wrongly.
+std::string unknownLaneRole(const std::string& role);
+
 // Every refusal has a "layout.*" code and names the lane and the field.
 Status checkLayout(const LaneLayout& layout);
 // Things that are allowed but probably not meant, one line each (a key switch inside the lane's range).

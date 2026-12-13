@@ -217,7 +217,7 @@ Status applyOptions(const cli::ParsedOptions& p, exporter::Lane& lane) {
         lane.roles.clear();
         for (const auto& name : items(*v)) {
             auto role = roleFromName(name);
-            if (!role.ok()) return role.error();
+            if (!role.ok()) return Status::fail("layout.roles", "lane " + std::to_string(lane.number) + " \"" + lane.name + "\", roles: " + exporter::unknownLaneRole(name));
             lane.roles.push_back(role.value());
         }
     }

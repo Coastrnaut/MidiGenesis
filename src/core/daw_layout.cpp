@@ -234,7 +234,7 @@ Result<Lane> laneFromJson(const Json& j, std::size_t index) {
     for (const auto& r : f.texts("roles")) {
         auto role = roleFromName(r);
         if (role.ok()) lane.roles.push_back(role.value());
-        else f.fail("unknown role '" + r + "'");
+        else f.fail("roles: " + unknownLaneRole(r));
     }
     lane.drums = f.texts("drums");
     lane.words = f.texts("words");
@@ -333,6 +333,12 @@ std::string drumGroup(int key) {
         case 41: case 43: case 45: case 47: case 48: case 50: return "toms";
         default: return "percussion";
     }
+}
+
+std::string unknownLaneRole(const std::string& role) {
+    std::string names;
+    for (int i = 0; i <= static_cast<int>(TrackRole::Other); ++i) names += (i ? ", " : "") + roleName(static_cast<TrackRole>(i));
+    return "unknown role '" + role + "' (allowed: " + names + ")";
 }
 
 Status checkLayout(const LaneLayout& l) {

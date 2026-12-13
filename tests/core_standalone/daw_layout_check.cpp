@@ -89,6 +89,8 @@ int refusals() {
     CHECK(has(changed("\"color\"", "\"colour\"").error().message, "colour"));
     CHECK(changed("\"version\": 1", "\"version\": 2").error().code == "layout.field");
     CHECK(changed("\"drums\"", "\"drum\"").error().code == "layout.field");
+    const std::string role = changed("\"bass\"", "\"horn\"").error().message;  // the first one is the bass lane's role
+    CHECK(has(role, "roles: unknown role 'horn'") && has(role, "percussion, other)"));
     CHECK(parseLayout("{").error().code == "layout.json");
     CHECK(parseLayout("[]").error().code == "layout.field");
     return 0;
