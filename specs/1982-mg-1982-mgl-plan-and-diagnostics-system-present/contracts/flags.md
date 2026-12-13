@@ -22,7 +22,7 @@ Lists hold at most 32 flags of one code; the last one then names the total.
 | `mgl validate --json`, `mgl.validate`, `mgl.lint`, `mgl.compile_candidate`, `score.summary` | `flags` |
 | `mgl validate`, `mgl compile` | one line `flag: CODE: message` each; exit code unchanged |
 | stored plan result event, `studio song create` and `status` (`plan`) | `flags`, `translation`, `repair` |
-| context of an AI role | `song_flags` |
+| context of an AI role | `song_flags` (one text with the first three flags and the number of the others) |
 | benchmark cell / arm summary | `flags` / `flagged` (then `ok` does not include them) |
 | `mgl.compile_candidate` | `motif_occurrences` (at most 200, with `motif_occurrences_total`) |
 

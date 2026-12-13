@@ -25,6 +25,7 @@
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/analysis/paired_stats.h"
+#include "midigenesis/analysis/song_flags.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -117,6 +118,9 @@ struct Cell {
     std::string mglSha256;                             // the accepted plan text
     std::vector<std::string> stopReasons;              // per request
     std::vector<TurnRecord> turns;                     // MG-1255: per checked plan answer (report key "turns")
+    // MG-1982, model arms: flags of the cell's song (report key "flags", absent without flags). A cell with a flag that counts apart keeps
+    // its status and values, but the arm summary counts it as "flagged" and not as "ok".
+    std::vector<analysis::SongFlag> flags;
 };
 
 struct ComparisonResult {

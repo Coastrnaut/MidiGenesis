@@ -295,6 +295,9 @@ Json planJson(const orch::PlanAttemptView& v, const std::string& source) {
     Json div = Json::array();
     for (const auto& d : v.divergences) div.push(orch::divergenceText(d));
     p["divergences"] = div;
+    if (!v.flags.empty()) p["flags"] = analysis::songFlagsJson(v.flags);  // MG-1982: these three only when there is something to say
+    if (!v.translation.empty()) p["translation"] = orch::planTranslationJson(v.translation);
+    if (!v.repair.empty()) p["repair"] = orch::planRepairJson(v.repair);
     return p;
 }
 
@@ -540,6 +543,7 @@ R cmdSongCreate(Invocation& inv) {
     }
     const std::string source = rec["source"].asString();
     out["plan"] = planJson(*view, source);
+    if (analysis::countsApart(view->flags)) inv.warnings.push_back("the plan is valid, but it is not counted as a success: " + analysis::songFlagsText(view->flags));  // MG-1982
     genreUsed = source == orch::kPlanSourceOffline ? offlineGenreUsed(base) : (in.brief.genre ? lower(*in.brief.genre) : !in.planGenre.empty() ? in.planGenre : std::string(kDefaultGenre));
     if (!in.requestedGenre.empty() && !in.brief.genre && in.planGenre.empty())
         inv.warnings.push_back("the brief's genre hint '" + in.requestedGenre + "' names no genre profile of this build; the plan used '" + genreUsed + "'");
@@ -644,6 +648,7 @@ R cmdSongCreate(Invocation& inv) {
     out["revision"]["branch"] = draft;
     out["revision"]["id"] = head->revision.id.str();
     out["revision"]["content_hash"] = head->revision.envelopeHash;
+    if (const auto flags = analysis::songFlags(head->envelope.score); !flags.empty()) out["flags"] = analysis::songFlagsJson(flags);  // MG-1982: of the finished song
     if (prm["out"].isString()) {
         const auto smf = midi::writeSmf(midi::compositionToSmf(head->envelope.score));
         auto w = inv.writeOutput(prm["out"].asString(), std::string(smf.begin(), smf.end()), "mid");
@@ -751,7 +756,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "outcome": {"type": "string", "enum": ["reached", "awaiting_approval", "approved", "would_send"]},
     "draft": {"type": "string"}, "brief_sha256": {"type": "string"}, "brief_file": {"type": "object"}, "seed": {"type": "integer"},
     "resumed": {"type": "boolean"}, "calls": {"type": "integer"},
-    "plan": {"type": "object", "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source)"},
+    "plan": {"type": "object", "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source), translation (what became of each part of the brief); flags (no notes, silent section, ...) and repair (failed checks, changed and dropped statements) when there are any"},
     "review": {"type": "object", "description": "restored: the brief fields restored on the reviewed plan"},
     "generation_plan_sha256": {"type": "string"},
     "revision": {"type": "object", "description": "branch, id, content_hash of the draft head"},
@@ -761,6 +766,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
         "requested": {"type": "string"}, "used": {"type": "string"}, "fallback_announced": {"type": "boolean"}, "default": {"type": "string"},
         "available": {"type": "array", "items": {"type": "string"}}}},
     "abandoned": {"type": "array", "items": {"type": "string"}},
+    "flags": {"type": "array", "items": {"type": "object"}, "description": "from generate on, when the finished song has no notes, a silent section or the like; counts_apart true: not a success"},
     "output": {"type": "object"}, "plan_output": {"type": "object"}}})js";
 
 const char* kStatusParams = R"js({"type": "object", "additionalProperties": false, "properties": {

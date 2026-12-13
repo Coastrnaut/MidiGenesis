@@ -35,6 +35,13 @@ std::string_view aiFlowStepLabel(AiFlowStep s) {
 
 int aiFlowStepNumber(AiFlowStep s) { return static_cast<int>(s) + 1; }
 
+// MG-1982: "" without flags.
+static std::string planFlagsNote(const std::vector<analysis::SongFlag>& flags) {
+    if (flags.empty()) return {};
+    return std::string(analysis::countsApart(flags) ? "This plan is valid, but it is not counted as a success: " : "Please check the plan: ") +
+           analysis::songFlagsText(flags) + ".";
+}
+
 Result<AiFlowSnapshot> flowSnapshot(ws::WorkspaceService& song, std::string_view branch) {
     AiFlowSnapshot snap;
     auto brief = loadBriefDraft(song, branch);
@@ -74,6 +81,14 @@ Result<AiFlowSnapshot> flowSnapshot(ws::WorkspaceService& song, std::string_view
             // Research mismatch item 11b: a plan tempo or metre that differs from the brief is announced, never adopted silently.
             if (!v.adoptedPlan)
                 for (const auto& d : v.divergences) snap.note += (snap.note.empty() ? "" : " ") + orch::divergenceText(d);
+            snap.note += (snap.note.empty() || v.flags.empty() ? "" : " ") + planFlagsNote(v.flags);
+            // MG-1982: before the plan is used, say what it left out of the brief and what a repair removed.
+            if (!v.adoptedPlan) {
+                if (const std::string lost = orch::planTranslationText(v.translation); !lost.empty())
+                    snap.note += (snap.note.empty() ? "" : " ") + std::string("Brief and plan differ: ") + lost + ".";
+                if (const std::string dropped = orch::planRepairText(v.repair); !dropped.empty())
+                    snap.note += (snap.note.empty() ? "" : " ") + std::string("The repair dropped: ") + dropped + ".";
+            }
             break;
     }
     return snap;

@@ -276,6 +276,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     auto fail = [&]() {
         out.composition.reset();
         out.sourceMap.entries.clear();
+        out.motifOccurrences.clear();
         return out;
     };
 
@@ -561,6 +562,8 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                     ds.back().severity = Severity::Warning;
                 }
                 const std::vector<ThemeItem>& played = development ? developed : items;
+                const Tick statementStart = pos;
+                const std::size_t notesBefore = out1.notes.size();
                 const std::vector<ThemeItem> regrouped = meterBars ? regroupBars(played, *meterBars, pos) : std::vector<ThemeItem>{};
                 for (const auto& [pitch, len] : meterBars ? regrouped : played) {
                     if (pos >= s1) break;
@@ -577,6 +580,21 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                     pos += len;
                 }
                 if (total + out1.notes.size() > options.limits.maxNotes) break;
+                // MG-1982: name what was done to the theme this time.
+                const std::size_t placed = out1.notes.size() - notesBefore;
+                const auto whole = std::count_if(played.begin(), played.end(), [](const ThemeItem& item) { return item.first.has_value(); });
+                std::string operation = "as written";
+                if (development && developed != items) {
+                    operation = *development;
+                    std::replace(operation.begin(), operation.end(), '_', ' ');
+                    if (*development == "sequential") operation += ", step " + std::to_string(statement % 3);
+                }
+                if (std::string_view(kind) == "theme")
+                    for (const auto& step : motifs.motifs.at(theme).lineage) operation += ", from " + step;
+                if (followsHarmony(ts)) operation += ", fitted to the harmony";
+                if (!meterBars && placed < static_cast<std::size_t>(whole)) operation += ", cut at the section end";
+                if (placed > 0)
+                    out.motifOccurrences.push_back({theme, at.name, sec.name, c.timeMap.tickToBar(statementStart).bar + 1, static_cast<int>(statement) + 1, operation, placed});
             }
             // MG-620: FOLLOW HARMONY bends the tiled theme to the sounding chords (snap strong beats or transpose per chord).
             if (followsHarmony(ts)) followHarmony(out1.notes, c.chords, tl, c.key, ts.follow->mode.value_or(FollowMode::Snap));
@@ -654,6 +672,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
                 lockedTrack[ti] = true;
                 *it = bt;
                 std::erase_if(cells, [&](const Cell& x) { return x.track == ti; });
+                std::erase_if(out.motifOccurrences, [&](const MotifOccurrence& x) { return x.track == bt.name; });
                 Cell keep;
                 keep.track = ti;
                 keep.origin = "base_lock";

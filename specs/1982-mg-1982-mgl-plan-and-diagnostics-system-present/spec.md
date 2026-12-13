@@ -161,7 +161,7 @@ tools say so with the reason, and a benchmark counts the result apart from its s
   context of every AI role.
 - **FR-004**: The comparative benchmark MUST keep a flagged cell, write its flags, count it as "flagged" apart from "ok", and
   name the number in the limitations.
-- **FR-005**: Every text about the flags MUST say that a missing flag is no proof of a good song.
+- **FR-005**: The tool descriptions and the command help MUST say that a missing flag is no proof of a good song.
 - **FR-006**: A pitched drum that sounds together with a bass note at a unison, octave or harmonic of it MUST be flagged as a
   hint with bar, track and interval.
 - **FR-007**: For a model's accepted plan the program MUST list each part of the brief with the brief's value, the plan's value

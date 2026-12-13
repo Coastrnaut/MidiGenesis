@@ -307,6 +307,7 @@ void finishCell(const Composition& out, Cell* cell) {
         else cell->outcomes[o.id] = round6(it->second->value);
     }
     cell->midiSha256 = midiHash(out);
+    cell->flags = analysis::songFlags(out);  // MG-1982
     cell->status = "ok";
 }
 
@@ -746,6 +747,12 @@ void computeComparisons(BenchReport& r) {
     std::map<std::string, std::pair<int, std::string>> failed;
     for (const auto& c : r.cells)
         if (c.status != "ok") { auto& f = failed[c.arm]; if (f.first++ == 0) f.second = c.error; }
+    std::map<std::string, std::pair<int, std::string>> flagged;  // MG-1982
+    for (const auto& c : r.cells)
+        if (c.status == "ok" && analysis::countsApart(c.flags)) { auto& f = flagged[c.arm]; if (f.first++ == 0) f.second = c.promptId + ": " + analysis::songFlagsText(c.flags); }
+    for (const auto& [arm, f] : flagged)
+        r.limitations.push_back(std::to_string(f.first) + " cell(s) of arm " + arm + " gave a valid song that is flagged and not counted as a success (first: " + f.second +
+                                "). They are kept, and the comparisons use the values they have. No flag is no proof of a good song.");
     for (const auto& [arm, f] : failed)
         r.limitations.push_back(std::to_string(f.first) + " cell(s) of arm " + arm + " failed and are excluded from every pair (first error: " + f.second +
                                 "); the errors are recorded per cell.");
@@ -866,6 +873,7 @@ Json reportToJson(const BenchReport& r) {
             x["usage_complete"] = c.usageComplete;
             x["usd"] = num(c.usd);
             x["mgl_sha256"] = c.mglSha256;
+            if (!c.flags.empty()) x["flags"] = analysis::songFlagsJson(c.flags);  // MG-1982
             Json sr = Json::array();
             for (const auto& s : c.stopReasons) sr.push(Json(s));
             x["stop_reasons"] = sr;
@@ -954,7 +962,9 @@ Json reportToJson(const BenchReport& r) {
             }
             Json& s = realSummary[c.arm];
             s["cells"] = s["cells"].asInt() + 1;
-            s[c.status == "ok" ? "ok" : "failed"] = s[c.status == "ok" ? "ok" : "failed"].asInt() + 1;
+            // MG-1982: "flagged" is written only when it is not 0, so reports without flagged cells keep their bytes.
+            const char* outcome = c.status != "ok" ? "failed" : analysis::countsApart(c.flags) ? "flagged" : "ok";
+            s[outcome] = s[outcome].asInt() + 1;
             s["requests"] = s["requests"].asInt() + c.requests;
             s["repairs"] = s["repairs"].asInt() + c.repairs;
             s["tool_calls"] = s["tool_calls"].asInt() + c.toolCalls;
@@ -1072,6 +1082,7 @@ Result<BenchReport> reportFromJson(const Json& j) {
         c.fitnessStart = x["fitness_start"].asDouble();
         c.fitnessEnd = x["fitness_end"].asDouble();
         c.note = x["note"].asString();
+        c.flags = analysis::songFlagsFromJson(x["flags"]);
         if (x["real"].asBool()) {
             c.real = true;
             c.mock = x["mock"].asBool();
