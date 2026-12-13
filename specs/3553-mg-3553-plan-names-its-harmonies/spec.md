@@ -18,7 +18,7 @@ Answered with documented, reversible defaults (no owner question needed).
 - Q: Where does the rule stand in the first request? → A: In the person's turn, before its last line. The system prompt is pinned byte by byte and compared between studies, so it stays as it is.
 - Q: Which requests change? → A: Those of the app. The registered study client already states that it keeps its old rules, and its requests stay as they were. The historical prompt version 1 also stays.
 - Q: Does the program put in a missing name? → A: No. An undeclared name stays an error; only its explanation is longer.
-- Q: What if there are many names? → A: The list ends after about 150 characters with "and N more".
+- Q: What if there are many names? → A: The list has at most 150 characters and then says "and N more".
 - Q: In what order are the names listed? → A: As they stand in the plan.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -54,7 +54,7 @@ The musician asks for a song, and the app asks the model for its plan.
 
 - A track that follows an undeclared harmony gets the same explanation as a section.
 - A HARMONY without a name has the name `main`; then `main` is in the list.
-- A misspelled name keeps its "did you mean" hint, followed by the list.
+- A misspelled name keeps its "did you mean" hint; it stands behind the list.
 
 ## Requirements *(mandatory)*
 

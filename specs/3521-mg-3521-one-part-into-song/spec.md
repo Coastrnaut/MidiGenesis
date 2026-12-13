@@ -66,6 +66,7 @@ The musician listens to the proposal together with the song before accepting it.
 - A name that another part has, an unknown role, engine or section: refused with the valid choices.
 - An engine that fails for a section: the usual replacement, named in the answer. No note at all: refused.
 - A drum part: on the drum channel, with the drum engines.
+- A key change inside the song: each section is written in the key that counts at its start.
 - A song without sections: written over all bars. A song without chords: the engine uses the key.
 
 ## Requirements *(mandatory)*
@@ -82,7 +83,7 @@ The musician listens to the proposal together with the song before accepting it.
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: 0 differences in all other parts for six roles.
-- **SC-002**: For a chord part, 100 percent of the notes are notes of the chord that sounds at their start.
+- **SC-002**: For a chord part written by the usual chord engine, 100 percent of the notes are notes of the chord that sounds at their start.
 - **SC-003**: After a proposal the hash of the song is unchanged.
 
 ## Assumptions

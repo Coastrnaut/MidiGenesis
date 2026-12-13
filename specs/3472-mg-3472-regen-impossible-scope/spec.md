@@ -85,4 +85,7 @@ The musician, or an assistant, reads what a regeneration did before the next ste
 
 ## Assumptions
 
+- The rule holds for every regeneration of bars: in the window, as an offline variant, as an alternative (MG-1663) and as a proposal. Writing bars again through the plan of the song has its own refusals for
+  locked parts and sections, which stay as they are.
+- A regeneration uses the key at the start of the song, as before, also behind a key change; changing that would change results (FR-005).
 - Evidence: `core.regen_impossible_scope`; written and compiled, not run. The run is deferred to the final test run.

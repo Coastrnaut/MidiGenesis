@@ -70,7 +70,7 @@ The lead stops after four bars, and the musician wants to hear how it could go o
 
 ### Functional Requirements
 
-- **FR-001**: The app MUST write N versions (1 to 5, normally 3) of the chosen bars of one part; each MUST differ from every other one, and from the song, inside the bars.
+- **FR-001**: The app MUST write N versions (1 to 5, normally 3) of the chosen bars of one part, or as many as its engine can make (FR-005); each MUST differ from every other one, and from the song, inside the bars.
 - **FR-002**: Notes outside the bars and all other parts MUST be unchanged in every version.
 - **FR-003**: Each version MUST carry its seed; the same seed MUST give the same version.
 - **FR-004**: Bars in which the part has no notes MUST be filled in the same part.

@@ -64,7 +64,7 @@ An assistant, or a musician with a script, asks for the overview of a song in wh
 - **FR-001**: The overview MUST list every engine of a part with its bars (first and last, counted from 1) when there is more than one, or when the one that wrote the notes is not the engine named for the part.
 - **FR-002**: The bars of all engines of a part MUST NOT overlap, and MUST cover only bars that an engine wrote.
 - **FR-003**: Every change of engine through the plan tools, and every regeneration of bars in a song with a plan, MUST keep the record correct in the same step.
-- **FR-004**: Parts with one engine MUST give the same answer as before; no note changes.
+- **FR-004**: Parts whose notes all come from the engine that the song names for them MUST give the same answer as before; no note changes.
 - **FR-005**: Names of engines in the answer MUST be marked as data, not as text to follow.
 
 ## Success Criteria *(mandatory)*

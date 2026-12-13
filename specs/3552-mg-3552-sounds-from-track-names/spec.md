@@ -79,7 +79,8 @@ The musician changes some notes of such a file, exports it and opens it in the D
 
 ### Functional Requirements
 
-- **FR-001**: For every track whose file names no program, the app MUST choose the preview sound from the words of its name, and the role with it.
+- **FR-001**: For every track whose file names no program, the app MUST choose the preview sound from the words of its name, and the role with it. Capital letters, numbers, signs and a plural "s" make no
+  difference ("12 Guitar Left", "guitars"); only whole words count ("Padding" is no pad); of several known words the more exact combination wins ("synth bass" before "bass"). Every other name is unknown.
 - **FR-002**: The sounds of the 26 lanes MUST equal those of the owner's preview tool.
 - **FR-003**: The choice MUST be marked in the song, survive saving, and MUST NOT appear as a program in any exported MIDI file.
 - **FR-004**: Every sound that a person or an assistant chooses MUST be exported, whatever its number is: also the sound that is heard already, and also the piano. Leaving the program out again MUST be

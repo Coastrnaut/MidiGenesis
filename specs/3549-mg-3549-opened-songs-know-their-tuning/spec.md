@@ -64,6 +64,7 @@ The musician opens a song in standard tuning, in which one or two notes are too 
 
 ### Edge Cases
 
+- The usual lowest note is E1 for a bass and E2 for a guitar. A song in which only the guitars go below it gets its tuning from them.
 - A bass with two notes on C1 and two on C sharp 1: the fourth lowest is C sharp 1, so Drop C sharp; the two C1 are reported.
 - A five-string bass with many B0: they do not count; the notes from C1 on do.
 - A file that names no sounds: the sounds come from the track names (MG-3552) before the tuning is looked for.
@@ -75,7 +76,8 @@ The musician opens a song in standard tuning, in which one or two notes are too 
 
 ### Functional Requirements
 
-- **FR-001**: Opening a song text or a MIDI file, in the app, into a workspace and with `midigenesis` commands that read a song file, MUST set the tuning by the rule above, and only then.
+- **FR-001**: Opening a song text or a MIDI file MUST set the tuning by the rule above, and only then: in the app, when it is brought into a workspace (`import`, `studio ... --input`), and in the
+  `midigenesis` commands that go on working with the song (for example `midi-export`, `shape`, `song-from-source`).
 - **FR-002**: One remark MUST name the tuning and how to change it.
 - **FR-003**: The person MUST be able to set, change and remove the tuning of any song in the app and on the command line, as one step.
 - **FR-004**: In a song read from a file, a synth sound in the role of a bass MUST have the range from B0 on.
