@@ -16,3 +16,5 @@ SC-002 T005 T008. Constitution: no conflict. Critical issues: 0. Requirements 7,
 | B3 | Underspecification | LOW | FR-004 | What the older rule for a lost focus does first was not said | Limit in amendment 001 |
 
 A1 stays open in T008: the engine list can only be filled after the first run. Requirements 8 + W-001 and W-002, all with a task. Critical issues: 0.
+
+Converge, 2026-12-13: FR-001 to FR-008, W-001, W-002 and the edge cases read against the gesture, the roll, the editor, the Studio window, the engine check and its list: no further gap; W3 (compile) and T008, W4 (test run, engine list) are open.
