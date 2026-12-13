@@ -24,6 +24,13 @@ Answered with documented, reversible defaults (no owner question needed).
 - Q: How is it changed? → A: Edit > Tuning in the app, `studio edit tuning` on the command line; one step in Undo, one version in a workspace. "Standard" removes it.
 - Q: What about a sub that goes down to B0? → A: In a song read from a file, a synth sound in the role of a bass may go down to B0 without a report. It has no strings. Other songs stay as they are.
 
+### Session 2026-12-13
+
+Found with `/speckit-clarify`; answered with documented, reversible defaults (no owner question needed).
+
+- Q: What about projects that were saved before this feature? → A: They stay as they are. The rule looks at a song only when a song text or a MIDI file is read.
+- Q: May the person choose a tuning that is too high for the notes, or change it while tracks are locked? → A: Yes. The tuning is a setting of the song and changes no note, so locks do not stop it. Notes below the chosen tuning are reported as too low.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Open a low song without false reports (Priority: P1)
@@ -62,7 +69,7 @@ The musician opens a song in standard tuning, in which one or two notes are too 
 - A file that names no sounds: the sounds come from the track names (MG-3552) before the tuning is looked for.
 - A low song for which the person chose Standard is exported as MIDI and opened again: a MIDI file holds no tuning of the app, so the rule sets it again, with the remark.
 - A song that the app makes from such a song (song from source, a new part): the tuning goes with it.
-- A locked song or a stale version: the refusals of every other edit.
+- A stale version of the song: refused as every other change. Locks do not stop a change of the tuning, because no note changes.
 
 ## Requirements *(mandatory)*
 

@@ -22,6 +22,13 @@ Answered with documented, reversible defaults (no owner question needed).
 - Q: Where does the knowledge come from? → A: From the plan for parts that were never changed; from a short record in the song for parts that were.
 - Q: What about notes changed by hand? → A: They have no engine; the record names who wrote the bars at first.
 
+### Session 2026-12-13
+
+Found with `/speckit-clarify`; answered with documented, reversible defaults (no owner question needed).
+
+- Q: Which engine has bars that a theme plays, or in which the plan silences the part? → A: None. These bars are not in the list.
+- Q: In what order does the list stand? → A: By the first bar that each engine wrote.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See which engine wrote which bars (Priority: P1)

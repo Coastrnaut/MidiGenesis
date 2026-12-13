@@ -19,6 +19,7 @@ Answered with documented, reversible defaults (no owner question needed).
 - Q: Which requests change? → A: Those of the app. The registered study client already states that it keeps its old rules, and its requests stay as they were. The historical prompt version 1 also stays.
 - Q: Does the program put in a missing name? → A: No. An undeclared name stays an error; only its explanation is longer.
 - Q: What if there are many names? → A: The list ends after about 150 characters with "and N more".
+- Q: In what order are the names listed? → A: As they stand in the plan.
 
 ## User Scenarios & Testing *(mandatory)*
 

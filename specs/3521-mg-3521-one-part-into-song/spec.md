@@ -20,9 +20,17 @@ Answered with documented, reversible defaults (no owner question needed).
   sections, seed 1.
 - Q: How does it follow the song? → A: It is written section by section with the song's key, chords, metres and tempo. Its loudness follows the energy of each section.
 - Q: What about locked sections and bars? → A: No note is written there; the answer says how many were left out. If nothing is left, the request is refused.
-- Q: Which sound and channel? → A: The usual instrument of the role, in the song's tuning, on a free channel; if none is free, a channel is shared, as elsewhere.
+- Q: Which sound and channel? → A: The sound that a part of this role has in the song already, else the usual instrument of the role, in the song's tuning; on a free channel, or if none is free, on a shared
+  one, as elsewhere. In a song that leaves its sounds to the DAW (MG-3552) the new part does so too.
 - Q: How is it a proposal? → A: It is stored as a candidate beside the song and listed under `studio proposals`. Accepting it is the existing command.
 - Q: Does it use an AI model? → A: No, only the built-in engines; nothing leaves the machine.
+
+### Session 2026-12-13
+
+Found with `/speckit-clarify`; answered with documented, reversible defaults (no owner question needed).
+
+- Q: The song has a pad already, and a second one is asked for? → A: It gets a name with a number ("pad 2") and the sound of the first one.
+- Q: What if the chosen engine can't write a section? → A: The app uses its usual replacement engine for that section, as elsewhere, and the answer says so.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -56,6 +64,7 @@ The musician listens to the proposal together with the song before accepting it.
 ### Edge Cases
 
 - A name that another part has, an unknown role, engine or section: refused with the valid choices.
+- An engine that fails for a section: the usual replacement, named in the answer. No note at all: refused.
 - A drum part: on the drum channel, with the drum engines.
 - A song without sections: written over all bars. A song without chords: the engine uses the key.
 

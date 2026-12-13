@@ -21,6 +21,14 @@ Answered with documented, reversible defaults (no owner question needed).
 - Q: What does the report say when nothing changed although it could have? → A: "unchanged", never "regenerated".
 - Q: How are the numbers checked? → A: A separate comparison of the song before and after counts removed, added and changed notes for each track. If a report differs from it, the work is not handed over.
 
+### Session 2026-12-13
+
+Found with `/speckit-clarify`; answered with documented, reversible defaults (no owner question needed).
+
+- Q: What about single locked notes in the chosen bars? → A: They stay, and the notes around them are written again. Only locked sections and bars, or a locked track, can make a request impossible.
+- Q: Which bars does a message name? → A: Bars counted from 1, first and last, as a person reads them in the app: "bars 5-8".
+- Q: Where does the number of notes left out because of locks stand? → A: In the entry of the track and in its line of text, when it is more than 0.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Be told that it can't be done (Priority: P1)
@@ -63,7 +71,7 @@ The musician, or an assistant, reads what a regeneration did before the next ste
 ### Functional Requirements
 
 - **FR-001**: A request in which locks cover all chosen bars on a chosen track MUST be refused with a code, the track, the bars and the locks. The song MUST stay byte-identical.
-- **FR-002**: The report MUST hold one entry for each track: notes removed, notes added, engine, and whether the track changed.
+- **FR-002**: The report MUST hold one entry for each track: notes removed, notes added, engine, notes left out because of locks, and whether the track changed. Bars in all texts count from 1.
 - **FR-003**: The text lines of the report MUST be written from these entries. A line MUST say "regenerated" only when notes changed.
 - **FR-004**: Each report MUST be compared with the two versions by code of its own before the result is handed over; a difference is an error and changes nothing.
 - **FR-005**: The result of every request that worked before MUST stay note for note the same. One exception: a request, or an offline variant, for several tracks of which one is locked for all chosen

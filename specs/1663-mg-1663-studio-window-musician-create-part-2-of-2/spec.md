@@ -22,6 +22,14 @@ Answered with documented, reversible defaults (no owner question needed).
 - Q: Bars beyond the end of the song? → A: Refused with the number of bars the song has.
 - Q: Which engine? → A: The one the part was made with; another can be named.
 
+### Session 2026-12-13
+
+Found with `/speckit-clarify`; answered with documented, reversible defaults (no owner question needed).
+
+- Q: Which notes belong to the chosen bars? → A: Those that start in them. A note that starts before and rings on stays. New notes end at the end of the chosen bars at the latest.
+- Q: How are the bars given on the command line? → A: As in the other commands: `--start-bar 4 --end-bar 8` are the bars 5 to 8 of the app (from 0, the end bar is not included). Names and messages count from 1.
+- Q: In what order do the versions come? → A: In the order of their seeds. None is called the best one.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Compare three versions of some bars (Priority: P1)

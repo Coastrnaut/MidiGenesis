@@ -27,6 +27,13 @@ Answered with documented, reversible defaults (no owner question needed); the fi
 - Q: Volume, pan and echo of the preview tool? → A: Not taken over for MIDI files: they would be written into the song. A song text keeps its volumes as before.
 - Q: Drum tracks? → A: Kick, snare, hats, cymbals and toms get the louder kit, "machine" the electronic one, as in the preview tool. Other names keep the standard kit.
 
+### Session 2026-12-13
+
+Found with `/speckit-clarify`; answered with documented, reversible defaults (no owner question needed).
+
+- Q: What about projects that were saved before this feature? → A: They stay as they are, also in export. Sounds are chosen only when a song text or a MIDI file is read.
+- Q: And sounds that an automatic search (variation of a song) puts on a track? → A: They count as chosen: the search is started by the person, and its result is accepted or not.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Hear the album song as a band (Priority: P1)
