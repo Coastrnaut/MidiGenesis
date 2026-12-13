@@ -17,6 +17,13 @@ work is done. Evaluated on 2026-12-12 at the lead's request.
 - [ ] CHK006 - Does each planted file of ledger criterion AC-2 have a scenario with its reason? [Traceability, Spec §US1]
 - [ ] CHK007 - Is the boundary to the engineering-ledger lint and to other id kinds stated? [Scope, Spec §Assumptions]
 
+## Questions added on 2026-12-13
+
+- [ ] CHK008 - Is it clear whether the letter case of `From:` matters, as it is for `source`? [Consistency, Spec §FR-003, §FR-004]
+- [ ] CHK009 - Is it said whether text may follow the id in a `source:` line? [Clarity, Spec §FR-003]
+- [ ] CHK010 - Is it said when an empty rules folder is a failure now that the files are on main? [Coverage, Amendment 001 §A-001]
+- [ ] CHK011 - Is it said how a code block is recognised and that a note is one line long? [Clarity, Spec §FR-006, §Edge Cases]
+
 ## Notes
 
 - Fixed while evaluating: a missing folder named by the option contradicted the zero-files rule (spec Edge Cases against
