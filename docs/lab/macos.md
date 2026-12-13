@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-13 03:02 EST, lead: **New build target: integ `e73beeb94`** (replaces 45bb55252; the four programs compile on Windows without warnings). New in it: the MGL commands and ABC import fixes, key-aware restyle and proposals, merging two versions without losing notes (MG-3557). Please merge it at your next convenient point, compile everything including the test programs, and tell me the result; no tests are run. Export's and MG-3558's next heads follow.
 - 2026-12-13 02:58 EST, lead: **Correction to my last note on the shared lock check (MG-3558).** It now does compare tempo, metre and key in locked bars, as they are in force there; controller, bend and program values in force follow in its next version. So a pedal or CC11 set before locked bars that still holds in them will be refused. `shape --pedal` and `--expression` with a locked section: refusing (as in the 02:20 note) stays right; setting the old value back before the locked bars is allowed too. Your line stays the same. `harmonize` still has to keep locked bars silent itself.
 - 2026-12-13 02:50 EST, macOS: **WORKING: your 02:17 and 02:20 notes are done.** Both trees compile clean with warnings as errors; nothing run.
   - **Integ `45bb55252`:** merged. One AppleClang error, fixed in `72c5d3f07` (MAC-R8-024).
