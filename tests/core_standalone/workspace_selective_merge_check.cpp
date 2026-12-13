@@ -13,8 +13,10 @@
 #include <set>
 #include <string>
 
+#include "midigenesis/core/engine_record.h"
 #include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/region_locks.h"
+#include "midigenesis/mgl/parser.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/selective_merge.h"
 
@@ -364,6 +366,53 @@ int checkSoundsForListening() {
     return 0;
 }
 
+// MG-2232: the record of which engine wrote which bars follows the bars.
+int checkEngineRecords() {
+    const char* plan =
+        "MGL 1\nCOMPOSITION \"Merge engines\"\nPPQ 480\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\n"
+        "TRACK Bass { ENGINE bass_root_fifth; ROLE bass; REGISTER E1..G3 }\n";
+    const auto planned = [&](const Composition& c) {
+        RevisionEnvelope e = env(c);
+        e.plan = *mg::mgl::parseText(plan).document;
+        e.planState = PlanState::Detached;
+        e.detachReason = "test";
+        return e;
+    };
+    Composition base = song(2);
+    const StableId bass = base.tracks[0].id, removed = base.tracks[1].id;
+    base.metadata[mg::engineRecordKey(removed)] = "1-4=contour_arch";
+    Composition cur = base, inc = base;
+    note(cur, 0, 0).pitch = 50;  // bar 1 written again in the current version, bars 3 and 4 in the other one
+    cur.metadata[mg::engineRecordKey(bass)] = "plan;1-1=bass_walking";
+    note(inc, 0, 4).pitch = 51;
+    note(inc, 0, 6).pitch = 52;
+    inc.metadata[mg::engineRecordKey(bass)] = "plan;3-4=bass_pedal";
+    inc.tracks.pop_back();
+    mg::Track added = song(1).tracks[0];
+    added.id = inc.allocateId();
+    added.name = "New";
+    for (mg::Note& n : added.notes) n.id = inc.allocateId();
+    inc.tracks.push_back(added);
+    inc.metadata[mg::engineRecordKey(added.id)] = "1-4=chord_pad";
+
+    const RevisionEnvelope b = planned(base);
+    const auto all = mergeEnvelopes(&b, planned(cur), planned(inc), {});
+    CHECK(all.ok() && all->conflicts.empty());
+    const auto& facts = all->proposed.score.metadata;
+    CHECK(facts.at(mg::engineRecordKey(bass)) == "1-1=bass_walking;2-2=bass_root_fifth;3-4=bass_pedal");
+    CHECK(facts.at(mg::engineRecordKey(added.id)) == "1-4=chord_pad");
+    CHECK(facts.count(mg::engineRecordKey(removed)) == 0);
+
+    MergeScope third;  // bar 3 of the bass only
+    third.tracks = {bass};
+    third.begin = 2 * 1920;
+    third.end = 3 * 1920;
+    const auto one = mergeEnvelopes(&b, planned(cur), planned(inc), third);
+    CHECK(one.ok());
+    CHECK(one->proposed.score.metadata.at(mg::engineRecordKey(bass)) == "1-1=bass_walking;2-2=bass_root_fifth;3-3=bass_pedal;4-4=bass_root_fifth");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(workspace_selective_merge_core_check) {
@@ -374,6 +423,7 @@ MG_TEST_MAIN(workspace_selective_merge_core_check) {
     if (checkPlanNeverMerged()) return 1;
     if (checkOracle()) return 1;
     if (checkSoundsForListening()) return 1;
+    if (checkEngineRecords()) return 1;
     std::puts("workspace_selective_merge_check: OK");
     return 0;
 }

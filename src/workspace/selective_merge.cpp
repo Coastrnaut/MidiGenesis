@@ -7,6 +7,7 @@
 
 #include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/region_locks.h"
+#include "midigenesis/mgl/engine_coverage.h"
 #include "midigenesis/workspace/scope_check.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/workspace/branch_switch.h"
@@ -263,6 +264,42 @@ std::vector<StableId> mergePreviewSounds(Composition& merged, const Composition&
     return changed;
 }
 
+std::string engineInBar(const std::vector<EngineBars>& bars, int bar) {
+    for (const EngineBars& b : bars)
+        if (bar >= b.from && bar <= b.to) return b.engine;
+    return {};
+}
+
+// MG-2232: which engine wrote which bars stands in the plan and in the metadata of the song, not in the track. A bar that only the
+// other version changed gets the engine of that version.
+void mergeEngineBars(Composition& merged, const RevisionEnvelope& base, const RevisionEnvelope& current, const RevisionEnvelope& incoming,
+                     const MergeScope& scope) {
+    if (!base.plan || !current.plan || !incoming.plan) return;
+    for (const Track& track : merged.tracks) {
+        const Track* before = trackOf(base.score, track.id);
+        const Track* ours = trackOf(current.score, track.id);
+        const Track* theirs = trackOf(incoming.score, track.id);
+        if (!theirs || !trackInScope(scope, track.id) || (ours && ours->locked)) continue;
+        std::optional<std::vector<EngineBars>> was = std::vector<EngineBars>{}, now = was;
+        if (before) was = mgl::engineBars(*base.plan, base.score, *before);
+        if (ours) now = mgl::engineBars(*current.plan, current.score, *ours);
+        const auto other = mgl::engineBars(*incoming.plan, incoming.score, *theirs);
+        if (!was || !now || !other) continue;  // a record that cannot be read
+        std::vector<EngineBars> result;
+        bool changed = false;
+        for (int bar = 1; bar <= merged.totalBars(); ++bar) {
+            std::string engine = engineInBar(*now, bar);
+            const std::string old = engineInBar(*was, bar), fresh = engineInBar(*other, bar);
+            if (fresh != old && engine == old && inRegion(scope, merged.timeMap.barToTick(bar - 1))) {
+                engine = fresh;
+                changed = true;
+            }
+            if (!engine.empty()) appendEngineBars(result, {engine, bar, bar});
+        }
+        if (changed) mgl::setEngineBars(*current.plan, merged, track, result);
+    }
+}
+
 void sortConflicts(std::vector<MergeConflict>& c) {
     std::sort(c.begin(), c.end(), [](const MergeConflict& a, const MergeConflict& b) {
         if (a.kind != b.kind) return a.kind < b.kind;
@@ -370,6 +407,7 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
             continue;
         }
         if (t) forgetPreviewSound(R.score, *t);  // MG-3552
+        R.score.metadata.erase(engineRecordKey(id));  // MG-2232
         (void)applyMergeValue(R, MergeItemKind::Track, std::to_string(id), MergeValue{});
         out.applied.push_back("track:" + std::to_string(id));
     }
@@ -408,6 +446,7 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* base, const RevisionE
         const std::string item = "track:" + std::to_string(id);
         if (std::find(out.applied.begin(), out.applied.end(), item) == out.applied.end()) out.applied.push_back(item);
     }
+    mergeEngineBars(R.score, *base, current, incoming, scope);
     // 4. The plan is never merged.
     auto planOf = [](const RevisionEnvelope& e) {
         MergeValue v;
