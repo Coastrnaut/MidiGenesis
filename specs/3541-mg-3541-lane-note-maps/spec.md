@@ -10,6 +10,15 @@
 
 The owner, 2026-12-12: "i want to be able to build large comprehesive multlayered songs for an album in ableton ... export like 20 layers for each midi file ... 20 or 30 reusable instrutment configs in ableton ... i also need the midis to have more channels".
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: In which order are map and range applied? → A: The map first; the range speaks about the keys that the instrument receives.
+- Q: How long before a note is a key switch played? → A: A 32nd note before it or at the song's start, for a 32nd note. This is the same rule as in the production export.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Notes that fit the instrument (Priority: P1)

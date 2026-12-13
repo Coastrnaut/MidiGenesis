@@ -10,6 +10,18 @@
 
 The owner, 2026-12-12: "i want to be able to build large comprehesive multlayered songs for an album in ableton ... export like 20 layers for each midi file ... 20 or 30 reusable instrutment configs in ableton ... i also need the midis to have more channels".
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: What happens to a part without a lane? → A: It is written after the lanes, so no music is lost, and the report names it.
+- Q: Which channel do the lanes use? → A: All use channel 1, the one a fresh instrument listens to. The request to keep sounds restores the parts' channels and program changes.
+- Q: When are two notes one doubled note? → A: Same key, different parts of one lane, starts not more than a 64th note apart. Inside one part nothing is joined.
+- Q: May two parts share a lane because they have the same role? → A: No. A role fills a free lane only; words and assignments may put several parts on one lane on purpose.
+- Q: How does a song plan say that it is for a DAW? → A: By the word `REPEAT` in its channel setting; the exact form is in the plan documents. Nothing is derived from the number of tracks.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One file for the DAW set (Priority: P1)

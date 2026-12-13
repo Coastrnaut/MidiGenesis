@@ -10,6 +10,15 @@
 
 The owner, 2026-12-12: "i want to be able to build large comprehesive multlayered songs for an album in ableton ... export like 20 layers for each midi file ... 20 or 30 reusable instrutment configs in ableton ... i also need the midis to have more channels".
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Does the stored layout follow the file it came from? → A: No. The album keeps its own copy, so a later change of the file cannot change the album.
+- Q: Are empty lanes kept? → A: Yes, always, because the point is the same set of tracks for every song.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Export the album (Priority: P1)

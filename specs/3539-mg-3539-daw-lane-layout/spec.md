@@ -10,6 +10,15 @@
 
 The owner, 2026-12-12: "i want to be able to build large comprehesive multlayered songs for an album in ableton ... export like 20 layers for each midi file ... 20 or 30 reusable instrutment configs in ableton ... i also need the midis to have more channels".
 
+## Clarifications
+
+### Session 2026-12-12
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Where do the musician's own layouts live? → A: In files that the musician names. The program has no hidden folder for them; `list` shows the shipped ones and, with a folder, the files in it.
+- Q: What holds the words that recognise a part? → A: Each lane has a list of phrases. A phrase fits when all its words are in the part's name, in any order and in any letter case.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One layout for every song (Priority: P1)
