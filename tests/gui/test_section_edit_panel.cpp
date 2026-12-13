@@ -180,6 +180,41 @@ private slots:
         QCOMPARE(undoDepth(doc), depth + 1);
     }
 
+    // MG-1160: delete is one undo step that brings everything back; the only section cannot be deleted.
+    void deleteAndUndo() {
+        StudioDocument doc;
+        doc.setComposition(song(), "load");
+        const Composition before = doc.comp();
+        const int depth = undoDepth(doc);
+        SectionEditPanel panel(&doc);
+        auto* op = panel.findChild<QComboBox*>("sectionEditOperation");
+        auto* notes = panel.findChild<QComboBox*>("sectionEditNotePolicy");
+        notes->setCurrentIndex(1);  // "stay in place" from an earlier edit does not matter for a delete
+        op->setCurrentIndex(op->findText(QStringLiteral("Delete with its bars")));
+        panel.setSection(1);
+        QVERIFY(!notes->isEnabled());
+        QVERIFY(!panel.findChild<QComboBox*>("sectionEditHarmonyPolicy")->isEnabled());
+        QVERIFY(!panel.findChild<QComboBox*>("sectionEditTarget")->isEnabled());
+        QVERIFY(!panel.findChild<QSpinBox*>("sectionEditValue")->isEnabled());
+        QVERIFY2(panel.preview(), qPrintable(panel.summaryText()));
+        QVERIFY(panel.summaryText().contains("Delete section 'verse'"));
+        QVERIFY(same(doc.comp(), before));
+        QVERIFY(panel.commit());
+        QCOMPARE(doc.comp().sections.size(), std::size_t(2));
+        QCOMPARE(doc.comp().tracks[0].notes.size(), std::size_t(4));
+        QCOMPARE(undoDepth(doc), depth + 1);
+        doc.undo();
+        QVERIFY(same(doc.comp(), before));
+        doc.redo();
+        panel.setSection(0);
+        QVERIFY(panel.preview());
+        QVERIFY(panel.commit());
+        const Composition last = doc.comp();
+        QVERIFY(!panel.preview());
+        QVERIFY(panel.summaryText().contains("section.last_section"));
+        QVERIFY(same(doc.comp(), last));
+    }
+
     void resizeAndSplitUseBars() {
         StudioDocument doc;
         doc.setComposition(song(), "load");
