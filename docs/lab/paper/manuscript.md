@@ -1469,8 +1469,8 @@ How to read the table:
 | RR, lines RR-1 to RR-5 | 540: 120, 60, 30, 300 and 30 | 540 | 540; in RR-3 and RR-5, 55 songs and 5 refused plans | none | 87.18 (0): 27.21, 5.52, 17.06, 20.71 and 16.69 | RR-1, accepted plans, tools minus direct: +0.300 over 60 pairs (49 against 31 accepted), 90% interval 0.158 to 0.426 by methods 8 and 10. Verdict by its fixed criterion (lower limit above 0): "T1 replicated". RR-2 to RR-5 are extra samples with no primary; they are not scored yet |
 | RR add-on lines, RR-6B to RR-9C | RR-6B 60 cells; three more lines | 42 | 42 | RR-6B: 18 cells not run, stopped by its spending cap. RR-7C, RR-8D and RR-9C not run (funds) | 4.04 (0) | None; descriptive only |
 | P3, more RR seeds | Seeds 33-38; 240 cells for seeds 33-36 | 240 | 240 | Seeds 37 and 38 not run (funds) | 57.30 (0.44) | Same estimate as RR-1, apart from it, with no verdict set: +0.333 over 120 pairs (100 against 60 accepted), 90% interval 0.239 to 0.419 by method 10 and 0.240 to 0.418 by method 8 |
-| Protocol O, with the O-min arm | 40 O and 40 O-min songs; arm F is 40 earlier attempts (batch M3) | 80 | 80: O 33 songs, O-min 32; 15 plans cut off at the output limit (7 and 8) | none of the 80; the production batches planned after them were not run | 48.68 (0); arm F added no new cost | Completed songs, O minus F, 40 pairs: not computed in this version. The O against O-min pilot estimate is not computed either |
-| P2, more O and O-min pairs | 150 songs, 75 pairs | 150 | 150: O 44 songs, O-min 49; 57 plans cut off at the output limit (31 and 26) | none | 76.15 (0) | O against O-min within P2: not computed in this version |
+| Protocol O, with the O-min arm | 40 O and 40 O-min songs; arm F is 40 earlier attempts (batch M3) | 80 | 80: O 33 songs, O-min 32; 15 plans cut off at the output limit (7 and 8) | none of the 80; the production batches planned after them were not run | 48.68 (0); arm F added no new cost | Completed songs, O minus F: +0.100 over 40 pairs (33 against 29), 90% interval -0.022 to 0.222 by method 10 and -0.015 to 0.215 by method 8. Pilot, O minus O-min: +0.025 over 40 pairs (33 against 32), -0.094 to 0.144 and -0.087 to 0.138. No verdict is set |
+| P2, more O and O-min pairs | 150 songs, 75 pairs | 150 | 150: O 44 songs, O-min 49; 57 plans cut off at the output limit (31 and 26) | none | 76.15 (0) | Completed songs, O minus O-min: -0.067 over 75 pairs (44 against 49), 90% interval -0.157 to 0.025 by method 10 and -0.154 to 0.023 by method 8. No verdict is set |
 | plan16k, plan limit of 16,000 tokens | 20 songs | 20 | 20: 19 songs, 1 refused plan | none; one dry run was refused before any send | 13.60 (0) | None |
 | P1-a, production, output limit 8,192 | Rows 1-73 of 300 | 73 | 73: 48 songs, 25 plans cut off at the output limit | none | 58.44 (0) | None |
 | P1-b, production, output limit 16,384 | Rows 74-300 of 300 | 116 | 116 songs | 111 songs (rows 190-300) not run (funds) | 140.13 (0.12) | None |
@@ -1484,10 +1484,16 @@ How to read the table:
   pairs, 0.218 to 0.392 by method 10. RR-1 and P3 pooled, a labelled sensitivity row: +0.322 over 180 pairs, 0.244 to 0.395. All
   these studies use the same 30 development prompts and one model, so the pairs of one prompt are not independent and the
   intervals may be too narrow. The result says which plans the validator accepts, not how the music sounds.
-- **Not computed.** This concerns protocol O and P2, and the pooled row that their protocols allow (O with P2).
-  The analysis plans were written without opening a result file. No stored output of these analyses was found. Some counts
+- **Protocol O and P2 were computed on 2026-12-13** (rulings §247, §248) from the run logs, the result files and the song lists. Every interval includes
+  zero, so these studies do not show a difference in completed songs, and they do not show that the arms are equal. O with
+  P2, a labelled sensitivity row: -0.035 over 115 pairs, -0.106 to 0.036. A song fails here when its plan fails, and the plan is made before the
+  roles are called. So completion says little about offering tools to the roles, which is the difference between O and
+  O-min. The O songs cost 1.18 USD per completed song in O and 1.30 in P2, the O-min songs 0.30 and 0.39.
+- **Not computed.** The truncated-send counts need the raw request logs, which were not read. The guards and the metric
+  profile of protocol O are not reported here either.
+  The analysis plans were written without opening a result file. Some counts
   were seen before any analysis: the accepted plans of T1b's first line (rulings §27; its plan discloses this), the accepted plans by tool limit
-  (`findings/RP-242-outcomes.tsv`), and the song count of arm F (protocol O, amendment O1). Doing them now is a separate, recorded step. The song counts per arm above are counts
+  (`findings/RP-242-outcomes.tsv`), and the song count of arm F (protocol O, amendment O1). The song counts per arm above are counts
   only. They are not an estimate of a difference between arms.
 - **Second attempts.** T2 had 22 songs refused for credit before any token. Each was run again as attempt 2. P3 had 2 cells
   run twice and P1-b had 1 row run twice (host restart or credit refusal). Each unit counts once, and the cost
