@@ -208,3 +208,4 @@ tests/fixtures/claude_cli/*.jsonl text eol=lf
 tests/fixtures/r6_corpus_census/** -text
 # MG-1117: byte-unchanged copies of the C13, C15, C16 literature records (sha256 in pins.json, checked by style-band-sources)
 tests/fixtures/style-bands/literature/** -text
+tests/midi/song_text/*.mid binary

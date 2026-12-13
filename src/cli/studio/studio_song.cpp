@@ -27,6 +27,7 @@
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/orchestration/lead_composer.h"
@@ -305,6 +306,7 @@ Json planJson(const orch::PlanAttemptView& v, const std::string& source) {
     if (!v.flags.empty()) p["flags"] = analysis::songFlagsJson(v.flags);  // MG-1982: these three only when there is something to say
     if (!v.translation.empty()) p["translation"] = orch::planTranslationJson(v.translation);
     if (const std::string used = orch::planValuesUsedText(v.translation); !used.empty()) p["from_plan"] = used;  // MG-1280 amendment 001
+    if (const std::string added = orch::planAddedText(v.translation); !added.empty()) p["added"] = added;  // MG-3546 amendment 001
     if (!v.repair.empty()) p["repair"] = orch::planRepairJson(v.repair);
     return p;
 }
@@ -663,6 +665,7 @@ R cmdSongCreate(Invocation& inv) {
     out["revision"]["id"] = head->revision.id.str();
     out["revision"]["content_hash"] = head->revision.envelopeHash;
     if (const auto flags = analysis::songFlags(head->envelope.score); !flags.empty()) out["flags"] = analysis::songFlagsJson(flags);  // MG-1982: of the finished song
+    if (const std::string mixed = exporter::channelConflictText(head->envelope.score); !mixed.empty()) out["shared_channels"] = mixed;  // MG-3546 amendment 001
     out["specialists"] = orch::songSpecialistsJson(orch::songSpecialistsWithoutRoles());  // MG-3517
     if (prm["out"].isString()) {
         const auto smf = midi::writeSmf(midi::compositionToSmf(head->envelope.score));
@@ -786,6 +789,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
         "available": {"type": "array", "items": {"type": "string"}}}},
     "abandoned": {"type": "array", "items": {"type": "string"}},
     "flags": {"type": "array", "items": {"type": "object"}, "description": "from generate on, when the finished song has no notes, a silent section or the like; counts_apart true: not a success"},
+    "shared_channels": {"type": "string", "description": "once the song is made, when tracks with different instruments share a MIDI channel: a sentence that names the first two"},
     "specialists": {"type": "array", "items": {"type": "object"}, "description": "once the song is made: role, run and reason of the harmony, percussion, counterpoint and expression specialists"},
     "output": {"type": "object"}, "plan_output": {"type": "object"}}})js";
 

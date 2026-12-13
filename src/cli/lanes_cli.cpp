@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/composer/song_text.h"
 #include "midigenesis/core/exit_codes.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
@@ -286,6 +287,7 @@ int cmdRemove(const cli::ParsedOptions& p) {
 // ---------------- export (MG-3540) ----------------
 Result<Composition> loadSong(const std::string& path) {
     if (path.size() > 7 && path.substr(path.size() - 7) == ".mgproj") return loadProject(path);
+    if (songtext::isSongTextPath(path)) return songtext::loadScore(path, std::cerr);  // MG-3545
     auto bytes = midi::readFileBytes(path);
     if (!bytes.ok()) return bytes.error();
     auto smf = midi::readSmf(bytes.value());

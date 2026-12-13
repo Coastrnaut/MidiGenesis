@@ -18,6 +18,7 @@ struct FluidMockState {
     std::map<std::string, int> ints;
     std::vector<std::pair<int, int>> programs;  // (channel, program)
     std::vector<std::pair<int, int>> banks;     // (channel, bank)
+    std::vector<std::pair<int, int>> channelTypes;  // (channel, type)
     std::vector<std::string> sfloaded;
     int noteOns = 0, noteOffs = 0, ccs = 0, bends = 0;
     std::set<std::pair<int, int>> sounding;
@@ -49,6 +50,7 @@ inline int sfload(void*, const char* path, int) {
 }
 inline int programChange(void*, int ch, int p) { mockState().programs.push_back({ch, p}); return 0; }
 inline int bankSelect(void*, int ch, int b) { mockState().banks.push_back({ch, b}); return 0; }
+inline int setChannelType(void*, int ch, int type) { mockState().channelTypes.push_back({ch, type}); return 0; }
 inline int noteon(void*, int ch, int key, int vel) {
     ++mockState().noteOns;
     mockState().channelsWithNotes.insert(ch);
@@ -96,6 +98,7 @@ inline void* mockResolve(const char* name, const std::string& omit = {}) {
         {"fluid_synth_cc", reinterpret_cast<void*>(&cc)},
         {"fluid_synth_pitch_bend", reinterpret_cast<void*>(&pitchBend)},
         {"fluid_synth_write_float", reinterpret_cast<void*>(&writeFloat)},
+        {"fluid_synth_set_channel_type", reinterpret_cast<void*>(&setChannelType)},
         {"fluid_version_str", reinterpret_cast<void*>(&versionStr)},
     };
     auto it = table.find(name);

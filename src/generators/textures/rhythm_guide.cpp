@@ -247,8 +247,10 @@ Result<std::vector<Note>> additiveDrumPattern(const AdditiveDrumSpec& spec, cons
     for (int b = spec.startBar; b < spec.startBar + spec.bars; ++b) bars.push_back(b);
     auto starts = additiveStarts(spec.groups, spec.unit, tm, bars);
     if (!starts) return R::fail(starts.error().code, starts.error().message);
+    const int k = spec.hatsPerUnit;
+    if (k < 1 || k > 4 || spec.unit % k != 0) return R::fail("rhythm.bad_hats", "hats per unit must be 1..4 and divide the unit");
     const auto& gs = starts.value();
-    const Tick dur = std::min<Tick>(60, spec.unit);
+    const Tick dur = std::min<Tick>(60, spec.unit / k);
     std::vector<Note> out;
     for (int b : bars) {
         const Tick t0 = tm.barToTick(b);
@@ -258,6 +260,7 @@ Result<std::vector<Note>> additiveDrumPattern(const AdditiveDrumSpec& spec, cons
             if (group) out.push_back(Note{0, t0 + o, dur, gm::Kick, o == 0 ? 110 : 96});
             if (o == gs.back()) out.push_back(Note{0, t0 + o, dur, gm::Snare, 100});
             out.push_back(Note{0, t0 + o, dur, gm::ClosedHat, group ? 84 : 66});
+            for (int j = 1; j < k; ++j) out.push_back(Note{0, t0 + o + j * (spec.unit / k), dur, gm::ClosedHat, 58});
         }
     }
     std::stable_sort(out.begin(), out.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch < b.pitch; });
@@ -283,6 +286,108 @@ Result<std::vector<Note>> applyAdditiveAccents(const std::vector<Note>& notes, c
         if (std::find(gs.begin(), gs.end(), in) != gs.end()) n.velocity = std::clamp(n.velocity + accent, 1, 127);
     }
     return out;
+}
+
+namespace {
+bool isKickPitch(int p) { return p == 35 || p == 36; }
+bool isSnarePitch(int p) { return p == 38 || p == 40; }
+bool isHatPitch(int p) { return p == 42 || p == 44 || p == 46; }
+}  // namespace
+
+Result<AdditiveHitCount> countAdditiveHits(const std::vector<Note>& notes, const std::vector<int>& groups, Tick unit, const TimeMap& tm) {
+    using R = Result<AdditiveHitCount>;
+    std::vector<int> bars;
+    for (const auto& n : notes) {
+        if (n.start < 0) return R::fail("rhythm.bad_tick", "a note starts before tick 0");
+        const int b = tm.tickToBar(n.start).bar;
+        if (std::find(bars.begin(), bars.end(), b) == bars.end()) bars.push_back(b);
+    }
+    std::sort(bars.begin(), bars.end());
+    auto starts = additiveStarts(groups, unit, tm, bars);
+    if (!starts) return R::fail(starts.error().code, starts.error().message);
+    const auto& gs = starts.value();
+    AdditiveHitCount c;
+    for (const auto& n : notes) {
+        const bool onGroup = std::find(gs.begin(), gs.end(), tm.tickToBar(n.start).tickInBar) != gs.end();
+        if (isKickPitch(n.pitch)) { ++c.kicks; c.kickAccents += onGroup ? 1 : 0; }
+        else if (isSnarePitch(n.pitch)) ++c.snares;
+        else if (isHatPitch(n.pitch)) { ++c.hats; c.hatAccents += onGroup ? 1 : 0; }
+    }
+    return c;
+}
+
+Result<std::vector<Note>> rewriteAdditiveHats(const std::vector<Note>& drums, const AdditiveDrumSpec& spec, const TimeMap& tm) {
+    auto pat = additiveDrumPattern(spec, tm);
+    if (!pat) return pat;
+    const Tick a = tm.barToTick(spec.startBar), z = tm.barToTick(spec.startBar + spec.bars);
+    std::vector<Note> out;
+    for (const auto& n : drums)
+        if (!(isHatPitch(n.pitch) && n.start >= a && n.start < z)) out.push_back(n);
+    for (const auto& n : pat.value())
+        if (isHatPitch(n.pitch)) out.push_back(n);
+    std::stable_sort(out.begin(), out.end(), [](const Note& x, const Note& y) { return x.start != y.start ? x.start < y.start : x.pitch < y.pitch; });
+    return out;
+}
+
+Result<AdditiveGroupingComparison> compareAdditiveGroupings(const AdditiveDrumSpec& base, const std::vector<int>& groupsA,
+                                                            const std::vector<int>& groupsB, const TimeMap& tm,
+                                                            const std::vector<std::pair<std::string, std::vector<Note>>>& parts) {
+    using R = Result<AdditiveGroupingComparison>;
+    AdditiveGroupingComparison cmp;
+    cmp.groupsA = groupsA;
+    cmp.groupsB = groupsB;
+    auto side = [&](const std::vector<int>& groups, std::vector<AdditiveRolePlaces>& roles, AdditiveHitCount& count) -> Status {
+        AdditiveDrumSpec spec = base;
+        spec.groups = groups;
+        auto pat = additiveDrumPattern(spec, tm);
+        if (!pat) return Status::fail(pat.error().code, pat.error().message);
+        auto starts = additiveMeter(groups, spec.unit);
+        if (!starts) return Status::fail(starts.error().code, starts.error().message);
+        const std::vector<Tick>& gs = starts.value();
+        auto cnt = countAdditiveHits(pat.value(), groups, spec.unit, tm);
+        if (!cnt) return Status::fail(cnt.error().code, cnt.error().message);
+        count = cnt.value();
+        auto uniq = [](std::vector<Tick> v) {
+            std::sort(v.begin(), v.end());
+            v.erase(std::unique(v.begin(), v.end()), v.end());
+            return v;
+        };
+        auto place = [&](const std::string& role, std::vector<Tick> stated, std::vector<Tick> placed) {
+            AdditiveRolePlaces r;
+            r.role = role;
+            r.stated = uniq(std::move(stated));
+            r.placed = uniq(std::move(placed));
+            r.atStatedPlaces = r.placed == r.stated;
+            roles.push_back(std::move(r));
+        };
+        std::vector<Tick> kicks, snares, loudHats;
+        for (const auto& n : pat.value()) {
+            const Tick in = tm.tickToBar(n.start).tickInBar;
+            if (isKickPitch(n.pitch)) kicks.push_back(in);
+            if (isSnarePitch(n.pitch)) snares.push_back(in);
+            if (isHatPitch(n.pitch) && n.velocity >= 84) loudHats.push_back(in);
+        }
+        place("kick", gs, kicks);
+        place("snare", {gs.back()}, snares);
+        place("hats", gs, loudHats);
+        for (const auto& [name, notes] : parts) {
+            auto acc = applyAdditiveAccents(notes, groups, spec.unit, tm);
+            if (!acc) return Status::fail(acc.error().code, acc.error().message);
+            std::vector<Tick> raised, statedHere;
+            for (std::size_t i = 0; i < notes.size(); ++i) {
+                const Tick in = tm.tickToBar(notes[i].start).tickInBar;
+                if (acc.value()[i].velocity > notes[i].velocity) raised.push_back(in);
+                if (std::find(gs.begin(), gs.end(), in) != gs.end() && notes[i].velocity < 127) statedHere.push_back(in);
+            }
+            place(name, statedHere, raised);  // a part is stated only where it has a note on a group start
+        }
+        return okStatus();
+    };
+    if (auto st = side(groupsA, cmp.a, cmp.countA); !st) return R::fail(st.error().code, st.error().message);
+    if (auto st = side(groupsB, cmp.b, cmp.countB); !st) return R::fail(st.error().code, st.error().message);
+    for (std::size_t i = 0; i < cmp.a.size() && i < cmp.b.size(); ++i)
+        if (cmp.a[i].placed != cmp.b[i].placed) cmp.differ.push_back(cmp.a[i].role);
+    return cmp;
 }
 
 }  // namespace mg::gen

@@ -9,6 +9,7 @@
 #include <set>
 #include <tuple>
 
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/preprocess_v2.h"
 #include "midigenesis/theory/theory.h"
 
@@ -743,7 +744,7 @@ Result<VoicedPassage> voicedPassageFromComposition(const Composition& c, std::ve
         PassageVoice v;
         v.name = nameCount[t.name] > 1 ? t.name + "#" + std::to_string(i) : t.name;
         v.track = i;
-        const auto res = instrumentForTrack(t.role, t.program);
+        const auto res = instrumentInSong(c, t.role, t.program);  // MG-3547
         if (res.profile) {
             v.low = res.profile->low;
             v.high = res.profile->high;
