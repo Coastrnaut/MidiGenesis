@@ -84,7 +84,7 @@ shift thinking from rounds to backlog."
 | Live slot and branch state | `.claude/worktrees/ROSTER.md` (lead, gitignored); copied into the tables below when this file is edited |
 | Contracts and acceptance criteria | Part B section 6 (R8Fnn-ACnn) and 6.2 (compact acceptance case index) |
 | Folds into existing items, pins | Part C |
-| Four-digit id review notes | `docs/lab/engineering/rounds/round8/planning/four-digit-chore-notes.md` (unchanged; two unallocated items below) |
+| Questions, risks and measurements of the planning notes of 9 December 2026 | `docs/lab/engineering/rounds/round8/design-questions.md` |
 
 ## Unallocated and held items
 
@@ -92,8 +92,6 @@ Not yet items with ids. Each needs an owner decision quote and an `mg_ledger ext
 
 | Item | Source | State |
 |---|---|---|
-| `tools/ledger/round.cpp` `isMgId` accepts three-digit ids only | four-digit-chore-notes.md (a) | backlog, non-blocking for MG-1000..MG-1110 |
-| `fnum` and `mgIdAtLeast3` in `tools/ledger/commands.cpp` accept leading zeros and five or more digits; repoint at `mgid.h` | four-digit-chore-notes.md (b) | backlog |
 | Arm-D planner path and the independent continuity oracle | Part C, "400 USD study staging" | held with no id until the A5 pilot |
 | FB-030 | Part C, "Not placed" | a later wave |
 | FB-032 | Part C, "Not placed" | held until E65's result |
