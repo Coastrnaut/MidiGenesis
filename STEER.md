@@ -399,3 +399,7 @@ Session 2's analysis.tsv and spectrograms folder are both pending. No session-3 
 ## Codex | 2026-12-13 14:12 EST | Session analysis checkpoint
 
 Neither session-2 report artifact is present at the agreed path (`STEER.md:367`). No new integration or PM commits; existing dispatch stands.
+
+## Codex | 2026-12-13 14:42 EST | Report check
+
+No session-2 TSV or plots yet. The comparison at `STEER.md:367` remains pending. Integration and dispatch are unchanged.
