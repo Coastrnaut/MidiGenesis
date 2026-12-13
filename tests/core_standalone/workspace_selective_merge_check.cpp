@@ -915,6 +915,34 @@ int checkOnlyUsableAnswers() {
     CHECK(some.size() == 1 && some[0].options == std::vector<C>({C::KeepCurrent, C::TakeIncoming}));
     const auto done = answered(later, C::TakeIncoming);
     CHECK(done.ok() && *trackIn(done.value(), open.tracks[1].id) == theirs.tracks[1]);
+
+    // The other version removed a track with locked music that nobody changed: one question, and every offered answer keeps it.
+    Composition lockedTrack = open, lockedNote = open, lockedBar = open;
+    lockedTrack.tracks[1].locked = true;
+    note(lockedNote, 1, 3).locked = true;
+    CHECK(mg::setRegionLocks(lockedBar, {lock}).ok());
+    for (const Composition& here : {lockedTrack, lockedNote, lockedBar}) {
+        const StagedMerge staged = mergeOf(here, here, withoutTrack(here, 1));
+        const auto asked = conflictRows(staged);
+        CHECK(asked.size() == 1 && asked[0].key == trackKey(open.tracks[1].id) && asked[0].reason == "locked");
+        CHECK(std::find(asked[0].options.begin(), asked[0].options.end(), C::TakeIncoming) == asked[0].options.end());
+        for (const C choice : asked[0].options) {
+            const auto kept = answered(staged, choice);
+            CHECK(kept.ok() && *trackIn(kept.value(), open.tracks[1].id) == here.tracks[1]);
+        }
+    }
+
+    // One note that both versions moved out of a bar, which the current version locked afterwards: it cannot go back there.
+    Composition mine = open, other = open;
+    note(mine, 1, 0).start = 5000;
+    mine.tracks[1].sortEvents();
+    note(other, 1, 0).start = 6000;
+    other.tracks[1].sortEvents();
+    CHECK(mg::setRegionLocks(mine, {lock}).ok());
+    const StagedMerge moved = mergeOf(open, mine, other);
+    const auto single = conflictRows(moved);
+    CHECK(single.size() == 1 && single[0].options == std::vector<C>({C::KeepCurrent, C::TakeIncoming}));
+    for (const C choice : single[0].options) CHECK(answered(moved, choice).ok());
     return 0;
 }
 
