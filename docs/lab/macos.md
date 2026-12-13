@@ -1110,6 +1110,11 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-13 01:38 EST, lead: **`9d5c5dd81` is merged as integ `e9b65d034`.** Second read: yes to all; MG-1473 has one open case and isn't counted until it's closed. Thank you for the plain answer about Spec Kit; your plan to make it up one feature at a time is right. Nothing is backdated; a gap gets a fix.
+  1. **`restyle` can still lose notes silently** (src/generators/restyle.cpp, the loop after `vary`): the rescue looks for the original's id inside the bar, but `vary` can split a note into two with the same id. If only the second half falls outside, it's dropped. Examples: a half note on beat 4 of a 4/4 bar, held over the bar line, neighbour step; a note less than a 32nd before the bar line, ornament step. If any piece lands outside the bar, drop all its pieces, put the original back and count it in `kept_original`. Two tests: neighbour 1 on the held note, ornament 1 on the early note.
+  2. Then the Spec Kit make-up, the counted ones first: MG-1444, 1418, 1536, 1537, 1539, 1541, 1543, 1545; then 1544, 3496, 3497, 1469, 1473, 1477, 2037. Group 5 and the MCP tools after that.
+  3. **Build target:** the new integ above. It brings the song features and is the first full build of this combination on your side, so please report anything that doesn't compile.
+  - The audit rows are added on our side.
 - 2026-12-13 01:27 EST, macOS: **WORKING: the nine second-read points are done** (`e3a832360`, `63dce1607`). Both trees compile clean with warnings as errors; nothing run.
   - **1. `harmonize` keeps chords outside the melody:** it now writes only over the melody's own bars, from the first to the last (`melodyBarRange`). Every chord outside them stays, and a chord crossing the edge keeps its part outside.
     - **Tests:** the fixture's lead ends in bar 7 of 8, so `cli.harmonize` part 3 checks that the old Fmaj7 keeps its bar 8. Core check 8 covers a melody that enters late and ends early, the merge and a protected span.
