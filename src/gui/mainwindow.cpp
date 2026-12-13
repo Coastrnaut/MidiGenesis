@@ -1689,10 +1689,10 @@ Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options
     if (!bytes.ok() && midi::isOverLimit(bytes.error().code)) return refuseOverLimit(bytes.error());
     if (!bytes.ok()) return refuse("import.not_midi", tr("could not be read"));
     auto opened = midi::openSong(bytes.value(), path.toStdString(), options);
-    if (!opened.ok() && midi::isOverLimit(opened.error().code)) return refuseOverLimit(opened.error());
     if (!opened.ok()) {  // MG-1604: the person decides whether to open what can be read of a damaged file
         options.lenient = true;
         opened = midi::openSong(bytes.value(), path.toStdString(), options);
+        if (!opened.ok() && midi::isOverLimit(opened.error().code)) return refuseOverLimit(opened.error());
         if (!opened.ok()) return refuse("import.not_midi", tr("is not a standard MIDI file"));
         const auto hasNotes = [](const Track& t) { return !t.notes.empty(); };
         if (std::none_of(opened->song.tracks.begin(), opened->song.tracks.end(), hasNotes))

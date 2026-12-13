@@ -91,6 +91,14 @@ void TestImportDamaged::asksBeforeOpening() {
     QCOMPARE(edit::canonicalEventHash(w.document()->comp()), before);
     QCOMPARE(w.document()->revisionToken(), token);
 
+    // Broken bytes that look like a text of more than 1 MiB: the same question, not a refusal because of a limit.
+    QVERIFY(save(path, damagedFile({0x00, 0xFF, 0x01, 0xC0, 0x80, 0x01})));
+    answer(false);
+    st = w.importMidiFileCommand();
+    QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("import.cancelled"));
+    QVERIFY2(details.contains("6 bytes could not be read"), qPrintable(details));
+    QVERIFY(save(path, damagedFile({0x00, 0x90, 64, 90, 0x00})));
+
     answer(true);
     st = w.importMidiFileCommand();
     QVERIFY2(st.ok(), st.ok() ? "" : st.error().message.c_str());

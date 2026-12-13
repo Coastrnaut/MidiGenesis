@@ -79,8 +79,10 @@ struct TrackRead {
     bool sawEnd = false;
 };
 // Reads the events from `pos` up to the end mark or `end`. `totalEvents` counts over all tracks. After a failure `t` holds the events
-// before it. Both readers use this function, so their limits are the same.
-Status readTrack(const std::vector<std::uint8_t>& b, const ReadLimits& lim, std::size_t pos, std::size_t end, std::size_t& totalEvents, TrackRead& t) {
+// before it. Both readers use this function, so their limits are the same. With `rescue` a text or system message that is longer than
+// the rest of the track is damage before it is over a limit.
+Status readTrack(const std::vector<std::uint8_t>& b, const ReadLimits& lim, std::size_t pos, std::size_t end, std::size_t& totalEvents, TrackRead& t,
+                 bool rescue = false) {
     Tick tick = 0;
     std::uint8_t running = 0;
     while (pos < end) {
@@ -103,8 +105,9 @@ Status readTrack(const std::vector<std::uint8_t>& b, const ReadLimits& lim, std:
             const std::size_t lenAt = pos;
             auto len = readVlq(b, pos, end);
             if (!len) return len.error();
-            if (len.value() > lim.maxMetaBytes) return Status::fail("midi.meta_too_large", atOffset(overLimit("meta event exceeds size limit", len.value(), lim.maxMetaBytes, "bytes"), lenAt));
-            if (len.value() > end - pos) return Status::fail("midi.truncated", atOffset("meta length exceeds track", end));
+            const bool fits = len.value() <= end - pos;
+            if (len.value() > lim.maxMetaBytes && (fits || !rescue)) return Status::fail("midi.meta_too_large", atOffset(overLimit("meta event exceeds size limit", len.value(), lim.maxMetaBytes, "bytes"), lenAt));
+            if (!fits) return Status::fail("midi.truncated", atOffset("meta length exceeds track", end));
             e.data.assign(b.begin() + static_cast<std::ptrdiff_t>(pos), b.begin() + static_cast<std::ptrdiff_t>(pos + len.value()));
             pos += len.value();
             running = 0;  // meta/sysex cancel running status
@@ -118,8 +121,9 @@ Status readTrack(const std::vector<std::uint8_t>& b, const ReadLimits& lim, std:
             const std::size_t lenAt = pos;
             auto len = readVlq(b, pos, end);
             if (!len) return len.error();
-            if (len.value() > lim.maxMetaBytes) return Status::fail("midi.sysex_too_large", atOffset(overLimit("SysEx exceeds size limit", len.value(), lim.maxMetaBytes, "bytes"), lenAt));
-            if (len.value() > end - pos) return Status::fail("midi.truncated", atOffset("SysEx length exceeds track", end));
+            const bool fits = len.value() <= end - pos;
+            if (len.value() > lim.maxMetaBytes && (fits || !rescue)) return Status::fail("midi.sysex_too_large", atOffset(overLimit("SysEx exceeds size limit", len.value(), lim.maxMetaBytes, "bytes"), lenAt));
+            if (!fits) return Status::fail("midi.truncated", atOffset("SysEx length exceeds track", end));
             e.data.assign(b.begin() + static_cast<std::ptrdiff_t>(pos), b.begin() + static_cast<std::ptrdiff_t>(pos + len.value()));
             pos += len.value();
             running = 0;
@@ -179,8 +183,16 @@ Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& li
         if (!t.sawEnd) return R::fail("midi.missing_eot", atOffset("track " + std::to_string(f.tracks.size()) + " lacks End Of Track", end));
         if (lim.refuseDataAfterEot && t.next != end)
             return R::fail("midi.data_after_eot", atOffset("data after End Of Track in track " + std::to_string(f.tracks.size()), t.next));
+        f.bytesLeftOut += end - t.next;
         pos = end;
         f.tracks.push_back(std::move(t.track));
+    }
+    while (pos + 8 <= b.size()) {
+        if (b[pos] == 'M' && b[pos + 1] == 'T' && b[pos + 2] == 'r' && b[pos + 3] == 'k') ++f.tracksLeftOut;
+        const std::uint32_t clen = be32(b, pos + 4);
+        pos += 8;
+        if (clen > b.size() - pos) break;
+        pos += clen;
     }
     return f;
 }
@@ -189,7 +201,9 @@ Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& li
 Result<LenientSmf> readSmfLenient(const std::vector<std::uint8_t>& b, const ReadLimits& lim) {
     auto strict = readSmf(b, lim);
     const bool midiHeader = b.size() >= 14 && b[0] == 'M' && b[1] == 'T' && b[2] == 'h' && b[3] == 'd';
-    if (!strict && (isOverLimit(strict.error().code) || !midiHeader)) return strict.error();
+    // A message length over the limit can be damage: the track is read again below, and a message that is really so long is refused there.
+    const bool messageLength = !strict && (strict.error().code == "midi.meta_too_large" || strict.error().code == "midi.sysex_too_large");
+    if (!strict && ((isOverLimit(strict.error().code) && !messageLength) || !midiHeader)) return strict.error();
     const std::size_t named = be16(b, 10);
     const int division = be16(b, 12);
     if (be16(b, 8) > 1 || division == 0 || (division & 0x8000)) return strict.error();  // also refused by the strict reader
@@ -241,13 +255,13 @@ Result<LenientSmf> readSmfLenient(const std::vector<std::uint8_t>& b, const Read
         std::size_t end = leadsOn ? declared : following;
         const std::size_t eventsBefore = totalEvents;
         TrackRead t;
-        Status read = readTrack(b, lim, start, end, totalEvents, t);
+        Status read = readTrack(b, lim, start, end, totalEvents, t, true);
         const bool lengthRight = (t.sawEnd && t.next == declared) || (leadsOn && following >= declared);
         if (!lengthRight && end != following) {  // the length spans another track: read again, only up to that one
             end = following;
             totalEvents = eventsBefore;
             t = {};
-            read = readTrack(b, lim, start, end, totalEvents, t);
+            read = readTrack(b, lim, start, end, totalEvents, t, true);
         }
         if (!read && isOverLimit(read.error().code)) return read.error();
         if (!lengthRight) lost("midi.chunk_length_wrong", name + "its length is wrong", track, header + 4, 1);
@@ -266,7 +280,10 @@ Result<LenientSmf> readSmfLenient(const std::vector<std::uint8_t>& b, const Read
     if (found != named)
         lost("midi.track_count_wrong", "the header names " + std::to_string(named) + " tracks, the file has " + std::to_string(found), -1, 10,
              found > named ? found - named : named - found);
-    if (found > 1) r.file.format = 1;
+    if (found > 1 && r.file.format == 0) {
+        lost("midi.format_wrong", "the header says format 0 (one track), the file has " + std::to_string(found) + " tracks", -1, 8, 1);
+        r.file.format = 1;
+    }
     const auto plays = [](const RawTrack& t) { return std::any_of(t.events.begin(), t.events.end(), [](const RawEvent& e) { return e.status < 0xF0; }); };
     if (!strict && std::none_of(r.file.tracks.begin(), r.file.tracks.end(), plays)) return strict.error();
     return r;

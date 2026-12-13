@@ -32,6 +32,10 @@ struct SmfFile {
     // they were added (program changes share the controller rank), so a bank select stays before its program change.
     // Off by default so every other SmfFile (versions 1 and 2) keeps its historical bytes.
     bool bankSelectFirst = false;
+    // Set by readSmf: what it read past without using it (the tracks after the last one the header names, and the bytes after end
+    // marks inside the tracks). Not written.
+    std::size_t tracksLeftOut = 0;
+    std::size_t bytesLeftOut = 0;
 };
 
 struct ReadLimits {
