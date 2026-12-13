@@ -3,6 +3,8 @@
 
 #include <algorithm>
 #include <array>
+#include <filesystem>
+#include <system_error>
 #include <utility>
 
 #include "midigenesis/core/fs.h"
@@ -75,6 +77,23 @@ std::string titleText(const std::string& raw) {
 
 }  // namespace
 
+bool isOverLimit(const std::string& code) {
+    for (const char* limit : {"io.too_large", "midi.too_large", "midi.too_many_tracks", "midi.too_many_events", "midi.tick_overflow",
+                              "midi.meta_too_large", "midi.sysex_too_large"})
+        if (code == limit) return true;
+    return false;
+}
+
+Result<std::vector<std::uint8_t>> readMidiFile(const std::string& path, std::size_t maxBytes) {
+    auto bytes = readFileBytes(path, maxBytes);
+    if (bytes || bytes.error().code != "io.too_large") return bytes;
+    std::error_code ec;
+    const auto size = std::filesystem::file_size(pathFromUtf8(path), ec);
+    const std::string actual = ec ? "more than " + std::to_string(maxBytes) : std::to_string(size);
+    return Result<std::vector<std::uint8_t>>::fail(
+        "io.too_large", "file exceeds size limit: " + actual + " bytes, limit " + std::to_string(maxBytes) + " bytes");
+}
+
 std::string titleFromFile(const SmfFile& file, const std::string& path) {
     std::string title;
     if (!file.tracks.empty())
@@ -124,7 +143,7 @@ Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::s
 }
 
 Result<OpenedSong> openSongFile(const std::string& path) {
-    auto bytes = readFileBytes(path);
+    auto bytes = readMidiFile(path);
     if (!bytes) return bytes.error();
     return openSong(bytes.value(), path);
 }

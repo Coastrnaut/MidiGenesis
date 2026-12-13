@@ -22,9 +22,14 @@ struct OpenedSong {
     int format = 1;
 };
 
+// MG-1601: whether an error code of the reader means that the file is over one of its limits (the message then has both numbers).
+bool isOverLimit(const std::string& code);
+// readFileBytes, but a file that is too large is refused with its size and the limit.
+Result<std::vector<std::uint8_t>> readMidiFile(const std::string& path, std::size_t maxBytes = ReadLimits().maxFileBytes);
+
 // Errors of readSmf and smfToComposition. `path` (UTF-8) only gives the title when the file has none.
 Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::string& path = {});
-// Also errors of readFileBytes (io.*).
+// Also errors of readMidiFile (io.*).
 Result<OpenedSong> openSongFile(const std::string& path);
 
 // MG-1657: the name of the first track; when there is none (or it is "Untitled"), the file name without its extension, and

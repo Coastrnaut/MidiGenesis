@@ -158,7 +158,7 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
             return finish(std::move(r), std::move(score).take(), path);
         }
         case LegacyFormat::Midi: {
-            auto bytes = midi::readFileBytes(path);
+            auto bytes = midi::readMidiFile(path);
             if (!bytes.ok()) return readFail<LegacyRead>(bytes.error());
             r.sourceSha256 = sha256Hex(bytes.value());
             auto opened = midi::openSong(bytes.value(), path);

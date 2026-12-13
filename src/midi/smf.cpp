@@ -29,6 +29,11 @@ namespace {
 // MG-1038 (R8F11-AC05 product side): every reader refusal ends with " at offset N", the 0-based file offset by the
 // rule of the independent SMF oracle (MG-1037); error codes are unchanged.
 std::string atOffset(const std::string& msg, std::size_t off) { return msg + " at offset " + std::to_string(off); }
+// MG-1601: the actual value and the limit. specs/1601-mg-1601-song-import-musician-create-cap-0220-part-2/contracts/limits.md
+template <class A, class L>
+std::string overLimit(const char* what, A actual, L limit, const char* unit) {
+    return std::string(what) + ": " + std::to_string(actual) + " " + unit + ", limit " + std::to_string(limit) + " " + unit;
+}
 }  // namespace
 
 Result<std::uint32_t> readVlq(const std::vector<std::uint8_t>& b, std::size_t& pos, std::size_t end) {
@@ -64,7 +69,7 @@ int dataBytesFor(std::uint8_t status) {
 
 Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& lim) {
     using R = Result<SmfFile>;
-    if (b.size() > lim.maxFileBytes) return R::fail("midi.too_large", atOffset("file exceeds size limit", 0));
+    if (b.size() > lim.maxFileBytes) return R::fail("midi.too_large", atOffset(overLimit("file exceeds size limit", b.size(), lim.maxFileBytes, "bytes"), 0));
     if (b.size() < 14) return R::fail("midi.truncated", atOffset("file shorter than MThd header", 0));
     if (!(b[0] == 'M' && b[1] == 'T' && b[2] == 'h' && b[3] == 'd')) return R::fail("midi.bad_header", atOffset("missing MThd chunk", 0));
     std::uint32_t hlen = be32(b, 4);
@@ -77,7 +82,7 @@ Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& li
     if (f.format == 2) return R::fail("midi.unsupported_format", atOffset("SMF format 2 (sequential patterns) is not supported", 8));
     if (div & 0x8000) return R::fail("midi.smpte_division", atOffset("SMPTE time division is not supported", 12));
     if (div == 0) return R::fail("midi.bad_division", atOffset("zero ticks-per-quarter division", 12));
-    if (ntrks > lim.maxTracks) return R::fail("midi.too_many_tracks", atOffset("track count exceeds limit", 10));
+    if (ntrks > lim.maxTracks) return R::fail("midi.too_many_tracks", atOffset(overLimit("track count exceeds limit", ntrks, lim.maxTracks, "tracks"), 10));
     if (f.format == 0 && ntrks != 1) return R::fail("midi.bad_format", atOffset("format 0 must contain exactly one track", 10));
     f.division = div;
     std::size_t pos = 8 + hlen;
@@ -99,9 +104,9 @@ Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& li
             auto d = readVlq(b, pos, end);
             if (!d) return d.error();
             tick += d.value();
-            if (tick > lim.maxTick) return R::fail("midi.tick_overflow", atOffset("absolute tick exceeds limit", eventStart));
+            if (tick > lim.maxTick) return R::fail("midi.tick_overflow", atOffset(overLimit("absolute tick exceeds limit", tick, lim.maxTick, "ticks"), eventStart));
             if (pos >= end) return R::fail("midi.truncated", atOffset("event missing after delta time", end));
-            if (++totalEvents > lim.maxEventsTotal) return R::fail("midi.too_many_events", atOffset("event count exceeds limit", eventStart));
+            if (++totalEvents > lim.maxEventsTotal) return R::fail("midi.too_many_events", atOffset("event count exceeds limit: more than " + std::to_string(lim.maxEventsTotal) + " events", eventStart));
             RawEvent e;
             e.tick = tick;
             std::uint8_t s = b[pos];
@@ -113,7 +118,7 @@ Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& li
                 const std::size_t lenAt = pos;
                 auto len = readVlq(b, pos, end);
                 if (!len) return len.error();
-                if (len.value() > lim.maxMetaBytes) return R::fail("midi.meta_too_large", atOffset("meta event exceeds size limit", lenAt));
+                if (len.value() > lim.maxMetaBytes) return R::fail("midi.meta_too_large", atOffset(overLimit("meta event exceeds size limit", len.value(), lim.maxMetaBytes, "bytes"), lenAt));
                 if (len.value() > end - pos) return R::fail("midi.truncated", atOffset("meta length exceeds track", end));
                 e.data.assign(b.begin() + static_cast<std::ptrdiff_t>(pos), b.begin() + static_cast<std::ptrdiff_t>(pos + len.value()));
                 pos += len.value();
@@ -128,7 +133,7 @@ Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& li
                 const std::size_t lenAt = pos;
                 auto len = readVlq(b, pos, end);
                 if (!len) return len.error();
-                if (len.value() > lim.maxMetaBytes) return R::fail("midi.sysex_too_large", atOffset("SysEx exceeds size limit", lenAt));
+                if (len.value() > lim.maxMetaBytes) return R::fail("midi.sysex_too_large", atOffset(overLimit("SysEx exceeds size limit", len.value(), lim.maxMetaBytes, "bytes"), lenAt));
                 if (len.value() > end - pos) return R::fail("midi.truncated", atOffset("SysEx length exceeds track", end));
                 e.data.assign(b.begin() + static_cast<std::ptrdiff_t>(pos), b.begin() + static_cast<std::ptrdiff_t>(pos + len.value()));
                 pos += len.value();

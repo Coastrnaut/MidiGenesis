@@ -1682,9 +1682,14 @@ Status MainWindow::importMidiFile(const QString& path) {
         statusBar()->showMessage(tr("Not imported: %1 %2. The song is unchanged.").arg(name, why));
         return Status::fail(code, why.toStdString());
     };
-    auto bytes = midi::readFileBytes(path.toStdString());
+    const auto refuseOverLimit = [&](const Error& e) {  // MG-1601
+        return refuse("import.over_limit", tr("is over a limit for MIDI files: %1").arg(QString::fromStdString(e.message)));
+    };
+    auto bytes = midi::readMidiFile(path.toStdString());
+    if (!bytes.ok() && midi::isOverLimit(bytes.error().code)) return refuseOverLimit(bytes.error());
     if (!bytes.ok()) return refuse("import.not_midi", tr("could not be read"));
     auto opened = midi::openSong(bytes.value(), path.toStdString());
+    if (!opened.ok() && midi::isOverLimit(opened.error().code)) return refuseOverLimit(opened.error());
     if (!opened.ok()) return refuse("import.not_midi", tr("is not a standard MIDI file"));
     const midi::ImportReport& report = opened->report;
     int notes = 0;

@@ -3,6 +3,7 @@
 #include "mg_temp_dir.h"
 #include "mg_test_main.h"
 
+#include <chrono>
 #include <cstdio>
 #include <string>
 #include <utility>
@@ -182,6 +183,71 @@ int title() {
     CHECK(fromFile && fromFile->song.title == "take");
     return 0;
 }
+
+// MG-1601. A file with one track that holds exactly `body`.
+Bytes rawFile(const Bytes& body) {
+    Bytes b = {'M', 'T', 'h', 'd', 0, 0, 0, 6, 0, 1, 0, 1, 0x01, 0xE0, 'M', 'T', 'r', 'k'};
+    for (int shift : {24, 16, 8, 0}) b.push_back(static_cast<std::uint8_t>(body.size() >> shift));
+    b.insert(b.end(), body.begin(), body.end());
+    return b;
+}
+bool refusedWith(const Bytes& bytes, const ReadLimits& limits, const std::string& code, const std::string& numbers) {
+    auto r = readSmf(bytes, limits);
+    if (r) return false;
+    std::printf("%s: %s\n", r.error().code.c_str(), r.error().message.c_str());
+    return r.error().code == code && isOverLimit(code) && r.error().message.find(numbers) != std::string::npos &&
+           r.error().message.find(" at offset ") != std::string::npos;
+}
+
+int limits() {
+    const Bytes small = file({line("A", 0, {60, 62, 64}), line("B", 1, {60, 62, 64})});
+    ReadLimits size, tracks, events;
+    size.maxFileBytes = 50;
+    tracks.maxTracks = 2;
+    events.maxEventsTotal = 5;
+    CHECK(refusedWith(small, size, "midi.too_large", ": " + std::to_string(small.size()) + " bytes, limit 50 bytes"));
+    CHECK(refusedWith(small, tracks, "midi.too_many_tracks", ": 3 tracks, limit 2 tracks"));
+    CHECK(refusedWith(small, events, "midi.too_many_events", ": more than 5 events"));
+
+    // The real limits: a message of 1 MiB and one byte, as a text and as a system message.
+    const Bytes length = {0xC0, 0x80, 0x01};  // 1048577
+    CHECK(refusedWith(rawFile({0x00, 0xFF, 0x01, length[0], length[1], length[2]}), {}, "midi.meta_too_large", ": 1048577 bytes, limit 1048576 bytes"));
+    CHECK(refusedWith(rawFile({0x00, 0xF0, length[0], length[1], length[2]}), {}, "midi.sysex_too_large", ": 1048577 bytes, limit 1048576 bytes"));
+    // 4097 events with the longest waiting time between two events.
+    Bytes late;
+    for (int i = 0; i < 4097; ++i) late.insert(late.end(), {0xFF, 0xFF, 0xFF, 0x7F, 0xC0, 0x00});
+    CHECK(refusedWith(rawFile(late), {}, "midi.tick_overflow", " ticks, limit 1099511627776 ticks"));
+    CHECK(!isOverLimit("midi.truncated"));
+
+    // A file that is too large is not read; its size comes from the file system.
+    const mgtest::ScopedTempDir dir("mg-song-limits-");
+    CHECK(dir.ok());
+    const std::string path = pathToUtf8(dir.path() / "large.mid");
+    CHECK(writeFileAtomic(path, small));
+    auto large = readMidiFile(path, 50);
+    CHECK(!large && large.error().code == "io.too_large" && isOverLimit(large.error().code));
+    CHECK(large.error().message.find(": " + std::to_string(small.size()) + " bytes, limit 50 bytes") != std::string::npos);
+    CHECK(readMidiFile(path));
+
+    // 200,000 notes in 16 tracks are read as a song within 60 seconds (a wide bound: build machines are often busy).
+    std::vector<RawTrack> many;
+    for (int t = 0; t < 16; ++t) {
+        std::vector<int> pitches;
+        for (int i = 0; i < 12500; ++i) pitches.push_back(48 + (i * 7 + t) % 36);
+        many.push_back(line("Track " + std::to_string(t + 1), t, pitches));
+    }
+    const Bytes big = file(std::move(many));
+    const auto start = std::chrono::steady_clock::now();
+    auto r = openSong(big, "big.mid");
+    const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    CHECK(r);
+    std::size_t notes = 0;
+    for (const Track& t : r->song.tracks) notes += t.notes.size();
+    std::printf("%zu notes, %zu bytes: %.2f s\n", notes, big.size(), seconds);
+    CHECK(notes == 200000);
+    CHECK(seconds <= 60.0);
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(song_open_check, int argc, char** argv) {
@@ -189,6 +255,7 @@ MG_TEST_MAIN_ARGS(song_open_check, int argc, char** argv) {
     int failed = 1;
     if (name == "bass_role") failed = bassRole();
     else if (name == "title") failed = title();
+    else if (name == "limits") failed = limits();
     else std::fprintf(stderr, "unknown case '%s'\n", name.c_str());
     if (failed == 0) std::printf("song_open_check: %s OK\n", name.c_str());
     return failed;

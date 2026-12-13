@@ -212,7 +212,7 @@ public:
     // MG-1075: File > Import MIDI. Reads a standard MIDI file into the song as one undoable change (MG-1657: title from the
     // name inside the file, else from the file name). Asks first when an unsaved legacy song would be replaced (Save /
     // Discard / Cancel). Refusals, in words with the file name only: import.cancelled (no file chosen or the question
-    // cancelled), import.not_midi, import.empty.
+    // cancelled), import.not_midi, import.empty, import.over_limit (with the actual value and the limit, MG-1601).
     Status importMidiFile(const QString& path);
     Status importMidiFileCommand();  // chooses the file (the provider or the dialog), then importMidiFile
     void setImportPathProvider(std::function<QString()> f) { importPathProvider_ = std::move(f); }

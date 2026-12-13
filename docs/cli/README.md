@@ -101,6 +101,8 @@ import):
 - **Bass** (MG-2234): when no track with notes has a bass program, the lowest track that plays one note at a time, with its middle pitch
   below C3 (MIDI note 48), is imported as the bass. Only its role changes. `midigenesis validate` and `midigenesis_ws import` report it as
   `import.bass_from_register`.
+- **Limits** (MG-1601): 64 MiB, 256 tracks, 4,000,000 events, 1 MiB for one text or system message, time up to 2^40 ticks. A file over a
+  limit is refused; the message has the actual value and the limit.
 
 ## Adherence
 
