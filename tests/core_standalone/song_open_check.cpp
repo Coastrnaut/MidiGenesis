@@ -3,6 +3,7 @@
 #include "mg_temp_dir.h"
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <string>
@@ -248,6 +249,144 @@ int limits() {
     CHECK(seconds <= 60.0);
     return 0;
 }
+
+// MG-1604
+std::vector<std::size_t> trackHeaders(const Bytes& b) {
+    std::vector<std::size_t> at;
+    for (std::size_t i = 0; i + 4 <= b.size(); ++i)
+        if (b[i] == 'M' && b[i + 1] == 'T' && b[i + 2] == 'r' && b[i + 3] == 'k') at.push_back(i);
+    return at;
+}
+std::vector<int> pitchesOf(const Composition& c) {
+    std::vector<int> all;
+    for (const Track& t : c.tracks)
+        for (const Note& n : t.notes) all.push_back(n.pitch);
+    return all;
+}
+// `bytes` is refused by the plain reader and opens in the lenient mode with exactly these notes and losses (code and count, in any order).
+bool rescues(const char* what, const Bytes& bytes, const std::vector<int>& pitches, std::vector<std::pair<std::string, std::size_t>> losses,
+             bool strictRefuses = true) {
+    std::printf("%s\n", what);
+    auto strict = openSong(bytes);
+    auto r = openSong(bytes, {}, {true});
+    if (!r) {
+        std::fprintf(stderr, "  not opened: %s\n", r.error().message.c_str());
+        return false;
+    }
+    std::vector<std::pair<std::string, std::size_t>> found;
+    for (const SmfLoss& loss : r->losses) {
+        std::printf("  %s %zu at %zu: %s\n", loss.code.c_str(), loss.count, loss.offset, loss.message.c_str());
+        found.emplace_back(loss.code, loss.count);
+    }
+    std::sort(found.begin(), found.end());
+    std::sort(losses.begin(), losses.end());
+    return (!strict) == strictRefuses && (!strict || strict->losses.empty()) && pitchesOf(r->song) == pitches && found == losses;
+}
+bool refusedAlike(const Bytes& bytes) {
+    auto strict = openSong(bytes);
+    auto lenient = openSong(bytes, {}, {true});
+    return !strict && !lenient && strict.error().code == lenient.error().code && strict.error().message == lenient.error().message;
+}
+
+int lenient() {
+    const Bytes good = file({line("A", 0, {60, 62, 64}), line("B", 1, {72, 74})});
+    const std::vector<int> all = {60, 62, 64, 72, 74};
+    const std::vector<std::size_t> headers = trackHeaders(good);
+    CHECK(headers.size() == 3 && good[headers[1] + 7] + std::size_t{8} + headers[1] == headers[2] && good[11] == 3);
+    CHECK(rescues("undamaged", good, all, {}, false));
+    CHECK(projectText(openSong(good)->song) == projectText(openSong(good, {}, {true})->song));
+
+    // A wrong length: too short, too long, far too long, and one that spans the next track.
+    const std::size_t lengthAt = headers[1] + 7, lastTrack = good.size() - headers[2];
+    for (const std::size_t length : {good[lengthAt] - std::size_t{3}, good[lengthAt] + std::size_t{5}, good[lengthAt] + lastTrack}) {
+        Bytes b = good;
+        CHECK(length < 256);
+        b[lengthAt] = static_cast<std::uint8_t>(length);
+        CHECK(rescues("wrong length", b, all, {{"midi.chunk_length_wrong", 1}}));
+    }
+    Bytes b = good;
+    b[headers[1] + 4] = 0x7F;
+    CHECK(rescues("huge length", b, all, {{"midi.chunk_length_wrong", 1}}));
+
+    // The file ends inside the last note-off: two bytes and the end mark (4 bytes) are gone, three bytes of the note-off are left.
+    b = good;
+    b.resize(good.size() - 6);
+    CHECK(rescues("cut file", b, all, {{"midi.chunk_length_wrong", 1}, {"midi.track_cut", 3}, {"midi.open_note_closed", 1}}));
+    // Two notes are still open when the track breaks off; they end at its last event.
+    const Bytes note = {0x00, 0x90, 60, 90, 0x83, 0x60, 0x80, 60, 0};  // a quarter note (480 ticks)
+    b = note;
+    b.insert(b.end(), {0x00, 0x90, 64, 90, 0x83, 0x60, 0x90, 67, 90, 0x83, 0x60});
+    b = rawFile(b);
+    CHECK(rescues("open notes", b, {60, 64, 67}, {{"midi.track_cut", 2}, {"midi.open_note_closed", 2}}));
+    auto open = openSong(b, {}, {true});
+    CHECK(open->report.danglingNoteOns == 2 && open->report.hasWarning("import.dangling_note_on"));
+    CHECK(open->song.tracks.size() == 1 && open->song.tracks[0].notes[1].end() == 2 * kQuarter);
+
+    CHECK(rescues("no end mark", rawFile(note), {60}, {{"midi.track_end_missing", 1}}));
+    b = note;
+    b.insert(b.end(), {0x00, 0xFF, 0x2F, 0x00, 1, 2, 3});
+    CHECK(rescues("bytes after the end mark", rawFile(b), {60}, {{"midi.bytes_skipped", 3}}, false));
+
+    // The header: too few tracks, too many, a wrong length.
+    b = good;
+    b[11] = 2;
+    CHECK(rescues("too few tracks named", b, all, {{"midi.track_count_wrong", 1}}, false));
+    b[11] = 5;
+    CHECK(rescues("too many tracks named", b, all, {{"midi.track_count_wrong", 2}}));
+    for (const std::uint8_t length : {std::uint8_t{0}, std::uint8_t{9}}) {
+        b = good;
+        b[7] = length;
+        CHECK(rescues("header length", b, all, {{"midi.header_length_wrong", 1}}));
+    }
+
+    // Bytes between two tracks are skipped and counted; a chunk of another kind is no loss.
+    b = good;
+    b.insert(b.begin() + static_cast<std::ptrdiff_t>(headers[2]), {0, 1, 2, 3, 4});
+    CHECK(rescues("bytes between tracks", b, all, {{"midi.bytes_skipped", 5}}));
+    b = good;
+    b.insert(b.begin() + static_cast<std::ptrdiff_t>(headers[2]), {'X', 'F', 'I', 'H', 0, 0, 0, 2, 7, 7});
+    CHECK(rescues("another chunk", b, all, {}, false));
+
+    // A track that cannot be read from its first event: the other one is kept.
+    b = good;
+    b[headers[1] + 9] = 0xF5;
+    CHECK(rescues("broken track", b, {72, 74}, {{"midi.track_cut", good[lengthAt]}}));
+
+    // Still refused, with the same error: limits, other kinds of file, nothing to read.
+    CHECK(refusedAlike(rawFile({0x00, 0xFF, 0x01, 0xC0, 0x80, 0x01})));
+    CHECK(refusedAlike(rawFile({0x00, 0xF0, 0xC0, 0x80, 0x01})));
+    CHECK(refusedAlike(rawFile({0x00, 0xF5, 0x00})));
+    CHECK(refusedAlike({'n', 'o', 't', ' ', 'm', 'i', 'd', 'i'}));
+    b = good;
+    b[9] = 2;  // format
+    CHECK(refusedAlike(b));
+    b = good;
+    b[12] = b[13] = 0;  // time division
+    CHECK(refusedAlike(b));
+    ReadLimits two, few;
+    two.maxTracks = 2;
+    few.maxEventsTotal = 5;
+    b = good;
+    b[11] = 2;  // the header is within the limit, the tracks found are not
+    CHECK(readSmf(b, two));
+    auto refused = readSmfLenient(b, two);
+    CHECK(!refused && refused.error().code == "midi.too_many_tracks");
+    refused = readSmfLenient(good, few);
+    CHECK(!refused && refused.error().code == "midi.too_many_events");
+
+    // The import into a song folder lists the losses, and is refused without the option.
+    const mgtest::ScopedTempDir dir("mg-song-lenient-");
+    CHECK(dir.ok());
+    const std::string path = pathToUtf8(dir.path() / "damaged.mid");
+    b = good;
+    b.resize(good.size() - 6);
+    CHECK(writeFileAtomic(path, b));
+    CHECK(!ws::readLegacy(path, ws::LegacyFormat::Midi));
+    auto legacy = ws::readLegacy(path, ws::LegacyFormat::Midi, 1, gen::EngineMode::Default, gen::EngineFamily::Declared, {true});
+    CHECK(legacy && legacy->dropped.size() == 3);
+    CHECK(std::any_of(legacy->dropped.begin(), legacy->dropped.end(), [](const ws::DroppedItem& d) { return d.where == "midi.open_note_closed"; }));
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(song_open_check, int argc, char** argv) {
@@ -256,6 +395,7 @@ MG_TEST_MAIN_ARGS(song_open_check, int argc, char** argv) {
     if (name == "bass_role") failed = bassRole();
     else if (name == "title") failed = title();
     else if (name == "limits") failed = limits();
+    else if (name == "lenient") failed = lenient();
     else std::fprintf(stderr, "unknown case '%s'\n", name.c_str());
     if (failed == 0) std::printf("song_open_check: %s OK\n", name.c_str());
     return failed;

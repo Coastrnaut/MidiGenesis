@@ -13,7 +13,6 @@
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/midi/smf.h"
-#include "midigenesis/midi/song_open.h"
 #include "midigenesis/workspace/content_hash.h"
 
 namespace mg::ws {
@@ -133,7 +132,7 @@ std::string importScope(const LegacyRead& r) {
 }
 
 Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std::uint64_t seed, gen::EngineMode engineMode,
-                              gen::EngineFamily family) {
+                              gen::EngineFamily family, const midi::OpenOptions& open) {
     using R = Result<LegacyRead>;
     LegacyRead r;
     r.format = format;
@@ -161,7 +160,7 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
             auto bytes = midi::readMidiFile(path);
             if (!bytes.ok()) return readFail<LegacyRead>(bytes.error());
             r.sourceSha256 = sha256Hex(bytes.value());
-            auto opened = midi::openSong(bytes.value(), path);
+            auto opened = midi::openSong(bytes.value(), path, open);
             if (!opened.ok()) return readFail<LegacyRead>(opened.error());
             r.sourceVersion = "smf format " + std::to_string(opened->format);  // MG-878
             const midi::ImportReport& rep = opened->report;
@@ -169,7 +168,8 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
             if (rep.droppedMeta > 0) r.dropped.push_back({"midi.meta", std::to_string(rep.droppedMeta) + " unsupported meta event(s) not preserved"});
             if (rep.unmatchedNoteOffs > 0)
                 r.dropped.push_back({"midi.unmatched_note_off", std::to_string(rep.unmatchedNoteOffs) + " note-off(s) without a matching note-on ignored"});
-            if (rep.danglingNoteOns > 0)
+            for (const midi::SmfLoss& loss : opened->losses) r.dropped.push_back({loss.code, loss.message});  // MG-1604
+            if (rep.danglingNoteOns > 0 && !open.lenient)
                 r.dropped.push_back({"midi.dangling_note_on", std::to_string(rep.danglingNoteOns) + " note-on(s) without a note-off closed at the track end"});
             std::map<std::string, int> codes;
             for (const auto& w : rep.warnings)

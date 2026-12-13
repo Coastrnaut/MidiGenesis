@@ -16,6 +16,7 @@
 #include "midigenesis/core/result.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/midi/song_open.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/service.h"
 
@@ -53,9 +54,10 @@ struct LegacyRead {
 // MG-891: `engineMode` is the realisation mode of an MGL plan (the --engine-mode of mgl compile); other formats ignore it.
 // MG-897: `family` is the engine family an MGL plan is realised with (ignored for other formats); Declared (the default)
 // leaves the import byte-identical to the import before MG-897.
+// MG-1604: `open` says how a MIDI file is opened (ignored for other formats); the losses of a lenient read are in `dropped`.
 Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std::uint64_t seed = 1,
                               gen::EngineMode engineMode = gen::EngineMode::Default,
-                              gen::EngineFamily family = gen::EngineFamily::Declared);
+                              gen::EngineFamily family = gen::EngineFamily::Declared, const midi::OpenOptions& open = {});
 
 // JSON Pointer paths of object keys present in `original` but absent from `kept` (arrays compared index-wise).
 std::vector<std::string> droppedJsonPaths(const Json& original, const Json& kept);

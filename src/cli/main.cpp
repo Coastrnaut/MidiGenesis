@@ -73,7 +73,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
     static const std::map<std::string, cli::OptionTable> t = {
         {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title"},
                       {"strict", "reuse-theme", "independent-bass", "guard-pad-bass"}}},
-        {"validate", {{}, {}}},
+        {"validate", {{}, {"lenient"}}},
         {"analyze", {{"weights", "brief"}, {"all"}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
         {"export", {{"dir", "name"}, {"no-audio", "replace"}}},
@@ -106,7 +106,7 @@ int usage() {
                  "usage:\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
                  "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N] [--meter N/D] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--guard-pad-bass] --out FILE.mid [--project FILE.mgproj]\n"
-                 "  midigenesis validate FILE.mid\n"
+                 "  midigenesis validate FILE.mid [--lenient]\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
                  "  midigenesis render A.mgproj --ab B.mgproj --out A.wav --out-b B.wav [--match-loudness]   (two versions to compare; matching turns the louder one down)\n"
@@ -298,9 +298,10 @@ int cmdValidate(const Args& a) {
     if (a.positional.size() != 1) return usage();
     auto bytes = midi::readMidiFile(a.positional[0]);
     if (!bytes) return fail(3, bytes.error().message);
-    auto opened = midi::openSong(bytes.value(), a.positional[0]);
+    auto opened = midi::openSong(bytes.value(), a.positional[0], {a.has("lenient")});
     if (!opened) return fail(4, "[" + opened.error().code + "] " + opened.error().message);
     const Composition& song = opened->song;
+    for (const auto& loss : opened->losses) std::cout << "loss [" << loss.code << "] " << loss.message << "\n";  // MG-1604
     for (const auto& w : opened->report.warnings) {
         if (midi::isPlausibilityWarning(w.code)) std::cout << "warning " << midi::describeImportWarning(w) << "\n";  // MG-879
         else std::cout << "warning [" << w.code << "] " << w.message << "\n";

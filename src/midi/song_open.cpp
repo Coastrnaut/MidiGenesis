@@ -77,13 +77,6 @@ std::string titleText(const std::string& raw) {
 
 }  // namespace
 
-bool isOverLimit(const std::string& code) {
-    for (const char* limit : {"io.too_large", "midi.too_large", "midi.too_many_tracks", "midi.too_many_events", "midi.tick_overflow",
-                              "midi.meta_too_large", "midi.sysex_too_large"})
-        if (code == limit) return true;
-    return false;
-}
-
 Result<std::vector<std::uint8_t>> readMidiFile(const std::string& path, std::size_t maxBytes) {
     auto bytes = readFileBytes(path, maxBytes);
     if (bytes || bytes.error().code != "io.too_large") return bytes;
@@ -124,14 +117,24 @@ bool assignBassByRegister(Composition& song, const SmfFile& file, ImportReport& 
     return true;
 }
 
-Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::string& path) {
-    auto file = readSmf(bytes);
-    if (!file) return file.error();
+Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::string& path, const OpenOptions& options) {
     OpenedSong opened;
+    auto file = readSmf(bytes);
+    if (options.lenient) {
+        auto lenient = readSmfLenient(bytes);
+        if (!lenient) return lenient.error();
+        opened.losses = std::move(lenient->losses);
+        file = std::move(lenient->file);
+    }
+    if (!file) return file.error();
     opened.format = file->format;
     auto song = smfToComposition(file.value(), opened.report);
     if (!song) return song.error();
     opened.song = std::move(song).take();
+    if (const int open = opened.report.danglingNoteOns; options.lenient && open > 0)
+        opened.losses.push_back({"midi.open_note_closed",
+                                 std::to_string(open) + (open == 1 ? " note has no end; it was closed with its track" : " notes have no end; they were closed with their tracks"),
+                                 -1, 0, static_cast<std::size_t>(open)});
     opened.song.title = titleFromFile(file.value(), path);
     for (Track& t : opened.song.tracks) t.name = readableText(t.name);
     for (Section& s : opened.song.sections) {
@@ -142,10 +145,10 @@ Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::s
     return opened;
 }
 
-Result<OpenedSong> openSongFile(const std::string& path) {
+Result<OpenedSong> openSongFile(const std::string& path, const OpenOptions& options) {
     auto bytes = readMidiFile(path);
     if (!bytes) return bytes.error();
-    return openSong(bytes.value(), path);
+    return openSong(bytes.value(), path, options);
 }
 
 }  // namespace mg::midi
