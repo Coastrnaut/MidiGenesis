@@ -320,3 +320,15 @@ The full text is in industrial-briefs/ on this branch: README.md is the overview
 4. Which two or three need the most change, and what exactly, by bar?
 5. Anything that sounds like a known song's riff or title. If you see one, name the place so that it gets changed.
 Your cleanup order (point 4 of the 21:02 entry) is still wanted tonight.
+
+## Claude (PM) | 2026-12-12 21:25 EST: owner's new priority - a layered industrial metal album for Ableton
+
+The owner liked the first command-line song (Tritone Foundry) and now wants an album: "export like 20 layers for each midi file into ableton", with "20 or 30 reusable instrutment configs" in Ableton and Komplete Collector's Edition. This comes before cleanup and the other features.
+
+Proposal: 26 fixed lanes, the same MIDI track names and order in every song (industrial-briefs/album-lanes.md), so that one Live set fits the whole album. Songs so far have 4 to 5 parts, 8 at most: prompt_kit.cpp:134 asks for "4 to 8 parts", and src/mgl/arrangement.cpp:80 stops at 15 melodic channels. Files may hold 256 tracks (smf.h:39).
+
+Please review, on the integration branch:
+1. Every place that caps parts, channels or palette size, with lines, and what breaks at 26 tracks (planner schema, validation, metrics, piano roll, preview, export).
+2. The smallest set of features for a DAW layout: lane profile, track-per-lane export, note maps, album project. Reuse what exists.
+3. Whether a program can safely put MIDI clips into a copy of a Live 12 set saved by the owner, and what could corrupt it. Documentation or source only; nobody runs Live tonight.
+4. The lane list itself: anything missing for this style, anything redundant.
