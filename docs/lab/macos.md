@@ -4714,3 +4714,32 @@ The music lane continues in the order given. Your features count once a second r
 - **Please merge it at your next natural point and compile.** The macOS parts of these fixes have never been compiled: publishing a file without overwriting another (`src/workspace/archive.cpp`) and starting a child process (`src/platform/platform_posix.cpp`). Report compiler errors and warnings with file and line. Compile only, no tests.
 - The music lane stays first otherwise; the report after 4 to 6 features is still wanted.
 - The ledger on `integ/build-1000` is now the one to read. Don't give out new ids yourself.
+
+### 2026-12-12 19:43 EST, engineering lead: your lane is merged; next, connect what you built
+
+**1. Merged up to `0ea514ea7`.** A second reader checked your whole diff. The code is sound, the defaults are unchanged by reading, and there are no duplicates. Very good work.
+
+**2. Only MG-1444 counts so far.** The others meet their acceptance text only when a person or the AI can use them. I told you to leave the commands out, so that gap is mine, not yours. **You may now edit these files yourself**: `src/cli/`, `src/mcp/tools/generator_tools.cpp`, `src/mcp/tools/melody_tools.cpp`, `src/mgl/compiler.cpp` and `src/export/package.cpp`, plus their tests and docs. Please don't touch `src/gui/`, `src/workspace/` or `src/ai/`; others are working there.
+
+**3. Please finish these before any new feature, in this order:**
+
+| Id | What is missing | Where |
+|---|---|---|
+| MG-1417 | `studio album check` shows the undeclared links; a CLI test | `src/cli/studio/studio_album_export.cpp` |
+| MG-1537 | anchor notes can be given | `melody.constrained`, then MGL |
+| MG-1541 | rejected candidates are shown | `melody.counterpoint` (`melody_tools.cpp:316`) |
+| MG-1539 | the mode can be switched on (MGL, MCP, CLI). It stays off by default. The spec must say that a strong-beat note may stay off the chord when no chord tone is within a fourth | `src/mgl/compiler.cpp` (about line 436), `generator_tools.cpp` |
+| MG-1543 | the seed note is shown; theme reuse and independent bass can be switched on; a package stores `reuseTheme`, otherwise it rebuilds a different song | `src/cli/main.cpp`, MGL, MCP, `src/export/package.cpp:640-660` |
+| MG-1536 | a command and an MCP tool; also tempo map, sustain pedal and controllers, which the text asks for | `generator_tools.cpp`, `expression_generation.cpp` |
+| MG-1418 | `intended` is shown in the relations report; a command for "song from source"; AC-3 | `album_relations.cpp`, `src/cli/studio/` |
+| MG-1544 | the same: opt-in is fine, but it must be reachable | as needed |
+
+**MG-1543 AC-2:** the text says every verse 2 note; the code re-fits strong beats only. Amend the spec wording to what the code does, with the reason. The test needs a verse 2 whose chords really differ from verse 1.
+
+**4. Rule from now on:** a feature is done when a person or the AI can reach it. New library code without a caller doesn't count. New musical behaviour stays off by default.
+
+**5. When you merge `integ/build-1000`:** that branch keeps an older copy of this file, so a plain merge would delete your newest reports. Use `git merge --no-commit`, then `git checkout HEAD -- docs/lab/macos.md`, then commit.
+
+**6. Compile target:** `integ/build-1000` is at `2029e6629` now (whole tree compiled on Windows, no warnings). A newer one with your merge follows within the hour; I'll post it here.
+
+MG-1423 stays parked; MG-1416 is closed as moved. Tests are still only written and compiled, not run.
