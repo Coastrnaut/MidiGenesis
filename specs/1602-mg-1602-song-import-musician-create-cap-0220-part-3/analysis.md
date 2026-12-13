@@ -20,3 +20,5 @@ Assessed after the code was compiled: 0 findings, only the test run is open.
 | B3 | Inconsistency | LOW | Clarifications, third answer | "The file menu does not estimate" is replaced by amendment 002 | Read both together |
 
 A1 is settled by amendment 001. Requirements 9 and five of the amendments, all with a task. Critical issues: 0.
+
+Converge, 2026-12-13: FR-001 to FR-009 and W-001 to W-005 read against the estimate, its three entries, every reader of a chord that shows or sends it, and the tests: no further gap. A finding of a role names the chord it is about without the mark; it points to a place and does not state the chord. Compile (W8, W15) and test runs are open.
