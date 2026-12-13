@@ -22,6 +22,9 @@ They name lanes and roles only. Which instrument sits on a lane is your choice, 
 
 The first rule that fits decides:
 
+Drum parts come before the others, so a kit always gets its lanes. A drum part and another part never share a lane, unless you
+assign them to one.
+
 1. `--assign "VOICE LINE=18,3=9"`: the part with this name, or with this number in the song, goes to this lane.
 2. **Words.** A phrase of a lane occurs in the part's name ("gtr l" in "GTR L MUTE"). The phrase with the most words wins;
    of two equal ones, the lane that fits the part's sound. "bell" and "bells" are the same word.
@@ -32,7 +35,8 @@ The first rule that fits decides:
 6. Otherwise the part gets its own track after the layout's lanes.
 
 No part is dropped silently. The command prints what needs attention: parts on their own track, notes out of range, and what
-is not written. `--verbose` prints every part and every lane, and `--report FILE.json` saves all of it. For each lane it says what is really on it: a `part`, a `drum split`, a `double` of another
+is not written. `--verbose` prints every part and every lane, and `--report FILE.json` saves all of it. An existing file is
+written over only with `--replace`, and the song and the layout never. For each lane it says what is really on it: a `part`, a `drum split`, a `double` of another
 lane (the same notes) or `empty`. Where two parts of one lane play the same key together, the note is written once, as long as the longer
 one and in the playing style of the louder one; the report counts whose style stayed. To keep both a muted and an open note,
 give the muted ones keys of their own (below).
@@ -44,6 +48,8 @@ give the muted ones keys of their own (below).
   import checklist. Every file starts at bar 1 with its silence, so the clips line up.
 - The lane files hold no tempo and no metre. Take both from one source: the song file or `tempo.mid`. `tempo.mid` has one very
   quiet note over the whole song to carry the tempo map; mute its track.
+- One lane holds one course of each controller. Where two parts of a lane differ, the first part's course is written, and the
+  report names what is not written and what now acts on both parts.
 - Program changes and bank selects are left out, because the sounds live in your set. `--keep-sounds` keeps them.
 - `--keep-empty` also writes the lanes without music. `--exclude-muted` leaves muted parts out.
 - MIDI has 16 channels, a DAW set has as many tracks as you like. With more than 15 lanes besides the drums the channels

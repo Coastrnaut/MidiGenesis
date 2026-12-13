@@ -929,7 +929,9 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     meta["song"] = song;
     const bool lanePack = !opt.laneReport.isNull();
     if (lanePack) {
-        const std::string tempoFile = "tempo.mid";
+        std::string tempoFile = "tempo.mid", lower = songFile;
+        std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+        if (lower == tempoFile) tempoFile = "tempo carrier.mid";  // the song itself is named "tempo"
         if (auto st = write(tempoFile, midi::writeSmf(tempoSmf(p))); !st) { cleanup(); return st.error(); }
         meta["tempo_file"] = tempoFile;
         meta["lane_layout"] = opt.laneReport;

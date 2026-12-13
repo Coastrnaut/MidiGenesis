@@ -3,6 +3,7 @@
 // and specs/3540-mg-3540-lane-export/contracts/lane-export.md. Exit codes (core/exit_codes.h): 0 ok, 2 usage,
 // 3 file problem, 4 not JSON, 5 refused layout.
 #include <algorithm>
+#include <cstdint>
 #include <filesystem>
 #include <iostream>
 #include <map>
@@ -304,11 +305,21 @@ Result<std::vector<exporter::LaneAssignment>> parseAssign(const std::string& tex
     return out;
 }
 
-// Writes the single file; returns an exit code.
-int writeLaneFile(const exporter::LaneSong& lanes, const std::string& song, const std::string& out, bool replace, std::string& sha) {
-    if (isSameFile(pathFromUtf8(song), pathFromUtf8(out))) return lanesFail(exitcode::kIo, "the output is the song itself; choose another file");
+// Why `path` must not be written, or empty. `read` are the files the export reads (the song, the layout).
+std::string pathProblem(const std::string& path, const std::vector<std::string>& read, bool replace) {
+    const fs::path file = pathFromUtf8(path);
+    for (const auto& r : read)
+        if (isSameFile(file, pathFromUtf8(r))) return path + " is the song itself or the layout; choose another file";
     std::error_code ec;
-    if (fs::exists(pathFromUtf8(out), ec) && !replace) return lanesFail(exitcode::kIo, out + " exists; --replace writes over it");
+    if (fs::is_directory(file, ec)) return path + " is a folder";
+    if (fs::exists(file, ec) && !replace) return path + " exists; --replace writes over it";
+    const fs::path parent = file.parent_path();
+    if (!parent.empty() && !fs::is_directory(parent, ec)) return "the folder of " + path + " does not exist";
+    return {};
+}
+
+// Writes the single file; returns an exit code.
+int writeLaneFile(const exporter::LaneSong& lanes, const std::string& out, std::string& sha) {
     const auto built = exporter::buildProductionSmf(lanes.song, exporter::laneProductionOptions(lanes));
     if (!built.ok()) return lanesFail(built.error());
     const auto bytes = midi::writeSmf(built.value().song);
@@ -343,6 +354,8 @@ int cmdExport(const cli::ParsedOptions& p) {
     const std::string dir = value("dir");
     if (p.positional.size() != 1 || value("layout").empty() || out.empty() == dir.empty())
         return lanesFail(exitcode::kUsage, "export needs one song, --layout and either --out FILE.mid or --dir DIR");
+    const bool replace = p.flags.count("replace") > 0;
+    if (!dir.empty() && replace) return lanesFail(exitcode::kUsage, "--replace belongs to --out; a folder is never written over");
     if (!out.empty() && p.values.count("name")) return lanesFail(exitcode::kUsage, "--name belongs to --dir; with --out the file has its name");
     const auto layout = loadLayout(value("layout"));
     if (!layout.ok()) return lanesFail(layout.error());
@@ -361,13 +374,32 @@ int cmdExport(const cli::ParsedOptions& p) {
     const auto lanes = exporter::buildLaneSong(song.value(), layout.value(), options);
     if (!lanes.ok()) return lanesFail(lanes.error());
 
+    // Every path is checked before the first file is written.
+    const std::string report = value("report");
+    std::vector<std::string> read{p.positional[0]};
+    if (value("layout").find_first_of("./\\") != std::string::npos) read.push_back(value("layout"));
+    for (const auto& path : {out, report})
+        if (const std::string problem = path.empty() ? path : pathProblem(path, read, replace); !problem.empty()) return lanesFail(exitcode::kIo, problem);
+    if (!out.empty() && !report.empty() && isSameFile(pathFromUtf8(out), pathFromUtf8(report)))
+        return lanesFail(exitcode::kIo, "--out and --report name the same file");
+    std::optional<std::vector<std::uint8_t>> before;  // the file that --replace writes over
+    std::error_code ec;
+    if (!out.empty() && fs::exists(pathFromUtf8(out), ec)) {
+        auto bytes = midi::readFileBytes(out);
+        if (!bytes.ok()) return lanesFail(exitcode::kIo, bytes.error().message);
+        before = std::move(bytes.value());
+    }
+
     std::string sha;
-    const int rc = out.empty() ? writeLaneFolder(lanes.value(), dir, value("name"), out, sha)
-                               : writeLaneFile(lanes.value(), p.positional[0], out, p.flags.count("replace") > 0, sha);
+    const int rc = dir.empty() ? writeLaneFile(lanes.value(), out, sha) : writeLaneFolder(lanes.value(), dir, value("name"), out, sha);
     if (rc != exitcode::kOk) return rc;
+    if (!report.empty())
+        if (auto st = writeText(report, exporter::laneReportJson(lanes.value()).dump(1) + "\n"); !st.ok()) {
+            if (before) (void)midi::writeFileAtomic(out, *before);
+            else fs::remove_all(pathFromUtf8(out), ec);  // the file or the folder this command has just made
+            return lanesFail(exitcode::kIo, st.error().message);
+        }
     for (const auto& line : exporter::laneReportLines(lanes.value(), p.flags.count("verbose") > 0)) std::cout << line << "\n";
-    if (p.values.count("report"))
-        if (auto st = writeText(value("report"), exporter::laneReportJson(lanes.value()).dump(1) + "\n"); !st.ok()) return lanesFail(exitcode::kIo, st.error().message);
     if (!p.flags.count("verbose") && !p.values.count("report")) std::cout << "every part and lane: --verbose, or --report FILE.json\n";
     int extra = 0;
     for (const auto& l : lanes.value().lanes) extra += l.extra ? 1 : 0;

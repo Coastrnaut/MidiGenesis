@@ -110,12 +110,16 @@ public:
                 }
         if (!lane) return false;
         Target& t = *target(lane->number);
-        if (!t.shares.empty() && !t.phrases.count(phrase)) return false;  // the later rules may find a free lane
+        if (!t.shares.empty() && (!t.phrases.count(phrase) || mixes(t, part))) return false;  // the later rules may find a free lane
         put(part, t, c_.tracks[part].notes, "words");
         t.phrases.insert(phrase);
         return true;
     }
-    // Every note of a drum part goes to the lane of its drum group.
+    // Drums and other parts need different channels and instruments, so no rule puts them on one lane.
+    bool mixes(const Target& t, std::size_t part) const {
+        return std::any_of(t.shares.begin(), t.shares.end(), [&](const Share& s) { return isDrumPart(c_.tracks[s.part]) != isDrumPart(c_.tracks[part]); });
+    }
+    // Every note of a drum part goes to the lane of its drum group; several drum parts share these lanes.
     void byDrumGroup(std::size_t part) {
         std::map<int, std::vector<Note>> perLane;
         std::vector<Note> rest;
@@ -124,7 +128,7 @@ public:
             const auto lane = std::find_if(layout_.lanes.begin(), layout_.lanes.end(), [&](const Lane& l) {
                 return std::find(l.drums.begin(), l.drums.end(), group) != l.drums.end();
             });
-            if (lane == layout_.lanes.end()) rest.push_back(n);
+            if (lane == layout_.lanes.end() || mixes(*target(lane->number), part)) rest.push_back(n);
             else perLane[lane->number].push_back(n);
         }
         for (auto& [number, notes] : perLane) put(part, *target(number), std::move(notes), "drum group", true);
@@ -175,6 +179,7 @@ struct Joined {
     std::vector<Note> notes;
     std::vector<std::size_t> partOf;  // the part whose playing style each note has
     std::vector<bool> several;        // whether several parts play the note
+    int cut = 0;                      // notes that end early because another part plays the key again
 };
 // Two parts that play the same key at the same moment (a layered guitar) give one note. It is as long as the longer one and
 // has the loudness and the playing style of the louder one. Starts up to a 64th note apart count as the same moment. Notes of
@@ -206,6 +211,8 @@ Joined joinNotes(const std::vector<Share>& shares, int ppq, int& doubled) {
             ++doubled;
             continue;
         }
+        const bool otherPart = it != last.end() && it->second.parts != std::set<std::size_t>{x.part};
+        j.cut += otherPart && out[it->second.at].end() > x.note.start ? 1 : 0;
         last[x.note.pitch] = {out.size(), {x.part}};
         out.push_back(x.note);
         j.partOf.push_back(x.part);
@@ -214,8 +221,11 @@ Joined joinNotes(const std::vector<Share>& shares, int ppq, int& doubled) {
     return j;
 }
 
-// Says whose playing style the joined notes of a lane have: an open chord may have won over a muted one.
-void reportStyles(const Composition& c, const LaneTrack& lane, const Joined& j, std::vector<std::string>& lines) {
+// Says which notes end early, and whose playing style the joined notes have: an open chord may have won over a muted one.
+void reportJoined(const Composition& c, const LaneTrack& lane, const Joined& j, std::vector<std::string>& lines) {
+    if (j.cut > 0)
+        lines.push_back("lane " + std::to_string(lane.number) + " " + quoted(lane.name) + ": " + std::to_string(j.cut) +
+                        " notes end early, because another part of the lane plays the same key again");
     std::map<std::size_t, int> kept;  // part -> joined notes with its style
     int several = 0;
     for (std::size_t i = 0; i < j.notes.size(); ++i)
@@ -297,26 +307,33 @@ std::vector<Note> keySwitchNotes(const Composition& c, const Lane& lane, const s
     return out;
 }
 
-// What a controller event moves. Parameter numbers and their data form one course, because they only work together.
+// What a controller event moves. The pitch bend and the parameter numbers with their data form one course: a parameter
+// number sets how far a bend goes.
 std::string courseName(const ControlEvent& e) {
     switch (e.type) {
-        case ControlType::PitchBend: return "pitch bend";
+        case ControlType::PitchBend: return "pitch bend and parameter numbers";
         case ControlType::ChannelPressure: return "channel pressure";
         case ControlType::PolyPressure: return "key pressure";
         case ControlType::ProgramChange: return "program";
         case ControlType::ControlChange: break;
     }
     if (e.a == 0 || e.a == 32) return "bank select";
-    if (e.a == 6 || e.a == 38 || (e.a >= 96 && e.a <= 101)) return "parameter numbers";
+    if (e.a == 6 || e.a == 38 || (e.a >= 96 && e.a <= 101)) return "pitch bend and parameter numbers";
+    if (e.a == 1) return "modulation";
+    if (e.a == 7) return "volume";
+    if (e.a == 10) return "pan";
+    if (e.a == 11) return "expression";
+    if (e.a == 64) return "sustain pedal";
     return "controller " + std::to_string(e.a);
 }
 bool isSound(const std::string& course) { return course == "program" || course == "bank select"; }
 
 // A track holds one course of each controller, so the first part that moves one decides; the report names the others.
-std::vector<ControlEvent> joinControls(const Composition& c, const Target& t, std::vector<std::string>& notes) {
+std::vector<ControlEvent> joinControls(const Composition& c, const Target& t, bool keepSounds, std::vector<std::string>& notes) {
     std::map<std::string, std::pair<std::size_t, std::vector<ControlEvent>>> courses;  // course -> part, events
     const std::string where = "lane " + std::to_string(t.lane.number) + " " + quoted(t.lane.name) + ": ";
     std::set<std::size_t> seen;
+    std::map<std::string, std::size_t> alike;  // course -> parts that have exactly these events
     for (const auto& s : t.shares) {
         if (!seen.insert(s.part).second) continue;
         const std::string part = "part " + std::to_string(s.part + 1) + " " + quoted(partName(c.tracks[s.part]));
@@ -324,15 +341,16 @@ std::vector<ControlEvent> joinControls(const Composition& c, const Target& t, st
         for (const auto& e : c.tracks[s.part].controls) own[courseName(e)].push_back(e);
         for (auto& [course, events] : own) {
             const auto [it, first] = courses.emplace(course, std::pair{s.part, events});
-            if (!first && it->second.second != events && !isSound(course))
+            if (first || it->second.second == events) ++alike[course];
+            else if (keepSounds || !isSound(course))  // without the sounds one line for the whole song says it
                 notes.push_back(where + "the " + course + " of " + part + " is not written (" + std::to_string(events.size()) +
                                 " events), because part " + std::to_string(it->second.first + 1) + " already moves it");
         }
     }
+    std::map<std::size_t, std::string> actsOnAll;  // part -> what it moves for the other parts too
     for (const auto& [course, from] : courses)
-        if (seen.size() > 1 && (course == "pitch bend" || course == "controller 64"))
-            notes.push_back(where + "the " + (course == "pitch bend" ? course : std::string("sustain pedal")) + " of part " +
-                            std::to_string(from.first + 1) + " acts on every part of this lane");
+        if (alike[course] < seen.size() && (keepSounds || !isSound(course))) actsOnAll[from.first] += (actsOnAll.count(from.first) ? ", " : "") + course;
+    for (const auto& [part, what] : actsOnAll) notes.push_back(where + "the " + what + " of part " + std::to_string(part + 1) + " now act on every part of the lane");
     std::vector<ControlEvent> out;
     for (const auto& [course, from] : courses) out.insert(out.end(), from.second.begin(), from.second.end());
     return out;
@@ -413,18 +431,20 @@ Result<LaneSong> buildLaneSong(const Composition& c, const LaneLayout& layout, c
     }
     if (open.empty()) return R::fail("lanes.empty", "the song has no part with notes to export");
 
-    // Assignments, then names, then drum groups, then sounds, then roles; the last two take free lanes only.
+    // Assignments, then drum parts by name and by drum, so that a kit gets its lanes, then the other parts by name, sound and
+    // role; the last two take free lanes only.
     std::erase_if(open, [&](std::size_t i) {
         if (assigned[i] == 0) return false;
         place.put(i, *place.target(assigned[i]), c.tracks[i].notes, "assigned");
         return true;
     });
-    std::erase_if(open, [&](std::size_t i) { return place.byWords(i); });
+    std::erase_if(open, [&](std::size_t i) { return isDrumPart(c.tracks[i]) && place.byWords(i); });
     std::erase_if(open, [&](std::size_t i) {
         if (!isDrumPart(c.tracks[i])) return false;
         place.byDrumGroup(i);
         return true;
     });
+    std::erase_if(open, [&](std::size_t i) { return place.byWords(i); });
     std::erase_if(open, [&](std::size_t i) { return place.bySound(i); });
     for (const std::size_t i : open) place.byRole(i);
 
@@ -449,15 +469,18 @@ Result<LaneSong> buildLaneSong(const Composition& c, const LaneLayout& layout, c
             track.role = first.role;
             track.program = first.program;
             drums = isDrumPart(first);
+            if (std::any_of(t.shares.begin(), t.shares.end(), [&](const Share& s) { return isDrumPart(c.tracks[s.part]) != drums; }))
+                out.notes.push_back("lane " + std::to_string(lane.number) + " " + quoted(lane.name) + ": drums and another part are on one lane, as assigned; all of it is on the " +
+                                    (drums ? "drum channel" : "channel of the lane"));
             if (from) mapKeys(c, *from, t.shares, lane);
             Joined joined = joinNotes(t.shares, c.timeMap.ppq(), lane.doubled);
-            reportStyles(c, lane, joined, out.notes);
+            reportJoined(c, lane, joined, out.notes);
             track.notes = std::move(joined.notes);
             if (from) {
                 countRange(*from, track.notes, lane);
                 switches[out.song.tracks.size()] = keySwitchNotes(c, *from, track.notes, joined.partOf, lane, out.notes);
             }
-            track.controls = joinControls(c, t, out.notes);
+            track.controls = joinControls(c, t, opt.keepSounds, out.notes);
             lane.kind = std::all_of(t.shares.begin(), t.shares.end(), [](const Share& s) { return s.split; }) ? LaneKind::DrumSplit : LaneKind::Part;
             for (const auto& s : t.shares) {
                 lane.parts.push_back(s.part + 1);

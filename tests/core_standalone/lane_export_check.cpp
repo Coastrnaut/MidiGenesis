@@ -1,11 +1,16 @@
 // MG-3540 core.lane_export: every part of a song gets a lane or its own track, no note is lost, layered parts are joined,
 // competing controllers are reported, and the report says what each lane really holds.
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 #include <cstdio>
+#include <filesystem>
+#include <random>
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/paths.h"
 #include "midigenesis/export/lane_export.h"
+#include "midigenesis/midi/smf.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -99,6 +104,112 @@ int soundHints() {
     return 0;
 }
 
+// Names that point to a taken lane never put a later part there, however many there are.
+int takenLanes() {
+    Composition c = emptySong();
+    for (const char* name : {"HARMONY", "COUNTER", "VOICE LINE", "HOOK", "VOICE LINE 2", "Harmony low"}) add(c, name, TrackRole::Other, 0, {{0, 100, 60 + static_cast<int>(c.tracks.size())}});
+    const auto r = buildLaneSong(c, shippedLayout("industrial-26").value());
+    CHECK(r.ok());
+    const int lanes[] = {18, 27, 28, 29, 30, 18};
+    for (std::size_t i = 0; i < 6; ++i) CHECK(laneOf(r.value(), i) == lanes[i]);
+    return 0;
+}
+
+// A kit keeps its lanes; a melodic part with a drum's name does not join it, unless the person says so.
+int drumsApart() {
+    Composition c = emptySong();
+    add(c, "Kick synth", TrackRole::Bass, 0, {{0, 100, 30}});
+    add(c, "KIT", TrackRole::Drums, 9, {{0, 60, 36}, {480, 60, 38}});
+    add(c, "KIT 2", TrackRole::Drums, 9, {{960, 60, 36}});
+    const auto layout = shippedLayout("industrial-26").value();
+    LaneOptions o;
+    auto r = buildLaneSong(c, layout, o);
+    CHECK(r.ok() && laneOf(r.value(), 0) == 9 && lane(r.value(), 1)->notes == 2 && trackOf(r.value(), 1).channel == kPercussionChannel);
+    CHECK(trackOf(r.value(), 9).channel != kPercussionChannel);
+    o.assign = {{"Kick synth", 1}};
+    r = buildLaneSong(c, layout, o);
+    CHECK(r.ok() && laneOf(r.value(), 0) == 1 && r.value().parts[1].lanes.back().first == 27 && laneOf(r.value(), 2) == 28);  // the kicks leave, the snare stays
+    CHECK(lane(r.value(), 2)->notes == 1);
+    o.assign = {{"Kick synth", 1}, {"KIT", 1}};
+    r = buildLaneSong(c, layout, o);
+    CHECK(r.ok() && anyHas(r.value().notes, "drums and another part are on one lane"));
+    return 0;
+}
+
+// What one part of a lane loses to another is in the report.
+int lossesAreNamed() {
+    const auto layout = shippedLayout("industrial-26").value();
+    LaneOptions sounds;
+    sounds.keepSounds = true;
+    Composition c = emptySong();
+    auto& one = add(c, "GTR L MUTE", TrackRole::Guitar, 0, {{0, 960, 40}});
+    one.controls = {{0, ControlType::ControlChange, 7, 60}, {0, ControlType::PitchBend, 100, 0}};
+    auto& two = add(c, "GTR L OPEN", TrackRole::Guitar, 1, {{480, 480, 40}});
+    two.controls = {{0, ControlType::ControlChange, 0, 5}, {0, ControlType::ControlChange, 101, 0}, {0, ControlType::ControlChange, 100, 0},
+                    {0, ControlType::ControlChange, 6, 12}, {480, ControlType::ProgramChange, 31, 0}};
+    const auto r = buildLaneSong(c, layout, sounds);
+    CHECK(r.ok());
+    const auto& lines = r.value().notes;
+    CHECK(anyHas(lines, "1 notes end early, because another part of the lane plays the same key again"));
+    CHECK(anyHas(lines, "the pitch bend and parameter numbers of part 2 \"GTR L OPEN\" is not written (3 events)"));
+    CHECK(anyHas(lines, "volume of part 1 now act on every part"));
+    CHECK(anyHas(lines, "bank select, program of part 2 now act on every part"));
+    for (const auto& e : trackOf(r.value(), 12).controls) CHECK(!(e.type == ControlType::ControlChange && (e.a == 6 || e.a >= 100)));
+
+    Composition both = c;
+    both.tracks[0].controls = {{0, ControlType::ControlChange, 0, 8}, {960, ControlType::ProgramChange, 29, 0}};
+    const auto s = buildLaneSong(both, layout, sounds);
+    CHECK(s.ok() && anyHas(s.value().notes, "the bank select of part 2") && anyHas(s.value().notes, "the program of part 2"));
+    return 0;
+}
+
+// The folder form: metre and tempo changes in the song file and the tempo file only, a note that ends after the last bar,
+// and nothing left behind when a file cannot be written.
+int folderForm() {
+    Composition c = emptySong();
+    c.timeMap.setMeter(2, 7, 8);
+    c.timeMap.setTempo(3840, 90.0);
+    const Tick last = c.endTick();
+    add(c, "LEAD", TrackRole::Lead, 0, {{last - 120, 240, 70}});
+    add(c, "Odd / name", TrackRole::Other, 1, {{0, 100, 50}});
+    const auto lanes = buildLaneSong(c, shippedLayout("industrial-26").value());
+    CHECK(lanes.ok());
+    namespace fs = std::filesystem;
+    const fs::path dir = fs::temp_directory_path() / ("mg_lane_export_" + std::to_string(std::random_device{}()));
+    const mgtest::TempGuard guard(dir);
+    fs::create_directories(dir);
+    auto options = laneProductionOptions(lanes.value());
+    options.name = "TEMPO";
+    options.failAfterFile = "stems.json";
+    CHECK(!exportProductionMidi(lanes.value().song, pathToUtf8(dir), options).ok() && fs::is_empty(dir));
+    options.failAfterFile.clear();
+    const auto r = exportProductionMidi(lanes.value().song, pathToUtf8(dir), options);
+    CHECK(r.ok());
+    const auto metas = [&](const std::string& file, int type) {
+        const auto bytes = midi::readFileBytes(pathToUtf8(dir / "TEMPO" / pathFromUtf8(file)));
+        const auto smf = bytes.ok() ? midi::readSmf(bytes.value()) : Result<midi::SmfFile>(bytes.error());
+        int n = smf.ok() ? 0 : -1;
+        if (smf.ok())
+            for (const auto& t : smf.value().tracks)
+                for (const auto& e : t.events) n += e.isMeta() && e.metaType == type ? 1 : 0;
+        return n;
+    };
+    // The song is named like the tempo file, which therefore has another name; both are there.
+    CHECK(r.value().metadata["tempo_file"].asString() == "tempo carrier.mid");
+    for (const char* file : {"TEMPO.mid", "tempo carrier.mid"}) CHECK(metas(file, 0x51) == 2 && metas(file, 0x58) == 2);
+    for (const char* file : {"stems/17 Lead synth.mid", "stems/27 Odd _ name.mid"}) CHECK(metas(file, 0x51) == 0 && metas(file, 0x58) == 0 && metas(file, 0x2F) == 1);
+
+    // The usual production export of the song has none of this.
+    ProductionOptions usual;
+    usual.name = "usual";
+    const auto u = exportProductionMidi(c, pathToUtf8(dir), usual);
+    CHECK(u.ok() && !u.value().metadata.contains("lane_layout") && !u.value().metadata.contains("tempo_file") && !u.value().metadata["options"].contains("program_changes"));
+    const std::vector<std::string> files = {"usual.mid", "stems/01-LEAD.mid", "stems/02-Odd _ name.mid", "stems.json", "daw_import_checklist.md"};
+    CHECK(u.value().files == files);
+    CHECK(midi::readFileBytes(pathToUtf8(dir / "usual" / "usual.mid")).value() == midi::writeSmf(midi::compositionToSmf(c)));
+    return 0;
+}
+
 int joinedNotes() {
     Composition c = emptySong();
     // The open guitar doubles one chug a little late and longer, and has a note of its own.
@@ -150,8 +261,8 @@ int controllersAndSounds() {
     const auto r = buildLaneSong(c, layout);
     CHECK(r.ok());
     const auto& lines = r.value().notes;
-    CHECK(anyHas(lines, "the pitch bend of part 2 \"GTR L OPEN\" is not written (1 events)"));
-    CHECK(!anyHas(lines, "the controller 7 of"));  // the same events in both parts need no word
+    CHECK(anyHas(lines, "the pitch bend and parameter numbers of part 2 \"GTR L OPEN\" is not written (1 events)"));
+    CHECK(!anyHas(lines, "volume"));  // the same events in both parts need no word
     CHECK(anyHas(lines, "program changes and bank selects are not written"));
 
     // Without the sounds no program change and no bank select is in the file; with them the first part's are.
@@ -212,7 +323,7 @@ int assignmentsAndDoubles() {
 }  // namespace
 
 MG_TEST_MAIN(lane_export_check) {
-    if (albumSong() || soundHints() || joinedNotes() || manyParts() || controllersAndSounds() || assignmentsAndDoubles()) return 1;
+    if (albumSong() || soundHints() || takenLanes() || drumsApart() || lossesAreNamed() || folderForm() || joinedNotes() || manyParts() || controllersAndSounds() || assignmentsAndDoubles()) return 1;
     std::printf("lane_export_check: OK\n");
     return 0;
 }
