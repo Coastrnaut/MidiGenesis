@@ -59,8 +59,8 @@ Every command accepts only the options in its usage line. An unknown or misspell
 value but has none, stops with exit 2 before anything is opened or written; the message names the option and, for a
 near match, the one you probably meant. Every failure prints `error: <message>` on stderr.
 
-A song can also be a MusicXML score (`.musicxml` or `.xml`): `analyze`, `render`, `export`, `midi-export`, `lanes export`,
-`lanes album`, `adherence` and the other `midigenesis` commands that take a MIDI file read it. What a song cannot hold is printed as `score_not_read:` lines on stderr.
+A song can also be a MusicXML score (`.musicxml` or `.xml`): `validate`, `analyze`, `render`, `export`, `midi-export`,
+`lanes export`, `lanes album`, `adherence` and the other `midigenesis` commands that take a MIDI file read it. What a song cannot hold is printed as `score_not_read:` lines on stderr.
 
 ### Generator strategies
 

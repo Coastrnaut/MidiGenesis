@@ -406,6 +406,13 @@ int cmdGenerate(const Args& a) {
 
 int cmdValidate(const Args& a) {
     if (a.positional.size() != 1) return usage();
+    if (exporter::isScorePath(a.positional[0])) {  // MG-1603
+        auto score = exporter::loadScoreFile(a.positional[0], std::cerr);
+        if (!score) return fail(score.error().code.rfind("io.", 0) == 0 ? 3 : 4, "[" + score.error().code + "] " + score.error().message);
+        const auto found = validateComposition(score.value());
+        std::cout << formatDiagnostics(found) << "tracks=" << score.value().tracks.size() << " ppq=" << score.value().timeMap.ppq() << "\n";
+        return hasErrors(found) ? 5 : 0;
+    }
     auto bytes = midi::readMidiFile(a.positional[0]);
     if (!bytes) return fail(3, bytes.error().message);
     auto opened = midi::openSong(bytes.value(), a.positional[0], {a.has("lenient")});

@@ -112,6 +112,11 @@ int fold() {
     for (const auto& r : drumLaneLayout(all).rows)
         if (r.labelled) CHECK(r.label == laneLabel(r.pitch));  // unfolded labels as before
 
+    Viewport odd = vp;  // a key without a drum name shows its number alone
+    odd.rows = {42, 20};
+    const DrumLaneLayout two = drumLaneLayout(odd);
+    CHECK(two.rows.size() == 2 && two.rows[0].label == "42 " + laneLabel(42) && two.rows[1].label == "Note 20");
+
     // Drawn rows follow; the cached grid is not taken over from the other view.
     CHECK(!(gridCacheKey(vp, RenderTheme{}, &c.timeMap) == gridCacheKey(all, RenderTheme{}, &c.timeMap)));
     Viewport unfolded = vp;
@@ -448,6 +453,11 @@ int selectionHistory() {
     locked.tracks[0].notes[0].locked = true;
     const Scene sk = Scene::build(locked).value();
     CHECK(!h.back(sk, focusScope(locked, LayerOrder::fromScene(sk))));
+    // So are notes of a track that cannot be edited now.
+    h.clear();
+    h.record({t[0]});
+    h.record({t[2]});
+    CHECK(!h.back(sc, EditScope{}));
     return 0;
 }
 

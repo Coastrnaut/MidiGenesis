@@ -150,6 +150,17 @@ void TestLayeredRollTools::foldedDrums() {
     r.drag(from, from + QPoint(0, 2 * r.view.viewport().rowHeight));
     QCOMPARE(r.note(r.a[3])->pitch, 42);
     r.doc.undo();
+    // A zoom of the time made while the rows are folded stays, the added row goes; row height and place are as before.
+    r.view.zoomTime(1, 100);
+    const Viewport zoomed = r.view.viewport();
+    QVERIFY(!(zoomed.zoom == before.zoom));
+    fold->trigger();
+    QVERIFY(r.view.viewport().zoom == zoomed.zoom && r.view.viewport().scrollX == zoomed.scrollX);
+    QVERIFY(r.view.viewport().rowHeight == before.rowHeight && r.view.viewport().scrollY == before.scrollY);
+    r.view.setViewport(before);
+    fold->trigger();
+    QCOMPARE(r.view.viewport().rows, (std::vector<int>{49, 42, 38, 36}));
+    r.view.showDrumRow(46);
     // Another instrument: all rows; back on the drums the fold is there again.
     QVERIFY(r.editor->setActiveTrack(r.B).ok());
     QVERIFY(r.view.viewport().rows.empty());
@@ -536,6 +547,29 @@ void TestLayeredRollTools::momentaryScope() {
     r.doc.undo();
     QCOMPARE(r.json(), song);
 
+    // A refused edit does not use it up, and neither does a hidden track get into it.
+    all->click();
+    const EditScope moment = r.view.gesture().scope();
+    NoteEdit locked2 = velocityEdit(*r.editor->scene(), {{r.b[0], r.B}}, {{r.b[0], 30}}, moment.token());
+    locked2.targets[0] = {inLocked, C};
+    locked2.velocities[0].noteId = inLocked;
+    QVERIFY(!r.editor->submit(locked2, moment).ok());
+    QCOMPARE(r.json(), song);
+    QVERIFY(r.view.wideScope() && all->isChecked());
+    all->click();
+    TrackLayerModel layers = r.editor->layers();
+    QVERIFY(layers.setVisible(r.B, false).ok());
+    r.editor->setLayers(layers);
+    all->click();
+    QVERIFY(r.view.wideScope() && r.view.gesture().scope().contains(r.A));
+    QVERIFY(!r.view.gesture().scope().contains(r.B) && !r.view.gesture().scope().contains(C));
+    r.view.adoptSelection({r.a[0], r.b[0]});
+    QCOMPARE(chosen(r), std::set<StableId>{r.a[0]});
+    all->click();
+    QVERIFY(layers.setVisible(r.B, true).ok());
+    r.editor->setLayers(layers);
+    QCOMPARE(r.view.gesture().scope().token(), before);
+
     // Another song ends it.
     all->click();
     emit r.doc.projectOpened();
@@ -589,6 +623,14 @@ void TestLayeredRollTools::earlierSelection() {
     QCOMPARE(chosen(r), std::set<StableId>{r.a[0]});
     QCOMPARE(r.json(), song);
     QCOMPARE(r.doc.canUndo(), undoable);
+    // Ctrl+Z is not a key of the roll: it goes on to the window, whose undo takes back the last edit.
+    QKeyEvent undo(QEvent::KeyPress, Qt::Key_Z, Qt::ControlModifier);
+    undo.ignore();
+    const Viewport place = r.view.viewport();
+    r.view.setFocus();
+    QApplication::sendEvent(&r.view, &undo);
+    QVERIFY(!undo.isAccepted() && r.view.viewport() == place);
+    QCOMPARE(chosen(r), std::set<StableId>{r.a[0]});
     // A selection that was lost because another track was active for a while comes back too.
     r.view.adoptSelection({r.a[1], r.a[2]});
     QVERIFY(r.editor->setActiveTrack(r.B).ok());
