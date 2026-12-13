@@ -17,7 +17,7 @@ The owner, 2026-12-12: "i want to be able to build large comprehesive multlayere
 Answered with documented, reversible defaults (no owner question needed).
 
 - Q: In which order are map and range applied? → A: The map first; the range speaks about the keys that the instrument receives.
-- Q: How long before a note is a key switch played? → A: A 32nd note before it or at the song's start, for a 32nd note. This is the same rule as in the production export.
+- Q: How long before a note is a key switch played? → A: A 32nd note before it, but never before the start of the note that precedes it, and at the song's start at the earliest; it ends where the note starts.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -49,7 +49,10 @@ A lane names the key that switches its instrument to muted notes or to staccato.
 ### Edge Cases
 
 - A map sends two keys to one key: both are written; notes that then double are written once and counted.
-- A key switch lies inside the range of the notes: the layout check warns.
+- A key switch lies inside the range of the notes: the layout check warns. A note of the music that lies on a switch key, also after the map: counted in the report.
+- A note follows another one within a 32nd: its key switch comes after the start of the earlier note, so that one keeps its style.
+- No time before the note (the song's start, or one tick after another note) and a switch key above it: the report counts the switches that come too late.
+- Notes that start together and need different switches: the first one that has a switch decides; the report counts the others.
 - Notes outside the range are never moved or removed.
 - A lane without map, range and switches: the export is as before.
 
@@ -60,6 +63,7 @@ A lane names the key that switches its instrument to muted notes or to staccato.
 - **FR-001**: A lane's note map MUST change the key of each note of that lane in the exported file only. An entry MAY count only for parts with a word in their name.
 - **FR-002**: Notes outside a lane's range MUST be counted and named in the report, and MUST be written unchanged. The range of a lane MUST be used instead of a standard range.
 - **FR-003**: A key switch MUST be written before the first note it applies to and again when the playing style changes; it MUST be chosen by the note's articulation or by a word in the part's name.
+  Every note that may sound in another style than meant MUST be counted in the report.
 - **FR-004**: The report MUST count mapped notes, notes out of range and key switches per lane.
 - **FR-005**: No map for a named product MUST be shipped; the shipped layouts MUST use General MIDI drum keys only.
 - **FR-006**: The song MUST NOT change; a layout without these fields MUST give the same file as before.
