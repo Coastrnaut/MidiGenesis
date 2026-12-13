@@ -298,7 +298,7 @@ int cmdValidate(const Args& a) {
     if (a.positional.size() != 1) return usage();
     auto bytes = midi::readFileBytes(a.positional[0]);
     if (!bytes) return fail(3, bytes.error().message);
-    auto opened = midi::openSong(bytes.value());
+    auto opened = midi::openSong(bytes.value(), a.positional[0]);
     if (!opened) return fail(4, "[" + opened.error().code + "] " + opened.error().message);
     const Composition& song = opened->song;
     for (const auto& w : opened->report.warnings) {

@@ -22,10 +22,15 @@ struct OpenedSong {
     int format = 1;
 };
 
-// Errors of readSmf and smfToComposition.
-Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes);
+// Errors of readSmf and smfToComposition. `path` (UTF-8) only gives the title when the file has none.
+Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::string& path = {});
 // Also errors of readFileBytes (io.*).
 Result<OpenedSong> openSongFile(const std::string& path);
+
+// MG-1657: the name of the first track; when there is none (or it is "Untitled"), the file name without its extension, and
+// "Untitled" without a path. Valid UTF-8 without control characters, at most kMaxTitleBytes long.
+inline constexpr std::size_t kMaxTitleBytes = 200;
+std::string titleFromFile(const SmfFile& file, const std::string& path);
 
 // MG-2234: when no track with notes is a bass, the lowest low track that plays one note at a time becomes it. Only the role
 // changes, and the name when `file` names no track so. Returns whether a track was changed, and reports it.

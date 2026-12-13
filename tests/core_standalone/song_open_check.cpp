@@ -10,6 +10,7 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/text.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_open.h"
 #include "midigenesis/workspace/legacy_import.h"
@@ -140,12 +141,54 @@ int bassRole() {
     CHECK(said);
     return 0;
 }
+
+// MG-1657
+int title() {
+    const auto titleOf = [](const Bytes& bytes, const std::string& path) {
+        auto r = openSong(bytes, path);
+        return r ? r->song.title : std::string("not opened");
+    };
+    const auto named = [](int format, const std::string& name) {
+        SmfFile f;
+        f.format = format;
+        f.tracks.push_back(line(name, 0, {60, 62, 64}));
+        if (format == 1) f.tracks.push_back(line("Second", 1, {60, 62, 64}));
+        return writeSmf(f);
+    };
+    for (int format : {0, 1}) {
+        CHECK(titleOf(named(format, "Night drive"), "C:/songs/take.mid") == "Night drive");
+        CHECK(titleOf(named(format, ""), "C:/songs/take.2.mid") == "take.2");
+        CHECK(titleOf(named(format, "   "), "take.mid") == "take");
+        CHECK(titleOf(named(format, "UNTITLED"), "take.mid") == "take");
+        CHECK(titleOf(named(format, ""), "") == "Untitled");
+    }
+    CHECK(titleOf(named(0, " M\xFC" "de\x01 "), "x.mid") == "M\xC3\xBC" "de");      // Latin-1, a control character, blanks
+    CHECK(titleOf(named(0, "M\xC3\xBC" "de"), "x.mid") == "M\xC3\xBC" "de");
+    CHECK(titleOf(named(0, std::string(199, 'a') + "\xC3\xBC"), "x.mid") == std::string(199, 'a'));  // not cut inside a letter
+
+    // A song with a Latin-1 track name can be saved and opened again.
+    const Opened latin = open(file({line("Fl\xF6te", 0, {60, 62})}));
+    CHECK(latin.song.tracks.size() == 1 && latin.song.tracks[0].name == "Fl\xC3\xB6te");
+    CHECK(text::isValidUtf8(projectText(latin.song)));
+
+    // The import into a song folder has the same title.
+    const mgtest::ScopedTempDir dir("mg-song-title-");
+    CHECK(dir.ok());
+    const std::string path = pathToUtf8(dir.path() / "take.mid");
+    CHECK(writeFileAtomic(path, named(0, "")));
+    auto legacy = ws::readLegacy(path, ws::LegacyFormat::Midi);
+    CHECK(legacy && legacy->title == "take" && legacy->envelope.score.title == "take");
+    auto fromFile = openSongFile(path);
+    CHECK(fromFile && fromFile->song.title == "take");
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(song_open_check, int argc, char** argv) {
     const std::string name = argc > 1 ? argv[1] : "";
     int failed = 1;
     if (name == "bass_role") failed = bassRole();
+    else if (name == "title") failed = title();
     else std::fprintf(stderr, "unknown case '%s'\n", name.c_str());
     if (failed == 0) std::printf("song_open_check: %s OK\n", name.c_str());
     return failed;

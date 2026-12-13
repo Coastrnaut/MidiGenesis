@@ -161,7 +161,7 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
             auto bytes = midi::readFileBytes(path);
             if (!bytes.ok()) return readFail<LegacyRead>(bytes.error());
             r.sourceSha256 = sha256Hex(bytes.value());
-            auto opened = midi::openSong(bytes.value());
+            auto opened = midi::openSong(bytes.value(), path);
             if (!opened.ok()) return readFail<LegacyRead>(opened.error());
             r.sourceVersion = "smf format " + std::to_string(opened->format);  // MG-878
             const midi::ImportReport& rep = opened->report;

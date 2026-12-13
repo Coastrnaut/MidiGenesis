@@ -1684,7 +1684,7 @@ Status MainWindow::importMidiFile(const QString& path) {
     };
     auto bytes = midi::readFileBytes(path.toStdString());
     if (!bytes.ok()) return refuse("import.not_midi", tr("could not be read"));
-    auto opened = midi::openSong(bytes.value());
+    auto opened = midi::openSong(bytes.value(), path.toStdString());
     if (!opened.ok()) return refuse("import.not_midi", tr("is not a standard MIDI file"));
     const midi::ImportReport& report = opened->report;
     int notes = 0;
@@ -1705,7 +1705,6 @@ Status MainWindow::importMidiFile(const QString& path) {
         if (answer == QMessageBox::Save && !saveCommand()) return Status::fail("import.cancelled", "the song was not saved");
     }
     Composition song = std::move(opened->song);
-    song.title = QFileInfo(path).completeBaseName().toStdString();
     const int tracks = static_cast<int>(song.tracks.size());
     doc_->setComposition(song, tr("Import MIDI"));
     QString message = tr("Imported %1: %2 tracks, %3 notes, %4 import warnings.").arg(name).arg(tracks).arg(notes).arg(report.warnings.size());

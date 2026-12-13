@@ -97,6 +97,7 @@ Importing or checking a MIDI file (`midigenesis validate`, `midigenesis_ws impor
 Where a MIDI file is opened as a song (`midigenesis` commands that take a song file, `midigenesis_ws import` and `reimport`, and the Studio's
 import):
 
+- **Title** (MG-1657): the name of the file's first track; when it has none, the file name without its extension.
 - **Bass** (MG-2234): when no track with notes has a bass program, the lowest track that plays one note at a time, with its middle pitch
   below C3 (MIDI note 48), is imported as the bass. Only its role changes. `midigenesis validate` and `midigenesis_ws import` report it as
   `import.bass_from_register`.

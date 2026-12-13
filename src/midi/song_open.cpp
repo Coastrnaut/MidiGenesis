@@ -5,6 +5,9 @@
 #include <array>
 #include <utility>
 
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/text.h"
+
 namespace mg::midi {
 
 namespace {
@@ -44,7 +47,43 @@ bool fileNamesTrack(const SmfFile& file, const std::string& name) {
     return false;
 }
 
+// The text as it is when it is valid UTF-8, else read as Latin-1 (one byte per letter, as older programs write it).
+std::string readableText(const std::string& s) {
+    if (text::isValidUtf8(s)) return s;
+    std::string out;
+    for (const char c : s) {
+        const auto b = static_cast<unsigned char>(c);
+        if (b < 0x80) { out.push_back(c); continue; }
+        out.push_back(static_cast<char>(0xC0 | (b >> 6)));
+        out.push_back(static_cast<char>(0x80 | (b & 0x3F)));
+    }
+    return out;
+}
+
+std::string titleText(const std::string& raw) {
+    std::string out;
+    for (const char c : readableText(raw))
+        if (static_cast<unsigned char>(c) >= 0x20 && c != 0x7F) out.push_back(c);
+    out = text::trim(out);
+    if (out.size() > kMaxTitleBytes) {
+        std::size_t end = kMaxTitleBytes;
+        while (end > 0 && (static_cast<unsigned char>(out[end]) & 0xC0) == 0x80) --end;  // not inside a letter
+        out = text::trim(out.substr(0, end));
+    }
+    return text::asciiLower(out) == "untitled" ? std::string() : out;
+}
+
 }  // namespace
+
+std::string titleFromFile(const SmfFile& file, const std::string& path) {
+    std::string title;
+    if (!file.tracks.empty())
+        for (const RawEvent& e : file.tracks[0].events)
+            if (e.isMeta() && e.metaType == 0x03)
+                if (std::string name = titleText(std::string(e.data.begin(), e.data.end())); !name.empty()) title = std::move(name);
+    if (title.empty() && !path.empty()) title = titleText(pathToUtf8(pathFromUtf8(path).stem()));
+    return title.empty() ? Composition().title : title;
+}
 
 bool assignBassByRegister(Composition& song, const SmfFile& file, ImportReport& report) {
     Track* lowest = nullptr;
@@ -66,7 +105,7 @@ bool assignBassByRegister(Composition& song, const SmfFile& file, ImportReport& 
     return true;
 }
 
-Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes) {
+Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::string& path) {
     auto file = readSmf(bytes);
     if (!file) return file.error();
     OpenedSong opened;
@@ -74,6 +113,12 @@ Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes) {
     auto song = smfToComposition(file.value(), opened.report);
     if (!song) return song.error();
     opened.song = std::move(song).take();
+    opened.song.title = titleFromFile(file.value(), path);
+    for (Track& t : opened.song.tracks) t.name = readableText(t.name);
+    for (Section& s : opened.song.sections) {
+        s.label = readableText(s.label);
+        s.type = readableText(s.type);
+    }
     assignBassByRegister(opened.song, file.value(), opened.report);
     return opened;
 }
@@ -81,7 +126,7 @@ Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes) {
 Result<OpenedSong> openSongFile(const std::string& path) {
     auto bytes = readFileBytes(path);
     if (!bytes) return bytes.error();
-    return openSong(bytes.value());
+    return openSong(bytes.value(), path);
 }
 
 }  // namespace mg::midi
