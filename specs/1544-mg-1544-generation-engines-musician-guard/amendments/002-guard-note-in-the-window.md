@@ -28,7 +28,7 @@ All three can be tested by the test below. No requirement contradicts spec.md (t
 
 ## Tasks
 
-- [ ] W7 Show the note in src/gui/generator_browser.cpp and src/gui/generator_browser.h, with its row in docs/lab/engineering/rounds/round3/ux/capability-map.md (W-008 to W-010)
-- [ ] W8 Write `backlog.cap_0182.ac02_guard_shows_and_never_acts` in tests/gui/test_generator_browser.cpp and register it in tests/qt/CMakeLists.txt
-- [ ] W9 Compile the touched targets, warnings as errors
+- [X] W7 Show the note in src/gui/generator_browser.cpp and src/gui/generator_browser.h, with its row in docs/lab/engineering/rounds/round3/ux/capability-map.md (W-008 to W-010)
+- [X] W8 Write `backlog.cap_0182.ac02_guard_shows_and_never_acts` in tests/gui/test_generator_browser.cpp and register it in tests/qt/CMakeLists.txt
+- [X] W9 Compile the touched targets, warnings as errors
 - [ ] W10 Run the test (run deferred to the final test run)

@@ -49,5 +49,5 @@ interruption and the edits during a preview are stated. No requirement contradic
 - [X] W3 Write `backlog.cap_0182.ac01_cancelled_preview_result_dropped` and `backlog.cap_0182.ac01_close_during_preview` in
   tests/gui/test_generator_browser.cpp; wait for the result in `keyboardPreviewCompareApplyUndo` (W-006, W-007)
 - [X] W4 Register both in tests/qt/CMakeLists.txt, with rows in tests/test-audit.tsv
-- [ ] W5 Compile the touched targets, warnings as errors
+- [X] W5 Compile the touched targets, warnings as errors
 - [ ] W6 Run the tests (run deferred to the final test run)
