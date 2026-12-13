@@ -800,6 +800,11 @@ add_test(NAME core.r6_studio_album COMMAND mg_core_tests r6_studio_album_export_
          "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_album")
 set_tests_properties(core.r6_studio_export_manifest core.r6_studio_album PROPERTIES
     PASS_REGULAR_EXPRESSION "r6_studio_album_export_check: OK" TIMEOUT 600)
+# MG-1417: `studio album check` reports undeclared cross-track links (written and compiled, not run).
+add_test(NAME cli.studio.album_check_undeclared_links COMMAND mg_core_tests r6_studio_album_export_check links
+         "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_album_check_undeclared_links")
+set_tests_properties(cli.studio.album_check_undeclared_links PROPERTIES
+    PASS_REGULAR_EXPRESSION "r6_studio_album_export_check: OK links" TIMEOUT 600)
 # MG-676 (R6-023): data-only renders of portable archives (an SMF and a JSON note list per branch head, read from the
 # archive file without the project database, checked by an independent SMF reader) and the committed cross-version
 # fixture archive tests/fixtures/r6/archive. Full builds run the program with the SQLite project store (real exports

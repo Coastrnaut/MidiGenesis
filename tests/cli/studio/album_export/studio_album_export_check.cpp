@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "midigenesis/composer/album.h"
+#include "midigenesis/composer/album_metrics.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
@@ -430,11 +431,60 @@ int modeAlbum(const fs::path& songsDir, const fs::path& work) {
     return 0;
 }
 
+// MG-1417 cli.studio.album_check_undeclared_links: `studio album check` reports cross-track figures that the bible does
+// not declare. The album holds the same song twice (tracks "one" and "two") and declares no motif, so every figure of
+// that song is an undeclared link between the two tracks; the check must not read zero links. The `links` result must
+// equal the core measurement (album::albumLinks) of the same album revision, and the outcome must not depend on it.
+int modeLinks(const fs::path& songsDir, const fs::path& work) {
+    std::vector<SongInfo> songs{songInfo(songsDir / "main-01.mgl")};
+    TestProject proj;
+    proj.dir = work / "project";
+    fs::create_directories(proj.dir);
+    {
+        auto created = ws::WorkspaceService::create(*proj.store, "album links");
+        if (!created.ok()) return 1;
+    }
+    st::Host host = proj.host();
+    const fs::path albumFile = work / "album.json";
+    writeAlbumFile(albumFile, songs, std::nullopt);
+    EXPECT(runStudio(cmd({"album", "create", "--file", albumFile.generic_string()}, proj.dir), host).code == 0, "album created");
+    for (const char* id : {"one", "two"}) {
+        auto a = runStudio(cmd({"album", "add-track", "--mgl", songs[0].path, "--id", id}, proj.dir), host);
+        EXPECT(a.code == 0, std::string("add-track ") + id + ": " + a.err);
+    }
+    auto check = runStudio(cmd({"album", "check"}, proj.dir), host);
+    EXPECT(check.code == 0, "album check ok: " + check.err);
+    const Json& links = check.env["result"]["links"];
+    EXPECT(links.isObject(), "album check reports links");
+    EXPECT(links["status"].asString() == "measured", "links measured, got " + links["status"].asString() + " " + links["reason"].asString());
+    EXPECT(links["undeclared"].asInt() >= 1, "a song shared by two tracks gives undeclared links, not zero");
+    bool pair = false;
+    for (const auto& p : links["pairs"].asArray()) pair = pair || (p.isArray() && p.size() == 2 && p.asArray()[0].asString() == "one" &&
+                                                                    p.asArray()[1].asString() == "two");
+    EXPECT(pair, "the linked pair one/two is named");
+    {
+        auto svc = ws::WorkspaceService::open(*proj.store);
+        ws::AlbumService albums(svc.value());
+        const auto head = albums.head().value().value();
+        auto inputs = albums.exportInputs(head.album).value();
+        std::vector<const mg::Composition*> scores;
+        for (const auto& in : inputs) scores.push_back(in.score ? &*in.score : nullptr);
+        auto core = mg::album::albumLinks(head.album, scores);
+        EXPECT(core.ok() && mg::album::albumLinksToJson(core.value()).dump() == links.dump(), "links equal the core measurement");
+        auto readings = albums.readings(head.album).value();
+        const bool orderPass = mg::album::checkArc(head.album, readings).pass;
+        EXPECT((check.env["result"]["outcome"].asString() == "pass") == orderPass, "the links never change the outcome");
+    }
+    if (g_failures) return std::fprintf(stderr, "%d failure(s)\n", g_failures), 1;
+    std::printf("r6_studio_album_export_check: OK links\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_studio_album_export_check, int argc, char** argv) {
     if (argc != 4) {
-        std::fprintf(stderr, "usage: r6_studio_album_export_check export|album ARG SCRATCH\n");
+        std::fprintf(stderr, "usage: r6_studio_album_export_check export|album|links ARG SCRATCH\n");
         return 2;
     }
     const std::string mode = argv[1];
@@ -444,6 +494,7 @@ MG_TEST_MAIN_ARGS(r6_studio_album_export_check, int argc, char** argv) {
         fs::create_directories(argv[3]);
         if (mode == "export") return modeExport(argv[2], argv[3]);
         if (mode == "album") return modeAlbum(argv[2], argv[3]);
+        if (mode == "links") return modeLinks(argv[2], argv[3]);
     } catch (const std::exception& e) {
         std::fprintf(stderr, "exception: %s\n", e.what());
         return 1;
