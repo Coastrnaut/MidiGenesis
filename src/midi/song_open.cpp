@@ -67,7 +67,7 @@ std::string titleText(const std::string& raw) {
 }  // namespace
 
 bool isOpenNote(const std::string& code) {
-    for (const char* note : {kBassFromRegister, kSectionsEstimated, kChordsEstimated, kNotEstimated, kTracksLeftOut, kBytesLeftOut})
+    for (const char* note : {kBassFromRegister, kSectionsEstimated, kChordsEstimated, kNotEstimated, kTracksLeftOut, kBytesLeftOut, kReleaseVelocity})
         if (code == note) return true;
     return false;
 }
@@ -143,6 +143,8 @@ Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::s
                                  " than its header names, not imported; midigenesis_ws import --lenient reads all tracks");
     if (const std::size_t n = file->bytesLeftOut; n > 0)
         note(kBytesLeftOut, std::to_string(n) + (n == 1 ? " byte" : " bytes") + " after the end mark of a track not read");
+    if (const int n = opened.report.releaseVelocities; n > 0)
+        note(kReleaseVelocity, "release velocity (how fast a key is let go) of " + std::to_string(n) + (n == 1 ? " note" : " notes") + " not kept");
     assignBassByRegister(opened.song, file.value(), opened.report);
     if (options.estimate) {
         const analysis::ImportEstimate made = analysis::estimateImportedForm(opened.song);

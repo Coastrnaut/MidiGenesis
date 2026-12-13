@@ -904,6 +904,7 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) {
                 n.pitch = e.data[0];
                 n.velocity = vel;
                 tr.notes.push_back(n);
+                if (kind == 0x80 && e.data[1] != 0 && e.data[1] != 64) ++rep.releaseVelocities;
             } else if (kind == 0xC0) {
                 // F3-05: the first tick-0 program is the track program even after tick-0 controls (bank select).
                 const bool firstProgram = hasProgram.insert(ch).second;

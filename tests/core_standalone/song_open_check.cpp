@@ -594,6 +594,41 @@ int refusals() {
     }
     return 0;
 }
+
+// MG-1604: three of five notes say how fast the key was let go; the note-off without a note does not count.
+int releaseNamed() {
+    const auto song = [](const std::vector<std::uint8_t>& releases) {
+        Bytes b;
+        for (std::size_t i = 0; i < releases.size(); ++i)
+            for (const int v : {0x00, 0x90, 60 + static_cast<int>(i), 90, 0x83, 0x60, 0x80, 60 + static_cast<int>(i), static_cast<int>(releases[i])})
+                b.push_back(static_cast<std::uint8_t>(v));
+        b.insert(b.end(), {0x00, 0x90, 80, 90, 0x83, 0x60, 0x90, 80, 0, 0x00, 0x80, 81, 33, 0x00, 0xFF, 0x2F, 0x00});
+        return rawFile(b);
+    };
+    const Bytes with = song({30, 64, 127, 0, 1}), without = song({0, 64, 64, 0, 64}), one = song({0, 64, 65, 0, 64});
+    for (const bool lenient : {false, true}) {
+        const auto r = openSong(with, {}, {lenient, false}), plain = openSong(without, {}, {lenient, false});
+        CHECK(r && plain);
+        CHECK(noteText(r->report, kReleaseVelocity) == "release velocity (how fast a key is let go) of 3 notes not kept");
+        CHECK(std::count_if(r->report.warnings.begin(), r->report.warnings.end(), [](const ImportWarning& w) { return w.code == kReleaseVelocity; }) == 1);
+        CHECK(noteText(plain->report, kReleaseVelocity).empty() && projectText(r->song) == projectText(plain->song));
+    }
+    CHECK(noteText(openSong(one)->report, kReleaseVelocity).find("of 1 note not kept") != std::string::npos);
+    auto file = readSmf(with);
+    CHECK(file);
+    ImportReport scoring;  // the plain reader of the scoring tools counts, and warns as before
+    CHECK(smfToComposition(*file, scoring) && scoring.releaseVelocities == 3 && !scoring.hasWarning(kReleaseVelocity));
+
+    const mgtest::ScopedTempDir dir("mg-song-release-");
+    CHECK(dir.ok());
+    const std::string path = pathToUtf8(dir.path() / "release.mid");
+    CHECK(writeFileAtomic(path, with));
+    const auto read = ws::readLegacy(path, ws::LegacyFormat::Midi);
+    CHECK(read);
+    CHECK(std::count_if(read->dropped.begin(), read->dropped.end(), [](const auto& d) { return d.where == "midi.release_velocity"; }) == 1);
+    for (const std::string& w : read->warnings) CHECK(w.find("release") == std::string::npos);
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(song_open_check, int argc, char** argv) {
@@ -605,6 +640,7 @@ MG_TEST_MAIN_ARGS(song_open_check, int argc, char** argv) {
     else if (name == "lenient") failed = lenient();
     else if (name == "estimate") failed = estimate();
     else if (name == "refusals") failed = refusals();
+    else if (name == "release") failed = releaseNamed();
     else if (name == "write_low_keys" && argc > 2) failed = writeFileAtomic(argv[2], lowKeys()) ? 0 : 1;  // for cli.open_notes
     else std::fprintf(stderr, "unknown case '%s'\n", name.c_str());
     if (failed == 0) std::printf("song_open_check: %s OK\n", name.c_str());

@@ -162,6 +162,7 @@ struct ImportReport {
     int danglingNoteOns = 0;
     int droppedSysEx = 0;
     int droppedMeta = 0;
+    int releaseVelocities = 0;  // MG-1604: notes whose release velocity (neither 0 nor 64) a song cannot keep; openSong says it
     std::vector<StableId> tracksWithoutProgram;  // MG-3552: tracks for which the file names no program anywhere
     bool hasWarning(const std::string& code) const;
 };
