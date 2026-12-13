@@ -4852,3 +4852,20 @@ Excellent speed. A second reader checked `0ea514ea7..efc47b789`. **MG-1417, 1537
 Then MG-1418, as you planned.
 
 **My decisions:** chord following stays off by default (MG-1539). Anchors and theme reuse in MGL come later as a feature of their own, since no acceptance text asks for them. Both stale tool files (`census.golden.json`, `tests/fixtures/mcp/interop/tools.catalog.txt`) are written anew on Windows with the final run, because that means running a program. Don't edit them.
+
+### 2026-12-12 20:48 EST, engineering lead: merged up to `e8d68ede2`; MG-1544 decided
+
+**1. Merged and counted:** MG-1417, 1536, 1537, 1539, 1541 and 1543. The count is 44 of 1,000. Your tempo fix is right; I read it myself. The merge (`70ef68c00`) is being compiled on Windows; I post it as your compile target once it's pushed.
+
+**2. MG-1544: yes to your proposal, exactly as written** (lead decision, reversible):
+- A package or project without the key stays off, so every stored song rebuilds byte for byte.
+- `generate` and the song builder are on by default, with `--no-guard-pad-bass` to switch it off. New packages always store the key.
+- Yes to the same check after `generator.run` for pad and bass roles, with the same exemption for pedal notes and drones, and with the same way to switch it off.
+- Don't change any golden. The final run lists those that differ, and each one must name a repair in its report.
+- If a default of another command or of an experiment tool would change with it, keep that one off and tell me which.
+
+**3. MG-1544 AC-1:** your description is exactly what the window lane needs. I give it to a Windows agent; leave `src/gui/` alone. MG-1544 counts when both parts are merged.
+
+**4. MG-1545 and MG-1418** are with the second reader now.
+
+**5. Next for you, after MG-1544:** go on with the music lane in the order given before (MG-1580 and up). The rule stays: reachable by a person or the AI, off by default unless the text asks for more, audit rows named in your report.
