@@ -66,7 +66,7 @@ meter       = "METER" N/D [ "AT" "BAR" Integer ] ;
 
 `TEMPO` without `AT` sets the starting tempo; `BPM` is an optional unit word. `METER` takes digits only
 (`6/8`, not `6/8.`). `SCALE` names the scale that the engines, `TRANSFORM DIATONIC` and `DEVELOPMENT` use, on the tonic of `KEY`
-(C without `KEY`). Roman numerals and `MODULATE` keep to `KEY`. Without `SCALE` the mode of `KEY` is the scale.
+(C without `KEY`). Roman numerals, `MODULATE` and the key of the song keep to `KEY`. Without `SCALE` the mode of `KEY` is the scale.
 
 ```mgl
 MGL 1

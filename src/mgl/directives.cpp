@@ -146,10 +146,17 @@ std::vector<Diagnostic> trackPromiseDiagnostics(const Document& doc, const Compo
             if (breaks.size() > kNamed) add(std::to_string(breaks.size()) + " breaks in all, the first " + std::to_string(kNamed) + " are named");
         };
         if (!t.drumMap.empty()) {
+            std::vector<std::pair<std::string, int>> found;  // "note 49 in bar 2" and how often it sounds there, in the order of the song
+            for (const Note& n : c.tracks[i].notes) {
+                if (std::find(t.drumMap.begin(), t.drumMap.end(), n.pitch) != t.drumMap.end()) continue;
+                const std::string what = "note " + std::to_string(n.pitch) + " in " + barOf(n.start);
+                const auto same = std::find_if(found.begin(), found.end(), [&](const auto& f) { return f.first == what; });
+                if (same == found.end()) found.emplace_back(what, 1);
+                else ++same->second;
+            }
             std::vector<std::string> breaks;
-            for (const Note& n : c.tracks[i].notes)
-                if (std::find(t.drumMap.begin(), t.drumMap.end(), n.pitch) == t.drumMap.end())
-                    breaks.push_back("note " + std::to_string(n.pitch) + " in " + barOf(n.start) + " is not in the DRUM_MAP");
+            for (const auto& [what, times] : found)
+                breaks.push_back(what + " is not in the DRUM_MAP" + (times > 1 ? " (" + std::to_string(times) + " times)" : std::string()));
             report(breaks, "mgl.compile.drum_map", "/drum_map", "choose a note of the kit, or add this one to DRUM_MAP if the kit has it");
         }
         if (t.maxLeap) {

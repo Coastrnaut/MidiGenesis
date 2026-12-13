@@ -167,8 +167,7 @@ void reportUnrealized(const Document& doc, std::vector<Diagnostic>& ds) {
 // plan KEY; a span without a key counts as the song key) differs from the key in force before it, so a progression that
 // cycles returns to the plan key at its restart. A change at score bar 0 sets the song key itself. Keys the theory
 // library cannot read are skipped (realizeHarmony has reported them). Notes are never touched.
-// MG-1404: with SCALE the song key is the KEY's tonic with that scale; the plan KEY itself then counts as the song key.
-void applyKeyMap(Composition& c, const Document& doc, const HarmonyRealization& harm, const MusicalTimeline& tl) {
+void applyKeyMap(Composition& c, const HarmonyRealization& harm, const MusicalTimeline& tl) {
     const KeySignature songKey = c.key;
     KeySignature inForce = songKey;
     for (const auto& sp : harm.spans) {
@@ -177,7 +176,6 @@ void applyKeyMap(Composition& c, const Document& doc, const HarmonyRealization& 
             auto pc = theory::pitchClassFromName(sp.key.tonic);
             if (!pc.ok() || !theory::findScale(sp.key.mode).ok()) continue;
             k = KeySignature{pc.value(), sp.key.mode};
-            if (doc.scale && doc.key && sp.key.tonic == doc.key->tonic && sp.key.mode == doc.key->mode) k = songKey;
         }
         if (k == inForce) continue;
         inForce = k;
@@ -823,7 +821,8 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     append(ds, trackPromiseDiagnostics(doc, c, tl));  // MG-1404
 
     // 7b. song key map from MODULATE (after generation, so the notes never depend on it)
-    applyKeyMap(c, doc, harm, tl);
+    if (doc.scale) c.key.scale = doc.key ? doc.key->mode : KeySignature{}.scale;  // MG-1404: the notes used SCALE, the song is in KEY
+    applyKeyMap(c, harm, tl);
 
     // 8. score validation and provenance
     const auto vd = validateComposition(c);

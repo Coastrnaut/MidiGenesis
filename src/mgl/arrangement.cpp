@@ -373,7 +373,7 @@ Composition arrangementSkeleton(const Arrangement& a, const Document& doc, const
         if (pc.ok()) c.key.tonic = pc.value();
         c.key.scale = doc.key->mode;
     }
-    if (doc.scale) c.key.scale = *doc.scale;  // MG-1404: what the engines use
+    if (doc.scale) c.key.scale = *doc.scale;  // MG-1404: for the engines; the finished song has the mode of KEY
     for (const auto& s : a.sections) {
         Section sec;
         sec.label = s.name;

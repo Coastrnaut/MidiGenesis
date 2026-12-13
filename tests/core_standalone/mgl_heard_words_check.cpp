@@ -742,9 +742,14 @@ int promises() {
     CHECK(locked.ok() && locked.composition->tracks[0].notes == base.tracks[0].notes && warnings(locked, "mgl.compile.drum_map", mapPath) == 1);
 
     // More than 20 breaks: 20 are named, then their total.
-    const auto many = play("MGL 1\nPPQ 480\nSECTION A 4 BARS\nTHEME HATS { MOTIF C#3; RHYTHM 1/8 }\nTRACK KIT { ROLE DRUMS; THEME HATS; DRUM_MAP 36 }\n");
+    const auto many = play("MGL 1\nPPQ 480\nSECTION A 4 BARS\nTHEME HATS { MOTIF C#3 D3 D#3 E3 F3 F#3 G3 G#3; RHYTHM 1/8 }\nTRACK KIT { ROLE DRUMS; THEME HATS; DRUM_MAP 36 }\n");
     CHECK(many.ok() && many.composition->tracks[0].notes.size() == 32 && warnings(many, "mgl.compile.drum_map", mapPath) == 21);
     CHECK(std::count_if(many.diagnostics.begin(), many.diagnostics.end(), [](const mgl::Diagnostic& d) { return d.message.find("32 breaks in all") != std::string::npos; }) == 1);
+
+    // The same drum note several times in a bar is one warning with the number of times.
+    const auto again = song(map, "", "NOTE C#3 AT BAR 1 LENGTH 1/8; NOTE C#3 AT BAR 1 BEAT 2 LENGTH 1/8; NOTE C#3 AT BAR 2 LENGTH 1/8", "");
+    CHECK(again.ok() && warnings(again, "mgl.compile.drum_map", mapPath) == 2);
+    CHECK(only(again, "mgl.compile.drum_map") == "track KIT: note 49 in bar 1 is not in the DRUM_MAP (2 times)");
 
     // Refused: numbers outside the range, no number, and a kit on a track that has no drums.
     const auto refusal = [](const std::string& items) { return refusalOf("SECTION A 1 BARS\nTRACK T { " + items + " }\n"); };
@@ -880,7 +885,7 @@ int scaleBesideKey() {
     };
     const auto plain = song(""), blues = song("SCALE BLUES\n"), minor = song("SCALE MINOR\n");
     CHECK(plain.ok() && blues.ok() && minor.ok());
-    CHECK(plain.composition->key == (KeySignature{9, "minor"}) && blues.composition->key == (KeySignature{9, "blues"}));
+    CHECK(plain.composition->key == (KeySignature{9, "minor"}) && blues.composition->key == plain.composition->key);  // the song is in KEY
     CHECK(blues.composition->keyChanges.empty());
     CHECK(chords(blues) == chords(plain) && !chords(blues).empty());                           // the numerals use the key
     CHECK(blues.composition->tracks[0].notes != plain.composition->tracks[0].notes);           // the engine uses the scale
@@ -901,15 +906,22 @@ int scaleBesideKey() {
     const std::set<int> bluesNotes = {9, 0, 2, 3, 4, 7};
     for (const auto& n : inBlues.composition->tracks[0].notes) CHECK(bluesNotes.count(n.pitch % 12) == 1);
 
-    // A key change goes to the new key; back in the key of the plan the scale is there again.
+    // A scale of five notes: every part is made, and a step up goes to its next note (A C E to C D G).
+    const auto five = song("SCALE MINOR_PENTATONIC\n");
+    CHECK(five.ok() && !five.composition->tracks[0].notes.empty() && first(five) == (std::vector<int>{72, 74, 79}));
+
+    // Key changes are those of the plan without the scale.
     const auto changed = song("SCALE BLUES\n", "; MODULATE C_MAJOR AT BAR 3; MODULATE A_MINOR AT BAR 4");
-    CHECK(changed.ok() && changed.composition->key == (KeySignature{9, "blues"}));
-    CHECK(changed.composition->keyChanges == (std::vector<KeyChange>{{3, {0, "major"}}, {4, {9, "blues"}}}));
+    CHECK(changed.ok() && changed.composition->key == (KeySignature{9, "minor"}));
+    CHECK(changed.composition->keyChanges == (std::vector<KeyChange>{{3, {0, "major"}}, {4, {9, "minor"}}}));
     CHECK(chords(changed) == chords(song("", "; MODULATE C_MAJOR AT BAR 3; MODULATE A_MINOR AT BAR 4")));
 
     // Without KEY the tonic is C. An unknown scale and a second SCALE are refused.
     const auto alone = play("MGL 1\nSCALE DORIAN\nSECTION A 1 BARS\n");
-    CHECK(alone.ok() && alone.composition->key == (KeySignature{0, "dorian"}));
+    CHECK(alone.ok() && alone.composition->key == KeySignature{});
+    const auto up = play("MGL 1\nSCALE DORIAN\nSECTION A 1 BARS\nTHEME M { MOTIF D4 D4 D4 D4 }\nTHEME UP FROM M { TRANSFORM DIATONIC 1 }\n"
+                         "TRACK T { ROLE LEAD; THEME UP }\n");
+    CHECK(up.ok() && up.composition->tracks[0].notes.at(0).pitch == 63);  // D to E flat: C dorian
     CHECK(refusalOf("KEY A_MINOR\nSCALE BLUE\nSECTION A 1 BARS\n") == "mgl.sem.unknown_scale /scale");
     CHECK(refusalOf("SCALE BLUES\nSCALE MINOR\nSECTION A 1 BARS\n") == "mgl.parse.duplicate_statement" && refusalOf("SCALE\n") == "mgl.parse.expected");
 
