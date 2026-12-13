@@ -35,7 +35,7 @@
 - [X] T008 [US2] Add a harmony case to tests/gui/test_register_planner_dialog.cpp and to the stale approval case of the
   composer session window test under tests/gui/
 
-- [ ] T011 [US2] Add the warning to out-of-date items and to their refused approval in
+- [X] T011 [US2] Add the warning to out-of-date items and to their refused approval in
   include/midigenesis/orchestration/approval_inbox.h and src/orchestration/approval_inbox.cpp, with a harmony case in
   tests/core_standalone/approval_inbox_check.cpp (FR-005, SC-004)
 
