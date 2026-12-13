@@ -35,3 +35,6 @@ Convergence (`/speckit-converge`, 2026-12-13): the code was compared with every 
 | A5 | Ambiguity | LOW | FR-001 | Which requests are those of the app | Contract |
 
 Coverage as above, checked again: 6 of 6 requirements have a task. Constitution: no conflict. Critical: 0.
+
+Convergence of this run: one gap, T007, now closed. Both requests, the repair, the untouched requests and the edge cases were read against FR-001 to FR-004; nothing else is open. Tests written and
+compiled, not run.
