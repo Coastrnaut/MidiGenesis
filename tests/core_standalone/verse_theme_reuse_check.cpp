@@ -173,9 +173,9 @@ MG_TEST_MAIN(verse_theme_reuse_check) {
         on.guardPadBass = true;
         const auto back = mg::exporter::requestFromJson(mg::exporter::requestToJson(on));
         CHECK(back.reuseTheme && back.independentBass && back.guardPadBass);
-        const Json off = mg::exporter::requestToJson(request(false));
-        CHECK(!off.contains("reuseTheme") && !off.contains("independentBass") && !off.contains("guardPadBass"));
-        CHECK(!mg::exporter::requestFromJson(off).reuseTheme);
+        const Json plain = mg::exporter::requestToJson(request(false));
+        CHECK(!plain.contains("reuseTheme") && !plain.contains("independentBass") && !plain.contains("guardPadBass"));
+        CHECK(!mg::exporter::requestFromJson(plain).reuseTheme);
     }
 
     std::printf("verse_theme_reuse_check: OK\n");
