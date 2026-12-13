@@ -35,6 +35,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/validate.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/evolution/campaign.h"
 #include "midigenesis/export/ab_loudness.h"
 #include "midigenesis/export/loop_audition.h"
@@ -119,6 +120,13 @@ Args toArgs(const cli::ParsedOptions& p) {
     return a;
 }
 int fail(int code, const std::string& msg) { std::cerr << "error: " << msg << "\n"; return code; }
+
+// MG-3558: call this after a change and before the first file is written. Prints which lock is touched and returns 5, or
+// returns 0. Use: `if (int rc = refuseLocked(before, comp); rc != 0) return rc;` with `before` a copy of the song as read.
+int refuseLocked(const Composition& before, const Composition& after) {
+    const auto st = orch::checkLocksBeforeSaving(before, after);
+    return st.ok() ? 0 : fail(5, "[" + st.error().code + "] " + st.error().message);
+}
 
 int usage() {
     std::cout << "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
@@ -1189,19 +1197,22 @@ int cmdBeatFeel(const Args& a) {
     auto track = std::find_if(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == a.get("track"); });
     if (track == comp.tracks.end()) return fail(5, "no track named '" + a.get("track") + "'");
     if (track->locked) return fail(5, "[beat_feel.locked] track '" + track->name + "' is locked");
-    // MG-3496 follow-up (lead 2026-12-13 00:53): notes starting in a locked section stay exactly as they are (held as
-    // locked while the feel is applied, their own lock flags restored after), as the energy tools leave locked
-    // sections alone. locked_kept counts every held note the feel would have moved (locked notes and notes in locked
-    // sections); locked_section_notes counts the notes in locked sections.
+    // MG-3558: notes that sound in locked bars (a locked section, or a region lock that protects the notes of this track) stay
+    // exactly as they are: held as locked while the feel is applied, their own lock flags restored after. locked_kept counts
+    // every held note the feel would have moved; locked_section_notes counts the notes held only for the locked bars.
+    const Composition before = comp;
     const std::vector<Note> original = track->notes;
+    std::vector<RegionLock> lockedBars = lockedSectionRegions(comp);
+    if (auto locks = regionLocksOf(comp))
+        for (const auto& l : locks.value())
+            if ((l.kinds & kRegionNotes) && regionLockCovers(l, track->id)) lockedBars.push_back(l);
+    auto inLockedBars = [&](const Note& n) { return std::any_of(lockedBars.begin(), lockedBars.end(), [&](const RegionLock& l) { return noteSoundsIn(n, l); }); };
     int inLockedSections = 0;
     for (auto& n : track->notes)
-        for (const auto& sec : comp.sections)
-            if (sec.locked && n.start >= comp.timeMap.barToTick(sec.startBar) && n.start < comp.timeMap.barToTick(sec.startBar + sec.bars)) {
-                if (!n.locked) ++inLockedSections;
-                n.locked = true;
-                break;
-            }
+        if (!n.locked && inLockedBars(n)) {
+            ++inLockedSections;
+            n.locked = true;
+        }
     gen::BeatFeelReport rep;
     auto felt = gen::applyBeatFeel(track->notes, comp.timeMap, spec, &rep);
     if (!felt) return fail(5, "[" + felt.error().code + "] " + felt.error().message);
@@ -1227,12 +1238,23 @@ int cmdBeatFeel(const Args& a) {
     }
     // Both steps keep the notes' order and count; restore each note's own lock flag, then put the notes in time order.
     if (track->notes.size() != original.size()) return fail(6, "beat-feel changed the number of notes");
-    for (std::size_t i = 0; i < original.size(); ++i) track->notes[i].locked = original[i].locked;
+    int stayedOutside = 0;
+    for (std::size_t i = 0; i < original.size(); ++i) {
+        track->notes[i].locked = original[i].locked;
+        if (inLockedBars(track->notes[i]) && !inLockedBars(original[i])) {  // MG-3558: nothing is moved into locked bars
+            track->notes[i] = original[i];
+            ++stayedOutside;
+        }
+    }
     track->sortEvents();
+    if (int rc = refuseLocked(before, comp); rc != 0) return rc;
     if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
     std::cout << "beat_feel track=" << track->name << " delayed=" << rep.delayed << " swung=" << rep.swung << " unchanged=" << rep.unchanged
               << " locked_kept=" << rep.lockedKept << " locked_section_notes=" << inLockedSections
               << " other_tracks_unchanged=true\n";
+    if (stayedOutside > 0)
+        std::cout << "note: " << stayedOutside << (stayedOutside == 1 ? " note would have moved into locked bars and stayed where it was\n"
+                                                                      : " notes would have moved into locked bars and stayed where they were\n");
     for (std::size_t i = 0; i < regionResults.size(); ++i) {
         const auto& r = regionResults[i];
         std::cout << "region " << (i + 1) << " bars " << (comp.timeMap.tickToBar(r.region.start).bar + 1) << "-" << comp.timeMap.tickToBar(r.region.end).bar
@@ -1799,12 +1821,14 @@ int cmdPipeline(const Args& a) {
                       << " notes=" << r.notesOut << (r.skipped ? " skipped=" + std::to_string(r.skipped) : "") << " sha256=" << r.fingerprint << "\n";
         std::cout << "pipeline sha256=" << res.value().fingerprint << " seed=" << p.value().seed << "\n";
     }
+    const Composition before = c;
     auto rep = gen::applyPipeline(c, p.value(), res.value());
     if (!rep) return fail(6, "[" + rep.error().code + "] " + rep.error().message);
     for (const auto& o : rep.value().outputs)
         std::cout << "output " << o.layer << " track=" << o.track << (o.created ? " created" : "") << " removed=" << o.removed << " added=" << o.added
                   << " dropped=" << o.dropped << " clipped=" << o.clipped << "\n";
     if (a.has("out")) {
+        if (int rc = refuseLocked(before, c); rc != 0) return rc;  // MG-3558
         auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c)));
         if (!st) return fail(3, st.error().message);
         std::cout << "wrote " << a.get("out") << " tracks=" << c.tracks.size() << "\n";

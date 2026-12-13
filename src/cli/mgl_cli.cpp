@@ -42,6 +42,7 @@
 #include "midigenesis/mgl/register_plan.h"
 #include "midigenesis/mgl/robustness.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "option_table.h"
 
 using namespace mg;
@@ -99,6 +100,14 @@ Args parseArgs(int argc, char** argv, int from, const std::set<std::string>& val
         a.values[k] = argv[++i];
     }
     return a;
+}
+
+// MG-3558: after a change and before the first file is written. Prints which lock is touched and returns 5, or returns 0.
+int refuseLocked(const Composition& before, const Composition& after, orch::ControllerSource controllers = orch::ControllerSource::Song) {
+    const auto st = orch::checkLocksBeforeSaving(before, after, controllers);
+    if (st.ok()) return 0;
+    std::cerr << "error: [" << st.error().code << "] " << st.error().message << "\n";
+    return code(CliExit::Validation);
 }
 
 void printDiagnostics(const std::string& file, const std::vector<mgl::Diagnostic>& ds) {
@@ -385,6 +394,8 @@ int cmdCompile(const Args& a) {
     printDiagnostics(a.positional[0], r.diagnostics);
     if (!r.ok()) return code(mgl::cliExitCode(r.diagnostics));
     const Composition& c = *r.composition;
+    if (base)
+        if (int rc = refuseLocked(*base, c, orch::ControllerSource::PlanOnly); rc != 0) return rc;  // MG-3558: before the first file
     midi::SmfExportReport midiReport;  // MG-830: the same export report as every MIDI export path (stderr)
     auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport)));
     if (!st) {
@@ -522,12 +533,19 @@ int cmdPatch(const Args& a) {
     if (dry) {
         auto r = mgl::previewTransaction(*p, *tx.transaction);
         printDiagnostics(a.positional[2], r.diagnostics);
+        if (r.ok) {  // MG-3558: the dry run refuses what the real run refuses
+            mgl::Project changed = *p;
+            if (mgl::applyTransaction(changed, *tx.transaction).ok)
+                if (int rc = refuseLocked(p->score, changed.score); rc != 0) return rc;
+        }
         std::cout << previewJson(r).dump(2) << "\n";
         return code(mgl::cliExitCode(r.diagnostics));
     }
+    const Composition before = p->score;
     auto r = mgl::applyTransaction(*p, *tx.transaction);
     printDiagnostics(a.positional[2], r.diagnostics);
     if (!r.ok) return code(mgl::cliExitCode(r.diagnostics));
+    if (int rc = refuseLocked(before, p->score); rc != 0) return rc;  // MG-3558: before the plan and the song are written
     auto planOut = planText(p->plan, endsWith(a.get("out-plan"), ".json"), a.get("out-plan"), ec);
     if (!planOut) return ec;
     if (int w = writeText(a.get("out-plan"), *planOut)) return w;

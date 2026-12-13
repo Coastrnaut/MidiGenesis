@@ -163,6 +163,26 @@ MG_TEST_MAIN(section_lock_notes_check) {
         CHECK(svc.commit(change(svc.snapshot("main").value(), unlockedEdited), ws::Actor::user()).ok());
     }
 
+    // ---------------- two sections with one name, only the second is locked (MG-3558) ----------------
+    {
+        Composition two = song(false);
+        two.sections[0].label = "chorus";  // bars 1-4; the locked one is bars 9-12
+        ws::MemoryWorkspaceStore store;
+        auto svc = ws::WorkspaceService::create(store, "two choruses").take();
+        CHECK(svc.commit(change(svc.snapshot("main").value(), two), ws::Actor::user()).ok());
+        two.sections[2].locked = true;
+        CHECK(svc.commit(change(svc.snapshot("main").value(), two, ws::ChangeKind::LockChange), ws::Actor::user()).ok());
+        auto head = svc.snapshot("main").take();
+        Composition edited = head.envelope.score;
+        noteAt(edited, 1, 0)->pitch += 2;  // bar 1, in the chorus that is not locked
+        CHECK(svc.commit(change(head, edited), ws::Actor::user()).ok());
+        head = svc.snapshot("main").take();
+        edited = head.envelope.score;
+        noteAt(edited, 1, 9 * B)->pitch += 2;
+        const auto r = svc.commit(change(head, edited), ws::Actor::user());
+        CHECK(!r.ok() && r.error().code == "ws.service.locked" && r.error().message.find("section:chorus") != std::string::npos);
+    }
+
     // ---------------- lock invariant (orch::lockViolations) ----------------
     {
         // Unlocked section: any note edit inside its bars passes.

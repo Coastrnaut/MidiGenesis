@@ -24,3 +24,13 @@ tried, and nothing was run.
 After the second read (amendments/001.md): a new first ending did not end the second ending, so its repeat sign was
 lost; and a line that starts with z:| was still taken for a field. Both are closed, with one case per rule. The compiled
 program imported the fourteen small tunes of the cases by hand and wrote the expected notes in order. No test was run.
+
+Read again on 2026-12-13 with the rule that each half of every MUST has a test of its own. Covered before: FR-001,
+FR-002, FR-003 and FR-008 in note_import_check, FR-006 in cli.mgl_import. Missing until today, now added: FR-004 unit
+length without L:, keys and modes, accidentals over a bar line and in another octave, lengths with a slash, broken
+rhythm to the left and doubled, a tuplet with its numbers, key and unit length changed in the tune, inline voices,
+metre signs, three forms of a tempo, left-out content with its count for decorations, grace notes, slurs and words
+(only chord names were tested), and the refusals of a second tune, a tempo change, M:none, listed accidentals and a
+third ending; FR-005 title, tempo, key and role, the defaults without them, and the chord labels and phrase ends that
+are left out with a count; FR-007 the same input twice. 'Existing commands stay the same' has no test of its own: the
+import is a new sub-command. No fault in the code was found by reading. Written, not run.

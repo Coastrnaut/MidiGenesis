@@ -10,6 +10,7 @@
 #include <string>
 
 #include "../support/mcp_workspace_fixture.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
@@ -70,6 +71,7 @@ class TestMcpEdit : public QObject {
 private slots:
     void toolsRegistered();
     void applyIsAtomic();
+    void lockedMaterialRefused();  // MG-3558
     void staleRevisionRefused();
     void previewMatchesApply();
     void undoChain();
@@ -137,6 +139,68 @@ void TestMcpEdit::applyIsAtomic() {
     auto over = f.call("edit.apply", with(t, {{"patch", Json(patch(open.revision, R"({"op":"adjust_track","track":"BASS","mute":true})"))}}));
     QVERIFY2(hasCode(over, "mcp.workspace.too_many_candidates"), over.text.c_str());
     QCOMPARE(snapshot(f, o.session), full);
+}
+
+// MG-3558: every tool that stores a candidate compares it with its base: a locked section and a region lock refuse a change of
+// the whole track, with the track, the bars and the lock in the text; the preview says the same; nothing is stored.
+void TestMcpEdit::lockedMaterialRefused() {
+    struct Case {
+        const char* words;
+        void (*lock)(Composition&);
+    };
+    const Case cases[] = {{"section 'A' (bars 1-4) is locked (track 'BASS' would change in", [](Composition& c) { c.sections[0].locked = true; }},
+                          {"region lock rl1 (bar 2, reason: keep the bass) is set (track 'BASS' would change in bar 2)", [](Composition& c) {
+                               RegionLock l;
+                               l.id = "rl1";
+                               l.start = 1920;
+                               l.end = 3840;
+                               l.reason = "keep the bass";
+                               QVERIFY(setRegionLocks(c, {l}).ok());
+                           }}};
+    for (const Case& k : cases) {
+        mgtest::McpWorkspaceFixture f({{"duo.mgl", kDuo}});
+        const auto o = f.open("duo.mgl");
+        const Json t = target(o);
+        auto& open = f.ws()->session(o.session)->open.at(o.project);
+        k.lock(open.project.score);
+        open.revision = mgl::revisionOf(open.project);
+        const std::string before = snapshot(f, o.session);
+        const std::string louder = patch(open.revision, R"({"op":"adjust_track","track":"BASS","velocity_offset":5})");
+        auto applied = f.call("edit.apply", with(t, {{"patch", Json(louder)}}));
+        QVERIFY2(hasCode(applied, "mcp.edit.refused") && applied.text.find("locks.refused") != std::string::npos, applied.text.c_str());
+        QVERIFY2(applied.text.find(k.words) != std::string::npos, applied.text.c_str());
+        QCOMPARE(snapshot(f, o.session), before);
+        auto shown = f.call("edit.preview", with(t, {{"patch", Json(louder)}}));
+        QVERIFY2(!shown.isError && !shown.structured["ok"].asBool(true), shown.text.c_str());
+        QCOMPARE(shown.structured["refusal"]["code"].asString(), std::string("mcp.edit.refused"));
+        QVERIFY2(shown.structured["refusal"]["message"].asString().find(k.words) != std::string::npos, shown.structured.dump().c_str());
+        QCOMPARE(shown.structured["revision"].asString(), std::string());
+        // the other doors
+        auto created = f.call("candidate.create", with(t, {{"transaction", Json(louder)}}));
+        QVERIFY2(hasCode(created, "locks.refused"), created.text.c_str());
+        auto arranged = f.call("arrangement.apply", with(t, {{"base_revision", Json(open.revision)},
+                                                             {"changes", Json(JsonArray{args({{"track", Json("BASS")}, {"velocity_offset", Json(5)}})})}}));
+        QVERIFY2(hasCode(arranged, "locks.refused"), arranged.text.c_str());
+        // a plan in another key over the song: the locked bars would stand in that key
+        std::string inG = kDuo;
+        inG.replace(inG.find("C_MAJOR"), 7, "G_MAJOR");
+        auto compiled = f.call("mgl.compile_candidate", with(t, {{"source", Json(inG)}}));
+        QVERIFY2(hasCode(compiled, "mcp.compile.locked") && compiled.text.find("its key would change from bar") != std::string::npos, compiled.text.c_str());
+        QCOMPARE(snapshot(f, o.session), before);
+    }
+    // A locked note in an unlocked track is kept, and the rest of the track changes.
+    mgtest::McpWorkspaceFixture f({{"duo.mgl", kDuo}});
+    const auto o = f.open("duo.mgl");
+    auto& open = f.ws()->session(o.session)->open.at(o.project);
+    Note& first = open.project.score.tracks[0].notes.front();
+    first.locked = true;
+    const Note kept = first;
+    open.revision = mgl::revisionOf(open.project);
+    auto r = f.call("edit.apply", with(target(o), {{"patch", Json(patch(open.revision, R"({"op":"adjust_track","track":"BASS","velocity_offset":5})"))}}));
+    QVERIFY2(!r.isError, r.text.c_str());
+    const auto& notes = f.ws()->session(o.session)->candidates.at(r.structured["candidate_id"].asString()).project.score.tracks[0].notes;
+    QVERIFY(std::find(notes.begin(), notes.end(), kept) != notes.end());
+    QVERIFY(notes.back().velocity != open.project.score.tracks[0].notes.back().velocity);
 }
 
 void TestMcpEdit::staleRevisionRefused() {

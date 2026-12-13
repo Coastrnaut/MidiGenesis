@@ -38,3 +38,6 @@ Tests for each half of every MUST:
 | A-001 | started: "run"; never started: "not run" with the reason | missing, added with A003 |
 
 Constitution: no conflict. Critical 0. All named tests are written and not run.
+
+Convergence of this run: the code was read against FR-001 to FR-005, A-001, the scenarios and the edge cases after the gaps A3 to A6 were closed; nothing else is open. All tests named "missing" above are
+written now. Compiled, not run.

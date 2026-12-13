@@ -73,6 +73,15 @@ std::string describeMergeValue(MergeItemKind kind, const MergeValue& v) {
     return "(absent)";
 }
 
+namespace {
+// MG-3557: the value of a whole track ends with the number of its notes, so the person sees what is kept or lost.
+std::string withNoteCount(std::string text, const Composition& version, const std::string& identity) {
+    for (const Track& t : version.tracks)
+        if (std::to_string(t.id) == identity) text += ", " + std::to_string(t.notes.size()) + (t.notes.size() == 1 ? " note" : " notes");
+    return text;
+}
+}  // namespace
+
 std::vector<ConflictRow> conflictRows(const StagedMerge& staged) {
     std::vector<ConflictRow> rows;
     for (const auto& c : staged.conflicts) {
@@ -96,9 +105,18 @@ std::vector<ConflictRow> conflictRows(const StagedMerge& staged) {
         r.baseText = describeMergeValue(c.kind, c.base);
         r.currentText = describeMergeValue(c.kind, c.current);
         r.incomingText = describeMergeValue(c.kind, c.incoming);
+        if (isWholeTrackConflict(c)) {
+            r.baseText = withNoteCount(r.baseText, staged.base.score, c.identity);
+            r.currentText = withNoteCount(r.currentText, staged.current.score, c.identity);
+            r.incomingText = withNoteCount(r.incomingText, staged.incoming.score, c.identity);
+        }
         r.options = {ConflictChoice::KeepCurrent};
-        if (!keepOnly(c.kind) && c.reason != "locked")
-            r.options.insert(r.options.end(), {ConflictChoice::TakeIncoming, ConflictChoice::TakeBase, ConflictChoice::Manual});
+        if (isWholeTrackConflict(c) || (!keepOnly(c.kind) && c.reason != "locked")) {
+            // MG-3557 amendment 001: only the answers that leave locked music as it is
+            if (c.incomingFits) r.options.push_back(ConflictChoice::TakeIncoming);
+            if (c.baseFits) r.options.push_back(ConflictChoice::TakeBase);
+            if (c.incomingFits && c.baseFits) r.options.push_back(ConflictChoice::Manual);
+        }
         rows.push_back(std::move(r));
     }
     return rows;
@@ -137,6 +155,14 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
     }
     RevisionEnvelope result = staged.proposed;
     std::map<StableId, MergeSide> trackAnswers;
+    StagedMerge out = staged;
+    // MG-3557 amendment 001: first the answers about single items, then the whole tracks. A note that belongs into a whole track is only
+    // taken out of where it is; the track brings it.
+    std::vector<WholeTrackAnswer> wholeTracks;
+    std::set<StableId> wholeIds;
+    for (const MergeConflict& c : staged.conflicts)
+        if (isWholeTrackConflict(c)) wholeIds.insert(std::stoull(c.identity));
+    std::vector<MergeValue> broughtByTrack;
     for (std::size_t k = 0; k < staged.conflicts.size(); ++k) {
         const MergeConflict& c = staged.conflicts[k];
         const ConflictRow& row = rows[k];
@@ -155,12 +181,47 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
                 chosen = &*r.manual;
                 break;
         }
+        if (c.kind == MergeItemKind::Track) {
+            MergeSide side = MergeSide::Current;
+            if (r.choice == ConflictChoice::TakeIncoming) side = MergeSide::Incoming;
+            if (r.choice == ConflictChoice::TakeBase) side = MergeSide::Base;
+            // a value typed by hand starts from the current version, or from the other one when only that one has the track
+            if (r.choice == ConflictChoice::Manual && !c.current.track && c.incoming.track) side = MergeSide::Incoming;
+            trackAnswers[std::stoull(c.identity)] = side;
+            if (isWholeTrackConflict(c)) {
+                WholeTrackAnswer answer = wholeTrackAnswer(staged, std::stoull(c.identity), side);
+                if (r.choice == ConflictChoice::Manual) {
+                    answer.removedByHand = !chosen->track;
+                    std::vector<Note> notes = answer.value ? std::move(answer.value->notes) : std::vector<Note>{};
+                    answer.value = chosen->track;
+                    if (answer.value) {
+                        answer.value->id = answer.track;
+                        answer.value->notes = std::move(notes);
+                    }
+                }
+                wholeTracks.push_back(std::move(answer));
+                continue;
+            }
+        }
+        if (c.kind == MergeItemKind::Note && chosen->note && wholeIds.count(chosen->noteTrack)) {
+            broughtByTrack.push_back(*chosen);
+            (void)applyMergeValue(result, c.kind, c.identity, MergeValue{});
+            continue;
+        }
         if (auto s = applyMergeValue(result, c.kind, c.identity, *chosen); !s.ok()) return s.error();
-        if (c.kind == MergeItemKind::Track)  // a value typed by hand starts from the current version
-            trackAnswers[std::stoull(c.identity)] = r.choice == ConflictChoice::TakeIncoming ? MergeSide::Incoming
-                                                    : r.choice == ConflictChoice::TakeBase   ? MergeSide::Base
-                                                                                             : MergeSide::Current;
     }
+    for (const MergeValue& wanted : broughtByTrack) {
+        const auto answer = std::find_if(wholeTracks.begin(), wholeTracks.end(), [&](const WholeTrackAnswer& a) { return a.track == wanted.noteTrack; });
+        const auto& track = answer->value;
+        if (track && std::find(track->notes.begin(), track->notes.end(), *wanted.note) != track->notes.end()) continue;
+        std::string name;
+        for (const Composition* song : {&staged.current.score, &staged.incoming.score, &staged.base.score})
+            for (const Track& t : song->tracks)
+                if (t.id == wanted.noteTrack && name.empty()) name = t.name;
+        return bad("the answer for note " + std::to_string(wanted.note->id) + " puts it into track '" + name +
+                   "', but the answer for that track does not have this note; choose another answer for one of them");
+    }
+    for (const auto& pair : placeWholeTracks(result, staged, wholeTracks)) out.renumbered.push_back(pair);
     setTrackFacts(result.score, staged, trackAnswers);  // MG-3552, MG-2232
     auto env = envelopeWithScore(staged.current, result.score, "merge with resolved conflicts");
     if (!env.ok()) return env.error();
@@ -172,7 +233,6 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
     }
     const auto violations = orch::lockViolations(staged.current.score, finalEnv.score);
     if (!violations.empty()) return Error{"ws.merge.locked", "the choices would change locked material: " + violations.front()};
-    StagedMerge out = staged;
     out.proposed = std::move(finalEnv);
     out.conflicts.clear();
     for (const auto& r : resolutions) out.resolved.push_back(r.key + "=" + std::string(conflictChoiceName(r.choice)));
