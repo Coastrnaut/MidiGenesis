@@ -25,3 +25,7 @@
 - T001, T004: searched on the branch; no caller passes one of the three options, the registration is unchanged, `PARITY` is gone.
 - T003: read by the author: seven `_mg_case` lines unchanged, the hand-up of a failing case stays beside its message.
 - The test is written, not run. A CMake script needs no compile; its syntax was not tried either.
+
+## Phase 4: Convergence
+
+- [x] T006 A planted case with a wrong expectation shows that a failing case reaches the list of failures, tests/ledger_cpp/ci_evidence.cmake per FR-003 (partial; written, not run)

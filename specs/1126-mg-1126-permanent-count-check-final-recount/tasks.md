@@ -10,12 +10,12 @@
 ## Phase 2: Foundational (tests first)
 
 - [X] T002 Register `governance.r8_docs_count_live_planted` and `governance.r8_docs_count_live` in tests/repo_check/batches/mg-1126-count.cmake (one test and planted self-test cases, amendment 001)
-- [X] T003 Write tests/repo_check/docs_count_live.cmake: build the tracked file list from git, drop `specs/` and every path containing `holdout` (case-insensitive), pass `--files`, `--rules tools/repo_check/data/docs-count-rules.tsv`, `--max-file`, `--ratchet-prev`; run the full list as a non-gating second pass and print the spec-inclusive union (the shared driver and `--live`, amendment 001)
+- [X] T003 Write tests/repo_check/docs_count_live.cmake: build the tracked file list from git, drop `specs/` and every path containing `holdout` (case-insensitive), pass `--files`, `--rules tools/repo_check/data/docs-count-rules.tsv`, `--max-file`, `--ratchet-record`; run the full list as a non-gating second pass and print the spec-inclusive union (the shared driver and `--live`, amendment 001)
 - [X] T004 Write the 6 planted cases in the same driver (planted roots under the test work folder): 39 pass; 40th at the root fails; 40th under `docs/` fails; guide moved into `tests/fixtures/` without a reader fails; guide renamed `.json` with a heading fails as UNKNOWN; a whole-top-level-folder rule is an input error (exit 2) (in the self-test, amendment 001)
 
 ## Phase 3: User Story 1 - Live tree counted on every gate (P1)
 
-- [X] T005 [US1] Add `--max-file FILE` and `--ratchet-prev N` to tools/repo_check/checks/docs_count.cpp (fail when the file's value exceeds N or 2,898); keep "starts no process, opens no connection"
+- [X] T005 [US1] Add `--max-file FILE` and `--ratchet-record TSV` (first planned as `--ratchet-prev N`, amendment 001) to tools/repo_check/checks/docs_count.cpp (fail when the file's value is above the number of rows of that record, or above 2,898); keep "starts no process, opens no connection"
 - [ ] T006 [US1] Run `governance.r8_docs_count_live_planted` -> 6 of 6; `governance.r8_docs_count_live` -> pass at the ratchet value with 0 UNKNOWN (run deferred to the final test run)
 
 ## Phase 4: User Story 2 - Rules explicit and matching the record (P1)

@@ -522,6 +522,33 @@ void selfTest(Cases& c, const Context&) {
         const auto o = runTree({{"docs/lab/x/my_ledger.py", ""}, {"docs/lab/x/ledger.pyx", ""}, {"docs/lab/x/ledger.py.md", ""}});
         c.expect("deleted-returned-look-alike", o.exit == kExitOk && !o.contains("[deleted-returned]"),
                  "names that only contain a deleted name are not hits");
+        // All fifteen names, written out here a second time, with the whole line a person reads.
+        const std::pair<const char*, const char*> names[] = {
+            {"run-gates.ps1", "MG-869 (successor: cmake --workflow --preset gate / cmake/gate.cmake)"},
+            {"preflight.ps1", "MG-869 (successor: cmake/gate.cmake)"},
+            {"check-repro.ps1", "MG-869 (successor: cmake/gate.cmake)"},
+            {"agent_slot.ps1", "MG-869 (successor: cmake/agent_slot.cmake)"},
+            {"workspace_adr_check.py", "MG-869 (successor: mg_repo_check workspace-adr)"},
+            {"source_register.py", "MG-869 (successor: tools/repo_check helpers/source_register.h)"},
+            {"register_layout_measure.py", "MG-869 (successor: none (one-off measurement, no caller))"},
+            {"repo_files.py", "MG-869 (successor: tools/repo_check helpers/files.cpp)"},
+            {"ledger.py", "MG-870 (successor: mg_ledger)"},
+            {"feature_evidence.py", "MG-870 (successor: mg_ledger evidence)"},
+            {"round6_bootstrap.py", "MG-873 (successor: mg_ledger round)"},
+            {"speckit_feature.py", "MG-873 (successor: mg_ledger bind)"},
+            {"premerge_check.py", "MG-873 (successor: mg_ledger premerge)"},
+            {"baseline_check.py", "MG-873 (successor: mg_ledger baseline)"},
+            {"source_register_replay.py", "MG-854 (successor: none (one-off measurement, no caller))"},
+        };
+        std::string missing;
+        for (const auto& [name, rest] : names) {
+            const std::string rel = std::string("docs/lab/x/") + name;
+            const auto all = runTree({{rel, "x = 1\n"}});
+            if (all.exit != kExitDefects || !all.contains("DEFECT " + rel + ":1 [deleted-returned] " + name + " was deleted by " + rest))
+                missing += std::string(" ") + name;
+        }
+        c.expect("deleted-returned-every-name", missing.empty() && returnedNames().size() == std::size(names),
+                 "each of the 15 deleted names is reported with its feature and successor; wrong:" + missing);
     }
     // Input error: unreadable file list.
     {

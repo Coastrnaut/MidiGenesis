@@ -7,6 +7,7 @@
 #include <fstream>
 #include <random>
 #include <system_error>
+#include <vector>
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
@@ -95,7 +96,21 @@ Result<RestoreReport> restoreBackupAsNewWorkspace(const std::string& backupDirec
     if (!check.ok()) return check.error();
 
     fs::path parent = target.parent_path();
-    if (!parent.empty() && !fs::exists(parent, ec) && (!fs::create_directories(parent, ec) || ec))
+    // MG-1644 FR-004: a failed restore also takes away the parent folders that it made (deepest first, empty ones only).
+    struct MadeFolders {
+        std::vector<fs::path> paths;
+        bool keep = false;
+        ~MadeFolders() {
+            std::error_code ignored;
+            if (!keep)
+                for (const auto& p : paths) fs::remove(p, ignored);
+        }
+    } made;
+    for (fs::path p = parent; !p.empty() && !fs::exists(p, ec); p = p.parent_path()) {
+        made.paths.push_back(p);
+        if (p == p.parent_path()) break;  // a drive that does not exist
+    }
+    if (!made.paths.empty() && (!fs::create_directories(parent, ec) || ec))
         return R::fail("ws.restore.target", "the target's parent folder cannot be created");
     std::random_device rnd;
     char suffix[16];
@@ -160,6 +175,7 @@ Result<RestoreReport> restoreBackupAsNewWorkspace(const std::string& backupDirec
         removeQuietly(staging);
         return R::fail("ws.restore.io", "the restored workspace could not be published");
     }
+    made.keep = true;
     report->targetDirectory = pathToUtf8(target);
     return report;
 }

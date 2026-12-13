@@ -29,3 +29,17 @@ Constitution: no conflict. Tasks without a requirement: those that compile, regi
 Requirements 8, tasks 8, coverage 100 percent, open findings 0, critical 0.
 
 Convergence (`/speckit-converge`, 2026-12-13): the code was compared with every requirement, scenario and edge case; no gap was found. The tests are written and compiled, not run.
+
+## Run of its own (2026-12-13)
+
+`/speckit-checklist`, `/speckit-analyze` and `/speckit-converge` ran once more for this feature alone.
+
+| ID | Category | Severity | Location | Summary | Resolution |
+|----|----------|----------|----------|---------|------------|
+| A7 | Underspecification | HIGH | FR-001 | Key for bars after a key change not stated, and the first key of the song was used | Amendment 001 |
+| A8 | Underspecification | LOW | Clarifications | Engine for a part that no engine made | Contract |
+| A9 | Ambiguity | LOW | FR-001 | What makes two versions different | Contract |
+
+Coverage as above, checked again: 8 of 8 requirements and A-001 have a task. Constitution: no conflict. Critical: 0.
+
+Convergence of this run: with amendment 001 the code meets every requirement, scenario and edge case; nothing else is open. Tests written and compiled, not run.

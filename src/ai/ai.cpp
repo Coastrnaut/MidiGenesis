@@ -1,5 +1,6 @@
 // Optional AI layer core contracts (MG-061, MG-064..MG-067, MG-069, MG-076).
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/ai/beat_unit.h"
 
 #include <algorithm>
 #include <cctype>
@@ -11,6 +12,8 @@
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/sent_names.h"
 #include "midigenesis/core/validate.h"
+#include "midigenesis/generators/edit.h"
+#include "midigenesis/generators/pipeline.h"
 #include "midigenesis/theory/low_tuning.h"
 
 namespace mg::ai {
@@ -479,6 +482,11 @@ std::size_t tempoUnitAt(const std::string& s, std::size_t i) {
 std::vector<StatedTempo> currentTempi(const std::string& s) {
     std::vector<StatedTempo> out;
     for (std::size_t i = 0; i < s.size(); ++i) {
+        if (const auto beat = beatUnitTempoAt(s, i)) {  // MG-1408: "dotted quarter = 60"
+            out.push_back({beat->bpm, i, s.substr(i, beat->end - i), beat->range, beat->quartersPerBeat});
+            i = beat->end - 1;
+            continue;
+        }
         const bool wordStart = i == 0 || !keyWordChar(s[i - 1]);
         // word before: "tempo 140", "tempo: 140", "a tempo of about 140", "bpm 92", "BPM: 128"
         std::size_t kw = 0;
@@ -533,6 +541,7 @@ std::string tempoAnnouncement(const ConstraintSet& c, double used, const std::st
     if (!c.tempoResolution.stated || !c.tempo) return "notice: tempo not stated; using " + formatBpm(used) + " BPM (default of preset " + preset + ")";
     std::string line = "prompt tempo: " + formatBpm(used) + " BPM (stated \"" + c.tempoResolution.matched + "\"";
     if (c.tempoResolution.range) line += ", midpoint of the range";
+    if (c.tempoResolution.quartersPerBeat != 1) line += ", converted to quarter notes";
     if (std::abs(used - *c.tempo) > 1e-9) line += ", clamped to 40-200 BPM";
     return line + ")";
 }
@@ -564,7 +573,7 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
     if (!tempi.empty()) {
         c.tempo = tempi.front().bpm;
         c.explicitChoices.push_back("tempo");
-        c.tempoResolution = {true, tempi.front().text, tempi.front().range};
+        c.tempoResolution = {true, tempi.front().text, tempi.front().range, tempi.front().quartersPerBeat};
         if (tempoGrammar == PromptTempoGrammar::Current)
             for (std::size_t i = 1; i < tempi.size(); ++i)
                 if (std::abs(tempi[i].bpm - tempi.front().bpm) > 1e-9) {
@@ -592,12 +601,7 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
     else if (std::regex_search(s, m, std::regex(R"((\d+)\s*(?:seconds|second|secs|sec)\b)"))) c.durationSeconds = std::stod(m[1]);
     if (std::regex_search(s, m, std::regex(R"(\b(\d{1,2})\s*/\s*(2|4|8|16)\b)"))) c.meter = std::make_pair(std::stoi(m[1]), std::stoi(m[2]));
     else if (s.find("waltz") != std::string::npos) c.meter = std::make_pair(3, 4);
-    const std::vector<std::pair<std::string, TrackRole>> inst = {
-        {"piano", TrackRole::Piano}, {"keys", TrackRole::Piano}, {"strings", TrackRole::Strings}, {"arpeggio", TrackRole::Arpeggio}, {"arp", TrackRole::Arpeggio},
-        {"bass", TrackRole::Bass}, {"drum", TrackRole::Drums}, {"percussion", TrackRole::Drums}, {"pad", TrackRole::Pad}, {"lead", TrackRole::Lead},
-        {"guitar", TrackRole::Guitar}, {"brass", TrackRole::Brass}, {"trumpet", TrackRole::Brass}, {"horn", TrackRole::Brass}, {"flute", TrackRole::Winds},
-        {"woodwind", TrackRole::Winds}, {"chords", TrackRole::Chords}};
-    for (const auto& [kw, role] : inst)
+    for (const auto& [kw, role] : instrumentWords())
         if (s.find(kw) != std::string::npos && std::find(c.instruments.begin(), c.instruments.end(), role) == c.instruments.end()) c.instruments.push_back(role);
     for (const char* mood : {"dark", "bright", "happy", "sad", "calm", "energetic", "melancholic", "uplifting", "tense", "dreamy", "nostalgic", "epic"})
         if (s.find(mood) != std::string::npos) { c.mood = mood; break; }
@@ -618,6 +622,26 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
 }
 
 // ---------------- MG-065 ----------------
+
+const std::vector<std::pair<std::string, TrackRole>>& instrumentWords() {
+    static const std::vector<std::pair<std::string, TrackRole>> words = {
+        {"piano", TrackRole::Piano}, {"keys", TrackRole::Piano}, {"strings", TrackRole::Strings}, {"arpeggio", TrackRole::Arpeggio}, {"arp", TrackRole::Arpeggio},
+        {"bass", TrackRole::Bass}, {"drum", TrackRole::Drums}, {"percussion", TrackRole::Drums}, {"pad", TrackRole::Pad}, {"lead", TrackRole::Lead},
+        {"guitar", TrackRole::Guitar}, {"brass", TrackRole::Brass}, {"trumpet", TrackRole::Brass}, {"horn", TrackRole::Brass}, {"flute", TrackRole::Winds},
+        {"woodwind", TrackRole::Winds}, {"chords", TrackRole::Chords}};
+    return words;
+}
+
+std::vector<TrackPlan> partsForInstruments(const gen::GenrePreset& preset, const std::vector<TrackRole>& instruments) {
+    std::vector<TrackPlan> parts;
+    const std::set<TrackRole> wanted(instruments.begin(), instruments.end());
+    for (const auto& rs : preset.roles)
+        if (wanted.empty() || wanted.count(rs.role) || rs.role == TrackRole::Drums || rs.role == TrackRole::Bass || rs.role == TrackRole::Lead || rs.role == TrackRole::Pad)
+            parts.push_back({rs.role, rs.strategy, rs.instrument, ""});
+    for (TrackRole r : instruments)
+        if (std::none_of(parts.begin(), parts.end(), [&](const TrackPlan& t) { return t.role == r; })) parts.push_back({r, defaultStrategyFor(r), "", "added from prompt"});
+    return parts;
+}
 
 Result<SongPlan> planFromConstraints(const ConstraintSet& c, std::uint64_t seed) {
     std::string genre = c.genre.value_or("progressive_trance");
@@ -646,12 +670,7 @@ Result<SongPlan> planFromConstraints(const ConstraintSet& c, std::uint64_t seed)
         assigned += bars;
         p.sections.push_back({form[i].label, form[i].type, std::max(1, bars), form[i].energy, ""});
     }
-    std::set<TrackRole> wanted(c.instruments.begin(), c.instruments.end());
-    for (const auto& rs : preset.roles)
-        if (wanted.empty() || wanted.count(rs.role) || rs.role == TrackRole::Drums || rs.role == TrackRole::Bass || rs.role == TrackRole::Lead || rs.role == TrackRole::Pad)
-            p.tracks.push_back({rs.role, rs.strategy, rs.instrument, ""});
-    for (TrackRole r : c.instruments)
-        if (std::none_of(p.tracks.begin(), p.tracks.end(), [&](const TrackPlan& t) { return t.role == r; })) p.tracks.push_back({r, defaultStrategyFor(r), "", "added from prompt"});
+    p.tracks = partsForInstruments(preset, c.instruments);
     p.themes = {"main theme: seed-derived 6-note motif recurring in high-energy sections (seed " + std::to_string(seed) + ")"};
     if (c.creativity > 0.7) p.themes.push_back("adventurous variation: wider transformations");
     p.provenance = "algorithmic";
@@ -738,8 +757,9 @@ Result<PhraseOutcome> generatePhraseWithModel(PlanProvider& p, Composition& c, S
     PhraseOutcome out;
     std::string chords;
     for (const auto& ch : c.chords) if (ch.start >= a && ch.start < b) chords += plainValue(ch.symbol) + (ch.estimated ? " (estimated) " : " ");  // MG-1602
+    const KeySignature key = edit::keyInBar(c, req.startBar);  // MG-1663
     std::string user = "Write a " + req.instruction + ". Bars: " + std::to_string(req.bars) + ", PPQ " + std::to_string(c.timeMap.ppq()) +
-                       ", key " + theory::spellPitchClass(c.key.tonic, false) + " " + plainValue(c.key.scale) + ", chords: " + chords +
+                       ", key " + theory::spellPitchClass(key.tonic, false) + " " + plainValue(key.scale) + ", chords: " + chords +
                        ". Pitch range " + std::to_string(low) + "-" + std::to_string(high) +
                        ". Reply only {\"notes\":[{\"start\":ticks from phrase start,\"duration\":ticks,\"pitch\":int,\"velocity\":int}]}.";
     for (int i = 1; i <= std::max(1, maxAttempts); ++i) {
@@ -757,9 +777,7 @@ Result<PhraseOutcome> generatePhraseWithModel(PlanProvider& p, Composition& c, S
         return out;
     }
     gen::StrategyInput in;
-    in.ctx.timeMap = c.timeMap;
-    in.ctx.key = c.key;
-    in.ctx.chords = c.chords;
+    in.ctx = gen::contextFromComposition(c, req.startBar);
     in.role = t->role;
     in.startBar = req.startBar;
     in.bars = req.bars;

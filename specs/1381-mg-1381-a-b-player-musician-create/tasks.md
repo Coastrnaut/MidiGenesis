@@ -44,3 +44,13 @@ T001..T004 already give the second rule (first usable result); T005..T007 make i
 
 - [x] T011 Change the access key of "Keep when switching" from Alt+K, which other panels of the window use, to Alt+Z, which none uses (FR-006)
 - [x] T012 Compile the touched targets in Release without a warning
+
+## Phase 7: Convergence
+
+- [x] T013 Play from the second that the switch named when the sides were switched while stopped, not from the start bar of the new side, in `src/gui/ab_audition_controller.cpp`, with a check in `tests/gui/test_ab_audition.cpp` per FR-002 (contradicts)
+
+## Phase 8: Convergence (a test for each half)
+
+- [x] T014 Test slot elapsedTimeInThePlayer: the choice before anything is loaded, a paused pair that stays paused, the end of the song, the start bar and the loop as the player applies them, and one landing for both choices at one tempo, per FR-002, FR-004, FR-005, FR-007 and Edge Cases (partial) (written, not run)
+
+Review of T014 (2026-12-13): the one-tempo part now also checks that the switch lands at 10 s, not only that both choices agree.

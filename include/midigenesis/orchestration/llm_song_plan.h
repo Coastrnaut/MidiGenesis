@@ -188,7 +188,8 @@ std::optional<std::string> extractMgl(std::string_view reply);
 struct LlmPlanCheck {
     bool ok = false;
     PlanDraft draft;  // valid when ok
-    std::string mgl;  // extracted MGL text
+    std::string mgl;  // extracted MGL text, with the lines that the program added (MG-3546)
+    std::string sentMgl;  // the text as the AI or the person wrote it; a repair is compared with this one (MG-1982)
     std::vector<PlanReason> reasons;  // empty when ok; bounded
     // MG-625: the MG-619 lint report of the loaded plan (absent when it did not load) and the kit rule findings.
     bool linted = false;

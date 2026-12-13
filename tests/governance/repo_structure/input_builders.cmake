@@ -11,6 +11,8 @@
 #   order     the five name MG-930, MG-931, MG-932, MG-933, MG-934 (in that order) as their first MG-93x/MG-94x id, and
 #             every other eNN/analysis.py names a first such id above MG-934
 # Then the same rules run on planted copies (one per rule) under WORK; each must be refused with its rule.
+# Seven more planted cases cover the other half of a rule: too short, the C++ file gone, the other three imports, the
+# `from X import` form, and no migration id. They have a line of their own.
 # Last line: `input builders: OK (5 builders, <n> scripts ordered, 7 planted rejected)`.
 cmake_minimum_required(VERSION 3.25)
 foreach(v REPO WORK)
@@ -205,6 +207,9 @@ function(plant name rule entry search replace)
     file(READ "${dir}/${entry}/analysis.py" t)
     if(search STREQUAL "<append>")
         set(t "${t}${replace}")
+    elseif(search STREQUAL "<description only>")
+        opening_of("${t}" t)
+        set(t "\"\"\"${t}\"\"\"\n")
     else()
         string(FIND "${t}" "${search}" at)
         if(at EQUAL -1)
@@ -254,6 +259,49 @@ foreach(spec
         math(EXPR fails "${fails} + 1")
     endif()
 endforeach()
+
+# 3. The other half of a rule.
+set(more 0)
+foreach(spec
+        "short|lines|e17|<description only>|-"
+        "import-smf|import|e59|import json|import smf"
+        "import-validity|import|e59|import json|import validity"
+        "import-subprocess|import|e59|import json|import subprocess as sp"
+        "from-import|import|e59|import json|from stats import mean"
+        "order-no-id|order|e01|MG-9|MG-X")
+    string(REPLACE "|" ";" parts "${spec}")
+    list(GET parts 0 name)
+    list(GET parts 1 rule)
+    list(GET parts 2 entry)
+    list(GET parts 3 search)
+    list(GET parts 4 replace)
+    plant(${name} ${rule} ${entry} "${search}" "${replace}")
+    if(planted_ok)
+        math(EXPR more "${more} + 1")
+    else()
+        math(EXPR fails "${fails} + 1")
+    endif()
+endforeach()
+# The scripts as they are, but a source root without the C++ files: all five are refused.
+function(plant_cpp_gone)
+    set(REPO "${WORK}/no-cpp-files")
+    check_folder("${SCRIPTS}" d n)
+    set(planted_ok TRUE)
+    foreach(entry IN LISTS BUILDERS)
+        if(NOT "${entry} cpp-file: tools/evidence/entries/${entry}.cpp does not exist" IN_LIST d)
+            message("PLANTED cpp-gone: NOT rejected for ${entry}")
+            set(planted_ok FALSE)
+        endif()
+    endforeach()
+    set(planted_ok ${planted_ok} PARENT_SCOPE)
+endfunction()
+plant_cpp_gone()
+if(planted_ok)
+    math(EXPR more "${more} + 1")
+else()
+    math(EXPR fails "${fails} + 1")
+endif()
+message("input builders: ${more} of 7 more planted cases rejected")
 
 if(fails GREATER 0)
     message(FATAL_ERROR "input builders: FAILED (${fails} problems, ${rejected}/7 planted rejected)")

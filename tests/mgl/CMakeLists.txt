@@ -255,7 +255,7 @@ endforeach()
 add_test(NAME ai.plan_value_nobody_chose COMMAND mg_core_tests plan_honesty_check plan_value_nobody_chose)
 set_tests_properties(ai.plan_value_nobody_chose PROPERTIES PASS_REGULAR_EXPRESSION "plan_honesty_check plan_value_nobody_chose: OK" TIMEOUT 300)
 # MG-3517: the specialists that an AI song does not use. Written and compiled, not run.
-add_test(NAME ai.song_specialists_said COMMAND mg_core_tests plan_honesty_check song_specialists_said)
+add_test(NAME ai.song_specialists_said COMMAND mg_core_tests plan_honesty_check song_specialists_said "${PROJECT_SOURCE_DIR}")
 set_tests_properties(ai.song_specialists_said PROPERTIES PASS_REGULAR_EXPRESSION "plan_honesty_check song_specialists_said: OK" TIMEOUT 300)
 # MG-3538: the person chooses how many layers an AI song has. Qt-free. Written and compiled, not run.
 mg_test_program(mg_core_tests song_layers_check "${CMAKE_CURRENT_LIST_DIR}/song_layers_check.cpp")

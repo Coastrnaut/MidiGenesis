@@ -9,6 +9,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/result.h"
@@ -37,7 +38,7 @@ struct FairPair {
     std::string a, b;        // MG-363 candidate record hashes
     std::string plain;       // FitsTracksMotif: the plain candidate made on the way, kept as an ordinary one; else empty
     std::uint64_t seed = 0;  // recorded, equal for both
-    bool sameNotes = false;  // the setting changed nothing
+    bool sameNotes = false;  // the setting changed nothing; the store keeps equal notes once, so a == b then
 };
 
 // The way a side was made; Other = a model or a label that isn't one of ours.
@@ -71,6 +72,11 @@ Result<FairPair> makeFairPair(ws::WorkspaceService& song, SessionService& sessio
 
 // Reads the records of a stored candidate. A candidate that no variant job made gives recorded = false, not an error.
 Result<CandidateOrigin> candidateOrigin(ws::WorkspaceService& song, SessionService& sessions, std::string_view recordHash);
+
+// The same for two sides that are compared. Versions with equal notes are stored once, so one candidate can be the
+// result of several jobs: of all its records the two that make a fair pair are returned, else the first of each side.
+Result<std::pair<CandidateOrigin, CandidateOrigin>> pairOrigins(ws::WorkspaceService& song, SessionService& sessions, std::string_view recordA,
+                                                                std::string_view recordB);
 
 // Fair only when seed, tracks, bars and starting version of both are recorded and equal and the methods differ in
 // exactly one setting: plain and FitsTracks, or FitsTracks and FitsTracksMotif, in either order.

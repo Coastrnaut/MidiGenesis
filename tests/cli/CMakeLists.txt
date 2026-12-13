@@ -81,6 +81,11 @@ endforeach()
 add_test(NAME cli.generate.length_and_metre
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DMIDI_INFO=$<TARGET_FILE:mg_core_tests>"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/length_metre" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/generate_length_metre.cmake")
+# MG-1645: a length in time and an option for every field of a brief. Written, not run.
+add_test(NAME backlog.cap_0232.ac02_generate_meter_and_duration_flags
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/meter_duration"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/generate_meter_duration.cmake")
+set_tests_properties(backlog.cap_0232.ac02_generate_meter_and_duration_flags PROPERTIES TIMEOUT 600)
 add_test(NAME cli.export COMMAND midigenesis export "${MG_CLI_OUT}/ref.mgproj" --dir "${MG_CLI_OUT}" --name Composition_cli --replace)
 add_test(NAME cli.reproduce COMMAND midigenesis reproduce "${MG_CLI_OUT}/Composition_cli/generation_settings.json")
 add_test(NAME cli.catalog COMMAND midigenesis catalog)
@@ -146,6 +151,10 @@ add_test(NAME cli.presets COMMAND midigenesis presets)
 set_tests_properties(cli.presets PROPERTIES PASS_REGULAR_EXPRESSION "progressive_trance\t[a-z]+\t4/4\t.*historical.*\n[0-9]+ presets")
 add_test(NAME cli.presets_rejects_arguments COMMAND midigenesis presets extra)
 set_tests_properties(cli.presets_rejects_arguments PROPERTIES WILL_FAIL TRUE)
+# MG-1442: the list narrowed by a text and a metre. Written and compiled, not run.
+add_test(NAME cli.presets.search_and_meter_filter COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/presets_search.cmake")
+set_tests_properties(cli.presets.search_and_meter_filter PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "presets_search: OK")
 # MG-634: prompt aliases (list, resolve, announced fallback) and analysis profile source/basis for every preset.
 add_test(NAME cli.aliases COMMAND midigenesis aliases)
 set_tests_properties(cli.aliases PROPERTIES PASS_REGULAR_EXPRESSION "lofi\tlofi_hiphop\tsynonym\n.*\n[0-9]+ aliases")

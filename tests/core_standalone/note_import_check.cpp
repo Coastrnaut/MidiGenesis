@@ -47,6 +47,18 @@ const char* const kTune = "X:1\nT:Small tune\nM:3/4\nL:1/8\nQ:1/4=90\nK:G\nD2 | 
 const char* const kVoices =
     "X:2\nT:Two voices\nM:4/4\nL:1/4\nK:C\nV:1 name=\"Upper\"\n|: C D E F |1 G4 :|2 [CEG]4 |]\nV:2 name=\"Lower\"\nc4- | c4 | Z2 |]\n";
 
+// The pitches of a one-voice tune in play order; every letter is one whole-note bar.
+std::vector<int> playOrder(const std::string& music) {
+    const auto r = mgl::importSong("X:3\nM:4/4\nL:1/1\nK:C\n" + music + "\n", ImportFormat::Abc);
+    if (!r.ok()) {
+        print(r);
+        return {};
+    }
+    std::vector<int> out;
+    for (const Expected& n : notesOf(*r.song, 0)) out.push_back(n.pitch);
+    return out;
+}
+
 std::string noteList(const std::string& note) {
     return R"({"schema":"mg.theory.notes/1","title":"List","ppq":480,"meter":[4,4],"tempo":100,"key":{"tonic_pc":7,"mode":"major"},"voices":[)"
            R"({"name":"soprano","role":"lead","program":73,"channel":2,"notes":[{"tick":0,"dur":480,"pitch":67,"velocity":80},)" +
@@ -70,6 +82,31 @@ int checkSongs() {
                                          {4320, 480, 62}, {4800, 480, 64}, {5280, 480, 65}, {5760, 1920, 60}, {5760, 1920, 64}, {5760, 1920, 67}};
     CHECK(notesOf(*voices.song, 0) == upper);
     CHECK(notesOf(*voices.song, 1) == (std::vector<Expected>{{0, 3840, 72}}));
+
+    // Repeats as they are often written. C = 60, D = 62, E = 64, F = 65, G = 67, A = 69, B = 71.
+    using Pitches = std::vector<int>;
+    // ":|" without "|:" (ABC 2.1, section 4.8): from the start of the tune, the last double bar or the last repeated part.
+    CHECK(playOrder("C | D :| E |]") == (Pitches{60, 62, 60, 62, 64}));
+    CHECK(playOrder("C || y20 D :| E |]") == (Pitches{60, 62, 62, 64}));
+    CHECK(playOrder("|: C :| D :| E |]") == (Pitches{60, 60, 62, 62, 64}));
+    // A ":|" that closes the second ending repeats nothing.
+    CHECK(playOrder("|: E |1 F :|2 G :| A |]") == (Pitches{64, 65, 64, 67, 69}));
+    CHECK(playOrder("|: E |1 F :|2 G :: A :|") == (Pitches{64, 65, 64, 67, 69, 69}));
+    // An ending may have several bars: a plain "|" does not end it (section 4.10), a double bar does.
+    CHECK(playOrder("|: A |1 B :|2 C | D | E :|") == (Pitches{69, 71, 69, 60, 62, 64}));
+    CHECK(playOrder("|: A |1 B | C :|2 D | E :|") == (Pitches{69, 71, 60, 69, 62, 64}));
+    CHECK(playOrder("|: A |1 B :|2 C || D :|") == (Pitches{69, 71, 69, 60, 62, 62}));
+    // A new first ending ends it too, with and without a bar line of its own: its ":|" goes back to the note after "2".
+    CHECK(playOrder("|: A |1 B :|2 C | D |1 E :|2 F |]") == (Pitches{69, 71, 69, 60, 62, 64, 60, 62, 65}));
+    CHECK(playOrder("|: A |1 B :|2 C [1 E :|2 F |]") == (Pitches{69, 71, 69, 60, 64, 60, 65}));
+    // A line that starts with a note or a rest and a repeat sign is music, not a field.
+    const auto lineStart = mgl::importSong("X:4\nM:4/4\nL:1/1\nK:C\n|: C |\nG:|\n", ImportFormat::Abc);
+    CHECK(lineStart.ok() && notesOf(*lineStart.song, 0).size() == 4);
+    for (const char* rest : {"z", "x", "Z"}) {
+        const auto restStart = mgl::importSong(std::string("X:4\nM:4/4\nL:1/1\nK:C\n|: C |\n") + rest + ":|\n", ImportFormat::Abc);
+        CHECK(restStart.ok() && notesOf(*restStart.song, 0) == (std::vector<Expected>{{0, 1920, 60}, {3840, 1920, 60}}));
+    }
+    CHECK(playOrder("|: C |\ny:|") == (Pitches{60, 60}));  // a printing gap takes no time
 
     const auto list = mgl::importSong(noteList(R"({"tick":480,"dur":240,"pitch":69})"), ImportFormat::NoteList);
     if (!list.ok()) print(list);

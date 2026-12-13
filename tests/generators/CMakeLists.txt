@@ -391,6 +391,12 @@ target_link_libraries(drum_feel_check PRIVATE mg_core)
 mg_apply_flags(drum_feel_check)
 add_test(NAME engines.drum_feel COMMAND mg_core_tests drum_feel_check)
 set_tests_properties(engines.drum_feel PROPERTIES PASS_REGULAR_EXPRESSION "drum_feel_check: OK" TIMEOUT 300)
+# MG-1645: dotted beats in 6/8, 9/8 and 12/8. Written and compiled, not run.
+mg_test_program(mg_core_tests compound_metre_check core_standalone/compound_metre_check.cpp)
+target_link_libraries(compound_metre_check PRIVATE mg_core)
+mg_apply_flags(compound_metre_check)
+add_test(NAME generators.compound_metre_grouping COMMAND mg_core_tests compound_metre_check)
+set_tests_properties(generators.compound_metre_grouping PROPERTIES PASS_REGULAR_EXPRESSION "compound_metre_check: OK" TIMEOUT 300)
 # MG-3497: additive groupings by role, hat density, hats rewritten alone. Written, not run.
 mg_test_program(mg_core_tests additive_groupings_check core_standalone/additive_groupings_check.cpp)
 target_link_libraries(additive_groupings_check PRIVATE mg_core)

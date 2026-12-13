@@ -23,3 +23,7 @@
 ## Dependencies
 
 T001 before T002 before T003 before T004; T005 independent; T006 last.
+
+## Phase 4: Convergence
+
+- [X] T007 Seven more planted cases for the halves that had none: a script that is too short, a C++ file that is gone, the imports smf, validity and subprocess, the form `from X import`, and a script without a migration id, tests/governance/repo_structure/input_builders.cmake per FR-001 to FR-005 (partial; written, not run)

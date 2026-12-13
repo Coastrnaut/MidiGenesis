@@ -20,6 +20,8 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/fluidsynth.h"
+#include "midigenesis/generators/edit.h"
+#include "midigenesis/generators/pipeline.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_marks.h"
 #include "midigenesis/theory/low_tuning.h"
@@ -105,8 +107,7 @@ Result<Composition> makeVariation(const Composition& base, const Variation& v, s
     for (auto& x : c.tracks) if (x.role == v.role) { t = &x; break; }
     if (!t) return Result<Composition>::fail("variation.no_role", "composition has no " + roleName(v.role) + " track");
     if (t->locked) return Result<Composition>::fail("variation.locked", "track is locked");
-    gen::Context ctx;
-    ctx.timeMap = c.timeMap; ctx.key = c.key; ctx.chords = c.chords;
+    const gen::Context ctx = gen::contextFromComposition(c);
     int lo = 127, hi = 0;
     for (auto& n : t->notes) { lo = std::min(lo, n.pitch); hi = std::max(hi, n.pitch); }
     const auto& inst = theory::roleRangeInSong(c, t->role, t->program);  // MG-3547
@@ -119,7 +120,8 @@ Result<Composition> makeVariation(const Composition& base, const Variation& v, s
     if (secs.empty()) secs.push_back({"all", "all", 0, std::max(1, c.totalBars()), 0.5, 0.5, false});
     for (const auto& s : secs) {
         gen::StrategyInput in;
-        in.ctx = ctx; in.role = t->role; in.startBar = s.startBar; in.bars = s.bars;
+        in.ctx = ctx; in.ctx.key = edit::keyInBar(c, s.startBar);  // MG-1663
+        in.role = t->role; in.startBar = s.startBar; in.bars = s.bars;
         in.low = std::max(inst.low, lo - 3); in.high = std::min(inst.high, std::max(hi + 3, in.low + 12));
         auto notes = gen::GeneratorRegistry::builtin().run(v.strategy, in, root.substream("var" + std::to_string(idx++)));
         if (!notes) return notes.error();
@@ -736,6 +738,7 @@ Json requestJsonImpl(const gen::ComposeRequest& r) {
     if (r.independentBass) j["independentBass"] = true;
     if (r.guardPadBass) j["guardPadBass"] = true;
     if (r.drumsFollowBass) j["drumsFollowBass"] = true;  // MG-2073: written only when on
+    if (r.compoundBeats) j["compoundBeats"] = true;      // MG-1645: written only when on
     if (r.coordinatedKickBass) j["kickBass"] = true;      // MG-3496: written only when on
     if (r.kickBassBudget > 0) j["kickBassBudget"] = static_cast<std::int64_t>(r.kickBassBudget);
     // MG-1550/MG-1493: drum rules 2 (generate --drum-rules 2), written only when asked for.
@@ -763,6 +766,7 @@ gen::ComposeRequest requestFromImpl(const Json& j) {
     r.independentBass = j["independentBass"].asBool(false);  // MG-1543
     r.guardPadBass = j["guardPadBass"].asBool(false);        // MG-1544
     r.drumsFollowBass = j["drumsFollowBass"].asBool(false);  // MG-2073
+    r.compoundBeats = j["compoundBeats"].asBool(false);      // MG-1645
     r.coordinatedKickBass = j["kickBass"].asBool(false);      // MG-3496
     r.kickBassBudget = static_cast<int>(std::clamp<std::int64_t>(j["kickBassBudget"].asInt(0), 0, 4096));
     if (j["drumRules"].asInt(1) == 2) r.roleParams[TrackRole::Drums]["rules"] = 2.0;  // MG-1550/MG-1493

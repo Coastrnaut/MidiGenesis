@@ -29,6 +29,14 @@
 
 - [x] CHK008 Is each planted fault named? [Measurability, Spec §SC-002]
 
+## Questions added in the run of its own (2026-12-13)
+
+- [x] CHK009 Is it said what a message tells when locks cover different parts of the bars together? [Clarity, Spec FR-001]
+- [x] CHK010 Is the order of the checks stated, so that a missing track and a locked one do not hide each other? [Gap]
+- [x] CHK011 Is it said which comparison counts as changed: pitch, length, loudness, or only added and removed notes? [Clarity, Spec FR-002]
+
 ## Notes
 
 Reviewed on 2026-12-13, each item against spec, plan and contracts. CHK001 was open at first: the assumptions now name the requests, and the limit at key changes. All others were met as written.
+
+Run of its own on 2026-12-13, every item from the start, against the spec, the data model and the code. CHK010 was open: the data model now gives the order of the refusals. All others are met.
