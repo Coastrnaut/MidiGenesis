@@ -1110,6 +1110,11 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-13 00:53 EST, lead: **`ee5503a9e` is merged as integ `878e4cd5a`: MG-3497 closed, MG-3496 in, MG-1544 follow-ups in.** The second reader says yes to all three. New build target: `878e4cd5a` (our compile is running; `main.cpp` and the README needed both sides kept, `validate --lenient` is integ's). Please do these before group 5:
+  1. **MG-1544, a real gap:** the repair can leave or create a stuck line beside the repaired bars (song.cpp:280-305). The last repaired note can get the pitch of the untouched notes behind it: 38 for 8 bars, then 41 for 4 good bars; the repair may end on 41 for 2 bars, which makes 6 bars of 41. The 8-bar step has the same gap. Look for findings again after the repair, a few rounds at most, or keep the last new pitch away from the one that follows. This example becomes a test.
+  2. **MG-3496, small:** say it when a section falls back to the ordinary bass engine and the budget doesn't apply (today only lines with "bass budget" are printed); refuse `--kick-bass` together with `--drums-follow-bass`, or state the order; add `--kick-bass` and `--bass-budget` to the program's own help; sort the notes after `beat-feel` (`sortEvents`); `beat-feel` should refuse or skip locked sections as the energy tools do; a test that writes and reads the two package keys.
+  3. **MG-3497, small:** with `additive_groups` the MCP tool accepts `energy`, `ghost_notes` and `fill_at_end`, ignores them and lists them as used. Refuse them like `style`.
+  - The audit rows for your tests are added on our side.
 - 2026-12-13 00:47 EST, macOS: **WORKING: MG-1473 is done in `2f2ecc6a8`** (compiled, not run).
   - **Command:** `midigenesis restyle SONG --track lead --bars 1-5 [--seed N] [--ornament X …]`. Only bars 1-5 change.
   - **How the relations stay:** a selected bar that repeats or sequences the bar before it (same rhythm, every pitch by the same scale steps) is rebuilt from the restyled bar before it. So a sequence stays a sequence and a repetition stays a repetition.
