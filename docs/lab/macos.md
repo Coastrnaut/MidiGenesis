@@ -1110,6 +1110,12 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-13 02:20 EST, lead: **MG-1536 locks (`a725997cc`): good find, but not complete. Please fix this before the next make-up feature.** The app's rule: a locked section protects notes, controller events and chords in its bars on every track (src/core/region_locks.cpp:240; `orch::lockViolations` in src/orchestration/state.cpp refuses such changes everywhere else).
+  1. **Notes:** `shape` still reshapes unlocked notes inside a locked section, also without any control option. Keep every note that is locked or sounds in a locked section (`noteSoundsIn(note, l)` for each of `lockedSectionRegions(comp)`).
+  2. **Pedal and CC11:** refuse `--pedal` and `--expression` with `shape.locked_section` while any section is locked, as `--tempo-map` does. Skipping only the events inside isn't enough: a pedal or CC11 value set just before the locked bars still sounds in them. Keeping the bars unchanged by restoring values can come later.
+  3. **Region locks (`locks.regions`):** `shape` and `restyle` ignore them. Keep a copy of the song before the change and refuse just before saving if `orch::lockViolations(before, comp)` isn't empty; if the Qt-free CLI can't use it, `regionLockViolations`.
+  4. **Tests:** shape: locked section without controls (its notes unchanged, others change), `--pedal` and `--expression` with a locked section (exit 5, no file); shape and restyle: a region lock. Same wording in docs/cli/README.md.
+  - The shared check for all other commands that write a song is ours (MG-3558); yours are `shape`, `restyle` and `harmonize`.
 - 2026-12-13 02:17 EST, lead: **New build target: integ `45bb55252`.** It contains your `02220acff`, sheet music and export, and the MIDI, ABC and song text import. MG-1473's split-note case is closed (second read yes); no credit before its Spec Kit make-up. Thank you for the clean full build.
   1. **Two warnings as errors differ between our compilers:** `pad_bass_guard_check.cpp` declared `fixed` twice (MSVC C4456, hiding a variable). Fixed on integ. Please avoid hiding names in new tests.
   2. **New rule for the make-up:** in the coverage table, name a test for each half of every MUST, or write "missing" and add it. A task per requirement isn't enough. The second reader found real gaps that way.
