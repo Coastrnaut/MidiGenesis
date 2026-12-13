@@ -234,6 +234,11 @@ add_test(NAME cli.harmonize COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigen
     "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/harmonize" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/harmonize.cmake")
 set_tests_properties(cli.harmonize PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "harmonize: OK")
+# MG-1473: `midigenesis restyle` (selected bars, motif relations kept). Written and compiled, not run.
+add_test(NAME cli.restyle COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/restyle" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/restyle.cmake")
+set_tests_properties(cli.restyle PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "restyle: OK")
 # MG-1418: `midigenesis song-from-source` with and without --no-transitions. Written and compiled, not run.
 add_test(NAME cli.song_from_source COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/song_from_source" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/song_from_source.cmake")

@@ -39,6 +39,7 @@
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/production_midi.h"
 #include "midigenesis/generators/harmonize.h"
+#include "midigenesis/generators/restyle.h"
 #include "midigenesis/generators/rhythm_guide.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/preset_alias.h"
@@ -83,6 +84,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"beat-feel", {{"track", "delay-beats", "delay-ms", "swing", "regions", "out"}, {}}},
         {"bass-lag", {{"bass", "drums", "window"}, {}}},
         {"harmonize", {{"melody", "grammar", "name", "out"}, {"no-split"}}},
+        {"restyle", {{"track", "bars", "seed", "ornament", "passing", "neighbor", "syncopation", "octave", "out"}, {}}},
         {"validate", {{}, {"lenient"}}},
         {"analyze", {{"weights", "brief"}, {"all"}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
@@ -145,6 +147,7 @@ int usage() {
                  "  midigenesis beat-feel FILE.mgproj|FILE.mid --track NAME [--delay-beats B[,B]] [--delay-ms MS] [--swing R | --regions A-B:R[,...]] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis bass-lag FILE.mgproj|FILE.mid --bass NAME --drums NAME [--window TICKS]\n"
                  "  midigenesis harmonize FILE.mgproj|FILE.mid --melody NAME [--grammar pop|classical|jazz|trance|ambient|modal] [--name TRACK] [--no-split] --out FILE.mgproj|FILE.mid\n"
+                 "  midigenesis restyle FILE.mgproj|FILE.mid --track NAME --bars A-B [--seed N] [--ornament X] [--passing X] [--neighbor X] [--syncopation X] [--octave X] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis song-from-source SOURCE.mgproj|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT)   (brief adherence JSON)\n";
     return 2;
@@ -1139,6 +1142,55 @@ int cmdHarmonize(const Args& a) {
     return 0;
 }
 
+// MG-1473: restyle bars A-B (1-based, inclusive) of one track; notes outside them stay, and repetitions and sequences
+// between the selected bars stay repetitions and sequences. Prints the relations kept.
+int cmdRestyle(const Args& a) {
+    if (a.positional.size() != 1 || !a.has("track") || !a.has("bars") || !a.has("out")) return usage();
+    if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
+    const std::string range = a.get("bars");
+    const auto dash = range.find('-');
+    if (dash == std::string::npos) return fail(2, "--bars needs FIRST-LAST (bars from 1), not '" + range + "'");
+    auto b0 = cli::wholeOption("bars", range.substr(0, dash), true, nullptr), b1 = cli::wholeOption("bars", range.substr(dash + 1), true, nullptr);
+    if (auto* f = std::get_if<cli::ParseFailure>(&b0)) return fail(f->exitCode, f->message);
+    if (auto* f = std::get_if<cli::ParseFailure>(&b1)) return fail(f->exitCode, f->message);
+    const long long first = std::get<long long>(b0), last = std::get<long long>(b1);
+    if (first < 1 || last < first || last > 100000) return fail(5, "[restyle.bad_bars] bars run from 1 and FIRST <= LAST: '" + range + "'");
+    std::uint64_t seed = 1;
+    if (a.has("seed")) {
+        auto v = cli::wholeOption("seed", a.get("seed"), true, nullptr);
+        if (auto* f = std::get_if<cli::ParseFailure>(&v)) return fail(f->exitCode, f->message);
+        if (std::get<long long>(v) < 0) return fail(2, "--seed needs a whole number >= 0");
+        seed = static_cast<std::uint64_t>(std::get<long long>(v));
+    }
+    gen::VariationOptions o;
+    for (const auto& [opt, target] : {std::pair<const char*, double*>{"ornament", &o.ornament}, {"passing", &o.passing}, {"neighbor", &o.neighbor},
+                                      {"syncopation", &o.syncopation}, {"octave", &o.octave}}) {
+        if (!a.has(opt)) continue;
+        if (!parseReal(a.get(opt), *target)) return fail(2, std::string("--") + opt + " needs a number, not '" + a.get(opt) + "'");
+        if (*target < 0.0 || *target > 1.0) return fail(5, std::string("[restyle.bad_amount] --") + opt + " must lie in 0..1");
+    }
+    auto loaded = loadAny(a.positional[0]);
+    if (!loaded) return fail(4, loaded.error().message);
+    Composition comp = std::move(loaded).value();
+    auto track = std::find_if(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == a.get("track"); });
+    if (track == comp.tracks.end()) return fail(5, "no track named '" + a.get("track") + "'");
+    if (track->locked) return fail(5, "[restyle.locked] track '" + track->name + "' is locked");
+    RandomStream rng(seed);
+    gen::RestyleReport rep;
+    auto out = gen::restyleBars(track->notes, gen::contextFromComposition(comp), static_cast<int>(first - 1), static_cast<int>(last - 1), o, rng, &rep);
+    if (!out) return fail(5, "[" + out.error().code + "] " + out.error().message);
+    track->notes = out.value();
+    for (auto& n : track->notes)
+        if (n.id == 0) n.id = comp.allocateId();
+    if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
+    std::cout << "restyle track=" << track->name << " bars=" << first << "-" << last << " seed=" << seed << " notes_in=" << rep.notesIn
+              << " notes_out=" << rep.notesOut << " outside_kept=" << rep.outsideKept << "\n";
+    for (const auto& r : rep.relations)
+        std::cout << "kept: bar " << (r.bar + 1) << " " << (r.steps == 0 ? std::string("repeats") : "is a sequence (" + std::string(r.steps > 0 ? "+" : "") + std::to_string(r.steps) + " steps) of")
+                  << " bar " << r.bar << "\n";
+    return 0;
+}
+
 // MG-1066/MG-1418: builds a song from an 8-bar source (project or MIDI file) and a section plan (JSON):
 //   {"sections": [{"label": "intro", "type": "intro", "bars": 8, "energy": 0.4, "roles": ["Drums", "Bass"],
 //                  "carries_source": true, "transition_in": "none|fill|pickup"}, ...], "preset": "synthwave", "seed": 1,
@@ -1590,6 +1642,7 @@ int main(int argc, char** argv) {
         if (cmd == "beat-feel") return cmdBeatFeel(a);
         if (cmd == "bass-lag") return cmdBassLag(a);
         if (cmd == "harmonize") return cmdHarmonize(a);
+        if (cmd == "restyle") return cmdRestyle(a);
         if (cmd == "song-from-source") return cmdSongFromSource(a);
         if (cmd == "batch") return cmdBatch(a);
         if (cmd == "campaign") return cmdCampaign(a);
