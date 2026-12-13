@@ -15,3 +15,8 @@
 - [X] CHK004 Is the comparison of metres defined for metres of equal length (6/8 and 3/4)? [Clarity, Spec §Edge Cases]
 - [X] CHK005 Is the output without options fixed? [Consistency, Spec §FR-004]
 - [X] CHK006 Are the refused inputs and their exit code named? [Coverage, Spec §FR-005]
+
+## Second look (2026-12-13, this feature alone)
+
+- [ ] CHK007 Is it stated whether a short text may match across two words? [Edge Case, Spec §Edge Cases]
+- [ ] CHK008 Is the meaning of "contains" the same for id, name and prompt word? [Consistency, Spec §FR-001]

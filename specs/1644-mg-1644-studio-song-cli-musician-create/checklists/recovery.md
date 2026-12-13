@@ -16,3 +16,9 @@
 - [X] CHK005 Is the handling of private AI texts defined? [Privacy, Spec §FR-009]
 - [X] CHK006 Is a song that is open elsewhere addressed? [Coverage, Spec §Clarifications]
 - [X] CHK007 Can "the same versions" be measured? [Measurability, Spec §SC-001]
+
+## Second look (2026-12-13, this feature alone)
+
+- [ ] CHK008 Is the identity of a restored song defined? [Gap, Spec §Clarifications]
+- [ ] CHK009 Is a target inside the source addressed? [Edge Case, Spec §Edge Cases]
+- [ ] CHK010 Is the effect of making a backup on the original folder limited? [Clarity, Spec §Assumptions]

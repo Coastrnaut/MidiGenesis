@@ -44,6 +44,8 @@ A musician writes "a slow jig in 6/8, dotted quarter = 60". The song must run at
 - "Half = 16 bars" and "half = 50%" state no tempo.
 - A range ("dotted quarter = 60-66") is read as its middle and then converted.
 - A converted tempo outside the range of a brief or of the planner is treated like any other tempo outside that range.
+- Several tempos in one text: a prompt takes the first one and says so. The text of a brief prefers a phrase with "BPM" over one without, as before;
+  "dotted quarter = 60" without "BPM" therefore gives way to a later "120 BPM" there.
 - The tempo field of a brief always wins over the text.
 
 ## Requirements *(mandatory)*

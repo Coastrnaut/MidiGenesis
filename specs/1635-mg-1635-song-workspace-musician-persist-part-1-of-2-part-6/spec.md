@@ -42,6 +42,7 @@ A musician's library file is damaged by a crash. They rebuild it, get all their 
 ### Edge Cases
 
 - Two rebuilds in the same second, each with a damaged file: two copies.
+- 99 copies in the same second: the next rebuild is refused and the damaged file stays.
 - None of the folders exists: refused as today, and no copy is made.
 - A library file larger than the reading limit counts as damaged and is copied completely.
 

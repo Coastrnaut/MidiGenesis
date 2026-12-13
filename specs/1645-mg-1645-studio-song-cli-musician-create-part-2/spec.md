@@ -68,6 +68,9 @@ A musician has a brief (mood, instruments, rules) and types it as options instea
 - A duration outside 2 seconds to 20 minutes, an unknown tuning, fewer than 2 or more than 32 layers: refused (exit 5), nothing written.
 - A duration too short for the number of sections: refused with the reason the length option already gives.
 - An instrument the offline engines do not know: refused (exit 5) with the list of known words.
+- The words for instruments are found inside longer words, as in prompts: "harp" counts as "arp" (an arpeggio part).
+- `--instruments` together with `--strategy`: the role of the strategy joins the song even when `--instruments` left it out.
+- A profile that a brief does not know (a brief knows ten presets): every flag works; the stored brief has no genre, the stored request names the profile.
 - Text that looks like an access key, or that asks to copy an artist, is refused by the same rules as a brief.
 
 ## Requirements *(mandatory)*
@@ -82,7 +85,7 @@ A musician has a brief (mood, instruments, rules) and types it as options instea
 - **FR-004**: Without `--meter`, every song MUST keep its notes.
 - **FR-005**: The choice MUST be stored with the song's request, only when it is on, and be used when the song is made again.
 - **FR-006**: `generate` MUST have a flag for every field of a composer brief: `--preset`, `--mood`, `--tempo`, `--meter`, `--duration`, `--instruments`,
-  `--constraints` (separated by `;`), `--layers`, `--tuning`. A new brief field without a flag MUST fail the test.
+  `--constraints` (separated by `;`), `--layers`, `--tuning`. A new brief field without a flag MUST stop the build.
 - **FR-007**: `--instruments` MUST choose the parts by the same rule as instruments named in a prompt: the named ones, with the drums, bass, lead and pad of the
   profile.
 - **FR-008**: For mood, constraints, layers and tuning the command MUST print one line each that says the value changed no note, and keep it in the project file when

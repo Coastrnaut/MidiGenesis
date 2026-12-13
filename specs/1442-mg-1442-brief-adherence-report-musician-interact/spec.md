@@ -40,6 +40,7 @@ A musician remembers "lo-fi" but not the id `lofi_hiphop`, or needs a genre in 3
 ### Edge Cases
 
 - A text without any letter or digit, or an empty text, is refused (exit 2); it would match everything.
+- The words of a profile are compared without the spaces between them, so a short text can also match across two words ("ph" finds `trip_hop`).
 - A metre that is not written as N/D is refused (exit 2). 6/8 does not find 3/4: the metres are compared as written.
 
 ## Requirements *(mandatory)*

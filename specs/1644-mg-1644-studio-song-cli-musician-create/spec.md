@@ -19,6 +19,7 @@ Answered with documented, reversible defaults (no owner question needed).
 - Q: How is an archive made? → A: With `export DIR --out FILE.mgarchive`. It holds the whole song with its history, so `--branch` and `--revision` are refused.
 - Q: What does `restore` take? → A: A backup folder or an `.mgarchive` file, and `--into NEWDIR`, which must not exist.
 - Q: Can a song be backed up while the Studio has it open? → A: No. The command says who has it open and writes nothing; the Studio makes its own backups.
+- Q: Is the restored song a new song for the library? → A: It is a copy with the same identity as the original, as in the Studio. The command says so.
 - Q: What about stored AI transcripts? → A: Left out, as in the Studio. There is no option to include them.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -56,6 +57,7 @@ A musician writes the whole song into one file, takes it to another computer and
 
 - A folder that is no song, or a missing folder: refused, and nothing is created.
 - A file that is neither a backup folder nor an archive: refused with a sentence that names both.
+- A restore into the backup folder it reads from: refused (exit 7).
 - An archive inside the song's own folder: refused, as every export.
 - `--label` longer than 120 bytes or with control characters: refused.
 

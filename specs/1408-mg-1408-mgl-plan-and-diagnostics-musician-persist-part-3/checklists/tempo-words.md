@@ -15,3 +15,8 @@
 - [X] CHK004 Is the content of the tempo note defined? [Clarity, Spec §FR-002]
 - [X] CHK005 Are ranges and out-of-range results addressed? [Coverage, Spec §Edge Cases]
 - [X] CHK006 Is the protection of texts that are read today measurable? [Measurability, Spec §SC-002]
+
+## Second look (2026-12-13, this feature alone)
+
+- [ ] CHK007 Is the choice defined when one text states several tempos? [Gap, Spec §Edge Cases]
+- [ ] CHK008 Is the difference between the two readers in that case stated? [Consistency, Spec §FR-003, §Edge Cases]
