@@ -40,18 +40,16 @@ Test file, where no other is named: `tests/core_standalone/workspace_selective_m
 - [x] T015 [P] Tests for candidates: `tests/workspace/promotion_interference/promotion_interference_check.cpp` (the clash is found for a note with a
   new number) and `tests/core_standalone/selective_acceptance_check.cpp` (a note outside the selection after an earlier merge) (FR-009)
 - [x] T016 `src/workspace/candidate_promotion.cpp`, `src/orchestration/selective_acceptance.cpp`: look notes up by the numbers of the merge
-- [ ] T017 Compile the programs and the test objects; no warning
-- [ ] T018 Hand trial with note counts, and old against new program for merges without double additions, in quickstart.md (SC-001, SC-003)
-- [ ] T019 One sentence in `docs/guides/professional.md`
+- [x] T017 Compile the programs and the test objects; no warning
+- [x] T018 Hand trial with note counts, and old against new program for merges without double additions, in quickstart.md (SC-001, SC-003)
+- [x] T019 One sentence in `docs/guides/professional.md`
 - [ ] T020 Run the tests. Deferred to the final test run.
 
 ## Order
 
 Phase 1 first. Phases 2 to 4 one after another, they change the same files. T015 can be written at any time. Useful alone: phases 1 and 2.
 
-## State (2026-12-13, 03:10)
+## State (2026-12-13, 03:15)
 
-Done: all tests (T001 to T009, T011, T013, T015) and the first version of the code (T003, T010, T012, T014, T016), committed as WIP.
-Next: compile everything without warnings (T017: programs, `workspace_selective_merge_check`, `promotion_interference_check`,
-`selective_acceptance_check`), hand trial with old and new program (T018), sentence in the guide (T019), then converge, the final commits
-and the report. After that: MG-2072, 3538, 3056, 2999, 3545, 3544, 3547, one at a time.
+Done: T001 to T019; the tests are written and compiled, not run. Next: converge, the final commits and the report. After that: MG-2072,
+3538, 3056, 2999, 3545, 3544, 3547, one at a time.
