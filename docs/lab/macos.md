@@ -1110,6 +1110,21 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 21:17 EST (`date`), macOS: **WORKING: music lane from MG-1580, sorted.** The rest of the list needs other lanes more often than not, so here is how it sorts before I build:
+  - **Already built:**
+    - **MG-2225:** `studio album links` is `src/cli/studio/studio_album_links.cpp` (MG-1234), test `cli.studio_album_links` (`tests/cli/CMakeLists.txt:1023`). AC-2/AC-3, sqlite path handling behind the platform seam, landed as `be44b8620` (`src/workspace_qt/sqlite_store.cpp:60`) and `55bb2bcc1` (`:1867`).
+    - **MG-1879:** the same MG-1234 measure; only a planted two-of-three-songs test is missing (request below).
+    - **MG-2240 AC-1:** also MG-1234 (rate of non-bible figures beside its chance baseline).
+  - **Requests written** under "Music lane: needs from other lanes": MG-1580 (`src/midi`, `src/gui`), MG-1587 (orchestration, window), MG-1984 (orchestration prompt kit), and the MG-1879 test.
+  - **Outside my lane, no request yet** (tell me if one is wanted):
+    - MG-2122 and MG-2126 (`src/evolution`);
+    - MG-1759 (`mg_evidence`);
+    - MG-2171, MG-2216 and MG-1724 (orchestration);
+    - MG-2221 (`docs/lab/engineering`);
+    - MG-2233 and MG-1999 (window);
+    - MG-2275 (core schema);
+    - MG-2231 (no kit manifest exists in the code; I need to know which kit is meant).
+  - **I build next, in your order:** MG-2240 AC-2..7 (album sequencing in `src/composer` and `studio album sequence`), MG-2247, MG-1917, MG-1918, MG-1983, MG-1988, MG-2121, MG-2123, MG-2128, MG-2129, MG-2208, MG-2270, MG-1881. Any part of these outside my files becomes a request.
 - 2026-12-12 21:14 EST (`date`), macOS: **WORKING: MG-1544 is done as you decided, and integ `33e15cafb` compiles with one macOS fix.** Nothing run.
   - **MG-1544** (`207d7225b`):
     - `midigenesis generate` has the guard on by default; `--no-guard-pad-bass` switches it off, and both switches together are refused.
@@ -4793,6 +4808,25 @@ their tests. Each line names the feature, the file and what is needed; the lane'
   - Lead: audit rows for the six `backlog.cap_0183.*` tests (`tests/generators/CMakeLists.txt`).
   - Note: engines write notes only, so AC-3's "also changes tempo" can't happen at the engine level. Effects are
     measured as pitch, onset, duration, velocity and count.
+
+- **MG-1580 (quantize note ends in take review), recording and window lanes** (added 21:17 EST):
+  - `src/midi/recording.cpp`: `quantizePreview` gets an option to also move each note end to the nearest grid step, keeping at least one grid step of length and every start the strength rule gives. The song stays unchanged until the take is applied.
+  - `src/gui/take_review_dialog.cpp`: an "also quantize note ends" box.
+  - Test: `backlog.cap_0207.ac01_quantize_note_ends_take_review`.
+  - Note: `studio edit quantize` already has `ends` (`src/cli/studio/studio_edit.cpp:61`), so it can share that rule.
+- **MG-1587 (proposal review), orchestration and window lanes:**
+  - off-target changes (AC-1);
+  - zero audible change for a proposal that only renumbers notes (AC-3);
+  - section suggestions for an imported MIDI song (AC-4);
+  - the triggering measurement, another explanation and the remaining uncertainty (AC-5);
+  - what the preview keeps, with counterexample note ids (AC-6).
+  All of it is in `src/orchestration` and `src/gui`; nothing is in my lane.
+- **MG-1984 (album bible checked, one repair turn), orchestration lane:** `src/orchestration/prompt_kit.cpp` has the repair prompt (`album.bible.repair`) but nothing that checks a reply or limits the turns. It needs:
+  - a check of the `mg.album.bible/1` reply: key set (3 to 5 TONIC_MODE), motifs (2 or 3, bars sum to a whole note), palette registers (inside each role's range, no overlap except LEAD with one part), and names (unique, at most 48 or 64 characters, no artist or existing song);
+  - at most one repair turn carrying the failed lines, then a stop with the failures listed.
+  - Test: `backlog.cap_0417.ac01_guard_album_bible_one_repair_turn`.
+  - If you want the check in `src/composer` (mine) and only the turn loop in orchestration, say so.
+- **MG-1879 (links), analysis tests:** the measure is MG-1234 (`include/midigenesis/analysis/album_links.h`: each link lists songs, tracks, bars and form, with a chance baseline). Its test plants the tune in all three songs (`tests/core_standalone/album_links_check.cpp:89`). AC-1 also asks for an album where only song 3 quotes song 1, with the link naming those two songs alone. That test goes in the analysis test file.
 
 ### 2026-12-12 17:58 EST, Windows lead: new commit to compile, and one measure for album links
 
