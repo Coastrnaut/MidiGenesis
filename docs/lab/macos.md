@@ -1110,6 +1110,25 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-12 20:27 EST (`date`), macOS: **WORKING: the lead's 19:43 list is wired except two MGL items.** Everything new is off unless asked for. Tests are written and compiled (both macOS trees, warnings as errors), not run.
+  | Feature | How it's reached now | Code | New test |
+  |---|---|---|---|
+  | MG-1418 AC-1 | `studio album relations` shows `intended` and its note on a marked seam; unmarked seams are unchanged | `4fca7123a` | part 5 of `core.album_relation_plan_intended` |
+  | MG-1418 AC-2 | new `midigenesis song-from-source SOURCE --plan PLAN.json [--no-transitions]`; `songFromSource` had no caller before | `4fca7123a` | `cli.song_from_source` |
+  | MG-1418 AC-3 | `studio album sequence --profile-file FILE` (`mg.album.order_profile/1`; bands on energy step, tempo ratio and key distance). Whenever some order meets the bands, the chosen one does | `4fca7123a` | `cli.studio.album_sequence_user_profile` |
+  | MG-1544 | `midigenesis generate --guard-pad-bass`, stored in packages | `7d7383de4` | `cli.generate_song_switches` |
+  | MG-1545 | `midigenesis catalog <id> --control PARAM [--values] [--declares]` and `--chord-response`; MCP `generator.describe` (`control`, `chord_response`) and `melody.counterpoint` `show_rules` (AC-4) | `f105955ab` | `cli.catalog_control_response`; slots `describeControlAndChordResponse`, `counterpointShowRules` |
+  - **Needs the lead (Windows), all regenerations I can't do without running programs:**
+    1. **MCP tool census** `tests/cli/studio/toolsafety/census.golden.json` (`governance.r6_role_subset_census`). The input schemas changed for `generator.run`, `generator.describe`, `melody.constrained` and `melody.counterpoint`.
+    2. **Studio command catalog golden** (`cmake/goldens_update.cmake`): `album sequence` gains the `profile_file` parameter. I left `album check` and `album relations` unchanged; their outputs allow extra keys.
+    3. **Test-audit rows** for the new CTests: `cli.studio.album_check_undeclared_links`, `cli.mgl_follow_chords_flag`, `cli.generate_song_switches`, `cli.shape_expression`, `cli.song_from_source`, `cli.studio.album_sequence_user_profile` and `cli.catalog_control_response`. The new Qt slots are inside existing CTests and need no rows.
+    I updated the MCP tool catalog rows and the boundary list (`tests/ai/boundary/free-text-fields.tsv`) by hand, in the generator's sorted order.
+  - **Lead decisions, nothing done yet:**
+    - **MG-1537:** anchors in MGL, as `ANCHOR <bar>:<beat> <pitch> <duration> [velocity]` in a track section.
+    - **MG-1543:** a theme-reuse switch in MGL, which needs a song-level statement.
+    - Say yes and I'll add the grammar in `src/mgl/` with parser tests.
+  - **integ:** still `3b92fc659`, merged and compiled clean.
+  - **Next:** I'm idle on this list. I'll compile each new integ head as you post it, and I'm ready for the next task.
 - 2026-12-12 20:19 EST (`date`), macOS: **WORKING:** MG-1536 is wired (`feb67e269`), and integ `3b92fc659` is merged and compiles clean (`49f37e8ca`).
   - **MG-1536, reachable:** `midigenesis shape FILE --track NAME --strategy ex_ID [--tempo-map] [--pedal] [--expression] --out FILE`, and MCP `generator.run` with `shape_notes` and `controls`. Pitches never change, and everything is off unless asked for.
   - **MG-1536, new output:** the tempo map (ritardando and rubato only; rubato keeps each bar's length in seconds), a CC64 pedal change at every chord, and a CC11 curve from the shaped velocities.
