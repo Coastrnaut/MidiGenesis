@@ -20,7 +20,7 @@ Setup and shared ground: nothing to do, the feature uses what exists.
 ## Phase 3: Finish
 
 - [x] T004 Compile
-- [ ] T006 A case with a long list of names ("and N more") in `tests/core_standalone/prompt_kit_plan_check.cpp`
+- [x] T006 A case with a long list (it was there already) of names ("and N more") in `tests/core_standalone/prompt_kit_plan_check.cpp`
 - [ ] T005 Run the tests. Run deferred to the final test run.
 
 ## Order

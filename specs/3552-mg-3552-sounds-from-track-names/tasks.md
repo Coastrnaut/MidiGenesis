@@ -17,11 +17,11 @@ Setup and shared ground: nothing to do, the feature uses what exists.
 **Independent test**: open, export, count programs
 
 - [x] T002 [US2] The mark in `src/core/preview_sound.cpp`; `src/midi/smf.cpp` reports tracks without a program and leaves marked programs out (FR-003, FR-006)
-- [ ] T007 [US2] Each function that sets an instrument takes the mark away (files in plan.md), also for the same sound and the piano (FR-004)
-- [ ] T008 [US2] "None" as a choice of its own: `src/arrange/track_ops.cpp`, `src/gui/editors.cpp`, `src/gui/track_manager_panel.cpp` (FR-004)
-- [ ] T009 [US2] The mark goes into songs made from this one and to new parts: `src/arrange/song_from_source.cpp`, `src/arrange/part_proposals.cpp` (edge cases)
-- [ ] T010 [US2] Correct the case with the piano in `tests/core_standalone/opened_song_check.cpp`, which asserted the fault; cases for each way to choose, for "none" and for the remark
-- [ ] T011 [US1] Cases for the rules of a name ("12 Guitar Left", "guitars", "Padding") in `tests/core_standalone/opened_song_check.cpp` (FR-001)
+- [x] T007 [US2] Each function that sets an instrument takes the mark away (files in plan.md), also for the same sound and the piano (FR-004)
+- [x] T008 [US2] "None" as a choice of its own: `src/arrange/track_ops.cpp`, `src/gui/editors.cpp`, `src/gui/track_manager_panel.cpp` (FR-004)
+- [x] T009 [US2] The mark goes into songs made from this one and to new parts: `src/arrange/song_from_source.cpp`, `src/arrange/part_proposals.cpp` (edge cases)
+- [x] T010 [US2] Correct the case with the piano in `tests/core_standalone/opened_song_check.cpp`, which asserted the fault; cases for each way to choose, for "none" and for the remark
+- [x] T011 [US1] Cases for the rules of a name ("12 Guitar Left", "guitars", "Padding") in `tests/core_standalone/opened_song_check.cpp` (FR-001)
 
 ## Phase 3: Finish
 

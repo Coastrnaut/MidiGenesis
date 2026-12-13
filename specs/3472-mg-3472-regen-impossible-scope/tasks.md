@@ -10,15 +10,15 @@ Setup and shared ground: nothing to do, the feature uses what exists.
 
 - [x] T001 [US1] Write `tests/core_standalone/regen_impossible_scope_check.cpp` (SC-001 to SC-003)
 - [x] T002 [US1] Refuse covered scopes in `src/generators/edit.cpp` (FR-001)
-- [ ] T006 [US1] The refusal says how to regenerate the other tracks: `src/generators/edit.cpp`; the list of variants shows it: `src/orchestration/variants/variant_jobs.cpp`, `src/gui/variant_generation_panel.cpp` (FR-005)
-- [ ] T007 [US1] Case in `tests/core_standalone/variant_jobs_check.cpp`: a failed offline variant keeps the reason, an older record without it is read
+- [x] T006 [US1] The refusal says how to regenerate the other tracks: `src/generators/edit.cpp`; the list of variants shows it: `src/orchestration/variants/variant_jobs.cpp`, `src/gui/variant_generation_panel.cpp` (FR-005)
+- [x] T007 [US1] Case in `tests/core_standalone/variant_jobs_check.cpp`: a failed offline variant keeps the reason, an older record without it is read
 
 ## Phase 2: User Story 2 - A report that is true (P1)
 
 **Independent test**: compare report and song; plant wrong numbers
 
 - [x] T003 [US2] Entries for each track, text lines from them, comparison before the result is handed over: `src/generators/edit.cpp` (FR-002 to FR-005)
-- [ ] T008 [US2] Texts count bars from 1 and name notes left out because of locks: `src/generators/edit.cpp`, `tests/core_standalone/regen_impossible_scope_check.cpp` (FR-002)
+- [x] T008 [US2] Texts count bars from 1 and name notes left out because of locks: `src/generators/edit.cpp`, `tests/core_standalone/regen_impossible_scope_check.cpp` (FR-002)
 
 ## Phase 3: Finish
 

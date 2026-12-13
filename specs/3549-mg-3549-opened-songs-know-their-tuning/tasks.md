@@ -12,8 +12,8 @@ Setup and shared ground: nothing to do, the feature uses what exists.
 - [x] T002 [US1] Rule, setting and the range of a synth bass in `src/theory/low_tuning.cpp`; "was read from a file" in `src/core/provenance_rights.cpp` (FR-001, FR-004)
 - [x] T003 [US1] Call it in `src/composer/song_text.cpp`, `src/workspace/legacy_import.cpp`, `src/cli/main.cpp`, `src/gui/mainwindow.cpp` and pass the remark on; not in `src/midi/smf.cpp`, which comparisons and measurements call (FR-001, FR-002, FR-006)
 - [x] T004 [US1] Edit > Tuning in `src/gui/mainwindow.cpp`, `studio edit tuning` in `src/cli/studio/studio_edit.cpp`, case in `tests/gui/test_develop_idea_task_path.cpp` (FR-003)
-- [ ] T007 [US1] A song made from a low song keeps the tuning: `src/arrange/song_from_source.cpp` (edge case)
-- [ ] T008 [US1] Cases in `tests/core_standalone/opened_song_check.cpp`: only the guitars are low; a song made from this one
+- [x] T007 [US1] A song made from a low song keeps the tuning: `src/arrange/song_from_source.cpp` (edge case)
+- [x] T008 [US1] Cases in `tests/core_standalone/opened_song_check.cpp`: only the guitars are low; a song made from this one
 
 ## Phase 2: User Story 2 - Ordinary songs stay as they are (P1)
 
@@ -22,7 +22,7 @@ Setup and shared ground: nothing to do, the feature uses what exists.
 ## Phase 3: Finish
 
 - [x] T005 Register the test in `tests/mgl/CMakeLists.txt` and its audit row in `tests/test-audit.tsv`; compile
-- [ ] T009 Row for `studio edit tuning` in `docs/cli/README.md`
+- [x] T009 Row for `studio edit tuning` in `docs/cli/README.md`
 - [ ] T006 Run the tests. Run deferred to the final test run.
 
 ## Order

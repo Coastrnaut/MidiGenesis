@@ -9,10 +9,10 @@ Setup and shared ground: nothing to do, the feature uses what exists.
 **Independent test**: ask for three versions of bars 5 to 8 of the lead
 
 - [x] T001 [US1] Add the cases to `tests/core_standalone/part_proposals_check.cpp` (SC-001 to SC-003)
-- [x] T002 [US1] Alternatives in `src/arrange/part_proposals.cpp` (FR-001 to FR-003)
+- [x] T002 [US1] Alternatives in `src/arrange/part_proposals.cpp` (FR-001 to FR-004)
 - [x] T003 [US1] `studio part alternatives` in `src/cli/studio/studio_part.cpp` as in contracts/part-alternatives.md (FR-005)
-- [ ] T006 [US1] Versions equal to the song are left out: `src/arrange/part_proposals.cpp` and a case in the test (FR-001)
-- [ ] T007 [US1] A failed store says how many versions were kept: `src/cli/studio/studio_part.cpp` (edge case)
+- [x] T006 [US1] Versions equal to the song are left out: `src/arrange/part_proposals.cpp` and a case in the test (FR-001)
+- [x] T007 [US1] A failed store says how many versions were kept: `src/cli/studio/studio_part.cpp` (edge case)
 
 ## Phase 2: User Story 2 - Carry a part on (P2)
 
@@ -21,7 +21,7 @@ Setup and shared ground: nothing to do, the feature uses what exists.
 ## Phase 3: Finish
 
 - [x] T004 Compile
-- [ ] T008 Row for `studio part alternatives` in `docs/cli/README.md`
+- [x] T008 Row for `studio part alternatives` in `docs/cli/README.md`
 - [ ] T005 Run the tests. Run deferred to the final test run.
 
 ## Order

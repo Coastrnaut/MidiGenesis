@@ -12,10 +12,10 @@ Setup and shared ground: nothing to do, the feature uses what exists.
 - [x] T002 [US1] Record and list, now in `src/core/engine_record.cpp` and `src/mgl/engine_coverage.cpp` (FR-001, FR-002)
 - [x] T003 [US1] Keep the record in the plan operations: `src/mgl/transaction.cpp` (FR-003)
 - [x] T004 [US1] Show it in `score.summary`: `src/mcp/tools/inspection_tools.cpp`, `tests/ai/boundary/free-text-fields.tsv` (FR-004, FR-005); a removed part takes its record along: `src/arrange/track_ops.cpp`
-- [ ] T007 [US1] Regenerated bars get into the record, locked bars between them do not: `src/generators/edit.cpp` (FR-003)
-- [ ] T008 [US1] The same for variants and for edits placed again: `src/orchestration/variants/variant_jobs.cpp`, `src/workspace/stale_edit.cpp` (FR-003)
-- [ ] T009 [US1] A list when the engine was changed and no bar written again; no list when sections were moved: `src/mgl/engine_coverage.cpp` (FR-001, edge case)
-- [ ] T010 [US1] Cases for T007 to T009 in `tests/mgl/engine_coverage_check.cpp`, for a variant in `tests/core_standalone/variant_jobs_check.cpp`, for an edit placed again in `tests/workspace/stale_edit/stale_reapply_check.cpp`
+- [x] T007 [US1] Regenerated bars get into the record, locked bars between them do not: `src/generators/edit.cpp` (FR-003)
+- [x] T008 [US1] The same for variants and for edits placed again: `src/orchestration/variants/variant_jobs.cpp`, `src/workspace/stale_edit.cpp` (FR-003)
+- [x] T009 [US1] A list when the engine was changed and no bar written again; no list when sections were moved: `src/mgl/engine_coverage.cpp` (FR-001, edge case)
+- [x] T010 [US1] Cases for T007 to T009 in `tests/mgl/engine_coverage_check.cpp`, for a variant in `tests/core_standalone/variant_jobs_check.cpp`, for an edit placed again in `tests/workspace/stale_edit/stale_reapply_check.cpp`
 
 ## Phase 2: Finish
 
