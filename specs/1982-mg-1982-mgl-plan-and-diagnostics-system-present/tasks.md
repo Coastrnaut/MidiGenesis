@@ -65,3 +65,9 @@ Second reader (2026-12-12):
   `default`; name a changed tempo or metre once (FR-007). Case `ai.subtranslation_fidelity`, through `planDraftFromBrief`.
 - [x] T021 [US1] Limit and escape the names in the flags (FR-013). Case `mgl.pitched_drum_bass_clash`.
 - [ ] T022 Run both cases. Run deferred to the final test run.
+
+## Phase 8: Convergence (2026-12-13)
+
+- [x] T023 Use a word of the plan language in the case for texts in quotes in `tests/mgl/plan_honesty_check.cpp`; TITLE is none, so the case would have failed per A-004 (contradicts)
+- [x] T025 Read `CHANNELS REPEAT` as a statement of its own in `src/orchestration/plan_report.cpp`; a repair that added it was listed as a change of the line before per FR-008 (partial)
+- [x] T024 Write down in amendment 003 when the flags are left out of the context of an AI role per FR-003 (partial)

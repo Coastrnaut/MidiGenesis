@@ -5,6 +5,7 @@
 // tracks; selections are view state (never written to the song or its undo history).
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -51,5 +52,20 @@ struct SelectionSummary {
     std::string text;  // "No notes selected" / "1 note selected in 1 track: 12" / "9 notes selected in 2 tracks"
 };
 SelectionSummary selectionSummary(const std::vector<NoteTarget>& selection);
+
+// MG-1575: earlier selections, to go back one by one. View state: never in the song or its undo list.
+class SelectionHistory {
+public:
+    static constexpr std::size_t kCapacity = 50;
+    void record(const std::vector<NoteTarget>& now);  // after a finished gesture or command; nothing when it is unchanged
+    // The last earlier selection of which something is left and that differs from the present one. Notes that are gone,
+    // locked or outside the scope are left out. Empty when there is none.
+    std::optional<std::vector<NoteTarget>> back(const Scene& scene, const EditScope& scope);
+    void clear();
+
+private:
+    std::vector<NoteTarget> now_;
+    std::vector<std::vector<NoteTarget>> past_;  // newest last
+};
 
 }  // namespace mg::roll

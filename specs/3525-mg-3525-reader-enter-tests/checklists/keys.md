@@ -25,3 +25,12 @@ Each item was read against spec.md, plan.md and the contracts where there are an
 - CHK004: Met: 32 KiB
 - CHK005: Met: a planted list must fail
 - CHK006: Met: group, missing song, no result
+
+## Second review 2026-12-13
+
+All items unticked in thought and read again against the spec, then the code and both tests.
+
+- CHK001 to CHK006: Met as before. The test presses both keys in each of the four lists and in a list that ignores them, and opens each of
+  the three files in three ways.
+- Not said in the spec: the list of the command palette has an action on Enter too. There the key goes to the search line, which runs the
+  command itself, so it does not belong to the four.

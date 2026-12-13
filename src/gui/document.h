@@ -61,6 +61,7 @@ public:
     // Applies a mutation as one undoable step; returns false (and leaves the document unchanged) on failure.
     bool apply(const QString& label, const std::function<Status(Composition&)>& op, QString* error = nullptr);
     void setComposition(const Composition& c, const QString& label);
+    void loadSong(const Composition& c, const QString& label);  // MG-1562: the same, and the song is another one
     bool canUndo() const;
     bool canRedo() const;
     void undo();
@@ -308,6 +309,7 @@ signals:
     void changed();
     void saveStateChanged();  // MG-342: the save badge may have changed
     void projectOpened();     // MG-404: a song workspace was attached or a .mgproj file was opened (legacy)
+    void songLoaded();        // MG-1562: another song took the place of the one shown (new, composed, imported, library)
     void journalLarge(qint64 bytes);  // MG-344: the journal stayed at or above the warning size after maintenance
     void backupStatusChanged();       // MG-348
 

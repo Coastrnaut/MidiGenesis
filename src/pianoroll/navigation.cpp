@@ -112,7 +112,13 @@ Viewport WheelNavigator::apply(const Viewport& vp, int angleDx, int angleDy, boo
             accZoomH_ += primary;
             const int steps = accZoomH_ / kWheelNotch;
             accZoomH_ -= steps * kWheelNotch;
-            if (steps) v = zoomHorizontal(v, steps, anchorX);
+            if (!steps) return v;
+            const bool same = zoomAnchor_ && zoomAnchor_->x == anchorX && zoomAnchor_->scrollX == vp.scrollX && zoomAnchor_->zoom == vp.zoom;
+            const Tick keep = same ? zoomAnchor_->tick : vp.firstTickAtX(anchorX);
+            v = zoomHorizontal(v, steps, anchorX);
+            v.scrollX = v.absX(keep) - anchorX;
+            v.clampScroll();
+            zoomAnchor_ = ZoomAnchor{keep, anchorX, v.scrollX, v.zoom};
             return v;
         }
         case WheelAction::ZoomVertical: {
@@ -165,14 +171,21 @@ Viewport fitPitches(const Viewport& vp, int low, int high) {
     low = std::clamp(low, 0, kMaxPitch);
     high = std::clamp(high, 0, kMaxPitch);
     if (high < low) return vp;
-    const int rows = high - low + 1;
+    std::int64_t topRow = kMaxPitch - high;
+    int rows = high - low + 1;
+    if (!vp.rows.empty()) {
+        const auto first = std::find_if(vp.rows.begin(), vp.rows.end(), [&](int p) { return p <= high; });
+        rows = int(std::count_if(first, vp.rows.end(), [&](int p) { return p >= low; }));
+        topRow = first - vp.rows.begin();
+        if (rows == 0) return vp;
+    }
     const auto& l = rowHeightLadder();
     int rh = l.front();
     for (int h : l)
         if (std::int64_t(h) * rows <= vp.height) rh = h;
     Viewport v = vp;
     v.rowHeight = rh;
-    const std::int64_t top = std::int64_t(kMaxPitch - high) * rh;
+    const std::int64_t top = topRow * rh;
     v.scrollY = top - (std::int64_t(vp.height) - std::int64_t(rows) * rh) / 2;
     v.clampScroll();
     return v;
@@ -205,6 +218,29 @@ NoteBounds songBounds(const Scene& scene) {
 Viewport fitBounds(const Viewport& vp, const NoteBounds& b, int marginPx) {
     if (b.empty) return vp;
     return fitPitches(fitTicks(vp, b.ticks, marginPx), b.low, b.high);
+}
+
+void ZoomHistory::record(const Viewport& before, const Viewport& after) {
+    if (before == after) return;
+    if (past_.size() == kCapacity) past_.erase(past_.begin());
+    past_.push_back(before);
+}
+
+std::optional<Viewport> ZoomHistory::back(const Viewport& now) {
+    while (!past_.empty()) {
+        Viewport v = std::move(past_.back());
+        past_.pop_back();
+        v.width = now.width;
+        v.height = now.height;
+        if (v.rows != now.rows) {  // MG-1503: other rows are shown now, so the old height and place mean nothing
+            v.rows = now.rows;
+            v.rowHeight = now.rowHeight;
+            v.scrollY = now.scrollY;
+        }
+        v.clampScroll();
+        if (!(v == now)) return v;
+    }
+    return std::nullopt;
 }
 
 std::int64_t logicalPixel(double logicalPos) { return std::int64_t(std::floor(logicalPos)); }

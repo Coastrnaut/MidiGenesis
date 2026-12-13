@@ -2,9 +2,12 @@
 #include "roll_resize_bar.h"
 
 #include <QHBoxLayout>
+#include <QInputDialog>
 #include <QMenu>
+#include <QStringList>
 #include <QToolButton>
 
+#include "midigenesis/pianoroll/drums.h"
 #include "pianoroll_raster.h"
 
 namespace mg::gui {
@@ -61,6 +64,7 @@ RollResizeBar::RollResizeBar(LayeredRollWidget* roll, QWidget* parent) : QWidget
     showAll_->setObjectName(QStringLiteral("rollIsolateEnd"));
     isolate_->setMenu(menu);
     row->addWidget(isolate_);
+    addTools(row);
     if (roll_) {
         connect(tracks, &QAction::triggered, roll_, &LayeredRollWidget::isolateTracksRequested);
         connect(bars, &QAction::triggered, roll_, &LayeredRollWidget::isolateBarsRequested);
@@ -71,11 +75,108 @@ RollResizeBar::RollResizeBar(LayeredRollWidget* roll, QWidget* parent) : QWidget
     }
     refresh();
     refreshIsolation();
+    refreshTools();
+}
+
+void RollResizeBar::addTools(QLayout* row) {
+    const auto button = [&](const char* object, const QString& text, const QString& tip) {
+        auto* b = new QToolButton(this);
+        b->setObjectName(QLatin1String(object));
+        b->setText(text);
+        b->setAccessibleName(text);
+        b->setAccessibleDescription(tip);
+        b->setToolTip(tip);
+        b->setAutoRaise(true);
+        b->setCheckable(true);
+        b->setFocusPolicy(Qt::TabFocus);
+        row->addWidget(b);
+        return b;
+    };
+    snap_ = button("rollSnap", tr("Snap"), tr("Drawing, moving and resizing keep to the grid. Hold Alt to do the opposite for one drag."));
+    widen_ = button("rollWiden", tr("All tracks"), tr("Edit the notes of all visible tracks: hold it, or click it for one edit. Locked tracks stay out."));
+    auto* more = button("rollMore", tr("More"), tr("More piano roll tools"));
+    more->setCheckable(false);
+    more->setPopupMode(QToolButton::InstantPopup);
+    auto* menu = new QMenu(more);
+    // The part after the tab is shown as the key; the keys belong to the roll, so no window shortcut is made here.
+    const auto entry = [&](QMenu* m, const char* object, const QString& text) {
+        QAction* a = m->addAction(text);
+        a->setObjectName(QLatin1String(object));
+        return a;
+    };
+    fold_ = entry(menu, "rollFoldDrums", tr("Only used drum rows"));
+    fold_->setCheckable(true);
+    QAction* addRow = entry(menu, "rollAddDrumRow", tr("Add a drum row..."));
+    menu->addSeparator();
+    setVelocity_ = entry(menu, "rollSetVelocity", tr("Set velocity..."));
+    quantize_ = menu->addMenu(tr("Move notes to the grid"));
+    quantize_->setObjectName(QStringLiteral("rollQuantize"));
+    for (int swing : {0, 54, 58, 62, 66}) {
+        QAction* a = quantize_->addAction(swing ? tr("Swing the off-beats: %1 %").arg(swing) : tr("Straight"));
+        a->setData(swing);
+        if (roll_) connect(a, &QAction::triggered, roll_, [roll = roll_.data(), swing] { emit roll->quantizeRequested(swing); });
+    }
+    QAction* longer = entry(menu, "rollRangeLonger", tr("Time range one step longer") + QStringLiteral("\tCtrl+Alt+Shift+Right"));
+    QAction* shorter = entry(menu, "rollRangeShorter", tr("Time range one step shorter") + QStringLiteral("\tCtrl+Alt+Shift+Left"));
+    menu->addSeparator();
+    QAction* zoomBack = entry(menu, "rollZoomBack", tr("Back one zoom step") + QStringLiteral("\tU"));
+    QAction* earlier = entry(menu, "rollEarlierSelection", tr("Earlier selection") + QStringLiteral("\tShift+U"));
+    menu->addSeparator();
+    QAction* hear = entry(menu, "rollHearMoves", tr("Hear notes while dragging them"));
+    hear->setCheckable(true);
+    more->setMenu(menu);
+    if (!roll_) return;
+    LayeredRollWidget* roll = roll_;
+    connect(snap_, &QToolButton::clicked, roll, [roll](bool on) {
+        auto s = roll->snapSettings();
+        s.enabled = on;
+        roll->setSnapSettings(s);
+    });
+    connect(widen_, &QToolButton::pressed, roll, [roll] { emit roll->wideScopeRequested(true); });
+    connect(widen_, &QToolButton::released, this, [this, roll] {
+        emit roll->wideScopeRequested(false);
+        refreshTools();  // the button shows whether the wider scope is on, not whether it was clicked
+    });
+    connect(widen_, &QToolButton::clicked, this, &RollResizeBar::refreshTools);
+    connect(fold_, &QAction::triggered, roll, &LayeredRollWidget::setDrumFold);
+    connect(addRow, &QAction::triggered, this, &RollResizeBar::askDrumRow);
+    connect(setVelocity_, &QAction::triggered, this, &RollResizeBar::askVelocity);
+    connect(longer, &QAction::triggered, roll, [roll] { roll->extendTimeRange(1); });
+    connect(shorter, &QAction::triggered, roll, [roll] { roll->extendTimeRange(-1); });
+    connect(zoomBack, &QAction::triggered, roll, &LayeredRollWidget::backOneZoomStep);
+    connect(earlier, &QAction::triggered, roll, &LayeredRollWidget::selectEarlier);
+    connect(hear, &QAction::triggered, roll, &LayeredRollWidget::setHearMoves);
+    connect(roll, &LayeredRollWidget::snapSettingsChanged, this, &RollResizeBar::refreshTools);
+    connect(roll, &LayeredRollWidget::wideScopeChanged, this, &RollResizeBar::refreshTools);
+    connect(roll, &LayeredRollWidget::drumFoldChanged, this, &RollResizeBar::refreshTools);
+}
+
+void RollResizeBar::refreshTools() {
+    snap_->setChecked(roll_ && roll_->snapSettings().enabled);
+    widen_->setChecked(roll_ && roll_->wideScope());
+    fold_->setChecked(roll_ && roll_->drumFold());
+}
+
+void RollResizeBar::askDrumRow() {
+    QStringList names;
+    for (int p = mg::roll::kMaxPitch; p >= mg::roll::kMinPitch; --p)
+        names << QStringLiteral("%1 %2").arg(p).arg(QString::fromStdString(mg::roll::laneLabel(p)));
+    bool ok = false;
+    const QString chosen = QInputDialog::getItem(this, tr("Add a drum row"), tr("Row to show:"), names, 127 - 36, false, &ok);
+    if (ok && roll_) roll_->showDrumRow(chosen.section(QLatin1Char(' '), 0, 0).toInt());
+}
+
+void RollResizeBar::askVelocity() {
+    bool ok = false;
+    const int v = QInputDialog::getInt(this, tr("Set velocity"), tr("Velocity of the selected notes (1 to 127):"), 90, 1, 127, 1, &ok);
+    if (ok && roll_) roll_->setSelectionVelocity(v);
 }
 
 void RollResizeBar::refresh() {
     const bool usable = roll_ && roll_->scene() && !roll_->gesture().selectedIds().empty();
     for (auto* b : buttons_) b->setEnabled(usable);
+    setVelocity_->setEnabled(usable);
+    quantize_->setEnabled(usable);
 }
 
 void RollResizeBar::refreshIsolation() {

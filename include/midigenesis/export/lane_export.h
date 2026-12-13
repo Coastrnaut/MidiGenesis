@@ -1,5 +1,5 @@
 #pragma once
-// MG-3540 lane export: puts the parts of a song onto the lanes of a DAW layout (export/daw_layout.h). The result is a
+// MG-3540 lane export: puts the parts of a song onto the lanes of a DAW layout (core/daw_layout.h). The result is a
 // temporary song with one track per lane, which the production export (export/production_midi.h) writes as one file and as
 // a folder of lane files. The song itself is never changed. Contract: specs/3540-mg-3540-lane-export/contracts/lane-export.md.
 // MG-3541: a lane's note map, range and key switches apply to its track only; contract: note-maps.md of specs/3541-mg-3541-lane-note-maps.
@@ -10,10 +10,10 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/core/daw_layout.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
-#include "midigenesis/export/daw_layout.h"
 #include "midigenesis/export/production_midi.h"
 
 namespace mg::exporter {
@@ -70,7 +70,7 @@ struct LaneSong {
     bool keepSounds = false;
 };
 
-// "VOICE LINE=18,3=9" as LaneOptions::assign. The number after the last '=' is the lane, so a part's name may hold one.
+// "VOICE LINE=18,3=9" as LaneOptions::assign. An item ends at a comma after "=NUMBER", so a part's name may hold a comma or '='.
 // Refusal: lanes.assign.
 Result<std::vector<LaneAssignment>> parseLaneAssignments(const std::string& text);
 

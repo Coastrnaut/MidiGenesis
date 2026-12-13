@@ -1290,7 +1290,7 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
     });
     connect(jobs_, &JobManager::jobFinished, this, [this, id, result](int jid, const QString& state) {
         if (jid != id) return;
-        if (state == "done") doc_->setComposition(*result, tr("Compose"));  // only a completed job touches the document
+        if (state == "done") doc_->loadSong(*result, tr("Compose"));  // only a completed job touches the document
         QString msg = tr("Compose %1").arg(state);
         auto prov = result->metadata.find("planProvenance");
         if (state == "done" && prov != result->metadata.end()) msg += tr(" (plan: %1)").arg(QString::fromStdString(prov->second));
@@ -1682,14 +1682,26 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     // MG-1041 amendment 001: an earlier interrupted export, or an older copy that was kept (empty for a normal export).
     QString leftovers = putBack ? QStringLiteral("; ") + tr("a copy left by an earlier export was put back and then replaced") : QString();
     for (const auto& n : r.value().notes) leftovers += QStringLiteral("; ") + QString::fromStdString(n);
+    if (const int mistakes = static_cast<int>(r.value().notation.size()))  // MG-1529
+        leftovers += tr("; %n mistake(s) in the notation of the score, first: ", nullptr, mistakes) + QString::fromStdString(r.value().notation.front().text());
     statusBar()->showMessage(tr("Exported to %1%2%3%4").arg(dir, req ? tr(" (compose request recorded for reproduction)") : tr(" (no compose request: not reproducible)"), fidelity, drops) +
                              leftovers);
     return okStatus();
 }
 
-Status MainWindow::importMidiFileCommand(const midi::OpenOptions& options) {
-    const QString path = importPathProvider_ ? importPathProvider_()
-                                             : QFileDialog::getOpenFileName(this, tr("Import MIDI"), QString(), tr("MIDI files and song texts (*.mid *.midi *.txt)"));
+Status MainWindow::importMidiFileCommand(midi::OpenOptions options) {
+    QString path;
+    if (importPathProvider_) {
+        path = importPathProvider_();
+    } else {
+        // MG-1602 amendment 002: the file type in the dialog asks for the estimate; the first type (no estimate) is chosen unless the
+        // Compose page already asked for it.
+        const QStringList types{tr("MIDI files and song texts (*.mid *.midi *.txt)"),
+                                tr("MIDI files, with sections and chords estimated from the notes (*.mid *.midi)")};
+        QString chosen = types[options.estimate ? 1 : 0];
+        path = QFileDialog::getOpenFileName(this, tr("Import MIDI"), QString(), types.join(QStringLiteral(";;")), &chosen);
+        options.estimate = chosen == types[1];
+    }
     if (path.isEmpty()) {
         statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
         return Status::fail("import.cancelled", "no file chosen");
@@ -1728,7 +1740,7 @@ Status MainWindow::importSongText(const QString& path) {
     int notes = 0, leftOut = 0;
     for (const auto& t : text.song.tracks) notes += static_cast<int>(t.notes.size());
     for (const auto& n : text.notes) leftOut += n.leftOut ? 1 : 0;
-    doc_->setComposition(text.song, tr("Open song text"));
+    doc_->loadSong(text.song, tr("Open song text"));
     doc_->detachPath();  // Save asks for a place: the project file that was open belongs to another song
     const auto remarks = static_cast<int>(text.notes.size()) - leftOut;
     statusBar()->showMessage(tr("Opened %1: %2 tracks, %3 notes, %4 remarks, %5 lines not read completely.")
@@ -1822,7 +1834,7 @@ Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options
     const int tracks = static_cast<int>(song.tracks.size());
     QStringList remarks;  // MG-3549, MG-3552
     for (const std::string& remark : theory::completeOpenedSong(song, report.tracksWithoutProgram)) remarks += QString::fromStdString(remark);
-    doc_->setComposition(song, tr("Import MIDI"));
+    doc_->loadSong(song, tr("Import MIDI"));
     doc_->detachPath();  // as for a song text
     QString message = tr("Imported %1: %2 tracks, %3 notes, %4 import warnings.").arg(name).arg(tracks).arg(notes).arg(report.warnings.size());
     for (const auto& w : report.warnings)  // MG-2234, MG-1602
@@ -1862,7 +1874,7 @@ Status MainWindow::openLibraryEntry(const QString& path) {
             auto c = compositionFromJson(j.value());
             if (!c) st = c.error();
             else {
-                doc_->setComposition(c.value(), tr("Open from library"));
+                doc_->loadSong(c.value(), tr("Open from library"));
                 doc_->detachPath();  // bundle material: Save asks for a project location
             }
         }
@@ -2271,7 +2283,7 @@ void MainWindow::newSongCommand() {
             return;
         }
     }
-    doc_->setComposition(Composition{}, tr("New"));
+    doc_->loadSong(Composition{}, tr("New"));
     doc_->detachPath();
 }
 

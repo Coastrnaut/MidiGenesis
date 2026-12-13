@@ -174,6 +174,46 @@ private slots:
         QVERIFY(box->isChecked());  // the last export's choice
     }
 
+    void leaveOutMutedTracks() {  // MG-1532: off by default, remembered, and the list follows the box
+        QTemporaryDir d, out;
+        MainWindow w(opts(d));
+        Composition c = song();
+        c.tracks[1].muted = true;
+        w.document()->setComposition(c, "test");
+        auto* dlg = w.exportAssistant();
+        dlg->setFolder(out.path());
+        dlg->prepare();
+        auto* box = dlg->findChild<QCheckBox*>("exportExcludeMuted");
+        QVERIFY(box && !box->isChecked() && dlg->planText().contains("stems/02-Bass.mid"));
+        box->setChecked(true);
+        QVERIFY(dlg->choice().excludeMuted && !dlg->planText().contains("stems/02-Bass.mid"));
+        QVERIFY(dlg->run().ok());
+        QVERIFY(QFile::exists(out.filePath("Guided/stems/03-Drums.mid")) && !QFile::exists(out.filePath("Guided/stems/02-Bass.mid")));
+        box->setChecked(false);
+        dlg->prepare();
+        QVERIFY(box->isChecked());  // the last export's choice
+    }
+
+    void changedTargetShowsTheListAgain() {  // MG-1529
+        QTemporaryDir d, out;
+        MainWindow w(opts(d));
+        w.document()->setComposition(song(), "test");
+        auto* dlg = w.exportAssistant();
+        dlg->setConfirmReplace([](const std::vector<std::string>&) { return true; });
+        dlg->setFolder(out.path());
+        dlg->prepare();
+        QVERIFY(!dlg->planText().contains("will be replaced"));
+        QVERIFY(QDir().mkpath(out.filePath("Guided")));
+        { QFile f(out.filePath("Guided/Guided.mid")); QVERIFY(f.open(QIODevice::WriteOnly)); f.write("mine"); }
+        const auto stopped = dlg->run();
+        QVERIFY(!stopped.ok());
+        QCOMPARE(QString::fromStdString(stopped.error().code), QString("export.target_changed"));
+        QCOMPARE(read(out.filePath("Guided/Guided.mid")), QByteArray("mine"));
+        QVERIFY(dlg->planText().contains("will be replaced"));
+        QVERIFY(dlg->run().ok());
+        QVERIFY(read(out.filePath("Guided/Guided.mid")) != QByteArray("mine"));
+    }
+
     void audioPreviewsAndNaming() {  // FR-007, FR-009
         QTemporaryDir d, out;
         MainWindow w(opts(d));

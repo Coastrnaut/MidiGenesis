@@ -18,3 +18,5 @@ Read-only check of spec, plan and tasks on 2026-12-12.
 | SC-004 (report unchanged) has no task of its own | low | The report code isn't touched; the existing checks of the report in the same test stay. |
 
 Coverage 7 of 7 requirements. No constitution conflict. No open critical finding.
+
+The documents were first written by script in one pass, and checked again on 2026-12-13; the result is in [amendments/001.md](amendments/001.md).

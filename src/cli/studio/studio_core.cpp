@@ -3,6 +3,7 @@
 #include "studio_core.h"
 
 #include "studio_catalog.h"
+#include "../option_table.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -408,7 +409,7 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                        "simulate",        // MG-905: stats validate --simulate
                                        "originality-screen",  // MG-893: export --originality-screen
                                        "ai-provenance",       // MG-1225: export --ai-provenance
-                                       "chord-symbols", "no-program-changes",  // MG-2246: export
+                                       "chord-symbols", "no-program-changes", "song-marks", "export-report",  // MG-2246, MG-1532: export
                                        "batch",           // MG-928: theory key --batch
                                        "composite",       // MG-895: studio analyze --composite
                                        "no-regenerate", "self-test",  // MG-926: theory fixtures check
@@ -428,7 +429,8 @@ struct Parsed {
     }
 };
 
-Parsed parse(const std::vector<std::string>& args, const std::vector<std::string>& extraFlags = {}) {
+// yesNo (MG-3548): options that mean yes when they stand alone and take a value only when it is true or false.
+Parsed parse(const std::vector<std::string>& args, const std::vector<std::string>& extraFlags = {}, const std::vector<std::string>& yesNo = {}) {
     Parsed p;
     for (std::size_t i = 1; i < args.size(); ++i) {
         const std::string& s = args[i];
@@ -437,11 +439,15 @@ Parsed parse(const std::vector<std::string>& args, const std::vector<std::string
             if (p.opts.count(k)) p.repeated.insert(k);
             if (kFlags.count(k) || std::find(extraFlags.begin(), extraFlags.end(), k) != extraFlags.end()) {
                 p.opts[k] = "true";
+            } else if (std::find(yesNo.begin(), yesNo.end(), k) != yesNo.end()) {
+                const bool given = i + 1 < args.size() && (args[i + 1] == "true" || args[i + 1] == "false");
+                p.opts[k] = given ? args[++i] : "true";
+                p.all[k].push_back(p.opts[k]);
             } else if (i + 1 < args.size()) {
                 p.opts[k] = args[++i];
                 p.all[k].push_back(p.opts[k]);
             } else {
-                p.error = Error{"studio.usage.option", "option --" + k + " needs a value"};
+                p.error = Error{"studio.usage.option", "option --" + cli::optionNameOnly(k) + " needs a value"};
             }
         } else {
             p.words.push_back(s);
@@ -579,7 +585,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
     // MG-917: a command's own value-less options and its own --input file (CommandRow::flags, inputIsFile).
     std::optional<std::string> fileInput;
     if (const CommandRow* pre = registry.match(p.words)) {
-        if (!pre->flags.empty()) p = parse(args, pre->flags);
+        p = parse(args, pre->flags, yesNoOptions(*pre));
         if (pre->inputIsFile && p.has("input")) {
             fileInput = p.get("input");
             p.opts.erase("input");
@@ -682,7 +688,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("originality-screen")) params["originality_screen"] = true;  // MG-893: export
             if (p.has("ai-provenance")) params["ai_provenance"] = true;  // MG-1225: export
             for (const auto& [opt, key] : {std::pair<const char*, const char*>{"chord-symbols", "chord_symbols"}, {"no-program-changes", "no_program_changes"},
-                                           {"exclude-muted", "exclude_muted"}, {"keep-sounds", "keep_sounds"}, {"clear", "clear"}})  // MG-2246: export; MG-3542: album lanes
+                                           {"exclude-muted", "exclude_muted"}, {"song-marks", "song_marks"}, {"export-report", "export_report"}, {"keep-sounds", "keep_sounds"}, {"clear", "clear"}})  // MG-2246: export; MG-3542: album lanes
                 if (p.has(opt)) params[key] = true;
             for (const char* k : {"articulations", "assign"})  // MG-2246: export; MG-3542: album export-lanes
                 if (p.has(k)) params[k] = p.get(k);
@@ -926,6 +932,15 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has("groove")) return fail("studio.usage.groove", "--groove" + why);
             }
         }
+
+        // ---- MG-3548: no option is dropped ----
+        std::map<std::string, std::vector<std::string>> options;
+        for (const auto& [name, value] : p.opts) {
+            const auto it = p.all.find(name);
+            options[name] = it == p.all.end() ? std::vector<std::string>{value} : it->second;
+        }
+        if (fileInput && p.has("request")) return fail(kInvalidParamsCode, "option --input does not go with --request; put it in the request; nothing was run");
+        if (auto v = takeOptions(*row, options, p.has("request"), params); !v.ok()) return fail(v.error().code, v.error().message);
 
         // ---- MG-684: parameters against the command's catalog schema, before anything opens or runs ----
         if (auto v = validateParams(*row, params); !v.ok()) return fail(v.error().code, v.error().message);

@@ -8,6 +8,7 @@
 #include <set>
 #include <sstream>
 
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/theory/low_tuning.h"
 
@@ -735,7 +736,7 @@ Result<PhraseOutcome> generatePhraseWithModel(PlanProvider& p, Composition& c, S
     };
     PhraseOutcome out;
     std::string chords;
-    for (const auto& ch : c.chords) if (ch.start >= a && ch.start < b) chords += ch.symbol + " ";
+    for (const auto& ch : c.chords) if (ch.start >= a && ch.start < b) chords += ch.symbol + (ch.estimated ? " (estimated) " : " ");  // MG-1602
     std::string user = "Write a " + req.instruction + ". Bars: " + std::to_string(req.bars) + ", PPQ " + std::to_string(c.timeMap.ppq()) +
                        ", key " + theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale + ", chords: " + chords +
                        ". Pitch range " + std::to_string(low) + "-" + std::to_string(high) +
@@ -802,10 +803,11 @@ Result<CriticReport> parseCriticJson(const std::string& text, const Composition&
 }
 
 std::string summarizeForCritic(const Composition& c) {
+    const auto plain = [](const std::string& name) { return nameForProvider(name, PrivacyPolicy{}); };  // MG-3551
     std::ostringstream os;
     os << "title: (title withheld)\ntempo: " << c.timeMap.bpmAt(0) << " BPM\nkey: " << theory::spellPitchClass(c.key.tonic, false) << " " << c.key.scale << "\nsections:\n";
     for (const auto& s : c.sections) {
-        os << "- " << s.label << " (" << s.type << ") bars " << s.startBar << "-" << s.startBar + s.bars << " energy " << s.energy << " chords:";
+        os << "- " << plain(s.label) << " (" << plain(s.type) << ") bars " << s.startBar << "-" << s.startBar + s.bars << " energy " << s.energy << " chords:";
         Tick a = c.timeMap.barToTick(s.startBar), b = c.timeMap.barToTick(s.startBar + s.bars);
         int n = 0;
         for (const auto& ch : c.chords) if (ch.start >= a && ch.start < b && n++ < 16) os << " " << ch.roman;

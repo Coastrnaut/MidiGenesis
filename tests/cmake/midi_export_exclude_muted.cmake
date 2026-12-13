@@ -118,4 +118,9 @@ execute_process(COMMAND "${CLI}" midi-export "${WORK}/silent.mgproj" --dir "${WO
 check("all muted: exit ${_rc}: ${_err}" _rc EQUAL 5 AND _err MATCHES "production\\.empty")
 file(GLOB _left "${WORK}/refused/*")
 check("all muted: files were left: ${_left}" NOT _left)
+# MG-1529: the bundle of `export` too, and it makes no destination folder first.
+execute_process(COMMAND "${CLI}" export "${WORK}/silent.mgproj" --dir "${WORK}/no-folder" --name song --no-audio --exclude-muted
+                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+check("export, all muted: exit ${_rc}: ${_err}" _rc EQUAL 6 AND _err MATCHES "bundle\\.all_muted")
+check("export, all muted: a folder was made" NOT EXISTS "${WORK}/no-folder")
 message("midi_export_exclude_muted: OK")

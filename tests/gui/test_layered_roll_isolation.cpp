@@ -222,6 +222,15 @@ void TestLayeredRollIsolation::isolationEndsWhenItMust() {
     QVERIFY(r.view.isolated());
     r.editor->setMultiTrack({r.f.b});
     QVERIFY(!r.view.isolated());
+    // Another song takes the place of this one, here with the same track and note ids; a result for the same song does not.
+    r.view.adoptSelection({r.bar1});
+    QTest::keyClick(&r.view, Qt::Key_I, Qt::ShiftModifier);
+    QVERIFY(r.view.isolated());
+    r.doc.setComposition(r.doc.comp(), QStringLiteral("a result for this song"));
+    QVERIFY(r.view.isolated());
+    r.doc.loadSong(r.doc.comp(), QStringLiteral("Import MIDI"));
+    QVERIFY(!r.view.isolated());
+    QVERIFY(r.editor->isolatedBars().empty());
 }
 
 void TestLayeredRollIsolation::isolateFromTheMenu() {

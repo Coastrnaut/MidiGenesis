@@ -1,6 +1,8 @@
 // Layered piano roll grid divisions, snapping and quantize preview (MG-417). Qt-free.
 #include "midigenesis/pianoroll/snap.h"
 
+#include "midigenesis/pianoroll/gesture.h"  // pitchName
+
 #include <algorithm>
 #include <limits>
 #include <numeric>
@@ -33,6 +35,27 @@ std::int64_t indexAtOrBefore(const BarSpan& b, const TickStep& s, Tick t) {
 }
 
 std::string id(StableId v) { return std::to_string(v); }
+
+// MG-1560: grid position k of a bar, with every second one moved to `swing` percent of its pair of steps.
+Tick swungIn(const BarSpan& b, const TickStep& s, std::int64_t k, int swing) {
+    if (k % 2 == 0) return posIn(b, s, k);
+    const Tick from = posIn(b, s, k - 1), to = posIn(b, s, k + 1);
+    return from + (to - from) * swing / 100;
+}
+
+Tick snapSwung(Tick t, const GridDivision& div, const TimeMap& tm, int swing) {
+    if (t <= 0) return 0;
+    const BarSpan b = barOf(t, tm);
+    const TickStep s = gridStep(div, tm, b.bar);
+    const std::int64_t at = std::max<std::int64_t>(0, indexAtOrBefore(b, s, t) - 1);
+    Tick best = b.end;
+    for (std::int64_t k = at; k <= at + 3; ++k) {
+        const Tick p = swungIn(b, s, k, swing);
+        const Tick d = p < t ? t - p : p - t, e = best < t ? t - best : best - t;
+        if (d < e || (d == e && p < best)) best = p;
+    }
+    return best;
+}
 
 }  // namespace
 
@@ -154,7 +177,8 @@ DivisionLines divisionLines(const Viewport& vp, const TimeMap& tm, const GridDiv
 
 std::string QuantizePreview::summary() const {
     return std::to_string(changes.size()) + (changes.size() == 1 ? " note moves" : " notes move") + ", " +
-           std::to_string(unchanged) + " already on the grid";
+           std::to_string(unchanged) + " already on the grid" +
+           (outside ? ", " + std::to_string(outside) + " outside the time range" : std::string());
 }
 
 Result<QuantizePreview> quantizePreview(const Composition& song, const std::vector<NoteTarget>& targets,
@@ -163,12 +187,17 @@ Result<QuantizePreview> quantizePreview(const Composition& song, const std::vect
     if (Status v = opt.division.validate(); !v.ok()) return R::fail(v.error().code, v.error().message);
     if (opt.strengthPercent < 1 || opt.strengthPercent > 100)
         return R::fail("pianoroll.quantize_bad_strength", "strength must be 1..100 percent");
+    if (opt.swingPercent != 0 && (opt.swingPercent < 50 || opt.swingPercent > 75))
+        return R::fail("pianoroll.quantize_bad_swing", "swing must be 50..75 percent, or 0 for none");
     const TimeMap& tm = song.timeMap;
     auto toward = [&](Tick from, Tick to) {
         const Tick d = to - from;
         if (d == 0) return from;
         const Tick mag = ((d < 0 ? -d : d) * opt.strengthPercent + 99) / 100;  // rounded toward the grid
         return from + (d < 0 ? -mag : mag);
+    };
+    auto nearest = [&](Tick t) {
+        return opt.swingPercent ? snapSwung(t, opt.division, tm, opt.swingPercent) : snapTick(t, opt.division, tm);
     };
     QuantizePreview p;
     std::vector<NoteTarget> sorted = targets;
@@ -180,10 +209,14 @@ Result<QuantizePreview> quantizePreview(const Composition& song, const std::vect
                 for (const Note& n : tr.notes)
                     if (n.id == t.noteId) note = &n;
         if (!note) return R::fail("pianoroll.note_missing", "note " + id(t.noteId) + " is not in track " + id(t.trackId));
+        if (!opt.window.empty() && (note->start < opt.window.begin || note->start >= opt.window.end)) {
+            ++p.outside;
+            continue;
+        }
         QuantizeChange c{t.noteId, t.trackId, note->start, note->start, note->duration, note->duration};
-        if (opt.starts) c.newStart = toward(note->start, snapTick(note->start, opt.division, tm));
+        if (opt.starts) c.newStart = toward(note->start, nearest(note->start));
         if (opt.ends) {
-            Tick end = toward(note->start + note->duration, snapTick(note->start + note->duration, opt.division, tm));
+            Tick end = toward(note->start + note->duration, nearest(note->start + note->duration));
             if (end <= c.newStart) end = gridNext(c.newStart, opt.division, tm);
             c.newDuration = std::max<Tick>(1, end - c.newStart);
         }
@@ -192,6 +225,28 @@ Result<QuantizePreview> quantizePreview(const Composition& song, const std::vect
         else p.changes.push_back(c);
     }
     return p;
+}
+
+std::vector<std::string> quantizeReasons(const QuantizePreview& p, const Composition& song, const QuantizeOptions& opt) {
+    const std::string line = opt.swingPercent ? "nearest line of the grid with " + std::to_string(opt.swingPercent) + " % swing" : "nearest grid line";
+    const std::string way = opt.strengthPercent < 100 ? std::to_string(opt.strengthPercent) + " % of the way to the " + line : "to the " + line;
+    const auto ticks = [](Tick n) { return std::to_string(n) + (n == 1 ? " tick" : " ticks"); };
+    std::vector<std::string> out;
+    for (const QuantizeChange& c : p.changes) {
+        const Note* note = nullptr;
+        for (const Track& t : song.tracks)
+            if (t.id == c.trackId)
+                for (const Note& n : t.notes)
+                    if (n.id == c.noteId) note = &n;
+        if (!note) continue;
+        std::string s = pitchName(note->pitch) + " in bar " + std::to_string(song.timeMap.tickToBar(c.oldStart).bar + 1) + ": ";
+        const Tick d = c.newStart - c.oldStart;
+        if (d != 0) s += ticks(d < 0 ? -d : d) + (d < 0 ? " earlier, " : " later, ") + way;
+        if (c.newDuration != c.oldDuration)
+            s += (d != 0 ? "; " : "") + ticks(c.newDuration) + " long instead of " + std::to_string(c.oldDuration) + ", so that it ends on the grid";
+        out.push_back(std::move(s));
+    }
+    return out;
 }
 
 NoteEdit quantizeEdit(const QuantizePreview& p, const std::string& scopeToken) {

@@ -52,6 +52,11 @@ std::vector<NoteVelocity> velocityDelta(const Scene& scene, const std::vector<No
 std::vector<NoteVelocity> rampVelocities(const Scene& scene, const std::vector<NoteTarget>& targets, Tick t0, int v0, Tick t1, int v1);
 // Ramp from the earliest selected note's velocity to the latest one's (ties: lower ID first / higher ID last).
 std::vector<NoteVelocity> rampSelection(const Scene& scene, const std::vector<NoteTarget>& targets);
+// MG-1560: the same ends, but equal steps from note to note instead of by time. Order: start, then pitch (the lower note
+// of a chord first), then ID. In that order.
+std::vector<NoteVelocity> rampByNoteOrder(const Scene& scene, const std::vector<NoteTarget>& targets);
+// MG-1556: what a VelocityValues edit changes, one line per note in its order: "C4: 40 to 52".
+std::vector<std::string> velocityChangeLines(const Scene& scene, const NoteEdit& edit);
 // A VelocityValues edit for the values that differ from the scene (targets empty when nothing changes).
 NoteEdit velocityEdit(const Scene& scene, const std::vector<NoteTarget>& targets, const std::vector<NoteVelocity>& values,
                       const std::string& scopeToken);

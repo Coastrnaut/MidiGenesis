@@ -13,7 +13,7 @@ analysis	evolution	1	cycle
 analysis	export	2	cycle
 analysis	generators	3	cycle
 analysis	mgl	5	
-analysis	midi	5	
+analysis	midi	5	cycle
 analysis	theory	9	cycle
 arrange	analysis	1	
 arrange	core	14	
@@ -74,7 +74,7 @@ export	analysis	1	cycle
 export	core	19	
 export	generators	1	
 export	midi	7	
-export	theory	1	
+export	theory	1	cycle of three: export -> theory -> analysis -> export. MG-2117 the score reader spells pitches and reads chord symbols with the theory library; package.cpp already gets it through generators
 generators	analysis	1	cycle
 generators	core	11	
 generators	midi	1	cycle
@@ -114,6 +114,7 @@ mgl	core	45
 mgl	generators	12	
 mgl	midi	4	
 mgl	theory	12	
+midi	analysis	1	cycle
 midi	core	5	
 midi	generators	1	cycle
 midi	orchestration	1	cycle

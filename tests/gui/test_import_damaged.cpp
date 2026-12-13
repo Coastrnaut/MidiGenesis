@@ -3,6 +3,7 @@
 #include "mg_test_main.h"
 
 #include <QApplication>
+#include <QFileDialog>
 #include <QFile>
 #include <QMessageBox>
 #include <QPushButton>
@@ -55,6 +56,7 @@ class TestImportDamaged : public QObject {
 private slots:
     void asksBeforeOpening();
     void refusesWithoutNotes();
+    void estimateIsAFileType();
 };
 
 void TestImportDamaged::asksBeforeOpening() {
@@ -122,6 +124,36 @@ void TestImportDamaged::refusesWithoutNotes() {
     QVERIFY(!st.ok());
     QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("import.not_midi"));
     QCOMPARE(edit::canonicalEventHash(w.document()->comp()), before);
+}
+
+// MG-1602 amendment 002: the dialog of File > Import MIDI has a second file type that also estimates sections and chords; the first type,
+// without the estimate, is chosen at the start. The real dialog is used; offscreen it is a Qt dialog.
+void TestImportDamaged::estimateIsAFileType() {
+    for (const bool estimate : {false, true}) {
+        QTemporaryDir d;
+        QVERIFY(d.isValid());
+        MainWindow w(options(d));
+        w.show();
+        const QString path = d.filePath("idea.mid");
+        QVERIFY(save(path, damagedFile({0x00, 0xFF, 0x2F, 0x00})));  // with its end mark: a whole file
+        QString first;
+        QStringList types;
+        QTimer::singleShot(0, &w, [&] {
+            QTRY_VERIFY(qobject_cast<QFileDialog*>(QApplication::activeModalWidget()) != nullptr);
+            auto* dialog = qobject_cast<QFileDialog*>(QApplication::activeModalWidget());
+            first = dialog->selectedNameFilter();
+            types = dialog->nameFilters();
+            if (estimate && types.size() == 2) dialog->selectNameFilter(types[1]);
+            dialog->selectFile(path);
+            QMetaObject::invokeMethod(dialog, "accept");
+        });
+        const Status st = w.importMidiFileCommand();
+        QVERIFY2(st.ok(), st.ok() ? "" : st.error().message.c_str());
+        QCOMPARE(types.size(), qsizetype{2});
+        QCOMPARE(first, types[0]);
+        const QString message = w.statusBar()->currentMessage();
+        QVERIFY2(message.contains("estimated") == estimate, qPrintable(message));
+    }
 }
 
 MG_QTEST_MAIN(test_import_damaged, TestImportDamaged)

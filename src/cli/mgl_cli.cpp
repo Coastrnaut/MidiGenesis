@@ -42,6 +42,7 @@
 #include "midigenesis/mgl/register_plan.h"
 #include "midigenesis/mgl/robustness.h"
 #include "midigenesis/mgl/transaction.h"
+#include "option_table.h"
 
 using namespace mg;
 using mg::mgl::CliExit;
@@ -93,7 +94,7 @@ Args parseArgs(int argc, char** argv, int from, const std::set<std::string>& val
         if (s.rfind("--", 0) != 0) { a.positional.push_back(s); continue; }
         const std::string k = s.substr(2);
         if (boolean.count(k)) { a.flags.insert(k); continue; }
-        if (!valued.count(k)) { a.error = "unknown option --" + k; return a; }
+        if (!valued.count(k)) { a.error = "unknown option --" + cli::optionNameOnly(k) + cli::spaceHint(k); return a; }
         if (i + 1 >= argc) { a.error = "option --" + k + " needs a value"; return a; }
         a.values[k] = argv[++i];
     }

@@ -700,6 +700,7 @@ bool sameContent(const ChordEvent& p, const ChordEvent& q) {
 }
 void copyContent(ChordEvent& to, const ChordEvent& from) {
     to.symbol = from.symbol; to.roman = from.roman; to.root = from.root; to.pitchClasses = from.pitchClasses; to.bass = from.bass;
+    to.estimated = from.estimated;  // MG-1602: a guess stays marked in its new place
 }
 // Copies a chord to another place. In another key its name and Roman numeral are written anew for that key.
 void moveContent(Ctx& x, ChordEvent& to, const ChordEvent& from) {

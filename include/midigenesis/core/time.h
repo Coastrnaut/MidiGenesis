@@ -55,6 +55,9 @@ struct MusicalPosition {
 std::string formatPosition(const MusicalPosition& p);
 Result<MusicalPosition> parsePosition(std::string_view text);  // time.bad_position
 
+// tickToBar stops counting here (0-based), so a bar number never overflows, also not the one after it.
+inline constexpr int kLastBar = 2'000'000'000;
+
 class TimeMap {
 public:
     explicit TimeMap(int ppq = 480);
@@ -63,6 +66,10 @@ public:
     // Tempo
     void setTempo(Tick tick, double bpm);
     void setTempoMicros(Tick tick, std::uint32_t micros);
+    // MG-3550: many changes with one sort. The result is that of setTempoMicros (setMeter) for each change in the given order: a later
+    // change replaces an earlier one at the same place. An invalid change throws what the single call throws, and nothing is changed.
+    void setTempos(const std::vector<TempoChange>& changes);
+    void setMeters(const std::vector<MeterChange>& changes);
     const std::vector<TempoChange>& tempos() const { return tempos_; }
     double bpmAt(Tick tick) const;
     std::uint32_t microsAt(Tick tick) const;
@@ -99,6 +106,12 @@ private:
     int ppq_;
     std::vector<TempoChange> tempos_;
     std::vector<MeterChange> meters_;
+    std::vector<Tick> meterStarts_;  // the first tick of each metre change
+
+    std::size_t meterIndexAtBar(int bar) const;
+    Tick barLength(const MeterChange& m) const { return static_cast<Tick>(ppq_) * 4 / m.denominator * m.numerator; }
+    void updateMeterStarts(std::size_t from);
+    void checkMeter(const MeterChange& m) const;
 };
 
 }  // namespace mg

@@ -5,6 +5,8 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <functional>
+#include <map>
 #include <numeric>
 #include <optional>
 #include <string>
@@ -488,6 +490,91 @@ std::vector<Diagnostic> tensionRealisationDiagnostics(const Document& doc, const
     return ds;
 }
 
+bool followsVoicing(TrackRole role) {
+    switch (role) {
+        case TrackRole::Lead:
+        case TrackRole::Winds:
+        case TrackRole::Brass:
+        case TrackRole::Bass:
+        case TrackRole::Drums:
+        case TrackRole::Percussion: return false;
+        default: return true;
+    }
+}
+
+namespace {
+
+// The shape of `voices` (pitches from the top down), see applyVoicing.
+std::vector<int> voicingShape(std::vector<int> voices, const std::string& voicing) {
+    const int top = voices.front();
+    for (auto& p : voices) p = top - (((top - p) % 12) + 12) % 12;
+    std::sort(voices.begin(), voices.end(), std::greater<>());
+    const std::size_t n = voices.size();
+    if (voicing == "open") voices[n - 2] += 12;
+    else if (voicing == "drop2" || (voicing == "drop3" && n < 4)) voices[1] -= 12;
+    else if (voicing == "drop3") voices[2] -= 12;
+    else if (voicing == "spread") voices[n - 1] -= 12;
+    return voices;
+}
+
+}  // namespace
+
+std::size_t applyVoicing(std::vector<Note>& notes, const std::string& voicing, int low, int high) {
+    std::vector<std::size_t> order(notes.size());
+    for (std::size_t i = 0; i < order.size(); ++i) order[i] = i;
+    std::stable_sort(order.begin(), order.end(), [&](std::size_t x, std::size_t y) {
+        return notes[x].start != notes[y].start ? notes[x].start < notes[y].start : notes[x].pitch > notes[y].pitch;
+    });
+    // Where each pitch is played (as the engine wrote it) and until when it sounds (after the moves so far).
+    std::map<int, std::vector<Tick>> starts;
+    for (const std::size_t i : order) starts[notes[i].pitch].push_back(notes[i].start);
+    std::map<int, Tick> soundsUntil;
+    std::size_t shaped = 0;
+    for (std::size_t from = 0, to = 0; from < order.size(); from = to) {
+        const Tick at = notes[order[from]].start;
+        while (to < order.size() && notes[order[to]].start == at) ++to;
+        std::vector<std::size_t> voices, doubles;  // note indexes, highest first
+        for (std::size_t k = from; k < to; ++k) {
+            const std::size_t i = order[k];
+            const bool known = std::any_of(voices.begin(), voices.end(), [&](std::size_t v) { return (notes[v].pitch - notes[i].pitch) % 12 == 0; });
+            (known ? doubles : voices).push_back(i);
+        }
+        if (voices.size() >= 3) {
+            std::vector<int> pitches;
+            for (const std::size_t i : voices) pitches.push_back(notes[i].pitch);
+            const std::vector<int> shape = voicingShape(pitches, voicing);
+            for (const int octave : {0, 12, -12}) {
+                // the note that gets pitch p is the voice of the same pitch class
+                std::vector<int> moved(voices.size());
+                bool fits = true;
+                for (std::size_t v = 0; v < voices.size() && fits; ++v) {
+                    const Note& n = notes[voices[v]];
+                    for (const int p : shape)
+                        if ((p - n.pitch) % 12 == 0) moved[v] = p + octave;
+                    const int p = moved[v];
+                    fits = p >= low && p <= high;
+                    fits = fits && std::none_of(doubles.begin(), doubles.end(), [&](std::size_t d) { return notes[d].pitch == p; });
+                    if (const auto s = soundsUntil.find(p); fits && s != soundsUntil.end()) fits = s->second <= at;
+                    if (const auto s = starts.find(p); fits && s != starts.end()) {
+                        const auto next = std::upper_bound(s->second.begin(), s->second.end(), at);
+                        fits = next == s->second.end() || *next >= n.end();
+                    }
+                }
+                if (!fits) continue;
+                for (std::size_t v = 0; v < voices.size(); ++v) notes[voices[v]].pitch = moved[v];
+                ++shaped;
+                break;
+            }
+        }
+        for (std::size_t k = from; k < to; ++k) {
+            const Note& n = notes[order[k]];
+            auto& until = soundsUntil[n.pitch];
+            until = std::max(until, n.end());
+        }
+    }
+    return shaped;
+}
+
 std::vector<Diagnostic> directiveNoEffectDiagnostics(const Document& doc, const Arrangement& a, const MotifResolution& motifs, const MusicalTimeline& tl) {
     std::vector<Diagnostic> ds;
     // ENERGY a TO a
@@ -562,13 +649,17 @@ std::vector<Diagnostic> directiveNoEffectDiagnostics(const Document& doc, const 
             warn(ds, "theme " + th.name + ": DEVELOPMENT has no effect (every section that plays it holds only one statement)", p, th.loc,
                  "lengthen the section or shorten the theme so a second, developed statement fits");
     }
-    // VOICING is never generated; CADENCE acts where a pitched ENGINE cell plays a goal bar
+    // VOICING acts where a chord track plays the harmony (MG-1518); CADENCE where a pitched ENGINE cell plays a goal bar
     for (std::size_t i = 0; i < doc.harmonies.size(); ++i) {
         const HarmonyStmt& h = doc.harmonies[i];
         const std::string label = h.name.empty() ? std::string("harmony") : "harmony " + h.name;
-        if (h.voicing)
-            warn(ds, label + ": VOICING has no effect (engines voice the chords; chord events keep pitch classes only)", idx("harmonies", i) + "/voicing", h.loc,
-                 "remove VOICING, or choose a chord or pad engine whose voicing you want");
+        const bool voiced = std::any_of(a.cells.begin(), a.cells.end(), [&](const auto& c) {
+            return !c.muted && !c.engine.empty() && c.section < a.sections.size() && c.track < a.tracks.size() && followsVoicing(a.tracks[c.track].role) &&
+                   a.sections[c.section].harmony.value_or("main") == h.name;
+        });
+        if (h.voicing && !voiced)
+            warn(ds, label + ": VOICING has no effect (no ENGINE track that plays chords uses the harmony)", idx("harmonies", i) + "/voicing", h.loc,
+                 "remove VOICING, or add a chord or pad track with an ENGINE");
         if (h.cadences.empty()) continue;
         const int n = static_cast<int>(expandHarmonyBars(h).size());
         bool acts = false;

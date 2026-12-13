@@ -241,25 +241,27 @@ void TestLayeredRollAccessibility::itemsFollowTheView() {
 void TestLayeredRollAccessibility::staleItemNeverNamesAnotherNote() {
     struct Known {
         StableId note;
-        QString words;  // pitch, position and length; states after them may change
+        QString words;  // pitch, position and length; the velocity and the states after them may change
+        QString track;
         QAccessible::Id id;
     };
     const auto remember = [](const Rig& r) {
-        std::vector<Known> all = {{r.c4, QStringLiteral("C4 (60), bar 1 beat 1, length 1 beat (480 ticks)"), 0},
-                                  {r.e4, QStringLiteral("E4 (64), bar 1 beat 3, length 1 beat (480 ticks)"), 0},
-                                  {r.g4, QStringLiteral("G4 (67), bar 1 beat 1, length 4 beats (1920 ticks)"), 0},
-                                  {r.c3, QStringLiteral("C3 (48), bar 1 beat 2, length 1 beat (480 ticks)"), 0},
-                                  {r.a3, QStringLiteral("A3 (57), bar 1 beat 4, length 1 beat (480 ticks)"), 0}};
+        std::vector<Known> all = {{r.c4, QStringLiteral("C4 (60), bar 1 beat 1, length 1 beat (480 ticks)"), QStringLiteral(", track 1 Piano"), 0},
+                                  {r.e4, QStringLiteral("E4 (64), bar 1 beat 3, length 1 beat (480 ticks)"), QStringLiteral(", track 1 Piano"), 0},
+                                  {r.g4, QStringLiteral("G4 (67), bar 1 beat 1, length 4 beats (1920 ticks)"), QStringLiteral(", track 1 Piano"), 0},
+                                  {r.c3, QStringLiteral("C3 (48), bar 1 beat 2, length 1 beat (480 ticks)"), QStringLiteral(", track 2 Bass"), 0},
+                                  {r.a3, QStringLiteral("A3 (57), bar 1 beat 4, length 1 beat (480 ticks)"), QStringLiteral(", track 3 Strings"), 0}};
         for (Known& k : all)
             if (QAccessibleInterface* it = r.item(k.note)) k.id = QAccessible::uniqueId(it);
         return all;
     };
-    const auto wrong = [](const Rig& r, const std::vector<Known>& known, const std::set<StableId>& inView) {
+    const auto isNote = [](const Known& k, const QString& name) { return name.startsWith(k.words) && name.contains(k.track); };
+    const auto wrong = [&isNote](const Rig& r, const std::vector<Known>& known, const std::set<StableId>& inView) {
         QStringList bad;
         for (const Known& k : known) {
             QAccessibleInterface* old = QAccessible::accessibleInterface(k.id);
             const QString name = old ? old->text(QAccessible::Name) : QString();
-            if (old && !name.isEmpty() && !name.startsWith(k.words)) bad << k.words + QStringLiteral(" answers as ") + name;
+            if (old && !name.isEmpty() && !isNote(k, name)) bad << k.words + QStringLiteral(" answers as ") + name;
             if (inView.count(k.note) && (!old || !old->isValid() || name.isEmpty())) bad << k.words + QStringLiteral(" lost its item");
             if (inView.count(k.note) && r.item(k.note) != old) bad << k.words + QStringLiteral(" has a second item");
             if (!inView.count(k.note) && r.view->gesture().cursor() != k.note && old) bad << k.words + QStringLiteral(" is still there");
@@ -301,9 +303,9 @@ void TestLayeredRollAccessibility::staleItemNeverNamesAnotherNote() {
         // Back again: every note has an item with its own words; an identity that went away names nothing.
         r.view->setViewport(first);
         for (const Known& k : known) {
-            QVERIFY2(r.name(k.note).startsWith(k.words), qPrintable(QLatin1String(c.what) + QStringLiteral(", back: ") + r.name(k.note)));
+            QVERIFY2(isNote(k, r.name(k.note)), qPrintable(QLatin1String(c.what) + QStringLiteral(", back: ") + r.name(k.note)));
             QAccessibleInterface* old = QAccessible::accessibleInterface(k.id);
-            QVERIFY2(!old || old->text(QAccessible::Name).startsWith(k.words), c.what);
+            QVERIFY2(!old || isNote(k, old->text(QAccessible::Name)), c.what);
             QVERIFY2(!stay.count(k.note) || old, c.what);
         }
     }

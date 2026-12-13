@@ -366,6 +366,11 @@ void StudioDocument::setComposition(const Composition& c, const QString& label) 
     emit changed();
 }
 
+void StudioDocument::loadSong(const Composition& c, const QString& label) {
+    setComposition(c, label);
+    emit songLoaded();
+}
+
 namespace {
 // MG-382: "" = branch unknown (no origin); otherwise a branch id.
 Result<std::optional<ws::BranchId>> originOf(const QString& originBranch) {
