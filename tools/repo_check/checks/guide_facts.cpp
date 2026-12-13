@@ -40,6 +40,8 @@ class Repo {
 public:
     Repo(fs::path root, std::optional<fs::path> files) : root_(std::move(root)), files_(std::move(files)) {}
     const fs::path& root() const { return root_; }
+    // For the self-test: from now on the file has this text.
+    void setText(const std::string& rel, const std::string& text) { texts_[rel] = text; }
 
     const std::optional<std::string>& text(const std::string& rel) {
         auto it = texts_.find(rel);
@@ -506,21 +508,21 @@ Findings adrIndexRule(const std::string& text, Repo& repo) {
         return {{0, "adr-index", "ADR index header " + reprHeader(table) + " != " + ux::pyReprList(kAdrHeader)}};
     const fs::path base = resolved(repo.root() / "docs" / "lab" / "reference" / "guides");
     std::set<std::string> linked;
-    std::set<std::string> numbers;  // the four digits of every decision that a row links by its heading
+    std::set<std::string> anchors;  // the link ends of the decision page that the rows use
     const std::string page = pathKey(resolved(repo.root() / pathFromUtf8(decisions::kPage)));
     for (const auto& [_, cells] : table.rows)
         for (const auto& target : links(ux::join(cells, " | "))) {
             const auto hash = target.find('#');
             const std::string key = pathKey(resolved(base / pathFromUtf8(target.substr(0, hash))));
             linked.insert(key);
-            if (key == page && hash != std::string::npos && target.compare(hash, 5, "#adr-") == 0)
-                numbers.insert(target.substr(hash + 5, 4));
+            if (key == page && hash != std::string::npos) anchors.insert(target.substr(hash + 1));
         }
     const auto& text0 = repo.text(decisions::kPage);
     const auto records = decisions::read(text0 ? *text0 : std::string()).records;
     if (records.empty()) f.push_back({0, "adr-index", std::string(decisions::kPage) + " has no decisions"});
-    for (const auto& [name, _] : records)
-        if (!numbers.count(name.substr(0, 4))) f.push_back({0, "adr-index", "decision " + name + " is not linked from the ADR index"});
+    for (const auto& [name, record] : records)
+        if (const std::string anchor = decisions::headingAnchor(record); !anchors.count(anchor))
+            f.push_back({0, "adr-index", "decision " + name + " is not linked from the ADR index (expected #" + anchor + ")"});
     std::vector<fs::path> found;
     std::error_code ec;
     for (fs::directory_iterator it(repo.root() / pathFromUtf8(kRound3AdrDir), ec), end; !ec && it != end; it.increment(ec))
@@ -589,7 +591,11 @@ const std::vector<Guide>& guides() {
                            {"dependency", [](const std::string& t) { return firstDepRowCell(t, 0, "`no-such-rule-mg577`"); }},
                            {"dependency", [](const std::string& t) { return firstDepRowCell(t, 2, "ADR 0005"); }},
                            {"dependency", [](const std::string& t) { return firstDepRowCell(t, 1, "construct"); }},
-                           {"adr-index", [](const std::string& t) { return dropRowStarting(t, "| ADR 0004 |"); }}}});
+                           {"adr-index", [](const std::string& t) { return dropRowStarting(t, "| ADR 0004 |"); }},
+                           // the digits are right, the rest of the link is not
+                           {"adr-index", [](const std::string& t) {
+                                return replaceFirst(t, "#adr-0002-mgl-lives-in-the-core", "#adr-0002-mgl-in-the-core");
+                            }}}});
         return v;
     }();
     return g;
@@ -894,6 +900,19 @@ void selfTest(Cases& c, const Context& ctx) {
             if (!hit) missed.push_back(cfg.name + ":" + cls);
             c.expect(cfg.name + ":" + cls + "#" + std::to_string(total), hit, "planted defect not detected");
         }
+    }
+    {  // the page of decisions is empty: every row of the index links to nothing
+        ++total;
+        Repo emptied(ctx.root, ctx.files);
+        const Guide& guide = *findGuide("developer-architecture");
+        const std::string text = *repo.text(guide.path);
+        emptied.setText(decisions::kPage, "");
+        const auto found = checkGuide(guide, text, emptied, nullptr);
+        const bool hit = std::any_of(found.begin(), found.end(), [](const Finding& f) {
+            return f.cls == "adr-index" && f.detail.find("has no decisions") != std::string::npos;
+        });
+        if (!hit) missed.push_back("developer-architecture:empty decisions page");
+        c.expect("empty decisions page", hit, "planted defect not detected");
     }
     for (const auto& m : missed) std::cout << "MISSED " << m << "\n";
     if (missed.empty()) std::cout << "guide facts selftest: all " << total << " defects detected\n";

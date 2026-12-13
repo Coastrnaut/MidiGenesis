@@ -7,6 +7,7 @@
 #include <set>
 
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/ai/beat_unit.h"
 #include "midigenesis/core/file_names.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/song.h"
