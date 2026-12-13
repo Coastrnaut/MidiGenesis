@@ -31,4 +31,4 @@ T001 before T002 and T003; T002 before T006; T003 before T008. A test is written
 
 ## Phase 4: Convergence
 
-- [ ] T009 Say in the refusal of a track with a lock of its own, too, that the others can be regenerated without it: `src/generators/edit.cpp`, case in `tests/core_standalone/regen_impossible_scope_check.cpp` per US1/AC3 (partial)
+- [x] T009 Say in the refusal of a track with a lock of its own, too, that the others can be regenerated without it: `src/generators/edit.cpp`, case in `tests/core_standalone/regen_impossible_scope_check.cpp` per US1/AC3 (partial)

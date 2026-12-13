@@ -40,3 +40,6 @@ Convergence (`/speckit-converge`, 2026-12-13): the code was compared with every 
 | A8 | Inconsistency | MEDIUM | US1 scenario 3, FR-005 | A track with a lock of its own is locked for all chosen bars too, but only the refusal for locked bars says that the others can be regenerated without it | T009 |
 
 Coverage as above, checked again: 8 of 8 requirements have a task. Constitution: no conflict. Critical: 0.
+
+Convergence of this run: one gap, T009, now closed. Refusals, entries, texts, the separate comparison, the list of variants and the test cases were read against FR-001 to FR-005, both stories and the edge
+cases; nothing else is open. Tests written and compiled, not run.
