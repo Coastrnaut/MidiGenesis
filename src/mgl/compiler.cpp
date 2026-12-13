@@ -654,8 +654,12 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
              "give a pitched ENGINE track notes in the cadence bar and a register that holds the cadence target");
         ds.back().severity = Severity::Warning;
     }
+    bool voicingHeard = false;  // MG-1518: one mgl.compile.voicing_heard for the song
     for (const auto& [hi, chords] : voicedChords)
-        if (chords == 0) {
+        if (chords > 0) {
+            if (!voicingHeard) note(ds, kVoicingHeardCode, kVoicingHeardText, idx("harmonies", hi) + "/voicing", doc.harmonies[hi].loc);
+            voicingHeard = true;
+        } else {
             const HarmonyStmt& h = doc.harmonies[hi];
             note(ds, kNoEffectCode, "harmony " + h.name + ": VOICING has no effect (no chord of three notes that start together has room for it)",
                  idx("harmonies", hi) + "/voicing", h.loc, "widen the REGISTER of a chord track, or choose an engine that plays whole chords");
@@ -800,6 +804,8 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     // MG-1539 / MG-760: the compile switches that change the notes are stored with the song (only when not the
     // default, so every existing song keeps its bytes), so a later replay of the stored plan gives the same notes.
     if (options.followChords) c.metadata["mgl.follow_chords"] = "on";
+    if (voicingHeard) c.metadata[kVoicingMetadataKey] = "heard";  // MG-1518
+    else c.metadata.erase(kVoicingMetadataKey);
     if (const auto* tuning = planTuning(doc)) c.metadata[theory::kLowTunedMetadata] = tuning->id;  // MG-3538: for the range checks of the song
     if (options.drumFeelPercent > 0) c.metadata["mgl.drum_feel"] = std::to_string(options.drumFeelPercent);  // MG-2072
     if (options.engineMode != gen::EngineMode::Default) c.metadata["mgl.engine_mode"] = gen::engineModeName(options.engineMode);

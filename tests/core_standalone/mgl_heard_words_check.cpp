@@ -1,4 +1,4 @@
-// Words of a song plan that are heard. Cases: voicing (MG-1518).
+// Words of a song plan that are heard. Cases: voicing, announce (MG-1518).
 // Prints "mgl_heard_words_check <case>: OK" on success.
 #include "mg_test_main.h"
 
@@ -7,6 +7,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include "midigenesis/core/project.h"
@@ -14,6 +15,9 @@
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/parser.h"
+#include "midigenesis/mgl/preview.h"
+#include "midigenesis/mgl/replay.h"
+#include "midigenesis/mgl/transaction.h"
 
 using namespace mg;
 
@@ -143,11 +147,72 @@ int voicing() {
     return 0;
 }
 
+std::size_t notesWith(const std::vector<mgl::Diagnostic>& found, const std::string& code) {
+    return static_cast<std::size_t>(
+        std::count_if(found.begin(), found.end(), [&](const mgl::Diagnostic& d) { return d.code == code && d.severity == mgl::Severity::Note; }));
+}
+
+// The person is told that a plan with VOICING now sounds different.
+int announce() {
+    const std::string head = "MGL 1\nKEY C_MAJOR\nSECTION A 4 BARS\nSECTION B 4 BARS\n", chords = "HARMONY { C | Am | F | G";
+    const std::string pad = "TRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C2..C7 }\n", bass = "TRACK LOW { ENGINE bass_octave; ROLE BASS }\n";
+    const std::string with = head + chords + "; VOICING DROP2 }\n" + pad + bass, without = head + chords + " }\n" + pad + bass;
+    const std::string unheard = head + chords + "; VOICING DROP2 }\n" + bass;
+
+    // Making the song: one note, and the mark in the song. Without a heard voicing neither.
+    const auto made = play(with), plain = play(without), silent = play(unheard);
+    CHECK(made.ok() && plain.ok() && silent.ok());
+    CHECK(notesWith(made.diagnostics, mgl::kVoicingHeardCode) == 1);
+    for (const auto& d : made.diagnostics)
+        if (d.code == mgl::kVoicingHeardCode) CHECK(d.message == "VOICING now shapes the chords; songs made before this version sound different");
+    CHECK(made.composition->metadata.at(mgl::kVoicingMetadataKey) == "heard");
+    for (const auto* r : {&plain, &silent}) {
+        CHECK(notesWith(r->diagnostics, mgl::kVoicingHeardCode) == 0);
+        CHECK(r->composition->metadata.count(mgl::kVoicingMetadataKey) == 0);
+    }
+
+    // Making one region again. `older` is the song as an earlier version saved it: without the mark.
+    const char* regionCode = "mgl.tx.voicing_region";
+    const auto regenerate = [](const mgl::Project& p, const std::string& track) {
+        mgl::TxOp op;
+        op.kind = mgl::TxOpKind::RegeneratePhrase;
+        op.track = track;
+        op.section = "A";
+        op.seed = 7;
+        return mgl::Transaction{mgl::revisionOf(p), {op}};
+    };
+    const mgl::Project now{*mgl::parseText(with).document, *made.composition};
+    mgl::Project older = now;
+    older.score.metadata.erase(mgl::kVoicingMetadataKey);
+    const mgl::Project noWord{*mgl::parseText(without).document, *plain.composition};
+    const std::vector<std::tuple<mgl::Project, std::string, std::size_t>> cases = {{now, "PAD", 0}, {older, "PAD", 1}, {older, "LOW", 0}, {noWord, "PAD", 0}};
+    for (const auto& [project, track, expected] : cases) {
+        const auto tx = regenerate(project, track);
+        const auto planned = mgl::previewTransaction(project, tx);
+        CHECK(planned.ok && notesWith(planned.diagnostics, regionCode) == expected);
+        mgl::Project copy = project;
+        const auto receipt = mgl::applyTransaction(copy, tx);
+        CHECK(receipt.ok && notesWith(receipt.diagnostics, regionCode) == expected);
+        CHECK(copy.score.metadata == project.score.metadata);  // an older song stays recognisable
+    }
+
+    // Replaying: the same build is not called the same for an older song.
+    CHECK(mgl::replayPlan(with, 1).voicingHeard && !mgl::replayPlan(without, 1).voicingHeard);
+    const BuildProvenance build{.compiler = "C", .fpMode = "precise", .buildType = "Release", .engineVersion = "midigenesis 1"};
+    CHECK(mgl::buildMatch("C", "precise", "Release", "midigenesis 1", build) == "same");
+    CHECK(mgl::buildMatch("C", "precise", "Release", "midigenesis 1", build, true) == "different");
+    CHECK(mgl::buildMatch("unknown", "precise", "Release", "midigenesis 1", build, true) == "unknown");
+
+    std::printf("mgl_heard_words_check announce: OK\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(mgl_heard_words_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "";
     if (which == "voicing") return voicing();
+    if (which == "announce") return announce();
     std::fprintf(stderr, "unknown case '%s'\n", which.c_str());
     return 2;
 }

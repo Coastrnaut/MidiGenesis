@@ -76,6 +76,8 @@ void units() {
     CHECK(mgl::buildMatch("PlantedCC 1.0", "precise", "Release", now.engineVersion, now) == "different");
     CHECK(mgl::buildMatch("unknown", "precise", "Release", now.engineVersion, now) == "unknown");
     CHECK(mgl::buildMatch("", "precise", "Release", now.engineVersion, now) == "unknown");
+    // A record made before VOICING was heard is never called the same build (MG-1518).
+    CHECK(mgl::buildMatch(now.compiler, now.fpMode, now.buildType, now.engineVersion, now, true) != "same");
     // smfTrackHashes refuses what is not an SMF
     CHECK(mgl::smfTrackHashes({'n', 'o', 't', ' ', 'a', 'n', ' ', 'S', 'M', 'F', '!', '!', '!', '!'}).empty());
 }
