@@ -303,7 +303,7 @@ protected:
 private:
     // MG-3545, File > Open and File > Import MIDI. False when the person cancels; Save and Discard go on.
     Status askAboutUnsavedSong(const QString& title);
-    static QString songTextLines(const std::vector<songtext::LineNote>& notes);
+    static QString songTextLines(const std::vector<songtext::LineNote>& notes, int most);
     void showSongTextReport(const QString& name, const QString& lines, int leftOut);
 
     void applyMemoryBudget();                 // MG-548

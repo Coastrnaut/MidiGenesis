@@ -130,7 +130,8 @@ int registerPlannerKnowsTheTuning() {
         c.tracks.push_back(pad);
         for (const auto& t : arrange::planScoreRegisters(c).tracks) {
             if (t.track != 0) continue;
-            LT_CHECK(t.shift >= (tuned ? -12 : 0));  // an octave down is C1: below the usual range
+            LT_CHECK(t.shift == (tuned ? -12 : 0));  // an octave down is C1: below the usual range
+            if (tuned) LT_CHECK(t.suggested.low == kLowestC);
         }
     }
     return 0;

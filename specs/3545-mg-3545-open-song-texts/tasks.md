@@ -24,3 +24,10 @@ T001 to T003 before T004; T004 before T005, T005 before T006, T006 before T007 t
 2026-12-12: no work left except T011. The built command line (not a test program) wrote `cold_press`, `night_shift` and `planted_mistakes` as MIDI files: names, starts, lengths,
 pitches and velocities of all notes equal the files of `build_song.py` (562, 412 and 12 notes). `midigenesis_ws studio snapshot --input` and `midigenesis_ws import` read the texts and
 list the 19 lines of `planted_mistakes` that cannot be read, with their numbers.
+
+## Second read, 2026-12-12
+
+- [x] T012 Save asks for a place after opening a song text or a MIDI file (FR-009)
+- [x] T013 One limit for all work, also while the lines are read (FR-007, SC-005)
+- [x] T014 Lengths are limited where they are read (FR-007, SC-005)
+- [x] T015 Notes dropped because the same note starts again are a remark; the tool tip is plain text of at most 10 lines

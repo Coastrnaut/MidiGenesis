@@ -47,6 +47,17 @@ struct TooMuch {
     std::string what;
 };
 
+// Counts the simple steps of reading one text and refuses it when they are far more than any real song needs: a few short
+// lines can ask for billions of them.
+struct Work {
+    static constexpr long long kMost = 300'000'000;  // a second or two
+    long long done = 0;
+    void add(std::size_t steps) {
+        done += static_cast<long long>(steps);
+        if (done > kMost) throw TooMuch{"the text repeats and replaces too much to be worked out"};
+    }
+};
+
 using Metre = std::pair<int, int>;
 int stepsIn(Metre m);
 
@@ -141,6 +152,7 @@ struct Sheet {
     std::vector<std::string> lines;
     std::vector<LineNote> notes;
     int statements = 0;  // lines that were read
+    Work work;           // of reading and playing together
 
     void say(int line, bool leftOut, std::string what);
 };

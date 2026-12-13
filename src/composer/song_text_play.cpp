@@ -16,7 +16,6 @@ constexpr int kShortestNote = 20;  // ticks, when a note is written
 constexpr int kLeastLeft = 5;      // ticks a note needs when the next one of its key follows
 constexpr int kGap = 4;            // ticks between two notes of one key
 constexpr int kTail = 1920;        // ticks after the last bar
-constexpr long long kMostWork = 300'000'000;  // simple steps; far above any real song, below a second or two
 constexpr std::size_t kMostTempos = 10'000;
 
 // What sounds on one lane: not yet a note of the score.
@@ -55,9 +54,11 @@ public:
         for (const auto& p : sheet_.patterns)
             if (!p.used) sheet_.say(p.line, false, "pattern " + p.name + " is never used");
         for (const auto& layer : sheet_.layers)
-            for (const auto& name : layer.sections)
+            for (const auto& name : layer.sections) {
+                work(sheet_.sections.size());
                 if (std::none_of(sheet_.sections.begin(), sheet_.sections.end(), [&](const SectionText& s) { return s.name == name; }))
                     sheet_.say(layer.line, true, "LAYER names a section \"" + name + "\" that does not exist");
+            }
         finishNotes();
         return std::move(out_);
     }
@@ -65,10 +66,7 @@ public:
 private:
     // ------------------------------------------------ small helpers
 
-    void work(std::size_t steps) {
-        work_ += static_cast<long long>(steps);
-        if (work_ > kMostWork) throw TooMuch{"the sections repeat and replace too much to be worked out"};
-    }
+    void work(std::size_t steps) { sheet_.work.add(steps); }
     void countEvents(std::size_t more) {
         events_ += more;
         if (events_ > limits_.maxEvents) throw TooMuch{"the song has more than " + std::to_string(limits_.maxEvents) + " notes and controllers"};
@@ -149,6 +147,7 @@ private:
         for (const auto& d : section.derived) derive(d.first, d.last, d.derived, d.line);
         // A whole-song layer keeps out of sections where its lane has its own music.
         for (const auto& layer : sheet_.layers) {
+            work(layer.sections.size() + 1);
             const bool here = layer.everywhere || std::find(layer.sections.begin(), layer.sections.end(), section.name) != layer.sections.end();
             if (here && !isOneOf(own, layer.derived.to)) derive(0, section.bars - 1, layer.derived, layer.line);
         }
@@ -253,7 +252,7 @@ private:
             if (bar < 0 || u.skip.count(bar)) continue;
             const auto stop = static_cast<double>(u.loop ? end(u.place.last) : end(bar));
             const auto at = static_cast<double>(span.at);
-            work(notes[static_cast<std::size_t>(span.patternBar)].size() + 1);
+            work(notes[static_cast<std::size_t>(span.patternBar)].size() + controls[static_cast<std::size_t>(span.patternBar)].size() + 1);
             for (const PatternNote* e : notes[static_cast<std::size_t>(span.patternBar)]) outside += placeNote(u, p, *e, at + e->step * kStep, stop) ? 0 : 1;
             for (const PatternControl* c : controls[static_cast<std::size_t>(span.patternBar)])
                 if (at + c->step * kStep < stop) control(covered, at + c->step * kStep, *c);
@@ -315,8 +314,10 @@ private:
             if (option("min", 0) - .2 > x.length + .2 || x.length > option("max", 999)) continue;
             std::vector<int> pitches = x.pitches;
             if (option("top", 0) != 0) pitches = {*std::max_element(pitches.begin(), pitches.end())};
-            if (d.options.count("steps"))
+            if (d.options.count("steps")) {
+                work(pitches.size() * 11 * sheet_.scale.size());  // alongScale looks at every note of the scale
                 for (int& q : pitches) q = alongScale(q, static_cast<int>(option("steps", 0)));
+            }
             for (int& q : pitches) q += static_cast<int>(option("up", 0));
             if (std::string(lanes()[static_cast<std::size_t>(d.to)].code) == "SUB") {  // one note, not below B0
                 pitches.resize(1);
@@ -349,7 +350,8 @@ private:
             all = all || name == "ALL";
             ring = ring || name == "ring";
             if (isPart(name))
-                for (int lane : lanesOf(name)) who.push_back(lane);
+                for (int lane : lanesOf(name))
+                    if (!isOneOf(who, lane)) who.push_back(lane);
         }
         for (int bar = m.place.first; bar <= m.place.last; ++bar) {
             const double from = static_cast<double>(start(bar)) + m.place.fromStep * kStep;
@@ -401,7 +403,7 @@ private:
             lane.notes = std::move(kept);
             std::erase_if(lane.controls, [&](const ControlEvent& e) { return e.tick > last; });
         }
-        if (dropped > 0) sheet_.say(0, true, std::to_string(dropped) + " notes were left out because the same note starts again at once");
+        if (dropped > 0) sheet_.say(0, false, std::to_string(dropped) + " notes were left out because the same note starts again at once");
         if (cut > 0) sheet_.say(0, false, std::to_string(cut) + " notes rang on after the end of the song and stop there");
         out_.lanes = std::move(lanes_);
     }
@@ -415,7 +417,6 @@ private:
     std::vector<Tick> starts_;  // of the bars of this section, and its end
     std::vector<Placed> placed_;
     Tick now_ = 0;
-    long long work_ = 0;
     std::size_t events_ = 0;
 };
 

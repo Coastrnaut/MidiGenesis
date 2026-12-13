@@ -1712,24 +1712,24 @@ Status MainWindow::importSongText(const QString& path) {
     for (const auto& t : text.song.tracks) notes += static_cast<int>(t.notes.size());
     for (const auto& n : text.notes) leftOut += n.leftOut ? 1 : 0;
     doc_->setComposition(text.song, tr("Open song text"));
+    doc_->detachPath();  // Save asks for a place: the project file that was open belongs to another song
     const auto remarks = static_cast<int>(text.notes.size()) - leftOut;
     statusBar()->showMessage(tr("Opened %1: %2 tracks, %3 notes, %4 remarks, %5 lines not read completely.")
                                  .arg(name).arg(text.song.tracks.size()).arg(notes).arg(remarks).arg(leftOut));
-    const QString lines = songTextLines(text.notes);
-    statusBar()->setToolTip(lines);
-    if (leftOut > 0) showSongTextReport(name, lines, leftOut);
+    // The lines come from a file: a tool tip would read marks in them as layout, so they are escaped.
+    statusBar()->setToolTip(QStringLiteral("<p style='white-space:pre'>%1</p>").arg(songTextLines(text.notes, 10).toHtmlEscaped()));
+    if (leftOut > 0) showSongTextReport(name, songTextLines(text.notes, 500), leftOut);
     return okStatus();
 }
 
-QString MainWindow::songTextLines(const std::vector<songtext::LineNote>& notes) {
-    constexpr int kMostLines = 500;
+QString MainWindow::songTextLines(const std::vector<songtext::LineNote>& notes, int most) {
     QStringList lines;
     for (const bool missing : {true, false}) {  // what is missing comes first
         for (const auto& n : notes)
-            if (n.leftOut == missing && lines.size() < kMostLines) lines += (missing ? tr("Not read: ") : tr("Remark: ")) + QString::fromStdString(songtext::describe(n));
+            if (n.leftOut == missing && lines.size() < most) lines += (missing ? tr("Not read: ") : tr("Remark: ")) + QString::fromStdString(songtext::describe(n));
     }
     const auto more = static_cast<int>(notes.size()) - static_cast<int>(lines.size());
-    if (more > 0) lines += tr("%1 more lines are not listed here.").arg(more);
+    if (more > 0) lines += tr("and %1 more").arg(more);
     return lines.join(QLatin1Char('\n'));
 }
 
@@ -1766,6 +1766,7 @@ Status MainWindow::importMidiFile(const QString& path) {
     song.title = QFileInfo(path).completeBaseName().toStdString();
     const int tracks = static_cast<int>(song.tracks.size());
     doc_->setComposition(song, tr("Import MIDI"));
+    doc_->detachPath();  // as for a song text
     statusBar()->showMessage(tr("Imported %1: %2 tracks, %3 notes, %4 import warnings.").arg(name).arg(tracks).arg(notes).arg(report.warnings.size()));
     return okStatus();
 }

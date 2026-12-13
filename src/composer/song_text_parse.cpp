@@ -21,6 +21,8 @@ constexpr int kLongestSection = 200;   // bars
 constexpr int kMostRepeats = 64;       // of one repetition
 constexpr int kDeepestRepeats = 100;   // repetitions inside repetitions
 constexpr int kLargestMetre = 64;      // beats of one bar, the limit of the score
+constexpr double kLongest = 100'000;   // steps of a note, a gesture or a unit; far more than any song has
+constexpr std::size_t kRemarkWork = 1'000, kNoteWork = 10;  // steps that one remark, or one written-out note, counts for
 
 // ---------------------------------------------------------------- text helpers
 
@@ -118,6 +120,14 @@ double number(std::string_view s) {
     return a / b;
 }
 
+// A length in steps or a unit: above 0 and not longer than any song.
+double lengthOf(std::string_view s, const char* name) {
+    const double v = number(s);
+    if (v <= 0) wrong(std::string(name) + " must be above 0");
+    if (v > kLongest) wrong(std::string(name) + " is too long: " + std::string(s) + " (at most " + shortNumber(kLongest) + ")");
+    return v;
+}
+
 using Options = std::map<std::string, std::string>;
 Options options(const std::vector<std::string>& from, const std::set<std::string>& allowed) {
     Options out;
@@ -162,8 +172,12 @@ Metre metreOf(std::string_view x) {
 // ---------------------------------------------------------------- repetitions
 
 // Writes out every innermost "(A B)x3" once. Between the copies stands `between`.
-std::string repeatOnce(std::string_view s, std::string_view between, std::size_t maxBytes) {
+std::string repeatOnce(std::string_view s, std::string_view between, std::size_t maxBytes, Work& work) {
     std::string out;
+    const auto tooLong = [&] {
+        work.add(out.size());
+        wrong("the line is too long when its repetitions are written out");
+    };
     std::size_t i = 0;
     while (i < s.size()) {
         const auto close = s[i] == '(' ? s.find_first_of("()", i + 1) : std::string_view::npos;
@@ -178,22 +192,23 @@ std::string repeatOnce(std::string_view s, std::string_view between, std::size_t
                 for (int n = 0; n < times; ++n) {
                     if (n > 0) out += between;
                     out += inner;
-                    if (out.size() > maxBytes) wrong("the line is too long when its repetitions are written out");
+                    if (out.size() > maxBytes) tooLong();
                 }
                 i = end;
                 continue;
             }
         }
         out += s[i++];
-        if (out.size() > maxBytes) wrong("the line is too long when its repetitions are written out");
+        if (out.size() > maxBytes) tooLong();
     }
+    work.add(out.size());
     return out;
 }
 // All repetitions, from the inside out.
-std::string expand(std::string_view text, std::size_t maxBytes) {
+std::string expand(std::string_view text, std::size_t maxBytes, Work& work) {
     std::string now(text);
     for (int depth = 0; depth < kDeepestRepeats; ++depth) {
-        std::string next = repeatOnce(now, " ", maxBytes);
+        std::string next = repeatOnce(now, " ", maxBytes, work);
         if (next == now) return now;
         now = std::move(next);
     }
@@ -285,9 +300,9 @@ std::vector<std::string> noteTokens(std::string_view s) {
 }
 
 // Note names, also [D3 A3 F4] and D2*4.
-std::vector<NoteWord> noteWords(std::string_view text, std::size_t maxBytes) {
+std::vector<NoteWord> noteWords(std::string_view text, std::size_t maxBytes, Work& work) {
     std::vector<NoteWord> out;
-    for (const auto& token : noteTokens(expand(text, maxBytes))) {
+    for (const auto& token : noteTokens(expand(text, maxBytes, work))) {
         const Halves h = cutAt(token, "*");
         const NoteWord one = noteWord(h.before);
         std::size_t times = 1;
@@ -296,6 +311,7 @@ std::vector<NoteWord> noteWords(std::string_view text, std::size_t maxBytes) {
             times = h.after.size() > 8 ? maxBytes + 1 : static_cast<std::size_t>(wholeNumber(h.after));
         }
         if (out.size() + times > maxBytes) wrong("too many notes in one line");
+        work.add(times * (kNoteWork + one.pitches.size()));
         out.insert(out.end(), times, one);
     }
     return out;
@@ -567,7 +583,7 @@ private:
         if (o.count("steps") && sheet_.scale.empty()) wrong("steps= needs a KEY line with the scale");
         for (const auto& [key, value] : o) {
             const double v = number(value);
-            if (std::abs(v) > 100'000) wrong("the value is too large: " + key + "=" + value);
+            if (std::abs(v) > kLongest) wrong("the value is too large: " + key + "=" + value);
             d.options[key] = v;
         }
         return d;
@@ -623,10 +639,9 @@ private:
         p.line = n;
         const auto o = options(given, {"metre", "unit", "vel", "len"});
         if (o.count("metre")) p.metre = metreOf(o.at("metre"));
-        if (o.count("unit")) p.unit = number(o.at("unit"));
+        if (o.count("unit")) p.unit = lengthOf(o.at("unit"), "unit");
         if (o.count("vel")) p.vel = wholeNumber(o.at("vel"));
-        if (o.count("len")) p.length = number(o.at("len"));
-        if (p.unit <= 0 || p.length <= 0) wrong("unit and len must be above 0");
+        if (o.count("len")) p.length = lengthOf(o.at("len"), "len");
         current_ = sheet_.patterns.size();
         patternOf_[p.name] = current_;
         sheet_.patterns.push_back(std::move(p));
@@ -673,9 +688,11 @@ private:
             const int bars = wholeNumber(rest);
             if (bars < 1 || bars > kLongestPattern) wrong("BARS must be 1 to 64");
             p.bars = bars;
+            sheet_.work.add(p.notes.size());
             std::erase_if(p.notes, [&](const PatternNote& e) { return e.bar >= bars; });
         } else if (word == "CLEAR") {
             const Place c = place(rest, p.bars, p.size() / p.unit);
+            sheet_.work.add(p.notes.size());
             std::erase_if(p.notes, [&](const PatternNote& e) {
                 return c.first <= e.bar && e.bar <= c.last && c.fromStep * p.unit <= e.step + .001 && e.step + .001 < c.toStep * p.unit;
             });
@@ -683,6 +700,7 @@ private:
             for (const auto& name : words(rest)) {
                 const int pitch = drumPitch(name);
                 if (pitch < 0) wrong("unknown drum " + name);
+                sheet_.work.add(p.notes.size());
                 std::erase_if(p.notes, [&](const PatternNote& e) { return e.voice == "main" && e.pitches == std::vector<int>{pitch}; });
             }
         } else if (word == "G") grid(n, p, rest);
@@ -703,7 +721,7 @@ private:
         std::vector<double> v;
         for (const auto& x : words(replaced(rest, '>', ' '))) {
             v.push_back(number(x));
-            if (std::abs(v.back()) > 100'000) wrong("a number is too large");
+            if (std::abs(v.back()) > kLongest) wrong("a number is too large: " + x);
         }
         const std::size_t need = word == "CC" ? 5 : word == "DIP" ? 3 : 4;
         if (v.size() != need) wrong(word + " needs " + std::to_string(need) + " numbers");
@@ -724,7 +742,7 @@ private:
     void drumRow(int n, Pattern& p, const std::string& word, std::string_view rest) {
         const int pitch = drumPitch(word);
         if (pitch < 0) wrong("unknown drum '" + word + "'");
-        const std::string g = without(expand(rest, limits_.maxLineBytes), " |");
+        const std::string g = without(expand(rest, limits_.maxLineBytes, sheet_.work), " |");
         if (!onlyFrom(g, "Xxog.-")) wrong("drum grids use only X x o g .");
         const int size = p.size();
         const double used = static_cast<double>(g.size()) * p.unit;
@@ -747,10 +765,10 @@ private:
         if (!guitar && p.kind != "notes") wrong("G lines are for guitar and notes parts");
         const Halves h = cutAt(rest, ":");
         if (!h.found) wrong("G needs 'grid : notes'");
-        const std::string g = without(repeatOnce(h.before, "", limits_.maxLineBytes), " |");
+        const std::string g = without(repeatOnce(h.before, "", limits_.maxLineBytes, sheet_.work), " |");
         const std::string allowed = guitar ? "XxO-." : "XxOog-.";
         if (!onlyFrom(g, allowed)) wrong("this grid uses only " + allowed);
-        auto notes = noteWords(replaced(h.after, '|', ' '), limits_.maxLineBytes);
+        auto notes = noteWords(replaced(h.after, '|', ' '), limits_.maxLineBytes, sheet_.work);
         std::vector<std::size_t> hits;
         for (std::size_t i = 0; i < g.size(); ++i)
             if (g[i] != '-' && g[i] != '.') hits.push_back(i);
@@ -777,7 +795,7 @@ private:
 
     void melody(int n, Pattern& p, std::string_view rest) {
         if (p.kind != "guitar" && p.kind != "notes") wrong("M lines are for guitar and notes parts");
-        const auto w = noteTokens(expand(replaced(rest, '|', ' '), limits_.maxLineBytes));
+        const auto w = noteTokens(expand(replaced(rest, '|', ' '), limits_.maxLineBytes, sheet_.work));
         int vel = 100;
         double at = 0.0;
         for (std::size_t k = 0; k < w.size();) {
@@ -787,9 +805,8 @@ private:
                 continue;
             }
             if (k + 1 >= w.size()) wrong("the last note has no length");
-            const auto one = noteWords(w[k], limits_.maxLineBytes);
-            const double length = number(w[k + 1]);
-            if (length <= 0) wrong("the length must be above 0");
+            const auto one = noteWords(w[k], limits_.maxLineBytes, sheet_.work);
+            const double length = lengthOf(w[k + 1], "the length");
             if (one.empty()) badValue("cannot read " + w[k]);
             if (!one[0].rest) {
                 const bool shortNote = one[0].marks.find('\'') != std::string::npos;
@@ -804,19 +821,19 @@ private:
 
     // N 1:0.7:D2:118   step : length : notes : loudness, counted from the current BAR line
     void exactNotes(int n, Pattern& p, std::string_view rest) {
-        for (const auto& x : words(expand(rest, limits_.maxLineBytes))) {
+        for (const auto& x : words(expand(rest, limits_.maxLineBytes, sheet_.work))) {
             try {
                 exactNote(p, splitAt(x, ':'));
             } catch (const Mistake& m) {
                 if (m.kind == Kind::Division) throw;
-                sheet_.say(n, true, "cannot read the note " + x);
+                sheet_.say(n, true, "cannot read the note " + x + ": " + m.what);
             }
         }
     }
     void exactNote(Pattern& p, const std::vector<std::string>& part) {
         if (part.size() != 4) badValue("not four values");
-        const double at = number(part[0]) - 1, length = number(part[1]);
-        if (at < 0 || length <= 0) wrong("step or length");
+        const double at = number(part[0]) - 1, length = lengthOf(part[1], "the length");
+        if (at < 0 || at > kLongest) wrong("the step must be 1 to " + shortNumber(kLongest));
         std::vector<int> pitches;
         std::string marks;
         bool first = true;
@@ -825,7 +842,7 @@ private:
                 pitches.push_back(drumPitch(name) >= 0 ? drumPitch(name) : onePitch(name));
                 continue;
             }
-            const auto got = noteWords(name, limits_.maxLineBytes);
+            const auto got = noteWords(name, limits_.maxLineBytes, sheet_.work);
             if (got.empty() || got[0].rest) badValue("no note");
             pitches.insert(pitches.end(), got[0].pitches.begin(), got[0].pitches.end());
             if (first) marks = got[0].marks;
@@ -837,7 +854,7 @@ private:
 
     void stream(int n, Pattern& p, std::string_view rest) {
         if (p.kind != "notes") wrong("S lines are for notes parts");
-        const auto notes = noteWords(replaced(rest, '|', ' '), limits_.maxLineBytes);
+        const auto notes = noteWords(replaced(rest, '|', ' '), limits_.maxLineBytes, sheet_.work);
         for (std::size_t i = 0; i < notes.size(); ++i) {
             if (notes[i].rest) continue;
             const bool beat = std::fmod(static_cast<double>(i) * p.unit, 4) == 0;
@@ -848,7 +865,7 @@ private:
 
     void factoryHits(int n, Pattern& p, std::string_view rest) {
         if (p.kind != "anvil") wrong("A lines are for an anvil part");
-        const std::string g = without(expand(rest, limits_.maxLineBytes), " |");
+        const std::string g = without(expand(rest, limits_.maxLineBytes, sheet_.work), " |");
         if (!onlyFrom(g, "Aaf.-")) wrong("anvil grids use only A a f .");
         for (std::size_t i = 0; i < g.size(); ++i)
             if (g[i] != '.' && g[i] != '-')
@@ -980,7 +997,10 @@ private:
         const auto o = options(given, {"up", "vel", "fade", "from", "skip"});
         if (o.count("fade")) {
             std::vector<double> values;
-            for (const auto& x : splitAt(o.at("fade"), '>')) values.push_back(number(x));
+            for (const auto& x : splitAt(o.at("fade"), '>')) {
+                values.push_back(number(x));
+                if (std::abs(values.back()) > kLongest) wrong("a number is too large: " + x);
+            }
             if (values.size() != 2) wrong("fade looks like fade=50>110");
             u.fadeFrom = values[0];
             u.fadeTo = values[1];
@@ -988,6 +1008,7 @@ private:
         for (const auto& x : splitAt(optionOr(o, "skip", ""), ',')) {
             if (x.empty()) continue;
             const Place skip = place(x, s.bars, 16);
+            sheet_.work.add(static_cast<std::size_t>(skip.last - skip.first + 1) * kNoteWork);
             for (int i = skip.first; i <= skip.last; ++i) u.skip.insert(i);
         }
         u.up = wholeNumber(optionOr(o, "up", "0"));
@@ -1062,12 +1083,12 @@ int drumLaneOfPitch(int pitch) {
 int stepsIn(Metre m) { return m.first * 16 / m.second; }
 
 void Sheet::say(int line, bool leftOut, std::string what) {
-    std::string text;
+    work.add(kRemarkWork);
+    std::string_view text;
     if (line > 0) text = strip(lines[static_cast<std::size_t>(line) - 1]);
     std::size_t end = std::min<std::size_t>(text.size(), 90);
     while (end > 0 && end < text.size() && (static_cast<unsigned char>(text[end]) & 0xC0) == 0x80) --end;  // not inside a letter
-    text.resize(end);
-    notes.push_back({line, leftOut, std::move(what), std::move(text)});
+    notes.push_back({line, leftOut, std::move(what), std::string(text.substr(0, end))});
 }
 
 Sheet parseSheet(std::string_view text, const Limits& limits) {

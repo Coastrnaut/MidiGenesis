@@ -49,6 +49,9 @@ The musician opens `source.txt` and sees the song with its 26 named tracks and i
 
 - A file, line, repetition or song beyond the limits is refused or reported, never worked on without end.
 - Two notes of one key that meet: the first ends 4 ticks before the second, as `build_song.py` does; a note with less than 5 ticks left is dropped and counted in a remark.
+- Short lines that ask for very much work (many `DROP`, `CLEAR` or `BARS` lines on a large pattern, repetitions in each of many lines, derived lanes over many notes): all of this is counted together.
+- A length, unit, step, gesture or fade above 100,000: the line is reported; nothing is calculated with it.
+- A project is open when a song text or a MIDI file is opened: Save then asks for a place. It never writes over that project.
 - A text without `END OF SONG`: read to its end, with a remark that it may be cut off.
 - Windows, Unix and old Mac line ends and a byte order mark are accepted.
 
@@ -60,7 +63,8 @@ The musician opens `source.txt` and sees the song with its 26 named tracks and i
 - **FR-004**: Every line that is left out, wholly or in part, MUST be reported with number, text and reason; remarks are marked as such.
 - **FR-005**: A song text MUST open through the studio menu, through `midigenesis` commands that read a song file, and through the one Song Workspace Service (`workspace import`, `studio --input`).
 - **FR-006**: The scale of the `KEY` line MUST become the key of the song when the theory library knows it; otherwise a remark says that it was not taken over.
-- **FR-007**: Limits: 4 MiB, 100,000 lines, 64 KiB for a line after its repetitions are written out, 4,000 bars, 1,000,000 notes and controllers. Beyond them the file is refused with the limit, or the line is reported.
+- **FR-007**: Limits: 4 MiB, 100,000 lines, 64 KiB for a line after its repetitions are written out, 4,000 bars, 1,000,000 notes and controllers, 100,000 steps for a length, and one limit of 300 million simple steps of work for reading and playing together. Beyond them the file is refused with the limit, or the line is reported.
+- **FR-009**: Opening a song text or a MIDI file in the studio window MUST detach the song from the project file that was open before.
 - **FR-008**: The file MUST only be read. Text in it is data and is never run or followed.
 
 ## Writing back (not built)
@@ -73,6 +77,7 @@ A song text holds patterns, repeats and derived lanes; a song holds only the not
 - **SC-002**: A song in which one note is moved by one tick fails the comparison.
 - **SC-003**: Each of the planted mistakes is reported with its line number; the number of reported lines equals the number planted.
 - **SC-004**: A text with nested repetitions that would grow beyond the limit is answered within 1 second.
+- **SC-005**: Each of four texts that ask for billions of steps in short lines is refused, and a length of 38 digits in each kind of line is reported with its line number.
 
 ## Assumptions
 

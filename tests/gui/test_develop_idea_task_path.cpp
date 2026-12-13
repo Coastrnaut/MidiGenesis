@@ -445,8 +445,24 @@ void TestDevelopIdeaTaskPath::songTextOpened() {
     auto* report = w.findChild<QMessageBox*>(QStringLiteral("songTextReport"));
     QVERIFY(report && report->detailedText().contains("line 6") && !report->detailedText().contains("line 5"));
     report->close();
+    const QString tip = w.statusBar()->toolTip();
+    QVERIFY(tip.contains("line 6") && tip.count(QLatin1Char('\n')) <= 10);
     doc->undo();
     QCOMPARE(edit::canonicalEventHash(doc->comp()), before);
+
+    // Save never writes an opened song text, or an imported MIDI file, over the project that was open before.
+    const QString project = files.filePath("a.mgproj"), hook = files.filePath("idea.mid");
+    const auto bytes = midi::writeSmf(midi::compositionToSmf(hookComposition()));
+    QFile f(hook);
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write(reinterpret_cast<const char*>(bytes.data()), static_cast<qint64>(bytes.size()));
+    f.close();
+    for (const QString& other : {path, hook}) {
+        QVERIFY(doc->save(project).ok());
+        QCOMPARE(doc->path(), project);
+        QVERIFY(w.importMidiFile(other).ok());
+        QVERIFY(doc->path().isEmpty());
+    }
 }
 
 void TestDevelopIdeaTaskPath::staleAcceptRefused() {

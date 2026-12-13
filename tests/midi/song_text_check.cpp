@@ -166,6 +166,41 @@ int refusals(const std::string& folder) {
     ST_CHECK(code != "ok");
     ST_CHECK(std::chrono::steady_clock::now() - start < std::chrono::seconds(5));
 
+    // Short lines that ask for much work, each in its own way: the whole text is refused soon.
+    const std::string head = "SONG \"Much\"\nTEMPO 100\nMETRE 4/4\nKEY D Eb F G A Bb C\nPAT p KIT\n";
+    const std::string end = "SECTION \"A\" bars=1\n1 p\nEND OF SONG\n";
+    const auto lines = [](const std::string& line, int times) {
+        std::string all;
+        for (int i = 0; i < times; ++i) all += line + "\n";
+        return all;
+    };
+    const std::string manyHits = lines("kick (X)x64(X)x64(X)x64(X)x64(X)x64(X)x64(X)x64(X)x64(X)x64(X)x64(X)x64(X)x64(X)x64(X)x64", 900);
+    const std::vector<std::string> heavy = {head + manyHits + lines("DROP snare", 90'000) + end, head + manyHits + lines("CLEAR 1:1-1", 90'000) + end,
+                                            head + "PAT q SEQ\n" + lines("S D2*60000", 5'000) + end,
+                                            head + lines("kick " + std::string(100, '(') + "X" + std::string(100, ')') + " ((((x)x64)x64)x9)x9", 30'000) + end};
+    for (const auto& text : heavy) {
+        const auto began = std::chrono::steady_clock::now();
+        ST_CHECK(codeOf(text) == "songtext.too_long");
+        ST_CHECK(std::chrono::steady_clock::now() - began < std::chrono::seconds(20));  // a wide limit: the machine may be busy
+    }
+
+    // Lengths beyond every song are named with their line, and the rest is read.
+    const std::string long9 = "99999999999999999999999999999999999999";
+    const auto lengths = songtext::read("SONG \"Long\"\nTEMPO 100\nMETRE 4/4\nPAT a LEAD\nN 1:" + long9 + ":D4~:100 1:2:D4:100\nBEND 1 0 > 2 " + long9 +
+                                        "\nCC 11 1 0 > 2 " + long9 + "\nM D4\\ " + long9 + "\nPAT b LEAD unit=" + long9 + "\nPAT c LEAD len=" + long9 +
+                                        "\nSECTION \"A\" bars=1\n1 a\nEND OF SONG\n");
+    ST_CHECK(lengths.ok());
+    std::vector<int> named;
+    for (const auto& n : lengths.value().notes)
+        if (n.leftOut) named.push_back(n.line);
+    ST_CHECK(named == (std::vector<int>{5, 6, 7, 8, 9, 10}));
+    for (const auto& t : lengths.value().song.tracks)
+        for (const auto& n : t.notes) ST_CHECK(n.start >= 0 && n.duration > 0 && n.end() < 10'000);
+
+    // A note that starts again at once is a remark: its line was read.
+    const auto twice = songtext::read("SONG \"Twice\"\nTEMPO 100\nMETRE 4/4\nPAT a SEQ\nN 1:2:D4:100 1:2:D4:90 5:2:D4:90\nSECTION \"A\" bars=1\n1 a\nEND OF SONG\n");
+    ST_CHECK(twice.ok() && twice.value().notes.size() == 1 && !twice.value().notes[0].leftOut && twice.value().notes[0].what.rfind("1 notes were left out", 0) == 0);
+
     // A text that was cut off before its last line is still read.
     const std::string cut = good.substr(0, good.find("END OF SONG"));
     ST_CHECK(codeOf(cut) == "ok");
