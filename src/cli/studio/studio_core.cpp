@@ -756,6 +756,12 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 auto j = Json::parse(p.get("layers"));
                 params["layers"] = j.ok() && j.value().isInt() ? j.value() : Json(p.get("layers"));
             }
+            if (row->name.rfind("part ", 0) == 0 && p.has("engine")) params["engine"] = p.get("engine");  // MG-3521, MG-1663
+            if (row->name == "part add" && p.has("section")) {  // repeatable here
+                Json labels = Json::array();
+                for (const auto& label : p.all["section"]) labels.push(label);
+                params["section"] = labels;
+            }
             if (p.has("fallback")) params["fallback"] = p.get("fallback");  // MG-696: song create
             if (p.has("plan-out")) params["plan_out"] = p.get("plan-out");
             if (p.has("approve")) params["approve"] = true;
