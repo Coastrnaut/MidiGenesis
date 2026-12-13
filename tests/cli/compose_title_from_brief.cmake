@@ -49,4 +49,16 @@ endif()
 # Without a brief the preset gives the name.
 compose(pop --preset pop)
 expect("${pop}" "Pop song")
+
+# --tempo outside the composer's limits is refused with the limits; the limits themselves are accepted.
+foreach(tempo 39 201)
+    execute_process(COMMAND "${WS}" compose "${DIR}/song" --brief "calm piano piece" --tempo ${tempo} --form "A:4,B:4" --rounds 0
+                    RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 600)
+    string(FIND "${out}${err}" "--tempo must lie in 40..200 BPM" at)
+    if(rc EQUAL 0 OR at EQUAL -1)
+        message(FATAL_ERROR "--tempo ${tempo}: exit ${rc}, expected a refusal that names 40..200 BPM\n${out}\n${err}")
+    endif()
+endforeach()
+compose(slowest --brief "calm piano piece" --tempo 40)
+compose(fastest --brief "calm piano piece" --tempo 200)
 message(STATUS "compose_title_from_brief: OK")

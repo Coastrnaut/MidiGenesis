@@ -1653,7 +1653,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         if (!brief.ok()) return refuse(c, brief.error(), kExitUsage);
         // --preset and --tempo win over the brief, but keep what else it states; the tempo also sets how many bars its length takes.
         if (a.has("tempo"))
-            if (const double t = std::strtod(a.get("tempo").c_str(), nullptr); t >= 20 && t <= 300) brief.value().tempo = t;
+            if (const double t = std::strtod(a.get("tempo").c_str(), nullptr); t >= 40 && t <= 200) brief.value().tempo = t;
         auto request = composer::requestFromBrief(brief.value(), req.seed, a.has("preset") ? a.get("preset") : std::string(), &tempoNote);
         if (!request.ok()) return refuse(c, request.error(), kExitUsage);
         req = std::move(request).take();
@@ -1680,7 +1680,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         if (a.has("seed")) req.seed = std::stoull(a.get("seed"));
         if (a.has("tempo")) {
             const double t = std::stod(a.get("tempo"));
-            if (!(t >= 20 && t <= 400)) return refuse(c, {"ws.cli.usage", "--tempo must lie in 20..400 BPM"}, kExitUsage);
+            if (!(t >= 40 && t <= 200)) return refuse(c, {"ws.cli.usage", "--tempo must lie in 40..200 BPM"}, kExitUsage);  // the composer's limits
             req.tempo = t;
         }
         if (a.has("key")) {
