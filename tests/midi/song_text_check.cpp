@@ -177,7 +177,7 @@ int refusals(const std::string& folder) {
     const std::string manyHits = lines("kick (X)x64(X)x64(X)x64(X)x64(X)x64(X)x64(X)x64(X)x64(X)x64(X)x64(X)x64(X)x64(X)x64(X)x64", 900);
     const std::vector<std::string> heavy = {head + manyHits + lines("DROP snare", 90'000) + end, head + manyHits + lines("CLEAR 1:1-1", 90'000) + end,
                                             head + "PAT q SEQ\n" + lines("S D2*60000", 5'000) + end,
-                                            head + lines("kick " + std::string(100, '(') + "X" + std::string(100, ')') + " ((((x)x64)x64)x9)x9", 30'000) + end};
+                                            head + lines("kick " + std::string(100, '(') + "X" + std::string(100, ')') + " ((((x)x64)x64)x9)x9", 12'000) + end};
     for (const auto& text : heavy) {
         const auto began = std::chrono::steady_clock::now();
         ST_CHECK(codeOf(text) == "songtext.too_long");

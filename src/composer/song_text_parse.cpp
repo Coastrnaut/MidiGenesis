@@ -701,7 +701,7 @@ private:
                 const int pitch = drumPitch(name);
                 if (pitch < 0) wrong("unknown drum " + name);
                 sheet_.work.add(p.notes.size());
-                std::erase_if(p.notes, [&](const PatternNote& e) { return e.voice == "main" && e.pitches == std::vector<int>{pitch}; });
+                std::erase_if(p.notes, [&](const PatternNote& e) { return e.pitches.size() == 1 && e.pitches[0] == pitch && e.voice == "main"; });
             }
         } else if (word == "G") grid(n, p, rest);
         else if (word == "M") melody(n, p, rest);
