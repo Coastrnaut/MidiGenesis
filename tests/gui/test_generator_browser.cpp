@@ -83,6 +83,7 @@ private slots:
     void accessibleNamesAndDock();
     void cancelledPreviewResultDropped();
     void closeDuringPreview();
+    void guardShowsAndNeverActs();
 };
 
 // MG-1544: an engine that stands still at seed 1 until the test lets it go; every other seed is computed at once.
@@ -468,6 +469,57 @@ void TestGeneratorBrowser::closeDuringPreview() {
     later.join();
     QTest::qWait(100);  // a result handed over while closing must not reach the closed panel
     QCOMPARE(engine.calls.load(), 1);
+    QCOMPARE(dump(doc.comp()), original);
+}
+
+// MG-1544 W-008: a stuck bass line is named with the reason and the change; preview, document and applied notes stay as
+// the engine made them. A moving line, another role and an engine that holds its note on purpose get no note.
+void TestGeneratorBrowser::guardShowsAndNeverActs() {
+    QTemporaryDir d;
+    StudioDocument doc;
+    Composition c = fixture();
+    c.tracks[1].locked = false;
+    doc.setComposition(c, "fixture");
+    const std::string original = dump(doc.comp());
+    GeneratorBrowserPanel p(&doc, d.filePath("settings.ini"));
+    const gen::Context context = gen::contextFromComposition(doc.comp());
+    gen::PreviewRequest request;
+    request.strategy = "bass_root_fifth";
+    request.role = TrackRole::Bass;
+    const auto made = gen::previewStrategy(request, context);
+    QVERIFY(made.ok());
+    gen::StrategyPreview stuck = made.value();
+    for (Note& n : stuck.notes) n.pitch = 38;  // D2 in all 8 bars
+
+    p.setPreviewFunction([stuck](const gen::PreviewRequest&, const gen::Context&) { return Result<gen::StrategyPreview>(stuck); });
+    QVERIFY(p.selectStrategy("bass_root_fifth"));
+    QVERIFY(p.previewNow());
+    const QString note = p.guardNoteText();
+    QVERIFY2(note.contains("nothing was changed") && note.contains("from bar 1 it stays on D2 for more than 4 bars"), qPrintable(note));
+    QVERIFY2(note.contains("bar 3: D2 becomes"), qPrintable(note));
+    QVERIFY(p.currentPreview()->notes == stuck.notes);
+    QCOMPARE(dump(doc.comp()), original);
+    const QStringList buttons = [&] {
+        QStringList names;
+        for (auto* b : p.findChildren<QAbstractButton*>()) names << b->objectName();
+        return names;
+    }();
+    QVERIFY(buttons.filter("uard").isEmpty());  // it informs only
+
+    gen::StrategyPreview other = stuck;
+    other.role = TrackRole::Lead;
+    QVERIFY(GeneratorBrowserPanel::guardNote(other, context).isEmpty());
+    other = stuck;
+    other.request.strategy = "bass_pedal";
+    QVERIFY(GeneratorBrowserPanel::guardNote(other, context).isEmpty());
+    other = stuck;
+    for (std::size_t i = 0; i < other.notes.size(); ++i) other.notes[i].pitch = i % 2 ? 38 : 45;
+    QVERIFY(GeneratorBrowserPanel::guardNote(other, context).isEmpty());
+
+    // The next preview without a finding takes the note away.
+    p.setPreviewFunction([other](const gen::PreviewRequest&, const gen::Context&) { return Result<gen::StrategyPreview>(other); });
+    QVERIFY(p.previewNow());
+    QVERIFY(p.guardNoteText().isEmpty());
     QCOMPARE(dump(doc.comp()), original);
 }
 

@@ -73,6 +73,9 @@ public:
     bool exportPreview(const QString& path, QString* error = nullptr);
     void setTargetTrack(StableId id);  // 0 = new track
     QString statusText() const;
+    // MG-1544 (W-008): what the pad and bass guard would change in `p` and why; empty when it finds nothing. Changes nothing.
+    static QString guardNote(const gen::StrategyPreview& p, const gen::Context& context);
+    QString guardNoteText() const;
     const std::map<std::string, std::uint64_t>& pins() const { return pins_; }
 
 protected:
@@ -89,7 +92,7 @@ private:
     void setStatus(const QString& s);
     void updateActions();
     bool giveUpPreview();  // true when one was running
-    void showPreviewResult(std::uint64_t number, const Result<gen::StrategyPreview>& result);
+    void showPreviewResult(std::uint64_t number, const Result<gen::StrategyPreview>& result, const QString& guardNote);
 
     StudioDocument* doc_;
     QString settingsFile_;
@@ -105,7 +108,7 @@ private:
     std::map<std::string, QDoubleSpinBox*> paramBoxes_;
     QSpinBox *seed_, *startBar_, *bars_;
     QPushButton *previewBtn_, *stopBtn_, *keepA_, *keepB_, *applyBtn_, *exportBtn_, *resetBtn_;
-    QLabel* status_;
+    QLabel *status_, *guardNote_;
     QString selected_;
     std::optional<gen::StrategyPreview> preview_;
     PreviewFunction previewFunction_;

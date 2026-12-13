@@ -24,6 +24,7 @@
 #include <QTableView>
 #include <QTextBrowser>
 #include <QVBoxLayout>
+#include <algorithm>
 #include <climits>
 #include <cmath>
 #include <memory>
@@ -31,7 +32,9 @@
 
 #include "editors.h"
 #include "midigenesis/analysis/calibration.h"
+#include "midigenesis/generators/song.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/theory/theory.h"
 
 namespace mg::gui {
 
@@ -227,6 +230,12 @@ GeneratorBrowserPanel::GeneratorBrowserPanel(StudioDocument* doc, const QString&
     status_->setObjectName("generatorStatus");
     status_->setAccessibleName(tr("Generator status"));
     status_->setWordWrap(true);
+    guardNote_ = new QLabel(this);
+    guardNote_->setObjectName("generatorGuardNote");
+    guardNote_->setWordWrap(true);
+    guardNote_->setTextFormat(Qt::PlainText);
+    guardNote_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    guardNote_->hide();
 
     auto* scroll = new QScrollArea(this);
     scroll->setWidgetResizable(true);
@@ -249,6 +258,7 @@ GeneratorBrowserPanel::GeneratorBrowserPanel(StudioDocument* doc, const QString&
     layout->addLayout(filters);
     layout->addWidget(split, 1);
     layout->addWidget(status_);
+    layout->addWidget(guardNote_);
 
     // Keyboard order: filters, table, parameters, run controls, actions, comparison.
     setTabOrder(search_, category_);
@@ -448,6 +458,7 @@ bool GeneratorBrowserPanel::giveUpPreview() {
 bool GeneratorBrowserPanel::startPreview() {
     giveUpPreview();
     preview_.reset();
+    guardNote_->hide();
     if (selected_.isEmpty()) { setStatus(tr("Select a strategy first.")); updateActions(); return false; }
     const std::uint64_t number = previewNumber_;
     previewRunning_ = true;
@@ -456,7 +467,8 @@ bool GeneratorBrowserPanel::startPreview() {
     previewWorker_.start([this, number, run = previewFunction_, request = currentRequest(), context = gen::contextFromComposition(doc_->comp())] {
         if (number != previewNumber_) return;
         auto result = run ? run(request, context) : gen::previewStrategy(request, context);
-        QMetaObject::invokeMethod(this, [this, number, result = std::move(result)] { showPreviewResult(number, result); }, Qt::QueuedConnection);
+        QString note = result ? guardNote(result.value(), context) : QString();
+        QMetaObject::invokeMethod(this, [this, number, result = std::move(result), note = std::move(note)] { showPreviewResult(number, result, note); }, Qt::QueuedConnection);
     });
     return true;
 }
@@ -473,7 +485,42 @@ bool GeneratorBrowserPanel::previewNow() {
     return preview_.has_value();
 }
 
-void GeneratorBrowserPanel::showPreviewResult(std::uint64_t number, const Result<gen::StrategyPreview>& p) {
+QString GeneratorBrowserPanel::guardNoteText() const { return guardNote_->isHidden() ? QString() : guardNote_->text(); }
+
+QString GeneratorBrowserPanel::guardNote(const gen::StrategyPreview& p, const gen::Context& context) {
+    // The same lines the guard looks at in a generated song: pad and bass, unless the engine holds its note on purpose.
+    const std::string& id = p.request.strategy;
+    if ((p.role != TrackRole::Pad && p.role != TrackRole::Bass) || id.find("pedal") != std::string::npos || id.find("drone") != std::string::npos) return {};
+    const auto findings = gen::padBassFindings(p.notes, context.timeMap, p.request.startBar, p.request.bars);
+    if (findings.empty()) return {};
+    QStringList why;
+    for (const auto& f : findings) {
+        const QString pitch = qs(theory::midiPitchName(f.pitch));
+        why << (f.code == "pad_bass.long_run" ? tr("from bar %1 it stays on %2 for more than 4 bars") : tr("the 8 bars from bar %1 have only %2")).arg(f.bar + 1).arg(pitch);
+    }
+    const gen::RoleLane lane = gen::roleLane(gen::RoleSpec{p.role, id});
+    const std::vector<Note> repaired = gen::guardPadBassLine(p.notes, context, p.request.startBar, p.request.bars, lane.low, lane.high);
+    QStringList changes;
+    for (const Note& n : repaired) {
+        const auto from = std::find_if(p.notes.begin(), p.notes.end(), [&](const Note& o) { return o.start <= n.start && o.end() > n.start && o.pitch == n.pitch; });
+        if (from != p.notes.end()) continue;
+        const auto was = std::find_if(p.notes.begin(), p.notes.end(), [&](const Note& o) { return o.start <= n.start && o.end() > n.start; });
+        if (was == p.notes.end()) continue;
+        changes << tr("bar %1: %2 becomes %3").arg(context.timeMap.tickToBar(n.start).bar + 1).arg(qs(theory::midiPitchName(was->pitch)), qs(theory::midiPitchName(n.pitch)));
+    }
+    const auto shortened = [](QStringList list) {
+        constexpr int kShown = 4;
+        const int more = static_cast<int>(list.size()) - kShown;
+        if (more > 0) list = list.mid(0, kShown) << tr("and %1 more").arg(more);
+        return list.join(QStringLiteral("; "));
+    };
+    QString what = changes.isEmpty() ? tr("no pitch") : shortened(changes);
+    if (repaired.size() > p.notes.size()) what += tr("; long notes split, %1 more notes").arg(repaired.size() - p.notes.size());
+    return tr("Pad and bass guard (off, nothing was changed). Why it would act: %1. What it would change: %2. A held or repeated note can be intended.")
+        .arg(shortened(why), what);
+}
+
+void GeneratorBrowserPanel::showPreviewResult(std::uint64_t number, const Result<gen::StrategyPreview>& p, const QString& guardNote) {
     if (number != previewNumber_) return;  // given up: never shown
     previewRunning_ = false;
     if (!p) {
@@ -487,6 +534,8 @@ void GeneratorBrowserPanel::showPreviewResult(std::uint64_t number, const Result
                   .arg(static_cast<qulonglong>(preview_->request.seed))
                   .arg(static_cast<qulonglong>(preview_->notes.size()))
                   .arg(qs(preview_->fingerprint)));
+    guardNote_->setText(guardNote);
+    guardNote_->setVisible(!guardNote.isEmpty());
     updateActions();
 }
 
