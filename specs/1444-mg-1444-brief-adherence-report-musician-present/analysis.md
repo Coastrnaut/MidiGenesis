@@ -21,3 +21,8 @@ The spec, plan, tasks and contract of MG-1444 were first written directly, besid
 | M4 | Consistency | LOW | contract vs FR-004 | The contract adds "at most one finding per code, copies first"; FR-004 says only catalogue order; they do not conflict | Accepted, no change |
 
 Constitution: no conflict (principle V deviation recorded by owner direction, as A1). Coverage after the amendment: 7 FR + FR-003a, 3 SC, 8 tasks; every requirement has a task; 0 critical, 0 high, 0 ambiguity, 0 duplication.
+
+Converge (2026-12-13): code matches FR-001..007 and amendment 001; one test task appended (T009, empty description).
+FR-003a (empty preset description) is not testable from the check's interface, which looks presets up in the built-in
+table where none is empty; it holds by the `!presetText.empty()` guard in `checkRecipeDescription` and is left without
+a task.
